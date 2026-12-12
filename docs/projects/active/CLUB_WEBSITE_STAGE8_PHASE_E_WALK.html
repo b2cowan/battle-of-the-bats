@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<title>Sealed record take-off walk · Phase E</title>
+<meta name="claude:search" content="A checkable QA walk: a club takes a sealed tournament record off its public site and puts it back, from the record and from the Sealed records list, deletes a sealed tournament with the record kept on or taken off, on a phone and a desk, for a limited user, a Tournament club and a Tournament Plus club.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 follow-ups · Phase E · 2026-12-12</span>
+    <h1>Take a sealed record off your site, and put it back</h1>
+    <p class="lede">Seven short walks, 37 steps, then 4 calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: A seals and switches from the record, B deletes with the record kept, C is a limited user on a phone, D is a deleted tournament’s record, E is a Tournament-plan club, F a Tournament Plus club, and G puts everything back. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 37</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data), Chrome or Edge. Every password is <code>UATPassword2026!</code>.</li>
+      <li><b>Logins:</b> <code>uat-club-admin@uat-rep-club.local</code> (UAT Rep Club, Club plan), <code>uat-scoped-sealer@uat-rep-club.local</code> (UAT Rep Club, an admin limited to Walk Trophy 8A and UAT Rep Club Invitational 2026; made for this walk), <code>uat-owner@uat-test-org.local</code> (owner of UAT Plus Org on Tournament and UAT Test Org on Tournament Plus).</li>
+      <li><b>Fixture (dev only):</b> UAT Rep Club’s finished, unsealed <b>Walk Classic 8A</b> and <b>Walk Trophy 8A</b>; the existing sealed records stay as they are until the walk switches them.</li>
+      <li><b>What the walk changes:</b> it seals three tournaments, deletes two, and switches records off and on. Nothing is emailed or notified. <b>Put it back afterwards:</b> walk G.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Seal, take off, put back (club admin, desk) <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as <code>uat-club-admin@uat-rep-club.local</code> in a full-width window and open <code>http://localhost:3000/uat-rep-club/admin/tournaments/manage</code>.</span><span class="see">Completed lists <b>Walk Classic 8A</b>; the <b>Sealed records</b> band lists Walk Cup 8A and UAT Rep Club Spring Classic 2026, each with <b>Take off your site</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Click <b>Walk Classic 8A</b>.</span><span class="see">Its record opens; the <b>Permanent record</b> section has a <b>Seal</b> button.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Seal</b>, then <b>Seal</b> in the question.</span><span class="see">The section reads “Sealed {today’s date} · its public record ↗”, with a <b>Take off your site</b> button under it.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Click <b>its public record ↗</b> and keep that tab open.</span><span class="see">Walk Classic 8A’s sealed record page.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Back in the record, press <b>Take off your site</b>.</span><span class="see">“Take Walk Classic 8A off your site?”: it leaves your club’s site and its Past tournaments list; the tournament itself stays in Past tournaments until you archive or delete it; we keep the sealed copy and you can put it back; a link already shared or a search engine’s copy may still show it.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Take off your site</b> in the question.</span><span class="see">The section reads “Sealed {today’s date} · Off your site” and the button is now <b>Put back on your site</b>.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Close the record and look at the <b>Sealed records</b> band.</span><span class="see">Walk Classic 8A’s row: the name is plain (not a link), “Off your site”, <b>Put back on your site</b>, no ↗.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Reload the record tab from step A4.</span><span class="see">Page not found.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/tournaments</code> and click Walk Classic 8A under <b>Past tournaments</b>.</span><span class="see">It is an ordinary past row, and it opens the tournament’s own site, not the sealed record.</span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Back in the band, press <b>Put back on your site</b> on Walk Classic 8A, then <b>Put back on your site</b> in the question.</span><span class="see">“Put Walk Classic 8A back on your site?” says it shows on your club’s site and in Past tournaments again; afterwards the row reads “Sealed {today’s date}” with ↗.</span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Reload the record tab, then the Past tournaments page.</span><span class="see">The record page shows again, and Walk Classic 8A’s Past row opens the record.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Delete with the record kept on (club admin, desk) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Open Walk Classic 8A’s record and press <b>Delete this tournament</b>.</span><span class="see">The question ends “It can’t be recovered. Its sealed public record stays on your site.”, with an unticked box <b>Also take it off your site</b>.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Tick the box, then untick it.</span><span class="see">Ticked, the sentence reads “Its sealed record stays with us, off your site.”; unticked, it goes back.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Leave it unticked and press <b>Delete</b>.</span><span class="see">Walk Classic 8A leaves Completed; the Sealed records band still lists it, “Sealed {today’s date}”, with ↗ and <b>Take off your site</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Click the ↗ on its band row.</span><span class="see">The sealed record still opens, although the tournament is gone.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · A limited user, on a phone <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Sign out. Make the window about 390 wide, sign in as <code>uat-scoped-sealer@uat-rep-club.local</code> and open <code>http://localhost:3000/uat-rep-club/admin/tournaments/manage</code>.</span><span class="see">Only Walk Trophy 8A (Completed) and UAT Rep Club Invitational 2026 (Active). Sealed records says “None yet…”: none of the club’s other records show.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Tap <b>Walk Trophy 8A</b>, press <b>Seal</b>, then <b>Seal</b> in the question.</span><span class="see">“Sealed {today’s date} · its public record ↗” and <b>Take off your site</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Tap <b>Take off your site</b>.</span><span class="see">The question fits the screen with no sideways scroll; Cancel and Take off your site are easy to tap.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Tap <b>Take off your site</b> in the question.</span><span class="see">“Sealed {today’s date} · Off your site” and <b>Put back on your site</b>.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Tap <b>Put back on your site</b>, then confirm.</span><span class="see">Back to “its public record ↗”.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Tap <b>Delete this tournament</b> and tick <b>Also take it off your site</b>.</span><span class="see">“Its sealed record stays with us, off your site.”</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Tap <b>Delete</b>.</span><span class="see">Walk Trophy 8A leaves the list and Sealed records says “None yet…” again. As planned, this user can no longer reach that record.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The record of a deleted tournament (club admin, phone) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Sign out, sign in as <code>uat-club-admin@uat-rep-club.local</code> (still about 390 wide), open <code>http://localhost:3000/uat-rep-club/admin/tournaments/manage</code> and scroll to <b>Sealed records</b>.</span><span class="see">Walk Trophy 8A: “Off your site”, <b>Put back on your site</b>, no ↗. Walk Classic 8A: “Sealed {today’s date}”, ↗, <b>Take off your site</b>. The two buttons line up.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/tournaments</code>.</span><span class="see">Past tournaments has no Walk Trophy 8A at all (deleted, and its record is off).</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Back in the band, tap <b>Put back on your site</b> on Walk Trophy 8A, then confirm.</span><span class="see">Its row reads “Sealed {today’s date}” with ↗.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Tap Walk Trophy 8A’s row.</span><span class="see">Its sealed record page opens.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A club on the Tournament plan (desk) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Sign out. In a full-width window sign in as <code>uat-owner@uat-test-org.local</code> and open <code>http://localhost:3000/uat-plus-org/admin/tournaments/manage</code>.</span><span class="see">Sealed records lists UAT Phase 2C Plus Championship 2027 with <b>Take off your site</b>: no plan upgrade asked for it.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press <b>Take off your site</b>, then confirm.</span><span class="see">The row reads “Off your site” with <b>Put back on your site</b>.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Open <code>http://localhost:3000/uat-plus-org/tournaments</code>.</span><span class="see">Past tournaments lists UAT Phase 2C Plus Championship 2027 as an ordinary row; it opens the tournament’s own site.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Open <code>http://localhost:3000/uat-plus-org/archives/99ed7701-18a1-4d65-9850-291108c772b0</code>.</span><span class="see">Page not found.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Back in the band, put it back (press <b>Put back on your site</b>, confirm), then reload the page from E4.</span><span class="see">The sealed record page shows again.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · A club on Tournament Plus (desk, admin side only) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Open <code>http://localhost:3000/uat-test-org/admin/tournaments/manage</code> (same login).</span><span class="see">Archived lists <b>UAT Phase 2C Free Classic 2026</b>; Sealed records says “None yet…”.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Open it, press <b>Seal</b>, then <b>Seal</b> in the question.</span><span class="see">“Sealed {today’s date}” and <b>Take off your site</b>. (This club’s public site is not open, so leave the public record link alone.)</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press <b>Take off your site</b>, then confirm.</span><span class="see">“Off your site”; the band row says the same, with <b>Put back on your site</b>.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">Put it back from the band row.</span><span class="see">The row reads “Sealed {today’s date}”.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Put it back <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Ask Claude “reset the Phase E walk”, or run <code>node --env-file=.env.local .probe/s8e-walk/seed.mjs undo</code>.</span><span class="see">It reports the walk’s records deleted and the earlier ones on the site; Walk Classic 8A and Walk Trophy 8A are rebuilt.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/manage</code> as <code>uat-club-admin@uat-rep-club.local</code>.</span><span class="see">Completed has Walk Trophy 8A and Walk Classic 8A, unsealed; Sealed records lists only Walk Cup 8A and UAT Rep Club Spring Classic 2026.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">4 things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · Deleting a limited user’s last tournament gives them the whole club</b><p>Found while setting up this walk; older than this work. A user limited to some tournaments is limited because they have assignments. Delete their last assigned tournament and the assignment goes with it; with none left, the product treats them as allowed every tournament in the club. The walk’s limited user holds two tournaments so it stays limited. <b>Recommend:</b> fix it as its own small piece of work (keep them limited, to nothing, until someone assigns a tournament).</p><div class="pick"><label><input type="radio" name="c-1" value="Fix it as its own piece of work (recommended)"> Fix it as its own piece of work (recommended)</label><label><input type="radio" name="c-1" value="Leave it"> Leave it</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · A release note already mentions our staff holding something off a site</b><p>The live 9 Dec release note says “If we ever have to hold one off your site, we tell your club”, the staff take-down the held policy version will cover. Nothing in this work adds to it. <b>Recommend:</b> leave it; the held version closes the gap when you publish it.</p><div class="pick"><label><input type="radio" name="c-2" value="Leave it (recommended)"> Leave it (recommended)</label><label><input type="radio" name="c-2" value="Take the sentence out until the policy is published"> Take the sentence out until the policy is published</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · FYI · the Tournaments tab’s count is not walked</b><p>A record taken off no longer counts toward showing the club’s Tournaments tab. Both test clubs have live tournaments, so the tab stays either way; the automated checks hold this one.</p><div class="pick"><label><input type="radio" name="c-3" value="Noted"> Noted</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="4"><b>4 · FYI · release order</b><p>The two new record columns go on production before this code; the code before them would leave the Sealed records list empty. Production has no sealed records today (counted 12 Dec). Customer policy text does not need to change first.</p><div class="pick"><label><input type="radio" name="c-4" value="Noted"> Noted</label></div><textarea aria-label="Call 4 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s8e-sealed-takeoff-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Sealed record take-off walk (Club Website Stage 8 follow-ups, Phase E): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

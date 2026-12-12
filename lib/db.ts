@@ -1949,30 +1949,18 @@ function mapArchive(r: any): TournamentArchive {
     integrityHash:   r.integrity_hash,
     sealedAt:        r.sealed_at,
     sealedBy:        r.sealed_by ?? undefined,
+    takenOffSiteAt:  r.taken_off_site_at ?? null,
   };
 }
 
 // ── Tournament Archives ───────────────────────────────────────────────────────
 
-/** `strict` as getTournamentsByOrg's. */
-export async function getArchivesByOrg(orgId: string, options: { strict?: boolean } = {}): Promise<TournamentArchive[]> {
-  const { data, error } = await readClient()
-    .from('tournament_archives')
-    .select('*')
-    .eq('org_id', orgId)
-    .order('sealed_at', { ascending: false });
-  if (error || !data) {
-    if (error && options.strict) throw error;
-    if (error) console.error('getArchivesByOrg error', error);
-    return [];
-  }
-  return data.map(mapArchive);
-}
-
 export async function getArchiveById(id: string): Promise<TournamentArchive | null> {
-  // readClient(), like getArchivesByOrg: on the server it is the service role. The bare anon
+  // readClient(): on the server it is the service role. The bare anon
   // client holds no privilege on tournament_archives (migration 310), so reading through it
-  // 404'd every archive page — the caller checks the archive belongs to the org in the URL.
+  // 404'd every archive page — the caller checks the archive belongs to the org in the URL, and that the club has not
+  // taken it off its site (isOnClubSite, lib/sealed-record-public.ts). The only reader of a whole record; a club-wide
+  // list reads through lib/club-archives.ts, which applies both rules (the unfiltered getArchivesByOrg was removed, Phase E).
   const { data, error } = await readClient()
     .from('tournament_archives')
     .select('*')

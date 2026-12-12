@@ -30,7 +30,8 @@ type Row = {
 };
 
 export type ListEventWithMail = ListEvent & { willEmailOnComplete: boolean };
-export type SealedRecord = { archiveId: string; tournamentId: string | null; name: string; sealedAt: string };
+/** `offSite`: the club took it off its public site (Phase E); it stays in the band, which is where it goes back. */
+export type SealedRecord = { archiveId: string; tournamentId: string | null; name: string; sealedAt: string; offSite: boolean };
 
 export function useTournamentLists(orgSlug: string | undefined, planId: string | undefined) {
   const [events, setEvents] = useState<ListEventWithMail[]>([]);
@@ -50,7 +51,7 @@ export function useTournamentLists(orgSlug: string | undefined, planId: string |
       ]);
       const rows = await eventsRes.json().catch(() => null) as Row[] | { error?: string } | null;
       if (!eventsRes.ok || !Array.isArray(rows)) throw new Error((rows as { error?: string } | null)?.error ?? 'The tournaments didn’t load.');
-      const archives = archivesRes.ok ? await archivesRes.json().catch(() => []) as Array<{ id: string; tournamentId: string | null; tournamentName: string; sealedAt: string }> : [];
+      const archives = archivesRes.ok ? await archivesRes.json().catch(() => []) as Array<{ id: string; tournamentId: string | null; tournamentName: string; sealedAt: string; takenOffSiteAt: string | null }> : [];
       if (mine !== seq.current) return;
       const summary = planId ? hasPlanFeature(planId as Parameters<typeof hasPlanFeature>[0], 'post_tournament_summary') : false;
       setEvents(rows.map(r => ({
@@ -75,7 +76,7 @@ export function useTournamentLists(orgSlug: string | undefined, planId: string |
           planHasSummary: summary,
         }),
       })));
-      setSealed((Array.isArray(archives) ? archives : []).map(a => ({ archiveId: a.id, tournamentId: a.tournamentId, name: a.tournamentName, sealedAt: a.sealedAt })));
+      setSealed((Array.isArray(archives) ? archives : []).map(a => ({ archiveId: a.id, tournamentId: a.tournamentId, name: a.tournamentName, sealedAt: a.sealedAt, offSite: a.takenOffSiteAt != null })));
       setError('');
     } catch (err) {
       if (mine === seq.current) setError(err instanceof Error ? err.message : 'The tournaments didn’t load.');

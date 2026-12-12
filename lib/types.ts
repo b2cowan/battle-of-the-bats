@@ -937,6 +937,8 @@ export interface TournamentArchive {
   integrityHash: string;
   sealedAt: string;
   sealedBy?: string;
+  /** When the club took it off its public site (mig 636); null = on the site. Read through `isOnClubSite`. */
+  takenOffSiteAt: string | null;
 }
 
 // ── House League Module ───────────────────────────────────────────────────────

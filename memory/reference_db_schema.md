@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-10 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-12 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-10
+# DB Schema Reference — 2026-12-12
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -64,7 +64,7 @@ id (uuid), tournament_id (uuid) → tournaments.id, division_id (uuid) → divis
 - Indexes: idx_teams_slot_id, teams_division_id_idx, teams_pool_id_idx, teams_tournament_id_idx
 
 ### tournament_archives
-id (uuid), tournament_id (uuid) → tournaments.id, org_id (uuid) → organizations.id NOT NULL, tournament_name NOT NULL, season NOT NULL, division, final_snapshot (jsonb) NOT NULL, winner_team_id (uuid) → teams.id, winner_team_name, runner_up_name, total_teams (integer), total_games (integer), integrity_hash NOT NULL, sealed_at, sealed_by (uuid), champions (jsonb), public_division_ids_at_delete
+id (uuid), tournament_id (uuid) → tournaments.id, org_id (uuid) → organizations.id NOT NULL, tournament_name NOT NULL, season NOT NULL, division, final_snapshot (jsonb) NOT NULL, winner_team_id (uuid) → teams.id, winner_team_name, runner_up_name, total_teams (integer), total_games (integer), integrity_hash NOT NULL, sealed_at, sealed_by (uuid), champions (jsonb), public_division_ids_at_delete, taken_off_site_at, taken_off_by (uuid)
 - Indexes: tournament_archives_org_season, tournament_archives_tournament_id_unique, tournament_archives_winner_team_id_idx
 
 ### tournament_registration_field_answers
@@ -320,7 +320,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_t
 - Indexes: rep_player_tryout_baselines_org_id_idx, rep_player_tryout_baselines_player_year_uniq, rep_player_tryout_baselines_team_idx, rep_player_tryout_baselines_tryout_registration_id_idx, rep_player_tryout_baselines_year_idx
 
 ### rep_program_years
-id (uuid), team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, year (integer) NOT NULL, status, tryout_open (boolean), tryout_description, budget_amount (numeric), created_at, updated_at, auto_reminders_enabled (boolean), lineup_settings (jsonb), credit_application, default_player_credit_percent (numeric), opening_balance (numeric), opening_balance_from_year_id (uuid) → rep_program_years.id, born_from_year, born_to_year, born_years_carried (boolean)
+id (uuid), team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, year (integer) NOT NULL, status, tryout_open (boolean), tryout_description, budget_amount (numeric), created_at, updated_at, auto_reminders_enabled (boolean), lineup_settings (jsonb), credit_application, default_player_credit_percent (numeric), opening_balance (numeric), opening_balance_from_year_id (uuid) → rep_program_years.id, born_from_year, born_to_year, born_years_carried (boolean), team_name
 - Indexes: rep_program_years_org_id_idx, rep_program_years_team_id_year_key
 
 ### rep_roster_players
@@ -870,12 +870,12 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club
 - Indexes: club_event_moves_event_idx, club_event_moves_org_idx
 
 ### club_event_payment_marks
-id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, act NOT NULL, received_on, method, reference, amount_cents (integer), income_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, undoes_mark_id (uuid) → club_event_payment_marks.id, by_user (uuid), by_name NOT NULL, at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, act NOT NULL, received_on, method, reference, amount_cents (integer), income_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, undoes_mark_id (uuid) → club_event_payment_marks.id, by_user (uuid), by_name NOT NULL, at, team_entry_id (uuid) → accounting_entries.id
 - Indexes: club_event_payment_marks_org_id_idx, club_event_payment_marks_payment_idx
 
 ### club_event_payments
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id, signup_id (uuid) → club_event_signups.id, event_name NOT NULL, event_starts_on NOT NULL, ref NOT NULL, contact_name, contact_email, price_kind NOT NULL, adult_count (integer) NOT NULL, child_count (integer) NOT NULL, adult_cents (integer) NOT NULL, child_cents (integer) NOT NULL, total_cents (integer) NOT NULL, tax_class NOT NULL, tax_name, tax_rate_bp (integer), tax_cents (integer), tax_number, seller_name NOT NULL, refund_policy NOT NULL, how_to_pay, state, held_until NOT NULL, paid_on, paid_method, released_at, release_emailed_at, ended_at, ended_by, created_at, updated_at, refund_fixed_line, rail, fee_payer, fee_cents (integer), fee_tax_cents (integer), online_payment_id (uuid) → online_payments.id, tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, cost_entry_id (uuid) → accounting_entries.id, copy_emailed_at, cleared_emailed_at, reversed_at, reversal_entry_ids, received_again_at, moved_at, paid_at
-- Indexes: club_event_payments_event_idx, club_event_payments_held_idx, club_event_payments_online_uniq, club_event_payments_org_idx, club_event_payments_org_ref_uniq, club_event_payments_signup_id_key
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id, signup_id (uuid) → club_event_signups.id, event_name NOT NULL, event_starts_on NOT NULL, ref NOT NULL, contact_name, contact_email, price_kind NOT NULL, adult_count (integer) NOT NULL, child_count (integer) NOT NULL, adult_cents (integer) NOT NULL, child_cents (integer) NOT NULL, total_cents (integer) NOT NULL, tax_class NOT NULL, tax_name, tax_rate_bp (integer), tax_cents (integer), tax_number, seller_name NOT NULL, refund_policy NOT NULL, how_to_pay, state, held_until NOT NULL, paid_on, paid_method, released_at, release_emailed_at, ended_at, ended_by, created_at, updated_at, refund_fixed_line, rail, fee_payer, fee_cents (integer), fee_tax_cents (integer), online_payment_id (uuid) → online_payments.id, tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, cost_entry_id (uuid) → accounting_entries.id, copy_emailed_at, cleared_emailed_at, reversed_at, reversal_entry_ids, received_again_at, moved_at, paid_at, rep_team_id (uuid) → rep_teams.id, team_name, due_on, team_sent_at, team_sent_on, team_sent_method, team_sent_reference, team_sent_by (uuid), team_sent_by_name, team_billed_by_name, team_program_year_id (uuid) → rep_program_years.id, team_carried_by_program_year_id (uuid) → rep_program_years.id, team_budget_category_id (uuid) → budget_categories.id, team_budget_item_id (uuid) → budget_items.id
+- Indexes: club_event_payments_event_idx, club_event_payments_held_idx, club_event_payments_online_uniq, club_event_payments_org_idx, club_event_payments_org_ref_uniq, club_event_payments_signup_id_key, club_event_payments_team_budget_category_idx, club_event_payments_team_budget_item_idx, club_event_payments_team_carried_idx, club_event_payments_team_idx, club_event_payments_team_season_idx
 
 ### club_event_receipts
 id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, version (integer) NOT NULL, issued_on NOT NULL, refund_id (uuid) → club_event_refunds.id, total_cents (integer) NOT NULL, body (jsonb) NOT NULL, created_at
@@ -902,7 +902,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_withdraw_requests_open_uniq, club_event_withdraw_requests_org_idx, club_event_withdraw_requests_refund_idx, club_event_withdraw_requests_signup_idx
 
 ### club_events
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by
 - Indexes: club_events_org_days_idx, club_events_venue_idx
 
 ### club_form_answer_clears

@@ -33,6 +33,7 @@ import { SECTION_WORD_REFUSAL } from '@/lib/tournament-name';
 import { teamsWithMoney } from '@/lib/team-money-guard';
 import { feeFieldsMoved, owedChanged } from '@/lib/online-pay-pages';
 import { TEAM_RECORD_WORDS } from '@/lib/registration-words';
+import { switchSealedRecord } from '@/lib/sealed-record-site';
 
 function isDateValue(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -363,7 +364,7 @@ export const POST = withObservability(async (req: Request) => {
     }
 
     const supabase = createClient(url, key);
-    const { action, id, data } = await req.json();
+    const { action, id, data, takeOffSite } = await req.json();
 
     // Mutating actions require create_tournaments capability; the slug check (the event settings' address field) the
     // tournaments area — it answered any member before, a coach row included (/review 2026-11-10).
@@ -915,6 +916,9 @@ export const POST = withObservability(async (req: Request) => {
     else if (action === 'delete' && id) {
       const denied = scopeGuard(ctx, id);
       if (denied) return denied;
+      // "Also take it off our site" (Phase E, ruling E2): the sealed record's switch is the seal capability's, as on its
+      // own route; no plan gate.
+      if (takeOffSite === true && !hasCapability(ctx.role, ctx.capabilities, 'seal_tournaments')) return forbidden();
 
       // Online payments Stage 0, B1 (owner ruling S0-2): the cascade would take every team's payment record with it. Asked
       // for this club's tournament only (the delete below matches the org too); the teams' open pay pages close first.
@@ -926,13 +930,21 @@ export const POST = withObservability(async (req: Request) => {
         }
       }
 
+      // Taken off BEFORE the delete, while the record still names the tournament: a user scoped to assigned tournaments
+      // loses sight of it once the tournament is gone. A refused delete puts back exactly what this step took off, so
+      // "nothing was changed" stays true.
+      const takenOff = takeOffSite === true ? await switchSealedRecord(ctx.org.id, { tournamentId: id }, false, ctx.user.id) : [];
       const { error } = await supabase
         .from('tournaments')
         .delete()
         .eq('id', id)
         .eq('org_id', ctx.org.id);
 
-      if (error) throw error;
+      if (error) {
+        await Promise.all(takenOff.map(archiveId => switchSealedRecord(ctx.org.id, { archiveId }, true, null)))
+          .catch(putBack => console.error('[tournaments] a refused delete could not put its record back', putBack));
+        throw error;
+      }
     }
 
     return new Response(JSON.stringify({ success: true }), {

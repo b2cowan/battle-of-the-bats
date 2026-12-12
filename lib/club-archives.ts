@@ -2,7 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { fetchAllIn } from '@/lib/supabase-paging';
 import { publishedDivisionIds } from '@/lib/public-games';
-import { publicDivisionsNow, sealedView } from '@/lib/sealed-record-public';
+import { onClubSiteOnly, publicDivisionsNow, sealedView } from '@/lib/sealed-record-public';
 import type { Division, SealedChampion } from '@/lib/types';
 
 /**
@@ -70,10 +70,12 @@ export async function archivePublicDivisionIds(archiveId: string): Promise<Reado
  *  failed); otherwise it reads as none. */
 export async function listClubArchives(orgId: string, options: { strict?: boolean } = {}): Promise<ClubArchiveRow[]> {
   try {
-    const { data, error } = await supabaseAdmin
+    // A record the club took off its site is not on the list (Phase E, the one rule): its finished tournament, if it is
+    // still listed, then comes back as an ordinary past row (clubTournamentParts no longer counts it as sealed, E1).
+    const { data, error } = await onClubSiteOnly(supabaseAdmin
       .from('tournament_archives')
       .select('id, tournament_id, tournament_name, season, division, winner_team_name, champions, total_teams, total_games, public_division_ids_at_delete, sealed_divisions:final_snapshot->divisions')
-      .eq('org_id', orgId)
+      .eq('org_id', orgId))
       .order('sealed_at', { ascending: false });
     if (error) throw error;
     const rows = data ?? [];

@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getArchiveById } from '@/lib/db';
 import { archivePublicDivisionIds } from '@/lib/club-archives';
-import { sealedView } from '@/lib/sealed-record-public';
+import { isOnClubSite, sealedView } from '@/lib/sealed-record-public';
 import { requirePublicClubPage } from '@/lib/public-club-page';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import kit from '@/components/public/ClubKit.module.css';
@@ -37,7 +37,7 @@ export async function generateMetadata({
   const { orgSlug, archiveId } = await params;
   return clubPageMetadata(orgSlug, async club => {
     const archive = await getArchive(archiveId);
-    return archive && archive.orgId === club.id ? archive.tournamentName : null;
+    return archive && archive.orgId === club.id && isOnClubSite(archive) ? archive.tournamentName : null;
   }, { path: `/archives/${archiveId}` });
 }
 
@@ -108,6 +108,8 @@ export default async function ArchiveDetailPage({
   // The archive is loaded by id alone — without this, any org's archive rendered under the name
   // in the URL (Club Tier Readiness F07).
   if (archive.orgId !== org.id) notFound();
+  // Taken off the club's site (Phase E, lib/sealed-record-public.ts): the same "not found" as a record that isn't there.
+  if (!isOnClubSite(archive)) notFound();
 
   const { finalSnapshot: snap, tournamentName, season, sealedAt } = archive;
   const { teams } = snap;

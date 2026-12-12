@@ -17,6 +17,9 @@
  *   Next year       Reuse this setup — the frame's one reuse step (D2) — or its lock line.
  *   Permanent record  Seal (asks first; "Sealing is permanent" moved here), or "Sealed ‹date› · its public
  *                   record ↗", or its lock line. A finished event only (the seal route takes completed or archived).
+ *                   A sealed one, on ANY plan, carries Take off your site / Put back on your site for whoever can seal
+ *                   (Phase E, asks first); off the site it reads "Sealed ‹date› · Off your site", with no link to a page
+ *                   that would answer "not found".
  *   Details         name · year · public link · dates. Edited whole: name, year and dates save as you go
  *                   (edit autosaves, 2026-09-24); the PUBLIC LINK saves only after a question, because a
  *                   change breaks every link already shared — never by a pause in typing.
@@ -34,12 +37,14 @@ import { RecordDelete, RepChip, SavePill } from '@/components/admin/kit/club/Rep
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import PlanLockLine from '@/components/admin/tournament/PlanLockLine';
 import SealPreview from '@/components/admin/tournament/SealPreview';
-import { RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
+import SealedRecordSiteQuestion from '@/components/admin/tournament/SealedRecordSiteQuestion';
+import { CheckChoice, RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
+import { adminPost } from '@/components/admin/tournament/adminPost';
 import { useSetupWizard } from '@/components/admin/tournament/SetupWizardOpener';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { AFTER_EVENT_LOCK_PLAN, LIST_WORDS, NEXT_YEAR_WORDS } from '@/lib/after-event-words';
 import {
-  RECORD_WORDS as W, STATUS_ACTION, STATUS_WORD, statusConfirm, statusSentence, type StatusChange,
+  RECORD_WORDS as W, SEALED_SITE_WORDS as SW, STATUS_ACTION, STATUS_WORD, statusConfirm, statusSentence, type StatusChange,
 } from '@/lib/tournament-status-words';
 import { formatEventDateRange, formatStoredDate, tournamentToday } from '@/lib/timezone';
 import { activationMissing } from '@/lib/tournament-activation';
@@ -56,10 +61,13 @@ export interface RecordPlan {
 
 export interface TournamentRecordProps {
   event: ListEvent;
-  sealed: { archiveId: string; sealedAt: string } | null;
+  /** `offSite`: the club took the record off its public site (Phase E). */
+  sealed: { archiveId: string; sealedAt: string; offSite: boolean } | null;
   orgSlug: string;
   /** This member may change an event (create_tournaments). */
   canWrite: boolean;
+  /** This member may seal, so may take a sealed record off the club's site and put it back (seal_tournaments; no plan gate). */
+  canSwitchRecord: boolean;
   plan: RecordPlan;
   /** Mark complete will email the teams their results (the event's setting, the club's pause, sent once, the plan). */
   willEmailOnComplete: boolean;
@@ -87,12 +95,6 @@ const formOf = (e: ListEvent): Form => ({
 });
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** POST to an admin route; throws with the route's own words when it refuses. */
-async function post(path: string, body: unknown, fallback: string, signal?: AbortSignal): Promise<void> {
-  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
-  const json = await res.json().catch(() => null) as { error?: string } | null;
-  if (!res.ok) throw new Error(json?.error ?? fallback);
-}
 /** The status each change asks the route for. */
 const STATUS_OF: Record<Exclude<StatusChange, 'seal' | 'delete'>, 'active' | 'completed' | 'draft' | 'archived'> = {
   activate: 'active', reopen: 'active', complete: 'completed', bringBack: 'completed', draft: 'draft', archive: 'archived',
@@ -116,6 +118,10 @@ export default function TournamentRecord(props: TournamentRecordProps) {
   // The seal window's list has loaded: Seal waits for it, so the warning is always seen before Seal can be pressed.
   const [sealListed, setSealListed] = useState(false);
   const [askError, setAskError] = useState('');
+  /** The sealed record's site switch, asked first (Phase E): 'off' takes it off, 'on' puts it back. */
+  const [siteAsk, setSiteAsk] = useState<'off' | 'on' | null>(null);
+  /** The delete question's "Also take it off your site" (E2: unticked, the record stays on the site). */
+  const [alsoTakeOff, setAlsoTakeOff] = useState(false);
   /** What to do once the link question is answered "Change the link" (✓, ✕, a step). */
   const afterLink = useRef<(() => void) | null>(null);
 
@@ -160,7 +166,7 @@ export default function TournamentRecord(props: TournamentRecordProps) {
       }
       if (includeSlug && SLUG_RE.test(f.slug.trim()) && f.slug.trim() !== s.slug.trim()) data.slug = f.slug.trim();
       if (Object.keys(data).length === 0) return;
-      await post(`/api/admin/tournaments${orgQuery}`, { action: 'update', id, data }, 'Couldn’t save', signal);
+      await adminPost(`/api/admin/tournaments${orgQuery}`, { action: 'update', id, data }, 'Couldn’t save', signal);
       if (formForRef.current !== id) return;
       changedAnything.current = true;
       const next: Form = {
@@ -231,9 +237,9 @@ export default function TournamentRecord(props: TournamentRecordProps) {
     setAskError('');
     try {
       const refused = 'Something went wrong. Nothing was changed.';
-      if (change === 'seal') await post(`/api/admin/seal-tournament${orgQuery}`, { tournamentId: event.id }, refused);
-      else if (change === 'delete') await post(`/api/admin/tournaments${orgQuery}`, { action: 'delete', id: event.id }, refused);
-      else await post(`/api/admin/tournaments${orgQuery}`, { action: 'set-status', id: event.id, data: { status: STATUS_OF[change] } }, refused);
+      if (change === 'seal') await adminPost(`/api/admin/seal-tournament${orgQuery}`, { tournamentId: event.id }, refused);
+      else if (change === 'delete') await adminPost(`/api/admin/tournaments${orgQuery}`, { action: 'delete', id: event.id, ...(takeOffToo ? { takeOffSite: true } : {}) }, refused);
+      else await adminPost(`/api/admin/tournaments${orgQuery}`, { action: 'set-status', id: event.id, data: { status: STATUS_OF[change] } }, refused);
       setAsk(null);
       await props.onChanged();
     } catch (err) {
@@ -268,7 +274,10 @@ export default function TournamentRecord(props: TournamentRecordProps) {
     divisionCount: event.divisionCount,
   });
   const slotFull = finiteSlots && props.slotHolders.length >= plan.limit;
-  const askFor = (change: StatusChange) => () => { setAskError(''); setAsk(change); };
+  const askFor = (change: StatusChange) => () => { setAskError(''); setAlsoTakeOff(false); setAsk(change); };
+  // The delete question offers "Also take it off your site" for a sealed record still on the site, to whoever can seal.
+  const offerTakeOff = Boolean(sealed && !sealed.offSite && props.canSwitchRecord);
+  const takeOffToo = offerTakeOff && alsoTakeOff;
   const changeButton = (change: StatusChange) => (
     <button key={change} type="button" className={screenParts.plainButton} onClick={askFor(change)} disabled={busy}>
       {STATUS_ACTION[change]}
@@ -318,6 +327,7 @@ export default function TournamentRecord(props: TournamentRecordProps) {
     ? statusConfirm(ask, {
       name: event.name, startDate: event.startDate, today, finiteSlots, status,
       willEmailTeams: props.willEmailOnComplete, canSeal: plan.canSeal, sealed: Boolean(sealed),
+      recordOffSite: Boolean(sealed?.offSite) || takeOffToo,
     })
     : null;
 
@@ -404,13 +414,26 @@ export default function TournamentRecord(props: TournamentRecordProps) {
 
         {finished && (
           <RecordSection title={W.permanentRecord}>
-            {!plan.canSeal ? (
+            {/* A sealed record first, on any plan: a club that moved below Tournament Plus still sees it and controls
+                whether its site shows it (Phase E, no plan gate). Sealing a new one is the plan's. */}
+            {sealed ? (
+              <>
+                <p className={screenParts.recordText}>
+                  {W.sealed(formatStoredDate(sealed.sealedAt))} ·{' '}
+                  {sealed.offSite
+                    ? SW.offSite
+                    : <a href={`/${props.orgSlug}/archives/${sealed.archiveId}`} target="_blank" rel="noopener noreferrer">{W.publicRecord} ↗</a>}
+                </p>
+                {props.canSwitchRecord && (
+                  <div className={screenParts.recordActions}>
+                    <button type="button" className={screenParts.plainButton} onClick={() => setSiteAsk(sealed.offSite ? 'on' : 'off')} disabled={busy}>
+                      {sealed.offSite ? SW.putBack : SW.takeOff}
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : !plan.canSeal ? (
               <PlanLockLine href={plan.planHref} plan={AFTER_EVENT_LOCK_PLAN}>{W.lockSeal}</PlanLockLine>
-            ) : sealed ? (
-              <p className={screenParts.recordText}>
-                {W.sealed(formatStoredDate(sealed.sealedAt))} ·{' '}
-                <a href={`/${props.orgSlug}/archives/${sealed.archiveId}`} target="_blank" rel="noopener noreferrer">{W.publicRecord} ↗</a>
-              </p>
             ) : (
               <>
                 <p className={screenParts.recordText}>{W.sealSentence}</p>
@@ -485,10 +508,25 @@ export default function TournamentRecord(props: TournamentRecordProps) {
           )}
         >
           <p>{confirm.body}</p>
+          {ask === 'delete' && offerTakeOff && (
+            <CheckChoice checked={alsoTakeOff} onChange={setAlsoTakeOff} title={SW.alsoTakeOff} disabled={busy} />
+          )}
           {/* Who the seal will record as champion, and why a division or tier has none (ruling A2). */}
           {ask === 'seal' && <SealPreview tournamentId={event.id} orgQuery={orgQuery} onReady={setSealListed} />}
           {askError && <p className={screenParts.recordBefore} role="alert">{askError}</p>}
         </KitDialog>
+      )}
+
+      {siteAsk && sealed && (
+        <SealedRecordSiteQuestion
+          orgSlug={props.orgSlug}
+          archiveId={sealed.archiveId}
+          name={event.name}
+          to={siteAsk}
+          stillListed={status === 'completed'}
+          onClose={() => setSiteAsk(null)}
+          onDone={props.onChanged}
+        />
       )}
 
       {ask === 'link' && (

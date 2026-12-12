@@ -44,9 +44,10 @@ export default function RecordFromList({ openId, order, lists, onOpen, onClose }
   return (
     <TournamentRecord
       event={event}
-      sealed={seal ? { archiveId: seal.archiveId, sealedAt: seal.sealedAt } : null}
+      sealed={seal ? { archiveId: seal.archiveId, sealedAt: seal.sealedAt, offSite: seal.offSite } : null}
       orgSlug={currentOrg.slug}
       canWrite={Boolean(userRole && hasCapability(userRole, userCapabilities, 'create_tournaments'))}
+      canSwitchRecord={Boolean(userRole && hasCapability(userRole, userCapabilities, 'seal_tournaments'))}
       plan={{
         canClone: hasPlanFeature(currentOrg.planId, 'tournament_cloning'),
         canSeal: hasPlanFeature(currentOrg.planId, 'sealed_archives'),

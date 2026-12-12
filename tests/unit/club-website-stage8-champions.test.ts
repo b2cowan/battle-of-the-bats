@@ -163,8 +163,8 @@ describe('one source for who won, on every past-tournament surface', () => {
     assert.match(route, /readSealPicture/);
     // Another club's tournament id learns nothing, not even that it is sealed (/review 2026-12-08).
     assert.match(route, /from\('tournament_archives'\)\.select\('id'\)\.eq\('tournament_id', tournamentId\)\.eq\('org_id', ctx\.org\.id\)/);
-    // The admin list never sends a snapshot (an old record's still holds coach contacts).
-    assert.match(readCode('app/api/admin/tournament-archives/route.ts'), /\.select\('id, tournament_id, tournament_name, sealed_at'\)/);
+    // The admin list never sends a snapshot (an old record's still holds coach contacts); Phase E added the site flag.
+    assert.match(readCode('app/api/admin/tournament-archives/route.ts'), /\.select\('id, tournament_id, tournament_name, sealed_at, taken_off_site_at'\)/);
     assert.doesNotMatch(route, /'FIN'|home_score|winner_team/);
     assert.doesNotMatch(readCode('lib/tournament-seal.ts'), /'FIN'|\bcoach\b|\.email\b/);
   });

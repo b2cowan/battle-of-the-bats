@@ -21,7 +21,8 @@
  *     coach emails not paused and the plan's Summary (the dashboard route's `notifyTeamsOnComplete`) —
  *     and so does Bring back, which is a change TO Completed (an event archived unfinished never sent them);
  *   - a sealed event never goes back to Active or Draft, from any status;
- *   - a sealed record survives deleting the event; sealing does not change the status.
+ *   - a sealed record survives deleting the event; sealing does not change the status; the club can take the record off
+ *     its site and put it back (Phase E), and the delete can take it off in the same step (E2).
  * ⚠ It says nothing about COACHES on purpose: the coach side has no archived gate (a coach still opens
  * their registration's record), which /review caught a sentence claiming on 2026-09-29.
  * ⚠ The status word for a running event is "Active", never "Live": "Live" is ONE GAME in progress
@@ -105,10 +106,10 @@ export const RECORD_WORDS = {
   datesHeld: 'The end date can’t be before the start date.',
   linkHeld: 'Use lowercase letters, numbers, and hyphens in the public link.',
   deleteTournament: 'Delete this tournament',
-  sealSentence: 'Seal it to keep a permanent public record of its results. Sealing can’t be undone.',
+  sealSentence: 'Seal it to keep a permanent record of its results, shown on your club’s site until you take it off. Sealing can’t be undone.',
   sealed: (date: string) => `Sealed ${date}`,
   publicRecord: 'its public record',
-  lockSeal: 'Seal a permanent public record',
+  lockSeal: 'Seal a permanent record',
   lockSlots: 'More tournament slots',
   lockReuse: 'Reuse this setup',
   sealedNoReopen: 'Its results are sealed, so it can’t be reopened.',
@@ -125,6 +126,33 @@ export const RECORD_WORDS = {
   linkQuestion: 'Change the public link?',
   linkQuestionBody: (from: string, to: string) => `Every link you’ve shared to ${from} stops working. The new link is ${to}.`,
   linkQuestionAction: 'Change the link',
+} as const;
+
+/**
+ * A SEALED RECORD ON THE CLUB'S SITE, OR OFF IT (Club Website Stage 8 follow-ups, Phase E; owner rulings E1-E4,
+ * 2026-12-09). Said by the record's Permanent record section, the Tournaments list's Sealed records band and the delete
+ * question. /marketing 2026-12-12: one voice, "your site" (the plan's "our site" could read as FieldLogicHQ's); the
+ * buttons keep the possessive ("Take off site" reads as "off-site").
+ * ⚠ /legal (2026-12-09), binding on every word here: say "off your site" / "hidden", NEVER "removed", "deleted" or
+ * "erased"; never promise that search engines, caches, archives or a link already shared stop showing it; the question
+ * says the copy stays with us and can be put back. ⚠ True to the route: off = the record's page is "not found", it leaves
+ * Past tournaments and the Tournaments tab's count; a COMPLETED tournament then lists there as an ordinary past row (E1).
+ */
+export const SEALED_SITE_WORDS = {
+  takeOff: 'Take off your site',
+  putBack: 'Put back on your site',
+  offSite: 'Off your site',
+  takeOffQuestion: (name: string) => `Take ${name} off your site?`,
+  /** `stillListed`: the tournament is Completed, so Past tournaments lists it again as an ordinary finished one (E1). */
+  takeOffBody: (stillListed: boolean) => [
+    'Its sealed public record leaves your club’s site and its Past tournaments list.',
+    stillListed ? 'The tournament itself stays in Past tournaments, opening its own site, until you archive or delete it.' : '',
+    'We keep the sealed copy, and you can put it back at any time. A link someone already shared, or a copy a search engine kept, may still show it.',
+  ].filter(Boolean).join(' '),
+  putBackQuestion: (name: string) => `Put ${name} back on your site?`,
+  putBackBody: 'Its sealed public record shows on your club’s site and in its Past tournaments list again.',
+  /** The delete question's checkbox, for a sealed tournament whose record is on the site (E2: left unticked = it stays). */
+  alsoTakeOff: 'Also take it off your site',
 } as const;
 
 /** The facts a record's Status sentence depends on. */
@@ -210,6 +238,8 @@ export type ConfirmFacts = {
   /** The plan includes sealing (Tournament Plus+). */
   canSeal?: boolean;
   sealed?: boolean;
+  /** Delete only: the sealed record is (or, ticked in the question, will be) off the club's site (Phase E). */
+  recordOffSite?: boolean;
 };
 
 const startsLater = (f: ConfirmFacts) => Boolean(f.startDate && f.today < f.startDate);
@@ -284,7 +314,7 @@ export function statusConfirm(change: StatusChange, f: ConfirmFacts): { title: s
     case 'seal':
       return {
         title: `Seal ${f.name}?`,
-        body: 'Sealing keeps a permanent public record of its results as they are now, in your public ledger. The record can’t be changed, sealing can’t be undone, and the tournament can’t be reopened afterwards. Check that every score is final first.',
+        body: 'Sealing keeps a permanent record of its results as they are now, shown in your public ledger until you take it off your site. The record can’t be changed, sealing can’t be undone, and the tournament can’t be reopened afterwards. Check that every score is final first.',
         action: STATUS_ACTION.seal,
         danger: false,
       };
@@ -292,7 +322,10 @@ export function statusConfirm(change: StatusChange, f: ConfirmFacts): { title: s
       const erase = 'This erases the tournament and everything in it: every team, game, result, schedule, division, and rule. It can’t be recovered.';
       return {
         title: `Delete ${f.name}?`,
-        body: f.sealed ? `${erase} Its sealed public record stays.` : f.canSeal ? `${erase} To keep its results, seal it first.` : erase,
+        // A sealed one says which way its record goes (E2): on the site by default, or kept with us off it.
+        body: f.sealed
+          ? `${erase} ${f.recordOffSite ? 'Its sealed record stays with us, off your site.' : 'Its sealed public record stays on your site.'}`
+          : f.canSeal ? `${erase} To keep its results, seal it first.` : erase,
         action: STATUS_ACTION.delete,
         danger: true,
       };

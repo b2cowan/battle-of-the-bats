@@ -9,6 +9,7 @@ import { anyListedTryout } from './club-tryouts';
 import { tournamentToday } from './timezone';
 import { newsTabShows } from './club-news-door';
 import { normalizeHiddenSections, normalizeSectionOrder, shownByClub } from './club-site-sections';
+import { onClubSiteOnly } from './sealed-record-public';
 
 /**
  * lib/org-section-availability.ts — which section tabs an org actually has (Nav Unification Stage F).
@@ -23,7 +24,7 @@ import { normalizeHiddenSections, normalizeSectionOrder, shownByClub } from './c
  *
  * The row only ever asks yes/no questions, so these ask the DATABASE yes/no questions —
  * `head: true` counts that transfer no row data. The obvious alternative, reusing `getLeagueSeasons`
- * + `getArchivesByOrg`, pulls every season and every archive row, and archive rows each carry a full
+ * + a whole archive read, pulls every season and every archive row, and archive rows each carry a full
  * sealed-tournament JSON snapshot — fetched, mapped and thrown away to learn whether a count was
  * above zero.
  */
@@ -76,12 +77,13 @@ export async function countListedTeams(orgId: string): Promise<number> {
 }
 export const anyListedTeam = async (orgId: string) => (await countListedTeams(orgId)) > 0;
 
-/** How many sealed tournaments the club has (the Tournaments tab's question). Fails quiet: 0. */
+/** How many sealed tournaments the club shows on its site (the Tournaments tab's question): a record taken off the site
+ *  does not count (Phase E, the one rule in lib/sealed-record-public.ts). Fails quiet: 0. */
 export async function countArchives(orgId: string): Promise<number> {
-  const { count, error } = await supabaseAdmin
+  const { count, error } = await onClubSiteOnly(supabaseAdmin
     .from('tournament_archives')
     .select('id', { count: 'exact', head: true })
-    .eq('org_id', orgId);
+    .eq('org_id', orgId));
   if (error) {
     console.error('[org-sections] archives availability check failed', error);
     return 0;

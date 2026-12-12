@@ -20,7 +20,10 @@
  * Reuse setup (olive on white, A12) — in that band only, the band being the condition (K-08's named
  * exception, as Teams' Accept). NO OTHER CONTROLS ON A ROW (F35): the whole row opens THE EVENT'S RECORD,
  * where every status change asks first. Past tournaments (named as the public page it opens), the old header's door, sits in the
- * Sealed records band, shown when there is a sealed record to list. Every band is open (D7b).
+ * Sealed records band, shown when there is a sealed record to list. Every band is open (D7b). A sealed row carries one
+ * worded action for whoever can seal, on any plan (Phase E, the band being the condition as Reuse's): Take off your site,
+ * or, on a record the club took off, "Off your site" with Put back on your site. It is the only door once the tournament is
+ * deleted (the band reads by club). A taken-off row opens nothing: its public page answers "not found".
  *
  * One frame with bands on a phone (S.7); at a desk a table — Tournament · Dates · Teams — with the bands
  * as band rows. This is the list's ONE address (Retire the old tournament-only menu, step 1, 2026-11-20): the
@@ -39,9 +42,10 @@ import PlanLockLine, { tournamentPlusPanelHref } from '@/components/admin/tourna
 import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import { useSetupWizard } from '@/components/admin/tournament/SetupWizardOpener';
 import RecordFromList from '@/components/admin/tournament/RecordFromList';
-import { useTournamentLists } from '@/components/admin/tournament/useTournamentLists';
+import SealedRecordSiteQuestion from '@/components/admin/tournament/SealedRecordSiteQuestion';
+import { useTournamentLists, type SealedRecord } from '@/components/admin/tournament/useTournamentLists';
 import { AFTER_EVENT_LOCK_PLAN, LIST_WORDS } from '@/lib/after-event-words';
-import { RECORD_WORDS, STATUS_WORD } from '@/lib/tournament-status-words';
+import { RECORD_WORDS, SEALED_SITE_WORDS, STATUS_WORD } from '@/lib/tournament-status-words';
 import { isFinished, listBands, walkOrder, type ListBand, type ListEvent } from '@/lib/tournament-lists';
 import { formatEventDateRange, formatStoredDate } from '@/lib/timezone';
 import { holdsSlot } from '@/lib/tournament-slot';
@@ -64,12 +68,16 @@ export default function AdminTournamentsPage({
   const { openNew, openReuse } = useSetupWizard();
   const lists = useTournamentLists(currentOrg?.slug, currentOrg?.planId);
   const [openId, setOpenId] = useState<string | null>(null);
+  // The Sealed records band's question (Phase E): which record, and which way.
+  const [siteAsk, setSiteAsk] = useState<{ record: SealedRecord; to: 'off' | 'on' } | null>(null);
   const createOpened = useRef(false);
 
   const orgSlug = currentOrg?.slug ?? '';
   const canWrite = Boolean(userRole && hasCapability(userRole, userCapabilities, 'create_tournaments'));
   const canClone = Boolean(currentOrg && hasPlanFeature(currentOrg.planId, 'tournament_cloning'));
   const canSeal = Boolean(currentOrg && hasPlanFeature(currentOrg.planId, 'sealed_archives'));
+  // Taking a sealed record off the site and putting it back: the seal capability, no plan gate (Phase E).
+  const canSwitchRecord = Boolean(userRole && hasCapability(userRole, userCapabilities, 'seal_tournaments'));
   const limit = currentOrg?.tournamentLimit ?? 9999;
   const finiteSlots = limit < 9999;
   // One at a time (A23): only Draft and Active hold a slot — and with one list, the events holding them are all on this
@@ -130,16 +138,26 @@ export default function AdminTournamentsPage({
   // The Sealed records band: each sealed record a door to its public record, on ANY plan — a club that sealed
   // records on Tournament Plus and later moved plans still sees its own (/review 2026-10-06); then, on a plan
   // without sealing, one plain lock line (never a dashed box); with sealing and nothing sealed, one sentence.
+  // A taken-off row says that instead of its date (the plan's caption; one fact, never a dotted run).
+  const sealedCaption = (s: SealedRecord) => s.offSite ? SEALED_SITE_WORDS.offSite : RECORD_WORDS.sealed(formatStoredDate(s.sealedAt));
+  const siteAction = (s: SealedRecord) => canSwitchRecord ? (
+    <RowAction onClick={ev => { ev.stopPropagation(); setSiteAsk({ record: s, to: s.offSite ? 'on' : 'off' }); }}>
+      {s.offSite ? SEALED_SITE_WORDS.putBack : SEALED_SITE_WORDS.takeOff}
+    </RowAction>
+  ) : null;
   const sealedPhone = [
-    ...lists.sealed.map(s => (
+    ...lists.sealed.map(s => s.offSite ? (
+      <ClubRow key={s.archiveId} title={s.name} caption={sealedCaption(s)} beside={siteAction(s)} />
+    ) : (
       <ClubRow
         key={s.archiveId}
         as="link"
         external
         href={`/${orgSlug}/archives/${s.archiveId}`}
         title={s.name}
-        caption={RECORD_WORDS.sealed(formatStoredDate(s.sealedAt))}
+        caption={sealedCaption(s)}
         trail={<ExternalLink size={14} aria-hidden className={styles.out} />}
+        beside={siteAction(s)}
       />
     )),
     ...(hasLedger ? [
@@ -241,10 +259,13 @@ export default function AdminTournamentsPage({
                 {lists.sealed.map(s => (
                   <tr key={s.archiveId}>
                     <td>
-                      <a className={repKit.nameLink} href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer">{s.name}</a>
+                      {s.offSite ? s.name : (
+                        <a className={repKit.nameLink} href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer">{s.name}</a>
+                      )}
                     </td>
-                    <td className={repKit.dim} colSpan={3}>{RECORD_WORDS.sealed(formatStoredDate(s.sealedAt))}</td>
-                    <td className={repKit.go}><ExternalLink size={14} aria-hidden className={styles.out} /></td>
+                    <td className={repKit.dim} colSpan={2}>{sealedCaption(s)}</td>
+                    <td className={styles.actionCell}>{siteAction(s)}</td>
+                    <td className={repKit.go}>{!s.offSite && <ExternalLink size={14} aria-hidden className={styles.out} />}</td>
                   </tr>
                 ))}
                 {!canSeal ? (
@@ -259,6 +280,17 @@ export default function AdminTournamentsPage({
       )}
 
       <RecordFromList openId={openId} order={order} lists={lists} onOpen={setOpenId} onClose={() => setOpenId(null)} />
+      {siteAsk && (
+        <SealedRecordSiteQuestion
+          orgSlug={orgSlug}
+          archiveId={siteAsk.record.archiveId}
+          name={siteAsk.record.name}
+          to={siteAsk.to}
+          stillListed={lists.events.some(e => e.id === siteAsk.record.tournamentId && e.status === 'completed')}
+          onClose={() => setSiteAsk(null)}
+          onDone={lists.reload}
+        />
+      )}
     </div>
   );
 }

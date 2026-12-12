@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-12 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 209 divergence(s)** across dev/prod.
+**⚠️ 213 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 7 | 0 | — |
-| Columns | 91 | 0 | 0 |
+| Columns | 93 | 0 | 0 |
 | Indexes | 27 | 0 | 0 |
-| Constraints | 44 | 0 | — |
-| RLS / CHECK | 32 | 0 | 0 (RLS state) |
+| Constraints | 45 | 0 | — |
+| RLS / CHECK | 33 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (7)
@@ -26,7 +26,7 @@
 _none_
 
 ## Columns
-### Only in DEV (91)
+### Only in DEV (93)
 - `club_event_payment_marks.team_entry_id`
 - `club_event_payments.due_on`
 - `club_event_payments.rep_team_id`
@@ -118,6 +118,8 @@ _none_
 - `club_trophy_line_dismissals.org_id`
 - `club_trophy_line_dismissals.tournament_id`
 - `rep_program_years.team_name`
+- `tournament_archives.taken_off_by`
+- `tournament_archives.taken_off_site_at`
 
 ### Only in PROD (0)
 _none_
@@ -162,7 +164,7 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (44)
+### Only in DEV (45)
 - `club_event_payment_marks.club_event_payment_marks_team_entry_id_fkey`
 - `club_event_payments.club_event_payments_rep_team_id_fkey`
 - `club_event_payments.club_event_payments_team_budget_category_id_fkey`
@@ -207,6 +209,7 @@ _none_
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_org_id_fkey`
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_pkey`
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_tournament_id_fkey`
+- `tournament_archives.tournament_archives_taken_off_by_fkey`
 
 ### Only in PROD (0)
 _none_
@@ -215,7 +218,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (32)
+### CHECK only in DEV (33)
 - `club_event_payments.club_event_payments_team_billed_by_name_check`
 - `club_event_payments.club_event_payments_team_name_check`
 - `club_event_payments.club_event_payments_team_season_shape`
@@ -248,6 +251,7 @@ _none_
 - `club_people_settings.club_people_settings_due_soon_days_check`
 - `club_people_settings.club_people_settings_file_clock_check`
 - `rep_program_years.rep_program_years_team_name_len`
+- `tournament_archives.tournament_archives_taken_off_who_needs_when`
 
 ### CHECK only in PROD (0)
 _none_

@@ -213,7 +213,7 @@ export const LIST_WORDS = {
   sealedBand: 'Sealed records',
   /** The Completed band's row action — a named short form; everywhere else "Reuse this setup". */
   reuseRow: 'Reuse setup',
-  noneSealed: 'None yet. Seal a finished tournament from its record to keep a permanent public record of its results.',
+  noneSealed: 'None yet. Seal a finished tournament from its record to keep a permanent record of its results.',
   /** The record's position at its foot. */
   position: (i: number, n: number) => `${i} of ${n}`,
   positionIn: (i: number, n: number, band: string) => `${i} of ${n} in ${band}`,

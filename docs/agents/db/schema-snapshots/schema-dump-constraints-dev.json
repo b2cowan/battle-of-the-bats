@@ -16641,6 +16641,16 @@
   },
   {
     "table_name": "tournament_archives",
+    "constraint_name": "tournament_archives_taken_off_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "taken_off_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "tournament_archives",
     "constraint_name": "tournament_archives_tournament_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "tournament_id",
