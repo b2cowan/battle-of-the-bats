@@ -90,8 +90,31 @@ export const CHANGES_TO_SEND_WORDS = {
   undo: 'Undo',
   undoAria: (game: string) => `Undo the change to ${game}`,
   undone: (game: string) => `Undone. ${game} is back as families last heard.`,
-  foot: (n: number, teams: number) =>
-    `Reaches ${families(n)}, one email each. The ${possessive(pluralize(teams, 'team'))} coaches get a copy. Doesn’t count toward today’s ${CLUB_EMAIL_CAP}.`,
+  /**
+   * The foot (Scheduling simplicity pass 4d, /legal 2026-12-12): `n` is every household that gets EITHER part (games or
+   * practices), `familyTeams` the teams those families are on (this team · these teams), `coachTeams` only the teams whose
+   * coaches really get a copy — none, and the sentence is left out. "are notified", never "will" (the standing condition).
+   */
+  foot: (n: number, familyTeams: number, coachTeams: number) => [
+    n === 0
+      ? `No family registered on ${familyTeams === 1 ? 'this team' : 'these teams'} has an email we can use, so no family is notified.`
+      : n === 1
+      ? `1 family registered on ${familyTeams === 1 ? 'this team' : 'these teams'} is notified, one email.`
+      : `${families(n)} registered on ${familyTeams === 1 ? 'this team' : 'these teams'} are notified, one email each.`,
+    coachTeams === 1 ? 'The team’s coaches get a copy.' : coachTeams > 1 ? `The ${coachTeams} teams’ coaches get a copy.` : '',
+    `Doesn’t count toward today’s ${CLUB_EMAIL_CAP}.`,
+  ].filter(Boolean).join(' '),
+  /**
+   * 4d: a house league practice row, in the game rows' grammar ("team · day: what changed"): "Blues practice · Thu, Jan 7:
+   * cancelled", "Reds practices · Thursdays from Jan 14: 7:00 p.m. → 8:00 p.m.". `dates` says practice or practices.
+   */
+  practiceRow: (team: string, dates: number, when: string, what: string) => `${team} ${dates === 1 ? 'practice' : 'practices'} · ${when}: ${what}`,
+  /** "Blues families · 5 families" (a practice row's line under: one team hears it). */
+  practiceWho: (team: string, n: number) => `${team} families · ${families(n)}`,
+  /** In place of Undo (call 2, /marketing): the admin changes the practice back, and the row goes by itself. */
+  practiceBack: 'Change a practice back and its row goes.',
+  /** The games went, but the practice changes moved under the open window: their claim was refused, nothing about them went. */
+  practicesLeft: 'The practice changes changed while this window was open, so they weren’t sent. Any that still apply are waiting in Changes to send.',
   notYet: 'Not yet',
   send: (n: number) => `Send ${pluralize(n, 'change')}`,
   sending: 'Sending…',
@@ -178,6 +201,12 @@ export const SCHEDULE_EMAIL_WORDS = {
   dated: (game: string, when: string) => endSentence(`New date: ${game}${when ? `, ${when}` : ''}`),
   undated: (game: string) => `Date to come: ${game}. The club will tell you the new date.`,
   seeSchedule: 'See the full schedule →',
+  /** 4d (/marketing): a household whose games AND practices changed in one Send gets one email under this subject; one kind
+   *  keeps its own subject ("Blues’ games changed", "Blues’ practices changed"). */
+  bothSubject: (teams: readonly string[]) =>
+    teamsSubject(teams, t => `${possessive(t)} schedule changed`, list => `Schedule changed for ${list}`),
+  /** 4d (/legal, a must): whenever the email has practice lines — families have no page that shows practices. */
+  seeGamesSchedule: 'See the games schedule →',
 } as const;
 
 /** "Thu, Jun 24, 6:00 p.m. · Diamond 1": a game's when and where in one clause. A clock ends in its own period, so a

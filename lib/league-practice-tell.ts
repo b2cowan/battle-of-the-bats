@@ -24,8 +24,8 @@
 import { formatShortWeekdayDate, mondayOfDay, orgDayKey, utcToZonedInputs } from './timezone';
 import { joinWithAnd, pluralize, possessive, formatTime, formatTimeRange } from './utils';
 import { weekdayOf } from './permit-time';
-import { weekdaysWords } from './permit-words';
-import { SCHEDULE_PUBLISH_WORDS } from './league-schedule-words';
+import { weekdayPlural, weekdaysWords } from './permit-words';
+import { CHANGES_TO_SEND_WORDS, SCHEDULE_PUBLISH_WORDS } from './league-schedule-words';
 import { leagueRows, type LeagueChange, type LeagueRow, type PracticeFace } from './club-schedule-league-plan';
 import { fieldPartName, maskOf, maskProp, maskSuffix, WHOLE, type FieldSections } from './field-parts';
 import {
@@ -218,6 +218,76 @@ export function teamChange(teamId: string, told: readonly ToldPractice[], now: r
 }
 
 const fullPlace = (p: LeaguePlace) => (p.facility ? `${p.venue} · ${p.facility}` : p.venue);
+const shortPlace = (p: LeaguePlace) => p.facility ?? p.venue;
+
+/**
+ * A practice team as the window saw it: the told time, and the rows it showed. The press refuses `changed` when either
+ * moved underneath, so a second practice changed on a team already waiting is never sent unseen (the games' rule: a change
+ * that landed while the window was open refuses the press). The claim snapshots the very read this key was taken from.
+ */
+export interface PracticeSaw { teamId: string; saw: string; rows: readonly string[] }
+export const sawKey = (list: readonly PracticeSaw[]) => list.map(t => `${t.teamId}@${Date.parse(t.saw)}#${JSON.stringify(t.rows)}`).sort().join(',');
+
+/**
+ * 4d · A TEAM'S CHANGE AS CHANGES TO SEND ROWS (the admin's window only; the game rows' grammar, "team · day: what
+ * changed"). ⚖ WHAT COUNTS IS HOUSE LEAGUE'S OWN RULE (call 9): day, start, end, place with the side of a field, cancel,
+ * put back, added, removed; upcoming only; never notes — it is `teamChange` over the told snapshot, the same comparison the
+ * family's email is written from. (The coach's §6b rule, lib/coach-event-real-change.ts, ignores the side of a field; the
+ * two are kept apart on purpose, plan §6c.) A practice put back after families heard it was off reads "added": the
+ * snapshot holds no cancelled practice, so it cannot be told from a new one, and the email already says "Added:".
+ */
+export function practiceTrayRows(team: string, c: TeamChange, placeOf: (f: PracticeFace) => LeaguePlace): string[] {
+  const W = CHANGES_TO_SEND_WORDS;
+  const whenOf = (days: readonly string[], r: Pick<LeagueRow, 'days' | 'throughEnd' | 'was'>) =>
+    (days.length === 1 ? formatShortWeekdayDate(days[0]) : rowWhen(r));
+  const rows: { first: string; line: string }[] = [];
+  for (const r of c.rows) {
+    const when = whenOf(r.days, r);
+    let what: string;
+    if (r.kind === 'cancelled' || !r.now) {
+      what = W.state.cancelled;
+    } else {
+      const was = r.was, now = r.now;
+      const parts: string[] = [];
+      if (r.days.length === 1 && now.day !== was.day) parts.push(`now ${formatShortWeekdayDate(now.day)}, ${formatTime(now.startClock)}`);
+      else if (now.day !== was.day) parts.push(`${weekdayPlural(was.weekday)} → ${weekdayPlural(now.weekday)}`);
+      const a = placeOf(was), b = placeOf(now);
+      const samePlace = was.venueId === now.venueId && was.facilityId === now.facilityId && maskOf(was.sectionMask) === maskOf(now.sectionMask);
+      if (!samePlace) parts.push(was.venueId === now.venueId ? `${shortPlace(a)} → ${shortPlace(b)}` : `${fullPlace(a)} → ${fullPlace(b)}`);
+      // A new date already says its start; otherwise the clock: the start alone when the length stayed, else the range.
+      const dayMoved = r.days.length === 1 && now.day !== was.day;
+      const startMoved = now.startClock !== was.startClock, endMoved = now.endClock !== was.endClock;
+      const sameLength = clockMinutes(now.endClock) - clockMinutes(now.startClock) === clockMinutes(was.endClock) - clockMinutes(was.startClock);
+      if (!dayMoved && (startMoved || endMoved)) {
+        parts.push(startMoved && sameLength
+          ? `${formatTime(was.startClock)} → ${formatTime(now.startClock)}`
+          : `${formatTimeRange(was.startClock, was.endClock)} → ${formatTimeRange(now.startClock, now.endClock)}`);
+      }
+      what = parts.length ? parts.join(', ') : 'changed';
+    }
+    rows.push({ first: r.days[0], line: W.practiceRow(team, r.days.length, when, what) });
+  }
+  for (const g of c.added) {
+    rows.push({ first: g.days[0], line: W.practiceRow(team, g.days.length, whenOf(g.days, { days: g.days, throughEnd: false, was: g.face }), W.state.added) });
+  }
+  return rows.sort((x, y) => x.first.localeCompare(y.first)).map(r => r.line);
+}
+
+/** "18:30" → minutes ('' or a bad clock → NaN, so two unknown lengths never read as equal). */
+const clockMinutes = (clock: string) => {
+  const [h, m] = clock.split(':').map(Number);
+  return clock ? h * 60 + m : NaN;
+};
+
+/**
+ * 4d · DOES A TEAM'S PRACTICE CHANGE WAIT IN CHANGES TO SEND (call 1)? Its families were told before (`changed`, never
+ * `untold` — a first email stays the reminder's, call 4), its division's teams are published, and at least one family on it
+ * can be emailed (a row with nobody to tell is not shown, the drawing's tab E). One definition, for the read, the count
+ * and the press.
+ */
+export function practiceChangeWaits(p: { state: TeamTellState; published: boolean; emailable: number }): boolean {
+  return p.state === 'changed' && p.published && p.emailable > 0;
+}
 
 /** A change's lines for the family: the 11b Now / Was lines, then each added practice ([marketing]). */
 export function changeLines(c: TeamChange, placeOf: (f: PracticeFace) => LeaguePlace): string[] {
@@ -266,7 +336,7 @@ export function practiceSummary(now: readonly ToldPractice[], nowMs: number, pla
 // ── The family's email (frame c4; copy section C) ─────────────────────────────────────────────────────────────
 
 /** One child's part: first (every date) or a change (Now / Was, from its first changed date). */
-export interface TellPart { child: string; team: string; kind: 'first' | 'change'; lines: string[]; firstDay: string | null }
+export interface TellPart { child: string; team: string; kind: 'first' | 'change'; lines: string[]; firstDay: string | null; teamId?: string }
 
 /** "{A}'s practice times" · "Practice times for {A} and {B}" · "Practice times for {A}, {B}, and {C}" (the copy's own list). */
 export function firstSubject(teams: readonly string[]): string {
@@ -319,7 +389,6 @@ export const PRACTICE_TELL_WORDS = {
   rowFamilies: (n: number) => families(n),
   /** A team told about a change that leaves it no upcoming practice (every one was cancelled): a row never goes blank. */
   rowNoTimes: 'No upcoming practices',
-  changedTag: 'Changed',
   totalLabel: 'Total',
   totalWords: (twoTeams: number) => (twoTeams > 0
     ? `One email per family. ${families(twoTeams)} ${twoTeams === 1 ? 'has' : 'have'} a child on more than one team, so ${twoTeams === 1 ? 'it counts' : 'they count'} once.`
@@ -363,7 +432,8 @@ export const PRACTICE_TELL_WORDS = {
   review: 'Review the list',
   everyoneTitle: 'Everyone has been told',
   everyone: (name: string, n: number, date: string, time: string) => `${name} sent the practice times to ${families(n)} on ${date} at ${time}.`,
-  everyoneFoot: 'The reminder on the schedule is gone. If you hand practices out again, this step reopens for the teams whose practices change.',
+  /** 4d (/legal 2026-12-12): a told team's later change waits in Changes to send; this step is a team's first email only. */
+  everyoneFoot: 'The reminder on the schedule is gone. A later change to these teams’ practices waits in Changes to send.',
   noPractices: (teams: readonly string[], m: number) =>
     `${joinWithAnd(teams)} ${teams.length === 1 ? 'has' : 'have'} no practices handed out, so their ${m === 1 ? '1 family isn’t' : `${m} families aren’t`} included. Hand them out, then tell those families.`,
   handOutFor: 'Hand out for them',
@@ -372,16 +442,12 @@ export const PRACTICE_TELL_WORDS = {
   againTold: (a: number) => `${teamsPossessive(a)} families were already told their practice times. Handing out again replaces ${a === 1 ? 'that team’s' : 'those teams’'} upcoming practices.`,
   againChange: (change: number, same: number) =>
     [change ? `${teamsPossessive(change)} practices change.` : '', same ? `${teamsPossessive(same)} don’t.` : ''].filter(Boolean).join(' '),
-  againNext: 'You’ll choose whether to tell those families next.',
-  againNobody: 'Nobody is emailed until you press Send.',
+  /** 4d (/legal 2026-12-12): a told team's changes wait in Changes to send (the change window and its "will get" retired). */
+  againNext: 'Their families aren’t notified yet. The changes wait in Changes to send, along with any game changes.',
+  againNobody: 'Nobody is emailed until you send the changes.',
   keep: 'Keep what’s there',
   again: 'Hand out again',
-  changeTitle: 'Tell the families about the changes',
-  changeStatement: (changed: number, told: number, fresh: number, freshFamilies: number) => [
-    `${teamsPossessive(changed)} practices changed.`,
-    `${families(told)} who ${told === 1 ? 'was' : 'were'} told will get the change.`,
-    fresh ? `${fresh === 1 ? '1 team hasn’t' : `${fresh} teams haven’t`} been told yet, so their ${families(freshFamilies)} get their practice times for the first time.` : '',
-  ].filter(Boolean).join(' '),
+  /** A team's FIRST practice email only (4d, call 4): a told team never returns here. */
   reminder: (n: number) => `${teamsPossessive(n)} families haven’t been sent their practice times`,
   tellThem: 'Tell the families',
   // C · the email
@@ -435,7 +501,8 @@ export function coachToldLine(p: { state: TeamTellState; toldAt: string | null; 
 export const COACH_TOLD_WORDS = {
   told: (atIso: string) => `Families were told these practice times on ${formatShortWeekdayDate(orgDayKey(atIso))}.`,
   untold: 'Families haven’t been told these practice times yet. A club admin or league admin sends them.',
-  changed: (atIso: string) => `Families were told different times on ${formatShortWeekdayDate(orgDayKey(atIso))}. They haven’t been sent these times yet.`,
+  /** 4d (/legal 2026-12-12: "yet" states a fact, not a promise). */
+  changed: (atIso: string) => `Families were told different times on ${formatShortWeekdayDate(orgDayKey(atIso))}. The change hasn’t been sent to them yet.`,
   changedEmptied: (atIso: string) => `Families were told practice times on ${formatShortWeekdayDate(orgDayKey(atIso))}. Those practices have since been taken away, and families haven’t been told.`,
   never: 'No practices yet. Nobody has handed any out.',
 } as const;

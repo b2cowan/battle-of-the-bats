@@ -24,7 +24,7 @@ describe('the coach\'s line under the Schedule heading (copy section E, frame b2
   it('told, untold and changed read the copy\'s words, the day in the club\'s zone', () => {
     assert.equal(coachToldWords({ kind: 'told', at: AT }), 'Families were told these practice times on Tue, Jun 16.');
     assert.equal(coachToldWords({ kind: 'untold' }), 'Families haven’t been told these practice times yet. A club admin or league admin sends them.');
-    assert.equal(coachToldWords({ kind: 'changed', at: AT }), 'Families were told different times on Tue, Jun 16. They haven’t been sent these times yet.');
+    assert.equal(coachToldWords({ kind: 'changed', at: AT }), 'Families were told different times on Tue, Jun 16. The change hasn’t been sent to them yet.');
     assert.equal(COACH_TOLD_WORDS.never, 'No practices yet. Nobody has handed any out.');
   });
   it('a line only says what is true of what the coach can see', () => {

@@ -16,7 +16,6 @@ import { GAME_WINDOW_WORDS as GW, MOVE_WORDS as MW, SCHEDULE_REFUSAL_TITLE, slot
 import { bracketGameLabel } from '../../lib/playoff-bracket.ts';
 import { CLUB_TIME_WORDS as W } from '../../lib/club-time-coach-words.ts';
 import { PRACTICE_WINDOW_WORDS as PW } from '../../lib/league-practice-time.ts';
-import { snapshotOf, teamChange, tellStateOf, type ToldPractice } from '../../lib/league-practice-tell.ts';
 
 const TOURNAMENT_PAGE = 'app/[orgSlug]/admin/tournaments/schedule/page.tsx';
 const HL_PAGE = 'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx';
@@ -117,7 +116,7 @@ describe('4b · who is told, coach side (the Cancel question\'s shape and varian
   it('no sentence says will, delivered, sent or everyone (/legal 2026-12-04)', () => {
     const all = [
       W.handBackFoot({ reached: 12, count: 3, told: 3, askMoney: false }), W.handBackFoot({ reached: 12, count: 3, told: 3, askMoney: true }),
-      W.takeBackLead({ reached: 12, told: 3 }), W.editFoot({ reached: 12, series: true, real: true, tell: true }), PW.familiesHear,
+      W.takeBackLead({ reached: 12, told: 3 }), W.editFoot({ reached: 12, series: true, real: true, tell: true }), PW.hear.act,
       W.cancelBody(12, '15U AAA', false), W.ownCancelBody(12), W.ownCancelBody(12, false), W.putBackBody(12, 'practice', false),
       W.tellTick(12),
     ].join(' ');
@@ -163,24 +162,12 @@ describe('4c · a house league practice comes back', () => {
     assert.match(win, /\{canRun && !live && !fromClub && \(/);
     assert.equal(PW.putBack, 'Put it back');
   });
-  it('both questions say when families hear, in the body under the scope list (the older modal has no foot)', () => {
+  // ⚖ Changed 2026-12-12 (4d): the sentence is who is told, by the team's state (`practiceHearWords`); the put-back test moved
+  // to scheduling-stage4d.test.ts, where the change now waits (Changes to send, not the reminder).
+  it('both questions say who is told, in the body under the scope list (the older modal has no foot)', () => {
     const page = readCode(HL_PAGE);
-    assert.equal(PW.familiesHear, 'Families hear when you tell them their practice times.');
-    assert.ok(page.indexOf('{PRACTICE_WINDOW_WORDS.familiesHear}') > page.indexOf("(['one', 'remaining', 'all'] as const).map(s =>"));
+    assert.ok(page.indexOf('<p style={{ ...lead, marginBottom: \'1.25rem\' }}>{hearWords}</p>') > page.indexOf("(['one', 'remaining', 'all'] as const).map(s =>"));
     assert.match(page, /onConfirm=\{showCancelModal === 'putBack' \? handlePutPracticeBack : handleCancelPractice\}/);
-  });
-  it('the reminder picks a put-back up by itself: no second path', () => {
-    // Wednesdays 6:00–7:00 p.m. Eastern at one diamond; told on Jun 10, then Jun 23 was cancelled.
-    const at = (day: string): ToldPractice => ({ s: `${day}T22:00:00.000Z`, e: `${day}T23:00:00.000Z`, v: 'v1', f: 'f1', l: null });
-    const NOW = Date.parse('2027-06-10T12:00:00Z');
-    const told = snapshotOf([at('2027-06-16'), at('2027-06-23')], NOW);
-    assert.equal(tellStateOf([at('2027-06-16')], { snapshot: told }, NOW), 'changed', 'the cancel is a change to tell');
-    // Put back after the families were told: the practices match what they know again — nothing waits.
-    assert.equal(tellStateOf([at('2027-06-16'), at('2027-06-23')], { snapshot: told }, NOW), 'told');
-    // Cancelled BEFORE the tell, then put back: it is new to them, and the email names it as added.
-    const toldWithout = snapshotOf([at('2027-06-16')], NOW);
-    assert.equal(tellStateOf([at('2027-06-16'), at('2027-06-23')], { snapshot: toldWithout }, NOW), 'changed');
-    assert.equal(teamChange('t', toldWithout, [at('2027-06-16'), at('2027-06-23')], NOW).added.length, 1);
-    assert.doesNotMatch(back, /tellFamilies|sendPracticeTimes|notify/i);
+    assert.doesNotMatch(back, /tellFamilies|sendPracticeTimes|notify/i, 'a put-back tells nobody at the press');
   });
 });

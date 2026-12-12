@@ -16,9 +16,10 @@ import { readHouseholds, type Household } from './club-schedule-league-mail';
 import { copyCoachesOnFirstTell } from './league-practice-coach-copy';
 import { maskOf, WHOLE } from './field-parts';
 import {
-  changeLines, dateLines, placeOfTold, practiceSummary, practiceTimesEmailWords, snapshotOf, teamChange, tellStateOf,
-  type CurrentPractice, type TeamTellState, type TellPart, type ToldPractice,
+  changeLines, dateLines, placeOfTold, practiceChangeWaits, practiceSummary, practiceTimesEmailWords, practiceTrayRows, sawKey, snapshotOf,
+  teamChange, tellStateOf, type CurrentPractice, type PracticeSaw, type TeamChange, type TeamTellState, type TellPart, type ToldPractice,
 } from './league-practice-tell';
+import { practiceHearOf, type PracticeHear } from './league-practice-time';
 import type { EmailWords } from './club-schedule-words';
 import type { LeagueSeason } from './types';
 
@@ -195,9 +196,6 @@ export interface TellRead {
   /** Households that will be sent (usable address, a child on a team to tell). */
   households: number;
   twoTeams: number;
-  /** Of them: households with a child on a CHANGED team; households only on never-told teams. */
-  toldHouseholds: number;
-  freshHouseholds: number;
   leftOut: LeftOutFamily[];
   /** Teams with families and no practices (frame c1b: "Hand out for them"), and their households. */
   noPractices: { teams: string[]; families: number };
@@ -218,7 +216,7 @@ async function publishedDivisions(seasonId: string): Promise<Set<string>> {
 /** A division whose teams aren't published: nothing to tell yet, and nobody named. */
 const unpublishedRead = (season: LeagueSeason, division: { id: string; name: string }): TellRead => ({
   division, finished: isFinishedLeagueSeason(season), teamsPublished: false, teams: [], tell: [], rows: [], households: 0, twoTeams: 0,
-  toldHouseholds: 0, freshHouseholds: 0, leftOut: [], noPractices: { teams: [], families: 0 }, last: null, open: null, sample: null,
+  leftOut: [], noPractices: { teams: [], families: 0 }, last: null, open: null, sample: null,
 });
 
 export async function readTell(org: TellMailOrg, season: LeagueSeason, division: { id: string; name: string }): Promise<TellRead> {
@@ -235,10 +233,11 @@ export async function readTell(org: TellMailOrg, season: LeagueSeason, division:
     const tl = told.get(t.id) ?? null;
     return { id: t.id, name: t.name, state: tellStateOf(now.get(t.id) ?? [], tl, nowMs), toldAt: tl?.at ?? null };
   });
-  const tell: TellSaw[] = rows.filter(r => (r.state === 'untold' || r.state === 'changed') && registered.has(r.id))
-    .map(r => ({ teamId: r.id, saw: r.toldAt, kind: r.state === 'changed' ? 'change' : 'first' }));
+  // ⚖ A TEAM'S FIRST EMAIL ONLY (4d, call 4, ruled 2026-12-12): a told team's change waits in Changes to send
+  // (`readPracticeChanges`), so this step never lists one — and a told team never returns here.
+  const tell: TellSaw[] = rows.filter(r => r.state === 'untold' && registered.has(r.id))
+    .map(r => ({ teamId: r.id, saw: r.toldAt, kind: 'first' as const }));
   const tellSet = new Set(tell.map(t => t.teamId));
-  const changed = new Set(tell.filter(t => t.kind === 'change').map(t => t.teamId));
   const going = sendableHouseholds(all, season.id, tellSet);
 
   // Who won't get it: on the teams being told — or, once every team is told, on the told teams (so a family with no
@@ -248,11 +247,10 @@ export async function readTell(org: TellMailOrg, season: LeagueSeason, division:
   const [leftOut, lastAndOpen, sample] = await Promise.all([
     readLeftOut(season.id, leftOutNames),
     readLast(org.id, season.id, division.id, names, reachable),
-    going.length ? sampleOf(org, season, going, names, now, told, changed, nowMs) : Promise.resolve(null),
+    going.length ? sampleOf(org, season, going, names, now, nowMs) : Promise.resolve(null),
   ]);
   const without = rows.filter(r => r.state === 'none' && registered.has(r.id));
   const withoutIds = new Set(without.map(r => r.id));
-  const toldHouseholds = going.filter(h => h.children.some(c => changed.has(c.teamId))).length;
   const placeOf = tell.length ? await placeReader(org.id) : null;
   const tellRows: TellRow[] = tell.map(t => ({
     teamId: t.teamId, name: names.get(t.teamId) ?? '', kind: t.kind,
@@ -268,9 +266,6 @@ export async function readTell(org: TellMailOrg, season: LeagueSeason, division:
     rows: tellRows,
     households: going.length,
     twoTeams: going.filter(h => new Set(h.children.map(c => c.teamId)).size > 1).length,
-    toldHouseholds,
-    // The rest: a household has a child on a changed team, or it hasn't.
-    freshHouseholds: going.length - toldHouseholds,
     leftOut,
     noPractices: { teams: without.map(r => r.name), families: reachable.filter(h => h.children.some(c => withoutIds.has(c.teamId))).length },
     ...lastAndOpen,
@@ -343,11 +338,11 @@ function partsFor(children: readonly { teamId: string; first: string }[], names:
     if (!f) continue;
     if (f.kind === 'first') {
       const lines = dateLines(f.snapshot, nowMs, placeOf);
-      if (lines.length) parts.push({ child: c.first, team: names.get(c.teamId) ?? '', kind: 'first', lines, firstDay: null });
+      if (lines.length) parts.push({ child: c.first, team: names.get(c.teamId) ?? '', kind: 'first', lines, firstDay: null, teamId: c.teamId });
     } else {
       const change = teamChange(c.teamId, f.toldBefore ?? [], f.snapshot, nowMs);
       const lines = changeLines(change, placeOf);
-      if (lines.length) parts.push({ child: c.first, team: names.get(c.teamId) ?? '', kind: 'change', lines, firstDay: change.firstDay });
+      if (lines.length) parts.push({ child: c.first, team: names.get(c.teamId) ?? '', kind: 'change', lines, firstDay: change.firstDay, teamId: c.teamId });
     }
   }
   return parts;
@@ -361,18 +356,15 @@ function wordsFor(org: TellMailOrg, season: LeagueSeason, guardianFirst: string 
 
 /** "See an example": the household with the most children among those that will be sent, as the press would email it. */
 async function sampleOf(org: TellMailOrg, season: LeagueSeason, going: readonly Household[], names: ReadonlyMap<string, string>,
-  now: ReadonlyMap<string, readonly ToldPractice[]>, told: ReadonlyMap<string, ToldRow>, changed: ReadonlySet<string>, nowMs: number) {
-  // The fullest shape: the household on the most teams (a told team's change beside a new team's first email), then the
-  // most children, then by name — the 9d-2b "See their email" pick.
+  now: ReadonlyMap<string, readonly ToldPractice[]>, nowMs: number) {
+  // The fullest shape: the household on the most teams, then the most children, then by name — the 9d-2b "See their email" pick.
   const teamsOf = (x: Household) => new Set(x.children.map(c => c.teamId)).size;
   const h = [...going].sort((a, b) => teamsOf(b) - teamsOf(a) || b.children.length - a.children.length || a.children[0].name.localeCompare(b.children[0].name))[0];
   const placeOf = await placeReader(org.id);
   const facts = new Map<string, TellFact>();
   for (const c of h.children) {
     const snapshot = [...(now.get(c.teamId) ?? [])];
-    facts.set(c.teamId, changed.has(c.teamId)
-      ? { kind: 'change', snapshot, toldBefore: told.get(c.teamId)?.snapshot ?? [] }
-      : { kind: 'first', snapshot, toldBefore: null });
+    facts.set(c.teamId, { kind: 'first', snapshot, toldBefore: null });
   }
   const parts = partsFor(h.children.map(c => ({ teamId: c.teamId, first: firstNameOf(c.name) })), names, facts, placeOf, nowMs);
   if (!parts.length) return null;
@@ -466,15 +458,8 @@ async function refreshCounts(noticeId: string, write = true): Promise<PracticeSe
  */
 export async function sendPracticeNotice(p: { org: TellMailOrg; season: LeagueSeason; noticeId: string }): Promise<PracticeSendOutcome> {
   try {
-    const unsent = await fetchAll<{ id: string; status: string }>((a, b) => supabaseAdmin.from('league_practice_emails')
-      .select('id, status').eq('notice_id', p.noticeId).eq('org_id', p.org.id).in('status', UNSENT).order('id').range(a, b));
-    if (!unsent.length) return refreshCounts(p.noticeId);
-    // ⚖ Counted BEFORE the first email, so a send that dies partway still reads "stopped" with its "Send again". Only when
-    // something is free to send: a call that finds every row held by another send writes nothing.
-    if (unsent.some(r => r.status !== 'sending')) await refreshCounts(p.noticeId);
-    const { data: claimed, error } = await supabaseAdmin.rpc('league_practice_emails_claim', { p_org: p.org.id, p_ids: unsent.map(r => r.id) });
-    if (error) throw new Error(`Couldn't claim the emails: ${error.message}`);
-    const ids = ((claimed ?? []) as unknown[]).map(v => (typeof v === 'string' ? v : (v as Record<string, string>).league_practice_emails_claim));
+    const ids = await claimPracticeEmails(p.org.id, p.noticeId);
+    if (ids === null) return refreshCounts(p.noticeId);
     if (!ids.length) return refreshCounts(p.noticeId, false);
     try {
       await sendClaimed(p, ids);
@@ -489,29 +474,49 @@ export async function sendPracticeNotice(p: { org: TellMailOrg; season: LeagueSe
   }
 }
 
-async function sendClaimed(p: { org: TellMailOrg; season: LeagueSeason; noticeId: string }, ids: readonly string[]): Promise<void> {
-  const [rows, tells, placeOf, face] = await Promise.all([
+/**
+ * Claim a practices_sent notice's unsent rows (pending, failed, or left `sending` by a send that died). Null = none to send.
+ * ⚖ Counted BEFORE the first email, so a send that dies partway still reads "stopped" with its "Send again". Only when
+ * something is free to send: a call that finds every row held by another send writes nothing. Throws on a failed claim.
+ */
+export async function claimPracticeEmails(orgId: string, noticeId: string): Promise<string[] | null> {
+  const unsent = await fetchAll<{ id: string; status: string }>((a, b) => supabaseAdmin.from('league_practice_emails')
+    .select('id, status').eq('notice_id', noticeId).eq('org_id', orgId).in('status', UNSENT).order('id').range(a, b));
+  if (!unsent.length) return null;
+  if (unsent.some(r => r.status !== 'sending')) await refreshCounts(noticeId);
+  const { data: claimed, error } = await supabaseAdmin.rpc('league_practice_emails_claim', { p_org: orgId, p_ids: unsent.map(r => r.id) });
+  if (error) throw new Error(`Couldn't claim the emails: ${error.message}`);
+  return ((claimed ?? []) as unknown[]).map(v => (typeof v === 'string' ? v : (v as Record<string, string>).league_practice_emails_claim));
+}
+
+/** One claimed household's practice email, ready to send: its address, children and parts (empty = nothing to say). */
+export interface PracticeMailRow { id: string; email: string; registrationIds: string[]; guardianFirst: string | null; parts: TellPart[] }
+
+/**
+ * The claimed rows' emails, from what the send told each team (`league_practice_tells`: a resend says the same thing), and
+ * each team's change lines for its coaches' copy (4d, call 6: team lines only, never a child). Rows with nothing to say or
+ * no usable address come back in `nothingToSay` for the caller to mark skipped.
+ */
+export async function preparePracticeEmails(org: TellMailOrg, season: LeagueSeason, noticeId: string, ids: readonly string[]): Promise<{
+  rows: PracticeMailRow[]; nothingToSay: string[]; names: Map<string, string>; teamLines: Map<string, string[]>;
+}> {
+  const [rows, tells, placeOf] = await Promise.all([
     fetchAllIn<{ id: string; guardian_email: string; registration_ids: string[]; team_ids: string[] }>([...ids], (c, a, b) =>
       supabaseAdmin.from('league_practice_emails').select('id, guardian_email, registration_ids, team_ids').in('id', c).order('id').range(a, b)),
     fetchAll<{ team_id: string; kind: 'first' | 'change'; snapshot: ToldPractice[]; told_before: ToldPractice[] | null }>((a, b) =>
-      supabaseAdmin.from('league_practice_tells').select('team_id, kind, snapshot, told_before').eq('notice_id', p.noticeId).order('team_id').range(a, b)),
-    placeReader(p.org.id),
-    systemMailFace(p.org),
+      supabaseAdmin.from('league_practice_tells').select('team_id, kind, snapshot, told_before').eq('notice_id', noticeId).order('team_id').range(a, b)),
+    placeReader(org.id),
   ]);
   const facts = new Map(tells.map(t => [t.team_id, { kind: t.kind, snapshot: t.snapshot ?? [], toldBefore: t.told_before } satisfies TellFact]));
   const [regRows, teamRows] = await Promise.all([
     fetchAllIn<RegRow>([...new Set(rows.flatMap(r => r.registration_ids))], (c, a, b) => supabaseAdmin.from('league_registrations')
-      .select('id, player_first_name, player_last_name, guardian_first_name, team_id, status').in('id', c).eq('season_id', p.season.id).order('id').range(a, b)),
+      .select('id, player_first_name, player_last_name, guardian_first_name, team_id, status').in('id', c).eq('season_id', season.id).order('id').range(a, b)),
     fetchAllIn<{ id: string; name: string }>([...facts.keys()], (c, a, b) => supabaseAdmin.from('league_teams').select('id, name').in('id', c).order('id').range(a, b)),
   ]);
   const regs = new Map(regRows.map(r => [r.id, r]));
   const names = new Map(teamRows.map(t => [t.id, t.name]));
   const nowMs = Date.now();
-
-  const messages: FamilyServiceMessage[] = [];
-  const messageRows: string[] = [];
-  // Signed-in family accounts Stage 3 (9d-3's "both parents, counted once" lands here): each message's household.
-  const households: { firstEmail: string; registrationIds: string[] }[] = [];
+  const out: PracticeMailRow[] = [];
   const nothingToSay: string[] = [];
   for (const row of rows) {
     // Each child still on the team the row is about (a child who moved since is told by the moved email, 9c·12).
@@ -521,17 +526,47 @@ async function sendClaimed(p: { org: TellMailOrg; season: LeagueSeason; noticeId
       .map(r => ({ teamId: r.team_id!, first: r.player_first_name.trim() || fullName(r.player_first_name, r.player_last_name) }));
     const parts = partsFor(children, names, facts, placeOf, nowMs);
     if (!parts.length || !isSendableGuardianEmail(row.guardian_email)) { nothingToSay.push(row.id); continue; }
-    const first = regs.get(row.registration_ids[0])?.guardian_first_name ?? null;
-    const w = wordsFor(p.org, p.season, first, parts);
-    messages.push({
-      to: row.guardian_email, subject: w.subject,
-      html: leaguePracticesChangedHtml({ greeting: w.greeting, intro: w.paragraphs[0] ?? null, parts: w.lists, outro: w.outro, foot: w.foot ?? null, reason: seasonEmailReason(p.season.name), face }),
-    });
-    messageRows.push(row.id);
-    households.push({ firstEmail: row.guardian_email, registrationIds: row.registration_ids });
+    out.push({ id: row.id, email: row.guardian_email, registrationIds: row.registration_ids, guardianFirst: regs.get(row.registration_ids[0])?.guardian_first_name ?? null, parts });
   }
-  if (nothingToSay.length) await recordOutcome(nothingToSay, 'skipped');
-  if (!messages.length) return;
+  const teamLines = new Map<string, string[]>();
+  for (const [teamId, f] of facts) {
+    if (f.kind !== 'change') continue;
+    const lines = changeLines(teamChange(teamId, f.toldBefore ?? [], f.snapshot, nowMs), placeOf);
+    if (lines.length) teamLines.set(teamId, lines);
+  }
+  return { rows: out, nothingToSay, names, teamLines };
+}
+
+/** A practice-only household's message, in today's words (`practiceTimesEmailWords`). */
+export function practiceMessage(org: TellMailOrg, season: LeagueSeason, row: PracticeMailRow, face: Awaited<ReturnType<typeof systemMailFace>>): FamilyServiceMessage {
+  const w = wordsFor(org, season, row.guardianFirst, row.parts);
+  return {
+    to: row.email, subject: w.subject,
+    html: leaguePracticesChangedHtml({ greeting: w.greeting, intro: w.paragraphs[0] ?? null, parts: w.lists, outro: w.outro, foot: w.foot ?? null, reason: seasonEmailReason(season.name), face }),
+  };
+}
+
+/**
+ * A batch of claimed practice rows came back: sent (dev's skipped counts as reached, so a walk sees the told state follow —
+ * `league_practice_emails_sent` moves each team's told snapshot forward) or failed (offered as "Send again").
+ */
+export async function recordPracticeOutcome(orgId: string, ids: readonly string[], status: 'sent' | 'skipped' | 'failed'): Promise<void> {
+  if (!ids.length) return;
+  // In production a transport's "skipped" is a failure, never a quiet outcome (the 9d-3 rule).
+  if (status === 'sent' || (status === 'skipped' && quietTransport())) await markSent(orgId, ids);
+  else await recordOutcome(ids, 'failed');
+}
+
+/** Rows with nothing to say, and the notice's recount (recordOutcome touches only `sending`). */
+export const skipPracticeRows = (ids: readonly string[]) => recordOutcome(ids, 'skipped');
+export const recountPracticeNotice = (noticeId: string) => refreshCounts(noticeId);
+
+async function sendClaimed(p: { org: TellMailOrg; season: LeagueSeason; noticeId: string }, ids: readonly string[]): Promise<void> {
+  const [prep, face] = await Promise.all([preparePracticeEmails(p.org, p.season, p.noticeId, ids), systemMailFace(p.org)]);
+  if (prep.nothingToSay.length) await recordOutcome(prep.nothingToSay, 'skipped');
+  if (!prep.rows.length) return;
+  const messages = prep.rows.map(r => practiceMessage(p.org, p.season, r, face));
+  const messageRows = prep.rows.map(r => r.id);
   const answered = new Set<string>();
   const results = await sendFamilyServiceBatch({
     orgId: p.org.id,
@@ -539,21 +574,18 @@ async function sendClaimed(p: { org: TellMailOrg; season: LeagueSeason; noticeId
     onBatch: async (indexes, result) => {
       const batch = indexes.map(i => messageRows[i]);
       batch.forEach(id => answered.add(id));
-      if (result.status === 'sent' || (result.status === 'skipped' && quietTransport())) {
-        if (result.status === 'skipped') console.info('[league-practice-tell] dev: would have emailed', indexes.map(i => messages[i].to).join(', '));
-        await markSent(p.org.id, batch);
-      } else {
-        await recordOutcome(batch, 'failed');
-      }
+      if (result.status === 'skipped' && quietTransport()) console.info('[league-practice-tell] dev: would have emailed', indexes.map(i => messages[i].to).join(', '));
+      await recordPracticeOutcome(p.org.id, batch, result.status === 'sent' ? 'sent' : result.status === 'skipped' ? 'skipped' : 'failed');
     },
   });
   // Anything the batches never answered for is a failure, once (recordOutcome only touches rows still `sending`).
   const unanswered = messageRows.filter(id => !answered.has(id));
   if (unanswered.length) await recordOutcome(unanswered, 'failed');
-  // The second parents' copies, after the households are marked (they never change "told", a count or a row's status).
+  // Signed-in family accounts Stage 3: the second parents' copies, after the households are marked (they never change
+  // "told", a count or a row's status).
   await sendSecondParentServiceCopies({
     kind: 'house_league_practice_times', orgId: p.org.id, fromName: face?.sendOpts.fromName ?? null, replyTo: face?.sendOpts.replyTo ?? null, results,
-    households: households.map((h, i) => ({ ...h, message: messages[i] })),
+    households: prep.rows.map((r, i) => ({ firstEmail: r.email, registrationIds: r.registrationIds, message: messages[i] })),
   });
 }
 
@@ -587,23 +619,126 @@ export async function resendPracticeNotice(p: { org: TellMailOrg; season: League
 
 // ── The reminder (frame c3) ──────────────────────────────────────────────────────────────────────────────────
 
-/** Each division's teams whose families haven't been told what is there now (never told, or changed), with families. */
-export async function readTellReminders(orgId: string, seasonId: string): Promise<Record<string, number>> {
+/**
+ * THE SEASON'S PRACTICE STATE, ONE READ (4d): for the schedule page of whoever runs the season.
+ *   · `divisions` — the reminder (frame c3): each division's teams never sent their FIRST practice email (call 4: a told
+ *     team never returns to it). A division whose teams aren't published owes nobody a practice time yet.
+ *   · `waiting` — the practice ROWS waiting in each division's Changes to send (`practiceChangeWaits`), counted as the
+ *     window's Send counts them so the door and the button never disagree; read for a draft game schedule too (call 7).
+ *   · `hear` — each team's who-is-notified state for the Cancel / Put it back question and the edit form's line
+ *     (`practiceHearOf`).
+ */
+export interface PracticeSeasonRead { divisions: Record<string, number>; waiting: Record<string, number>; hear: Record<string, PracticeHear> }
+
+export async function readPracticeSeason(orgId: string, seasonId: string): Promise<PracticeSeasonRead> {
   const { data, error } = await supabaseAdmin.from('league_teams').select('id, division_id').eq('season_id', seasonId);
   if (error) throw error;
   const teams = (data ?? []) as { id: string; division_id: string }[];
   const ids = teams.map(t => t.id);
-  const [now, told] = await Promise.all([readPracticesNow(orgId, ids), readTold(ids)]);
+  if (!ids.length) return { divisions: {}, waiting: {}, hear: {} };
+  const [now, told, registered, published, all] = await Promise.all([
+    readPracticesNow(orgId, ids), readTold(ids), registeredTeams(seasonId, ids), publishedDivisions(seasonId), readHouseholds(ids),
+  ]);
   const nowMs = Date.now();
-  const waiting = teams.filter(t => {
+  const emailable = emailableByTeam(all, seasonId);
+  const out: PracticeSeasonRead = { divisions: {}, waiting: {}, hear: {} };
+  let placeOf: Awaited<ReturnType<typeof placeReader>> | null = null;
+  for (const t of teams) {
     const state = tellStateOf(now.get(t.id) ?? [], told.get(t.id) ?? null, nowMs);
-    return state === 'untold' || state === 'changed';
-  });
-  // The usual state is "everyone told": no registrations read at all.
-  if (!waiting.length) return {};
-  // A division whose teams aren't published owes nobody a practice time yet (its placements are a draft).
-  const [registered, published] = await Promise.all([registeredTeams(seasonId, waiting.map(t => t.id)), publishedDivisions(seasonId)]);
-  const out: Record<string, number> = {};
-  for (const t of waiting) if (registered.has(t.id) && published.has(t.division_id)) out[t.division_id] = (out[t.division_id] ?? 0) + 1;
+    const pub = published.has(t.division_id);
+    const emailableHere = emailable.get(t.id) ?? 0;
+    out.hear[t.id] = practiceHearOf({ published: pub, registered: registered.has(t.id), told: told.has(t.id), emailable: emailableHere > 0 });
+    if (state === 'untold' && registered.has(t.id) && pub) out.divisions[t.division_id] = (out.divisions[t.division_id] ?? 0) + 1;
+    if (!practiceChangeWaits({ state, published: pub, emailable: emailableHere })) continue;
+    placeOf ??= await placeReader(orgId);
+    const rows = practiceTrayRows('', teamChange(t.id, told.get(t.id)!.snapshot, now.get(t.id) ?? [], nowMs), placeOf).length;
+    if (rows) out.waiting[t.division_id] = (out.waiting[t.division_id] ?? 0) + rows;
+  }
   return out;
+}
+
+/** How many households each team has that can be emailed (`readHouseholds` already leaves out an unpublished division's). */
+function emailableByTeam(all: readonly Household[], seasonId: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const h of all) {
+    if (h.seasonId !== seasonId || !isSendableGuardianEmail(h.email)) continue;
+    for (const t of new Set(h.children.map(c => c.teamId))) out.set(t, (out.get(t) ?? 0) + 1);
+  }
+  return out;
+}
+
+// ── 4d · Practice changes in Changes to send ─────────────────────────────────────────────────────────────────
+
+/** One team whose practice change waits: the told time the window saw, its rows, its families and what is there now. */
+export interface PracticeWaiting {
+  teamId: string; name: string; saw: string; rows: string[]; families: number;
+  /** Each child's part as the email will say it (the sample and the household note read these). */
+  change: TeamChange; now: CurrentPractice[];
+  /** The family email's lines for this team (`changeLines`): the sample reads them, as the send will. */
+  lines: string[];
+}
+
+export interface PracticeChangesRead {
+  teams: PracticeWaiting[];
+  /** The households of those teams that can be emailed, children filtered to them (the foot's union, the sample). */
+  households: Household[];
+}
+
+/**
+ * A division's practice changes waiting in Changes to send (4d, call 1): `practiceChangeWaits` over the told snapshot
+ * against the practices now — never a second definition of what changed. Rows are the admin's words
+ * (`practiceTrayRows`); a practice's notes are never read.
+ */
+export async function readPracticeChanges(orgId: string, seasonId: string, divisionId: string): Promise<PracticeChangesRead> {
+  const [published, teams] = await Promise.all([publishedDivisions(seasonId), divisionTeams(seasonId, divisionId)]);
+  if (!published.has(divisionId)) return { teams: [], households: [] };
+  const ids = teams.map(t => t.id);
+  const [now, told, all] = await Promise.all([readPracticesNow(orgId, ids), readTold(ids), readHouseholds(ids)]);
+  const nowMs = Date.now();
+  const emailable = emailableByTeam(all, seasonId);
+  const waiting: { team: TeamRow; told: ToldRow; families: number }[] = [];
+  for (const t of teams) {
+    const tl = told.get(t.id);
+    const families = emailable.get(t.id) ?? 0;
+    if (tl && practiceChangeWaits({ state: tellStateOf(now.get(t.id) ?? [], tl, nowMs), published: true, emailable: families })) waiting.push({ team: t, told: tl, families });
+  }
+  if (!waiting.length) return { teams: [], households: [] };
+  const placeOf = await placeReader(orgId);
+  const out: PracticeWaiting[] = waiting.map(w => {
+    const list = now.get(w.team.id) ?? [];
+    const change = teamChange(w.team.id, w.told.snapshot, list, nowMs);
+    return {
+      teamId: w.team.id, name: w.team.name, saw: w.told.at, rows: practiceTrayRows(w.team.name, change, placeOf), families: w.families,
+      change, now: list, lines: changeLines(change, placeOf),
+    };
+  }).filter(w => w.rows.length > 0);
+  return { teams: out, households: sendableHouseholds(all, seasonId, new Set(out.map(w => w.teamId))) };
+}
+
+export type PracticeClaim =
+  | { refusal: null; noticeId: string; teamIds: string[] }
+  | { refusal: 'finished' | 'changed' | 'already' | 'sending' | 'nothing' };
+
+/**
+ * 4d · CLAIM THE WAITING PRACTICE CHANGES (call 3): the existing practice press (`league_practices_tell`, mig 415) for the
+ * division's waiting teams, as `change` — refused `changed` unless the waiting teams and their told times are exactly what
+ * the window saw. Writes the practices_sent notice and one row per household; nothing is emailed here (the caller sends
+ * the rows, with the games, `sendChangesAndPractices`).
+ */
+export async function claimPracticeChanges(p: { org: TellMailOrg; season: LeagueSeason; divisionId: string; actorId: string; saw: readonly PracticeSaw[] }): Promise<PracticeClaim> {
+  if (isFinishedLeagueSeason(p.season)) return { refusal: 'finished' };
+  const read = await readPracticeChanges(p.org.id, p.season.id, p.divisionId);
+  if (!read.teams.length) return { refusal: p.saw.length ? 'already' : 'nothing' };
+  if (sawKey(read.teams) !== sawKey(p.saw)) return { refusal: 'changed' };
+  const nowMs = Date.now();
+  const { data, error } = await supabaseAdmin.rpc('league_practices_tell', {
+    p_org: p.org.id, p_season: p.season.id, p_division: p.divisionId, p_actor: p.actorId,
+    p_teams: read.teams.map(t => ({ teamId: t.teamId, saw: t.saw, kind: 'change', snapshot: snapshotOf(t.now, nowMs) })),
+    p_households: householdRows(read.households),
+  });
+  if (error) throw error;
+  const row = (Array.isArray(data) ? data[0] : data) as { refusal: string | null; notice: string | null } | null;
+  if (!row) throw new Error('The practice-changes claim returned nothing');
+  if (row.refusal) return { refusal: row.refusal === 'nobody' ? 'changed' : row.refusal as Exclude<PracticeClaim['refusal'], null> };
+  return { refusal: null, noticeId: row.notice!, teamIds: read.teams.map(t => t.teamId) };
 }

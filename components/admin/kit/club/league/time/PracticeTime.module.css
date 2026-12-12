@@ -72,7 +72,6 @@ dl dd.figNone { color: var(--text-tertiary); font-weight: 600; }
 .teamRow { display: grid; grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: baseline; padding: 0.55rem 0.75rem; border-top: 1px solid var(--home-line); }
 .teamRow:first-child { border-top: 0; }
 .teamRow b { font-weight: 650; color: var(--text-primary); overflow-wrap: anywhere; }
-.rowTag { margin-left: 0.4rem; font-size: var(--type-support); font-weight: 600; color: var(--text-tertiary); }
 .teamWhen { font-size: var(--type-body); color: var(--text-secondary); }
 .teamWhen small { display: block; font-size: var(--type-support); color: var(--text-tertiary); overflow-wrap: anywhere; }
 .teamCount { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--text-primary); text-align: right; white-space: nowrap; }

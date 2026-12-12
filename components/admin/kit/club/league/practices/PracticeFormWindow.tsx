@@ -50,7 +50,7 @@ export interface PracticeSaved { count: number; warning: string | null }
  * `addBookingDefaults`; the pencil's form starts from the practice.
  * ⚖ The league's line under Venue and its one rule are the game window's (`useLeagueLine`); a refusal is said once.
  */
-export default function PracticeFormWindow({ team = null, teams, divisionName, divisionId, venues, sport, api, orgQuery, checkPath, orgSlug, seasonStart, seasonEnd, practiceMinutes, editing = null, onSeePermit, onSaved, onUnchanged, onChanged, onClose }: {
+export default function PracticeFormWindow({ team = null, teams, divisionName, divisionId, venues, sport, api, orgQuery, checkPath, orgSlug, seasonStart, seasonEnd, practiceMinutes, editing = null, hearLine, onSeePermit, onSaved, onUnchanged, onChanged, onClose }: {
   /** The practice's team on an edit; null on Add, which asks (`teams`). */
   team?: LeagueTeam | null;
   /** Add's choice of team: the division's (9d-2a step 3 — Add › A practice). */
@@ -70,6 +70,8 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
   /** The division's practice length from Practice time; undefined where none is saved. */
   practiceMinutes?: number;
   editing?: PracticeEdit | null;
+  /** 4d: on an edit, who is told (`practiceHearWords(…, 'edit', …)`), under Notes. */
+  hearLine?: string;
   /** "See the permit" on the line's club-time answer, as the game window's (owner, walk §640 call 1). */
   onSeePermit: (permitId: string) => void;
   onSaved: (saved: PracticeSaved) => Promise<unknown> | void;
@@ -269,6 +271,8 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
         <span className={ck.label}>{W.notes}</span>
         <textarea className={ck.textarea} value={draft.notes} onChange={e => set('notes', e.target.value)} rows={2} />
       </label>
+      {/* 4d: who is told, one quiet line under Notes on an edit (a notes-only save leaves nothing waiting). */}
+      {editing && hearLine && <p className={ck.hint}>{hearLine}</p>}
     </>
   );
 

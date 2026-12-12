@@ -16,8 +16,9 @@ import p from './PracticeTime.module.css';
  * TELL THE FAMILIES THEIR PRACTICE TIMES (House League Stage 9d-3 Parts 2–3; frames c1, c1b, c2, c3; words
  * HOUSE_LEAGUE_STAGE9D3_COPY.md sections A–B, accepted 2026-11-01). The step after Practice time's hand-out (it opens as
  * the hand-out lands), and the door of the schedule's amber reminder. Nothing goes until Send is pressed; "Not yet" leaves
- * the reminder. A second hand-out reopens it as a CHANGE for exactly the told teams whose practices now differ (9d3·6),
- * with the teams never told getting their first email in the same send.
+ * the reminder. ⚖ A TEAM'S FIRST EMAIL ONLY (Scheduling simplicity pass 4d, call 4, ruled 2026-12-12): a told team's later
+ * change waits in Changes to send with the games, so the change mode ("Tell the families about the changes") is retired,
+ * and a told team never returns here.
  *
  * ⚖ The numbers pressed are the server's (the step's read): the press carries what it showed — each team and the told
  * time it read, and how many families — and the server refuses `changed` when either moved (frame c3's "This changed while
@@ -110,10 +111,9 @@ export default function PracticeTellWindow({ orgSlug, seasonId, seasonName, divi
   }
 
   const busy = phase.kind === 'sending';
-  const changeMode = !!read?.tell.some(t => t.kind === 'change');
   const told = !!read && read.tell.length === 0 && !!read.last;
   const missed: LeftOutFamily[] = read ? [...read.leftOut, ...(read.open?.missedFamilies ?? [])] : [];
-  const title = isPhone ? W.titlePhone : changeMode ? W.changeTitle : W.title;
+  const title = isPhone ? W.titlePhone : W.title;
 
   // ── The levels: an example email; who won't get it ───────────────────────────────────────────────────────
   if (level === 'email' && read?.sample) {
@@ -191,21 +191,17 @@ export default function PracticeTellWindow({ orgSlug, seasonId, seasonName, divi
   } else if (read.tell.length === 0) {
     body = <p className={ck.hint}>{W.refusals.nothing}</p>;
   } else {
-    const changed = read.tell.filter(t => t.kind === 'change').length;
-    const fresh = read.tell.length - changed;
     const someTeams = read.noPractices.teams.length > 0;
     body = (
       <>
         <p className={p.statement}>
-          {changeMode
-            ? W.changeStatement(changed, read.toldHouseholds, fresh, read.freshHouseholds)
-            : read.households > 0 ? W.lead(read.households, read.rows.filter(r => r.families > 0).length) : W.leadNobody}
+          {read.households > 0 ? W.lead(read.households, read.rows.filter(r => r.families > 0).length) : W.leadNobody}
         </p>
         {/* Who gets what: a row per team being told, then what the send adds up to. */}
         <ul className={p.teams}>
           {read.rows.map(r => (
             <li key={r.teamId} className={p.teamRow}>
-              <b>{r.name}{changeMode && r.kind === 'change' && <span className={p.rowTag}>{W.changedTag}</span>}</b>
+              <b>{r.name}</b>
               <span className={p.teamWhen}>{r.when || W.rowNoTimes}{r.where && <small>{r.where}</small>}</span>
               <span className={p.teamCount}>{W.rowFamilies(r.families)}</span>
             </li>

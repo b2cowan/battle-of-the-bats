@@ -65,7 +65,7 @@ describe('Practice time: the drawing\'s numbers', () => {
     assert.equal(W.everyTeam(plan.perTeam), 'Every team gets 1 practice a week.');
     assert.equal(W.open(plan.openAWeek), '2 slots stay open.');
     assert.equal(W.handOut, 'Hand out practices');
-    assert.equal(W.foot, 'Next you choose whether to tell the families.');
+    assert.equal(W.foot, 'Nobody is emailed until you send it.');
   });
 
   it('each week: ten practices, every team once, each inside its slot, on the hour', () => {

@@ -37,6 +37,7 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-09 [The Collected Tile](https://claude.ai/artifact/PNWXRi6tHCoNZQLRCEts6T) — kept 2026-12-09 (owner, on Claude's recommendation): the decision mockup of the unbuilt `COACH_DUES_ADJUSTMENTS_LOWER_THE_BILL_PLAN.md` and its PM brief.
 - 2026-09-16 [Development Lifecycle, End to End](https://claude.ai/artifact/2uCZMkt8sG3FvyU3Xm3pKn) — kept 2026-12-12 (owner, on Claude's recommendation): the holistic walk; its "1 · Define" re-walk under ledger §187 has no pass recorded. Free to delete once §187's re-walk is recorded passed.
 - 2026-09-16 [Coach Row-List Recipe](https://claude.ai/artifact/S78c93Zrp4U91mZTpyMsXk) — kept 2026-12-12 (owner, on Claude's recommendation): COACH_ROW_LIST_RECIPE_PLAN.md is still open (session B2 part built) and records "ruled as drawn (Q1–Q6)" without writing Q1–Q6 out; writing them into the plan would free it.
+- 2026-09-21 [Coach Lineups Deep Dive — Review Hub](https://claude.ai/artifact/DkLKncrdzh5eyZbPhsE33b) — kept 2026-12-12 (owner, taking the recommendation): `COACH_LINEUPS_DEEP_DIVE_PLAN.md` still names it the live hub, and its owner walk (parts H and I) lives only on the hub’s QA tab, with no ledger section. Offer again once that walk is recorded.
 
 ## Queue
 
@@ -130,11 +131,9 @@ Kit, Team Progress. All built (and walked where they had a walk); each has a sav
 Development Lifecycle, End to End and Coach Row-List Recipe moved to Kept.)
 (2026-12-12, refilled: 20 oldest remaining, 2026-09-18 to 2026-09-23, from a walk of the account listing.)
 
-- 2026-09-20 [Dugout Poster Review](https://claude.ai/artifact/HEpyKsW8SNhi5WZ14S8Vif)
-- 2026-09-21 [Coach Lineups Deep Dive — Review Hub](https://claude.ai/artifact/DkLKncrdzh5eyZbPhsE33b)
-- 2026-09-21 [A Scrimmage Is a Flag](https://claude.ai/artifact/FPcaNdZd7tY9MgBzm48B4x)
-- 2026-09-21 [Add Event Form Review](https://claude.ai/artifact/VzYmNKQ2DTqXRFaPiWKgKx)
-- 2026-09-21 [Arrival & Places](https://claude.ai/artifact/GHsg5ucCcPnr9USu3E5std)
+(2026-12-12, Scheduling stage 4d build: four deleted on the owner’s yes — Dugout Poster Review, A Scrimmage Is a Flag, Add Event
+Form Review, Arrival & Places. Their plans and the ledger carry the rulings in words; saved copies are in `docs/projects/active/`
+(the scrimmage hub in `docs/projects/archive/`). The Lineups review hub moved to Kept.)
 - 2026-09-21 [Tinted Panel Retirement](https://claude.ai/artifact/Rj3qtLWpPXDQGUTPnmzBxF)
 - 2026-09-21 [Opponent Picker](https://claude.ai/artifact/7BJir7hhGj6C39eVrXGXcn)
 - 2026-09-21 [Budget Line Filter](https://claude.ai/artifact/W8NJxoY3CyisAmjirZQD39)

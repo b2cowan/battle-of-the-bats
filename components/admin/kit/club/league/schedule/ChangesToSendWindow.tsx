@@ -6,6 +6,9 @@
  * and one press that sends them all: one email per family. A game played since is listed and never emailed.
  * The server works out what to tell families from the rows the window saw (`changeIds`): a change landing or undone while
  * it is open is refused ("changed"), never half-sent. The button reads "Sending…" and can't be pressed twice.
+ * 4d (Scheduling simplicity pass, ruled 2026-12-12): a told house league team's practice change waits here too, after the
+ * games, in their grammar, with no Undo ("Change a practice back and its row goes."); Send counts every row and one email
+ * goes to each family (`sendChangesAndPractices`).
  */
 import { useCallback, useEffect, useState } from 'react';
 import KitDialog, { DialogCancel } from '../../KitDialog';
@@ -22,15 +25,23 @@ import { PutBackQuestion, rainoutAction } from './RainoutParts';
 import t from './ChangesToSend.module.css';
 
 interface HeldRow { gameId: string; news: NetChange | null; played: boolean; homeTeamId: string; awayTeamId: string; families: number }
+/** 4d: a team whose practice change waits — its rows (the server's words), its families, and the told time the window saw. */
+interface PracticeTeam { teamId: string; name: string; saw: string; rows: string[]; families: number }
 interface Tray {
   games: HeldRow[];
   changeIds: string[];
+  practices?: PracticeTeam[];
+  /** Every household that gets either part, the teams they are on, and the teams whose coaches really get a copy (/legal). */
   families: number;
-  teams: number;
+  familyTeams: number;
+  coachTeams: number;
   household: { family: string; parts: { child: string; teamId: string }[] } | null;
   /** 9e-2: the held rainouts on this division that Put all back would still restore (the banner at the top). */
   rainouts?: WaitingRainout[];
 }
+
+/** Nothing left to send: no game and no practice change (the window then closes rather than show itself empty). */
+const trayEmpty = (tray: Tray) => tray.games.length === 0 && !(tray.practices ?? []).some(t => t.rows.length > 0);
 
 const dayOf = (iso: string) => formatInOrgZone(iso, { weekday: 'short', month: 'short', day: 'numeric' });
 const clockOf = (iso: string) => formatTime(utcToZonedInputs(iso).time);
@@ -105,9 +116,10 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     setBusy(true); setSending(true); setError(null);
     const r = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ divisionId: division.id, changeIds: tray.changeIds }),
+      // 4d: the practice teams as the window saw them (the press refuses when one moved underneath).
+      body: JSON.stringify({ divisionId: division.id, changeIds: tray.changeIds, practices: (tray.practices ?? []).map(t => ({ teamId: t.teamId, saw: t.saw, rows: t.rows })) }),
     }).catch(() => null);
-    const data = (r ? await r.json().catch(() => null) : null) as { families?: number; reached?: number; failed?: number; silent?: boolean; news?: number; error?: string } | null;
+    const data = (r ? await r.json().catch(() => null) : null) as { families?: number; reached?: number; failed?: number; silent?: boolean; news?: number; practicesLeft?: boolean; error?: string } | null;
     if (!r?.ok || !data) {
       setError(!r || (r.status >= 500 && !data) ? W.unsure : data?.error ?? W.failed);
       // Refused because the tray moved on (someone else sent or undid): read it again, and the page's count with it, so the
@@ -119,7 +131,9 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     setBusy(false); setSending(false);
     const n = data.families ?? 0, failed = data.failed ?? 0;
     // "Reached 64 of 66 families · 2 didn't send." — the season's Email families history offers the rest again.
-    onSent(!data.news || data.silent ? W.netNothing : failed > 0 ? reachedLine(data.reached ?? 0, n, failed) : W.sent(n), failed > 0);
+    const said = !data.news || data.silent ? W.netNothing : failed > 0 ? reachedLine(data.reached ?? 0, n, failed) : W.sent(n);
+    // The games went and the practices moved under the window: said, and kept on screen until read.
+    onSent(data.practicesLeft ? `${said} ${W.practicesLeft}` : said, failed > 0 || !!data.practicesLeft);
   }
 
   async function undo(gameId: string) {
@@ -136,7 +150,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     // Busy until the tray is read again, so Send and Undo are never live against rows already undone.
     const got = await fetchTray();
     // The last Undo leaves nothing to send: close rather than show an empty window.
-    if ('tray' in got && got.tray.games.length === 0) { onUndone(undone); onClose(); return; }
+    if ('tray' in got && trayEmpty(got.tray)) { onUndone(undone); onClose(); return; }
     setSaid(undone);
     onUndone();
     show(got);
@@ -156,7 +170,7 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
     }
     const done = RW.backDone(rain.games);
     const got = await fetchTray();
-    if ('tray' in got && got.tray.games.length === 0) { onUndone(done); onClose(); return; }
+    if ('tray' in got && trayEmpty(got.tray)) { onUndone(done); onClose(); return; }
     setSaid(done);
     onUndone();
     show(got);
@@ -164,18 +178,21 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
   }
 
   const rows = tray?.games ?? [];
+  const practices = tray?.practices ?? [];
+  /** The count and Send count every row: each game, and each practice row (4d). */
+  const count = rows.length + practices.reduce((n, t) => n + t.rows.length, 0);
   const household = tray?.household;
   return (
     <>
     <KitDialog kind="form" size="medium" {...lv.dialog} eyebrow={division.name} title={W.title} onClose={onClose} busy={busy}
       status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
-      footerStart={rows.length > 0 && tray ? <span>{sending ? W.sending : W.foot(tray.families, tray.teams)}</span> : undefined}
+      footerStart={count > 0 && tray ? <span>{sending ? W.sending : W.foot(tray.families, tray.familyTeams, tray.coachTeams)}</span> : undefined}
       footer={(
         <>
           <DialogCancel>{W.notYet}</DialogCancel>
-          {rows.length > 0 && (
+          {count > 0 && (
             <button type="button" className="btn btn-lime" disabled={busy || !tray} onClick={() => void send()}>
-              {sending ? W.sending : W.send(rows.length)}
+              {sending ? W.sending : W.send(count)}
             </button>
           )}
         </>
@@ -190,8 +207,10 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
       {lv.level === 'email' ? (
         <SampleMail state={email} failedText={W.sampleFailed} />
       ) : (<>
-      {tray && rows.length === 0 && <p className={ck.hint}>{W.empty}</p>}
-      {rows.length > 0 && (
+      {tray && count === 0 && <p className={ck.hint}>{W.empty}</p>}
+      {/* One list (/design): the game rows, then the 4d practice rows in their grammar with no Undo (call 2), so the hairline
+          between rows runs on across the seam; one line under it says how a practice row is taken back. */}
+      {count > 0 && (
         <ul className={t.rows}>
           {rows.map(row => {
             const title = titleOf(row.gameId);
@@ -213,8 +232,17 @@ export default function ChangesToSendWindow({ division, api, orgQuery, titleOf, 
               </li>
             );
           })}
+          {practices.flatMap(team => team.rows.map((line, i) => (
+            <li key={`${team.teamId}:${i}`} className={t.row}>
+              <div className={t.text}>
+                <b>{line}</b>
+                <span className={t.sub}>{W.practiceWho(team.name, team.families)}</span>
+              </div>
+            </li>
+          )))}
         </ul>
       )}
+      {practices.length > 0 && <p className={`${ck.hint} ${t.backLine}`}>{W.practiceBack}</p>}
       {household && !busy && (
         <>
           <p className={ck.hint}>{W.oneHousehold(household.family, household.parts.map(p => ({ child: p.child, team: teamName(p.teamId) })))}</p>

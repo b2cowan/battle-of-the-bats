@@ -707,8 +707,8 @@ export const PRACTICE_TIME_WORDS = {
   tooShort: (n: number) => (n === 1 ? '1 part is shorter than a practice, so it stays open.' : `${n} parts are shorter than a practice, so they stay open.`),
   /** [marketing] a division with no teams to hand practices to. */
   noTeams: (division: string) => `${division} has no teams yet.`,
-  /** 9d-3 (copy section A): step 1's foot — the Tell step follows the hand-out. One sentence, desk and phone alike. */
-  foot: 'Next you choose whether to tell the families.',
+  /** 9d-3 (copy section A): step 1's foot. 4d reworded it (plan §6c neighbour): a told team's change waits in Changes to send, a never-told team's in Tell the families, and neither goes until the admin sends it. */
+  foot: 'Nobody is emailed until you send it.',
   /** No count on the lime: the line above says what each team gets, and a total beside it read as a second answer. */
   handOut: 'Hand out practices',
   handOutPhone: 'Hand out',
@@ -768,11 +768,23 @@ export const PRACTICE_WINDOW_WORDS = {
   edit: 'Edit this practice',
   cancel: 'Cancel this practice',
   /** Scheduling simplicity pass 4c (owner 2026-12-10, rulings 1, 7 and 8): a cancelled practice comes back with Cancel's
-   *  three scopes, and both questions say when families hear — nobody is told at the press; the "Tell the families their
-   *  practice times" reminder picks the change up. The sentence is the owner's ruled wording (/legal 2026-12-10 recommended
-   *  a longer one, recorded as an owner call). */
+   *  three scopes. */
   putBack: 'Put it back',
-  familiesHear: 'Families hear when you tell them their practice times.',
+  /**
+   * WHO IS TOLD, SAID AT THE ACT (4d, ruled 2026-12-12; Words tab; /legal 2026-12-12): the Cancel and Put back questions
+   * (`act`) and the edit form's line under Notes (`edit`). Nobody is told at the press; a told team's change waits in Changes
+   * to send. `hear` is the team's state from the practice read (`PracticeHear`); `null` = not read yet, and then only the
+   * first sentence is said (/legal: an unread page can't know the team was told).
+   */
+  hear: {
+    nobodyYet: 'Nobody is notified yet.',
+    act: 'Nobody is notified yet. It waits in Changes to send, along with any game changes.',
+    edit: 'Nobody is notified yet. A new day, time or place waits in Changes to send, along with any game changes.',
+    neverTold: (team: string) => `No practice change is sent for ${team}. Its families haven’t been sent their practice times yet.`,
+    teamsFirst: (division: string) => `${possessive(division)} teams aren’t published yet, so no family is notified.`,
+    noFamily: (team: string) => `No family is registered on ${team} yet, so no family is notified.`,
+    noEmail: (team: string) => `No family on ${team} has an email we can use, so no family is notified.`,
+  },
   /** Said after a put-back that saved with a clash to warn of (/marketing: a result, not a fragment). */
   putBackSaid: (n: number) => (n === 1 ? 'Back on the schedule.' : `${n} practices back on the schedule.`),
   /** The older house league question (not the kit's window; drift recorded, plan §5 stage 4). /marketing 2026-12-10. */
@@ -823,6 +835,35 @@ export const PRACTICE_WINDOW_WORDS = {
     badSeries: 'Pick a first date, a last date, a start time and an end time.',
   },
 } as const;
+
+/**
+ * A team's state for who is told about a practice change (4d): `waits` (told before, published, a family we can email —
+ * the change waits in Changes to send), else the first reason nothing is sent, in this order: the division's teams aren't
+ * published, no family is registered, its families never had their first practice email, none has an email we can use.
+ * Decided on the server (`readPracticeSeason`); the same order as `practiceHearOf` below.
+ */
+export type PracticeHear = 'waits' | 'teamsFirst' | 'noFamily' | 'neverTold' | 'noEmail';
+
+/** The order above, from the facts (pure: the read and the tests decide it the same way). */
+export function practiceHearOf(p: { published: boolean; registered: boolean; told: boolean; emailable: boolean }): PracticeHear {
+  if (!p.published) return 'teamsFirst';
+  if (!p.registered) return 'noFamily';
+  if (!p.told) return 'neverTold';
+  return p.emailable ? 'waits' : 'noEmail';
+}
+
+/** The sentence for a question (`act`) or the edit form (`edit`); an unread state says only that nobody is notified yet. */
+export function practiceHearWords(hear: PracticeHear | null | undefined, where: 'act' | 'edit', team: string, division: string): string {
+  const H = PRACTICE_WINDOW_WORDS.hear;
+  switch (hear) {
+    case 'waits': return where === 'edit' ? H.edit : H.act;
+    case 'teamsFirst': return H.teamsFirst(division);
+    case 'noFamily': return H.noFamily(team);
+    case 'neverTold': return H.neverTold(team);
+    case 'noEmail': return H.noEmail(team);
+    default: return H.nobodyYet;
+  }
+}
 
 /** [marketing] The house-league coach's team page (11b·C): the team's practices from today on — since 9d-2b Part 5 one
  *  Schedule list with the games (g3: "Practice · 6:00 – 7:00 p.m."). */

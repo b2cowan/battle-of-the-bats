@@ -1,6 +1,6 @@
 import { formatTime } from './utils';
 import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
-import { familyClose } from './club-schedule-league-words';
+import { familyClose, familyPartOpening } from './club-schedule-league-words';
 import type { EmailWords } from './club-schedule-words';
 import { placeDiffers, type GameSnapshot, type NetChange } from './league-game-changes';
 import { SCHEDULE_EMAIL_WORDS as W, whenAndPlace } from './league-schedule-words';
@@ -107,6 +107,45 @@ export function scheduleEmailWords(p: {
       items: x.lines,
     })),
     link: { label: W.seeSchedule, path: p.schedulePath },
+    outro: familyClose(teams),
+    foot: p.zoneSentence,
+  };
+}
+
+/**
+ * 4d · ONE EMAIL FOR GAMES AND PRACTICES (call 3, ruled 2026-12-12): a household whose games AND practices changed in one
+ * Changes to send press. Each child's games part, then that child's practices part, in today's words; "Schedule changed
+ * for …" (/marketing: only when both kinds are in it); the link reads "See the games schedule →" (/legal, a must: families
+ * have no page that shows practices). A household with one kind keeps today's email (`scheduleEmailWords`,
+ * `practiceTimesEmailWords`), so this is only ever called with both. A practice part's lines come from `changeLines`, which
+ * carries no notes (/legal build condition).
+ */
+export function combinedScheduleEmailWords(p: {
+  club: string;
+  guardianFirst: string | null;
+  games: readonly SchedulePart[];
+  /** A change part always has a first changed date (a part with no lines is never made). */
+  practices: readonly { child: string; team: string; lines: string[]; firstDay: string }[];
+  zoneSentence: string;
+  schedulePath: string;
+  note?: readonly string[];
+}): EmailWords {
+  const key = (x: { child: string; team: string }) => `${x.child}|${x.team}`;
+  const order = [...new Set([...p.games.map(key), ...p.practices.map(key)])];
+  const lists: EmailWords['lists'] = [];
+  for (const k of order) {
+    for (const g of p.games.filter(x => key(x) === k)) lists.push({ title: W.changedPart(p.club, g.child, g.team), items: g.lines });
+    for (const x of p.practices.filter(y => key(y) === k)) {
+      lists.push({ title: familyPartOpening(p.club, x.child, x.team, x.firstDay), items: x.lines });
+    }
+  }
+  const teams = [...p.games.map(x => x.team), ...p.practices.map(x => x.team)];
+  return {
+    subject: W.bothSubject(teams),
+    greeting: p.guardianFirst?.trim() ? `Hi ${p.guardianFirst.trim()},` : 'Hi,',
+    paragraphs: [...(p.note ?? [])],
+    lists,
+    link: { label: W.seeGamesSchedule, path: p.schedulePath },
     outro: familyClose(teams),
     foot: p.zoneSentence,
   };

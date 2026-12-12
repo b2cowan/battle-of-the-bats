@@ -20,6 +20,11 @@
 .undo:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 .undo:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
 
+/* 4d: the line in place of Undo under the rows, set apart from the household note below it (/design). `p.` outranks the
+   kit hint's own margin whatever the stylesheet order (the ClubKit `p.tableNote` pattern); no rule above it, which under
+   the one list would read as one more row divider. */
+p.backLine { margin: 0.35rem 0 0.75rem; }
+
 .count {
   display: inline-flex; align-items: center; justify-content: center; min-width: 1.35rem; margin-left: 0.4rem;
   padding: 0.05rem 0.4rem; border-radius: 999px;

@@ -9,7 +9,7 @@ import {
 } from '../../lib/league-practice-tell.ts';
 import { CLUB_EMAIL_CAP } from '../../lib/families-words.ts';
 import type { PracticeTimeSlot } from '../../lib/league-practice-time.ts';
-import { readCode } from './_source-code.ts';
+import { functionBody, readCode } from './_source-code.ts';
 
 /**
  * HOUSE LEAGUE STAGE 9d-3 — TELLING FAMILIES THEIR PRACTICE TIMES (rulings 9d3·1, 9d3·6; words
@@ -250,9 +250,11 @@ describe('families are told their team before anything about it (owner 2026-11-0
     assert.ok(press.indexOf("refusedWith('teams_first')") > -1 && press.indexOf("refusedWith('teams_first')") < press.indexOf("refusedWith(p.saw.length ? 'already' : 'nothing')"),
       'the teams-first refusal comes before any other reading of the teams');
   });
+  // 4d (2026-12-12): the reminder is one part of the season's practice read (`readPracticeSeason`).
   it('the schedule’s reminder counts only divisions with published teams', () => {
-    const reminders = server.slice(server.indexOf('export async function readTellReminders('));
-    assert.ok(reminders.includes('publishedDivisions(seasonId)') && reminders.includes('published.has(t.division_id)'));
+    const reminders = functionBody(server, 'readPracticeSeason');
+    assert.ok(reminders.includes('publishedDivisions(seasonId)') && reminders.includes('const pub = published.has(t.division_id);'));
+    assert.match(reminders, /if \(state === 'untold' && registered\.has\(t\.id\) && pub\)/);
   });
   it('says it with the game Publish’s own sentence, and the route has a row for the refusal', () => {
     assert.equal(W.teamsFirst('U9'), 'Publish U9’s teams first, so every family knows its child’s team.');

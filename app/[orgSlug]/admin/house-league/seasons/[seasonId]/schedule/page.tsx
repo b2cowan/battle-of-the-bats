@@ -74,7 +74,7 @@ import PracticeTellWindow, { PracticeTellReminder } from '@/components/admin/kit
 import PracticeWindow from '@/components/admin/kit/club/league/practices/PracticeWindow';
 import PracticeFormWindow, { type PracticeEdit, type PracticeSaved } from '@/components/admin/kit/club/league/practices/PracticeFormWindow';
 import { addBookingDefaults, divisionGameMinutes } from '@/lib/league-add-defaults';
-import { PRACTICE_TIME_WORDS, PRACTICE_WINDOW_WORDS } from '@/lib/league-practice-time';
+import { PRACTICE_TIME_WORDS, PRACTICE_WINDOW_WORDS, practiceHearWords, type PracticeHear } from '@/lib/league-practice-time';
 import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
 import { LoadFailed, NoticePill, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
@@ -174,6 +174,7 @@ function PracticeScopeModal({
   mode,
   practice,
   teamName,
+  hearWords,
   saving,
   onConfirm,
   onClose,
@@ -182,6 +183,8 @@ function PracticeScopeModal({
   mode: 'cancel' | 'putBack';
   practice: LeaguePractice;
   teamName: string;
+  /** Who is told (4d, `practiceHearWords(…, 'act', …)`): nobody at the press; where the change waits, or why nothing is sent. */
+  hearWords: string;
   saving: boolean;
   onConfirm: (scope: 'one' | 'remaining' | 'all') => Promise<void>;
   onClose: () => void;
@@ -231,8 +234,8 @@ function PracticeScopeModal({
           </div>
         )}
 
-        {/* 4c, ruling 8: who hears, styled as the lead line, under the scope list (no foot slot in this modal). */}
-        <p style={{ ...lead, marginBottom: '1.25rem' }}>{PRACTICE_WINDOW_WORDS.familiesHear}</p>
+        {/* 4c, ruling 8 (words 4d): who is told, styled as the lead line, under the scope list (no foot slot in this modal). */}
+        <p style={{ ...lead, marginBottom: '1.25rem' }}>{hearWords}</p>
 
         <div className={styles.modalFooter}>
           <button style={B.secondary} onClick={onClose} disabled={saving}>{Q.keep}</button>
@@ -422,10 +425,18 @@ export default function SchedulePage() {
   // teams whose families haven't been told (the league's runners only — anyone else's read is refused and shows nothing).
   const [tellOpen, setTellOpen] = useState(false);
   const [tellReminders, setTellReminders] = useState<Record<string, number>>({});
+  // 4d (ruled 2026-12-12): the same read carries each division's practice changes waiting in Changes to send (the pill's
+  // share, a draft game schedule included — call 7) and each team's who-is-told state for the question and the edit form.
+  const [practiceWaiting, setPracticeWaiting] = useState<Record<string, number>>({});
+  const [practiceHear, setPracticeHear] = useState<Record<string, PracticeHear> | null>(null);
   const loadTellReminders = useCallback(async () => {
     const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/practice-tell${orgQuery}&reminders=1`, { cache: 'no-store' }).catch(() => null);
-    const data = res?.ok ? await res.json().catch(() => null) : null;
-    setTellReminders((data as { divisions?: Record<string, number> } | null)?.divisions ?? {});
+    const data = (res?.ok ? await res.json().catch(() => null) : null) as { divisions?: Record<string, number>; waiting?: Record<string, number>; hear?: Record<string, PracticeHear> } | null;
+    setTellReminders(data?.divisions ?? {});
+    setPracticeWaiting(data?.waiting ?? {});
+    // A failed read leaves the state unknown: the question then says only "Nobody is notified yet." (/legal).
+    setPracticeHear(data?.hear ?? null);
+    return data;
   }, [seasonId, orgQuery]);
   useDeferredLoad(!!orgQuery && canManage, loadTellReminders);
   useEffect(() => {
@@ -917,10 +928,15 @@ export default function SchedulePage() {
       }}
       onHandedOut={() => {
         setPracticeTimeOpen(false);
-        setTellOpen(true);
-        void reload();
+        void loadSchedule();
         void loadLeagueTime();
-        void loadTellReminders();
+        // 4d: the next step is the one that has something in it — a team's first email (Tell the families), else the told
+        // teams' changes waiting in Changes to send. Never "Everyone has been told" over changes nobody was sent.
+        void loadTellReminders().then(data => {
+          if (!data) { setTellOpen(true); return; }
+          if ((data.divisions?.[selectedDiv.id] ?? 0) === 0 && (data.waiting?.[selectedDiv.id] ?? 0) > 0) setChangesOpen(true);
+          else setTellOpen(true); // as before 4d: the Tell step also says "Publish the teams first" and "no family yet" (review 2026-12-12)
+        });
       }} />
   ) : null;
   // The step after it (9d-3): Tell the families. "Hand out for them" goes back to Practice time.
@@ -973,8 +989,10 @@ export default function SchedulePage() {
   // S5·5: on a failed read of the slots it stays in Tools; its window reads them itself and says why it cannot run.
   const canGenerateRest = clubTime && canManage && scheduleRead === 'ok' && !!selectedDiv && divGames.length > 0 && (slotsFailed || divOpenSlots.length > 0)
     && (!divFacts || divFacts.teams.some(t => t.off.games || t.postponed > 0));
-  // Changes to send (f2): the header's button once a published division has a change waiting, its count the amber pill.
-  const divHeld = canManage && divPublishing ? divPublishing.held : 0;
+  // Changes to send (f2): the header's button whenever something waits, its count the amber pill — game changes once the
+  // schedule is published, practice changes once a team has had its first practice email, even on a draft game schedule
+  // (4d, call 7).
+  const divHeld = canManage ? (divPublishing ? divPublishing.held : 0) + (selectedDivId ? practiceWaiting[selectedDivId] ?? 0 : 0) : 0;
   // Close a place (K15): whoever runs the live season, once a division is published; the places gate is the server's too.
   const showsClosePlace = canManage && scheduleRead === 'ok' && Object.keys(publishing).length > 0
     // K14 (Club Website Stage 2): League Plus, Club, Club · Association.
@@ -1511,6 +1529,8 @@ export default function SchedulePage() {
           seasonStart={season.seasonStartDate}
           seasonEnd={season.seasonEndDate}
           editing={editingPractice}
+          hearLine={practiceHearWords(practiceHear?.[editingPractice.practice.teamId], 'edit', teamMap.get(editingPractice.practice.teamId)!.name,
+            divisions.find(d => d.id === teamMap.get(editingPractice.practice.teamId)?.divisionId)?.name ?? divName)}
           onSeePermit={setPermitOpen}
           onSaved={practiceEdited}
           onUnchanged={() => { setOpenPracticeId(editingPractice.practice.id); setEditingPractice(null); }}
@@ -1523,6 +1543,8 @@ export default function SchedulePage() {
           mode={showCancelModal}
           practice={activePractice}
           teamName={teamMap.get(activePractice.teamId)?.name ?? 'Team'}
+          hearWords={practiceHearWords(practiceHear?.[activePractice.teamId], 'act', teamMap.get(activePractice.teamId)?.name ?? 'Team',
+            divisions.find(d => d.id === teamMap.get(activePractice.teamId)?.divisionId)?.name ?? divName)}
           saving={saving}
           onConfirm={showCancelModal === 'putBack' ? handlePutPracticeBack : handleCancelPractice}
           onClose={() => { setShowCancelModal(false); setActivePractice(null); }}

@@ -6,7 +6,7 @@ import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { isUuid } from '@/lib/utils';
 import { isFinishedLeagueSeason } from '@/lib/house-league-access';
-import { readTell, readTellReminders, resendPracticeNotice, tellFamilies, type TellResult, type TellSaw } from '@/lib/league-practice-tell-server';
+import { readPracticeSeason, readTell, resendPracticeNotice, tellFamilies, type TellResult, type TellSaw } from '@/lib/league-practice-tell-server';
 import { PRACTICE_TELL_WORDS } from '@/lib/league-practice-tell';
 import { divisionInSeason } from '@/lib/league-season-scope';
 
@@ -19,7 +19,8 @@ export const maxDuration = 120;
  * holds the rules). ⚖ WHO: the league's runners — owner, admin, league admin (`houseLeagueRefusal 'run'`). A registrar or a
  * treasurer sees none of it: the step names families and their addresses, and it emails them.
  * GET `?divisionId=`: the Tell step's read. GET `?reminders=1`: each division's count of teams whose families haven't
- * been told (frame c3, the schedule's amber count).
+ * been sent their first practice email (frame c3, the schedule's amber count), each division's practice changes waiting
+ * in Changes to send, and each team's who-is-told state (4d).
  * POST `{ action: 'send', divisionId, saw, families }`: the press; `{ action: 'resend', noticeId }`: "Send again".
  * A finished season refuses a send (423).
  */
@@ -53,7 +54,8 @@ export const GET = withObservability(async (req: NextRequest, { params }: { para
   const season = await getLeagueSeasonById(seasonId, ctx.org.id);
   if (!season) return NextResponse.json({ error: R.notFound, code: 'not_found' }, { status: 404 });
   if (url.searchParams.get('reminders')) {
-    return NextResponse.json({ divisions: isFinishedLeagueSeason(season) ? {} : await readTellReminders(ctx.org.id, season.id) });
+    // 4d: the reminder (first emails only), each division's waiting practice changes and each team's who-is-told state.
+    return NextResponse.json(isFinishedLeagueSeason(season) ? { divisions: {}, waiting: {}, hear: {} } : await readPracticeSeason(ctx.org.id, season.id));
   }
   const divisionId = (url.searchParams.get('divisionId') ?? '').toLowerCase();
   const division = isUuid(divisionId) && (await divisionInSeason(season.id, divisionId)) ? await divisionOf(season.id, divisionId) : null;
