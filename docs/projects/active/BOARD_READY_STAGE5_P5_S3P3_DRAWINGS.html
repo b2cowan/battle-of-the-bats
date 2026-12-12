@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events Part 5 · Changing a billed list</title>
+<meta name="claude:search" content="Product drawings for changing a team list that already has a bill: the head coach adds people (version 2 of the bill) and takes people off (a request the club answers), the credit note, the club's answer window and bill window after a change, and the same changes after the team paid. True-size admin and coaches portal specimens, desktop and phone, with numbered owner asks 76 to 81 and a copyable summary.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* VOICE work: an owner reads a decision page
+   IDEA part 3's companion to the Dec 9 and part 2 drawings: every money screen a list change touches, drawn from the shipped components
+   PICTURE the shipped screens redrawn with the new parts outlined in blue
+   COLOUR, TYPE, LAYOUT: the Dec 9 drawing's, unchanged */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-club: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.22); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+  --c-ground: #F6F5F2; --c-card: #FFFFFF; --c-text: #1F1B16; --c-soft: #4E473D; --c-dim: #6F675B; --c-line: #E4E0D8; --c-field: #948B7D;
+  --c-fill: #1E4E79; --c-accent: #E3A21A; --c-okbg: #E6F0E2; --c-ok: #2C6A2A;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow-x: clip; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+h1 { font-family: var(--font-head); font-size: 28px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; min-height: 40px; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+section.pane { display: grid; gap: 18px; margin-top: 16px; }
+section.pane[hidden], [hidden] { display: none !important; }
+.pane h2 { font-family: var(--font-head); font-size: 21px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 92ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 18px; align-items: start; }
+.spec { display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 7px 8px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 11px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 7px 8px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 12px; font-weight: 700; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; }
+.docTbl td.s { color: var(--doc-soft); }
+.tblWrap { overflow-x: auto; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 6px 8px; }
+.nw { box-shadow: inset 0 0 0 2px rgba(47,93,138,0.6); border-radius: 6px; }
+
+/* admin + coaches frames: the warm kit, fixed */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+.adm { width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.phone { width: 390px; border: 1px solid var(--home-line-strong); border-radius: 22px; overflow: hidden; background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.pbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--home-line); background: var(--home-card); font-size: 15px; font-weight: 700; min-height: 56px; }
+.pbar .sm { display: block; font-size: 12px; font-weight: 400; color: var(--home-dim); }
+.pbody { padding: 14px 14px 18px; display: grid; gap: 12px; }
+.phead { display: flex; gap: 10px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); flex-wrap: wrap; }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; background: #fff; }
+.figs.f4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.figs div { padding: 10px 14px; display: grid; gap: 2px; }
+.figs div + div { border-left: 1px solid var(--home-line); }
+.figs small { font-size: 12px; color: var(--home-dim); }
+.figs b { font-size: 20px; font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+.figs b.red { color: var(--err); } .figs b.warn { color: var(--warn); }
+.atbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.atbl th { text-align: left; font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--home-dim); padding: 7px 10px; border-bottom: 1px solid var(--home-line); }
+.atbl td { padding: 10px; border-bottom: 1px solid var(--home-line); vertical-align: top; }
+.atbl td .s { display: block; font-size: 12px; color: var(--home-dim); }
+.atbl tr:last-child td { border-bottom: 0; }
+.atbl tr.dim td { opacity: 0.45; }
+.money { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.hold { background: var(--warn-bg); color: #6B4105; }
+.pill.mute { background: rgba(70,55,30,0.08); color: var(--home-dim); }
+.pill.bad { background: rgba(176,58,34,0.10); color: var(--err); }
+.chip { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(70,55,30,0.08); color: var(--home-dim); margin-left: 6px; white-space: nowrap; }
+.dimmer { background: rgba(36,30,21,0.16); padding: 24px; border-radius: 8px; }
+.win { width: 640px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.win.ph { width: 390px; border-radius: 22px; }
+.whead { padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; margin: 0; }
+.wmeta { font-size: 12px; color: var(--home-dim); margin-top: 3px; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.ph .wbody, .ph .whead { padding-left: 16px; padding-right: 16px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); flex-wrap: wrap; }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); }
+.ph .wfoot { padding: 12px 16px; }
+.ph .wfoot > * { flex: 1 1 100%; justify-content: center; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--home-ink); border: 0; border-radius: 8px; padding: 0 14px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.btnOut { font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 0 14px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.btnGhost { font: inherit; font-size: 14px; font-weight: 600; background: none; color: var(--home-ink-soft); border: 0; padding: 0 6px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.ph .btnLime, .ph .btnOut, .ph .btnGhost, .phone .btnLime, .phone .btnOut, .phone .btnGhost, .phone .door { min-height: 44px; }
+.wide { grid-template-columns: minmax(0,1fr); }
+.wEye { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); display: block; }
+.sec { display: grid; gap: 10px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; }
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; min-height: 40px; color: var(--home-ink); }
+.ph .inp { font-size: 16px; min-height: 44px; }
+.hint { font-size: 12px; color: var(--home-dim); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 9px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; display: block; } .radioRow .h { font-size: 12px; color: var(--home-dim); }
+.notice { font-size: 13px; color: var(--home-ink-soft); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 10px 13px; line-height: 1.5; margin: 0; }
+.amb { font-size: 13px; background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 9px 12px; margin: 0; }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); min-height: 40px; display: inline-flex; align-items: center; }
+.list { background: #fff; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.lrow { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; min-height: 48px; font-size: 14px; }
+.lrow + .lrow { border-top: 1px solid var(--home-line); }
+.lrow .s { display: block; font-size: 12px; color: var(--home-dim); }
+.lrow.ph { min-height: 56px; }
+.lgrp { font-size: 12px; font-weight: 700; color: var(--home-dim); padding: 8px 12px; background: rgba(70,55,30,0.04); border-top: 1px solid var(--home-line); display: flex; justify-content: space-between; }
+.lgrp:first-child { border-top: 0; }
+.sel { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 4px 10px; font-size: 13px; background: #fff; white-space: nowrap; }
+.schedRow { display: grid; grid-template-columns: 110px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; background: #fff; min-height: 56px; }
+.schedRow + .schedRow { border-top: 1px solid var(--home-line); }
+.schedRow.dim { opacity: 0.45; }
+.schedRow .d { font-size: 13px; color: var(--home-dim); } .schedRow .d b { display: block; color: var(--home-ink); font-size: 14px; }
+.schedRow .w b { display: block; font-size: 15px; } .schedRow .w span { font-size: 12px; color: var(--home-dim); }
+.vpill { display: inline-flex; gap: 2px; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; flex-wrap: wrap; }
+.vpill span { font-size: 13px; padding: 5px 11px; border-radius: 999px; color: var(--home-ink-soft); white-space: nowrap; }
+.vpill span.on { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.search { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 7px 11px; font-size: 14px; color: var(--home-dim); background: #fff; min-width: 220px; }
+.sheet { border-top: 1px solid var(--home-line-strong); border-radius: 16px 16px 0 0; background: #fff; padding: 16px; display: grid; gap: 10px; }
+.kv { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 6px 12px; font-size: 14px; margin: 0; }
+.kv dt { color: var(--home-dim); } .kv dd { margin: 0; }
+.billDoc { background: #fff; border: 1px solid #D5D9DE; border-radius: 6px; width: 640px; padding: 26px 30px; color: #1C2127; display: grid; gap: 14px; font-size: 13px; }
+.billDoc h4 { margin: 0; font-size: 18px; }
+.billDoc .row3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.billDoc .lab { font-size: 11px; font-weight: 700; color: #5B6570; text-transform: uppercase; letter-spacing: 0.05em; }
+.billDoc table { width: 100%; border-collapse: collapse; }
+.billDoc td { padding: 6px 0; border-bottom: 1px solid #E2E5E9; }
+.billDoc .tot td { font-weight: 700; border-bottom: 0; }
+.billDoc .foot { font-size: 12px; color: #5B6570; }
+
+/* public frames: Riverdale's own colours, never lime */
+.cf { background: var(--c-ground); color: var(--c-text); font-family: Inter, system-ui, sans-serif; border-radius: 22px; overflow: hidden; border: 1px solid #D6D0C4; width: 390px; }
+.cbar { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.clogo { width: 40px; height: 40px; border-radius: 10px; background: var(--c-accent); color: var(--c-fill); display: grid; place-items: center; font-family: var(--font-club); font-weight: 700; font-size: 17px; }
+.cname { font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.cmain { padding: 18px 16px 24px; display: grid; gap: 14px; }
+.ch1 { font-family: var(--font-club); font-weight: 700; font-size: 26px; line-height: 1.1; margin: 0; }
+.cmeta { font-size: 14px; color: var(--c-soft); margin: 0; }
+.cbox { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.csectT { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); }
+.cinp { border: 1px solid var(--c-field); border-radius: 8px; padding: 10px 12px; font-size: 16px; background: #fff; min-height: 44px; }
+.cline { font-size: 14px; color: var(--c-soft); margin: 0; }
+.cfill { font: inherit; font-size: 16px; font-weight: 600; background: var(--c-fill); color: #fff; border: 0; border-radius: 8px; min-height: 48px; padding: 0 20px; width: 100%; }
+.cdoor { font-size: 15px; font-weight: 600; color: var(--c-fill); min-height: 44px; display: inline-flex; align-items: center; }
+.ctick { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.ctick .box { width: 22px; height: 22px; border-color: var(--c-field); }
+.cperson { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 44px; gap: 8px; align-items: center; }
+.cx { width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-dim); font-size: 18px; }
+.mail { width: 600px; background: #fff; border: 1px solid #D5D9DE; border-radius: 8px; color: #1F1B16; font-size: 15px; overflow: hidden; }
+.mail.ph { width: 390px; }
+.mailHead { padding: 10px 16px; background: #F4F5F7; border-bottom: 1px solid #E2E5E9; font-size: 12px; color: #4C5560; display: grid; gap: 2px; }
+.mailBand { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); padding: 14px 22px; font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.mailBody { padding: 20px 22px; display: grid; gap: 12px; }
+.mailBody p { margin: 0; line-height: 1.5; }
+.mailBtn { justify-self: start; background: var(--c-fill); color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.mailFoot { padding: 12px 22px; border-top: 1px solid #E2E5E9; font-size: 12px; color: #6F675B; line-height: 1.5; }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 96ch; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 11px; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; font-size: 16px; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 0 14px; min-height: 44px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; margin: 0; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (max-width: 600px) { h1 { font-size: 23px; } .docTbl { font-size: 13px; } }
+.atbl tr.band td { background: var(--home-olive-soft); font-weight: 600; font-size: 12px; color: var(--home-ink-soft); padding: 6px 8px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 13px; border-top: 1px solid var(--home-line); padding-top: 10px; margin: 10px 0 0; }
+.facts.nw { padding: 10px 12px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); }
+.lines { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--home-ink); }
+.lines td { padding: 5px 0; border-bottom: 1px solid var(--home-line); }
+.lines td.money { text-align: right; }
+.lines tr.tot td { font-weight: 700; }
+.lines tr.tax td { color: var(--home-dim); border-bottom: 0; }
+.policy { border: 1px solid var(--home-line); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--home-ink-soft); background: var(--home-card); }
+.policy b { display: block; color: var(--home-ink); margin-bottom: 4px; }
+.policy p { margin: 0 0 6px; }
+.policy p:last-child { margin: 0; }
+.warnBox { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.mband { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--home-line); border-radius: 10px; background: var(--home-card); }
+.mband > div { padding: 10px 12px; }
+.mband > div + div { border-left: 1px solid var(--home-line); }
+.mband small { display: block; font-size: 12px; color: var(--home-dim); }
+.mband b { font-size: 22px; font-family: var(--font-head); color: var(--home-ink); }
+.mband .why { display: block; font-size: 12px; color: var(--home-ink-soft); margin-top: 2px; }
+.rowAct { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.danger { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; background: var(--err); color: #fff; font-weight: 600; font-size: 13px; }
+/* part 3 additions */
+.callout { background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 10px 13px; display: grid; gap: 6px; font-size: 13px; color: var(--home-ink-soft); }
+.callout.ok { border-left-color: var(--home-olive); }
+.callout.mute { border-left-color: var(--home-line-strong); }
+.callout b.t { color: var(--home-ink); font-size: 14px; }
+.callout .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.lrow .tag2 { font-size: 12px; font-weight: 600; color: #6B4105; }
+.lrow .tagG { font-size: 12px; font-weight: 600; color: var(--good); }
+.lrow.off span:first-of-type + span { color: var(--home-dim); }
+.boxOff { width: 18px; height: 18px; border: 1.5px solid #D97706; border-radius: 4px; background: #FFF7E6; display: inline-grid; place-items: center; font-size: 12px; color: #B45309; font-weight: 700; }
+.billDoc .stamp { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: 1.5px solid #2F5D8A; color: #2F5D8A; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+.billDoc .repl { font-size: 13px; background: #F1F4F8; border-radius: 6px; padding: 8px 10px; }
+.billDoc .cn { border-top: 2px solid #1C2127; padding-top: 12px; display: grid; gap: 4px; }
+.billDoc .cn h5 { margin: 0 0 4px; font-size: 14px; }
+.billDoc td.money { text-align: right; }
+.billDoc tr.neg td { color: #1C2127; }
+.billDoc tr.sub td { font-size: 12px; color: #5B6570; border-bottom: 0; padding-top: 0; }
+.figs.f5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.figs small.cap { font-size: 11px; color: var(--home-dim); }
+.state { font-size: 13px; color: var(--home-ink); margin: 0; }
+.verline { font-size: 13px; color: var(--home-ink-soft); margin: 0; }
+.split2 { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 18px; }
+.filing { border-left: 1px solid var(--home-line); padding-left: 18px; display: grid; gap: 8px; align-content: start; font-size: 13px; color: var(--home-ink-soft); }
+.filing b { color: var(--home-ink); }
+.pair.fit { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.pair.fit > .spec { flex: 1 1 auto; }
+.pair.fit > .explain { flex: 1 1 340px; }
+.pair.fit > .spec > .explain { width: 0; min-width: 100%; }
+.btnSm { font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 0 10px; min-height: 32px; display: inline-flex; align-items: center; white-space: nowrap; }
+.nameLink { color: var(--home-olive); font-weight: 600; }
+.savePill { font-size: 12px; color: var(--home-dim); background: #fff; border: 1px solid var(--home-line); border-radius: 999px; padding: 2px 10px; justify-self: end; }
+.facts dd .s { display: block; font-size: 12px; color: var(--home-dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Events, Part 5, Session 3 part 3: changing a list that has a bill</h1>
+    <p class="lead">The Dec 9 drawing (<a href="https://claude.ai/artifact/JEknQWqHhk9vbYNRLUDfHS">Part 5 drawings</a>, asks 50 to 66) described version 2 and take-off requests in a table, and drew one frame: the club’s answer window. Part 2 (<a href="https://claude.ai/artifact/7cfg4nmtDC6MvZtfNvoEDC">its drawing</a>, asks 67 to 75) kept Change our list off every billed screen until this part. So none of the money screens a change touches were drawn. They are drawn here from the shipped components, on the same <b>Riverdale Minor Ball</b> banquet ($40.00 an adult, $15.00 a child, 13% HST inside, Sign up by and Teams pay by Fri, Jun 11, 2027; refund policy: full refund up to 14 days before). U13 Ospreys’ head coach <b>Jordan Lee</b> sent 26 people on Apr 12: 14 adults and 12 children, <b>$740.00</b>, reference 3F8A20C7. On <b>Mon, May 17</b> Jordan adds two adults and takes two children off; the club answers on Wed, May 19. Tab 5 replays the same changes after the team’s manager <b>Sam Ortiz</b> has pressed We’ve sent it, and after the club confirmed it. New parts are outlined in blue. Click a number for its ask, a red flag for what the code does today, a tag for what changed. <b>Six asks, 76 to 81, on the last tab.</b> Nothing is built.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-pane="p1" aria-selected="true">1 · Change our list</button>
+    <button type="button" role="tab" data-pane="p2" aria-selected="false">2 · The team’s bill, version 2</button>
+    <button type="button" role="tab" data-pane="p3" aria-selected="false">3 · The request and its answer</button>
+    <button type="button" role="tab" data-pane="p4" aria-selected="false">4 · The club’s side</button>
+    <button type="button" role="tab" data-pane="p5" aria-selected="false">5 · When money has moved</button>
+    <button type="button" role="tab" data-pane="p6" aria-selected="false">6 · Words</button>
+    <button type="button" role="tab" data-pane="p7" aria-selected="false">7 · Asks</button>
+  </nav>
+
+  <!-- 1 -->
+  <section class="pane" id="p1" role="tabpanel">
+    <h2>Change our list: adds go at once, take-offs become one question to the club</h2>
+    <p>Today the sheet shows Change our list on a billed list, but the list opens locked with only Done <button class="fl" type="button" data-f="F1">F1</button>. In part 3 the head coach ticks and unticks as before. A new name raises the bill when the changes go (ruling 39). Unticking someone who was sent doesn’t take them off: the row says it asks the club, and they stay on the list and the bill until the club answers (ruling 56). Any team staff can tick and save; only a head coach sends the changes, as with the first send (ruling 37).</p>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>Our list · a sent list, being changed</b><span class="chrome">coaches portal · window · 640</span><button class="tag re" type="button" data-note="RESTYLED from the shipped list window (eyebrow, Our list, the sections with Tick all / Clear, + Add someone, the foot and Send). New: on a billed list the ticks are open again until sign-ups close. A sent person who is unticked reads “Taking off asks the club” in amber. A name added since the send reads “New”. The foot line (left of the buttons, where the shipped window puts it) gives the bill once sent, and the press reads Send the changes beside the shipped We’re not coming as a team. Ticks save as they go (the shipped Saved pill); there is no Done beside Send, the window’s × closes it.">RESTYLED</button><button class="mark" type="button" data-ask="79">79</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win">
+          <div class="whead"><span class="wEye">Year-end banquet</span><p class="wtitle">Our list</p><div class="wmeta">Sat, Jun 26, 6:00 p.m., Riverdale Legion Hall</div></div>
+          <div class="wbody">
+            <div class="list">
+              <div class="lgrp"><span>Players, 10 of 14</span><span>Tick all · Clear</span></div>
+              <div class="lrow"><span class="box on">✓</span><span>Ava Chen<span class="s">Child</span></span><span></span></div>
+              <div class="lrow nw"><span class="boxOff">−</span><span>Leo Martin<span class="s tag2">Taking off asks the club</span></span><span></span></div>
+              <div class="lrow nw"><span class="boxOff">−</span><span>Noah Singh<span class="s tag2">Taking off asks the club</span></span><span></span></div>
+              <div class="lrow"><span class="box"></span><span>Owen Reid<span class="s">Child, not sent</span></span><span></span></div>
+              <div class="lgrp"><span>Family contacts, 12 of 12</span><span>Tick all · Clear</span></div>
+              <div class="lrow"><span class="box on">✓</span><span>Mia Chen<span class="s">Adult</span></span><span></span></div>
+              <div class="lgrp"><span>Added by name, 4</span><span>+ Add someone</span></div>
+              <div class="lrow"><span class="box on">✓</span><span>Pat Moreau<span class="s">Adult</span></span><span></span></div>
+              <div class="lrow nw"><span class="box on">✓</span><span>Grace Lee<span class="s tagG">New, adult</span></span><span class="btnGhost">Remove</span></div>
+              <div class="lrow nw"><span class="box on">✓</span><span>Tom Park<span class="s tagG">New, adult</span></span><span class="btnGhost">Remove</span></div>
+            </div>
+            <span class="savePill">Saved</span>
+          </div>
+          <div class="wfoot"><span class="fs nw" style="padding:4px 6px"><b style="color:var(--home-ink)">28 people, $820.00 once you send.</b> 16 adults, 12 children. Leo Martin and Noah Singh come off only if Riverdale Minor Ball says yes. Jordan Lee sent this list on Apr 12.</span><span class="btnOut">We’re not coming as a team</span><span class="btnLime">Send the changes</span></div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>How each change reads</h3>
+        <ul>
+          <li><b>A name added since the send</b> reads “New” and can still be removed with Remove, as before it is sent. Nothing is billed until the changes go.</li>
+          <li><b>A sent name unticked</b> keeps its row with an amber box and “Taking off asks the club”. Ticking it again cancels that, before anything goes.</li>
+          <li><b>The count</b> in the band (“Players, 10 of 14”) counts who will be on the list if the club says yes. The foot’s total is the bill once sent, which still includes the two on their way off.</li>
+          <li><b>Staff who aren’t a head coach</b> tick and untick (it saves as they go) and see only Done; the foot line ends “A head coach sends the changes.”, as on the first send.</li>
+          <li><b>After sign-ups close</b> the ticks lock again and the foot reads “Sign-ups closed on Fri, Jun 11. Ask Riverdale Minor Ball to change anyone.” (the Dec 9 words).</li>
+          <li><b>A list whose first send came to $0</b> (children free, children only) has no bill. Adding an adult bills it <button class="mark" type="button" data-ask="77">77</button>, and the question says so: “This bills U13 Ospreys $40.00, due Fri, Jun 11.”</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>Send the changes?</b><span class="chrome">coaches portal · question window · 560</span><button class="tag new" type="button" data-note="NEW, on the shipped send question’s shape (QuestionShell: title, the money, the refund policy card, Keep editing and the lime press). It says each kind of change in its own paragraph: the add with the old and new totals and that it is version 2, and the take-off as a question to the club, with what a yes would lower the bill by. The policy card is the one the first send showed.">NEW</button><button class="mark" type="button" data-ask="80">80</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win" style="width:560px">
+          <div class="whead"><p class="wtitle">Send the changes to Riverdale Minor Ball?</p></div>
+          <div class="wbody">
+            <div class="sec"><p class="secH">Adding 2 adults</p><p class="state">Grace Lee and Tom Park. Your bill goes up $80.00, from $740.00 to <b>$820.00</b>, and becomes version 2. It’s still due Fri, Jun 11, on your team’s Club tab.</p></div>
+            <div class="sec"><p class="secH">Taking 2 off</p><p class="state">Leo Martin and Noah Singh. That asks Riverdale Minor Ball, which decides under its refund policy. They stay on the list and on the bill until it answers. A yes lowers the bill by $30.00.</p></div>
+            <div class="policy"><b>Riverdale Minor Ball’s refund policy</b><p>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</p><p>If Riverdale Minor Ball cancels this event, it refunds what you paid.</p></div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Keep editing</span><span class="btnLime">Send the changes</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The same question · phone</b><span class="chrome">coaches portal · phone · 390</span><button class="tag new" type="button" data-note="NEW. The phone’s question window: the same paragraphs, buttons full width, the lime press last.">NEW</button></div>
+        <div class="scroll"><div class="win ph">
+          <div class="whead"><p class="wtitle">Send the changes to Riverdale Minor Ball?</p></div>
+          <div class="wbody">
+            <div class="sec"><p class="secH">Adding 2 adults</p><p class="state">Grace Lee and Tom Park. Your bill goes up $80.00, from $740.00 to <b>$820.00</b>, and becomes version 2. It’s still due Fri, Jun 11.</p></div>
+            <div class="sec"><p class="secH">Taking 2 off</p><p class="state">Leo Martin and Noah Singh. That asks Riverdale Minor Ball. They stay on the list and on the bill until it answers. A yes lowers the bill by $30.00.</p></div>
+            <div class="policy"><b>Riverdale Minor Ball’s refund policy</b><p>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</p></div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Keep editing</span><span class="btnLime">Send the changes</span></div>
+        </div></div>
+        <div class="explain"><h3>Only one kind of change</h3><p>Only adds: the take-off paragraph goes, and the title stays. Only take-offs: the add paragraph goes and the press reads <b>Ask the club</b>. Everyone unticked, or the <b>We’re not coming as a team</b> button beside Send the changes: one request for all 26, “A yes cancels the bill.”</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="pane" id="p2" role="tabpanel" hidden>
+    <h2>The team’s bill after the changes go: version 2, with the request waiting beside it</h2>
+    <p>The add reissues the bill at once as <b>version 2</b>: a whole tax invoice on its own, with the HST worked on the new total ($94.34 on $820.00, not $85.13 plus $9.20) and the line “Replaces version 1”. Version 1 stays on file (/accounting M2, S3). The bill keeps its due day (ruling 73). The take-off doesn’t touch the bill until the club answers. Figures, rows and buttons are the shipped bill room’s; the head coach also gets Change our list back here, which part 2 kept off.</p>
+    <div class="spec">
+      <div class="specHead"><b>U13 Ospreys › Money › Club · after the changes</b><span class="chrome">coaches portal · desktop · 960</span><button class="tag re" type="button" data-note="RESTYLED, one row changed. The shipped band (Still to pay the club · Waiting on the club · Settled this season), table What · Files under · Amount · Status · chevron and the band row What the club has billed us. The banquet row’s amount is the new $820.00, its sub-line names the version, and a second sub-line names a waiting request. The status stays the shipped On track: a request is the club’s to answer, not something the team must do. Waiting on the club stays $0.00 on purpose: that figure is money the team sent, and a request moves no money until it is answered.">RESTYLED</button></div>
+      <div class="scroll"><div class="frame adm">
+        <div class="phead"><p class="ttl">Money</p><span class="sub">U13 Ospreys · Club</span></div>
+        <div class="figs"><div><small>Still to pay the club</small><b class="red">$1,120.00</b><small>2 installments</small></div><div><small>Waiting on the club</small><b class="warn">$0.00</b><small>nothing sent</small></div><div><small>Settled this season</small><b>$600.00</b><small>$600.00 out · $0.00 in</small></div></div>
+        <div class="card" style="padding:6px 8px"><table class="atbl">
+          <thead><tr><th>What</th><th>Files under</th><th class="money">Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr class="band"><td colspan="5">What the club has billed us · 2 bills · $1,120.00 still to pay</td></tr>
+            <tr class="dim"><td>Diamond fees, summer<span class="s">$0.00 paid of $300.00</span></td><td>Field rentals</td><td class="money">$300.00</td><td><span class="pill ok">On track</span></td><td>›</td></tr>
+            <tr class="nw"><td>Year-end banquet<span class="s">Bill for event tickets, version 2</span><span class="s" style="color:#6B4105">You asked to take 2 off</span></td><td>Banquets</td><td class="money"><b>$820.00</b></td><td><span class="pill ok">On track</span></td><td>›</td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>The bill’s room · after the changes</b><span class="chrome">coaches portal · window · desktop</span><button class="tag re" type="button" data-note="RESTYLED from the shipped event-bill room: title the event, sub-line Bill for event tickets and its reference, the status chip, the band Billed · Paid · Left · Next due, the lines and the tax, the state line, the press, See the bill, and Files under on the right. New: the sub-line names the version, a line under the tax says what version 2 added, the amber callout holds the waiting request, and Change our list (head coach only) opens the list.">RESTYLED</button><button class="tag new" type="button" data-note="NEW in this room: the version line, the request callout with Take the request back (ask 79), and Change our list for a head coach (part 2 kept it off until a billed list could change).">NEW</button><button class="mark" type="button" data-ask="79">79</button></div>
+      <div class="scroll"><div class="dimmer"><div class="win" style="width:880px">
+        <div class="whead"><span class="wEye">Bill for event tickets · 3F8A20C7 · version 2</span><p class="wtitle">Year-end banquet <span class="pill ok" style="margin-left:6px">On track</span></p></div>
+        <div class="wbody">
+          <div class="figs f4"><div><small>Billed</small><b>$820.00</b></div><div><small>Paid</small><b>$0.00</b></div><div><small>Left</small><b class="warn">$820.00</b></div><div><small>Next due</small><b>$820.00</b><small class="cap">Fri, Jun 11</small></div></div>
+          <div class="split2">
+            <div class="sec">
+              <p class="verline">16 adults × $40.00, 12 children × $15.00. Includes $94.34 HST (13%).</p>
+              <p class="verline nw" style="padding:4px 6px">Version 2, May 17: Jordan Lee added 2 adults. It replaces version 1 of Apr 12 ($740.00).</p>
+              <div class="callout nw"><b class="t">You asked Riverdale Minor Ball to take 2 off</b><span>Jordan Lee asked on Mon, May 17: Leo Martin and Noah Singh. They stay on the list and on this bill until Riverdale Minor Ball answers. A yes lowers it by $30.00.</span><div class="acts"><span class="btnOut">Take the request back</span></div></div>
+              <p class="state">Riverdale Minor Ball says: “E-transfer to treasurer@riverdaleball.ca, with your team’s name.”</p>
+              <div class="rowAct" style="margin-top:0"><span class="btnLime">We’ve sent it</span><span class="btnOut nw">Change our list</span><span class="door">See the bill</span></div>
+            </div>
+            <div class="filing"><span>This bill reports under <b>Banquets · Year-end banquet</b> on Budget vs. Actual. Filing it moves no money.</span><span class="door">Change</span></div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>The bill’s room · phone</b><span class="chrome">coaches portal · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED. The phone room: the figures as rows (the phone figure rule), one column, the press full width. New as on desktop: the version line, the request callout, Change our list.">RESTYLED</button></div>
+        <div class="scroll"><div class="phone">
+          <div class="pbar"><span>Year-end banquet<span class="sm">Bill for event tickets · 3F8A20C7 · version 2</span></span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Billed</span><b class="money">$820.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Paid</span><b class="money">$0.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Left</span><b class="money" style="color:var(--warn)">$820.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Next due<span class="s">Fri, Jun 11</span></span><b class="money">$820.00</b></div>
+            </div>
+            <p class="verline">16 adults × $40.00, 12 children × $15.00. Includes $94.34 HST (13%).</p>
+            <p class="verline nw" style="padding:4px 6px">Version 2, May 17: Jordan Lee added 2 adults. It replaces version 1 of Apr 12 ($740.00).</p>
+            <div class="callout nw"><b class="t">You asked to take 2 off</b><span>Asked May 17: Leo Martin and Noah Singh. They stay on the list and on this bill until Riverdale Minor Ball answers. A yes lowers it by $30.00.</span><div class="acts"><span class="btnOut" style="flex:1;justify-content:center">Take the request back</span></div></div>
+            <span class="btnLime" style="justify-content:center">We’ve sent it</span>
+            <span class="btnOut nw" style="justify-content:center">Change our list</span>
+            <span class="door" style="justify-self:center">See the bill</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The bill, version 2</b><span class="chrome">document · 640</span><button class="tag new" type="button" data-note="NEW, /accounting M2. The shipped bill document (it is the event receipt, retitled) with the shipped receipt’s Version stamp. It is a whole tax invoice by itself: the club, its GST/HST number, the date issued (the tax point for the added tickets), the buyer, every line, the total and the tax worked on that total. The shaded line says it replaces version 1 and what was added, so nobody pays both. It never says debit note.">NEW</button></div>
+        <div class="scroll"><div class="billDoc">
+          <div style="display:flex;justify-content:space-between;gap:12px"><div><b>Riverdale Minor Ball</b><br>42 Lions Park Rd, Riverdale ON<br>GST/HST 81234 5678 RT0001</div><div style="text-align:right"><h4>Bill for event tickets <span class="stamp">Version 2</span></h4>Reference 3F8A20C7<br>Reissued Mon, May 17, 2027</div></div>
+          <div class="repl">Replaces version 1 of this bill, issued Mon, Apr 12, 2027 ($740.00). Added on May 17: 2 adults × $40.00.</div>
+          <div class="row3"><div><div class="lab">Billed to</div>U13 Ospreys<br>Contact: Jordan Lee</div><div><div class="lab">Event</div>Year-end banquet<br>Sat, Jun 26, 2027, 6:00 p.m.<br>Riverdale Legion Hall</div><div><div class="lab">Pay by</div>Fri, Jun 11, 2027<br>on your team’s Club tab</div></div>
+          <table><tr><td>Adult</td><td>16 × $40.00</td><td class="money">$640.00</td></tr><tr><td>Child</td><td>12 × $15.00</td><td class="money">$180.00</td></tr><tr class="tot"><td>Total due</td><td></td><td class="money">$820.00</td></tr><tr><td colspan="2">Includes HST (13%)</td><td class="money">$94.34</td></tr></table>
+          <div class="foot">This is a bill for event tickets. It becomes the receipt once the club confirms it is paid.</div>
+        </div></div>
+        <div class="explain"><h3>On an exempt event <button class="mark" type="button" data-ask="81">81</button></h3><p>A priced camp’s team list has no tax line on any version and gets no credit note (/accounting M1). An add is still version 2. A yes to a take-off reissues the bill lower as the next version, with “Replaces version 2 of May 17 ($820.00). Taken off on May 19: 2 children × $15.00.”</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="pane" id="p3" role="tabpanel" hidden>
+    <h2>The request and its answer, on the team’s side</h2>
+    <p>The club answers yes or no under its refund policy (Part 4’s rule: no part refunds). A yes takes the two off the list and lowers the bill. On a taxable event that is a <b>credit note</b>, required even though nothing was paid (/accounting point 4). It prints under the same bill, the way Part 4 prints a family’s, and shows in the room as the shipped fifth figure, <b>Credited</b>. The credit note’s tax is the difference between the tax on $820.00 and on $790.00: <b>$3.46</b>, not 13/113 of $30.00 ($3.45). That keeps every document tied to 13/113 of its own total (/accounting S3). A lowered bill that wasn’t paid writes nothing in the team’s book (S2).</p>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>Our list while the request waits</b><span class="chrome">coaches portal · window · 640 (part)</span><button class="tag new" type="button" data-note="NEW. After Send the changes, the two names stay ticked (they are still coming until the club answers) with “Asked to take off, May 17” in amber. Unticking them again does nothing new; ticking them takes them out of the request (ask 79).">NEW</button><button class="mark" type="button" data-ask="79">79</button></div>
+        <div class="scroll"><div class="win">
+          <div class="whead"><span class="wEye">Year-end banquet</span><p class="wtitle">Our list</p></div>
+          <div class="wbody"><div class="list">
+            <div class="lgrp"><span>Players, 12 of 14</span><span>Tick all · Clear</span></div>
+            <div class="lrow"><span class="box on">✓</span><span>Ava Chen<span class="s">Child</span></span><span></span></div>
+            <div class="lrow nw"><span class="box on">✓</span><span>Leo Martin<span class="s tag2">Asked to take off, May 17</span></span><span></span></div>
+            <div class="lrow nw"><span class="box on">✓</span><span>Noah Singh<span class="s tag2">Asked to take off, May 17</span></span><span></span></div>
+          </div>
+          <p class="small" style="color:var(--home-ink)"><b>28 people, $820.00.</b> 16 adults, 12 children. Billed. Due Fri, Jun 11, on your team’s Club tab.</p></div>
+          <div class="wfoot"><span class="fs">Jordan Lee changed this list on May 17.</span><span class="btnOut">Done</span></div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Riverdale says yes · the room</b><span class="chrome">coaches portal · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED. The shipped room’s Credited figure (it joins as a fifth row only on a bill that has a credit; built for club bills in Stage 11d) carries the credit note’s number as its caption. The callout turns green with the answer, and stays until the next change. Left and Next due drop to $790.00. See the bill opens the one document, with the credit note under it.">RESTYLED</button></div>
+        <div class="scroll"><div class="phone">
+          <div class="pbar"><span>Year-end banquet<span class="sm">Bill for event tickets · 3F8A20C7 · version 2</span></span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Billed</span><b class="money">$820.00</b></div>
+              <div class="lrow ph nw" style="grid-template-columns:minmax(0,1fr) auto"><span>Credited<span class="s">Credit note 3F8A20C7-C1</span></span><b class="money">$30.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Paid</span><b class="money">$0.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Left</span><b class="money" style="color:var(--warn)">$790.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Next due<span class="s">Fri, Jun 11</span></span><b class="money">$790.00</b></div>
+            </div>
+            <div class="callout ok nw"><b class="t">Riverdale Minor Ball said yes</b><span>On Wed, May 19 it took Leo Martin and Noah Singh off and credited $30.00 (credit note 3F8A20C7-C1).</span></div>
+            <span class="btnLime" style="justify-content:center">We’ve sent it</span>
+            <span class="btnOut" style="justify-content:center">Change our list</span>
+            <span class="door" style="justify-self:center">See the bill</span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>Riverdale says yes · the room on a computer</b><span class="chrome">coaches portal · window · desktop</span><button class="tag re" type="button" data-note="RESTYLED. The shipped room’s band with its fifth figure, Credited, in the same joined band (built for club bills in Stage 11d: it joins only on a bill with a credit, its caption the credit note). Left and Next due drop to $790.00. The callout turns green with the answer until the next change.">RESTYLED</button></div>
+      <div class="scroll"><div class="dimmer"><div class="win" style="width:880px">
+        <div class="whead"><span class="wEye">Bill for event tickets · 3F8A20C7 · version 2</span><p class="wtitle">Year-end banquet <span class="pill ok" style="margin-left:6px">On track</span></p></div>
+        <div class="wbody">
+          <div class="figs f5 nw"><div><small>Billed</small><b>$820.00</b></div><div><small>Credited</small><b>$30.00</b><small class="cap">Credit note 3F8A20C7-C1</small></div><div><small>Paid</small><b>$0.00</b></div><div><small>Left</small><b class="warn">$790.00</b></div><div><small>Next due</small><b>$790.00</b><small class="cap">Fri, Jun 11</small></div></div>
+          <div class="split2">
+            <div class="sec">
+              <p class="verline">16 adults × $40.00, 12 children × $15.00. Includes $94.34 HST (13%).</p>
+              <p class="verline">Version 2, May 17: Jordan Lee added 2 adults. It replaces version 1 of Apr 12 ($740.00).</p>
+              <div class="callout ok nw"><b class="t">Riverdale Minor Ball said yes</b><span>On Wed, May 19 it took Leo Martin and Noah Singh off and credited $30.00 (credit note 3F8A20C7-C1).</span></div>
+              <div class="rowAct" style="margin-top:0"><span class="btnLime">We’ve sent it</span><span class="btnOut">Change our list</span><span class="door">See the bill</span></div>
+            </div>
+            <div class="filing"><span>This bill reports under <b>Banquets · Year-end banquet</b> on Budget vs. Actual. Filing it moves no money.</span><span class="door">Change</span></div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>Riverdale says no · the room’s callout</b><span class="chrome">coaches portal · part</span><button class="tag new" type="button" data-note="NEW. A no changes nothing on the bill or the list. The callout says so, with the policy the club answered under, until the next change. The two names lose their amber line.">NEW</button></div>
+        <div class="scroll"><div class="frame" style="width:520px;padding:16px">
+          <div class="callout mute"><b class="t">Riverdale Minor Ball said no</b><span>On Wed, May 19. Leo Martin and Noah Singh stay on the list and on this bill.</span><span>Its refund policy: Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</span></div>
+        </div></div>
+        <div class="explain"><h3>Who hears the answer <button class="mark" type="button" data-ask="80">80</button></h3><p>Part 2 sent no new notices (ruling 75). A no that only shows when someone opens the room may go unheard until the bill is paid. Drawn as recommended: the head coach and money people get one email and bell notice with the answer, in /legal’s head-coach wording (“Riverdale Minor Ball sent this to you because you are a head coach of U13 Ospreys…”). A version 2 alone tells nobody: the bill’s row shows it.</p></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>See the bill · version 2 with its credit note</b><span class="chrome">document · 640</span><button class="tag new" type="button" data-note="NEW, on the shipped receipt’s credit note block (“Credit notes on this sign-up”, each note’s number, the club and its GST/HST number, the amount and the HST inside, what it applies to) and /accounting’s list for a credit note: the recipient, the issue date, the supply it reduces by reference and version, and what stands after it. A reissue never changes a stored note (Part 4B ruling 4). On an exempt event there is no credit note block (ask 81).">NEW</button></div>
+        <div class="scroll"><div class="billDoc">
+          <div style="display:flex;justify-content:space-between;gap:12px"><div><b>Riverdale Minor Ball</b><br>GST/HST 81234 5678 RT0001</div><div style="text-align:right"><h4>Bill for event tickets <span class="stamp">Version 2</span></h4>Reference 3F8A20C7<br>Reissued Mon, May 17, 2027</div></div>
+          <table><tr><td>Adult</td><td>16 × $40.00</td><td class="money">$640.00</td></tr><tr><td>Child</td><td>12 × $15.00</td><td class="money">$180.00</td></tr><tr class="tot"><td>Total</td><td></td><td class="money">$820.00</td></tr><tr><td colspan="2">Includes HST (13%)</td><td class="money">$94.34</td></tr><tr><td colspan="2">Credit note 3F8A20C7-C1, May 19</td><td class="money">−$30.00</td></tr><tr class="tot"><td>Left to pay</td><td></td><td class="money">$790.00</td></tr><tr><td colspan="2">Includes HST (13%)</td><td class="money">$90.88</td></tr></table>
+          <div class="cn nw">
+            <h5>Credit notes on this bill</h5>
+            <div><b>Credit note 3F8A20C7-C1</b>, issued Wed, May 19, 2027</div>
+            <div>From Riverdale Minor Ball, GST/HST number 81234 5678 RT0001. To U13 Ospreys.</div>
+            <div>Taken off: 2 children × $15.00.</div>
+            <div>Amount credited $30.00, which includes $3.46 HST (13%).</div>
+            <div>Applies to: reference 3F8A20C7, version 2 of May 17, 2027.</div>
+            <div>After it: $790.00 to pay, $0.00 paid.</div>
+          </div>
+          <div class="foot">This is a bill for event tickets. It becomes the receipt once the club confirms it is paid. This replaces version 1 of this bill, issued Mon, Apr 12, 2027.</div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="pane" id="p4" role="tabpanel" hidden>
+    <h2>The club’s side: the request on Who’s coming, the answer, Remove a name, and the bill window after a change</h2>
+    <p>A team’s request is shown the way Part 4 shows a family’s: an amber “Asked to…” on the row, and “Answer the request” as the row’s one worded action. It outranks Confirm received while it waits. It also shows in Needs attention <button class="mark" type="button" data-ask="80">80</button>. Coming due shows the bill’s money as it stands: a request changes nothing there until it is answered.</p>
+    <div class="spec">
+      <div class="specHead"><b>Year-end banquet › Who’s coming › Teams</b><span class="chrome">admin · desktop · 960</span><button class="tag re" type="button" data-note="RESTYLED, the shipped Teams view: Team (name, then who sent it and when) · Answer · People · one worded action. New: the Answer reads “Asked to take 2 off” in amber while a request waits, and the action is Answer the request. The Ospreys’ People shows 28: the two on their way off still count until the club says yes.">RESTYLED</button></div>
+      <div class="scroll"><div class="frame adm">
+        <div class="phead"><p class="ttl">Who’s coming</p><span class="sub">Year-end banquet · Sat, Jun 26</span></div>
+        <div class="vpill"><span>Coming 65</span><span class="on">Teams 4</span><span>Everyone 70</span></div>
+        <div class="card" style="padding:6px 8px"><table class="atbl">
+          <thead><tr><th>Team</th><th>Answer</th><th class="money">People</th><th></th></tr></thead>
+          <tbody>
+            <tr class="nw"><td><span class="nameLink">U13 Ospreys</span><span class="s">Jordan Lee, May 17</span></td><td><span class="pill hold">Asked to take 2 off</span></td><td class="money">28</td><td><span class="btnSm">Answer the request</span></td></tr>
+            <tr><td><span class="nameLink">U11 Kestrels</span><span class="s">Dee Park, Apr 20</span></td><td>Sent</td><td class="money">19</td><td><span class="btnSm">Confirm received</span></td></tr>
+            <tr><td><span class="nameLink">U15 Falcons</span><span class="s">Ray Osei, Apr 18</span></td><td>Sent</td><td class="money">22</td><td><span class="s" style="color:var(--home-dim)">Received May 2</span></td></tr>
+            <tr><td>U9 Larks<span class="s">Mo Haddad, saved, not sent</span></td><td>Not answered</td><td class="money">—</td><td><span class="btnSm">Remind the coach</span></td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>Who’s coming › Teams · phone</b><span class="chrome">admin · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED, the shipped phone Teams view: one row per team (its name, a caption, the count on the right, a chevron). New: a waiting request is the caption’s first words, and the row opens the request window straight away; the answer lives inside it. Rows for teams that haven’t sent keep their shipped action.">RESTYLED</button></div>
+        <div class="scroll"><div class="phone">
+          <div class="pbar"><span>Who’s coming<span class="sm">Year-end banquet · Sat, Jun 26</span></span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lrow ph nw" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U13 Ospreys<span class="s" style="color:#6B4105">Asked to take 2 off, May 17</span></span><b class="money">28</b><span>›</span></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U11 Kestrels<span class="s">19 people, Apr 20. Billed $500.00</span></span><b class="money">19</b><span>›</span></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U15 Falcons<span class="s">22 people, Apr 18. Received May 2</span></span><b class="money">22</b><span>›</span></div>
+            </div>
+            <div class="list">
+              <div class="lgrp"><span>Refund by hand</span><span>1 to do, $30.00</span></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U13 Ospreys<span class="s">Took 2 off after paying</span></span><b class="money">$30.00</b><span>›</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain"><h3>On a phone</h3><p>The request is the first thing the Ospreys’ row says, and tapping the row opens the request window (drawn below at 560; on a phone it fills the screen with the press last). The Refund by hand row is the shipped phone row: the team, why, the amount on the right. Its card shows only in the case where the team had already paid.</p></div>
+    </div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>U13 Ospreys asked to take 2 people off</b><span class="chrome">admin · window · 560</span><button class="tag re" type="button" data-note="RESTYLED from the shipped family answer window (kicker the event; title who asked to withdraw whom; Asked on; a fact row per person with the price; the policy; the consequence line; Say no, Close and the red press). Replaces the Dec 9 question-window drawing. New: it names the team and the head coach who asked; the consequence line gives the bill before and after and the credit note; the red press doesn’t refund, it takes off and credits.">RESTYLED</button><button class="mark" type="button" data-ask="80">80</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win" style="width:560px">
+          <div class="whead"><span class="wEye">Year-end banquet</span><p class="wtitle">U13 Ospreys asked to take 2 people off</p><div class="wmeta">Asked by Jordan Lee on Mon, May 17</div></div>
+          <div class="wbody">
+            <dl class="facts" style="border-top:0;padding-top:0;margin:0"><dt>Leo Martin, child</dt><dd>$15.00</dd><dt>Noah Singh, child</dt><dd>$15.00</dd><dt><b>Lowers the bill by</b></dt><dd><b>$30.00</b><span class="s">Includes $3.46 HST</span></dd></dl>
+            <div class="policy"><b>Refund policy on this bill</b><p>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</p><p>If Riverdale Minor Ball cancels this event, it refunds what you paid.</p></div>
+            <p class="small nw" style="padding:6px;color:var(--home-ink)">Their bill isn’t paid. A yes lowers it from $820.00 to $790.00 and gives U13 Ospreys credit note 3F8A20C7-C1. Their head coach and money people get one email with your answer.</p>
+          </div>
+          <div class="wfoot"><span class="btnGhost" style="margin-right:auto">Say no</span><span class="btnOut">Close</span><span class="danger">Take Leo and Noah off the list</span></div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>The consequence line, by where the bill stands</h3>
+        <ul>
+          <li><b>Not paid</b> (drawn): “Their bill isn’t paid. A yes lowers it from $820.00 to $790.00 and gives U13 Ospreys credit note 3F8A20C7-C1.”</li>
+          <li><b>Sent, not confirmed</b>: “Sam Ortiz told you $740.00 was sent on Jun 2. A yes lowers the bill to $710.00. When you confirm the $740.00, $30.00 goes on your Refund by hand list.”</li>
+          <li><b>Received</b>: “They have paid $740.00. A yes lowers the bill to $710.00, and $30.00 goes on your Refund by hand list.” (/accounting S1)</li>
+          <li><b>Exempt event</b>: no HST and no credit note in any line; the bill is reissued lower (ask 81).</li>
+          <li><b>After the club moved the event</b>: no Say no, as for a family (ruling 56). Part 4 builds it.</li>
+        </ul>
+        <h3 style="margin-top:8px">Say no</h3>
+        <p>The shipped question, for a team: “Say no to U13 Ospreys’ request?” “Leo Martin and Noah Singh stay on the list and the bill stays as it is. Their head coach and money people get one email saying no, with your refund policy.” Not yet · Say no.</p>
+      </div>
+    </div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>Remove a name, on a billed list</b><span class="chrome">admin · question window · 416</span><button class="tag re" type="button" data-note="RESTYLED from the shipped Remove a name question (“Take {name} off this team’s list?”, its line about the spot, Take off the list). New: on a billed list it names the money, as a yes to a request would, because today it opens the spot and leaves the bill as it was.">RESTYLED</button><button class="mark" type="button" data-ask="78">78</button><button class="fl" type="button" data-f="F2">F2</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win" style="width:416px">
+          <div class="whead"><p class="wtitle">Take Leo Martin off U13 Ospreys’ list?</p></div>
+          <div class="wbody"><p class="small" style="color:var(--home-ink)">Their spot opens up. U13 Ospreys’ bill goes down by $15.00 with credit note 3F8A20C7-C1 (includes $1.73 HST). The name stays on their list, unticked, marked “Taken off by the club”. Their head coach and money people get one email.</p></div>
+          <div class="wfoot"><span class="btnOut">Not yet</span><span class="danger">Take off the list</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Refund by hand · a team’s row, when the team had already paid</b><span class="chrome">admin · event page card · part</span><button class="tag re" type="button" data-note="RESTYLED, the shipped Refund by hand card (Sign-up · Paid · How · Why · chevron). A team’s row names the team (part 2 tab 5). Why reads what happened. The row opens the shipped Mark refunded window; marking it writes Riverdale’s two lines back and U13 Ospreys’ one line in (/accounting S2).">RESTYLED</button></div>
+        <div class="scroll"><div class="frame" style="width:640px;padding:14px">
+          <div class="card" style="padding:12px 14px"><p class="cardH">Refund by hand <span class="chip">1 to do, $30.00</span></p>
+          <table class="atbl"><thead><tr><th>Sign-up</th><th class="money">Paid</th><th>How</th><th>Why</th><th></th></tr></thead>
+          <tbody><tr class="nw"><td><span class="nameLink">U13 Ospreys</span><span class="s">Team list</span></td><td class="money">$30.00</td><td>E-transfer</td><td>Took 2 off after paying</td><td>›</td></tr></tbody></table></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>The club’s bill window after the changes</b><span class="chrome">admin · window · 640</span><button class="tag re" type="button" data-note="RESTYLED from the shipped team-bill window (kicker event and team, Bill for event tickets, the sub-line, the band Billed · Collected · Outstanding, the lines table, the facts, See the bill · Open the event · Record received). New: Credited joins the band as the team’s room does; the lines show version 2’s and the credit note; the facts list each version and the request’s answer.">RESTYLED</button><button class="fl" type="button" data-f="F3">F3</button></div>
+      <div class="scroll"><div class="dimmer"><div class="win">
+        <div class="whead"><span class="wEye">Year-end banquet · U13 Ospreys</span><p class="wtitle">Bill for event tickets</p><div class="wmeta">Reference 3F8A20C7, version 2, sent by Jordan Lee on May 17</div></div>
+        <div class="wbody">
+          <div class="figs f4"><div><small>Billed</small><b>$820.00</b></div><div><small>Credited</small><b>$30.00</b></div><div><small>Collected</small><b>$0.00</b></div><div><small>Outstanding</small><b class="warn">$790.00</b><small class="cap">Due Jun 11</small></div></div>
+          <table class="lines"><tr><td>Adult</td><td>16 × $40.00</td><td class="money">$640.00</td></tr><tr><td>Child</td><td>12 × $15.00</td><td class="money">$180.00</td></tr><tr class="tot"><td>Total</td><td></td><td class="money">$820.00</td></tr><tr class="tax"><td colspan="2">Includes HST (13%)</td><td class="money">$94.34</td></tr><tr class="nw"><td colspan="2">Credit note 3F8A20C7-C1, May 19: 2 children taken off</td><td class="money">−$30.00</td></tr></table>
+          <dl class="facts nw"><dt>Due</dt><dd>Fri, Jun 11, 2027</dd><dt>Version 1</dt><dd>$740.00<span class="s">Sent by Jordan Lee on Apr 12</span></dd><dt>Version 2</dt><dd>$820.00<span class="s">2 adults added by Jordan Lee on May 17</span></dd><dt>Request</dt><dd>2 people off<span class="s">Asked May 17. You said yes May 19.</span></dd></dl>
+        </div>
+        <div class="wfoot"><span class="btnOut">See the bill</span><span class="btnOut">Open the event</span><span class="btnLime">Record received</span></div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="pane" id="p5" role="tabpanel" hidden>
+    <h2>When money has moved: the same changes after We’ve sent it, and after Confirm received</h2>
+    <p>Part 2’s rule is one press per bill, and the whole bill (ruling 69) <button class="fl" type="button" data-f="F3">F3</button>. A version 2 after money moved leaves a second amount. Drawn as recommended <button class="mark" type="button" data-ask="76">76</button>: what was sent or received stays as it was, and the extra is its own We’ve sent it and its own Confirm received. Each press covers <b>everything not yet covered</b>, so nobody types a part amount and the bill lists each payment on its own dated line. A yes to a take-off lowers the bill, and whatever was paid above it goes on Refund by hand (ruling 56, /accounting S1).</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>The change, and where the bill stood</th><th>What the team owes after</th><th>What the presses cover</th><th>Riverdale’s books (Club events)</th><th>U13 Ospreys’ books</th></tr></thead>
+      <tbody>
+        <tr><td><b>Add 2 adults</b>, nothing paid</td><td class="s">Version 2, $820.00. Left $820.00.</td><td class="s">One We’ve sent it and one Confirm received for $820.00.</td><td class="s">At the confirm: Event tickets $725.66 in, GST/HST $94.34 in.</td><td class="s">At the confirm: one line out, $820.00.</td></tr>
+        <tr><td><b>Add 2 adults</b>, after Sam pressed We’ve sent it for $740.00</td><td class="s">Version 2, $820.00. Left $820.00, of which $740.00 is sent. Next due $80.00.</td><td class="s">The club confirms the $740.00 Sam Ortiz said was sent. The $80.00 is its own We’ve sent it and Confirm received.</td><td class="s">$654.87 + $85.13 in at the first confirm; $70.79 + $9.21 at the second.</td><td class="s">One line out per confirm: $740.00, then $80.00, under the same word.</td></tr>
+        <tr><td><b>Add 2 adults</b>, after the club confirmed $740.00</td><td class="s">Version 2, $820.00, titled Bill again with “Paid by e-transfer on Jun 2, 2027: $740.00” (/accounting S4). Left $80.00. Version 1’s receipt stays on file.</td><td class="s">We’ve sent it and Confirm received for $80.00.</td><td class="s">$70.79 + $9.21 in.</td><td class="s">One line out, $80.00.</td></tr>
+        <tr><td><b>Take 2 children off, yes</b>, nothing paid</td><td class="s">Credit note $30.00. Left $790.00.</td><td class="s">One We’ve sent it and one Confirm received for $790.00.</td><td class="s">Nothing at the yes.</td><td class="s">Nothing at the yes (Still to pay drops).</td></tr>
+        <tr><td><b>Take 2 children off, yes</b>, after We’ve sent it for $740.00 (version 1)</td><td class="s">Credit note $30.00 (includes $3.45 HST). Bill $710.00. Nothing is left to send, so Next due reads “Sent · waiting for the club” until the club confirms.</td><td class="s">The club confirms the $740.00 sent; $30.00 goes on Refund by hand at that moment.</td><td class="s">$654.87 + $85.13 in; when marked refunded, $26.55 + $3.45 back.</td><td class="s">$740.00 out at the confirm; $30.00 in when the club marks it refunded.</td></tr>
+        <tr><td><b>Take 2 children off, yes</b>, after the club confirmed $740.00</td><td class="s">Credit note $30.00. Left $0.00. Riverdale owes $30.00 back.</td><td class="s">$30.00 on Refund by hand at the yes.</td><td class="s">When marked refunded: $26.55 + $3.45 back.</td><td class="s">One line in, $30.00, under the same word, when marked refunded (/accounting S2).</td></tr>
+        <tr><td><b>Say no</b>, anywhere</td><td class="s">Nothing changes.</td><td class="s">As before.</td><td class="s">Nothing.</td><td class="s">Nothing.</td></tr>
+        <tr><td><b>We’re not coming as a team</b>, after sending</td><td class="s">One request for everyone. A yes credits the whole bill; anything paid goes on Refund by hand.</td><td class="s">—</td><td class="s">As the rows above.</td><td class="s">As the rows above.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>The room · sent, then 2 adults added</b><span class="chrome">coaches portal · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED. Keeps walk 662’s ruling: Next due shows an amount while anything is left to send, and reads “Sent · waiting for the club” only when nothing is. Here $80.00 is left to send, so Next due is $80.00. The state line names the $740.00 that waits. We’ve sent it tells the club about the $80.00. The shipped Take it back names its amount here (“Take back the $740.00”), so the two presses can’t be read as one choice.">RESTYLED</button><button class="mark" type="button" data-ask="76">76</button></div>
+        <div class="scroll"><div class="phone">
+          <div class="pbar"><span>Year-end banquet<span class="sm">Bill for event tickets · 3F8A20C7 · version 2</span></span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Billed</span><b class="money">$820.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Paid</span><b class="money">$0.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Left</span><b class="money" style="color:var(--warn)">$820.00</b></div>
+              <div class="lrow ph nw" style="grid-template-columns:minmax(0,1fr) auto"><span>Next due<span class="s">Fri, Jun 11</span></span><b class="money">$80.00</b></div>
+            </div>
+            <p class="verline nw" style="padding:4px 6px">Version 2, Jun 3: Jordan Lee added 2 adults. It replaces version 1 of Apr 12 ($740.00).</p>
+            <p class="state">You told Riverdale Minor Ball $740.00 was sent Jun 2, by e-transfer. Riverdale Minor Ball confirms it when it arrives.</p>
+            <span class="btnLime nw" style="justify-content:center">We’ve sent it</span>
+            <span class="btnOut nw" style="justify-content:center">Take back the $740.00</span>
+            <span class="door" style="justify-self:center">See the bill</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Confirm $740.00 received · after a version 2</b><span class="chrome">admin · window · 560</span><button class="tag re" type="button" data-note="RESTYLED from the shipped Confirm received for a team. The one changed line: the shipped “The whole bill, $740.00. Part payments can’t be recorded.” becomes what the press covers (what the team said it sent) and what is still to come. The facts write the event’s books for this amount only. The bill stays a Bill until nothing is left.">RESTYLED</button><button class="mark" type="button" data-ask="76">76</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win" style="width:560px">
+          <div class="whead"><span class="wEye">Year-end banquet · U13 Ospreys</span><p class="wtitle">Confirm $740.00 received</p></div>
+          <div class="wbody">
+            <p class="small" style="color:var(--home-ink)">Sam Ortiz recorded $740.00 sent on Wed, Jun 2 by e-transfer. It counts as collected once you confirm it arrived.</p>
+            <div class="two"><div class="fld"><span class="l">Received on</span><span class="inp">Wed, Jun 2, 2027</span></div><div class="fld"><span class="l">How it came</span><span class="inp">E-transfer ▾</span></div></div>
+            <div class="fld"><span class="l">Reference</span><span class="inp">88213</span></div>
+            <p class="small nw" style="padding:4px 6px">What Sam Ortiz said was sent, $740.00. The other $80.00 (version 2, Jun 3) is confirmed when they send it.</p>
+            <dl class="facts nw"><dt>Event tickets</dt><dd>$654.87 in</dd><dt>GST/HST collected</dt><dd>$85.13 in</dd><dt>U13 Ospreys’ books</dt><dd>One line, $740.00 out, under Banquets</dd><dt>The bill</dt><dd>Stays the Bill for event tickets, $80.00 left</dd></dl>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Confirm $740.00 received</span></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="pair fit">
+      <div class="spec">
+        <div class="specHead"><b>The bill, version 2, after version 1 was paid</b><span class="chrome">document · 640</span><button class="tag new" type="button" data-note="NEW, /accounting S4 and M2. The document is a Bill again while anything is left: the paid line carries what was paid over, Left to pay is the new total less it. Version 1 (by then a Receipt) stays on file. When the $80.00 is confirmed it becomes the Receipt for event tickets with both dated paid lines and the receipt foot.">NEW</button></div>
+        <div class="scroll"><div class="billDoc">
+          <div style="display:flex;justify-content:space-between;gap:12px"><div><b>Riverdale Minor Ball</b><br>GST/HST 81234 5678 RT0001</div><div style="text-align:right"><h4>Bill for event tickets <span class="stamp">Version 2</span></h4>Reference 3F8A20C7<br>Reissued Thu, Jun 3, 2027</div></div>
+          <div class="repl">Replaces version 1 of this bill, issued Mon, Apr 12, 2027 ($740.00). Added on Jun 3: 2 adults × $40.00.</div>
+          <table><tr><td>Adult</td><td>16 × $40.00</td><td class="money">$640.00</td></tr><tr><td>Child</td><td>12 × $15.00</td><td class="money">$180.00</td></tr><tr class="tot"><td>Total</td><td></td><td class="money">$820.00</td></tr><tr><td colspan="2">Includes HST (13%)</td><td class="money">$94.34</td></tr><tr class="nw"><td colspan="2">Paid by e-transfer on Jun 2, 2027</td><td class="money">−$740.00</td></tr><tr class="tot"><td>Left to pay, by Fri, Jun 11, 2027</td><td></td><td class="money">$80.00</td></tr></table>
+          <div class="foot">This is a bill for event tickets. It becomes the receipt once the club confirms it is paid.</div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The room · paid, then Riverdale said yes to 2 off</b><span class="chrome">coaches portal · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED. Credited $30.00 and Paid $740.00 against Billed $740.00: Left is $0.00 and nothing waits, so Next due reads Paid off (walk 662’s word). The state line says what Riverdale owes back until it marks the refund given; then it reads “Riverdale Minor Ball gave back $30.00 on Jun 12, by e-transfer.” and the team’s book gets its one line in.">RESTYLED</button></div>
+        <div class="scroll"><div class="phone">
+          <div class="pbar"><span>Year-end banquet<span class="sm">Bill for event tickets · 3F8A20C7</span></span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Billed</span><b class="money">$740.00</b></div>
+              <div class="lrow ph nw" style="grid-template-columns:minmax(0,1fr) auto"><span>Credited<span class="s">Credit note 3F8A20C7-C1</span></span><b class="money">$30.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Paid</span><b class="money" style="color:var(--good)">$740.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Left</span><b class="money">$0.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Next due</span><b class="money">Paid off</b></div>
+            </div>
+            <p class="state">Paid Jun 2, by e-transfer. Riverdale Minor Ball confirmed it.</p>
+            <div class="callout ok nw"><b class="t">Riverdale Minor Ball owes you $30.00</b><span>It said yes on Jun 9 and took Leo Martin and Noah Singh off. It gives the $30.00 back by hand; it shows here when Riverdale Minor Ball marks it given.</span></div>
+            <span class="door" style="justify-self:center">See the receipt</span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="pane" id="p6" role="tabpanel" hidden>
+    <h2>Words part 3 changes</h2>
+    <p>Ruling 71 kept the send question honest until changes worked: part 3 brings back the Dec 9 words it makes true, and leaves “or moves” for part 4. Every word here goes through the one /marketing pass at the end of part 3.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Where</th><th>Today</th><th>Part 3</th></tr></thead>
+      <tbody>
+        <tr><td>The first send question</td><td class="s">“Once it’s sent, the list and its bill stay as they are. Ask Riverdale Minor Ball about any change.”</td><td>“You can add people until sign-ups close. Taking people off asks Riverdale Minor Ball.”</td></tr>
+        <tr><td>The policy card’s fixed line</td><td class="s">“If Riverdale Minor Ball cancels this event, it refunds what you paid.”</td><td>Unchanged until part 4 (moves).</td></tr>
+        <tr><td>Changing a billed list <button class="fl" type="button" data-f="F4">F4</button></td><td class="s">“This list has been sent and Riverdale Minor Ball has made the bill for it. To change it, ask Riverdale Minor Ball.”</td><td>Gone: a billed list changes until sign-ups close. After: “Sign-ups closed on Fri, Jun 11. Ask Riverdale Minor Ball to change anyone.”</td></tr>
+        <tr><td>A second head coach presses Send on a list that just went</td><td class="s">The same billed-list words as above.</td><td>“Jordan Lee sent this list a moment ago. Close this and look again.”</td></tr>
+        <tr><td>Changes cross while two people edit</td><td class="s">—</td><td>“Someone changed this list while you were editing it. Close this and look again.”</td></tr>
+        <tr><td>The list’s foot, billed</td><td class="s">“Billed. Due Fri, Jun 11, on your team’s Club tab.”</td><td>Unchanged; a waiting request adds “2 asked to take off, May 17.”</td></tr>
+        <tr><td>The club refunds a team’s sign-up</td><td class="s">“This is a team’s bill, so it can’t be refunded or taken off here yet. Refunding a team that has paid is coming.”</td><td>Gone: Remove a name and the request’s yes do it (ask 78). The bill itself is cancelled only by Cancel the event (part 4).</td></tr>
+        <tr><td>Confirm received’s money line</td><td class="s">“The whole bill, $740.00. Part payments can’t be recorded.”</td><td>Unchanged on a bill with one amount; after a version 2, what the press covers (tab 5, ask 76).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="pane" id="p7" role="tabpanel" hidden>
+    <h2>Your asks</h2>
+    <p>Six points the frames leave open, numbered on from part 2’s 75. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy summary</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+{
+const LAST = "p7";
+const KEY = "br-stage5-p5-s3p3-v1";
+const TITLE = "Board Ready Stage 5 Part 5, Session 3 part 3 drawings (Dec 12, 2026)";
+const ASKS = [
+  { n:76, t:"What one press covers once the bill has grown",
+    why:"Ruling 69: Confirm received records the whole bill; a team can’t pay part. A version 2 after We’ve sent it or after Confirm received leaves a second amount: $80.00 on top of $740.00 already sent or received. Tab 5.",
+    o:["Each press covers everything not yet covered, at the time. The $740.00 already sent or received stays as it was; the extra $80.00 is its own We’ve sent it and its own Confirm received. The bill lists each payment as a dated line, and nobody types a part amount",
+       "Once We’ve sent it is pressed, the list can’t grow: adding people asks the club, which sorts the extra out by hand outside the bill"],
+    ch:["Nothing.","Confirms two amounts on one bill, each in one press (A).","Adds people until sign-ups close and pays the difference (A)."] },
+  { n:77, t:"Adding people to a list that came to $0",
+    why:"A list whose first send cost nothing (children free, children only) writes no bill. If the head coach later adds an adult, today nothing bills them. Tab 1.",
+    o:["The add bills: the send-changes question says “This bills U13 Ospreys $40.00, due Fri, Jun 11.”, and the first bill is written then",
+       "A list that went at $0 stays free; adding paid people to it asks the club"],
+    ch:["Nothing.","Is paid for every adult who comes (A).","Sees the bill before it goes (A)."] },
+  { n:78, t:"The club’s Remove a name on a billed list",
+    why:"Today it opens the spot and leaves the bill as it was. Ruling 60 lets the club take a team’s people off under its refund policy. Tab 4.",
+    o:["Remove a name lowers the bill as a yes to a request would: a credit note when taxable, and anything paid above the lowered bill goes on Refund by hand. The question names the money before it goes",
+       "Remove a name stays a spot-only change; the bill changes only through the team’s own request"],
+    ch:["Nothing.","One press keeps the list and the bill matching (A).","Isn’t billed for someone the club took off (A)."] },
+  { n:79, t:"Taking off more while a request waits",
+    why:"Ruling 56 makes take-offs one request. A head coach may untick someone else before the club answers, or change their mind. Tabs 1 to 3.",
+    o:["One open request per team: more take-offs join it until the club answers, ticking a name takes it out, and the head coach can take the whole request back until then",
+       "One request at a time: Change our list can’t take anyone else off until the club answers, and a sent request can’t be taken back"],
+    ch:["Nothing.","Answers one request per team (A).","Can fix a mistake before the club answers (A)."] },
+  { n:80, t:"Who is told about a change",
+    why:"Ruling 75 kept part 2 to no new notices. A take-off is a question to the club and the answer goes back to the team; with no notice, a no is only seen when someone opens the list. Tabs 3 and 4.",
+    o:["The club sees the request in Needs attention (“Asked to take people off: Year-end banquet”) and on the team’s row, with no email. The team’s head coach and money people get one email and bell notice with the club’s answer, in /legal’s head-coach words. A version 2 tells nobody: the Club tab shows it",
+       "No notices in part 3: the club sees the team’s row and the team sees the answer on its list and Club tab"],
+    ch:["Nothing.","Sees a waiting request where it already looks (A).","Hears the answer without checking (A)."] },
+  { n:81, t:"A lowered bill on an exempt event",
+    why:"/accounting: no credit note where no tax was charged, and the bill is simply lowered. It doesn’t say how the document shows that. Tab 2.",
+    o:["The bill is reissued as the next version with the lower total (“Replaces version 2 of May 17 ($820.00). Taken off on May 19: 2 children × $15.00.”), the same document an add makes",
+       "A line under the bill reads “Lowered by $30.00 on May 19: 2 children taken off”, with no new version"],
+    ch:["Nothing.","One document always shows what the team owes (A).","Reads one current bill (A)."] }
+];
+const FINDINGS = {
+  F1:["F1 · Change our list opens a locked list","What the code does: the event sheet shows Change our list whenever the list was sent and sign-ups are open, billed or not. On a billed list the window opens with every tick locked, only Done, and the foot “Billed. Due Fri, Jun 11, on your team’s Club tab.”","What this drawing does: the ticks open again until sign-ups close (tab 1)."],
+  F2:["F2 · Remove a name leaves the bill as it was","What the code does: the club’s Remove a name opens the spot and marks the person “Taken off by the club”, but the team’s bill still counts them; the credit was left to part 3.","What this drawing does: ask 78."],
+  F3:["F3 · One bill, one payment","What the code does: a team’s bill has one installment for the whole amount. Confirm received takes the whole amount only (“Part payments can’t be recorded”), and the team’s season figures read that one payment.","What this drawing does: ask 76. A second amount is a decided, visible payment line, never a hidden second installment."],
+  F4:["F4 · The billed-list refusal answers everything","What the code does: every change to a billed list, and a second head coach pressing Send just after the first, gets “This list has been sent and Riverdale Minor Ball has made the bill for it. To change it, ask Riverdale Minor Ball.”","What this drawing does: tab 6 gives each its own words."]
+};
+
+let S = { pick:{}, note:{}, tab:"p1" };
+try { const raw = localStorage.getItem(KEY); if (raw) { const got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const L = i => String.fromCharCode(65 + i);
+const pickOf = a => (S.pick[a.n] != null ? S.pick[a.n] : 0);
+
+const host = document.getElementById("asks");
+ASKS.forEach(a => {
+  const box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  let h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>The club owner</b>" + esc(a.ch[1]) + "</div><div><b>A coach</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach((o, i) => {
+    const id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + L(i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  const r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  const ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", ev => { if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", () => { S.note[a.n] = ta.value; save(); });
+});
+
+const out = document.getElementById("out");
+function build(){
+  const lines = [TITLE, ""];
+  ASKS.forEach(a => {
+    const p = pickOf(a);
+    lines.push(a.n + L(p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    const n = (S.note[a.n] || "").trim(); if (n) lines.push("   note: " + n);
+  });
+  lines.push(""); lines.push("Short form: " + ASKS.map(a => a.n + L(pickOf(a))).join(" · "));
+  out.textContent = lines.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); const btn = this;
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(out); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; };
+  try { navigator.clipboard.writeText(out.textContent).then(() => { btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+const tabs = Array.from(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(b => { const on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(b => b.addEventListener("click", () => show(b.getAttribute("data-pane"))));
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+const dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo");
+let goTo = null;
+function openNote(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  const b = document.getElementById("noteB"); b.textContent = "";
+  paras.forEach(t => { const p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+const closeNote = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+document.getElementById("noteX").addEventListener("click", closeNote);
+goBtn.addEventListener("click", () => { closeNote(); show(LAST); const el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", ev => {
+  const m = ev.target.closest(".mark[data-ask]");
+  if (m) { const n = Number(m.getAttribute("data-ask")); const a = ASKS.find(x => x.n === n); if (a) openNote("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  const f = ev.target.closest(".fl[data-f]");
+  if (f) { const F = FINDINGS[f.getAttribute("data-f")]; if (F) openNote(F[0], [F[1], F[2]], null); return; }
+  const t = ev.target.closest("[data-note]");
+  if (t) openNote(t.textContent.trim(), [t.getAttribute("data-note")], null);
+});
+}
+</script>
+</body>
+</html>

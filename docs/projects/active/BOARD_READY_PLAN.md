@@ -2721,6 +2721,35 @@ waiting for the club" on a sent, unconfirmed bill of either kind (one room serve
 Expenses' label reads "Which bill". The same day Expenses' Which bill, Which drive and Which family lists took the portal's
 two-line dropdown (owner request).
 
+**Part 5 Session 3 part 3 (change a billed list) DRAWN 2026-12-12, and ALL 6 ASKS RULED 2026-12-12, every one as
+recommended (A)** (owner: "i agree with the drawings as recommended"; 76A · 77A · 78A · 79A · 80A · 81A). The build prompt's
+part 3 section was rewritten from these rulings the same day; nothing is built. Start condition 2
+failed: the Dec 9 drawing gave version 2 and take-offs only as a table plus the club's answer window, and part 2 kept Change
+our list off every billed screen. Drawing: https://claude.ai/artifact/KkscxqUYwxSLmb2H7cETEG, source
+`BOARD_READY_STAGE5_P5_S3P3_DRAWINGS.html` (round 1, after `/design`: 8 MUSTs and 8 SHOULDs applied). Seven tabs: Change our
+list (adds and the take-off question, the Send the changes question); the team's bill as version 2 (Club tab row, bill room
+desktop and phone, the version 2 document); the request and its answer (yes with credit note 3F8A20C7-C1 in the shipped
+Credited figure, no); the club's side (Teams view with Answer the request, phone rows, the answer window, Remove a name with
+money, Refund by hand for a team, the bill window after a change); when money has moved (a rules table for each change × each
+bill state, and frames for a version 2 after We've sent it and after Confirm received); words; asks. Settled by earlier rulings
+and drawn as such (not asks): version 2 is a whole tax invoice naming the one it replaces and keeps the bill's due day (M2,
+ruling 73); every document's tax is 13/113 of its own total, so the drawn credit note carries $3.46, not $3.45 (S3); a credit
+note on every lowered bill of a taxable event, paid or not (point 4, M1); anything paid above a lowered bill goes on Refund by
+hand and the team's book gets one line in when the club marks it given (ruling 56, S1, S2); the document reads Bill again
+after a version 2 until nothing is left (S4); walk 662's Next due words hold in every state. The asks, each with A recommended:
+76 what one press covers once the bill has grown (A: each We've sent it / Confirm received covers everything not yet covered,
+the extra is its own press, dated payment lines, never a typed part amount; B: once sent, the list can't grow) · 77 adding
+people to a list whose first send came to $0 (A: the add bills, shown in the question; B: stays free, asks the club) · 78 the
+club's Remove a name on a billed list (A: lowers the bill as a yes would, credit note when taxable, Refund by hand above the
+lowered bill; B: spot only) · 79 more take-offs while a request waits (A: one open request per team, more join it, ticking takes
+a name out, the head coach can take it back until answered; B: one at a time, no take-back) · 80 who is told (A: the club sees
+it in Needs attention and on the team's row, no email; the head coach and money people get one email and bell notice with the
+answer in /legal's head-coach words; a version 2 tells nobody; B: no notices in part 3) · 81 a lowered bill on an exempt event
+(A: reissued as the next version, lower; B: a lowered-by line, no new version). Findings drawn: F1 Change our list opens a
+locked list on a billed list; F2 Remove a name leaves the bill; F3 one bill, one payment; F4 the billed-list refusal answers
+everything. Design drift reported, not fixed: the Club tab's band row joins three facts with dots; the Teams view's row
+buttons sit in table cells with no exception-register entry.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

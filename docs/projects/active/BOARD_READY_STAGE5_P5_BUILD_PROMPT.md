@@ -397,47 +397,128 @@ notes and the board line in the same commit, and Session 3 part 3's prompt.
 Fixture: `node .probe/p5s3-2b/fixture.mjs` (its own "Year-end banquet (walk)" made through the product, priced, 15U AAA's
 list sent; 13U AAA left unsent; walk 659's event untouched). Part 3's walk can start from it.
 
-### Session 3 part 3 — change a billed list (written 2026-12-11 from what 2b shipped)
+### Session 3 part 3 — change a billed list (drawn and RULED 2026-12-12; this prompt rewritten from the rulings the same day)
 
 **What it is (ruling 66, Session 3's row):** Change our list on a list that has a bill. Adds raise the bill as **version 2**
 (a full tax invoice on its own that says it replaces version 1); take-offs **ask the club**; a **credit note** when the event is
 taxable (none on an Exempt event); the team's book gets the matching give-back line. Not move or cancel (part 4).
 
-**Start conditions (check, don't assume):**
-1. `git log` shows 2a and 2b committed; mig 633 on dev (`select count(*) from pg_proc where proname = 'club_event_team_bill_sent'`
-   → 1). 628, 629 and 633 are still owed to production with the 2a + 2b code and the Privacy sentence (MANUAL_PROD_STEPS 633).
-2. **Is Change our list drawn with its money?** The Dec 9 drawing (`BOARD_READY_STAGE5_P5_DRAWINGS.html`) drew the team's list
-   changes; check it draws, on the team's side, the version 2 bill on the Club tab and in the bill room, a take-off request and
-   its answer, and on the club's side the request, the credit note and the bill window after a change. **If any money surface is
-   not drawn, stop and draw it first** (as part 2 did, tab by tab, `/design` before hand-off), with the asks in the plan.
-3. Read the rulings in `BOARD_READY_PLAN.md` Stage 5 Part 5 (Session 1's 50 to 66, part 2's 67 to 75) and both Session 1
-   reviews; the accounting one's MUSTs bind here (credit notes only when taxable; version 2 is a whole invoice that names the
-   one it replaces; a credit note is required when an unpaid bill is reduced; the 13/113-of-running-total rule for the cents).
+**The drawing is the picture; the rulings win over it.** https://claude.ai/artifact/KkscxqUYwxSLmb2H7cETEG, source
+`BOARD_READY_STAGE5_P5_S3P3_DRAWINGS.html` (seven tabs, round 1 after `/design`). Start condition 2 of the earlier prompt failed
+(the Dec 9 drawing had the money only as a table), so it was drawn first. **Asks 76 to 81 RULED 2026-12-12, all A as
+recommended** (owner: "i agree with the drawings as recommended"); the plan's part 3 paragraph holds them.
 
-**What 2b left for part 3 (true 2026-12-11):**
-- ES067 refuses every change to a billed list (2a); part 3 replaces it. A second head coach pressing Send after the first reads
-  ES067's "ask the club" words though the list stands as sent: give it its own words.
-- "Remove a name" (`takeTeamPersonOff`) still works on a billed list and does not touch the bill (by design: the club chose it);
-  the credit is part 3's. A list whose first send came to $0 stays unbilled when adults are added later (ES067 guards billed
-  lists only): decide whether an add to such a list bills.
-- The bill's one installment is the whole bill, and `club_event_payment_received` takes the whole amount only ("Part payments
-  can't be recorded"). A version 2 after We've sent it, or after Confirm received, needs its rule: what the team owes now, what
-  the received mark covers, and the team's give-back or extra line. `seasonReadsClubInstallment` and `club_event_team_bill_seasons`
-  key on one payment; a second amount needs a decision, not a second hidden installment.
-- The coach's figures read the bill from `club_event_payments` (2b's reader, `lib/club-event-team-bill-server.ts`); a credit or
-  version must reach them through the same reader (`check:register` must hold).
-- A paid bill that moves to ended clears its carrying season (mig 633's trigger): part 4's refund must keep it; part 3 must not
-  end a bill to change it.
+**Rulings 76 to 81 (all A):**
+- **76** One press covers **everything not yet covered**, at the time. What was sent or received stays as it was; the extra after
+  a version 2 is its own We've sent it and its own Confirm received. The bill lists each payment as a dated line; nobody types a
+  part amount. Ruling 69 stays true on a bill with one amount ("The whole bill, $X. Part payments can't be recorded."); after a
+  version 2 the confirm window's money line says what this press covers and what is still to come (tab 5).
+- **77** An add to a list whose first send came to $0 bills: the send-changes question says "This bills {team} $X, due {day}."
+  and the first bill is written then, due on the event's Teams pay by (ruling 72). Ruling 50 still holds: a price added later
+  doesn't bill a list that went free.
+- **78** The club's **Remove a name** on a billed list lowers the bill as a yes would: a credit note when taxable, anything paid
+  above the lowered bill on Refund by hand. Its question names the money first (tab 4).
+- **79** **One open request per team**: more take-offs join it until the club answers, ticking a name takes it out, and the head
+  coach can take the whole request back until then ("Take the request back").
+- **80** The club sees a request in **Needs attention** ("Asked to take people off: {event}") and on the team's Teams-view row,
+  with no email. The team's **head coach and money people get one email and bell notice with the answer**, in /legal S12's
+  head-coach wording ("{Club} sent this to you because you are a head coach of {Team}. Reply to tell {Club} it isn't right for
+  you."); it never lists names. A version 2 tells nobody: the Club tab shows it.
+- **81** On an **Exempt** event a yes reissues the bill as the next version, lower ("Replaces version 2 of {day} ({amount}).
+  Taken off on {day}: 2 children × $15.00."), with no tax words and no credit note.
+
+**Settled before, drawn as such (not asks; Session 1's /accounting review binds):**
+- Version 2 is a whole tax invoice by itself: the club and its GST/HST number, the day reissued (the tax point for the added
+  tickets), the buyer, every line, the total and the tax worked on that total, and "Replaces version 1 of this bill, issued {day}
+  ({amount}). Added on {day}: …". Never the words "debit note". Version 1 stays on file. The bill keeps its due day (M2, ruling 73).
+- Every document's tax is 13/113 of its own running total, half-up; a credit note carries the difference (the drawn note is
+  $3.46 for $820.00 → $790.00, not 13/113 of $30.00 = $3.45). A test fixture proves bill tax minus the notes' tax equals 13/113 of
+  the current total (S3).
+- A credit note on every lowered bill of a taxable event, **paid or not** (point 4, M1). Numbered `{ref}-C{n}` under the
+  payment's row lock, never reused; printed under the same bill ("Credit notes on this bill") with the 4A review's credit-note
+  fields (number, club and its GST/HST number, recipient, issue day, amount and the HST inside, the supply it reduces by reference
+  and version, what stands after it). A reissue never alters a stored note (Part 4B ruling 4).
+- Anything paid above a lowered bill goes on **Refund by hand** (the team's row names the team). Marking it refunded writes the
+  club's two lines back by the same share and **one line IN on the team's book**, under the same budget word, no tax split. A
+  lowered unpaid bill writes nothing in the team's book (ruling 56, S1, S2).
+- A take-off said yes to while a sent payment waits: the club confirms what the team said it sent, and the part above the lowered
+  bill goes on Refund by hand at that confirm.
+- After a version 2 the document reads "Bill for event tickets" again until Left is $0.00, with a dated paid line per confirm;
+  then "Receipt for event tickets" (S4). Version 1's receipt stays on file.
+- Walk 662's words hold in every state: Next due shows an amount while anything is left to send, "Sent · waiting for the club"
+  only when nothing is left to send and a sent payment waits, "Paid off" only once nothing waits; Expenses' label "Which bill".
+- Part 2's "no Change our list on a billed screen" ends here: the button is back on the sheet and in the bill room for a head
+  coach until sign-ups close; after that the ticks lock with "Sign-ups closed on {day}. Ask {club} to change anyone."
+
+**Start conditions (check, don't assume):**
+1. `git log` shows 2a (7808712a5), 2b (8cb046dee) and walk 662's calls (0aa394f13); mig 633 on dev (`select count(*) from pg_proc
+   where proname = 'club_event_team_bill_sent'` → 1). 628, 629 and 633 are still owed to production with the 2a + 2b code and the
+   Privacy sentence (MANUAL_PROD_STEPS 633); part 3 ships with them or after them, never before.
+2. The drawing and the rulings above (done 2026-12-12). Open every tab before building its screen.
+3. Read Session 1's /accounting review (`docs/agents/accounting/BOARD_READY_STAGE5_P5_S1_DRAWING_REVIEW.md` M1, M2, S1 to S4, S7),
+   both 2b reviews (accounting and legal, `…_S3_2B_REVIEW.md`), and Part 4's credit-note and refund code before touching money.
+4. Take the next free migration number only when the build starts (check `supabase/migrations/` and the data dictionary).
+5. Fixture: a new one made through the product (a bill is needed unpaid, sent and confirmed). Walk 662's received 15U AAA bill
+   ("Year-end banquet (walk)", reference 5AB591F6) serves only the after-Confirm-received rows.
+
+**What to build (tab numbers are the drawing's):**
+- **The team's list (tab 1).** A billed list's ticks open until sign-ups close. A sent name unticked reads "Taking off asks the
+  club" (amber box); ticking it again cancels that. A new name reads "New, adult" or "New, child" with Remove. It saves as you
+  tick (the shipped autosave and Saved pill). The foot line carries the bill once sent and who sent it; the head coach's buttons
+  are the shipped We're not coming as a team and **Send the changes**; other staff see Done and the foot ends "A head coach sends
+  the changes." Replace ES067's refusal on a billed list, and give a second head coach's stale Send and crossing edits their own
+  words (tab 6).
+- **The Send the changes question (tab 1).** One paragraph per kind of change: the add ("… Your bill goes up $80.00, from $740.00
+  to $820.00, and becomes version 2. It's still due Fri, Jun 11 …") and the take-off ("… That asks {club}, which decides under its
+  refund policy. They stay on the list and on the bill until it answers. A yes lowers the bill by $30.00."). Only take-offs: the
+  press reads **Ask the club**. Everyone unticked, or We're not coming as a team after sending: one request for all, "A yes cancels
+  the bill." The policy card as on the first send. The first send question's "stays" line becomes the Dec 9 words (ruling 71: "You
+  can add people until sign-ups close. Taking people off asks {club}."); "or moves" waits for part 4. A moved price or policy
+  refuses as today.
+- **Version 2 (server).** One transaction under the payment's row lock: reprice the list, write the new version (amount, tax on
+  the new total, lines, the day reissued, what was added), keep earlier versions readable, keep the due day, and **never end the
+  bill to change it** (mig 633's trigger clears the carrying season of a bill that ends).
+- **The request (tabs 1 to 3).** One open request per team list (79); the names stay on the list and on the bill until answered,
+  with "Asked to take off, {day}" on their rows and the room's amber callout carrying **Take the request back**. Yes: the names
+  come off, a credit note (taxable) or the next version (exempt, 81), Refund by hand for any part paid above; the callout turns
+  green, "{club} said yes", until the next change. No: nothing changes; the callout says so with the policy.
+- **The team's bill room and Club tab (tabs 2, 3, 5).** The sub-line names the version; a version line ("Version 2, {day}: {name}
+  added 2 adults. It replaces version 1 of {day} ({amount})."); the shipped fifth figure **Credited**, its caption the credit note's
+  number; the request callout; Change our list (head coach). One press per uncovered amount (76): We've sent it for what is left
+  to send, and Take it back names the amount that waits ("Take back the $740.00"). Club tab row: the amount, and a second sub-line
+  "You asked to take 2 off" while a request waits; the status stays the shipped badge; Waiting on the club stays money only.
+- **The club's side (tab 4).** Teams view: the amber "Asked to take n off" in Answer and the **Answer the request** outline button
+  (it outranks Confirm received); the phone row's caption "Asked to take n off, {day}", the row opens the request window. The
+  answer window takes the family AnswerWindow's shape for a team: "{team} asked to take n people off", "Asked by {name} on {day}",
+  a row per person with the price, "Lowers the bill by $X" with the HST as a sub-line, "Refund policy on this bill", the consequence
+  line by where the bill stands (unpaid, sent, received, exempt: tab 4's list), ghost Say no, Close, red "Take {names} off the
+  list". Say no is the family's question, for a team. Needs attention gets the request (80). Remove a name on a billed list names
+  the money (78). A team's Refund by hand row names the team. The bill window adds Credited to its band, the version and
+  credit-note lines, and Version and Request facts with sub-lines; See the bill stays an outline button.
+- **Coming due.** The bill's money as it stands; a request changes nothing there until answered. After a version 2 with money
+  already sent, the confirm covers what was sent and the rest stays due (tab 5).
+- **The documents (tabs 2, 3, 5).** The Version stamp and the "Replaces version …" line; the credit-note block under the bill; the
+  dated paid lines; the receipt once nothing is left. The club's and the coach's routes serve the same document, with earlier
+  versions readable.
+- **The reader.** Every figure the coach sees still comes through 2b's reader (`lib/club-event-team-bill-server.ts`).
+  `seasonReadsClubInstallment` and `club_event_team_bill_seasons` learn a bill with more than one payment as a decided, visible
+  payment line, never a hidden second installment. `check:register` must hold.
+- **Notices (80).** Club: Needs attention only. Team: one email and bell notice per answer to the head coach and money people,
+  /legal S12's wording, no names of the people taken off. Route the words through `/legal` with the rest at the close.
+
+**Not in part 3:** move and cancel for teams, and "after a move, no Say no" (part 4); a typed part payment (ruling 69 stands); the
+2b carry-overs below unless part 3 touches them.
 
 **Carry-overs from 2b, not part 3's unless it touches them:** an earlier season's bill leaves the Club tab once said sent (as an
 earlier club bill does); the fiscal year's Overview "still open" list and the close snapshot don't count team bills (each needs a
 door for a team bill); a budget-word merge doesn't re-point the word copied onto a team-book line; the club ledger's hint on a
 team bill's line names Who's coming.
 
-**Closing part 3:** `/accounting` and `/legal` before hand-off, one `/marketing` pass over every "(not drawn)" word in
-`lib/club-event-team-bill-words.ts` (2b added the coach's section and the bill refusals), `/simplify` then `/review`
-(high-risk), `check:register`, `check:layout --changed`, a checkable Artifact walk, the plan's notes and the board line in the
-same commit, and part 4's prompt.
+**Closing part 3:** `/accounting` and `/legal` before hand-off (money and a new email), one `/marketing` pass over every "(not
+drawn)" word in `lib/club-event-team-bill-words.ts` (2b added the coach's section and the bill refusals; part 3 adds the change,
+request and notice words), `/simplify` then `/review` (high-risk), `check:register`, `check:layout --changed`, a checkable Artifact
+walk (20 to 50 boxes, exact logins, `UATPassword2026!`), the plan's notes, the prompts index row and the board line in the same
+commit, and part 4's prompt.
 
 ### Closing Session 3
 
