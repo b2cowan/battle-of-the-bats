@@ -464,9 +464,9 @@
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "one-app", "name": "One app: families, fans and staff, in the app stores", "track": "product", "state": "open", "checked": true,
       "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html"], "ledger": [],
-      "goals": ["after"], "lane": "later", "order": 62, "phase": "Asks ruled",
-      "stage": "Now: you ruled all twelve asks as recommended on 11 Dec: today's product in a store wrapper, one app for everyone, followers and staff first, then families → Next: the rulings go into the decisions log, then the first stage (legal and accounting reads, your store accounts)",
-      "next": "Log the twelve rulings in the decisions log, including the plan changes in Asks 5 and 7.",
+      "goals": ["after"], "lane": "later", "order": 62, "phase": "Ready for its first stage",
+      "stage": "Now: all twelve asks ruled as recommended and logged in the decisions log (11 Dec): today's product in a store wrapper, one app for everyone, followers and staff first, then families → Next: the first stage, decide and prepare, then a test on two real phones",
+      "next": "First stage: the legal and accounting reads of the store rules, and your two store accounts. Then the test on two real phones.",
       "remains": "A container track (decide, prove it on two phones, make it store-ready, a release routine) and seven releases: game day, my child's team, messages, money in the app, the club on a phone, team life, and what only an app can do.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": [

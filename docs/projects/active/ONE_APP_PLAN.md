@@ -1,7 +1,8 @@
 # One app: families, fans and staff, in the app stores — Strategy and plan
 
 > **Status:** on the board (`one-app`). **The owner ruled all twelve asks as recommended (option A) on 2026-12-11** (§10);
-> one point on Ask 9 is open with him. The decisions log entry is owed to `/strategy`. Nothing is built and no stage has a go.
+> one point on Ask 9 is open with him. Logged in the decisions log the same day (four entries dated 2026-12-11). Nothing is
+> built and no stage has a go.
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -425,9 +426,10 @@ can be opened now and converted after incorporation. Google lets a personal acco
 differs from the legal name [V]; whether the legal name also shows on the listing was not settled by that day's reading
 (`/legal`, A0).
 
-**The rulings live in this plan until `/strategy` logs them.** Until then the decisions log still carries the 2026-07-28
-and 2026-07-11 entries as written, and the pricing facts still give the family side to Club and the Premium Coaches
-Portal only. Asks 5 and 7 move gates: `/strategy` reconciles the Facts doc and `/billing` the gates in one unit of work.
+**Logged by `/strategy` on 2026-12-11** (on the owner's "yes"), as four entries in `BUSINESS_DECISIONS.md`: the store app
+(asks 1, 2, 3, 9, 10, 11, 12; supersedes 2026-07-28 and the 2026-07-11 triggers), families (asks 4, 5, 8), Messages
+(ask 6) and the moved-or-cancelled alert (ask 7). `PLAN_PRICING_FACTS.md` carries asks 5 and 7 as decided, not built.
+No plan configuration value moved: neither gate is a plan key today, so `/billing` changes the checks when each is built.
 **A ruling is not a go to build:** no stage has started, and the owner sets when A0 begins.
 
 | # | Ask | Options | Recommendation and reason |
@@ -505,9 +507,9 @@ Portal only. Asks 5 and 7 move gates: `/strategy` reconciles the Facts doc and `
   the calendar as its own card; dates and people made to agree across screens; 44px tap areas on links.
 - Left for the release drawings (from that pass): whether a person whose only hat is staff opens on Today or straight
   into their workspace as now (R1); Directions as a symbol or a text link in the family pages (R2).
-- Decisions log: the twelve rulings of 2026-12-11 are not yet logged. `/strategy` owes the entry: it supersedes
-  2026-07-28 and the 2026-07-11 store-wrap triggers, records Asks 2, 4, 6, 10, 11 and 12, and moves the gates of Asks 5
-  and 7 (Facts doc and plan configuration in the same unit of work).
+- Decisions log: the twelve rulings are logged in `BUSINESS_DECISIONS.md` as four entries dated 2026-12-11 (§10), with
+  the older entries they replace or narrow marked in place (2026-07-28, 2026-07-27, 2026-07-11 G2 and G5, 2026-07-06,
+  2026-08-01 twice, 2026-10-18, 2026-10-29, 2026-10-31). `PLAN_PRICING_FACTS.md` carries asks 5 and 7 as decided, not built.
 
 ## 16. Sources (research of 2026-12-11)
 

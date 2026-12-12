@@ -8,6 +8,175 @@
 
 ---
 
+### 2026-12-11 — The store app goes ahead: today's product in a native wrapper, one app for everyone, both stores, Canada only; nothing of ours is sold inside it (Decided; One app, asks 1, 2, 3, 9, 10, 11, 12)
+**Status:** **Decided** (owner, 2026-12-11, on the twelve asks of `docs/projects/active/ONE_APP_PLAN.md` §10, each ruled
+as recommended: *"I agree with the 12 recommendations."* Logged the same day on his "yes".) **One point of ask 9 is open**
+(item 4). **Not yet built, and no stage has a go:** a ruling is not a go to build.
+**Decision:**
+1. **How it is built (ask 1).** FieldLogicHQ goes into the App Store and Google Play as **today's product inside a native
+   wrapper**: one codebase, every screen still a web screen, the wrapper adding only what a browser cannot do (alerts that
+   arrive on an iPhone, links that open the app, the store listing, later lock-screen pieces). **No native rewrite and no
+   second product.** Three real app screens (Today, Schedule, Inbox) are budgeted as likely, because Apple can refuse a
+   plain wrapper (plan §8.2).
+2. **One app for everyone (ask 2):** families, fans, coaches, club staff and volunteers. What it shows follows the person.
+   No separate staff app. (Reconfirms G1, 2026-07-11.)
+3. **The first store release is "Game day" (ask 3):** followers and staff, which is finished today. Families arrive in the
+   next release, and the listing makes no family promise before then.
+4. **The seller's name (ask 9): recommendation A agreed**, incorporate first so the listing reads FieldLogicHQ. **Open:**
+   the owner added that the business name is registered (a sole proprietorship; `LEGAL_INDEX.md` L13). Checked the same
+   day: Apple enrols a sole proprietor as an individual, shows that person's legal name, and does not accept a registered
+   business name. Asked and unanswered as of this entry: incorporate before the first public iPhone release, or start
+   under his own name. An individual Apple account is enough for the test stage and can be converted later.
+5. **Canadian storefronts only (ask 10)** until the US launch.
+6. **Our own plans are bought on the web only (ask 11).** The app shows what a club or coach has and sells nothing: no
+   prices, no upgrade buttons, no links to buy. Money a family pays a club stays on card inside the app.
+7. **No text messages (ask 12).** Alerts and email only.
+**Rationale:** the 2026-07-28 entry set a store app aside because "nothing in the brief is currently unreachable on the
+web app". That stopped being true for families: the family notifier cannot promise an alert on a phone, an iPhone web app
+can alert only after a manual add to the home screen, and parents look for a team app in the store. What 2026-07-28
+protected (one codebase, no second release train for one person) is kept by the wrapper. Item 6 follows the stores' rule
+that software subscriptions sold inside an app go through the store's own purchase system. Full argument, the market
+read, the Apple risk and the store costs: plan §2, §5, §8.
+**Affects:** roadmap (board project `one-app`: a container track and seven releases); `/release` (a store release becomes a
+step, needed only when the wrapper changes); every lock line, upgrade button, price and billing page as seen inside the
+store app (item 6). **No price, plan name, band, limit or SKU moves in this entry** and `lib/plan-config.ts` does not
+change for it. The two gate changes ruled the same day are the entries below.
+**Handoff:**
+```
+HANDOFF → /plan
+- Done: ONE_APP_PLAN.md + ONE_APP_PM_BRIEF.md (committed 67f39d244). No stage starts until the owner says so.
+HANDOFF → /legal (the plan's first stage)
+- Store duties: privacy labels, Google's data safety form, age rating, French for Quebec, what may be kept on a signed-in
+  phone. L14 (incorporation) now also decides the seller's name on the listing.
+HANDOFF → /accounting (the plan's first stage)
+- Store fees as expenses; the incorporation cutover. Selling a plan through a store (ask 11's option B) is not proposed
+  and is read here before it ever is.
+HANDOFF → /billing (the plan's store-ready stage)
+- Inside the store app nothing sells our plans. Every lock line, upgrade button, price and billing page needs an in-app
+  reading, held by a build check.
+HANDOFF → /marketing
+- No surface promises an app until the owner says so. "Install to your home screen" stays the message until then. Store
+  listing and "get the app" words are written at the store-ready stage.
+```
+**Supersedes:** 2026-07-28 "Native mobile app: KILLED" (in full). 2026-07-11 G5 "Store-wrap on pre-agreed triggers;
+Android first, one listing": the triggers and "Android first" (one listing, never per tournament or per organization,
+STANDS). **Relates to:** 2026-07-11 G1 (reconfirmed); 2026-10-29 end state (how the app is built is now answered).
+
+### 2026-12-11 — Families pay nothing and see no ads, said publicly; the family app rides every plan a team already runs under; a parent may sign in early by proving their sign-up email (Decided; One app, asks 4, 5, 8)
+**Status:** **Decided** (owner, 2026-12-11, One app asks 4, 5 and 8 ruled as recommended; same ruling and words as the
+store app entry above). **The family side is built and switched off; nothing here switches it on.**
+**Decision:**
+1. **A public promise (ask 4): "Free for families. No ads. Nothing to unlock."** It may be stated publicly, in
+   `/marketing`'s words, once the family app is real ("Marketing claims only what ships", 2026-10-19). It binds
+   packaging: no family ever pays FieldLogicHQ, sees an advertisement, or meets a locked feature. (Fees a family pays
+   its club are the club's, not ours.)
+2. **Plans (ask 5): the family app is included on every plan a team already runs under.** House league teams: **League
+   Plus, Club and Club · Association.** Rep teams: **Club, Club · Association, and a standalone team on the Premium
+   Coaches Portal.** A team on the Basic (free) Coaches Portal still gets none of it; that stays the reason for Premium.
+   **No new SKU, price, band, key, and no per-family fee.**
+3. **Early sign-in (ask 8).** A parent who downloads the app before their child has a team may sign in by proving the
+   email on their sign-up, and see and pay that sign-up in the app. Nobody is made to create an account at sign-up; the
+   emailed "Your sign-up" page stays the permanent door; the invitation at placement stays how families are connected.
+**Rationale:** charging parents, and showing them ads while the club already pays, is the most resented thing in this
+market (plan §5), and no per-family fee was already the standing fact. The 2026-10-29 direction names the house league
+parent first, and house league families were being connected (family accounts Stage 4a) while the pricing record still
+read "Premium Coaches Portal / Club". A parent who chose to download the app should not be turned away for lack of a team.
+**Affects:** `PLAN_PRICING_FACTS.md` (the family layer line now names League Plus for house league teams; the promise
+recorded). **`lib/plan-config.ts` and `lib/plan-features.ts` do not change, and no code check changes:** read 2026-12-11,
+a rep team's family pages need the team's Premium entitlement or a club's own team (`isFamilyLayerEnabled`,
+`lib/family-access.ts`), and a house league team's family pages check only that the club is not cancelled and the season
+is live (`leagueSchedule`, `lib/family-team-schedule.ts`), so League Plus already passes. This ruling makes the record
+match the product. Item 3 is new work (plan release 2). The org-bought "fan pass" stays Proposed and must not charge a family.
+**Handoff:**
+```
+HANDOFF → /billing
+- Nothing to change today. At the family switch-on (plan release 2): confirm the checks above still read this way and
+  run the drift check.
+HANDOFF → /marketing (when the owner says the family app may be spoken of)
+- The promise in item 1, in brand voice, on the store listing and the family-facing pages. Until then the standing
+  restraint holds: no surface promises a family sign-in or an app.
+HANDOFF → /legal (plan release 2)
+- Item 3: proving an email to reach a sign-up that names a child; the guardian consent wording (L5) before switch-on.
+HANDOFF → /docs (plan release 2)
+- The two coach help lines that call family access a Premium feature stay true for rep teams; house league help states
+  no plan and needs a parent's pages.
+```
+**Supersedes:** 2026-08-01 "The family layer is PREMIUM-ONLY…", ruling 1, widened to house league teams on League Plus
+(its other standing parts unchanged). **Amends:** 2026-10-31 "A family gets an account when their child is PLACED ON A
+TEAM…" (adds the voluntary earlier door; nothing else). **Relates to:** 2026-07-11 G4 (no per-family fee, reconfirmed).
+
+### 2026-12-11 — Messages returns with families, as the app's third release, on a /legal read in place of counsel sign-off (Decided; One app, ask 6)
+**Status:** **Decided** (owner, 2026-12-11, One app ask 6 ruled as recommended; same ruling and words as the entry above).
+**Not yet built. Chat stays paused until this release ships.**
+**Decision:**
+1. **Messaging returns, with families, as "Messages"**: the third release of the One app plan, after "Game day" and
+   "My child's team". This is the "own new entry" that 2026-10-18 E3 required.
+2. **In the shape ruled 2026-10-18 (E2 to E5), unchanged:** announcements with replies; a family's reply reaches the
+   coaching staff only; no adult-to-player private messages; players are never members; at least two adult staff in a
+   family room; the club sees the room and keeps the record; one inbox per person.
+3. **A `/legal` review of the release replaces the counsel sign-off** E3 asked for, in line with 2026-11-04 "No lawyer is a
+   launch gate".
+4. **Plans: the same plans as the family app** (the entry above, "Families pay nothing and see no ads…"), which widens
+   E3's "in the Club tier".
+**Not ruled (raised with the owner 2026-12-11, no answer):** whether a coach or club may switch a team's conversation so
+every parent sees every reply. It belongs to this release's drawing; until ruled, item 2 holds.
+**Rationale:** the 2026-10-29 direction names messaging as what a family account is for, and it is what a family assumes
+a team app does. The safeguards that made family chat too risky to ship on 2026-08-01 are the ruled shape here, and the
+stores require report, block and a published contact for any app with messages between people (build items of the release).
+**Affects:** roadmap (One app release 3). `PLAN_PRICING_FACTS.md`: chat stays paused on every plan and the keys
+`tournament_chat` and `coach_peer_chat` stay as they are; **no gate value moves today.** The plans in item 4 become gate
+values when the release is built.
+**Handoff:**
+```
+HANDOFF → /plan (when the owner starts this release)
+- Its own drawing first, from CHAT_EVALUATION.md and the paused chat's rooms; report, block and the club's record are
+  first build items.
+HANDOFF → /legal
+- Reads the release before hand-off: messages among adults about children, the record a club keeps, CASL for what is
+  sent, and the stores' rules for messages between people.
+HANDOFF → /billing (at the build)
+- Gate Messages for families on the family app's plans; reconcile PLAN_PRICING_FACTS.md and lib/plan-config.ts together.
+HANDOFF → /marketing
+- The 2026-10-18 rule stands until this ships: no surface lists chat or messages as an inclusion or implies it is coming.
+```
+**Supersedes:** 2026-08-01 "FAMILY CHAT IS CUT", ruling 1, to this extent only (an open family group chat is still
+neither ruled nor built). **Amends:** 2026-10-18 "In-app chat PAUSES…" E3 (the counsel sign-off and the Club-tier limit).
+
+### 2026-12-11 — A moved or cancelled game alerts every signed-in follower on any plan; scores, bracket alerts and day-of messages stay Tournament Plus (Decided; One app, ask 7)
+**Status:** **Decided** (owner, 2026-12-11, One app ask 7 ruled as recommended; same ruling and words as the store app
+entry above). **Not yet built:** today the product sends a follower nothing from an event on the free Tournament plan.
+**Decision:**
+1. **When a game a person follows changes its date, time or place, or is cancelled, they get the alert on their phone on
+   every plan**, the free Tournament plan included.
+2. **Everything else in follower alerts stays Tournament Plus:** live and final scores, bracket moments, and the
+   organizer's day-of messages.
+3. **Unchanged:** an alert needs a signed-in account and following needs none (2026-07-14); the organizer's bulk Rain
+   delay tool stays Tournament Plus (2026-07-07); the alert carries no ask and the game weekend never sells (2026-07-27).
+**Rationale:** a missed change of time is the thing a parent blames the app for, and in a store that becomes the review.
+The 2026-07-27 line "knowing your game moved is free; the phone buzz is the paid part" held while the product was a web
+page a coach opened; in an app people download in order to be told, an event that says nothing reads as the app failing.
+Scores and brackets remain the organizer's reason to choose Tournament Plus.
+**Affects:** gating of follower alerts. As built (read 2026-12-11): the schedule-change send to a team's followers exists
+and passes through the same plan check as score alerts (`fan_score_alerts` at `tournament_plus`, `lib/plan-features.ts`;
+`lib/fan-notify.ts`), so a free event sends nothing. The change is to that one send, not to the key: **`fan_score_alerts`
+keeps its value and `lib/plan-config.ts` does not change.** `PLAN_PRICING_FACTS.md` carries the ruling as decided, not
+built, from today. The follow screen's "alerts not offered by this event" line (G2) and the free Tournament card's
+inclusions change with the build. No price, plan name, band or SKU.
+**Handoff:**
+```
+HANDOFF → /billing (with the app's first release, or earlier if the owner asks; it does not need the store app)
+- Let the schedule-change send reach signed-in followers on every plan; leave scores, bracket alerts and day-of messages
+  on fan_score_alerts. True the Facts doc line to built and run the drift check in the same unit of work.
+HANDOFF → /marketing (at the build)
+- The free Tournament card and the follow screen's line say what a free event's followers are told. Never an upgrade
+  prompt aimed at a follower or a coach.
+HANDOFF → /docs (at the build)
+- The follower-alerts help sections.
+```
+**Supersedes (for the moved-or-cancelled alert only):** 2026-07-27 "Knowing your game moved is FREE; the phone buzz is the
+paid part" (part 1's push clause, part 2's gate); 2026-07-11 G2 and 2026-07-06 "Fan tournament-message push gates at
+Tournament Plus" (their schedule-change half). Each otherwise stands.
+
 ### 2026-12-08 — The trophy case is part of the club website as sold: no new gate, and never an upgrade lever (Decided; Club website Stage 8, ask T18)
 **Status:** **Decided** (owner, 2026-12-06, Stage 8's 20 asks all A; logged 2026-12-08 at walk §642 call 3, "Log it").
 **Decision:**
@@ -1673,7 +1842,7 @@ registered, no longer holds; point 3's separate US review is done inside the GST
 ---
 
 ### 2026-10-31 — A family gets an account when their child is PLACED ON A TEAM, not at sign-up; the emailed "Your sign-up" pay link stays as the permanent pre-team door; no other links are sent to families (Decided)
-**Status:** **Decided** (owner, 2026-10-31, answering the signed-in family census, `docs/projects/active/SIGNED_IN_FAMILY_CENSUS.md` §0, and then the journeys page `docs/projects/active/SIGNED_IN_FAMILY_JOURNEYS.html`, https://claude.ai/artifact/QmPoKvcyF3Bg1xpjCWw54C). Owner words: *"they only need the account once they are confirmed on the team, and that account is used for accessing things like schedule and team chat. registering alone shouldn't create the account"*; on paying from an emailed link, *"that would be ideal if we could keep this functionality"*; on calendar feeds, *"inside the signed in app is good, i meant we don't need to send links"*. Every recommendation was accepted in two steps: *"i agree with your recommendations"*, then *"i agree with all of your recommendations, proceed"*. **Planned, nothing built.**
+**Status:** **Decided — amended 2026-12-11** (a parent who chooses to may sign in BEFORE placement by proving the email on their sign-up; nothing else here changes; see "2026-12-11 — Families pay nothing and see no ads…") (owner, 2026-10-31, answering the signed-in family census, `docs/projects/active/SIGNED_IN_FAMILY_CENSUS.md` §0, and then the journeys page `docs/projects/active/SIGNED_IN_FAMILY_JOURNEYS.html`, https://claude.ai/artifact/QmPoKvcyF3Bg1xpjCWw54C). Owner words: *"they only need the account once they are confirmed on the team, and that account is used for accessing things like schedule and team chat. registering alone shouldn't create the account"*; on paying from an emailed link, *"that would be ideal if we could keep this functionality"*; on calendar feeds, *"inside the signed in app is good, i meant we don't need to send links"*. Every recommendation was accepted in two steps: *"i agree with your recommendations"*, then *"i agree with all of your recommendations, proceed"*. **Planned, nothing built.**
 **Partly superseded 2026-11-04:** its counsel-gate clause — see "2026-11-04 — No lawyer is a launch gate". The rest stands.
 **Decision:**
 1. **No account at sign-up.** A house-league or tryout sign-up never creates an account and never asks for a password.
@@ -1865,6 +2034,7 @@ HANDOFF → /marketing: none; free time is never advertised. One nit for a copy 
 ### 2026-10-29 — The end state is an app where everyone signs in; public means tournaments and team public pages only; no stop-gap no-login family doors (direction logged; the rest is Proposed or open)
 **Status:** **Decided — the owner's direction only** (said in the House League 9d-3 session, 2026-10-29, after the drawings were published). **Amended by 2026-10-31 "A family gets an account when their child is PLACED ON A TEAM…"** (point 4 narrowed: the emailed pay link and unsubscribe stay; no other links are sent). Everything past that direction is split below into **Proposed** (my recommendations, awaiting the owner) and **Open** (not decided at all). Nothing in the Proposed or Open lists is binding.
 **Partly superseded 2026-11-04:** its counsel-gate clause — see "2026-11-04 — No lawyer is a launch gate". The rest stands.
+**How the app is built was answered 2026-12-11:** today's product in a native wrapper, in both stores — see "2026-12-11 — The store app goes ahead…".
 **Decision (the owner's direction, as said):**
 1. The end state of the product is a **mobile app**. Parents, coaches, admins and treasurers all have **email-and-password sign-ins**.
 2. **Public means tournaments and team public pages only.** Whether a team page carries only games stays the standing games-only ruling and is not reopened here.
@@ -2467,6 +2637,9 @@ window is now read against the account's creation for the start sign-up's own cr
 ### 2026-10-18 — In-app chat PAUSES; messaging returns later as announcements with replies, for families
 **Status:** **Decided** (owner, 2026-10-18: the six asks of `docs/projects/active/CHAT_EVALUATION.md`, E1–E6, all ruled
 as recommended, pasted from the Chat hub https://claude.ai/artifact/HsTsarRgc4fxjtLZ8Z3DVQ). **Not yet built.**
+**Amended 2026-12-11:** E3's "counsel sign-off and its own new entry" is answered by "2026-12-11 — Messages returns with
+families…" (a `/legal` read in place of counsel; the plans widen beyond the Club tier). The pause (E1) stands until that
+release ships.
 
 **Decision:**
 1. **E1 · Chat pauses now.** Every chat door is hidden on every surface: the consumer app's Chat tab (and the global
@@ -4208,6 +4381,7 @@ HANDOFF → `/plan` — **this build.** `COACH_PRACTICE_PLANS_PLAN.md` §9.2 Pha
 ### 2026-08-01 — FAMILY CHAT IS CUT. Chat stays coaches-and-admins-only; the guardian tier ships BUILT-BUT-SWITCHED-OFF behind counsel
 **Status:** Decided (owner, 2026-08-01 — *"you can remove slice 4 from the project, I don't intend to introduce family chats any time soon, we can limit chats to coaches and admins for now"*)
 **Partly superseded 2026-11-04:** its counsel-gate clause — see "2026-11-04 — No lawyer is a launch gate". The rest stands.
+**Partly superseded 2026-12-11:** ruling 1 (family chat cut). Messaging returns with families as "Messages" — announcements with replies, under the 2026-10-18 safeguards — see "2026-12-11 — Messages returns with families…". An open family group chat is still neither ruled nor built.
 
 **Decision:** Two rulings that together close the last open questions in the Chunk D family layer.
 
@@ -4236,7 +4410,7 @@ HANDOFF → owner — **the counsel packet** (`COACH_PORTAL_CHUNK_D_COUNSEL_PACK
 ---
 
 ### 2026-08-01 — The family layer is PREMIUM-ONLY, two-tiered (guardian vs family follower), parent-initiated with coach approval, and schedule access is a coach-controlled setting
-**Status:** Decided (owner, 2026-08-01, ruled in two passes on the Chunk D discovery deliverables + mockups; mockups v3 approved same day = binding visual spec) · **⚠ PARTIALLY SUPERSEDED 2026-09-12 — rulings 2 and 3 are VOID: the follower tier and the team family link were REMOVED (owner; mig 290). One tier remains (guardian, coach-invited only, still switched off). Rulings 1 (premium-only) and 4 (Schedule visibility as a coach setting — now on Team settings → Sharing) STAND. See the 2026-09-12 entry. **Ruling 4's second sentence (the per-game shared page) is VOID 2026-09-20 — see that entry.**
+**Status:** Decided (owner, 2026-08-01, ruled in two passes on the Chunk D discovery deliverables + mockups; mockups v3 approved same day = binding visual spec) · **⚠ PARTIALLY SUPERSEDED 2026-09-12 — rulings 2 and 3 are VOID: the follower tier and the team family link were REMOVED (owner; mig 290). One tier remains (guardian, coach-invited only, still switched off). Rulings 1 (premium-only) and 4 (Schedule visibility as a coach setting — now on Team settings → Sharing) STAND. See the 2026-09-12 entry. **Ruling 1 WIDENED 2026-12-11:** the family side is also included for house league teams on League Plus (every plan a team already runs under); a Basic/free coach portal team still gets none of it. See "2026-12-11 — Families pay nothing and see no ads…". **Ruling 4's second sentence (the per-game shared page) is VOID 2026-09-20 — see that entry.**
 **Decision:** Four rulings that together settle how families connect to a team — closing the "is any family surface tier-gated?" question the 2026-08-01 retention entry left open:
 1. **Premium portals only.** Every family surface in Chunk D (family schedule view, team link, game pages, calendar feed, recap delivery) rides the **Premium Coaches Portal / Club** entitlement. Free/Basic teams get none of it — the family layer becomes a concrete, parent-visible answer to "what does Premium get me," aimed squarely at the January 2027 conversion. (G4's separate "family team-chat basics with ANY portal" clause is NOT touched — it gets reconciled against this ruling when the chat slice is scoped.)
 2. **Two tiers of family connection.** A **guardian** is player-linked, capped at **2 per player** (one per household), and is the accountable adult: money reminders, registration-related matters, the player's season recap/keepsake, the announcements archive, chat later. A **family member follower** is **team-level, never tied to a player** — schedule, results, game pages, calendar subscription, game-update notifications — and **uncapped as a product matter** (coach approves and can remove anyone; only an abuse ceiling applies). Supersedes G3's "~5 family accounts per player" cap. Because followers carry no child data, the follower tier may ship **ahead of** the guardian tier's PIPEDA/CASL counsel gate.
@@ -4380,7 +4554,7 @@ HANDOFF → `/billing` — none. Budget stays where it is; this proposes no new 
 ---
 
 ### 2026-07-28 — Native mobile app: KILLED. The installed web app is the mobile strategy; no store build, no companion app
-**Status:** Decided (ratified by owner 2026-07-28 in conversation — "go ahead and kill the native mobile app and log it")
+**Status:** **Superseded 2026-12-11** by "The store app goes ahead: today's product in a native wrapper…" (a store build now proceeds; this entry's refusal of a native rewrite and a second codebase is carried into that entry). Was: Decided (ratified by owner 2026-07-28 in conversation — "go ahead and kill the native mobile app and log it")
 **Decision:** The **native/companion mobile app is killed.** The strategy brief (mission, level-of-effort, store path, MVP scope of Home-Today / scorekeeper view / alerts) is retired — **no implementation plan will be written and none is wanted.** The **installed web app (PWA) is the mobile strategy**, full stop. Revisit only via a *new* decision entry, not by anyone re-reading the old brief.
 **Rationale:** The brief has sat unadvanced since early June while the installed web app absorbed essentially all of its intended scope: home-screen install, push notifications (confirmed delivering on production 2026-07-28), offline fan experience, and role-routed navigation via The Flip. A store build would add app-store review cycles, a second release train, platform fees, and per-OS QA — recurring costs paid out of a solo-dev capacity that has higher-value work queued (Coach Portal readiness, the Standings remodel, the January billing conversion). Nothing in the brief is currently unreachable on the web app. **This does not reverse the 2026-07-11 store-wrap decision** — that entry already made a store presence conditional on pre-agreed triggers and Android-first; this entry closes the *separate* "build a native companion app" track and makes explicit that no work proceeds absent those triggers.
 **Affects:** roadmap, engineering capacity allocation. **No price, plan-name, capacity-band, gate, or SKU change. Nothing customer-facing changes.** `PLAN_PRICING_FACTS.md` untouched (no pricing fact involved).
@@ -4458,7 +4632,7 @@ HANDOFF → `/marketing` — none until launch nears; no public copy may promise
 ---
 
 ### 2026-07-27 — Knowing your game moved is FREE; the phone buzz is the paid part. Schedule-change alerts ride the existing follow system (confirms the 2026-07-06 fan-push decision covers coaches)
-**Status:** Decided (ratified by owner 2026-07-27 in conversation — B2 planning decisions ◆Q/◆R/◆S accepted as recommended: "I agree with your recommendations")
+**Status:** Decided (ratified by owner 2026-07-27 in conversation — B2 planning decisions ◆Q/◆R/◆S accepted as recommended: "I agree with your recommendations") — **In part superseded 2026-12-11, for the moved-or-cancelled alert only**: that alert's phone buzz is now free to every signed-in follower on any plan (part 1's "push remains gated at Tournament Plus" and part 2's gate no longer cover it). The free in-portal notice, the no-ask rule (part 3) and the Tournament Plus gate on every other alert STAND. See "2026-12-11 — A moved or cancelled game alerts every signed-in follower…".
 **Decision:** Three parts, governing Free Coach Portal **Phase B2 (coach alerts)** — none of which changes a price, plan name, capacity band, or SKU.
 1. **The in-portal schedule-change notice is FREE on every plan, always (◆R).** When an organizer moves or cancels a game, the coach's own schedule inside the portal says so — on a free organizer's event exactly as on a Tournament Plus one. **Push notification remains gated at Tournament Plus; *being informed* is not gated at all.** The distinction: the paid feature is the buzz in your pocket, not the fact. A coach on a free event finds out when they open the app.
    - **Why this is a real decision and not a detail:** the first-tournament coach persona overwhelmingly enters **free** organizers' events, so "the organizer isn't on Tournament Plus" is the **common case**, not an edge case. Gating the in-app notice too would mean the portal *knows* a coach's game moved and deliberately says nothing — the single most corrosive thing the free tier could do to the "companion" positioning ratified 2026-07-25.
@@ -4669,7 +4843,7 @@ HANDOFF → `/billing` — none (no gate/price change; `advanced_tournament_bran
 **Supersedes:** the 2026-06-28 "Mobile app + public tournament discovery" **Proposed** entry — direction upheld, ratified, and extended (that entry's status is updated below).
 
 ### 2026-07-11 — Fan push stays Tournament Plus; follow UI must make the gate legible (G2)
-**Status:** Decided (ratified 2026-07-11) — reconfirms 2026-07-06 — **Amended by [2026-07-14]: alerts now require a signed-in account (anonymous alert path retired); the legibility state lives on the unified notifications card**
+**Status:** Decided (ratified 2026-07-11) — reconfirms 2026-07-06 — **Amended by [2026-07-14]: alerts now require a signed-in account (anonymous alert path retired); the legibility state lives on the unified notifications card** — **In part superseded 2026-12-11**: a moved or cancelled game alerts every signed-in follower on any plan; scores, bracket alerts and the organizer's day-of messages stay Tournament Plus (see "2026-12-11 — A moved or cancelled game alerts every signed-in follower…").
 **Decision:** All fan push (scores, schedule changes, day-of messages — anonymous **and** the new account-linked follows) stays gated at **Tournament Plus**, unchanged. New commitment: **following and browsing are free everywhere and never blocked**; on free-tier events the follow UI shows an explicit **"alerts not offered by this event"** state so the gate reads as organizer value, not fan punishment — and never silently swallows notifications.
 **Rationale:** The unified follow feed makes the Plus fan-push pitch stronger ("follow anywhere, real alerts"), so the two-week-old halo-feature gate is kept intact rather than given away with the new account layer.
 **Affects:** no gating/price change; a UI contract for the unified-app plan's Phase 2.
@@ -4694,7 +4868,7 @@ HANDOFF → `/billing` — none (no gate/price change; `advanced_tournament_bran
 **Relates to:** 2026-06-29 tryout/eval bundling (same no-per-unit-fee posture); 2026-06-22 whole-staff-in-Club.
 
 ### 2026-07-11 — Store-wrap on pre-agreed triggers; Android first, one listing (G5)
-**Status:** Decided (ratified 2026-07-11)
+**Status:** Decided (ratified 2026-07-11) — **in part superseded 2026-12-11**: the triggers and "Android first" no longer govern (both stores go ahead together, see "2026-12-11 — The store app goes ahead…"). **"ONE listing, never per tournament or per organization" STANDS.**
 **Decision:** The store wrap happens when **any pre-agreed trigger fires** — (a) a sales prospect/customer asks for App Store presence, (b) recurring iOS push-reliability complaints, (c) premium coaches show daily-use habits — not on a calendar date. Sequence: **Android first** (TWA/Bubblewrap — near-zero code, reuses existing web push, Play $25 one-time); **iOS via Capacitor** (real native push) **only** on the push-reliability or credibility trigger (Apple $99/yr + Mac build + cert maintenance). Always **ONE listing** under the FieldLogicHQ account (aggregator model) — per-tournament/per-org listings are permanently foreclosed by store policy.
 **Rationale:** Firms the 2026-06-28 "wrap on a trigger, not a date" principle into a concrete, pre-agreed trigger list so the store step becomes a checklist, not a debate. Cost/benefit per the 2026-07-10 investigation's store-policy research.
 **Affects:** roadmap sequencing (unified-app plan Phase 6).
@@ -4722,7 +4896,7 @@ HANDOFF → `/design` (done)
 ---
 
 ### 2026-07-06 — Fan tournament-message push gates at Tournament Plus (keep the fan-push line intact)
-**Status:** Decided (ratified 2026-07-06) — **Reconfirmed 2026-07-11** with a UI-legibility commitment for the unified-app follow UI (see [2026-07-11 G2 entry])
+**Status:** Decided (ratified 2026-07-06) — **Reconfirmed 2026-07-11** with a UI-legibility commitment for the unified-app follow UI (see [2026-07-11 G2 entry]) — **In part superseded 2026-12-11**: the schedule-change half (a moved or cancelled game) is free to every signed-in follower; day-of messages stay Tournament Plus (see "2026-12-11 — A moved or cancelled game alerts every signed-in follower…").
 **Decision:** Gate the **new fan tournament-message / schedule-change push** at **Tournament Plus** — the **same tier as the existing `fan_score_alerts`** — rather than including it in the base **Tournament** tier. Treat all anonymous-fan push (scores + schedule changes + organizer day-of messages) as **one bundled capability on one side of the line**, not a per-category tier split. Net: Tournament Plus's fan-push feature broadens from "fans get score alerts" to "fans get a full notification channel — scores, schedule changes, and your day-of messages," which *strengthens* the Plus story rather than giving the halo feature away. Mechanically this is either broadening `fan_score_alerts` to cover the new categories or adding a sibling gate at the same `tournament_plus` tier — a `/billing` implementation choice; the strategic ruling is **same tier as fan score alerts**.
 **Why not base tier:** (1) **Consistency** — the product already draws its fan-push line at Plus; a scores=Plus / messages=free split is confusing to communicate and awkward to build. (2) **Monetization** — `fan_score_alerts` is explicitly coded as "the signature halo feature"; the anonymous-fan phone push is the one visible fan-facing "wow" that pulls free→Plus, and pre-revenue we don't weaken it. (3) **Base tier is not left mute on day-of safety** — on free Tournament the organizer can still **post the rain-delay banner** (pinned site post → public schedule + `/news`, and public live scores already refresh free), and the **basic all-team email announcement to coaches is already free** (per the 2026-06-22 "announcements free, communications workflow paid" split). So the safety-critical audience — coaches/teams physically running the event — is reachable on base; what Plus adds is pushing to **anonymous fans' phones**, which is the premium fan-experience layer we already decided sits at Plus. The only thing gated away from base is fan *convenience* push, not the ability to communicate a delay.
 **Considered and set aside:** a "one free safety category" carve-out (push a single *event-cancelled/weather* category free on base, mirroring the free basic-email floor). Rejected for launch — it forks the clean bundle, adds gate complexity, and pushing to anonymous fans is a different channel from emailing your own coaches. Revisit only if a real base-tier customer asks.
