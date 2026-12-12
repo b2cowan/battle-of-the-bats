@@ -192,7 +192,9 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   // payments are switched off (S2). In force once registered, so ⚠ Stage 0's code (039ee4f5a) and this version reach production
   // TOGETHER, never the code first. S0-6 increases what a club pays: on the promote day count connected clubs on production —
   // 0 means no notice; more than 0 means Payments Terms §13's 30-day email first (stop and ask the owner).
-  { version: '2026-12-11', sha256: '4f14c813bec009d314a5d276afb92cec3e1323b07a6a315a4cefb8e0a68b377f' },
+  // Session B2 (owner ruling 2026-12-12, /legal Session B SHOULD 1-3 and the B2 review): edited in place while unserved, re-hashed:
+  // Cancel during an event dispute holds that one refund; a lost event dispute ends a sign-up whose refund waited; a win refunds.
+  { version: '2026-12-11', sha256: 'eaca39aa1ff720d46211146b4c9c6ed16572f30500d9bcc27166feb132e269be' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

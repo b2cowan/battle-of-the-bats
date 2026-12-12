@@ -40,7 +40,7 @@ import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import { debitReasonWords, eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCopyOnce, sendEventDebitFailed, settleEventRefundEvent } from './club-event-card-server';
 import { PAID_WORDS as EVENT_PAID_WORDS } from './club-event-paid-words';
 import { REFUND_WORDS } from './club-event-refund-words';
-import { applyClubRefundEvent, refundVoidedByLoss, sendWaitingRefunds, startWaitingRefund, tellTakenBack } from './club-event-refund-server';
+import { applyClubRefundEvent, refundVoidedByLoss, sendWaitingRefunds, startWaitingRefund, tellTakenBack, tellWonUnrefunded } from './club-event-refund-server';
 import { DisputeOpenError, disputedPayments, refuseWhileDisputed } from './refund-guard';
 
 /**
@@ -2349,8 +2349,11 @@ async function eventDisputeFacts(org: Organization, op: Pick<DisputedPay, 'id' |
  */
 async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeRow): Promise<void> {
   if (d.won_back_at) {
-    const { error } = await supabaseAdmin.rpc('club_event_dispute_won', { p_online_payment: op.id });
+    const { data: back, error } = await supabaseAdmin.rpc('club_event_dispute_won', { p_online_payment: op.id });
     if (error) throw new Error(error.message);
+    // Session B2 (owner rulings 2026-12-12, items 2 and 3): what the win does not refund by itself, told once (the call that put the
+    // lines back; later deliveries answer false).
+    if (back === true) await tellWonUnrefunded(org, op.id, d.lost_booked_at);
   }
   // Stage 1 Session B (O0-1): a refund that waited for this dispute (a cancel while it was open, or one the loss voided and the win
   // opened again) goes now that it no longer blocks refunds. A loss voided it in the database (mig 634), so nothing waits then.

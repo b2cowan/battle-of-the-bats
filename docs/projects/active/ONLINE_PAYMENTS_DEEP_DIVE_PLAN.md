@@ -307,6 +307,26 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     a win; (8) the win's reopen does not ask that the event is still cancelled: after a put-back the sign-up is still ended,
     so the refund is consistent, but B2 item 2's "event cancelled" rule should be decided for both paths together; (9) no
     unit row for the `waits_for_dispute` status in `tests/unit/event-signup-views.test.ts`.
+  - **Session B2 built on dev 2026-12-12 (commit asked).** Owner asks at its start, both as recommended: **(5) a staff notice**
+    (books unchanged) and **(8) refund anyway** (no reopen asks that the event is still cancelled). Built: (1) Payments Terms
+    `2026-12-11` edited in place while unserved, sha recomputed: Cancel during a dispute holds that one refund; a lost event
+    dispute ends a sign-up whose refund waited; a new §7 bullet on lost-then-won (`/legal`'s words; addendum draft 0.3).
+    (2) **Mig 635** (applied to dev): `club_event_dispute_won` also opens a cancel refund for a sign-up Cancel ended after the
+    loss, locks the sign-up first, and never reopens a void refund that carries Stripe's id; a sign-up taken off after the loss
+    gets a staff notice. (3) A withdrawal's refund the loss voided: a staff notice with its amount, never while a cancel or
+    take-off refund covers it. (4) The cancel window's balance line for held refunds. (5) A refund Stripe made just as it was
+    voided keeps Stripe's id on the void row and tells the events group (the cause read by the void's own moment); a win after
+    it tells the club to book it. (6) The held email names the refund, not "your payment … in full". (7) The check covers
+    T6 after a put-back and T9–T18. (8) The family's refund email after a put-back has its own subject and words (it no longer
+    goes silent: `emailIfOwed` asked for a cancelled event). (9) Two `waits_for_dispute` rows. **Also fixed (`/accounting`
+    B2 SHOULD 2, older than B2):** a void refund's answer no longer emails the family "couldn't send your refund". Reviews:
+    `/marketing` (voice edits taken), `/legal` (`docs/agents/legal/ONLINE_PAYMENTS_STAGE1_SESSION_B2_REVIEW.md`, no MUST,
+    re-check approved), `/accounting` (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE1_SESSION_B2_REVIEW.md`, no MUST, three
+    SHOULDs applied; books right on every path, run on dev with a taxed event). **Left (reported, not built):** a refund that
+    lands during the loss books no lines and the win restores the loss's lines in full, so income reads high by that refund
+    (older than B2); the check asserts no ledger totals yet; a cancelled sign-up the club then takes off gets the "taken off
+    after the loss" notice; a dashboard refund made while the payment reads taken back is not booked; a withdrawal voided by
+    a loss tells the club nothing at the loss itself (`/legal`, the family's page unchecked).
 - **Found on the way:** a refund made while a dispute is open already waits and goes out once the dispute closes, so the
   flexible Cancel needs only the lost-dispute database fix and a removed refusal. The team's record hides its Payment
   section for a team no longer accepted, the very case that makes an unrecorded payment. A deleted team's refund sends no

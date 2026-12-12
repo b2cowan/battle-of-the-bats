@@ -49,7 +49,7 @@ import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { openEventPage, readEventCardClub } from './club-event-card-server';
 import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
-import { placeSignup, type SignupStatus, type SignupView } from './club-event-signup-views';
+import { placeSignup, type SignupStatus, type SignupStoredState, type SignupView } from './club-event-signup-views';
 import { refundAmountCents } from './club-event-refund';
 
 /** Asked lazily, as house league's pages do: the landing (and Stripe) stay out of this module's graph until a debit is clearing. */
@@ -1003,6 +1003,14 @@ async function eventAddress(orgId: string, eventId: string): Promise<string | nu
   return (data?.slug as string | undefined) ?? null;
 }
 
+/** Online payments Stage 1 Session B2: where a sign-up stands and since when (never its contact), for what a won dispute leaves to
+ *  the club (lib/club-event-refund-server.ts tellWonUnrefunded). Null when it is gone. */
+export async function signupStanding(signupId: string): Promise<{ state: SignupStoredState; endedAt: string | null } | null> {
+  const { data, error } = await supabaseAdmin.from('club_event_signups').select('state, ended_at').eq('id', signupId).maybeSingle();
+  if (error) throw error;
+  return data ? { state: data.state as SignupStoredState, endedAt: (data.ended_at as string | null) ?? null } : null;
+}
+
 export type NoticeResult = { sent: number; failed: number };
 
 /**
@@ -1014,7 +1022,7 @@ export type NoticeResult = { sent: number; failed: number };
 export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on' | 'moved', today = tournamentToday(),
   /** Session 4A (ruling 9): a paid event's own body per sign-up, by what its money did — a refunded or ended one is told too,
    *  and a paid cancel always emails, whatever the day. A sign-up not in it (free, or held on Put it back) keeps the shipped words. */
-  paid?: ReadonlyMap<string, { body: string; extraHtml?: string }>,
+  paid?: ReadonlyMap<string, { body: string; extraHtml?: string; heading?: string; subject?: string }>,
   /** Session 4A: `skip` — sign-ups whose refund Stripe hasn't answered (told by that answer, /legal N1); `only` — one late send. */
   to?: { skip?: ReadonlySet<string>; only?: ReadonlySet<string> }): Promise<NoticeResult & { sentTo?: string[] }> {
   if (!paid && !eventStillEmails(event, today)) return { sent: 0, failed: 0 };
@@ -1042,9 +1050,10 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
     const token = slug ? eventSignupToken(r.id, r.link_version) : null;
     const held = kind === 'cancelled' && moneyOf.has(r.id) && moneyOf.get(r.id)!.state !== 'paid';
     const own = paid?.get(r.id);
+    // Session B2: a paid body may carry its own heading and subject (a won dispute's refund after the event was put back on).
     const mine = own ? { ...words, ...own } : held ? { ...words, body: PW.cancelHeld(org.name, event.name, emailWhen(event)) } : words;
     return token && slug
-      ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, mine), signupId: r.id }]
+      ? [{ to: r.contact_email!, subject: own?.subject ?? subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, mine), signupId: r.id }]
       : [];
   });
   // The provider's batch door (a hundred to a request): one request each would meet its per-second limit partway through a

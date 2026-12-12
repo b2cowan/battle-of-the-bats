@@ -333,6 +333,8 @@ export default function EventPage({ eventId }: { eventId: string }) {
           <p className={css.askBody}>{RW.club.cancel.emails(preview.emails)}</p>
           {preview.feesCents > 0 && <p className={css.askBody}>{RW.club.cancel.fees(preview.online.n, preview.feesCents)}</p>}
           {preview.online.cents > 0 && <p className={css.askBody}>{RW.club.cancel.balance(preview.online.cents)}</p>}
+          {/* Session B2 (/accounting Session B NOTE, ruled 2026-12-12 item 4): a held refund needs balance cover too, if the club wins. */}
+          {preview.disputed.n > 0 && <p className={css.askBody}>{RW.club.cancel.disputedBalance(preview.disputed.n, preview.disputed.cents)}</p>}
           {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
         </KitDialog>
       )}

@@ -10,6 +10,10 @@
 | **Base texts** | the 2026-12-10 versions **as production serves them** (master `b52da1fbb`, job 304) |
 
 **Change log**
+- 0.3 (2026-12-12, Stage 1 Session B2, owner ruled "as recommended"): three passages of the unserved Payments Terms
+  `2026-12-11` gain the held-refund exception (Cancel goes ahead during a dispute and that one refund waits), and §7 gains a
+  bullet for a lost dispute that is then won. Edited in place, no new version, sha256 recomputed by the main session;
+  `2026-12-10.md` untouched. Words and the old to new text: `ONLINE_PAYMENTS_STAGE1_SESSION_B2_REVIEW.md`.
 - 0.2 (2026-12-11, Stage 1 Session A): owner ruled L1 as recommended. The served 2026-12-10 Payments Terms restored to
   production's text (sha256 `802dc4f1…`). Frozen: Privacy, Data Terms, Terms (carrier) and Payments Terms `2026-12-11`. The
   Data Terms dispute sentence re-read against the built B14 (the NOTE): "who is also emailed and reminded" became "one of
@@ -72,6 +76,28 @@ refund) increases what a club pays.
 - **`PAYMENTS_TERMS_SUMMARY`** (code, `/legal`'s text): "Section 6 now says who at your organization is told about
   event money, that a refund we make waits while online payments are switched off, and that neither part of the
   processing fee comes back on the refund we make for a late event payment."
+
+- **Held refund while a card payment is disputed (0.3, Session B2).** Three passages of `2026-12-11` (line numbers as of
+  2026-12-12):
+  - **§6 sponsor bullet "No refund while the card is disputed" (line 128)**, after "(§7).", add: "For an event, taking
+    that sign-up off the list, or saying yes to a request to withdraw, is not available while the dispute is open.
+    Cancelling the event still goes ahead: that one refund waits, and goes out by itself if your organization wins the
+    dispute (see "Refunding an event ticket" below)."
+  - **§6 "Refunding an event ticket", sub-bullet (lines 136-137)**: "…the processing fee included, except for a card
+    payment that is being disputed." then a new sub-bullet: "A card payment the payer's card company is disputing is
+    refunded only if your organization wins the dispute. Cancelling the event goes ahead and that one refund waits until
+    the dispute is decided. If your organization wins, we send the refund by itself. If your organization loses, the card
+    company has already returned the money to the payer and no refund follows."
+  - **§7 "An event payment taken back" (lines 169-171)**, before "We take the money out of your books once…", add: "The
+    exception is a sign-up whose refund was waiting, for a cancelled event or because your organization had taken it off
+    the list: that refund does not go out, because the payer has already been paid back, and the sign-up ends. If your
+    organization cancels the event after the payment was taken back, the sign-up ends with nothing to refund." Then a new
+    bullet: "**A dispute your organization loses and then wins.** The payment goes back into your books. If a refund had
+    been waiting for it, or the sign-up ended when the event was cancelled, we send the refund of everything left by
+    itself, even if you have since put the event back on. A sign-up your organization took off the list after the loss,
+    and a part refund for people who withdrew that the loss cancelled, are not refunded by itself: we tell your
+    organization, which can refund it in its own Stripe account, and we record that refund."
+  (Full old and new text in the Session B2 review. No change to `PAYMENTS_TERMS_SUMMARY`.)
 
 ### Privacy Policy, the next version (base: 2026-12-10, the paid-events paragraph, lines 190–192)
 

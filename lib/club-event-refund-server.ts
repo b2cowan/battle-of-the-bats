@@ -25,7 +25,7 @@ import { notify } from './notify';
 import { isUuid } from './utils';
 import { emailWhen, type ClubEvent } from './club-events';
 import { readClubEvent } from './club-events-server';
-import { sendEventNotices } from './club-event-signup-server';
+import { sendEventNotices, signupStanding } from './club-event-signup-server';
 import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, peopleCount, questionsLine, type Rail } from './club-event-refund-words';
 import { MOVE_WORDS as MV } from './club-event-move-words';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
@@ -138,6 +138,42 @@ const stripeStatus = (r: Stripe.Refund): 'pending' | 'succeeded' | 'failed' =>
   (r.status === 'succeeded' ? 'succeeded' : r.status === 'failed' || r.status === 'canceled' ? 'failed' : 'pending');
 const stripeDay = (r: Stripe.Refund) => orgDayKey(new Date((r.created ?? Date.now() / 1000) * 1000).toISOString());
 
+/** Stripe's answer for a refund Stripe made (the press, the sweep, the webhook): taken, then the one case nothing books told. */
+async function answerMade(refundId: string, refund: Stripe.Refund): Promise<Answer> {
+  const a = await answer(refundId, refund.id, stripeStatus(refund), refund.failure_reason ?? null, stripeDay(refund));
+  if (a.status === 'void' && stripeStatus(refund) !== 'failed') await tellVoidRefundMade(refundId, refund);
+  return a;
+}
+
+/**
+ * Stage 1 Session B2 (owner ruling 2026-12-12, item 5): Stripe made this refund in the moment it stopped being owed: a lost dispute
+ * (or a cleared debit taken back, mig 634) or the event put back on (club_event_put_back) voided the row while it was being asked.
+ * The answer ignores a void row, so nothing books it. The row keeps Stripe's id as its record (claimed once, so the webhook's
+ * second delivery says nothing more), and the events group is told; the books don't change (the club decides). Never throws.
+ */
+async function tellVoidRefundMade(refundId: string, refund: Stripe.Refund): Promise<void> {
+  try {
+    const { data: claimed, error } = await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id })
+      .eq('id', refundId).eq('status', 'void').is('stripe_refund_id', null).select('payment_id, online_payment_id, voided_at');
+    if (error) throw error;
+    const row = claimed?.[0] as { payment_id: string; online_payment_id: string | null; voided_at: string | null } | undefined;
+    if (!row) return;
+    const paymentId = row.payment_id;
+    const m = await recordOf(paymentId);
+    const org = m ? await orgOf(m.org_id) : null;
+    if (!m || !org) return;
+    // /legal B2 NOTE 2: the cause by the void's own moment, never by what the payment reads now (a win clears the record's
+    // reversal; a put-back may come before a loss). A loss voids in the reversal's transaction: voided_at = online_payments.reversed_at.
+    const { data: op } = row.online_payment_id
+      ? await supabaseAdmin.from('online_payments').select('reversed_at').eq('id', row.online_payment_id).maybeSingle() : { data: null };
+    const reversedAt = (op?.reversed_at as string | null | undefined) ?? null;
+    const why = reversedAt && row.voided_at && new Date(reversedAt).getTime() === new Date(row.voided_at).getTime() ? 'taken_back' : 'put_back';
+    await notifyEventPeople(org, m, RW.notice.voidMadeTitle(m.event_name), RW.notice.voidMadeBody(refund.amount ?? 0, why), `void-made:${refund.id}`);
+  } catch (e) {
+    console.error('[club-event-refund] a refund Stripe made after it was voided was not told:', refundId, e instanceof Error ? e.message : String(e));
+  }
+}
+
 /**
  * Ask Stripe for a club refund that is pending with no Stripe id yet (idempotent on the row: the key is the row's id; one
  * already made for it is adopted). Our fee is never returned. A refusal Stripe gives moves it to Refund by hand. Throws on a
@@ -170,7 +206,7 @@ export async function makeClubRefund(refundId: string): Promise<Answer | null> {
     if (!stripeRefused(e)) throw e;
     return answer(r.id, null, 'failed', refusalCode(e));
   }
-  return answer(r.id, refund.id, stripeStatus(refund), refund.failure_reason ?? null, stripeDay(refund));
+  return answerMade(r.id, refund);
 }
 
 /**
@@ -237,6 +273,49 @@ export async function refundVoidedByLoss(onlinePaymentId: string): Promise<boole
 }
 
 /**
+ * Stage 1 Session B2 (owner rulings 2026-12-12, items 2 and 3): a dispute won after it was lost puts the payment back, and mig 635
+ * refunds by itself a cancel or take-off the loss voided, and a sign-up Cancel ended after the loss. Two cases it leaves to the club,
+ * told to the events group once (the caller runs this only on the call that put the lines back), opening the sign-up:
+ *   · the club took the sign-up off after the loss (taken off strictly after it: a take-off whose refund the loss voided reads the
+ *     loss's own moment, and mig 635 refunds that one);
+ *   · the loss voided a withdrawal's refund (voided in the reversal's transaction, so at the loss's moment). Never reopened by itself:
+ *     club_event_refund_open would refund everything left, not the withdrawal's part.
+ * Neither is said while a cancel or take-off refund of the payment is live: that refund already covers the money. Never throws.
+ */
+export async function tellWonUnrefunded(org: Org, onlinePaymentId: string, lostAt: string | null): Promise<void> {
+  if (!lostAt) return;
+  try {
+    const { data: rec, error } = await supabaseAdmin.from('club_event_payments').select('id').eq('online_payment_id', onlinePaymentId).maybeSingle();
+    if (error) throw error;
+    const m = rec ? await recordOf(rec.id as string) : null;
+    if (!m) return;
+    const { data: refunds, error: rErr } = await supabaseAdmin.from('club_event_refunds').select('reason, status, amount_cents, voided_at, stripe_refund_id')
+      .eq('payment_id', m.id).in('reason', ['cancel', 'take_off', 'withdraw']);
+    if (rErr) throw rErr;
+    const rows = (refunds ?? []) as { reason: string; status: string; amount_cents: number; voided_at: string | null; stripe_refund_id: string | null }[];
+    if (rows.some(r => r.reason !== 'withdraw' && r.status !== 'void')) return;
+    const lost = new Date(lostAt).getTime();
+    const title = RW.notice.wonTitle(m.team_name ?? m.contact_name, m.event_name);
+    // /accounting B2 SHOULD 1: Stripe made a refund in the loss's moment (its id on the void row, tellVoidRefundMade). Mig 635 opens
+    // nothing more, and the payer, paid back by the bank's loss and by that refund, is now paid once: the club books it itself.
+    const made = rows.filter(r => r.reason !== 'withdraw' && r.status === 'void' && r.stripe_refund_id && r.voided_at
+      && new Date(r.voided_at).getTime() >= lost).reduce((sum, r) => sum + r.amount_cents, 0);
+    if (made > 0) { await notifyEventPeople(org, m, title, RW.notice.wonMadeBody(made), `won-made:${onlinePaymentId}`); return; }
+    const withdrawn = rows.filter(r => r.reason === 'withdraw' && r.status === 'void' && r.voided_at && new Date(r.voided_at).getTime() >= lost)
+      .reduce((sum, r) => sum + r.amount_cents, 0);
+    if (withdrawn > 0) await notifyEventPeople(org, m, title, RW.notice.wonWithdrawnBody(withdrawn), `won-withdrawn:${onlinePaymentId}`);
+    if (m.signup_id) {
+      const s = await signupStanding(m.signup_id);
+      if (s?.state === 'taken_off' && s.endedAt && new Date(s.endedAt).getTime() > lost) {
+        await notifyEventPeople(org, m, title, RW.notice.wonTakenOffBody(), `won-taken-off:${onlinePaymentId}`);
+      }
+    }
+  } catch (e) {
+    console.error('[club-event-refund] what a won dispute left to the club was not told:', onlinePaymentId, e instanceof Error ? e.message : String(e));
+  }
+}
+
+/**
  * A refund event on an event payment that is a CLUB refund (lib/online-payment-landing.ts, after the late-payment one declined
  * it): ours (matched by Stripe's id or our own id on its metadata) takes Stripe's answer; anything else is a refund the club made
  * in its own Stripe account, booked (ruling 4A-3). Answers whether it handled it.
@@ -248,7 +327,7 @@ export async function applyClubRefundEvent(refund: Stripe.Refund): Promise<boole
     ({ data } = await supabaseAdmin.from('club_event_refunds').select('id, reason').eq('id', ours).maybeSingle());
   }
   if (data && data.reason !== 'late_payment') {
-    const a = await answer(data.id as string, refund.id, stripeStatus(refund), refund.failure_reason ?? null, stripeDay(refund));
+    const a = await answerMade(data.id as string, refund);
     await afterAnswer(data.id as string, a, false);
     return true;
   }
@@ -278,6 +357,9 @@ export async function applyClubRefundEvent(refund: Stripe.Refund): Promise<boole
 /** What follows Stripe's answer, once (each step claims its own stamp): the family told a refund didn't reach it, the events group told,
  *  the credit note sent once the money left. `atPress`: the club is looking at the window, so no notice is raised for it. */
 async function afterAnswer(refundId: string, a: Answer, atPress: boolean): Promise<void> {
+  // Session B2 (/accounting B2 SHOULD 2): a void refund is owed to no one, so nothing follows its answer (a refund Stripe made
+  // after the void is told by tellVoidRefundMade, never as "couldn't be sent" to the family).
+  if (a.status === 'void') return;
   const r = await refundOf(refundId);
   if (!r) return;
   const m = await recordOf(r.payment_id);
@@ -795,7 +877,7 @@ export async function sweepClubRefunds(now = new Date()): Promise<{ asked: numbe
  *  did — the cancel's through the same notice as the rest of its sign-ups, to this one alone (/legal after-build N1). */
 async function emailIfOwed(refundId: string): Promise<void> {
   const r = await refundOf(refundId);
-  if (!r || r.emailed_at || (r.reason !== 'take_off' && r.reason !== 'cancel' && r.reason !== 'withdraw')) return;
+  if (!r || r.status === 'void' || r.emailed_at || (r.reason !== 'take_off' && r.reason !== 'cancel' && r.reason !== 'withdraw')) return;
   if (r.status === 'pending' && !r.stripe_refund_id) return; // still unanswered
   const m = await recordOf(r.payment_id);
   const org = m ? await orgOf(m.org_id) : null;
@@ -805,15 +887,25 @@ async function emailIfOwed(refundId: string): Promise<void> {
   if (asked) { await tellAnswer(org, m, asked, r); return; }
   if (r.reason === 'take_off') { await tellTakenOff(org, r, m); return; }
   const event = m.event_id ? await readClubEvent(org.id, m.event_id) : null;
-  if (!event || !m.signup_id || !event.cancelledAt) return;
+  if (!event || !m.signup_id) return;
   const contact = await contactOf(org.id);
   const C = RW.email.cancelled;
   const when = emailWhen(event);
   const accepted = !!r.rail && (r.status === 'pending' || r.status === 'succeeded');
   const block = accepted ? await noteBlock(r, m) : {};
-  const body = accepted ? { body: `${C.refunded(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact)}`, extraHtml: block.html }
-    : r.rail ? { body: C.refused(org.name, event.name, when, r.amount_cents, r.rail, contact) }
-      : { body: C.direct(org.name, event.name, when, r.amount_cents, contact) };
+  // Session B2 (owner ruling 2026-12-12 item 8): a won dispute sends a cancel refund even after the event was put back on (the
+  // sign-up stayed off the list). Its family is still owed the email and its credit note, in words that don't say "cancelled".
+  const putBack = !event.cancelledAt;
+  const body = putBack
+    ? {
+      subject: C.putBackSubject(event.name), heading: C.putBackHeading(event.name),
+      ...(accepted ? { body: `${C.refundedPutBack(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact)}`, extraHtml: block.html }
+        : r.rail ? { body: C.refusedPutBack(org.name, event.name, when, r.amount_cents, r.rail, contact) }
+          : { body: C.directPutBack(org.name, event.name, when, r.amount_cents, contact) }),
+    }
+    : accepted ? { body: `${C.refunded(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact)}`, extraHtml: block.html }
+      : r.rail ? { body: C.refused(org.name, event.name, when, r.amount_cents, r.rail, contact) }
+        : { body: C.direct(org.name, event.name, when, r.amount_cents, contact) };
   if (!(await claimEmailed(r.id))) return;
   const sent = await sendEventNotices(org, event, 'cancelled', tournamentToday(), new Map([[m.signup_id, body]]), { only: new Set([m.signup_id]) })
     .catch(() => null);

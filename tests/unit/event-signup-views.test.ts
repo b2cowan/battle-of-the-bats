@@ -40,6 +40,10 @@ const CASES: [string, SignupStoredState, Money, [string, string], [string, strin
   ['paid, request to withdraw open', 'coming', m('paid', { request: request('open') }), ['coming', 'asked'], ['owed', 'coming']],
   ['paid, request answered no', 'coming', m('paid', { request: request('declined') }), ['coming', 'coming'], ['owed', 'coming']],
   ['paid, request answered yes', 'coming', m('paid', { request: request('approved') }), ['coming', 'coming'], ['owed', 'coming']],
+  // Online payments Stage 1 Session B (O0-1, H1; B2 /review item 9): a refund held while the payer's bank disputes the payment. The
+  // cancel's stays on the list until Stripe answers it; a take-off's whose refund was opened before the dispute is off already.
+  ['coming, the cancel’s refund waits for the dispute', 'coming', m('paid', { refund: { status: 'pending', waitsForDispute: true } }), ['coming', 'coming'], ['owed', 'waits_for_dispute']],
+  ['taken off, refund waits for the dispute', 'taken_off', m('paid', { refund: { status: 'pending', waitsForDispute: true } }), ['refunded', 'waits_for_dispute'], ['owed', 'waits_for_dispute']],
 ];
 
 describe('every sign-up lands in one view with one status', () => {

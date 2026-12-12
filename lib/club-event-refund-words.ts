@@ -83,8 +83,20 @@ export const REFUND_WORDS = {
       /** Online payments Stage 1 Session B (O0-1, H1; /legal Session B item 1): the payment is disputed, so its refund waits for the
        *  decision. Where the refund stands only: never a reason, deadline or evidence (rule j). A refund that goes out after a win is
        *  told by the ordinary "refunded" email (emailIfOwed); a loss sends nothing more. */
+      // Session B2 (/review item 6): `amount` is the refund, which is less than the payment after a part refund, so the sentence
+      // names the refund, never "your payment of $X … in full".
       waitsForDispute: (club: string, event: string, when: string, amount: number, rail: Rail) =>
-        `${club} has cancelled ${event} (${when}). A dispute of your payment of ${money(amount)} is open with your ${railCompany(rail)}, so your refund waits until it is decided. That can take weeks. If the decision goes ${club}’s way, ${club} will refund your payment in full, ${backTo(rail)} If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
+        `${club} has cancelled ${event} (${when}). A dispute of your payment is open with your ${railCompany(rail)}, so your refund of ${money(amount)} waits until it is decided. That can take weeks. If the decision goes ${club}’s way, ${club} will send the refund ${backTo(rail)} If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
+      /** Session B2 (owner ruling 2026-12-12 item 8; /marketing, /legal B2 review): a won dispute sent this sign-up's cancel refund
+       *  after the club had put the event back on. The sign-up ended with the cancel and stayed off the list. */
+      putBackSubject: (event: string) => `Your refund: ${event}`,
+      putBackHeading: (event: string) => `Your refund for ${event}`,
+      refundedPutBack: (club: string, event: string, when: string, amount: number, rail: Rail) =>
+        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. ${club} has now refunded ${money(amount)}, ${backTo(rail)} You don’t need to do anything.`,
+      refusedPutBack: (club: string, event: string, when: string, amount: number, rail: Rail, contact: string | null) =>
+        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}.`,
+      directPutBack: (club: string, event: string, when: string, amount: number, contact: string | null) =>
+        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact)}.`,
     },
     takenOff: {
       refundedSubject: (event: string) => `Refunded and taken off the list: ${event}`,
@@ -180,6 +192,9 @@ export const REFUND_WORDS = {
         `Stripe’s fee and FieldLogicHQ’s fee on ${n === 1 ? 'this payment' : `these ${n} payments`} aren’t returned to you: ${money(fees)}. If families paid the processing fee, their refund includes it, and you still carry the cost.`,
       balance: (amount: number) =>
         `Refunds come out of your Stripe balance, even after the money has been paid out to your bank account. Make sure it can cover ${money(amount)}, or add funds in Stripe first.`,
+      /** Session B2 (/accounting Session B NOTE, ruled 2026-12-12 item 4; /marketing): the held refunds need cover too if won. */
+      disputedBalance: (n: number, amount: number) =>
+        `If you win ${n === 1 ? 'the dispute' : 'the disputes'}, ${n === 1 ? 'that refund' : 'those refunds'} of ${money(amount)} also ${n === 1 ? 'comes' : 'come'} out of your Stripe balance, so leave room for ${n === 1 ? 'it' : 'them'}.`,
       dayPassed: 'This event’s day has passed. Cancelling refunds every payment, even for people who came.',
       emails: (n: number) => `Each of the ${n} sign-ups gets one email that it’s cancelled and what comes back.`,
       keep: 'Keep it',
@@ -327,6 +342,25 @@ export const REFUND_WORDS = {
         emailed === 'sent' ? 'The family was emailed.'
           : emailed === 'failed' ? 'The email to the family couldn’t be sent, so let them know yourself.'
           : 'The family wasn’t emailed: there’s no address on the sign-up.'}`,
+    /** Session B2 (owner rulings 2026-12-12; /marketing, /legal B2 review). A dispute won after it was lost: what the win does not
+     *  refund by itself. Item 2: the club took the sign-up off after the loss. Item 3: the loss cancelled a withdrawal's refund. The
+     *  door named is the one that reaches both (a refund made in Stripe is booked here by itself, ruling 4A-3). */
+    wonTitle: (name: string | null, event: string) => `A dispute over ${name ? `${possessive(name)} payment` : 'a payment'} for ${event} was won`,
+    wonTakenOffBody: () =>
+      'You won the dispute, so the payment is back in your books. The sign-up was taken off the list after the dispute was lost, so no refund went out. If you still mean to refund it, do it in your Stripe dashboard. We add it to your books here by itself.',
+    wonWithdrawnBody: (amount: number) =>
+      `You won the dispute, so the payment is back in your books. The ${money(amount)} refund for the people who withdrew didn’t go out when the dispute was lost, and it won’t go by itself. If you still mean to send it, refund ${money(amount)} of the payment in your Stripe dashboard. We add it to your books here by itself.`,
+    /** Session B2 (/accounting B2 SHOULD 1; /marketing): won after Stripe made the refund in the loss's moment (voidMade). Nothing
+     *  more is refunded; the payer is now paid back once, by that refund, which isn't in the books. */
+    wonMadeBody: (amount: number) =>
+      `You won the dispute, so the payment is back in your books. A refund of ${money(amount)} went out in Stripe when the dispute was lost, so nothing more is refunded. That refund isn’t in your books: record it as a refund, and if you charge GST/HST, ask your accountant whether a credit note is owed.`,
+    /** Session B2 (owner ruling 2026-12-12 item 5; /marketing, /legal B2 review): Stripe made a refund in the moment it stopped being
+     *  owed (a lost dispute, or the event put back on, cancelled it here). Nothing books it. */
+    voidMadeTitle: (event: string) => `A refund for ${event} went out after it was no longer owed`,
+    voidMadeBody: (amount: number, why: 'taken_back' | 'put_back') =>
+      (why === 'taken_back'
+        ? `A refund of ${money(amount)} went out in Stripe just after it stopped being owed, because the bank or card company had already paid the payer back. It isn’t in your books. Check the payment in your Stripe dashboard. If the payer was paid back twice, ask them to return it. If they keep it, record it as a refund, and if you charge GST/HST, ask your accountant whether a credit note is owed.`
+        : `A refund of ${money(amount)} went out in Stripe just after it stopped being owed, because the event was put back on and the sign-up is still on the list. It isn’t in your books: record it as a refund, and if you charge GST/HST, ask your accountant whether a credit note is owed. Check the payment in your Stripe dashboard, then decide whether the sign-up stays.`),
     twiceTitle: (name: string, event: string) => `${possessive(name)} refund for ${event} went through in Stripe after all`,
     twiceBody: (amount: number) =>
       `Stripe finished a refund of ${money(amount)} that you had already marked refunded by hand, so the family may have been refunded twice. Nothing more was added to your books. Check with the family.`,
