@@ -482,8 +482,8 @@ wrapper keeps a session; Apple Pay.
    without being waited for; on staging it never left (twice, the device's last-used time never moved), while the
    identical save through a long-running local server reached the phone in a second. The same pattern sits at 3 fan,
    19 staff and 4 email call sites (staging's score saves left no staff bell notices either); family alerts are all
-   waited for. A release fix, ahead of the app (route to `/plan`).
-2. Undoing a playoff score leaves the winner placed in the next game (seen on the U13 final; put back by hand on dev). A release fix.
+   waited for. A release fix, ahead of the app: routed 2026-12-12 to [HOSTING_DROPPED_SENDS_FIX_PLAN.md](HOSTING_DROPPED_SENDS_FIX_PLAN.md).
+2. Undoing a playoff score leaves the winner placed in the next game (seen on the U13 final; put back by hand on dev). A release fix: Phase 4 of the same plan.
 3. The coach's More sheet does not close on Back. Phone polish, a release.
 4. The product does not read the app's marker (user agent) — store-ready.
 5. The marketing home, with plans and prices, is reachable inside the app; the sign-in page offers "Get started" — store-ready (the A2 "our plans are not sold here" guard).
