@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getRepTeamMeasurableTypes, createRepTeamMeasurableType, getActiveRepProgramYear, getRepRosterPlayers } from '@/lib/db';
+import { getRepTeamMeasurableTypes, createRepTeamMeasurableType, getActiveRepProgramYear, getRepRosterPlayers, repTeamMeasurableTypeRecordFlags } from '@/lib/db';
 import { audienceForSport, audienceOptions, playerAudienceCodes, typesForSport } from '@/lib/test-audience';
 import { withObservability } from '@/lib/observability';
 import { resolveCoachTeamAssignment } from '@/lib/coach-route-context';
@@ -25,17 +25,24 @@ export const GET = withObservability(async (req: Request,
   const search = new URL(req.url).searchParams;
   // `?audience=1` — what the definition sheet's "Who is it for?" needs: the sport's positions, and each
   // active player's name with the positions they count for.
-  if (search.get('audience') === '1') {
+  const readAudience = async () => {
     const sport = resolved.team.sport;
     const year = await getActiveRepProgramYear(teamId);
     const players = year ? (await getRepRosterPlayers(year.id)).filter(p => p.status === 'active') : [];
-    return NextResponse.json({
+    return {
       positions: audienceOptions(sport),
       players: players.map(p => ({
         name: [p.playerFirstName, p.playerLastName].filter(Boolean).join(' '),
         positions: playerAudienceCodes(p, sport),
       })),
-    });
+    };
+  };
+  if (search.get('audience') === '1') return NextResponse.json(await readAudience());
+  // `?facts=1` — everything the definition sheet would otherwise ask for after it opens: the audience above, and per
+  // definition whether a result / any record exists. The Metrics tab reads it in the background so the sheet opens complete.
+  if (search.get('facts') === '1') {
+    const [audience, flags] = await Promise.all([readAudience(), repTeamMeasurableTypeRecordFlags(teamId)]);
+    return NextResponse.json({ audience, flags });
   }
 
   const includeRetired = search.get('all') === '1';

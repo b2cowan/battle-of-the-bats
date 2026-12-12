@@ -84,7 +84,10 @@ type Draft = {
 };
 
 /** The sport's positions, and each active player with the ones they count for. */
-type Audience = { positions: AudienceOption[]; players: { name: string; positions: string[] }[] };
+export type MetricSheetAudience = { positions: AudienceOption[]; players: { name: string; positions: string[] }[] };
+type Audience = MetricSheetAudience;
+/** Whether a result exists (fixes the unit) and whether ANY record does (no Delete) — the two things the sheet reads on opening. */
+export type MetricSheetFlags = { hasReadings: boolean; hasRecords: boolean };
 
 /** The preview's example session runs three attempts — enough to show how a headline is read. */
 const PREVIEW_ATTEMPTS = 3;
@@ -159,7 +162,7 @@ function sampleAttempts(d: Draft): number[] {
   return [8.12, 8.05, 8.2, 8.16, 8.09].slice(0, PREVIEW_ATTEMPTS);
 }
 
-export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial = null, kind = null, onClose, onSaved }: {
+export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial = null, initialAudience = null, initialFlags = null, kind = null, onClose, onSaved }: {
   orgSlug: string;
   teamId: string;
   /** Null = defining a new metric. */
@@ -176,6 +179,15 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
    * `hasReadings` and to catch a stale row. Omit it from a host that has no copy.
    */
   initial?: RepTeamMeasurableType | null;
+  /**
+   * What the host already read about the team — the sport's positions with the roster, and (for an
+   * edit) whether this definition has results/records. Given, the sheet opens COMPLETE: "Who is it
+   * for?" is there and the unit is already locked or open, instead of both settling a moment after
+   * the sheet appears. The sheet still reads both itself, to catch anything that moved since.
+   * Omit them from a host that has not read them — the sheet then waits for its own read, as before.
+   */
+  initialAudience?: MetricSheetAudience | null;
+  initialFlags?: MetricSheetFlags | null;
   /** The host closes the sheet (after the discard guard has had its say). */
   onClose: () => void;
   /**
@@ -189,9 +201,9 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
   const apiBase = `/api/coaches/${orgSlug}/teams/${teamId}/development/measurable-types`;
 
   const [current, setCurrent] = useState<RepTeamMeasurableType | null>(initial);
-  const [hasReadings, setHasReadings] = useState(false);
+  const [hasReadings, setHasReadings] = useState(initialFlags?.hasReadings ?? false);
   // Until the read answers, nothing is known to point at it — so Delete is not drawn until it does.
-  const [hasRecords, setHasRecords] = useState(true);
+  const [hasRecords, setHasRecords] = useState(initialFlags?.hasRecords ?? true);
   const [loading, setLoading] = useState(typeId !== null && !initial);
   const isNew = typeId === null;
   // A door that fixes the kind starts from a blank of THAT kind, and dirtiness is measured against
@@ -207,7 +219,7 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
   const [error, setError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
   // Null until read, and on a failed read: the field is then not drawn, and a save leaves the setting as it was.
-  const [audience, setAudience] = useState<Audience | null>(null);
+  const [audience, setAudience] = useState<Audience | null>(initialAudience);
 
   useEffect(() => {
     let cancelled = false;

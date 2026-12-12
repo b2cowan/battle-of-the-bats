@@ -8256,6 +8256,28 @@ export async function repTeamMeasurableTypeHasRecords(typeId: string, teamId: st
   return counts.some(n => n > 0);
 }
 
+/**
+ * The same two answers for EVERY definition of a team at once, so the Metrics tab can hand them to the
+ * definition sheet before it opens (the sheet then paints complete instead of settling a moment later).
+ * `hasReadings` = a result exists (fixes the unit); `hasRecords` = a result, an observation or a
+ * not-assessed mark exists (no Delete). Paged: one read stops silently at the service's 1,000-row cap.
+ */
+export async function repTeamMeasurableTypeRecordFlags(teamId: string): Promise<Record<string, { hasReadings: boolean; hasRecords: boolean }>> {
+  const idsIn = async (table: 'rep_player_measurables' | 'rep_player_observations' | 'rep_evaluation_not_assessed') => {
+    const rows = await fetchAll<{ measurable_type_id: string }>((from, to) => supabaseAdmin
+      .from(table).select('id, measurable_type_id').eq('team_id', teamId).order('id', { ascending: true }).range(from, to));
+    return new Set(rows.map(r => r.measurable_type_id));
+  };
+  const [readings, observations, notAssessed] = await Promise.all([
+    idsIn('rep_player_measurables'), idsIn('rep_player_observations'), idsIn('rep_evaluation_not_assessed'),
+  ]);
+  const out: Record<string, { hasReadings: boolean; hasRecords: boolean }> = {};
+  for (const id of new Set([...readings, ...observations, ...notAssessed])) {
+    out[id] = { hasReadings: readings.has(id), hasRecords: true };
+  }
+  return out;
+}
+
 /** Scoped update — any field of the definition, retire/restore. team_id guards cross-team edits
  *  even if RLS is bypassed. A unit edit reaches here only on a test WITHOUT results (the route
  *  refuses it otherwise — once a result exists the unit is fixed, and a new unit is a new test). */

@@ -14,7 +14,7 @@ import { formatShortDate, formatWeekdayDate, todayLocal } from '@/lib/measurable
 import { developmentReports } from '@/lib/development-report';
 import { lastPlanMetricIds, lastPlannedCounts, lastRunDates, planCandidates, scopeSummary, sessionState, sessionTitle } from '@/lib/development-session-view';
 import SessionSheet, { type SessionRosterRow, type SessionEventOption, type SessionFacts } from '@/components/coaches/SessionSheet';
-import MetricDefinitionSheet from '@/components/coaches/MetricDefinitionSheet';
+import MetricDefinitionSheet, { type MetricSheetAudience, type MetricSheetFlags } from '@/components/coaches/MetricDefinitionSheet';
 import { canManageSchedule, canViewDevelopmentGoals, canViewMeasurables, canWriteDevelopment, canWriteDevelopmentGoals } from '@/lib/coach-capabilities';
 import GoalSheet, { type GoalSheetAdd, type GoalSheetPlayer, type GoalSheetValues } from '@/components/coaches/GoalSheet';
 import { useFocusTags } from '@/components/coaches/use-focus-tags';
@@ -176,6 +176,28 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
   // with no refresh). A page the router kept alive behind the session would otherwise return as it left.
   const pathname = usePathname();
   useEffect(() => { void load(); }, [load, pathname]);
+
+  /**
+   * What the metric sheet would otherwise ask for AFTER it opens (who each position covers, and which
+   * definitions already have results) — read in the background so the sheet opens complete: no "Who is it
+   * for?" appearing a moment late, no Unit that starts editable and then locks. Off the first-paint path
+   * and quiet on failure: without it the sheet simply reads for itself, as it always did.
+   */
+  const [sheetFacts, setSheetFacts] = useState<{ audience: MetricSheetAudience; flags: Record<string, MetricSheetFlags> } | null>(null);
+  // Only the newest answer counts: a read that lands after a later one began must not overwrite it.
+  const factsRead = useRef(0);
+  const loadSheetFacts = useCallback(async () => {
+    const mine = ++factsRead.current;
+    try {
+      const res = await fetch(`${apiBase}/measurable-types?facts=1`);
+      const json = res.ok ? await res.json().catch(() => null) : null;
+      if (mine === factsRead.current && json && Array.isArray(json.audience?.positions) && json.flags && typeof json.flags === 'object') setSheetFacts(json);
+    } catch { /* the sheet reads for itself */ }
+  }, [apiBase]);
+  // Read only where a metric row is opened (the Metrics tab) — the other tabs never pay for it. Another tab's door
+  // into the sheet simply reads for itself, as before.
+  const canEditMetrics = caps ? canWriteDevelopment(caps) : false;
+  useEffect(() => { if (canEditMetrics && section === 'metrics') void loadSheetFacts(); }, [canEditMetrics, section, loadSheetFacts, pathname]);
   // The address moving on is what ends "Start recording": the window closes and its lock lifts only then.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the router's address is the outside event this follows; it cannot be derived, a window opened again later must start closed
   useEffect(() => { clearTimeout(startGiveUp.current); setScopeOpen(false); setStarting(false); }, [pathname]);
@@ -428,8 +450,11 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
           teamId={teamId}
           typeId={edit === 'new' ? null : edit}
           initial={edit === 'new' ? null : (types?.find(t => t.id === edit) ?? null)}
+          initialAudience={sheetFacts?.audience ?? null}
+          // A definition with no record is simply absent from the flags: that is "no results, no records".
+          initialFlags={edit === 'new' || !sheetFacts ? null : (Object.hasOwn(sheetFacts.flags, edit) ? sheetFacts.flags[edit] : { hasReadings: false, hasRecords: false })}
           onClose={closeSheet}
-          onSaved={() => { void load(); closeSheet(); }}
+          onSaved={() => { void load(); void loadSheetFacts(); closeSheet(); }}
         />
       )}
     </div>
