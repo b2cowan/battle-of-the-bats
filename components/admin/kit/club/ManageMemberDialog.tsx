@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
 import {
   whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
+  ADMIN_LIMIT_TURN_OFF_CAPS, limitTurnOffCaps,
 } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
@@ -204,12 +205,15 @@ export default function ManageMemberDialog({
   // draft reads them Off from the first level ticked (derived, never written into `caps`, so unticking every level brings
   // them back); the server refuses the pair otherwise.
   // Read from the DRAFT role and access before the bar, so a role change in the same save is counted.
-  const turnsOff = draftLimited
+  const turnsOffAccess = draftLimited
     ? whatTheyCanOpen({ role, capabilities: Object.keys(caps).length ? caps : null }, org)
-      .filter(a => a.canOpen && programBarredFor(a.module, role, true)).map(a => a.label)
+      .filter(a => a.canOpen && programBarredFor(a.module, role, true))
     : [];
-  // An admin can't change what someone opens (the owner's), so a limit that would turn something off is the owner's to set.
-  const limitNeedsOwner = canScopeGroups && !canChangeAccess && turnsOff.length > 0;
+  const turnsOff = turnsOffAccess.map(a => a.label);
+  // An admin can't change what someone opens (the owner's), so a limit that would turn something off is the owner's to set —
+  // except People and its saved files, which an admin turns off in the same save (§653 call 3, owner 2026-12-12).
+  const ownerOnlyTurnsOff = turnsOffAccess.filter(a => !ADMIN_LIMIT_TURN_OFF_CAPS.includes(a.module)).map(a => a.label);
+  const limitNeedsOwner = canScopeGroups && !canChangeAccess && ownerOnlyTurnsOff.length > 0;
   const draftCaps = useMemo(() => {
     if (!draftLimited || !canChangeAccess) return caps;
     const next = { ...caps };
@@ -240,9 +244,15 @@ export default function ManageMemberDialog({
   const capsChanged = !isVolunteer && canChangeAccess && !sameCaps(member.capabilities, draftCaps);
   const jobChanged = canChangeJob && job !== null && job !== volunteerJobOf(member.capabilities);
   // The access this save writes — the owner's program table, or a volunteer's job; undefined when neither moved.
+  // An admin who limits a member holding People turns it (and its saved files) off in this same save: the two keys read Off and
+  // nothing else moves (the server accepts exactly this, `isLimitTurnOffOnly`).
+  const roleGives = (cap: Capability) => role === 'owner' || ROLE_DEFAULTS[role]?.has(cap) === true;
+  const capOn = (cap: Capability) => (cap in caps ? caps[cap] : roleGives(cap));
+  const adminTurnsPeopleOff = canScopeGroups && !canChangeAccess && draftLimited && !isVolunteer && ADMIN_LIMIT_TURN_OFF_CAPS.some(c => capOn(c));
   const nextCaps = capsChanged
     ? (Object.keys(draftCaps).length ? draftCaps : null)
-    : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
+    : adminTurnsPeopleOff ? limitTurnOffCaps(role, member.capabilities)
+      : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
   const assignmentsChanged = canScopeTournaments && !sameSet(assignments, member.assignedTournamentIds);
 
   // Two-step sign-in (Board Ready, Part 3; drawings tab 6): owners and admins see on / off and the reset door. Read once,
@@ -276,8 +286,6 @@ export default function ManageMemberDialog({
   // Turn on / Turn off" and its "As a …" column did not fit a phone and made the reader add two columns). Picking what
   // the role gives clears the override, so the row follows the role again; anything else is stored as an override.
   const who = first === 'They' ? 'them' : first;
-  const roleGives = (cap: Capability) => role === 'owner' || ROLE_DEFAULTS[role]?.has(cap) === true;
-  const capOn = (cap: Capability) => (cap in caps ? caps[cap] : roleGives(cap));
   const setCap = (cap: Capability, on: boolean) => {
     setCaps(prev => {
       const next = { ...prev };
@@ -289,7 +297,7 @@ export default function ManageMemberDialog({
 
   async function save() {
     if (pickALevel) { setRefusal({ text: LL.pickALevel }); return; }
-    if (limitNeedsOwner) { setRefusal({ text: LL.limitNeedsOwner(turnsOff) }); return; }
+    if (limitNeedsOwner) { setRefusal({ text: LL.limitNeedsOwner(ownerOnlyTurnsOff) }); return; }
     setRefusal(null);
     const body: Record<string, unknown> = {};
     if (canChangeRole && roleChanged) body.role = role;
@@ -707,7 +715,7 @@ export default function ManageMemberDialog({
                               </div>
                             )}
                             {turnsOff.length > 0 && (
-                              <p className={ck.hint}>{limitNeedsOwner ? LL.limitNeedsOwner(turnsOff) : LL.limitTurnsOff(turnsOff)}</p>
+                              <p className={ck.hint}>{limitNeedsOwner ? LL.limitNeedsOwner(ownerOnlyTurnsOff) : LL.limitTurnsOff(turnsOff)}</p>
                             )}
                           </div>
                         )}

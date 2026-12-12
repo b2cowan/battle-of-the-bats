@@ -8890,6 +8890,55 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_people_settings.updated_at -->
 **`org_id`** (PK, FK → `organizations` CASCADE) / **`due_soon_days`** (integer 30 | 60 | 90, default 60: how early a document reads as due soon) / **`reminders_on`** (boolean, default true: renewal reminders for the whole club) / **`file_clock`** (text `when_stopped` | `12_months` | `36_months` | `until_deleted`, default `12_months`: how long a saved file is kept after the person stops helping) / **`updated_by`** (FK → auth.users SET NULL) / **`updated_at`**.
 
+## `club_document_types`
+<!-- dict:table:club_document_types -->
+
+**Purpose:** **A club's own document types for the people who help** (Board Ready Stage 3 Session 2, **mig 639**, ruling 5): "Vulnerable sector check", "First aid". The club types the name; there is no list of allowed or banned documents. Retiring a type stops anyone needing it and keeps every document already held (a type is never deleted: `club_helper_documents.type_id` is RESTRICT). One name a club, ignoring case. Service role only.
+
+<!-- dict:col:club_document_types.id -->
+<!-- dict:col:club_document_types.org_id -->
+<!-- dict:col:club_document_types.name -->
+<!-- dict:col:club_document_types.lasts_months -->
+<!-- dict:col:club_document_types.needed_by -->
+<!-- dict:col:club_document_types.retired_at -->
+<!-- dict:col:club_document_types.created_by -->
+<!-- dict:col:club_document_types.created_at -->
+<!-- dict:col:club_document_types.updated_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, trimmed, 1–80) / **`lasts_months`** (integer 1–600, nullable: months after the date received, null = never expires; a new length applies to documents added from then on) / **`needed_by`** (text[] of keys: `group:coaches` every rep or house-league coach · `group:board` the board seats · `seat:<role key>` a seat by name · `name:<club_helper_role_names.id>` a role the club made; a key that matches nobody is harmless) / **`retired_at`** (timestamptz, nullable: stops it being needed, keeps what is held) / **`created_by`** (FK → auth.users SET NULL) / **`created_at`** / **`updated_at`**.
+
+## `club_helper_documents`
+<!-- dict:table:club_helper_documents -->
+
+**Purpose:** **A document a person who helps holds** (Board Ready Stage 3 Session 2, **mig 639**, rulings 5, 6, 17): the club recorded that it received it, with dates and an optional saved file in the private bucket `club-people-files`. **No result field and no note, by `/legal` (finding 5): the status (Up to date, Due soon, Expired, Missing) comes from dates only.** Renewing adds the NEXT row and points the earlier one at it (`superseded_by`); the earlier file is deleted 30 days later (`file_remove_after`, read by the retention sweep) and the dated record stays. Deleting a person deletes every row here, and the file-removal trigger queues each saved file. Service role only; a file opens only through a link made after the open is written on the owner's Audit log.
+
+<!-- dict:col:club_helper_documents.id -->
+<!-- dict:col:club_helper_documents.org_id -->
+<!-- dict:col:club_helper_documents.helper_id -->
+<!-- dict:col:club_helper_documents.type_id -->
+<!-- dict:col:club_helper_documents.received_on -->
+<!-- dict:col:club_helper_documents.expires_on -->
+<!-- dict:col:club_helper_documents.recorded_by -->
+<!-- dict:col:club_helper_documents.recorded_by_name -->
+<!-- dict:col:club_helper_documents.file_path -->
+<!-- dict:col:club_helper_documents.file_name -->
+<!-- dict:col:club_helper_documents.file_size -->
+<!-- dict:col:club_helper_documents.file_type -->
+<!-- dict:col:club_helper_documents.superseded_by -->
+<!-- dict:col:club_helper_documents.file_remove_after -->
+<!-- dict:col:club_helper_documents.created_at -->
+<!-- dict:col:club_helper_documents.updated_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`helper_id`** (FK → `club_helpers` CASCADE) / **`type_id`** (FK → `club_document_types` RESTRICT) / **`received_on`** (date) / **`expires_on`** (date, nullable: null = never; fills from the type's `lasts_months` in the app and may be set per document; never before `received_on`) / **`recorded_by`** (FK → auth.users SET NULL) / **`recorded_by_name`** (text ≤ 120: the recorder's name that day, so it outlives their account; the Audit log carries ids only; "Themselves" is shown when the recorder's account is the person's own) / **`file_path`**, **`file_name`**, **`file_size`** (≤ 10 MB), **`file_type`** (all four or none, CHECK `club_helper_documents_file_shape`: the file is optional) / **`superseded_by`** (FK → itself SET NULL: the renewal) / **`file_remove_after`** (timestamptz, nullable: when a renewed document's earlier file goes, 30 days after the renewal) / **`created_at`** / **`updated_at`**.
+
+## `club_helper_file_removals`
+<!-- dict:table:club_helper_file_removals -->
+
+**Purpose:** **Saved People files still to delete from storage** (Board Ready Stage 3 Session 2, **mig 639**, `/legal` B1). The trigger `club_helper_document_file_gone` queues a file's path when its document row is deleted (a person deleted too) or the file is taken off the row; the app deletes the object and then the row, and a failed removal stays here and is shown to staff, never swallowed. Pattern: `club_form_storage_removals` (mig 518). Service role only.
+
+<!-- dict:col:club_helper_file_removals.path -->
+<!-- dict:col:club_helper_file_removals.org_id -->
+<!-- dict:col:club_helper_file_removals.created_at -->
+**`path`** (text PK: the object's key in `club-people-files`, `{org_id}/…`) / **`org_id`** (uuid, not a foreign key: the club may already be going) / **`created_at`**.
+
 <!-- dict:col:club_events.who_signs_up -->
 <!-- dict:col:club_events.teams_pay_by -->
 **Who signs up (Board Ready Stage 5 Part 5 Session 2, mig 625; Part 5 Session 1 rulings 34, 52, 66):** **`who_signs_up`** (text, CHECK `family | team | both`, default `family`): `family` = each family on the event's page (Part 3); `team` = each of the club's own rep teams sends ONE list from its schedule (the teams offered are the rep teams on the event's listing, "Also on these schedules"; a house league season is listed, never offered); `both` = both, with a both-lists warning by name only. **Gotchas:** (1) family sign-ups need Everyone, team lists work with any Shown to: `club_events_signups_everyone` became `not signups_on or shown_to = 'everyone' or who_signs_up = 'team'`. (2) **Free only this session:** CHECK `club_events_team_lists_free` (`who_signs_up = 'family' or price_kind = 'free'`; Session 3 drops it with team bills). (3) The guard trigger `club_events_signups_guard` (fires on `shown_to`, `signup_spots`, `who_signs_up`, `signups_on`): a switch to Club staff turns `both` into `team` and `family` into sign-ups off; ES060 refuses families on a Club staff event; **ES065** refuses Each team while families are coming; ES010/ES011 count family people only against the spots. (4) An event's team notices are `club_event_team_notices`. **`teams_pay_by`** (date, nullable; mig 628; since mig 629 never after `coalesce(signup_closes_on, starts_on)`: trigger `club_events_teams_pay_by_fits` brings a later day back to that day, so a Move or a closing day moved earlier never fails): the day a team's bill is due; empty = the sign-up close, else the event's first day. The event window shows it only for a priced event teams sign up for.

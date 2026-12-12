@@ -38,6 +38,7 @@ import TwoStepRequirementCard, { loadTwoStepSwitches, type TwoStepSwitches } fro
 import ClubTimeCard, { loadClubTimeSetting, type ClubTimeSetting } from './ClubTimeCard';
 import PrivacyPolicyCard, { loadPrivacyPolicy, type PrivacyPolicyView } from './PrivacyPolicyCard';
 import RefundPolicyCard, { loadRefundPolicy, type RefundPolicyView } from './RefundPolicyCard';
+import PeopleSettingsCard from './PeopleSettingsCard';
 import GstHstCard, { loadGstHst, type GstHstView } from './GstHstCard';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { refundCardShows } from '@/lib/refund-words';
@@ -230,6 +231,7 @@ export default function SettingsKit() {
             {/* The owner's refund policy, read here; with paid club events, the GST/HST card the admin changes. */}
             {refundShows && <RefundPolicyCard orgQuery={orgQuery} clubName={currentOrg.name} initial={refund} canChange={false} />}
             {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
+            {hasModuleEntitlement(currentOrg, 'module_people') && <PeopleSettingsCard orgQuery={orgQuery} />}
           </>
         )}
       </div>
@@ -367,6 +369,9 @@ export default function SettingsKit() {
               onSaved={() => setRefundSaves(n => n + 1)} />
           )}
           {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
+
+          {/* ── People and documents (Board Ready Stage 3, Session 2): Due soon, reminders, how long saved files are kept; saves by itself ── */}
+          {hasModuleEntitlement(currentOrg, 'module_people') && <PeopleSettingsCard orgQuery={orgQuery} />}
 
           {/* ── Payouts: the club's own Stripe account (Club Tier Stage 12a) — after the public-site door, before Delete ── */}
           {payouts && <PayoutsCard orgSlug={slug} clubName={currentOrg?.name ?? ''} home="club" initial={payouts} policySaves={refundSaves} />}

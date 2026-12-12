@@ -31,6 +31,14 @@ export function refuseCode(o: { status: number; code: string }) {
     no_email: W.add.needEmail, bad_email: W.add.badEmail, no_name: W.add.needName, no_role: W.add.needRole,
     role_taken: W.add.roleTaken, gone: W.say.gone, joined: W.say.gone, changed: W.duplicates.changed,
     no_place_choice: W.say.placeGone, not_changeable: W.say.roleEnded,
+    // Document types (Session 2).
+    type_no_name: W.types.needName, bad_lasts: W.types.badLasts, type_taken: W.types.taken, retired: W.types.isRetired,
+    type_gone: W.types.gone,
+    // A person's documents (Session 2).
+    bad_received: W.docs.badReceived, bad_expires: W.docs.badExpires, expires_before: W.docs.expiresBefore,
+    file_big: W.docs.fileOver, file_type: W.docs.fileType, doc_gone: W.docs.docGone,
+    // Settings, and deleting a person (Session 2).
+    bad_setting: W.settings.saveFailed, unrecorded: W.person.deleteUnrecorded,
   };
   return refused(say[o.code] ?? W.add.saveFailed, o.status, o.code);
 }

@@ -64,12 +64,6 @@ tr.ended td, tr.ended td button { color: var(--text-tertiary); }
 .facts dt { color: var(--text-tertiary); }
 .facts dd { margin: 0; color: var(--text-primary); }
 .rareDoor { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--home-line); }
-.dangerLink { all: unset; cursor: pointer; color: var(--home-live); font-weight: 700; font-size: var(--type-support); }
-.dangerLink:hover { text-decoration: underline; }
-.dangerLink:focus-visible { outline: 2px solid var(--home-live); outline-offset: 2px; border-radius: 3px; }
-@media (max-width: 640px) {
-  .dangerLink { min-height: 44px; display: inline-flex; align-items: center; }
-}
 
 /* Duplicates: the question's comparison, two people side by side. */
 .compare { width: 100%; border-collapse: collapse; font-size: var(--type-body); }
@@ -83,3 +77,38 @@ tr.ended td, tr.ended td button { color: var(--text-tertiary); }
 .held { color: var(--home-live); }
 .readyWord { color: var(--text-secondary); }
 .fileRow { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+/* Document types (Session 2): a tick's hint under its label, the Lasts months box, and what a Needed by change did. */
+.tickHint { display: block; margin: 0; }
+.monthsLine { display: grid; gap: 0.4rem; }
+.monthsInput { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); }
+.monthsInput input { width: 4.5rem; min-height: 2rem; }
+.nudge {
+  margin: 0.2rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--home-line);
+  border-left: 3px solid var(--home-olive);
+  border-radius: 0 8px 8px 0;
+  background: var(--home-card);
+  font-size: var(--type-support);
+  color: var(--text-secondary);
+}
+.nudgeUndo { all: unset; cursor: pointer; color: var(--home-olive); font-weight: 700; }
+.nudgeUndo:hover { text-decoration: underline; }
+.nudgeUndo:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
+@media (max-width: 640px) {
+  .nudgeUndo { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* A person's documents (Session 2): /legal's add-file notice, the quiet buttons in a record, and the earlier copies. */
+.legalNotice {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--home-line-strong);
+  background: var(--home-card);
+  font-size: var(--type-support);
+  color: var(--text-secondary);
+}
+.startBtn { justify-self: start; margin: 0 0 0.6rem; }
+.earlier { margin-top: 0.75rem; }
+.earlierList { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--type-support); color: var(--text-secondary); display: grid; gap: 0.25rem; }

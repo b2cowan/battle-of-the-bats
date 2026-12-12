@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<title>People Walk · Documents (Session 2)</title>
+<meta name="claude:search" content="A checkable QA walk for a sports club admin's People documents: document types, a person's documents and files, the Documents tab and its logged export, Settings, what the club holds about a person, deleting a person, and an admin limiting a registrar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Board Ready Stage 3 · Session 2 · People documents · 2026-12-12</span>
+    <h1>The club keeps documents for the people who help</h1>
+    <p class="lede">Seven short walks, 35 steps, then three calls. Tick a step when it does what “You see” says, or type a note in its box when it doesn’t. Walk them in order: later walks use what earlier ones add. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 35</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, at <code>http://localhost:3000</code> (dev data). Every password is <code>UATPassword2026!</code>. Restart the dev server first if I haven’t told you it was restarted.</li>
+      <li><b>Windows:</b> your normal window is the club owner, <code>uat-club-owner@uat-rep-club.local</code> (Morgan Ellis). Walk G uses a private window for <code>uat-club-admin@uat-rep-club.local</code>.</li>
+      <li><b>What the walk changes:</b> it adds one document type, a few documents on Morgan, and one person (Casey Walk) who is deleted again. Nothing is emailed. I take the rest back off afterwards, including Riley’s limit.</li>
+      <li><b>Not walked, proven by checks and probes:</b> another club reading this club’s documents or files; a treasurer or coach being refused; a file opening only after its Audit log line is written; a file being removed from storage when a document or person is deleted.</li>
+      <li><b>Not in this session:</b> reminder emails, “Email everyone who needs a document” and “Your documents” in the account menu (Session 3); the help article and the retention clock running by itself (Session 4). People stays off the live site until Session 4.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Document types (club owner, wide window) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window sign in at <code>http://localhost:3000/login</code> as <code>uat-club-owner@uat-rep-club.local</code> (Morgan Ellis), then press <b>People</b> in the sidebar.</span><span class="see">The tabs read <b>People</b>, <b>Documents</b>, <b>Document types</b> (and <b>Duplicates</b> with an amber number while a pair waits).</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Document types</b>.</span><span class="see"><b>No document types yet</b> and one sentence saying to add each document your club keeps, with how long it lasts and who needs it. A lime <b>Add a document type</b> button.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Add a document type</b>. Type <b>First aid certificate</b>, leave <b>Lasts</b> on a set time and type <b>36</b> months, tick <b>The board</b> under <b>Needed by</b>.</span><span class="see">Under <b>Needed by</b> the choices <b>Every coach</b>, <b>Head coaches</b>, <b>The board</b>, <b>Staff</b>, <b>Volunteer</b> (each with a small hint). The foot says how many people will need it, for example <b>4 people will need it.</b></span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Press <b>Add the type</b>.</span><span class="see"><b>First aid certificate added.</b> One row: <b>Lasts</b> 36 months, <b>Needed by</b> The board, <b>On file</b> 0.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Press the row. Change <b>Lasts</b> to <b>24</b> months, then also tick <b>Every coach</b>.</span><span class="see">A pill that says it saved. A line that says how many more people now need it and are Missing, with an <b>Undo</b> button.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Undo</b>, then set <b>Lasts</b> back to <b>36</b> and close the window.</span><span class="see"><b>Every coach</b> unticks. The row is as it was in A4.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · A person's documents (Morgan Ellis) <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>Documents</b> (the tab).</span><span class="see">A table under a <b>Missing</b> band: one row for each person on the board, <b>First aid certificate</b>, status <b>Missing</b>, Expires and Received <b>—</b>, Role the role that needs it. A line at the foot: <b>Due soon means it expires within 60 days.</b></span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press the row for <b>Morgan Ellis</b>.</span><span class="see">Morgan’s page. Under <b>Roles</b> a <b>Documents</b> card with <b>First aid certificate</b> <b>Missing</b>, and an <b>Add a document</b> button.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>Add a document</b>.</span><span class="see">A window. <b>Document</b> shows the type, <b>Received</b> is today, <b>Expires</b> is filled in 36 months from today with a line saying it comes from the type. Under the file choice a notice that begins <b>Morgan should know the club keeps this file.</b> and ends <b>You can delete it yourself at any time.</b></span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Choose any small PDF or photo as the file and press <b>Add the document</b>.</span><span class="see"><b>First aid certificate added.</b> The card shows <b>Up to date</b>, <b>Received</b> and <b>Expires</b> dates, <b>Saved</b> under File, and <b>Recorded by Morgan Ellis</b> with today’s date.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Press the document’s row. Change <b>Expires</b> to a day 20 days from now.</span><span class="see">The dates save as you change them. Close it: the status reads <b>Due soon</b>.</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Open it again and press <b>Open the file</b>.</span><span class="see">The file opens in a new tab or downloads. Nothing says “viewed”; the words are <b>opened</b> (see C1).</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">In the same window press <b>Add a renewal</b>. Leave the dates as offered and press <b>Add a renewal</b> again at the foot.</span><span class="see">A note that the earlier copy is deleted in 30 days and can’t be restored. Then <b>First aid certificate renewed.</b>, status <b>Up to date</b>, and an <b>Earlier copies</b> list with the first one dated and its file marked to be deleted on a day 30 days out.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · The Audit log (owner only) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Open <b>Organization</b>, then <b>Audit log</b>. Read the grey note at the top.</span><span class="see">The note now also says it lists each time a document file for a person who helps the club is <b>opened, added or deleted</b>, and when a person is joined, deleted or exported.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Read the newest lines.</span><span class="see"><b>Opened a document file</b> and <b>Saved a document file</b>, each naming <b>Morgan Ellis</b> and you as who did it. No file name anywhere.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The Documents tab <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Back on <b>People</b> › <b>Documents</b>: read the bands.</span><span class="see">Morgan’s row is under <b>Up to date</b>, which is folded (a small ▸ with a count). The other board people stay under <b>Missing</b>.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press the first button in the toolbar (it reads <b>Everyone</b> with a count).</span><span class="see">A list: <b>Everyone</b> with a count and <b>Missing</b>, <b>Expired</b>, <b>Due soon</b>, <b>Up to date</b>, each with its count.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Choose <b>Up to date</b>.</span><span class="see">Only Morgan’s row, and the band is open. Choose <b>Everyone</b> again.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Type part of a name, or <b>First aid</b>, in <b>Search documents</b>, then clear it.</span><span class="see">The rows narrow to the match; with no match, <b>No document matches.</b></span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Press <b>Export</b> and choose <b>Excel</b>.</span><span class="see">A file downloads with the columns <b>Person, Document, Status, Expires, Received, Role</b> only. No email addresses, no file names.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Open the Audit log again.</span><span class="see">A new line, <b>Exported who is missing a document</b>, from you.</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Narrow the window to a phone width (about 390 wide) and look at <b>Documents</b>.</span><span class="see">One row per person and document, status and date on the second line, a chevron on the right; no sideways scroll.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · Settings › People and documents <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Open <b>Organization</b> › <b>Settings</b> and scroll to <b>People and documents</b>.</span><span class="see">Three choices: <b>Due soon</b> (60 days before it expires), <b>Send reminders</b> (on), <b>Keep saved files</b> (12 months after they stop).</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Change <b>Due soon</b> to <b>30 days before it expires</b>.</span><span class="see">A <b>Saved</b> line under the card. On <b>Documents</b> the foot now reads <b>Due soon means it expires within 30 days.</b> and Morgan (20 days out) is still Due soon.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Change <b>Keep saved files</b> to <b>Until I delete them</b>.</span><span class="see"><b>Saved</b>. Then open <b>Add a document</b> on any person: the notice now ends <b>It stays until you delete it.</b> before its last sentence.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Put <b>Due soon</b> back to 60 and <b>Keep saved files</b> back to 12 months. Press the <b>Send reminders</b> switch off and on.</span><span class="see">Each change saves. <b>Nothing is emailed yet:</b> the reminders themselves come in Session 3.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · What the club holds, and Delete a person <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">On Morgan’s page press <b>What the club holds about Morgan Ellis</b>.</span><span class="see">A plain page in a new tab: the name and address, <b>Roles</b>, <b>Documents</b> with dates and who recorded them, <b>Saved</b> or <b>No file</b>, and a line saying files aren’t shown here. Print it or save it as PDF to check it reads cleanly.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Open the Audit log.</span><span class="see"><b>Exported what the club holds about a person</b>, from you.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">On <b>People</b> press <b>Add a person</b>: <b>walk.casey@example.com</b>, <b>Casey</b>, <b>Walk</b>, new role <b>Walk helper</b>. Add a <b>First aid certificate</b> to Casey with a file.</span><span class="see">Casey’s page, one live role, one document with a file.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">At the foot of Casey’s page press <b>Delete this person</b>, then <b>Delete</b>.</span><span class="see">A question <b>Delete Casey Walk?</b> saying <b>Deletes Casey’s record and files. Files are in no backup, so this can’t be undone.</b> Pressing Delete shows: <b>Casey Walk still holds a role: Walk helper (end it on this page). End it first, then delete the person.</b></span></div>
+    <div class="step" data-id="F5"><input type="checkbox" aria-label="F5 done"><span class="id">F5</span><span class="do">Press <b>Cancel</b>. Open the <b>Walk helper</b> row, press <b>End this role</b> and confirm. Then <b>Delete this person</b> and <b>Delete</b> again.</span><span class="see">You land on <b>People</b> and Casey is gone. In the Audit log: <b>Deleted a person and their files</b>.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · An admin limits a registrar (your call 3 from Session 1) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Open a <b>private window</b>, sign in as <code>uat-club-admin@uat-rep-club.local</code>, open <b>Members</b> and press <b>Riley Okonkwo</b> (registrar).</span><span class="see">Manage member. Riley has People (a registrar holds it by default).</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Choose <b>Only some levels</b> and tick one level.</span><span class="see">A line under it: <b>Limiting them to some levels turns off People.</b> There is no “ask the owner” refusal this time.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Press <b>Save</b>.</span><span class="see">It saves. Riley now reads as limited and no longer has People.</span></div>
+    <div class="step" data-id="G4"><input type="checkbox" aria-label="G4 done"><span class="id">G4</span><span class="do">As owner, open Riley in Manage member.</span><span class="see">People and <b>Open saved files</b> read <b>No</b> (changed for Riley). Choose <b>All levels</b> and turn People back on yourself if you want Riley to have it again, then save.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Three things to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · A saved file can be attached only when a document is first added</b><p>To put a file on an existing document you add a renewal, or delete the document and add it again; the first copy’s file goes 30 days later. <b>Recommend:</b> leave it, because a renewal is the real reason a file changes.</p><div class="pick"><label><input type="radio" name="c-1" value="Leave it"> Leave it (recommended)</label><label><input type="radio" name="c-1" value="Add “Attach a file” on a document’s window"> Add “Attach a file” on a document’s window</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · Invited coaches count as needing a document</b><p>A rep-team coach who has been invited but hasn’t accepted yet is counted under <b>Every coach</b>, so they can read Missing before they have signed in. <b>Recommend:</b> count them, so the list is ready the day they start.</p><div class="pick"><label><input type="radio" name="c-2" value="Count invited coaches"> Count invited coaches (recommended)</label><label><input type="radio" name="c-2" value="Wait until they accept"> Wait until they accept</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · Anyone who opens People can add and change document types</b><p>A type holds no one’s name and no file, so a registrar who has People can add one, and so can the owner and admins. <b>Recommend:</b> keep it open, because a type is only a name and a length.</p><div class="pick"><label><input type="radio" name="c-3" value="Anyone who opens People"> Anyone who opens People (recommended)</label><label><input type="radio" name="c-3" value="Owner and admins only"> Owner and admins only</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "br3-people-s2-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["People walk (Board Ready Stage 3, Session 2, documents): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

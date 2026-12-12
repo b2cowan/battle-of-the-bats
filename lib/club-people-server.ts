@@ -370,7 +370,8 @@ export async function readDuplicates(orgId: string) {
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; status: number; code: string };
-const no = (status: number, code: string): Outcome<never> => ({ ok: false, status, code });
+/** A refused outcome: the status and the code the route turns into words (`refuseCode`). One definition for every People server file. */
+export const no = (status: number, code: string): Outcome<never> => ({ ok: false, status, code });
 
 export interface Actor { orgId: string; userId: string; name: string }
 

@@ -7,7 +7,7 @@
  */
 import { useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { SavePill } from '../RepKit';
+import { RecordDelete, SavePill } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { formatStoredDate } from '@/lib/timezone';
@@ -47,6 +47,11 @@ export default function RoleWindow({ slug, read, person, role, onClose, onChange
   const leaguePlace = !!place && place.kind !== 'rteam';
   // A place that is no longer offered (a finished season's team) stays as it was, named by its saved words.
   const keptLabel = where && !place ? role.team ?? '' : null;
+  // The club's own roles, then "＋ New role" last under a line (a different kind of choice from the ones before it).
+  const roleOptions = useMemo(() => [
+    ...read.roleNames.map(r => ({ id: r.id, label: r.name })),
+    { id: NEW, label: W.add.newRole, apart: true },
+  ], [read.roleNames]);
   const whereOptions = useMemo(() => whereChoices(read.where, keptLabel == null ? null : { value: where, label: keptLabel }), [read.where, where, keptLabel]);
 
   async function save(patch: Record<string, unknown>) {
@@ -71,16 +76,15 @@ export default function RoleWindow({ slug, read, person, role, onClose, onChange
 
   const editable = role.live;
   const body = editable ? (
+    <>
     <div className={css.form}>
       {sub}
       <div className={css.pair}>
         <div className={ck.field}>
-          <label className={ck.label} htmlFor="pr-role">{W.add.role}</label>
-          <select id="pr-role" className={ck.select} value={roleId} disabled={busy}
-            onChange={e => { setRoleId(e.target.value); if (e.target.value !== NEW) void save({ roleNameId: e.target.value }); }}>
-            {read.roleNames.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-            <option value={NEW}>{W.add.newRole}</option>
-          </select>
+          <span className={ck.label} id="pr-role-label">{W.add.role}</span>
+          <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy="pr-role-label" label={W.add.role}
+            disabled={busy} options={roleOptions} value={roleId}
+            onChange={v => { setRoleId(v); if (v !== NEW) void save({ roleNameId: v }); }} />
         </div>
         {roleId === NEW && (
           <div className={ck.field}>
@@ -112,10 +116,14 @@ export default function RoleWindow({ slug, read, person, role, onClose, onChange
         </fieldset>
       )}
       {error && <p className={css.error} role="alert">{error}</p>}
-      <div className={css.rareDoor}>
-        <button type="button" className={css.dangerLink} onClick={() => setEnding(true)}>{W.roleRecord.end}</button>
-      </div>
     </div>
+    {/* ⚖ A record's rare door ENDS the body, alone in its own block after the form: the shared red door, never a
+        hand-drawn link (owner, 2026-10-09). It sits beside the form, not inside it, so the window's Saved pill rides on
+        its line instead of leaving a strip of nothing under it (KitDialog.module.css, [data-record-door]). */}
+    <div className={css.rareDoor}>
+      <RecordDelete onClick={() => setEnding(true)} disabled={busy}>{W.roleRecord.end}</RecordDelete>
+    </div>
+    </>
   ) : (
     <>
       {sub}

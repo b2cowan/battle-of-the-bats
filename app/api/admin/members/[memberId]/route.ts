@@ -3,7 +3,7 @@ import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, 
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { describeAccessChange, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS } from '@/lib/member-access';
+import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
@@ -367,6 +367,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // VOLUNTEER's two jobs (submit scores, check teams in at the gate) and nothing else — the body may
   // differ from the row only in those two keys, and both are within the volunteer role's own defaults,
   // so nothing can be granted this way. Every other access change stays the owner's.
+  // Whether this save names at least one level: the member is limited after it. (Not yet checked to be a list: that refusal is below.)
+  const bodyLimits = hasRepGroupIdsUpdate && Array.isArray(body.repGroupIds) && body.repGroupIds.some((id: unknown) => typeof id === 'string');
   if (hasCapabilitiesUpdate && ctx.role !== 'owner') {
     const resultingRole = roleChanging ? body.role : target.role;
     const bodyCaps = body.capabilities === null || (typeof body.capabilities === 'object' && !Array.isArray(body.capabilities))
@@ -374,7 +376,13 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       : undefined;
     const jobOnly = resultingRole === 'official' && bodyCaps !== undefined
       && isVolunteerJobChangeOnly(target.capabilities as Record<string, boolean> | null, bodyCaps);
-    if (!jobOnly) {
+    // ⚖ Call 3 (§653, owner 2026-12-12): an ADMIN who limits a member to some levels may turn People and its saved files off in
+    // that same save, and nothing else. It can only take access away (`isLimitTurnOffOnly`), and only in a save that leaves the
+    // member limited; every other access change is still the owner's.
+    const limitTurnOff = !jobOnly && ctx.role === 'admin' && bodyCaps !== undefined && bodyCaps !== null
+      && isLimitTurnOffOnly(resultingRole as OrgRole, target.capabilities as Record<string, boolean> | null, bodyCaps)
+      && (hasRepGroupIdsUpdate ? bodyLimits : await limitedToSomeGroups(memberId));
+    if (!jobOnly && !limitTurnOff) {
       return NextResponse.json({ error: VOLUNTEER_REFUSAL.ownerOnly, code: 'owner_only_access' }, { status: 403 });
     }
   }
@@ -520,7 +528,6 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   if (hasRepGroupIdsUpdate && !Array.isArray(body.repGroupIds)) {
     return NextResponse.json({ error: 'Choose the levels as a list, or none.', code: 'bad_levels' }, { status: 400 });
   }
-  const bodyLimits = hasRepGroupIdsUpdate && body.repGroupIds.some((id: unknown) => typeof id === 'string');
   // ⚖ A LIMIT ONLY FOR A ROLE IT CAN NARROW (Team Structure Stage 2a, the gate's finding): an owner, admin or treasurer
   // opens every level, and sign-in ignores their scope rows, so a limit saved on one was a promise the product never kept.
   // Refused, not stored. A role change INTO one of them clears the limit and the Run choice below.

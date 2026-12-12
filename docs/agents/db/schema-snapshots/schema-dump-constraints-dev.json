@@ -1140,6 +1140,36 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_document_types",
+    "constraint_name": "club_document_types_created_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "created_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_document_types",
+    "constraint_name": "club_document_types_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_document_types",
+    "constraint_name": "club_document_types_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "club_event_addresses",
     "constraint_name": "club_event_addresses_event_id_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -2914,6 +2944,76 @@
     "constraint_name": "club_group_email_sends_pkey",
     "constraint_type": "PRIMARY KEY",
     "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_helper_documents",
+    "constraint_name": "club_helper_documents_helper_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "helper_id",
+    "foreign_table": "club_helpers",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_documents",
+    "constraint_name": "club_helper_documents_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_documents",
+    "constraint_name": "club_helper_documents_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_helper_documents",
+    "constraint_name": "club_helper_documents_recorded_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "recorded_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_documents",
+    "constraint_name": "club_helper_documents_superseded_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "superseded_by",
+    "foreign_table": "club_helper_documents",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_documents",
+    "constraint_name": "club_helper_documents_type_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "type_id",
+    "foreign_table": "club_document_types",
+    "foreign_column": "id",
+    "delete_rule": "RESTRICT",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_file_removals",
+    "constraint_name": "club_helper_file_removals_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "path",
     "foreign_table": null,
     "foreign_column": null,
     "delete_rule": null,

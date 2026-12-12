@@ -8,6 +8,8 @@ import { useOrg } from '@/lib/org-context';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import type { DuplicatePair, PersonView } from '@/lib/club-people-model';
+import type { DocumentTypesRead } from '@/lib/club-document-types-server';
+import type { DocumentsTabRead, PersonDocumentsRead } from '@/lib/club-people-documents-server';
 import { picksFromLevels, teamPickOneOptions } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
@@ -53,11 +55,14 @@ function useRead<T>(path: (slug: string) => string | null) {
 
 export const usePeople = () => useRead<PeopleRead>(slug => peopleApi(slug));
 export const usePerson = (id: string) => useRead<PersonRead>(slug => peopleApi(slug, `/${encodeURIComponent(id)}`));
+export const useDocumentTypes = () => useRead<DocumentTypesRead>(slug => peopleApi(slug, '/document-types'));
+export const usePersonDocuments = (id: string) => useRead<PersonDocumentsRead>(slug => peopleApi(slug, `/${encodeURIComponent(id)}/documents`));
+export const useDocumentsTab = () => useRead<DocumentsTabRead>(slug => peopleApi(slug, '/documents'));
 export const useDuplicatePairs = () => useRead<{ pairs: DuplicatePair[] }>(slug => peopleApi(slug, '/duplicates'));
 
 export type Sent<T = Record<string, unknown>> = { ok: true; data: T } | { ok: false; status: number; error: string; code: string | null };
 
-export async function send<T = Record<string, unknown>>(url: string, method: 'POST' | 'PATCH', body?: unknown): Promise<Sent<T>> {
+export async function send<T = Record<string, unknown>>(url: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): Promise<Sent<T>> {
   try {
     const init = body instanceof FormData ? { method, body } : body === undefined ? { method } : jsonInit(method, body);
     const r = await moneyFetch<T>(url, init);

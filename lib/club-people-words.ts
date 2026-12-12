@@ -8,11 +8,192 @@
  */
 import { formatStoredDate } from './timezone';
 import { possessive } from './utils';
+import type { FileClock } from './club-people-documents';
 
 export const PEOPLE_WORDS = {
   place: 'People',
   loading: 'Loading people…',
-  tabs: { people: 'People', duplicates: 'Duplicates' },
+  tabs: { people: 'People', documents: 'Documents', 'document-types': 'Document types', duplicates: 'Duplicates' },
+
+  // ── Document types (Session 2, tab 4; rulings 4 and 5; words record: "Lasts", "Needed by", "On file", "Retire this type") ──
+  types: {
+    colName: 'Document',
+    colLasts: 'Lasts',
+    colNeededBy: 'Needed by',
+    colOnFile: 'On file',
+    add: 'Add a document type',
+    emptyTitle: 'No document types yet',
+    empty: 'Add each document your club keeps for the people who help, such as a screening check or a first-aid certificate, with how long it lasts and who needs it.',
+    loadFailed: 'Document types didn’t load. Try again.',
+    lasts: (months: number | null) => (months == null ? 'Never expires' : months === 1 ? '1 month' : `${months} months`),
+    nobody: 'No one yet',
+    retiredBand: 'Retired',
+    // The window.
+    addTitle: 'Add a document type',
+    name: 'Name',
+    lastsLabel: 'Lasts',
+    lastsSet: 'A set time after it’s received',
+    lastsNever: 'Never expires',
+    months: 'months',
+    monthsLabel: 'Number of months',
+    neededBy: 'Needed by',
+    neededByGroups: {
+      'group:coaches': { label: 'Every coach', hint: 'Rep team staff and house-league coaches' },
+      'seat:head_coach': { label: 'Head coaches', hint: '' },
+      'group:board': { label: 'The board', hint: 'Owner, admins, league admin, registrar, treasurer' },
+      'seat:staff': { label: 'Staff', hint: 'Members with the Staff seat, such as a VP limited to rep teams' },
+      'seat:official': { label: 'Volunteer', hint: '' },
+    } as Record<string, { label: string; hint: string }>,
+    submit: 'Add the type',
+    // The foot says what the type does before it is added.
+    foot: (n: number) => (n === 0 ? 'No one needs it yet. You can still add it.' : n === 1 ? '1 person will need it.' : `${n} people will need it.`),
+    added: (name: string) => `${name} added.`,
+    // A type's record.
+    onFile: (n: number) => `${n} on file`,
+    lastsHint: (onFile: number) => `Applies to documents added from now on.${onFile > 0 ? ` The ${onFile} on file keep their dates.` : ''}`,
+    nudge: (needNow: number, missing: number) => {
+      if (needNow === 0) return '';
+      const who = needNow === 1 ? '1 more person now needs it' : `${needNow} more people now need it`;
+      if (missing === 0) return `${who}. They already hold one.`;
+      if (missing === needNow) return needNow === 1 ? '1 more person now needs it and is Missing.' : `${needNow} more people now need it and are Missing.`;
+      return `${who}. ${missing} ${missing === 1 ? 'is' : 'are'} Missing.`;
+    },
+    undo: 'Undo',
+    retire: 'Retire this type',
+    retireTitle: (name: string) => `Retire ${name}?`,
+    retireBody: (onFile: number) => `No one is needed to hold it any more, and it leaves the list you add documents from.${onFile > 0 ? ` The ${onFile} on file stay on people’s pages.` : ''}`,
+    retired: (name: string) => `${name} retired.`,
+    useAgain: 'Use this type again',
+    usedAgain: (name: string) => `${name} is in use again.`,
+    retiredNote: 'Retired. No one is needed to hold it. Use it again to change it.',
+    // Refusals.
+    needName: 'Enter a name for the document.',
+    badLasts: 'Enter a whole number of months, from 1 to 600.',
+    taken: 'You already have a document type with that name.',
+    isRetired: 'That type is retired. Use it again to change it.',
+    gone: 'That document type isn’t there any more.',
+  },
+
+  // ── A person's documents (Session 2, tab 3; rulings 5, 6, 17, 18; words record: Saved / No file, Add a renewal,
+  //    Themselves, Received before Expires, "Up to date"). The add-file notice is /legal's words, exactly. ──
+  docs: {
+    title: 'Documents',
+    add: 'Add a document',
+    addTitle: (name: string) => `Add a document for ${name}`,
+    colDocument: 'Document',
+    colNeededFor: 'Needed for',
+    colStatus: 'Status',
+    colReceived: 'Received',
+    colExpires: 'Expires',
+    colFile: 'File',
+    colRecordedBy: 'Recorded by',
+    never: 'Never',
+    none: '—',
+    fileSaved: 'Saved',
+    fileNone: 'No file',
+    themselves: 'Themselves',
+    empty: 'No documents are needed for this person yet.',
+    emptyHint: 'Add one a document type needs, or any document you keep for them.',
+    noTypes: 'Your club has no document types yet. Add one on the Document types tab, then record it here.',
+    earlier: 'Earlier copies',
+    earlierFile: (date: string) => `File is deleted on ${formatStoredDate(date)}`,
+    // The add window.
+    document: 'Document',
+    pickDocument: 'Choose a document',
+    file: 'File',
+    chooseFile: 'Choose a file',
+    dropIt: 'or drop it here',
+    fileHint: 'PDF, JPEG, PNG or Word, up to 10 MB. Leave it empty to record the document without keeping a copy.',
+    removeFile: 'Remove the file',
+    received: 'Received',
+    expires: 'Expires',
+    expiresNever: 'Never expires',
+    expiresFromType: (months: number | null) => (months == null ? 'This type never expires.' : `${months} ${months === 1 ? 'month' : 'months'} after it’s received, as set for this type.`),
+    submit: 'Add the document',
+    // /legal's add-file notice, word for word. {Name} is the person's first name; the clock is the club's own setting.
+    notice: (name: string, clock: FileClock) =>
+      `${name} should know the club keeps this file. Only people you give document access to can open it, and each time it is opened FieldLogicHQ records who and when. ${
+        clock === 'until_deleted' ? 'It stays until you delete it.'
+          : clock === 'when_stopped' ? `It is deleted when ${name} stops helping the club, unless you change that in Settings.`
+          : `It is deleted ${clock === '12_months' ? '12' : '36'} months after ${name} stops helping the club, unless you change that in Settings.`
+      } You can delete it yourself at any time.`,
+    // A renewal.
+    renewalTitle: (name: string, type: string) => `${name}’s new ${type}`,
+    renewalSub: (expired: boolean, date: string | null) => (date == null ? 'The current one never expires.' : `The current one ${expired ? 'expired' : 'expires'} on ${formatStoredDate(date)}.`),
+    renewalNudge: (name: string) => `The earlier copy is deleted in 30 days and can’t be restored. Its dates stay on ${possessive(name)} page.`,
+    renewalAdd: 'Add a renewal',
+    renewed: (type: string) => `${type} renewed.`,
+    added: (type: string) => `${type} added.`,
+    // The record.
+    status: 'Status',
+    recordedOn: (name: string | null, date: string) => (name ? `${name}, ${formatStoredDate(date)}` : formatStoredDate(date)),
+    openFile: 'Open the file',
+    fileKept: 'A file is kept.',
+    deleteFile: 'Delete the file',
+    deleteFileTitle: 'Delete the file?',
+    deleteFileBody: 'The document’s dates stay. The file can’t be brought back, because there is no backup of it.',
+    deleteDocument: 'Delete this document',
+    deleteDocumentTitle: (type: string) => `Delete ${type}?`,
+    deleteDocumentBody: 'The document and its file are deleted. They can’t be brought back, because there is no backup of the file.',
+    fileDeleted: 'File deleted.',
+    documentDeleted: (type: string) => `${type} deleted.`,
+    removalFailed: (n: number) => `${n} ${n === 1 ? 'file' : 'files'} couldn’t be removed yet. It stays listed for removal and is tried again.`,
+    // Refusals.
+    needDocument: 'Choose a document.',
+    badReceived: 'Enter the date it was received.',
+    badExpires: 'Enter the date it expires, or choose Never expires.',
+    expiresBefore: 'It can’t expire before it was received.',
+    fileBig: (mb: string) => `That file is ${mb} MB. The limit is 10 MB.`,
+    fileOver: 'That file is over 10 MB. The limit is 10 MB.',
+    fileType: 'That file type isn’t allowed. Use a PDF, JPEG, PNG or Word file.',
+    typeRetired: 'That document type is retired. Use it again on the Document types tab first.',
+    docGone: 'That document isn’t there any more.',
+    openFailed: 'The file didn’t open. Try again.',
+    notRecorded: 'The file wasn’t opened, because the club’s Audit log couldn’t record it. Try again.',
+    loadFailed: 'Documents didn’t load. Try again.',
+    exportUnrecorded: 'The list wasn’t exported, because the club’s Audit log couldn’t record it. Try again.',
+  },
+
+  // ── Settings › People and documents (Session 2; ruling 7) ──
+  settings: {
+    title: 'People and documents',
+    dueSoonLabel: 'Due soon',
+    dueSoonHint: 'A document shows as Due soon this many days before it expires.',
+    dueSoon: (days: number) => `${days} days before it expires`,
+    remindersLabel: 'Send reminders',
+    remindersHint: 'Email each person a reminder before a document of theirs expires. You can turn reminders off for one person on their page.',
+    clockLabel: 'Keep saved files',
+    clockHint: 'How long a saved file is kept once the person stops helping the club. You can delete a file yourself at any time.',
+    clock: { when_stopped: 'Until they stop helping', '12_months': '12 months after they stop', '36_months': '36 months after they stop', until_deleted: 'Until I delete them' },
+    ownerAdmin: 'The club’s owner and admins change these.',
+    saved: 'Saved',
+    saveFailed: 'That didn’t save. Try again.',
+    loadFailed: 'These settings didn’t load. Refresh the page to try again.',
+  },
+
+  // ── The Documents tab (tab 3; ruling 8): who is Missing, Expired, Due soon, Up to date ──
+  board: {
+    colPerson: 'Person',
+    colDocument: 'Document',
+    colStatus: 'Status',
+    colExpires: 'Expires',
+    colReceived: 'Received',
+    colRole: 'Role',
+    search: 'Search documents',
+    export: 'Export',
+    exportFile: 'missing-documents',
+    allClear: 'No one is missing a document.',
+    noRows: 'No one needs a document yet. Add a document type and say who needs it on the Document types tab.',
+    noneFound: 'No document matches.',
+    foldUpToDate: 'Up to date',
+    dueNote: (days: number) => `Due soon means it expires within ${days} days.`,
+    missingWord: 'Missing',
+    earlierWord: 'Replaced by a newer one',
+    heldNoDocs: 'No documents are recorded.',
+    heldFoot: 'This page lists what is recorded. The saved files themselves are not shown here; they can be opened from the person’s page by those allowed to open them.',
+    loadFailed: 'Documents didn’t load. Try again.',
+    exportFailed: 'The list wasn’t exported. Try again.',
+  },
 
   // ── The People tab (tab 2) ──
   list: {
@@ -54,6 +235,23 @@ export const PEOPLE_WORDS = {
     // A person the club added who holds no role (every role ended before any was recorded).
     noRoles: 'No roles.',
     notFound: 'This person isn’t in People.',
+    // What the club holds about them (a printable page) and Delete (ruling 9; /legal's confirm text, word for word).
+    held: (name: string) => `What the club holds about ${name}`,
+    heldHint: 'A page to print or save as a PDF. It lists the record and the documents, never the files themselves.',
+    deleteDoor: 'Delete this person',
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    // /legal: "Deletes {Name}'s record and files. Files are in no backup, so this can't be undone."
+    deleteBody: (name: string) => `Deletes ${possessive(name)} record and files. Files are in no backup, so this can’t be undone.`,
+    deleteButton: 'Delete',
+    done: 'Done',
+    deleted: (name: string) => `${name} deleted.`,
+    // Refused while a role is live: it names where each one ends.
+    deleteBlocked: (name: string, ends: string[]) => `${name} still holds ${ends.length === 1 ? 'a role' : 'roles'}: ${ends.join('; ')}. End ${ends.length === 1 ? 'it' : 'them'} first, then delete the person.`,
+    endsIn: (role: string, where: string) => `${role} (ends in ${where})`,
+    endsHere: (role: string) => `${role} (end it on this page)`,
+    heldUnrecorded: 'The page wasn’t made, because the club’s Audit log couldn’t record it. Try again.',
+    deleteUnrecorded: 'Nothing was deleted, because the club’s Audit log couldn’t record it. Try again.',
+    removalLeft: (n: number) => `${n} ${n === 1 ? 'file' : 'files'} couldn’t be removed yet. ${n === 1 ? 'It stays' : 'They stay'} listed for removal and ${n === 1 ? 'is' : 'are'} tried again.`,
   },
 
   // ── Add a person (tab 2; tab 9 when the email is already listed) ──

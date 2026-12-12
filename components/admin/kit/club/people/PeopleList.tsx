@@ -182,11 +182,11 @@ export default function PeopleList() {
       {nobody ? (
         <ClubSection even><p className={ck.hint}>{W.list.empty}</p></ClubSection>
       ) : none ? (
-        <ClubSection><p className={ck.hint}>{W.list.noneFound}</p></ClubSection>
+        <ClubSection even><p className={ck.hint}>{W.list.noneFound}</p></ClubSection>
       ) : isPhone ? phone : desk}
       {open === 'add' && (
         <AddPersonWindow slug={slug} read={data} onClose={() => setOpen(null)}
-          onDone={(personId, line) => { setOpen(null); setSaid(line); router.push(`${base}/${encodeURIComponent(personId)}`); }} />
+          onDone={(personId, line) => { setOpen(null); setSaid(line); void reload(); router.push(`${base}/${encodeURIComponent(personId)}`); }} />
       )}
       {open === 'import' && (
         <ImportPeopleWindow slug={slug} onClose={() => setOpen(null)}

@@ -407,23 +407,28 @@ export function kitPeopleLink({ base, opens, isCanceled, tournamentTier }: {
   return { key: PEOPLE_SEGMENT, label: 'People', href: `${base}/${PEOPLE_SEGMENT}`, icon: UserCheck };
 }
 
-export type PeopleTabId = 'people' | 'duplicates';
+export type PeopleTabId = 'people' | 'documents' | 'document-types' | 'duplicates';
 /** People's tabs. A person is a RECORD page (`/people/{id}`, "← People │ name", no tab row — `peoplePersonId`). Duplicates is
  *  listed here always; the place's frame shows it only while a question is open (ruling 3) or while it is the page on screen. */
 export function peopleTabs(base: string): (PlaceTab & { id: PeopleTabId })[] {
   const p = `${base}/${PEOPLE_SEGMENT}`;
   return [
     { id: 'people', label: 'People', href: p },
+    { id: 'documents', label: 'Documents', href: `${p}/documents` },
+    { id: 'document-types', label: 'Document types', href: `${p}/document-types` },
     { id: 'duplicates', label: 'Duplicates', href: `${p}/duplicates` },
   ];
 }
+
+/** The address segments that are tabs, never a person's id: every tab but the first (the list itself, at the bare address). */
+const PEOPLE_TAB_SEGMENTS = peopleTabs('').slice(1).map(t => t.href.slice(`/${PEOPLE_SEGMENT}/`.length));
 
 /** One person's address (`/people/{personId}`): their id, or null for any other address (a tab). */
 export function peoplePersonId(pathname: string, base: string): string | null {
   const p = `${base}/${PEOPLE_SEGMENT}/`;
   if (!pathname.startsWith(p)) return null;
   const rest = pathname.slice(p.length);
-  return /^[^/]+$/.test(rest) && rest !== 'duplicates' ? decodeURIComponent(rest) : null;
+  return /^[^/]+$/.test(rest) && !PEOPLE_TAB_SEGMENTS.includes(rest) ? decodeURIComponent(rest) : null;
 }
 
 /** Sponsorships' address segment (Board Ready Stage 6). */

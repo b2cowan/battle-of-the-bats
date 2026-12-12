@@ -94,6 +94,42 @@ export function programBarredFor(module: Capability, role: OrgRole, limited: boo
 export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members', 'people_files'];
 
 /**
+ * WHAT AN ADMIN MAY TURN OFF IN THE SAME SAVE THAT LIMITS A MEMBER (owner ruling 2026-12-12, walk §653 call 3): People and its
+ * saved files, and nothing else. Every other access change stays the owner's. A limited member can hold neither (they are in
+ * `LIMIT_BARRED_CAPS`), so without this an admin who limits a registrar was told to ask the owner.
+ */
+export const ADMIN_LIMIT_TURN_OFF_CAPS: readonly Capability[] = ['module_people', 'people_files'];
+
+/**
+ * True when `after` differs from `before` ONLY in the keys an admin may turn off with a limit, and every key it changes reads
+ * OFF for the role afterwards: this can take access away and never hand any out.
+ */
+export function isLimitTurnOffOnly(role: OrgRole, before: Record<string, boolean> | null, after: Record<string, boolean> | null): boolean {
+  const a = before ?? {};
+  const b = after ?? {};
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (a[key] === b[key]) continue;
+    if (!(ADMIN_LIMIT_TURN_OFF_CAPS as readonly string[]).includes(key)) return false;
+    if (hasCapability(role, after, key as Capability)) return false;
+  }
+  return true;
+}
+
+/**
+ * The access an admin sends when limiting a member (the screen's half of `isLimitTurnOffOnly`): `before` with each key an admin
+ * may turn off read Off, or dropped when the role already holds it Off. Null when nothing is left to store. Always accepted by
+ * `isLimitTurnOffOnly` for the same role and `before`.
+ */
+export function limitTurnOffCaps(role: OrgRole, before: Record<string, boolean> | null): Record<string, boolean> | null {
+  const next = { ...(before ?? {}) };
+  for (const cap of ADMIN_LIMIT_TURN_OFF_CAPS) {
+    if (hasCapability(role, null, cap)) next[cap] = false;
+    else delete next[cap];
+  }
+  return Object.keys(next).length ? next : null;
+}
+
+/**
  * A limited member's capabilities AS THE GATES READ THEM (Team Structure Stage 2a, ruling aa, enforced where a program
  * OPENS, not only where it is granted): every barred capability reads Off, whatever the stored row says — so a grant made
  * before the bar, by a seed, or by any path that writes capabilities never opens Accounting or Members to them. Applied by

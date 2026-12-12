@@ -25,6 +25,7 @@ export const ORG_FILE_BUCKETS = [
   'tournament-registration-files', // private: files families attach to a registration
   'club-form-files', //               private: a club form's PDF documents and the files families attach (mig 513)
   'club-photos', //                   private: the club's photo shelf, {org}/{photo}.jpg, served only through the one rule (mig 559)
+  'club-people-files', //             private: a saved file for a document of someone who helps the club, {org}/{person}/{document}/… (mig 639)
 ] as const;
 
 /**

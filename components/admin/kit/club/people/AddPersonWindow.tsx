@@ -63,6 +63,11 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
   const place = read.where.find(w => w.value === where) ?? null;
   const leaguePlace = !!place && place.kind !== 'rteam';
   const whereOptions = useMemo(() => whereChoices(read.where), [read.where]);
+  // The club's own roles, then "＋ New role" last under a line (a different kind of choice from the ones before it).
+  const roleOptions = useMemo(() => [
+    ...read.roleNames.map(r => ({ id: r.id, label: r.name })),
+    { id: NEW, label: W.add.newRole, apart: true },
+  ], [read.roleNames]);
 
   async function submit() {
     setError(null);
@@ -125,12 +130,9 @@ export default function AddPersonWindow({ slug, read, person, onClose, onDone }:
         )}
         <div className={css.pair}>
           <div className={ck.field}>
-            <label className={ck.label} htmlFor="pp-role">{W.add.role} <span className={ck.required} aria-hidden>*</span></label>
-            <select id="pp-role" className={ck.select} value={roleId} onChange={e => setRoleId(e.target.value)} required>
-              {read.roleNames.length > 0 && <option value="" disabled>{W.add.pickRole}</option>}
-              {read.roleNames.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              <option value={NEW}>{W.add.newRole}</option>
-            </select>
+            <span className={ck.label} id="pp-role-label">{W.add.role} <span className={ck.required} aria-hidden>*</span></span>
+            <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy="pp-role-label" label={W.add.role}
+              placeholder={W.add.pickRole} options={roleOptions} value={roleId} onChange={setRoleId} />
           </div>
           {/* The new role's name sits beside its select, not below Where (the /ux pass at 390). */}
           {roleId === NEW && (

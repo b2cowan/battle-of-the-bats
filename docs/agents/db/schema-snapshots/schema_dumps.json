@@ -3053,6 +3053,87 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_document_types",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 3,
+        "column_name": "name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 4,
+        "column_name": "lasts_months",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 5,
+        "column_name": "needed_by",
+        "data_type": "ARRAY",
+        "udt_name": "_text",
+        "is_nullable": "NO",
+        "column_default": "'{}'::text[]"
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 6,
+        "column_name": "retired_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 7,
+        "column_name": "created_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 8,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_document_types",
+        "pos": 9,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_event_addresses",
         "pos": 1,
         "column_name": "org_id",
@@ -7659,6 +7740,177 @@
         "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 3,
+        "column_name": "helper_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 4,
+        "column_name": "type_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 5,
+        "column_name": "received_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 6,
+        "column_name": "expires_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 7,
+        "column_name": "recorded_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 8,
+        "column_name": "recorded_by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 9,
+        "column_name": "file_path",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 10,
+        "column_name": "file_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 11,
+        "column_name": "file_size",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 12,
+        "column_name": "file_type",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 13,
+        "column_name": "superseded_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 14,
+        "column_name": "file_remove_after",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 15,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "pos": 16,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_helper_file_removals",
+        "pos": 1,
+        "column_name": "path",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_file_removals",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_helper_file_removals",
+        "pos": 3,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
       },
       {
         "table_name": "club_helper_match_rejections",
@@ -43341,6 +43593,20 @@
         "constraint_name": "child_match_rejections_rejected_by_fkey"
       },
       {
+        "table_name": "club_document_types",
+        "column_name": "created_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_document_types_created_by_fkey"
+      },
+      {
+        "table_name": "club_document_types",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_document_types_org_id_fkey"
+      },
+      {
         "table_name": "club_event_addresses",
         "column_name": "event_id",
         "foreign_table": "club_events",
@@ -44221,6 +44487,41 @@
         "foreign_table": "organizations",
         "foreign_column": "id",
         "constraint_name": "club_group_email_sends_org_id_fkey"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "column_name": "helper_id",
+        "foreign_table": "club_helpers",
+        "foreign_column": "id",
+        "constraint_name": "club_helper_documents_helper_id_fkey"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_helper_documents_org_id_fkey"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "column_name": "recorded_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_helper_documents_recorded_by_fkey"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "column_name": "superseded_by",
+        "foreign_table": "club_helper_documents",
+        "foreign_column": "id",
+        "constraint_name": "club_helper_documents_superseded_by_fkey"
+      },
+      {
+        "table_name": "club_helper_documents",
+        "column_name": "type_id",
+        "foreign_table": "club_document_types",
+        "foreign_column": "id",
+        "constraint_name": "club_helper_documents_type_id_fkey"
       },
       {
         "table_name": "club_helper_match_rejections",
@@ -51928,6 +52229,21 @@
         "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
       },
       {
+        "tablename": "club_document_types",
+        "indexname": "club_document_types_name_key",
+        "indexdef": "CREATE UNIQUE INDEX club_document_types_name_key ON public.club_document_types USING btree (org_id, lower(name))"
+      },
+      {
+        "tablename": "club_document_types",
+        "indexname": "club_document_types_org_idx",
+        "indexdef": "CREATE INDEX club_document_types_org_idx ON public.club_document_types USING btree (org_id)"
+      },
+      {
+        "tablename": "club_document_types",
+        "indexname": "club_document_types_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_document_types_pkey ON public.club_document_types USING btree (id)"
+      },
+      {
         "tablename": "club_event_addresses",
         "indexname": "club_event_addresses_one_per_event",
         "indexdef": "CREATE UNIQUE INDEX club_event_addresses_one_per_event ON public.club_event_addresses USING btree (event_id) WHERE (event_id IS NOT NULL)"
@@ -52631,6 +52947,41 @@
         "tablename": "club_group_email_sends",
         "indexname": "club_group_email_sends_words_due_idx",
         "indexdef": "CREATE INDEX club_group_email_sends_words_due_idx ON public.club_group_email_sends USING btree (sent_at) WHERE (words_cleared_at IS NULL)"
+      },
+      {
+        "tablename": "club_helper_documents",
+        "indexname": "club_helper_documents_helper_idx",
+        "indexdef": "CREATE INDEX club_helper_documents_helper_idx ON public.club_helper_documents USING btree (helper_id)"
+      },
+      {
+        "tablename": "club_helper_documents",
+        "indexname": "club_helper_documents_org_idx",
+        "indexdef": "CREATE INDEX club_helper_documents_org_idx ON public.club_helper_documents USING btree (org_id)"
+      },
+      {
+        "tablename": "club_helper_documents",
+        "indexname": "club_helper_documents_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_helper_documents_pkey ON public.club_helper_documents USING btree (id)"
+      },
+      {
+        "tablename": "club_helper_documents",
+        "indexname": "club_helper_documents_remove_after_idx",
+        "indexdef": "CREATE INDEX club_helper_documents_remove_after_idx ON public.club_helper_documents USING btree (file_remove_after) WHERE ((file_remove_after IS NOT NULL) AND (file_path IS NOT NULL))"
+      },
+      {
+        "tablename": "club_helper_documents",
+        "indexname": "club_helper_documents_type_idx",
+        "indexdef": "CREATE INDEX club_helper_documents_type_idx ON public.club_helper_documents USING btree (type_id)"
+      },
+      {
+        "tablename": "club_helper_file_removals",
+        "indexname": "club_helper_file_removals_org_created_idx",
+        "indexdef": "CREATE INDEX club_helper_file_removals_org_created_idx ON public.club_helper_file_removals USING btree (org_id, created_at)"
+      },
+      {
+        "tablename": "club_helper_file_removals",
+        "indexname": "club_helper_file_removals_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_helper_file_removals_pkey ON public.club_helper_file_removals USING btree (path)"
       },
       {
         "tablename": "club_helper_match_rejections",
@@ -60066,6 +60417,24 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_document_types",
+        "detail": "club_document_types_lasts_months_check",
+        "check_clause": "((lasts_months IS NULL) OR ((lasts_months >= 1) AND (lasts_months <= 600)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_document_types",
+        "detail": "club_document_types_name_check",
+        "check_clause": "((name = btrim(name)) AND (name <> ''::text) AND (char_length(name) <= 80))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_document_types",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_event_addresses",
         "detail": "club_event_addresses_slug_shape",
         "check_clause": "((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text) AND (length(slug) <= 100))"
@@ -61531,6 +61900,66 @@
       {
         "kind": "RLS",
         "table_name": "club_group_email_sends",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_expires_after_received",
+        "check_clause": "((expires_on IS NULL) OR (expires_on >= received_on))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_file_name_check",
+        "check_clause": "((file_name IS NULL) OR (char_length(file_name) <= 200))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_file_path_check",
+        "check_clause": "((file_path IS NULL) OR (char_length(file_path) <= 400))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_file_shape",
+        "check_clause": "(((file_path IS NULL) AND (file_name IS NULL) AND (file_size IS NULL) AND (file_type IS NULL)) OR ((file_path IS NOT NULL) AND (file_name IS NOT NULL) AND (file_size IS NOT NULL) AND (file_type IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_file_size_check",
+        "check_clause": "((file_size IS NULL) OR ((file_size >= 1) AND (file_size <= 10485760)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_file_type_check",
+        "check_clause": "((file_type IS NULL) OR (char_length(file_type) <= 120))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_not_its_own_renewal",
+        "check_clause": "((superseded_by IS NULL) OR (superseded_by <> id))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_helper_documents",
+        "detail": "club_helper_documents_recorded_by_name_check",
+        "check_clause": "((recorded_by_name IS NULL) OR (char_length(recorded_by_name) <= 120))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_helper_documents",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_helper_file_removals",
         "detail": "ENABLED",
         "check_clause": null
       },

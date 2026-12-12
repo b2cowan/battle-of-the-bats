@@ -52,6 +52,21 @@ export const isFormAuditAction = (action: string): boolean =>
   (FORM_AUDIT_ACTIONS as readonly string[]).includes(action);
 
 /**
+ * PEOPLE (Board Ready Stage 3): the people who help run the club, and their documents. Every row holds IDS ONLY (the person's
+ * id as the target, the document's id in the payload), never a person's name, a document's name, a file's name or its content
+ * (/legal B4); the route names the person at read time, inside this organization, and "Deleted person" once they are gone.
+ * Opening a file is written BEFORE its link is made. "Opened", never "viewed": a link lasts an hour and can be passed on.
+ * Session 1's join answers are here too: they were written and never listed.
+ */
+export const PEOPLE_FILE_OPENED_ACTION = 'people_file_opened';
+export const PEOPLE_AUDIT_ACTIONS = [
+  PEOPLE_FILE_OPENED_ACTION, 'people_file_added', 'people_file_deleted', 'people_deleted', 'people_exported',
+  'people_joined', 'people_join_undone', 'people_not_same',
+] as const;
+export const isPeopleAuditAction = (action: string): boolean =>
+  (PEOPLE_AUDIT_ACTIONS as readonly string[]).includes(action);
+
+/**
  * The club's privacy-policy link added, changed or removed (Board Ready 4.P; owner ruling 2026-11-21, "Show it on the
  * log"): it decides what families are told at sign-up. The row holds `{ change }` only, never the address; no target.
  */
@@ -117,7 +132,7 @@ export function clubTeamAuditTarget(payload: Record<string, unknown> | null): st
 
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
  *  the club's privacy link, its GST/HST registration, its levels, age groups and labels, and every club-side team change. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS] as const;
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS] as const;
 
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -335,6 +350,22 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return p.asked === 'send' ? 'Stopped the pay link (the new one didn’t go out)' : 'Stopped the pay link';
     case FILE_OPENED_ACTION:
       return 'Opened a file a family attached';
+    case PEOPLE_FILE_OPENED_ACTION:
+      return 'Opened a document file';
+    case 'people_file_added':
+      return 'Saved a document file';
+    case 'people_file_deleted':
+      return p.by === 'clock' ? 'A document file was deleted when its time ran out' : 'Deleted a document file';
+    case 'people_deleted':
+      return 'Deleted a person and their files';
+    case 'people_exported':
+      return p.person ? 'Exported what the club holds about a person' : 'Exported who is missing a document';
+    case 'people_joined':
+      return 'Joined two people as one';
+    case 'people_join_undone':
+      return 'Undid a join';
+    case 'people_not_same':
+      return 'Said two people are not the same person';
     case HEALTH_EXPORT_ACTION:
       // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
       return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';

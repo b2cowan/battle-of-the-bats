@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-12",
-  "total": 357,
+  "total": 418,
   "counts": {
-    "tables": 10,
-    "columns": 164,
-    "indexes": 41,
-    "constraints": 66,
-    "rls": 76
+    "tables": 13,
+    "columns": 192,
+    "indexes": 51,
+    "constraints": 76,
+    "rls": 86
   },
   "items": [
     {
@@ -48,6 +48,14 @@
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
       "sig": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text, 'module_people'::text])) :: (module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text]))"
+    },
+    {
+      "key": "check:only-dev:club_document_types.club_document_types_lasts_months_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_document_types.club_document_types_name_check",
+      "sig": ""
     },
     {
       "key": "check:only-dev:club_event_credit_notes.club_event_credit_notes_team_shape",
@@ -234,6 +242,38 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_expires_after_received",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_file_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_file_path_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_file_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_file_size_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_file_type_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_not_its_own_renewal",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_documents.club_helper_documents_recorded_by_name_check",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_helper_match_rejections.club_helper_match_rejections_ordered",
       "sig": ""
     },
@@ -316,6 +356,42 @@
     {
       "key": "column:changed:club_event_credit_notes.refund_id",
       "sig": "uuid|uuid|YES| :: uuid|uuid|NO|"
+    },
+    {
+      "key": "column:only-dev:club_document_types.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.created_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.lasts_months",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.needed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.retired_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_document_types.updated_at",
+      "sig": ""
     },
     {
       "key": "column:only-dev:club_event_credit_notes.team_left_cents",
@@ -730,6 +806,82 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_helper_documents.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.expires_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.file_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.file_path",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.file_remove_after",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.file_size",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.file_type",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.helper_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.received_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.recorded_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.recorded_by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.superseded_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.type_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_documents.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_file_removals.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_file_removals.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_file_removals.path",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_helper_match_rejections.helper_a_id",
       "sig": ""
     },
@@ -970,6 +1122,18 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_document_types.club_document_types_created_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_document_types.club_document_types_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_document_types.club_document_types_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_team_entry_id_fkey",
       "sig": ""
     },
@@ -1114,6 +1278,34 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_helper_documents.club_helper_documents_helper_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_documents.club_helper_documents_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_documents.club_helper_documents_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_documents.club_helper_documents_recorded_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_documents.club_helper_documents_superseded_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_documents.club_helper_documents_type_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_file_removals.club_helper_file_removals_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_helper_match_rejections.club_helper_match_rejections_helper_a_id_fkey",
       "sig": ""
     },
@@ -1242,6 +1434,18 @@
       "sig": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text]))) :: CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
     },
     {
+      "key": "index:only-dev:club_document_types_name_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_document_types_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_document_types_pkey",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_event_payments_team_budget_category_idx",
       "sig": ""
     },
@@ -1326,6 +1530,34 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_helper_documents_helper_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_documents_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_documents_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_documents_remove_after_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_documents_type_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_file_removals_org_created_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_file_removals_pkey",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_helper_match_rejections_b_idx",
       "sig": ""
     },
@@ -1398,6 +1630,10 @@
       "sig": ""
     },
     {
+      "key": "table:only-dev:club_document_types",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_event_team_bill_pays",
       "sig": ""
     },
@@ -1411,6 +1647,14 @@
     },
     {
       "key": "table:only-dev:club_event_team_requests",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_helper_documents",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_helper_file_removals",
       "sig": ""
     },
     {

@@ -89,8 +89,8 @@ describe('where it sits (ruling 3)', () => {
     const club = groups.find(g => g.key === 'club')!.places.map(p => p.key);
     assert.deepEqual(club, ['accounting', 'families', 'people', 'club-emails', 'sponsorships', 'public-site', 'org']);
   });
-  it('tabs People · Duplicates; a person is a record page, not a tab', () => {
-    assert.deepEqual(peopleTabs('/c/admin').map(t => t.label), ['People', 'Duplicates']);
+  it('tabs People · Documents · Document types · Duplicates; a person is a record page, not a tab', () => {
+    assert.deepEqual(peopleTabs('/c/admin').map(t => t.label), ['People', 'Documents', 'Document types', 'Duplicates']);
     assert.equal(peoplePersonId('/c/admin/people/abc', '/c/admin'), 'abc');
     assert.equal(peoplePersonId('/c/admin/people/duplicates', '/c/admin'), null);
     assert.equal(peoplePersonId('/c/admin/people', '/c/admin'), null);

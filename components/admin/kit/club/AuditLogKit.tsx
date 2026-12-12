@@ -145,8 +145,9 @@ export default function AuditLogKit() {
       <p className={styles.scope}>
         Lists changes to who has access and what they can do: invites, removals, role and access changes,
         suspensions, and two-step sign-in settings. It also lists each time a team’s pay link is emailed,
-        replaced or stopped, each time a family’s file is opened, each export that carries health answers, and
-        each change to the club’s privacy policy link.
+        replaced or stopped, each time a family’s file is opened, each export that carries health answers,
+        each change to the club’s privacy policy link, and each time a document file for a person who
+        helps the club is opened, added or deleted, or a person is joined, deleted or exported.
         Other activity (schedule and score edits, payments and refunds, changes to family records, other
         exports, sign-ins) isn’t listed here.
       </p>

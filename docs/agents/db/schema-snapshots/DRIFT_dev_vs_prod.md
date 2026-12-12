@@ -2,22 +2,25 @@
 
 **Generated:** 2026-12-12 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 357 divergence(s)** across dev/prod.
+**⚠️ 418 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 10 | 0 | — |
-| Columns | 163 | 0 | 1 |
-| Indexes | 39 | 0 | 2 |
-| Constraints | 66 | 0 | — |
-| RLS / CHECK | 66 | 0 | 0 (RLS state) |
+| Tables | 13 | 0 | — |
+| Columns | 191 | 0 | 1 |
+| Indexes | 49 | 0 | 2 |
+| Constraints | 76 | 0 | — |
+| RLS / CHECK | 76 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (13)
+- `club_document_types`
 - `club_event_team_bill_pays`
 - `club_event_team_bill_versions`
 - `club_event_team_notices`
 - `club_event_team_requests`
+- `club_helper_documents`
+- `club_helper_file_removals`
 - `club_helper_match_rejections`
 - `club_helper_role_names`
 - `club_helper_roles`
@@ -30,6 +33,15 @@ _none_
 
 ## Columns
 ### Only in DEV (191)
+- `club_document_types.created_at`
+- `club_document_types.created_by`
+- `club_document_types.id`
+- `club_document_types.lasts_months`
+- `club_document_types.name`
+- `club_document_types.needed_by`
+- `club_document_types.org_id`
+- `club_document_types.retired_at`
+- `club_document_types.updated_at`
 - `club_event_credit_notes.team_left_cents`
 - `club_event_credit_notes.team_off_adults`
 - `club_event_credit_notes.team_off_children`
@@ -133,6 +145,25 @@ _none_
 - `club_event_team_requests.whole`
 - `club_events.teams_pay_by`
 - `club_events.who_signs_up`
+- `club_helper_documents.created_at`
+- `club_helper_documents.expires_on`
+- `club_helper_documents.file_name`
+- `club_helper_documents.file_path`
+- `club_helper_documents.file_remove_after`
+- `club_helper_documents.file_size`
+- `club_helper_documents.file_type`
+- `club_helper_documents.helper_id`
+- `club_helper_documents.id`
+- `club_helper_documents.org_id`
+- `club_helper_documents.received_on`
+- `club_helper_documents.recorded_by`
+- `club_helper_documents.recorded_by_name`
+- `club_helper_documents.superseded_by`
+- `club_helper_documents.type_id`
+- `club_helper_documents.updated_at`
+- `club_helper_file_removals.created_at`
+- `club_helper_file_removals.org_id`
+- `club_helper_file_removals.path`
 - `club_helper_match_rejections.helper_a_id`
 - `club_helper_match_rejections.helper_b_id`
 - `club_helper_match_rejections.id`
@@ -202,6 +233,9 @@ _none_
 
 ## Indexes
 ### Only in DEV (49)
+- `club_document_types_name_key`
+- `club_document_types_org_idx`
+- `club_document_types_pkey`
 - `club_event_payments_team_budget_category_idx`
 - `club_event_payments_team_budget_item_idx`
 - `club_event_payments_team_carried_idx`
@@ -223,6 +257,13 @@ _none_
 - `club_event_team_requests_one_open`
 - `club_event_team_requests_org_idx`
 - `club_event_team_requests_pkey`
+- `club_helper_documents_helper_idx`
+- `club_helper_documents_org_idx`
+- `club_helper_documents_pkey`
+- `club_helper_documents_remove_after_idx`
+- `club_helper_documents_type_idx`
+- `club_helper_file_removals_org_created_idx`
+- `club_helper_file_removals_pkey`
 - `club_helper_match_rejections_b_idx`
 - `club_helper_match_rejections_pair_key`
 - `club_helper_match_rejections_pkey`
@@ -255,6 +296,9 @@ _none_
 
 ## Constraints (PK / UNIQUE / FK)
 ### Only in DEV (76)
+- `club_document_types.club_document_types_created_by_fkey`
+- `club_document_types.club_document_types_org_id_fkey`
+- `club_document_types.club_document_types_pkey`
 - `club_event_payment_marks.club_event_payment_marks_team_entry_id_fkey`
 - `club_event_payments.club_event_payments_rep_team_id_fkey`
 - `club_event_payments.club_event_payments_team_budget_category_id_fkey`
@@ -291,6 +335,13 @@ _none_
 - `club_event_team_requests.club_event_team_requests_pkey`
 - `club_event_team_requests.club_event_team_requests_refund_id_fkey`
 - `club_event_team_requests.club_event_team_requests_signup_id_fkey`
+- `club_helper_documents.club_helper_documents_helper_id_fkey`
+- `club_helper_documents.club_helper_documents_org_id_fkey`
+- `club_helper_documents.club_helper_documents_pkey`
+- `club_helper_documents.club_helper_documents_recorded_by_fkey`
+- `club_helper_documents.club_helper_documents_superseded_by_fkey`
+- `club_helper_documents.club_helper_documents_type_id_fkey`
+- `club_helper_file_removals.club_helper_file_removals_pkey`
 - `club_helper_match_rejections.club_helper_match_rejections_helper_a_id_fkey`
 - `club_helper_match_rejections.club_helper_match_rejections_helper_b_id_fkey`
 - `club_helper_match_rejections.club_helper_match_rejections_org_id_fkey`
@@ -330,6 +381,8 @@ _none_
 _none_
 
 ### CHECK only in DEV (76)
+- `club_document_types.club_document_types_lasts_months_check`
+- `club_document_types.club_document_types_name_check`
 - `club_event_credit_notes.club_event_credit_notes_team_shape`
 - `club_event_payments.club_event_payments_team_billed_by_name_check`
 - `club_event_payments.club_event_payments_team_name_check`
@@ -376,6 +429,14 @@ _none_
 - `club_event_team_requests.club_event_team_requests_off_children_check`
 - `club_event_team_requests.club_event_team_requests_state_check`
 - `club_events.club_events_who_signs_up_check`
+- `club_helper_documents.club_helper_documents_expires_after_received`
+- `club_helper_documents.club_helper_documents_file_name_check`
+- `club_helper_documents.club_helper_documents_file_path_check`
+- `club_helper_documents.club_helper_documents_file_shape`
+- `club_helper_documents.club_helper_documents_file_size_check`
+- `club_helper_documents.club_helper_documents_file_type_check`
+- `club_helper_documents.club_helper_documents_not_its_own_renewal`
+- `club_helper_documents.club_helper_documents_recorded_by_name_check`
 - `club_helper_match_rejections.club_helper_match_rejections_ordered`
 - `club_helper_role_names.club_helper_role_names_name_check`
 - `club_helper_roles.club_helper_roles_added_by_name_check`

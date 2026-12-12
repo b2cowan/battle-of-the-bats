@@ -1847,6 +1847,11 @@ export const SCREENS = [
     interact: openSponsorWindow, scope: '[data-kit-dialog]' },
   { id: 'admin-sponsorships-setup',    area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/setup` },
   { id: 'admin-sponsorships-form',     area: 'families', session: 'repClubOwner', ready: '#form-fixed', path: (c) => `/${c.clubSlug}/admin/sponsorships/setup/form` },
+  // Board Ready Stage 3: the People place — its three list tabs (a person's own page needs a fixture id; walked by hand).
+  // ⚠ People is HELD off production until Session 4 (lib/club-people-access.ts): sweep these on the dev server with --changed.
+  { id: 'admin-people',                area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/people` },
+  { id: 'admin-people-documents',      area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/people/documents` },
+  { id: 'admin-people-document-types', area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/people/document-types` },
   // Board Ready Stage 5, Part 1: the Events place — its list and the Add an event window. ⚠ HELD until Part 3
   // (lib/events-open.ts): it opens only on `next dev` against the dev database, so on staging or any production build these two
   // redirect to the admin home. Sweep them with `check:layout --changed` on the dev server until the hold lifts.

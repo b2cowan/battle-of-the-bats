@@ -7,13 +7,13 @@ import { readEventNames } from '@/lib/club-events-server';
 import { getUserDisplayName } from '@/lib/user-display';
 import {
   auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isPayLinkAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
-  isClubTeamAuditAction, clubTeamAuditTarget,
+  isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction,
 } from '@/lib/member-audit';
 
 const PAGE_SIZE = 25;
 
 /** A row whose target id is a level, age group, label or team: never looked up or shown as a person. */
-const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action);
+const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action) || isPeopleAuditAction(action);
 
 // ⚠ TODAY'S PAGE ONLY — `actionLabel` / `details` are what the legacy audit page renders. The kit's log
 // reads `sentence` (`auditChangeSentence`, one wording per change). These two go with the legacy page
@@ -33,6 +33,14 @@ const ACTION_LABELS: Record<string, string> = {
   pay_link_stopped:  'Pay link stopped',
   club_form_file_opened:     'Family file opened',
   club_form_health_exported: 'Health answers exported',
+  people_file_opened:  'Document file opened',
+  people_file_added:   'Document file saved',
+  people_file_deleted: 'Document file deleted',
+  people_deleted:      'Person deleted',
+  people_exported:     'Missing documents exported',
+  people_joined:       'People joined',
+  people_join_undone:  'Join undone',
+  people_not_same:     'Not the same person',
   privacy_policy_link_changed: 'Privacy policy link',
   club_time_open_on:    'Club time setting',
   club_time_open_off:   'Club time setting',
@@ -178,15 +186,16 @@ export const GET = withObservability(async (req: Request) => {
 
   // P8c: a pay-link row's "To" is the team and its tournament. Names only (never `teams.email` / `coach_email`), and
   // only tournaments of THIS organization — a row's ids were written by our own route, but the read never trusts that.
-  const [payLinkNames, formNames] = membersOnly
-    ? await Promise.all([namePayLinkTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? [])])
-    : [null, null];
+  const [payLinkNames, formNames, peopleNames] = membersOnly
+    ? await Promise.all([namePayLinkTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? []), namePeopleRows(ctx.org.id, rows ?? [])])
+    : [null, null, null];
 
   const result = (rows ?? []).map(r => {
     const payload = r.payload as Record<string, unknown> | null;
     // A row with no target person names what it was about: a team (pay links) or a child and season (Stage 4 forms).
     const namedTarget = payLinkNames && isPayLinkAuditAction(r.action) ? payLinkNames(payload)
       : formNames && isFormAuditAction(r.action) ? formNames(payload)
+      : peopleNames && isPeopleAuditAction(r.action) ? peopleNames(r.target_id as string | null)
       : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action)
       : isClubTeamAuditAction(r.action) ? clubTeamAuditTarget(payload) : null;
     // member_removed stores email in payload because the auth user is deleted by then.
@@ -308,4 +317,26 @@ async function namePayLinkTeams(
     const tournament = tournamentName.get(tournamentId) ?? 'Deleted tournament';
     return `${team}, ${tournament}`;
   };
+}
+
+/**
+ * The person a People row was about (Board Ready Stage 3), by the name the club holds them under, from one read for the page,
+ * inside this organization only. The row holds the person's id and nothing else; once the person is deleted it reads
+ * "Deleted person" (a log cannot name someone the club has erased). Never an email address or a document's name.
+ */
+async function namePeopleRows(
+  orgId: string,
+  rows: { action: string; target_id: string | null }[],
+): Promise<(targetId: string | null) => string> {
+  const ids = [...new Set(rows.filter(r => isPeopleAuditAction(r.action)).map(r => r.target_id).filter((id): id is string => !!id))];
+  const names = new Map<string, string>();
+  if (ids.length > 0) {
+    const { data, error } = await supabaseAdmin.from('club_helpers').select('id, first_name, last_name').eq('org_id', orgId).in('id', ids);
+    if (error) throw error;
+    for (const h of data ?? []) {
+      const whole = `${(h.first_name as string) ?? ''} ${(h.last_name as string) ?? ''}`.trim();
+      names.set(h.id as string, whole || 'A person with no name yet');
+    }
+  }
+  return targetId => (targetId ? names.get(targetId) ?? 'Deleted person' : 'Deleted person');
 }

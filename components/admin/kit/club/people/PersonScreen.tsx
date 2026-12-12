@@ -6,22 +6,25 @@
  * lives (Members, Rep teams, House league), and it ends there; a role the club added says who added it and opens its own
  * window, where it is changed or ended. "＋ Add a role" adds one of the club's own roles. A person with no live role reads
  * "Not helping now since …" and their roles show when each ended.
- * Session 2 adds the Documents card (with "Needed for"), "What the club holds about …" and Delete.
+ * Session 2: the Documents card (with "Needed for") sits under Roles; "What the club holds about …" and Delete follow.
  */
 import { useState } from 'react';
-import { ChevronRight, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronRight, FileText, Plus } from 'lucide-react';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { ClubRow, ClubRowList, ClubSection, NoticePill, repKit } from '../RepKit';
+import { ClubRow, ClubRowList, ClubSection, NoticePill, RecordDelete, repKit } from '../RepKit';
+import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatStoredDate } from '@/lib/timezone';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import type { RoleView } from '@/lib/club-people-model';
-import { usePerson } from './people-api';
+import { peopleApi, send, usePerson } from './people-api';
 import AddPersonWindow from './AddPersonWindow';
 import RoleWindow from './RoleWindow';
+import PersonDocuments from './PersonDocuments';
 import css from './People.module.css';
 
 const WHERE_WORD = (r: RoleView) => (r.where === 'member' ? W.where.member : r.where === 'rep' ? W.where.rep
@@ -41,7 +44,9 @@ function RoleCell({ r }: { r: RoleView }) {
 
 export default function PersonScreen({ personId }: { personId: string }) {
   const isPhone = useIsPhone();
+  const router = useRouter();
   const { slug, data, error, reload } = usePerson(personId);
+  const [deleting, setDeleting] = useState<null | { busy: boolean; error: string | null; left: number }>(null);
   const [open, setOpen] = useState<null | { kind: 'add' } | { kind: 'role'; role: RoleView }>(null);
   const [said, setSaid] = useState<string | null>(null);
   const p = data?.person ?? null;
@@ -122,6 +127,39 @@ export default function PersonScreen({ personId }: { personId: string }) {
         )}>
         {p.roles.length === 0 ? <p className={ck.hint}>{W.person.noRoles}</p> : isPhone ? phone : desk}
       </ClubSection>
+      <PersonDocuments person={p} slug={slug} />
+      <ClubSection title={W.person.held(p.name)}>
+        <p className={ck.hint}>{W.person.heldHint}</p>
+        <a className={`btn btn-outline ${css.startBtn}`} href={peopleApi(slug, `/${encodeURIComponent(p.id)}/held`)} target="_blank" rel="noopener">
+          <FileText size={14} aria-hidden /> {W.person.held(p.name)}
+        </a>
+        <div className={css.rareDoor}>
+          <RecordDelete onClick={() => setDeleting({ busy: false, error: null, left: 0 })}>{W.person.deleteDoor}</RecordDelete>
+        </div>
+      </ClubSection>
+      {deleting && (
+        <KitDialog kind="question" raised busy={deleting.busy} onClose={() => (deleting.left > 0 ? router.push(`/${slug}/admin/people`) : setDeleting(null))}
+          title={W.person.deleteTitle(p.name)}
+          footer={deleting.left > 0 ? (
+            <button type="button" className="btn btn-lime" onClick={() => router.push(`/${slug}/admin/people`)}>{W.person.done}</button>
+          ) : (
+            <>
+              <DialogCancel />
+              <button type="button" className="btn btn-danger" disabled={deleting.busy} onClick={async () => {
+                setDeleting({ busy: true, error: null, left: 0 });
+                const r = await send<{ failed: number }>(peopleApi(slug, `/${encodeURIComponent(p.id)}`), 'DELETE');
+                if (!r.ok) { setDeleting({ busy: false, error: r.error, left: 0 }); return; }
+                if (r.data.failed > 0) { setDeleting({ busy: false, error: null, left: r.data.failed }); return; }
+                router.push(`/${slug}/admin/people`);
+              }}>{W.person.deleteButton}</button>
+            </>
+          )}>
+          {deleting.left > 0
+            ? <p className={css.error} role="alert">{W.person.deleted(p.name)} {W.person.removalLeft(deleting.left)}</p>
+            : <p className={ck.hint}>{W.person.deleteBody(p.name)}</p>}
+          {deleting.error && <p className={css.error} role="alert">{deleting.error}</p>}
+        </KitDialog>
+      )}
       {open?.kind === 'add' && (
         <AddPersonWindow slug={slug} read={data} person={p} onClose={() => setOpen(null)}
           onDone={(_, line) => { setOpen(null); setSaid(line); void reload(); }} />
