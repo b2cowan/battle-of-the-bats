@@ -324,8 +324,10 @@ function shapeLine(
     // A sponsor's payment (Part 3a): "Cheque 004417", and its invoice ("Invoice 2027-014 · from Sponsorships", round 1 tab 7).
     detail = [storedHow(l.paymentMethod), l.notes ? `${l.notes} · from Sponsorships` : 'from Sponsorships'].filter(Boolean).join(' · ');
     source = { kind: 'sponsorship_deal', dealId: l.sourceEntityId };
-  } else if (l.sourceModule === SOURCE_MODULE.clubEvent) {
+  } else if (l.sourceModule === SOURCE_MODULE.clubEvent || l.sourceModule === SOURCE_MODULE.clubEventTeamBill) {
     // A paid event sign-up marked received (Part 4): how it came and its reference ("E-transfer abc", "Reference AB12CD34").
+    // A team's bill for event tickets confirmed received (Part 5, mig 629) is the same record: its one line in the team's book
+    // links to the bill too (part 2b, /review 2a (b)), never a hand line.
     // dot-join-ok: the line's quiet caption, two items at most (the table standard's own exception).
     detail = [storedHow(l.paymentMethod), l.notes].filter(Boolean).join(' · ') || null;
     source = { kind: 'club_event', paymentId: l.sourceEntityId };

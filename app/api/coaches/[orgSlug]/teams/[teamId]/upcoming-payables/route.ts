@@ -15,7 +15,9 @@ import { canViewMoney, denyUnless } from '@/lib/coach-capabilities';
 import { tournamentToday, addCalendarDays, daysBetweenDateStrings } from '@/lib/timezone';
 import { duesRemainingByInstallment } from '@/lib/coach-dues-remaining';
 import { installmentLabel } from '@/lib/payable-standing';
-import { clubInstallmentState, clubInstallmentDue, installmentFactsOf } from '@/lib/club-money-figures';
+import { clubInstallmentState, clubInstallmentDue, installmentFactsOf, type ClubInstallmentFacts } from '@/lib/club-money-figures';
+import { teamBillsDueBy } from '@/lib/club-event-team-bill-server';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -270,6 +272,25 @@ export const GET = withObservability(async (req: Request,
   // ── Lane 3: org allocation installments ────────────────────────────────
   // The one lane the rebuilt Payables list actually asks for — what the club has billed this team,
   // which is not a `rep_team_expenses` record and so has no standing to read locally.
+  // A team's bill for event tickets is read alongside (part 2b): it needs nothing the split reads return.
+  const eventBills = wants('org_payables') ? teamBillsDueBy(teamId, cutoffStr, includePaid) : Promise.resolve([]);
+  /** One club-bill payment as a lane item, by the club's one state rule — an allocation's installment or an event bill's one. */
+  const clubBillItem = (p: { id: string; splitId: string; description: string; facts: ClubInstallmentFacts; label: string }) => {
+    const state = clubInstallmentState(p.facts, todayStr);
+    return {
+      id: p.id, splitId: p.splitId, description: p.description,
+      // What is left to pay on it: its amount less any credit.
+      amount: clubInstallmentDue(p.facts),
+      dueDate: p.facts.dueDate,
+      daysUntilDue: daysUntil(p.facts.dueDate),
+      // The club's one overdue rule: a sent payment is never overdue.
+      overdue: state === 'overdue',
+      // Settled from the TEAM's side once the money left — sent or received (the register's rule).
+      paid: state === 'received' || state === 'sent' || state === 'credited',
+      waitingOnClub: state === 'sent',
+      label: p.label,
+    };
+  };
   const { data: splits } = wants('org_payables')
     ? await supabaseAdmin
       .from('rep_allocation_splits')
@@ -300,34 +321,28 @@ export const GET = withObservability(async (req: Request,
     const { data: allocInst } = await allocQuery;
 
     // A payment a credit covers whole (Club Tier Stage 11d) is owed by nobody: it leaves the lane.
-    allocItems = (allocInst ?? []).filter((i: any) => includePaid || clubInstallmentDue(installmentFactsOf(i)) > 0).map((i: any) => {
-      const d = daysUntil(i.due_date);
-      const facts = installmentFactsOf(i);
-      const state = clubInstallmentState(facts, todayStr);
-      return {
-        id:          i.id,
-        /* ⚠ THE BILL THIS PIECE BELONGS TO, not just the piece (2026-09-06). Without it the Ledger
-           knew a club bill's instalments but had no way to name the BILL those instalments are on,
-           so its "open on the Club tab" link could only land on the TOP of that tab — a list that
-           reads as a repeat of the one the coach just left, with the same row to find and click a
-           third time. The Club tab has been addressable by `?clubBill=<splitId>` since List · Room ·
-           Question; this is the id that fills it. `expenseId` on the team lane beside it is the
-           exact same idea for the other kind of bill. */
-        splitId:     i.split_id,
-        description: splitDescMap.get(i.split_id) ?? 'Org allocation',
-        // What is left to pay on it: its amount less any credit.
-        amount:      clubInstallmentDue(facts),
-        dueDate:     i.due_date,
-        daysUntilDue: d,
-        // The club's one overdue rule: a sent payment is never overdue.
-        overdue:     state === 'overdue',
-        // Settled from the TEAM's side once the money left — sent or received (the register's rule).
-        paid:        state === 'received' || state === 'sent' || state === 'credited',
-        waitingOnClub: state === 'sent',
-        label:       `Installment #${i.installment_number}`,
-      };
-    });
+    allocItems = (allocInst ?? []).filter((i: any) => includePaid || clubInstallmentDue(installmentFactsOf(i)) > 0).map((i: any) => clubBillItem({
+      id: i.id,
+      /* ⚠ THE BILL THIS PIECE BELONGS TO, not just the piece (2026-09-06). Without it the Ledger
+         knew a club bill's instalments but had no way to name the BILL those instalments are on,
+         so its "open on the Club tab" link could only land on the TOP of that tab — a list that
+         reads as a repeat of the one the coach just left, with the same row to find and click a
+         third time. The Club tab has been addressable by `?clubBill=<splitId>` since List · Room ·
+         Question; this is the id that fills it. `expenseId` on the team lane beside it is the
+         exact same idea for the other kind of bill. */
+      splitId: i.split_id,
+      description: splitDescMap.get(i.split_id) ?? 'Org allocation',
+      facts: installmentFactsOf(i),
+      label: `Installment #${i.installment_number}`,
+    }));
   }
+  /* A TEAM'S BILL FOR EVENT TICKETS is a club bill on this lane too (Board Ready Stage 5 Part 5, part 2b): one payment, its bill's
+     id the Club tab's `?clubBill=` key, by the same state rule. */
+  for (const b of await eventBills) {
+    const i = b.installments[0];
+    if (i) allocItems.push(clubBillItem({ id: i.id, splitId: b.id, description: b.allocationDescription, facts: i, label: TEAM_BILL_WORDS.coach.kind }));
+  }
+  allocItems.sort((a, b) => String(a.dueDate ?? '').localeCompare(String(b.dueDate ?? '')));
 
   return NextResponse.json({
     lanes: [

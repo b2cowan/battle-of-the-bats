@@ -417,6 +417,8 @@ const refusal = (error: { code?: string; message?: string }): RefundAct => {
     case 'ES050': return { ok: false, status: 409, error: WD.club.say.paymentGone };
     // Part 4 Session 5 (mig 594): the figures moved between the window's check and the answer's own locks.
     case 'ES053': return { ok: false, status: 409, error: WD.club.say.figuresChanged };
+    // 2b (mig 633): a team's bill is never refunded, taken off or cancelled by these paths (part 4 builds a team's refund).
+    case 'ES068': return { ok: false, status: 409, error: TEAM_BILL_WORDS.refundBilled };
     default: throw error;
   }
 };
@@ -441,8 +443,10 @@ async function tellTakenOff(org: Org, r: RefundRow, m: PaymentRecord): Promise<v
 }
 
 export async function refundAndTakeOff(org: Org, eventId: string, signupId: string, actor: Actor): Promise<RefundAct> {
-  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('id').eq('org_id', org.id).eq('event_id', eventId).eq('signup_id', signupId).maybeSingle();
+  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('id, team_name').eq('org_id', org.id).eq('event_id', eventId).eq('signup_id', signupId).maybeSingle();
   if (!rec) return { ok: false, status: 404, error: S.nothing };
+  // 2b (/accounting carry-over): a team's bill is refused here in plain words; the database refuses it too (ES068).
+  if (rec.team_name) return { ok: false, status: 409, error: TEAM_BILL_WORDS.refundBilled };
   const held = await onlineRefundRefusal({ paymentIds: [rec.id as string] });
   if (held) return held;
   const { data, error } = await supabaseAdmin.rpc('club_event_refund_take_off', { p_org: org.id, p_signup: signupId, p_actor: actor.id, p_actor_name: actor.name });
@@ -568,6 +572,8 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
   const held = await onlineRefundRefusal({ orgId: org.id, eventId: event.id }, true);
   if (held) return held;
   const { data, error } = await supabaseAdmin.rpc('club_event_paid_cancel', { p_org: org.id, p_event: event.id, p_actor: actor.id, p_actor_name: actor.name });
+  // A team billed between the check above and this call: the database refuses (ES068), in the cancel's own words.
+  if (error?.code === 'ES068') return { ok: false, status: 409, error: TEAM_BILL_WORDS.cancelBilled };
   if (error) return refusal(error);
   const outcomes = ((data as { signups: Outcome[] }).signups ?? []);
   // Card and bank: asked of Stripe now, one by one (a broken connection leaves it pending for the sweep, the sign-up standing).

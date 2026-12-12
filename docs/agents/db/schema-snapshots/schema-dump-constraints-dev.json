@@ -1591,6 +1591,46 @@
   },
   {
     "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_team_budget_category_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_budget_category_id",
+    "foreign_table": "budget_categories",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_team_budget_item_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_budget_item_id",
+    "foreign_table": "budget_items",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_team_carried_by_program_year_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_carried_by_program_year_id",
+    "foreign_table": "rep_program_years",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_team_program_year_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_program_year_id",
+    "foreign_table": "rep_program_years",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
     "constraint_name": "club_event_payments_team_sent_by_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "team_sent_by",

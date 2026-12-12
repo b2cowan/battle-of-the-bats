@@ -13,9 +13,16 @@ import 'server-only';
  */
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll } from './supabase-paging';
+import { paidEventsOpen } from './paid-events-open';
 import { isUuid } from './utils';
 import { comingDueBand, clubInstallmentDaysLate, clubInstallmentState, type ComingDueBand } from './club-money-figures';
 import { howItCame } from './club-money-words';
+import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
+import type { TeamBill, TeamBillLine } from './club-event-team-bill';
+import type { RepAllocationInstallment, DuesPaymentMethod } from './types';
+import type { SeasonClubBill } from './coach-club-bills';
+
+export type { TeamBill, TeamBillLine } from './club-event-team-bill';
 
 type BillRow = {
   id: string; event_id: string | null; signup_id: string | null; ref: string; event_name: string; event_starts_on: string;
@@ -31,27 +38,6 @@ const BILL_COLUMNS = 'id, event_id, signup_id, ref, event_name, event_starts_on,
   + 'how_to_pay, team_billed_by_name, team_sent_at, team_sent_on, team_sent_method, team_sent_reference, team_sent_by_name, paid_on, paid_method';
 
 type MarkRow = { payment_id: string; id: string; act: 'received' | 'undone'; undoes_mark_id: string | null; received_on: string | null; method: string | null; reference: string | null; by_name: string; at: string };
-
-/** One line of a bill: "14 adults", $40.00 each, $560.00 (cents). */
-export type TeamBillLine = { kind: 'adult' | 'child' | 'person'; count: number; eachCents: number; amountCents: number };
-
-export type TeamBill = {
-  id: string; eventId: string | null; eventName: string; eventDay: string;
-  teamId: string | null; teamName: string; ref: string;
-  /** YYYY-MM-DD the bill is due (fixed when it was sent: ask 73). */
-  dueOn: string;
-  /** YYYY-MM-DD it was sent (made), and by whom. */
-  billedOn: string; billedBy: string | null;
-  lines: TeamBillLine[];
-  totalCents: number;
-  /** The tax INSIDE the total; 0 on an exempt or unregistered bill. */
-  taxCents: number; taxName: 'GST' | 'HST' | null; taxRateBp: number | null;
-  howToPay: string | null;
-  /** What the team said when it pressed We've sent it (part 2b's press). */
-  sent: { on: string; how: string | null; method: string; reference: string | null; byName: string | null } | null;
-  /** The club's Confirm received that stands (none once undone). */
-  received: { on: string; how: string | null; method: string | null; reference: string | null; byName: string } | null;
-};
 
 const lineOf = (m: BillRow): TeamBillLine[] => {
   if (m.price_kind === 'one') {
@@ -87,7 +73,8 @@ function shape(m: BillRow, mark: MarkRow | undefined): TeamBill {
     taxCents: m.tax_class === 'taxable' ? m.tax_cents : 0, taxName: m.tax_class === 'taxable' ? m.tax_name : null,
     taxRateBp: m.tax_class === 'taxable' ? m.tax_rate_bp : null,
     howToPay: m.how_to_pay,
-    sent: m.team_sent_at && m.team_sent_on && m.team_sent_method ? {
+    // How is optional (mig 633): a press with no method is still sent, its how "not recorded".
+    sent: m.team_sent_at && m.team_sent_on ? {
       on: m.team_sent_on, how: howItCame(m.team_sent_method, m.team_sent_reference), method: m.team_sent_method,
       reference: m.team_sent_reference, byName: m.team_sent_by_name,
     } : null,
@@ -125,7 +112,7 @@ export async function readTeamBill(orgId: string, paymentId: string): Promise<Te
 /** The facts the club bills' own band rule reads (a team bill is one payment, nothing credited: part 3 brings credits). */
 export const billFacts = (b: TeamBill) => ({
   amount: b.totalCents / 100, credited: 0, dueDate: b.dueOn,
-  paidAt: b.received ? b.received.on : null, sentAt: b.sent ? b.sent.on : null,
+  paidAt: b.received ? b.received.on : null, sentAt: b.sent ? b.sent.on : null, sentOn: b.sent?.on ?? null,
 });
 
 /** Where a team bill sits in Coming due: the club bills' bands (overdue, sent, due in 14 days), 'later', or null once received. */
@@ -135,3 +122,114 @@ export function teamBillBand(b: TeamBill, today: string): ComingDueBand | 'later
 }
 
 export const teamBillDaysLate = (b: TeamBill, today: string): number => clubInstallmentDaysLate(billFacts(b), today);
+
+// ══ THE TEAM'S SIDE (part 2b, mig 633) ════════════════════════════════════════════════════════════════════════════════════
+// A team's bill is ONE BILL OF ONE PAYMENT on the team's side: shaped as a club bill (`SeasonClubBill`, with `eventBill` as its
+// kind marker) so every team money figure counts it through the one club-bill reader (`lib/coach-club-bills.ts`) and the one
+// set of rules (`lib/club-money-figures.ts`). The bill is made on `team_program_year_id`; its payment is carried by
+// `team_carried_by_program_year_id` (mig 318's rule, the same trigger shape). ⚠ The team's figures read the BILL, never its
+// `club_event_team_bill` line in the team's book (/accounting 2a): one dollar, counted once.
+
+type TeamSideRow = BillRow & {
+  team_program_year_id: string | null; team_carried_by_program_year_id: string | null;
+  team_budget_category_id: string | null; team_budget_item_id: string | null; team_sent_by: string | null;
+  budget_items: { name: string } | null; budget_categories: { name: string } | null;
+};
+const TEAM_SIDE_COLUMNS = `${BILL_COLUMNS}, team_program_year_id, team_carried_by_program_year_id, team_budget_category_id, team_budget_item_id, team_sent_by, `
+  + 'budget_items!team_budget_item_id ( name ), budget_categories!team_budget_category_id ( name )';
+/** What the team's figures count: a bill owed or received. An ended one is part 4's (a cancel's refund), and a team bill is never
+ *  released (its hold is the far end of time). */
+const COUNTED_STATES = ['held', 'paid'];
+
+/** The bill's one payment, in the installment shape every club-bill rule reads. Nothing credited until part 3. */
+function asInstallment(m: TeamSideRow, mark: MarkRow | undefined): RepAllocationInstallment {
+  const paid = m.state === 'paid' && !!m.paid_on;
+  return {
+    id: m.id, splitId: m.id, installmentNumber: 1, amount: m.total_cents / 100, dueDate: m.due_on,
+    paidAt: paid ? (mark?.at ?? m.paid_on) : null, paidBy: null, accountingEntryId: null, reminderSentAt: null, createdAt: m.created_at,
+    sentOn: m.team_sent_on, sentMethod: m.team_sent_method as DuesPaymentMethod | null, sentReference: m.team_sent_reference,
+    sentBy: m.team_sent_by, sentAt: m.team_sent_at,
+    paidOn: paid ? m.paid_on : null, paidMethod: paid ? m.paid_method as DuesPaymentMethod | null : null,
+    paidReference: paid ? mark?.reference ?? null : null,
+    undoneAt: null, undoneBy: null, undoneReason: null, credited: 0,
+  };
+}
+
+function asClubBill(m: TeamSideRow, mark: MarkRow | undefined, read: boolean, carriedOnly: boolean): SeasonClubBill {
+  return {
+    id: m.id, allocationId: '', allocationDescription: BW.club.what(m.event_name),
+    teamId: m.rep_team_id ?? '', programYearId: m.team_program_year_id ?? '',
+    amount: m.total_cents / 100, splitMethod: 'event', splitValue: m.total_cents / 100, paymentSchedule: 'single', notes: null,
+    budgetCategoryId: m.team_budget_category_id, budgetItemId: m.team_budget_item_id,
+    budgetCategoryName: m.budget_categories?.name ?? null, budgetItemName: m.budget_items?.name ?? null,
+    installments: read ? [asInstallment(m, mark)] : [], installmentCount: 1, carriedOnly,
+    eventBill: shape(m, mark),
+  };
+}
+
+/** Each bill whole: made on the season asked about, its payment read with it (every reader but the season's own). */
+const wholeBills = (rows: TeamSideRow[], marks: Map<string, MarkRow>): SeasonClubBill[] =>
+  rows.map(m => asClubBill(m, marks.get(m.id), true, false));
+
+async function teamSideRows(teamId: string, narrow: (q: any) => any, extra = ''): Promise<{ rows: (TeamSideRow & Record<string, any>)[]; marks: Map<string, MarkRow> }> {
+  // Only while paid events are open, as every club-side read of these bills and the bill's own door (part 2b review).
+  if (!paidEventsOpen() || !isUuid(teamId)) return { rows: [], marks: new Map() };
+  const rows = await fetchAll<TeamSideRow & Record<string, any>>((a, b) => narrow(supabaseAdmin.from('club_event_payments')
+    .select(`${TEAM_SIDE_COLUMNS}${extra}`).eq('rep_team_id', teamId).not('team_name', 'is', null))
+    .order('due_on').order('id').range(a, b));
+  const marks = await standingReceipts(rows.filter(r => r.state === 'paid').map(r => r.id));
+  return { rows, marks };
+}
+
+/**
+ * THE SEASON'S HALF OF THE ONE CLUB-BILL READER (`getSeasonClubBills`): the team's bills made on this season — with their payment
+ * only while it is still the team's or was carried by this season — and every bill of another season whose payment this season
+ * carries (`carriedOnly`), by `seasonReadsClubInstallment`, the rule an allocation's installment is read by.
+ */
+export async function teamBillsForSeason(
+  teamId: string, seasonId: string,
+  seasonReads: (i: RepAllocationInstallment & { carriedByProgramYearId: string | null }, billSeason: string, season: string) => boolean,
+): Promise<SeasonClubBill[]> {
+  if (!isUuid(seasonId)) return [];
+  const { rows, marks } = await teamSideRows(teamId, q => q.in('state', COUNTED_STATES)
+    .or(`team_program_year_id.eq.${seasonId},team_carried_by_program_year_id.eq.${seasonId}`));
+  return rows.map(m => {
+    const mark = marks.get(m.id);
+    if (m.team_program_year_id === seasonId) {
+      const read = seasonReads({ ...asInstallment(m, mark), carriedByProgramYearId: m.team_carried_by_program_year_id }, seasonId, seasonId);
+      return asClubBill(m, mark, read, false);
+    }
+    return asClubBill(m, mark, true, true);
+  });
+}
+
+/** The Club tab's own list and Cash on hand's "this season's bills" questions: every bill made on this season, its payment whole. */
+export async function teamBillsMadeOn(teamId: string, seasonId: string): Promise<SeasonClubBill[]> {
+  if (!isUuid(seasonId)) return [];
+  const { rows, marks } = await teamSideRows(teamId, q => q.in('state', COUNTED_STATES).eq('team_program_year_id', seasonId));
+  return wholeBills(rows, marks);
+}
+
+/** The Club tab's earlier bills (Ask 8b): a bill made on an EARLIER season whose money is still the team's, with its season's
+ *  name. No year parameter: the read is "still owed". */
+export async function teamBillsStillOwedFromEarlier(teamId: string, workingSeasonId: string): Promise<(SeasonClubBill & { season: { id: string; name: string } })[]> {
+  if (!isUuid(workingSeasonId)) return [];
+  const { rows, marks } = await teamSideRows(teamId, q => q.eq('state', 'held').is('team_sent_at', null)
+    .not('team_program_year_id', 'is', null).neq('team_program_year_id', workingSeasonId), ', rep_program_years!team_program_year_id ( id, name )');
+  return rows.map(m => ({
+    ...asClubBill(m, marks.get(m.id), true, false),
+    season: { id: m.rep_program_years?.id ?? m.team_program_year_id ?? '', name: m.rep_program_years?.name ?? '' },
+  }));
+}
+
+/** A team's bills due by a day, any season (the coach Overview's payables lane asks it of the club's own bills): still owed and not
+ *  yet said sent, or — `includePaid` — every bill owed or received. */
+export async function teamBillsDueBy(teamId: string, lastDay: string, includePaid: boolean): Promise<SeasonClubBill[]> {
+  const { rows, marks } = await teamSideRows(teamId, q => {
+    // A bill still waiting for a season is on no Club tab yet, so it isn't on this lane either (its link would open nothing).
+    const due = q.lte('due_on', lastDay).not('team_program_year_id', 'is', null);
+    return includePaid ? due.in('state', COUNTED_STATES) : due.eq('state', 'held').is('team_sent_at', null);
+  });
+  return wholeBills(rows, marks);
+}
+

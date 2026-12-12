@@ -169,8 +169,9 @@ describe('the coach says SENT, with the day, how and the reference (Ask 1, speci
   });
   it('a stale tap is refused in words and the bill re-reads in place', () => {
     assert.match(club, /async function refusedAsStale\([^\n]*\) \{\s*setActionError\([^;]+;\s*release\(\);\s*await refreshAfterWrite\(true\);/);
-    // Both installment writes (We've sent it, Take it back) route their 409 through it.
-    assert.equal(club.match(/if \(res\.status === 409\) \{ await refusedAsStale\(data, release\);/g)?.length, 2);
+    // Both installment writes (We've sent it, Take it back) route their 409 through it, and a 404 too (a bill that has gone
+    // re-reads in place rather than standing on screen: Board Ready P5 S3 part 2b /review).
+    assert.equal(club.match(/if \(res\.status === 409 \|\| res\.status === 404\) \{ await refusedAsStale\(data, release\);/g)?.length, 2);
   });
   it('the coach\'s Ledger says a sent payment is waiting for the club, as a chip', () => {
     assert.match(readCode('app/[orgSlug]/coaches/teams/[teamId]/accounting/expenses/panel.tsx'), /r\.waitingOnClub && <> <span className=\{styles\.registerChip\}>\{CLUB_SENT_WAITING_WORD\}<\/span><\/>/);

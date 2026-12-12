@@ -3,6 +3,8 @@ import { supabaseAdmin } from './supabase-admin';
 import { REP_ALLOCATION_SPLIT_SELECT as SPLIT_SELECT, mapRepAllocationInstallment, mapRepAllocationSplitWithInstallments, type RepAllocationSplitWithInstallments } from './db';
 import { clubInstallmentDue, clubInstallmentLeftTeamOn, seasonReadsClubInstallment as seasonReads } from './club-money-figures';
 import { fetchAll, fetchAllIn } from './supabase-paging';
+import { teamBillsForSeason, teamBillsStillOwedFromEarlier } from './club-event-team-bill-server';
+import type { TeamBill } from './club-event-team-bill';
 import type { RepAllocationInstallment } from './types';
 
 /**
@@ -36,6 +38,10 @@ export interface SeasonClubBill extends RepAllocationSplitWithInstallments {
   /** An EARLIER season's bill, read here only because this season carries a payment of it (its bill — its plan,
    *  its "still owed" — is its own season's). */
   carriedOnly: boolean;
+  /** A team's BILL FOR EVENT TICKETS (Board Ready Stage 5 Part 5, part 2b; mig 633), not an allocation: one bill of one payment
+   *  (`installments` holds it while this season reads it), its id the bill's. The kind marker: a reader that names a bill, links
+   *  to it or writes to it asks this first; a figure needs nothing, the payment reads as any club installment does. */
+  eventBill?: TeamBill;
 }
 
 function shapeSplit(s: Record<string, any>, installments: RepAllocationInstallment[], installmentCount: number, carriedOnly: boolean): SeasonClubBill {
@@ -47,6 +53,9 @@ function shapeSplit(s: Record<string, any>, installments: RepAllocationInstallme
 }
 
 export async function getSeasonClubBills(teamId: string, programYearId: string): Promise<SeasonClubBill[]> {
+  // Started first: it needs nothing the split reads return (/simplify, efficiency).
+  const eventBills = teamBillsForSeason(teamId, programYearId, seasonReads);
+  eventBills.catch(() => {}); // awaited below; this only stops an early throw above from leaving it unhandled
   const [ownRes, carried] = await Promise.all([
     supabaseAdmin.from('rep_allocation_splits').select(SPLIT_SELECT)
       .eq('team_id', teamId).eq('program_year_id', programYearId).order('created_at'),
@@ -90,6 +99,9 @@ export async function getSeasonClubBills(teamId: string, programYearId: string):
     const rows = carried.filter(r => r.split_id === s.id);
     bills.push(shapeSplit(s, rows.map(mapRepAllocationInstallment), otherCount.get(s.id) ?? rows.length, true));
   }
+  // ⚖ A TEAM'S BILL FOR EVENT TICKETS joins here (part 2b, mig 633): one bill of one payment, read by the same season rule, so
+  // every coach cash read above counts it through this one reader.
+  bills.push(...await eventBills);
   return bills;
 }
 
@@ -103,12 +115,16 @@ export async function getSeasonClubBills(teamId: string, programYearId: string):
 export async function getEarlierSeasonOwedBills(
   teamId: string, workingSeasonId: string,
 ): Promise<(SeasonClubBill & { season: { id: string; name: string } })[]> {
-  const { data: splits, error } = await supabaseAdmin.from('rep_allocation_splits')
-    .select(`${SPLIT_SELECT}, rep_program_years ( id, name )`)
-    .eq('team_id', teamId).neq('program_year_id', workingSeasonId).order('created_at');
+  const [{ data: splits, error }, eventBills] = await Promise.all([
+    supabaseAdmin.from('rep_allocation_splits')
+      .select(`${SPLIT_SELECT}, rep_program_years ( id, name )`)
+      .eq('team_id', teamId).neq('program_year_id', workingSeasonId).order('created_at'),
+    // A team's bill for event tickets made on an earlier season and still owed (part 2b).
+    teamBillsStillOwedFromEarlier(teamId, workingSeasonId),
+  ]);
   if (error) throw error;
   const rows = (splits ?? []) as Record<string, any>[];
-  if (rows.length === 0) return [];
+  if (rows.length === 0) return eventBills;
   const inst = await fetchAllIn<Record<string, any>>(rows.map(s => s.id), (c, a, b) => supabaseAdmin
     .from('rep_allocation_installments').select('*').in('split_id', c).order('installment_number').order('id').range(a, b));
   const bySplit = new Map<string, RepAllocationInstallment[]>();
@@ -119,5 +135,6 @@ export async function getEarlierSeasonOwedBills(
       return { ...shapeSplit(s, list, list.length, false), season: { id: s.rep_program_years?.id ?? s.program_year_id, name: s.rep_program_years?.name ?? '' } };
     })
     // Still owed: money still the team's on a payment a credit hasn't covered whole (Club Tier Stage 11d).
-    .filter(b => b.installments.some(i => clubInstallmentLeftTeamOn(i) === null && clubInstallmentDue(i) > 0));
+    .filter(b => b.installments.some(i => clubInstallmentLeftTeamOn(i) === null && clubInstallmentDue(i) > 0))
+    .concat(eventBills);
 }

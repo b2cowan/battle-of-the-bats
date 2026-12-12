@@ -1,0 +1,15 @@
+/* A team's bill for event tickets in the Club tab's bill room (Board Ready Stage 5 Part 5, part 2b; Dec 9 drawing tab 4, the
+   phone bill room): the event's lines and the tax inside, what the team said or the club confirmed, then We've sent it (or Take it
+   back) and See the bill. The tiles above are the room's own (Billed · Paid · Left · Next due). */
+.body { display: grid; gap: 0.75rem; margin-top: 0.25rem; }
+.lines { margin: 0; font-size: var(--type-body); color: var(--text-secondary); }
+.state { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
+.doc { font-size: var(--type-support); font-weight: 600; }
+
+/* On a phone the room's one press is a full-width button, as drawn. */
+@media (max-width: 640px) {
+  .actions { flex-direction: column; align-items: stretch; }
+  .actions > button { width: 100%; justify-content: center; }
+  .doc { align-self: center; }
+}

@@ -4311,6 +4311,42 @@
     "ordinal_position": 60
   },
   {
+    "table_name": "club_event_payments",
+    "column_name": "team_program_year_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 61
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_carried_by_program_year_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 62
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_budget_category_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 63
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_budget_item_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 64
+  },
+  {
     "table_name": "club_event_receipts",
     "column_name": "id",
     "data_type": "uuid",

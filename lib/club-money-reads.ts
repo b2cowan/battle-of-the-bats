@@ -21,6 +21,8 @@ import { toCents } from './coach-register';
 import { latestClosedSeasonOf, liveSeasonOf } from './season-live';
 import { carriedByTeam, owedRows, teamNeedsYou, type CarriedIn, type TeamNeedsYou, type YearBill, type YearName } from './club-team-needs';
 import { askSummaries } from './club-hand-back-reads';
+import { billFacts, readTeamBills } from './club-event-team-bill-server';
+import { paidEventsOpen } from './paid-events-open';
 import type { CreditMove } from './club-hand-back-words';
 import type { RepAllocationInstallment } from './types';
 
@@ -841,11 +843,20 @@ export async function seasonsHoldingPayout(programYearIds: readonly string[]): P
 export async function briefMoneyCounts(orgId: string, teamIds: string[], today: string): Promise<{
   installmentsDue: number; installmentsSent: number; installmentsOverdue: number;
 }> {
-  const open = await fetchAllIn<Record<string, any>>(teamIds, (c, a, b) =>
-    supabaseAdmin.from('rep_allocation_installments')
-      .select('id, amount, credited_amount, due_date, paid_at, sent_at, rep_allocation_splits!inner ( team_id )')
-      .eq('org_id', orgId).is('paid_at', null).in('rep_allocation_splits.team_id', c).order('id').range(a, b));
-  const f = clubBillFigures(open.map(r => installmentFactsOf(r as Parameters<typeof installmentFactsOf>[0])), today);
+  const [open, eventBills] = await Promise.all([
+    fetchAllIn<Record<string, any>>(teamIds, (c, a, b) =>
+      supabaseAdmin.from('rep_allocation_installments')
+        .select('id, amount, credited_amount, due_date, paid_at, sent_at, rep_allocation_splits!inner ( team_id )')
+        .eq('org_id', orgId).is('paid_at', null).in('rep_allocation_splits.team_id', c).order('id').range(a, b)),
+    // A team's bill for event tickets is a row of Coming due (part 2a), so the card that links there counts it too (part 2b,
+    // /review 2a (a)): the same bills the tab reads, by the same band rule.
+    paidEventsOpen() ? readTeamBills(orgId, { owed: true }) : Promise.resolve([]),
+  ]);
+  const inScope = new Set(teamIds);
+  const f = clubBillFigures([
+    ...open.map(r => installmentFactsOf(r as Parameters<typeof installmentFactsOf>[0])),
+    ...eventBills.filter(b => b.teamId && inScope.has(b.teamId)).map(billFacts),
+  ], today);
   return { installmentsDue: f.overdue.count + f.dueSoon.count, installmentsSent: f.sent.count, installmentsOverdue: f.overdue.count };
 }
 

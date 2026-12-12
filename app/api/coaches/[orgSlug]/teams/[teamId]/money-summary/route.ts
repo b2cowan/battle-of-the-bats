@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSeasonClubBills } from '@/lib/coach-club-bills';
+import { billFacts } from '@/lib/club-event-team-bill-server';
 import {
   getRepPlayerDuesSchedules,
   getRepDuesInstallmentsBySchedules,
@@ -322,7 +323,7 @@ export const GET = withObservability(async (_req: Request,
 
   // ── Org allocations ──────────────────────────────────────────────────────
   const splits = (splitsRes.data ?? []) as Array<{ id: string; amount: number }>;
-  const totalAllocated = splits.reduce((s, sp) => s + (sp.amount ?? 0), 0);
+  let totalAllocated = splits.reduce((s, sp) => s + (sp.amount ?? 0), 0);
   /* ⚖ TWO QUESTIONS, TWO FIGURES (Club Tier Stage 3a, ruled 2026-09-30, question 1):
        · allocationsPaid — money that has LEFT the team for the club: sent (the coach said so) or
          received. It is the CASH figure: Cash on hand, money out and headroom read it, and it must
@@ -357,6 +358,16 @@ export const GET = withObservability(async (_req: Request,
     allocationsCredited += facts.credited;
     if (inst.paid_at) allocationsReceived += clubInstallmentDue(facts);
     if (inst.due_date && clubInstallmentState(facts, today) === 'overdue') allocationsOverdueCount += 1;
+  }
+  /* A TEAM'S BILL FOR EVENT TICKETS made on this season (Board Ready Stage 5 Part 5, part 2b): the same three questions about
+     THIS season's own bills, asked of its one payment as the bill itself states it (the reader above may carry its payment in
+     another season, as it does an allocation's). Its cash already came through `getSeasonClubBills`. */
+  for (const b of seasonBills) {
+    if (!b.eventBill || b.carriedOnly) continue;
+    const facts = billFacts(b.eventBill);
+    totalAllocated += b.amount;
+    if (facts.paidAt) allocationsReceived += clubInstallmentDue(facts);
+    if (clubInstallmentState(facts, today) === 'overdue') allocationsOverdueCount += 1;
   }
 
   // ── Payment requests ─────────────────────────────────────────────────────

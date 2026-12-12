@@ -1,16 +1,16 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-11 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-12 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 196 divergence(s)** across dev/prod.
+**⚠️ 209 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 7 | 0 | — |
-| Columns | 87 | 0 | 0 |
-| Indexes | 23 | 0 | 0 |
-| Constraints | 40 | 0 | — |
-| RLS / CHECK | 31 | 0 | 0 (RLS state) |
+| Columns | 91 | 0 | 0 |
+| Indexes | 27 | 0 | 0 |
+| Constraints | 44 | 0 | — |
+| RLS / CHECK | 32 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (7)
@@ -26,12 +26,16 @@
 _none_
 
 ## Columns
-### Only in DEV (87)
+### Only in DEV (91)
 - `club_event_payment_marks.team_entry_id`
 - `club_event_payments.due_on`
 - `club_event_payments.rep_team_id`
 - `club_event_payments.team_billed_by_name`
+- `club_event_payments.team_budget_category_id`
+- `club_event_payments.team_budget_item_id`
+- `club_event_payments.team_carried_by_program_year_id`
 - `club_event_payments.team_name`
+- `club_event_payments.team_program_year_id`
 - `club_event_payments.team_sent_at`
 - `club_event_payments.team_sent_by`
 - `club_event_payments.team_sent_by_name`
@@ -122,8 +126,12 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (23)
+### Only in DEV (27)
+- `club_event_payments_team_budget_category_idx`
+- `club_event_payments_team_budget_item_idx`
+- `club_event_payments_team_carried_idx`
 - `club_event_payments_team_idx`
+- `club_event_payments_team_season_idx`
 - `club_event_signup_people_list_key`
 - `club_event_signups_one_per_team`
 - `club_event_team_notices_org_idx`
@@ -154,9 +162,13 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (40)
+### Only in DEV (44)
 - `club_event_payment_marks.club_event_payment_marks_team_entry_id_fkey`
 - `club_event_payments.club_event_payments_rep_team_id_fkey`
+- `club_event_payments.club_event_payments_team_budget_category_id_fkey`
+- `club_event_payments.club_event_payments_team_budget_item_id_fkey`
+- `club_event_payments.club_event_payments_team_carried_by_program_year_id_fkey`
+- `club_event_payments.club_event_payments_team_program_year_id_fkey`
 - `club_event_payments.club_event_payments_team_sent_by_fkey`
 - `club_event_signup_people.club_event_signup_people_roster_player_id_fkey`
 - `club_event_signup_people.club_event_signup_people_staff_user_id_fkey`
@@ -203,9 +215,10 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (31)
+### CHECK only in DEV (32)
 - `club_event_payments.club_event_payments_team_billed_by_name_check`
 - `club_event_payments.club_event_payments_team_name_check`
+- `club_event_payments.club_event_payments_team_season_shape`
 - `club_event_payments.club_event_payments_team_sent_shape`
 - `club_event_payments.club_event_payments_team_shape`
 - `club_event_signup_people.club_event_signup_people_source_check`

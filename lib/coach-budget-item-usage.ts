@@ -144,6 +144,11 @@ export const BUDGET_ITEM_REFERENCES: readonly BudgetItemReference[] = [
   /* Part 4 Session 3 (mig 581): the same heading's Payment processing word, which the card fee, Stripe's extras and a refund's
      cost file under — counted, kept and re-pointed on a merge the same way. */
   { table: 'club_event_money_words', column: 'processing_item_id', categoryColumn: 'category_id', label: 'club event payment processing settings' },
+  /* Board Ready Stage 5 Part 5, Session 3 part 2b (mig 633): a club event bill a team owes, filed by the team's money people
+     under one of the team's words, the way an allocation split is. Every coach figure reads the word from HERE.
+     ⚠ The received mark copies the word onto the team book's transfer line (ask 70). That copy is not re-pointed by a fold
+     (the `'ledger'` scope is the club's own books); nothing reads a team-book line's word, and File it re-writes both. */
+  { table: 'club_event_payments', column: 'team_budget_item_id', categoryColumn: 'team_budget_category_id', label: 'club event bills' },
 ] as const;
 
 /** How many records of each kind point at these words — the count every guard and the fold need. */

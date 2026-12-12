@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-11",
-  "total": 196,
+  "generated": "2026-12-12",
+  "total": 209,
   "counts": {
     "tables": 7,
-    "columns": 87,
-    "indexes": 23,
-    "constraints": 40,
-    "rls": 39
+    "columns": 91,
+    "indexes": 27,
+    "constraints": 44,
+    "rls": 40
   },
   "items": [
     {
@@ -47,6 +47,10 @@
     },
     {
       "key": "check:only-dev:club_event_payments.club_event_payments_team_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_team_season_shape",
       "sig": ""
     },
     {
@@ -182,7 +186,23 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.team_budget_category_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.team_budget_item_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.team_carried_by_program_year_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.team_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.team_program_year_id",
       "sig": ""
     },
     {
@@ -522,6 +542,22 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_team_budget_category_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_team_budget_item_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_team_carried_by_program_year_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_team_program_year_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_payments.club_event_payments_team_sent_by_fkey",
       "sig": ""
     },
@@ -674,7 +710,23 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_payments_team_budget_category_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_team_budget_item_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_team_carried_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_event_payments_team_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_team_season_idx",
       "sig": ""
     },
     {

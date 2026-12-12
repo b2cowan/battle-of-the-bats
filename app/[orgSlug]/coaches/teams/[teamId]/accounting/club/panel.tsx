@@ -31,10 +31,15 @@ import { coachSentLine, howItCame, methodWord } from '@/lib/club-money-words';
 import refusal from '@/components/coaches/CoachSeasonRefusalNotice.module.css';
 import { DUES_PAYMENT_METHODS, DUES_PAYMENT_METHOD_LABEL, type RepAllocationInstallment, type BudgetCategoryWithItems } from '@/lib/types';
 import { CLUB_MONEY_COLUMNS, clubMoneyRows } from '@/lib/coach-money-exports';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
+import { PAY_METHODS } from '@/lib/club-event-paid-words';
+import { ratePct } from '@/lib/club-event-price';
+import type { TeamBill } from '@/lib/club-event-team-bill';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
 import styles from '../../../../coaches.module.css';
+import ebStyles from './eventBill.module.css';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import ViewPills from '@/components/shared/ViewPills';
 
@@ -99,6 +104,10 @@ interface AllocationSplit {
   installments: RepAllocationInstallment[];
   /** The credits against this bill (Club Tier Stage 11d): each with the part each payment took (stored at the credit). */
   credits?: { id: string; on: string; reason: string; source: 'hand_back' | 'changes' | 'trade'; parts: { installmentId: string; amount: number }[] }[];
+  /** A team's BILL FOR EVENT TICKETS (Board Ready Stage 5 Part 5, part 2b; ruling 55), not an allocation: one bill of one payment
+   *  (its `installments` hold that one). Its room shows the event's lines, We've sent it, File it and See the bill; never Change our
+   *  list (part 3). Its writes go to its own door (`event-bills/{id}`), its filing through this tab's one filing door. */
+  eventBill?: TeamBill;
 }
 
 /** A request as this tab reads it: the shared shape, plus the hand-back ask it carries (Stage 11d). */
@@ -125,6 +134,20 @@ const EMPTY_FIGURES = {
 
 function fmt(n: number) {
   return `$${n.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** A team's bill for event tickets, the team's words (part 2b). */
+const EBW = TEAM_BILL_WORDS.coach;
+
+/** "14 adults × $40.00, 12 children × $15.00. Includes $85.13 HST (13%)." — the bill's lines and the tax inside its total. */
+/** The bill's name on the Club tab: the event's for a team's bill (Dec 9 drawing), the allocation's otherwise. */
+const billName = (s: AllocationSplit): string => s.eventBill?.eventName ?? s.allocationDescription;
+
+function eventBillLines(b: TeamBill): string {
+  const lines = b.lines.map(l => EBW.lineOf(l.count, EBW.noun[l.kind][l.count === 1 ? 0 : 1], fmt(l.eachCents / 100))).join(', ');
+  const tax = b.taxCents > 0 && b.taxName && b.taxRateBp
+    ? ` ${EBW.includes(fmt(b.taxCents / 100), b.taxName, ratePct(b.taxRateBp))}` : '';
+  return `${lines}.${tax}`;
 }
 
 /* ⚠ `formatStoredDate`, never a hand-rolled `new Date(s)` — this screen mixes bare `date` columns
@@ -500,8 +523,20 @@ function Filing({ category, item }: { category: string | null; item: string | nu
  * ⚖ THE ONE WINDOW (One Window 2d, call B3): it never asked, and a stray tap dropped what was typed. Now a tap outside
  * does nothing, and with the day, how or the reference changed from what it opened with, every way out asks in its foot.
  */
-function SentWindow({ installmentNumber, amount, clubName, busy, onCancel, onSend }: {
+/** The methods a team's bill for event tickets takes when the team says it sent it (no card: mig 633's CHECK). */
+/** A team bill's How: the club window's four (no card; mig 629's CHECK). */
+const TEAM_BILL_SENT_METHODS = PAY_METHODS;
+
+function SentWindow({ installmentNumber, amount, clubName, busy, onCancel, onSend, title, methods = DUES_PAYMENT_METHODS, maxReference = 100, referenceHint = 'The e-transfer reference or cheque number, so the club can match it.' }: {
   installmentNumber: number;
+  /** The window's title when it isn't an installment (a team's bill for event tickets, part 2b). */
+  title?: string;
+  /** The How choices (a team's bill takes no card). */
+  methods?: readonly (typeof DUES_PAYMENT_METHODS)[number][];
+  /** A team bill keeps 60 characters (its CHECK); a club bill's installment 100. */
+  maxReference?: number;
+  /** A team bill's hint adds "Don't type a person's name" (its reference is kept for the life of the club). */
+  referenceHint?: string;
   amount: number;
   /** The club, by name, in the window's one consequence line (specimen 7). */
   clubName: string | null;
@@ -534,8 +569,8 @@ function SentWindow({ installmentNumber, amount, clubName, busy, onCancel, onSen
 
   return (
     <QuestionShell open onClose={onCancel} dirty={dirty} busy={busy}
-      ariaLabel={`Tell the club you’ve sent installment ${installmentNumber}`}
-      title={`Tell the club you’ve sent installment ${installmentNumber}`} subtitle={fmt(amount)}
+      ariaLabel={title ?? `Tell the club you’ve sent installment ${installmentNumber}`}
+      title={title ?? `Tell the club you’ve sent installment ${installmentNumber}`} subtitle={fmt(amount)}
       footer={<>
         <QuestionCancel className={styles.btnGhost} />
         <button type="button" className={styles.btnPrimary} onClick={() => void send()} disabled={busy}>{busy ? 'Telling the club…' : 'Tell the club'}</button>
@@ -549,13 +584,13 @@ function SentWindow({ installmentNumber, amount, clubName, busy, onCancel, onSen
             <span className={styles.label}>How</span>
             <select id="sent-how" className={styles.select} value={method} onChange={e => setMethod(e.target.value)}>
               <option value="">— not recorded —</option>
-              {DUES_PAYMENT_METHODS.map(m => <option key={m} value={m}>{DUES_PAYMENT_METHOD_LABEL[m]}</option>)}
+              {methods.map(m => <option key={m} value={m}>{DUES_PAYMENT_METHOD_LABEL[m]}</option>)}
             </select>
           </label>
           <label className={`${styles.field} ${styles.formGridFull}`} htmlFor="sent-ref">
             <span className={styles.label}>Reference</span>
-            <input id="sent-ref" className={styles.input} value={reference} maxLength={100} onChange={e => setReference(e.target.value)} />
-            <span className={styles.formHint}>The e-transfer reference or cheque number, so the club can match it.</span>
+            <input id="sent-ref" className={styles.input} value={reference} maxLength={maxReference} onChange={e => setReference(e.target.value)} />
+            <span className={styles.formHint}>{referenceHint}</span>
           </label>
           {/* The portal's consequence hint (what the form is about to do), naming the club as drawn —
               /design 2026-10-01: both lines had been body-size paragraphs. */}
@@ -1115,7 +1150,7 @@ export function ClubPanel({
     const walkList = shownEarlierBills.some(e => e.id === openSplit.id) ? shownEarlierBills
       : earlier.some(e => e.id === openSplit.id) ? earlier
       : shownSplits.some(s => s.id === openSplit.id) ? shownSplits : splits;
-    const walk = roomNeighbours(walkList, openSplit.id, s => s.id, s => s.allocationDescription);
+    const walk = roomNeighbours(walkList, openSplit.id, s => s.id, billName);
     /* The Note column shows only on a bill with something to say — a new bill's three unpaid
        installments would otherwise sit beside an empty heading. */
     const hasNotes = openSplit.installments.some(i => installmentNote(i, openSplit.credits) != null);
@@ -1140,8 +1175,9 @@ export function ClubPanel({
             The other three labels stay, because "$450.00", "Not filed" and a bare
             badge genuinely cannot say what they are. The test is that sentence. */}
         <td className={`${styles.td} ${styles.cardStackCell}`}>
-          {split.allocationDescription}
-          <span className={styles.listRowSub}>{fmt(paid)} paid of {fmt(split.amount)}{(splitFigures.get(split.id)?.credited ?? 0) > 0.005 ? ` · ${fmt(splitFigures.get(split.id)!.credited)} ${HB.credited.toLowerCase()}` : ''}</span>
+          {/* A team's bill for event tickets (part 2b): the event's name, "Bill for event tickets" under it (Dec 9 drawing, tab 4). */}
+          {billName(split)}
+          <span className={styles.listRowSub}>{split.eventBill ? EBW.kind : <>{fmt(paid)} paid of {fmt(split.amount)}{(splitFigures.get(split.id)?.credited ?? 0) > 0.005 ? ` · ${fmt(splitFigures.get(split.id)!.credited)} ${HB.credited.toLowerCase()}` : ''}</>}</span>
         </td>
         {/* ⚠ THE CELL READS, IT DOES NOT ACT. The picker that changes this lives in
             the bill's room, one tap away — see the filing note at the top of this
@@ -1182,7 +1218,7 @@ export function ClubPanel({
               type="button"
               className={`${styles.linkBtn} ${styles.listRowToggle}`}
               onClick={e => { e.stopPropagation(); setOpenBillId(split.id); }}
-              aria-label={`Open ${split.allocationDescription}`}
+              aria-label={`Open ${billName(split)}`}
             >
               <ChevronRight size={16} className={styles.listRowChevron} aria-hidden />
             </button>
@@ -1193,6 +1229,12 @@ export function ClubPanel({
   };
 
   // ── Writes ───────────────────────────────────────────────────────────────
+  /** The door a payment's We've sent it and Take it back go to: an installment's, or a team's bill for event tickets' own (part
+   *  2b: one payment, the bill's id). Same verbs, same refusal shape. */
+  const installmentUrl = (split: AllocationSplit, inst: RepAllocationInstallment) => split.eventBill
+    ? `/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${split.id}`
+    : `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${split.id}/installments/${inst.id}`;
+
   /** A 409 on an installment write: the server's sentence, the mark released, the bill re-read quietly. */
   async function refusedAsStale(data: { error?: string } | null, release: () => void) {
     setActionError(data?.error ?? 'This installment changed a moment ago.');
@@ -1217,7 +1259,7 @@ export function ClubPanel({
     const release = () => setMarking(prev => ({ ...prev, [inst.id]: false }));
     try {
       const res = await fetch(
-        `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${split.id}/installments/${inst.id}`,
+        installmentUrl(split, inst),
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -1228,7 +1270,8 @@ export function ClubPanel({
       /* ⚖ A STALE TAP IS REFUSED IN WORDS, AND THE CARD REFRESHES IN PLACE (specimen 7's rule): the
          club confirmed it, or another coach on the team said it first. The sentence is the server's
          (lib/club-money-words.ts), and the bill re-reads quietly under it. */
-      if (res.status === 409) { await refusedAsStale(data, release); return true; }
+      // A 404 is the same stale tap seen from the other side: the bill changed or went (part 2b review).
+      if (res.status === 409 || res.status === 404) { await refusedAsStale(data, release); return true; }
       if (!res.ok) throw new Error(data?.error ?? 'We couldn’t tell the club. Please try again.');
       /* ⚠⚠ QUIET FOR THE SAME REASON `writeFiling` IS (`/review`, 2026-09-02, two lenses). This
          button lives INSIDE a bill's room, beside the filing control (or on the row as the one-tap
@@ -1274,13 +1317,10 @@ export function ClubPanel({
     setActionError('');
     const release = () => setTakingBack(prev => ({ ...prev, [inst.id]: false }));
     try {
-      const res = await fetch(
-        `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${split.id}/installments/${inst.id}`,
-        { method: 'DELETE' },
-      );
+      const res = await fetch(installmentUrl(split, inst), { method: 'DELETE' });
       const data = await res.json().catch(() => ({}));
       // A stale tap (the club confirmed it a minute ago): refused in words, the card refreshes in place.
-      if (res.status === 409) { await refusedAsStale(data, release); return; }
+      if (res.status === 409 || res.status === 404) { await refusedAsStale(data, release); return; }
       if (!res.ok) throw new Error(data?.error ?? 'Failed to take this payment back.');
       await refreshAfterWrite(true);
       /* ⚠ RELEASED HERE, unlike `markSent`. That one settles BY VALUE — the mark clears itself when
@@ -1984,8 +2024,9 @@ export function ClubPanel({
           <RoomShell
             open
             onClose={() => setOpenBillId(null)}
-            ariaLabel={`${openSplit.allocationDescription} — club bill`}
-            title={openSplit.allocationDescription}
+            ariaLabel={`${billName(openSplit)} — ${openSplit.eventBill ? EBW.kind.toLowerCase() : 'club bill'}`}
+            title={billName(openSplit)}
+            subtitle={openSplit.eventBill ? `${EBW.kind} · ${openSplit.eventBill.ref}` : undefined}
             status={<BillStatusBadge overdue={billRoom.figures.overdue} outstanding={billRoom.figures.outstanding} />}
             tiles={billRoom.tiles}
             busy={filingBusy || openSplit.installments.some(isMarking)}
@@ -2004,6 +2045,46 @@ export function ClubPanel({
                 <div className={refusal.body}><p className={refusal.text}>{actionError}</p></div>
               </div>
             )}
+            {openSplit.eventBill ? (() => {
+              /* ⚖ A TEAM'S BILL FOR EVENT TICKETS (part 2b; Dec 9 drawing tab 4, the S3P2 drawing tab 5): one payment, so no
+                 installments table: the event's lines and the tax inside, what the team said or the club confirmed, then the one
+                 press (We've sent it, or Take it back until the club confirms) and the bill document. ⚠ NO Change our list: a
+                 billed list can't change until part 3, and a button that is refused is the same bug in politer clothes. */
+              const eb = openSplit.eventBill;
+              const inst = openSplit.installments[0];
+              const club = currentOrg?.name ?? 'The club';
+              if (!inst) return null;
+              return (
+                <div className={ebStyles.body}>
+                  <p className={ebStyles.lines}>{eventBillLines(eb)}</p>
+                  {eb.received ? (
+                    <p className={ebStyles.state}>{EBW.paidLine(fmtDate(eb.received.on), eb.received.how, club)}</p>
+                  ) : eb.sent ? (
+                    <p className={ebStyles.state}>{EBW.sentLine(fmtDate(eb.sent.on), eb.sent.how, club)}</p>
+                  ) : eb.howToPay ? (
+                    <p className={ebStyles.state}>{EBW.howToPay(club, eb.howToPay)}</p>
+                  ) : null}
+                  <div className={ebStyles.actions}>
+                    {!eb.received && eb.sent && canWriteMoney && (
+                      <button type="button" className={styles.btnSecondary} disabled={!!takingBack[inst.id]}
+                        onClick={() => undoPaid(openSplit, inst)}>
+                        {takingBack[inst.id] ? '…' : 'Take it back'}
+                      </button>
+                    )}
+                    {!eb.received && !eb.sent && canWriteMoney && (
+                      <button type="button" className={styles.btnPrimary} disabled={isMarking(inst)}
+                        onClick={() => { setActionError(''); setSending({ split: openSplit, inst }); }}>
+                        {isMarking(inst) ? '…' : 'We’ve sent it'}
+                      </button>
+                    )}
+                    <a className={`${styles.linkBtn} ${ebStyles.doc}`} target="_blank" rel="noopener noreferrer"
+                      href={`/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${openSplit.id}?doc=1`}>
+                      {eb.received ? EBW.seeReceipt : EBW.seeBill}
+                    </a>
+                  </div>
+                </div>
+              );
+            })() : (
             <div className={`${styles.tableWrap} ${styles.tableAsCards}`}>
               <table className={styles.table} aria-label="Installments">
                 <thead>
@@ -2119,6 +2200,7 @@ export function ClubPanel({
                 </tbody>
               </table>
             </div>
+            )}
             {/* ⚠ A BILL IS ALWAYS THE MONEY-OUT SIDE — there is no direction question on one. A
                 club cannot grant a team money by billing it. */}
             {canWriteMoney ? (
@@ -2136,12 +2218,15 @@ export function ClubPanel({
                 teamId={teamId}
                 save={sel => writeFiling({
                   url: `/api/coaches/${orgSlug}/teams/${teamId}/allocations`,
-                  body: { splitId: openSplit.id, budgetItemId: sel?.itemId ?? null },
+                  // A team's bill for event tickets files through this same door, by its own id (part 2b, ask 70).
+                  body: openSplit.eventBill
+                    ? { eventBillId: openSplit.id, budgetItemId: sel?.itemId ?? null }
+                    : { splitId: openSplit.id, budgetItemId: sel?.itemId ?? null },
                   failure: 'Failed to file this bill.',
                 })}
                 onFailure={setActionError}
                 consequence={val => val?.itemId
-                  ? <>Every installment of this bill reports under <strong>{val.categoryName} · {val.itemName}</strong> on Budget vs. Actual. Filing it moves no money.</>
+                  ? <>{openSplit.eventBill ? EBW.filedWord : 'Every installment of this bill reports under'} <strong>{val.categoryName} · {val.itemName}</strong> on Budget vs. Actual. Filing it moves no money.</>
                   /* ⚠ THIS SENTENCE USED TO BE FALSE, and it was found by the planning session that
                      led here: it read "it won't appear on Budget vs. Actual at all", while the report
                      deliberately counts unfiled club money under "Not itemized" and its own route
@@ -2160,6 +2245,8 @@ export function ClubPanel({
         <SentWindow
           key={sending.inst.id}
           installmentNumber={sending.inst.installmentNumber}
+          // A team's bill for event tickets is one payment, and its How offers no card (mig 633's CHECK).
+          {...(sending.split.eventBill ? { title: EBW.sendTitle, methods: TEAM_BILL_SENT_METHODS, maxReference: 60, referenceHint: EBW.referenceHint } : {})}
           amount={clubInstallmentDue(sending.inst)}
           clubName={currentOrg?.name ?? null}
           busy={isMarking(sending.inst)}

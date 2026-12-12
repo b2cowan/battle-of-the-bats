@@ -15,6 +15,7 @@ import { tournamentToday } from './timezone';
 import { cache } from 'react';
 import { gstRegisteredOn, readClubGstHst, readClubRefundPolicy, readClubTaxRate, type ClubTaxRate } from './club-money-settings-server';
 import { PAID_WORDS as PW, type PaidHow, type PayMethod } from './club-event-paid-words';
+import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import { heldUntilDay, holdEndsAt, isPriced, unitPrices } from './club-event-price';
 import { signupClosesAt, type BoxPricing, type PublicPrice } from './club-event-signup';
 import { paidEventsOpen } from './paid-events-open';
@@ -375,18 +376,21 @@ export async function readSignupMoney(orgId: string, signupIds: readonly string[
 export type MoneyAct = { ok: true } | { ok: false; status: number; error: string };
 
 const RW = PW.receive.say;
+/** A team's bill refuses in a bill's words, never "sign-up" (2b): the on-the-record acts default to them, the sign-up acts pass RW. */
+type ReceivedSay = Record<Exclude<keyof typeof RW, 'noSpots'>, string> & { noSpots: (n: number) => string };
+const BILL_RW: ReceivedSay = { ...RW, ...TEAM_BILL_WORDS.club.say };
 
-function moneyRefusal(error: { code?: string; details?: string | null; message?: string }): MoneyAct {
+function moneyRefusal(error: { code?: string; details?: string | null; message?: string }, say: ReceivedSay = RW): MoneyAct {
   switch (error.code) {
-    case 'ES032': return { ok: false, status: 409, error: RW.noSpots(Number(error.details) || 0) };
-    case 'ES033': return { ok: false, status: 409, error: RW.ended };
-    case 'ES034': return { ok: false, status: 409, error: RW.cancelled };
-    case 'ES035': return { ok: false, status: 409, error: RW.already };
-    case 'ES036': return { ok: false, status: 409, error: RW.notReceived };
-    case 'ES037': return { ok: false, status: 400, error: RW.refused };
+    case 'ES032': return { ok: false, status: 409, error: say.noSpots(Number(error.details) || 0) };
+    case 'ES033': return { ok: false, status: 409, error: say.ended };
+    case 'ES034': return { ok: false, status: 409, error: say.cancelled };
+    case 'ES035': return { ok: false, status: 409, error: say.already };
+    case 'ES036': return { ok: false, status: 409, error: say.notReceived };
+    case 'ES037': return { ok: false, status: 400, error: say.refused };
     default:
       // A day in a closed fiscal year (mig 318's accounting_entries_fiscal_lock) is the books' own refusal.
-      if ((error.message ?? '').startsWith('year_closed:')) return { ok: false, status: 409, error: RW.closedYear };
+      if ((error.message ?? '').startsWith('year_closed:')) return { ok: false, status: 409, error: say.closedYear };
       throw error;
   }
 }
@@ -408,35 +412,35 @@ export async function markReceived(orgId: string, eventId: string, signupId: str
   body: { on?: unknown; method?: unknown; reference?: unknown }, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const paymentId = await paymentOf(orgId, eventId, signupId);
   if (!paymentId) return { ok: false, status: 404, error: RW.ended };
-  return markPaymentReceived(orgId, paymentId, body, actor);
+  return markPaymentReceived(orgId, paymentId, body, actor, RW);
 }
 
 /** Mark received ON THE RECORD (a team's bill: its list may be gone with the clean-up, the bill stays; mig 629). The caller
  *  has proved the record is this club's and the kind it means. */
 export async function markPaymentReceived(orgId: string, paymentId: string,
-  body: { on?: unknown; method?: unknown; reference?: unknown }, actor: { id: string | null; name: string }): Promise<MoneyAct> {
+  body: { on?: unknown; method?: unknown; reference?: unknown }, actor: { id: string | null; name: string }, say: ReceivedSay = BILL_RW): Promise<MoneyAct> {
   const on = typeof body.on === 'string' && isRealDay(body.on) ? body.on : null;
   const method = typeof body.method === 'string' && (['etransfer', 'cash', 'cheque', 'other'] as string[]).includes(body.method) ? body.method : null;
   const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 60) : '';
-  if (!on || !method || on > tournamentToday()) return { ok: false, status: 400, error: RW.refused };
+  if (!on || !method || on > tournamentToday()) return { ok: false, status: 400, error: say.refused };
   const { error } = await supabaseAdmin.rpc('club_event_payment_received', {
     p_org: orgId, p_payment: paymentId, p_on: on, p_method: method, p_reference: reference || null,
     p_actor: actor.id, p_actor_name: actor.name,
   });
-  return error ? moneyRefusal(error) : { ok: true };
+  return error ? moneyRefusal(error, say) : { ok: true };
 }
 
 /** Undo a mistaken Mark received: a visible entry (its lines voided, kept), never a delete. */
 export async function undoReceived(orgId: string, eventId: string, signupId: string, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const paymentId = await paymentOf(orgId, eventId, signupId);
   if (!paymentId) return { ok: false, status: 404, error: RW.notReceived };
-  return undoPaymentReceived(orgId, paymentId, actor);
+  return undoPaymentReceived(orgId, paymentId, actor, RW);
 }
 
 /** Undo ON THE RECORD (a team's bill; mig 629 voids the team's line with the club's two). */
-export async function undoPaymentReceived(orgId: string, paymentId: string, actor: { id: string | null; name: string }): Promise<MoneyAct> {
+export async function undoPaymentReceived(orgId: string, paymentId: string, actor: { id: string | null; name: string }, say: ReceivedSay = BILL_RW): Promise<MoneyAct> {
   const { error } = await supabaseAdmin.rpc('club_event_payment_undo', { p_org: orgId, p_payment: paymentId, p_actor: actor.id, p_actor_name: actor.name });
-  return error ? moneyRefusal(error) : { ok: true };
+  return error ? moneyRefusal(error, say) : { ok: true };
 }
 
 // ─── The release (ruling 7), in the shipped six-hourly job ──────────────────────────────────────────────────────────

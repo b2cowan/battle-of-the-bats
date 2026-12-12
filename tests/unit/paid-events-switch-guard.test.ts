@@ -107,6 +107,8 @@ describe('every paid door asks the one question (source holds)', () => {
       'app/api/admin/events/[eventId]/withdraw/[requestId]/route.ts',
       'app/api/admin/events/paid-setup/route.ts',
       'app/api/admin/org-settings/gst-hst/route.ts',
+      'app/api/coaches/[orgSlug]/teams/[teamId]/allocations/route.ts',
+      'app/api/coaches/[orgSlug]/teams/[teamId]/event-bills/[paymentId]/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts',
@@ -117,8 +119,11 @@ describe('every paid door asks the one question (source holds)', () => {
       'lib/admin-kit-nav.ts',
       'lib/club-event-money-server.ts',
       'lib/club-event-signup-server.ts',
+      'lib/club-event-team-bill-server.ts',
       'lib/club-event-team-list-server.ts',
       'lib/club-events-server.ts',
+      'lib/club-fiscal-reads.ts',
+      'lib/club-money-reads.ts',
       'lib/help-content/held.ts',
       'lib/refund-words.ts',
     ].sort());
@@ -127,6 +132,13 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.match(code('app/api/admin/accounting/coming-due/route.ts'), /paidEventsOpen\(\) \? readTeamBills\(ctx\.org\.id, \{ owed: true \}\) : Promise\.resolve\(\[\]\)/);
     assert.equal((code('app/api/admin/accounting/event-bills/[paymentId]/route.ts').match(/if \(!paidEventsOpen\(\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/g) ?? []).length, 2);
     assert.match(code('lib/club-event-team-list-server.ts'), /const units = paidEventsOpen\(\) && isPriced\(event\.paid\) \? unitPrices\(event\.paid\) : null;/);
+  });
+  it('part 5 session 3 part 2b: the coach\'s bill door answers only while open, and the club\'s Coming due cards count team bills only while open', () => {
+    assert.equal((code('app/api/coaches/[orgSlug]/teams/[teamId]/event-bills/[paymentId]/route.ts').match(/if \(!paidEventsOpen\(\)\) return/g) ?? []).length, 2);
+    assert.match(code('app/api/coaches/[orgSlug]/teams/[teamId]/allocations/route.ts'), /if \(eventBillId && \(!paidEventsOpen\(\) \|\| !isUuid\(eventBillId\)\)\) return/);
+    assert.match(code('lib/club-event-team-bill-server.ts'), /if \(!paidEventsOpen\(\) \|\| !isUuid\(teamId\)\) return \{ rows: \[\], marks: new Map\(\) \};/);
+    assert.match(code('lib/club-money-reads.ts'), /paidEventsOpen\(\) \? readTeamBills\(orgId, \{ owed: true \}\) : Promise\.resolve\(\[\]\)/);
+    assert.match(code('lib/club-fiscal-reads.ts'), /paidEventsOpen\(\) \? readTeamBills\(orgId, \{ owed: true \}\) : Promise\.resolve\(\[\]\)/);
   });
   it('the doors the census added: Cancel refunds only while open, a refund\'s own route answers only while open, the list reads refunds only while open, the event page draws its refund lines only while open', () => {
     assert.match(code('app/api/admin/events/[eventId]/cancel/route.ts'), /if \(paidEventsOpen\(\)\) \{/);

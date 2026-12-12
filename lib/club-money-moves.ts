@@ -90,7 +90,7 @@ export function readReason(v: unknown): Moved<{ value: string }> {
 }
 
 /** The day, the method and the reference a money move records — read together, refused together. */
-function readMoveInput(p: { on: unknown; method: unknown; reference: unknown }): Moved<{
+export function readMoveInput(p: { on: unknown; method: unknown; reference: unknown }): Moved<{
   on: string; method: DuesPaymentMethod | null; reference: string | null;
 }> {
   const on = readMoveDay(p.on); if (!on.ok) return on;

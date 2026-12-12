@@ -20,6 +20,7 @@ import { joinNames } from './practice-plan-send';
 import { clubInstallmentLeftTeamOn, clubInstallmentWaitingOnClub, clubInstallmentDue, requestWaitsOnClub } from './club-money-figures';
 import { HAND_BACK_WORDS } from './club-hand-back-words';
 import { howItCame } from './club-money-words';
+import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import type { RepProgramYear } from './types';
 
 /**
@@ -582,6 +583,8 @@ export async function loadSeasonRegisterRows(
   // ── Derived: the Club — what it billed, and what it settled ───────────────
   {
     const splitById = new Map(splits.map(s => [s.id, s]));
+    // A team's bill for event tickets (part 2b) is one payment: its row says what it is, never "Installment #1".
+    const eventBillIds = new Set(splitsRes.filter(b => b.eventBill).map(b => b.id));
     for (const i of (allocInstRes.data ?? []) as AllocationInstallmentRow[]) {
       const split = splitById.get(i.split_id);
       /* ⚖ THE TEAM'S SIDE OF A CLUB BILL (Stage 3a, question 1): money left the team the day the coach
@@ -613,7 +616,7 @@ export async function loadSeasonRegisterRows(
         recordPayment: null,
         /* The waiting words ride the row as its CHIP (`waitingOnClub`, specimen 7: "Sent · waiting for the
            club"), so the detail stays the installment's number. */
-        detail: `Installment #${i.installment_number}`,
+        detail: eventBillIds.has(i.split_id) ? TEAM_BILL_WORDS.club.title : `Installment #${i.installment_number}`,
         ...(waiting ? { waitingOnClub: true } : {}),
         origin: 'club-installment',
         installmentNumber: i.installment_number,

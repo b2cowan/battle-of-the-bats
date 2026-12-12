@@ -392,6 +392,53 @@ says "Remind".
 `check:layout --changed`, a checkable Artifact walk (20–50 boxes, exact logins, `UATPassword2026!`, Copy-summary), the plan's
 notes and the board line in the same commit, and Session 3 part 3's prompt.
 
+**2b BUILT 2026-12-11** (what shipped, the owner's four calls, the review fixes and the carry-overs: `BOARD_READY_PLAN.md`,
+"Part 5 Session 3 part 2b BUILT"). Mig 633 on dev. Walk: QA ledger §662, https://claude.ai/artifact/YHf3GTmThkE6FfJvfrXtWE.
+Fixture: `node .probe/p5s3-2b/fixture.mjs` (its own "Year-end banquet (walk)" made through the product, priced, 15U AAA's
+list sent; 13U AAA left unsent; walk 659's event untouched). Part 3's walk can start from it.
+
+### Session 3 part 3 — change a billed list (written 2026-12-11 from what 2b shipped)
+
+**What it is (ruling 66, Session 3's row):** Change our list on a list that has a bill. Adds raise the bill as **version 2**
+(a full tax invoice on its own that says it replaces version 1); take-offs **ask the club**; a **credit note** when the event is
+taxable (none on an Exempt event); the team's book gets the matching give-back line. Not move or cancel (part 4).
+
+**Start conditions (check, don't assume):**
+1. `git log` shows 2a and 2b committed; mig 633 on dev (`select count(*) from pg_proc where proname = 'club_event_team_bill_sent'`
+   → 1). 628, 629 and 633 are still owed to production with the 2a + 2b code and the Privacy sentence (MANUAL_PROD_STEPS 633).
+2. **Is Change our list drawn with its money?** The Dec 9 drawing (`BOARD_READY_STAGE5_P5_DRAWINGS.html`) drew the team's list
+   changes; check it draws, on the team's side, the version 2 bill on the Club tab and in the bill room, a take-off request and
+   its answer, and on the club's side the request, the credit note and the bill window after a change. **If any money surface is
+   not drawn, stop and draw it first** (as part 2 did, tab by tab, `/design` before hand-off), with the asks in the plan.
+3. Read the rulings in `BOARD_READY_PLAN.md` Stage 5 Part 5 (Session 1's 50 to 66, part 2's 67 to 75) and both Session 1
+   reviews; the accounting one's MUSTs bind here (credit notes only when taxable; version 2 is a whole invoice that names the
+   one it replaces; a credit note is required when an unpaid bill is reduced; the 13/113-of-running-total rule for the cents).
+
+**What 2b left for part 3 (true 2026-12-11):**
+- ES067 refuses every change to a billed list (2a); part 3 replaces it. A second head coach pressing Send after the first reads
+  ES067's "ask the club" words though the list stands as sent: give it its own words.
+- "Remove a name" (`takeTeamPersonOff`) still works on a billed list and does not touch the bill (by design: the club chose it);
+  the credit is part 3's. A list whose first send came to $0 stays unbilled when adults are added later (ES067 guards billed
+  lists only): decide whether an add to such a list bills.
+- The bill's one installment is the whole bill, and `club_event_payment_received` takes the whole amount only ("Part payments
+  can't be recorded"). A version 2 after We've sent it, or after Confirm received, needs its rule: what the team owes now, what
+  the received mark covers, and the team's give-back or extra line. `seasonReadsClubInstallment` and `club_event_team_bill_seasons`
+  key on one payment; a second amount needs a decision, not a second hidden installment.
+- The coach's figures read the bill from `club_event_payments` (2b's reader, `lib/club-event-team-bill-server.ts`); a credit or
+  version must reach them through the same reader (`check:register` must hold).
+- A paid bill that moves to ended clears its carrying season (mig 633's trigger): part 4's refund must keep it; part 3 must not
+  end a bill to change it.
+
+**Carry-overs from 2b, not part 3's unless it touches them:** an earlier season's bill leaves the Club tab once said sent (as an
+earlier club bill does); the fiscal year's Overview "still open" list and the close snapshot don't count team bills (each needs a
+door for a team bill); a budget-word merge doesn't re-point the word copied onto a team-book line; the club ledger's hint on a
+team bill's line names Who's coming.
+
+**Closing part 3:** `/accounting` and `/legal` before hand-off, one `/marketing` pass over every "(not drawn)" word in
+`lib/club-event-team-bill-words.ts` (2b added the coach's section and the bill refusals), `/simplify` then `/review`
+(high-risk), `check:register`, `check:layout --changed`, a checkable Artifact walk, the plan's notes and the board line in the
+same commit, and part 4's prompt.
+
 ### Closing Session 3
 
 `/accounting` and `/legal` before hand-off (money changes), one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on

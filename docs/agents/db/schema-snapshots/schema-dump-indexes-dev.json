@@ -706,8 +706,28 @@
   },
   {
     "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_budget_category_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_budget_category_idx ON public.club_event_payments USING btree (team_budget_category_id) WHERE (team_budget_category_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_budget_item_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_budget_item_idx ON public.club_event_payments USING btree (team_budget_item_id) WHERE (team_budget_item_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_carried_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_carried_idx ON public.club_event_payments USING btree (team_carried_by_program_year_id) WHERE (team_carried_by_program_year_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
     "indexname": "club_event_payments_team_idx",
     "indexdef": "CREATE INDEX club_event_payments_team_idx ON public.club_event_payments USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_season_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_season_idx ON public.club_event_payments USING btree (team_program_year_id) WHERE (team_program_year_id IS NOT NULL)"
   },
   {
     "tablename": "club_event_receipts",

@@ -20,7 +20,10 @@ import {
 import { closerNames } from './club-fiscal-year-server';
 import { NOT_FILED_ID } from './club-ledger';
 import { NOT_FILED_WORD, OUTSIDE_YOUR_GROUPS_WORD } from './club-money-words';
-import { owedRows, type OpenInstallmentRow } from './club-team-needs';
+import { owedEventBillRows, owedRows, type OpenInstallmentRow } from './club-team-needs';
+import { billFacts, readTeamBills } from './club-event-team-bill-server';
+import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
+import { paidEventsOpen } from './paid-events-open';
 import { readClubBankMarksQuietly } from './bank-club-read';
 import { bankCloseRow, type BankCloseRow } from './bank-club-rules';
 import {
@@ -152,7 +155,7 @@ export async function closeQuestion(
   const next = nextFiscalYear(year, setting);
   const loop = await loadClubLoop(orgId, null);
   const booksP = loadClubBooks(orgId, year, setting);
-  const [allocations, requests, booksNow, bookLines, planLines, nextLines, reopenings, closing, heldDay, bank] = await Promise.all([
+  const [allocations, requests, booksNow, bookLines, planLines, nextLines, reopenings, closing, heldDay, bank, teamBills] = await Promise.all([
     allocationsOf(orgId, loop, setting),
     loadRequests(orgId),
     booksP,
@@ -167,10 +170,17 @@ export async function closeQuestion(
     supabaseAdmin.rpc('club_fiscal_first_held_day', { p_org: orgId }).then(r => { if (r.error) throw r.error; return (r.data as string | null) ?? null; }),
     // A warning only: a bank read that fails leaves the row out and never blocks the close (/review BC5a).
     readClubBankMarksQuietly(orgId),
+    paidEventsOpen() ? readTeamBills(orgId, { owed: true }) : Promise.resolve([]),
   ]);
 
-  // 1. Installments still owed on the bills that count in the year.
-  const owed = owedRows(loop, allocations, a => allocationInYear(a, year, setting), today, scope);
+  // 1. Installments still owed on the bills that count in the year — a team's bill for event tickets too (part 2b, /review 2a
+  // (a)): the card links to Coming due, which shows them, so it counts them, in the year its due day falls in.
+  const owed = [
+    ...owedRows(loop, allocations, a => allocationInYear(a, year, setting), today, scope),
+    ...owedEventBillRows(
+      teamBills.map(b => ({ ...b, facts: billFacts(b) })),
+      due => fiscalYearOf(due, setting).key === year.key, today, scope, TEAM_BILL_WORDS.club.what),
+  ].sort((x, y) => x.dueDate.localeCompare(y.dueDate) || x.teamName.localeCompare(y.teamName, undefined, { numeric: true }));
   // 2. Requests waiting on the club, filed in the year.
   // Waiting on the club: unanswered, or accepted and not yet paid (Stage 11d).
   const waiting = requests.filter(r => requestWaitsOnClub(r.status) && requestYear(r.createdOn, setting).key === year.key);

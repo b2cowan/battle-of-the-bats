@@ -144,7 +144,8 @@ export const TEAM_SIGNUP_WORDS = {
     split: (families: number, teams: number) => `${count(families)} from families · ${count(teams)} on team lists`,
     splitPhone: (families: number, teams: number) => `${count(families)} from families, ${count(teams)} on team lists`,
     teamsView: 'Teams',
-    cols: { team: 'Team', answer: 'Answer', people: 'People', contact: 'Head coach' },
+    /** `action` names the fourth column for a screen reader only: it holds Remind the coach, or the bill's one action (2b). */
+    cols: { team: 'Team', answer: 'Answer', people: 'People', contact: 'Head coach', action: 'Action' },
     answer: { sent: 'Sent', notComing: 'Not coming as a team', notAnswered: 'Not answered' },
     contactSent: (name: string, day: string) => `${name}, ${day}`,
     savedNotSent: (name: string | null) => `${name ? `${name}, ` : ''}saved, not sent`,

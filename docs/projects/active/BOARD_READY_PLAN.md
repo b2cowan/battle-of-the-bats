@@ -2682,6 +2682,43 @@ reads "26 people, $740.00." and a billed list is no longer offered for change (E
 **2b**: the coach's Club tab row and bill room, filing under a budget word, We've sent it, and every team figure counting
 event bills (prompt: `BOARD_READY_STAGE5_P5_BUILD_PROMPT.md` "Session 3 part 2b").
 
+**Part 5 Session 3 part 2b BUILT 2026-12-11** (in the commit that carries this paragraph; **mig 633** applied to dev
+2026-12-11 on the owner's go, proved by two rolled-back SQL runs). Owner calls of 2026-12-11, all as recommended: We've sent
+it is the team's **money people only** (ruling 54, over the prompt's "head coach or money people") · a mistaken We've sent it
+is **taken back** until the club confirms, as a club bill's is · the head coach's send question says the team's money people
+see the bill. Built: **mig 633** gives a team's bill its season (`team_program_year_id`, stamped at the insert by a trigger,
+the team's live season, rather than by re-creating `club_event_team_list_set`) and its payment's season
+(`team_carried_by_program_year_id`, mig 318's carrier rule and lock, set by sent or received, cleared by take back or undo;
+a season that starts running stamps the bills that waited) · the team's budget word (`team_budget_*`, in
+`BUDGET_ITEM_REFERENCES`) and **File it** (money people; `club_event_team_bill_file` refuses another season's bill and
+re-files a received bill's standing team line, so Confirm received copies the word onto the team's line, ask 70) · How is
+**optional** on We've sent it (629's CHECK loosened on that one point, owner S3W3 2026-10-05) · Refund and take off the list
+and the paid cancel's function **refuse a team's bill** (ES068; before, a paid team bill reached the team-list state rule and
+rolled back as a bare error) · **the reader**: an event bill is one bill of one installment with an `eventBill` marker in
+`getSeasonClubBills` and the earlier-season owed read, so Budget vs. Actual, cash on hand, settlement and the register count it
+once, from the bill, never its ledger line; money-summary, upcoming payables, the club hub's and the fiscal year's **Coming
+due** cards count it too · the **Club tab row** ("Year-end banquet | Bill for event tickets | Not filed | $740.00 | Due Jun
+11") and **bill room** (the lines, where it stands, We've sent it / Take it back, See the bill or receipt; no Change our list)
+· the club ledger links a team bill's lines to its payment · the club's received refusals say "bill", not "sign-up" · the
+Teams view's fourth column reads Action to a screen reader · the Expenses screen's "this paid a club bill" question sends a
+team bill to its own door (`/review`: it offered the bill, then failed) · every coach read of a team bill follows the paid
+events switch, as the club's do · We've sent it, Take it back and Confirm received take the team's season lock before the bill's
+row (`/review`: a rare clash with a season starting) · the record is written only by functions (mig 578), so We've sent it and
+Take it back are database functions too (`club_event_team_bill_sent` / `_take_back`). **Carry-overs:** the fiscal year's Overview "still open" list and
+the close snapshot don't count team bills yet (each needs a door for a team bill) · a budget-word merge does not re-point the word
+copied onto a team-book line (nothing reads it; File it re-writes both) · a bill made while the team had no running season
+waits for one (no season is shown until then) · an earlier season's bill leaves the Club tab once the team says it sent it
+(as an earlier club bill does), so Take it back is out of reach for it · a bill whose season is deleted (a rolled-back season
+start) waits for the next season to start · a paid bill that moves to ended clears its carrying season, so part 4's team
+refund must keep the season it was carried by · the club ledger's hint on a team bill's line says to undo it on Who's coming
+(the bill window opens from there; Coming due is the other door).
+**Walk owed: QA ledger §662** (27 boxes, two calls) — https://claude.ai/artifact/YHf3GTmThkE6FfJvfrXtWE ·
+`BOARD_READY_STAGE5_P5_S3P2B_WALK.html`. Its own fixture (`node .probe/p5s3-2b/fixture.mjs`): a new "Year-end banquet (walk)"
+made through the product, 15U AAA's $280.00 bill held; walk 659's event stays as walked (the product refuses to delete an event
+with money on it). Found while writing it and fixed: Expenses' "We settled up with the club" line on an event bill (it said
+the installment "shows settled"). Calls on the walk: Next due reads "Paid off" on a sent, unconfirmed bill (shared with club
+bills; recommend "Sent · waiting for the club" on both); Expenses' "Which installment" label (recommend "Which bill").
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

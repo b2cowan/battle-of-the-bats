@@ -130,7 +130,7 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
                 <th scope="col">{T.cols.team}</th>
                 <th scope="col" style={{ width: '1%' }}>{T.cols.answer}</th>
                 <th scope="col" className={repKit.num} style={{ width: '1%' }}>{T.cols.people}</th>
-                <th scope="col" style={{ width: '1%' }}><span className={repKit.srOnly}>{T.remind}</span></th>
+                <th scope="col" style={{ width: '1%' }}><span className={repKit.srOnly}>{T.cols.action}</span></th>
               </tr>
             </thead>
             <tbody>

@@ -7,6 +7,7 @@ import { Receipt, Plus, AlertTriangle, Upload, ChevronDown, ChevronRight, Trash2
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import { useFieldMenu } from '@/lib/overlay-hooks';
 import { creditKindSentence } from '@/lib/dues-credits';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import BudgetItemPicker from '@/components/accounting/BudgetItemPicker';
 import PayeeCombobox from '@/components/accounting/PayeeCombobox';
 import PaymentMethodCombobox from '@/components/accounting/PaymentMethodCombobox';
@@ -878,6 +879,8 @@ interface ConvDriveDetail {
 }
 interface ConvClubBill {
   splitId: string; installmentId: string; description: string; amount: number; dueDate: string;
+  /** A team's bill for event tickets (part 2b): one payment, sent through its own door, not an installment's. */
+  eventBill?: boolean;
 }
 
 /**
@@ -2254,14 +2257,14 @@ function MoneyRecordsPanel({
       if (!res.ok) throw new Error(data.error ?? "Could not load the club's bills");
       const owed: ConvClubBill[] = [];
       for (const s of (data.splits ?? []) as Array<{
-        id: string; allocationDescription: string;
+        id: string; allocationDescription: string; eventBill?: unknown;
         installments: Array<{ id: string; amount: number; dueDate: string; paidAt: string | null; sentAt: string | null }>;
       }>) {
         for (const inst of s.installments ?? []) {
           // Still the team's to pay: not received, and not already SENT (Club Tier Stage 3a).
           if (!inst.paidAt && !inst.sentAt) {
             owed.push({
-              splitId: s.id, installmentId: inst.id,
+              splitId: s.id, installmentId: inst.id, eventBill: !!s.eventBill,
               description: s.allocationDescription, amount: inst.amount, dueDate: inst.dueDate,
             });
           }
@@ -2659,8 +2662,10 @@ function MoneyRecordsPanel({
       /* The one tap, exactly as the Club tab's "We've sent it" sends it: NO body — the server records
          the team SENT it today (Club Tier Stage 3a; the club confirms it received) and derives the
          amount. Session 2 draws the window that asks the day, how and the reference. */
-      const res = await fetch(
-        `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${bill.splitId}/installments/${bill.installmentId}`,
+      const res = await fetch(bill.eventBill
+        // A team's bill for event tickets says it was sent at its own door (part 2b), the same bare tap.
+        ? `/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${bill.splitId}`
+        : `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${bill.splitId}/installments/${bill.installmentId}`,
         { method: 'PATCH' });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Could not settle the installment');
     } else if (convBranch === 'sponsor') {
@@ -5396,8 +5401,9 @@ function MoneyRecordsPanel({
                or note. A form here would make settling SLOWER, which the plan forbids. */
           })}
           {sel && consequence(<>
-            <strong>{fmt(sel.amount)} moves from the team to the club</strong> —{' '}
-            {possessive(sel.description)} installment shows settled, and the register gets the row.
+            <strong>{fmt(sel.amount)} moves from the team to the club</strong> —
+            {sel.eventBill ? TEAM_BILL_WORDS.coach.expensesLine(sel.description)
+              : <>{' '}{possessive(sel.description)} installment shows settled, and the register gets the row.</>}
           </>)}
         </>
       );

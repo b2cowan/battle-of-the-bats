@@ -80,6 +80,8 @@ export const SOURCE_MODULE = {
   sponsorshipDeal: 'sponsorship_deal',
   /** Board Ready Stage 5 Part 4 (mig 578): a paid event sign-up marked received, under Club events. */
   clubEvent: 'club_event',
+  /** Board Ready Stage 5 Part 5 (mig 629): a team's bill for event tickets confirmed received — the ONE line in the team's book. */
+  clubEventTeamBill: 'club_event_team_bill',
 } as const;
 
 /**

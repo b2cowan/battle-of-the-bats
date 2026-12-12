@@ -67,6 +67,33 @@ export function owedRows<A extends { id: string; description: string }>(
   return rows.sort((x, y) => x.dueDate.localeCompare(y.dueDate) || x.teamName.localeCompare(y.teamName, undefined, { numeric: true }));
 }
 
+/**
+ * A team's BILLS FOR EVENT TICKETS still owed, as the same rows (Board Ready Stage 5 Part 5, part 2b; /review 2a (a)): one payment
+ * each, by the same state rule, so a card that counts "still owed" and links to Coming due counts what Coming due shows. `inYear`
+ * reads the bill's due day (the year rule's "the fiscal year its first installment falls due in": a team's bill is drawn from no
+ * plan line). The row's `splitId` is the bill's id; it has no allocation.
+ */
+export function owedEventBillRows(
+  bills: readonly { id: string; teamId: string | null; teamName: string; eventName: string; dueOn: string; facts: ClubInstallmentFacts & { sentOn?: string | null } }[],
+  inYear: (dueOn: string) => boolean, today: string, scope: TeamScope, what: (event: string) => string,
+): OpenInstallmentRow[] {
+  const rows: OpenInstallmentRow[] = [];
+  for (const b of bills) {
+    // A deleted team's bill stays owed (its record keeps the team's name): counted for a member who sees every team, as Coming
+    // due shows it, and never for a member limited to groups (it belongs to none).
+    if ((!b.teamId && scope) || !inYear(b.dueOn)) continue;
+    const state = clubInstallmentState(b.facts, today);
+    if (state === 'received' || state === 'credited') continue;
+    const named = !scope || (!!b.teamId && scope.has(b.teamId));
+    rows.push({
+      installmentId: b.id, splitId: b.id, allocationId: '', allocationDescription: what(b.eventName),
+      teamId: b.teamId ?? '', teamName: named ? b.teamName : OUTSIDE_YOUR_GROUPS_WORD, installmentNumber: 1, installmentCount: 1,
+      amount: clubInstallmentDue(b.facts), dueDate: b.dueOn, state, sentOn: b.facts.sentOn ?? null, daysLate: clubInstallmentDaysLate(b.facts, today),
+    });
+  }
+  return rows;
+}
+
 /* ⚰ `teamsByGroup` (the Teams table's bands and the Team pill's headings, levels A to Z) retired with Team Structure Stage 3b:
    both read the one order (lib/team-order.ts, ruling ag), so the pill still can't list the teams in an order the table doesn't. */
 

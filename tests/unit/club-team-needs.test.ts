@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { earlierYearLines, owedRows, teamNeedsYou, type NeedsYouRequestFacts } from '../../lib/club-team-needs.ts';
+import { earlierYearLines, owedEventBillRows, owedRows, teamNeedsYou, type NeedsYouRequestFacts } from '../../lib/club-team-needs.ts';
 import { OUTSIDE_YOUR_GROUPS_WORD } from '../../lib/club-money-words.ts';
 import { requestAskedAmount } from '../../lib/club-money-figures.ts';
 import type { RepAllocationInstallment } from '../../lib/types.ts';
@@ -179,5 +179,50 @@ describe('what a request asks for now — one rule for Payment requests and Need
     const reads = readFileSync('lib/club-money-reads.ts', 'utf8');
     assert.match(reads, /\.from\('rep_allocation_splits'\)\.select\('allocation_id, rep_allocation_installments \( due_date \)'\)/);
     assert.match(reads, /const firstDueDate = firstDue\.get\(id\) \?\? null;/);
+  });
+});
+
+/* Board Ready Stage 5 Part 5, Session 3 part 2b: a team's bill for event tickets is one bill of one installment on the club's
+   Coming due cards (the hub's and the fiscal year's close question), read through the same one definition. */
+describe('owedEventBillRows — a team bill for event tickets on Coming due', () => {
+  const bill = (over: Partial<{ id: string; teamId: string | null; dueOn: string; paidAt: string | null; sentAt: string | null; sentOn: string | null }> = {}) => ({
+    id: over.id ?? 'b1', teamId: over.teamId === undefined ? 't1' : over.teamId, teamName: 'U13 Hawks', eventName: 'Year-end banquet',
+    dueOn: over.dueOn ?? '2026-10-01',
+    facts: { amount: 740, dueDate: over.dueOn ?? '2026-10-01', paidAt: over.paidAt ?? null, sentAt: over.sentAt ?? null, sentOn: over.sentOn ?? null, credited: 0 },
+  });
+  const all = () => true;
+  const what = (e: string) => `${e} tickets`;
+
+  it('an unpaid bill past its day is one overdue installment, named for the event', () => {
+    const [r, ...rest] = owedEventBillRows([bill()], all, TODAY, null, what);
+    assert.equal(rest.length, 0);
+    assert.equal(r.state, 'overdue');
+    assert.equal(r.amount, 740);
+    assert.equal(r.allocationDescription, 'Year-end banquet tickets');
+    assert.equal(r.installmentNumber, 1);
+    assert.equal(r.installmentCount, 1);
+    assert.equal(r.splitId, 'b1');
+  });
+
+  it('a bill the team says it sent reads Sent, with the day', () => {
+    const [r] = owedEventBillRows([bill({ sentAt: '2026-10-10T12:00:00Z', sentOn: '2026-10-10' })], all, TODAY, null, what);
+    assert.equal(r.state, 'sent');
+    assert.equal(r.sentOn, '2026-10-10');
+  });
+
+  it('a received bill and a bill outside the year are left out', () => {
+    assert.equal(owedEventBillRows([bill({ paidAt: '2026-10-12T12:00:00Z' })], all, TODAY, null, what).length, 0);
+    assert.equal(owedEventBillRows([bill()], () => false, TODAY, null, what).length, 0);
+  });
+
+  it('a deleted team\'s bill counts for a member who sees every team, under its own name, and never for one limited to groups', () => {
+    const [r] = owedEventBillRows([bill({ teamId: null })], all, TODAY, null, what);
+    assert.equal(r.teamName, 'U13 Hawks');
+    assert.equal(owedEventBillRows([bill({ teamId: null })], all, TODAY, new Set(['t1']), what).length, 0);
+  });
+
+  it('a team outside the member\'s groups is counted but not named', () => {
+    const [r] = owedEventBillRows([bill()], all, TODAY, new Set(['other']), what);
+    assert.equal(r.teamName, OUTSIDE_YOUR_GROUPS_WORD);
   });
 });

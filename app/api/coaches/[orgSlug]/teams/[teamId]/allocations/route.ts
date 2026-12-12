@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getEarlierSeasonOwedBills } from '@/lib/coach-club-bills';
+import { teamBillsMadeOn } from '@/lib/club-event-team-bill-server';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { isUuid } from '@/lib/utils';
 import { getRepAllocationSplitsForTeam } from '@/lib/db';
 import { creditsBySplit } from '@/lib/club-money-reads';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -46,10 +49,15 @@ export const GET = withObservability(async (_req: Request,
      `budget_items` + `budget_categories` lookup — one of three hand-rolled copies of that block
      (`/simplify`, 2026-08-17). The reader joins them now, so there is one way to turn an item id
      into a word. */
-  const [splits, earlierSplits] = await Promise.all([
+  /* ⚖ A TEAM'S BILL FOR EVENT TICKETS is a row of this list too (Board Ready Stage 5 Part 5, part 2b; ruling 55): one bill of one
+     payment, its `eventBill` the kind marker the room reads. Made on this season → `splits`; an earlier season's still owed →
+     `earlierSplits` (through `getEarlierSeasonOwedBills`). */
+  const [allocationSplits, eventBills, earlierSplits] = await Promise.all([
     getRepAllocationSplitsForTeam(teamId, programYear.id),
+    teamBillsMadeOn(teamId, programYear.id),
     isReadOnly ? Promise.resolve([]) : getEarlierSeasonOwedBills(teamId, programYear.id),
   ]);
+  const splits = [...allocationSplits, ...eventBills];
   // Club Tier Stage 11d: each bill's credits, with the part each payment took — the bill room's fifth figure and its
   // "Credit Oct 14: 4 Sundays handed back" note (the payments already carry what came off them).
   const credits = await creditsBySplit(resolved.ctx.org.id, { splitIds: [...splits, ...earlierSplits].map(s => s.id) });
@@ -92,10 +100,32 @@ export const PATCH = withObservability(async (req: Request,
 
   const body = await req.json().catch(() => ({}));
   const splitId = typeof body?.splitId === 'string' ? body.splitId : '';
-  if (!splitId) return NextResponse.json({ error: 'splitId is required' }, { status: 400 });
+  const eventBillId = typeof body?.eventBillId === 'string' ? body.eventBillId : '';
+  if (!splitId && !eventBillId) return NextResponse.json({ error: 'splitId is required' }, { status: 400 });
+  // A team's bill files only while paid events are open (the bill's own door asks the same), by an id of the right shape.
+  if (eventBillId && (!paidEventsOpen() || !isUuid(eventBillId))) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   const item = await resolveBudgetItem(body?.budgetItemId, ctx.org.id, teamId, team.sport);
   if (!item.ok) return NextResponse.json({ error: item.error }, { status: 400 });
+  const filed = {
+    budgetItemId: item.item?.id ?? null,
+    budgetCategoryId: item.item?.categoryId ?? null,
+    budgetItemName: item.item?.name ?? null,
+    budgetCategoryName: item.item?.categoryName ?? null,
+  };
+
+  /* ⚖ A TEAM'S BILL FOR EVENT TICKETS files through this same door (part 2b, mig 633; ask 70): the bill and, once the club has
+     confirmed it, its standing line in the team's book, in one step (`club_event_team_bill_file`). Its own season only, as a
+     club bill's; the team and the club are re-asserted there, never read from the browser. */
+  if (eventBillId) {
+    const { data, error } = await supabaseAdmin.rpc('club_event_team_bill_file', {
+      p_org: ctx.org.id, p_payment: eventBillId, p_team: teamId, p_season: programYear.id,
+      p_category: filed.budgetCategoryId, p_item: filed.budgetItemId,
+    });
+    if (error) return captureAndJson(error, { error: 'Failed to file this bill.' }, 500);
+    if (!(data as { ok?: boolean } | null)?.ok) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return NextResponse.json({ split: { id: eventBillId, ...filed } });
+  }
 
   /* ⚠⚠ THE SEASON AND THE TEAM ARE RE-ASSERTED IN THE WHERE CLAUSE, not merely read beforehand.
      `splitId` arrives from the browser, and a split id belonging to another team — or to this team
@@ -116,13 +146,5 @@ export const PATCH = withObservability(async (req: Request,
   if (error) return captureAndJson(error, { error: error.message }, 500);
   if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  return NextResponse.json({
-    split: {
-      id: splitId,
-      budgetItemId: item.item?.id ?? null,
-      budgetCategoryId: item.item?.categoryId ?? null,
-      budgetItemName: item.item?.name ?? null,
-      budgetCategoryName: item.item?.categoryName ?? null,
-    },
-  });
+  return NextResponse.json({ split: { id: splitId, ...filed } });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/allocations' });
