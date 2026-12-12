@@ -1282,7 +1282,9 @@ export const GET = withObservability(async (req: Request,
         itemId: split.budgetItemId,
         // The same namer the payment schedule, the register and this report's other lenses use, so
         // one piece of one bill is called one thing wherever a coach meets it.
-        description: installmentLabel(description, inst.installmentNumber, count),
+        // A team's bill for event tickets is one bill, paid in as many presses as it takes (part 3, ruling 76): never "installment
+        // 2 of 2", as the register names it.
+        description: split.eventBill ? description : installmentLabel(description, inst.installmentNumber, count),
         amount: due,
         // What it IS, for the panel's own words — this row is not one of the team's commitments.
         kind: 'Club bill',

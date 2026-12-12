@@ -152,7 +152,9 @@ export function tellOfferedTeams(slug: string, eventId: string): void {
 }
 
 /** Part 5 Session 2: Remind the coach (ruling 35) and Remove a name (drawing tab 6). The refusal's words, or null. */
-export async function sendTeamAct(slug: string, eventId: string, body: { act: 'remind'; teamId: string } | { act: 'take_off_person'; signupId: string; personId: string }):
+export async function sendTeamAct(slug: string, eventId: string, body: { act: 'remind'; teamId: string }
+  | { act: 'take_off_person'; signupId: string; personId: string; expectCents?: number }
+  | { act: 'answer_request'; requestId: string; yes: boolean; expectCents?: number }):
   Promise<string | null> {
   try {
     const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${eventId}/teams`), jsonInit('POST', body));

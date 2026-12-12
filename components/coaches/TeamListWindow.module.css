@@ -1,7 +1,5 @@
 /* OUR LIST (Board Ready Stage 5 Part 5 Session 2, drawing tab 3 frames 3 to 6). The whole row is the tick; a Meal chip sits on a
    ticked row only; the foot (the total and Send) stays pinned while the list scrolls (QuestionShell's foot). */
-.bar { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-height: 2.75rem; }
-.saveState { font-size: var(--type-support); color: var(--text-tertiary); }
 .lede { margin: 0 0 1rem; color: var(--text-secondary); line-height: 1.45; }
 .notice { margin: 0 0 1rem; padding: 0.6rem 0.75rem; border-radius: 8px; background: var(--home-paper, var(--white-05)); color: var(--text-primary); }
 .error { margin: 0 0 0.75rem; color: var(--danger); font-size: var(--type-support); }
@@ -35,3 +33,8 @@
   .row:has(.chip) .tick { flex: 1 0 100%; }
   .chip { margin-left: 1.9rem; flex: 1 1 8rem; max-width: none; }
 }
+/* Part 3: a sent name the draft takes off, or one on the open request (drawing S3P3 tab 1, amber). */
+.subAmber { color: var(--badge-warning-ink, var(--warning)); font-weight: 600; }
+/* Part 3: the Send the changes question's two parts (Adding · Taking off). */
+.askPart { margin: 0 0 1rem; }
+.askPart p { margin: 0.25rem 0 0; }

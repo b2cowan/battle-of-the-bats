@@ -2750,6 +2750,36 @@ locked list on a billed list; F2 Remove a name leaves the bill; F3 one bill, one
 everything. Design drift reported, not fixed: the Club tab's band row joins three facts with dots; the Teams view's row
 buttons sit in table cells with no exception-register entry.
 
+**Part 3 BUILT on dev 2026-12-12** (migration **638**, applied to dev and re-applied after `/review`; prod after 628, 629 and
+633, in the same promote as the code: `MANUAL_PROD_STEPS.json`). What it does, as ruled: Change our list opens on a billed list;
+adds reissue the bill as the next version (a whole tax invoice naming the one it replaces, due day kept; an add to a $0 list
+bills, 77); take-offs join one open request per team that the club answers yes or no, and the head coach can take it back
+until answered (79); a yes, or the club's own Remove a name (78), lowers the bill with a credit note on a taxable event, paid or
+not, or a lower next version on an exempt one (81); anything paid above the lowered bill goes on Refund by hand ("Took N off
+after paying", a Team list row, no family note) and Mark refunded writes the club's lines and one line in on the team's book;
+each We've sent it and Confirm received covers everything not yet covered, as dated payment lines (76); the club sees a
+request in Needs attention and on the team's row, the team's head coaches and money people get one email and bell per answer,
+counts and money only, no names (80). Reviews: `/accounting` (`docs/agents/accounting/BOARD_READY_STAGE5_P5_S3_3_REVIEW.md`, no
+must-fix), `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P5_S3_3_REVIEW.md`: the owed Privacy and Data Terms §11 team-bill
+sentence widens to name each version, any credit notes and the head coaches who sent changes, in the release that carries
+628/629/633), `/marketing` (applied), `/simplify`, `/review` (high-risk, four lenses; fixed: an open request read "lowers it by
+$0.00" on the coach's side and counted names the club had taken off; the coach's Credited figure added money given back to the
+credit notes; the team's outstanding could go below zero and hide another bill's balance; Undo of a Confirm received could
+leave a line counted as paid after money was given back against it; an empty request never closed; the coach's own save just
+before Send was refused as someone else's change; the club's answer window kept a stale view after a refusal; the retired
+columns were put back by 633's trigger; the credit note's "paid" could read above the lowered bill), `check:register` (balanced
+on 15U AAA and 13U AAA), `check:layout --changed` (12/12), an end-to-end probe through the product (26/26, run twice). Walk
+**§668** (https://claude.ai/artifact/7xysAWbVf1gQMVU6pDnc69, `BOARD_READY_STAGE5_P5_S3P3_WALK.html`, 43 boxes). Known limit, recorded: when a bill has both an unsent part and a sent part waiting, Coming due and the
+club's cards count only the unsent part. Owner calls on the walk: asked names unticked in amber; Remove a name emails the team;
+an add refused when the price moved since the list was sent; a refund given after the season closed lands on the season of the
+line it comes off (part 4 keeps the per-line season); the credit note's tax is old-minus-new ($4.60 on $40.00); Take the request
+back is one tap; the email carries the credit note whole; the known limit above; and a member limited to some levels answers
+only their teams' requests but can confirm any team's bill and mark any team's refund given (2a accepted the confirm, item (d)).
+Carried to part 4 (not fixed): the request notice reaches every events money person, a level-limited one included; two head
+coaches editing a draft at once overwrite each other's ticks silently (by design: "close and look again"); a take-back on a line
+already received answers "Not sent"; the money functions accept a missing expected figure (only a hand-built call reaches it);
+version 1's issue day is Toronto's, not the club's own zone.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

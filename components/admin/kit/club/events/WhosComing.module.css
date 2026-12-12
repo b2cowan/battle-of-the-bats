@@ -65,3 +65,5 @@
 }
 /* The Coming figure's split under it, "86 from families · 46 on team lists" (drawing tab 6). */
 .split { display: block; margin-top: 2px; font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
+/* Part 3 (S3P3 drawing tab 4): a billed team's take-off request reads amber on its row and on each asked name. */
+.amber { color: var(--badge-warning-ink, var(--warning)); font-weight: 600; }

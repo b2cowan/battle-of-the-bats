@@ -24,7 +24,8 @@ import { contactOf, sendEventMail, type MailOrg } from './club-event-card-server
 import { resolveOrgPdfSettings } from './export/resolve-pdf-settings';
 import { buildEventReceiptDoc } from './export/pdf';
 import {
-  buildReceipt, buildTeamBill, receiptTextBlocks, RECEIPT_WORDS as W, type ReceiptBody, type ReceiptLayout, type ReceiptNote,
+  buildReceipt, buildTeamBill, buildTeamBillVersion, receiptTextBlocks, teamCountsLine, teamNoteLines, RECEIPT_WORDS as W,
+  type ReceiptBody, type ReceiptLayout, type ReceiptNote, type TeamDocNote,
 } from './club-event-receipt-words';
 import type { Organization } from './types';
 
@@ -47,16 +48,18 @@ type PaymentRow = {
   fee_cents: number; fee_tax_cents: number; reversed_at: string | null; received_again_at: string | null;
   created_at: string;
   paid_at: string | null;
-  /** A team's bill (migs 628, 629): the team, who sent the list, who said it was paid, when it is due and how. */
-  team_name: string | null; team_billed_by_name: string | null; team_sent_by_name: string | null; due_on: string | null; how_to_pay: string | null;
+  /** A team's bill (migs 628, 629, 638): the team, who sent the list, when it is due and how, and its version. */
+  team_name: string | null; team_billed_by_name: string | null; due_on: string | null; how_to_pay: string | null;
+  team_version: number | null; state: string;
 };
 const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at, created_at, paid_at, '
-  + 'team_name, team_billed_by_name, team_sent_by_name, due_on, how_to_pay';
+  + 'team_name, team_billed_by_name, due_on, how_to_pay, team_version, state';
 
-/** Who a record is for, on its documents: a family's contact; a team, with the person the club deals with under it (whoever said it
- *  was paid, else whoever sent the list: the Dec 9 drawing, /accounting's words). */
-const payerOf = (m: PaymentRow): { payerName: string | null; payerContact: string | null } => (m.team_name
-  ? { payerName: m.team_name, payerContact: (m.paid_on ? m.team_sent_by_name : null) ?? m.team_billed_by_name }
+/** Who a record is for, on its documents: a family's contact; a team, with the person the club deals with under it (whoever said
+ *  the last confirmed amount was sent, else whoever sent the list: the Dec 9 drawing, /accounting S4). Part 3: who said it was
+ *  sent lives on the bill's pay lines (mig 638), so a team's contact is passed in. */
+const payerOf = (m: PaymentRow, teamContact?: string | null): { payerName: string | null; payerContact: string | null } => (m.team_name
+  ? { payerName: m.team_name, payerContact: teamContact ?? m.team_billed_by_name }
   : { payerName: m.contact_name, payerContact: null });
 
 async function paymentOf(orgId: string, paymentId: string): Promise<PaymentRow | null> {
@@ -213,28 +216,116 @@ export async function eventReceiptPdf(org: PdfOrg, paymentId: string, version?: 
 }
 
 /**
- * A TEAM'S BILL AS A DOCUMENT (part 2a): the receipt once the club has confirmed it (the record is paid), the "Bill for event
- * tickets" before. Null for a family's record, another club's, or no such id.
+ * A TEAM'S BILL AS A DOCUMENT (parts 2a, 3): any version of it. The version in force reads "Bill for event tickets" until nothing
+ * is left to send and nothing waits, then the receipt (S4). A bill that never changed (version 1, no credit note, paid in one amount,
+ * nothing given back) reads exactly as part 2a's did. Null for a family's record, another club's, no such id, or no such version.
  */
-export async function teamBillPdf(org: PdfOrg, paymentId: string): Promise<{ bytes: ArrayBuffer; filename: string } | null> {
+export async function teamBillPdf(org: PdfOrg, paymentId: string, versionParam?: string | null): Promise<{ bytes: ArrayBuffer; filename: string } | null> {
   const m = await paymentOf(org.id, paymentId);
   if (!m?.team_name) return null;
-  if (m.paid_on) return eventReceiptPdf(org, paymentId);
-  const [event, address, contact] = await Promise.all([
+  // `?version=n` opens an earlier version (part 3: a reissued bill keeps every version on file, /accounting M2); anything else, the live one.
+  const v = Number(versionParam);
+  const doc = await readTeamBillDoc(org.id, m, versionParam && Number.isInteger(v) && v >= 1 ? v : undefined);
+  return doc ? layoutPdf(org, doc.layout, W.bill.filename(m.ref, doc.version)) : null;
+}
+
+type TeamVersionRow = {
+  version: number; issued_on: string; change: 'first' | 'add' | 'lower'; adult_count: number; child_count: number; adult_cents: number; child_cents: number;
+  total_cents: number; tax_cents: number; added_adults: number; added_children: number; off_adults: number; off_children: number;
+};
+
+/** A team bill's document layout, any version (the PDF, and the credit note lines the answer email carries). */
+export async function readTeamBillDoc(orgId: string, m: PaymentRow, version?: number): Promise<{ layout: ReceiptLayout; version: number; notes: TeamDocNote[] } | null> {
+  const [versionsRes, notesRes, paysRes, refundsRes, event, address, contact] = await Promise.all([
+    supabaseAdmin.from('club_event_team_bill_versions').select('version, issued_on, change, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, added_adults, added_children, off_adults, off_children')
+      .eq('org_id', orgId).eq('payment_id', m.id).order('version'),
+    supabaseAdmin.from('club_event_credit_notes').select('*').eq('org_id', orgId).eq('payment_id', m.id).is('refund_id', null).is('cancelled_at', null).order('seq'),
+    supabaseAdmin.from('club_event_team_bill_pays').select('amount_cents, back_cents, sent_by_name, received_on, received_method, created_at')
+      .eq('org_id', orgId).eq('payment_id', m.id).not('received_on', 'is', null).order('created_at'),
+    supabaseAdmin.from('club_event_refunds').select('amount_cents, status').eq('org_id', orgId).eq('payment_id', m.id).eq('reason', 'team_take_off').in('status', ['by_hand', 'succeeded']),
     m.event_id ? readClubEvent(m.org_id, m.event_id).catch(() => null) : Promise.resolve(null),
-    readClubMailingAddress(org.id).catch(() => null),
-    contactOf(org.id),
+    readClubMailingAddress(orgId).catch(() => null),
+    contactOf(orgId),
   ]);
-  const layout = buildTeamBill({
-    ref: m.ref, issuedOn: orgDayKey(m.created_at), ...payerOf(m),
+  for (const r of [versionsRes, notesRes, paysRes, refundsRes]) if (r.error) throw r.error;
+  const versions = (versionsRes.data ?? []) as TeamVersionRow[];
+  const current = m.team_version ?? 1;
+  const want = version ?? current;
+  const v = versions.find(x => x.version === want);
+  if (!v) return null;
+  const pays = (paysRes.data ?? []) as { amount_cents: number; back_cents: number; sent_by_name: string | null; received_on: string; received_method: 'etransfer' | 'cash' | 'cheque' | 'other'; created_at: string }[];
+  const refunds = (refundsRes.data ?? []) as { amount_cents: number; status: string }[];
+  const backGiven = refunds.filter(r => r.status === 'succeeded').reduce((n, r) => n + r.amount_cents, 0);
+  const backOwed = refunds.filter(r => r.status === 'by_hand').reduce((n, r) => n + r.amount_cents, 0);
+  const lastPay = pays[pays.length - 1] ?? null;
+  const payer = payerOf(m, lastPay?.sent_by_name ?? null);
+  const seller = { name: m.seller_name, address, taxNumber: m.tax_number ? formatGstNumber(m.tax_number) : null };
+  const eventFacts = {
     eventName: m.event_name, eventDay: event?.startsOn ?? m.event_starts_on,
     eventTime: event && !event.allDay && event.startTime ? formatTime(event.startTime) : null,
     venue: event?.location?.trim() || null,
-    taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp,
-    seller: { name: m.seller_name, address, taxNumber: m.tax_number ? formatGstNumber(m.tax_number) : null },
-    contact, body: firstBody(m), dueOn: m.due_on ?? m.event_starts_on, howToPay: m.how_to_pay,
-  }, receiptDay);
-  return layoutPdf(org, layout, W.bill.filename(m.ref));
+  };
+  const taxable = m.tax_class === 'taxable';
+  const issuedOf = (n: number) => versions.find(x => x.version === n)?.issued_on ?? orgDayKey(m.created_at);
+  const notes: TeamDocNote[] = taxable ? ((notesRes.data ?? []) as (NoteRow & { team_version: number | null; team_off_adults: number; team_off_children: number; team_left_cents: number | null })[])
+    .filter(n => (n.team_version ?? 1) === want).map(n => ({
+      number: n.number, issuedOn: n.issued_on, sellerName: n.seller_name, taxNumber: formatGstNumber(n.tax_number), teamName: m.team_name ?? '',
+      ref: m.ref, version: n.team_version ?? 1, versionIssuedOn: issuedOf(n.team_version ?? 1),
+      offLine: teamCountsLine(m.price_kind, n.team_off_adults, n.team_off_children, v.adult_cents, v.child_cents),
+      amountCents: n.amount_cents, taxCents: n.tax_cents, taxName: n.tax_name, taxRateBp: n.tax_rate_bp,
+      leftCents: n.team_left_cents ?? 0, paidCents: n.stands_paid_cents,
+    })) : [];
+  const inForce = want === current;
+  const paidOff = inForce && m.state === 'paid';
+  const plain = want === 1 && inForce && !notes.length && pays.length <= 1 && backGiven + backOwed === 0;
+  const body = firstBody(m);
+  let layout: ReceiptLayout;
+  if (plain && paidOff && lastPay) {
+    layout = buildReceipt({
+      ref: m.ref, version: 1, issuedOn: lastPay.received_on, replacesIssuedOn: null, ...payer, ...eventFacts,
+      taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp, rail: null, paidMethod: lastPay.received_method, paidOn: lastPay.received_on,
+      reversedOn: null, seller, contact, body, notes: [],
+    }, receiptDay);
+  } else if (plain && !pays.length) {
+    layout = buildTeamBill({
+      ref: m.ref, issuedOn: orgDayKey(m.created_at), ...payer, ...eventFacts,
+      taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp, seller, contact, body,
+      dueOn: m.due_on ?? m.event_starts_on, howToPay: m.how_to_pay,
+    }, receiptDay);
+  } else {
+    const prev = versions.find(x => x.version === want - 1) ?? null;
+    const next = versions.find(x => x.version === want + 1) ?? null;
+    layout = buildTeamBillVersion({
+      ref: m.ref, ...payer, ...eventFacts, taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp, seller, contact,
+      dueOn: m.due_on ?? m.event_starts_on, howToPay: m.how_to_pay,
+      priceKind: m.price_kind, adultCents: v.adult_cents, childCents: v.child_cents,
+      version: { n: v.version, issuedOn: v.issued_on, adults: v.adult_count, children: v.child_count, totalCents: v.total_cents, taxCents: v.tax_cents },
+      previous: prev && v.change !== 'first' ? {
+        n: prev.version, issuedOn: prev.issued_on, totalCents: prev.total_cents, change: v.change === 'add' ? 'add' : 'lower',
+        changeLine: v.change === 'add'
+          ? teamCountsLine(m.price_kind, v.added_adults, v.added_children, v.adult_cents, v.child_cents)
+          : teamCountsLine(m.price_kind, v.off_adults, v.off_children, v.adult_cents, v.child_cents),
+      } : null,
+      next: next ? { n: next.version, issuedOn: next.issued_on } : null,
+      pays: pays.map(p => ({ on: p.received_on, method: p.received_method, amountCents: p.amount_cents })),
+      notes, backGivenCents: backGiven, backOwedCents: backOwed, paidOff,
+    }, receiptDay);
+  }
+  return { layout, version: want, notes };
+}
+
+/** A team bill's credit note, whole, as lines (the answer email carries it under the answer; /accounting M1). Null when it isn't
+ *  this club's, or the bill isn't taxable (no note was issued). */
+export async function teamNoteForEmail(orgId: string, paymentId: string, number: string): Promise<string[] | null> {
+  const m = await paymentOf(orgId, paymentId);
+  if (!m?.team_name) return null;
+  const { data, error } = await supabaseAdmin.from('club_event_credit_notes').select('team_version')
+    .eq('org_id', orgId).eq('payment_id', paymentId).eq('number', number).is('refund_id', null).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const doc = await readTeamBillDoc(orgId, m, (data as { team_version: number | null }).team_version ?? 1);
+  const note = doc?.notes.find(n => n.number === number);
+  return note ? teamNoteLines(note, receiptDay) : null;
 }
 
 export type ResendResult = { ok: true } | { ok: false; status: number; error: string };

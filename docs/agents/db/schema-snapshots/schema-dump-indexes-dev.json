@@ -816,6 +816,11 @@
   },
   {
     "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_request_idx",
+    "indexdef": "CREATE INDEX club_event_signup_people_request_idx ON public.club_event_signup_people USING btree (request_id) WHERE (request_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_signup_people",
     "indexname": "club_event_signup_people_withdraw_idx",
     "indexdef": "CREATE INDEX club_event_signup_people_withdraw_idx ON public.club_event_signup_people USING btree (withdraw_request_id) WHERE (withdraw_request_id IS NOT NULL)"
   },
@@ -850,6 +855,46 @@
     "indexdef": "CREATE INDEX club_event_signups_submission_idx ON public.club_event_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
   },
   {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_carried_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_carried_idx ON public.club_event_team_bill_pays USING btree (carried_by_program_year_id) WHERE (carried_by_program_year_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_mark_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_mark_idx ON public.club_event_team_bill_pays USING btree (received_mark_id) WHERE (received_mark_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_org_id_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_org_id_idx ON public.club_event_team_bill_pays USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_payment_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_payment_idx ON public.club_event_team_bill_pays USING btree (payment_id, created_at)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_bill_pays_pkey ON public.club_event_team_bill_pays USING btree (id)"
+  },
+  {
+    "tablename": "club_event_team_bill_versions",
+    "indexname": "club_event_team_bill_versions_org_id_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_versions_org_id_idx ON public.club_event_team_bill_versions USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_team_bill_versions",
+    "indexname": "club_event_team_bill_versions_payment_id_version_key",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_bill_versions_payment_id_version_key ON public.club_event_team_bill_versions USING btree (payment_id, version)"
+  },
+  {
+    "tablename": "club_event_team_bill_versions",
+    "indexname": "club_event_team_bill_versions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_bill_versions_pkey ON public.club_event_team_bill_versions USING btree (id)"
+  },
+  {
     "tablename": "club_event_team_notices",
     "indexname": "club_event_team_notices_org_idx",
     "indexdef": "CREATE INDEX club_event_team_notices_org_idx ON public.club_event_team_notices USING btree (org_id)"
@@ -858,6 +903,21 @@
     "tablename": "club_event_team_notices",
     "indexname": "club_event_team_notices_pkey",
     "indexdef": "CREATE UNIQUE INDEX club_event_team_notices_pkey ON public.club_event_team_notices USING btree (event_id, rep_team_id)"
+  },
+  {
+    "tablename": "club_event_team_requests",
+    "indexname": "club_event_team_requests_one_open",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_requests_one_open ON public.club_event_team_requests USING btree (signup_id) WHERE (state = 'open'::text)"
+  },
+  {
+    "tablename": "club_event_team_requests",
+    "indexname": "club_event_team_requests_org_idx",
+    "indexdef": "CREATE INDEX club_event_team_requests_org_idx ON public.club_event_team_requests USING btree (org_id, event_id)"
+  },
+  {
+    "tablename": "club_event_team_requests",
+    "indexname": "club_event_team_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_requests_pkey ON public.club_event_team_requests USING btree (id)"
   },
   {
     "tablename": "club_event_withdraw_requests",
@@ -3552,7 +3612,7 @@
   {
     "tablename": "notifications",
     "indexname": "notifications_org_needs_attention_idx",
-    "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+    "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
   },
   {
     "tablename": "notifications",
@@ -3562,7 +3622,7 @@
   {
     "tablename": "notifications",
     "indexname": "notifications_user_needs_attention_idx",
-    "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+    "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
   },
   {
     "tablename": "notifications",

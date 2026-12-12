@@ -114,7 +114,8 @@ describe('source rules', () => {
     assert.match(server, /expectPolicy:/);
     assert.match(server, /expectWhen:/);
     // A billed list does not change until part 3 (ES067): the window doesn't offer the ticks.
-    assert.match(server, /canEdit: !shut && !bill &&/);
+    // Part 3 (mig 638): a billed list opens again only through its change (adds bill, take-offs ask the club), never as a first send.
+    assert.match(server, /canEdit: !shut && \(changing \|\| \(!bill && /);
     const win = code('components/coaches/TeamListWindow.tsx');
     assert.match(win, /when: v\.sendBill\.whenStamp/);
     assert.match(code('app/api/coaches/[orgSlug]/teams/[teamId]/club-event-lists/[eventId]/route.ts'), /expect: body\?\.expect/);
@@ -125,8 +126,8 @@ describe('source rules', () => {
     assert.doesNotMatch(server, /fixedRefundLine\(/);
     assert.equal((server.match(/BW\.send\.fixedLine\(p\.clubName\)/g) ?? []).length, 2);
   });
-  it('the send question never promises part 3', () => {
-    assert.doesNotMatch(TEAM_BILL_WORDS.send.stays('Riverdale'), /until sign-ups close|add people|change it/i);
+  it('the send question says what part 3 built, and no more: adds until sign-ups close, take-offs ask the club', () => {
+    assert.equal(TEAM_BILL_WORDS.send.stays('Riverdale'), 'You can add people until sign-ups close. Taking people off asks Riverdale.');
   });
   it('the refund list names the team when the record is a team’s', () => {
     assert.match(code('lib/club-event-refund-server.ts'), /team_name \?\? .*contact_name/);

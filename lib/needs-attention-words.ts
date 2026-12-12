@@ -140,6 +140,10 @@ export const SETTLED_WORDS = {
   // A family's ask to withdraw from a paid club event (event_withdraw_request, Board Ready 4B, mig 589)
   eventWithdrawAnswered: 'The request was answered.',
   eventWithdrawClosed: 'The sign-up was refunded and taken off the list.',
+  // A billed team’s ask to take people off its list (event_team_take_off_request, Part 5 part 3, mig 638)
+  teamTakeOffAnswered: 'The request was answered.',
+  teamTakeOffTakenBack: 'The team took the request back.',
+  teamTakeOffClosed: 'Nobody is left on the request.',
   // A club event refund that didn't reach the family (event_refund_failed, Online payments Stage 1 D3; DRAFT for /marketing)
   eventRefundSettled: 'The family was refunded.',
   eventRefundGone: 'There’s nothing left to refund.',

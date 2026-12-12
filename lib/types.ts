@@ -3618,6 +3618,7 @@ export type NotificationEventType =
   | 'club_bill_arrived'          // the club billed the team for the time it got (on Money › Club)
   // Board Ready Stage 5 Part 5 Session 2 — to a team's head coaches. TS-union only (no DB CHECK on event_type).
   | 'club_event_team_list'       // the club offered a club event to the team: send its list from the schedule (and Remind the coach)
+  | 'club_event_team_answer'     // the club answered the team’s take-off request (yes or no), or took a name off its billed list
   // Club Tier Stage 5b (Families, Ask 4) — to a team's head coach. TS-union only (no DB CHECK on event_type).
   | 'club_guardians_asked'       // the club asked for the guardians of players with no family on file (on the Roster)
   // Club Tier Stage 5c (Families, Ask 26; mig 338) — a payment the club received for a rep child, handed to the head coach.
@@ -3638,6 +3639,7 @@ export type NotificationEventType =
   | 'event_late_refund'          // a paid club event's card or bank payment arrived after its spots were gone: refunded in full by us
   | 'event_refund'               // Session 4A: a club event refund that didn't reach, isn't finished, was made in Stripe, or a payment taken back
   | 'event_withdraw_request'     // Session 4B (mig 589): a family asked to withdraw from a paid club event; Needs attention until answered
+  | 'event_team_take_off_request' // Part 5 part 3 (mig 638): a billed team’s head coach asked the club to take people off its list; Needs attention until answered
   // Club Tier Stage 12d-2 (mig 401) — to the owners, from the daily job. Both Needs attention; both clear themselves.
   | 'payments_terms_changed'     // FieldLogicHQ's payments terms changed: read and agree (payments stay on)
   | 'payments_ending'            // online payments stop through an ending the owner didn't choose (a comp, a failed payment)

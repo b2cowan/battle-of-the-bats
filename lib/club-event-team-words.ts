@@ -109,7 +109,6 @@ export const TEAM_SIGNUP_WORDS = {
     /** After sending, the list changes at once; only a head coach changes it (ruling 37). (not drawn) */
     sentChanges: 'Sent. Changes go to the club as you tick, until sign-ups close.',
     sentReadOnly: (name: string | null, day: string) => `${name ? `${name} sent` : 'Sent'} this list on ${day}. A head coach changes it.`,
-    more: 'More', // the ⋯ menu's name for a screen reader (not drawn)
     notComing: 'We’re not coming as a team',
     notComingAsk: 'Tell the club your team isn’t coming?', // (not drawn)
     notComingBody: (club: string) => `${club} sees “Not coming as a team”. The ticks on this list are cleared. You can build a list again until sign-ups close.`, // (not drawn)
@@ -124,7 +123,7 @@ export const TEAM_SIGNUP_WORDS = {
     done: 'Done', // (not drawn) the window's foot once nothing waits on Send
     saving: 'Saving…', // (not drawn)
     /** When Send can't go (drawing tab 3's four cases). */
-    nothingTicked: 'Tick who’s coming, or choose We’re not coming as a team in ⋯.',
+    nothingTicked: 'Tick who’s coming, or choose We’re not coming as a team.',
     overSpots: (left: number, over: number, club: string) => `Only ${count(left)} ${left === 1 ? 'spot is' : 'spots are'} left. Take ${count(over)} ${over === 1 ? 'person' : 'people'} off to send, or ask ${club} for more.`,
     noContact: (club: string) => `${club} hasn’t given a contact for food needs yet, so the list can’t go. Ask them to add a contact email to their public site.`,
     closed: (day: string | null, club: string) => `Sign-ups closed${day ? ` on ${day}` : ''}. Ask ${club} to add anyone.`,

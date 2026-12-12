@@ -3221,6 +3221,13 @@ export function buildEventReceiptDoc(jsPDFClass: any, autoTable: any, opts: Even
     doc.setTextColor(150, 30, 30);
     y = paragraph(L.reversed, MARGIN, y, contentWidth, 4.8) + 2;
   }
+  // ── A team bill's version 2 or later: what it replaces and what changed (Board Ready Stage 5 Part 5 part 3) ──
+  if (L.lead) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(20, 20, 35);
+    y = paragraph(L.lead, MARGIN, y, contentWidth, 4.6) + 2;
+  }
 
   // ── The key list: paid by, the event, how and when it was paid ─────────────
   doc.setDrawColor(210, 210, 220);

@@ -14,6 +14,9 @@ export type RefundListRow = {
   taxable: boolean; part: boolean;
   /** Online payments Stage 1 Session B (O0-1, H1): pending, never asked of Stripe, and the payer's bank is disputing the payment. */
   waitsForDispute: boolean;
+  /** Board Ready 5 Part 5 part 3 (mig 638): a team's money given back after people came off its billed list — how many came off
+   *  (0 when the list of who is unknown: a take-off said yes to while the money was on its way). Null: a family's refund. */
+  teamOff: number | null;
 };
 
 /** What a paid sign-up's money is, for the club's doors (the sign-up window, the cancel window). */

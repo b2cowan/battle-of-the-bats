@@ -98,7 +98,8 @@ describe('guards: the session\'s calls', () => {
     assert.match(code('lib/club-event-team-list-server.ts'), /from\('club_event_team_notices'\)/);
   });
   it('call 2: after sending only a head coach changes the list; any staff saves a draft', () => {
-    assert.match(code('lib/club-event-team-list-server.ts'), /if \(\(p\.act !== 'save' \|\| sent \|\| view\.answer === 'not_coming'\) && !p\.capabilities\.isHeadCoach\)/);
+    // Part 3 (mig 638): a billed list's change saves as a draft for any staff too; only a head coach sends it.
+    assert.match(code('lib/club-event-team-list-server.ts'), /if \(\(p\.act !== 'save' \|\| \(sent && !view\.change\) \|\| view\.answer === 'not_coming'\) && !p\.capabilities\.isHeadCoach\)/);
   });
   it('call 3: a team list asks only pick-one per-person questions, never health', () => {
     assert.match(code('lib/club-event-team-list-server.ts'), /export const teamListQuestions = [\s\S]*?asked === 'per_subject'[\s\S]*?one_choice[\s\S]*?!q\.health/);
@@ -107,7 +108,10 @@ describe('guards: the session\'s calls', () => {
   });
   it('call 5: a name the club took off stays off; the team cannot tick it back', () => {
     assert.match(code('lib/club-event-team-list-server.ts'), /if \(read\.stored\.get\(key\)\?\.taken_off_at\) continue;/);
-    assert.match(code('components/coaches/TeamListWindow.tsx'), /disabled=\{!editable \|\| p\.takenOff\}/);
+    // Part 3: a name asked off is locked for staff who cannot send (asked rows wait for the club), as a taken-off name is for all.
+    const win = code('components/coaches/TeamListWindow.tsx');
+    assert.match(win, /const locked = !editable \|\| p\.takenOff \|\|/);
+    assert.match(win, /disabled=\{locked\}/);
   });
   it('family contacts reach only staff who see them on the roster (/legal S13)', () => {
     assert.match(code('lib/club-event-team-list-server.ts'), /rosterPii/);

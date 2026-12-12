@@ -44,7 +44,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   try {
     const bill = await readTeamBill(resolved.ctx.org.id, paymentId);
     if (!bill || bill.teamId !== teamId) return gone();
-    const file = await teamBillPdf(resolved.ctx.org, bill.id);
+    const file = await teamBillPdf(resolved.ctx.org, bill.id, new URL(req.url).searchParams.get('version'));
     return file ? invoicePdfResponse(file) : gone();
   } catch (err) {
     return captureAndJson(err, { error: BW.club.failed, code: 'failed' }, 500);
@@ -73,7 +73,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     const me = (await resolveCoachUserIdentities(w.ctx.org.id, [w.ctx.user.id])).get(w.ctx.user.id);
     const moved = await coachSendTeamBill({
       ...w.who, userId: w.ctx.user.id, userName: me?.displayName ?? null,
-      on: body.sentOn, method: body.method, reference: body.reference,
+      on: body.sentOn, method: body.method, reference: body.reference, expectCents: body.expectCents,
     });
     return moved.ok ? NextResponse.json({ ok: true }) : moveRefused(moved);
   } catch (err) {
@@ -81,12 +81,13 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   }
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/event-bills/[paymentId]' });
 
-export const DELETE = withObservability(async (_req: Request, { params }: Params) => {
+export const DELETE = withObservability(async (req: Request, { params }: Params) => {
   const { orgSlug, teamId, paymentId } = await params;
   const w = await writer(orgSlug, teamId, paymentId);
   if ('error' in w) return w.error!;
   try {
-    const moved = await coachTakeBackTeamBill(w.who);
+    // Which amount (part 3: a bill may be sent in two); none = the latest still waiting.
+    const moved = await coachTakeBackTeamBill({ ...w.who, payId: new URL(req.url).searchParams.get('pay') });
     return moved.ok ? NextResponse.json({ ok: true }) : moveRefused(moved);
   } catch (err) {
     return captureAndJson(err, { error: BW.club.failed, code: 'failed' }, 500);

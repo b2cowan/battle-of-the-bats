@@ -105,6 +105,25 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
   const asks = await fetchAllIn<{ refund_id: string; off_adults: number | null; off_children: number | null }>(teamRefunds, (chunk, a, b) =>
     supabaseAdmin.from('club_event_team_requests').select('refund_id, off_adults, off_children').in('refund_id', chunk).order('id').range(a, b));
   const offOf = new Map(asks.map(q => [q.refund_id, (q.off_adults ?? 0) + (q.off_children ?? 0)]));
+  // The club's own Remove a name answers no request: its count is on the credit note (taxable) or the lower version (exempt) the
+  // same lowering wrote, in the same transaction as the refund, so with the same created_at.
+  const byClub = data.filter(r => (r.reason as string) === 'team_take_off' && !offOf.has(r.id));
+  if (byClub.length) {
+    const bills = [...new Set(byClub.map(r => r.payment_id))];
+    type Lowered = { payment_id: string; created_at: string; off_adults?: number; off_children?: number; team_off_adults?: number; team_off_children?: number };
+    const [notes, versions] = await Promise.all([
+      fetchAllIn<Lowered>(bills, (chunk, a, b) => supabaseAdmin.from('club_event_credit_notes')
+        .select('payment_id, created_at, team_off_adults, team_off_children').in('payment_id', chunk).is('refund_id', null).order('id').range(a, b)),
+      fetchAllIn<Lowered>(bills, (chunk, a, b) => supabaseAdmin.from('club_event_team_bill_versions')
+        .select('payment_id, created_at, off_adults, off_children').in('payment_id', chunk).eq('change', 'lower').order('id').range(a, b)),
+    ]);
+    const byMoment = new Map([...notes, ...versions].map(l => [`${l.payment_id}|${new Date(l.created_at).getTime()}`,
+      (l.team_off_adults ?? l.off_adults ?? 0) + (l.team_off_children ?? l.off_children ?? 0)]));
+    for (const r of byClub) {
+      const n = byMoment.get(`${r.payment_id}|${new Date(r.created_at).getTime()}`);
+      if (n != null) offOf.set(r.id, n);
+    }
+  }
   // Stage 1 Session B (O0-1): a refund never asked of Stripe while the payer's bank disputes the payment waits for the dispute. A
   // screen: a failed read says no dispute (the row reads "on its way", as before) rather than hiding the card.
   const unasked = data.filter(r => r.status === 'pending' && !r.stripe_refund_id && r.online_payment_id).map(r => r.online_payment_id!);
@@ -657,6 +676,8 @@ async function tellRecorded(refundId: string, on: string, method: 'etransfer' | 
   // Returns false only when a credit note was owed to the family and could not be sent (the caller tells the club); true when it
   // went, was already sent, or no email is owed (no tax on the sign-up).
   if (!r || !m || !org || m.tax_class !== 'taxable') return true;
+  // Part 3 (mig 638): a team's give-back carries no note of its own; the credit note went with the club's yes (tellTeamAnswer).
+  if ((r.reason as string) === 'team_take_off') return true;
   if (!m.contact_email) return false;
   const n = await liveNote(r.id);
   if (!n || n.emailed_at) return true;

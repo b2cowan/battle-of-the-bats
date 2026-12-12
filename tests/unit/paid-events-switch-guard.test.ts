@@ -136,7 +136,7 @@ describe('every paid door asks the one question (source holds)', () => {
   it('part 5 session 3 part 2b: the coach\'s bill door answers only while open, and the club\'s Coming due cards count team bills only while open', () => {
     assert.equal((code('app/api/coaches/[orgSlug]/teams/[teamId]/event-bills/[paymentId]/route.ts').match(/if \(!paidEventsOpen\(\)\) return/g) ?? []).length, 2);
     assert.match(code('app/api/coaches/[orgSlug]/teams/[teamId]/allocations/route.ts'), /if \(eventBillId && \(!paidEventsOpen\(\) \|\| !isUuid\(eventBillId\)\)\) return/);
-    assert.match(code('lib/club-event-team-bill-server.ts'), /if \(!paidEventsOpen\(\) \|\| !isUuid\(teamId\)\) return \{ rows: \[\], marks: new Map\(\) \};/);
+    assert.match(code('lib/club-event-team-bill-server.ts'), /if \(!paidEventsOpen\(\) \|\| !isUuid\(teamId\)\) return \{ rows: \[\], beside: await readBeside\(\[\]\), bills: new Map\(\) \};/);
     assert.match(code('lib/club-money-reads.ts'), /paidEventsOpen\(\) \? readTeamBills\(orgId, \{ owed: true \}\) : Promise\.resolve\(\[\]\)/);
     assert.match(code('lib/club-fiscal-reads.ts'), /paidEventsOpen\(\) \? readTeamBills\(orgId, \{ owed: true \}\) : Promise\.resolve\(\[\]\)/);
   });

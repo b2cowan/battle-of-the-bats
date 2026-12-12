@@ -7,7 +7,7 @@ import { teamIdsInScope } from '@/lib/club-team-route';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readTeamBill, teamBillDaysLate, type TeamBill } from '@/lib/club-event-team-bill-server';
 import { tournamentToday } from '@/lib/timezone';
-import { markPaymentReceived, undoPaymentReceived } from '@/lib/club-event-money-server';
+import { markTeamBillReceived, undoPaymentReceived } from '@/lib/club-event-money-server';
 import { teamBillPdf } from '@/lib/club-event-receipt-server';
 import { invoicePdfResponse } from '@/lib/club-sponsor-invoice-pdf';
 import { actorOf } from '@/lib/club-sponsorship-deal-actions';
@@ -57,7 +57,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const bill = await readTeamBill(gate.ctx.org.id, paymentId);
     if (!bill || !(await gate.inScope(bill))) return gone();
     if (new URL(req.url).searchParams.get('doc') === '1') {
-      const file = await teamBillPdf(gate.ctx.org, bill.id);
+      const file = await teamBillPdf(gate.ctx.org, bill.id, new URL(req.url).searchParams.get('version'));
       return file ? invoicePdfResponse(file) : gone();
     }
     // Late days by Coming due's own rule, so the bill window and its Coming due row never disagree.
@@ -72,7 +72,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const gate = await access(req, true);
   if ('failure' in gate) return gate.failure;
   const { paymentId } = await params;
-  const body = await req.json().catch(() => null) as { act?: unknown; on?: unknown; method?: unknown; reference?: unknown } | null;
+  const body = await req.json().catch(() => null) as { act?: unknown; on?: unknown; method?: unknown; reference?: unknown; expectCents?: unknown } | null;
   if (body?.act !== 'received' && body?.act !== 'undo_received') return NextResponse.json({ error: BW.club.failed, code: 'bad_request' }, { status: 400 });
   try {
     const bill = await readTeamBill(gate.ctx.org.id, paymentId);
@@ -81,7 +81,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
     const who = await actorOf(gate.ctx);
     const actor = { id: who.userId, name: who.name };
     const acted = body.act === 'received'
-      ? await markPaymentReceived(gate.ctx.org.id, bill.id, body, actor)
+      ? await markTeamBillReceived(gate.ctx.org.id, bill.id, body, actor)
       : await undoPaymentReceived(gate.ctx.org.id, bill.id, actor);
     return acted.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: acted.error }, { status: acted.status });
   } catch (err) {

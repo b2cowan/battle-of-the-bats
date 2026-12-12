@@ -352,11 +352,11 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
         <TeamListWindow slug={slug} event={e} team={openTeam} questions={teams.questions} onClose={() => setOpenTeam(null)}
           onBill={openTeam.bill ? () => { setTeamBill(openTeam.bill!.id); setOpenTeam(null); } : undefined}
           onAnswer={openTeam.request ? () => { setAnswering(openTeam); setOpenTeam(null); } : undefined}
-          onDone={text => { setOpenTeam(null); onSaid(text); onChanged(); }} />
+          onDone={text => { setOpenTeam(null); onSaid(text); onChanged(); }} onStale={onChanged} />
       )}
       {answering && (
         <TeamAnswerWindow slug={slug} eventId={e.id} team={answering} onClose={() => setAnswering(null)}
-          onDone={text => { setAnswering(null); onSaid(text); onChanged(); }} />
+          onDone={text => { setAnswering(null); onSaid(text); onChanged(); }} onStale={onChanged} />
       )}
       {teamBill && currentOrg && (
         <TeamBillFlow slug={slug} clubName={currentOrg.name} paymentId={teamBill} start="receive"

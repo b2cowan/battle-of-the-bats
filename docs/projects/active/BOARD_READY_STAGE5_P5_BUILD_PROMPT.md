@@ -399,6 +399,9 @@ list sent; 13U AAA left unsent; walk 659's event untouched). Part 3's walk can s
 
 ### Session 3 part 3 — change a billed list (drawn and RULED 2026-12-12; this prompt rewritten from the rulings the same day)
 
+> **BUILT on dev 2026-12-12** (mig 638; walk §668). Part 4 is written below: *"Read and follow
+> `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3 part 4."*
+
 **What it is (ruling 66, Session 3's row):** Change our list on a list that has a bill. Adds raise the bill as **version 2**
 (a full tax invoice on its own that says it replaces version 1); take-offs **ask the club**; a **credit note** when the event is
 taxable (none on an Exempt event); the team's book gets the matching give-back line. Not move or cancel (part 4).
@@ -519,6 +522,51 @@ drawn)" word in `lib/club-event-team-bill-words.ts` (2b added the coach's sectio
 request and notice words), `/simplify` then `/review` (high-risk), `check:register`, `check:layout --changed`, a checkable Artifact
 walk (20 to 50 boxes, exact logins, `UATPassword2026!`), the plan's notes, the prompts index row and the board line in the same
 commit, and part 4's prompt.
+
+### Session 3 part 4 — move and cancel for teams (written 2026-12-12 from what part 3 shipped)
+
+**Part 3 BUILT on dev 2026-12-12** (mig 638 on dev; walk §668; the plan's "Part 3 BUILT" note holds what it did, the review's
+fixes and the owner calls). **Start with the walk's calls:** if §668 is not yet walked or its calls are open, say so and ask the
+owner before building (a call can change what part 4 stands on, call 4 most of all).
+
+**What it is (ruling 66, Session 3's row):** move and cancel when teams are on the event. A Move tells a billed team (today
+`club_event_move` counts it and emails no one, part 1's note); a cancel ends a team's list and its bill (today `cancelPaidEvent`
+refuses while a team bill stands, ES068); after a move a team's take-off request has no Say no (as a family's withdraw after a
+move, Part 4 Session 1 ruling 2: the club still presses, in the same window, with no Say no).
+
+**Start conditions (check, don't assume):**
+1. `git log` shows part 3's commit and mig 638 on dev (`select count(*) from pg_proc where proname =
+   'club_event_team_request_answer'` → 1). Production still owes 628, 629, 633 and 638 with the code and the widened Privacy and
+   Data Terms §11 sentence (`docs/agents/legal/BOARD_READY_STAGE5_P5_S3_3_REVIEW.md`); part 4 ships with them or after.
+2. **A drawing.** The Dec 9 drawing (`BOARD_READY_STAGE5_P5_DRAWINGS.html`) and rulings 50 to 66 name move and cancel for teams
+   but do not draw them against a bill in each state (unpaid, part sent, sent waiting, received, given back, with an open
+   request). As part 3 did, draw first through `/design`: the move question and the team's notice, the cancel question with a
+   team bill (what ends, what is refunded, the credit note or lower version), the team's side after each, and the asks. The
+   owner rules before any code.
+3. Read part 3's reviews (accounting and legal `…_S3_3_REVIEW.md`), Part 4's move, cancel and refund code
+   (`club_event_move`, `club_event_paid_cancel`, `club_event_refund_ends_signup`, `club_event_signup_off_refunded`), and part 3's
+   `club_event_team_bill_lower` / `_excess` / `club_event_team_refund_marked` before touching money.
+4. Take the next free migration number only when the build starts.
+5. Fixture: a new one made through the product (bills unpaid, sent, confirmed, and one with an open request).
+
+**Carried into part 4 (decide or build):**
+- From part 1: `club_event_refund_ends_signup` and `club_event_signup_off_refunded` would end a team sign-up on a whole refund (a
+  state the database forbids for a team list); an event with a held team bill cannot be deleted (ES021, by design).
+- From 2a: a bill a cancel ended would still offer Confirm; carry its state. From 2b: a paid bill that moves to ended clears its
+  carrying season, so a team's refund must keep the season of the line it comes off (part 3's per-line season; §668 call 4).
+- From part 3's `/review` (not fixed there): the request notice reaches every events money person, a level-limited one
+  included; two head coaches editing one draft at once overwrite each other's ticks silently; a take-back on a line already
+  received answers "Not sent"; the money functions accept a missing expected figure (a hand-built call only); version 1's issue
+  day is Toronto's, not the club's zone; the known limit (a bill with both an unsent part and a sent part waiting shows only the
+  unsent part in Coming due and the club's cards); a level-limited member answers only their teams' requests but confirms any
+  team's bill and marks any team's refund given (2a accepted the confirm; §668's last call asks whether that holds).
+- The 2b carry-overs (the fiscal year's still-open list and close snapshot, a budget-word merge, the ledger hint) stay out
+  unless part 4 touches them.
+
+**Closing part 4:** `/accounting` and `/legal` before hand-off (money and notices), `/marketing` over the new words, `/simplify`
+then `/review` (high-risk), `check:register`, `check:layout --changed`, a probe, a checkable Artifact walk (20 to 50 boxes, exact
+logins, `UATPassword2026!`), the plan's notes, the prompts index row and the board line in the same commit, then Closing
+Session 3 below.
 
 ### Closing Session 3
 

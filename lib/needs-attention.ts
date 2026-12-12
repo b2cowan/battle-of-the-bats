@@ -421,6 +421,27 @@ const eventWithdrawRequest: Resolver = async rows => {
   return out;
 };
 
+/** A billed team's head coach asked the club to take people off its list (Board Ready 5 Part 5 part 3, mig 638): waits while the
+ *  request is open; the club's yes or no answers it; the coach taking it back, or nobody left on it, closes it. */
+const teamTakeOffRequest: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'requestId')));
+  if (!ids.length) return out;
+  const reqs = await rowsIn<{ id: string; state: string; answered_at: string | null }>('club_event_team_requests', 'id, state, answered_at', 'id', ids);
+  const byId = new Map(reqs.map(q => [q.id, q]));
+  for (const r of rows) {
+    const id = meta(r, 'requestId');
+    if (!id) continue;
+    const q = byId.get(id);
+    if (!q) { out.set(r.id, said(W.teamTakeOffClosed)); continue; } // the request is gone: nothing left to answer
+    if (q.state === 'open') { out.set(r.id, 'waiting'); continue; }
+    if (q.state === 'taken_back') out.set(r.id, said(W.teamTakeOffTakenBack));
+    else if (q.state === 'closed') out.set(r.id, said(W.teamTakeOffClosed));
+    else out.set(r.id, said(W.teamTakeOffAnswered, { at: q.answered_at }));
+  }
+  return out;
+};
+
 /** A club event refund didn't reach the family (Online payments Stage 1, D3; the shared `card_refund_failed` kind, read by
  *  `cardRefundFailed` for a copy carrying `clubEventRefundId`): the club's own refund now on its
  *  Refund by hand list, or FieldLogicHQ's refund of a late payment that Stripe refused. Waits while it stays there (`by_hand`,
@@ -1000,6 +1021,7 @@ export const NEEDS_ATTENTION_END: Record<NeedsAttentionKind, Resolver> = {
   card_refund_failed: cardRefundFailed,
   house_league_withdraw_request: withdrawRequest,
   event_withdraw_request: eventWithdrawRequest,
+  event_team_take_off_request: teamTakeOffRequest,
   card_refund_whose: cardRefundWhose,
   card_refund_still_enrolled: cardRefundStillEnrolled,
   card_refund_unmatched: cardRefundUnmatched,

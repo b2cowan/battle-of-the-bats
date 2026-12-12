@@ -78,6 +78,8 @@ export type ReceiptLayout = {
   /** The tax rows under the total; none on an exempt or unregistered sign-up. */
   taxRows: { label: string; amount: string }[];
   reversed: string | null;
+  /** A team bill's version 2 or later: what it replaces and what changed (part 3). Absent elsewhere. */
+  lead?: string | null;
   notesHeading: string | null;
   notes: string[][];
   foot: string[];
@@ -100,7 +102,36 @@ export const RECEIPT_WORDS = {
     title: 'Bill for event tickets',
     total: 'Total due',
     notReceipt: 'This is a bill for event tickets. It becomes the receipt once the club confirms it is paid.',
-    filename: (ref: string) => `bill-${ref}.pdf`,
+    filename: (ref: string, version = 1) => `bill-${ref}${version > 1 ? `-v${version}` : ''}.pdf`,
+    /** Part 3 (drawing tab 6; /accounting M2: a version 2 is a whole tax invoice that replaces the one before). */
+    replaces: (previous: number, day: string, amount: string) => `Replaces version ${previous} of this bill, issued ${day} (${amount}).`,
+    added: (day: string, what: string) => ` Added on ${day}: ${what}.`,
+    takenOff: (day: string, what: string) => ` Taken off on ${day}: ${what}.`,
+    /** An earlier version, opened from the version list. (not drawn) */
+    replacedBy: (next: number, day: string) => `Replaced by version ${next} of this bill, issued ${day}. It no longer counts.`,
+    versionTotal: (n: number) => `Version ${n} total`,
+    includes: (tax: number, name: string, pct: string) => `Includes ${money(tax)} ${name} (${pct}%)`,
+    creditRow: (number: string, day: string) => `Credit note ${number}, ${day}`,
+    paidRow: (method: ReceiptInput['paidMethod'], day: string) => `Paid ${methodPhrase(method)} on ${day}`,
+    refundedRow: (team: string) => `Refunded to ${team}`,
+    refundOwedRow: (team: string) => `Refund owed to ${team}`,
+    leftToPay: (day: string) => `Left to pay, by ${day}`,
+    /** The receipt's Paid line when the bill was paid in more than one amount (not drawn). */
+    paidParts: (parts: { method: ReceiptInput['paidMethod']; day: string; amount: number }[], refunded: number) =>
+      parts.map(p => `${methodPhrase(p.method).replace(/^b/, 'B').replace(/^a/, 'A')}, ${p.day}: ${money(p.amount)}.`).join(' ')
+      + (refunded > 0 ? ` Refunded: ${money(refunded)}.` : ''),
+    notesHeading: 'Credit notes on this bill',
+    /** One credit note on a team's bill, whole (drawing tab 6; /accounting M1: only on a taxable bill). */
+    note: {
+      heading: (number: string, day: string) => `Credit note ${number}, issued ${day}`,
+      from: (club: string, taxNumber: string) => `From ${club}, GST/HST number ${taxNumber}.`,
+      to: (team: string) => `To ${team}.`,
+      off: (what: string) => `Taken off: ${what}.`,
+      credited: (amount: number, tax: number, name: string, pct: string) =>
+        `Amount credited ${money(amount)}, which includes ${money(tax)} ${name} (${pct}%).`,
+      appliesTo: (ref: string, version: number, day: string) => `Applies to: reference ${ref}, version ${version} of ${day}.`,
+      after: (left: number, paid: number) => `After it: ${money(left)} to pay, ${money(paid)} paid.`,
+    },
   },
   head: ['Tickets', 'Price', 'Amount'] as [string, string, string],
   /** The Paid line. Version 1: "By card, Mon, Apr 12, 2027. Paid in full." A reissue that took money back: "Paid by card, Mon, Apr 12, 2027: $130.88. Refunded Wed, Apr 21, 2027: $15.00." */
@@ -278,5 +309,135 @@ export function receiptTextBlocks(l: ReceiptLayout, version: number): string[][]
     E.line(l.total.label, l.total.amount),
     ...l.taxRows.map(t => E.line(t.label, t.amount)),
   ];
-  return [head, seller, keys, figures, ...(l.reversed ? [[l.reversed]] : []), l.foot];
+  return [head, ...(l.lead ? [[l.lead]] : []), seller, keys, figures, ...(l.reversed ? [[l.reversed]] : []), l.foot];
+}
+
+// ══ A TEAM'S BILL THAT CHANGED (part 3, mig 638; drawing BOARD_READY_STAGE5_P5_S3P3_DRAWINGS.html tab 6) ══════════════════
+
+/** What a team's taken-off or added people read on its documents: "2 adults × $40.00, 1 child × $15.00" (counts, never names). */
+export function teamCountsLine(priceKind: 'one' | 'adult_child', adults: number, children: number, adultCents: number, childCents: number): string {
+  const C = RECEIPT_WORDS.counts;
+  if (priceKind === 'one') return `${C.people(adults + children)} × ${money(adultCents)}`;
+  return [
+    ...(adults > 0 ? [`${C.adults(adults)} × ${money(adultCents)}`] : []),
+    ...(children > 0 ? [`${C.children(children)} × ${money(childCents)}`] : []),
+  ].join(', ');
+}
+
+/** A credit note on a team's bill, as it prints (under the bill, and whole in the answer email). */
+export type TeamDocNote = {
+  number: string; issuedOn: string; sellerName: string; taxNumber: string; teamName: string; ref: string;
+  version: number; versionIssuedOn: string; offLine: string;
+  amountCents: number; taxCents: number; taxName: string; taxRateBp: number; leftCents: number; paidCents: number;
+};
+
+export function teamNoteLines(n: TeamDocNote, day: (iso: string) => string): string[] {
+  const N = RECEIPT_WORDS.bill.note;
+  return [
+    N.heading(n.number, day(n.issuedOn)),
+    N.from(n.sellerName, n.taxNumber),
+    N.to(n.teamName),
+    N.off(n.offLine),
+    N.credited(n.amountCents, n.taxCents, n.taxName, ratePct(n.taxRateBp)),
+    N.appliesTo(n.ref, n.version, day(n.versionIssuedOn)),
+    N.after(n.leftCents, n.paidCents),
+  ];
+}
+
+export type TeamDocInput = Omit<ReceiptInput, 'version' | 'issuedOn' | 'replacesIssuedOn' | 'rail' | 'paidMethod' | 'paidOn' | 'reversedOn' | 'notes' | 'body'> & {
+  dueOn: string; howToPay: string | null;
+  priceKind: 'one' | 'adult_child'; adultCents: number; childCents: number;
+  /** The version this document is. */
+  version: { n: number; issuedOn: string; adults: number; children: number; totalCents: number; taxCents: number };
+  /** The version it replaced, and what changed (version 2 and later). */
+  previous: { n: number; issuedOn: string; totalCents: number; change: 'add' | 'lower'; changeLine: string } | null;
+  /** An earlier version: the one that replaced it. Null on the version in force. */
+  next: { n: number; issuedOn: string } | null;
+  /** The version in force only: confirmed amounts (gross), the credit notes on it, what was given back. */
+  pays: { on: string; method: ReceiptInput['paidMethod']; amountCents: number }[];
+  notes: TeamDocNote[];
+  backGivenCents: number; backOwedCents: number;
+  /** Nothing left to send and nothing waits: the receipt (S4). */
+  paidOff: boolean;
+};
+
+/**
+ * A team's bill, any version, as a document: the bill (left to pay), or once paid off the receipt. Version 1 with no credit note,
+ * no second amount and nothing given back reads exactly as part 2a's bill and receipt did (the caller keeps those builders for it).
+ * Counts only: no name on the list can reach it.
+ */
+export function buildTeamBillVersion(i: TeamDocInput, day: (iso: string) => string): ReceiptLayout {
+  const W = RECEIPT_WORDS; const B = W.bill;
+  const taxable = i.taxClass === 'taxable' && !!i.taxName && i.taxRateBp != null;
+  const pct = taxable ? ratePct(i.taxRateBp as number) : '';
+  const v = i.version;
+  const body: ReceiptBody = {
+    adults: v.adults, children: v.children, priceKind: i.priceKind, adultCents: i.adultCents, childCents: i.childCents,
+    feeCents: 0, feeTaxCents: 0, ticketsTaxCents: v.taxCents, chargeCents: v.totalCents, totalCents: v.totalCents, refunds: [], rows: [], notes: [],
+  };
+  const inForce = !i.next;
+  const receipt = inForce && i.paidOff;
+  const notes = inForce && taxable ? i.notes : [];
+  const pays = inForce ? i.pays : [];
+  const shell = buildReceipt({ ...i, version: v.n, issuedOn: v.issuedOn, replacesIssuedOn: null, rail: null, paidMethod: null, paidOn: i.dueOn, reversedOn: null, notes: [], body }, day);
+  const event = shell.keys.find(k => k.label === W.keys.event);
+  const lines = shell.rows.filter(r => r.kind === 'line');
+
+  const rows: ReceiptRow[] = [...lines];
+  const credited = notes.reduce((s, n) => s + n.amountCents, 0);
+  const notesTax = notes.reduce((s, n) => s + n.taxCents, 0);
+  if (notes.length || (!receipt && (pays.length || i.backGivenCents || i.backOwedCents))) {
+    rows.push({ kind: 'line', label: B.versionTotal(v.n), price: '', amount: money(v.totalCents), ...(taxable && v.taxCents > 0 ? { sub: B.includes(v.taxCents, i.taxName as string, pct) } : {}) });
+  }
+  for (const n of notes) {
+    rows.push({ kind: 'refund', label: B.creditRow(n.number, day(n.issuedOn)), price: '', amount: `${MINUS}${money(n.amountCents)}`,
+      ...(n.taxCents > 0 ? { sub: B.includes(n.taxCents, n.taxName, pct) } : {}) });
+  }
+  const gross = pays.reduce((s, p) => s + p.amountCents, 0);
+  if (!receipt) {
+    for (const p of pays) rows.push({ kind: 'refund', label: B.paidRow(p.method, day(p.on)), price: '', amount: `${MINUS}${money(p.amountCents)}` });
+    if (i.backGivenCents > 0) rows.push({ kind: 'line', label: B.refundedRow(i.payerName ?? ''), price: '', amount: money(i.backGivenCents) });
+    if (i.backOwedCents > 0) rows.push({ kind: 'line', label: B.refundOwedRow(i.payerName ?? ''), price: '', amount: money(i.backOwedCents) });
+  }
+  const owed = Math.max(v.totalCents - credited, 0);
+  const left = Math.max(owed - gross + i.backGivenCents + i.backOwedCents, 0);
+  const kept = gross - i.backGivenCents - i.backOwedCents;
+
+  const issued = v.n > 1 ? W.reissued(day(v.issuedOn)) : W.issued(day(v.issuedOn));
+  const lead = i.next ? B.replacedBy(i.next.n, day(i.next.issuedOn))
+    : i.previous ? B.replaces(i.previous.n, day(i.previous.issuedOn), money(i.previous.totalCents))
+      + (i.previous.change === 'add' ? B.added(day(v.issuedOn), i.previous.changeLine) : B.takenOff(day(v.issuedOn), i.previous.changeLine))
+    : null;
+  const keys = receipt
+    ? [
+      ...(i.payerName ? [{ label: W.keys.paidBy, value: i.payerName }] : []),
+      ...(i.payerContact ? [{ label: W.keys.contact, value: i.payerContact }] : []),
+      ...(event ? [event] : []),
+      { label: W.keys.paid, value: B.paidParts(pays.map(p => ({ method: p.method, day: day(p.on), amount: p.amountCents })), i.backGivenCents + i.backOwedCents) },
+    ]
+    : [
+      ...(i.payerName ? [{ label: W.keys.billedTo, value: i.payerName }] : []),
+      ...(i.payerContact ? [{ label: W.keys.contact, value: i.payerContact }] : []),
+      ...(event ? [event] : []),
+      { label: W.keys.payBy, value: day(i.dueOn) },
+      ...(i.howToPay?.trim() ? [{ label: W.keys.howToPay, value: i.howToPay.trim() }] : []),
+    ];
+  return {
+    ...shell,
+    title: receipt ? W.title : B.title,
+    subtitle: [...(receipt ? [W.paidInFull] : []), W.reference(i.ref), issued],
+    stamp: v.n > 1 ? W.version(v.n) : null,
+    lead,
+    keys,
+    rows,
+    total: receipt ? { label: W.total.paid, amount: money(kept) }
+      : i.next ? { label: B.total, amount: money(v.totalCents) }
+      : { label: B.leftToPay(day(i.dueOn)), amount: money(left) },
+    taxRows: receipt && taxable ? [{ label: W.tax.total(i.taxName as string), amount: money(Math.max(v.taxCents - notesTax, 0)) }]
+      : !notes.length && !rows.some(r => r.kind === 'refund') ? shell.taxRows : [],
+    reversed: null,
+    notesHeading: notes.length ? B.notesHeading : null,
+    notes: notes.map(n => teamNoteLines(n, day)),
+    foot: [W.foot.currency, receipt ? W.foot.notReceipt : B.notReceipt, W.foot.issuedBy(i.seller.name), ...(i.contact ? [questionsOnPage(i.contact)] : [])],
+  };
 }

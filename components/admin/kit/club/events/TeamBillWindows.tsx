@@ -10,6 +10,9 @@
  *                    only (ask 69), and what it writes and where, the team's book included, filed or not (ask 70).
  *   undo           — a question: every entry voided and kept, the bill owed again.
  *
+ * Part 3 (mig 638; drawing S3P3 tab 5): a bill reissued as version 2 says so ("Reference X, version 2"), Credited joins the band
+ * when a credit note lowered it, every version and note is a fact, and Confirm received covers what the team said it sent (the
+ * rest of a version 2 is confirmed when they send it) or, when nothing waits, what is left — never a part payment.
  * ⚠ Never shown for a team: a hold or "held until" day, and the names on the list (Open the event, then the team's row, shows them).
  * No notice goes to anyone in part 2 (ask 75): Coming due's Sent band tells the club, the Club tab tells the team.
  */
@@ -22,7 +25,7 @@ import { RecordFacts } from '@/components/coaches/kit/Ledger';
 import { RowAction } from '../RepKit';
 import { DayField, FormError, MethodField, TextField, moneyKit } from '../money/MoneyKit';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
-import { money, ratePct } from '@/lib/club-event-price';
+import { money, ratePct, taxBetween } from '@/lib/club-event-price';
 import { formatShortWeekdayDate, formatStoredDate, orgDayKey, parseDateOnlyParts, tournamentToday } from '@/lib/timezone';
 import { paymentMethodInSentence, type DuesPaymentMethod } from '@/lib/types';
 import { daysLateWords } from '@/lib/club-money-words';
@@ -32,6 +35,9 @@ import type { TeamBill } from '@/lib/club-event-team-bill-server';
 import css from './TeamBillWindows.module.css';
 
 const C = TEAM_BILL_WORDS.club;
+const CB = TEAM_BILL_WORDS.clubBill;
+/** What Confirm received covers now (ask 76): what the team said it sent, else what is left; 0 once nothing is asked. */
+const toConfirm = (b: TeamBill) => (b.waitingCents > 0 ? b.waitingCents : b.uncoveredCents);
 /** A team's event money never comes by card here (that is Stripe's, and a team pays the club by hand). */
 const BILL_METHODS: readonly DuesPaymentMethod[] = PAY_METHODS;
 
@@ -108,7 +114,7 @@ export function TeamBillFlow({ slug, clubName, paymentId, start = 'bill', onClos
     );
   }
   const { bill, canMove } = read;
-  if (step === 'receive' && canMove && !bill.received) {
+  if (step === 'receive' && canMove && toConfirm(bill) > 0) {
     return <TeamReceiveWindow slug={slug} bill={bill} raised={start === 'bill'}
       onClose={() => (start === 'receive' ? onClose() : setStep('bill'))} onDone={landed} onStale={() => void load()} />;
   }
@@ -124,10 +130,11 @@ function TeamBillWindow({ slug, bill: b, daysLate: late, canMove, opensEvents, s
   slug: string; bill: TeamBill; daysLate: number; canMove: boolean; opensEvents: boolean; said: string | null;
   onClose: () => void; onReceive: () => void; onUndo: () => void;
 }) {
-  const collected = b.received ? b.totalCents : 0;
-  const outstanding = b.totalCents - collected;
-  const owedLine = b.received ? null
-    : b.sent ? C.sentLine
+  const collected = b.paidCents;
+  const outstanding = Math.max(b.owedCents - (b.paidCents - b.backOwedCents), 0);
+  const owedLine = toConfirm(b) === 0 ? null
+    : b.waitingCents > 0 ? C.sentLine
+    // dot-join-ok: a quiet caption, two items (the due day and how late), as Coming due's own late chip
     : late > 0 ? <span className={moneyKit.owedLate}><AlertTriangle size={11} aria-hidden />{`${shortDay(b.dueOn)} · ${daysLateWords(late)}`}</span>
     : null;
   return (
@@ -135,28 +142,35 @@ function TeamBillWindow({ slug, bill: b, daysLate: late, canMove, opensEvents, s
       status={said ?? undefined}
       footer={(
         <>
-          <a className="btn btn-outline" href={api(slug, b.id, '&doc=1')} target="_blank" rel="noopener">{b.received ? C.seeReceipt : C.seeBill}</a>
+          <a className="btn btn-outline" href={api(slug, b.id, '&doc=1')} target="_blank" rel="noopener">{b.paidOff ? C.seeReceipt : C.seeBill}</a>
           {b.eventId && opensEvents && <Link className="btn btn-outline" href={`/${slug}/admin/events/${b.eventId}`}>{C.openEvent}</Link>}
-          {canMove && !b.received && (
-            <button type="button" className="btn btn-lime" onClick={onReceive}>{b.sent ? C.confirm : C.record}</button>
+          {canMove && toConfirm(b) > 0 && (
+            <button type="button" className="btn btn-lime" onClick={onReceive}>{b.waitingCents > 0 ? C.confirm : C.record}</button>
           )}
         </>
       )}>
-      <p className={css.sub}>{C.sub(b.ref, b.billedBy, shortDay(orgDayKey(b.billedOn)))}</p>
+      <p className={css.sub}>{CB.sub(b.ref, b.version, b.billedBy, shortDay(orgDayKey(b.billedOn)))}</p>
       <div className={moneyKit.windowBand}>
         <MoneySummaryBand
           ariaLabel={C.title}
           tiles={[
             { key: 'billed', label: C.billed, figure: money(b.totalCents) },
+            ...(b.creditedCents > 0 ? [{ key: 'credited', label: CB.credited, figure: money(b.creditedCents) }] : []),
             { key: 'collected', label: C.collected, figure: money(collected) },
             { key: 'outstanding', label: C.outstanding, figure: money(outstanding), caption: owedLine ?? undefined },
           ]}
         />
       </div>
       <TeamBillLines bill={b} />
+      {b.notes.filter(n => n.version === b.version).map(n => (
+        <p key={n.id} className={css.sub}>{CB.noteLine(n.number, shortDay(n.issuedOn), money(n.amountCents))}</p>
+      ))}
       <RecordFacts rows={[
         [C.due, longDay(b.dueOn)],
-        !b.received && b.sent && [C.teamSaysPaid, C.teamSaysPaidLine(longDay(b.sent.on), howWords(b.sent.how, b.sent.method), b.sent.byName)],
+        ...(b.versions.length > 1 ? b.versions.map(v => [CB.factVersion(v.version), CB.factVersionLine(shortDay(v.issuedOn), money(v.totalCents),
+          v.change === 'add' ? `+${TEAM_BILL_WORDS.send.counts(v.addedAdults, v.addedChildren)}` : null)] as [string, string]) : []),
+        b.request?.state === 'open' && [CB.factRequest, CB.factRequestLine(b.request.adults + b.request.children, b.request.askedBy, shortDay(orgDayKey(b.request.askedAt)))],
+        b.waitingCents > 0 && b.sent && [C.teamSaysPaid, C.teamSaysPaidLine(longDay(b.sent.on), howWords(b.sent.how, b.sent.method), b.sent.byName)],
         b.received && [C.received, C.receivedLine(longDay(b.received.on), howWords(b.received.how, b.received.method), b.received.byName)],
       ]} />
       {canMove && b.received && (
@@ -182,8 +196,12 @@ export function TeamReceiveWindow({ slug, bill: b, raised = false, onClose, onDo
   const [reference, setReference] = useState(sent?.reference ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const amount = money(b.totalCents);
-  const verb = sent ? 'Confirm' : 'Record';
+  // Part 3 (ask 76): what the team said it sent, or what is left when nothing waits; the server checks it is still that.
+  const cover = toConfirm(b);
+  const amount = money(cover);
+  const verb = b.waitingCents > 0 ? 'Confirm' : 'Record';
+  const kept = b.paidCents - b.backOwedCents;
+  const coverTax = b.taxRateBp != null && b.taxCents > 0 ? Math.max(0, Math.min(cover, taxBetween(kept + cover, kept, b.taxRateBp))) : 0;
 
   async function go() {
     if (busy) return;
@@ -191,7 +209,7 @@ export function TeamReceiveWindow({ slug, bill: b, raised = false, onClose, onDo
     if (!method) { setError(R.chooseHow); return; }
     setBusy(true); setError(null);
     try {
-      const r = await moneyFetch(api(slug, b.id), jsonInit('POST', { act: 'received', on, method, reference: reference.trim() || null }));
+      const r = await moneyFetch(api(slug, b.id), jsonInit('POST', { act: 'received', on, method, reference: reference.trim() || null, expectCents: cover }));
       if (!r.ok) {
         setError(refusalText(r.data, C.failed));
         if (r.status === 409) onStale?.();
@@ -205,7 +223,7 @@ export function TeamReceiveWindow({ slug, bill: b, raised = false, onClose, onDo
     }
   }
 
-  const net = b.totalCents - b.taxCents;
+  const net = cover - coverTax;
   return (
     <KitDialog kind="form" size="medium" raised={raised} eyebrow={C.eyebrow(b.eventName, b.teamName)} title={R.title(verb, amount)}
       onClose={onClose} busy={busy}
@@ -215,17 +233,22 @@ export function TeamReceiveWindow({ slug, bill: b, raised = false, onClose, onDo
           <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void go()}>{busy ? R.busy : R.title(verb, amount)}</button>
         </>
       )}>
-      {sent && <p className={moneyKit.lead1}>{R.lead(sent.byName, b.teamName, amount, longDay(sent.on), howWords(sent.how, sent.method))}</p>}
+      {sent && b.waitingCents > 0 && <p className={moneyKit.lead1}>{R.lead(sent.byName, b.teamName, amount, longDay(sent.on), howWords(sent.how, sent.method))}</p>}
+      {b.waitingCents > 0 && b.uncoveredCents > 0 && (
+        <p className={moneyKit.lead1}>{CB.confirmPart(sent?.byName ?? null, amount, money(b.uncoveredCents), b.version, shortDay(b.reissuedOn ?? b.dueOn))}</p>
+      )}
       <FormError>{error}</FormError>
       <div className={moneyKit.pair}>
         <DayField id="tb-on" label={R.on} value={on} onChange={setOn} max={today} />
         <MethodField id="tb-how" label={R.how} value={method} onChange={setMethod} methods={BILL_METHODS} />
       </div>
       <TextField id="tb-ref" label={R.reference} value={reference} onChange={setReference} maxLength={60} hint={R.referenceHint(b.teamName)} />
-      <p className={css.whole}>{R.whole(amount)}</p>
+      {/* The whole bill; else, after a version 2, what is left (a part the team sent says so in the line above instead). */}
+      {cover === b.owedCents ? <p className={css.whole}>{R.whole(amount)}</p>
+        : b.waitingCents === 0 ? <p className={css.whole}>{CB.wholeLeft(amount)}</p> : null}
       <RecordFacts rows={[
         net > 0 && [R.tickets, R.in(money(net))],
-        b.taxCents > 0 && [R.tax, R.in(money(b.taxCents))],
+        coverTax > 0 && [R.tax, R.in(money(coverTax))],
         [R.lineReads, lineReads(b)],
         !!b.teamId && [R.teamBooks(b.teamName), R.teamBooksLine(amount)],
         [R.theBill, R.becomes],

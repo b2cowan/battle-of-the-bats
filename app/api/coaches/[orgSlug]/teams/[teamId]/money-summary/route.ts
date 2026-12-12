@@ -366,7 +366,11 @@ export const GET = withObservability(async (_req: Request,
     if (!b.eventBill || b.carriedOnly) continue;
     const facts = billFacts(b.eventBill);
     totalAllocated += b.amount;
-    if (facts.paidAt) allocationsReceived += clubInstallmentDue(facts);
+    // Part 3 (mig 638): a bill may be part paid, credited and given back. Its own figures, so billed − credited − received holds:
+    // credit notes off the bill, and what the club keeps (received less given back, less what it still owes back), so a bill paid
+    // above its lowered figure reads nothing outstanding rather than a minus that hides another bill's balance (part 3 /review).
+    allocationsCredited += b.eventBill.creditedCents / 100;
+    allocationsReceived += (b.eventBill.paidCents - b.eventBill.backOwedCents) / 100;
     if (clubInstallmentState(facts, today) === 'overdue') allocationsOverdueCount += 1;
   }
 

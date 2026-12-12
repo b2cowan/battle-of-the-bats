@@ -67,6 +67,12 @@ export function taxInside(totalCents: number, bp: number | null): number {
   return Math.floor((2 * totalCents * bp + d) / (2 * d));
 }
 
+/** The tax inside the part of a bill between two totals (part 3: a credit note's tax is the old bill's tax less the new one's,
+ *  never the tax on the difference, so the two documents add up to the cent, /accounting M1). */
+export function taxBetween(highCents: number, lowCents: number, bp: number | null): number {
+  return taxInside(highCents, bp) - taxInside(lowCents, bp);
+}
+
 /** What a list of adults and children comes to at these prices, and the tax inside it (a team's bill, mig 629's sum). */
 export function listTotal(price: { adultCents: number; childCents: number }, adults: number, children: number, bp: number | null): { total: number; tax: number } {
   const total = adults * price.adultCents + children * price.childCents;

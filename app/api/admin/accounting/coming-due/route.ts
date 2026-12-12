@@ -7,7 +7,7 @@ import { loadHeadCoaches } from '@/lib/club-team-board';
 import { resolvePersonNamer } from '@/lib/db';
 import { COMING_DUE_DAYS, sumMoney } from '@/lib/club-money-figures';
 import { paidEventsOpen } from '@/lib/paid-events-open';
-import { readTeamBills, teamBillBand, teamBillDaysLate } from '@/lib/club-event-team-bill-server';
+import { readTeamBills, billFacts, teamBillBand, teamBillDaysLate } from '@/lib/club-event-team-bill-server';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import { tournamentToday } from '@/lib/timezone';
 
@@ -59,7 +59,9 @@ export const GET = withObservability(async (req: Request) => {
     for (const b of bills) {
       const band = teamBillBand(b, today);
       if (!band) continue;
-      const amount = b.totalCents / 100;
+      // What the bill still asks, as its band reads it (part 3, ask 76: left to send, else what waits for the club), never the
+      // whole total: a part-paid or credited bill would overstate the band.
+      const amount = billFacts(b).amount;
       const group = {
         band, allocationId: '', allocationDescription: TEAM_BILL_WORDS.club.what(b.eventName),
         installmentNumber: 1, installmentCount: 1, dueDate: b.dueOn, daysLate: teamBillDaysLate(b, today), amount,

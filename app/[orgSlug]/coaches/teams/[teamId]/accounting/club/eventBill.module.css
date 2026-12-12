@@ -13,3 +13,11 @@
   .actions > button { width: 100%; justify-content: center; }
   .doc { align-self: center; }
 }
+
+/* Part 3 (S3P3 drawing tab 3): the take-off request, and the club's yes or no, as one quiet card above the presses. */
+.callout {
+  display: grid; gap: 0.35rem; padding: 0.7rem 0.85rem; border-radius: 10px;
+  border: 1px solid var(--border-subtle, rgba(var(--warning-rgb), 0.35)); background: var(--home-paper, var(--white-05));
+}
+.callout > button { justify-self: start; }
+.calloutTitle { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }

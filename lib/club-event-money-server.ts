@@ -446,6 +446,26 @@ export async function markPaymentReceived(orgId: string, paymentId: string,
   return error ? moneyRefusal(error, say) : { ok: true };
 }
 
+/**
+ * Confirm received on a TEAM's bill (part 3, mig 638; ask 76): one press covers what the team said it sent, or everything left when
+ * nothing waits. `expectCents` is the amount the window showed: a second press (Who's coming and Coming due both offer it,
+ * /accounting S7) or a version 2 that crossed it finds a different amount and writes nothing (ES070).
+ */
+export async function markTeamBillReceived(orgId: string, paymentId: string,
+  body: { on?: unknown; method?: unknown; reference?: unknown; expectCents?: unknown }, actor: { id: string | null; name: string }): Promise<MoneyAct> {
+  const on = typeof body.on === 'string' && isRealDay(body.on) ? body.on : null;
+  const method = typeof body.method === 'string' && (['etransfer', 'cash', 'cheque', 'other'] as string[]).includes(body.method) ? body.method : null;
+  const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 60) : '';
+  const expect = typeof body.expectCents === 'number' && Number.isInteger(body.expectCents) && body.expectCents > 0 ? body.expectCents : null;
+  if (!on || !method || on > tournamentToday()) return { ok: false, status: 400, error: BILL_RW.refused };
+  const { error } = await supabaseAdmin.rpc('club_event_team_bill_received', {
+    p_org: orgId, p_payment: paymentId, p_on: on, p_method: method, p_reference: reference || null,
+    p_actor: actor.id, p_actor_name: actor.name, p_expect: expect,
+  });
+  if (error?.code === 'ES070') return { ok: false, status: 409, error: TEAM_BILL_WORDS.club.say.moved };
+  return error ? moneyRefusal(error, BILL_RW) : { ok: true };
+}
+
 /** Undo a mistaken Mark received: a visible entry (its lines voided, kept), never a delete. */
 export async function undoReceived(orgId: string, eventId: string, signupId: string, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const paymentId = await paymentOf(orgId, eventId, signupId);

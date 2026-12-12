@@ -1801,6 +1801,16 @@
   },
   {
     "table_name": "club_event_refunds",
+    "constraint_name": "club_event_refunds_team_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_refunds",
     "constraint_name": "club_event_refunds_tickets_entry_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "tickets_entry_id",
@@ -1858,6 +1868,16 @@
     "foreign_column": null,
     "delete_rule": null,
     "update_rule": null
+  },
+  {
+    "table_name": "club_event_signup_people",
+    "constraint_name": "club_event_signup_people_request_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "request_id",
+    "foreign_table": "club_event_team_requests",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
   },
   {
     "table_name": "club_event_signup_people",
@@ -1980,6 +2000,116 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_event_team_bill_pays",
+    "constraint_name": "club_event_team_bill_pays_carried_by_program_year_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "carried_by_program_year_id",
+    "foreign_table": "rep_program_years",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_pays",
+    "constraint_name": "club_event_team_bill_pays_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_pays",
+    "constraint_name": "club_event_team_bill_pays_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "payment_id",
+    "foreign_table": "club_event_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_pays",
+    "constraint_name": "club_event_team_bill_pays_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_event_team_bill_pays",
+    "constraint_name": "club_event_team_bill_pays_received_mark_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "received_mark_id",
+    "foreign_table": "club_event_payment_marks",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_pays",
+    "constraint_name": "club_event_team_bill_pays_sent_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "sent_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_versions",
+    "constraint_name": "club_event_team_bill_versions_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_versions",
+    "constraint_name": "club_event_team_bill_versions_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "payment_id",
+    "foreign_table": "club_event_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_bill_versions",
+    "constraint_name": "club_event_team_bill_versions_payment_id_version_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "payment_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_event_team_bill_versions",
+    "constraint_name": "club_event_team_bill_versions_payment_id_version_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "version",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_event_team_bill_versions",
+    "constraint_name": "club_event_team_bill_versions_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "club_event_team_notices",
     "constraint_name": "club_event_team_notices_event_id_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -2025,6 +2155,96 @@
     "constraint_type": "FOREIGN KEY",
     "column_name": "rep_team_id",
     "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_answered_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "answered_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_asked_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "asked_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_credit_note_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "credit_note_id",
+    "foreign_table": "club_event_credit_notes",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "payment_id",
+    "foreign_table": "club_event_payments",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_refund_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "refund_id",
+    "foreign_table": "club_event_refunds",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_team_requests",
+    "constraint_name": "club_event_team_requests_signup_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "signup_id",
+    "foreign_table": "club_event_signups",
     "foreign_column": "id",
     "delete_rule": "CASCADE",
     "update_rule": "NO ACTION"

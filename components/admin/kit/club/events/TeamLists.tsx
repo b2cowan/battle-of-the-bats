@@ -9,6 +9,10 @@
  *     which asks first. Free (Session 2): no money moves, no email goes; the name stays on the team's list, unticked and marked;
  *   · the both-lists warning — a name on a sent team list and on a family sign-up coming, matched by name only, never merged.
  * The Coming view, the search and the files read a sent list's people too (WhosComing.tsx).
+ * Part 3 (mig 638; drawing BOARD_READY_STAGE5_P5_S3P3_DRAWINGS.html tabs 4, 5): a billed team's request to take people off reads
+ * amber ("Asked to take 2 off") with Answer the request, which outranks Confirm received. The answer window says what a yes does
+ * to the bill (a credit note on a taxable bill; money held above it on Refund by hand) and Say no asks once. Remove a name on a
+ * billed list says what it does to the bill too, and the team's head coach and money people get one email either way.
  */
 import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -23,13 +27,18 @@ import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowList, repKit } from '../RepKit';
 import { sendTeamAct } from './api';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
-import { money } from '@/lib/club-event-price';
+import { money, taxBetween } from '@/lib/club-event-price';
 import css from './Events.module.css';
 import wc from './WhosComing.module.css';
+import { joinWithAnd } from '@/lib/utils';
 
 const T = TEAM_SIGNUP_WORDS.whos;
 /** Part 2a: a team's bill, the club's words. */
 const BW = TEAM_BILL_WORDS.club;
+/** Part 3: the answer window, Say no, Remove a name on a billed list. */
+const AW = TEAM_BILL_WORDS.answer;
+/** Nothing left to send and nothing waits: the bill's Received day, and no action. */
+const billSettled = (b: NonNullable<ClubTeamList['bill']>) => b.uncoveredCents === 0 && b.waitingCents === 0;
 /** The sign-up window's own Keep, Close and "not coming" (one spelling for both windows). */
 const SW = EVENTS_WORDS.whosComing.window;
 const day = (value: string) => formatStoredDate(value, { withYear: false });
@@ -58,6 +67,7 @@ function coachLine(t: ClubTeamList): string {
 }
 
 function answerWords(t: ClubTeamList): string {
+  if (t.request) return AW.rowAsked(t.request.people.length);
   if (t.answer === 'sent') return T.answer.sent;
   // dot-join-ok: the drawing's Answer cell, "Not coming as a team · Apr 10" (two items).
   if (t.answer === 'not_coming') return t.notComingAt ? `${T.answer.notComing} · ${day(t.notComingAt)}` : T.answer.notComing;
@@ -70,11 +80,13 @@ const remindable = (t: ClubTeamList, taking: boolean) =>
 const remindedToday = (t: ClubTeamList) => !!t.remindedAt && orgDayKey(t.remindedAt) === tournamentToday();
 
 /** The Teams view (drawing tab 6): a table at a desk, one row each on a phone. */
-export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill, onReminded }: {
+export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill, onAnswer, onReminded }: {
   slug: string; eventId: string; side: ClubTeamSide; taking: boolean; isPhone: boolean;
   onOpen: (t: ClubTeamList) => void;
   /** Part 2a: Confirm (or Record) received on the team's bill (asks 68, 69). */
   onBill?: (t: ClubTeamList) => void;
+  /** Part 3: Answer the request (outranks Confirm received). */
+  onAnswer?: (t: ClubTeamList) => void;
   onReminded: (text: string) => void;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -90,8 +102,11 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
   const doorOf = (t: ClubTeamList) => {
     // Part 2a (drawing S3P2 tab 5): ONE worded action. A bill the team says it paid: Confirm received; one it hasn't said:
     // Record received; once received, the day, and no action.
+    if (t.request && onAnswer) {
+      return <button type="button" className="btn btn-outline btn-sm" onClick={ev => { ev.stopPropagation(); onAnswer(t); }}>{AW.open}</button>;
+    }
     if (t.bill) {
-      if (t.bill.receivedOn) return <span className={repKit.dim}>{BW.teams.paid(day(t.bill.receivedOn))}</span>;
+      if (billSettled(t.bill)) return t.bill.receivedOn ? <span className={repKit.dim}>{BW.teams.paid(day(t.bill.receivedOn))}</span> : null;
       return onBill
         ? <button type="button" className="btn btn-outline btn-sm" onClick={ev => { ev.stopPropagation(); onBill(t); }}>{t.bill.sent ? BW.confirm : BW.record}</button>
         : null;
@@ -111,9 +126,10 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
         <div className={`${wc.rows} ${wc.ruled}`}>
           <ClubRowList inset label={T.teamsView}>
             {side.teams.map(t => {
-              const caption = t.answer === 'sent' ? T.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '') : answerWords(t);
+              const caption = t.request ? AW.rowAskedPhone(t.request.people.length, day(t.request.askedAt))
+                : t.answer === 'sent' ? T.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '') : answerWords(t);
               // A phone row opens the list, whose foot holds the bill's action; the caption says where the bill stands.
-              const billWords = t.bill ? (t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.bill(money(t.bill.totalCents))) : null;
+              const billWords = t.request ? null : t.bill ? (billSettled(t.bill) && t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.bill(money(t.bill.totalCents))) : null;
               const door = doorOf(t);
               return t.answer === 'sent'
                 ? <ClubRow key={rowKey(t)} as="button" onClick={() => onOpen(t)} aria-haspopup="dialog" title={t.teamName} caption={billWords ? `${caption}. ${billWords}` : caption}
@@ -144,7 +160,7 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
                         : <span className={wc.nameStill}>{t.teamName}</span>}
                       <span className={wc.names}>{coachLine(t)}</span>
                     </td>
-                    <td className={wc.nowrap}>{answerWords(t)}</td>
+                    <td className={`${wc.nowrap}${t.request ? ` ${wc.amber}` : ''}`}>{answerWords(t)}</td>
                     <td className={repKit.num}>{sent ? count(teamComing(t).length) : '—'}</td>
                     <td className={wc.nowrap}>{doorOf(t)}</td>
                   </tr>
@@ -175,10 +191,14 @@ export function BothNames({ both }: { both: readonly BothName[] }) {
 }
 
 /** A sent team list's window (drawing tab 6's Open): who sent it, each person and the team's answers, and Remove a name. */
-export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onClose, onDone }: {
+export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onAnswer, onClose, onDone, onStale }: {
   slug: string; event: ClubEvent; team: ClubTeamList; questions: ClubTeamSide['questions'];
+  /** A refusal (the bill moved, or someone answered first): the list behind reloads, so closing and looking again shows today's. */
+  onStale?: () => void;
   /** Part 2a: the team's bill's Confirm (or Record) received, in the foot while it is owed. */
   onBill?: () => void;
+  /** Part 3: Answer the request, in the foot while one is open (it outranks Confirm received). */
+  onAnswer?: () => void;
   onClose: () => void; onDone: (text: string) => void;
 }) {
   const WW = T.window;
@@ -189,10 +209,17 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onC
   async function takeOff() {
     if (busy || !removing || !t.signupId) return;
     setBusy(true); setError(null);
-    const failed = await sendTeamAct(slug, e.id, { act: 'take_off_person', signupId: t.signupId, personId: removing.id });
+    const failed = await sendTeamAct(slug, e.id, { act: 'take_off_person', signupId: t.signupId, personId: removing.id, ...(removeMoney ? { expectCents: removeMoney.cents } : {}) });
     setBusy(false);
-    if (failed) setError(failed); else onDone(WW.removedToast);
+    if (failed) { setError(failed); onStale?.(); } else onDone(WW.removedToast);
   }
+  // Part 3 (tab 5, ask 78): on a billed list Remove a name lowers the bill as a yes would; the question says by how much.
+  const removeMoney = removing && t.bill ? (() => {
+    const b = t.bill;
+    const cents = Math.min(removing.child ? b.childCents : b.adultCents, b.owedCents);
+    const tax = taxBetween(b.owedCents, b.owedCents - cents, b.taxRateBp);
+    return { cents, tax };
+  })() : null;
   if (removing) {
     const name = `${removing.first} ${removing.last}`;
     return (
@@ -204,7 +231,9 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onC
           </>
         )}>
         <p className={css.askMeta}>{t.teamName}</p>
-        <p className={css.askBody}>{WW.removeBody(t.teamName)}</p>
+        <p className={css.askBody}>{removeMoney && t.bill
+          ? AW.removeBody(t.teamName, money(removeMoney.cents), t.bill.nextNoteNumber, removeMoney.tax > 0 && t.bill.taxName ? `${money(removeMoney.tax)} ${t.bill.taxName}` : null)
+          : t.bill ? AW.removeFree(t.teamName) : WW.removeBody(t.teamName)}</p>
         {error && <p className={css.fieldError} role="alert">{error}</p>}
       </KitDialog>
     );
@@ -221,11 +250,12 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onC
         <h3 className={wc.listGroupTitle}>{title(people.filter(p => p.coming).length)}</h3>
         <ul className={wc.listRows}>
           {rows.map(p => {
-            const note = p.coming ? answerLine(p) : p.takenOff ? WW.removed : SW.notComing;
+            const note = p.asked && t.request ? TEAM_BILL_WORDS.change.askedRow(day(t.request.askedAt))
+              : p.coming ? answerLine(p) : p.takenOff ? WW.removed : SW.notComing;
             return (
               <li key={p.id} className={`${wc.listRow}${p.coming ? '' : ` ${wc.listRowOff}`}`}>
                 <span className={wc.listName}>{p.first} {p.last}</span>
-                {note && <span className={wc.listNote}>{note}</span>}
+                {note && <span className={`${wc.listNote}${p.asked ? ` ${wc.amber}` : ''}`}>{note}</span>}
                 {canRemove && p.coming && (
                   <button type="button" className={wc.listRemove} aria-label={`${WW.removeName}: ${p.first} ${p.last}`} disabled={busy}
                     onClick={() => setRemoving(p)}>{TEAM_SIGNUP_WORDS.list.remove}</button>
@@ -244,8 +274,10 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onC
       footer={(
         <>
           <DialogCancel>{SW.close}</DialogCancel>
-          {t.bill && !t.bill.receivedOn && onBill && (
-            <button type="button" className="btn btn-lime" onClick={onBill}>{t.bill.sent ? BW.confirm : BW.record}</button>
+          {t.request && onAnswer ? (
+            <button type="button" className="btn btn-lime" onClick={onAnswer}>{AW.open}</button>
+          ) : t.bill && !billSettled(t.bill) && onBill && (
+            <button type="button" className="btn btn-lime" onClick={onBill}>{t.bill.waitingCents > 0 ? BW.confirm : BW.record}</button>
           )}
         </>
       )}>
@@ -255,7 +287,7 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onC
       </p>
       <p className={wc.note}>{WW.sentLine(sentBy(t), t.sentAt ? formatShortWeekdayDate(orgDayKey(t.sentAt)) : null)}</p>
       {t.bill && (
-        <p className={wc.note}>{t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.owed(money(t.bill.totalCents), formatShortWeekdayDate(t.bill.dueOn))}</p>
+        <p className={wc.note}>{billSettled(t.bill) && t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.owed(money(t.bill.totalCents), formatShortWeekdayDate(t.bill.dueOn))}</p>
       )}
       <p className={wc.note}>{WW.cleanUp(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt)}</p>
       {group(WW.groupChildren, t.people.filter(p => p.child))}
@@ -265,3 +297,85 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onC
   );
 }
 
+
+/**
+ * ANSWER THE REQUEST (part 3, drawing tab 4; rulings 56, 79, 80): who asked and when, each name with its price, what a yes lowers
+ * the bill by and the tax inside it, the bill's refund policy, and one line on what a yes does given where the bill stands
+ * (unpaid · sent · received; an exempt bill has no tax and no credit note). Say no asks once. Either answer emails the team's head
+ * coach and money people, once.
+ */
+export function TeamAnswerWindow({ slug, eventId, team: t, onClose, onDone, onStale }: {
+  slug: string; eventId: string; team: ClubTeamList; onClose: () => void; onDone: (text: string) => void;
+  /** A refusal (the bill moved, or someone answered first): the list behind reloads, so closing and looking again shows today's. */
+  onStale?: () => void;
+}) {
+  const [sayingNo, setSayingNo] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const q = t.request; const b = t.bill;
+  if (!q || !b) return null;
+  const names = q.people.map(p => p.name);
+  const firsts = q.people.map(p => p.name.split(' ')[0]);
+  const after = Math.max(b.owedCents - q.loweredCents, 0);
+  const taxable = b.taxRateBp != null && !!b.taxName;
+  const tax = taxable ? taxBetween(b.owedCents, after, b.taxRateBp) : 0;
+  const kept = b.paidCents - b.backOwedCents;
+  const consequence = b.waitingCents > 0 && kept + b.waitingCents - after > 0
+    ? AW.sent(b.sentBy, money(b.waitingCents), b.sentOn ? day(b.sentOn) : '', money(after), money(kept + b.waitingCents - after))
+    : kept > 0
+      ? (kept - after > 0 ? AW.received(money(kept), money(after), money(kept - after)) : AW.partPaid(money(kept), money(after)))
+      : AW.unpaid(t.teamName, money(b.owedCents), money(after), taxable ? b.nextNoteNumber : null);
+  async function answer(yes: boolean) {
+    if (busy) return;
+    setBusy(true); setError(null);
+    const failed = await sendTeamAct(slug, eventId, { act: 'answer_request', requestId: q!.id, yes, expectCents: q!.loweredCents });
+    setBusy(false);
+    if (failed) { setError(failed); onStale?.(); } else onDone(yes ? AW.done(t.teamName) : AW.noDone);
+  }
+  if (sayingNo) {
+    return (
+      <KitDialog kind="question" busy={busy} onClose={() => { setSayingNo(false); setError(null); }} title={AW.noAsk(t.teamName)}
+        footer={(
+          <>
+            <DialogCancel>{AW.noKeep}</DialogCancel>
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void answer(false)}>{AW.noGo}</button>
+          </>
+        )}>
+        <p className={css.askBody}>{AW.noBody(joinWithAnd(names))}</p>
+        {error && <p className={css.fieldError} role="alert">{error}</p>}
+      </KitDialog>
+    );
+  }
+  return (
+    <KitDialog kind="form" size="medium" eyebrow={T.window.eyebrow} title={AW.title(t.teamName, q.people.length)} onClose={onClose} busy={busy}
+      footer={(
+        <>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setSayingNo(true)}>{AW.sayNo}</button>
+          <DialogCancel>{AW.close}</DialogCancel>
+          <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void answer(true)}>{AW.takeOff(firsts)}</button>
+        </>
+      )}>
+      <p className={wc.note}>{AW.sub(q.askedBy, formatShortWeekdayDate(orgDayKey(q.askedAt)))}</p>
+      <ul className={wc.listRows}>
+        {q.people.map(p => (
+          <li key={p.id} className={wc.listRow}>
+            <span className={wc.listName}>{p.name}</span>
+            <span className={wc.listNote}>{money(p.cents)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className={wc.listHead}>
+        <b>{AW.lowers(money(q.loweredCents))}</b>
+        {tax > 0 && <span className={wc.listHeadSub}>{AW.includes(money(tax), b.taxName!)}</span>}
+      </p>
+      {b.policy && (
+        <>
+          <h3 className={wc.listGroupTitle}>{AW.policy}</h3>
+          <p className={wc.note}>{b.policy}</p>
+        </>
+      )}
+      <p className={css.askBody}>{consequence}</p>
+      {error && <p className={css.fieldError} role="alert">{error}</p>}
+    </KitDialog>
+  );
+}

@@ -68,6 +68,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_schedule_changes:             'The club changed your team’s slots',
   club_bill_arrived:                 'The club billed your team',
   club_event_team_list:              'The club invited your team to an event',
+  club_event_team_answer:            'Club answered your list change',
   // Club Tier Stage 5b — Families' Ask the coaches. Words are /marketing's drafts.
   club_guardians_asked:              'The club needs guardian emails',
   // Club Tier Stage 5c — a payment the club passed to a coach (mig 338). Words are /marketing's drafts.
@@ -87,6 +88,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   event_late_refund:                 'A late event payment was refunded',
   event_refund:                      'An event refund needs a look',
   event_withdraw_request:            'Event withdrawal request',
+  event_team_take_off_request:       'Team asks to take people off',
   // 12d-2 words §5.2 `terms.item.title`, §4.2 `ending.notice.title` (its own title carries the date).
   payments_terms_changed:            'New payments terms to agree to',
   payments_ending:                   'Online payments are about to stop',
@@ -182,6 +184,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_schedule_changes:             'Your club sent changes to your team’s slots on one of its schedules.',
   club_bill_arrived:                 'Your club billed your team for the time it got, with its payments on Money › Club.',
   club_event_team_list:              'Your club offered your team a club event: send who from the team is coming, from your schedule.',
+  club_event_team_answer:            'The club said yes or no to taking people off your team’s list for a club event, or took someone off it.',
   club_guardians_asked:              'Your club asked you to add guardian emails for some of your players, on your Roster.',
   payouts_need_attention:            'Stripe needs something more from the club, or the club needs a refund policy, to keep online payments on. The owner fixes it in the club’s settings.',
   online_payment_not_recorded:       'A team paid by card, but the payment couldn’t be added to the team’s record. Refund it to the card.',
@@ -195,6 +198,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   event_late_refund:                 'A card or bank payment for a club event arrived after its spots were released, so FieldLogicHQ refunded it in full. No sign-up was made.',
   event_refund:                      'Money going back on a club event: a refund Stripe hasn’t finished, one made in Stripe, or a payment the bank took back.',
   event_withdraw_request:            'A family that paid for a club event asks to withdraw one person or everyone.',
+  event_team_take_off_request:       'A team that was billed for a club event asks to take people off its list.',
   payments_terms_changed:            'FieldLogicHQ’s payments terms changed. The owner reads and agrees on the Payouts card; online payments stay on.',
   payments_ending:                   'Online payments stop through an ending the owner didn’t choose: a comp running out, or a subscription payment that failed.',
   debit_returned:                    'A bank debit was returned while it was clearing. Nothing was taken. The family was emailed.',
@@ -387,6 +391,7 @@ export const PUSH_DEFAULT_ON_EVENTS: ReadonlySet<NotificationEventType> = new Se
   'club_schedule_changes',
   'club_bill_arrived',
   'club_event_team_list',
+  'club_event_team_answer',
   // Families' Ask the coaches (Stage 5b): rare, and only ever sent because the club pressed Send.
   'club_guardians_asked',
   // A family's payment the club passed to a coach (Stage 5c), and the coach's "never arrived": rare, and each waits on,
@@ -509,6 +514,7 @@ export const NOTIFICATION_CATEGORY = {
   club_bill_arrived:                  'know',
   // Part 5 (ruling 35): the team's list waits on a head coach.
   club_event_team_list:               'know', // Part 5 Session 2: the schedule row's "List not sent" is the standing reminder (Needs attention would need its own index migration)
+  club_event_team_answer:             'know', // the club’s yes or no to a take-off request, or a name it took off a billed list
   // Families' Ask the coaches (Stage 5b): news, not Needs attention (the build prompt's default — the owner may rule 'act').
   club_guardians_asked:               'know',
   // Families' payment hand-off (Stage 5c, Ask 28): the coach's Record it / Not received waits; the answer is news.
@@ -529,6 +535,7 @@ export const NOTIFICATION_CATEGORY = {
   // is the shared `card_refund_failed` since Online payments Stage 1 (D3: pinned on every path).
   event_refund:                       'know',
   event_withdraw_request:             'act',
+  event_team_take_off_request:        'act', // Part 5 part 3 (mig 638): a billed team’s head coach asked the club to take people off its list
   // 12d-2: the owner agrees (clears itself), or the ending passes or stops coming (clears itself).
   payments_terms_changed:             'act',
   payments_ending:                    'act',

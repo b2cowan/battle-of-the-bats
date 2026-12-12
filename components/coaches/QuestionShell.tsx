@@ -88,6 +88,7 @@ export default function QuestionShell({
   footer,
   footerStart,
   footerAbove,
+  status,
   children,
 }: {
   /** A form (the default), or the small centred "are you sure" — see the header. */
@@ -135,6 +136,9 @@ export default function QuestionShell({
   footerStart?: ReactNode;
   /** One line above the buttons, the foot's first row (KitDialog's `footerAbove`: the bank doors' banking-app line). */
   footerAbove?: ReactNode;
+  /** The window's transient save word (KitDialog's `status`): the kit's `SavePill inline`, floated over the body's
+   *  bottom-right corner just above the foot, so it never moves a line of text. A form's only. */
+  status?: ReactNode;
   children: ReactNode;
 }) {
   /* The reload warning stays armed while the form is dirty even if its tab is hidden (the hub
@@ -191,6 +195,7 @@ export default function QuestionShell({
         footer={footer}
         footerStart={footerStart}
         footerAbove={footerAbove}
+        status={isForm ? status : undefined}
         openOn="panel"
         ownType
         onFootHeight={isForm ? onFootHeight : undefined}

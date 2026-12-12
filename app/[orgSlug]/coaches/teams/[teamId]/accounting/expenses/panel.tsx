@@ -8,6 +8,7 @@ import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import { useFieldMenu } from '@/lib/overlay-hooks';
 import { creditKindSentence } from '@/lib/dues-credits';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
+import { clubInstallmentDue } from '@/lib/club-money-figures';
 import BudgetItemPicker from '@/components/accounting/BudgetItemPicker';
 import PayeeCombobox from '@/components/accounting/PayeeCombobox';
 import PaymentMethodCombobox from '@/components/accounting/PaymentMethodCombobox';
@@ -2258,14 +2259,18 @@ function MoneyRecordsPanel({
       const owed: ConvClubBill[] = [];
       for (const s of (data.splits ?? []) as Array<{
         id: string; allocationDescription: string; eventBill?: unknown;
-        installments: Array<{ id: string; amount: number; dueDate: string; paidAt: string | null; sentAt: string | null }>;
+        installments: Array<{ id: string; amount: number; credited?: number; dueDate: string; paidAt: string | null; sentAt: string | null }>;
       }>) {
         for (const inst of s.installments ?? []) {
           // Still the team's to pay: not received, and not already SENT (Club Tier Stage 3a).
           if (!inst.paidAt && !inst.sentAt) {
+            // A team's bill for event tickets offers what is left to send, after its credit notes (part 3, mig 638), and never a
+            // line credit covers whole (the server would refuse it).
+            const due = s.eventBill ? clubInstallmentDue({ amount: inst.amount, credited: inst.credited ?? 0 }) : inst.amount;
+            if (s.eventBill && due <= 0) continue;
             owed.push({
               splitId: s.id, installmentId: inst.id, eventBill: !!s.eventBill,
-              description: s.allocationDescription, amount: inst.amount, dueDate: inst.dueDate,
+              description: s.allocationDescription, amount: due, dueDate: inst.dueDate,
             });
           }
         }
@@ -2666,7 +2671,10 @@ function MoneyRecordsPanel({
         // A team's bill for event tickets says it was sent at its own door (part 2b), the same bare tap.
         ? `/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${bill.splitId}`
         : `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${bill.splitId}/installments/${bill.installmentId}`,
-        { method: 'PATCH' });
+        // Part 3 (mig 638): the amount the coach read goes with it; a bill the club changed meanwhile is refused, not recorded.
+        bill.eventBill
+          ? { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectCents: Math.round(bill.amount * 100) }) }
+          : { method: 'PATCH' });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Could not settle the installment');
     } else if (convBranch === 'sponsor') {
       if (isNaN(amount) || amount <= 0) throw new Error('Enter a valid amount');

@@ -336,11 +336,15 @@ export const GET = withObservability(async (req: Request,
       label: `Installment #${i.installment_number}`,
     }));
   }
-  /* A TEAM'S BILL FOR EVENT TICKETS is a club bill on this lane too (Board Ready Stage 5 Part 5, part 2b): one payment, its bill's
-     id the Club tab's `?clubBill=` key, by the same state rule. */
+  /* A TEAM'S BILL FOR EVENT TICKETS is a club bill on this lane too (Board Ready Stage 5 Part 5, part 2b): its bill's id the Club
+     tab's `?clubBill=` key, by the same state rule. Since part 3 (mig 638, ruling 76) a bill may be paid in more than one press:
+     every pay line and the line still to send is a payment here, kept by the allocations' own rule above (unsettled: neither
+     received nor sent, something left to pay). */
   for (const b of await eventBills) {
-    const i = b.installments[0];
-    if (i) allocItems.push(clubBillItem({ id: i.id, splitId: b.id, description: b.allocationDescription, facts: i, label: TEAM_BILL_WORDS.coach.kind }));
+    for (const i of b.installments) {
+      if (!includePaid && (i.paidAt || i.sentAt || clubInstallmentDue(i) <= 0)) continue;
+      allocItems.push(clubBillItem({ id: i.id, splitId: b.id, description: b.allocationDescription, facts: i, label: TEAM_BILL_WORDS.coach.kind }));
+    }
   }
   allocItems.sort((a, b) => String(a.dueDate ?? '').localeCompare(String(b.dueDate ?? '')));
 

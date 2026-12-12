@@ -24,7 +24,9 @@ import {
   clubRequestMethods, requestMethodAsFiled, requestMethodLabel, requestPaidFacts, requestPaidOn,
   type ClubMoneyInMeaning, type ClubRequest, type ClubRequestType,
 } from '@/lib/coach-club-money';
-import { tournamentToday, formatStoredDate, orgDayKey } from '@/lib/timezone';
+import { tournamentToday, formatStoredDate, formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
+import { canViewSchedule, hasRecordAccess } from '@/lib/coach-capabilities';
+import TeamListWindow from '@/components/coaches/TeamListWindow';
 import { clubBillFigures, clubInstallmentDue, clubInstallmentLeftTeamOn, clubInstallmentReceivedOn, clubInstallmentState, requestIsSettled, requestWaitsOnClub } from '@/lib/club-money-figures';
 import { HAND_BACK_WORDS as HB, waitingOnClubCaption } from '@/lib/club-hand-back-words';
 import { coachSentLine, howItCame, methodWord } from '@/lib/club-money-words';
@@ -42,6 +44,7 @@ import styles from '../../../../coaches.module.css';
 import ebStyles from './eventBill.module.css';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import ViewPills from '@/components/shared/ViewPills';
+import { joinWithAnd } from '@/lib/utils';
 
 /**
  * ═══ THE CLUB TAB — one relationship, one screen (money redesign P4, owner-ruled 2026-08-17) ═══
@@ -138,6 +141,13 @@ function fmt(n: number) {
 
 /** A team's bill for event tickets, the team's words (part 2b). */
 const EBW = TEAM_BILL_WORDS.coach;
+/** Part 3: the bill room's version line, the request callouts and Change our list. */
+const EBC = TEAM_BILL_WORDS;
+const EBC_SEND = TEAM_BILL_WORDS.send;
+/** "Leo Martin and Noah Singh". */
+/** "May 17" and "Mon, May 17": a version's day, and the day a request was asked or answered. */
+const fmtDayShort = (s: string) => formatStoredDate(s, { withYear: false });
+const fmtDayLong = (s: string) => formatShortWeekdayDate(s.length > 10 ? orgDayKey(s) : s);
 
 /** "14 adults × $40.00, 12 children × $15.00. Includes $85.13 HST (13%)." — the bill's lines and the tax inside its total. */
 /** The bill's name on the Club tab: the event's for a team's bill (Dec 9 drawing), the allocation's otherwise. */
@@ -692,6 +702,9 @@ export function ClubPanel({
      button read it raw, so every installment the coach had just sent showed Take it back busy and
      disabled until the page reloaded. */
   const [takingBack, setTakingBack] = useState<Record<string, boolean>>({});
+  /** Part 3: Change our list opens the team's list window from the bill room; Take the request back is one tap. */
+  const [listFor, setListFor] = useState<string | null>(null);
+  const [requestBusy, setRequestBusy] = useState(false);
   /** The installment the "We've sent it" window is open on (Club Tier Stage 3a, specimen 7). */
   const [sending, setSending] = useState<{ split: AllocationSplit; inst: RepAllocationInstallment } | null>(null);
   /** The room's filing control is mid-write — part of the room's busy gate, not the control's alone. */
@@ -766,6 +779,10 @@ export function ClubPanel({
      not-on-team guard — the record window's locked state depends on it. */
   const capabilities = assignment?.capabilities ?? closed?.capabilities;
   const canWriteMoney = capabilities?.money === 'write' && !isReadOnly;
+  /* Part 3: any staff who builds the list changes it (the send is a head coach's, the window says so); only a head coach takes
+     a request back (ruling 79; the route refuses anyone else). */
+  const canChangeList = !isReadOnly && !!capabilities && canViewSchedule(capabilities) && hasRecordAccess(capabilities);
+  const canTakeBackRequest = !isReadOnly && !!capabilities?.isHeadCoach;
 
   /* Once the club has approved or declined a request the window opens read-only — the record answers
      what the club acted on, and rewriting it would make that answer a lie. The server refuses the
@@ -980,7 +997,9 @@ export function ClubPanel({
     for (const s of allBills) {
       // The club's one definition, per bill (Club Tier Stage 3a) — one pass, to the cent.
       const f = clubBillFigures(s.installments, today);
-      byId.set(s.id, { paid: f.collected, outstanding: f.outstanding, overdue: f.overdue.count, credited: f.credited });
+      // A team's bill for event tickets: Credited is its credit notes alone. Its lines carry money given back as their credit
+      // (so each line's due is what it still holds), which is not a credit (part 3 /review).
+      byId.set(s.id, { paid: f.collected, outstanding: f.outstanding, overdue: f.overdue.count, credited: s.eventBill ? s.eventBill.creditedCents / 100 : f.credited });
     }
     return byId;
   }, [allBills, today]);
@@ -1187,7 +1206,8 @@ export function ClubPanel({
         <td className={`${styles.td} ${styles.cardStackCell}`}>
           {/* A team's bill for event tickets (part 2b): the event's name, "Bill for event tickets" under it (Dec 9 drawing, tab 4). */}
           {billName(split)}
-          <span className={styles.listRowSub}>{split.eventBill ? EBW.kind : <>{fmt(paid)} paid of {fmt(split.amount)}{(splitFigures.get(split.id)?.credited ?? 0) > 0.005 ? ` · ${fmt(splitFigures.get(split.id)!.credited)} ${HB.credited.toLowerCase()}` : ''}</>}</span>
+          {/* dot-join-ok: a quiet caption, two items at most (what was paid, and a credit when there is one); unchanged by part 3 */}
+          <span className={styles.listRowSub}>{split.eventBill ? (split.eventBill.request?.state === 'open' ? EBC.room.rowAsked(split.eventBill.request.adults + split.eventBill.request.children) : EBW.kind) : <>{fmt(paid)} paid of {fmt(split.amount)}{(splitFigures.get(split.id)?.credited ?? 0) > 0.005 ? ` · ${fmt(splitFigures.get(split.id)!.credited)} ${HB.credited.toLowerCase()}` : ''}</>}</span>
         </td>
         {/* ⚠ THE CELL READS, IT DOES NOT ACT. The picker that changes this lives in
             the bill's room, one tap away — see the filing note at the top of this
@@ -1245,6 +1265,21 @@ export function ClubPanel({
     ? `/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${split.id}`
     : `/api/coaches/${orgSlug}/teams/${teamId}/allocations/${split.id}/installments/${inst.id}`;
 
+  /** Part 3: a head coach takes back the team's open take-off request (one tap: the names never left the list or the bill). */
+  async function takeBackRequest(eventId: string) {
+    setRequestBusy(true); setActionError('');
+    try {
+      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/club-event-lists/${eventId}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: 'take_back_request' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setActionError(data?.error ?? TEAM_BILL_WORDS.answer.gone);
+      await refreshAfterWrite(true);
+    } finally {
+      setRequestBusy(false);
+    }
+  }
+
   /** A 409 on an installment write: the server's sentence, the mark released, the bill re-read quietly. */
   async function refusedAsStale(data: { error?: string } | null, release: () => void) {
     setActionError(data?.error ?? 'This installment changed a moment ago.');
@@ -1273,7 +1308,10 @@ export function ClubPanel({
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sentOn: form.sentOn, method: form.method || null, reference: form.reference.trim() || null }),
+          // Part 3: a team's bill says the amount the window showed, so a version 2 or another money person's press that crossed
+          // it writes nothing (ask 76).
+          body: JSON.stringify({ sentOn: form.sentOn, method: form.method || null, reference: form.reference.trim() || null,
+            ...(split.eventBill ? { expectCents: split.eventBill.uncoveredCents } : {}) }),
         },
       );
       const data = await res.json().catch(() => ({}));
@@ -1295,6 +1333,9 @@ export function ClubPanel({
          guard discards, so "finished" here is not "read back". The mark settles by value when the
          list reads the installment as sent (`isMarking`). */
       await refreshAfterWrite(true);
+      // A team's bill: the line it pressed is gone once sent (its id is the bill's, and a version 2 brings it back), so the
+      // mark can't settle by value — release it.
+      if (split.eventBill) release();
       return true;
     } catch (e: any) {
       setActionError(e.message ?? 'We couldn’t tell the club. Please try again.');
@@ -1327,7 +1368,8 @@ export function ClubPanel({
     setActionError('');
     const release = () => setTakingBack(prev => ({ ...prev, [inst.id]: false }));
     try {
-      const res = await fetch(installmentUrl(split, inst), { method: 'DELETE' });
+      // Part 3: a team's bill names the amount it takes back (a bill may be sent in two).
+      const res = await fetch(installmentUrl(split, inst) + (split.eventBill ? `?pay=${inst.id}` : ''), { method: 'DELETE' });
       const data = await res.json().catch(() => ({}));
       // A stale tap (the club confirmed it a minute ago): refused in words, the card refreshes in place.
       if (res.status === 409 || res.status === 404) { await refusedAsStale(data, release); return; }
@@ -2036,6 +2078,7 @@ export function ClubPanel({
             onClose={() => setOpenBillId(null)}
             ariaLabel={`${billName(openSplit)} — ${openSplit.eventBill ? EBW.kind.toLowerCase() : 'club bill'}`}
             title={billName(openSplit)}
+            // dot-join-ok: a window subtitle, two items (what it is and its reference)
             subtitle={openSplit.eventBill ? `${EBW.kind} · ${openSplit.eventBill.ref}` : undefined}
             status={<BillStatusBadge overdue={billRoom.figures.overdue} outstanding={billRoom.figures.outstanding} />}
             tiles={billRoom.tiles}
@@ -2056,40 +2099,79 @@ export function ClubPanel({
               </div>
             )}
             {openSplit.eventBill ? (() => {
-              /* ⚖ A TEAM'S BILL FOR EVENT TICKETS (part 2b; Dec 9 drawing tab 4, the S3P2 drawing tab 5): one payment, so no
-                 installments table: the event's lines and the tax inside, what the team said or the club confirmed, then the one
-                 press (We've sent it, or Take it back until the club confirms) and the bill document. ⚠ NO Change our list: a
-                 billed list can't change until part 3, and a button that is refused is the same bug in politer clothes. */
+              /* ⚖ A TEAM'S BILL FOR EVENT TICKETS (parts 2b and 3; Dec 9 drawing tab 4, the S3P2 drawing tab 5, the S3P3 drawing
+                 tab 3): no installments table — the event's lines and the tax inside, the version line (a version 2 replaces the
+                 one before), the take-off request or the club's answer, what the team said or the club confirmed, then the presses:
+                 We've sent it for what is LEFT to send (ask 76), Take back the $X for each amount the club hasn't confirmed, Change
+                 our list (part 3: until sign-ups close), and the bill document. */
               const eb = openSplit.eventBill;
-              const inst = openSplit.installments[0];
               const club = currentOrg?.name ?? 'The club';
-              if (!inst) return null;
+              const R = EBC.room;
+              const rest = openSplit.installments.find(i => i.id === openSplit.id && eb.uncoveredCents > 0) ?? null;
+              const waiting = eb.pays.filter(p => p.sent && !p.received);
+              const v = eb.versions.find(x => x.version === eb.version);
+              const prev = eb.versions.find(x => x.version === eb.version - 1);
+              const countWords = EBC_SEND.counts;
+              const versionLine = v && prev && v.change !== 'first'
+                ? (v.change === 'add'
+                  ? R.added(v.version, fmtDayShort(v.issuedOn), v.byName, countWords(v.addedAdults, v.addedChildren), prev.version, fmtDayShort(prev.issuedOn), fmt(prev.totalCents / 100))
+                  : R.lowered(v.version, fmtDayShort(v.issuedOn), club, countWords(v.offAdults, v.offChildren), prev.version, fmtDayShort(prev.issuedOn), fmt(prev.totalCents / 100)))
+                : null;
+              const q = eb.request;
+              const names = q ? joinWithAnd(q.names) : '';
               return (
                 <div className={ebStyles.body}>
                   <p className={ebStyles.lines}>{eventBillLines(eb)}</p>
-                  {eb.received ? (
+                  {versionLine && <p className={ebStyles.state}>{versionLine}</p>}
+                  {q?.state === 'open' && (
+                    <div className={ebStyles.callout}>
+                      <p className={ebStyles.calloutTitle}>{R.asked.title(club, q.adults + q.children)}</p>
+                      <p className={ebStyles.state}>{R.asked.body(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))}</p>
+                      {eb.eventId && canTakeBackRequest && (
+                        <button type="button" className={styles.btnSecondary} disabled={requestBusy}
+                          onClick={() => void takeBackRequest(eb.eventId!)}>{requestBusy ? '…' : R.asked.takeBack}</button>
+                      )}
+                    </div>
+                  )}
+                  {q?.state === 'yes' && q.answeredAt && (
+                    <div className={ebStyles.callout}>
+                      <p className={ebStyles.calloutTitle}>{R.yes.title(club)}</p>
+                      <p className={ebStyles.state}>{R.yes.body(fmtDayLong(q.answeredAt), names, fmt(q.loweredCents / 100), q.creditNumber)}</p>
+                    </div>
+                  )}
+                  {q?.state === 'no' && q.answeredAt && (
+                    <div className={ebStyles.callout}>
+                      <p className={ebStyles.calloutTitle}>{R.no.title(club)}</p>
+                      <p className={ebStyles.state}>{R.no.body(fmtDayLong(q.answeredAt), names)}</p>
+                      {eb.policy && <p className={ebStyles.state}>{R.no.policy(eb.policy)}</p>}
+                    </div>
+                  )}
+                  {eb.received && !rest && !waiting.length ? (
                     <p className={ebStyles.state}>{EBW.paidLine(fmtDate(eb.received.on), eb.received.how, club)}</p>
-                  ) : eb.sent ? (
-                    <p className={ebStyles.state}>{EBW.sentLine(fmtDate(eb.sent.on), eb.sent.how, club)}</p>
-                  ) : eb.howToPay ? (
-                    <p className={ebStyles.state}>{EBW.howToPay(club, eb.howToPay)}</p>
                   ) : null}
+                  {waiting.map(p => (
+                    <p key={p.id} className={ebStyles.state}>{EBW.sentLine(fmtDate(p.sent!.on), p.sent!.how, club)}</p>
+                  ))}
+                  {rest && !waiting.length && eb.howToPay ? <p className={ebStyles.state}>{EBW.howToPay(club, eb.howToPay)}</p> : null}
                   <div className={ebStyles.actions}>
-                    {!eb.received && eb.sent && canWriteMoney && (
-                      <button type="button" className={styles.btnSecondary} disabled={!!takingBack[inst.id]}
-                        onClick={() => undoPaid(openSplit, inst)}>
-                        {takingBack[inst.id] ? '…' : 'Take it back'}
+                    {canWriteMoney && waiting.map(p => (
+                      <button key={p.id} type="button" className={styles.btnSecondary} disabled={!!takingBack[p.id]}
+                        onClick={() => undoPaid(openSplit, { ...openSplit.installments[0], id: p.id })}>
+                        {takingBack[p.id] ? '…' : waiting.length > 1 || rest ? R.takeBackAmount(fmt(p.amountCents / 100)) : 'Take it back'}
+                      </button>
+                    ))}
+                    {rest && canWriteMoney && (
+                      <button type="button" className={styles.btnPrimary} disabled={isMarking(rest)}
+                        onClick={() => { setActionError(''); setSending({ split: openSplit, inst: rest }); }}>
+                        {isMarking(rest) ? '…' : 'We’ve sent it'}
                       </button>
                     )}
-                    {!eb.received && !eb.sent && canWriteMoney && (
-                      <button type="button" className={styles.btnPrimary} disabled={isMarking(inst)}
-                        onClick={() => { setActionError(''); setSending({ split: openSplit, inst }); }}>
-                        {isMarking(inst) ? '…' : 'We’ve sent it'}
-                      </button>
+                    {eb.eventId && canChangeList && (
+                      <button type="button" className={styles.btnSecondary} onClick={() => setListFor(eb.eventId!)}>{R.changeList}</button>
                     )}
                     <a className={`${styles.linkBtn} ${ebStyles.doc}`} target="_blank" rel="noopener noreferrer"
                       href={`/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${openSplit.id}?doc=1`}>
-                      {eb.received ? EBW.seeReceipt : EBW.seeBill}
+                      {eb.paidOff ? EBW.seeReceipt : EBW.seeBill}
                     </a>
                   </div>
                 </div>
@@ -2236,6 +2318,7 @@ export function ClubPanel({
                 })}
                 onFailure={setActionError}
                 consequence={val => val?.itemId
+                  // dot-join-ok: one budget word written as its path (heading · word), as Budget vs. Actual names it
                   ? <>{openSplit.eventBill ? EBW.filedWord : 'Every installment of this bill reports under'} <strong>{val.categoryName} · {val.itemName}</strong> on Budget vs. Actual. Filing it moves no money.</>
                   /* ⚠ THIS SENTENCE USED TO BE FALSE, and it was found by the planning session that
                      led here: it read "it won't appear on Budget vs. Actual at all", while the report
@@ -2250,6 +2333,10 @@ export function ClubPanel({
             )}
             {openSplit.notes && <p className={styles.clubRecordNote}>{openSplit.notes}</p>}
           </RoomShell>
+      )}
+      {listFor && tabActive && (
+        <TeamListWindow orgSlug={orgSlug} teamId={teamId} eventId={listFor}
+          onClose={() => setListFor(null)} onChanged={() => void refreshAfterWrite(true)} />
       )}
       {sending && tabActive && (
         <SentWindow
