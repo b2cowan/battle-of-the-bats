@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tell connected families · Stage 4 follow-up walk</title>
-<meta name="claude:search" content="A checkable walk for a sports club product: a coach cancels, puts back and edits practices and sees one tick, Tell connected families, on by default; unticked, no one is notified, and a notes-only edit tells no one. A parent's bell proves who was told. Each step has a box to tick and a verdict, with a copy-the-summary button.">
+<meta name="claude:search" content="A checkable walk for a sports club product: a coach cancels, puts back and edits practices and sees one tick, Tell connected families, on by default; unticked, no one is notified, and a notes-only edit tells no one. Each parent's count of notices held proves who was told. Each step has a box to tick and a verdict, with a copy-the-summary button.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +86,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   <header class="card" style="gap:8px">
     <span class="eyebrow">Walk §660 · Scheduling simplicity pass · Stage 4 follow-up (plan §6b)</span>
     <h1>Families are told only for real changes, and the coach chooses</h1>
-    <p class="lead">One purpose: check that a coach who cancels, puts back or edits a practice sees one tick, <b>Tell connected families (3)</b>, on by default; that unticking it saves the change and tells no one; and that a notes-only edit tells no one and shows no tick. A test parent’s bell proves who was told.</p>
+    <p class="lead">One purpose: check that a coach who cancels, puts back or edits a practice sees one tick, <b>Tell connected families (3)</b>, on by default; that unticking it saves the change and tells no one; and that a notes-only edit tells no one and shows no tick. The notices each test parent holds prove who was told.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
@@ -96,7 +96,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
       <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b></dd>
       <dt>Coach, 15U AAA</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks A to C (club <b>UAT Rep Club</b>, team <b>15U AAA</b>, 3 connected families).</dd>
       <dt>Coach, 15U AA</dt><dd><code>uat-club-coach-15aa@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walk D (team <b>15U AA</b>, no family connected).</dd>
-      <dt>Parent (the bell)</dt><dd>Your own test parent account <b>p1</b>, the one connected to 15U AAA that you used on the family walks, in a <b>private window</b> beside the coach’s. Its bell is how the walk proves who was told.</dd>
+      <dt>Parents (no sign-in)</dt><dd>The three test parents connected to 15U AAA: <code>b2cowan+p1@gmail.com</code>, <code>b2cowan+p2@gmail.com</code> and <code>b2cowan+p3@gmail.com</code>. <b>You do not sign in as them.</b> A parent has no bell screen in the product today, so the walk reads the notices each one holds from the terminal (see below).</dd>
     </dl>
     <p class="lead">Dev-only sign-in. Keep this page private.</p>
   </section>
@@ -109,7 +109,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
       <li><b>The walk’s practices are seeded</b> (dev only). To start clean, run <code>node --env-file=.env.local scripts/seed-tell-families-walk-fixture.mjs setup</code> (safe to run again; <code>status</code> prints what is there, <code>teardown</code> removes it). It makes, on 15U AAA: <b>Walk practice to put back</b> (Wed, Dec 16, 6:00 p.m., Cancelled) and <b>Walk series</b> (4 Saturdays from Dec 19, 7:00 to 8:30 p.m.); on 15U AA: <b>Walk practice (no families)</b> (Thu, Dec 17, 6:00 p.m.). All on a typed place, Riverside Park, so the club’s time never asks about a change.</li>
       <li>Computer width means 1440 pixels; a phone means 390 pixels in the browser’s device toolbar.</li>
       <li>15U AAA should say <b>3</b> connected families. The number is read live; if a window says another, note it.</li>
-      <li><b>What the bell can’t prove:</b> family emails are not logged on dev, so the walk reads the parent’s <b>bell</b>. The bell and the email go out together from one place in the code (checked), so a bell that stays quiet means no email either, but the email itself is not seen here.</li>
+      <li><b>How the walk reads who was told.</b> Every time a coach tells families, each connected parent is given a notice, and the same code sends the family email. A parent cannot see that notice anywhere in the product (only coach and club-admin screens have a bell), so the walk counts it from the terminal: in the project folder run <code>node --env-file=.env.local scripts/seed-tell-families-walk-fixture.mjs status</code>. It prints each parent with <b>notices held: N</b> (and the newest title). A step that says “run status” means this. The email goes to the same three addresses in your Gmail and <b>should</b> arrive too (each email’s To line names <code>+p1</code>, <code>+p2</code> or <code>+p3</code>), but family emails are not logged on dev, so the walk does not depend on them: if an email is slow or missing, say so, it is not a failed box.</li>
     </ul>
   </section>
 
@@ -154,48 +154,48 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
  {
   "id": "A",
   "title": "Edits: a notes change tells no one; a time change tells once, or no one when unticked",
-  "job": "Coach (15U AAA) and the parent’s bell · computer width (1440) · the pencil on a repeating series and on one date",
+  "job": "Coach (15U AAA) and the terminal count · computer width (1440) · the pencil on a repeating series and on one date",
   "forText": "The pencil shows the tick only when the save really changes a date, a start or end time, or the place. A series save is one message. Unticked, the foot says “No one is notified. The change shows on the schedule.”",
-  "passes": "The notes-only save and the unticked save add nothing to the parent’s bell; the ticked series save adds exactly one notice; the end-time-only change adds one; the tick is on again each time the form opens.",
+  "passes": "The notes-only save and the unticked save add nothing to each parent’s notices held; the ticked series save adds exactly one notice to each of the three; the end-time-only change adds one; the tick is on again each time the form opens.",
   "notIn": "Opponent, attendance and score changes: the same rule (held by the tests); a series of practices has no opponent and the score has its own screen.",
-  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!; the parent p1 in a private window.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!. No parent sign-in; the terminal counts what the parents hold.",
   "where": "http://localhost:3000/uat-rep-club/coaches, team 15U AAA, Schedule, at 1440 px.",
   "data": "<b>Walk series</b>: Saturdays Dec 19, Dec 26, Jan 2 and Jan 9, 7:00 to 8:30 p.m., Riverside Park.",
   "steps": [
-   { "stop": true, "who": "Both", "d": "Sign in as the coach and open 15U AAA’s <b>Schedule</b>. In a private window, sign in as the parent p1 and open the <b>bell</b>.", "s": "The schedule shows Walk series on four Saturdays. Note how many notices the parent’s bell holds: every later bell step compares with it." },
+   { "stop": true, "who": "Both", "d": "Sign in as the coach and open 15U AAA’s <b>Schedule</b>. In the terminal, in the project folder, run <code>node --env-file=.env.local scripts/seed-tell-families-walk-fixture.mjs status</code>.", "s": "The schedule shows Walk series on four Saturdays. The terminal lists the three parents, each with <b>notices held: N</b> (all three show the same number). Write N down: every later “run status” step compares with it." },
    { "d": "Open <b>Walk series</b> on Sat, Dec 19, press the pencil and choose <b>This &amp; future</b>.", "s": "The edit form, saving 4 practices. The foot’s left reads only <b>No one is notified.</b> No tick." },
    { "d": "Type a note in <b>Notes</b> (for example “Bring water”) and change nothing else.", "s": "The foot still reads <b>No one is notified.</b> with no tick." },
-   { "d": "Press <b>Save 4 practices</b>, then refresh the parent’s bell.", "s": "Saved. The parent’s bell has <b>no new notice</b>. (Until today this told every family.)" },
+   { "d": "Press <b>Save 4 practices</b>, then run status.", "s": "Saved. Each parent still holds <b>N</b>: <b>no new notice</b>. (Until today this told every family.)" },
    { "d": "Open Dec 19 again, press the pencil, choose <b>This &amp; future</b> and change the start time to <b>7:30 p.m.</b>", "s": "The foot shows the tick <b>Tell connected families (3)</b>, ticked, over “3 connected families are notified that they have changed.” The tick sits at the foot’s left; the buttons stay on the right." },
    { "d": "Press <b>Save 4 practices</b>.", "s": "The four Saturdays start at 7:30 p.m." },
-   { "d": "Refresh the parent’s bell.", "s": "<b>One</b> new notice, “15U AAA — schedule change”, for the whole run (not four)." },
+   { "d": "Run status.", "s": "Each of the three parents holds <b>N + 1</b>, the newest titled “15U AAA — schedule change”: one for the whole run (not four). Write the new number down as N." },
    { "d": "Open Dec 19 again, press the pencil and choose <b>This &amp; future</b>.", "s": "The tick is not there yet (nothing has changed), and the foot reads <b>No one is notified.</b>" },
    { "d": "Change the start time to <b>8:00 p.m.</b>, then untick <b>Tell connected families (3)</b>.", "s": "The tick appears ticked as the time changes (it does not remember the last save). Unticked, the foot reads <b>No one is notified. The change shows on the schedule.</b>" },
-   { "d": "Press <b>Save 4 practices</b>, then refresh the parent’s bell.", "s": "The Saturdays start at 8:00 p.m. The bell has <b>no new notice</b>." },
+   { "d": "Press <b>Save 4 practices</b>, then run status.", "s": "The Saturdays start at 8:00 p.m. Each parent still holds <b>N</b>: <b>no new notice</b>." },
    { "d": "Open <b>Sat, Dec 26</b>, press the pencil, choose <b>This practice only</b> and change <b>only the end time</b>, one hour later.", "s": "The tick, ticked, over “3 connected families are notified that it has changed.” (An end-time-only change told nobody until today.)" },
-   { "d": "Press <b>Save changes</b>, then refresh the parent’s bell.", "s": "Dec 26 ends an hour later. <b>One</b> new notice, “15U AAA — schedule change”." }
+   { "d": "Press <b>Save changes</b>, then run status.", "s": "Dec 26 ends an hour later. Each parent holds <b>N + 1</b>, the newest titled “15U AAA — schedule change”." }
   ]
  },
  {
   "id": "B",
   "title": "Cancel and Put it back, ticked and unticked; Cancel is red on both kinds",
-  "job": "Coach (15U AAA) and the parent’s bell · computer width · the Cancel and Put it back questions",
+  "job": "Coach (15U AAA) and the terminal count · computer width · the Cancel and Put it back questions",
   "forText": "The Cancel and Put it back questions carry the tick between the sentence and the buttons. The coach’s own practice now gives the count, as the club-given one does. Cancel is red on both.",
-  "passes": "Unticked, the cancel adds nothing to the bell; ticked, the put-back and the cancel each add one notice; the club-given practice’s question has the tick and a red Cancel.",
+  "passes": "Unticked, the cancel adds nothing to each parent’s notices held; ticked, the put-back and the cancel each add one; the club-given practice’s question has the tick and a red Cancel.",
   "notIn": "Cancelling a club-given practice for real (step 11 backs out, so the club’s data is not touched); the club’s schedulers are not told of a coach’s cancel either way (checked in the code).",
-  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!; the parent p1 in the private window.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!. The terminal counts what the parents hold.",
   "where": "15U AAA’s Schedule at 1440 px.",
   "data": "<b>Walk series</b> Sat, Jan 2 and Jan 9; <b>Walk practice to put back</b> Wed, Dec 16 (Cancelled); any upcoming 15U AAA practice marked <b>From the club</b>.",
   "steps": [
    { "d": "Open <b>Walk series</b> on Sat, Jan 2 and press <b>Cancel this practice</b>.", "s": "“Cancel this practice?” then “It stays on the schedule, marked Cancelled. 3 connected families are notified that it’s off.” Then the tick <b>Tell connected families (3)</b>, ticked. Then <b>Keep it</b> and a <b>red</b> <b>Cancel practice</b>." },
    { "d": "Untick <b>Tell connected families (3)</b>.", "s": "The sentence reads “It stays on the schedule, marked Cancelled. <b>No one is notified.</b>”" },
    { "d": "Press <b>Cancel practice</b>.", "s": "Jan 2 reads Cancelled. The other Saturdays are unchanged." },
-   { "d": "Refresh the parent’s bell.", "s": "<b>No new notice.</b>" },
+   { "d": "Run status.", "s": "<b>No new notice</b>: each parent holds the same number as at the end of walk A. (Starting walk B on its own? Run status once before its first step and write the number down: this step must show that same number.)" },
    { "d": "Open <b>Walk practice to put back</b> (Wed, Dec 16, Cancelled) and press <b>Put it back</b>.", "s": "“Put this practice back?” then “3 connected families are notified that the practice is on again.” and the tick, ticked." },
    { "d": "Press <b>Put it back</b> in the question.", "s": "Dec 16 is back on the schedule." },
-   { "d": "Refresh the parent’s bell.", "s": "<b>One</b> new notice, “15U AAA — Walk practice to put back is back on”." },
+   { "d": "Run status.", "s": "Each parent holds <b>one more</b> than before, the newest titled “15U AAA — Walk practice to put back is back on”." },
    { "d": "Open <b>Walk series</b> on Sat, Jan 9, press <b>Cancel this practice</b>, leave the tick on and press <b>Cancel practice</b>.", "s": "Jan 9 reads Cancelled." },
-   { "d": "Refresh the parent’s bell.", "s": "<b>One</b> new notice, “15U AAA — Walk series cancelled”." },
+   { "d": "Run status.", "s": "Each parent holds <b>one more</b> again, the newest titled “15U AAA — Walk series cancelled”." },
    { "d": "Open any upcoming 15U AAA practice marked <b>From the club</b> and press <b>Cancel this practice</b>.", "s": "“3 connected families are notified that it’s off. 15U AAA keeps the time.” then the tick, ticked, then <b>Keep it</b> and a <b>red</b> <b>Cancel practice</b> (it was grey)." },
    { "d": "Untick the tick, read the sentence, then press <b>Keep it</b>.", "s": "Unticked it reads “<b>No one is notified.</b> 15U AAA keeps the time.” Keep it closes the question and nothing changes." }
   ]

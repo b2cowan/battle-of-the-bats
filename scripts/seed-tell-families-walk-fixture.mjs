@@ -94,11 +94,23 @@ async function report() {
   const { data: roster } = await db.from('rep_roster_players').select('child_id').eq('team_id', team.id).neq('status', 'callup');
   const childIds = [...new Set((roster ?? []).map(r => r.child_id).filter(Boolean))];
   const { data: links } = childIds.length
-    ? await db.from('family_links').select('invited_email').in('child_id', childIds).eq('status', 'verified')
+    ? await db.from('family_links').select('invited_email, user_id').in('child_id', childIds).eq('status', 'verified')
     : { data: [] };
   const emails = [...new Set((links ?? []).map(l => l.invited_email))];
-  console.log(`  Verified family links reaching the team: ${emails.length}${emails.length ? ` (${emails.join(', ')})` : ' — the walk cannot read a family bell'}`);
+  console.log(`  Verified family links reaching the team: ${emails.length}${emails.length ? ` (${emails.join(', ')})` : ' — the walk cannot read what a family was told'}`);
   console.log('  (The window\'s count is the team\'s connected families; coaches who follow the team are in the bell list too.)');
+  // A parent has NO bell screen (only the coach and club-admin screens mount one), but every tell still writes a notice row for
+  // each parent. The walk reads those rows here: "notices held" is what a parent's bell would say, so a step compares the number.
+  const byEmail = new Map();
+  for (const l of links ?? []) if (l.user_id) byEmail.set(l.invited_email, l.user_id);
+  for (const [email, userId] of byEmail) {
+    const { data: held, error: heldErr } = await db.from('notifications').select('title, created_at')
+      .eq('user_id', userId).eq('org_id', org.id).eq('event_type', 'family_game_update').order('created_at', { ascending: false });
+    die('read notices', heldErr);
+    const last = held?.[0];
+    console.log(`    ${email.padEnd(28)} notices held: ${held?.length ?? 0}${last ? `   (latest: "${last.title}")` : ''}`);
+  }
+  if (!byEmail.size) console.log('    (no linked parent has signed in yet, so no notices can be counted)');
   const { data: q } = await db.from('rep_team_events').select('starts_at, status').eq('team_id', quiet.id).eq('name', NO_FAMILY_NAME);
   console.log(`  ${quiet.name} · schedule visibility: ${quiet.schedule_visibility ?? '(default)'} · "${NO_FAMILY_NAME}": ${q?.length ? clock(q[0].starts_at) : 'none (run setup)'}\n`);
 }
