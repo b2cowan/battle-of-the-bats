@@ -26,7 +26,8 @@ import css from './People.module.css';
 
 const WHERE_WORD = (r: RoleView) => (r.where === 'member' ? W.where.member : r.where === 'rep' ? W.where.rep
   : r.where === 'league' ? W.where.league : W.where.addedBy(r.addedBy));
-const SEASON_WORD = (r: RoleView) => r.season ?? W.current;
+// "Current" is only what a live role with no season attached is; an ended role never reads "Current".
+const SEASON_WORD = (r: RoleView) => r.season ?? (r.live ? W.current : '—');
 /** A role's own cell: a member's title, the seat quiet beside it (ruling 15); an invited seat said so. */
 function RoleCell({ r }: { r: RoleView }) {
   return (
@@ -53,6 +54,8 @@ export default function PersonScreen({ personId }: { personId: string }) {
   if (!data || !p) return <LoadingState label={W.loading} />;
 
   const allEnded = !p.live;
+  // An Ended column of its own whenever any role has ended, so the date is a fact in a column, not a line under "Where".
+  const anyEnded = p.roles.some(r => !r.live);
   const openRole = (r: RoleView) => (r.source === 'club' ? () => setOpen({ kind: 'role', role: r }) : undefined);
 
   const desk = (
@@ -63,7 +66,8 @@ export default function PersonScreen({ personId }: { personId: string }) {
             <th scope="col">{W.person.colRole}</th>
             <th scope="col">{W.person.colTeam}</th>
             <th scope="col">{W.person.colSeason}</th>
-            <th scope="col">{allEnded ? W.person.colEnded : W.person.colWhere}</th>
+            <th scope="col">{W.person.colWhere}</th>
+            {anyEnded && <th scope="col">{W.person.colEnded}</th>}
             <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
           </tr>
         </thead>
@@ -79,10 +83,8 @@ export default function PersonScreen({ personId }: { personId: string }) {
                 </td>
                 <td>{r.team ?? '—'}</td>
                 <td>{SEASON_WORD(r)}</td>
-                <td>
-                  {allEnded ? formatStoredDate(r.endedAt) : WHERE_WORD(r)}
-                  {!allEnded && !r.live && <span className={css.email}>{W.roleRecord.ended(r.endedAt!)}</span>}
-                </td>
+                <td>{WHERE_WORD(r)}</td>
+                {anyEnded && <td>{r.live ? '—' : formatStoredDate(r.endedAt)}</td>}
                 <td className={repKit.go}>{onOpen && <ChevronRight size={16} aria-hidden />}</td>
               </tr>
             );

@@ -31,7 +31,10 @@
   font-size: var(--type-support);
   color: var(--text-secondary);
 }
+/* An ended role's row reads quieter. The kit's `.table td` sets its own colour, so the row's colour alone never showed;
+   `tr.ended td` outranks it (and the role's name button inside it). */
 .ended { color: var(--text-tertiary); }
+tr.ended td, tr.ended td button { color: var(--text-tertiary); }
 
 /* Windows: the form, its radio choices, the "already in People" line. */
 .form { display: grid; gap: 0; }
