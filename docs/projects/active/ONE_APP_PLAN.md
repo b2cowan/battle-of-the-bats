@@ -108,6 +108,10 @@ reason has stopped applying, the plan says so and raises an ask.
 
 - Push delivery on production is recorded as confirmed (`BUSINESS_DECISIONS.md:4385`, 2026-07-28), as never confirmed on
   Android (`:2491`, 2026-10-18), and as unconfirmed (`PUSH_DELIVERY_TEST_PLAN.md:3`). Stage A1 settles it on real phones.
+  **A1 Android, 2026-12-12:** alerts do arrive on an Android phone and open the right screen (the device test, and a
+  follower score alert sent through a long-running server), but staging never sent the follower score alert because
+  our hosting drops work started after the reply (§9, A1 results, gap 1). So "confirmed on production" holds for the
+  device test, and is very likely wrong for score alerts. The decisions-log lines change only through `/strategy`.
 - "Following is the installed app only" (owner 2026-10-28, `memory/design_decisions.md:718`) is in the design log and
   not in the business decisions log, which still describes following in a browser (`:4566`).
 - The board's family-accounts line lists "the published privacy page" as owed. A privacy page exists in the product
@@ -295,7 +299,8 @@ Each line is marked: **Built**, **Built, off** (switched off), **Partly**, or **
 A Capacitor-style shell for iPhone and Android together, one listing in each store, the existing web product inside.
 The 2026-07-11 sequence was Android first as a Trusted Web Activity and iPhone later; building the iPhone shell makes the
 same shell serve Android, and iPhone is where the installed web app is weakest, so the plan recommends both together and
-leaves the final choice to the spike (A1).
+leaves the final choice to the spike (A1). **Settled 2026-12-12 after A1's Android half: one shell for both stores, ruled
+by the owner** (§9, "A1 results, Android").
 
 **The 4.2 risk and how the plan answers it.** Apple's rule asks that an app "elevate" itself beyond a website. Reports of
 rejected wrapped apps exist [S]. The answers, in order: (1) the first things a reviewer meets are native — the bar,
@@ -410,6 +415,88 @@ are told or what they are emailed runs `/legal` before hand-off; one that change
 
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
+
+### A1 results, Android (Pixel 9, Android 17, 2026-12-11 and 12-12)
+
+Two test apps opened staging on the owner's Pixel 9: **Candidate 1**, the Chrome-based container (Trusted Web Activity,
+`com.fieldlogichq.app.twatest`), and **Candidate 2**, the WebView wrapper (Capacitor 9.2, `com.fieldlogichq.app.captest`).
+Logins: club admin `uat-club-owner@uat-rep-club.local`, rep coach `uat-club-coach-15aaa@uat-rep-club.local`, the owner's
+own `+hladmin` staging account as the follower, `uat-owner@uat-test-org.local` scoring from the computer. Candidate 1 ran
+under Chrome's link-verification testing switch, because staging cannot serve the link file until `dev` is reconciled
+(43 local commits not on GitHub, 12 the other way, on 12-12); every check that needs Android to verify an emailed link
+waits on that push. Recipe, versions and steps: `docs/agents/ops/ONE_APP_CONTAINER_RECIPE.md`. The owner's phone walk:
+[ONE_APP_A1_ANDROID_WALK.html](ONE_APP_A1_ANDROID_WALK.html) (ledger §664, artifact
+https://claude.ai/artifact/Ua9MbWA4ep52f2GR7tVFFB). The iPhone half: [ONE_APP_A1_IPHONE_BUILD_PROMPT.md](ONE_APP_A1_IPHONE_BUILD_PROMPT.md).
+
+| Test | Candidate 1 · Chrome-based | Candidate 2 · WebView |
+|---|---|---|
+| A · looks like an app | **Pass.** No bar, warm status bar once verified, launch screen; the product reads it as installed: app bottom bar, follow stars, no install prompt | **Fail.** No bar, but a flat grey status bar; the product reads a browser: no app bar, follow stars hidden, "Open app" shown twice on the home page |
+| A · entry address | **Pass.** Enters at `/?source=pwa`: a signed-in person lands in their workspace, anyone else in the directory | **Fail as built, one-line fix.** `/?source=app` opened the **marketing home with plans and prices** inside the app; with `/?source=pwa` (build 2) the coach went straight to the team |
+| A · Back | **Pass** on a sheet that catches Back (the schedule's game sheet closed, the page stayed). The coach's **More sheet** does not catch Back (product gap, same in a browser) | **Fail.** Back with a sheet open **closed the app**: the wrapper's core has no Back handling and the App plugin is not in the test build |
+| A · keyboard, bars, notch | The field typed in stays visible (sign-in); phone bars sit above the gesture bar. The long form and landscape: walk | Same; status bar unthemed |
+| B · sign-in holds | **Pass:** sign-out (to the directory, session gone, the server drops the phone's alert rows), a second person, a force-stop of the app and Chrome, an install over it. Shares Chrome's sign-in and password manager | **Pass** after the session has been written down: a force-stop ~15 s after sign-in signed the coach out (cookies not yet flushed); after a minute it held, and through two installs over it. Separate from Chrome |
+| B · restart, next day, two-step code, emailed reset / invite / join | Walk (his PIN and inbox) | Walk |
+| C · alerts | **Pass on the phone.** "Test this device" and a real follower score alert arrive with the app closed, filed under the store app, and a tap opens that game **inside the app**. **But staging drops follower score alerts** (see the gaps). An installed copy of the old web app takes every alert in its place | **Pass with native work.** No browser alerts ("This browser can't receive notifications"); a one-off native alert arrives with the app closed and a tap opens the right screen; it lands in Android's catch-all channel; nothing asks for the permission |
+| D · links | Unverified today: an emailed link opens full Chrome. Verified: **not run, waiting on staging** | Same |
+| D · a club's own address | Its link file is answered as a club page and 404s. An Android app's verified addresses are fixed when it is built, so club addresses can never be covered: they stay in the browser, and every email that should open the app links to our main address | Same |
+| D · links out | Directions open Google Maps; a sponsor opens a browser window over the app; Back returns | Directions: Maps; a sponsor opens full Chrome; Back returns |
+| E · pay page | **Pass.** Stripe opens inside the app with a slim outside-address bar; Link offered; a test card paid and the payer came back **inside the app** to "You're signed up". No Google Pay button: this phone has no card in Google Wallet (walk on a phone that has one) | As built, Stripe opened **full Chrome** and the payer ended there, outside the app. Allowed inside (build 3): card paid and returned inside, but **no wallet, no Link, no address bar** |
+| F · files and device | **Pass:** PDF and spreadsheet save to Downloads; Android's photo picker; email, maps, Google Calendar subscribe. Camera, share, copy, print, phone links: walk | **Fail on downloads** (a tap does nothing); photo picker, email, maps pass; calendar not finished |
+| G · no signal | **Pass:** our branded "You're offline" page (also shown once when Chrome's networking stuck); no signed-in page served from the phone | **Fail:** the wrapper's own error page, not ours |
+| H · bars | Fixed above the gesture bar, portrait. Landscape, long lists, sheets with the keyboard up: walk | Same |
+| I · a web release reaches the app | Nothing in either container keeps a copy of the product: both load staging live, and an install over the app kept the person signed in. A visible staging change: waits on the push | Same |
+| J · speed (cold, phone's clock) | App start 0.63–0.74 s (Chrome starting), the same as the installed web app (0.59–0.72 s); the page costs the same in both | App start 0.19–0.25 s, about 0.45 s faster |
+| K · what stays | While signed in, the saved copies hold no signed-in page or data (program code only). Sign-out ends the session. Uninstall: walk; Chrome keeps its own site data, because it belongs to Chrome | Same while signed in; uninstall removes everything |
+
+**Ruled 2026-12-12 (owner: "yes, one shell for both"): one shell for both stores, the WebView kind (Capacitor).** On
+Android alone the Chrome-based container won this test: it keeps everything a browser gives the product for free
+(alerts through today's delivery, downloads, wallets and Link, the password manager, our offline page), the product
+already treats it as installed, and Back and sign-in behave. But that answers a narrower question than the one that
+matters. The iPhone can only use a WebView, so every WebView gap below must be fixed for it anyway; the wrapper builds
+the iPhone and Android apps from one project, so those fixes become the Android app too, leaving small Android-only
+items (Google Pay switched on, a download handler, alert channels). Two shells would mean two ways of recognising the
+app, two sets of link, pay and download behaviour, two walks for every shell change, and the native pieces this plan
+budgets (Today, Schedule and Inbox as real screens against guideline 4.2; later the lock-screen scoreboard) built twice
+or missing on Android. **The Chrome-based result is kept as the yardstick** for what working looks like on a phone, and
+as an **optional Android head start**: shipped first, it could later become the shared shell through an ordinary update
+under the same app ID and signing key, at the cost of running two shells meanwhile. Not chosen; only if an early
+Android release matters. Either way, plan for phones that still have the old installed web app, which takes the
+alerts in the store app's place.
+
+**What the iPhone half must cover, from Candidate 2's failures** (the iPhone's container is a WebView): the entry
+address; the product reading the app's own marker (the user agent ends `FieldLogicHQApp/…`) to give the installed layout,
+following, no install prompts and no plans or prices; native alerts with a delivery path for the phone's token, a
+permission screen and channels; Back (the swipe) and the bridge on a remote address (`server.url`, which the wrapper's
+documents still call "not intended for production"; no supported alternative exists, and review guideline 4.2 is the
+risk); the session written down after sign-in; a branded offline page; downloads through the share sheet; the pay page
+in the system's in-app browser returning by a verified link (Stripe says paying inside an iPhone web view is unlikely to
+pass review, and Apple Pay is switched off in a web view that injects script, which the bridge does); calendar
+subscribe; photo pickers and the camera.
+
+**What this half cannot answer:** whether Apple accepts the app; whether alerts arrive on an iPhone; how an iPhone's
+wrapper keeps a session; Apple Pay.
+
+**Product gaps found (none built here):**
+
+1. ⚠ **Work started after the reply is dropped on our hosting, on production too.** The follower score alert is sent
+   without being waited for; on staging it never left (twice, the device's last-used time never moved), while the
+   identical save through a long-running local server reached the phone in a second. The same pattern sits at 3 fan,
+   19 staff and 4 email call sites (staging's score saves left no staff bell notices either); family alerts are all
+   waited for. A release fix, ahead of the app (route to `/plan`).
+2. Undoing a playoff score leaves the winner placed in the next game (seen on the U13 final; put back by hand on dev). A release fix.
+3. The coach's More sheet does not close on Back. Phone polish, a release.
+4. The product does not read the app's marker (user agent) — store-ready.
+5. The marketing home, with plans and prices, is reachable inside the app; the sign-in page offers "Get started" — store-ready (the A2 "our plans are not sold here" guard).
+6. A delivery path for native alert tokens, a permission screen and Android channels (WebView container) — store-ready.
+7. Branded offline page, downloads, session flush and Back in a WebView container — store-ready.
+8. The link file on `www` (the bare address redirects there) and on staging — store-ready; club addresses stay in the browser.
+9. People with the installed web app: the store app must take over its alerts (words and a check) — store-ready.
+
+**What the app collects from a phone as tested** (for the store privacy forms; input to `/legal`): the alert address
+(a Chrome push subscription, or for a WebView the Firebase registration token and Firebase installation ID), stored
+against the signed-in account and removed at sign-out; the sign-in session cookie; files only when the person saves one;
+photos only when the person picks them. No location, contacts or camera use; no analytics added by either container.
+Nothing was collected from anyone but the owner.
 
 ## 10. Asks (all twelve ruled 2026-12-11: eleven as A, Ask 9 as B)
 

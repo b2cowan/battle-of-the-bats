@@ -60,3 +60,14 @@ or cancelled game alerting every follower for free, Canadian stores only, our ow
 text messages. On the seller's name he ruled the other way: Apple does not accept a registered business name, so the
 app starts under his own name ("I am fine starting under my own name") and incorporation holds nothing up. A ruling is
 not a go to build; no stage has started.
+
+**The Android test (Stage A1, first half, 2026-12-11 and 12-12).** Both kinds of container ran on the owner's own
+Android phone against staging. The Chrome-based one behaved like an installed app: alerts arrive and open the right game,
+people stay signed in, the pay page returns inside the app, files download, and the product's own offline page shows.
+The WebView one, the kind an iPhone must use, lost alerts, downloads, wallets, Back and the offline page, and opened the
+marketing home with our prices until its start address was fixed. **The owner ruled one shell for both stores (12-12):**
+the WebView kind, because the iPhone needs those fixes anyway and the same project then builds the Android app, so
+there is one app to test and one set of behaviour. The Chrome-based result stays as the yardstick, and as an optional
+early Android release if one is ever wanted. The test also found a defect that matters today, app or no app: staging never sends a
+follower's score alert, because our hosting stops work begun after a reply, and production very likely does the same.
+Details: the plan's §9, "A1 results, Android".

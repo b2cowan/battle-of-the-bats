@@ -463,10 +463,10 @@
       "remains": "Nothing to build. Kept as chores: the release (migrations 610, 620 and 622 on production before the code), the award share picture's Privacy words, your browser look at \"Who is it for?\", and a few Lows left as built.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "one-app", "name": "One app: families, fans and staff, in the app stores", "track": "product", "state": "open", "checked": true,
-      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md"], "ledger": [],
+      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md","ONE_APP_A1_ANDROID_WALK.html","ONE_APP_A1_IPHONE_BUILD_PROMPT.md"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 62, "phase": "Planning",
-      "stage": "Now: all twelve asks ruled and logged (11 Dec; the app starts under your own name, so nothing waits on incorporating); the build prompt for the Android half of the two-phone test is written → Next: that test on your own Android phone, two ways of packaging compared, then the iPhone half",
-      "next": "Paste the Android test's build prompt into a fresh chat when you want it started. The legal and accounting reads of the store rules can run beside it.",
+      "stage": "Now: the Android half of the two-phone test ran on your Pixel 9 (11–12 Dec). You ruled one shell for both stores (the WebView kind); its failures are now the iPhone half’s list. It found that staging never sends follower score alerts (production too, likely) → Next: your phone walk, then the iPhone half",
+      "next": "Run the Android walk on your phone. Route the dropped-alerts defect to /plan. Email-link checks wait on reconciling dev so staging gets its link file.",
       "remains": "A container track (decide, prove it on two phones, make it store-ready, a release routine) and seven releases: game day, my child's team, messages, money in the app, the club on a phone, team life, and what only an app can do.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": [] }

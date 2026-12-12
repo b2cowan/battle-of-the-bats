@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Android test walk (Stage A1)</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner runs two test apps on a Pixel 9 (a Chrome-based app and a WebView app) and a daily phone, checking look and feel, the keyboard on long forms, the Back gesture, staying signed in, emailed links, the pay page wallet, files and sharing, and what stays after removing an app. Each step has a box to tick, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Stage A1 · 2026-12-12</span>
+    <h1>One app · Android test walk (Stage A1)</h1>
+    <p class="lead">One purpose: find out how the two test versions of the app behave on a real Android phone, so we can choose which one becomes the store app. Read this page on your desk screen and do each step on the phone. Where a result is not known yet, the step says <b>Note what you see</b>: write it in that walk’s Notes box.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already proved</h2>
+    <p class="lead">You do not need to re-check these. They are here so you know what is already settled.</p>
+    <ul class="plain">
+      <li>Looks like an app and the product knows it (Chrome app only).</li>
+      <li>A real score alert opens the game inside the Chrome app.</li>
+      <li>Sign-out, a second person, force-stop and installing a newer build keep working.</li>
+      <li>Back closes a game sheet in the Chrome app, but closes the whole WebView app.</li>
+      <li>Pay page: a test card paid and came back inside the Chrome app. In the WebView it only works when Stripe is allowed inside, and it has no wallet.</li>
+      <li>PDF and spreadsheet save in the Chrome app; nothing happens in the WebView.</li>
+      <li>Starting offline shows our own page in the Chrome app only.</li>
+      <li>Speed: measured, nothing for you to check.</li>
+    </ul>
+    <p class="redflag"><b>Red flag, not a step:</b> staging never sends follower score alerts (our hosting drops them). That is a product defect this test found. There is nothing to check here.</p>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Phones, apps and logins</h2>
+    <dl class="kv">
+      <dt>Test phone</dt><dd>The <b>Pixel 9</b>, for every walk except I (the daily phone, a Pixel 11).</dd>
+      <dt>Chrome app</dt><dd><b>FLHQ Dev · Chrome</b> (Candidate 1, the Chrome-based app).</dd>
+      <dt>WebView app</dt><dd><b>FLHQ Dev · WebView</b> (Candidate 2).</dd>
+      <dt>What they open</dt><dd>Both open the staging product, <code>dev.fieldlogichq.ca</code>, which names itself <b>FieldLogicHQ (Dev)</b>. Both currently have the rep coach signed in.</dd>
+      <dt>Rep coach</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code> (club <b>UAT Rep Club</b>, team <b>15U AAA</b>)</dd>
+      <dt>Club admin</dt><dd><code>uat-club-owner@uat-rep-club.local</code></dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for every fixture login.</dd>
+      <dt>Emailed links</dt><dd>These need a real inbox, so use <b>your own Gmail with +a1staff added just before the @</b> (for example, name+a1staff@ and then your usual domain). The fixture <code>.local</code> addresses receive no mail.</dd>
+    </dl>
+    <p class="lead">Staging sign-ins only. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Order:</b> do A to D today. Walk E is tomorrow morning. Walk F signs you out of both apps, so do it after E. Walk H starts by signing the coach back in. Walk I is on the other phone. Walks J and K come last.</li>
+      <li><b>Known gaps are ticked when they happen.</b> Where a step says “known gap” or “expected”, tick the box if that is what you see. If it is different, still tick it and say what you saw in Notes.</li>
+      <li><b>Opening a page in the Chrome app:</b> the Chrome app has no address bar, so where a step names a web address, tell Claude and it opens that page on the phone for you from the computer.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Walk K puts the phone back. After you tell Claude “walk done”, it switches the old installed web app back on, deletes the testing-switch file and turns off “stay awake while charging” from the computer.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "a1-android-walk-v1";
+  var PAGE = "One app · Android test walk (Stage A1) · 2026-12-12";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Look and feel, Chrome app",
+  "job": "Pixel 9 · FLHQ Dev · Chrome · the first screen and turning the phone sideways",
+  "forText": "Check the Chrome app feels like an app, not a web page, and that turning the phone sideways does not break the screen.",
+  "passes": "No browser bar, a warm status bar, the bottom bar stays at the bottom when sideways, and nothing hides under the camera cut-out.",
+  "who": "The rep coach, already signed in: uat-club-coach-15aaa@uat-rep-club.local",
+  "where": "FLHQ Dev · Chrome on the Pixel 9.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Open FLHQ Dev · Chrome</b> from the app list.", "s": "The product opens with <b>no browser bar</b> at the top and a <b>warm-coloured status bar</b> (the strip with the clock and battery). The rep coach is signed in." },
+   { "who": "Chrome app", "d": "<b>Turn the phone sideways</b> while on the coach’s Overview (tap Overview first if you are elsewhere).", "s": "The <b>bottom bar stays at the bottom</b> and nothing is hidden under the camera cut-out." },
+   { "who": "Chrome app", "d": "<b>Turn the phone back upright.</b>", "s": "The screen returns to normal with nothing out of place." }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The keyboard on a long form, both apps",
+  "job": "Pixel 9 · Roster, Add player · Chrome app first, then the WebView app",
+  "forText": "A long form with the keyboard open: the field you are typing in must stay visible above the keyboard.",
+  "passes": "In both apps the last text field stays visible above the keyboard, and Cancel leaves the roster unchanged.",
+  "who": "The rep coach (already signed in on both apps).",
+  "where": "Roster, then Add player, in each app. Never save the form.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Tap Roster, then Add player.</b>", "s": "A form for a new player opens." },
+   { "who": "Chrome app", "d": "<b>Open “Add parent / guardian contact”.</b>", "s": "That section opens and shows its fields." },
+   { "who": "Chrome app", "d": "<b>Open “More details”.</b>", "s": "That section opens too, and the form is now long." },
+   { "who": "Chrome app", "d": "<b>Tap the last text field</b> at the bottom of the form.", "s": "The keyboard comes up and the field <b>stays visible above it</b>, so you can see what you type. Nothing is hidden behind the keyboard." },
+   { "who": "Chrome app", "d": "<b>Cancel</b> without saving (close the keyboard first if it covers the button).", "s": "The form closes and no new player appears on the roster." },
+   { "who": "WebView app", "d": "<b>In FLHQ Dev · WebView, get to the same long form:</b> Roster, Add player, then open both sections as in steps 2 and 3.", "s": "The form is open with both sections showing, as in the Chrome app." },
+   { "who": "WebView app", "d": "<b>Tap the last text field</b> at the bottom of the form.", "s": "The keyboard comes up and the field <b>stays visible above it</b>. Note what you see if it does not." },
+   { "who": "WebView app", "d": "<b>Cancel</b> without saving.", "s": "The form closes and no new player appears on the roster." }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The Back gesture, both apps",
+  "job": "Pixel 9 · swipe back from the screen edge · Chrome app, then the WebView app",
+  "forText": "Confirm the two known Back results on a real hand: a small gap in the Chrome app, and a real failure in the WebView app.",
+  "passes": "You see what is written in each step, or you note what you saw instead.",
+  "who": "The rep coach.",
+  "where": "Chrome app: the More sheet. WebView app: a game opened from the Schedule.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Tap More (bottom right), then swipe back</b> from the screen edge.", "s": "<b>Known gap:</b> the More sheet does <b>not</b> close; the page goes back instead. Tick if that is what happens. If it is different, say what in Notes." },
+   { "who": "WebView app", "d": "<b>From the coach’s Schedule, tap a game to open it, then swipe back.</b>", "s": "<b>Known failure:</b> the <b>whole app closes</b>. Tick if it does; if the game just closes instead, say so in Notes. Open the app again afterwards." }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "After a phone restart",
+  "job": "Pixel 9 · restart, unlock, open each app",
+  "forText": "A restart must not sign anyone out.",
+  "passes": "Both apps open still signed in as the coach.",
+  "who": "The rep coach.",
+  "where": "Both apps on the Pixel 9, after a full restart.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Restart the phone, unlock it, then open FLHQ Dev · Chrome.</b>", "s": "You are <b>still signed in as the coach</b>, with no sign-in page." },
+   { "who": "WebView app", "d": "<b>Open FLHQ Dev · WebView.</b>", "s": "You are <b>still signed in as the coach</b>, with no sign-in page." }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The next morning",
+  "job": "Pixel 9 · tomorrow morning (Dec 13) · open each app",
+  "forText": "A night of sitting idle must not sign anyone out.",
+  "passes": "Both apps are still signed in the next morning.",
+  "who": "The rep coach. Do this before walk F, which signs you out.",
+  "where": "Both apps on the Pixel 9.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Tomorrow morning, open FLHQ Dev · Chrome.</b>", "s": "<b>Still signed in</b> as the coach." },
+   { "who": "WebView app", "d": "<b>Open FLHQ Dev · WebView.</b>", "s": "<b>Still signed in</b> as the coach." }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "Emailed links: an invite and a password reset",
+  "job": "Pixel 9 · Chrome app and WebView app · Gmail on the phone",
+  "forText": "Find out where an emailed link opens (the app or Chrome) and whether the person ends up signed in. The answers are expected to be unflattering for now: Android cannot verify our links until staging gets its verification file.",
+  "passes": "You have noted where each link opened and whether you ended up signed in. The expected results are written in each step.",
+  "who": "The club admin uat-club-owner@uat-rep-club.local to send the invite. The person invited uses your Gmail with +a1staff added before the @.",
+  "where": "Do the invite and first reset in the Chrome app, then the second reset in the WebView app. Do this after walk E: it signs you out of both apps.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>In FLHQ Dev · Chrome, tap More, then Sign out.</b>", "s": "The sign-in page appears." },
+   { "who": "Chrome app", "d": "<b>Sign in as the club admin:</b> uat-club-owner@uat-rep-club.local, password UATPassword2026!", "s": "You land in the club’s admin screens for <b>UAT Rep Club</b>. Note what you see if it is different." },
+   { "who": "Chrome app", "d": "<b>Invite a staff member</b> to the club using your Gmail address with +a1staff added before the @. Look for <b>Staff</b> in the admin menu.", "s": "The invite is sent and the person shows as invited. If you cannot find where to invite staff, note that." },
+   { "who": "Gmail", "d": "<b>On this phone, open Gmail and open the invite email.</b>", "s": "The invite email has arrived (it can take a minute). Note anything odd about the sender or wording." },
+   { "who": "Gmail", "d": "<b>Tap the invite link in the email.</b>", "s": "<b>Note what you see:</b> does it open in the Chrome app or in Chrome itself, and does the new person end up signed in? <b>Expected today: Chrome itself</b>, because Android cannot verify the links until staging gets its file." },
+   { "who": "Chrome app", "d": "<b>In FLHQ Dev · Chrome, tap More, then Sign out.</b>", "s": "The sign-in page appears." },
+   { "who": "Chrome app", "d": "<b>On the sign-in page tap “Forgot your password?”, enter your +a1staff address and send.</b>", "s": "A message says a reset email is on its way." },
+   { "who": "Gmail", "d": "<b>Open the reset email in Gmail and tap its link.</b>", "s": "<b>Note what you see:</b> where it opens (Chrome app or Chrome), whether you can set a new password (any one will do), and whether you end up signed in." },
+   { "who": "WebView app", "d": "<b>In FLHQ Dev · WebView, tap More, then Sign out.</b>", "s": "The sign-in page appears." },
+   { "who": "WebView app", "d": "<b>Tap “Forgot your password?”, enter your +a1staff address and send.</b>", "s": "A message says a reset email is on its way." },
+   { "who": "Gmail", "d": "<b>Open the newest reset email in Gmail and tap its link.</b>", "s": "<b>Expected:</b> the link opens in <b>Chrome</b>, not the WebView app. Then switch back to FLHQ Dev · WebView: it <b>does not end up signed in</b> (the sign-in finishes only where it was asked for). Note what you see." }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "The pay page: is there a wallet button?",
+  "job": "Pixel 9 · Chrome app · a $15.00 test sign-up · you do NOT pay",
+  "forText": "See whether Stripe’s card page offers Google Pay inside the Chrome app.",
+  "passes": "You have noted whether a Google Pay button showed, and nothing was paid.",
+  "who": "No sign-in needed. Use the name of your choice and the email a1-walk@uat-rep-club.local.",
+  "where": "https://dev.fieldlogichq.ca/dev-club-org/events/card-walk-banquet-2-2027 in the Chrome app.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Open this page in FLHQ Dev · Chrome:</b> <code>https://dev.fieldlogichq.ca/dev-club-org/events/card-walk-banquet-2-2027</code> (ask Claude to open it for you).", "s": "The banquet event page, with a <b>Sign up</b> button." },
+   { "who": "Chrome app", "d": "<b>Tap Sign up and fill one child ticket</b> with any name and the email <code>a1-walk@uat-rep-club.local</code>.", "s": "The ticket is filled in and the page is ready to go on." },
+   { "who": "Chrome app", "d": "<b>Tap “Check your sign-up”.</b>", "s": "A summary of the sign-up with the total, and a button <b>Sign up and pay $15.00 by card</b>." },
+   { "who": "Chrome app", "d": "<b>Tap “Sign up and pay $15.00 by card”.</b> <b>Do not pay.</b>", "s": "Stripe’s page opens. <b>Note whether a Google Pay button shows.</b> It only appears if a card is saved in Google Wallet on this phone." },
+   { "who": "Chrome app", "d": "<b>Close Stripe’s page with the X.</b> Still do not pay.", "s": "You are back in the product and nothing was charged." }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "Files and sharing",
+  "job": "Pixel 9 · Chrome app (PDF, share, photos, calendar link), then the WebView app (calendar)",
+  "forText": "Check that files open, a share sheet appears, the photo picker works and a calendar link can be copied.",
+  "passes": "Each step shows what it says, or you have noted what you saw instead.",
+  "who": "Walk F signed you out of both apps, so <b>sign in again first as the rep coach</b> (uat-club-coach-15aaa@uat-rep-club.local) in the Chrome app and in the WebView app. Step 2 needs no sign-in.",
+  "where": "Chrome app: Roster, a public page, Photos, Schedule. WebView app: Schedule.",
+  "steps": [
+   { "who": "Chrome app", "d": "<b>Roster, tap Export (the download icon), choose PDF, then open the PDF from the “File downloaded” message.</b>", "s": "The roster opens in a <b>PDF viewer</b> on the phone." },
+   { "who": "Chrome app", "d": "<b>Open <code>https://dev.fieldlogichq.ca/uat-test-org/a2-walk-classic</code> (ask Claude to open it) and tap the share icon at the top right.</b>", "s": "<b>Android’s own share sheet</b> shows, with your apps to share to." },
+   { "who": "Chrome app", "d": "<b>As the coach, open Photos and choose photos.</b>", "s": "<b>Note whether the picker offers the camera</b> as well as your existing pictures." },
+   { "who": "Chrome app", "d": "<b>Schedule, Export, Subscribe on this phone, tap Copy the link, then paste it into any notes app.</b>", "s": "The link <b>pastes</b> into the notes app." },
+   { "who": "WebView app", "d": "<b>Schedule, Export, Subscribe on this phone, then wait.</b>", "s": "<b>Note what you see:</b> which calendar choices appear and what Google Calendar does." }
+  ]
+ },
+ {
+  "id": "I",
+  "title": "Your daily phone (Pixel 11), Chrome app only",
+  "job": "Pixel 11 · install the test app file · sign in · notifications · next morning",
+  "forText": "See the Chrome app on the phone you carry every day, and check that alerts arrive and sign-in lasts. No developer settings are needed.",
+  "passes": "The app installs, you can sign in, the test alert arrives, and you are still signed in the next morning.",
+  "who": "Your own staging account (not a fixture login).",
+  "where": "The Pixel 11. Claude will tell you where the test app file is.",
+  "steps": [
+   { "who": "Pixel 11", "d": "<b>Download the test app file</b> (Claude will tell you where it is), <b>then open it to install.</b> Android will ask to allow installing from that source: <b>allow once</b>.", "s": "The app installs and shows up in the app list." },
+   { "who": "Pixel 11", "d": "<b>Open the new app and sign in with your own staging account.</b>", "s": "<b>Note what you see:</b> it will show a <b>browser bar</b> on this phone (expected: the testing switch is only on the Pixel 9). You then reach your own staging home." },
+   { "who": "Pixel 11", "d": "<b>Open Account, then notifications, turn them on and allow when Android asks.</b>", "s": "Notifications show as on, and Android asked its permission question once." },
+   { "who": "Pixel 11", "d": "<b>Tap “Test this device”.</b>", "s": "A test <b>alert arrives</b> on the phone." },
+   { "who": "Pixel 11", "d": "<b>Lock the phone, and next morning open the app.</b>", "s": "You are <b>still signed in</b>." }
+  ]
+ },
+ {
+  "id": "J",
+  "title": "What stays after removing an app",
+  "job": "Pixel 9 · at the very end · uninstall each test app and look",
+  "forText": "Learn what a person keeps when they delete the app: sign-in and downloaded files.",
+  "passes": "You have noted the sign-in state after each removal, and the downloaded files are still there.",
+  "who": "None. Do this last, after walk I.",
+  "where": "Pixel 9: Chrome at dev.fieldlogichq.ca, and the Downloads folder.",
+  "steps": [
+   { "who": "Pixel 9", "d": "<b>Uninstall FLHQ Dev · WebView</b> (touch and hold its icon, then Uninstall), <b>then open Chrome at dev.fieldlogichq.ca.</b>", "s": "<b>Note what you see.</b> Expected: <b>not signed in</b>, because the WebView app kept its own sign-in." },
+   { "who": "Pixel 9", "d": "<b>Uninstall FLHQ Dev · Chrome, then open Chrome at dev.fieldlogichq.ca.</b>", "s": "<b>Note what you see.</b> Expected: <b>still signed in</b> as whoever was last signed in in the Chrome app, because Chrome keeps that." },
+   { "who": "Pixel 9", "d": "<b>In Downloads, look for the test PDF and roster-template.csv.</b>", "s": "Both files are <b>still there</b>. Delete them if you like." }
+  ]
+ },
+ {
+  "id": "K",
+  "title": "Put the phone back",
+  "job": "Pixel 9 · undo the testing changes and tidy up",
+  "forText": "Return the phone to normal and clear out the leftovers of this test.",
+  "passes": "The testing switch is off, the test tabs are closed, nothing is left in Outlook or Google Calendar, and Claude has been told.",
+  "who": "None.",
+  "where": "Pixel 9: Chrome, Outlook, Google Calendar.",
+  "steps": [
+   { "who": "Pixel 9", "d": "<b>In Chrome open <code>chrome://flags</code>, search “command line on non-rooted”, set it to Default and tap Relaunch.</b>", "s": "Chrome restarts and the setting reads <b>Default</b>." },
+   { "who": "Pixel 9", "d": "<b>Close the test tabs Claude opened in Chrome</b> (example.com/bakery and the A2 Walk Classic page).", "s": "Neither tab is left open." },
+   { "who": "Pixel 9", "d": "<b>In Outlook, delete an empty draft to info@uat-rep-club.local if there is one. In Google Calendar, check that no “UAT” calendar was added.</b>", "s": "No leftover draft and no “UAT” calendar. Note it if you found either." },
+   { "who": "Computer", "d": "<b>Tell Claude “walk done”.</b>", "s": "Claude switches the old installed web app back on, deletes the testing-switch file and turns off “stay awake while charging”, all from the computer. You do not do these." }
+  ]
+ }
+];
+  var CALLS = [];
+  var NOTIN = [
+ "Follower score alerts on staging: they are never sent because our hosting drops them. This is a product defect this test found, so there is nothing to check here.",
+ "Everything under “What Claude already proved” at the top of the page."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>
