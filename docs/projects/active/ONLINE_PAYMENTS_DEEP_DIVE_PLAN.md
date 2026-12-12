@@ -307,7 +307,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     a win; (8) the win's reopen does not ask that the event is still cancelled: after a put-back the sign-up is still ended,
     so the refund is consistent, but B2 item 2's "event cancelled" rule should be decided for both paths together; (9) no
     unit row for the `waits_for_dispute` status in `tests/unit/event-signup-views.test.ts`.
-  - **Session B2 built on dev 2026-12-12 (commit asked).** Owner asks at its start, both as recommended: **(5) a staff notice**
+  - **Session B2 committed `56bf627c3` 2026-12-12.** Owner asks at its start, both as recommended: **(5) a staff notice**
     (books unchanged) and **(8) refund anyway** (no reopen asks that the event is still cancelled). Built: (1) Payments Terms
     `2026-12-11` edited in place while unserved, sha recomputed: Cancel during a dispute holds that one refund; a lost event
     dispute ends a sign-up whose refund waited; a new §7 bullet on lost-then-won (`/legal`'s words; addendum draft 0.3).
