@@ -92,7 +92,7 @@ async function tellMoved(org: MailOrg, before: ClubEvent, after: ClubEvent, told
     const lines = [`${escapeHtml(nowLine)}<br>${escapeHtml(beforeLine)}`,
       ...(cut ? [escapeHtml(E.heldShorter(cut, after.name))] : t.kind === 'taken_back' ? [] : [escapeHtml(E.stays)]), escapeHtml(own)];
     // A payment taken back already says whom to write to; every other wording ends with the questions line (tab 6).
-    if (t.kind !== 'taken_back') lines.push(escapeHtml(E.questions(contact)));
+    if (t.kind !== 'taken_back') lines.push(escapeHtml(E.questions(contact, org.name)));
     bodies.set(t.signupId, { body: E.opening(org.name, after.name), extraHtml: lines.map(warmEmailParagraph).join('\n') });
   }
   return sendEventNotices(org, after, 'moved', tournamentToday(), bodies, { only: new Set(bodies.keys()) });

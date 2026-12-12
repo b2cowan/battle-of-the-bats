@@ -110,7 +110,9 @@ describe('the focused page — the chrome asks the rule', () => {
     assert.match(page, /addressContact\(orgSlug, tournamentSlug\)\.catch\(\(\) => null\)/);
     const content = readCode('components/public/TeamPayContent.tsx');
     // A1 / A2: no contact line on clearing (its own sentence names the club) or under another tournament's address.
-    assert.match(content, /const contact = contactEmail && view\.kind !== 'clearing' && !view\.misaddressed/);
+    assert.match(content, /const contact = view\.kind === 'clearing' \|\| view\.misaddressed \? null/);
+    // D13 (Stage 2): with no public address the line names the organizer instead of going silent.
+    assert.match(content, /payerQuestions\(view\.clubName, null\)/);
     // The old page's half is gone: no prop, no page floor, no tournament-name eyebrow; the focused heading always.
     assert.doesNotMatch(content, /[\s{(,]focused\b|page-content|view\.tournamentName/);
     assert.match(content, /<div className=\{styles\.page\} data-pay-focused="">/);

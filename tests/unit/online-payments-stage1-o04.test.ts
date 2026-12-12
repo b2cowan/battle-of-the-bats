@@ -80,9 +80,9 @@ describe('the record (R1, R3, R5, R6)', () => {
 describe('the confirm’s words', () => {
   it('a card refund names the card company, never a business-day count; a bank debit names its days', () => {
     const card = U.opening({ amount: '$463.35', day: 'Dec 11, 2026', bank: false, card: 'Visa •••• 4242', bankLast4: null, gone: null });
-    assert.equal(card, '$463.35 was paid by card on Dec 11, 2026 but couldn’t go on this team’s record. It goes back to the card, Visa •••• 4242. Their card company decides when it shows.');
+    assert.equal(card, '$463.35 was paid by card on Dec 11, 2026 but couldn’t go on this team’s record. It goes back to the card, Visa •••• 4242. The team’s card company decides when it shows.');
     assert.doesNotMatch(card, /business days/);
-    assert.match(U.opening({ amount: '$285.00', day: 'Dec 11, 2026', bank: true, card: '', bankLast4: '6789', gone: null }), /bank account ending 6789\. It takes about 3 business days, and their bank decides when it shows/);
+    assert.match(U.opening({ amount: '$285.00', day: 'Dec 11, 2026', bank: true, card: '', bankLast4: '6789', gone: null }), /bank account ending 6789\. It takes about 3 business days, and the team’s bank decides when it shows/);
   });
   it('a deleted team’s window names the tournament and says no email goes', () => {
     assert.match(U.opening({ amount: '$463.35', day: 'Dec 11, 2026', bank: false, card: 'Visa', bankLast4: null, gone: 'Harvest Classic' }), /, but the team has since been removed from Harvest Classic\./);
@@ -113,8 +113,8 @@ describe('P1 — the payer reads that the organizer will refund it', () => {
   });
   it('names the amount, the team’s record, the organizer and where questions go', () => {
     assert.equal(refusalMessage(facts({ clubContact: 'info@milton.example' })),
-      'Your payment of $463.35 couldn’t be added to Lakeshore Lightning 12U’s record. Milton Minor will refund it. Questions go to info@milton.example.');
-    assert.match(refusalMessage(facts())!, /Questions go to Milton Minor\.$/);
+      'Your payment of $463.35 couldn’t be added to Lakeshore Lightning 12U’s record. Milton Minor will refund it. Questions? Write to info@milton.example.');
+    assert.match(refusalMessage(facts())!, /Questions\? Contact Milton Minor\.$/);
     assert.doesNotMatch(refusalMessage(facts())!, /still being recorded/);
   });
   it('is checked before "not accepted" and "over", so a team no longer accepted reads it', () => {

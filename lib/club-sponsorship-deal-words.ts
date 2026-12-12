@@ -616,7 +616,7 @@ export const DEAL_WORDS = {
     // P4 A (drawing tab 6): an open offer holding a deleted place pauses until the club changes the deal. DRAFT.
     paused: (club: string) => `${club} is changing this offer. Open this link again later, or contact ${club}.`,
     goneTitle: 'Sponsorship', // DRAFT
-    notFound: 'This link doesn’t work. Ask the club for a new one.', // DRAFT (a forged or mangled token)
+    notFound: 'This link no longer works. Ask the club for a new one.', // a forged or mangled token (D14, 2026-12-12)
     // The Stage 4 global error box's words are the family form's (FAMILY_FORM_WORDS); these are the fixed fields'.
     err: {
       name: 'Enter your business name as it should appear.',
@@ -635,7 +635,7 @@ export const DEAL_WORDS = {
   },
 
   // ── Part 3b: paying by card, a payment's own window, and refunds to the card (round 2 tab 1; the card-refund drawing,
-  //    RULED 2026-11-23, all seven as recommended). /marketing pass 2026-11-23; `doneBody` keeps its DRAFT (the 5 to 10 business days is an owner call). ──
+  //    RULED 2026-11-23, all seven as recommended). /marketing pass 2026-11-23; the card-refund timing is A8's sentence (W5, 2026-12-12). ──
   card: {
     // The business's page (round 2 tab 1's pay block): one button per way to pay, each with its total.
     sendCard: (total: number) => `Send and pay ${money(total)} by card`,
@@ -722,7 +722,7 @@ export const DEAL_WORDS = {
     refundLeadAgain: (refunded: number, left: number) => `${money(refunded)} has already gone back. Up to ${money(left)} can go back now.`,
     allBack: (left: number) => `${money(left)} back`,
     // Where a refund goes is said once, above both choices: it is the same card either way.
-    refundTarget: (card: string) => `Either way it goes back to the card, ${card}, and can take 5 to 10 business days to appear, depending on the card company.`,
+    refundTarget: (card: string) => `Either way it goes back to the card, ${card}. The sponsor’s card company decides when it shows.`,
     choiceAll: 'All of it',
     endsDeal: (place: string) => `This ends the deal. The logo comes down from ${place} and the place is free for another sponsor.`,
     endsDealClub: 'This ends the deal. The logo comes down from your website and the place is free for another sponsor.',
@@ -745,14 +745,14 @@ export const DEAL_WORDS = {
     errRefundOff: 'Refunds to the card aren’t available right now.',
     // After the press (said in a window the club closes: money went to a business).
     doneTitle: 'Refunded',
-    doneBody: (amount: number, email: string | null) => `${money(amount)} is on its way to the card.${email ? ` We emailed ${email}.` : ''} It can take 5 to 10 business days to appear on their statement.`, // DRAFT
+    doneBody: (amount: number, email: string | null) => `${money(amount)} is on its way to the card.${email ? ` We emailed ${email}.` : ''} The sponsor’s card company decides when it shows.`,
     doneEnded: 'The deal has ended and its place is free.',
     pendingBody: (amount: number) => `${money(amount)} is on its way to the card. The card company hasn’t confirmed it yet. It goes in the books when it does.`,
     failedBody: 'The card company refused the refund. Nothing was refunded and nothing changed.',
     // The "To the card" block in the payment's window (the shipped block's words: CARD_REFUND_WORDS.record).
     refundSplit: (pre: number, tax: number, kind: string) =>
       tax > 0 ? `${money(pre)} of the sponsorship and ${money(tax)} ${kind}. This refund doesn’t include the processing fee.` : 'This refund doesn’t include the processing fee.',
-    reachedSub: 'It can take 5 to 10 business days to appear on the statement.',
+    reachedSub: 'The sponsor’s card company decides when it shows.',
     statusPending: (on: string, time: string) => `Stripe accepted it ${day(on)} at ${time} and is waiting on the card’s bank. It goes in the books when it reaches the card.`,
     whatFailed: (sent: string, back: string) => `Sent ${day(sent)}. The card’s bank sent it back ${day(back)}, for example because the card was closed. Its lines in the books are voided, so the money shows as still with the club. Send it another way, then record that in the Ledger.`,
     businessEmailed: 'Business emailed',

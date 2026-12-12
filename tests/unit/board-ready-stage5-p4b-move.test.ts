@@ -44,7 +44,7 @@ describe('the move emails (/legal 4B M1, M3; tab 6)', () => {
     assert.match(line, /^Your bank took back your payment, so Riverdale Minor Ball decides what happens to your sign-up\./);
     assert.match(line, /write to info@riverdaleball\.ca\.$/);
     assert.doesNotMatch(line, /Ask to withdraw/);
-    assert.match(MV.email.takenBack(C, 'card', null), /^Your card company took back[\s\S]*reply to this email\.$/);
+    assert.match(MV.email.takenBack(C, 'card', null), /^Your card company took back[\s\S]*contact Riverdale Minor Ball\.$/); // ruling i (Stage 2): never "reply to this email"
   });
   it('the subject, heading and opening name the event and no attendee', () => {
     for (const s of [MV.email.subject(E), MV.email.heading(E), MV.email.opening(C, E), MV.email.now('Sat, Jul 3, 2027, 6:00 p.m.', 'Hall'), MV.email.stays]) {

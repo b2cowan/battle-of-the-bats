@@ -79,7 +79,7 @@ describe('the Fee cell reads a card refund (12c words §1)', () => {
     assert.deepEqual([c.primary, c.sub, c.alert], ['$150 refunded', 'Oct 26 · $156.75 to the card', null]);
   });
   it('pending at the bank, and made in Stripe', () => {
-    assert.equal(feeCell(declined, SEASON, paidAndBack, TODAY, [], [refund({ status: 'pending', succeededAt: null })]).sub, 'Oct 26 · $156.75 to the card · pending');
+    assert.equal(feeCell(declined, SEASON, paidAndBack, TODAY, [], [refund({ status: 'pending', succeededAt: null })]).sub, 'Oct 26 · $156.75 to the card · refund on its way');
     assert.equal(feeCell(declined, SEASON, paidAndBack, TODAY, [], [refund({ origin: 'stripe_dashboard' })]).sub, 'Oct 26 · $156.75 to the card · made in Stripe');
   });
   it('a refund the card sent back never reads "refunded": the amber pill, the door to record it sent another way', () => {

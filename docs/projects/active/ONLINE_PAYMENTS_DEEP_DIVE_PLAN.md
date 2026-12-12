@@ -474,6 +474,28 @@ Identifiers never change. "P" = a payer reads it, "S" = staff only.
 | Fee return S | `feeReturnWords('nothing_returned')` (~`:318`) | … | Stripe shows none of our fee returned on this refund. Nothing was changed. If it was meant to go back, return it in Stripe’s dashboard, then press this again. If it was not, nothing is owed. |
 | Fee return S | `feeReturnWords('partial_return')` | … | Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. If the rest was meant to go back, return it in Stripe’s dashboard, then press this again. |
 
+- **Session B built on dev 2026-12-12** (its commit names "Stage 2 Session B"): every row of the table above except D17 (narrowed,
+  no change), plus L4 (a payment with no address gives its receipt claim back) and the late-event fee-return words. Notes from
+  the build, each against the code: D12's two unread words (`ONLINE_EMAIL_WORDS.refundAmount`, `LEAGUE_PAY_WORDS.refundEmail.amount`
+  and `.questions`) were deleted, not reworded. D13: `payerQuestions` is the one line; the events' `questionsLine`/`askLine` take
+  `club` and say the same sentence; ruling i also reached two events lines the table did not list, `releasedEmail.body` and
+  `cancelHeld` (now "If you have already paid, contact {club}."), and `failedEmail.questions`. D15: house league's undo refusal
+  reads "An online payment comes off only by a refund." (the guard, migration 387 `club_league_money`, refuses any line linked to
+  an online payment, bank debit included). D8: the staff `takenBackCancelledBody` also says "returned" (a bank debit only). The
+  event receipt's "Reversed {day}" line (`club-event-receipt-words.ts`) was left: not in the table, and it may name a lost card
+  dispute. Two pre-existing hand-built possessives in the events refund words were fixed in passing (the possessive guard).
+  Guard: `tests/unit/online-payments-stage2-words.test.ts`, every block green but Session C's help block.
+  **Not run:** `check:layout -- --changed` (the shared tree's other sessions' CSS widened it to 389 screens, and the coach and
+  club sessions had expired; renewing them signs everyone out, an owner ask). Session B's screens are named in the prompt.
+- **Moved to Session B2 (context, by the prompt's own stop rule):** D18 and D19, then L2 through `/accounting`.
+- **L1, checked 2026-12-12 (report, not built; owner call):** TRUE for a tournament team's **part** refund. `applyStripeRefund`
+  books it and emails the payer while Stripe still shows it pending (`online-payment-landing.ts:1892`-`:1898` → `bookTeamRefund`
+  → `sendRefundEmail`), and the email reads as done ("… was refunded", block label "Refunded"). A later failure raises only a staff
+  notice (`teamPartRefundFailed`); the payer is never told. A team's **whole** refund emails only once Stripe says succeeded
+  (`:1900`). House league sends at the same pending point and never tells the family of a failure, by its own ruling 6. Events
+  also send at pending but follow up with "About your payment for {event}" on a failure (`tellRefundFailedOnce`).
+  **RULED 2026-12-12 (owner, as recommended):** the team part refund's email waits for Stripe's succeeded, as the team's whole
+  refund on the same path does. Built in Session B2. Whether house league follows is still the owner's to say (asked in B2).
 - **Found, not Stage 2's (recorded for `/accounting` and a later stage):** the late-event fee-return door can never record
   "kept". When Stripe shows none of our fee returned, it refuses and writes nothing, so a refund whose Stripe read failed
   at settle time stays on the owner's list and keeps the return export closed. Under S0-6 the answer is "0, kept": a code

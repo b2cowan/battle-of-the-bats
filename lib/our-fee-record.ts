@@ -259,8 +259,8 @@ export const FEE_WORDS = {
   missingWhy: 'A live payment took a fee and has no record. This list must be empty.',
   missingNone: 'None. Every live paid fee has its record.',
   creditUntold: (n: number) => (n === 1 ? '1 credit has not been told to the club yet: claim nothing on line 107 for it.' : `${n} credits have not been told to the club yet: claim nothing on line 107 for them.`),
-  creditsNoRecord: 'A late refund returned our fee but has no credit record',
-  creditsNoRecordWhy: 'Our fee came back at Stripe (or Stripe did not show it yet) and nothing was written here. Each must have a credit before a return is made. Return the fee in Stripe\'s dashboard if it is not back yet, then press Record from Stripe.',
+  creditsNoRecord: 'A late event refund has no fee-return figure',
+  creditsNoRecordWhy: 'We keep our fee on a late event refund now, so this is a refund made before that change, or one where Stripe could not be read when it settled. If our fee came back at Stripe, press Record from Stripe to write its credit.',
   exportClosedMissing: 'The export is closed while a paid fee has no record or a returned fee has no credit.',
   exportClosedUnread: 'The export is closed because the checks could not be read. Try again.',
   straddle: 'A bank debit started in one year and cleared in the next',
@@ -316,9 +316,9 @@ export function feeReturnWords(kind: FeeReturnKind, cents?: number | null): { ti
     case 'already':
       return { title: 'Already recorded', sentence: 'This refund\'s fee return is already recorded. Nothing was changed.' };
     case 'nothing_returned':
-      return { title: 'Nothing recorded', sentence: 'Stripe shows none of our fee returned on this refund. Nothing was changed. Return the fee in Stripe\'s dashboard, then press this again.' };
+      return { title: 'Nothing recorded', sentence: 'Stripe shows none of our fee returned on this refund. Nothing was changed. If it was meant to go back, return it in Stripe\'s dashboard, then press this again. If it was not, nothing is owed.' };
     case 'partial_return':
-      return { title: 'Only part of our fee is back', sentence: 'Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. Return the rest in Stripe\'s dashboard, then press this again.' };
+      return { title: 'Only part of our fee is back', sentence: 'Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. If the rest was meant to go back, return it in Stripe\'s dashboard, then press this again.' };
     case 'fee_unclear':
       return { title: 'The figures do not agree', sentence: 'Stripe\'s figure and our own record of this fee do not agree. Nothing was changed. A developer should look before anything is recorded.' };
     case 'changed':

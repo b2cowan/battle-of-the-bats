@@ -422,7 +422,7 @@ export async function sendEventDebitFailed(onlinePaymentId: string): Promise<'se
     return (await sendEventMail('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
       warmEmailParagraph(escapeHtml(F.body(Math.round(Number(op?.total_amount ?? 0) * 100), m.event_name,
         formatShortWeekdayDate(orgDayKey((op?.returned_at as string | null) ?? new Date().toISOString())), debitReasonWords(reason), org.name))),
-      warmEmailParagraph(escapeHtml(F.questions(contact))),
+      warmEmailParagraph(escapeHtml(F.questions(contact, org.name))),
     ], F.because, m.event_name)) ? 'sent' : 'failed';
   } catch (e) {
     console.error('[club-event-card] the debit-failed email did not send:', e instanceof Error ? e.message : String(e));
@@ -580,7 +580,7 @@ async function tellRefundFailedOnce(refundId: string, to: string | null): Promis
     await sendEventMail('club_event_late_payment_refunded', f.org, to, L.failedSubject(f.m.event_name), [
       warmEmailParagraph(escapeHtml(f.cancelled ? L.cancelledFailedBody(f.m.event_name, f.r.amount_cents, f.org.name)
         : L.failedBody(f.m.event_name, f.r.amount_cents, f.org.name))),
-      warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact))),
+      warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact, f.org.name))),
     ], L.because, f.m.event_name).catch(() => false);
   }
 }
@@ -640,7 +640,7 @@ async function tellPayerOnce(refundId: string, to: string | null): Promise<void>
   const sent = await sendEventMail('club_event_late_payment_refunded', f.org, to, L.subject(f.m.event_name), [
     warmEmailParagraph(escapeHtml(f.cancelled ? L.cancelledBody(f.org.name, f.m.event_name, f.r.amount_cents, f.rail)
       : L.body(f.m.event_name, f.r.amount_cents, f.rail))),
-    warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact))),
+    warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact, f.org.name))),
   ], L.because, f.m.event_name).catch(() => false);
   if (!sent) await supabaseAdmin.from('club_event_refunds').update({ payer_emailed_at: null }).eq('id', refundId);
 }

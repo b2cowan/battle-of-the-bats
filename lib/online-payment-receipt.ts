@@ -75,7 +75,13 @@ export async function sendOnlineReceiptOnce(onlinePaymentId: string): Promise<vo
     .select(ONLINE_EMAIL_COLUMNS)
     .maybeSingle();
   const op = data as OnlineForEmail | null;
-  if (!op?.payer_email) return;
+  if (!op) return;
+  // L4 (Stage 1, carried to Stage 2 Session B): no address, no send, so the claim goes back. Left in place it read "receipt
+  // sent" for a payment that was never emailed, and no later delivery would try again.
+  if (!op.payer_email) {
+    await supabaseAdmin.from('online_payments').update({ receipt_emailed_at: null }).eq('id', op.id);
+    return;
+  }
   try {
     // A house-league payment (12b) has its own receipt: one line per child, in the season's words.
     if (op.flow === 'league_signup') await sendLeagueReceipt(op);
@@ -212,7 +218,7 @@ export async function sendRefundEmail(refundId: string, extra?: { lead?: string;
       ...after.map(l => warmEmailParagraph(escapeHtml(l))),
     ];
     if (r.note) lines.push(warmEmailParagraph(escapeHtml(r.note as string)));
-    lines.push(warmEmailSmall(escapeHtml(E.refundQuestions(face?.contact ?? null) || E.refundQuestionsClub(facts.org.name))));
+    lines.push(warmEmailSmall(escapeHtml(E.questions(facts.org.name, face?.contact ?? null))));
     if (test) lines.push(warmEmailSmall(escapeHtml(E.testNote)));
     const subject = `${test ? E.testPrefix : ''}${E.refundSubject(facts.org.name)}`;
     const result = await sendEmail(op.payer_email, subject, warmEmailDocument(lines.join('\n'), face?.club ?? null), { ...face?.sendOpts, kind: 'team_payment_refund', orgId: facts.org.id });
@@ -374,7 +380,7 @@ export async function sendLeaguePayLink(
     // 12c Part 6 (words §3.2): every child still owing is on a bank debit on its way.
     return { error: REGS_WORDS.payLink.clearingLink(childList(facts.children.filter(c => c.clearingCents > 0).map(c => `${c.firstName} ${c.lastName}`))) };
   }
-  if (facts.refusal) return { error: facts.refusal === 'switch_off' || facts.refusal === 'not_taking_payments' ? 'The club isn’t taking card payments right now.' : 'There’s nothing owing to send a pay link for.' };
+  if (facts.refusal) return { error: facts.refusal === 'switch_off' || facts.refusal === 'not_taking_payments' ? 'The club isn’t taking online payments right now.' : 'There’s nothing owing to send a pay link for.' };
   if (!facts.guardianEmail) return { error: 'This family has no email address.' };
   const payLink = leaguePayUrl(appUrl(), { orgSlug: facts.org.slug, seasonSlug: facts.season.slug, registrationId, version: facts.linkVersion });
   if (!payLink) return { error: 'Pay links aren’t set up on this server.' };
@@ -396,7 +402,7 @@ export async function sendLeaguePayLink(
     how ? warmEmailParagraph(escapeHtml(L.otherWays(how))) : '',
     warmEmailSmall(escapeHtml(L.reference(reference))),
     // Transactional family mail (money owed): it names the club and says why it arrives after an unsubscribe.
-    transactionalFamilyFooterHtml({ orgName: facts.org.name, teamName: facts.season.name, noticeKind: 'Payment notices', about: 'a registration fee', replyLine: face?.contact ? `Questions: ${face.contact}.` : null }),
+    transactionalFamilyFooterHtml({ orgName: facts.org.name, teamName: facts.season.name, noticeKind: 'Payment notices', about: 'a registration fee', replyLine: face?.contact ? E.questions(facts.org.name, face.contact) : null }),
   ].filter(Boolean).join('\n'), face?.club ?? null);
   const result = await sendEmail(facts.guardianEmail, L.subject(names, facts.season.name), html, { ...face?.sendOpts, kind: 'league_pay_link', orgId: facts.org.id });
   if (result.status === 'provider_error') return { error: 'Couldn’t send the pay link. Try again.' };

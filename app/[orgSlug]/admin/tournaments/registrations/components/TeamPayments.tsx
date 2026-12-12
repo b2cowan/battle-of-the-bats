@@ -727,7 +727,7 @@ export default function TeamPayments(props: Props) {
                 <span className={styles.payHow}>{d.dueDate ? W.dueOn(formatStoredDate(d.dueDate, { withYear: false })) : ''}</span>
                 <span className={styles.payDueActs}>
                   {canRecord && !clearing && (
-                    <button type="button" className={screenParts.plainButton} onClick={() => openRecord(d.key)} disabled={locked} aria-label={`${W.record} ${d.label.toLowerCase()}`}>{W.record}</button>
+                    <button type="button" className={screenParts.plainButton} onClick={() => openRecord(d.key)} disabled={locked} aria-label={W.recordTitle(d.label)}>{W.record}</button>
                   )}
                 </span>
               </div>

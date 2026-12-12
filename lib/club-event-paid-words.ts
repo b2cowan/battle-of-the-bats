@@ -18,6 +18,9 @@ export type PayMethod = 'etransfer' | 'cash' | 'cheque' | 'other';
 export const PAY_METHODS = ['etransfer', 'cash', 'cheque', 'other'] as const satisfies readonly PayMethod[];
 /** How a sign-up was paid: by the club's mark, or online at the press (Session 3, mig 581). */
 export type PaidHow = PayMethod | 'card' | 'bank_debit';
+
+/** How a payment arrived, as one word. Also read inside a sentence ("Paid online by card at sign-up"), so it stays bare. */
+const PAID_HOW: Record<PaidHow, string> = { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other', card: 'Card', bank_debit: 'Bank debit' };
 export type PayRail = 'card' | 'bank_debit';
 
 /** The ruled fixed line under every refund policy a family reads (ruling 9, amending 23). */
@@ -99,7 +102,6 @@ export const PAID_WORDS = {
     delete: 'Money has moved on this event. Cancel it instead.',
     cancel: 'Someone has paid for this event, so it can’t be cancelled yet.', // (not drawn) lifted in Session 4
     takeOff: 'This sign-up is marked paid, so it can’t be taken off the list yet.', // (not drawn) lifted in Session 4
-    takeOffNote: 'Marked paid, so it stays on the list for now.', // (not drawn) the window's line in place of Take off the list
   },
   /** The event page's box and the form (drawing tab 3). */
   box: {
@@ -158,11 +160,11 @@ export const PAID_WORDS = {
   releasedEmail: {
     subject: (event: string) => `Spots released: ${event}`,
     body: (event: string, day: string, club: string, byDay: string, contact: string | null) =>
-      `Your spots for ${event} on ${day} were released because ${club} did not receive your payment by ${byDay}. If you have already paid, ${contact ? `write to ${contact}` : 'reply to this email'}.`,
+      `Your spots for ${event} on ${day} were released because ${club} did not receive your payment by ${byDay}. If you have already paid, ${contact ? `write to ${contact}` : `contact ${club}`}.`,
     because: 'you held spots for this event',
   },
   /** The cancel notice to a sign-up with spots held, unpaid (/legal 2026-11-30 MUST-FIX 1: never "nothing you need to do"). */
-  cancelHeld: (club: string, event: string, when: string) => `${club} has cancelled ${event} (${when}). Nothing is owed. If you have already paid ${club}, reply to this email.`,
+  cancelHeld: (club: string, event: string, when: string) => `${club} has cancelled ${event} (${when}). Nothing is owed. If you have already paid, contact ${club}.`,
   /** Your sign-up (drawing tab 5). */
   mine: {
     heldUntil: (day: string, owed: number) => `Held until ${day}. To pay: ${money(owed)}`,
@@ -182,9 +184,11 @@ export const PAID_WORDS = {
     heldUntilPill: (shortDay: string) => `Held until ${shortDay}`,
     paidPill: 'Paid',
     releasedPill: 'Released', // (not drawn)
-    how: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other', card: 'Card', bank_debit: 'Bank debit' } as Record<PaidHow, string>,
+    how: PAID_HOW,
+    /** D11 (Stage 2): the How column and export say an online payment as the tournament and house league records do. Never read
+     *  into a sentence: the window's "Paid online by …" line keeps `how`. */
+    howCell: { ...PAID_HOW, card: 'Online, card', bank_debit: 'Online, bank debit' } as Record<PaidHow, string>,
     clearingPill: 'Clearing', // (not drawn) a bank debit, up to 5 business days
-    reversedPill: 'Reversed', // (not drawn) a lost dispute or a debit the bank reversed; Session 4 decides the sign-up
     /** Owner ruling 2026-12-04 (replaces the 12-01 "paying now" line): a family on the card or bank page is a row in Coming. */
     payingPill: 'Paying',
     noHow: '—',
@@ -202,7 +206,6 @@ export const PAID_WORDS = {
       paidOn: (day: string, how: string) => `Paid ${day} (${how.toLowerCase()})`, // (not drawn)
       paysOnline: (how: string) => `Paid online by ${how.toLowerCase()} at sign-up`, // (not drawn)
       clearingSince: (day: string) => `Bank debit clearing since ${day}`, // (not drawn)
-      reversed: 'This payment was taken back (a lost card dispute or a returned bank debit). Its book lines are reversed.', // (not drawn)
       markReceived: 'Mark received',
       undo: 'Undo Mark received', // (not drawn)
       marked: (who: string, day: string) => `Marked received by ${who} on ${day}`, // (not drawn)
@@ -267,8 +270,6 @@ export const PAID_WORDS = {
       clearing: (charge: number, day: string) => `${money(charge)} by bank debit, started ${day}. Banks take up to 5 business days. We’ll email you when it clears.`,
       clearingHeld: 'Your spots are held.',
       failed: (club: string, day: string) => `Your bank payment didn’t go through, so your spots went back on ${day}. Nothing is owed. If you have questions, contact ${club}.`,
-      reversed: (club: string) => `This payment was taken back by your bank or card company. Contact ${club} about your sign-up.`, // (not drawn) Session 4 decides the rest
-      reversedTitle: 'Payment taken back', // (not drawn) in place of "Paid" once a payment was reversed
     },
     /** The family's copy, paid (ruling 27, /legal must-have 1; /legal 1). */
     paidEmail: {
@@ -302,7 +303,7 @@ export const PAID_WORDS = {
       subject: (event: string) => `Your bank payment didn’t go through: ${event}`,
       body: (charge: number, event: string, day: string, reason: string | null, club: string) =>
         `Your bank returned your ${money(charge)} payment for ${event} on ${day}${reason ? `: ${reason}` : ''}. Nothing was taken from your account, and nothing is owed to ${club} for it. Your spots were released, so this sign-up has ended.`,
-      questions: (contact: string | null) => (contact ? `Questions? Write to ${contact}.` : 'Questions? Reply to this email.'),
+      questions: (contact: string | null, club: string) => (contact ? `Questions? Write to ${contact}.` : `Questions? Contact ${club}.`),
       because: 'you signed up for this event',
     },
     /** The payment that arrived after its spots were gone (ruling 7; /legal 3, sent only once Stripe accepted the refund). */
@@ -340,8 +341,6 @@ export const PAID_WORDS = {
      *  not drawn; Session 4 owns the sign-up's state after a loss). */
     dispute: {
       title: (event: string) => `A card payment for ${event} is disputed`, // (not drawn) its rows are the shared DISPUTE_WORDS.item's
-      lostTitle: (event: string) => `A disputed payment for ${event} was lost`, // (not drawn)
-      lost: (amount: string, receipt: string) => ({ body: `The bank took back ${amount} (receipt ${receipt}). The book lines are reversed. The sign-up is still on Who’s coming: decide whether it stays.` }), // (not drawn)
     },
     /** The event's box when only families still paying fill it (/legal MUST 7, SHOULD 4). */
     fullForNow: 'Full for now. A spot opens if a family doesn’t finish paying.',

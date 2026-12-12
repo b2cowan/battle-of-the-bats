@@ -166,7 +166,7 @@ export const MONEY_REFUSAL = {
   nothingToUndo: (name: string) => `${name} has no received fee to undo.`,
   refundedUndo: 'This payment has a refund beside it, so it can’t be undone. The refund already records the money going back.',
   /** 12b copy §5 `regs.undoCard`: a card payment really arrived (mig 374). */
-  card: 'A card payment comes off only by a refund. Use Withdraw or Correct the price.',
+  card: 'An online payment comes off only by a refund. Use Withdraw or Correct the price.',
   futurePayment: 'A payment can’t be received after today.',
   futureRefund: 'A refund can’t be dated after today.',
   beforePayment: 'A refund can’t be dated before the payment it returns.',
@@ -483,7 +483,7 @@ export const END_WORDS = {
   footChoose: (amount: string) => `Choose what happens to the ${amount}.`,
   // 12b copy §6.1: a card-paid child's ending refunds to the card — all of it, or part with a reason; A2's box only on all.
   cardFull: (card: string) => `Refund to the card, ${card}`,
-  cardArrives: 'Can take 5 to 10 business days',
+  cardArrives: 'The family’s card company decides when it shows',
   cardPart: 'Refund part of it',
   cardPartSub: (left: string) => `An amount up to ${left}, with a reason`,
   cardPartAmount: 'Amount to refund',
@@ -560,7 +560,7 @@ export const PRICE_WORDS = {
   // 12b copy §6.2 (drawn b6): a card-paid child — the difference goes back to the card, or a pay link asks for the rest.
   hintLowerCard: (name: string, paid: string, diff: string) => `${possessive(name)} family paid ${paid} by card. ${diff} goes back to them.`,
   lowerCardChoice: (diff: string) => `Refund ${diff} to the card`,
-  lowerCardSub: 'Can take 5 to 10 business days',
+  lowerCardSub: 'The family’s card company decides when it shows',
   lowerOtherChoice: 'Refunded another way',
   // 12c: the same for a child who paid by bank debit — the difference goes back to the bank account.
   hintLowerBank: (name: string, paid: string, diff: string) => `${possessive(name)} family paid ${paid} by bank debit. ${diff} goes back to them.`,
@@ -708,7 +708,7 @@ const stop = (t: string) => (t.endsWith('.') ? t : `${t}.`);
 export const CARD_REFUND_WORDS = {
   cell: {
     toTarget: (amount: string, bank: boolean) => `${amount} to the ${target(bank)}`,
-    pending: 'pending',
+    pending: 'refund on its way',
     madeInStripe: 'made in Stripe',
     sentAnotherWay: 'sent another way',
     failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}`,
@@ -725,7 +725,7 @@ export const CARD_REFUND_WORDS = {
     neverBookedTip: (paidDay: string, paidTime: string, why: string, refundDay: string, refundTime: string, bank: boolean) =>
       `Paid by ${bank ? 'bank debit' : 'card'} on ${paidDay} at ${paidTime}, but it couldn’t go on this registration: ${why}. Refunded to the ${target(bank)} on ${refundDay} at ${stop(refundTime)}`,
     corrected: (amount: string, bank: boolean) => `Price corrected · ${amount} back to the ${target(bank)}`,
-    correctedPending: (amount: string, bank: boolean) => `Price corrected · ${amount} back to the ${target(bank)} · pending`,
+    correctedPending: (amount: string, bank: boolean) => `Price corrected · ${amount} back to the ${target(bank)} · refund on its way`,
     correctedFailed: (amount: string, bank: boolean) => `Price corrected · ${amount} refund didn’t reach the ${target(bank)}`,
     correctedTip: (was: string, now: string, day: string, reason: string, amount: string, refundDay: string, bank: boolean) =>
       `Was ${was}, now ${now}. Corrected on ${day}. ${reason ? `${reason} ` : ''}${amount} went back to the ${target(bank)} on ${refundDay}.`,
@@ -733,7 +733,7 @@ export const CARD_REFUND_WORDS = {
   record: {
     heading: (bank: boolean) => (bank ? 'To the bank account' : 'To the card'),
     headingAnother: 'Sent another way',
-    pill: { refunded: 'Refunded', pending: 'Pending', failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}` },
+    pill: { refunded: 'Refunded', pending: 'Refund on its way', failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}` },
     tagStripe: 'Made in Stripe',
     amount: 'Amount',
     amountValue: (amount: string, to: string) => `${amount} to ${to}`,
@@ -758,7 +758,7 @@ export const CARD_REFUND_WORDS = {
     // A bank account's {bankDays} is Stripe's "about 3 business days" (plan §0k).
     reachedSub: (bank: boolean) => (bank
       ? 'It takes about 3 business days to appear on the family’s statement.'
-      : 'It can take 5 to 10 business days to appear on the family’s statement.'),
+      : 'The family’s card company decides when it shows.'),
     status: 'Status',
     statusValue: (day: string, time: string, bank: boolean) =>
       `Stripe accepted it ${day} at ${time} and is waiting on the ${bank ? 'bank' : 'card’s bank'}. It’s already in the season’s book. Nothing to do.`,
@@ -801,7 +801,7 @@ export const CARD_REFUND_WORDS = {
   history: {
     refund: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to}`,
     reached: (booked: string, amount: string, to: string, bank: boolean) => `Refunded ${booked} · ${amount} to ${to} · reached the ${target(bank)}`,
-    pending: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to} · pending`,
+    pending: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to} · on its way`,
     stripe: (booked: string, amount: string, to: string) => `Refunded ${booked} · ${amount} to ${to} · made in Stripe`,
     failed: (amount: string, to: string, bank: boolean) => `Refund didn’t reach the ${target(bank)} · ${amount} to ${to}`,
     anotherWay: (amount: string) => `Refund sent another way · ${amount}`,
@@ -847,7 +847,7 @@ export const CARD_REFUND_WORDS = {
   },
   money: {
     toTarget: (bank: boolean) => (bank ? 'To the bank account' : 'To the card'),
-    toTargetPending: (bank: boolean) => `${bank ? 'To the bank account' : 'To the card'} · pending`,
+    toTargetPending: (bank: boolean) => `${bank ? 'To the bank account' : 'To the card'} · refund on its way`,
     failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}`,
     anotherWay: 'Sent another way',
     madeInStripe: 'made in Stripe',

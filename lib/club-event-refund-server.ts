@@ -99,7 +99,12 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
   const byId = new Map(records.map(r => [r.id, r]));
   if (!byId.size) return [];
   const data = await fetchAllIn<RefundRow>([...byId.keys()], (chunk, a, b) => supabaseAdmin.from('club_event_refunds').select('*')
-    .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'withdraw']).in('status', ['by_hand', 'pending']).order('created_at').range(a, b));
+    .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'withdraw', 'team_take_off']).in('status', ['by_hand', 'pending']).order('created_at').range(a, b));
+  // Part 3 (mig 638): a team's refund names how many came off, from the request it answered (a Remove a name took one off).
+  const teamRefunds = data.filter(r => (r.reason as string) === 'team_take_off').map(r => r.id);
+  const asks = await fetchAllIn<{ refund_id: string; off_adults: number | null; off_children: number | null }>(teamRefunds, (chunk, a, b) =>
+    supabaseAdmin.from('club_event_team_requests').select('refund_id, off_adults, off_children').in('refund_id', chunk).order('id').range(a, b));
+  const offOf = new Map(asks.map(q => [q.refund_id, (q.off_adults ?? 0) + (q.off_children ?? 0)]));
   // Stage 1 Session B (O0-1): a refund never asked of Stripe while the payer's bank disputes the payment waits for the dispute. A
   // screen: a failed read says no dispute (the row reads "on its way", as before) rather than hiding the card.
   const unasked = data.filter(r => r.status === 'pending' && !r.stripe_refund_id && r.online_payment_id).map(r => r.online_payment_id!);
@@ -112,7 +117,9 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
     return {
       refundId: r.id, signupId: m.signup_id, ref: m.ref, name: m.team_name ?? m.contact_name ?? '', amountCents: r.amount_cents,
       status: r.status as 'by_hand' | 'pending', rail: r.rail, paidMethod: m.paid_method, failureReason: r.failure_reason, paidOn: m.paid_on,
-      taxable: m.tax_class === 'taxable', part: !r.whole,
+      // A team's credit note was issued when the bill was lowered, so Mark refunded emails none (taxable: false here).
+      taxable: m.tax_class === 'taxable' && (r.reason as string) !== 'team_take_off', part: !r.whole,
+      teamOff: (r.reason as string) === 'team_take_off' ? offOf.get(r.id) ?? 0 : null,
       waitsForDispute: r.status === 'pending' && !r.stripe_refund_id && !!r.online_payment_id && disputed.has(r.online_payment_id),
     };
   });
@@ -505,7 +512,7 @@ async function tellFromStripe(refundId: string, booked: boolean): Promise<void> 
     // 4B ruling 7: a part refund made in Stripe carries its credit note too (written when the money left).
     const block = await noteBlock(r, m);
     const ok = await sendOne('club_event_refunded_in_stripe', org, m.contact_email, F.subject(org.name, m.event_name), [
-      warmEmailParagraph(escapeHtml(`${r.whole ? F.whole(org.name, m.event_name, r.amount_cents, r.rail) : F.part(org.name, m.event_name, r.amount_cents, charge, r.rail)} ${questionsLine(await contactOf(org.id))}`)),
+      warmEmailParagraph(escapeHtml(`${r.whole ? F.whole(org.name, m.event_name, r.amount_cents, r.rail) : F.part(org.name, m.event_name, r.amount_cents, charge, r.rail)} ${questionsLine(await contactOf(org.id), org.name)}`)),
       ...(block.html ? [block.html] : []),
     ], m.event_name);
     emailed = ok;
@@ -553,7 +560,7 @@ async function tellTakenOff(org: Org, r: RefundRow, m: PaymentRecord): Promise<v
   const T = RW.email.takenOff;
   const contact = await contactOf(org.id);
   const accepted = !!r.rail && (r.status === 'pending' || r.status === 'succeeded');
-  const body = accepted ? `${T.refunded(org.name, m.event_name, r.amount_cents, r.rail!)} ${questionsLine(contact)}`
+  const body = accepted ? `${T.refunded(org.name, m.event_name, r.amount_cents, r.rail!)} ${questionsLine(contact, org.name)}`
     : r.rail ? T.refused(org.name, m.event_name, r.amount_cents, r.rail, contact)
       : T.direct(org.name, m.event_name, r.amount_cents, contact);
   const block = accepted ? await noteBlock(r, m) : {};
@@ -583,7 +590,7 @@ export async function refundAndTakeOff(org: Org, eventId: string, signupId: stri
       const T = RW.email.takenOff;
       await sendOne('club_event_taken_off', org, m0.contact_email, T.subject(m0.event_name), [
         warmEmailHeading(escapeHtml(T.heading)),
-        warmEmailParagraph(escapeHtml(`${T.nothing(org.name, m0.event_name)} ${questionsLine(await contactOf(org.id))}`)),
+        warmEmailParagraph(escapeHtml(`${T.nothing(org.name, m0.event_name)} ${questionsLine(await contactOf(org.id), org.name)}`)),
       ], m0.event_name);
     }
     return { ok: true, status: 'nothing' };
@@ -612,7 +619,7 @@ export async function afterTakenBackOff(org: Org, signupId: string): Promise<voi
   const T = RW.email.takenOff;
   await sendOne('club_event_taken_off', org, m.contact_email, T.subject(m.event_name), [
     warmEmailHeading(escapeHtml(T.heading)),
-    warmEmailParagraph(escapeHtml(`${T.takenBack(org.name, m.event_name, charge, formatShortWeekdayDate(orgDayKey(m.reversed_at)), m.rail)} ${questionsLine(await contactOf(org.id))}`)),
+    warmEmailParagraph(escapeHtml(`${T.takenBack(org.name, m.event_name, charge, formatShortWeekdayDate(orgDayKey(m.reversed_at)), m.rail)} ${questionsLine(await contactOf(org.id), org.name)}`)),
   ], m.event_name);
 }
 
@@ -736,7 +743,7 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
     const m = records.get(o.paymentId);
     if (!m) continue;
     if (o.kind === 'held') { result.held++; bodies.set(o.signupId, { body: C.held(org.name, event.name, when, contact) }); continue; }
-    const q = questionsLine(contact);
+    const q = questionsLine(contact, org.name);
     if (o.kind === 'taken_back') { bodies.set(o.signupId, { body: `${C.takenBack(org.name, event.name, when, m.rail ?? 'card')} ${q}` }); continue; }
     if (o.kind === 'refunded_before') { bodies.set(o.signupId, { body: `${C.refundedBefore(org.name, event.name, when)} ${q}` }); continue; }
     if (!r) continue;
@@ -899,11 +906,11 @@ async function emailIfOwed(refundId: string): Promise<void> {
   const body = putBack
     ? {
       subject: C.putBackSubject(event.name), heading: C.putBackHeading(event.name),
-      ...(accepted ? { body: `${C.refundedPutBack(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact)}`, extraHtml: block.html }
+      ...(accepted ? { body: `${C.refundedPutBack(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact, org.name)}`, extraHtml: block.html }
         : r.rail ? { body: C.refusedPutBack(org.name, event.name, when, r.amount_cents, r.rail, contact) }
           : { body: C.directPutBack(org.name, event.name, when, r.amount_cents, contact) }),
     }
-    : accepted ? { body: `${C.refunded(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact)}`, extraHtml: block.html }
+    : accepted ? { body: `${C.refunded(org.name, event.name, when, r.amount_cents, r.rail!)} ${questionsLine(contact, org.name)}`, extraHtml: block.html }
       : r.rail ? { body: C.refused(org.name, event.name, when, r.amount_cents, r.rail, contact) }
         : { body: C.direct(org.name, event.name, when, r.amount_cents, contact) };
   if (!(await claimEmailed(r.id))) return;
@@ -1064,7 +1071,7 @@ async function tellAnswer(org: Org, m: PaymentRecord, q: RequestRow, r: RefundRo
     const { data: pol } = await supabaseAdmin.from('club_event_payments').select('refund_policy').eq('id', m.id).maybeSingle();
     parts.push(E.no(org.name, m.event_name, n));
     if (pol?.refund_policy) parts.push(E.policy(pol.refund_policy as string));
-    parts.push(questionsLine(contact));
+    parts.push(questionsLine(contact, org.name));
   } else {
     const accepted = !!r?.rail && (r.status === 'pending' || r.status === 'succeeded');
     const fee = r?.fee_back_cents ?? 0;

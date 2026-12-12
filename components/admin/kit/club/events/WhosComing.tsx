@@ -69,7 +69,7 @@ import wc from './WhosComing.module.css';
 import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
 import type { ClubTeamList, ClubTeamSide } from '@/lib/club-event-team-list-server';
 import { TeamBillFlow } from './TeamBillWindows';
-import { BothNames, TeamListWindow, TeamsView, sentTeams, teamComing, teamMatches, type BothName } from './TeamLists';
+import { BothNames, TeamAnswerWindow, TeamListWindow, TeamsView, sentTeams, teamComing, teamMatches, type BothName } from './TeamLists';
 
 const W = EVENTS_WORDS.whosComing;
 const TW = TEAM_SIGNUP_WORDS.whos;
@@ -123,6 +123,8 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   const [openTeam, setOpenTeam] = useState<ClubTeamList | null>(null);
   /** Part 2a: a team's bill, its Confirm received open straight from the Teams view or the team's list (asks 68, 69). */
   const [teamBill, setTeamBill] = useState<string | null>(null);
+  /** Part 3: a billed team's take-off request, answered from the Teams view or the team's list. */
+  const [answering, setAnswering] = useState<ClubTeamList | null>(null);
   // The moment the card was read: whether sign-ups stopped early is judged once, not on every render (react purity).
   const [readAt] = useState(() => Date.now());
   // The view pill and the search (owner rulings 2 and 4 of 2026-12-02): null opens on the event's own first view.
@@ -282,7 +284,7 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
       {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length + teamRows.length, data.signups.length + sent.length, query.trim())}</p>}
 
       {view === 'teams' && !searching ? (
-        <TeamsView slug={slug} eventId={e.id} side={teams!} taking={taking} isPhone={isPhone} onOpen={setOpenTeam} onBill={t => t.bill && setTeamBill(t.bill.id)}
+        <TeamsView slug={slug} eventId={e.id} side={teams!} taking={taking} isPhone={isPhone} onOpen={setOpenTeam} onBill={t => t.bill && setTeamBill(t.bill.id)} onAnswer={setAnswering}
           onReminded={text => { onSaid(text); onChanged(); }} />
       ) : shown.length + teamRows.length === 0 ? (searching || removed ? null : <p className={wc.empty}>{view === 'coming' || view === 'everyone' ? W.empty : W.viewEmpty}</p>) : isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
@@ -348,7 +350,12 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
       {openTeam && teams && (
         <TeamListWindow slug={slug} event={e} team={openTeam} questions={teams.questions} onClose={() => setOpenTeam(null)}
           onBill={openTeam.bill ? () => { setTeamBill(openTeam.bill!.id); setOpenTeam(null); } : undefined}
+          onAnswer={openTeam.request ? () => { setAnswering(openTeam); setOpenTeam(null); } : undefined}
           onDone={text => { setOpenTeam(null); onSaid(text); onChanged(); }} />
+      )}
+      {answering && (
+        <TeamAnswerWindow slug={slug} eventId={e.id} team={answering} onClose={() => setAnswering(null)}
+          onDone={text => { setAnswering(null); onSaid(text); onChanged(); }} />
       )}
       {teamBill && currentOrg && (
         <TeamBillFlow slug={slug} clubName={currentOrg.name} paymentId={teamBill} start="receive"
@@ -404,7 +411,7 @@ function statusWords(s: ClubSignup): string {
     case 'by_hand': return P.byHand;
     case 'when_clears': return P.clearing;
     case 'released': return PW.whosComing.releasedPill;
-    case 'taken_back': return P.takenBack;
+    case 'taken_back': return P.takenBack(s.money?.rail ?? null);
     case 'coming': return W.status.coming;
     case 'asked': return WD.club.chip;
     case 'cant_come': return W.status.cant_come;
@@ -431,7 +438,7 @@ const C = {
   by: { key: 'by', head: W.viewCols.by, cell: byName },
   status: { key: 'status', head: W.viewCols.status, cell: (s: ClubSignup) => <StatusPill signup={s} /> },
   // A cancelled event's How: how the money went back once refunded, how it was paid while it is still owed.
-  how: { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.status === 'refunded' ? backTo(s) : s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : dash) },
+  how: { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.status === 'refunded' ? backTo(s) : s.money?.paidMethod ? PW.whosComing.howCell[s.money.paidMethod] : dash) },
 } satisfies Record<string, Col>;
 /** The search's Status: a sign-up found only through someone who came off says Withdrawn (Session 4B), whatever the rest of it is. */
 const statusFound = (query: string): Col => ({
@@ -468,7 +475,7 @@ function comingColumns(at: { priced: boolean }, questions: ReturnType<typeof ans
     ...(at.priced ? [
       { key: 'amount', head: PW.whosComing.cols.amount, num: true, cell: (s: ClubSignup) => money(s.money ? s.money.totalCents : 0) },
       { key: 'payment', head: PW.whosComing.cols.payment, cell: (s: ClubSignup) => <PaymentPill signup={s} /> },
-      { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : PW.whosComing.noHow) },
+      { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.money?.paidMethod ? PW.whosComing.howCell[s.money.paidMethod] : PW.whosComing.noHow) },
     ] : []),
     // A family paying right now has not signed up yet: no day, and its answers stay unread until it has.
     { key: 'signedUp', head: W.cols.signedUp, cell: s => (s.paying ? PW.whosComing.noHow : day(s.createdAt)) },
@@ -749,7 +756,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
                   {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatShortWeekdayDate(orgDayKey(k.at))) : PW.whosComing.window.undone(k.by, formatShortWeekdayDate(orgDayKey(k.at)))}
                 </span>
               )))}
-              {standing === 'taken_back' && <span className={css.factSub}>{RW.club.takenBack.line}</span>}
+              {standing === 'taken_back' && <span className={css.factSub}>{RW.club.takenBack.line(m.rail)}</span>}
               {!!m.reversedAt && !!m.receivedAgainAt && lastReceived >= 0 && (
                 <span className={css.factSub}>{RW.club.takenBack.receivedAgain(m.marks[lastReceived].by, formatShortWeekdayDate(orgDayKey(m.marks[lastReceived].at)))}</span>
               )}
@@ -946,7 +953,7 @@ function refundPill(m: ClubSignup['money']): { label: string; warn: boolean } | 
         : r.status === 'by_hand' ? { label: P.byHand, warn: true }
           : { label: P.clearing, warn: true };
   }
-  return refundStanding(m) === 'taken_back' ? { label: P.takenBack, warn: true } : null;
+  return refundStanding(m) === 'taken_back' ? { label: P.takenBack(m.rail), warn: true } : null;
 }
 
 /** The phone row's caption: "5 people, held until Apr 19", "2 people, paid", or the shipped "2 people, Apr 9" when free. */

@@ -367,7 +367,7 @@ export function registrationConfirmationHtml(p: RegistrationEmailParams & {
   const tournamentName = escapeEmailHtml(p.tournamentName);
   const paymentSentence = p.paymentsTracked === false ? ''
     : p.online
-      ? ' Once the organizer accepts your team, we’ll email you a link to pay online by card. You can also pay the organizer directly.'
+      ? ' Once the organizer accepts your team, we’ll email you a link to pay online. You can also pay the organizer directly.'
       : ' If payment is required, the organizer will share payment instructions directly. FieldLogicHQ does not process online payments.';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">We’ve got your registration</h2>
@@ -403,7 +403,7 @@ export function manualTeamRegistrationHtml(p: {
     : p.paymentStatus === 'paid'
       ? 'The organizer has marked your tournament fee as paid.'
       : p.online
-        ? 'If payment is required, we’ll email you a link to pay online by card. You can also pay the organizer directly.'
+        ? 'If payment is required, we’ll email you a link to pay online. You can also pay the organizer directly.'
         : 'If payment is required, the organizer will follow up with payment instructions.';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Team Registered</h2>
@@ -573,7 +573,7 @@ export function acceptanceHtml(p: {
   // Online (copy §11): a line under the amount, the organizer's text under "Other ways to pay", and Pay now as the
   // primary button. Today's fallback sentence goes: it would be false beside a Pay button.
   const online = p.payUrl ? `
-      <p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${instructions ? 'Pay online by card, or pay another way below.' : 'Pay online by card.'}</p>
+      <p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${instructions ? 'Pay online, or pay another way below.' : 'Pay online.'}</p>
       ${instructions ? `<p style="${WARM_EMAIL_STYLE.panelLabel}">Other ways to pay</p><p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${escapeHtml(instructions)}</p>` : ''}` : '';
   // One lime per email (Public tournament pages, Ask 12, ask 11): with Pay now the dashboard is the quiet second button.
   const payNow = p.paymentsTracked !== false ? p.payUrl : null;

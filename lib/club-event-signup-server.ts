@@ -968,7 +968,7 @@ export async function sendEventLinks(org: Org, event: ClubEvent, email: string, 
   let parts: string[];
   if (!signupLinkWorks(event, today) || !slug) {
     parts = [warmEmailHeading(escapeHtml(L.overHeading)), warmEmailParagraph(escapeHtml(L.over(event.name, org.name))),
-      warmEmailParagraph(escapeHtml(questionsLine(face?.replyTo ?? null)))];
+      warmEmailParagraph(escapeHtml(questionsLine(face?.replyTo ?? null, org.name)))];
   } else {
     const origin = canonicalAppOrigin().replace(/\/$/, '');
     const links = rows.flatMap(r => {

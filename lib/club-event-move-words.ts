@@ -87,7 +87,7 @@ export const MOVE_WORDS = {
     clearing: (club: string, event: string) =>
       `Your bank payment is still clearing. Once it clears, open Your sign-up and choose Ask to withdraw if you can’t come on the new day or at the new place. ${club} will refund what you paid. You can ask until ${event} starts.`,
     takenBack: (club: string, rail: Rail | null, contact: string | null) =>
-      `Your ${rail === 'card' ? 'card company' : 'bank'} took back your payment, so ${club} decides what happens to your sign-up. If you can’t come on the new day or at the new place, ${askLine(contact)}.`,
+      `Your ${rail === 'card' ? 'card company' : 'bank'} took back your payment, so ${club} decides what happens to your sign-up. If you can’t come on the new day or at the new place, ${askLine(contact, club)}.`,
     held: 'If you can’t come, open Your sign-up and choose Can’t come anymore. Nothing is charged for it.',
     /** A hold the move shortened (owner 2026-12-03, /legal call 2): said in place of "stays as it is", which would be false. "When
      *  sign-ups close", not "when it starts": the closing moment is the earlier of the start and the sign-up closing day. */

@@ -18,6 +18,7 @@ import { money } from '@/lib/club-event-price';
 import { formatShortWeekdayDate, tournamentToday } from '@/lib/timezone';
 import type { RefundListRow } from '@/lib/club-event-refund';
 import KitDialog, { DialogCancel } from '../KitDialog';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import ck from '../ClubKit.module.css';
 import { DayField, FormError } from '../money/MoneyKit';
 import { ClubRow, ClubRowList, ClubSection, repKit } from '../RepKit';
@@ -29,7 +30,9 @@ const B = REFUND_WORDS.club.byHand;
 const WR = WITHDRAW_WORDS.recorded;
 
 /** The line under a row's name (and the window's): why the club sends this one itself, or where Stripe has it. */
-export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null; waitsForDispute?: boolean }): string {
+export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null; waitsForDispute?: boolean; teamOff?: number | null }): string {
+  // Part 3 (S3P3 drawing tab 5): a team's money given back after people came off its billed list.
+  if (r.teamOff != null) return TEAM_BILL_WORDS.answer.refundWhy(r.teamOff);
   if (r.status === 'pending') return r.waitsForDispute ? B.waitsForDispute : B.onItsWay(r.rail ?? 'card');
   if (r.status === 'waiting') return REFUND_WORDS.club.cancel.what.clearing;
   if (r.status === 'succeeded') return '';
@@ -46,7 +49,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
   if (rows.length === 0) return null;
   // A refund Stripe still has is not "to do": the money is already on its way.
   const todo = rows.filter(r => r.status === 'by_hand');
-  const how = (r: RefundListRow) => (r.rail ? PW.whosComing.how[r.rail] : r.paidMethod ? PW.whosComing.how[r.paidMethod as keyof typeof PW.whosComing.how] ?? PW.whosComing.noHow : PW.whosComing.noHow);
+  const how = (r: RefundListRow) => (r.rail ? PW.whosComing.howCell[r.rail] : r.paidMethod ? PW.whosComing.howCell[r.paidMethod as keyof typeof PW.whosComing.howCell] ?? PW.whosComing.noHow : PW.whosComing.noHow);
   return (
     <ClubSection title={B.title} meta={todo.length > 0 ? B.count(todo.length, todo.reduce((n, r) => n + r.amountCents, 0)) : undefined}>
       {isPhone ? (
@@ -76,6 +79,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
                   <td>
                     <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                       onClick={ev => { ev.stopPropagation(); setOpen(r); }}>{r.name}</button>
+                    {r.teamOff != null && <span className={wc.names}>{TEAM_BILL_WORDS.answer.refundRow}</span>}
                   </td>
                   <td className={repKit.num}>{money(r.amountCents)}</td>
                   <td className={wc.nowrap}>{how(r)}</td>

@@ -5,6 +5,7 @@
  * link, the button) are 12a's words (`PAY_WORDS`), reused, never retyped. No rate is typed here.
  */
 import { possessive } from './utils';
+import { payerQuestions } from './online-payment-words';
 import { nameList } from './league-signup';
 
 /** The first names a payment covers, "Ava and Henry" (copy `{childList}`): the sign-up's one list joiner. */
@@ -23,7 +24,7 @@ export const LEAGUE_PAY_WORDS = {
   endedWithdrawn: (child: string, date: string | null) =>
     date ? `${possessive(child)} registration was withdrawn on ${date}, so there is nothing to pay.` : `${possessive(child)} registration was withdrawn, so there is nothing to pay.`,
   endedDeclined: (child: string) => `${possessive(child)} registration wasn’t accepted, so there is nothing to pay.`,
-  endedQuestions: (club: string, contact: string | null) => (contact ? `Questions go to ${club}: ${contact}.` : `Questions go to ${club}.`),
+  endedQuestions: payerQuestions,
   endedReference: (reference: string) => `Reference ${reference}`,
   // §2 · the status page's child lines
   childReceipt: 'View receipt',
@@ -39,7 +40,7 @@ export const LEAGUE_PAY_WORDS = {
     ended: (child: string) => `${possessive(child)} registration has ended, so there’s nothing to pay.`,
     alreadyPaid: (child: string) => `${child} is already paid.`,
     nothingOwed: 'There’s nothing to pay right now.',
-    linkInvalid: (club: string | null) => (club ? `This payment link doesn’t work. Ask ${club} to email you a new one.` : 'This payment link doesn’t work. Ask the club to email you a new one.'),
+    linkInvalid: (club: string | null) => (club ? `This link no longer works. Ask ${club} to email you a new one.` : 'This link no longer works. Ask the club to email you a new one.'),
     unrecorded: (club: string, contact: string | null) =>
       contact ? `A payment for this sign-up is being checked by ${club}. Contact them before paying again: ${contact}.` : `A payment for this sign-up is being checked by ${club}. Contact them before paying again.`,
   },
@@ -59,8 +60,6 @@ export const LEAGUE_PAY_WORDS = {
     leadPart: (amount: string, child: string, season: string) => `${amount} of ${possessive(child)} registration fee for ${season} was refunded.`,
     priceChanged: (from: string, to: string) => `The price changed from ${from} to ${to}.`,
     reason: (club: string, why: string) => `${possessive(club)} reason: ${why}`,
-    amount: (amount: string) => `${amount} is on its way back to the card. It can take 5 to 10 business days to appear, depending on the card company.`,
-    questions: (contact: string) => `Questions: ${contact}.`,
     // 12c words §4: the refund email's leads, in the season's words (the block under each is REFUND_BLOCK_WORDS).
     lead: (child: string, season: string) => `${possessive(child)} registration fee for ${season} was refunded.`,
     leadMany: (children: string, season: string) => `Your payment for ${children} in ${season} was refunded.`,
@@ -85,8 +84,8 @@ export const LEAGUE_PAY_WORDS = {
     `${club} refunded ${possessive(child)} fee for ${season}, and ${childFirst} is still registered, so ${owing} is due.`,
   // §3 · the emails' card words (while the club takes payments). The button is `SIGNUP_LINK_WORDS.mail.button` (Stage 1 ask 2).
   mail: {
-    payLine: 'Pay online by card, or pay another way below.',
-    payLineOnly: 'Pay online by card.',
+    payLine: 'Pay online, or pay another way below.',
+    payLineOnly: 'Pay online.',
     feeShown: 'The processing fee is shown before you pay.',
     otherWaysLabel: 'Other ways to pay',
   },
@@ -119,7 +118,7 @@ export const SIGNUP_LINK_WORDS = {
   // Tab 3 · when it ends
   finishedTitle: 'This season has finished',
   finishedBody: (season: string) => `${season} is over, so this page is closed. The receipts we sent you by email are still yours to keep.`,
-  finishedQuestions: (club: string, contact: string | null) => (contact ? `Questions go to ${club}: ${contact}` : `Questions go to ${club}.`),
+  finishedQuestions: payerQuestions,
   replacedTitle: 'This link no longer works',
   replacedBody: 'The club may have sent you a newer one, so check your inbox. Or have your link sent again.',
   // Tab 2 · the email it sends (and tab 5: one "Your sign-up" button)

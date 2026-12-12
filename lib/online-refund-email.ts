@@ -213,7 +213,7 @@ export async function sendLeagueRefundEmail(refundIds: string[], variant: League
       mail.blockHtml,
       variant.kind === 'keep' && one ? warmEmailParagraph(escapeHtml(R.stillEnrolled(one.first, variant.owing))) : '',
       mail.note ? warmEmailParagraph(escapeHtml(mail.note)) : '',
-      warmEmailSmall(escapeHtml(E.refundQuestions(face?.contact ?? null) || E.refundQuestionsClub(org.name))),
+      warmEmailSmall(escapeHtml(E.questions(org.name, face?.contact ?? null))),
       test ? warmEmailSmall(escapeHtml(E.testNote)) : '',
       transactionalFamilyFooterHtml({ orgName: org.name, teamName: seasonName, noticeKind: 'Payment notices', about: 'a refund of a registration fee', replyLine: null }),
     ];

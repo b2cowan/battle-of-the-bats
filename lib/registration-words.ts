@@ -232,13 +232,13 @@ export const TEAM_NOT_ACCEPTED_WHY = 'the team isn’t accepted';
 
 export const TEAM_PAYMENT_WORDS = {
   received: 'Received',
-  stillDue: 'Still due',
-  record: 'Record',
-  recordOther: '+ Record a different amount',
-  recordTitle: (what: string | null) => (what ? `Record the ${what.toLowerCase()}` : 'Record a payment'),
+  stillDue: 'Still owing',
+  record: 'Mark received',
+  recordOther: '+ Mark a different amount received',
+  recordTitle: (what: string | null) => (what ? `Mark the ${what.toLowerCase()} received` : 'Mark a payment received'),
   amount: 'Amount',
-  paidOn: 'Paid on',
-  how: 'How it arrived',
+  paidOn: 'Date received',
+  how: 'How',
   howNone: 'Not recorded',
   methods: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', card: 'Card', other: 'Other', online_card: 'Online, card', online_bank: 'Online, bank debit' },
   /** Under the Record form. The date range is the rule; the second sentence says where the money goes. */
@@ -262,8 +262,8 @@ export const TEAM_PAYMENT_WORDS = {
   loadError: 'Couldn’t load the payments.',
   retry: 'Try again',
   amountError: 'Enter an amount above $0.',
-  futureError: 'A payment can’t be dated in the future.',
-  dateError: 'Choose the date the payment arrived.',
+  futureError: 'A payment can’t be received after today.',
+  dateError: 'Choose the date received.',
 } as const;
 
 export const TEAM_STATUS_CHIP: Record<'pending' | 'accepted' | 'waitlist' | 'rejected', { label: string; tone: 'warn' | 'good' | 'neutral' }> = {

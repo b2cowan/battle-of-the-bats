@@ -23,7 +23,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, CreditCard } from 'lucide-react';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
-import { BANK_DEBIT_WORDS as B, PAY_WORDS as W } from '@/lib/online-payment-words';
+import { BANK_DEBIT_WORDS as B, PAY_WORDS as W, payerQuestions } from '@/lib/online-payment-words';
 import { possessive } from '@/lib/utils';
 import { formatStoredDate } from '@/lib/timezone';
 import type { PayPageView, PayPageReceipt } from '@/lib/team-pay-view';
@@ -47,8 +47,10 @@ export default function TeamPayContent({ token, view, returnedSession, left, con
   const { confirming, slow } = usePaymentConfirming(s => `/api/pay/team/${token}/status?session=${encodeURIComponent(s)}`, returnedSession);
 
   // A1: every state but clearing (its own sentence names the club); A2: not under another tournament's address.
-  const contact = contactEmail && view.kind !== 'clearing' && !view.misaddressed
-    ? <ContactLine email={contactEmail} /> : null;
+  // D13: with no public address the line names the organizer instead of going silent (an invalid link knows no organizer).
+  const contact = view.kind === 'clearing' || view.misaddressed ? null
+    : contactEmail ? <ContactLine email={contactEmail} />
+      : view.clubName ? <div className={styles.contact}><span className={styles.contactLabel}>{payerQuestions(view.clubName, null)}</span></div> : null;
 
   // No `page-content` wrapper (it padded a page below the old fixed event header and was a screen tall at the least): the
   // focused page has no fixed header, and its short footer already sits at the foot of the screen.

@@ -17,10 +17,9 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { CreditCard, Landmark } from 'lucide-react';
-import { BANK_DEBIT_WORDS as B, DEBIT_NOTICE_WORDS as DW, PAY_WORDS as W, cardLabel, money, paidAtLabel, reasonFull, receiptLabel } from '@/lib/online-payment-words';
+import { BANK_DEBIT_WORDS as B, DEBIT_NOTICE_WORDS as DW, PAY_WORDS as W, REFUND_STANDS_WORDS, cardLabel, money, paidAtLabel, reasonFull, receiptLabel } from '@/lib/online-payment-words';
 import { formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { REFUND_PAY_WORDS as R } from '@/lib/refund-words';
-import { WITHDRAW_WORDS } from '@/lib/club-event-refund-words';
 import styles from './PayBlock.module.css';
 
 const SLOW_AFTER_MS = 20_000;
@@ -106,7 +105,7 @@ export function ReceiptCard({ title, test, totalCents, clubName, brand, last4, p
   /** 12c Part 6: the bank took it back after it cleared — "Reversed {day}. This receipt no longer counts." */
   reversedAt?: string | null;
   /** Online payments Stage 0, B11: the refunds Stripe finished on it, oldest first. While some of it still stands, each is
-   *  said in the events' own sentence: "Refunded $X on {day}. Still paid after this refund: $Y." */
+   *  said in the one shared sentence (D21): "Refunded $X on {day}. Still paid after this refund: $Y." */
   refunds?: { cents: number; at: string }[];
   /** Refunded in full: the title says so, and no "still paid" line is drawn. */
   refundedWhole?: boolean;
@@ -114,7 +113,7 @@ export function ReceiptCard({ title, test, totalCents, clubName, brand, last4, p
   let back = 0;
   const refundLines = refundedWhole || reversedAt ? [] : refunds.map(r => {
     back += r.cents;
-    return WITHDRAW_WORDS.mine.refunded(r.cents, clubDay(r.at), Math.max(totalCents - back, 0));
+    return REFUND_STANDS_WORDS.refunded(r.cents, clubDay(r.at), Math.max(totalCents - back, 0));
   });
   return (
     <div className={styles.receipt}>

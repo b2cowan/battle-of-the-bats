@@ -32,7 +32,7 @@ describe('the refund block (12c words §4)', () => {
     const bank = { ...base, bank: true, bankLast4: '6789' };
     assert.deepEqual(refundBlockRows(bank).find(r => r[0] === 'To'), ['To', 'Bank account ending 6789']);
     assert.equal(refundBlockFoot(bank).at(-1), 'It takes about 3 business days to appear.');
-    assert.equal(refundBlockFoot(base).at(-1), 'It can take 5 to 10 business days to appear, depending on the card company.');
+    assert.equal(refundBlockFoot(base).at(-1), 'Your card company decides when it shows.'); // A8 (Stage 2)
   });
   it('the processing fee: included when it went back, named as not part of it while the family paid it, silent otherwise', () => {
     assert.equal(refundBlockFoot(base)[0], 'This includes the $6.75 processing fee.');

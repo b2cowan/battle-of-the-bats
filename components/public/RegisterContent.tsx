@@ -228,8 +228,8 @@ function PaymentPanel({ feeSchedule, instructions, style, online = false }: {
       <p>{!online
         ? PAY_WORDS.notTakingFoot(!!instructions)
         : instructions
-          ? `Once the organizer accepts your team, we’ll email you a link to pay online by card. You can also pay another way: ${instructions}`
-          : 'Once the organizer accepts your team, we’ll email you a link to pay online by card. You can also pay the organizer directly.'}</p>
+          ? `Once the organizer accepts your team, we’ll email you a link to pay online. You can also pay another way: ${instructions}`
+          : 'Once the organizer accepts your team, we’ll email you a link to pay online. You can also pay the organizer directly.'}</p>
     </div>
   );
 }

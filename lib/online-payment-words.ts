@@ -47,6 +47,12 @@ export function money(dollars: number): string {
   return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(dollars);
 }
 
+/** D21 (Stage 2): a part refund and what still stands, the one sentence every payer page says (events, tournaments, house
+ *  league; /accounting SHOULD 8). Amounts in cents. */
+export const REFUND_STANDS_WORDS = {
+  refunded: (cents: number, day: string, standsCents: number) => `Refunded ${money(cents / 100)} on ${day}. Still paid after this refund: ${money(standsCents / 100)}.`,
+} as const;
+
 /** "Oct 24, 2026, 8:14 p.m." — the moment a payment was made, in the club's zone. */
 export function paidAtLabel(iso: string): string {
   const z = utcToZonedInputs(iso);
@@ -291,7 +297,7 @@ export const REFUND_BLOCK_WORDS = {
   receipt: 'Your receipt',
   receiptValue: (receiptNo: string, paid: string) => `${receiptNo} (paid ${paid})`,
   // {bankDays}: Stripe's refund to a bank account takes about 3 business days (plan §0k).
-  arrives: (bank: boolean) => (bank ? 'It takes about 3 business days to appear.' : 'It can take 5 to 10 business days to appear, depending on the card company.'),
+  arrives: (bank: boolean) => (bank ? 'It takes about 3 business days to appear.' : 'Your card company decides when it shows.'),
 } as const;
 
 /** Why a child's share couldn't land: the house-league writer's refusal, in the family's terms (12b copy §7 `why*`). */
@@ -368,19 +374,13 @@ export const ONLINE_EMAIL_WORDS = {
   receiptBalance: (balance: string, date: string | null) => (date ? `The ${balance} balance is due ${date}.` : `A ${balance} balance is still to pay.`),
   payBalance: 'Pay the balance',
   viewReceipt: 'View your receipt',
-  questions: (clubName: string, contact: string | null) =>
-    contact ? `Questions about this payment or a refund go to ${clubName}: ${contact}.` : `Questions about this payment or a refund go to ${clubName}.`,
+  questions: (clubName: string, contact: string | null) => payerQuestions(clubName, contact),
   testNote: 'Test mode: no money moved.',
   refundSubject: (clubName: string) => `Refund from ${clubName}`,
   refundLead: (teamName: string, tournamentName: string) => `${possessive(teamName)} payment for ${tournamentName} was refunded.`,
-  refundAmount: (amount: string, card: string, date: string) =>
-    `${amount} refunded to ${card} on ${date}. It can take 5 to 10 business days to appear, depending on the card company.`,
   refundFeeIncluded: (fee: string) => `This includes the ${fee} processing fee.`,
   refundFeePartIncluded: (part: string, fee: string) => `This includes ${part} of the ${fee} processing fee.`,
   refundFeeKept: (fee: string) => `The ${fee} processing fee isn’t part of this refund.`,
-  refundQuestions: (contact: string | null) => (contact ? `Questions: ${contact}.` : ''),
-  // 12c words §4 (refund visibility): without a club contact the line names the club instead of going silent.
-  refundQuestionsClub: (clubName: string) => `Questions go to ${clubName}.`,
   // 12c words §1.5: a team's part refund names what changed and what is left.
   refundLeadPart: (amount: string, team: string, scope: string, tournament: string) => `${amount} of ${possessive(team)} ${scope} for ${tournament} was refunded.`,
   refundReason: (club: string, why: string) => `${possessive(club)} reason: ${why}`,
@@ -411,7 +411,7 @@ export const PAYOUTS_WORDS = {
   tile: {
     title: 'Payouts',
     sub: {
-      not_set_up: 'Let teams pay online by card',
+      not_set_up: 'Let teams pay online',
       setting_up: 'Setup isn’t finished',
       taking_payments: 'Taking payments',
       needs_attention: 'Needs attention',
@@ -474,7 +474,7 @@ export const PAYOUTS_WORDS = {
     // Stripe-owned pricing Stage 5 (`/legal` Stage 2 finding; payments terms v0.2 §5): last in "What it costs". Says the
     // club's obligation only; never promise Stripe's backstop for a balance the club can't cover.
     stripeTerms: 'Stripe’s own agreement and prices apply, and Stripe can change its fees. If your Stripe balance goes below zero, your organization owes that amount, and Stripe may take it from your bank account.',
-    whoLabel: 'Who pays it',
+    whoLabel: 'Who pays the processing fee',
     whoTeams: 'Teams pay it',
     whoTeamsHint: 'Added to what the team pays.',
     whoClub: 'The club pays it',
@@ -570,7 +570,7 @@ export const PAYOUTS_WORDS = {
  */
 const PAYOUTS_WORDS_FAMILIES = {
   ...PAYOUTS_WORDS,
-  tile: { ...PAYOUTS_WORDS.tile, sub: { ...PAYOUTS_WORDS.tile.sub, not_set_up: 'Let families and teams pay online by card' } },
+  tile: { ...PAYOUTS_WORDS.tile, sub: { ...PAYOUTS_WORDS.tile.sub, not_set_up: 'Let families and teams pay online' } },
   title: { ...PAYOUTS_WORDS.title, not_set_up: 'Let families and teams pay online', taking_payments: 'Families and teams can pay online' },
   settingUpBody: (date: string) => `You started on ${date}. Families and teams keep seeing your “How to pay” text until setup is finished.`,
   needsBody: 'Stripe needs something more from you. Until then families and teams see your “How to pay” text instead of Pay now. Nothing already paid is affected.',
@@ -794,12 +794,16 @@ export const PAYOUTS_LIST_WORDS = {
   exportCols: ['Payout sent', 'Payout arrives', 'Payout status', 'Payout amount', 'Date', 'Who', 'What', 'Receipt', 'Amount'],
 } as const;
 
+/** D13 (Stage 2, W6 and ruling i, 2026-12-12): the payer's one questions line, on every path, page and email alike. With no
+ *  public contact it names the club: "Reply to this email" is false there (no Reply-To; the footer says replies reach no one). */
+export const payerQuestions = (club: string, contact: string | null) => (contact ? `Questions? Write to ${contact}.` : `Questions? Contact ${club}.`);
+
 /** The team's pay page and the pay block (copy §8, §9, §13 and §18). */
 export const PAY_WORDS = {
   who: (team: string, division: string | null) => (division ? `${team} · ${division}` : team),
   // Public tournament pages Stage 7: the focused page's heading line (the band names the event) and its one way to ask (A1).
   focusedEyebrow: 'Team payment',
-  questions: 'Questions about this payment?',
+  questions: 'Questions? Write to',
   heading: 'To pay now',
   chooseDeposit: (deposit: string) => `Pay the deposit, ${deposit}`,
   chooseDepositHint: (balance: string, date: string | null) => (date ? `The ${balance} balance is due ${date}.` : `The ${balance} balance is paid later.`),
@@ -862,7 +866,7 @@ export const PAY_WORDS = {
     alreadyPaid: (team: string) => `${team} is already paid in full.`,
     clubNotTaking: (club: string) => `${club} isn’t taking online payments right now.`,
     nothingOwed: (team: string) => `There’s nothing to pay for ${team} right now.`,
-    linkInvalid: 'This payment link doesn’t work. Ask the organizer to email you a new one.',
+    linkInvalid: 'This link no longer works. Ask the organizer to email you a new one.',
     amountChanged: 'The amount to pay has changed. Check it below and try again.',
     couldntOpen: 'We couldn’t open the secure payment page. Nothing was charged. Try again.',
     switchOff: 'Online payments aren’t available yet.',
@@ -872,7 +876,7 @@ export const PAY_WORDS = {
     // house league does. `contact` is the club's public address when the caller has it, else its name.
     // `amount` is null when Stripe took a different amount from the page's: the line then names no figure.
     unrecorded: (amount: string | null, team: string, club: string, contact: string | null) =>
-      `Your payment${amount ? ` of ${amount}` : ''} couldn’t be added to ${possessive(team)} record. ${club} will refund it. Questions go to ${contact || club}.`,
+      `Your payment${amount ? ` of ${amount}` : ''} couldn’t be added to ${possessive(team)} record. ${club} will refund it. ${payerQuestions(club, contact)}`,
   },
 } as const;
 
@@ -912,7 +916,7 @@ export const PAY_LINK_LINE_WORDS = {
     declined: 'The team was declined',
     withdrew: 'The team withdrew',
     notAccepted: 'The team hasn’t been accepted yet',
-    notTaking: 'The club isn’t taking card payments right now',
+    notTaking: 'The club isn’t taking online payments right now',
     // Online payments Stage 1 (O0-4): it is never recorded later; the record's own group offers the refund.
     unrecorded: 'A payment that couldn’t go on the record is waiting to be refunded',
     clearing: 'A bank debit is still clearing',
@@ -941,12 +945,12 @@ export const TEAM_ROW_WORDS = {
   method: (receiptNo: string) => `Online, card · receipt ${receiptNo}`,
   // 12c words §3.9: a payment made by bank debit is refunded to the bank account, and every line says so (`bank`).
   refunded: (date: string, bank = false) => `Refunded to ${bank ? 'the bank account' : 'card'}, ${date}`,
-  refundPending: (bank = false) => (bank ? 'Refunding to the bank account…' : 'Refunding to card…'),
+  refundPending: (bank = false) => (bank ? 'Refund on its way to the bank account' : 'Refund on its way to the card'),
   refundFailed: (bank = false) => `Refund didn’t reach the ${bank ? 'bank account' : 'card'}`,
   // 12c words §1.2: a part refund never strikes the row through; the reason is in View the payment.
   refundedPart: (amount: string, day: string, bank = false) => `${amount} refunded to ${bank ? 'the bank account' : 'card'}, ${day}`,
   refundedPartMore: (amount: string, day: string, bank = false) => `${amount} refunded to ${bank ? 'the bank account' : 'card'} · last ${day}`,
-  refundPendingPart: (amount: string, bank = false) => `Refunding ${amount} to ${bank ? 'the bank account' : 'card'}…`,
+  refundPendingPart: (amount: string, bank = false) => `Refund of ${amount} on its way to ${bank ? 'the bank account' : 'the card'}`,
   refundedPartStripe: (amount: string, day: string, bank = false) => `${amount} refunded to ${bank ? 'the bank account' : 'card'}, ${day} · made in Stripe`,
   refundFailedSub: (amount: string, day: string) => `${amount} sent back ${day}`,
   test: 'Test, no money moved',
@@ -1015,8 +1019,8 @@ export const UNRECORDED_WORDS = {
     const paid = `${p.amount} was paid by ${p.bank ? 'bank debit' : 'card'} on ${p.day}`;
     const head = p.gone ? `${paid}, but the team has since been removed from ${p.gone}.` : `${paid} but couldn’t go on this team’s record.`;
     const back = p.bank
-      ? `It goes back to ${p.bankLast4 ? `the bank account ending ${p.bankLast4}` : 'the bank account'}. It takes about 3 business days, and their bank decides when it shows.`
-      : `It goes back to the card, ${p.card}. Their card company decides when it shows.`;
+      ? `It goes back to ${p.bankLast4 ? `the bank account ending ${p.bankLast4}` : 'the bank account'}. It takes about 3 business days, and the team’s bank decides when it shows.`
+      : `It goes back to the card, ${p.card}. The team’s card company decides when it shows.`;
     return `${head} ${back}`;
   },
   fee: (fee: string) => `The ${fee} processing fee the team paid goes back too, because this payment couldn’t be recorded.`,
@@ -1069,7 +1073,7 @@ export const REFUND_WORDS = {
   paidClub: (base: string, date: string, receiptNo: string, scopeNoun: string) => `Paid ${base} on ${date} (receipt ${receiptNo}): the ${scopeNoun}.`,
   choiceAll: 'All of it',
   // Where a refund goes is said once, above the choices: it is the same place whichever is picked.
-  goesToCard: (card: string, both: boolean) => `${both ? 'Either way it' : 'It'} goes back to the card, ${card}, and can take 5 to 10 business days to appear, depending on the card company.`,
+  goesToCard: (card: string, both: boolean) => `${both ? 'Either way it' : 'It'} goes back to the card, ${card}. The team’s card company decides when it shows.`,
   goesToBank: (last4: string, both: boolean) => `${both ? 'Either way it' : 'It'} goes back to the bank account ending ${last4}, and arrives in about 3 business days.`,
   choicePart: 'Part of it',
   choicePartSub: (left: string) => `An amount up to ${left}, with a reason`,
@@ -1155,9 +1159,9 @@ export const BANK_DEBIT_WORDS = {
   returnedBody: (day: string, reasonFull: string) => `Your bank returned it on ${day}${reasonFull}. Nothing was taken.`,
   reversedTitle: 'A bank payment was returned',
   reversedBody: (total: string, day: string, reasonFull: string, receiptNo: string, owesAgain: string) =>
-    `Your bank reversed the ${total} debit on ${day}${reasonFull}. Receipt ${receiptNo} no longer counts, so ${owesAgain}.`,
+    `Your bank returned the ${total} debit after it cleared, on ${day}${reasonFull}. Receipt ${receiptNo} no longer counts, so ${owesAgain}.`,
   receiptReversedTitle: 'Returned by the bank',
-  receiptReversedLine: (day: string) => `Reversed ${day}. This receipt no longer counts.`,
+  receiptReversedLine: (day: string) => `Returned ${day}. This receipt no longer counts.`,
   // The pay route's refusal (words §2.6), page and JSON.
   errorClearing: (who: string, club: string) => `A bank debit for ${who} is clearing. You don’t need to pay again: ${club} will email you when it clears.`,
   // House league: a child on a clearing debit (words §2.2 `famPay.lineClearing`, `status.childClearing`).
@@ -1203,7 +1207,7 @@ export const DEBIT_NOTICE_WORDS = {
   /** `debit_reversed`: the payment, the day, out of which book, who owes what again, whether they were emailed. A team's
    *  copy says "team", never "family" (it used to reuse the family's sentence). */
   reversed: (p: { who: MoneyNoticeWho; receiptNo: string; total: string; day: string; owed: string; emailed: boolean }): NoticeText => ({
-    body: `${receiptLead(p.receiptNo, p.total)}. The bank took it back on ${p.day}.`,
+    body: `${receiptLead(p.receiptNo, p.total)}. The bank returned it on ${p.day}, after it cleared.`,
     facts: noticeFacts([
       amountRow(p.total, p.receiptNo),
       factRow(L.returned, p.day),
@@ -1559,7 +1563,7 @@ export const BANK_DEBIT_EMAIL_WORDS = {
   returnedHeldTeam: (teamPossessive: string) => `${teamPossessive} place is still held.`,
   payNow: 'Pay now',
   reversedSubject: (club: string) => `A payment to ${club} was returned`,
-  reversedLead: (total: string, club: string, day: string) => `Your bank reversed a ${total} payment to ${club} on ${day}.`,
+  reversedLead: (total: string, club: string, day: string) => `Your bank returned a ${total} payment to ${club} after it cleared, on ${day}.`,
   reversedReason: (reasonFull: string) => `Your bank’s reason${reasonFull}.`,
   reversedOwes: (receiptNo: string, owesAgain: string) => `Receipt ${receiptNo} no longer counts, so ${owesAgain}.`,
 } as const;

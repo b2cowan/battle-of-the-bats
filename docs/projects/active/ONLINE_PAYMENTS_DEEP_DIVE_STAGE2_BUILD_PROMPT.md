@@ -1,7 +1,7 @@
 # Online payments, one standard — build prompt, Stage 2: one vocabulary and format
 
 **Paste into a fresh chat, one session at a time:**
-"Execute docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md, Session A" (then B, then C).
+"Execute docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md, Session A" (then B, then B2, then C).
 
 **Where this starts (written 2026-12-12).** Stage 0 and Stage 1 Sessions A, B, B2 and C are built; Stage 1's own results are
 in the plan, §2 Stage 1, and are not repeated here. Stage 2 changes **words and how amounts and days are written**. It does
@@ -169,6 +169,25 @@ Tests: update the tests that read old strings (`tests/unit/house-league-registra
 Run `npm run check:layout -- --changed` on the screens a word change could reflow: the team record's Payment section, the
 house league Registrations windows (End, Price, record), Who's coming and Refund by hand, the tournament and house league
 pay pages, and the Payouts card.
+
+---
+
+## Session B2 — money and day formats, then L2 (added 2026-12-12 by Session B)
+
+**Session B's result, start here.** Items 1 to 4 and L4 are built on dev (plan §2 Stage 2, "Session B built"); the guard is
+green but for Session C's help block. Left, in this order:
+
+1. **L1, RULED 2026-12-12 (owner, as recommended): build it first.** A tournament team's part refund emails "was refunded"
+   while Stripe still shows it pending, and a later failure tells only staff (plan §2 Stage 2, "L1, checked"). The email now
+   waits for Stripe's succeeded, as the team's whole refund on the same path already does (one path, one moment): the send
+   moves out of the pending booking, and the succeeded settle (webhook or sweep) sends it once, claimed. Test both moments.
+   *Still to ask:* house league has the same shape by its own ruling 6; ask whether it follows before touching it.
+2. **D18 and D19** as ruled (W3, W4): one day helper (the three `clubDay`/`regDay` copies become one), one money helper, then
+   the call sites. Item 5 of Session B above holds the detail.
+3. **L2 last, through `/accounting` before it is built** (a house league price correction refunds the newest card payment only).
+
+Then run `check:layout -- --changed` on the screens Session B named (it did not run: the coach and club sessions had expired and
+renewing them signs everyone out; ask the owner first), and Session C follows.
 
 ---
 

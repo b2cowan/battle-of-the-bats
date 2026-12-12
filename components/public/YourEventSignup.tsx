@@ -211,7 +211,7 @@ export default function YourEventSignup(p: {
       )}
       {coming && !refund && m.money?.state === 'paid' && (
         <div className={`${kit.card} ${css.person}`}>
-          <p className={css.personName}>{takenBack ? RW.mine.takenBackTitle : PW.mine.paid}</p>
+          <p className={css.personName}>{takenBack ? RW.mine.takenBackTitle(online ?? 'card') : PW.mine.paid}</p>
           {takenBack && online
             ? <p className={css.small}>{RW.mine.takenBack(m.money.chargeCents, formatShortWeekdayDate(orgDayKey(m.money.reversedAt!)), p.clubName, online)}</p>
             : m.money.paidOn && <p className={css.small}>{paidOnline

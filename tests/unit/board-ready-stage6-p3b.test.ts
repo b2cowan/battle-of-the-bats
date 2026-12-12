@@ -433,7 +433,7 @@ describe('Part 3b after the walk — a sponsor’s dispute and its notices', () 
       assert.doesNotMatch(readCode(f), /reference: (refunds\[0\]|\(r\.stripe_refund_id|refund\.stripeRefundId|null)/, f);
     }
     assert.doesNotMatch(readCode('lib/club-sponsorship-deal-words.ts'), /It takes 5 to 10|arrives in 5 to 10/);
-    assert.match(DEAL_WORDS.card.reachedSub, /^It can take 5 to 10 business days/);
+    assert.equal(DEAL_WORDS.card.reachedSub, 'The sponsor’s card company decides when it shows.'); // A8 / W5 (Stage 2)
   });
 
   it('an unlanded sponsor payment’s early refund reaches Sponsorships too, and is looked at once the payment lands', () => {

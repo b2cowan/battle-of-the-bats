@@ -28,7 +28,7 @@ export const TEAM_BILL_WORDS = {
     title: BILL_TITLE,
     eyebrow: (event: string, team: string) => `${event} · ${team}`,
     sub: (ref: string, by: string | null, day: string) => `Reference ${ref}${by ? `, sent by ${by} on ${day}` : `, sent ${day}`}`,
-    billed: 'Billed', collected: 'Collected', outstanding: 'Outstanding',
+    billed: 'Billed', collected: 'Collected', outstanding: 'Still owing',
     /** The line under Outstanding when the team says it paid. */
     sentLine: 'Sent · confirm it',
     total: 'Total',

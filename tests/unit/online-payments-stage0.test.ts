@@ -136,7 +136,7 @@ describe('B11 — a part refund shows on the payer’s own page with its own day
   it('the receipt lists each refund and titles a whole refund by its day and rail', () => {
     const block = readCode('components/public/PayBlock.tsx');
     assert.match(block, /export function receiptTitle\(/);
-    assert.match(block, /WITHDRAW_WORDS\.mine\.refunded\(r\.cents, clubDay\(r\.at\)/);
+    assert.match(block, /REFUND_STANDS_WORDS\.refunded\(r\.cents, clubDay\(r\.at\)/); // D21 (Stage 2): its shared home
     for (const page of ['components/public/TeamPayContent.tsx', 'components/public/LeaguePayBlock.tsx']) {
       assert.match(readCode(page), /receiptTitle\(r\)/, `${page} uses the one title`);
     }

@@ -15,6 +15,7 @@
  */
 import { money } from './club-event-price';
 import { possessive } from './utils';
+import { REFUND_STANDS_WORDS } from './online-payment-words';
 
 export type Rail = 'card' | 'bank_debit';
 
@@ -27,10 +28,11 @@ const CLEARING_LINE = 'This bank payment is still clearing. You can refund it on
 const backTo = (rail: Rail) => (rail === 'card'
   ? 'back to the card you paid with. Your card company decides when it shows.'
   : 'back to the bank account you paid from. It takes about 3 business days, and your bank decides when it shows.');
-/** {ASK}: write to the club's contact, or reply. */
-export const askLine = (contact: string | null) => (contact ? `write to ${contact}` : 'reply to this email');
-/** {Q}: the shipped questions line. */
-export const questionsLine = (contact: string | null) => (contact ? `Questions? Write to ${contact}.` : 'Questions? Reply to this email.');
+/** {ASK}: write to the club's contact, or contact the club by name (ruling i, 2026-12-12: with no contact the email has no
+ *  Reply-To, so "reply to this email" reached no one). */
+export const askLine = (contact: string | null, club: string) => (contact ? `write to ${contact}` : `contact ${club}`);
+/** {Q}: the payer's questions line (D13; the same sentence as `payerQuestions` on the tournament and house league paths). */
+export const questionsLine = (contact: string | null, club: string) => (contact ? `Questions? Write to ${contact}.` : `Questions? Contact ${club}.`);
 /** {Q} for a page or a document, where there is no email to reply to (/legal 4B close): nothing when the club has no contact. */
 export const questionsOnPage = (contact: string | null) => (contact ? `Questions? Write to ${contact}.` : '');
 
@@ -67,13 +69,13 @@ export const REFUND_WORDS = {
         `${club} has cancelled ${event} (${when}). Your bank payment of ${money(amount)} is still clearing. If it goes through, it will be refunded in full, ${backTo('bank_debit')} If it doesn’t go through, nothing is taken from your account.`,
       /** B. Paid the club directly. */
       direct: (club: string, event: string, when: string, amount: number, contact: string | null) =>
-        `${club} has cancelled ${event} (${when}). You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact)}.`,
+        `${club} has cancelled ${event} (${when}). You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact, club)}.`,
       /** B'. A card or bank refund Stripe refused at the press (/legal re-check 6). */
       refused: (club: string, event: string, when: string, amount: number, rail: Rail, contact: string | null) =>
-        `${club} has cancelled ${event} (${when}). ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}.`,
+        `${club} has cancelled ${event} (${when}). ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact, club)}.`,
       /** C. Held, unpaid. */
       held: (club: string, event: string, when: string, contact: string | null) =>
-        `${club} has cancelled ${event} (${when}). Nothing is owed. If you have already paid ${club}, ${askLine(contact)}.`,
+        `${club} has cancelled ${event} (${when}). Nothing is owed. If you have already paid ${club}, ${askLine(contact, club)}.`,
       /** A payment the bank or card company took back before the cancel: nothing for the club to refund (ask 11's words). */
       takenBack: (club: string, event: string, when: string, rail: Rail) =>
         `${club} has cancelled ${event} (${when}). Your ${railCompany(rail)} took back your payment, so there’s nothing for ${club} to refund.`,
@@ -86,7 +88,7 @@ export const REFUND_WORDS = {
       // Session B2 (/review item 6): `amount` is the refund, which is less than the payment after a part refund, so the sentence
       // names the refund, never "your payment of $X … in full".
       waitsForDispute: (club: string, event: string, when: string, amount: number, rail: Rail) =>
-        `${club} has cancelled ${event} (${when}). A dispute of your payment is open with your ${railCompany(rail)}, so your refund of ${money(amount)} waits until it is decided. That can take weeks. If the decision goes ${club}’s way, ${club} will send the refund ${backTo(rail)} If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
+        `${club} has cancelled ${event} (${when}). A dispute of your payment is open with your ${railCompany(rail)}, so your refund of ${money(amount)} waits until it is decided. That can take weeks. If the decision goes ${possessive(club)} way, ${club} will send the refund ${backTo(rail)} If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
       /** Session B2 (owner ruling 2026-12-12 item 8; /marketing, /legal B2 review): a won dispute sent this sign-up's cancel refund
        *  after the club had put the event back on. The sign-up ended with the cancel and stayed off the list. */
       putBackSubject: (event: string) => `Your refund: ${event}`,
@@ -94,9 +96,9 @@ export const REFUND_WORDS = {
       refundedPutBack: (club: string, event: string, when: string, amount: number, rail: Rail) =>
         `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. ${club} has now refunded ${money(amount)}, ${backTo(rail)} You don’t need to do anything.`,
       refusedPutBack: (club: string, event: string, when: string, amount: number, rail: Rail, contact: string | null) =>
-        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}.`,
+        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact, club)}.`,
       directPutBack: (club: string, event: string, when: string, amount: number, contact: string | null) =>
-        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact)}.`,
+        `${club} cancelled ${event} (${when}) and has since put it back on. Your sign-up ended when it was cancelled, so you’re not on the list. You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact, club)}.`,
     },
     takenOff: {
       refundedSubject: (event: string) => `Refunded and taken off the list: ${event}`,
@@ -105,9 +107,9 @@ export const REFUND_WORDS = {
       refunded: (club: string, event: string, amount: number, rail: Rail) =>
         `${club} has taken your sign-up for ${event} off the list and refunded your payment of ${money(amount)} in full, ${backTo(rail)}`,
       direct: (club: string, event: string, amount: number, contact: string | null) =>
-        `${club} has taken your sign-up for ${event} off the list. You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact)}.`,
+        `${club} has taken your sign-up for ${event} off the list. You paid ${club} directly, so ${club} will return the ${money(amount)} you paid. To arrange it, ${askLine(contact, club)}.`,
       refused: (club: string, event: string, amount: number, rail: Rail, contact: string | null) =>
-        `${club} has taken your sign-up for ${event} off the list. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}.`,
+        `${club} has taken your sign-up for ${event} off the list. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact, club)}.`,
       /** Ruling 4A-11: a sign-up whose payment was taken back, taken off with nothing to refund. */
       takenBack: (club: string, event: string, amount: number, day: string, rail: Rail) =>
         `${club} has taken your sign-up for ${event} off the list. Your ${railCompany(rail)} took back your payment of ${money(amount)} on ${day}, so there’s nothing for ${club} to refund.`,
@@ -120,14 +122,14 @@ export const REFUND_WORDS = {
       heading: (event: string) => `${event} is back on`,
       /** A standing paid sign-up (/legal c). Free and held ones keep the shipped back-on body. */
       paid: (club: string, event: string, when: string, contact: string | null) =>
-        `${club} has put ${event} back on (${when}). Your sign-up and your payment stay as they are, so no refund is coming. If you can’t come, ${askLine(contact)}.`,
+        `${club} has put ${event} back on (${when}). Your sign-up and your payment stay as they are, so no refund is coming. If you can’t come, ${askLine(contact, club)}.`,
     },
     /** A refund Stripe accepted, then failed (/legal d, MUST 7; /marketing 4 heading). */
     didntReach: {
       subject: (event: string) => `About your refund for ${event}`,
       heading: (rail: Rail) => `Your refund didn’t reach your ${railPlace(rail)}`,
       body: (club: string, event: string, amount: number, rail: Rail, code: string | null, contact: string | null) =>
-        `The refund of ${money(amount)} for ${event} didn’t reach your ${railPlace(rail)}${closedClause(code)}. ${club} will return it another way. To arrange it, ${askLine(contact)}.`,
+        `The refund of ${money(amount)} for ${event} didn’t reach your ${railPlace(rail)}${closedClause(code)}. ${club} will return it another way. To arrange it, ${askLine(contact, club)}.`,
     },
     /** A refund the club made in its own Stripe account (/legal g, /marketing 5; ruling 4A-3). */
     fromStripe: {
@@ -139,12 +141,12 @@ export const REFUND_WORDS = {
     },
     /** A bank debit taken back after it cleared (/legal f, /marketing 3). The lost card dispute emails no family (/legal j). */
     takenBack: {
-      subject: (event: string) => `Your bank took back your payment: ${event}`,
+      subject: (event: string) => `Your bank returned your payment: ${event}`,
       body: (club: string, event: string, amount: number, day: string, contact: string | null) =>
-        `Your bank took back your ${money(amount)} payment to ${club} for ${event} on ${day}. ${club} has been told and decides what happens to your sign-up. Until then, it stays as it is. If you think this was a mistake, or you want to sort it out, ${askLine(contact)}.`,
+        `Your bank returned your ${money(amount)} payment to ${club} for ${event} on ${day}, after it cleared. ${club} has been told and decides what happens to your sign-up. Until then, it stays as it is. If you think this was a mistake, or you want to sort it out, ${askLine(contact, club)}.`,
       /** Stage 1 Session B (/legal Session B SHOULD 4): the event was already cancelled and its refund waited, so it was voided. */
       cancelled: (club: string, event: string, amount: number, day: string, contact: string | null) =>
-        `Your bank took back your ${money(amount)} payment to ${club} for ${event} on ${day}. ${club} has cancelled the event, so there’s nothing for ${club} to refund. If you have questions, ${askLine(contact)}.`,
+        `Your bank returned your ${money(amount)} payment to ${club} for ${event} on ${day}, after it cleared. ${club} has cancelled the event, so there’s nothing for ${club} to refund. If you have questions, ${askLine(contact, club)}.`,
     },
     /** The credit note in the refund email (ruling 4A-2; /accounting §3 items 1–7; SOR/91-44 s.3). */
     creditNote: {
@@ -270,11 +272,16 @@ export const REFUND_WORDS = {
       marked: (by: string, on: string, method: 'etransfer' | 'cash' | 'cheque' | 'other') => `Marked refunded by ${by} on ${on}, ${methodWord(method).toLowerCase()}.`,
       close: 'Close',
     },
-    pills: { refunded: 'Refunded', onItsWay: 'Refund on its way', byHand: 'Refund by hand', takenBack: 'Taken back', clearing: 'Refund when it clears',
+    pills: { refunded: 'Refunded', onItsWay: 'Refund on its way', byHand: 'Refund by hand',
+      /** D8 (Stage 2): one state, two causes, said by the rail — a bank debit returned, or a card payment lost to a dispute. */
+      takenBack: (rail: Rail | null) => (rail === 'bank_debit' ? 'Returned by the bank' : 'Taken back by the bank'),
+      clearing: 'Refund when it clears',
       /** H1 (ruled 2026-12-11): pending, never asked of Stripe, and a dispute that blocks refunds is open on the payment. */
       waitsForDispute: 'Refund waits for the dispute' },
     takenBack: {
-      line: 'The bank or card company took this payment back. It’s reversed in your books.',
+      line: (rail: Rail | null) => (rail === 'bank_debit'
+        ? 'The bank returned this payment after it cleared. It’s reversed in your books.'
+        : 'The bank took this payment back, and the club lost the dispute. It’s reversed in your books.'),
       receivedAgain: (by: string, on: string) => `Paid again: marked received by ${by} on ${on}.`,
       takeOff: 'Take off the list',
     },
@@ -308,9 +315,9 @@ export const REFUND_WORDS = {
     lateSlowTitle: (event: string) => `A late payment for ${event} still isn’t refunded`,
     lateSlowBody: (amount: number, spots: number, day: string) =>
       `A payment of ${money(amount)} for ${spots} ${spots === 1 ? 'spot' : 'spots'} arrived after the spots were released. We started refunding it on ${day} and Stripe still hasn’t finished it. Open the payment in your Stripe dashboard. If its refund is pending, wait. If it failed or isn’t there, refund the payment in full yourself. No sign-up was made.`,
-    takenBackTitle: (name: string, event: string) => `${possessive(name)} bank payment for ${event} was taken back after it cleared`,
+    takenBackTitle: (name: string, event: string) => `${possessive(name)} bank payment for ${event} was returned after it cleared`,
     takenBackBody: (amount: number, day: string) =>
-      `The bank took back ${money(amount)} on ${day}. The payment is reversed in your books. The sign-up stays on the list, no longer marked paid. Press Take off the list, or leave it and press Mark received if the family pays you another way. The processing fee on it isn’t returned, and Stripe may charge a fee of its own.`,
+      `The bank returned ${money(amount)} on ${day}. The payment is reversed in your books. The sign-up stays on the list, no longer marked paid. Press Take off the list, or leave it and press Mark received if the family pays you another way. The processing fee on it isn’t returned, and Stripe may charge a fee of its own.`,
     lostTitle: (event: string) => `A dispute over a payment for ${event} was lost`,
     disputeLostBody: (amount: string, day: string, name: string | null, ref: string) =>
       `The bank took back ${amount} on ${day} (reference ${ref}). The payment is reversed in your books. ${name ? `${possessive(name)} sign-up` : 'The sign-up'} is still on the list and is no longer marked paid. Take it off the list, or leave it and press Mark received if the family pays you another way. Don’t refund this payment: the bank has already taken the money back. The processing fee isn’t returned, and Stripe’s dispute fee comes out of your Stripe balance.`,
@@ -321,7 +328,7 @@ export const REFUND_WORDS = {
     /** Stage 1 Session B (/legal Session B SHOULD 4; DRAFT for /marketing): a cleared bank debit taken back after the club cancelled,
      *  while its refund waited. That refund was voided with it (mig 634); the sign-up is off the list. */
     takenBackCancelledBody: (amount: number, day: string) =>
-      `The bank took back ${money(amount)} on ${day}. The payment is reversed in your books. The refund that was waiting won’t go out: the bank has already paid the family back. The sign-up is off the list. The processing fee on it isn’t returned, and Stripe may charge a fee of its own.`,
+      `The bank returned ${money(amount)} on ${day}. The payment is reversed in your books. The refund that was waiting won’t go out: the bank has already paid the family back. The sign-up is off the list. The processing fee on it isn’t returned, and Stripe may charge a fee of its own.`,
     fromStripeTitle: (event: string) => `A refund made in Stripe was added to ${event}`,
     // /legal 4B Session 1 close: "was emailed" only when it was; otherwise the club is told where the credit note can be sent from.
     fromStripeBody: (amount: number, name: string, day: string, note: boolean, ended: boolean, emailed: boolean) =>
@@ -368,9 +375,10 @@ export const REFUND_WORDS = {
 
   /** Your sign-up (the family's page; /legal f, MUST 8; never "Pay now", "receipt" or a last four). */
   mine: {
-    takenBackTitle: 'Payment taken back',
+    /** D8: a bank debit returned; a card payment taken back (/legal SHOULD: "by your card company", the payer's own words). */
+    takenBackTitle: (rail: Rail) => (rail === 'bank_debit' ? 'Returned by the bank' : 'Taken back by your card company'),
     takenBack: (amount: number, day: string, club: string, rail: Rail) =>
-      `Your ${railCompany(rail)} took back ${money(amount)} on ${day}. Your sign-up stays as it is while ${club} decides what happens to it. If you have questions, contact ${club}.`,
+      `${rail === 'bank_debit' ? `Your bank returned ${money(amount)} on ${day}, after it cleared.` : `Your ${railCompany(rail)} took back ${money(amount)} on ${day}.`} Your sign-up stays as it is while ${club} decides what happens to it. If you have questions, contact ${club}.`,
     refundedTitle: 'Refunded',
     refunded: (amount: number, rail: Rail | null, club: string) =>
       // /legal after-build S3: a by-hand refund is the club's own record of it, never stated as our fact.
@@ -378,7 +386,7 @@ export const REFUND_WORDS = {
     onItsWay: (amount: number, rail: Rail) => `${money(amount)} is on its way back to your ${railPlace(rail)}.`,
     /** Stage 1 Session B (O0-1; /legal Session B item 2): the payment is disputed, so the refund waits. Rail, amount and club only. */
     waitsForDispute: (amount: number, rail: Rail, club: string) =>
-      `A dispute of this payment is open with your ${railCompany(rail)}, so your refund of ${money(amount)} waits until it is decided. If the decision goes ${club}’s way, the refund goes back to your ${railPlace(rail)}. If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
+      `A dispute of this payment is open with your ${railCompany(rail)}, so your refund of ${money(amount)} waits until it is decided. If the decision goes ${possessive(club)} way, the refund goes back to your ${railPlace(rail)}. If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
     byHand: (amount: number, club: string) => `${club} will return the ${money(amount)} you paid.`,
     clearingSlow: 'This is taking longer than usual. You don’t need to pay again, and your spots are still held. We’ll email you when it clears.',
   },
@@ -422,7 +430,7 @@ export const WITHDRAW_WORDS = {
     /** The pill on a person the family asked to withdraw, while the club has not answered (owner 2026-12-04). */
     askedChip: 'Asked to withdraw',
     /** /accounting SHOULD 8: the money card shows each refund and what stands. */
-    refunded: (amount: number, day: string, stands: number) => `Refunded ${money(amount)} on ${day}. Still paid after this refund: ${money(stands)}.`,
+    refunded: REFUND_STANDS_WORDS.refunded,
     refundOnItsWay: (amount: number) => `A refund of ${money(amount)} is on its way.`,
     refundByHand: (amount: number, club: string) => `${club} will return ${money(amount)}.`,
     pick: 'Tick at least one person.',
@@ -530,22 +538,22 @@ export const WITHDRAW_WORDS = {
     everyoneHeading: 'Your sign-up is withdrawn',
     noHeading: 'Your sign-up stays as it is',
     yes: (club: string, event: string, n: number, amount: number, rail: Rail, fee: number, contact: string | null, feeKept = 0) =>
-      `${club} has taken ${peopleCount(n)} off your sign-up for ${event} and refunded ${money(amount)}, ${backTo(rail)}${fee > 0 ? ` ${WITHDRAW_FEE(fee)}` : feeKept > 0 ? ` ${WITHDRAW_FEE_KEPT(feeKept)}` : ''} The rest of your sign-up stays as it is. ${questionsLine(contact)}`,
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event} and refunded ${money(amount)}, ${backTo(rail)}${fee > 0 ? ` ${WITHDRAW_FEE(fee)}` : feeKept > 0 ? ` ${WITHDRAW_FEE_KEPT(feeKept)}` : ''} The rest of your sign-up stays as it is. ${questionsLine(contact, club)}`,
     yesDirect: (club: string, event: string, n: number, amount: number, contact: string | null) =>
-      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. You paid ${club} directly, so ${club} will return the ${money(amount)}. To arrange it, ${askLine(contact)}. The rest of your sign-up stays as it is.`,
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. You paid ${club} directly, so ${club} will return the ${money(amount)}. To arrange it, ${askLine(contact, club)}. The rest of your sign-up stays as it is.`,
     /** /legal M6: Stripe refused it at the press. */
     yesRefused: (club: string, event: string, n: number, amount: number, rail: Rail, contact: string | null) =>
-      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}. The rest of your sign-up stays as it is.`,
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact, club)}. The rest of your sign-up stays as it is.`,
     yesNothing: (club: string, event: string, n: number, contact: string | null) =>
-      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. No money comes back for ${peopleCount(n)}. The rest of your sign-up stays as it is. ${questionsLine(contact)}`,
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. No money comes back for ${peopleCount(n)}. The rest of your sign-up stays as it is. ${questionsLine(contact, club)}`,
     everyone: (club: string, event: string, amount: number, rail: Rail, contact: string | null, fee = 0) =>
-      `${club} has taken your sign-up for ${event} off the list, as you asked, and refunded ${money(amount)}${fee > 0 ? ', including the processing fee you paid' : ''}, ${backTo(rail)} ${questionsLine(contact)}`,
+      `${club} has taken your sign-up for ${event} off the list, as you asked, and refunded ${money(amount)}${fee > 0 ? ', including the processing fee you paid' : ''}, ${backTo(rail)} ${questionsLine(contact, club)}`,
     everyoneDirect: (club: string, event: string, amount: number, contact: string | null) =>
-      `${club} has taken your sign-up for ${event} off the list, as you asked. You paid ${club} directly, so ${club} will return the ${money(amount)}. To arrange it, ${askLine(contact)}.`,
+      `${club} has taken your sign-up for ${event} off the list, as you asked. You paid ${club} directly, so ${club} will return the ${money(amount)}. To arrange it, ${askLine(contact, club)}.`,
     everyoneRefused: (club: string, event: string, amount: number, rail: Rail, contact: string | null) =>
-      `${club} has taken your sign-up for ${event} off the list, as you asked. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}.`,
+      `${club} has taken your sign-up for ${event} off the list, as you asked. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact, club)}.`,
     everyoneNothing: (club: string, event: string, contact: string | null) =>
-      `${club} has taken your sign-up for ${event} off the list, as you asked. No money comes back. ${questionsLine(contact)}`,
+      `${club} has taken your sign-up for ${event} off the list, as you asked. No money comes back. ${questionsLine(contact, club)}`,
     no: (club: string, event: string, n: number) =>
       `${club} has looked at your request to withdraw ${peopleCount(n)} from ${event} and can’t approve it. Your sign-up and your payment stay as they are, and you keep the same spots.`,
     policy: (policy: string) => `Its refund policy: ${policy}`,
@@ -558,7 +566,7 @@ export const WITHDRAW_WORDS = {
     subject: (club: string, event: string) => `${club} recorded your refund: ${event}`,
     heading: (club: string) => `${club} recorded your refund`,
     body: (club: string, amount: number, day: string, method: 'etransfer' | 'cash' | 'cheque' | 'other', contact: string | null) =>
-      `${club} has recorded that it returned ${money(amount)} to you on ${day}, ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}. If you haven’t received it, ${askLine(contact)}.`,
+      `${club} has recorded that it returned ${money(amount)} to you on ${day}, ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}. If you haven’t received it, ${askLine(contact, club)}.`,
     /** The window's line above its buttons (/legal M8). */
     windowTaxable: (name: string, amount: number, day: string, method: 'etransfer' | 'cash' | 'cheque' | 'other' | null) =>
       `${name} gets an email with your credit note saying you returned ${money(amount)} on ${day}${method ? ` ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}` : ''}. It can’t be taken back, so press Mark refunded only once you have sent the money.`,
