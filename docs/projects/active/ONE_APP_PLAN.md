@@ -1,8 +1,8 @@
 # One app: families, fans and staff, in the app stores — Strategy and plan
 
-> **Status:** on the board (`one-app`). **The owner ruled all twelve asks as recommended (option A) on 2026-12-11** (§10);
-> one point on Ask 9 is open with him. Logged in the decisions log the same day (four entries dated 2026-12-11). Nothing is
-> built and no stage has a go.
+> **Status:** on the board (`one-app`). **The owner ruled all twelve asks on 2026-12-11** (§10): eleven as recommended
+> (option A), and Ask 9 as B (the app starts under his own name). Logged in the decisions log the same day (four entries
+> dated 2026-12-11). Nothing is built; the Android half of Stage A1 has a build prompt and starts when he pastes it.
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -359,16 +359,18 @@ anyone on a browser. The spike (A1) proves the shell works; it cannot show wheth
   organization account also needs a D-U-N-S number; a new personal account must first run a closed test with 12 testers
   for 14 days [V]. The seller name on the listing therefore depends on incorporation. The business name registered with
   ServiceOntario (L13) does not change this: Apple does not accept a trade name for an organization account (§10, Ask 9).
-  Route: `/legal` (L14) and
-  `/accounting` (the incorporation cutover in the revenue backlog).
+  **Ruled 2026-12-11 (Ask 9, option B): the app starts under the owner's own name**, so no entity is needed for any
+  stage here, and Google's closed test for a new personal account becomes a step with its own lead time before the
+  first public Android release. Incorporation stays its own question: `/legal` (L14) and `/accounting` (the
+  incorporation cutover in the revenue backlog).
 - **Developer accounts.** Apple (US$99 a year [V]), Google Play (US$25 once [V]). D-U-N-S requests can take up to
   30 days [V].
 - **A Mac** or a cloud build service for the iPhone build (not priced; A1 chooses).
 
 **What the stores cost (checked 2026-12-11).** The two account fees above are the only fees the stores charge for a free
 app. No commission is owed on what a family pays a club (a real-world service, 3.1.3(e)), and none on our own plans
-while they are not sold in the app (Ask 11). The larger costs are not store fees: registering the company if Ask 9 is
-ruled A (`/legal`, `/accounting`); the build itself, including the native front; and **yearly upkeep** — both stores
+while they are not sold in the app (Ask 11). The larger costs are not store fees (registering a company is not one of
+them: Ask 9 is ruled B): the build itself, including the native front; and **yearly upkeep** — both stores
 require a build on a recent toolkit before they accept an update (Apple: the current year's toolkit since 2026-04-28;
 Google: within one year of the latest Android release, or the app stops being offered to newer phones) [V], so the app
 needs at least one store release a year even when the shell has not changed. How the fees are booked is `/accounting`'s
@@ -383,8 +385,8 @@ the project goes; R3 to R6 are independent of each other after R2.
 
 | Stage | What it delivers | Depends on | Size |
 |---|---|---|---|
-| **A0 · Decide and prepare** | The asks ruled; `/strategy` logs the entry that replaces 2026-07-28 and the triggers; `/legal` reads the store duties (privacy labels, age rating, children, French) and `/accounting` reads our own sales in an app and store fees; the owner starts the entity and the developer accounts | — | S (the owner's steps have the lead time) |
-| **A1 · Prove the shell on two real phones** | One iPhone and one Android, internal testers only: sign-in holds; an alert arrives; a link opens the right screen; an offline start; the pay page with a wallet; the coach and admin bars behave. Output: the build recipe, the answer to the 4.2 question as far as a test build can give it, and the push records put right | A0's ruling on Ask 1 | M |
+| **A0 · Decide and prepare** | The asks ruled; `/strategy` logs the entry that replaces 2026-07-28 and the triggers; `/legal` reads the store duties (privacy labels, age rating, children, French) and `/accounting` reads our own sales in an app and store fees; the owner opens the two developer accounts under his own name (Ask 9, ruled B; no entity is needed first) | — | S (the owner's steps have the lead time) |
+| **A1 · Prove the shell on two real phones** | One iPhone and one Android, internal testers only: sign-in holds; an alert arrives; a link opens the right screen; an offline start; the pay page with a wallet; the coach and admin bars behave. Output: the build recipe, the answer to the 4.2 question as far as a test build can give it, and the push records put right. **Run in two halves, Android first** (needs no Apple account and no Mac, and rehearses the iPhone's kind of container): build prompt [ONE_APP_A1_ANDROID_BUILD_PROMPT.md](ONE_APP_A1_ANDROID_BUILD_PROMPT.md), written 2026-12-11; the iPhone half's prompt is written when that half closes | A0's ruling on Ask 1 (ruled 2026-12-11) | M |
 | **A2 · Store-ready** | Account deletion for every account; "our plans are not sold here" with its guard; the alert-permission screen; links; store listing words and pictures (`/marketing`, `/design`); privacy labels, data safety, age rating; reviewer accounts; the family tier's `/legal` items that the stores also ask about | A1; the developer accounts | M |
 | **A3 · The release train** | A store release as a step of `/release`: when one is needed (only when the shell changes), how it is tested, what reaches users without one | A2 | S |
 
@@ -409,20 +411,22 @@ are told or what they are emailed runs `/legal` before hand-off; one that change
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
 
-## 10. Asks (all twelve ruled A, 2026-12-11)
+## 10. Asks (all twelve ruled 2026-12-11: eleven as A, Ask 9 as B)
 
-**Ruled by the owner on 2026-12-11, in his words: "I agree with the 12 recommendations."** Every ask in the table is
-ruled as option A. On Ask 9 he added: "our company is already registered in Canada, its a sole proprietership but the
+**Ruled by the owner on 2026-12-11, in his words: "I agree with the 12 recommendations."** Every ask in the table was
+ruled as option A; Ask 9 was then ruled B the same day (next paragraph). On Ask 9 he added: "our company is already registered in Canada, its a sole proprietership but the
 business name is registered" (the ServiceOntario registration, `docs/agents/legal/LEGAL_INDEX.md` L13).
 
-**Ask 9, checked the same day, and one point left open.** Apple enrols a sole proprietor as an individual, shows that
+**Ask 9, checked the same day, put back to him, and ruled B.** Apple enrols a sole proprietor as an individual, shows that
 person's legal name as the seller, and does not accept a registered business name for an organization account ("we do not
 accept DBAs, fictitious businesses, trade names") [V, Apple's enrolment and D-U-N-S help, §16]. So the App Store listing
 reads FieldLogicHQ only once the business is incorporated, which is what option A says. Put back to the owner on
-2026-12-11 and **open**: incorporate before the first public iPhone release (A, as ruled), or start under his own name
-(B). Two facts shorten the wait either way: an individual Apple account is enough for the two-phone test (A1), where no
-seller name is public; and Apple converts an individual account to an organization account on request, so the account
-can be opened now and converted after incorporation. Google lets a personal account choose a developer name that
+2026-12-11 as: incorporate before the first public iPhone release (A), or start under his own name (B). **Ruled the
+same day, in his words: "I am fine starting under my own name."** So the app is named FieldLogicHQ, the seller line on
+the iPhone listing is his personal legal name, and incorporation gates no stage and no store release. The ask as put to
+him said an individual account shows a personal legal name and that he had asked before that his name not be
+published. Apple converts an individual account to an organization account on request, so the seller line can become
+the company's if he incorporates later. Google lets a personal account choose a developer name that
 differs from the legal name [V]; whether the legal name also shows on the listing was not settled by that day's reading
 (`/legal`, A0).
 
@@ -442,7 +446,7 @@ No plan configuration value moved: neither gate is a plan key today, so `/billin
 | 6 | Messages | **A** schedule it as release R3 in the ruled shape (announcements with replies, the safeguards), with a `/legal` review in place of the counsel sign-off, on the same plans as Ask 5 · **B** leave messaging paused with no place in the plan | **A.** It is what the 2026-10-29 direction says the account is for, and what families assume. Needs its own decision entry |
 | 7 | Alerts at an event on the free plan | **A** "your game moved or was cancelled" buzzes for every follower; scores and bracket moments stay Tournament Plus · **B** every buzz stays Tournament Plus, as today | **A.** A missed change of time is what a parent blames the app for, and store reviews follow. A pricing change: `/strategy`, then `/billing` |
 | 8 | A parent who downloads the app before their child has a team | **A** they may sign in by proving the email on their sign-up, and see and pay that sign-up in the app · **B** the app tells them the club will invite them; the emailed page stays the only door | **A.** Nobody is forced to make an account at sign-up, which is what the 2026-10-31 ruling protects, and a parent who chose to download the app is not turned away |
-| 9 | The seller's name on the store page | **A** incorporate first, so the listing reads FieldLogicHQ · **B** list under the owner's personal name to start sooner | **A**, through `/legal` and `/accounting`. The owner has asked before that his name not be published |
+| 9 | The seller's name on the store page | **A** incorporate first, so the listing reads FieldLogicHQ · **B** list under the owner's personal name to start sooner | **A**, through `/legal` and `/accounting`. The owner has asked before that his name not be published. **Ruled B, 2026-12-11** (above the table) |
 | 10 | Which countries' stores | **A** Canada only until the US launch · **B** Canada and the US | **A.** Matches Canada first, and keeps the US state age laws out of scope |
 | 11 | Where the staff's plan is bought | **A** on the web only; the app shows what a club or coach has and sells nothing · **B** also sell the Premium Coaches Portal as a store purchase (the store keeps a share) | **A** for now. `/accounting` reads B before it is ever proposed |
 | 12 | Text messages (SMS) | **A** none; push and email only · **B** add SMS for urgent changes | **A.** Push covers the urgent case once it is proved; SMS adds a cost per message and its own consent rules |
@@ -488,7 +492,9 @@ No plan configuration value moved: neither gate is a plan key today, so `/billin
 5. **Our own sales inside an app.** Ask 11 and the A2 guard.
 6. **A second release train for one person.** One codebase; a store release only when the shell changes; A3 makes it a
    checklist.
-7. **The seller's name and the lead time of incorporation.** Ask 9.
+7. **The seller's name.** Settled by Ask 9 (ruled B: the owner's own name), so incorporation has no lead time here.
+   What remains is Google's closed test for a new personal account (12 testers for 14 days, §8.4) before the first
+   public Android release.
 8. **Work in flight elsewhere** (payments, family accounts): R2 and R4 wait on them by design.
 9. **Privacy on the phone.** What the shell keeps is decided in A1 with `/legal`, against the private-copies rule.
 

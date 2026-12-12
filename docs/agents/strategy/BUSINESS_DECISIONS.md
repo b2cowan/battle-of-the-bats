@@ -10,8 +10,9 @@
 
 ### 2026-12-11 — The store app goes ahead: today's product in a native wrapper, one app for everyone, both stores, Canada only; nothing of ours is sold inside it (Decided; One app, asks 1, 2, 3, 9, 10, 11, 12)
 **Status:** **Decided** (owner, 2026-12-11, on the twelve asks of `docs/projects/active/ONE_APP_PLAN.md` §10, each ruled
-as recommended: *"I agree with the 12 recommendations."* Logged the same day on his "yes".) **One point of ask 9 is open**
-(item 4). **Not yet built, and no stage has a go:** a ruling is not a go to build.
+as recommended: *"I agree with the 12 recommendations."* Logged the same day on his "yes".) **Ask 9 was then ruled B the
+same day** (item 4): the app starts under the owner's own name. **Not yet built, and no stage has a go:** a ruling is not
+a go to build.
 **Decision:**
 1. **How it is built (ask 1).** FieldLogicHQ goes into the App Store and Google Play as **today's product inside a native
    wrapper**: one codebase, every screen still a web screen, the wrapper adding only what a browser cannot do (alerts that
@@ -22,11 +23,16 @@ as recommended: *"I agree with the 12 recommendations."* Logged the same day on 
    No separate staff app. (Reconfirms G1, 2026-07-11.)
 3. **The first store release is "Game day" (ask 3):** followers and staff, which is finished today. Families arrive in the
    next release, and the listing makes no family promise before then.
-4. **The seller's name (ask 9): recommendation A agreed**, incorporate first so the listing reads FieldLogicHQ. **Open:**
-   the owner added that the business name is registered (a sole proprietorship; `LEGAL_INDEX.md` L13). Checked the same
-   day: Apple enrols a sole proprietor as an individual, shows that person's legal name, and does not accept a registered
-   business name. Asked and unanswered as of this entry: incorporate before the first public iPhone release, or start
-   under his own name. An individual Apple account is enough for the test stage and can be converted later.
+4. **The seller's name (ask 9): the app starts under the owner's own name (option B).** He first agreed recommendation A
+   (incorporate first so the listing reads FieldLogicHQ) and added that the business name is registered (a sole
+   proprietorship; `LEGAL_INDEX.md` L13). Checked the same day: Apple enrols a sole proprietor as an individual, shows
+   that person's legal name as the seller, and does not accept a registered business name. Put back to him as:
+   incorporate before the first public iPhone release, or start under his own name. **Ruled 2026-12-11, in his words:
+   "I am fine starting under my own name."** So incorporation gates no stage and no store release. The app is still named
+   FieldLogicHQ; the seller line on the iPhone listing is his personal legal name until the business is incorporated,
+   when Apple converts the account on request. The ask as put to him said that an individual account shows a personal
+   legal name and that he had asked before that his name not be published. Whether to incorporate stays its own open
+   question (`LEGAL_INDEX.md` L14), no longer tied to the app.
 5. **Canadian storefronts only (ask 10)** until the US launch.
 6. **Our own plans are bought on the web only (ask 11).** The app shows what a club or coach has and sells nothing: no
    prices, no upgrade buttons, no links to buy. Money a family pays a club stays on card inside the app.
