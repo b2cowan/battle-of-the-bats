@@ -134,7 +134,20 @@ Needs: W1 to W6 ruled. This session decides every sentence; Session B only types
 
 ## Session B — the mechanical changes
 
-Needs: Session A done. `/accounting` is **not** needed: no figure changes. If you find one moving, stop.
+Needs: Session A done. `/accounting` is **not** needed for the words: no figure changes. If you find one moving, stop.
+
+**Session A's result (2026-12-12), start here.** W1 to W6 are ruled as recommended, plus three rulings from the `/marketing`
+pass (the no-contact questions line is "Questions? Contact {club}." on every path, events included; D9 narrowed; "pay online
+by card" drops "by card"). Every sentence is in the plan, §2 Stage 2, **"Stage 2 kept sentences"**: copy from that table,
+not from the item list above (it corrects several of the list's line numbers and adds sites the list missed:
+`house-league-money-words.ts:850`, the D8 event email at `club-event-refund-words.ts:140`-`:146`, the events
+`questionsLine`/`askLine`). `/legal` read every payer row (no MUST; `docs/agents/legal/ONLINE_PAYMENTS_STAGE2_SESSION_A_REVIEW.md`).
+The Payments Terms edits are done (sha `7396b959…`). The guard `tests/unit/online-payments-stage2-words.test.ts` fails 6 of 7
+on purpose; Session B turns all but the help block green (the help block is Session C's: four "5 to 10 business days"
+lines in `house-league.tsx` and `tournaments.tsx`). **Added to Session B by the owner:** L1 (check first, report, then
+the wording or timing fix), the late event fee-return words (in the table), and **L2 last, as its own item, through
+`/accounting` before it is built** (it is a money rule). The fee-return door's "can never record kept" gap is recorded in
+the plan for a later stage: not Session B's.
 
 Work item by item from the table above, copying Session A's sentences. Order, easiest first, so a stop leaves a clean tree:
 

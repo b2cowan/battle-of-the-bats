@@ -194,7 +194,10 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   // 0 means no notice; more than 0 means Payments Terms §13's 30-day email first (stop and ask the owner).
   // Session B2 (owner ruling 2026-12-12, /legal Session B SHOULD 1-3 and the B2 review): edited in place while unserved, re-hashed:
   // Cancel during an event dispute holds that one refund; a lost event dispute ends a sign-up whose refund waited; a win refunds.
-  { version: '2026-12-11', sha256: 'eaca39aa1ff720d46211146b4c9c6ed16572f30500d9bcc27166feb132e269be' },
+  // Owner ruling 2026-12-12 (/legal Session A review): §10 names a bank's question about a payment as an open dispute. Re-hashed.
+  // Stage 2 Session A (owner rulings A8/W5 and Stage 1's carried /legal SHOULD 1, 2026-12-12): §6's sponsor refund says the
+  // card company decides when it shows; §6 gains "A team payment we can't record". Re-hashed.
+  { version: '2026-12-11', sha256: '7396b9597c88e6d97319756e9dba80e44ad69a91db244a989f297b2e62704bcc' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

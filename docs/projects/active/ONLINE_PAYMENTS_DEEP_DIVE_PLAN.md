@@ -270,10 +270,9 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     "emailed" only when the send went, with a third line when it failed; the summary says "Sections 4 and 6"; the release-day
     count checks live accounts only, and a count above 0 also switches off card-priced event sign-ups for those clubs until
     they agree again (stop and ask).
-  - **Owner question (open):** `/legal` recommends folding the pending §10 sentence into the `2026-12-11` Payments Terms
-    ("We will not delete an organization while money is still in motion: an open dispute (including a bank's question about
-    a payment), or a bank debit still clearing."). It is already true in the code and costs no second agreement, since the
-    version isn't served yet. Not folded: the owner decides.
+  - **RULED 2026-12-12 (owner: "I agree with legal's recommendation"):** the §10 sentence is folded into the unserved
+    `2026-12-11` Payments Terms ("an open dispute (including a bank's question about a payment), or a bank debit still
+    clearing"), sha recomputed. It was already true in the code and costs no second agreement.
 - **Session B built on dev 2026-12-11 (O0-1, H1).** Cancel goes ahead while a card payment is disputed: everyone else is
   refunded, that family's refund waits (never asked of Stripe while the dispute blocks refunds), and its family gets the
   cancellation email in `/legal`'s held words. Take off and a withdrawal's yes still refuse. **Mig 634** (applied to dev;
@@ -372,6 +371,115 @@ Words through `/marketing`, emails through `/legal`. No drawing.
 - [ ] Help brought to the tournament standard on house league and events (U9), and the three stale help claims fixed
       (§3.4).
 - [ ] Unused words removed from the events word file (§3.4).
+
+Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md) (Sessions A, B, C).
+
+- **RULED 2026-12-12 (owner, Session A, all as recommended):**
+  - **W1 (D17):** house league keeps "Your sign-up" (the button opens the whole sign-up, which can hold several children;
+    the signed-in-family drawing ruled one such button); tournament emails keep "Pay now". D17 is narrowed to that.
+  - **W2 (D10):** the one word for money still owed is **"Still owing"**. Accounting's "Outstanding" column is not a
+    payment-path word and stays.
+  - **W3 (D19):** a paid, refunded, started, returned or marked-received day shows **the year only when it is not this
+    year**, through one shared helper (the rule exists today as three copies: `regDay`, `PayBlock`'s `clubDay` and
+    `league-registration-state`'s `clubDay`). Events' record days and the tournament team record move to it; the moment of
+    payment keeps its full stamp.
+  - **W4 (D18):** an amount on a payment or refund **row or its window** (the confirm, the receipt line, the toast) always
+    shows cents; list cells, summaries, prices and totals keep "$150" when whole.
+  - **W5 (D12):** A8 covers every path, sponsorships included, and the sponsor-refund sentence of the unserved `2026-12-11`
+    Payments Terms (edited in place by `/legal`, closing O-S7).
+  - **W6 (D13 against P1):** D13 wins everywhere. P1's last sentence takes the events form; a page with no contact names the
+    club or organizer instead of going silent.
+  - **Stage 1's carried items:** L4 rides Session B as its one small code fix. The owner also put **L1** (check first,
+    report, then a wording or timing fix), the **late event fee-return words** and **L2** into Session B. L2 is a money
+    rule (which payment a price correction refunds), not vocabulary: it goes last in Session B as its own item and through
+    `/accounting` before it is built. P2 keeps its own session; `/accounting` S1 goes to Stage 4; S3 stays a report-only
+    check; Lead 3 goes to Stage 5.
+  - **Also ruled 2026-12-12, from the `/marketing` pass (all as recommended):** (i) the no-contact questions line is
+    **"Questions? Contact {club}."** on every path, events included: "Questions? Reply to this email." is false there (with
+    no contact the email has no Reply-To and its own footer says "Replies to this email won't reach anyone",
+    `lib/email-club-identity.ts:250`-`:257`; events say both today). (ii) D9 narrowed: tournament check-in's one-tap
+    "Mark paid" and house league's family "Record a payment" stay (each is a different act). (iii) "pay online by card"
+    drops "by card" where the pay page may also offer bank debit.
+
+#### Stage 2 kept sentences (Session A, 2026-12-12; Session B copies them verbatim)
+
+`/marketing` wrote them (working notes: none kept; this table is the record); `/legal` read every payer row
+(`docs/agents/legal/ONLINE_PAYMENTS_STAGE2_SESSION_A_REVIEW.md`, Parts 1 and 2: no MUST). Line numbers opened 2026-12-12.
+Identifiers never change. "P" = a payer reads it, "S" = staff only.
+
+| Item | Where (file:line) | Today | Kept |
+|---|---|---|---|
+| D7 S | `house-league-money-words.ts:736` `CARD_REFUND_WORDS.record.pill.pending` | Pending | Refund on its way |
+| D7 S | `:711` `cell.pending` (tail after "· ") | pending | refund on its way |
+| D7 S | `:728` `cell.correctedPending` | … · pending | … · refund on its way |
+| D7 S | `:804` `history.pending` (line begins "Refunded {booked}") | … · pending | … · on its way |
+| D7 S | `:850` `money.toTargetPending` (missing from the prompt) | … · pending | `${bank ? 'To the bank account' : 'To the card'} · refund on its way` |
+| D7 S | `online-payment-words.ts:944` `TEAM_ROW_WORDS.refundPending` | Refunding to card… / Refunding to the bank account… | Refund on its way to the card / Refund on its way to the bank account |
+| D7 S | `:949` `refundPendingPart` | Refunding {amount} to card… | Refund of {amount} on its way to the card (… to the bank account) |
+| D8 S | `club-event-refund-words.ts:273` `pills.takenBack` (keyed on the rail) | Taken back | bank debit: Returned by the bank · card: Taken back by the bank |
+| D8 S | `:277` `takenBack.line` (keyed on the rail) | The bank or card company took this payment back. It’s reversed in your books. | bank debit: The bank returned this payment after it cleared. It’s reversed in your books. · card: The bank took this payment back, and the club lost the dispute. It’s reversed in your books. |
+| D8 S | `:311` `takenBackTitle` (bank debits) | …bank payment for {event} was taken back after it cleared | `${possessive(name)} bank payment for ${event} was returned after it cleared` |
+| D8 S | `:313` `takenBackBody` | The bank took back … | The bank returned {amount} on {day}. The payment is reversed in your books. … (rest unchanged) |
+| D8 P | `:371` `mine.takenBackTitle` (keyed on the rail) | Payment taken back | bank debit: Returned by the bank · card: **Taken back by your card company** (`/legal` SHOULD) |
+| D8 P | `:372` `mine.takenBack` (bank debit only; card keeps today's) | … | Your bank returned {amount} on {day}, after it cleared. Your sign-up stays as it is while {club} decides what happens to it. If you have questions, contact {club}. |
+| D8 P | `:140`-`:146` the family's email, and its `cancelled` variant (bank debit only) | … taken back … | subject: Your bank returned your payment: {event} · body: Your bank returned your {amount} payment to {club} for {event} on {day}, after it cleared. {club} has been told … (rest unchanged) |
+| D8 P | `online-payment-words.ts:1157` `reversedBody` | Your bank reversed … | Your bank returned the {total} debit after it cleared, on {day}{reasonFull}. Receipt {receiptNo} no longer counts, so {owesAgain}. |
+| D8 P | `:1160` `receiptReversedLine` (title "Returned by the bank" stays) | Reversed {day} … | Returned {day}. This receipt no longer counts. |
+| D8 P | `:1562` `reversedLead` | Your bank reversed … | Your bank returned a {total} payment to {club} after it cleared, on {day}. |
+| D8 S | `:1206` staff notice body | … The bank took it back on {day}. | {receiptLead}. The bank returned it on {day}, after it cleared. |
+| D9 S | `registration-words.ts:236` `record` | Record | Mark received |
+| D9 S | `:237` `recordOther` | + Record a different amount | + Mark a different amount received |
+| D9 S | `:238` `recordTitle(what)` | Record the {what} / Record a payment | `Mark the ${what.toLowerCase()} received` / Mark a payment received |
+| D9 S | `:240` `paidOn` | Paid on | Date received |
+| D9 S | `:241` `how` | How it arrived | How |
+| D9 S | same file `dateError` / `futureError` | Choose the date the payment arrived. / A payment can’t be dated in the future. | Choose the date received. / A payment can’t be received after today. |
+| D9 S | `TeamPayments.tsx:730` aria-label | `${W.record} ${label}` | `W.recordTitle(label)` |
+| D9 | left | check-in "Mark paid", bulk "Mark … paid?", H family "Record a payment"; coach dues "How it arrived" (coach money) | unchanged (ruling ii) |
+| D10 S | `registration-words.ts:235` `stillDue` (heads `TeamPayments.tsx:722`) | Still due | Still owing |
+| D10 S | `club-event-team-bill-words.ts:31` `outstanding` | Outstanding | Still owing |
+| D10 | left | H email "There’s still a payment due on your sign-up." (`league-pay-words.ts:135`); Accounting's "Outstanding" | unchanged |
+| D11 S | `club-event-paid-words.ts` new `whosComing.howCell = { ...how, card: 'Online, card', bank_debit: 'Online, bank debit' }` | Card / Bank debit | Online, card / Online, bank debit, read by `WhosComing.tsx:434`, `:471` and `RefundByHand.tsx:49` only. `how` stays for the sentence at `WhosComing.tsx:740`-`:742` and the `<select>` at `:1013` |
+| D12 P | `online-payment-words.ts:294` `REFUND_BLOCK_WORDS.arrives`, card branch (bank unchanged) | It can take 5 to 10 business days … | Your card company decides when it shows. |
+| D12 P | `:377` `ONLINE_EMAIL_WORDS.refundAmount` (no reader found: reword or delete) | … 5 to 10 business days … | {amount} refunded to {card} on {date}. Your card company decides when it shows. |
+| D12 P | `league-pay-words.ts:62` `refundEmail.amount` (no reader found: reword or delete) | … | {amount} is on its way back to the card. Your card company decides when it shows. |
+| D12 S | `online-payment-words.ts:1072` `REFUND_WORDS.goesToCard` | … and can take 5 to 10 business days … | `${both ? 'Either way it' : 'It'} goes back to the card, ${card}. The team’s card company decides when it shows.` |
+| D12 S | `:1019` `UNRECORDED_WORDS.opening` (already "Their", not "your": the prompt was stale) | Their card company … / their bank … | The team’s card company decides when it shows. / the team’s bank decides when it shows |
+| D12 S | `house-league-money-words.ts:486` `cardArrives`, `:563` `lowerCardSub` (sub-labels, no full stop) | Can take 5 to 10 business days | The family’s card company decides when it shows |
+| D12 S | `:761` `reachedSub`, card branch | … | The family’s card company decides when it shows. |
+| D12 S | `club-sponsorship-deal-words.ts:725` `refundTarget` | … | Either way it goes back to the card, {card}. The sponsor’s card company decides when it shows. |
+| D12 S | `:748` `doneBody` (drop its `// DRAFT`) | … | {amount} is on its way to the card.{ We emailed {email}.} The sponsor’s card company decides when it shows. |
+| D12 S | `:755` `reachedSub` | … | The sponsor’s card company decides when it shows. |
+| D12 | help (`house-league.tsx` ~`:1841`, `:1887`, `:2067`; `tournaments.tsx` ~`:1304`) | 5 to 10 business days | Session C (`/docs`), same rule; missing from the prompt's list |
+| D13 P | new `payerQuestions(club, contact)` in `online-payment-words.ts` | — | contact: `Questions? Write to ${contact}.` · none: `Questions? Contact ${club}.` (page and email alike) |
+| D13 P | `online-payment-words.ts:372` `ONLINE_EMAIL_WORDS.questions` | Questions about this payment or a refund go to {club}: {contact}. | `payerQuestions` |
+| D13 P | `:381` `refundQuestions`, `:383` `refundQuestionsClub` | Questions: {contact}. / Questions go to {club}. | deleted; `online-payment-receipt.ts:215` and `online-refund-email.ts:216` call `payerQuestions` |
+| D13 P | `online-payment-receipt.ts:399` inline `Questions: ${face.contact}.` | … | `payerQuestions` with a contact; `null` with none (the footer already speaks) |
+| D13 P | `online-payment-words.ts:802` `PAY_WORDS.questions` (label over the address row) | Questions about this payment? | Questions? Write to |
+| D13 P | tournament pay page with no contact (`TeamPayContent.tsx`, silent today) | — | Questions? Contact {organizer}. |
+| D13 P | `league-pay-words.ts:26` `endedQuestions`, `:122` `finishedQuestions` | Questions go to {club}: {contact}(.) | `payerQuestions` |
+| D13 P | `league-pay-words.ts:63` `refundEmail.questions` (no reader found) | Questions: {contact}. | delete, or `payerQuestions` |
+| D13 P | `online-payment-words.ts:875` P1 `unrecorded` | … {club} will refund it. Questions go to {contact or club}. | … {club} will refund it. {payerQuestions(club, contact)} |
+| D13 P | events `club-event-refund-words.ts:33` `questionsLine`, `:35` `askLine` (ruling i; callers have `org.name`) | none: Questions? Reply to this email. / … | none: `Questions? Contact ${club}.` / `contact ${club}` (signature gains `club`) |
+| D14 P | `online-payment-words.ts:865` `PAY_WORDS.error.linkInvalid` | This payment link doesn’t work. Ask the organizer … | This link no longer works. Ask the organizer to email you a new one. |
+| D14 P | `league-pay-words.ts:42` `LEAGUE_PAY_WORDS.error.linkInvalid` | This payment link doesn’t work. Ask {club} … | This link no longer works. Ask {club or "the club"} to email you a new one. |
+| D14 P | `club-sponsorship-deal-words.ts:619` `DEAL_WORDS.page.notFound` (drop `// DRAFT`) | This link doesn’t work. Ask the club for a new one. | This link no longer works. Ask the club for a new one. |
+| D15 S | `online-payment-words.ts:915` `cause.notTaking`; `online-payment-receipt.ts:377` toast | … isn’t taking card payments right now | … isn’t taking online payments right now(.) |
+| D15 P | "pay online by card" → "pay online" (ruling iii): `email.ts:370`, `:406`, `:576`; `RegisterContent.tsx:231`-`:232`; `league-pay-words.ts:88`-`:89`; staff tiles `online-payment-words.ts:414`, `:573` | … pay online by card … | … pay online … |
+| D15 | left (each means a card): dispute and bank-question lines, "per card payment · per bank debit", "A card payment for X couldn’t be recorded" (bank twin beside it), sponsorship card lines (sponsors pay by card only), comments | — | unchanged. Session B checks `house-league-money-words.ts:169` ("A card payment comes off only by a refund"): if the undo guard also stops a bank debit, it reads "An online payment comes off only by a refund." |
+| D16 S | `online-payment-words.ts:477` `PAYOUTS_WORDS.before.whoLabel` | Who pays it | Who pays the processing fee (as `record.feeEditLabel`, `:513`) |
+| D17 | — | — | Narrowed by W1: no change |
+| D21 P | new `REFUND_STANDS_WORDS.refunded(amount, day, stands)` in `online-payment-words.ts`; `WITHDRAW_WORDS.mine.refunded` wraps it; `PayBlock.tsx:108`-`:118` imports it (no import cycle) | Refunded $X on {day}. Still paid after this refund: $Y. | the same sentence, moved. Whole-refund title "Refunded to card, {day}" reads the same way: left |
+| Fee return S | `our-fee-record.ts:262` `creditsNoRecord` | A late refund returned our fee but has no credit record | A late event refund has no fee-return figure |
+| Fee return S | `:263` `creditsNoRecordWhy` | … | We keep our fee on a late event refund now, so this is a refund made before that change, or one where Stripe could not be read when it settled. If our fee came back at Stripe, press Record from Stripe to write its credit. |
+| Fee return S | `feeReturnWords('nothing_returned')` (~`:318`) | … | Stripe shows none of our fee returned on this refund. Nothing was changed. If it was meant to go back, return it in Stripe’s dashboard, then press this again. If it was not, nothing is owed. |
+| Fee return S | `feeReturnWords('partial_return')` | … | Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. If the rest was meant to go back, return it in Stripe’s dashboard, then press this again. |
+
+- **Found, not Stage 2's (recorded for `/accounting` and a later stage):** the late-event fee-return door can never record
+  "kept". When Stripe shows none of our fee returned, it refuses and writes nothing, so a refund whose Stripe read failed
+  at settle time stays on the owner's list and keeps the return export closed. Under S0-6 the answer is "0, kept": a code
+  change. `/legal`'s SHOULD 1 bullet is tournament teams only, because house league's unrecorded line tells the family only
+  that the club is checking it; widen it if house league gets the same refund door. A `/design` note: the team record now
+  has "Mark paid · $475" and "Mark received" close together.
 
 ### Stage 3 — Set-up you can find
 

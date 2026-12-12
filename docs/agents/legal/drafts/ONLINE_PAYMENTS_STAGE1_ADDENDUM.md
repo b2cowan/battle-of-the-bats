@@ -10,10 +10,22 @@
 | **Base texts** | the 2026-12-10 versions **as production serves them** (master `b52da1fbb`, job 304) |
 
 **Change log**
+- 0.5 (2026-12-12, Online payments Stage 2 Session A, owner rulings A8 and W5, and the carried Session C SHOULD 1 ruled as
+  recommended): two edits to §6 of the unserved Payments Terms `2026-12-11`. (1) The sponsor refund's "How long it takes"
+  bullet: "It can take 5 to 10 business days to appear, depending on the card company; we cannot say exactly when." became
+  "Its card company decides when it shows; we cannot say exactly when." (2) A new bullet after "A payment for spots that are
+  no longer held": "A team payment we can't record" (the club refunds it, the payer's fee goes back inside the refund,
+  neither part of the fee comes back to the club, §4). Edited in place, no new version, sha256 recomputed by the main
+  session; `2026-12-10.md` untouched. Closes O-S7. Words and the old to new text:
+  `ONLINE_PAYMENTS_STAGE2_SESSION_A_REVIEW.md`.
 - 0.3 (2026-12-12, Stage 1 Session B2, owner ruled "as recommended"): three passages of the unserved Payments Terms
   `2026-12-11` gain the held-refund exception (Cancel goes ahead during a dispute and that one refund waits), and §7 gains a
   bullet for a lost dispute that is then won. Edited in place, no new version, sha256 recomputed by the main session;
   `2026-12-10.md` untouched. Words and the old to new text: `ONLINE_PAYMENTS_STAGE1_SESSION_B2_REVIEW.md`.
+- 0.4 (2026-12-12, owner: "I agree with legal's recommendation", the Session A review's §10 question): §10's last bullet
+  of the unserved `2026-12-11` Payments Terms now reads "an open dispute (including a bank's question about a payment), or a
+  bank debit still clearing". True in the code already (deletion waits for an open inquiry too). Edited in place, sha256
+  recomputed; `2026-12-10.md` untouched.
 - 0.2 (2026-12-11, Stage 1 Session A): owner ruled L1 as recommended. The served 2026-12-10 Payments Terms restored to
   production's text (sha256 `802dc4f1…`). Frozen: Privacy, Data Terms, Terms (carrier) and Payments Terms `2026-12-11`. The
   Data Terms dispute sentence re-read against the built B14 (the NOTE): "who is also emailed and reminded" became "one of
