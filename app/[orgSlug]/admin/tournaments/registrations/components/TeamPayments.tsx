@@ -16,10 +16,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
-import { TEAM_ENTRY_WORDS as EW, TEAM_ROW_WORDS as OW, REFUND_WORDS as RW, OVER_WORDS as XW, PAY_OPEN_WORDS as PW, PAY_LINK_LINE_WORDS as PL, SCOPE_WORDS, howPaidWords, money, reasonShort, receiptLabel } from '@/lib/online-payment-words';
+import { TEAM_ENTRY_WORDS as EW, TEAM_ROW_WORDS as OW, REFUND_WORDS as RW, OVER_WORDS as XW, PAY_OPEN_WORDS as PW, PAY_LINK_LINE_WORDS as PL, UNRECORDED_WORDS as UW, SCOPE_WORDS, howPaidWords, money, reasonShort, receiptLabel } from '@/lib/online-payment-words';
 import type { TeamDebit } from '@/lib/team-pay-facts';
 import type { PayLinkCause } from '@/lib/team-pay-refusal';
-import { KeepOverWindow, PayLinkAnywayWindow, PayLinkReplaceWindow, PaymentViewWindow, RefundWindow, payLinkCauseSentence, type OverPreset, type RefundSend } from './OnlinePaymentWindows';
+import { KeepOverWindow, PayLinkAnywayWindow, PayLinkReplaceWindow, PaymentViewWindow, RefundWindow, UnrecordedRefundWindow, payLinkCauseSentence, type OverPreset, type RefundSend } from './OnlinePaymentWindows';
 import type { OpenPayPage } from '@/lib/online-pay-pages';
 import { RepChip } from '@/components/admin/kit/club/RepKit';
 import DisputeBlock, { disputeShows } from '@/components/admin/kit/club/DisputeBlock';
@@ -33,7 +33,7 @@ import { screenParts } from '@/components/admin/tournament/ScreenParts';
 import { TEAM_PAYMENT_WORDS as W } from '@/lib/registration-words';
 import {
   PAYMENT_METHODS, draftIssue, formatPaymentMoney, labelForDue, paymentDay, receivedOrder, stillDue,
-  type DueRow, type EntryAdjustment, type PaymentMethod, type TeamOnlinePayment, type TeamPayment,
+  type DueRow, type EntryAdjustment, type PaymentMethod, type TeamOnlinePayment, type TeamPayment, type UnrecordedTeamPayment,
 } from '@/lib/team-payments';
 import { formatStoredDate } from '@/lib/timezone';
 import type { FeeSchedule } from '@/lib/tournament-teams';
@@ -66,6 +66,10 @@ interface Props {
   /** 12d-1: the record's Mark paid closed an open pay page, said in this list's status line. */
   doneSaid?: string | null;
 }
+
+/** O0-4: a payment not in the record may be refunded here — not refunded or on its way, no dispute blocking it. */
+const unrecordedRefundable = (u: UnrecordedTeamPayment) =>
+  !u.refunded && !u.amountDiffers && u.online.refund !== 'pending' && !blocksRefund(u.online.dispute?.status ?? '');
 
 /** 12d-1: the extra still standing on a posted online payment, or null. */
 const overOf = (p: TeamPayment) => (p.status === 'posted' && p.online?.over && p.online.over.leftCents > 0 ? p.online.over : null);
@@ -145,8 +149,13 @@ export default function TeamPayments(props: Props) {
   const [replacing, setReplacing] = useState<'send' | 'stop' | 'dispute' | null>(null);
   // An "Email the pay link" on its way: the menus wait, so a second press can't send twice or stop the link mid-send.
   const [linkSending, setLinkSending] = useState(false);
+  // O0-4 (Online payments Stage 1): what Stripe took that couldn't go on the record (R1's group), the one whose refund
+  // confirm is open, and the row an alert's link pointed at (R3: outlined).
+  const [unrecorded, setUnrecorded] = useState<UnrecordedTeamPayment[]>([]);
+  const [unrecRefund, setUnrecRefund] = useState<UnrecordedTeamPayment | null>(null);
+  const [linkedId, setLinkedId] = useState<string | null>(null);
 
-  const base = `/api/admin/tournaments/${encodeURIComponent(tournamentId)}/registrations/payments`;
+  const base =`/api/admin/tournaments/${encodeURIComponent(tournamentId)}/registrations/payments`;
   const orgParam = orgQuery ? orgQuery.replace(/^\?/, '&') : '';
 
   const load = useCallback(async () => {
@@ -156,6 +165,7 @@ export default function TeamPayments(props: Props) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? 'load');
       setPayments(data.payments as TeamPayment[]);
+      setUnrecorded((data.unrecorded as UnrecordedTeamPayment[] | undefined) ?? []);
       setPostsToBook(data.postsToBook === true);
       setOnline((data.online as OnlineInfo | undefined) ?? null);
       setAdjustments((data.adjustments as EntryAdjustment[] | undefined) ?? []);
@@ -334,6 +344,20 @@ export default function TeamPayments(props: Props) {
     return null;
   }
 
+  /** O0-4: refund a payment not in the record, in full; the server sends its processing fee back too (S0-5). */
+  async function refundUnrecorded(): Promise<string | null> {
+    if (!unrecRefund) return null;
+    const p = unrecRefund.online;
+    const bank = p.rail === 'bank_debit';
+    const { error, data } = await onlineSend({ action: 'refund', onlinePaymentId: p.id, feeIncluded: true, reason: null, note: null });
+    if (error) return error;
+    if (data.state === 'failed') return RW.failed;
+    setUnrecRefund(null);
+    setFlash(data.state === 'pending' ? RW.pendingToast(bank) : RW.doneToast(money(p.totalCents / 100), unrecRefund.teamGone ? null : p.payerEmail, bank));
+    await Promise.all([load(), onChanged()]);
+    return null;
+  }
+
   const hint = postsToBook ? W.hintBook : W.hintTeamOnly;
 
   // ── 12d-1: paid twice (ask 10) ──
@@ -361,8 +385,19 @@ export default function TeamPayments(props: Props) {
     if (autoDone.current || !autoRefundId || !payments || !online) return;
     autoDone.current = true;
     const row = receivedOrder(payments).find(p => p.online?.id === autoRefundId);
-    if (online.refunds && row?.online && overOf(row)) setRefunding({ p: row.online, anotherWay: false });
-  }, [autoRefundId, payments, online]);
+    if (online.refunds && row?.online && overOf(row)) { setRefunding({ p: row.online, anotherWay: false }); return; }
+    // O0-4 R3: a payment not in the record opens at its row, outlined, with its refund confirm already open (Cancel leaves
+    // the reader on the row). One already refunded, or one this reader may not refund, is only outlined.
+    const u = unrecorded.find(x => x.online.id === autoRefundId);
+    if (!u) return;
+    setLinkedId(u.online.id);
+    if (online.refunds && unrecordedRefundable(u)) setUnrecRefund(u);
+  }, [autoRefundId, payments, online, unrecorded]);
+  // The linked row is scrolled into view once it is drawn.
+  useEffect(() => {
+    if (!linkedId) return;
+    document.querySelector(`[data-linked-payment="${linkedId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [linkedId]);
   useEffect(() => { if (doneSaid) setFlash(doneSaid); }, [doneSaid]);
 
   async function keepOver(reason: string): Promise<string | null> {
@@ -626,7 +661,63 @@ export default function TeamPayments(props: Props) {
         </>
       )}
 
-      {due.length > 0 && (
+      {/* O0-4 R1 (Online payments Stage 1; drawing tabs 1 and 3): what Stripe took that couldn't go on the record — its own
+          group between Received and Still due, never counted in what the team paid. The shipped row grid and ⋯ menu; the
+          amount is what the card was charged (R6). Once refunded the row stays as history, struck through. */}
+      {unrecorded.length > 0 && (
+        <>
+          <h4 className={styles.paySub}>{UW.group}</h4>
+          <div className={styles.payRows}>
+            {unrecorded.map(u => {
+              const o = u.online;
+              const bank = o.rail === 'bank_debit';
+              const back = o.refunds.find(r => !r.part && (r.state === 'refunded' || r.state === 'anotherWay'));
+              const refundedNow = !!back || (u.refunded && o.refund === 'succeeded');
+              const backDay = back ? (back.succeededAt ?? back.createdAt) : o.refundedOn;
+              return (
+                <div key={o.id} data-linked-payment={o.id}
+                  className={`${styles.payRow}${refundedNow ? ` ${styles.payRefunded}` : ''}${linkedId === o.id ? ` ${styles.payRowLinked}` : ''}`}>
+                  <span className={styles.payDate}>{paymentDay(u.paidOn, W.earlier)}</span>
+                  <span>
+                    {DEBIT_LABEL[o.scope]}
+                    <span className={styles.payHow}> · {bank ? OW.methodBank(receiptLabel(o.receiptNo ?? '')) : OW.method(receiptLabel(o.receiptNo ?? ''))}</span>
+                    {o.test && <span className={styles.payTag}>{OW.test}</span>}
+                    {refundedNow ? (
+                      <>
+                        {backDay && <span className={styles.payTag}>{OW.refunded(formatStoredDate(backDay, { withYear: false }), bank)}</span>}
+                        <span className={styles.payTagSub}>{UW.refundedLine(back && back.feeBackCents > 0 ? money(back.feeBackCents / 100) : null)}</span>
+                      </>
+                    ) : o.refund === 'pending' ? (
+                      <span className={styles.payTag}>{OW.refundPending(bank)}</span>
+                    ) : o.refund === 'failed' ? (
+                      <span className={styles.payChip}><RepChip tone="warn">{OW.refundFailed(bank)}</RepChip></span>
+                    ) : (
+                      <span className={styles.payChip}><RepChip tone="warn">{UW.chip}</RepChip><span className={styles.payTagSub}>{UW.why(u.why)}{u.amountDiffers ? ` ${UW.inStripe}` : ''}</span></span>
+                    )}
+                    {o.dispute && disputeTag(o.dispute)}
+                  </span>
+                  <span className={styles.payAmt}>{formatPaymentMoney(o.totalCents / 100)}</span>
+                  <CoachToolbarMenu variant="glyph" overWindow label={OW.menuLabel} icon={<MoreHorizontal size={16} aria-hidden />} disabled={locked}>
+                    <CoachToolbarMenuItem label={OW.menuView} onSelect={() => setViewing(o)} />
+                    {online?.refunds && unrecordedRefundable(u) && (
+                      <CoachToolbarMenuItem label={UW.menuRefund(bank)} hint={UW.menuHint(money(o.totalCents / 100))} onSelect={() => setUnrecRefund(u)} />
+                    )}
+                    {online?.refunds && o.refund === 'failed' && (
+                      <CoachToolbarMenuItem label={OW.menuAnotherWay} onSelect={() => setRefunding({ p: o, anotherWay: true })} />
+                    )}
+                  </CoachToolbarMenu>
+                </div>
+              );
+            })}
+          </div>
+          {unrecorded.map(u => (disputeShows(u.online.dispute)
+            ? <DisputeBlock key={`dispute-${u.online.id}`} d={u.online.dispute!} orgSlug={orgSlug} team isPhone={isPhone} />
+            : null))}
+        </>
+      )}
+
+      {/* A team no longer accepted (with nothing clearing) reads only what it paid: nothing is due from it. */}
+      {due.length > 0 && !(teamStatus !== null && teamStatus !== 'accepted' && !clearing) && (
         <>
           <h4 className={styles.paySub}>{W.stillDue}</h4>
           <div className={styles.payRows}>
@@ -691,6 +782,9 @@ export default function TeamPayments(props: Props) {
       )}
       {keeping && (
         <KeepOverWindow teamName={teamName} extraCents={keeping.over?.leftCents ?? 0} keep={keepOver} onClose={() => setKeeping(null)} />
+      )}
+      {unrecRefund && (
+        <UnrecordedRefundWindow u={unrecRefund} teamName={teamName} postsToBook={postsToBook} send={refundUnrecorded} onClose={() => setUnrecRefund(null)} />
       )}
     </>
   );

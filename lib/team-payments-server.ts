@@ -3,9 +3,10 @@ import { NextResponse } from 'next/server';
 import { closedYearFromError, isClosedYearError } from './club-fiscal-year-server';
 import { moveRefused } from './club-money-route';
 import { supabaseAdmin } from './supabase-admin';
-import type { EntryAdjustment, PaymentLabel, PaymentMethod, TeamOnlinePayment, TeamPayment, TeamRefund } from './team-payments';
+import type { EntryAdjustment, PaymentLabel, PaymentMethod, TeamOnlinePayment, TeamPayment, TeamRefund, UnrecordedTeamPayment } from './team-payments';
 import { resolvePersonNamer } from './db';
 import { overLeft } from './online-payment-landing';
+import { teamUnrecordedWhy } from './online-payment-words';
 import { TEAM_RECORD_WORDS } from './registration-words';
 
 /**
@@ -227,6 +228,50 @@ export async function listTeamPaymentsForRecord(teamId: string): Promise<TeamPay
   if (error) throw error;
   const rows = (data ?? []) as (PaymentRow & { status: 'posted' | 'refunded' | 'reversed'; online_payment_id: string | null; refunded_amount: number | null })[];
   const onlineIds = rows.map(r => r.online_payment_id).filter((id): id is string => !!id);
+  let orgId: string | null = null;
+  if (onlineIds.length) {
+    const orgOf = await supabaseAdmin.from('teams').select('tournaments(org_id)').eq('id', teamId).maybeSingle();
+    orgId = ((orgOf.data as { tournaments?: { org_id?: string } | null } | null)?.tournaments?.org_id) ?? null;
+  }
+  const online = await readTeamOnlinePayments(onlineIds, orgId);
+  return rows.map(r => ({
+    ...toPayment(r),
+    status: r.status,
+    online: r.online_payment_id ? online.get(r.online_payment_id) ?? null : null,
+    refundedAmount: Number(r.refunded_amount ?? 0),
+  }));
+}
+
+/**
+ * O0-4 (Online payments Stage 1, R1): a team's online payments that couldn't go on its record — Stripe took them and the
+ * landing refused (`landed_at` null, status paid) — plus those since refunded, which stay as history. Read by the team, or
+ * one payment by its id within a tournament (R4: a deleted team's payment, whose team is gone). Never counted in what was
+ * paid. Each is read exactly as a recorded row's online payment (`readTeamOnlinePayments`).
+ */
+export async function listUnrecordedTeamPayments(
+  scope: { teamId: string } | { tournamentId: string; onlinePaymentId: string },
+): Promise<UnrecordedTeamPayment[]> {
+  let q = supabaseAdmin.from('online_payments').select('id, org_id, team_id, paid_on, land_error, status, description')
+    .is('landed_at', null).in('status', ['paid', 'partly_refunded', 'refunded']).not('paid_at', 'is', null);
+  q = 'teamId' in scope ? q.eq('team_id', scope.teamId) : q.eq('tournament_id', scope.tournamentId).eq('id', scope.onlinePaymentId);
+  const { data, error } = await q.order('paid_at', { ascending: true });
+  if (error) throw error;
+  const rows = (data ?? []) as Array<{ id: string; org_id: string; team_id: string | null; paid_on: string | null; land_error: string | null; status: string; description: string }>;
+  if (!rows.length) return [];
+  const online = await readTeamOnlinePayments(rows.map(r => r.id), rows[0].org_id);
+  return rows.flatMap(r => {
+    const o = online.get(r.id);
+    if (!o) return [];
+    return [{
+      online: o, why: teamUnrecordedWhy(r.land_error), paidOn: r.paid_on, teamGone: !r.team_id, description: r.description,
+      amountDiffers: (r.land_error ?? '').startsWith('Stripe took'),
+      refunded: r.status !== 'paid' || o.refund === 'pending' || o.refund === 'succeeded',
+    }];
+  });
+}
+
+/** Each online payment as a team's record reads it: its receipt, card, figures, every refund and what is still extra. */
+async function readTeamOnlinePayments(onlineIds: string[], orgId: string | null): Promise<Map<string, TeamOnlinePayment>> {
   const online = new Map<string, TeamOnlinePayment>();
   if (onlineIds.length) {
     const [{ data: ops, error: opError }, { data: refunds, error: refundError }] = await Promise.all([
@@ -241,8 +286,6 @@ export async function listTeamPaymentsForRecord(teamId: string): Promise<TeamPay
     if (opError) throw opError;
     if (refundError) throw refundError;
     // 12c: each refund as the record reads it; one refused before Stripe took it changed nothing and is on no screen.
-    const orgOf = await supabaseAdmin.from('teams').select('tournaments(org_id)').eq('id', teamId).maybeSingle();
-    const orgId = ((orgOf.data as { tournaments?: { org_id?: string } | null } | null)?.tournaments?.org_id) ?? null;
     const nameOf = orgId
       ? await resolvePersonNamer(orgId, (refunds ?? []).flatMap(r => [r.created_by as string | null, r.resolved_by as string | null]))
       : () => null;
@@ -311,12 +354,7 @@ export async function listTeamPaymentsForRecord(teamId: string): Promise<TeamPay
     });
     for (const o of online.values()) if (o.over) o.over.leftCents = left.get(o.id) ?? 0;
   }
-  return rows.map(r => ({
-    ...toPayment(r),
-    status: r.status,
-    online: r.online_payment_id ? online.get(r.online_payment_id) ?? null : null,
-    refundedAmount: Number(r.refunded_amount ?? 0),
-  }));
+  return online;
 }
 
 /** 12c words §1.3: a team's entry lowered by part refunds — each lowering, oldest first. */

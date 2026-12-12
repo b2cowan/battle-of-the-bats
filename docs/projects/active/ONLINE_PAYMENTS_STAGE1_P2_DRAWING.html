@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear contact details · drawing (Online payments Stage 1, P2)</title>
+<meta name="claude:search" content="A design review page of a proposed staff action, Clear contact details, on a tournament team record whose team has payments and so cannot be deleted, also after the tournament has finished. Five tabs show where the door sits, the confirm window, the record after clearing, the phone width, and the numbered owner asks. Specimens are drawn at true size in a warm admin style; click the numbered circles for explanations.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E6E9EE;--panel:#F4F5F8;--ink:#161A22;--ink2:#3A414E;--dim:#5A6270;--line:#CBD0D9;--acc:#4B3FD0;--accsoft:rgba(75,63,208,.12);--new:#1E7A45;--newbg:rgba(30,122,69,.1);--same:#5A6270;--samebg:rgba(90,98,112,.1);--font:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Barlow Condensed','Inter',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+section.pane[hidden],[hidden]{display:none !important}
+.top{padding:20px 20px 0;max-width:980px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--ink2);max-width:70ch}
+.tabs{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 0}
+.tabs-in{max-width:980px;margin:0 auto;display:flex;gap:2px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--dim);padding:9px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab:focus-visible,.mk:focus-visible,.tg:focus-visible,.mclose:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:20px}
+h2{font-size:20px;margin:4px 0 6px;text-wrap:balance}
+.h3{font-size:15px;margin:26px 0 8px}
+.lead{margin:0 0 16px;color:var(--ink2);max-width:72ch}
+.small{font-size:13px;color:var(--dim);max-width:76ch;margin:8px 0 0}
+.tagline{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13px;color:var(--dim);margin:0 0 14px}
+.tg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 8px;border:1px solid;cursor:pointer;background:none}
+.tg-new{color:var(--new);background:var(--newbg);border-color:var(--new)}
+.tg-unchanged{color:var(--same);background:var(--samebg);border-color:var(--same)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 11px/1 var(--font);cursor:pointer;margin-left:6px;vertical-align:middle;padding:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk{color:#14171D}}
+:root[data-theme="dark"] .mk{color:#14171D}
+.notes{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;max-width:78ch}
+.notes li{display:block;font-size:14px;color:var(--ink2)}
+.notes li .tg{margin-right:8px;vertical-align:1px}
+.frame{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cap{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.fb{overflow-x:auto;padding:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:8px 0}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.tbl.nw td:first-child{white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:0}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.ask h3{font-size:15px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.an{font-family:var(--mono);font-size:12px;background:var(--accsoft);color:var(--acc);border-radius:6px;padding:1px 7px}
+.aw{margin:0 0 8px;color:var(--dim);font-size:13.5px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opts li{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:start;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.opts li.rec{border-color:var(--new);background:var(--newbg)}
+.ob{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.opts li.rec .ob{color:var(--new)}
+.check{padding-left:18px;color:var(--ink2);font-size:14px;max-width:80ch}
+.check li{margin:4px 0}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,18,.5)}
+.mbox{max-width:520px;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.mbox h4{margin:0 0 8px;font-size:15px}
+.mbox p{margin:0 0 14px;color:var(--ink2);font-size:14px}
+.mclose{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+
+/* ===== PRODUCT SPECIMENS: the warm admin portal as shipped, fixed tokens, never themed by the page ===== */
+.fb{--paper:#F8F4ED;--card:#fff;--p-ink:#241E15;--p-ink2:#4A4235;--p-dim:#615A54;--p-line:rgba(70,55,30,.12);--p-lineS:rgba(70,55,30,.20);--olive:#57651E;--oliveS:rgba(87,101,30,.10);--lime:#D9F99D;--live:#B03A22;--amberInk:#6B4105;--okInk:#34662A;--blue:#134FD3}
+.fb,.fb *{font-family:'Inter',system-ui,sans-serif}
+.scrim{background:linear-gradient(rgba(36,30,21,.42),rgba(36,30,21,.42)),#F8F4ED;padding:24px;border-radius:8px;display:flex;justify-content:center;width:max-content;min-width:100%}
+.win{background:var(--card);border:1px solid rgba(87,101,30,.3);border-radius:12px;color:var(--p-ink);text-align:left}
+.whead{display:flex;gap:8px;align-items:flex-start;padding:18px 24px 8px}
+.wtb{flex:1;min-width:0}
+.wtitle{margin:0;font-size:16px;font-weight:700;line-height:1.25;color:var(--p-ink)}
+.widentity{margin:3px 0 0;font-size:12px;color:var(--p-dim)}
+.wico,.wx{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-dim);font-size:18px;border-radius:7px}
+.wbody{padding:6px 24px 16px;font-size:14px;line-height:1.5;color:var(--p-ink2)}
+.wbody-q p{margin:0 0 12px}.wbody-q p:last-child{margin:0}
+.wbody-q .hint,.mut{font-size:12px;color:var(--p-dim)}
+.wfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;padding:14px 24px;border-top:1px solid var(--p-line)}
+.wfoot-steps{justify-content:space-between;color:var(--p-dim);font-size:13px}
+.steppos{font-size:12px}
+.cutline{margin:0 24px;padding:8px 0;border-top:1px dashed var(--p-lineS);font-size:12px;color:var(--p-dim);text-align:center}
+.rsec{padding:14px 0;border-top:1px solid var(--p-line)}
+.rsec-first{border-top:0;padding-top:4px}
+.rh{margin:0 0 8px;font-size:16px;font-weight:700;line-height:1.25;color:var(--p-ink);letter-spacing:normal;text-transform:none}
+.rtext{margin:0;font-size:14px;color:var(--p-ink)}
+.psubh{margin:16px 0 6px;font-size:12px;line-height:1.3;font-weight:650;color:var(--p-ink2)}
+.prs{display:flex;flex-direction:column}
+.pr{display:grid;grid-template-columns:3.5rem minmax(0,1fr) auto 2.25rem;align-items:center;gap:.5rem;min-height:2.5rem;font-size:14px;color:var(--p-ink);padding:2px 0}
+.pr+.pr{border-top:1px solid var(--p-line)}
+.pr-hl{outline:2px solid var(--olive);outline-offset:3px;border-radius:6px}
+.pdate{font-size:12px;color:var(--p-ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.phow{font-size:12px;color:var(--p-dim)}
+.pamt{font-weight:500;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr-ref .pamt{text-decoration:line-through;color:var(--p-dim)}
+.ptag{margin-left:.4rem;white-space:nowrap;font-size:12px;color:var(--p-dim)}
+.psub{display:block;font-size:12px;color:var(--p-dim)}
+.chipw{margin-left:.4rem;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.14rem .5rem;border-radius:999px;border:1px solid var(--p-lineS);color:var(--p-ink2);background:var(--oliveS);line-height:1.4;white-space:nowrap}
+.chip.warn{color:var(--amberInk);background:rgba(131,80,6,.08);border-color:rgba(131,80,6,.3)}
+.chip.good{color:#2C5823;background:rgba(52,102,42,.08);border-color:rgba(52,102,42,.28)}
+.pmenu{position:relative;display:flex;justify-content:flex-end}
+.dots{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:6px;color:var(--p-dim);padding:0}
+.dots.on{background:var(--oliveS);color:var(--p-ink)}
+.menu{position:absolute;top:calc(100% + 4px);right:0;z-index:5;width:272px;padding:5px;background:var(--card);border:1px solid var(--p-lineS);border-radius:9px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+.mi{display:grid;gap:2px;min-height:44px;padding:7px 10px;border-radius:9px;align-content:center}
+.mi:first-child{background:none}
+.mi:nth-child(2){background:var(--oliveS)}
+.ml{font-size:14px;font-weight:650;line-height:1.25;color:var(--p-ink)}
+.mh{font-size:12px;line-height:1.35;color:var(--p-ink2)}
+.ctx{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--p-dim);margin-bottom:2px}
+.exc{width:640px;max-width:100%;background:var(--card);border:1px solid var(--p-line);border-radius:8px;padding:12px 24px 18px;color:var(--p-ink)}
+.frame-narrow .fb,.frame-q .fb,.frame-feed .fb,.frame-wide .fb{display:block}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
+.btn-o,.bt{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:1px solid var(--p-lineS);border-radius:6px;background:var(--card);color:var(--p-ink2);font-size:14px;font-weight:650;white-space:nowrap}
+.btn-o-s{min-height:30px;padding:0 12px}
+.btn-l{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 16px;border-radius:6px;background:var(--lime);color:#241E15;font-size:14px;font-weight:650;white-space:nowrap}
+.btn-44{min-height:44px}
+.wfoot-ph{justify-content:flex-end}
+.pr-due{grid-template-columns:minmax(0,1fr) auto auto;gap:.85rem;padding:4px 0}
+.pamt2{font-weight:500;font-variant-numeric:tabular-nums}
+.toastw{padding:8px}
+.toast{display:inline-block;background:var(--p-ink);color:#F8F4ED;border-radius:8px;padding:10px 14px;font-size:14px;max-width:420px}
+.exc-book{padding:0 0 4px;overflow:hidden}
+.bk-h{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:12px;color:var(--p-ink2);padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--p-line)}
+.bk{width:100%;border-collapse:collapse;font-size:14px}
+.bk th{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--p-ink2);padding:8px 14px;border-bottom:1px solid var(--p-line)}
+.bk td{padding:9px 14px;color:var(--p-ink)}
+.num{text-align:right !important;font-variant-numeric:tabular-nums}
+/* notification drawer + reader */
+.feed,.reader{width:380px;max-width:100%;background:var(--card);border:1px solid var(--p-lineS);border-radius:10px;color:var(--p-ink)}
+.fsec{display:flex;gap:6px;align-items:baseline;padding:10px 20px 6px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#835006}
+.fcount{font-family:'IBM Plex Mono',monospace;font-size:10px}
+.fitem{display:grid;grid-template-columns:24px 1fr 10px;gap:10px;padding:10px 20px 14px;background:var(--oliveS);border-top:1px solid var(--p-line)}
+.ficon{color:#835006;padding-top:1px}
+.ftitle{margin:0;font-size:14px;font-weight:650;line-height:1.3}
+.fbody{margin:3px 0 0;font-size:13px;color:var(--p-ink2);line-height:1.4}
+.fmeta{margin:6px 0 0;display:flex;gap:12px;font-size:12px;color:var(--p-dim)}
+.fdone{font-weight:650;color:var(--p-ink2)}
+.fdot{width:8px;height:8px;border-radius:50%;background:var(--olive);margin-top:6px}
+.reader{padding:16px 20px}
+.reyebrow{margin:0;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--p-dim)}
+.retitle{margin:8px 0 0;font-size:16px;font-weight:700;line-height:1.3}
+.facts{margin:12px 0 0;padding:0}
+.facts>div{display:grid;grid-template-columns:6.25rem minmax(0,1fr);gap:2px 12px;padding:8px 0;border-top:1px solid var(--p-line)}
+.facts>div:first-child{border-top:0;padding-top:0}
+.facts dt{margin:0;font-size:14px;font-weight:600;color:var(--p-dim)}
+.facts dd{margin:0;font-size:14px;color:var(--p-ink)}
+.fd{color:var(--p-ink2)}
+.fnext{margin:4px 0 0;font-size:14px;color:var(--p-ink2)}
+.rbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.bt{min-height:34px;border-radius:6px;padding:0 14px}
+.bt-p{background:var(--lime);border-color:transparent;color:#241E15;font-weight:700}
+/* team list */
+.exc-list{width:760px;padding:0;overflow:hidden}
+.lt{border-radius:8px;overflow:hidden}
+.lst{width:100%;border-collapse:collapse;color:var(--p-ink)}
+.lst th{font-family:'Barlow Condensed',sans-serif;text-align:left;padding:10px 16px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--p-ink2);border-bottom:1px solid var(--p-lineS)}
+.lst td{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--p-line);vertical-align:middle}
+.lst tr:last-child td{border-bottom:0}
+.lst .dim{color:var(--p-dim)}
+.lst .go{width:44px;text-align:right;color:var(--p-dim)}
+.nc{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nc .chipw{margin-left:0}
+.nl{font-weight:650}
+.owes{color:var(--live)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* phone frames */
+.phone{width:390px;background:var(--card);border:1px solid var(--p-lineS);border-radius:22px;overflow:hidden;color:var(--p-ink)}
+.pbar{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--p-line)}
+.pback{width:44px;height:44px;margin:-8px 0 -8px -10px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--p-dim)}
+.pbody{padding:6px 20px 24px}
+.pr-ph{grid-template-columns:3rem minmax(0,1fr) auto 44px;min-height:44px;align-items:start;padding:8px 0}
+.pr-ph .pdate{padding-top:3px}
+.pr-ph .pamt{padding-top:2px}
+.pr-ph .pmenu{align-items:flex-start}
+.pr-ph .dots{width:44px;height:36px}
+.prs + .mk{margin:8px 0 0}
+.plist{padding:0 0 6px}
+.pli{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;min-height:56px;padding:8px 14px 8px 20px;border-top:1px solid var(--p-line)}
+.pli:first-child{border-top:0}
+.pli-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pli-t .chipw{margin-left:0}
+.pli-c{display:block;font-size:12px;color:var(--p-dim);margin-top:2px}
+.pli-go{color:var(--p-dim)}
+.phone-dim{background:linear-gradient(rgba(36,30,21,.42),rgba(36,30,21,.42)),#F8F4ED;border-color:var(--p-lineS)}
+.scrim-ph{padding:80px 20px 80px;width:100%;min-width:0;background:none;border-radius:0}
+.phone-dim .win-q{max-width:100%}
+.phone .wbody-q{padding:6px 20px 14px}
+.phone .whead{padding:16px 20px 8px}
+.phone .wfoot{padding:12px 20px 14px}
+
+.rdoors{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-top:6px}
+.rdoor{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;color:var(--p-ink);font-size:14px;background:none;border:0;padding:0}
+.rdoor.del{color:var(--live)}
+.rcap{margin:0 0 6px 1.45rem;font-size:12px;color:var(--p-dim);max-width:46ch}
+.rf{margin:0;padding:0}
+.rf>div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:2px 12px;padding:6px 0}
+.rf dt{margin:0;font-size:13px;font-weight:600;color:var(--p-dim)}
+.rf dd{margin:0;font-size:14px;color:var(--p-ink);overflow-wrap:anywhere}
+.rf dd.cl{color:var(--p-dim)}
+.rf a,.lnk{color:var(--blue);text-decoration:underline}
+.cnote{margin:6px 0 0;font-size:12px;color:var(--p-dim)}
+.lst2{margin:2px 0 12px;padding:0;list-style:none;display:grid;gap:3px}
+.lst2 li{font-size:14px;color:var(--p-ink);padding-left:0}
+.owe{margin:0 0 12px;padding:8px 10px;border-radius:8px;background:rgba(131,80,6,.08);border:1px solid rgba(131,80,6,.3);color:var(--amberInk);font-size:13px}
+.chip.ok{color:#2C5823;background:rgba(52,102,42,.08);border-color:rgba(52,102,42,.28)}
+.idl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--p-dim)}
+.lg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A4B07;background:rgba(131,80,6,.1);border:1px solid rgba(131,80,6,.35);border-radius:999px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+.tbl td.y{color:var(--new);font-weight:600;white-space:nowrap}
+.tbl td.n{color:var(--same);white-space:nowrap}
+.ph-note{font-size:12px;color:var(--p-dim)}
+.phone .rf>div{grid-template-columns:7rem minmax(0,1fr)}
+.phone .rdoor{min-height:44px}
+.phone .rcap{margin-left:1.45rem}
+</style>
+</head>
+<body>
+<div class="top">
+  <p class="eyebrow">Online payments · Stage 1 · ruling P2 · drawing</p>
+  <h1>Clear contact details on a team that can’t be deleted</h1>
+  <p class="sub">A team with money on its record can never be deleted, so its coach’s personal details would stay for good. This page draws the staff action that clears them, for owners and admins, including after the tournament is finished. Amounts and receipts stay; the clearing is logged. Specimens are true size; open this page on a phone to judge the phone frames. Nothing here is built.</p>
+</div>
+<div class="tabs"><div class="tabs-in" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-pane="door" aria-selected="true" id="t-door">1 · The door</button>
+  <button class="tab" role="tab" data-pane="confirm" aria-selected="false" id="t-confirm">2 · The confirm</button>
+  <button class="tab" role="tab" data-pane="after" aria-selected="false" id="t-after">3 · After</button>
+  <button class="tab" role="tab" data-pane="phone" aria-selected="false" id="t-phone">4 · Phone</button>
+  <button class="tab" role="tab" data-pane="asks" aria-selected="false" id="t-asks">5 · Asks</button>
+</div></div>
+<main>
+<section class="pane" id="door" role="tabpanel" aria-labelledby="t-door">
+<h2>The door sits at the end of the team’s record, finished tournament or not</h2>
+<p class="lead">A team with a payment on its record can’t be deleted (Stage 0), so its coach’s name, emails, answers and players would stay for good. The door is one line at the end of the record, drawn in the shipped “rare door” shape. It is offered only on a team that can’t be deleted, and it is offered after the tournament is finished, when every other write on the record is closed.</p>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes. Click any numbered circle for what the code does today and what changes.">NEW</button> <span>the door and its one line of words</span> <button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="Drawn from the shipped component and left as it is today.">UNCHANGED</button> <span>the window frame, the Payment block, the Team facts, the answers</span></div>
+<figure class="frame"><figcaption class="cap">Team record window · desktop 640px · ADMIN CHROME · Harvest Classic, finished Nov 22 · owner or admin</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:640px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Lakeshore Lightning 12U</p><p class="widentity idl"><span class="chip ok">Accepted</span><span>Pool B · 12U Girls</span></p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody">
+    <div class="rsec rsec-first"><h3 class="rh">Payment</h3><p class="rtext">Paid $450.00 of $450.00</p><h4 class="psubh">Received</h4><div class="prs"><div class="pr "><span class="pdate">Oct 20</span><span class="pmain">Deposit<span class="phow"> · Online, card · receipt 1038</span><span class="chipw"><span class="chip ok">In ledger</span></span></span><span class="pamt">$200.00</span><span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span></div><div class="pr "><span class="pdate">Nov 14</span><span class="pmain">Balance<span class="phow"> · Online, card · receipt 1041</span><span class="chipw"><span class="chip ok">In ledger</span></span></span><span class="pamt">$250.00</span><span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span></div></div></div>
+    <div class="rsec"><h3 class="rh">Team</h3><dl class="rf">
+  <div><dt>Team name</dt><dd>Lakeshore Lightning 12U</dd></div>
+  <div><dt>Coach</dt><dd>Maria Santos</dd></div>
+  <div><dt>Email</dt><dd><a href="#" tabindex="-1">maria.santos@example.com</a></dd></div>
+  <div><dt>Coach’s email</dt><dd><a href="#" tabindex="-1">lightning.coach@example.com</a></dd></div>
+  <div><dt>Registered</dt><dd>Oct 18, 2026</dd></div></dl></div>
+    <div class="rsec"><h3 class="rh">Registration answers</h3><dl class="rf">
+  <div><dt>Coach’s phone</dt><dd>905-555-0142</dd></div>
+  <div><dt>Insurance certificate</dt><dd><a href="#" tabindex="-1">insurance-2026.pdf</a></dd></div></dl></div>
+    <div class="rsec"><div class="rdoors"><span class="rdoor"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg> Clear contact details…<button type="button" class="mk" data-title="Where the door sits" data-note="The last line of the record’s body, above Delete, in the shipped “rare door” shape (RecordAction in RepKit: icon and words at body weight, the text’s own colour, underlined only on hover, no pinned row of its own). It is the same place Delete this team… ends the body today. It is not a button in the Team section: that section’s one button, Resend the access link, is a plain action that does no harm, and this one cannot be undone." aria-label="Explain marker 1: Where the door sits">1</button><button type="button" class="mk" data-title="It shows after the tournament is finished" data-note="Today a finished tournament’s records are read-only: canWrite is false, so the pencil, Reject and Delete are all absent, and the teams route answers “locked” (isTournamentLocked, app/api/admin/teams/route.ts, status completed). This door is the one exception. It needs its own permission test (owner or admin) and its own route, not the locked teams route, so nothing else about a finished tournament opens up. Drawn here: the finished record has no pencil and no Reject or Delete, only this door." aria-label="Explain marker 2: It shows after the tournament is finished">2</button><button type="button" class="mk" data-title="Who sees it" data-note="Owners and admins only (ruled). A registrar, a treasurer, a volunteer or any member limited to some tournaments does not see the line at all: absent, not greyed. See Ask 4." aria-label="Explain marker 3: Who sees it">3</button></span><p class="rcap">Removes the coach’s personal details from this team. Amounts and receipts stay.<button type="button" class="mk" data-title="The words under the door" data-note="One quiet line saying what it does and what it leaves, so the window need not be opened to learn that amounts and receipts stay. 12px, the dim ink, as the record’s other captions. Words are a draft owed to /marketing." aria-label="Explain marker 4: The words under the door">4</button></p></div></div>
+  </div>
+</div></div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-new" data-title="New door" data-note="RecordAction (components/admin/kit/club/RepKit.tsx) with an Eraser glyph, the same shape as Archive, Bring back and Merge on other records.">NEW</button> <b>“Clear contact details…”</b> with the ellipsis the other doors use for “opens a window first”. Eraser glyph, the text’s own colour.</li>
+  <li><button type="button" class="tg tg-unchanged" data-title="A finished record" data-note="The Team facts, answers and Payment block read as they do today for a finished tournament.">UNCHANGED</button> <b>Nothing else on a finished record changes.</b> No pencil, no Reject, no Delete: the door is alone.</li>
+</ul>
+<h3 class="h3">The same door on a tournament that is still running</h3>
+<figure class="frame frame-narrow"><figcaption class="cap">Excerpt: the last lines of the record · an accepted team that has payments · tournament still open · the rest of the record is unchanged</figcaption><div class="fb"><div class="exc"><div class="rsec rsec-first"><div class="rdoors"><span class="rdoor"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg> Clear contact details…</span><p class="rcap">Removes the coach’s personal details from this team. Amounts and receipts stay.</p><span class="rdoor del"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg> Delete this team…</span></div></div></div></div></figure>
+<p class="small">Delete this team… stays exactly where it is and is still pressable: the shipped refusal (below) still answers it. A team with no money has no door here, because Delete removes everything (Stage 0 rule).</p>
+<h3 class="h3">The refusal learns about the door</h3>
+<figure class="frame frame-q"><figcaption class="cap">Pressing Delete on a team with payments · the shipped refusal, one sentence added · KitDialog question</figcaption><div class="fb"><div class="scrim"><div class="win win-q" style="width:416px">
+  <div class="whead"><div class="wtb"><p class="wtitle">This team has payments</p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q"><p>“Lakeshore Lightning 12U” has payments on its record, so it can’t be deleted. To take it out of the tournament, Reject it. To give money back, refund it from the team’s payments.</p><p><button type="button" class="tg tg-new" data-title="The added sentence" data-note="Not shown today. The Stage 0 refusal ends at “refund it from the team’s payments”. Without this sentence a coach who asked to be forgotten leads to a refusal with no way forward. Words owed to /marketing.">NEW</button> To remove the coach’s personal details instead, use Clear contact details at the end of this record.</p></div>
+  <div class="wfoot"><span class="btn-o">Close</span></div>
+</div></div></div></figure>
+<h3 class="h3">When the line is there</h3>
+<div class="tbl"><table><thead><tr><th>Case</th><th>Door</th></tr></thead><tbody>
+<tr><td>Owner or admin, a team with money, any tournament state</td><td class="y">Shown</td></tr>
+<tr><td>A team with no payments of any kind</td><td class="n">Not shown (it can be deleted)</td></tr>
+<tr><td>A team already cleared</td><td class="n">Not shown (nothing left to clear; the record says so, tab 3)</td></tr>
+<tr><td>Registrar, treasurer, volunteer, anyone limited to some tournaments</td><td class="n">Not shown (Ask 4)</td></tr>
+<tr><td>The club’s own team (“Our team”)</td><td class="n">Not shown (Ask 2)</td></tr>
+</tbody></table></div>
+</section>
+<section class="pane" id="confirm" role="tabpanel" aria-labelledby="t-confirm" hidden>
+<h2>One question: say what goes, what stays, and that it can’t be undone</h2>
+<p class="lead">The window follows the shipped question windows: title, a few sentences, white Cancel and one lime button. The one new thing is a counted list of what is cleared, because that is the whole decision.</p>
+<figure class="frame frame-q"><figcaption class="cap">Confirm window · KitDialog “question”, 26rem · desktop · ADMIN CHROME · over the team record · team fully paid</figcaption><div class="fb"><div class="scrim"><div class="win win-q" style="width:416px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Clear contact details for Lakeshore Lightning 12U?<button type="button" class="mk" data-title="The title" data-note="Same shape as the other question windows: the verb, then the team’s name (REGS_WORDS.refundCard.title: “Refund the card payment for {name}?”). The button repeats the verb so the press says what it does." aria-label="Explain marker 1: The title">1</button></p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q">
+    <p>This clears the personal details we hold for this team. It can’t be undone.</p>
+    <h4 class="psubh">Cleared (5)<button type="button" class="mk" data-title="Cleared: a count, the names underneath" data-note="The table-and-list standard: a list of like things gets a count with the names underneath, not a dotted line. Five lines for the five kinds of detail. Each line is plain words, not column names. Which fields exactly is Ask 1; the list here is my recommendation." aria-label="Explain marker 2: Cleared: a count, the names underneath">2</button></h4>
+    <ul class="lst2"><li>The coach’s name</li><li>The team’s email and the coach’s email</li><li>The answers to your registration questions, and any file the team uploaded</li><li>The players on the event roster: names, birth dates, jersey numbers</li><li>The payer’s email on each online payment</li></ul>
+    <h4 class="psubh">Stays<button type="button" class="mk" data-title="Stays" data-note="One sentence naming what is kept and why it is not personal: the team’s name and results are public already (the schedule and the results pages), and amounts and receipts are the club’s books. The card brand and last four digits stay because a refund or a dispute needs them (Ask 1)." aria-label="Explain marker 3: Stays">3</button></h4>
+    <p>The team’s name, division, pool and results. Amounts, receipts and your books. Your own notes on the team.</p>
+    <p>Receipt emails already sent stay in the inbox they went to. After this, no email goes to this team and a receipt can’t be sent again.<button type="button" class="mk" data-title="What the window says about emails" data-note="Two true statements: (1) receipts already sent are in the payer’s inbox and cannot be recalled by us; (2) after clearing, nothing is sent to this team and a receipt can’t be sent again, because there is no address. Words owed to /marketing; what a club can promise about copies elsewhere (Stripe holds its own receipt record) is owed to /legal." aria-label="Explain marker 4: What the window says about emails">4</button></p>
+    <p class="hint">Your activity log records that you did this, with the day and your name. It keeps none of the details.<button type="button" class="mk" data-title="The log line" data-note="The clearing is written to the club’s activity record (writeOrgAudit) with who, the day and the team’s id and name. It keeps none of the details cleared, only the count of each kind. Said before the press so the person pressing knows it is on record." aria-label="Explain marker 5: The log line">5</button></p>
+  </div>
+  <div class="wfoot"><span class="btn-o">Cancel</span><span class="btn-l">Clear contact details</span><button type="button" class="mk" data-title="The button" data-note="One lime button, the verb in its words, “Clearing…” while it works. Cancel is the white secondary. No typed confirmation: the window is one question and the line “can’t be undone” says why to read it." aria-label="Explain marker 6: The button">6</button></div>
+</div></div></div></figure>
+<h3 class="h3">When the team still owes money</h3>
+<figure class="frame frame-q"><figcaption class="cap">Variant · one extra line, the rest as above · it warns and never blocks</figcaption><div class="fb"><div class="scrim"><div class="win win-q" style="width:416px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Clear contact details for Riverside Rockets 12U?</p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q">
+    <p>The same sentences and lists as above, then this line before the log hint:</p>
+    <p class="owe">This team still owes $250.00. Without an email address, a reminder or a pay link can’t be sent.<button type="button" class="mk" data-title="Owing money warns, never blocks" data-note="Shown only when the team still owes. It follows the house rule that unsettled money warns and never blocks. Without an address, a reminder or a pay link can’t be sent. Ask 8." aria-label="Explain marker 7: Owing money warns, never blocks">7</button></p>
+  </div>
+  <div class="wfoot"><span class="btn-o">Cancel</span><span class="btn-l">Clear contact details</span></div>
+</div></div></div></figure>
+<h3 class="h3">Who sees what afterwards</h3>
+<div class="tbl"><table><thead><tr><th>Who or what</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Staff on the record</td><td>Name, emails, answers, files</td><td>“Cleared” on each. Team name, amounts, receipts unchanged.</td></tr>
+<tr><td>Staff on View the payment</td><td>A “From” line with the payer’s email</td><td>No “From” line (the shipped window already leaves it out when there is no address)</td></tr>
+<tr><td>The check-in board and roster print</td><td>The players on the roster</td><td>No players for this team</td></tr>
+<tr><td>The coach, signed in to their own FieldLogicHQ account</td><td>Their own team, roster and tournament list</td><td>Unchanged. Only this tournament’s copy is cleared. (Ask 2)</td></tr>
+<tr><td>The payer, in their inbox</td><td>Receipts already received</td><td>Still there. We can’t recall email.</td></tr>
+<tr><td>The pay link</td><td>An open pay page, if one is open</td><td>Closed with the clearing (Ask 8)</td></tr>
+<tr><td>The public site</td><td>Team name and coach name, where the club shows coach names</td><td>Team name stays; the coach’s name is gone</td></tr>
+</tbody></table></div>
+<p class="small">The payer’s card brand and last four digits are not cleared. They are not contact details, and a refund or a dispute needs them (Ask 1, privacy questions owed to /legal).</p>
+</section>
+<section class="pane" id="after" role="tabpanel" aria-labelledby="t-after" hidden>
+<h2>After clearing, the record says so</h2>
+<p class="lead">Same record as tab 1, after the press. The record never hides that something was removed: each cleared field says so, and one line says when and by whom.</p>
+<figure class="frame"><figcaption class="cap">Team record window · desktop 640px · ADMIN CHROME · after “Clear contact details”</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:640px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Lakeshore Lightning 12U</p><p class="widentity idl"><span class="chip ok">Accepted</span><span>Pool B · 12U Girls</span></p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody">
+    <div class="rsec rsec-first"><h3 class="rh">Payment</h3><p class="rtext">Paid $450.00 of $450.00</p><h4 class="psubh">Received</h4><div class="prs"><div class="pr "><span class="pdate">Oct 20</span><span class="pmain">Deposit<span class="phow"> · Online, card · receipt 1038</span><span class="chipw"><span class="chip ok">In ledger</span></span></span><span class="pamt">$200.00</span><span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span></div><div class="pr "><span class="pdate">Nov 14</span><span class="pmain">Balance<span class="phow"> · Online, card · receipt 1041</span><span class="chipw"><span class="chip ok">In ledger</span></span></span><span class="pamt">$250.00</span><span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span></div></div></div>
+    <div class="rsec"><h3 class="rh">Team</h3><dl class="rf">
+  <div><dt>Team name</dt><dd>Lakeshore Lightning 12U</dd></div>
+  <div><dt>Coach</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Email</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Coach’s email</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Registered</dt><dd>Oct 18, 2026</dd></div></dl><p class="cnote">Cleared Dec 12, 2026 by Priya Nair.<button type="button" class="mk" data-title="Each field reads “Cleared”, one line says when and by whom" data-note="A field repeating “Cleared Dec 12 by Priya Nair” on four lines would say the same fact four times. One quiet line under the facts says it once. Ask 7 draws the other way." aria-label="Explain marker 1: Each field reads “Cleared”, one line says when and by whom">1</button></p></div>
+    <div class="rsec"><h3 class="rh">Registration answers</h3><dl class="rf">
+  <div><dt>Coach’s phone</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Insurance certificate</dt><dd class="cl">Cleared</dd></div></dl></div>
+  </div>
+</div></div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-new" data-title="Cleared reads" data-note="A cleared value reads “Cleared” in the dim ink, in the place the value was. The email field no longer says “Email not provided”, which would say the team never gave one.">NEW</button> <b>“Cleared”, in the dim ink,</b> where each value was. Not “Email not provided”: that would say the team never gave one.<button type="button" class="mk" data-title="Labels stay, values go" data-note="The question labels stay (they are the club’s own form); only the team’s answers are cleared. A file answer reads “Cleared”: the file itself is deleted from the private upload store, not just its link." aria-label="Explain marker 2: Labels stay, values go">2</button></li>
+  <li><button type="button" class="tg tg-new" data-title="The one line" data-note="Stored as a day and the staff member’s name on the team (two small columns), so the record can read it later. The same fact is in the activity log.">NEW</button> <b>“Cleared Dec 12, 2026 by Priya Nair.”</b> once, under the facts.</li>
+  <li><button type="button" class="tg tg-new" data-title="The door goes" data-note="No second clearing; nothing left.">NEW</button> <b>The door is gone</b> from the end of the record.<button type="button" class="mk" data-title="The door is gone" data-note="Nothing is left to clear, so the line is not offered again. The record already says it was done." aria-label="Explain marker 3: The door is gone">3</button></li>
+  <li><button type="button" class="tg tg-unchanged" data-title="Payment" data-note="Unchanged.">UNCHANGED</button> <b>The Payment block does not change.</b><button type="button" class="mk" data-title="The payment row is unchanged" data-note="Amount, receipt number, the card and the ledger tag are not personal details. The only change is inside View the payment, where the payer’s email line is gone." aria-label="Explain marker 4: The payment row is unchanged">4</button></li>
+</ul>
+<h3 class="h3">View the payment, after</h3>
+<figure class="frame frame-q"><figcaption class="cap">View the payment · shipped window · the payer’s email line is simply absent</figcaption><div class="fb"><div class="scrim"><div class="win win-q" style="width:416px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Receipt 1038</p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q"><dl class="rf" style="margin:0">
+    <div><dt>Paid</dt><dd>Oct 20, 2026</dd></div><div><dt>Card</dt><dd>Visa •••• 4242</dd></div><div><dt>Entry fee</dt><dd>$200.00</dd></div><div><dt>Fee, paid by the team</dt><dd>$6.00</dd></div><div><dt>Total</dt><dd>$206.00</dd></div></dl></div>
+  <div class="wfoot"><span class="btn-o">Close</span></div>
+</div></div></div></figure>
+<p class="small">Before, this window had one more line, From, with the payer’s email. The shipped window already leaves that line out when there is no address, so nothing in this window is new.</p>
+<h3 class="h3">The club’s activity log</h3>
+<figure class="frame frame-narrow"><figcaption class="cap">Organization activity · one line · drawn from the log’s shipped row words</figcaption><div class="fb"><div class="exc exc-book"><div class="bk-h">Activity</div>
+<table class="bk"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody><tr><td>Dec 12, 2026</td><td>Priya Nair</td><td>Cleared contact details for Lakeshore Lightning 12U, Harvest Classic</td></tr></tbody></table></div></div></figure>
+<p class="small">The log keeps who, when and which team. It keeps none of the cleared details and no count of them beyond what the sentence says. Its words are a draft owed to /marketing.</p>
+</section>
+<section class="pane" id="phone" role="tabpanel" aria-labelledby="t-phone" hidden>
+<h2>On a phone</h2>
+<p class="lead">These frames are 390px wide and do not reflow with your window. Open this page on your phone to see them at their real size.</p>
+<div class="two">
+  <div><figure class="frame frame-phone"><figcaption class="cap">Phone · the record, scrolled to its end</figcaption><div class="fb"><div class="phone"><div class="pbar"><span class="pback">&larr;</span><div><p class="wtitle">Lakeshore Lightning 12U</p><p class="widentity idl"><span class="chip ok">Accepted</span><span>Pool B · 12U Girls</span></p></div></div>
+  <div class="pbody"><div class="rsec rsec-first"><h3 class="rh">Team</h3><dl class="rf">
+  <div><dt>Team name</dt><dd>Lakeshore Lightning 12U</dd></div>
+  <div><dt>Coach</dt><dd>Maria Santos</dd></div>
+  <div><dt>Email</dt><dd><a href="#" tabindex="-1">maria.santos@example.com</a></dd></div>
+  <div><dt>Coach’s email</dt><dd><a href="#" tabindex="-1">lightning.coach@example.com</a></dd></div>
+  <div><dt>Registered</dt><dd>Oct 18, 2026</dd></div></dl></div>
+  <div class="rsec"><h3 class="rh">Registration answers</h3><dl class="rf">
+  <div><dt>Coach’s phone</dt><dd>905-555-0142</dd></div>
+  <div><dt>Insurance certificate</dt><dd><a href="#" tabindex="-1">insurance-2026.pdf</a></dd></div></dl></div>
+  <div class="rsec"><div class="rdoors"><span class="rdoor"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg> Clear contact details…<button type="button" class="mk" data-title="The door at phone width" data-note="The line keeps its 44px floor (the shipped phone rule) and its caption wraps under it. Nothing is hidden behind a menu: a rare door at the end of the body is the same on a phone." aria-label="Explain marker 1: The door at phone width">1</button></span><p class="rcap">Removes the coach’s personal details from this team. Amounts and receipts stay.</p></div></div></div></div></div></figure></div>
+  <div><figure class="frame frame-phone"><figcaption class="cap">Phone · the confirm</figcaption><div class="fb"><div class="phone phone-dim"><div class="scrim scrim-ph"><div class="win win-q" style="width:350px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Clear contact details for Lakeshore Lightning 12U?</p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q"><p>This clears the personal details we hold for this team. It can’t be undone.</p>
+    <h4 class="psubh">Cleared (5)</h4>
+    <ul class="lst2"><li>The coach’s name</li><li>The team’s email and the coach’s email</li><li>The answers to your registration questions, and any file the team uploaded</li><li>The players on the event roster: names, birth dates, jersey numbers</li><li>The payer’s email on each online payment</li></ul>
+    <h4 class="psubh">Stays</h4>
+    <p>The team’s name, division, pool and results. Amounts, receipts and your books. Your own notes on the team.</p>
+    <p>Receipt emails already sent stay in the inbox they went to. After this, no email goes to this team and a receipt can’t be sent again.</p>
+    <p class="hint">Your activity log records that you did this, with the day and your name. It keeps none of the details.</p></div>
+  <div class="wfoot wfoot-ph"><span class="btn-o btn-44">Cancel</span><span class="btn-l btn-44">Clear contact details</span><button type="button" class="mk" data-title="The buttons" data-note="A question stays a centred card (20px from the screen edge, 350px at 390). Cancel and the lime button need about 245px; the foot has 310px, so both fit on one line at the 44px floor." aria-label="Explain marker 2: The buttons">2</button></div>
+</div></div></div></div></figure></div>
+  <div><figure class="frame frame-phone"><figcaption class="cap">Phone · the record, after</figcaption><div class="fb"><div class="phone"><div class="pbar"><span class="pback">&larr;</span><div><p class="wtitle">Lakeshore Lightning 12U</p><p class="widentity idl"><span class="chip ok">Accepted</span><span>Pool B · 12U Girls</span></p></div></div>
+  <div class="pbody"><div class="rsec rsec-first"><h3 class="rh">Team</h3><dl class="rf">
+  <div><dt>Team name</dt><dd>Lakeshore Lightning 12U</dd></div>
+  <div><dt>Coach</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Email</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Coach’s email</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Registered</dt><dd>Oct 18, 2026</dd></div></dl><p class="cnote">Cleared Dec 12, 2026 by Priya Nair.</p></div>
+  <div class="rsec"><h3 class="rh">Registration answers</h3><dl class="rf">
+  <div><dt>Coach’s phone</dt><dd class="cl">Cleared</dd></div>
+  <div><dt>Insurance certificate</dt><dd class="cl">Cleared</dd></div></dl></div></div></div></div></figure></div>
+</div>
+</section>
+<section class="pane" id="asks" role="tabpanel" aria-labelledby="t-asks" hidden>
+<h2>Asks</h2>
+<p class="lead">Eight, each with my recommendation first. P2 itself is ruled (a staff action, drawn first, owners and admins, also after the tournament, amounts and receipts stay, logged); these are the choices inside it. Privacy-law wording is marked and owed to /legal.</p>
+<div class="ask"><h3><span class="an">1</span>Exactly which fields are cleared?<span class="lg">Owed to /legal</span></h3><p class="aw">Today staff can blank only the coach’s name and the team’s email, and not at all once the tournament is finished. “Contact details” in the window means all of the lines below. Names of the fields are plain words; the tables behind them are in the third column.</p>
+<div class="tbl"><table><thead><tr><th>What</th><th>Where it lives</th><th>My recommendation</th></tr></thead><tbody>
+<tr><td>Coach’s name</td><td>The team’s coach field</td><td class="y">Clear</td></tr>
+<tr><td>Team email</td><td>The team’s email (also the key that links a coach’s account)</td><td class="y">Clear</td></tr>
+<tr><td>Coach’s email</td><td>The team’s coach-email field</td><td class="y">Clear</td></tr>
+<tr><td>Registration answers</td><td>One row per question per team</td><td class="y">Clear every answer, including “no longer asked”. The labels stay. We can’t tell a personal answer from another.</td></tr>
+<tr><td>Uploaded files</td><td>The private upload store</td><td class="y">Delete the file itself, not just its link</td></tr>
+<tr><td>Event roster players</td><td>Per-tournament roster copy: name, birth date, jersey, position, notes</td><td class="y">Clear. A child’s name and birth date is the most sensitive thing on this record. The coach’s own team roster is untouched.</td></tr>
+<tr><td>Payer’s email</td><td>Each online payment of this team</td><td class="y">Clear on every payment. Needed for ruling P2.</td></tr>
+<tr><td>Card brand and last four</td><td>Each online payment</td><td class="n">Stay (a refund or dispute needs them)</td></tr>
+<tr><td>Your own notes on the team</td><td>Admin notes</td><td class="n">Stay, and the window says so. They are the club’s working text and may be the reason a fee was waived. The window line tells staff to check them.</td></tr>
+<tr><td>Team name, division, pool, results, games</td><td>The team</td><td class="n">Stay (Ask 3)</td></tr>
+<tr><td>Amounts, receipts, ledger lines, books</td><td>Payments and the club’s book</td><td class="n">Stay (ruled)</td></tr>
+</tbody></table></div>
+<ul class="opts" style="margin-top:8px"><li class="rec"><span class="ob">Recommended</span><span>All the “Clear” lines above, in one press. It is the only way the promise “we clear a team’s contact details” is true.</span></li><li class=""><span class="ob">Instead</span><span>Only the team’s coach and emails (the three lines at the top). The roster, answers, files and payer’s email stay. Smaller, but a coach asking to be forgotten would still be on file in four places.</span></li></ul>
+<p class="aw" style="margin:8px 0 0">For /legal: whether “contact details” is the right word when birth dates and answers go too; whether what stays (team name, results, last four, notes) meets what a person who asks to be forgotten may expect; Stripe’s own copy of the payer’s email and the receipt emails already sent (we can’t clear either, and the window says so); backups.</p></div>
+<div class="ask"><h3><span class="an">2</span>A team linked to a coach’s account, or the club’s own team: warn, or leave out?</h3><p class="aw">The team’s email is also the key that links a coach’s own FieldLogicHQ account to their tournament entry, and a club can enter its own teams. Clearing the email breaks that link for this tournament only; the coach’s own account, team and roster are theirs and are not touched.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>A coach’s own team (a standalone coach or a team from another club’s portal): allowed, with a line in the window, “The coach’s own account and team aren’t touched. Only this tournament’s copy is cleared.” The club’s own team (“Our team”): no door. Its people are the club’s own members, and they are removed through Members.</span></li><li class=""><span class="ob">Instead</span><span>The door on every team, the club’s own included, with a warning. Simpler rule, but the club could erase its own coaches from its own tournament record by accident.</span></li></ul></div>
+<div class="ask"><h3><span class="an">3</span>Is the team’s name ever personal?<span class="lg">Owed to /legal</span></h3><p class="aw">A team can be named for a person (“Santos Select”). The name is on the public schedule and the results, and a finished tournament’s names are locked.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Never cleared by this door. The name is the team’s identity in results and the books. A name that is a person’s is asked of us, as today.</span></li><li class=""><span class="ob">Instead</span><span>A tick in the window, “Also replace the team name with Team {number}”, off by default. It changes public results history, so it needs its own look at what a replaced name does to the schedule pages.</span></li></ul></div>
+<div class="ask"><h3><span class="an">4</span>Who may do it?</h3><p class="aw">Ruled: owners and admins. Confirming what that leaves out.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Owner and admin only. A registrar, a treasurer, a volunteer, or a member limited to some tournaments does not see the line (absent, not greyed). FieldLogicHQ support can’t do it through this door; requests to us stay as today.</span></li><li class=""><span class="ob">Instead</span><span>Also the registrar, who already runs sign-ups. A wider group can erase records that the owners then can’t get back.</span></li></ul></div>
+<div class="ask"><h3><span class="an">5</span>Is anyone emailed?<span class="lg">Owed to /legal</span></h3><p class="aw">The coach’s address is the one being removed, and a notice to the payer would have to go to the same address.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Nothing. No email to the coach, the payer or other staff. The window says no email goes to this team afterwards. The log line is the record.</span></li><li class=""><span class="ob">Instead</span><span>A quiet in-app notice to the other owners that it was done. More to read for little; the log already holds it.</span></li></ul></div>
+<div class="ask"><h3><span class="an">6</span>Where does the door sit?</h3><p class="aw">Delete this team… already ends the record’s body, and it is where the Stage 0 refusal points.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>The end of the body, above Delete, as drawn. It is the shipped place for a rare door that is not a delete, and it works the same on a finished record.</span></li><li class=""><span class="ob">Instead</span><span>Inside the Team section, beside Resend the access link. Closer to the facts it clears, but it sits next to an action that does no harm, and a finished record has no other action there.</span></li></ul></div>
+<div class="ask"><h3><span class="an">7</span>How does a cleared record read?</h3><p class="aw">The owner’s example was “Cleared Dec 12 by {name}”.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Each cleared field reads “Cleared” in the dim ink, and one line under the facts reads “Cleared Dec 12, 2026 by Priya Nair.”</span></li><li class=""><span class="ob">Instead</span><span>Each field reads “Cleared Dec 12 by Priya Nair”. Four to six repeats of one fact on a short record.</span></li></ul></div>
+<div class="ask"><h3><span class="an">8</span>A team that still owes money, and its pay link</h3><p class="aw">Clearing the email leaves no address for a reminder, and a pay link still open could be paid later.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Warn in the window, never block (the house rule for unsettled money). Close any open pay page with the clearing. A new payment brings back the email the payer types at checkout, which is a new action by the payer, not ours.</span></li><li class=""><span class="ob">Instead</span><span>Block while money is owed. Safer for the club’s books, but it stops a coach from being forgotten until the team pays.</span></li></ul></div>
+<h3 class="h3">What the build needs (not an ask, my reading of the code)</h3>
+<ul class="check">
+<li>A new route for this action, not the teams route: that route refuses a completed tournament (isTournamentLocked) and its allowlist cannot touch the coach’s email, answers, players or payments.</li>
+<li>Two small fields on the team, the day and the staff member’s name, so the record can say “Cleared Dec 12, 2026 by …”. The team’s email is required, so cleared reads as empty and the record says “Cleared”, not “Email not provided”.</li>
+<li>The log line goes through the club’s activity record (writeOrgAudit) with the team and the counts, never the values.</li>
+<li>Every place that reads a team’s email, in routes and emails, needs to say “no address” without failing: Resend the access link is not offered, receipts and reminders skip.</li>
+</ul>
+<h3 class="h3">Words drawn here that are drafts</h3>
+<div class="tbl"><table><thead><tr><th>Words</th><th>Owed to</th></tr></thead><tbody>
+<tr><td>The door’s caption, the window’s title, the Cleared and Stays lists, the three paragraphs, the log hint, the owing line, “Cleared Dec 12, 2026 by …”, the added sentence in the refusal, the log line</td><td>/marketing</td></tr>
+<tr><td>What “contact details” covers, what stays, emails already sent, Stripe’s own copy, backups, the team name, a child’s roster data</td><td>/legal</td></tr>
+</tbody></table></div>
+<h3 class="h3">Formatting check against the portal’s written rules</h3>
+<ul class="check">
+<li>No dotted lists or cells: the cleared items are a count with the names underneath; the facts are label and value columns. The one dot is the shipped “Online, card · receipt 1038” caption on payment rows, carried so the rows read like their neighbours.</li>
+<li>One lime button in the window; Cancel is the white secondary.</li>
+<li>The door is drawn from the shipped RecordAction shape (icon and words at body weight, no button chrome, underline on hover). Delete is the shipped RecordDelete.</li>
+<li>No figure strip, so no joined band. The phone frames keep the 44px floor.</li>
+<li>Specimens use the portal’s warm kit; this page’s own chrome is the review page the O04 drawing used.</li>
+</ul>
+</section>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden><div class="mbox"><h4 id="mtitle"></h4><p id="mbody"></p><button type="button" class="mclose" id="mclose">Close</button></div></div>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('section.pane'));
+  function show(id) {
+    if (!document.getElementById(id)) id = panes[0].id;
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-pane') === id ? 'true' : 'false'); });
+    panes.forEach(function (p) { p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-pane')); }); });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || panes[0].id);
+
+  var modal = document.getElementById('modal');
+  var mt = document.getElementById('mtitle');
+  var mb = document.getElementById('mbody');
+  var last = null;
+  function open(el) {
+    last = el;
+    mt.textContent = el.getAttribute('data-title') || '';
+    mb.textContent = el.getAttribute('data-note') || '';
+    modal.hidden = false;
+    document.getElementById('mclose').focus();
+  }
+  function close() { modal.hidden = true; if (last) last.focus(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-note]');
+    if (t && !modal.contains(t)) { e.preventDefault(); open(t); return; }
+    if (e.target === modal || e.target.id === 'mclose') close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+})();
+</script>
+</body>
+</html>

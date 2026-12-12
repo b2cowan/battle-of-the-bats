@@ -30,6 +30,7 @@ import { idOf } from './charge-tax-record';
 import {
   DEBIT_NOTICE_WORDS as DW, DISPUTE_WORDS, LEAGUE_ONLINE_NOTICE_WORDS as LW, OVER_WORDS as OW, cardLabel, disputeDue, leagueUnrecordedWhy,
   ONLINE_NOTICE_WORDS as W, SPONSOR_DISPUTE_WORDS, money as formatMoney, notRecordedNotice, refundFailedNotice, sponsorRefundFailedNotice,
+  teamUnrecordedWhy,
 } from './online-payment-words';
 import type { NoticeFacts } from './notification-facts';
 import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone';
@@ -1143,12 +1144,19 @@ async function landCheckoutSessionInner(stripeAccountId: string, sessionId: stri
     });
     const org = await orgById(op.org_id);
     if (org) {
+      // O0-4 (Stage 1): the item gives its day, its reason in a plain sentence (never the database's own text), and opens
+      // the team's record at the row with its refund confirm open (R3, `overHref`'s `team`+`refund`). A deleted team has no
+      // record: the confirm opens over the Teams list and the last line says so (R4).
       await raiseOnce({
         org, userIds: await refundPeople(org), eventType: 'online_payment_not_recorded',
         subjectKey: 'onlinePaymentId', subjectId: op.id,
         title: W.notRecordedTitle,
-        ...notRecordedNotice({ amount: formatMoney(Number(op.total_amount)), bank, day: null, payer: null, forWhat: op.description, reason: error.message, team: true }),
-        link: recordHref(org, op),
+        ...notRecordedNotice({
+          amount: formatMoney(Number(op.total_amount)), bank, day: formatStoredDate(paidAt, { withYear: false }), payer: null,
+          forWhat: op.description, reason: teamUnrecordedWhy(error.message), team: true, teamGone: !op.team_id,
+          inStripeOnly: error.message.startsWith('Stripe took'),
+        }),
+        link: overHref(org, { id: op.id, tournament_id: op.tournament_id, team_id: op.team_id }),
       });
     }
     await sendOnlineReceiptOnce(op.id);

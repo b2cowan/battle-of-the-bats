@@ -206,7 +206,7 @@ describe('the treasurer is never offered a refund door', () => {
     assert.match(list, /const overRow = online\?\.refunds \? received\.find/);
     assert.match(list, /\{online\?\.refunds && overOf\(p\) && \(\s*<span className=\{styles\.payTagSub\}>/);
     assert.match(list, /\{online\?\.refunds && overOf\(p\) && p\.online\.refund !== 'failed'/);
-    assert.match(list, /if \(online\.refunds && row\?\.online && overOf\(row\)\) setRefunding/);
+    assert.match(list, /if \(online\.refunds && row\?\.online && overOf\(row\)\) \{ setRefunding/);
     const route = readCode('app/api/admin/tournaments/[tournamentId]/registrations/online-payments/route.ts');
     assert.ok(route.indexOf('if (!canRefundOnline(') < route.indexOf("body.action === 'keep_over'"), 'Keep it is behind the same gate as a refund');
   });

@@ -33,9 +33,12 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-07 [The Dues Ladder](https://claude.ai/artifact/CbrnZ3BzgdX7g6aUGAGBgP) — kept 2026-12-09 (owner, on Claude's recommendation): the owner-approved mockup (round 4) cited by the active `COACH_DUES_LADDER_PLAN.md` and its PM brief.
 - 2026-09-09 [The Item Names the Row](https://claude.ai/artifact/3cBWFJ5xdQMbi39DLHeaZv) — kept 2026-12-09 (owner, on Claude's recommendation): round 1 mockups of the unbuilt `COACH_MONEY_IN_ITEM_NAMES_THE_ROW_PLAN.md`.
 - 2026-09-09 [The Collected Tile](https://claude.ai/artifact/PNWXRi6tHCoNZQLRCEts6T) — kept 2026-12-09 (owner, on Claude's recommendation): the decision mockup of the unbuilt `COACH_DUES_ADJUSTMENTS_LOWER_THE_BILL_PLAN.md` and its PM brief.
+undefined
 
 ## Queue
 
+(2026-12-12, Online payments Stage 1 Session C: four deleted on the owner’s yes — Coach Development Lifecycle, Header
+Back-Link Redline, Shut Row, Read Aloud, Grouped Focus Rail. Exhibition Tournament Style moved to Kept.)
 (2026-12-07: the five 2026-08-25/26 entries were deleted on the owner's yes — Phase 3 Reconciliation, Names Switch &
 Score Breakdown, The Schedule on the Fence, Where the Tag Total Sits, Posters, Cards & Brackets. Refill below.)
 (2026-12-07, later: five more deleted on the owner's yes — Roster at a Glance, Three Piles One Tap, What the Add Player

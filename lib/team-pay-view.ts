@@ -193,14 +193,16 @@ export async function buildTeamPayView(token: string, at?: { orgSlug: string; to
       : f.refusal === 'switch_off' || f.refusal === 'not_taking_payments' || f.refusal === 'not_tracked' ? 'not_taking'
         : (f.refusal === 'nothing_owed' || f.refusal === 'our_team') ? (f.totalPaid > 0 ? 'already' : 'nothing')
           : 'refused';
-  const [receipts, refundPolicy] = await Promise.all([
+  const [receipts, refundPolicy, clubContact] = await Promise.all([
     receiptsFor(teamId),
     // The words that apply to this payment (the tournaments' own, else the club policy), read only where Pay is offered.
     kind === 'owing' ? readRefundWords(f.org, 'tournament', f.account?.refundPolicy) : null,
+    clubPublicContact(f.org.id).catch(() => null),
   ]);
   return {
     kind,
-    message: kind === 'refused' ? refusalMessage(f) : null,
+    // P1: the unrecorded line names where questions go (the club's public contact, read here).
+    message: kind === 'refused' ? refusalMessage({ ...f, clubContact }) : null,
     clubName: f.org.name,
     teamName: f.teamName,
     divisionName: f.divisionName,
@@ -223,7 +225,7 @@ export async function buildTeamPayView(token: string, at?: { orgSlug: string; to
       returnedAt: f.debit.returnedAt, reason: f.debit.reason, receiptNo: f.debit.receiptNo, reversedAt: f.debit.reversedAt,
     } : null,
     clearingBalance: kind === 'clearing' && f.debit ? balanceAfter(f) : null,
-    clubContact: await clubPublicContact(f.org.id).catch(() => null),
+    clubContact,
     totalPaidCents: toCents(f.totalPaid),
     schedule: tracked ? {
       totalCents: f.fee.totalFeeAmount ? toCents(f.fee.totalFeeAmount) : null,

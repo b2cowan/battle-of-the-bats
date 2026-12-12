@@ -95,7 +95,9 @@ import {
   narrowSlotBands, nextOpenSlot, owedAmount, paymentFact, recordOrder, sortedPools,
   type BandKind, type FeeMode, type FeeSchedule, type PoolInfo, type PoolSlot, type Status, type TeamRecord,
 } from '@/lib/tournament-teams';
-import { PAY_OPEN_WORDS, money } from '@/lib/online-payment-words';
+import { PAY_OPEN_WORDS, REFUND_WORDS, UNRECORDED_WORDS, money } from '@/lib/online-payment-words';
+import { UnrecordedRefundWindow } from './components/OnlinePaymentWindows';
+import type { UnrecordedTeamPayment } from '@/lib/team-payments';
 import LoadingState from '@/components/shared/LoadingState';
 
 const SAME_ORIGIN_FETCH: RequestInit = { credentials: 'same-origin' };
@@ -347,6 +349,8 @@ export default function UnifiedTeamsPage() {
           totalPaid: Number(r.total_paid ?? 0),
           entryLowered: Number(r.entry_lowered ?? 0),
           clearingAmount: Number(r.clearing_amount ?? 0),
+          unrecordedToRefund: Number(r.unrecorded_to_refund ?? 0),
+          unrecordedCount: Number(r.unrecorded_count ?? 0),
           adminNotes: r.admin_notes,
           slotId: admin.slotId ?? null,
           waitlistPosition: admin.waitlistPosition ?? null,
@@ -1541,7 +1545,11 @@ export default function UnifiedTeamsPage() {
     const spotWords = openSlot ? TEAMS_WORDS.spotOpen : TEAMS_WORDS.waitsForSpot;
     const differs = (band === 'pool' || band === 'nopool') && team.status !== 'accepted';
     const chipInfo = TEAM_STATUS_CHIP[team.status];
-    const chip = differs ? <RepChip tone={chipInfo.tone}>{chipInfo.label}</RepChip> : null;
+    const statusChip = differs ? <RepChip tone={chipInfo.tone}>{chipInfo.label}</RepChip> : null;
+    // O0-4 R2 (Online payments Stage 1): a quiet chip beside the name while a payment that couldn't go on the record waits to
+    // be refunded, so the team stays findable once the staff item is marked Done. Not a link: the row opens the record.
+    const refundChip = (team.unrecordedToRefund ?? 0) > 0 ? <RepChip tone="warn">{UNRECORDED_WORDS.listChip}</RepChip> : null;
+    const chip = statusChip || refundChip ? <>{statusChip}{refundChip}</> : null;
     const busy = working === team.id || isLocked;
     let parts: React.ReactNode[] = [];
     let action: React.ReactNode | null = null;
@@ -1699,6 +1707,53 @@ export default function UnifiedTeamsPage() {
     setOpenTeamId(reg.id);
     setLinkRefund(refundParam ? { teamId: reg.id, onlinePaymentId: refundParam } : null);
   }, [currentTournament?.id, hasLoadedInitial, regs, teamParam, refundParam]);
+
+  // O0-4 R4 (Online payments Stage 1): a payment whose team was deleted has no record to hold its row, so the "not in the
+  // record" item links with `refund` alone, and the same confirm opens over the Teams list. A payment already refunded (or
+  // one this reader may not refund) answers 404 and the item's link simply lands on the list, saying why.
+  const goneRefundAppliedRef = useRef<string | null>(null);
+  const [goneRefund, setGoneRefund] = useState<{ u: UnrecordedTeamPayment; tournamentName: string; postsToBook: boolean } | null>(null);
+  const [goneSaid, setGoneSaid] = useState<string | null>(null);
+  // An item raised while the team still existed carries its id; once the team is deleted that id finds no row, and the
+  // payment is read the same way as one raised after the delete.
+  const teamGoneFromList = !!teamParam && hasLoadedInitial && !loading && !errorMsg && !regs.some(r => r.id === teamParam);
+  useEffect(() => {
+    const tid = currentTournament?.id;
+    if (!hasLoadedInitial || !tid || (teamParam && !teamGoneFromList) || !refundParam) return;
+    const token = `${tid}:${refundParam}`;
+    if (goneRefundAppliedRef.current === token) return;
+    goneRefundAppliedRef.current = token;
+    const sep = orgQuery ? '&' : '?';
+    void fetch(`/api/admin/tournaments/${encodeURIComponent(tid)}/registrations/online-payments${orgQuery}${sep}unrecorded=${encodeURIComponent(refundParam)}`, SAME_ORIGIN_FETCH)
+      .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.payment) { setGoneSaid(res.status === 409 && typeof data.error === 'string' ? data.error : UNRECORDED_WORDS.goneMissing); return; }
+        if (data.refunds !== true) { setGoneSaid(UNRECORDED_WORDS.goneNoAccount); return; }
+        setGoneRefund({ u: data.payment as UnrecordedTeamPayment, tournamentName: String(data.tournamentName ?? ''), postsToBook: data.postsToBook === true });
+      })
+      .catch(() => setGoneSaid(UNRECORDED_WORDS.goneMissing));
+  }, [currentTournament?.id, hasLoadedInitial, teamParam, teamGoneFromList, refundParam, orgQuery]);
+
+  async function refundGone(): Promise<string | null> {
+    if (!goneRefund || !currentTournament?.id) return null;
+    const p = goneRefund.u.online;
+    const bank = p.rail === 'bank_debit';
+    try {
+      const res = await fetch(`/api/admin/tournaments/${encodeURIComponent(currentTournament.id)}/registrations/online-payments${orgQuery}`, {
+        ...SAME_ORIGIN_FETCH, method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'refund', onlinePaymentId: p.id, feeIncluded: true, reason: null, note: null }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return typeof data.error === 'string' ? data.error : REFUND_WORDS.failed;
+      if (data.state === 'failed') return REFUND_WORDS.failed;
+      setGoneRefund(null);
+      // No email goes: the team is gone (`sendRefundEmail` sends nothing without one).
+      setGoneSaid(data.state === 'pending' ? REFUND_WORDS.pendingToast(bank) : REFUND_WORDS.doneToast(money(p.totalCents / 100), null, bank));
+      return null;
+    } catch {
+      return REFUND_WORDS.failed;
+    }
+  }
 
   /** Mark paid (the record's): the rest of the fee recorded as a payment. 12d-1: a pay page it closed is said. */
   function markPaid(team: TeamRecord) {
@@ -1998,6 +2053,8 @@ export default function UnifiedTeamsPage() {
           <button type="button" className={styles.inlineLink} onClick={() => load()}>Try again</button>
         </Callout>
       )}
+      {/* O0-4 R4: the answer of a deleted team's refund, made over this list. */}
+      {goneSaid && <Callout role="status">{goneSaid}</Callout>}
 
       {/* ── One toolbar line (T1) — replaced by the mode's note while swapping or selecting (T4, A17) ── */}
       {listMode === 'swap' ? (
@@ -2331,6 +2388,12 @@ export default function UnifiedTeamsPage() {
           onResend={resendAccessLink}
           onDelete={handleDelete}
         />
+      )}
+      {/* O0-4 R4: a deleted team's payment, refunded from over the Teams list. Its name is the payment's own description's
+          first part ("Team · Tournament · Deposit", the pay route's line name): the team row is gone. */}
+      {goneRefund && (
+        <UnrecordedRefundWindow u={goneRefund.u} teamName={goneRefund.u.description.split(' · ')[0]} postsToBook={goneRefund.postsToBook}
+          gone={goneRefund.tournamentName || currentTournament?.name || ''} raised={false} send={refundGone} onClose={() => setGoneRefund(null)} />
       )}
 
       {/* Add my team — the host's own team, already connected to the portal (no name, coach or

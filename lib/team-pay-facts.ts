@@ -47,6 +47,8 @@ export interface TeamPayFacts {
   bankDebit: boolean;
   /** 12c: the team's latest bank debit, when it is on its way (clearing) or came back before it cleared (returned). */
   debit: TeamDebit | null;
+  /** P1 (Stage 1): what Stripe took for this team that couldn't go on its record and isn't refunded yet, in cents. */
+  unrecordedCents: number | null;
 }
 
 export interface TeamDebit {
@@ -82,12 +84,13 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
     .eq('id', team.tournament_id as string)
     .maybeSingle();
   if (!t) return null;
-  const [{ data: orgRow }, { data: div }, { data: acct }, { count: unrecorded }, { data: lastDebit }] = await Promise.all([
+  const [{ data: orgRow }, { data: div }, { data: acct }, { data: unrecordedRows }, { data: lastDebit }] = await Promise.all([
     supabaseAdmin.from('organizations').select('slug').eq('id', t.org_id as string).maybeSingle(),
     supabaseAdmin.from('divisions').select('id, name, deposit_amount, deposit_due_date, total_fee_amount, total_fee_due_date').eq('id', team.division_id as string).maybeSingle(),
     supabaseAdmin.from('org_payment_accounts').select(PAYOUTS_ACCOUNT_COLUMNS).eq('org_id', t.org_id as string).maybeSingle(),
     // A payment Stripe took that couldn't land (review 2026-10-25, M2): the record says owing, the money is taken.
-    supabaseAdmin.from('online_payments').select('id', { count: 'exact', head: true }).eq('team_id', teamId).eq('status', 'paid').is('landed_at', null),
+    // P1 (Stage 1): with what it came to, so the payer reads the amount the organizer will refund.
+    supabaseAdmin.from('online_payments').select('total_amount, land_error').eq('team_id', teamId).eq('status', 'paid').is('landed_at', null),
     // 12c: the latest online payment, so a debit on its way (or just returned) is said on the page.
     supabaseAdmin.from('online_payments').select('id, status, rail, total_amount, base_amount, fee_amount, fee_payer, receipt_no, reversed_at, bank_last4, clearing_at, returned_at, return_reason, scope')
       .eq('team_id', teamId).neq('status', 'expired').order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -112,13 +115,20 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
     reason: (lastDebit.return_reason as string | null) ?? null, scope: lastDebit.scope as TeamDebit['scope'],
   } : null;
 
+  // When Stripe took a different amount from what the page asked, the stored figure isn't what the card was charged: say
+  // no amount rather than a wrong one (review 2026-12-12).
+  const unrecordedList = (unrecordedRows ?? []) as Array<{ total_amount: number | string; land_error: string | null }>;
+  const unrecordedCents = unrecordedList.some(r => (r.land_error ?? '').startsWith('Stripe took')) ? null
+    : unrecordedList.reduce((n, r) => n + Math.round(Number(r.total_amount) * 100), 0);
   let refusal: TeamPayFacts['refusal'] = null;
   if (!onlinePaymentsOn()) refusal = 'switch_off';
   else if (!takesPayments(account)) refusal = 'not_taking_payments';
+  // P1 (Stage 1, owner ruling 2026-12-11): before "not accepted" and "over", as house league does: the S0-3 case IS a team no
+  // longer accepted, and the payer must read that the organizer will refund it, not that the team "is no longer in" it.
+  else if ((unrecordedRows ?? []).length > 0) refusal = 'unrecorded_payment';
   else if (!tournamentTracksPayments(t.settings)) refusal = 'not_tracked';
   else if (team.status !== 'accepted') refusal = 'not_accepted';
   else if (t.status === 'completed' || t.status === 'archived') refusal = 'tournament_over';
-  else if ((unrecorded ?? 0) > 0) refusal = 'unrecorded_payment';
   else if (debit?.state === 'clearing') refusal = 'clearing';
   else if (await isOurTournamentTeam(org.id, teamId)) refusal = 'our_team';
   else if (!options) refusal = 'nothing_owed';
@@ -152,5 +162,6 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
       && hasPlanFeature(org.planId, 'online_payments') && !isOrgBillingSuspended(org),
     bankDebit,
     debit,
+    unrecordedCents,
   };
 }

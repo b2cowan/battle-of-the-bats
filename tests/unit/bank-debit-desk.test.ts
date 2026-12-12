@@ -155,7 +155,8 @@ describe('a tournament team while its bank debit clears (words §3.7)', () => {
     assert.match(route, /body\.action === 'clear_decision'/);
     assert.match(route, /team\?\.status === 'accepted'\) return json/);
     assert.match(route, /choice === 'send_back'\) \{[\s\S]*?disconnected_at\) return json/);
-    assert.match(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamRecord.tsx'), /\(t\.status === 'accepted' \|\| clearingNow\)/);
+    // O0-4 (Stage 1) named it `liveMoney`; a payment not in the record opens the section too (online-payments-stage1-o04).
+    assert.match(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamRecord.tsx'), /const liveMoney = t\.status === 'accepted' \|\| clearingNow;/);
   });
   it('a reversed row stays, struck, and never counts; a bank row reads its own method', () => {
     const tp = readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamPayments.tsx');

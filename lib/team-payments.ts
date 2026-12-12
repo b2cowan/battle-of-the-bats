@@ -98,6 +98,25 @@ export interface TeamOnlinePayment {
   dispute?: DisputeRecord | null;
 }
 
+/**
+ * O0-4 (Online payments Stage 1, R1–R6): an online payment Stripe took for a team that couldn't go on its record (status
+ * paid, never landed), or one later refunded (it stays as history). It never counts toward what the team paid. `online` is
+ * read exactly as a recorded row's; `why` is the plain sentence (`teamUnrecordedWhy`); `paidOn` the club's day it was paid.
+ */
+export interface UnrecordedTeamPayment {
+  online: TeamOnlinePayment;
+  why: string;
+  paidOn: string | null;
+  /** True once refunded (or being refunded): the row reads its refund, never offers another. */
+  refunded: boolean;
+  /** /accounting Session C SHOULD 2: Stripe took a different amount from the page's; no refund door here (Stripe's). */
+  amountDiffers: boolean;
+  /** R4: the team was deleted; the confirm opens over the Teams list and no email goes. */
+  teamGone: boolean;
+  /** "Lakeshore Lightning 12U · Harvest Classic · Entry fee": the payment's own description, team first (names a deleted team). */
+  description: string;
+}
+
 /** A payment row's money: "$100", "$109.50" (cents show only when there are some). */
 export function formatPaymentMoney(value: number): string {
   return formatMoney(value);

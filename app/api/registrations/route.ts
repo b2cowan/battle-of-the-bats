@@ -49,7 +49,7 @@ export const GET = withObservability(async (req: NextRequest) => {
       return NextResponse.json([]);
     }
 
-    const [teamsRes, groupsRes, clearingRes] = await Promise.all([
+    const [teamsRes, groupsRes, clearingRes, unrecordedRes] = await Promise.all([
       supabaseAdmin
         .from('teams')
         .select('*')
@@ -58,6 +58,10 @@ export const GET = withObservability(async (req: NextRequest) => {
       supabaseAdmin.from('divisions').select('id, name').in('tournament_id', tournamentIds),
       // 12c Part 6: a team's bank debit on its way — not paid, not past due, said as "clearing" (words §3.7).
       supabaseAdmin.from('online_payments').select('team_id, base_amount').in('tournament_id', tournamentIds).eq('status', 'clearing'),
+      // O0-4 (Online payments Stage 1, R1–R2): what Stripe took that couldn't go on a team's record — still to refund
+      // (status paid) or refunded since (history). The list's "To refund" chip and the record's own group read it.
+      supabaseAdmin.from('online_payments').select('team_id, status, total_amount').in('tournament_id', tournamentIds)
+        .is('landed_at', null).not('team_id', 'is', null).not('paid_at', 'is', null).in('status', ['paid', 'partly_refunded', 'refunded']),
     ]);
 
     if (teamsRes.error) throw teamsRes.error;
@@ -69,6 +73,13 @@ export const GET = withObservability(async (req: NextRequest) => {
     for (const c of (clearingRes.data ?? []) as Array<{ team_id: string | null; base_amount: number }>) {
       if (c.team_id) clearing.set(c.team_id, (clearing.get(c.team_id) ?? 0) + Number(c.base_amount));
     }
+    // A failed read leaves the chips off rather than the list empty; say so in the log, since the refund then goes unseen.
+    if (unrecordedRes.error) console.error('[registrations] unrecorded online payments read failed', unrecordedRes.error.message);
+    const unrecorded = new Map<string, { toRefund: number; count: number }>();
+    for (const u of (unrecordedRes.data ?? []) as Array<{ team_id: string; status: string; total_amount: number }>) {
+      const cur = unrecorded.get(u.team_id) ?? { toRefund: 0, count: 0 };
+      unrecorded.set(u.team_id, { toRefund: cur.toRefund + (u.status === 'paid' ? Number(u.total_amount) : 0), count: cur.count + 1 });
+    }
     // The private admin notes are the registrations manager's (owner 2026-11-11, sweep 3 finding 5); the team list stays the
     // tournaments area's, which is what schedule and check-in volunteers use.
     const mayReadNotes = canManageRegistrations(ctx.role, ctx.capabilities);
@@ -76,6 +87,8 @@ export const GET = withObservability(async (req: NextRequest) => {
       ...r,
       admin_notes: mayReadNotes ? r.admin_notes : null,
       clearing_amount: clearing.get(r.id) ?? 0,
+      unrecorded_to_refund: unrecorded.get(r.id)?.toRefund ?? 0,
+      unrecorded_count: unrecorded.get(r.id)?.count ?? 0,
       division_name: groupsMap.get(r.division_id) || 'Unknown Division',
       tournament_name: r.tournament_id ? tournsMap.get(r.tournament_id) : 'Internal',
     }));

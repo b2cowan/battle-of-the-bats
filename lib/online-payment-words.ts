@@ -178,7 +178,12 @@ export const ONLINE_NOTICE_WORDS = {
  */
 export function notRecordedNotice(p: {
   amount: string; bank: boolean; day: string | null; payer: string | null; forWhat: string; reason: string; team: boolean;
+  /** O0-4 R4: the team was deleted, so there is no record: the refund opens from the tournament's teams. */
+  teamGone?: boolean;
+  /** Stripe took a different amount from the page's: the record offers no refund, so the refund is made in Stripe. */
+  inStripeOnly?: boolean;
 }): NoticeText {
+  const where = p.inStripeOnly ? ' in Stripe' : p.teamGone ? ' from the tournament’s teams or in Stripe' : p.team ? ' from the team’s record or in Stripe' : '';
   return {
     body: `${p.amount} by ${railWord(p.bank)}${p.day ? ` on ${p.day}` : ''}. The money is in the club’s Stripe balance.`,
     facts: noticeFacts([
@@ -188,8 +193,22 @@ export function notRecordedNotice(p: {
       factRow(L.for, p.forWhat),
       factRow(L.reason, asSentence(p.reason)),
       factRow(L.money, MONEY_IN_STRIPE),
-    ], p.team ? `Refund it to the ${railTarget(p.bank)} from the team’s record or in Stripe.` : `Refund it to the ${railTarget(p.bank)}.`),
+    ], `Refund it to the ${railTarget(p.bank)}${where}.`),
   };
+}
+
+/**
+ * Why a tournament team payment couldn't go on the team's record, as a plain sentence (O0-4, Online payments Stage 1): read
+ * from the landing's own refusal, which `online_payment_land_failed` keeps as `online_payments.land_error`. The staff
+ * notice's Reason and the record row's line both say it. Draft copy owed to /marketing. [marketing]
+ */
+export function teamUnrecordedWhy(landError: string | null): string {
+  const e = (landError ?? '').trim();
+  if (e === 'the team isn’t accepted' || e === "the team isn't accepted") return 'The team was no longer accepted.';
+  if (e.startsWith('The team is no longer in the tournament') || e === 'Team not found') return 'The team had been removed from the tournament.';
+  if (e.startsWith('Stripe took')) return 'Stripe took a different amount from what the pay page asked for.';
+  if (e === 'Our team has no entry fee') return 'It was for the club’s own team, which has no entry fee.';
+  return 'We couldn’t work out why.';
 }
 
 /**
@@ -848,8 +867,12 @@ export const PAY_WORDS = {
     couldntOpen: 'We couldn’t open the secure payment page. Nothing was charged. Try again.',
     switchOff: 'Online payments aren’t available yet.',
     tooSmall: 'This amount is too small to pay online. Pay the organizer another way.',
-    // Derived (review 2026-10-25, M2): Stripe took a payment the organizer still has to settle; never a second payment.
-    unrecorded: (team: string) => `A payment for ${team} is still being recorded by the organizer. Check back later before paying again.`,
+    // Online payments Stage 1, P1 (owner ruling 2026-12-11): a payment Stripe took that couldn't go on the team's record is
+    // refunded by the organizer — never "still being recorded" (it never will be). Said before "not accepted" (S0-3), as
+    // house league does. `contact` is the club's public address when the caller has it, else its name.
+    // `amount` is null when Stripe took a different amount from the page's: the line then names no figure.
+    unrecorded: (amount: string | null, team: string, club: string, contact: string | null) =>
+      `Your payment${amount ? ` of ${amount}` : ''} couldn’t be added to ${possessive(team)} record. ${club} will refund it. Questions go to ${contact || club}.`,
   },
 } as const;
 
@@ -890,7 +913,8 @@ export const PAY_LINK_LINE_WORDS = {
     withdrew: 'The team withdrew',
     notAccepted: 'The team hasn’t been accepted yet',
     notTaking: 'The club isn’t taking card payments right now',
-    unrecorded: 'A card payment is still being recorded',
+    // Online payments Stage 1 (O0-4): it is never recorded later; the record's own group offers the refund.
+    unrecorded: 'A payment that couldn’t go on the record is waiting to be refunded',
     clearing: 'A bank debit is still clearing',
     noEmail: 'This team has no email address',
   },
@@ -965,6 +989,51 @@ export const TEAM_ROW_WORDS = {
     decidedBack: (back: string) => `When it clears, ${back} goes back to the bank account.`,
     decidedKept: (base: string, reason: string) => `When it clears, the club keeps the ${base}. ${reason}`,
   },
+} as const;
+
+/**
+ * O0-4 (Online payments Stage 1; drawing ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html, R1–R6 ruled 2026-12-11): a tournament
+ * team payment Stripe took that couldn't go on the team's record. Its own group on the record, between Received and Still
+ * due (R1); a quiet chip on the team list (R2); one confirm with no choices, mirroring house league's `refundCard` except its
+ * book line (mig 632 books the fee back in the tournament's book). The amount is always what the card was charged (R6).
+ * Draft copy owed to /marketing; the book line to /accounting. [marketing]
+ */
+export const UNRECORDED_WORDS = {
+  group: 'Not in the record',
+  chip: 'Not in record',
+  why: (sentence: string) => `Couldn’t be added to the team’s record. ${sentence}`,
+  /** /accounting Session C SHOULD 2: Stripe took a different amount from the page's, so a refund here would send the wrong
+   *  figure. No door: the row (and the R4 read) says to refund it in Stripe. */
+  inStripe: 'Refund it in Stripe, where the amount it took is shown.',
+  /** Once refunded, the row stays as history (struck through, the shipped rule) with this quiet line. */
+  refundedLine: (fee: string | null) => `Never in the team’s record, so it isn’t counted.${fee ? ` The ${fee} processing fee went back too.` : ''}`,
+  menuRefund: (bank: boolean) => (bank ? 'Refund the bank debit' : 'Refund the card payment'),
+  menuHint: (amount: string) => `${amount} couldn’t go on the record`,
+  title: (team: string, bank: boolean) => `Refund the ${bank ? 'bank debit' : 'card payment'} for ${team}?`,
+  /** The opening: what was paid, when, and where it goes back. `gone` names the tournament the team was removed from (R4). */
+  opening: (p: { amount: string; day: string; bank: boolean; card: string; bankLast4: string | null; gone: string | null }) => {
+    const paid = `${p.amount} was paid by ${p.bank ? 'bank debit' : 'card'} on ${p.day}`;
+    const head = p.gone ? `${paid}, but the team has since been removed from ${p.gone}.` : `${paid} but couldn’t go on this team’s record.`;
+    const back = p.bank
+      ? `It goes back to ${p.bankLast4 ? `the bank account ending ${p.bankLast4}` : 'the bank account'}. It takes about 3 business days, and their bank decides when it shows.`
+      : `It goes back to the card, ${p.card}. Their card company decides when it shows.`;
+    return `${head} ${back}`;
+  },
+  fee: (fee: string) => `The ${fee} processing fee the team paid goes back too, because this payment couldn’t be recorded.`,
+  book: 'In the tournament’s book, the fee goes back as one “Processing fee refunded” line. Nothing else in the book changes.',
+  bookNoFee: 'Nothing changes in the tournament’s book.',
+  emailed: (email: string) => `We email ${email} that it was refunded.`,
+  emailNone: 'No email address on file. Tell the team yourself.',
+  emailGone: 'No email goes out, because the team has been removed. Tell the coach yourself.',
+  submit: (amount: string, bank: boolean) => `Refund ${amount} to the ${bank ? 'bank account' : 'card'}`,
+  working: 'Refunding…',
+  cancel: 'Cancel',
+  /** R2: the team list, beside the name, until it is refunded. Not a link. */
+  listChip: 'To refund',
+  /** R4: the payment's facts couldn't be read for the confirm over the Teams list. */
+  goneMissing: 'That payment couldn’t be found, or it was already refunded.',
+  /** R4 when the club's Stripe account is disconnected: no door here, so say where the refund is made. */
+  goneNoAccount: 'Your Stripe account isn’t connected, so refund this payment in Stripe.',
 } as const;
 
 export const PAY_VIEW_WORDS = {

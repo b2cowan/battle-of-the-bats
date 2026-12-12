@@ -6,9 +6,10 @@ import { onlinePaymentsOn, ONLINE_PAYMENTS_OFF_ERROR } from '@/lib/online-paymen
 import { canRefundOnline } from '@/lib/online-payment-access';
 import { DisputeOpenError, keepOverpayment, recordRefundAnotherWay, refundOnlinePayment, refundTeamPart, resolveLeagueRefundAnotherWay, settleDecisionAfterSave } from '@/lib/online-payment-landing';
 import { clearSettled } from '@/lib/needs-attention';
-import { OVER_WORDS } from '@/lib/online-payment-words';
+import { OVER_WORDS, UNRECORDED_WORDS } from '@/lib/online-payment-words';
 import { replaceTeamPayLink, sendTeamPayLink } from '@/lib/online-payment-receipt';
 import { writeOrgAudit } from '@/lib/org-audit';
+import { listUnrecordedTeamPayments, paymentsPostToBook } from '@/lib/team-payments-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,39 @@ export const dynamic = 'force-dynamic';
  */
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
 const UUID = /^[0-9a-f-]{36}$/i;
+
+/**
+ * GET ?unrecorded={onlinePaymentId} — O0-4 R4 (Online payments Stage 1): a payment that couldn't go on a team's record,
+ * whose team was deleted, has no record to hold its row. The "not in the record" item opens the same confirm over the Teams
+ * list; this gives it the payment's facts. Only a payment still waiting to be refunded is answered. Same doors as the refund.
+ */
+export const GET = withObservability(async (req: Request, { params }: { params: Promise<{ tournamentId: string }> }) => {
+  const { tournamentId } = await params;
+  const url = new URL(req.url);
+  const ctx = await getAuthContextWithScope({ orgSlug: url.searchParams.get('orgSlug') ?? undefined, requireOrgSlug: true });
+  if (!ctx) return unauthorized();
+  if (!onlinePaymentsOn()) return json({ error: ONLINE_PAYMENTS_OFF_ERROR }, 404);
+  if (!canRefundOnline({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org)) return forbidden();
+  const denied = scopeGuard(ctx, tournamentId);
+  if (denied) return denied;
+  const wrongOrg = await requireTournamentInOrg(ctx, tournamentId);
+  if (wrongOrg) return wrongOrg;
+  const id = url.searchParams.get('unrecorded') ?? '';
+  if (!UUID.test(id)) return json({ error: 'That payment couldn’t be found.' }, 404);
+  const [found] = await listUnrecordedTeamPayments({ tournamentId, onlinePaymentId: id });
+  if (!found || found.refunded) return json({ error: 'That payment couldn’t be found.' }, 404);
+  // /accounting Session C SHOULD 2: a refund here would send the page's figure, not what Stripe took.
+  if (found.amountDiffers) return json({ error: UNRECORDED_WORDS.inStripe }, 409);
+  const [{ data: acct }, { data: t }, postsToBook] = await Promise.all([
+    supabaseAdmin.from('org_payment_accounts').select('disconnected_at').eq('org_id', ctx.org.id).maybeSingle(),
+    supabaseAdmin.from('tournaments').select('name').eq('id', tournamentId).maybeSingle(),
+    paymentsPostToBook(tournamentId),
+  ]);
+  return json({
+    payment: found, tournamentName: (t?.name as string | null) ?? '', postsToBook,
+    refunds: !!acct && !acct.disconnected_at,
+  });
+}, { route: '/api/admin/tournaments/[tournamentId]/registrations/online-payments' });
 
 export const POST = withObservability(async (req: Request, { params }: { params: Promise<{ tournamentId: string }> }) => {
   const { tournamentId } = await params;
@@ -129,7 +163,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
 
   if (body.action === 'refund' || body.action === 'refund_another_way') {
     if (typeof body.onlinePaymentId !== 'string' || !UUID.test(body.onlinePaymentId)) return json({ error: 'That payment couldn’t be found.' }, 404);
-    const { data: op } = await supabaseAdmin.from('online_payments').select('org_id, tournament_id, status, landed_at').eq('id', body.onlinePaymentId).maybeSingle();
+    const { data: op } = await supabaseAdmin.from('online_payments').select('org_id, tournament_id, status, landed_at, land_error').eq('id', body.onlinePaymentId).maybeSingle();
     if (!op || op.org_id !== ctx.org.id || op.tournament_id !== tournamentId) return json({ error: 'That payment couldn’t be found.' }, 404);
     if (op.status === 'refunded') return json({ error: 'This payment was already refunded.' }, 409);
     const { data: acct } = await supabaseAdmin.from('org_payment_accounts').select('disconnected_at').eq('org_id', ctx.org.id).maybeSingle();
@@ -153,6 +187,8 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     // Online payments Stage 0 (owner rulings A2, S0-5): a payment that could not be recorded gets its processing fee back
     // ALWAYS — the team got nothing for it. No box decides it (the database adds the fee only when the team paid it).
     const notRecorded = op.status === 'paid' && !op.landed_at;
+    // /accounting S2: Stripe took a different amount from the page's, so the stored figure would refund the wrong sum.
+    if (notRecorded && body.action === 'refund' && String(op.land_error ?? '').startsWith('Stripe took')) return json({ error: UNRECORDED_WORDS.inStripe }, 409);
     const args = { onlinePaymentId: body.onlinePaymentId, feeIncluded: notRecorded || body.feeIncluded === true, reason, note, actorId: ctx.user.id } as const;
     // 12c: part of it — an amount and a reason; the database caps it at what is left and never adds the fee.
     const amount = typeof body.amount === 'number' && Number.isFinite(body.amount) ? Math.round(body.amount * 100) / 100 : null;

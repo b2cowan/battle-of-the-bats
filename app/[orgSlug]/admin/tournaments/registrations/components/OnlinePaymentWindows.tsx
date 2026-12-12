@@ -27,13 +27,13 @@ import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import { RepChip } from '@/components/admin/kit/club/RepKit';
 import { formatStoredDate } from '@/lib/timezone';
 import {
-  DISPUTE_WORDS, OVER_WORDS as O, PAY_LINK_LINE_WORDS as PL, PAY_VIEW_WORDS as V, REFUND_WORDS as R, SCOPE_WORDS, cardLabel, money, paidAtLabel, receiptLabel,
+  DISPUTE_WORDS, OVER_WORDS as O, PAY_LINK_LINE_WORDS as PL, PAY_VIEW_WORDS as V, REFUND_WORDS as R, SCOPE_WORDS, UNRECORDED_WORDS as U, cardLabel, money, paidAtLabel, receiptLabel,
 } from '@/lib/online-payment-words';
 import type { PayLinkCause } from '@/lib/team-pay-refusal';
 import { CARD_REFUND_WORDS } from '@/lib/house-league-money-words';
 import { clockOf } from '@/lib/league-card-refunds';
 import { possessive } from '@/lib/utils';
-import type { TeamOnlinePayment, TeamRefund } from '@/lib/team-payments';
+import type { TeamOnlinePayment, TeamRefund, UnrecordedTeamPayment } from '@/lib/team-payments';
 import styles from '../teams-admin.module.css';
 
 const dollars = (cents: number) => money(cents / 100);
@@ -330,6 +330,53 @@ export function KeepOverWindow({ teamName, extraCents, keep, onClose }: {
         <span className={ck.label}>{O.keepReason}<span className={ck.required} aria-hidden>*</span></span>
         <input className={ck.input} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} aria-required="true" autoFocus />
       </label>
+      {error && <p className={`${ck.notice} ${ck.noticeBad}`} role="alert">{error}</p>}
+    </KitDialog>
+  );
+}
+
+/**
+ * O0-4 (Online payments Stage 1; drawing tab 2, R4–R6): refund a payment that couldn't go on the team's record. One question,
+ * no choices — the database refuses a part refund of a payment that never landed, and its processing fee always goes back
+ * (S0-5) — so no All/Part, no fee box and no note (R5): house league's `refundCard` door, with the tournament's book line.
+ * Every figure is what the card was charged (R6). `gone` names the tournament a deleted team was removed from (R4): the
+ * window then says no email goes (`sendRefundEmail` sends nothing without a team).
+ */
+export function UnrecordedRefundWindow({ u, teamName, postsToBook, gone = null, raised = true, send, onClose }: {
+  u: UnrecordedTeamPayment;
+  teamName: string;
+  postsToBook: boolean;
+  gone?: string | null;
+  raised?: boolean;
+  send: () => Promise<string | null>;
+  onClose: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const p = u.online;
+  const bank = p.rail === 'bank_debit';
+  const amount = dollars(p.totalCents);
+  const feeBack = p.feePaidByPayer && p.feeCents > 0 ? dollars(p.feeCents) : null;
+  const day = p.paidAt ? formatStoredDate(p.paidAt) : u.paidOn ? formatStoredDate(u.paidOn) : '';
+
+  async function go() {
+    setBusy(true); setError(null);
+    const failed = await send();
+    if (failed) { setError(failed); setBusy(false); }
+  }
+
+  return (
+    <KitDialog kind="question" raised={raised} title={U.title(teamName, bank)} onClose={onClose} busy={busy}
+      footer={(
+        <>
+          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>{U.cancel}</button>
+          <button type="button" className="btn btn-lime" onClick={() => void go()} disabled={busy}>{busy ? U.working : U.submit(amount, bank)}</button>
+        </>
+      )}>
+      <p>{U.opening({ amount, day, bank, card: cardLabel(p.brand, p.last4), bankLast4: p.bankLast4, gone })}</p>
+      {feeBack && <p>{U.fee(feeBack)}</p>}
+      {postsToBook && <p>{feeBack ? U.book : U.bookNoFee}</p>}
+      <p>{u.teamGone || gone ? U.emailGone : p.payerEmail ? U.emailed(p.payerEmail) : U.emailNone}</p>
       {error && <p className={`${ck.notice} ${ck.noticeBad}`} role="alert">{error}</p>}
     </KitDialog>
   );

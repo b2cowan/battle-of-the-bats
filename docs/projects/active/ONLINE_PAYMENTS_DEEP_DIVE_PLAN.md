@@ -189,23 +189,24 @@ dev, ORDER: before the code) and L8 (a refund to a bank account says so). One sh
 
 Words through `/marketing`, emails through `/legal`. No drawing.
 
-- [ ] **First:** `/legal` drafts new versions of the Privacy Policy, the Data Terms and the Payments Terms sentence that
+- [x] **First:** `/legal` drafts new versions of the Privacy Policy, the Data Terms and the Payments Terms sentence that
       say who is told about event money (§1.1 point 6; §4, fact 5). The wider recipients ship with those versions.
-- [ ] B12 with A1 and D6: event money notices go to whoever runs Events, plus owners.
-- [ ] B13 with D2: an event's bounced bank debit pins an item for staff.
-- [ ] B14 with D4: an event dispute gets the email, the 3-day reminder and the desk copy, in event words.
-- [ ] B16: a tournament team's contacts get the Payment recorded notice for an online payment too.
-- [ ] D1 with A5: events get the quiet "Payment received" notice.
-- [ ] D3: a refund that does not reach the card is pinned on every path.
-- [ ] D5: an alert opens the row it is about.
-- [ ] One notice helper with one rule for who is told (C6).
-- [ ] **O0-1 (ruled 2026-12-11):** an event Cancel while one payment is disputed cancels the event and holds that one
+- [x] B12 with A1 and D6: event money notices go to whoever runs Events, plus owners.
+- [x] B13 with D2: an event's bounced bank debit pins an item for staff.
+- [x] B14 with D4: an event dispute gets the email, the 3-day reminder and the desk copy, in event words.
+- [x] B16: a tournament team's contacts get the Payment recorded notice for an online payment too.
+- [x] D1 with A5: events get the quiet "Payment received" notice.
+- [x] D3: a refund that does not reach the card is pinned on every path.
+- [x] D5: an alert opens the row it is about.
+- [x] One notice helper with one rule for who is told (C6).
+- [x] **O0-1 (ruled 2026-12-11):** an event Cancel while one payment is disputed cancels the event and holds that one
       family's refund until the dispute closes. Database fix first: a lost dispute voids a pending event refund.
-- [ ] **O0-4 (ruled 2026-12-11), drawn first:** a refund door on the team's record for a tournament payment that could
+- [x] **O0-4 (ruled 2026-12-11), drawn first:** a refund door on the team's record for a tournament payment that could
       not be recorded (the staff notice already says to refund it there).
-- [ ] From Stage 0's `/legal` review (SHOULD): Payments Terms §6 says a refund waits while payments are switched off;
-      the payer's "still being recorded" line for a team payment that will never be recorded (S0-3); a staff way to clear a
-      contact on a team that can no longer be deleted.
+- [x] From Stage 0's `/legal` review (SHOULD): Payments Terms §6 says a refund waits while payments are switched off
+      (Session A); the payer's "still being recorded" line for a team payment that will never be recorded (S0-3; P1, Session C).
+- [ ] From the same review: a staff way to clear a contact on a team that can no longer be deleted (P2: ruled a staff
+      action, drawn first; the drawing waits for its asks).
 
 **Prepared 2026-12-11 (part 1, nothing built).** Research, `/legal`'s draft and the O0-4 drawing; the build is
 [ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md)
@@ -239,7 +240,14 @@ Words through `/marketing`, emails through `/legal`. No drawing.
   - **P1:** the payer reads "Your payment of $X couldn't be added to {team}'s record. {Organizer} will refund it.
     Questions go to {organizer}."
   - **P2:** owners and admins get "Clear contact details" on a team that can no longer be deleted, also after the
-    tournament is finished, drawn first; or we clear it on request.
+    tournament is finished, drawn first; or we clear it on request. **RULED 2026-12-12 (owner, at the start of Session C):
+    the staff action, drawn first.** Drawing https://claude.ai/artifact/ApgUGBc4AG2eqmXMMztbyH, saved copy
+    [ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html](ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html). **Its eight asks RULED 2026-12-12 (owner:
+    "I agree with your recommendations"), each as the drawing recommends:** clear the coach, both emails, answers, files,
+    roster players and the payer's email (card last four, notes, name and amounts stay; the field list goes to `/legal`
+    before the build); a linked coach team is allowed with a line, "Our team" has no door; the team name is never cleared;
+    owners and admins only; nothing is emailed; the door sits at the end of the body, above Delete; each cleared field reads
+    "Cleared" with one line naming the day and who; a team that still owes gets a warning and its pay link closes. Not built.
 - **Session A built on dev 2026-12-11** (its commit names "Stage 1 Session A"). C6: one helper,
   `lib/money-notice-people.ts` (the people who can refund the path, plus owners); tournaments and house league tell exactly
   who they told; events widen to whoever opens Events. Event alerts: Payment received (quiet); a refund that didn't reach the
@@ -327,6 +335,27 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     (older than B2); the check asserts no ledger totals yet; a cancelled sign-up the club then takes off gets the "taken off
     after the loss" notice; a dashboard refund made while the payment reads taken back is not booked; a withdrawal voided by
     a loss tells the club nothing at the loss itself (`/legal`, the family's page unchecked).
+- **Session C built on dev 2026-12-12 (O0-4 to the drawing, R1–R6; P1).** The team's record gains a "Not in the record"
+  group between Received and Still due, shown for a team no longer accepted too (the Payment section now opens for one with
+  such a payment, without Still due or Record a payment). Each row says why it couldn't be recorded (from the stored
+  failure), what the card was charged, fee included, and offers "Refund the card payment" from its menu; the confirm says the
+  amount, the bank or card, the fee going back, whether the book takes a line, and who is emailed (no note box). A refunded
+  row stays, struck through. The team list carries an amber "To refund" chip until it is refunded. The staff notice opens the
+  record at the row with the confirm open; for a removed team it opens the same confirm over the Teams list, and says no
+  email goes (tell the coach). The payer's pay page reads P1's line, checked before "not accepted". **Mig 637** (applied to
+  dev; `scripts/online-payments-stage1-o04-check.sql` failed at T1 before, passes after; the Stage 0 check still passes):
+  a never-recorded team payment's fee refund books its "Processing fee refunded" line only where the tournament keeps a book
+  (`/accounting` M1); prod after 632. A payment Stripe took a different amount for offers no door and says to refund it in
+  Stripe (`/accounting` S2). Reviews: `/marketing` (three changed), `/legal`
+  (`docs/agents/legal/ONLINE_PAYMENTS_STAGE1_SESSION_C_REVIEW.md`, no MUST), `/accounting`
+  (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE1_SESSION_C_REVIEW.md`, M1 and S2 applied).
+  - **RULED 2026-12-12 (owner: "I agree with your recommendations"), not built:** `/legal` SHOULD 1, a §6 bullet in the
+    unserved `2026-12-11` Payments Terms for a team payment we can't record (the club refunds it; the fee follows §4),
+    edited in place, sha recomputed. `/accounting` S1: when the club paid the fee, a never-recorded payment's refund books
+    one "Payment processing" line for the fee (with mig 637's book test), and the confirm says so.
+  - **Left:** `/accounting` S3 (unverified): a payment refunded in Stripe's dashboard first may still read "to refund".
+    Staff confirm's refund-timing line says "Their card company" / "their bank" (the drawing's "Your" was the payer's
+    sentence, read by staff).
 - **Found on the way:** a refund made while a dispute is open already waits and goes out once the dispute closes, so the
   flexible Cancel needs only the lost-dispute database fix and a removed refusal. The team's record hides its Payment
   section for a team no longer accepted, the very case that makes an unrecorded payment. A deleted team's refund sends no

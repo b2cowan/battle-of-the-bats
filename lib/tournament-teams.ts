@@ -38,6 +38,10 @@ export interface TeamRecord {
   entryLowered?: number;
   /** 12c Part 6: the team's bank debit on its way (its base) — never paid, never past due while it clears. */
   clearingAmount?: number;
+  /** O0-4 (Online payments Stage 1): what Stripe took that couldn't go on this team's record and is still to refund (R2's
+   *  "To refund" chip), and how many such payments it ever had, refunded ones included (R1: the record's group shows). */
+  unrecordedToRefund?: number;
+  unrecordedCount?: number;
 }
 
 export interface PoolSlot {

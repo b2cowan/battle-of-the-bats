@@ -387,10 +387,15 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
   // 12c Part 6: a team declined or withdrawn while its bank debit clears still opens its payments, to answer what happens
   // when it clears (words §3.3, ask 7).
   const clearingNow = (t.clearingAmount ?? 0) > 0;
-  const paymentBlock = props.payments !== 'none' && (t.status === 'accepted' || clearingNow) && (props.isClubOwnTeam || line || markedPaid || (canWrite && recordsPayments)) && (
+  // O0-4 R1 (Online payments Stage 1): a payment that couldn't go on the record (to refund, or refunded since) opens the
+  // section too, for a team no longer accepted — the very case that makes one. Such a team reads only that group: no
+  // summary, no Mark paid, no Still due.
+  const unrecordedHere = (t.unrecordedCount ?? 0) > 0 && !props.isClubOwnTeam;
+  const liveMoney = t.status === 'accepted' || clearingNow;
+  const paymentBlock = props.payments !== 'none' && (liveMoney || unrecordedHere) && (props.isClubOwnTeam || line || markedPaid || (canWrite && recordsPayments) || unrecordedHere) && (
     <RecordSection title={W.payment}>
       {/* The summary on the left, Mark paid on the right: the same edge the Record buttons below sit on. */}
-      <div className={styles.payHead}>
+      {liveMoney && <div className={styles.payHead}>
         {props.isClubOwnTeam ? <p className={`${screenParts.recordText} ${styles.payHeadText}`}>No fee</p> : line ? (
           <p className={`${screenParts.recordText} ${styles.payHeadText}`}>
             <span className={line.owes ? styles.owes : undefined}>{line.lead}</span>
@@ -413,10 +418,10 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
             ? <RowAction onClick={() => void flushThen(() => props.onMarkPaid(t))} disabled={props.busy}>{W.markPaid(line ? formatMoney(owed) : null)}</RowAction>
             : <button type="button" className={screenParts.plainButton} onClick={() => void flushThen(() => props.onMarkUnpaid(t))} disabled={props.busy}>{W.markUnpaid}</button>
         )}
-      </div>
+      </div>}
       {/* The payments themselves (mig 345): what was received, with its date, and what is still due. Recording is an
           action, so it works reading or editing; one component per team, so stepping to another team starts it afresh. */}
-      {!props.isClubOwnTeam && line && (
+      {!props.isClubOwnTeam && (line || unrecordedHere) && (
         <TeamPayments
           key={t.id}
           teamId={t.id}
@@ -424,7 +429,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
           orgQuery={props.orgQuery}
           fee={props.fee}
           today={props.today}
-          canRecord={canWrite && recordsPayments}
+          canRecord={canWrite && recordsPayments && liveMoney}
           paidTotal={t.totalPaid}
           onChanged={props.onPaymentsChanged}
           busy={props.busy}

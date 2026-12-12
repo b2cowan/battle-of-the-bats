@@ -10,7 +10,7 @@ import { LOCKED_RESULTS } from '@/lib/tournament-status-words';
 import { tournamentToday } from '@/lib/timezone';
 import { PAYMENT_METHODS, draftIssue, type PaymentLabel, type PaymentMethod } from '@/lib/team-payments';
 import {
-  changeTeamPayment, listEntryAdjustments, listTeamPaymentsForRecord, paymentErrorResponse, paymentsPostToBook, recordTeamPayment, removeTeamPayment,
+  changeTeamPayment, listEntryAdjustments, listTeamPaymentsForRecord, listUnrecordedTeamPayments, paymentErrorResponse, paymentsPostToBook, recordTeamPayment, removeTeamPayment,
 } from '@/lib/team-payments-server';
 import { loadTeamPayFacts } from '@/lib/team-pay-facts';
 import { payLinkCause, payLinkLineState } from '@/lib/team-pay-refusal';
@@ -91,7 +91,7 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
   if ('error' in g) return g.error;
   const teamId = new URL(req.url).searchParams.get('teamId');
   if (!(await teamInTournament(teamId, tournamentId))) return json({ error: 'That team couldn’t be found.' }, 404);
-  const [payments, postsToBook, facts, { data: team }, adjustments, openPages] = await Promise.all([
+  const [payments, postsToBook, facts, { data: team }, adjustments, openPages, unrecorded] = await Promise.all([
     listTeamPaymentsForRecord(teamId as string),
     paymentsPostToBook(tournamentId),
     loadTeamPayFacts(teamId as string),
@@ -99,6 +99,8 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
     listEntryAdjustments(teamId as string),
     // 12d-1 (ask 12): a pay page open while the desk records by hand — the notice says who opened it, for what, and when.
     openTeamPayPages(teamId as string),
+    // O0-4 (Stage 1, R1): what Stripe took that couldn't go on the record — its own group, never counted.
+    listUnrecordedTeamPayments({ teamId: teamId as string }),
   ]);
   // Online payments on this record (Club Tier Stage 12a): the pay link goes out only while the team can pay online now;
   // a refund to the card only while the club's account is still connected (after Disconnect, refunds are made in Stripe).
@@ -106,7 +108,7 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
   // 12d-1 Part 3: a card dispute on a row (words §1.1–§1.2), read for THIS reader (amber and the Stripe door are the
   // answerer's; Copy the facts whoever refunds here and the owner).
   const disputes = await readDisputes({
-    orgId: g.ctx.org.id, onlinePaymentIds: payments.map(p => p.online?.id).filter((x): x is string => !!x),
+    orgId: g.ctx.org.id, onlinePaymentIds: [...payments.map(p => p.online?.id), ...unrecorded.map(u => u.online.id)].filter((x): x is string => !!x),
     viewer: { userId: g.ctx.user.id, canCopy: canRefundOnline(member, g.ctx.org) },
   }).catch(e => {
     // An extra never takes the record down (/review 2026-10-27).
@@ -114,12 +116,13 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
     return new Map<string, DisputeRecord>();
   });
   for (const p of payments) if (p.online) p.online.dispute = disputes.get(p.online.id) ?? null;
+  for (const u of unrecorded) u.online.dispute = disputes.get(u.online.id) ?? null;
   // Board Ready call 12 (asks 1–3, 7): the "Pay link" line, for whoever may email the pay link (the server's own rule for
   // the doors). On every accepted team while the club takes cards here, and on any team that ever paid online (even one
   // later declined: its link still shows receipts). Never the club's own team, which owes nothing. Behind the launch
   // switch, as its doors are (they answer 404 while it is off).
   const linkDesk = onlinePaymentsOn() && !!facts && canRefundOnline(member, g.ctx.org);
-  const everPaidOnline = payments.some(p => !!p.online) || !!facts?.debit;
+  const everPaidOnline = payments.some(p => !!p.online) || unrecorded.length > 0 || !!facts?.debit;
   const linkLine = linkDesk && !!facts && (everPaidOnline || (facts.teamStatus === 'accepted' && facts.takesCards && !(await isOurTournamentTeam(g.ctx.org.id, teamId as string))));
   const online = {
     payLink: facts?.refusal === null && canRefundOnline(member, g.ctx.org),
@@ -142,7 +145,7 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
       .eq('online_payment_id', debit.id).is('online_payment_item_id', null).is('outcome', null).maybeSingle()
     : { data: null };
   return json({
-    payments, postsToBook, online, adjustments, debit, teamStatus: (team?.status as string | null) ?? null, openPages,
+    payments, unrecorded, postsToBook, online, adjustments, debit, teamStatus: (team?.status as string | null) ?? null, openPages,
     today: tournamentToday(),
     decision: decision ? { choice: decision.choice as 'send_back' | 'keep', feeBack: !!decision.fee_back, reason: (decision.reason as string | null) ?? null } : null,
     payoutsOn: !!facts?.account && !facts.account.disconnectedAt,
