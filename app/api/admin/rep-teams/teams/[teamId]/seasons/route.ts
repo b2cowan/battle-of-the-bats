@@ -344,6 +344,7 @@ export const PATCH = withObservability(async (req: Request,
         { status: 409 },
       );
     }
+    forgetClubNews(ctx.org.id); // the reopened season now reads today's name, and public News names its wins by it
     await auditClubTeam(ctx, team, 'club_team_season_reopened', { season: outcome.season.name });
     await tellClubTeamStaff({ org: ctx.org, team, actorUserId: ctx.user.id, action: 'reopened', seasonName: outcome.season.name });
     return NextResponse.json({ season: outcome.season, action: 'reopen' });

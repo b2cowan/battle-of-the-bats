@@ -108,6 +108,14 @@ describe('the one door (migration 630)', () => {
     const closes = fn.indexOf("updateRepProgramYear(currentSeason.id, { status: 'completed' })");
     assert.ok(closes > 0 && renamed > closes, 'after the old season is completed');
   });
+  it('a reopened season takes today’s name, and a reopen that backs out puts the stamp back (owner 2026-12-12, walk §661 call 1)', () => {
+    const roll = read('lib/rep-season-rollover.ts');
+    const fn = roll.slice(roll.indexOf('export async function reopenLatestClosedSeason('));
+    assert.match(fn, /\.update\(\{ status: 'active', team_name: null,/, 'a running season is never stamped');
+    assert.match(fn, /\.update\(\{ status: 'completed', team_name: closed\.teamName \?\? null,/, 'the race back-out restores the stamp');
+    assert.match(read('app/api/admin/rep-teams/teams/[teamId]/seasons/route.ts'), /forgetClubNews\(ctx\.org\.id\); \/\/ the reopened season/,
+      'public News names its wins by this name');
+  });
 });
 
 describe('every reader of a season reads the name it was played under (Session 6)', () => {

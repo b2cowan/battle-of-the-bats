@@ -728,7 +728,8 @@ export async function reopenLatestClosedSeason(teamId: string, orgId: string): P
   if (!closed || closed.status !== 'completed') return { ok: false, reason: 'nothing_to_reopen' };
   const { data, error } = await supabaseAdmin
     .from('rep_program_years')
-    .update({ status: 'active', updated_at: new Date().toISOString() })
+    // ⚖ Owner 2026-12-12 (walk §661, call 1): a running season is never stamped, so a reopened one takes today's name.
+    .update({ status: 'active', team_name: null, updated_at: new Date().toISOString() })
     .eq('id', closed.id)
     .eq('team_id', teamId)
     .eq('status', 'completed')
@@ -749,7 +750,8 @@ export async function reopenLatestClosedSeason(teamId: string, orgId: string): P
     if (otherLive.length > 0) {
       await supabaseAdmin
         .from('rep_program_years')
-        .update({ status: 'completed', updated_at: new Date().toISOString() })
+        // Put back exactly as it was, including the name it was played under.
+        .update({ status: 'completed', team_name: closed.teamName ?? null, updated_at: new Date().toISOString() })
         .eq('id', data.id)
         .eq('team_id', teamId)
         .eq('status', 'active');

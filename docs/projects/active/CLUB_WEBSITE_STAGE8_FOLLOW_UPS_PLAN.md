@@ -128,7 +128,7 @@ The trophy case table is not on production yet.
       Decisions said out loud: "Played as" only when it differs from today's name; the Change window was not drawn (built like the Name
       window, with "Use today's name"); the box hides when no closed season reads the name being replaced; the Tryouts page's Start window links to
       the team page instead. The public trophy case's "By team" keeps the 2026-12-07 ruling (a renamed team reads as two), as the owner ruled.
-- [x] **Session 6 built 2026-12-11 (dev, uncommitted):** every reader of a past season reads the name it was played under through
+- [x] **Session 6 built 2026-12-11 (committed ea7466d12):** every reader of a past season reads the name it was played under through
       `lib/season-team-name.ts`: the child's record and family pages (and the duplicate-children review), the families export, the recap and
       keepsake card, Season Wrapped, certificates and the award picture, the past practice sheet's top line, the roster printout, the coach's
       closed-season page, "played for … in the … Season", and public News win headlines (a club's own posts and their "Filed under" keep the
@@ -140,8 +140,9 @@ The trophy case table is not on production yet.
       (`docs/agents/legal/CLUB_WEBSITE_STAGE8_C_PAST_NAMES_S6_REVIEW.md`): no gate, one should-fix applied. Walk §661. **Prod: migration 630
       first, then Sessions 5 and 6 together**: the coach portal's every-page read and public News now select the column.
       Stored copies that cannot follow a later name, listed for the owner: trophies, tournament entries and sealed records, event team lists and
-      bills, staff invitations, sent emails and notices, headlines the club typed, anything downloaded or printed. Open (call 1 of the walk): a
-      season reopened after a rename made while it was closed keeps its old name beside today's.
+      bills, staff invitations, sent emails and notices, headlines the club typed, anything downloaded or printed. **Walk §661 passed 29 of 29
+      2026-12-12.** Calls ruled 2026-12-12: a season reopened after a rename made while it was closed **takes today's name** (built 2026-12-12: the
+      reopen clears the stamp, a reopen that backs out on a race restores it, and public News is cleared); the Premium coach gets no past-season Change (leave it).
 - [x] Help (`lib/help-content/rep-teams.tsx` Rename a team, Start next season, a team's history; `coaches.tsx` Team name, Start next season).
 
 ## Phase D — Our staff can take down a child's name in a club's own words (T17, ruled A 2026-12-06)
