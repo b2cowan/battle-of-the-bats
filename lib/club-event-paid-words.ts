@@ -336,8 +336,8 @@ export const PAID_WORDS = {
       failedBody: (charge: number, n: number, reason: string) =>
         `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released. We couldn’t refund it (${reason}). Refund it in full from your Stripe dashboard. No sign-up was made.`, // (not drawn)
     },
-    /** A card dispute on an event payment, to the person who answers disputes and the owners (not drawn; Session 4 owns the
-     *  sign-up's state after a loss). */
+    /** A card dispute on an event payment, to the person who answers disputes and the events group (Online payments Stage 1, N1;
+     *  not drawn; Session 4 owns the sign-up's state after a loss). */
     dispute: {
       title: (event: string) => `A card payment for ${event} is disputed`, // (not drawn) its rows are the shared DISPUTE_WORDS.item's
       lostTitle: (event: string) => `A disputed payment for ${event} was lost`, // (not drawn)

@@ -1,5 +1,8 @@
 # Online payments, one standard — build prompt, Stage 1: one set of alerts
 
+> **Done 2026-12-11 (part 1: research, `/legal` draft, the O0-4 drawing, the owner's asks; nothing built). Build from
+> [ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md).**
+
 **Paste into a fresh chat:** "Execute docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PROMPT.md"
 
 **The go:** the owner ruled Stages 0 to 5 **Go** on 2026-12-11 (plan §1). Stage 0 was built on 2026-12-11; its four

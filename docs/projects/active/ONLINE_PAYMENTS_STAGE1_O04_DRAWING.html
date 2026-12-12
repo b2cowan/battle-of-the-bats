@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund door for an unrecorded payment</title>
+<meta name="claude:search" content="A design review page of a proposed refund door on a tournament team’s record, for an online payment that arrived but could not be added to the record. Seven tabs show the new row, the confirm window, the row after refunding, the staff alert that opens it, the team list flag, the phone width, and six numbered owner asks. Specimens are drawn at true size in a warm admin style; click the numbered circles for explanations.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E6E9EE;--panel:#F4F5F8;--ink:#161A22;--ink2:#3A414E;--dim:#5A6270;--line:#CBD0D9;--acc:#4B3FD0;--accsoft:rgba(75,63,208,.12);--new:#1E7A45;--newbg:rgba(30,122,69,.1);--same:#5A6270;--samebg:rgba(90,98,112,.1);--font:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Barlow Condensed','Inter',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+section.pane[hidden],[hidden]{display:none !important}
+.top{padding:20px 20px 0;max-width:980px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--ink2);max-width:70ch}
+.tabs{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 0}
+.tabs-in{max-width:980px;margin:0 auto;display:flex;gap:2px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--dim);padding:9px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab:focus-visible,.mk:focus-visible,.tg:focus-visible,.mclose:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:20px}
+h2{font-size:20px;margin:4px 0 6px;text-wrap:balance}
+.h3{font-size:15px;margin:26px 0 8px}
+.lead{margin:0 0 16px;color:var(--ink2);max-width:72ch}
+.small{font-size:13px;color:var(--dim);max-width:76ch;margin:8px 0 0}
+.tagline{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13px;color:var(--dim);margin:0 0 14px}
+.tg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 8px;border:1px solid;cursor:pointer;background:none}
+.tg-new{color:var(--new);background:var(--newbg);border-color:var(--new)}
+.tg-unchanged{color:var(--same);background:var(--samebg);border-color:var(--same)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 11px/1 var(--font);cursor:pointer;margin-left:6px;vertical-align:middle;padding:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk{color:#14171D}}
+:root[data-theme="dark"] .mk{color:#14171D}
+.notes{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;max-width:78ch}
+.notes li{display:block;font-size:14px;color:var(--ink2)}
+.notes li .tg{margin-right:8px;vertical-align:1px}
+.frame{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cap{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.fb{overflow-x:auto;padding:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:8px 0}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.tbl.nw td:first-child{white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:0}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.ask h3{font-size:15px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.an{font-family:var(--mono);font-size:12px;background:var(--accsoft);color:var(--acc);border-radius:6px;padding:1px 7px}
+.aw{margin:0 0 8px;color:var(--dim);font-size:13.5px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opts li{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:start;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.opts li.rec{border-color:var(--new);background:var(--newbg)}
+.ob{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.opts li.rec .ob{color:var(--new)}
+.check{padding-left:18px;color:var(--ink2);font-size:14px;max-width:80ch}
+.check li{margin:4px 0}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,18,.5)}
+.mbox{max-width:520px;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.mbox h4{margin:0 0 8px;font-size:15px}
+.mbox p{margin:0 0 14px;color:var(--ink2);font-size:14px}
+.mclose{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+
+/* ===== PRODUCT SPECIMENS: the warm admin portal as shipped, fixed tokens, never themed by the page ===== */
+.fb{--paper:#F8F4ED;--card:#fff;--p-ink:#241E15;--p-ink2:#4A4235;--p-dim:#615A54;--p-line:rgba(70,55,30,.12);--p-lineS:rgba(70,55,30,.20);--olive:#57651E;--oliveS:rgba(87,101,30,.10);--lime:#D9F99D;--live:#B03A22;--amberInk:#6B4105;--okInk:#34662A;--blue:#134FD3}
+.fb,.fb *{font-family:'Inter',system-ui,sans-serif}
+.scrim{background:linear-gradient(rgba(36,30,21,.42),rgba(36,30,21,.42)),#F8F4ED;padding:24px;border-radius:8px;display:flex;justify-content:center;width:max-content;min-width:100%}
+.win{background:var(--card);border:1px solid rgba(87,101,30,.3);border-radius:12px;color:var(--p-ink);text-align:left}
+.whead{display:flex;gap:8px;align-items:flex-start;padding:18px 24px 8px}
+.wtb{flex:1;min-width:0}
+.wtitle{margin:0;font-size:16px;font-weight:700;line-height:1.25;color:var(--p-ink)}
+.widentity{margin:3px 0 0;font-size:12px;color:var(--p-dim)}
+.wico,.wx{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-dim);font-size:18px;border-radius:7px}
+.wbody{padding:6px 24px 16px;font-size:14px;line-height:1.5;color:var(--p-ink2)}
+.wbody-q p{margin:0 0 12px}.wbody-q p:last-child{margin:0}
+.wbody-q .hint,.mut{font-size:12px;color:var(--p-dim)}
+.wfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;padding:14px 24px;border-top:1px solid var(--p-line)}
+.wfoot-steps{justify-content:space-between;color:var(--p-dim);font-size:13px}
+.steppos{font-size:12px}
+.cutline{margin:0 24px;padding:8px 0;border-top:1px dashed var(--p-lineS);font-size:12px;color:var(--p-dim);text-align:center}
+.rsec{padding:14px 0;border-top:1px solid var(--p-line)}
+.rsec-first{border-top:0;padding-top:4px}
+.rh{margin:0 0 8px;font-size:16px;font-weight:700;line-height:1.25;color:var(--p-ink);letter-spacing:normal;text-transform:none}
+.rtext{margin:0;font-size:14px;color:var(--p-ink)}
+.psubh{margin:16px 0 6px;font-size:12px;line-height:1.3;font-weight:650;color:var(--p-ink2)}
+.prs{display:flex;flex-direction:column}
+.pr{display:grid;grid-template-columns:3.5rem minmax(0,1fr) auto 2.25rem;align-items:center;gap:.5rem;min-height:2.5rem;font-size:14px;color:var(--p-ink);padding:2px 0}
+.pr+.pr{border-top:1px solid var(--p-line)}
+.pr-hl{outline:2px solid var(--olive);outline-offset:3px;border-radius:6px}
+.pdate{font-size:12px;color:var(--p-ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.phow{font-size:12px;color:var(--p-dim)}
+.pamt{font-weight:500;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr-ref .pamt{text-decoration:line-through;color:var(--p-dim)}
+.ptag{margin-left:.4rem;white-space:nowrap;font-size:12px;color:var(--p-dim)}
+.psub{display:block;font-size:12px;color:var(--p-dim)}
+.chipw{margin-left:.4rem;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.14rem .5rem;border-radius:999px;border:1px solid var(--p-lineS);color:var(--p-ink2);background:var(--oliveS);line-height:1.4;white-space:nowrap}
+.chip.warn{color:var(--amberInk);background:rgba(131,80,6,.08);border-color:rgba(131,80,6,.3)}
+.chip.good{color:#2C5823;background:rgba(52,102,42,.08);border-color:rgba(52,102,42,.28)}
+.pmenu{position:relative;display:flex;justify-content:flex-end}
+.dots{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:6px;color:var(--p-dim);padding:0}
+.dots.on{background:var(--oliveS);color:var(--p-ink)}
+.menu{position:absolute;top:calc(100% + 4px);right:0;z-index:5;width:272px;padding:5px;background:var(--card);border:1px solid var(--p-lineS);border-radius:9px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+.mi{display:grid;gap:2px;min-height:44px;padding:7px 10px;border-radius:9px;align-content:center}
+.mi:first-child{background:none}
+.mi:nth-child(2){background:var(--oliveS)}
+.ml{font-size:14px;font-weight:650;line-height:1.25;color:var(--p-ink)}
+.mh{font-size:12px;line-height:1.35;color:var(--p-ink2)}
+.ctx{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--p-dim);margin-bottom:2px}
+.exc{width:640px;max-width:100%;background:var(--card);border:1px solid var(--p-line);border-radius:8px;padding:12px 24px 18px;color:var(--p-ink)}
+.frame-narrow .fb,.frame-q .fb,.frame-feed .fb,.frame-wide .fb{display:block}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
+.btn-o,.bt{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:1px solid var(--p-lineS);border-radius:6px;background:var(--card);color:var(--p-ink2);font-size:14px;font-weight:650;white-space:nowrap}
+.btn-o-s{min-height:30px;padding:0 12px}
+.btn-l{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 16px;border-radius:6px;background:var(--lime);color:#241E15;font-size:14px;font-weight:650;white-space:nowrap}
+.btn-44{min-height:44px}
+.wfoot-ph{justify-content:flex-end}
+.pr-due{grid-template-columns:minmax(0,1fr) auto auto;gap:.85rem;padding:4px 0}
+.pamt2{font-weight:500;font-variant-numeric:tabular-nums}
+.toastw{padding:8px}
+.toast{display:inline-block;background:var(--p-ink);color:#F8F4ED;border-radius:8px;padding:10px 14px;font-size:14px;max-width:420px}
+.exc-book{padding:0 0 4px;overflow:hidden}
+.bk-h{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:12px;color:var(--p-ink2);padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--p-line)}
+.bk{width:100%;border-collapse:collapse;font-size:14px}
+.bk th{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--p-ink2);padding:8px 14px;border-bottom:1px solid var(--p-line)}
+.bk td{padding:9px 14px;color:var(--p-ink)}
+.num{text-align:right !important;font-variant-numeric:tabular-nums}
+/* notification drawer + reader */
+.feed,.reader{width:380px;max-width:100%;background:var(--card);border:1px solid var(--p-lineS);border-radius:10px;color:var(--p-ink)}
+.fsec{display:flex;gap:6px;align-items:baseline;padding:10px 20px 6px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#835006}
+.fcount{font-family:'IBM Plex Mono',monospace;font-size:10px}
+.fitem{display:grid;grid-template-columns:24px 1fr 10px;gap:10px;padding:10px 20px 14px;background:var(--oliveS);border-top:1px solid var(--p-line)}
+.ficon{color:#835006;padding-top:1px}
+.ftitle{margin:0;font-size:14px;font-weight:650;line-height:1.3}
+.fbody{margin:3px 0 0;font-size:13px;color:var(--p-ink2);line-height:1.4}
+.fmeta{margin:6px 0 0;display:flex;gap:12px;font-size:12px;color:var(--p-dim)}
+.fdone{font-weight:650;color:var(--p-ink2)}
+.fdot{width:8px;height:8px;border-radius:50%;background:var(--olive);margin-top:6px}
+.reader{padding:16px 20px}
+.reyebrow{margin:0;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--p-dim)}
+.retitle{margin:8px 0 0;font-size:16px;font-weight:700;line-height:1.3}
+.facts{margin:12px 0 0;padding:0}
+.facts>div{display:grid;grid-template-columns:6.25rem minmax(0,1fr);gap:2px 12px;padding:8px 0;border-top:1px solid var(--p-line)}
+.facts>div:first-child{border-top:0;padding-top:0}
+.facts dt{margin:0;font-size:14px;font-weight:600;color:var(--p-dim)}
+.facts dd{margin:0;font-size:14px;color:var(--p-ink)}
+.fd{color:var(--p-ink2)}
+.fnext{margin:4px 0 0;font-size:14px;color:var(--p-ink2)}
+.rbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.bt{min-height:34px;border-radius:6px;padding:0 14px}
+.bt-p{background:var(--lime);border-color:transparent;color:#241E15;font-weight:700}
+/* team list */
+.exc-list{width:760px;padding:0;overflow:hidden}
+.lt{border-radius:8px;overflow:hidden}
+.lst{width:100%;border-collapse:collapse;color:var(--p-ink)}
+.lst th{font-family:'Barlow Condensed',sans-serif;text-align:left;padding:10px 16px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--p-ink2);border-bottom:1px solid var(--p-lineS)}
+.lst td{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--p-line);vertical-align:middle}
+.lst tr:last-child td{border-bottom:0}
+.lst .dim{color:var(--p-dim)}
+.lst .go{width:44px;text-align:right;color:var(--p-dim)}
+.nc{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nc .chipw{margin-left:0}
+.nl{font-weight:650}
+.owes{color:var(--live)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* phone frames */
+.phone{width:390px;background:var(--card);border:1px solid var(--p-lineS);border-radius:22px;overflow:hidden;color:var(--p-ink)}
+.pbar{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--p-line)}
+.pback{width:44px;height:44px;margin:-8px 0 -8px -10px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--p-dim)}
+.pbody{padding:6px 20px 24px}
+.pr-ph{grid-template-columns:3rem minmax(0,1fr) auto 44px;min-height:44px;align-items:start;padding:8px 0}
+.pr-ph .pdate{padding-top:3px}
+.pr-ph .pamt{padding-top:2px}
+.pr-ph .pmenu{align-items:flex-start}
+.pr-ph .dots{width:44px;height:36px}
+.prs + .mk{margin:8px 0 0}
+.plist{padding:0 0 6px}
+.pli{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;min-height:56px;padding:8px 14px 8px 20px;border-top:1px solid var(--p-line)}
+.pli:first-child{border-top:0}
+.pli-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pli-t .chipw{margin-left:0}
+.pli-c{display:block;font-size:12px;color:var(--p-dim);margin-top:2px}
+.pli-go{color:var(--p-dim)}
+.phone-dim{background:linear-gradient(rgba(36,30,21,.42),rgba(36,30,21,.42)),#F8F4ED;border-color:var(--p-lineS)}
+.scrim-ph{padding:80px 20px 80px;width:100%;min-width:0;background:none;border-radius:0}
+.phone-dim .win-q{max-width:100%}
+.phone .wbody-q{padding:6px 20px 14px}
+.phone .whead{padding:16px 20px 8px}
+.phone .wfoot{padding:12px 20px 14px}
+</style>
+</head>
+<body>
+<div class="top">
+  <p class="eyebrow">Online payments · Stage 0 · ruling O0-4 · drawing</p>
+  <h1>Refund door for a payment that couldn’t be recorded</h1>
+  <p class="sub">A team paid its entry online, the money is in the club’s Stripe balance, and the team’s record doesn’t list it. This page draws the row, the confirm and the alert that finds them, on the tournament team record. Lakeshore Lightning 12U withdrew on Dec 10. On Dec 11 the coach’s card payment landed anyway. Specimens are true size; open this page on a phone to judge the phone frames.</p>
+</div>
+<div class="tabs"><div class="tabs-in" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-pane="row" aria-selected="true" id="t-row">1 · The row</button>
+  <button class="tab" role="tab" data-pane="confirm" aria-selected="false" id="t-confirm">2 · The confirm</button>
+  <button class="tab" role="tab" data-pane="after" aria-selected="false" id="t-after">3 · After</button>
+  <button class="tab" role="tab" data-pane="alert" aria-selected="false" id="t-alert">4 · From the alert</button>
+  <button class="tab" role="tab" data-pane="list" aria-selected="false" id="t-list">5 · Team list</button>
+  <button class="tab" role="tab" data-pane="phone" aria-selected="false" id="t-phone">6 · Phone</button>
+  <button class="tab" role="tab" data-pane="asks" aria-selected="false" id="t-asks">7 · Asks</button>
+</div></div>
+<main>
+<section class="pane" id="row" role="tabpanel" aria-labelledby="t-row">
+<h2>The payment gets a row on the team’s record</h2>
+<p class="lead">Today the staff item says “Refund it from the team’s record”, but the record never lists the payment, so there is nothing to press. The door is one new row in the Payment block, drawn in the shipped payment-row idiom, with the shipped ⋯ menu.</p>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes. Click any numbered circle for what the code does today and what changes.">NEW</button> <span>a new row, group and tag</span> <button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="Drawn from the shipped component and left as it is today.">UNCHANGED</button> <span>the row grid, the ⋯ menu, the chip face, the window frame</span></div>
+<figure class="frame "><figcaption class="cap">Team record window · desktop 640px · ADMIN CHROME · a team that is no longer accepted</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:640px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Lakeshore Lightning 12U</p><p class="widentity">12U Girls · Pool B</p></div><span class="wico" aria-hidden="true">&#9998;</span><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody">
+      <div class="rsec rsec-first"><h3 class="rh">Registration</h3><p class="rtext">Withdrew Dec 10, 2026. Coach Maria Santos.</p></div>
+      <div class="rsec"><h3 class="rh">Payment</h3><div class="ctx"><button type="button" class="mk" data-title="The Payment section appears for this team" data-note="TeamRecord.tsx builds the Payment section only when the team is accepted, or a bank debit is clearing (the paymentBlock test, about line 390). A team that withdrew or was declined has no Payment section at all today, and that is the very team whose payment cannot be recorded. The build must also show the section when the team holds a payment that is not in the record. Nothing else in the section appears: no Mark paid, no Record buttons, no Still due, because the team is not accepted." aria-label="Explain marker 1: The Payment section appears for this team">1</button><span class="ctxt">No summary line, no Mark paid, no Record buttons for a team that is not accepted. Unchanged.</span></div>
+        <h4 class="psubh">Not in the record</h4><div class="prs">
+<div class="pr">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Entry fee<span class="phow"> · Online, card · receipt 1042</span><span class="chipw"><span class="chip warn">Not in record</span></span><button type="button" class="mk" data-title="The state tag" data-note="A warn chip, the same RepChip the record already uses for things that need an answer (Refund didn’t reach the card, dispute chips). The words say what is wrong: it is not in the team’s record. It is not red, because nothing is broken for the team; the club has money to send back. In the build the chip needs a title, “Couldn’t be added to the team’s record”, and the sub-line below says why." aria-label="Explain marker 2: The state tag">2</button><span class="psub">Couldn’t be added to the team’s record. The team was no longer accepted.<button type="button" class="mk" data-title="Why it could not be recorded" data-note="The reason is the sentence the landing stored on the payment (online_payments.land_error, up to 500 characters). Today that is database wording, for example “The team is no longer in the tournament.” The build should map each known cause to a plain sentence; the two drawn here are the two causes the owner named (team no longer accepted, amount did not match). The words are owed to /marketing." aria-label="Explain marker 3: Why it could not be recorded">3</button></span></span>
+  <span class="pamt">$463.35<button type="button" class="mk" data-title="The amount is what the card was charged" data-note="The row shows the whole charge: $450.00 entry fee plus the $13.35 processing fee the family paid. That is what leaves the club’s Stripe balance, and what the button on the confirm window says. A recorded row shows only the entry part, because the fee is kept apart in the book. This is Ask 6." aria-label="Explain marker 4: The amount is what the card was charged">4</button></span>
+  <span class="pmenu"><button type="button" class="dots on" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button><div class="menu" role="menu"><div class="mi"><span class="ml">View the payment</span></div><div class="mi"><span class="ml">Refund the card payment</span><span class="mh">$463.35 couldn’t go on the record</span></div></div></span>
+</div></div>
+        <div style="height:104px"></div></div>
+    </div>
+  <div class="cutline">The rest of the record continues here, unchanged</div>
+  <div class="wfoot wfoot-steps"><span class="step">&larr; Previous team</span><span class="steppos">4 of 12</span><span class="step">Next team &rarr;</span></div>
+</div></div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-new" data-title="New group" data-note="A third sub-heading beside Received and Still due, in the same 12px secondary ink. “Received” stays true: it lists only what the record counts.">NEW</button> <b>A group of its own, “Not in the record”.</b> It sits between Received and Still due. It never counts toward what the team paid. (Ask 1)</li>
+  <li><button type="button" class="tg tg-new" data-title="New row" data-note="Same 4-column row grid as every payment row: day, label with its quiet method line, amount, ⋯.">NEW</button> <b>One row, the shipped grid:</b> day, label with its quiet “Online, card · receipt 1042” line, state tag, amount, ⋯. The ⋯ menu is the shipped one, with <b>View the payment</b> and one refund item.</li>
+  <li><button type="button" class="tg tg-new" data-title="Menu item" data-note="On a recorded online row the item is “Refund to the card” and opens the All/Part window. This item opens the one-question confirm in tab 2.">NEW</button> <b>“Refund the card payment”</b> carries a hint with the amount, as the house-league menu does. For a bank debit it reads <b>“Refund the bank debit”</b>.</li>
+  <li><button type="button" class="tg tg-unchanged" data-title="Day column" data-note="Shipped payment rows show the day without a year (formatStoredDate withYear false); the date column is 3.5rem wide. The year is in the confirm window and in View the payment.">UNCHANGED</button> <b>The day reads “Dec 11” as every payment row does.</b> The year is not in this column today and does not fit it; it is in the confirm window (tab 2).</li>
+</ul>
+<figure class="frame frame-narrow"><figcaption class="cap">Excerpt: the Payment section only · an accepted team · bank debit variant · the rest of the window is unchanged</figcaption><div class="fb"><div class="exc"><div class="rsec rsec-first"><h3 class="rh">Payment</h3>
+    <div class="phead"><p class="rtext">Owes $250.00 · paid $200.00 of $450.00</p><span class="btn-o">Mark paid · $250.00</span></div>
+    <h4 class="psubh">Received</h4>
+    <div class="prs">
+<div class="pr">
+  <span class="pdate">Dec 2</span>
+  <span class="pmain">Deposit<span class="phow"> · Online, card · receipt 1038</span><span class="chipw"><span class="chip good">In ledger</span></span></span>
+  <span class="pamt">$200.00</span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div></div>
+    <h4 class="psubh">Not in the record</h4>
+    <div class="prs">
+<div class="pr">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Payment<span class="phow"> · Online, bank debit · receipt 1043</span><span class="chipw"><span class="chip warn">Not in record</span></span><span class="psub">Couldn’t be added to the team’s record. The amount didn’t match what the team owed.</span></span>
+  <span class="pamt">$285.00</span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div></div>
+    <h4 class="psubh">Still due</h4>
+    <div class="prs"><div class="pr pr-due"><span class="pdue">Balance <span class="pamt2">$250.00</span></span><span class="phow">due Dec 15</span><span class="btn-o btn-o-s">Record</span></div></div>
+  </div></div></div></figure>
+<p class="small">Above, the team is accepted and the amount did not match. “Still due” stays exactly as it is: the money in Stripe is not in the record, so the record still says $250.00 is owed. Today there is no “Add it to the record” door, only the refund.</p>
+</section>
+<section class="pane" id="confirm" role="tabpanel" aria-labelledby="t-confirm" hidden>
+<h2>One question, no choices</h2>
+<p class="lead">The window mirrors the shipped house-league door: a title, a few sentences, Cancel and one lime button. There is no “All of it / Part of it” and no fee box, because the database refuses a part refund for a payment that never landed, and the family’s processing fee always goes back (ruling S0-5).</p>
+<figure class="frame frame-q"><figcaption class="cap">Confirm window · KitDialog “question”, 26rem · desktop · ADMIN CHROME · over the team record</figcaption><div class="fb"><div class="scrim"><div class="win win-q" style="width:416px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Refund the card payment for Lakeshore Lightning 12U?<button type="button" class="mk" data-title="The title" data-note="Copied from the house-league door (REGS_WORDS.refundCard.title): “Refund the card payment for {name}?”. A tournament team’s name stands where a child’s name does. For a bank debit it reads “Refund the bank debit for {name}?”." aria-label="Explain marker 1: The title">1</button></p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q">
+    <p>$463.35 was paid by card on Dec 11, 2026 but couldn’t go on this team’s record. It goes back to the card, Visa •••• 4242. Your card company decides when it shows.<button type="button" class="mk" data-title="The opening sentence" data-note="The first half is the house-league sentence adapted (“was paid by card but couldn’t go on this registration” becomes “this team’s record”). The second half names the card, then says “Your card company decides when it shows.”, the sentence ruled for every path (A8), not the shipped “5 to 10 business days”, which Stage 2 retires. The date carries the year because this is where the year is read." aria-label="Explain marker 2: The opening sentence">2</button></p>
+    <p>The $13.35 processing fee the family paid goes back too, because this payment couldn’t be recorded.<button type="button" class="mk" data-title="The fee line, with no choice" data-note="The house-league line says “Any processing fee the family paid goes back too”. A team’s payment knows its fee (feePaidByPayer and feeCents), so the window can name the amount. When the club paid the fee, this line is not drawn. There is no checkbox: the server forces the fee back for a payment that never landed (route.ts: notRecorded forces feeIncluded), owner ruling S0-5." aria-label="Explain marker 3: The fee line, with no choice">3</button></p>
+    <p>In the tournament’s book, the fee goes back as one “Processing fee refunded” line. Nothing else in the book changes.<button type="button" class="mk" data-title="The book line (words pending)" data-note="NOT the house-league sentence. House league says “nothing changes in the season’s book”. For a tournament that is untrue: migration 632 books a “Processing fee refunded” line under Payment processing whenever the refund carries a fee, even though the payment was never recorded. The “Refunds” line is not booked, because no money was booked in. These words are a draft owed to /marketing and /accounting; /accounting should also confirm that an expense is right for a fee that was never booked as income." aria-label="Explain marker 4: The book line (words pending)">4</button></p>
+    <p class="hint">We email maria.santos@example.com that it was refunded.<button type="button" class="mk" data-title="Who is told" data-note="The tournament refund emails the team’s contact once (sendRefundEmail), and the shipped window says so in its toast (“We emailed …”) and in its button (“Refund and email”). The house-league door is silent about it. This line says it before the press. With no email on file the shipped foot line reads “No email address on file. Tell the team yourself.” in the foot’s left slot." aria-label="Explain marker 5: Who is told">5</button></p></div>
+  <div class="wfoot"><span class="btn-o">Cancel</span><span class="btn-l">Refund $463.35 to the card</span><button type="button" class="mk" data-title="The button" data-note="One lime button, the amount in its words, “Refunding…” while it works (the house-league words). Not “Refund and email”, which is the shipped All/Part window’s button." aria-label="Explain marker 6: The button">6</button></div>
+</div></div></div></figure>
+<h3 class="h3">What reads differently for a bank debit</h3>
+<div class="tbl nw"><table>
+<thead><tr><th>Line</th><th>Card</th><th>Bank debit</th></tr></thead>
+<tbody>
+<tr><td>Menu item</td><td>Refund the card payment</td><td>Refund the bank debit</td></tr>
+<tr><td>Title</td><td>Refund the card payment for {team}?</td><td>Refund the bank debit for {team}?</td></tr>
+<tr><td>Opening</td><td>{amount} was paid by card on {day} but couldn’t go on this team’s record. It goes back to the card, Visa •••• 4242. Your card company decides when it shows.</td><td>{amount} was paid by bank debit on {day} but couldn’t go on this team’s record. It goes back to the bank account ending 6789, and arrives in about 3 business days.</td></tr>
+<tr><td>Button</td><td>Refund {amount} to the card</td><td>Refund {amount} to the bank account</td></tr>
+<tr><td>Working</td><td>Refunding…</td><td>Refunding…</td></tr>
+<tr><td>Toast</td><td>Refunded {amount} to the card. We emailed {email}.</td><td>Refunded {amount} to the bank account. We emailed {email}.</td></tr>
+</tbody></table></div>
+<h3 class="h3">Against the shipped refund window for a recorded payment</h3>
+<div class="tbl nw"><table>
+<thead><tr><th>Part</th><th>Shipped window (recorded payment)</th><th>This door</th></tr></thead>
+<tbody>
+<tr><td>How much</td><td>All of it, or Part of it with an amount and a reason</td><td>Nothing to choose. The whole payment goes back.</td></tr>
+<tr><td>Who is ending it</td><td>Two radios, when the team paid the fee</td><td>Not asked. Nobody is ending anything; the payment never counted.</td></tr>
+<tr><td>Processing fee</td><td>A checkbox, with a line saying whose cost it is</td><td>No box. One line says it goes back and why.</td></tr>
+<tr><td>Note to the team</td><td>An optional box that goes in the refund email</td><td>Left out (Ask 5)</td></tr>
+<tr><td>Button</td><td>Refund and email</td><td>Refund {amount} to the card</td></tr>
+<tr><td>The book</td><td>Refunds line, plus the fee line when included</td><td>The fee line only, and only when the family paid a fee</td></tr>
+</tbody></table></div>
+</section>
+<section class="pane" id="after" role="tabpanel" aria-labelledby="t-after" hidden>
+<h2>After the refund, the row stays as history</h2>
+<p class="lead">The refund is a normal one to the shipped machinery, so its row, its in-flight tags and its failure chip are the ones the record already shows. The only new line is the quiet one saying the row never counted.</p>
+<figure class="frame frame-narrow"><figcaption class="cap">Excerpt: the Payment section after the refund · desktop</figcaption><div class="fb"><div class="exc"><div class="rsec rsec-first"><h3 class="rh">Payment</h3>
+   <h4 class="psubh">Not in the record</h4>
+   <div class="prs">
+<div class="pr pr-ref">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Entry fee<span class="phow"> · Online, card · receipt 1042</span><span class="ptag">Refunded to card, Dec 11</span><span class="psub">Never in the team’s record, so it isn’t counted. The $13.35 processing fee went back too.<button type="button" class="mk" data-title="A line that says why the row is still here" data-note="A refunded row that never counted could look like a mistake in the total. One quiet line says it did not count and that the fee went back. It is the only new sentence on this row; the tag is the shipped refund tag word for word (TEAM_ROW_WORDS.refunded)." aria-label="Explain marker 2: A line that says why the row is still here">2</button></span></span>
+  <span class="pamt">$463.35<button type="button" class="mk" data-title="Struck amount, as every refunded row" data-note="The shipped rule: a refunded or reversed row strikes its amount and mutes it (payRefunded). The row stays in its group as history. The ⋯ menu then offers only View the payment." aria-label="Explain marker 1: Struck amount, as every refunded row">1</button></span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div></div>
+  </div></div></div></figure>
+<h3 class="h3">The toast</h3>
+<figure class="frame frame-narrow"><figcaption class="cap">Toast · shipped words, “We emailed …” as the tournament’s refund toast already ends</figcaption><div class="fb"><div class="toastw"><div class="toast">Refunded $463.35 to the card. We emailed maria.santos@example.com.</div></div></div></figure>
+<h3 class="h3">While it is on its way, and if it fails</h3>
+<figure class="frame frame-narrow"><figcaption class="cap">UNCHANGED · the shipped refund tags, drawn for this row</figcaption><div class="fb"><div class="exc"><div class="rsec rsec-first"><h3 class="rh">Payment</h3><h4 class="psubh">Not in the record</h4><div class="prs">
+  
+<div class="pr">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Entry fee<span class="phow"> · Online, card · receipt 1042</span><span class="ptag">Refunding to card…</span></span>
+  <span class="pamt">$463.35</span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div>
+  
+<div class="pr">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Entry fee<span class="phow"> · Online, card · receipt 1042</span><span class="chipw"><span class="chip warn">Refund didn’t reach the card</span></span></span>
+  <span class="pamt">$463.35</span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div>
+</div></div></div></div></figure>
+<p class="small">A refund that comes back from the card shows the shipped “Record the refund sent another way” in the row’s menu, and raises its own Needs-attention item. Nothing new is drawn for it.</p>
+<h3 class="h3">What the book receives</h3>
+<figure class="frame frame-narrow"><figcaption class="cap">For reference · not a screen change · words and treatment pending /accounting</figcaption><div class="fb"><div class="exc exc-book"><div class="bk-h">Tournament’s book · Payment processing</div>
+  <table class="bk"><thead><tr><th>Date</th><th>What</th><th class="num">Amount</th></tr></thead>
+  <tbody><tr><td>Dec 11, 2026</td><td>Processing fee refunded · Entry fee, Lakeshore Lightning 12U<button type="button" class="mk" data-title="The book line (mig 632)" data-note="online_payment_refund_land posts “Processing fee refunded · {description}” under Payment processing when the refund carries a fee. The “Refunds” line is not posted for a payment that was never recorded. This fragment shows what the book receives; it is not a screen change. Whether an expense is the right treatment, for a fee that was never booked in, is a question for /accounting." aria-label="Explain marker 3: The book line (mig 632)">3</button></td><td class="num">$13.35</td></tr></tbody></table></div></div></figure>
+<p class="small">The staff item “An online payment isn’t in the team’s record” clears itself once the payment is refunded (its rule reads the payment’s status), so nothing needs marking Done.</p>
+</section>
+<section class="pane" id="alert" role="tabpanel" aria-labelledby="t-alert" hidden>
+<h2>The alert opens the row it is about</h2>
+<p class="lead">The item’s own last line promises “from the team’s record”. Today its link only opens the tournament’s whole team list. The proposal copies how the “paid twice” item already behaves: it opens that team’s record and the refund window it is about.</p>
+<div class="two">
+  <div><figure class="frame frame-feed"><figcaption class="cap">Needs attention · the item as it reads today</figcaption><div class="fb"><div class="feed"><div class="fsec"><span>Needs attention</span><span class="fcount">1</span></div>
+  <div class="fitem unread"><span class="ficon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span><div class="fcont"><p class="ftitle">An online payment isn’t in the team’s record</p><p class="fbody">$463.35 by card. The money is in the club’s Stripe balance.<button type="button" class="mk" data-title="The item as it reads today" data-note="The body is what notRecordedNotice builds. At the landing the day is passed as null, so the item does not say when the card was charged, and the Paid row is empty. The build can pass the paid day (the payment has paid_at), which is a one-line change to the call, not a new design." aria-label="Explain marker 1: The item as it reads today">1</button></p><p class="fmeta"><span>Dec 11, 4:12 p.m.</span><span class="fdone">Done</span></p></div><span class="fdot"></span></div></div></div></figure></div>
+  <div><figure class="frame frame-feed"><figcaption class="cap">The opened item · reader · only its link changes</figcaption><div class="fb"><div class="reader"><p class="reyebrow">NEEDS ATTENTION</p><p class="retitle">An online payment isn’t in the team’s record</p>
+  <dl class="facts">
+   <div><dt>Amount</dt><dd><b>$463.35</b> <span class="fd">by card</span></dd></div>
+   <div><dt>For</dt><dd>Harvest Classic, Lakeshore Lightning 12U entry fee</dd></div>
+   <div><dt>Reason</dt><dd>The team was no longer accepted.</dd></div>
+   <div><dt>Money</dt><dd>In the club’s Stripe balance</dd></div>
+  </dl>
+  <p class="fnext">Refund it to the card from the team’s record or in Stripe.</p>
+  <div class="rbtns"><span class="bt bt-p">Open<button type="button" class="mk" data-title="The link, today and proposed" data-note="Today the link is /admin/tournaments/registrations?tournamentId=… and lands on the whole tournament’s team list; the reader’s promise (“from the team’s record”) is not kept there. The proposal reuses the “paid twice” item’s link exactly: add &amp;team={team}&amp;refund={payment} (overHref in online-payment-landing.ts; the page already reads both and passes autoRefundId to TeamPayments). Owner ruling D5: an alert opens the row it is about." aria-label="Explain marker 2: The link, today and proposed">2</button></span><span class="bt">Done</span><span class="bt">Close</span></div></div></div></figure></div>
+</div>
+<p class="small">Drawn approximately: the drawer and reader shapes are the shipped ones (title, body, labelled facts, then the buttons Open, Done and Close), not re-measured.</p>
+<figure class="frame frame-narrow"><figcaption class="cap">Where Open lands · the team’s record, scrolled to the Payment section, the row outlined · desktop</figcaption><div class="fb"><div class="exc"><div class="rsec rsec-first"><h3 class="rh">Payment</h3><h4 class="psubh">Not in the record</h4><div class="prs">
+<div class="pr pr-hl">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Entry fee<span class="phow"> · Online, card · receipt 1042</span><span class="chipw"><span class="chip warn">Not in record</span></span><span class="psub">Couldn’t be added to the team’s record. The team was no longer accepted.</span></span>
+  <span class="pamt">$463.35</span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div></div></div></div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-new" data-title="Opens the confirm" data-note="The “paid twice” item does this today: ?team=…&refund=… opens that team’s record and then the refund window (autoRefundId in TeamPayments). Money still moves only on the lime button.">NEW</button> <b>Recommended: the confirm window is already open over this record.</b> Cancel leaves the coach on the record at this row. This is Ask 3.</li>
+  <li><button type="button" class="tg tg-unchanged" data-title="Item words" data-note="The item’s last line already says “from the team’s record or in Stripe”, which becomes true.">UNCHANGED</button> <b>The item’s words do not change.</b> Its last line becomes true.</li>
+</ul>
+<figure class="frame frame-q"><figcaption class="cap">Variant · the team was deleted: no team record exists, so the confirm opens over the Teams list · only the first sentence changes</figcaption><div class="fb"><div class="scrim"><div class="win win-q" style="width:416px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Refund the card payment for Lakeshore Lightning 12U?</p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q"><p>$463.35 was paid by card on Dec 11, 2026, but the team has since been removed from Harvest Classic. It goes back to the card, Visa •••• 4242. Your card company decides when it shows.<button type="button" class="mk" data-title="The deleted-team case" data-note="online_payments.team_id is set to null when a team is deleted (foreign key ON DELETE SET NULL), and the landing then refuses with “The team is no longer in the tournament.” That payment has no team record to put a row on. The refund route needs only the tournament and the payment, so the confirm can open straight from the item over the Teams list. This is Ask 4." aria-label="Explain marker 3: The deleted-team case">3</button></p><p class="mut">The fee line and the book line are as in tab 2. The email line becomes “No email goes out, because the team is gone. Tell the coach yourself.”<button type="button" class="mk" data-title="No refund email for a deleted team" data-note="sendRefundEmail returns without sending when the payment has no team (it reads the team’s pay facts to build the email). So for this case the window must not promise an email, and says who has to tell the coach. This is part of Ask 4." aria-label="Explain marker 4: No refund email for a deleted team">4</button></p></div>
+  <div class="wfoot"><span class="btn-o">Cancel</span><span class="btn-l">Refund $463.35 to the card</span></div>
+</div></div></div></figure>
+</section>
+<section class="pane" id="list" role="tabpanel" aria-labelledby="t-list" hidden>
+<h2>The team list says which team has a refund waiting</h2>
+<p class="lead">Without this, the only way to find the team is the staff item; once the item is marked Done the reminder is gone while the money is still in Stripe. A quiet chip beside the name, where the list already shows status chips, keeps it findable.</p>
+<figure class="frame frame-wide"><figcaption class="cap">Teams list · desktop · ADMIN CHROME · Payment column unchanged</figcaption><div class="fb"><div class="exc exc-list"><div class="lt"><table class="lst">
+<thead><tr><th>Team</th><th>Coach</th><th>Payment</th><th class="go"><span class="sr">Open</span></th></tr></thead>
+<tbody>
+<tr><td><span class="nc"><span class="nl">Lakeshore Lightning 12U</span><span class="chipw"><span class="chip ">Withdrawn</span></span><span class="chipw"><span class="chip warn">To refund</span></span><button type="button" class="mk" data-title="A quiet tag beside the name" data-note="The list already puts a status chip beside the team name when a team’s status differs from its band (Withdrawn, Declined). The new chip sits there, so the Payment column keeps answering one question (what is owed). It shows only while an unrecorded payment is waiting to be refunded and goes when it is refunded. This is Ask 2." aria-label="Explain marker 1: A quiet tag beside the name">1</button></span></td><td class="dim">Maria Santos</td><td class="dim">&mdash;</td><td class="go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></td></tr>
+<tr><td><span class="nc"><span class="nl">Riverside Rockets 12U</span><span class="chipw"><span class="chip warn">To refund</span></span></span></td><td class="dim">Dev Patel</td><td><span class="owes">Owes $250.00</span></td><td class="go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></td></tr>
+<tr><td><span class="nc"><span class="nl">Oakville Storm 12U</span></span></td><td class="dim">Jo Tran</td><td>Paid</td><td class="go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></td></tr>
+</tbody></table></div></div></div></figure>
+<p class="small">On a phone the chip sits beside the name on the team’s card (tab 6), where the Withdrawn chip sits now. The chip is not a link: the whole row opens the record, as every row does.</p>
+</section>
+<section class="pane" id="phone" role="tabpanel" aria-labelledby="t-phone" hidden>
+<h2>On a phone</h2>
+<p class="lead">These frames are 390px wide and do not reflow with your window. Open this page on your phone to see them at their real size.</p>
+<div class="two">
+  <div><figure class="frame frame-phone"><figcaption class="cap">Phone · the record, scrolled to Payment</figcaption><div class="fb"><div class="phone"><div class="pbar"><span class="pback">&larr;</span><div><p class="wtitle">Lakeshore Lightning 12U</p><p class="widentity">12U Girls · Pool B</p></div></div>
+  <div class="pbody"><div class="rsec rsec-first"><h3 class="rh">Registration</h3><p class="rtext">Withdrew Dec 10, 2026. Coach Maria Santos.</p></div>
+  <div class="rsec"><h3 class="rh">Payment</h3><h4 class="psubh">Not in the record</h4><div class="prs">
+<div class="pr pr-ph">
+  <span class="pdate">Dec 11</span>
+  <span class="pmain">Entry fee<span class="phow"> · Online, card · receipt 1042</span><span class="chipw"><span class="chip warn">Not in record</span></span><span class="psub">Couldn’t be added to the team’s record. The team was no longer accepted.</span></span>
+  <span class="pamt">$463.35</span>
+  <span class="pmenu"><button type="button" class="dots" aria-label="More for this payment" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span>
+</div></div><button type="button" class="mk" data-title="The row wraps; nothing is dropped" data-note="At 390px the content column is about 160px wide, so the label, the quiet method line, the chip and the reason stack. The row keeps the shipped phone grid (3rem day, content, amount, 44px ⋯) and its 44px floor. There are no figure tiles anywhere in this block, so the phone-figures-are-rows rule has nothing to turn into rows; the row IS the row." aria-label="Explain marker 1: The row wraps; nothing is dropped">1</button></div></div></div></div></figure></div>
+  <div><figure class="frame frame-phone"><figcaption class="cap">Phone · the confirm</figcaption><div class="fb"><div class="phone phone-dim"><div class="scrim scrim-ph"><div class="win win-q" style="width:350px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Refund the card payment for Lakeshore Lightning 12U?</p></div><span class="wx" aria-hidden="true">&times;</span></div>
+  <div class="wbody wbody-q"><p>$463.35 was paid by card on Dec 11, 2026 but couldn’t go on this team’s record. It goes back to the card, Visa •••• 4242. Your card company decides when it shows.</p>
+  <p>The $13.35 processing fee the family paid goes back too, because this payment couldn’t be recorded.</p>
+  <p>In the tournament’s book, the fee goes back as one “Processing fee refunded” line. Nothing else in the book changes.</p>
+  <p class="hint">We email maria.santos@example.com that it was refunded.</p></div>
+  <div class="wfoot wfoot-ph"><span class="btn-o btn-44">Cancel</span><span class="btn-l btn-44">Refund $463.35 to the card</span><button type="button" class="mk" data-title="The buttons wrap" data-note="A question stays a centred card on a phone (26rem, 20px from the screen edge, so 350px at 390). Cancel and “Refund $463.35 to the card” need about 330px and the foot has 310px, so the lime button wraps to a second line, right-aligned, at the 44px floor. That is how the shipped foot behaves (flex-wrap on the buttons). If the owner prefers the lime button first on its own line, that is a kit change, not a change to this window." aria-label="Explain marker 2: The buttons wrap">2</button></div>
+</div></div></div></div></figure></div>
+  <div><figure class="frame frame-phone"><figcaption class="cap">Phone · the Teams list, the chip beside the name</figcaption><div class="fb"><div class="phone"><div class="pbar"><p class="wtitle">Teams</p></div><div class="plist">
+  <div class="pli"><div class="pli-main"><span class="pli-t"><span class="nl">Lakeshore Lightning 12U</span><span class="chipw"><span class="chip ">Withdrawn</span></span><span class="chipw"><span class="chip warn">To refund</span></span></span><span class="pli-c">Maria Santos</span></div><span class="pli-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+  <div class="pli"><div class="pli-main"><span class="pli-t"><span class="nl">Riverside Rockets 12U</span><span class="chipw"><span class="chip warn">To refund</span></span></span><span class="pli-c">Dev Patel</span></div><span class="pli-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+  <div class="pli"><div class="pli-main"><span class="pli-t"><span class="nl">Oakville Storm 12U</span></span><span class="pli-c">Jo Tran</span></div><span class="pli-go"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+</div></div></div></figure></div>
+</div>
+</section>
+<section class="pane" id="asks" role="tabpanel" aria-labelledby="t-asks" hidden>
+<h2>Asks</h2>
+<p class="lead">Six, each with my recommendation first. Nothing here changes the ruled points: a full refund only, the fee always goes back, no tick box.</p>
+<div class="ask"><h3><span class="an">1</span>Where does the unrecorded payment sit on the record?</h3><p class="aw">It is money in Stripe, not money received. Putting it under Received would make “Received” false for a count that excludes it.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Its own group, “Not in the record”, between Received and Still due. The group also shows for a team that is no longer accepted, which today has no Payment section at all.</span></li><li class=""><span class="ob">Instead</span><span>Inside Received, with its tag. One fewer heading, but the list then mixes counted and uncounted money.</span></li></ul></div>
+<div class="ask"><h3><span class="an">2</span>Does the team list show a flag for a team holding an unrecorded payment?</h3><p class="aw">Once the staff item is marked Done the only reminder is gone, and the money is still in Stripe.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Yes: a quiet “To refund” chip beside the team name, gone once refunded.</span></li><li class=""><span class="ob">Instead</span><span>No: the staff item and the record are the only places.</span></li></ul></div>
+<div class="ask"><h3><span class="an">3</span>What does the alert’s Open do?</h3><p class="aw">The shipped “paid twice” item already opens the team’s record with its refund window open. Owner ruling D5 says an alert opens the row it is about.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Open the team’s record at the row with the confirm window already open. Cancel leaves the coach on the record.</span></li><li class=""><span class="ob">Instead</span><span>Open the record at the row, outlined, with the window left to the ⋯ menu. One more press, a calmer arrival.</span></li></ul></div>
+<div class="ask"><h3><span class="an">4</span>A payment whose team was deleted has no record to hold a row. What is its door?</h3><p class="aw">A deleted team’s payment has no team on file (team_id is cleared), so there is no record to hold the row, and the refund email, which needs the team, cannot be sent. The notice’s own words say “from the team’s record or in Stripe”.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>The same confirm window, opened from the item over the Teams list (tab 4, bottom). The item’s last line then says “Refund it to the card from the tournament’s teams or in Stripe” for this case only, and the window says no email goes out.</span></li><li class=""><span class="ob">Instead</span><span>Leave it to Stripe, and make the item say so for this case.</span></li></ul></div>
+<div class="ask"><h3><span class="an">5</span>Does the confirm keep the optional “Note to the team”?</h3><p class="aw">The shipped All/Part window has a note that goes in the refund email. The house-league door has none.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>Leave it out. The email carries the amount, the card and the day; the team did nothing wrong, so there is nothing to explain.</span></li><li class=""><span class="ob">Instead</span><span>Keep it, as in the shipped window.</span></li></ul></div>
+<div class="ask"><h3><span class="an">6</span>What amount does the row show?</h3><p class="aw">A recorded row shows the entry part only. This payment never had its fee separated in the record.</p><ul class="opts"><li class="rec"><span class="ob">Recommended</span><span>What the card was charged, $463.35, so the row, the button and the toast say one number.</span></li><li class=""><span class="ob">Instead</span><span>The entry part, $450.00, with the fee in the sub-line. The button then shows a different number from the row.</span></li></ul></div>
+<h3 class="h3">Words drawn here that are drafts</h3>
+<div class="tbl"><table><thead><tr><th>Words</th><th>Owed to</th></tr></thead><tbody>
+<tr><td>The book line, “In the tournament’s book, the fee goes back as one “Processing fee refunded” line. Nothing else in the book changes.” (house league’s “nothing changes in the season’s book” is untrue here)</td><td>/marketing and /accounting</td></tr>
+<tr><td>The fee line with its amount, the email line, the “Not in record” chip, the two reason sentences, the row’s “Never in the team’s record…” line, the menu hint, the deleted-team sentence</td><td>/marketing</td></tr>
+<tr><td>Whether booking an expense for a fee that was never booked in is the right treatment</td><td>/accounting</td></tr>
+</tbody></table></div>
+<h3 class="h3">Formatting check against the portal’s written rules</h3>
+<ul class="check">
+<li>No new dotted cell. The line “Online, card · receipt 1042” is the shipped two-item quiet caption (TeamPayments.tsx), carried so the new row reads like its neighbours.</li>
+<li>One lime button in the window; Cancel is the white secondary. The row has no button in a cell, only the ⋯ in the last column as every payment row has.</li>
+<li>Drift seen and not copied elsewhere: the portal standard says no ⋯ on rows, and the shipped payment rows use one. It is the shipped idiom for a payment row, so it is kept here.</li>
+<li>Nothing is a figure strip, so no joined band is drawn. The phone block has no tiles to turn into rows.</li>
+<li>Controls were drawn from the shipped pieces: KitDialog question, CoachToolbarMenu glyph menu, RepChip, the payment row grid, the reader’s labelled facts.</li>
+<li>No year in the day column, as shipped; the year is in the confirm window.</li>
+</ul>
+</section>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden><div class="mbox"><h4 id="mtitle"></h4><p id="mbody"></p><button type="button" class="mclose" id="mclose">Close</button></div></div>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('section.pane'));
+  function show(id) {
+    if (!document.getElementById(id)) id = panes[0].id;
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-pane') === id ? 'true' : 'false'); });
+    panes.forEach(function (p) { p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-pane')); }); });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || panes[0].id);
+
+  var modal = document.getElementById('modal');
+  var mt = document.getElementById('mtitle');
+  var mb = document.getElementById('mbody');
+  var last = null;
+  function open(el) {
+    last = el;
+    mt.textContent = el.getAttribute('data-title') || '';
+    mb.textContent = el.getAttribute('data-note') || '';
+    modal.hidden = false;
+    document.getElementById('mclose').focus();
+  }
+  function close() { modal.hidden = true; if (last) last.focus(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-note]');
+    if (t && !modal.contains(t)) { e.preventDefault(); open(t); return; }
+    if (e.target === modal || e.target.id === 'mclose') close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+})();
+</script>
+</body>
+</html>

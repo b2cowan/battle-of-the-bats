@@ -27,7 +27,8 @@
  * when ticked or after a move; no keeps them on), each part refund is a line under Payment, and a person who came off reads
  * "Withdrawn" under their name. The search finds a withdrawn person and says Withdrawn.
  */
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { AlertTriangle, ChevronRight } from 'lucide-react';
 import ExportMenu from '@/components/admin/ExportMenu';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
@@ -128,6 +129,22 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   const [picked, setPicked] = useState<ListView | 'teams' | null>(null);
   const [query, setQuery] = useState('');
   const [exportError, setExportError] = useState<string | null>(null);
+  // Online payments Stage 1 (D5): a money notice opens the sign-up it is about (`?signup=`, lib/money-notice-people.ts
+  // `eventNoticeHref`). Its window opens once the list has it, and the address drops the key so a reload doesn't reopen it.
+  const search = useSearchParams();
+  const signupParam = search.get('signup');
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    // Once per link: a list that reloads while the key is still in the address doesn't reopen it, and a later notice for the
+    // same or another sign-up (the key gone in between) does. A sign-up not in the list is dropped quietly.
+    if (!signupParam) { handled.current = null; return; }
+    if (!data || handled.current === signupParam) return;
+    handled.current = signupParam;
+    const s = data.signups.find(x => x.id === signupParam);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the window a link names, once the list has it (an address is outside React)
+    if (s) setOpen(s);
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, [signupParam, data]);
   if (error && !data) return <ClubSection title={W.title}><p className={css.loadFailed} role="alert">{error}</p></ClubSection>;
   if (!data) return null;
 

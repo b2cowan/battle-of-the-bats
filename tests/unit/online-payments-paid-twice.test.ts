@@ -197,7 +197,8 @@ describe('house league unchanged (12b refuses a second payment at landing)', () 
 describe('the treasurer is never offered a refund door', () => {
   it('only whoever runs tournaments refunds; the item goes to them and the owner', () => {
     assert.equal(canRefundOnline({ role: 'treasurer', capabilities: {} } as never, {} as never), false);
-    assert.match(functionBody(LANDING, 'overPeople'), /canRefundOnline\(m, org\) \|\| canConnectPayouts\(m\)/);
+    // Online payments Stage 1 (C6): the one rule, whoever runs tournaments plus the owners (lib/money-notice-people.ts).
+    assert.match(LANDING, /const overPeople = \(org: Organization\): Promise<string\[\]> => moneyNoticePeople\(org, 'tournament_team'\);/);
   });
 
   it('the pill, the row tag, "Keep it" and the preset window all sit behind the refund right', () => {

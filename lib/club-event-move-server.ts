@@ -17,7 +17,8 @@ import { dayAndClockWords } from './calendar-recipe';
 import type { ClubEvent, EventFieldErrors } from './club-events';
 import { readClubEvent, readUpcomingEventsAtVenue } from './club-events-server';
 import { sendEventNotices } from './club-event-signup-server';
-import { contactOf, eventOwnerIds, type MailOrg } from './club-event-card-server';
+import { contactOf, type MailOrg } from './club-event-card-server';
+import { eventMoneyPeople, eventNoticeHref } from './money-notice-people';
 import { MOVE_WORDS as MV } from './club-event-move-words';
 import { checkMove, moveNotice, moveWhen, type MoveDraft, type MoveKind } from './club-event-move';
 
@@ -121,7 +122,8 @@ export async function pricedEventsAtVenue(orgId: string, venueId: string): Promi
 
 /**
  * /legal 4B S7 (owner call 2, 2026-12-03): an after-move request still unanswered 7 days after the later of its asking and the move
- * puts ONE reminder in the club's Needs attention (owners and those who open Events; the contact's name only; never a family email).
+ * puts ONE reminder in the club's Needs attention (owners and those who open Events — `eventMoneyPeople`, which until Stage 1 N1
+ * read owners only although this said both; the contact's name only; never a family email). It opens the sign-up (D5).
  * The database claims each once (`club_event_withdraw_reminders_due`). It rides the daily job. Counts only come back.
  */
 export async function remindMovedRequests(now = new Date()): Promise<{ reminded: number }> {
@@ -138,11 +140,11 @@ export async function remindMovedRequests(now = new Date()): Promise<{ reminded:
     const [{ data: org }, ev, { data: m }, { data: q }] = await Promise.all([
       supabaseAdmin.from('organizations').select('id, name, slug').eq('id', d.org_id).maybeSingle(),
       d.event_id ? readClubEvent(d.org_id, d.event_id) : Promise.resolve(null),
-      supabaseAdmin.from('club_event_payments').select('contact_name').eq('id', d.payment_id).maybeSingle(),
+      supabaseAdmin.from('club_event_payments').select('contact_name, signup_id').eq('id', d.payment_id).maybeSingle(),
       supabaseAdmin.from('club_event_withdraw_requests').select('asked_at').eq('id', d.request_id).maybeSingle(),
     ]);
     if (!org || !ev) { await giveBack(d.request_id); continue; }
-    const userIds = await eventOwnerIds(d.org_id);
+    const userIds = await eventMoneyPeople(d.org_id);
     if (!userIds.length) { await giveBack(d.request_id); continue; }
     const contact = ((m?.contact_name as string | null) ?? '').trim() || 'The contact';
     const asked = q?.asked_at ? formatShortWeekdayDate(orgDayKey(q.asked_at as string)) : '';
@@ -150,7 +152,7 @@ export async function remindMovedRequests(now = new Date()): Promise<{ reminded:
     await notify({
       orgId: d.org_id, userIds, eventType: 'event_withdraw_request',
       title: MV.notice.reminderTitle(ev.name), body: MV.notice.reminderBody(contact, asked),
-      link: `/${org.slug as string}/admin/events/${ev.id}`, metadata: { requestId: d.request_id, reminder: true },
+      link: eventNoticeHref(org.slug as string, ev.id, (m?.signup_id as string | null) ?? null), metadata: { requestId: d.request_id, reminder: true },
     }).then(() => { reminded += 1; })
       .catch(async e => {
         console.error('[club-event-move] a reminder did not go:', e instanceof Error ? e.message : String(e));

@@ -109,6 +109,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // refund we make. PROVISIONAL date: the switch's promote day; renamed (same text, same sha256) if the promote moves, until
       // production serves it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email (owner 2026-12-04).
       { version: '2026-12-10', sha256: 'ee7fef25737dec8c4e24401a0340c33b73885166e7b40f4a181c1ef824c8bef0' },
+      // UPCOMING — the carrier of the 2026-12-11 Data Terms (text unchanged, the 2026-12-10 text word for word). Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; draft docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md): who is told about event money. PROVISIONAL date, never ahead of a promote day: the release renames it (same text, same sha256) to its promote day until production serves it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
+      { version: '2026-12-11', sha256: 'ee7fef25737dec8c4e24401a0340c33b73885166e7b40f4a181c1ef824c8bef0' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -130,6 +132,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // UPCOMING — the paid club events version (the switch; addendum docs/agents/legal/drafts/PRIVACY_POLICY_PAID_EVENTS_ADDENDUM.md
       // 0.5 on this 2026-12-09 text). PROVISIONAL date, as the Terms'. MINOR: oldestAccepted stays; no notice email (owner 2026-12-04).
       { version: '2026-12-10', sha256: '67d1ec5a6503d15ad633ecd6194faa348e75113b5bd6d7a96b9d5555a20cdf36' },
+      // UPCOMING — a request to withdraw tells the staff who open Events and the owners. Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; draft docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md): who is told about event money. PROVISIONAL date, never ahead of a promote day: the release renames it (same text, same sha256) to its promote day until production serves it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
+      { version: '2026-12-11', sha256: '0cb678ce9adf1939ad07bfa7956204f9457b3d2743214bc6b68172604533610a' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -171,7 +175,8 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-12-02', sha256: '41076288a313b92ff7708c77f9c405cc500a256aff443fd698575413561772b9' }, // the club's own words + event take-offs
   { version: '2026-12-06', sha256: '8adaf2077d362971b8f7507264bac6013faac31b12008576a25d24683f351844' }, // the Instagram post in place version, the Terms' date; on production 2026-12-06 (job 300): frozen
   { version: '2026-12-09', sha256: 'e4a004d816dd42ab1f24e925e366aadacdb960fc415d220573bc3bbbd6a38b53' }, // the trophy case answer's 12 months, a sealed record, and championships in what you may publish; the Terms' date
-  { version: '2026-12-10', sha256: '9815c3614402f1df148da6d65fa6bb04ba90a58c82e3966adab1f1bb5d476b06' }, // UPCOMING: paid club events (a payer's record, the emails, notices, books); the Terms' date, provisional
+  { version: '2026-12-10', sha256: '9815c3614402f1df148da6d65fa6bb04ba90a58c82e3966adab1f1bb5d476b06' }, // paid club events (a payer's record, the emails, notices, books); the Terms' date; on production 2026-12-10 (job 304): frozen
+  { version: '2026-12-11', sha256: '18d6342f0bd557548198e4a269de576fd1671ba1ebe1d3f280be19091d6e61df' }, // UPCOMING: §12's notices go to the people who open Events and the owners, a dispute's answerer is emailed and reminded (Online payments Stage 1, L1); the Terms' date, provisional
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },
@@ -179,7 +184,15 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   // Event tickets (the paid-events switch; addendum PAYMENTS_TERMS_EVENTS_ADDENDUM.md 0.5). In force once registered (the
   // Payments Terms carry no upcoming date); `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` name it. Every
   // connected club is asked to agree again; production had 0 agreements on 2026-12-09 (count again on the promote day).
-  { version: '2026-12-10', sha256: '5e885507af9ee9a2dd60a0df527dfb63e4f2f7c1a757ff2d1da27cd8de2f7c09' },
+  // On production since 2026-12-10 (master job 304): SERVED, so frozen: never rename or re-hash it. Stage 0 of online payments
+  // (039ee4f5a) edited it in place on dev; Stage 1 restored production's text (/legal finding F1, owner ruling L1 2026-12-11).
+  { version: '2026-12-10', sha256: '802dc4f1835cba303de341d53b2c621914a621d533fb946747d03342b26fc3fc' },
+  // Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; ONLINE_PAYMENTS_STAGE1_ADDENDUM.md): Stage 0's fee correction
+  // (our fee is kept on the late event refund, S0-6), who is told about event money (A1), and a refund we make waits while online
+  // payments are switched off (S2). In force once registered, so ⚠ Stage 0's code (039ee4f5a) and this version reach production
+  // TOGETHER, never the code first. S0-6 increases what a club pays: on the promote day count connected clubs on production —
+  // 0 means no notice; more than 0 means Payments Terms §13's 30-day email first (stop and ask the owner).
+  { version: '2026-12-11', sha256: '4f14c813bec009d314a5d276afb92cec3e1323b07a6a315a4cefb8e0a68b377f' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

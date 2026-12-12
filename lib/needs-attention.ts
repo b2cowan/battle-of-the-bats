@@ -421,6 +421,28 @@ const eventWithdrawRequest: Resolver = async rows => {
   return out;
 };
 
+/** A club event refund didn't reach the family (Online payments Stage 1, D3; the shared `card_refund_failed` kind, read by
+ *  `cardRefundFailed` for a copy carrying `clubEventRefundId`): the club's own refund now on its
+ *  Refund by hand list, or FieldLogicHQ's refund of a late payment that Stripe refused. Waits while it stays there (`by_hand`,
+ *  `failed`); settles once it is marked refunded or Stripe sent it after all (`succeeded`), or it was voided or is gone. A late
+ *  refund that failed has no Mark refunded (there is no sign-up), so its copy waits for Done. */
+const eventRefundFailed: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'clubEventRefundId')));
+  if (!ids.length) return out;
+  const refunds = new Map((await rowsIn<{ id: string; status: string; marked_at: string | null; succeeded_at: string | null }>(
+    'club_event_refunds', 'id, status, marked_at, succeeded_at', 'id', ids)).map(f => [f.id, f]));
+  for (const r of rows) {
+    const id = meta(r, 'clubEventRefundId');
+    if (!id) continue;
+    const f = refunds.get(id);
+    if (!f || f.status === 'void') out.set(r.id, said(W.eventRefundGone));
+    else if (f.status === 'succeeded') out.set(r.id, said(W.eventRefundSettled, { at: f.marked_at ?? f.succeeded_at }));
+    else out.set(r.id, 'waiting');
+  }
+  return out;
+};
+
 /** A family asked to withdraw a house-league child (Club Tier 9b-2) — waits until the registration ends (declined or
  *  withdrawn); a registration no longer there is settled too. Keeping the child is a decision the notice can't see: Done. */
 const withdrawRequest: Resolver = async rows => {
@@ -623,8 +645,15 @@ const onlinePaymentNotRecorded: Resolver = async rows => {
 };
 
 /** A refund that could not reach the card (Stage 12a) — waits until the payment is refunded (again, or another way).
- *  A house-league one (12b, `refundId`) waits on ITS refund: booked when Stripe accepted it, done once sent another way. */
+ *  A house-league one (12b, `refundId`) waits on ITS refund: booked when Stripe accepted it, done once sent another way.
+ *  A club event's (Online payments Stage 1, D3, `clubEventRefundId`) waits on its refund too (`eventRefundFailed`). */
 const cardRefundFailed: Resolver = async rows => {
+  const events = rows.filter(r => meta(r, 'clubEventRefundId'));
+  if (events.length) {
+    const rest = rows.filter(r => !meta(r, 'clubEventRefundId'));
+    const [a, b] = await Promise.all([eventRefundFailed(events), rest.length ? cardRefundFailed(rest) : Promise.resolve(new Map<string, Verdict>())]);
+    return new Map([...a, ...b]);
+  }
   const out = new Map<string, Verdict>();
   const refundIds = uniq(rows.map(r => meta(r, 'refundId')));
   const refundDone = new Set(refundIds.length
@@ -665,6 +694,8 @@ const cardRefundFailed: Resolver = async rows => {
  * A bank debit returned while clearing, or reversed after it cleared (12c Part 6, `registrationIds` or `teamId`): the
  * family or team owes again — waits until it is paid in full, or the registration (team) ends.
  */
+// A club event's returned debit (Online payments Stage 1, B13/D2) carries neither `teamId` nor `registrationIds`: its spots
+// were already released and nothing is owed, so it gets no verdict here and waits for a person's Done.
 const debitOwedAgain: Resolver = async rows => {
   const out = new Map<string, Verdict>();
   const regIds = uniq(rows.flatMap(r => (meta(r, 'registrationIds') ?? '').split(',').filter(Boolean)));

@@ -165,7 +165,9 @@ describe('who hears (ask 3, words §1.4) and no family email (ask 2)', () => {
   it('the answerer’s copy is raised only while unanswered and carries `answerer: yes`; the desk’s copy leaves the answerer out', () => {
     const fn = body(LANDING, 'raiseDisputed');
     assert.match(fn, /if \(!d\.answered\) \{[\s\S]*?userIds: answerer\.ids, eventType: 'card_disputed'[\s\S]*?answerer: 'yes'/);
-    assert.match(fn, /!answerer\.ids\.includes\(m\.user_id\)/);
+    // Online payments Stage 1 (C6): the desk is the one rule's people for the path, less the answerer.
+    assert.match(fn, /moneyNoticePeople\(org, op\.flow === 'tournament_team' \? 'tournament_team' : 'league_signup'\)/);
+    assert.match(fn, /told\.filter\(id => !answerer\.ids\.includes\(id\)\)/);
     assert.match(fn, /subjectKey: 'onlineDisputeId'/);
   });
 

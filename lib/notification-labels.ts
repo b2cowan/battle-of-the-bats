@@ -185,7 +185,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_guardians_asked:              'Your club asked you to add guardian emails for some of your players, on your Roster.',
   payouts_need_attention:            'Stripe needs something more from the club, or the club needs a refund policy, to keep online payments on. The owner fixes it in the club’s settings.',
   online_payment_not_recorded:       'A team paid by card, but the payment couldn’t be added to the team’s record. Refund it to the card.',
-  card_refund_failed:                'A refund to a card was returned. Send the money another way, then record the refund.',
+  card_refund_failed:                'A refund didn’t reach the family: the card or bank sent it back, or Stripe refused it. Send the money another way, then record it.',
   // 12c words §5 `kind.*.desc`.
   card_refund_whose:                 'A part refund was made in Stripe on a payment for more than one child. Choose whose fee it was.',
   card_refund_still_enrolled:        'A child’s fee was refunded in Stripe, but the registration is still active. Withdraw them, email the pay link or keep them enrolled.',
@@ -193,11 +193,11 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   sponsor_refund_to_finish:          'A sponsor’s refund made in your Stripe dashboard is in the books. Finish it on the deal.',
   sponsor_refund_twice:              'A refund made in Stripe went to a sponsor whose bank had already taken the payment back. Ask them to send it back.',
   event_late_refund:                 'A card or bank payment for a club event arrived after its spots were released, so FieldLogicHQ refunded it in full. No sign-up was made.',
-  event_refund:                      'Money going back on a club event: a refund that didn’t reach the family, one Stripe hasn’t finished, one made in Stripe, or a payment the bank took back.',
+  event_refund:                      'Money going back on a club event: a refund Stripe hasn’t finished, one made in Stripe, or a payment the bank took back.',
   event_withdraw_request:            'A family that paid for a club event asks to withdraw one person or everyone.',
   payments_terms_changed:            'FieldLogicHQ’s payments terms changed. The owner reads and agrees on the Payouts card; online payments stay on.',
   payments_ending:                   'Online payments stop through an ending the owner didn’t choose: a comp running out, or a subscription payment that failed.',
-  debit_returned:                    'A bank debit was returned while it was clearing. Nothing was taken. The family was emailed a way to pay.',
+  debit_returned:                    'A bank debit was returned while it was clearing. Nothing was taken. The family was emailed.',
   debit_reversed:                    'The bank reversed a payment that had cleared. It’s out of the book and the amount is owing again.',
   online_payment_over:               'A team’s online payment landed after it had paid, or for more than it owed. Refund the extra to the card.',
   card_disputed:                     'A cardholder’s bank is disputing a card payment, or asking about one. Only the person who set up payouts can answer it in Stripe.',
@@ -525,7 +525,8 @@ export const NOTIFICATION_CATEGORY = {
   sponsor_refund_to_finish:           'act',
   sponsor_refund_twice:               'act',
   event_late_refund:                  'know',
-  // The event's Refund by hand list is where the club acts; the notice says what happened.
+  // The event's Refund by hand list is where the club acts; the notice says what happened. A refund that didn't reach the family
+  // is the shared `card_refund_failed` since Online payments Stage 1 (D3: pinned on every path).
   event_refund:                       'know',
   event_withdraw_request:             'act',
   // 12d-2: the owner agrees (clears itself), or the ending passes or stops coming (clears itself).

@@ -207,6 +207,70 @@ Words through `/marketing`, emails through `/legal`. No drawing.
       the payer's "still being recorded" line for a team payment that will never be recorded (S0-3); a staff way to clear a
       contact on a team that can no longer be deleted.
 
+**Prepared 2026-12-11 (part 1, nothing built).** Research, `/legal`'s draft and the O0-4 drawing; the build is
+[ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md)
+(Sessions A, B, C).
+
+- **Finding F1 (`/legal`):** production has served Payments Terms 2026-12-10 since 2026-12-10 (master job 304). Stage 0's
+  O0-2 "corrected in place" rested on the belief that it had not; its own review allowed the edit only on that
+  condition. Draft and fix: `docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md`. Consequence: Stage 0's code
+  must not reach production before a new Payments Terms version.
+- **The O0-4 drawing:** https://claude.ai/artifact/31Lv6xpHh4978bXTd2v5Yn, saved copy
+  [ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html](ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html).
+- **RULED 2026-12-11 (owner: "I agree to the drawings as recommended"):** R1 the payment sits in its own group, "Not in
+  the record", shown for a team no longer accepted too; R2 a quiet "To refund" chip on the team list until refunded;
+  R3 the alert opens the record at the row with the confirm window open; R4 a deleted team's payment gets the same confirm
+  from the item over the Teams list; R5 no "Note to the team" box; R6 the row, button and toast show what the card was
+  charged, fee included. The refunded row stays as history, struck through (the shipped rule, not an ask).
+- **RULED 2026-12-11 (owner, each "As recommended", at the start of part 2 Session A): L1, N1, H1, P1** as written
+  below. **P2 is still open** (Session C asks it).
+- **Brought with a recommendation (L1, N1, H1, P1 now ruled as written; P2 open):**
+  - **L1:** restore the 2026-12-10 Payments Terms to production's text, and carry Stage 0's fee correction with A1's
+    sentences and Stage 0's S2 in one new version of Privacy, Data Terms, Terms (carrier) and Payments Terms. On release
+    day, count connected clubs: 0 means no notice; more than 0 means §13's 30-day email first.
+  - **N1:** who is told = the people who can refund that path's money, plus owners. Tournaments and house league keep who
+    they tell today. Events widen to the Events group (owner, admin, league admin, registrar, anyone given Events), not the
+    treasurer. Payment received: a quiet notice. Refund made in Stripe: a quiet notice. Refund that did not reach the card
+    and a bounced debit: pinned. Dispute: the answerer's item, an email and the 3-day reminder to the lead answerer, and a
+    desk copy to the Events group. Withdraw request and its reminder: pinned. Each alert opens its sign-up. B16 skips the
+    address that already got the receipt.
+  - **H1:** the held refund's pill "Refund waits for the dispute", with "The payer's bank is disputing this payment. If you
+    win, the refund goes out by itself. If you lose, the bank has already paid them back and no refund goes."
+  - **P1:** the payer reads "Your payment of $X couldn't be added to {team}'s record. {Organizer} will refund it.
+    Questions go to {organizer}."
+  - **P2:** owners and admins get "Clear contact details" on a team that can no longer be deleted, also after the
+    tournament is finished, drawn first; or we clear it on request.
+- **Session A built on dev 2026-12-11** (its commit names "Stage 1 Session A"). C6: one helper,
+  `lib/money-notice-people.ts` (the people who can refund the path, plus owners); tournaments and house league tell exactly
+  who they told; events widen to whoever opens Events. Event alerts: Payment received (quiet); a refund that didn't reach the
+  family is the shared pinned `card_refund_failed` item on every path (no new kind, so no migration); a bounced debit pins
+  `debit_returned` (waits for Done: the spots are already released); disputes get the desk copy, the email and the 3-day
+  reminder in event words; withdraw requests and their reminder go to the group. D5: event items open the sign-up
+  (`?signup=`, read by Who's coming), tournament items open the team (`team=`). B16: the landing calls `announceTeamPaid`
+  when the payment completes the fee, skipping the receipt's address and the second host bell. L1: the served 2026-12-10
+  Payments Terms restored; Privacy, Data Terms, Terms (carrier) and Payments Terms frozen as `2026-12-11` (provisional).
+  **Release order:** Stage 0's code (`039ee4f5a`), Stage 1's wider recipients and the `2026-12-11` versions reach production
+  in ONE promote, renamed to its day, after the connected-club count (addendum, Before item 4).
+  - **L4 checked: TRUE.** `sendOnlineReceiptOnce` (`lib/online-payment-receipt.ts:65-78`) claims `receipt_emailed_at`
+    before it reads `payer_email`, and returns without releasing the claim when there is none, so the payment reads
+    "receipt sent" and is never retried. The same claim also stamps a sponsorship payment it never sends (its receipt is the
+    deal's). Not built (report only); a fix is a small reorder, for Stage 2 or the owner.
+  - Stage 0 `/legal` S1 (the late-payment notice's "FieldLogicHQ's fee isn't returned either.") was already in.
+  - **Reviews:** `/marketing` (three words changed) and `/legal`
+    (`docs/agents/legal/ONLINE_PAYMENTS_STAGE1_SESSION_A_REVIEW.md`: no MUST; frozen texts match the code). Its SHOULDs
+    applied: the event dispute email names no one (Data Terms: no email names anyone coming); the bounced-debit notice says
+    "emailed" only when the send went, with a third line when it failed; the summary says "Sections 4 and 6"; the release-day
+    count checks live accounts only, and a count above 0 also switches off card-priced event sign-ups for those clubs until
+    they agree again (stop and ask).
+  - **Owner question (open):** `/legal` recommends folding the pending §10 sentence into the `2026-12-11` Payments Terms
+    ("We will not delete an organization while money is still in motion: an open dispute (including a bank's question about
+    a payment), or a bank debit still clearing."). It is already true in the code and costs no second agreement, since the
+    version isn't served yet. Not folded: the owner decides.
+- **Found on the way:** a refund made while a dispute is open already waits and goes out once the dispute closes, so the
+  flexible Cancel needs only the lost-dispute database fix and a removed refusal. The team's record hides its Payment
+  section for a team no longer accepted, the very case that makes an unrecorded payment. A deleted team's refund sends no
+  email. A lead: a won event dispute may set the payment's status from the wrong table.
+
 ### Stage 2 — One vocabulary and format
 
 `/marketing` first, then the mechanical changes, then `/docs`.

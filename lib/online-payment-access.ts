@@ -16,6 +16,7 @@ import { hasCapability } from './roles';
 import { canOpenModule, type MemberAccessInput } from './member-access';
 import type { EntitlementOrg } from './module-entitlements';
 import { canHouseLeague } from './house-league-access';
+import { opensEvents } from './club-events-place';
 
 export function canConnectPayouts(member: Pick<MemberAccessInput, 'role'>): boolean {
   return member.role === 'owner';
@@ -39,4 +40,10 @@ export function canRefundOnline(member: MemberAccessInput, org: EntitlementOrg):
  *  does not refund (owner 2026-10-26). */
 export function canRefundLeagueOnline(member: MemberAccessInput, org: EntitlementOrg): boolean {
   return canHouseLeague(member, org, 'takeFees');
+}
+
+/** Club events: whoever opens Events (every event refund route is gated by `requireEvents`, the same answer). The treasurer
+ *  refunds here only when the club gave them Events. Who is told about event money follows this (N1, 2026-12-11). */
+export function canRefundEventOnline(member: MemberAccessInput, org: EntitlementOrg): boolean {
+  return opensEvents(member, org);
 }

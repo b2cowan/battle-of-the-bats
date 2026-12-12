@@ -70,18 +70,20 @@ export function cardLabel(brand: string | null, last4: string | null): string {
 
 /** The version of the Payments Terms an owner agrees to, recorded with the agreement: the newest date in
  *  `PAYMENTS_TERMS_VERSIONS` (`lib/legal-documents.ts`; a test holds the two equal). 2026-11-28 added a sponsor's card
- *  payment; 2026-12-10 added event tickets (the paid-events switch; `EVENT_TICKETS_TERMS_VERSION` names the same date). The
+ *  payment; 2026-12-10 added event tickets (the paid-events switch); 2026-12-11 (Online payments Stage 1, ruling L1) keeps our fee on
+ *  the late event refund and names who is told about event money (`EVENT_TICKETS_TERMS_VERSION` names the same date). The
  *  first published version, 2026-11-24, replaced the
  *  placeholder `'placeholder-counsel-pending'`; an owner who agreed to the placeholder is asked again (the daily job's notice).
  *  ⚠ Moving it asks EVERY connected club to agree again and emails its owners — minor change or not. */
-export const PAYMENTS_TERMS_VERSION = '2026-12-10';
+export const PAYMENTS_TERMS_VERSION = '2026-12-11';
 
 /** `/legal`'s short "What changed" for the current version (words §5.3 `{counselSummary}`). Empty: the window leaves the
  *  section out. Empty for 2026-11-24, the first published version (no production club had agreed before), and for 2026-11-28
  *  (to be published before any production club agrees; counted on release day). 2026-12-10: `/legal`'s line from the event
  *  tickets addendum (`docs/agents/legal/drafts/PAYMENTS_TERMS_EVENTS_ADDENDUM.md`, Before item 2). `/legal`'s text; the
  *  product never writes it. */
-export const PAYMENTS_TERMS_SUMMARY = 'Event tickets can now be paid online. Section 6 explains event refunds, including the refund we make when a payment arrives too late.';
+// 2026-12-11: `/legal`'s line from ONLINE_PAYMENTS_STAGE1_ADDENDUM.md (Online payments, one standard, Stage 1).
+export const PAYMENTS_TERMS_SUMMARY = 'Sections 4 and 6 now say who at your organization is told about event money, that a refund we make waits while online payments are switched off, and that neither part of the processing fee comes back on the refund we make for a late event payment.';
 
 /**
  * 12d-2 Part 4 (words §5; ask 6): a published version IS its date (`YYYY-MM-DD`), so changing the one constant above is
@@ -1444,6 +1446,19 @@ export const DISPUTE_EMAIL_WORDS = {
     subjectInquiry: (due: string, club: string) => `Answer by ${due}: a bank is asking about a card payment to ${club}`,
     leadInquiry: (receiptNo: string, forWhom: string, dueFull: string) => `The bank’s question about receipt ${receiptNo} for ${forWhom} is due to be answered in Stripe on ${endSentence(dueFull)}`,
     afterInquiry: 'Nothing has been taken. Answering can stop it becoming a dispute.',
+  },
+  /** A club event's payment (Online payments, one standard, Stage 1, B14/D4; read by /marketing and /legal 2026-12-11): the same emails in
+   *  the ticket rules' words. A staff email, so it may name Stripe, but never anyone coming (Data Terms §12: /legal SHOULD 1, the contact may be one of
+   *  them; the in-app notice may name the contact) and never "receipt" (an event has a reference). The button opens the sign-up. */
+  event: {
+    lead: (payer: string, event: string, ref: string, day: string, whyFullSentence: string) =>
+      `${payer} bank is disputing a card payment for ${event} (sign-up reference ${ref}, ${day}).${whyFullSentence}`,
+    leadInquiry: (payer: string, event: string, ref: string, day: string, whyFullSentence: string) =>
+      `${payer} bank is asking about a card payment for ${event} (sign-up reference ${ref}, ${day}).${whyFullSentence} Nothing has been taken.`,
+    act: 'Answer it in Stripe with your evidence. The sign-up has the facts to copy.',
+    button: 'Open the sign-up',
+    reminderLead: (ref: string, event: string, dueFull: string) => `The dispute on the payment for ${event} (reference ${ref}) is due to be answered in Stripe on ${endSentence(dueFull)}`,
+    reminderLeadInquiry: (ref: string, event: string, dueFull: string) => `The bank’s question about the payment for ${event} (reference ${ref}) is due to be answered in Stripe on ${endSentence(dueFull)}`,
   },
 } as const;
 

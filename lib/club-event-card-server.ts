@@ -2,7 +2,7 @@ import 'server-only';
 /**
  * A PAID CLUB EVENT PAID AT THE PRESS — the server's door (Board Ready Stage 5 Part 4 Session 3; Session 1 rulings 1, 3, 7, 11
  * and 13; owner rulings 2026-12-01; mig 581). It decides whether a club takes cards for its events, opens the one Stripe page a
- * sign-up pays on, and sends what the family and the owners are told once Stripe has answered. The landing itself lives in
+ * sign-up pays on, and sends what the family and the events group (owners included, Stage 1 N1) are told once Stripe has answered. The landing itself lives in
  * lib/online-payment-landing.ts (`landEvent`), which calls the email and refund steps here; nothing here imports it.
  *
  *   · ruling 3 — a club whose payouts are connected offers ONLY paying at sign-up; one that isn't offers only Hold my spots.
@@ -12,7 +12,7 @@ import 'server-only';
  *   · /legal must-have 5 — Stripe gets the event and the counts, ids in the metadata, the contact's email for its own page
  *     (/legal item 6: the shipped flows' rule), never an attendee's name, a meal or an allergy.
  *   · ruling 7 / 13 — a payment that arrives after its spots are gone is refunded in full by FieldLogicHQ, our application fee
- *     returned, the payer and the owners told only once Stripe has accepted the refund (/legal MUST 5).
+ *     returned, the payer and the events group told only once Stripe has accepted the refund (/legal MUST 5).
  */
 import { randomUUID } from 'crypto';
 import { cache } from 'react';
@@ -45,6 +45,7 @@ import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
 import { endSentence } from './utils';
 import { moveWhen } from './club-event-move';
 import { notify } from './notify';
+import { eventMoneyPeople, eventNoticeHref } from './money-notice-people';
 import { cardLabel } from './online-payment-words';
 import { getClubSiteContent } from './club-page-meta';
 
@@ -206,13 +207,6 @@ export async function orgOf(orgId: string): Promise<MailOrg | null> {
 
 /** The club's contact email for "Questions?" lines, or null (never throws). */
 export const contactOf = async (orgId: string): Promise<string | null> => (await getClubSiteContent(orgId).catch(() => null))?.contactEmail ?? null;
-
-/** The people a club event's money notices go to: the active owners ("event money follows Events", ruling 2). */
-export async function eventOwnerIds(orgId: string): Promise<string[]> {
-  const { data: owners } = await supabaseAdmin.from('organization_members').select('user_id')
-    .eq('organization_id', orgId).eq('status', 'active').eq('role', 'owner'); // ⚠ organization_id: this table predates org_id
-  return [...new Set(((owners ?? []) as { user_id: string | null }[]).map(o => o.user_id).filter((u): u is string => !!u))];
-}
 
 /** The lines as counts (never names), the held email's own words. */
 function countLines(m: OnlineRecord): string[] {
@@ -411,29 +405,33 @@ export async function retryEventCopies(now = new Date()): Promise<{ looked: numb
 }
 
 /** A bank debit that didn't go through (/legal 3, MUST 1): exactly one email, never "Pay now", "receipt" or "owes again". The
- *  database stamped the record's release email as sent (its own goes instead), so this is the one. */
-export async function sendEventDebitFailed(onlinePaymentId: string): Promise<void> {
+ *  database stamped the record's release email as sent (its own goes instead), so this is the one. Answers whether it went, for
+ *  the events group's notice (Stage 1 /legal SHOULD 2: "The family was emailed" only when it was). */
+export async function sendEventDebitFailed(onlinePaymentId: string): Promise<'sent' | 'failed' | 'no-address'> {
   try {
     const { data: op } = await supabaseAdmin.from('online_payments').select('club_event_payment_id, returned_at, return_reason, total_amount')
       .eq('id', onlinePaymentId).maybeSingle();
     const m = op?.club_event_payment_id ? await readRecord(op.club_event_payment_id as string) : null;
-    if (!m?.contact_email) return;
+    if (!m) return 'failed';
+    if (!m.contact_email) return 'no-address';
     const org = await orgOf(m.org_id);
-    if (!org) return;
+    if (!org) return 'failed';
     const contact = await contactOf(org.id);
     const reason = (op?.return_reason as string | null) ?? null;
     const F = OW.failedEmail;
-    await sendEventMail('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
+    return (await sendEventMail('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
       warmEmailParagraph(escapeHtml(F.body(Math.round(Number(op?.total_amount ?? 0) * 100), m.event_name,
-        formatShortWeekdayDate(orgDayKey((op?.returned_at as string | null) ?? new Date().toISOString())), reasonWords(reason), org.name))),
+        formatShortWeekdayDate(orgDayKey((op?.returned_at as string | null) ?? new Date().toISOString())), debitReasonWords(reason), org.name))),
       warmEmailParagraph(escapeHtml(F.questions(contact))),
-    ], F.because, m.event_name);
+    ], F.because, m.event_name)) ? 'sent' : 'failed';
   } catch (e) {
     console.error('[club-event-card] the debit-failed email did not send:', e instanceof Error ? e.message : String(e));
+    return 'failed';
   }
 }
 
-const reasonWords = (r: string | null): string | null =>
+/** The bank's reason as the family's email and the club's notice say it (null: no reason, no clause). */
+export const debitReasonWords = (r: string | null): string | null =>
   (r === 'insufficient_funds' ? 'there wasn’t enough money in the account'
     : r === 'account_closed' ? 'the account is closed'
     : r === 'invalid_account' ? 'the bank couldn’t find the account'
@@ -453,7 +451,7 @@ export const stripeRefused = (e: unknown): boolean =>
 /**
  * Make the late payment's refund (idempotent on its row: Stripe's idempotency key is the row's id). Throws on a passing
  * failure so Stripe's event is redelivered and this runs again (/legal MUST 5: "retry"); a refusal Stripe gave is recorded
- * failed and the owners told to refund it by hand. `payerEmail` is Stripe's page's address (the record forgot its contact).
+ * failed and the events group told to refund it by hand (pinned, Stage 1 D3). `payerEmail` is Stripe's page's address (the record forgot its contact).
  *
  * Online payments, one standard, Stage 0: while the switch is off (S0-4) or a dispute is open on the payment (B7) it waits,
  * still pending and unasked, and the daily sweep asks once both clear. Our application fee is no longer returned (S0-6, owner
@@ -566,8 +564,8 @@ async function settleFromStripe(refundId: string, refund: Stripe.Refund,
 
 /**
  * A late refund Stripe refused, or one that failed after it was accepted (/legal after-build MUST 4): its OWN claim, so an
- * earlier "refunded" notice never silences it. The owners are asked to refund it by hand; the payer is told to expect it from
- * the club, never that it was refunded. Once.
+ * earlier "refunded" notice never silences it. The events group is asked to refund it by hand (pinned, Stage 1 D3); the payer is
+ * told to expect it from the club, never that it was refunded. Once.
  */
 async function tellRefundFailedOnce(refundId: string, to: string | null): Promise<void> {
   const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ failure_told_at: new Date().toISOString() })
@@ -575,7 +573,7 @@ async function tellRefundFailedOnce(refundId: string, to: string | null): Promis
   if (!claimed?.length) return;
   const f = await refundFacts(refundId);
   if (!f) return;
-  await notifyOwners(f, false, false);
+  await notifyEventGroup(f, false, false);
   if (to) {
     const contact = await contactOf(f.org.id);
     const L = OW.lateEmail;
@@ -647,30 +645,33 @@ async function tellPayerOnce(refundId: string, to: string | null): Promise<void>
   if (!sent) await supabaseAdmin.from('club_event_refunds').update({ payer_emailed_at: null }).eq('id', refundId);
 }
 
-/** The owners' notice (/legal 4), once per refund Stripe accepted: no payer's name or email. */
+/** The events group's notice (/legal 4; N1), once per refund Stripe accepted: no payer's name or email. */
 async function tellOwnersOnce(refundId: string, feeBack: boolean): Promise<void> {
   const f = await refundFacts(refundId);
   if (!f || f.r.owners_told_at || f.r.status === 'failed') return;
   const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ owners_told_at: new Date().toISOString() })
     .eq('id', refundId).is('owners_told_at', null).select('id');
   if (!claimed?.length) return;
-  await notifyOwners(f, true, feeBack);
+  await notifyEventGroup(f, true, feeBack);
 }
 
-async function notifyOwners(f: NonNullable<Awaited<ReturnType<typeof refundFacts>>>, accepted: boolean, feeBack: boolean): Promise<void> {
+async function notifyEventGroup(f: NonNullable<Awaited<ReturnType<typeof refundFacts>>>, accepted: boolean, feeBack: boolean): Promise<void> {
   const refundId = f.r.id;
-  const userIds = await eventOwnerIds(f.org.id);
+  const userIds = await eventMoneyPeople(f.org.id);
   if (!userIds.length) return;
   const n = f.m.adult_count + f.m.child_count;
   const N = OW.lateNotice;
   await notify({
-    orgId: f.org.id, userIds, eventType: 'event_late_refund',
+    // Stage 1 (D3, N1): a refund that didn't go is pinned until it is settled (the shared `card_refund_failed`, its resolver reading `clubEventRefundId`); a refund Stripe accepted
+    // is the quiet notice it always was.
+    orgId: f.org.id, userIds, eventType: accepted ? 'event_late_refund' : 'card_refund_failed',
     title: accepted ? (f.cancelled ? N.cancelledTitle(f.m.event_name) : N.title(f.m.event_name)) : N.failedTitle(f.m.event_name),
     body: accepted
       ? (f.cancelled ? N.cancelledBody(f.r.amount_cents, n, f.org.name, f.m.event_name, f.rail, feeBack && (f.r.fee_returned_cents ?? 0) > 0)
         : N.body(f.r.amount_cents, n, f.org.name, f.rail, feeBack && (f.r.fee_returned_cents ?? 0) > 0))
       : N.failedBody(f.r.amount_cents, n, 'Stripe refused it'),
-    link: `/${f.org.slug}/admin/events`,
+    // The payment arrived after its spots were gone, so there is no sign-up to open: the event (D5).
+    link: eventNoticeHref(f.org.slug, f.m.event_id),
     metadata: { clubEventRefundId: refundId },
   });
 }

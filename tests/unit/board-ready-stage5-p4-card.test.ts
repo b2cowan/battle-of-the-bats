@@ -84,7 +84,8 @@ describe('the shared payment code never takes an event payment for a team or a c
     // Session 4A: the late-payment door still answers first; what it declines goes to the club's own refund door (never a team's).
     assert.match(landing, /if \(op\.flow === 'event'\) \{\s+if \(await settleEventRefundEvent\(refund\)\) return;/);
     assert.match(landing, /if \(op\.flow === 'event'\) \{ await afterEventDispute\(org, op, d\); return; \}/);
-    assert.match(landing, /if \(op\.flow === 'sponsorship' \|\| op\.flow === 'event'\) continue;/);
+    // Online payments Stage 1 (B14/D4): a club event's dispute is reminded in its own words; only a sponsor's is skipped.
+    assert.match(landing, /if \(op\.flow === 'sponsorship'\) continue;\s+const ev = op\.flow === 'event' \? await eventDisputeFacts\(org, op\) : null;/);
     assert.match(landing, /if \(row\.flow === 'event'\) await eventPageExpired\(row\.id\);/);
   });
   it('the books: the cost line, its lock and the reversal each have an event arm (an unknown flow wrote nothing)', () => {

@@ -568,7 +568,8 @@ describe('Part 3b after the walk — migration 533, a payment that holds no mone
     const na = readCode('lib/needs-attention.ts');
     assert.match(na, /byId\.get\(meta\(r, 'onlineDisputeId'\) \?\? ''\)\?\.lost_booked_at && !out\.has\(r\.id\)/);
     // Board Ready Part 4 Session 3 added a club event's payment to the same skip (its reminder words are a team's or a child's).
-    assert.match(readCode(LANDING), /if \(op\.flow === 'sponsorship' \|\| op\.flow === 'event'\) continue;\s+const who = await disputeWho\(op\);/);
+    // Online payments Stage 1 (B14/D4): a club event's dispute is now reminded in its own words; a sponsor's still is not.
+    assert.match(readCode(LANDING), /if \(op\.flow === 'sponsorship'\) continue;/);
   });
 });
 

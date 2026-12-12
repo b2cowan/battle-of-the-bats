@@ -5,8 +5,9 @@ import { checkFeeRecordAfterLanding } from './our-fee-record-server';
 import { hasRecentNotification } from './db';
 import { notify } from './notify';
 import { clearSettled } from './needs-attention';
-import { getOrganizationBySlugForServer } from './server-organizations';
-import { canConnectPayouts, canRefundLeagueOnline, canRefundOnline, isPayoutsTreasurer } from './online-payment-access';
+import { getOrganizationByIdForServer } from './server-organizations';
+import { canConnectPayouts, isPayoutsTreasurer } from './online-payment-access';
+import { eventNoticeHref, moneyNoticePeople } from './money-notice-people';
 import { factsFromStripe, factsFromRow, payoutsPath, payoutsState, pausedForRefundPolicy, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
 import { sponsorshipsOpen } from './sponsorships-open';
 import { onlinePaymentsOn } from './online-payments-switch';
@@ -14,9 +15,10 @@ import { refundCardShows } from './refund-words';
 import { listDisputes, listRefunds, listStripeFeeLines, requestBankDebit, retrieveAccount, retrieveChargeWithFee, retrieveCheckout, retrieveDispute, retrievePaymentIntentMetadata, retrieveRefund, refundToCard } from './stripe-connect';
 import { chargeBalanceTransaction, disputeFeeCents, standaloneFeeOf, stripeFeeCents } from './online-payment-stripe-fees';
 import { disputeFromStripe, isDisputeOpen, isInquiry, refundBlockedByDispute } from './online-payment-dispute';
-import { disputeOpenedEmailHtml, disputeReminderEmailHtml } from './online-dispute-email';
+import { disputeOpenedEmailHtml, disputeReminderEmailHtml, type DisputeEmailEvent } from './online-dispute-email';
 import { sendEmail } from './email';
 import { sendOnlineReceiptOnce, sendRefundEmail } from './online-payment-receipt';
+import { announceTeamPaid } from './team-payment-notices';
 import { claimRefundEmail, sendLeagueRefundEmail } from './online-refund-email';
 import { childList } from './league-pay-words';
 import { TEAM_NOT_ACCEPTED_WHY } from './registration-words';
@@ -32,12 +34,10 @@ import {
 import type { NoticeFacts } from './notification-facts';
 import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone';
 import type { Organization, OrgRole } from './types';
-import { opensSponsorships } from './club-sponsorships-place';
-import { GROUP_UNSCOPED_ROLES, isLimitedToLevels } from './member-access';
 import { syncDealPlace } from './club-sponsorship-deals-server';
 import { emailDealInvoice, emailDealRefund, emailDealRefundCancelled } from './sponsor-invoice-email';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
-import { eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCopyOnce, sendEventDebitFailed, settleEventRefundEvent } from './club-event-card-server';
+import { debitReasonWords, eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCopyOnce, sendEventDebitFailed, settleEventRefundEvent } from './club-event-card-server';
 import { PAID_WORDS as EVENT_PAID_WORDS } from './club-event-paid-words';
 import { REFUND_WORDS } from './club-event-refund-words';
 import { applyClubRefundEvent, startWaitingRefund, tellTakenBack } from './club-event-refund-server';
@@ -61,8 +61,7 @@ type OnlineFlow = 'tournament_team' | 'league_signup' | 'sponsorship' | 'event';
 type MemberRow = { user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null };
 
 async function orgById(orgId: string): Promise<Organization | null> {
-  const { data } = await supabaseAdmin.from('organizations').select('slug').eq('id', orgId).maybeSingle();
-  return data?.slug ? getOrganizationBySlugForServer(data.slug as string) : null;
+  return getOrganizationByIdForServer(orgId);
 }
 
 async function activeMembers(orgId: string): Promise<MemberRow[]> {
@@ -81,12 +80,9 @@ async function payoutsPeople(org: Organization): Promise<string[]> {
   return [...new Set(members.filter(m => canConnectPayouts(m) || isPayoutsTreasurer(m, org)).map(m => m.user_id))];
 }
 
-/** Whoever may refund (A13: whoever runs tournaments; the treasurer does not refund) — who hears that a payment or a
- *  refund needs a hand. */
-async function refundPeople(org: Organization): Promise<string[]> {
-  const members = await activeMembers(org.id);
-  return [...new Set(members.filter(m => canRefundOnline(m, org)).map(m => m.user_id))];
-}
+/** Whoever may refund (A13: whoever runs tournaments; the treasurer does not refund), plus the owners: who hears that a
+ *  payment or a refund needs a hand. The one rule for every path (C6, N1): `lib/money-notice-people.ts`. */
+const refundPeople = (org: Organization): Promise<string[]> => moneyNoticePeople(org, 'tournament_team');
 
 /**
  * Raise a Needs-attention item once per person: an uncleared one of the same kind and subject is never doubled. The
@@ -235,9 +231,13 @@ type OnlineRow = {
 };
 
 /** Where a payment's record lives: the team's tournament, or the season's Registrations (house league, 12b). A child's
- *  notice opens that child's record (12c F5: `reg`, at its Fee section, or at its "To the card" block). */
-function recordHref(org: Organization, op: Pick<OnlineRow, 'tournament_id' | 'season_id'>, child?: { regId: string | null; at?: 'fee' | 'card' }): string {
-  if (op.tournament_id) return `/${org.slug}/admin/tournaments/registrations?tournamentId=${op.tournament_id}`;
+ *  notice opens that child's record (12c F5: `reg`, at its Fee section, or at its "To the card" block). A team's notice opens
+ *  that team's record (D5, Stage 1: the page reads `team=`). */
+function recordHref(org: Organization, op: Pick<OnlineRow, 'tournament_id' | 'season_id'> & { team_id?: string | null }, child?: { regId: string | null; at?: 'fee' | 'card' }): string {
+  if (op.tournament_id) {
+    const base = `/${org.slug}/admin/tournaments/registrations?tournamentId=${op.tournament_id}`;
+    return op.team_id ? `${base}&team=${op.team_id}` : base;
+  }
   if (op.season_id) {
     const base = `/${org.slug}/admin/house-league/seasons/${op.season_id}/registrations`;
     return child?.regId ? `${base}?reg=${child.regId}&at=${child.at ?? 'fee'}` : base;
@@ -245,11 +245,9 @@ function recordHref(org: Organization, op: Pick<OnlineRow, 'tournament_id' | 'se
   return `/${org.slug}/admin`;
 }
 
-/** Whoever may refund a house-league payment (A13's house-league variant: the desk; the treasurer does not refund). */
-async function leagueRefundPeople(org: Organization): Promise<string[]> {
-  const members = await activeMembers(org.id);
-  return [...new Set(members.filter(m => canRefundLeagueOnline(m, org)).map(m => m.user_id))];
-}
+/** Whoever may refund a house-league payment (A13's house-league variant: the desk; the treasurer does not refund), plus the
+ *  owners (C6's one rule). */
+const leagueRefundPeople = (org: Organization): Promise<string[]> => moneyNoticePeople(org, 'league_signup');
 
 type LeagueUnrecorded = { id: string; registration_id: string | null; land_error: string; amount: number; description: string };
 
@@ -389,12 +387,16 @@ async function markReturned(opId: string, session: Stripe.Checkout.Session): Pro
   });
   if (error) throw new Error(error.message);
   // Part 4 Session 3: a paid club event's debit that didn't go through releases its spots, and the family gets the event's one
-  // email (/legal MUST 1) — never the house-league "Pay now" email, and no desk notice keyed on registrations.
+  // email (/legal MUST 1) — never the house-league "Pay now" email. Stage 1 (B13/D2, N1): the events group gets its own pinned
+  // item (the event arm of the desk's notice), where before nobody was told.
   if (await isEventPayment(opId)) {
     const { data: released, error: relError } = await supabaseAdmin.rpc('club_event_online_returned', { p_online_payment: opId });
     if (relError) throw new Error(relError.message);
     // Once: the record's release answers true exactly once (/review finding 8: never two "didn't go through" emails).
-    if (released === true) await sendEventDebitFailed(opId);
+    const emailed = released === true ? await sendEventDebitFailed(opId) : undefined;
+    // The notice is raised once ever (read from the rows), so a redelivery after a failure past the release still owes it.
+    await raiseEventDebitReturned(opId, emailed).catch(e =>
+      console.error('[online-payment-landing] the returned event debit notice did not go:', opId, e instanceof Error ? e.message : String(e)));
     return;
   }
   if (moved === true) {
@@ -406,6 +408,33 @@ async function markReturned(opId: string, session: Stripe.Checkout.Session): Pro
   // (the family's email is not: it went before anything could fail).
   const { data: now } = await supabaseAdmin.from('online_payments').select('status').eq('id', opId).maybeSingle();
   if (now?.status === 'returned') await afterDebitBack(opId, 'returned');
+}
+
+/**
+ * The event arm of the desk's notice (Stage 1, B13/D2; N1: pinned, to the events group). `raiseDebitNotice` keys on a team or
+ * registrations, which an event payment has neither of, so it has this arm of its own. Raised once ever per payment (the one-open
+ * index keys `debit_returned` on `onlinePaymentId`, and a settled or Done copy is never raised again). The sign-up's contact only.
+ */
+async function raiseEventDebitReturned(opId: string, emailed?: 'sent' | 'failed' | 'no-address'): Promise<void> {
+  const [{ data: op }, { data: rec }] = await Promise.all([
+    supabaseAdmin.from('online_payments').select('org_id, status, total_amount, returned_at, return_reason').eq('id', opId).maybeSingle(),
+    supabaseAdmin.from('club_event_payments').select('event_id, event_name, signup_id, contact_name, contact_email, state').eq('online_payment_id', opId).maybeSingle(),
+  ]);
+  if (!op || !rec || rec.state !== 'released' || op.status !== 'returned') return;
+  if (await hasRecentNotification(op.org_id as string, 'debit_returned', { onlinePaymentId: opId }, '1970-01-01T00:00:00Z')) return;
+  const org = await orgById(op.org_id as string);
+  if (!org) return;
+  await raiseOnce({
+    org, userIds: await moneyNoticePeople(org, 'event'), eventType: 'debit_returned', subjectKey: 'onlinePaymentId', subjectId: opId,
+    title: REFUND_WORDS.notice.debitReturnedTitle(((rec.contact_name as string | null) ?? '').trim() || 'A family', rec.event_name as string),
+    body: REFUND_WORDS.notice.debitReturnedBody(Math.round(Number(op.total_amount) * 100),
+      formatShortWeekdayDate(orgDayKey((op.returned_at as string | null) ?? new Date().toISOString())),
+      debitReasonWords((op.return_reason as string | null) ?? null),
+      // This delivery's send result; a redelivery past the release didn't send, and reads the sign-up (/legal SHOULD 2).
+      emailed ?? (rec.contact_email ? 'sent' : 'no-address')),
+    link: eventNoticeHref(org.slug, rec.event_id as string | null, rec.signup_id as string | null),
+    extra: { clubEventPayment: 'yes' },
+  });
 }
 
 // ── A bank debit at the desk (12c Part 6) ────────────────────────────────────────────────────────
@@ -686,8 +715,9 @@ async function afterDisputeApplied(onlinePaymentId: string, out: { disputeId: st
  * reopened, and `raiseOnce` never doubles an open one (one copy per person per dispute, mig 390).
  */
 async function raiseDisputed(org: Organization, op: DisputedPay, d: DisputeRow): Promise<void> {
-  const [answerer, who, members] = await Promise.all([disputeAnswerer(org.id), disputeWho(op), activeMembers(org.id)]);
-  const desk = members.filter(m => (op.flow === 'tournament_team' ? canRefundOnline(m, org) : canRefundLeagueOnline(m, org)) && !answerer.ids.includes(m.user_id)).map(m => m.user_id);
+  const [answerer, who, told] = await Promise.all([disputeAnswerer(org.id), disputeWho(op),
+    moneyNoticePeople(org, op.flow === 'tournament_team' ? 'tournament_team' : 'league_signup')]);
+  const desk = told.filter(id => !answerer.ids.includes(id));
   const inquiry = isInquiry(d.status);
   const title = who.many
     ? (inquiry ? DISPUTE_WORDS.itemTitleManyInquiry(who.many) : DISPUTE_WORDS.itemTitleMany(who.many))
@@ -727,9 +757,9 @@ async function disputeLostRaised(orgId: string, disputeId: string): Promise<bool
 /** "The dispute was lost" (§1.4): to the desk and the owner, once, when the loss is booked. It clears itself when the child
  *  or team is paid in full or ended, or at once if the bank later turns it into a win. */
 async function raiseDisputeLost(org: Organization, op: DisputedPay, d: DisputeRow): Promise<void> {
-  const [answerer, who, members] = await Promise.all([disputeAnswerer(org.id), disputeWho(op), activeMembers(org.id)]);
-  const people = [...new Set([...answerer.ids,
-    ...members.filter(m => (op.flow === 'tournament_team' ? canRefundOnline(m, org) : canRefundLeagueOnline(m, org))).map(m => m.user_id)])];
+  const [answerer, who, told] = await Promise.all([disputeAnswerer(org.id), disputeWho(op),
+    moneyNoticePeople(org, op.flow === 'tournament_team' ? 'tournament_team' : 'league_signup')]);
+  const people = [...new Set([...answerer.ids, ...told])];
   const taken = d.taken_back ?? {};
   const kids = (taken.children ?? []).filter(c => c.registrationId);
   const day = formatStoredDate(d.lost_booked_at, { withYear: false });
@@ -771,14 +801,16 @@ async function sendDisputeOpenedEmail(org: Organization, op: DisputedPay, d: Dis
   try {
     const answerer = await disputeAnswerer(org.id);
     if (!answerer.email) return;
-    const who = await disputeWho(op);
-    const forWhom = who.many ?? who.name;
+    // Stage 1 (B14/D4): a club event's payment gets the same email in the event's words, opening the sign-up.
+    const ev = op.flow === 'event' ? await eventDisputeFacts(org, op) : null;
+    const who = ev ? null : await disputeWho(op);
     const html = disputeOpenedEmailHtml({
-      club: org.name, payer: who.payer, forWhom, record: who.many ? null : who.record, receiptNo: String(op.receipt_no ?? ''),
+      club: org.name, payer: who?.payer ?? DISPUTE_WORDS.payerUnknown, forWhom: who ? who.many ?? who.name : '',
+      record: who && !who.many ? who.record : null, receiptNo: String(op.receipt_no ?? ''),
       day: formatStoredDate(op.paid_on, { withYear: true }), status: d.status, reason: d.reason, held: disputeHeld(d),
       dueBy: d.due_by, stripeFee: d.fee_paid_from === 'club' ? d.stripe_fee : null,
-      link: `${process.env.NEXT_PUBLIC_APP_URL ?? ''}${recordHref(org, op, who.firstReg && !who.many ? { regId: who.firstReg } : undefined)}`,
-      test: !op.livemode,
+      link: `${process.env.NEXT_PUBLIC_APP_URL ?? ''}${ev ? ev.link : recordHref(org, op, who!.firstReg && !who!.many ? { regId: who!.firstReg } : undefined)}`,
+      test: !op.livemode, ...(ev ? { event: ev.email } : {}),
     });
     const sent = await sendEmail(answerer.email, html.subject, html.html, { kind: 'card_dispute_opened', orgId: org.id, idempotencyKey: `dispute-opened:${d.id}` });
     if (sent.status !== 'sent') return;
@@ -809,13 +841,16 @@ export async function sendDisputeReminders(now: Date = new Date()): Promise<numb
       ]);
       const op = opData as DisputedPay | null;
       if (!org || !op || !answerer.email) continue;
-      // The reminder email is worded for a team or a child. A sponsor's dispute has its notice (open, lost, won) and no email yet.
-      if (op.flow === 'sponsorship' || op.flow === 'event') continue;
-      const who = await disputeWho(op);
+      // A sponsor's dispute has its notice (open, lost, won) and no email yet. A club event's is reminded in its own words
+      // (Stage 1, B14/D4: before, it was skipped).
+      if (op.flow === 'sponsorship') continue;
+      const ev = op.flow === 'event' ? await eventDisputeFacts(org, op) : null;
+      const who = ev ? null : await disputeWho(op);
       const html = disputeReminderEmailHtml({
-        club: org.name, forWhom: who.many ?? who.name, record: who.many ? null : who.record, receiptNo: String(op.receipt_no ?? ''),
+        club: org.name, forWhom: who ? who.many ?? who.name : '', record: who && !who.many ? who.record : null, receiptNo: String(op.receipt_no ?? ''),
         dueBy: d.due_by, status: d.status, test: !op.livemode,
-        link: `${process.env.NEXT_PUBLIC_APP_URL ?? ''}${recordHref(org, op, who.firstReg && !who.many ? { regId: who.firstReg } : undefined)}`,
+        link: `${process.env.NEXT_PUBLIC_APP_URL ?? ''}${ev ? ev.link : recordHref(org, op, who!.firstReg && !who!.many ? { regId: who!.firstReg } : undefined)}`,
+        ...(ev ? { event: ev.email } : {}),
       });
       const res = await sendEmail(answerer.email, html.subject, html.html, { kind: 'card_dispute_reminder', orgId: org.id, idempotencyKey: `dispute-reminder:${d.id}` });
       if (res.status !== 'sent') continue;
@@ -875,7 +910,7 @@ async function raiseSendBackFailed(onlinePaymentId: string, itemId: string | nul
   await raiseOnce({
     org, userIds: await refundPeople(org), eventType: 'card_refund_failed', subjectKey: 'onlinePaymentId', subjectId: onlinePaymentId,
     title, body, facts,
-    link: recordHref(org, { tournament_id: (op.tournament_id as string | null) ?? null, season_id: null }), extra: refundId ? { refundId } : {},
+    link: recordHref(org, { tournament_id: (op.tournament_id as string | null) ?? null, season_id: null, team_id: (op.team_id as string | null) ?? null }), extra: refundId ? { refundId } : {},
   });
 }
 
@@ -1120,8 +1155,12 @@ async function landCheckoutSessionInner(stripeAccountId: string, sessionId: stri
     return 'not_recorded';
   }
   await stampPayerOnLines(op.id);
-  if (!(landed as { already?: boolean } | null)?.already) await tellPaymentReceived(op);
+  const fresh = !(landed as { already?: boolean } | null)?.already;
+  if (fresh) await tellPaymentReceived(op);
   await sendOnlineReceiptOnce(op.id);
+  // Stage 1 (B16): a payment that completed the fee tells the team as a hand-recorded one does (the coach's bell and the
+  // "Payment recorded" email), skipping an address the receipt already went to. Never fails the landing.
+  if (fresh && (landed as { becamePaid?: boolean } | null)?.becamePaid === true && op.team_id) await announceOnlineTeamPaid(op);
   await carryOutDecisions(op.id); // 12c Part 6: a team declined while its debit cleared
   // 12d-1 (ask 10): booked in full, and flagged when it was past what the team owed. Read from the row, never from the
   // landing's answer (a replay answers `already` without it).
@@ -1309,7 +1348,8 @@ async function bookDisputesLostBeforeLanding(stripeAccountId: string, onlinePaym
  * "Payment received" for the organizer: the first time an online payment lands in the record, the people who run the
  * money get the same bell (and email, where their settings ask for it) a hand-recorded payment gives. A tournament tells
  * whoever the host's own rule tells (every member, staff scoped to their tournaments, the per-tournament switch honoured);
- * a house-league payment tells the registration desk. Never throws: the payment is already in the book and the family's
+ * a house-league payment tells the registration desk; a club event's tells the events group (Stage 1, N1). The tournament's is
+ * deliberately NOT `moneyNoticePeople`: N1 kept tournaments telling who they told. Never throws: the payment is already in the book and the family's
  * receipt is still to go, so a failed notice is logged, not retried (a replay answers `already` and never raises it again).
  */
 async function tellPaymentReceived(op: OnlineRow): Promise<void> {
@@ -1318,6 +1358,21 @@ async function tellPaymentReceived(op: OnlineRow): Promise<void> {
     if (!org) return;
     const amount = formatMoney(Number(op.total_amount));
     const bank = op.rail === 'bank_debit';
+    // Stage 1 (D1/A5, N1): a club event's payment is the events group's quiet notice (email only for whoever turned it on, the
+    // `payment_received` default), opening the sign-up. Before, only the family's copy went. The tournament's sentence.
+    if (op.flow === 'event') {
+      const [{ data: rec }, userIds] = await Promise.all([
+        supabaseAdmin.from('club_event_payments').select('event_id, event_name, signup_id').eq('online_payment_id', op.id).maybeSingle(),
+        moneyNoticePeople(org, 'event'),
+      ]);
+      if (!rec || !userIds.length) return;
+      await notify({
+        orgId: org.id, userIds, eventType: 'payment_received',
+        title: W.receivedTitle(rec.event_name as string), body: W.receivedBody(amount, bank),
+        link: eventNoticeHref(org.slug, rec.event_id as string | null, rec.signup_id as string | null),
+      });
+      return;
+    }
     if (op.flow === 'league_signup') {
       const userIds = await leagueRefundPeople(org);
       if (!userIds.length) return;
@@ -1335,6 +1390,22 @@ async function tellPaymentReceived(op: OnlineRow): Promise<void> {
     });
   } catch (e) {
     console.error('[online-payment-landing] couldn’t tell the organizer a payment landed:', op.id, e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** B16: the team's "paid in full" notices for an online payment (`announceTeamPaid`, the hand-record routes' one place). */
+async function announceOnlineTeamPaid(op: OnlineRow): Promise<void> {
+  try {
+    const [org, { data: pay }] = await Promise.all([
+      orgById(op.org_id),
+      supabaseAdmin.from('online_payments').select('payer_email, receipt_emailed_at').eq('id', op.id).maybeSingle(),
+    ]);
+    if (!org || !op.team_id) return;
+    // The receipt went to the payer's address when it was claimed with one (`sendOnlineReceiptOnce`).
+    const receiptTo = pay?.receipt_emailed_at ? ((pay.payer_email as string | null) ?? null) : null;
+    await announceTeamPaid({ org, user: null }, op.team_id, null, undefined, { receiptTo });
+  } catch (e) {
+    console.error('[online-payment-landing] the team’s paid notices did not go:', op.id, e instanceof Error ? e.message : String(e));
   }
 }
 
@@ -1461,11 +1532,8 @@ export async function overLeft(onlinePaymentIds: readonly string[]): Promise<Map
   return new Map(read);
 }
 
-/** Whoever runs tournaments and the owner: who hears that a team paid past what it owed (words §2.2). */
-async function overPeople(org: Organization): Promise<string[]> {
-  const members = await activeMembers(org.id);
-  return [...new Set(members.filter(m => canRefundOnline(m, org) || canConnectPayouts(m)).map(m => m.user_id))];
-}
+/** Whoever runs tournaments and the owner: who hears that a team paid past what it owed (words §2.2). The one rule (C6). */
+const overPeople = (org: Organization): Promise<string[]> => moneyNoticePeople(org, 'tournament_team');
 
 /** Where the item opens: the team's record, with the refund window set to the extra (`refund`). */
 export function overHref(org: Pick<Organization, 'slug'>, op: { id: string; tournament_id: string | null; team_id: string | null }, refund = true): string {
@@ -2144,26 +2212,9 @@ export async function recordRefundAnotherWay(p: {
 const dealHref = (org: Organization, dealId: string | null): string =>
   (dealId ? `/${org.slug}/admin/sponsorships/${dealId}` : `/${org.slug}/admin/sponsorships`);
 
-/** Whoever opens Sponsorships (`opensSponsorships`): who hears that a sponsor's card payment or refund needs a hand. */
-async function sponsorshipPeople(org: Organization): Promise<string[]> {
-  const { data, error } = await supabaseAdmin.from('organization_members').select('id, user_id, role, capabilities, limited_to_levels')
-    .eq('organization_id', org.id).eq('status', 'active');
-  if (error) throw error;
-  type Row = MemberRow & { id: string; limited_to_levels: boolean | null };
-  const rows = ((data ?? []) as Row[]).filter(m => m.user_id);
-  const { data: scoped, error: scopedErr } = rows.length
-    ? await supabaseAdmin.from('org_member_rep_group_scopes').select('member_id').in('member_id', rows.map(m => m.id))
-    : { data: [] as { member_id: string }[], error: null };
-  const limited = new Set(((scoped ?? []) as { member_id: string }[]).map(x => x.member_id));
-  // A failed read of the team-group limits fails CLOSED (owner ruling 2026-11-27): only the roles a group never limits hear
-  // it this time, never everyone as "not limited". It does not throw: this runs while a sponsor's card payment lands.
-  // Limited = the fact OR any level row (Team Structure Stage 3a).
-  const isLimited = (m: Row) => !GROUP_UNSCOPED_ROLES.includes(m.role)
-    && (!!scopedErr || isLimitedToLevels(m.limited_to_levels, limited.has(m.id) ? 1 : 0));
-  return [...new Set(rows.filter(m => opensSponsorships({
-    role: m.role, capabilities: m.capabilities, limited: isLimited(m),
-  }, org)).map(m => m.user_id))];
-}
+/** Whoever opens Sponsorships (`opensSponsorships`, a team-group limit honoured), plus the owners: who hears that a sponsor's
+ *  card payment or refund needs a hand (C6's one rule, `lib/money-notice-people.ts`). */
+const sponsorshipPeople = (org: Organization): Promise<string[]> => moneyNoticePeople(org, 'sponsorship');
 
 /**
  * Land a sponsor's card payment (`club_sponsor_card_land`): the invoice when this payment issues it, the deal payment with its
@@ -2244,6 +2295,7 @@ async function landEvent(op: OnlineRow, paidAt: string, card: ReturnType<typeof 
     return 'not_recorded';
   }
   await afterEventLanding(op.id, card);
+  if (!res.already) await tellPaymentReceived(op);
   // Session 4A (ruling 4A-4): a debit the club's cancel was waiting on cleared — its refund is the club's, made now (our fee kept);
   // a broken connection leaves it for the daily sweep.
   if (res.clubRefundId) await startWaitingRefund(res.clubRefundId).catch(e =>
@@ -2273,41 +2325,63 @@ async function afterEventLanding(onlinePaymentId: string, card: ReturnType<typeo
   }
 }
 
+/** A club event payment's facts for its dispute's notices and emails: the event, the sign-up's contact (the most a staff notice
+ *  names), its reference, and where it opens (the sign-up, D5). */
+async function eventDisputeFacts(org: Organization, op: Pick<DisputedPay, 'id' | 'description' | 'receipt_no'>): Promise<{
+  event: string; contact: string | null; ref: string; link: string; email: DisputeEmailEvent;
+}> {
+  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_id, event_name, signup_id, contact_name, ref')
+    .eq('online_payment_id', op.id).maybeSingle();
+  const event = (rec?.event_name as string | undefined) ?? op.description.split(':')[0];
+  const contact = ((rec?.contact_name as string | null) ?? '').trim() || null;
+  const ref = (rec?.ref as string | undefined) ?? String(op.receipt_no ?? '');
+  return {
+    event, contact, ref, link: eventNoticeHref(org.slug, (rec?.event_id as string | null) ?? null, (rec?.signup_id as string | null) ?? null),
+    email: { name: event, ref },
+  };
+}
+
 /**
- * A card dispute on a club event's payment: a win after a loss puts its lines back (`club_event_dispute_won`); while open, the
- * person who answers disputes hears it (the shipped `card_disputed` item, which settles itself); once lost, they and the owners
- * do. No family is emailed (ask 2), and no reminder email (its words are a team's or a child's).
+ * A card dispute on a club event's payment: a win after a loss puts its lines back (`club_event_dispute_won`). While open, as the
+ * other paths (`raiseDisputed`, Stage 1 B14/D4, N1): the answerer's copy, which settles once answered; a desk copy with the
+ * answerer's name to the events group, which settles on the bank's decision; and the email to the lead answerer (the 3-day
+ * reminder is the daily job's). Once lost: the answerer and the events group. Each opens the sign-up. No family is emailed (ask 2).
  */
 async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeRow): Promise<void> {
   if (d.won_back_at) {
     const { error } = await supabaseAdmin.rpc('club_event_dispute_won', { p_online_payment: op.id });
     if (error) throw new Error(error.message);
   }
-  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_name, contact_name, ref').eq('online_payment_id', op.id).maybeSingle();
-  const event = (rec?.event_name as string | undefined) ?? op.description.split(':')[0];
-  const answerer = await disputeAnswerer(org.id);
+  const [f, answerer, group] = await Promise.all([eventDisputeFacts(org, op), disputeAnswerer(org.id), moneyNoticePeople(org, 'event')]);
   const receipt = String(op.receipt_no ?? '');
-  const link = `/${org.slug}/admin/events`;
+  const link = f.link;
   const DW2 = EVENT_PAID_WORDS.online.dispute;
   if (isDisputeOpen(d.status)) {
+    const inquiry = isInquiry(d.status);
+    // The shared dispute rows (who answers, by when, what Stripe holds): an event payment has no named payer.
+    const words = (answers: string | null) => DISPUTE_WORDS.item({ payer: null, receiptNo: receipt, amount: formatMoney(Number(d.amount)), reason: d.reason,
+      held: formatMoney(disputeHeld(d)), inquiry, due: disputeDue(d.due_by, { clock: true }), dueDay: disputeDue(d.due_by), answers });
+    if (!d.answered) {
+      await raiseOnce({
+        org, userIds: answerer.ids, eventType: 'card_disputed', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
+        title: DW2.title(f.event), ...words(null),
+        extra: { answerer: 'yes', ...(inquiry ? { inquiry: 'yes' } : {}) },
+      });
+    }
     await raiseOnce({
-      org, userIds: answerer.ids, eventType: 'card_disputed', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
-      title: DW2.title(event),
-      // The shared dispute rows (who answers, by when, what Stripe holds): an event payment has no named payer.
-      ...DISPUTE_WORDS.item({ payer: null, receiptNo: receipt, amount: formatMoney(Number(d.amount)), reason: d.reason, held: formatMoney(disputeHeld(d)),
-        inquiry: isInquiry(d.status), due: disputeDue(d.due_by, { clock: true }), dueDay: disputeDue(d.due_by), answers: null }),
-      extra: { answerer: 'yes', ...(isInquiry(d.status) ? { inquiry: 'yes' } : {}) },
+      org, userIds: group.filter(id => !answerer.ids.includes(id)), eventType: 'card_disputed', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
+      title: DW2.title(f.event), ...words(answerer.name ?? 'The owner'),
+      extra: inquiry ? { inquiry: 'yes' } : {},
     });
+    if (!d.opened_emailed_at) await sendDisputeOpenedEmail(org, op, d);
   }
   if (d.lost_booked_at && !d.won_back_at && !(await disputeLostRaised(op.org_id, d.id))) {
-    const members = await activeMembers(org.id);
-    const owners = members.filter(m => m.role === 'owner').map(m => m.user_id);
     await raiseOnce({
-      org, userIds: [...new Set([...answerer.ids, ...owners])], eventType: 'card_dispute_lost', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
+      org, userIds: [...new Set([...answerer.ids, ...group])], eventType: 'card_dispute_lost', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
       // Session 4A (/legal j, MUST 10): no "receipt"; the sign-up is no longer marked paid; never refund it (the bank has it back).
-      title: REFUND_WORDS.notice.lostTitle(event),
+      title: REFUND_WORDS.notice.lostTitle(f.event),
       body: REFUND_WORDS.notice.disputeLostBody(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)),
-        formatShortWeekdayDate(orgDayKey(d.lost_booked_at ?? new Date().toISOString())), (rec?.contact_name as string | null) ?? null, (rec?.ref as string | undefined) ?? receipt),
+        formatShortWeekdayDate(orgDayKey(d.lost_booked_at ?? new Date().toISOString())), f.contact, f.ref),
     });
   }
   await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed', 'card_dispute_lost'] });

@@ -34,9 +34,10 @@ import { onlinePaymentsOn } from './online-payments-switch';
 import { disputedPayments } from './refund-guard';
 import type { RefundListRow } from './club-event-refund';
 import {
-  chargeOf, contactOf, eventOwnerIds, orgOf, refundLatePayment, sendEventMail, settleEventRefundEvent, signupHref, stripeRefused,
+  chargeOf, contactOf, orgOf, refundLatePayment, sendEventMail, settleEventRefundEvent, signupHref, stripeRefused,
   type EventMailKey, type MailOrg,
 } from './club-event-card-server';
+import { eventMoneyPeople, eventNoticeHref } from './money-notice-people';
 
 type Org = MailOrg;
 export type Actor = { id: string | null; name: string };
@@ -232,7 +233,7 @@ export async function applyClubRefundEvent(refund: Stripe.Refund): Promise<boole
   return true;
 }
 
-/** What follows Stripe's answer, once (each step claims its own stamp): the family told a refund didn't reach it, the owners told,
+/** What follows Stripe's answer, once (each step claims its own stamp): the family told a refund didn't reach it, the events group told,
  *  the credit note sent once the money left. `atPress`: the club is looking at the window, so no notice is raised for it. */
 async function afterAnswer(refundId: string, a: Answer, atPress: boolean): Promise<void> {
   const r = await refundOf(refundId);
@@ -241,11 +242,11 @@ async function afterAnswer(refundId: string, a: Answer, atPress: boolean): Promi
   const org = m ? await orgOf(m.org_id) : null;
   if (!m || !org) return;
   if (a.twice) {
-    await notifyEventPeople(org, m.event_id, RW.notice.twiceTitle(m.contact_name ?? '', m.event_name), RW.notice.twiceBody(r.amount_cents), `twice:${r.id}`);
+    await notifyEventPeople(org, m, RW.notice.twiceTitle(m.contact_name ?? '', m.event_name), RW.notice.twiceBody(r.amount_cents), `twice:${r.id}`);
     return;
   }
   if (a.status === 'by_hand' && a.from !== 'by_hand' && !a.already) {
-    // Told "refunded" already: one email saying it didn't reach them (/legal MUST 7); the owners always hear it.
+    // Told "refunded" already: one email saying it didn't reach them (/legal MUST 7); the events group always hears it (pinned, Stage 1 D3).
     if (r.emailed_at && r.rail && m.contact_email && !r.failure_told_at) {
       const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ failure_told_at: new Date().toISOString() })
         .eq('id', r.id).is('failure_told_at', null).select('id');
@@ -261,8 +262,8 @@ async function afterAnswer(refundId: string, a: Answer, atPress: boolean): Promi
       }
     }
     if (!atPress && r.rail) {
-      await notifyEventPeople(org, m.event_id, RW.notice.failedTitle(m.contact_name ?? '', m.event_name, r.rail),
-        RW.notice.failedBody(r.amount_cents, !r.emailed_at), `failed:${r.id}`);
+      await notifyEventPeople(org, m, RW.notice.failedTitle(m.contact_name ?? '', m.event_name, r.rail),
+        RW.notice.failedBody(r.amount_cents, !r.emailed_at), `failed:${r.id}`, { refundId: r.id });
     }
     return;
   }
@@ -343,14 +344,18 @@ const sendOne = (key: EventMailKey, org: Org, to: string, subject: string, body:
     return false;
   });
 
-/** The owners and whoever opens Events (event money follows Events, ruling 2) — never an attendee, never a last four. Once per key. */
-async function notifyEventPeople(org: Org, eventId: string | null, title: string, body: string, key: string): Promise<void> {
-  const userIds = await eventOwnerIds(org.id);
+/** The owners and whoever opens Events (event money follows Events, ruling 2; Stage 1 N1: the events group, `eventMoneyPeople`)
+ *  — never an attendee, never a last four. Once per key. It opens the sign-up it is about (D5), else the event. A refund that
+ *  didn't reach the family is pinned (the shared `card_refund_failed`, Stage 1 D3: its resolver reads `clubEventRefundId`); the rest say
+ *  what happened (`event_refund`). */
+async function notifyEventPeople(org: Org, m: { event_id: string | null; signup_id?: string | null } | null, title: string, body: string, key: string,
+  pinned?: { refundId: string }): Promise<void> {
+  const userIds = await eventMoneyPeople(org.id);
   if (!userIds.length) return;
   await notify({
-    orgId: org.id, userIds, eventType: 'event_refund', title, body,
-    link: eventId ? `/${org.slug}/admin/events/${eventId}` : `/${org.slug}/admin/events`,
-    metadata: { clubEventRefundKey: key },
+    orgId: org.id, userIds, eventType: pinned ? 'card_refund_failed' : 'event_refund', title, body,
+    link: eventNoticeHref(org.slug, m?.event_id ?? null, m?.signup_id ?? null),
+    metadata: { clubEventRefundKey: key, ...(pinned ? { clubEventRefundId: pinned.refundId } : {}) },
   }).catch(e => console.error('[club-event-refund] a notice did not go:', e instanceof Error ? e.message : String(e)));
 }
 
@@ -367,7 +372,7 @@ async function tellFromStripe(refundId: string, booked: boolean): Promise<void> 
   const m = r ? await recordOf(r.payment_id) : null;
   const org = m ? await orgOf(m.org_id) : null;
   if (!r || !m || !org || !r.rail) return;
-  // /legal 4B Session 1 close: the owners are told "the family was emailed" only when it was (a claim another send already took
+  // /legal 4B Session 1 close: the events group is told "the family was emailed" only when it was (a claim another send already took
   // counts: that send told them).
   let emailed = !!m.contact_email && !!r.emailed_at;
   if (m.contact_email && await claimEmailed(r.id)) {
@@ -388,7 +393,7 @@ async function tellFromStripe(refundId: string, booked: boolean): Promise<void> 
     .eq('id', r.id).is('owners_told_at', null).select('id');
   if (!claimed?.length) return;
   const note = !!(await liveNote(r.id));
-  await notifyEventPeople(org, m.event_id, RW.notice.fromStripeTitle(m.event_name),
+  await notifyEventPeople(org, m, RW.notice.fromStripeTitle(m.event_name),
     RW.notice.fromStripeBody(r.amount_cents, m.contact_name ?? '', today(), note, r.whole, emailed), `stripe:${r.id}`);
 }
 
@@ -663,7 +668,7 @@ export async function tellTakenBack(onlinePaymentId: string): Promise<void> {
       warmEmailParagraph(escapeHtml(T.body(org.name, m.event_name, charge, on, contact))),
     ], m.event_name);
   }
-  await notifyEventPeople(org, m.event_id, RW.notice.takenBackTitle(m.contact_name ?? '', m.event_name), RW.notice.takenBackBody(charge, on), `takenback:${onlinePaymentId}`);
+  await notifyEventPeople(org, m, RW.notice.takenBackTitle(m.contact_name ?? '', m.event_name), RW.notice.takenBackBody(charge, on), `takenback:${onlinePaymentId}`);
 }
 
 // ─── The daily sweep (Session 3's "Left, said out loud"; /accounting MUST 8; /legal h) ────────────────────────────────
@@ -671,7 +676,7 @@ export async function tellTakenBack(onlinePaymentId: string): Promise<void> {
 /**
  * Club refunds Stripe was never asked (a press whose connection broke) are asked; ones Stripe hasn't finished a day on are read
  * from Stripe and answered (the club nudged once, ruling 4A-1: never moved by hand while on its way); and FieldLogicHQ's late
- * refund still not finished a day on tells the owners to look (/legal h). Counts only.
+ * refund still not finished a day on tells the events group to look (/legal h). Counts only.
  */
 export async function sweepClubRefunds(now = new Date()): Promise<{ asked: number; read: number; nudged: number }> {
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
@@ -705,10 +710,10 @@ export async function sweepClubRefunds(now = new Date()): Promise<{ asked: numbe
       const org = m ? await orgOf(m.org_id) : null;
       if (!m || !org) continue;
       if (r.reason === 'late_payment') {
-        await notifyEventPeople(org, m.event_id, RW.notice.lateSlowTitle(m.event_name),
+        await notifyEventPeople(org, m, RW.notice.lateSlowTitle(m.event_name),
           RW.notice.lateSlowBody(r.amount_cents, m.adult_count + m.child_count, formatShortWeekdayDate(orgDayKey(r.created_at))), `lateslow:${r.id}`);
       } else {
-        await notifyEventPeople(org, m.event_id, RW.notice.slowTitle(m.contact_name ?? '', m.event_name), RW.notice.slowBody(r.amount_cents), `slow:${r.id}`);
+        await notifyEventPeople(org, m, RW.notice.slowTitle(m.contact_name ?? '', m.event_name), RW.notice.slowBody(r.amount_cents), `slow:${r.id}`);
       }
       nudged++;
     } catch (e) {
@@ -797,7 +802,7 @@ export async function askToWithdraw(org: Org, event: { id: string; name: string 
     // The payer on the record (ruling 1), never a read of the sign-up's contact (the taken-off readers guard).
     supabaseAdmin.from('club_event_payments').select('contact_name').eq('org_id', org.id).eq('signup_id', signup.id).maybeSingle(),
     supabaseAdmin.from('club_event_withdraw_requests').select('kind').eq('id', requestId).maybeSingle(),
-    eventOwnerIds(org.id),
+    eventMoneyPeople(org.id),
   ]);
   if (userIds.length) {
     const contact = ((s?.contact_name as string | null) ?? '').trim() || 'The contact';
@@ -809,7 +814,8 @@ export async function askToWithdraw(org: Org, event: { id: string; name: string 
     await notify({
       orgId: org.id, userIds, eventType: 'event_withdraw_request',
       title: WD.notice.title(event.name), body,
-      link: `/${org.slug}/admin/events/${event.id}`, metadata: { requestId },
+      // The events group, owners included (N1), and it opens the sign-up (D5), where Answer the request is.
+      link: eventNoticeHref(org.slug, event.id, signup.id), metadata: { requestId },
     }).catch(e => console.error('[club-event-refund] the request notice did not go:', e instanceof Error ? e.message : String(e)));
   }
   return { ok: true };

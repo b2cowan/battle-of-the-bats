@@ -264,7 +264,7 @@ export const REFUND_WORDS = {
     },
   },
 
-  /** The owners' notices (/legal d, f, g, h, j; /marketing 9; never an attendee, never a card's last four). */
+  /** The events group's notices (owners included; Stage 1 N1) (/legal d, f, g, h, j; /marketing 9; never an attendee, never a card's last four). */
   notice: {
     failedTitle: (name: string, event: string, rail: Rail) => `${possessive(name)} refund for ${event} didn’t reach the ${railPlace(rail)}`,
     failedBody: (amount: number, refused: boolean) =>
@@ -293,6 +293,14 @@ export const REFUND_WORDS = {
         : why === 'already_refunding' ? 'on a payment you’re already refunding here. Check in Stripe that the family isn’t refunded twice'
           : why === 'more_than_paid' ? 'for more than is left of the payment'
             : 'on a payment we have no record of'}. Nothing was changed in your books.`,
+    // Online payments, one standard, Stage 1 (B13/D2, N1: pinned; DRAFT for /marketing). A bank debit that didn't go through while it
+    // cleared: the family's email says the same (the failed-debit email: spots released, nothing owed). Names the contact only.
+    debitReturnedTitle: (name: string, event: string) => `${possessive(name)} bank debit for ${event} didn’t go through`,
+    debitReturnedBody: (amount: number, day: string, reason: string | null, emailed: 'sent' | 'failed' | 'no-address') =>
+      `${money(amount)} was returned by the bank on ${day}${reason ? `: ${reason}` : ''}. Nothing was taken. The spots were released, so the sign-up has ended. ${
+        emailed === 'sent' ? 'The family was emailed.'
+          : emailed === 'failed' ? 'The email to the family couldn’t be sent, so let them know yourself.'
+          : 'The family wasn’t emailed: there’s no address on the sign-up.'}`,
     twiceTitle: (name: string, event: string) => `${possessive(name)} refund for ${event} went through in Stripe after all`,
     twiceBody: (amount: number) =>
       `Stripe finished a refund of ${money(amount)} that you had already marked refunded by hand, so the family may have been refunded twice. Nothing more was added to your books. Check with the family.`,

@@ -90,7 +90,8 @@ export default function NotificationMessage({
   const refundLabel = !waiting ? null
     : lead.eventType === 'card_refund_whose' ? REFUND_NOTICE_ACTIONS.whose
       : enrolled ? REFUND_NOTICE_ACTIONS.withdraw(childFirst)
-        : lead.eventType === 'card_refund_failed' ? REFUND_NOTICE_ACTIONS.anotherWay : null;
+        // A club event's failed refund is answered inside the sign-up (Mark refunded) or in Stripe, not on Registrations: no "another way" label.
+        : lead.eventType === 'card_refund_failed' && !lead.metadata?.clubEventRefundId ? REFUND_NOTICE_ACTIONS.anotherWay : null;
   const goLabel = handoff ? HANDOFF_ACTIONS.recordIt : refundLabel ?? notificationDestination(link, portal);
   const goLink = enrolled ? withAnswer(enrolled, 'withdraw') : link;
   // A notice that stores its facts (the shared shape, `metadata.facts`) opens as labelled rows, not a paragraph; one sent
