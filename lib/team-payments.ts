@@ -12,8 +12,8 @@ import type { DisputeRecord } from './online-payment-dispute';
  *
  * No React and no server imports, so the unit suite holds it (tests/unit/team-payments.test.ts).
  */
-import { formatStoredDate } from './timezone';
-import { formatMoney, hasDepositStep, type FeeSchedule } from './tournament-teams';
+import { formatRecordDay } from './timezone';
+import { hasDepositStep, type FeeSchedule } from './tournament-teams';
 
 /** `online_card` is a payment a team made online (Club Tier Stage 12a): only the landing writes it, so it is never a choice
  *  in a form — PAYMENT_METHODS is the hand-recorded list. */
@@ -117,14 +117,17 @@ export interface UnrecordedTeamPayment {
   description: string;
 }
 
-/** A payment row's money: "$100", "$109.50" (cents show only when there are some). */
+/**
+ * A payment or refund row's money, and its window's: "$100.00", "$109.50" — always cents (W4, online payments Stage 2,
+ * 2026-12-12: a record of money is exact). A price, a total or a summary keeps `formatMoney` ("$475" when whole).
+ */
 export function formatPaymentMoney(value: number): string {
-  return formatMoney(value);
+  return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 }
 
-/** The day a payment row shows: "Oct 9", no year (ledger rows read the same way). */
-export function paymentDay(paidOn: string | null, earlier: string): string {
-  return paidOn ? formatStoredDate(paidOn, { withYear: false }) : earlier;
+/** The day a payment row shows: "Oct 9", and "Oct 9, 2025" only when it is not this year (the shared record day, W3). */
+export function paymentDay(paidOn: string | null, earlier: string, today?: string): string {
+  return paidOn ? formatRecordDay(paidOn, today) : earlier;
 }
 
 export interface DueRow {

@@ -64,6 +64,8 @@ export default function PriceWindow({
   const even = got > 0 && next != null && diff === 0;
   const paid = formatLeagueMoney(got);
   const money = formatLeagueMoney;
+  // W4 (online payments Stage 2): an amount in a payment or refund window always shows cents: the refund (-diff) does; a price does not.
+  const back = (n: number) => formatLeagueMoney(n, { record: true });
 
   const signedDay = kind === 'corrected'
     ? regDay(changes.filter(c => c.kind === 'corrected').sort((a, b) => Date.parse(b.changedAt) - Date.parse(a.changedAt))[0]?.changedAt, today)
@@ -74,8 +76,8 @@ export default function PriceWindow({
   const hint = got === 0 ? PRICE_WORDS.hintUnpaid(name)
     : cardRaise ? PRICE_WORDS.hintRaiseCard(name, money(diff))
     : raise ? PRICE_WORDS.hintRaise(name, paid, money(diff))
-      : lower && allCard ? (toBank ? PRICE_WORDS.hintLowerBank : PRICE_WORDS.hintLowerCard)(name, paid, money(-diff))
-      : lower ? PRICE_WORDS.hintLower(name, paid, money(-diff))
+      : lower && allCard ? (toBank ? PRICE_WORDS.hintLowerBank : PRICE_WORDS.hintLowerCard)(name, paid, back(-diff))
+      : lower ? PRICE_WORDS.hintLower(name, paid, back(-diff))
         : even ? PRICE_WORDS.hintEven(name, paid)
           : null;
 
@@ -102,9 +104,9 @@ export default function PriceWindow({
       if (r.status === 409) onChanged();
       return;
     }
-    onDone(cardLower ? (toBank ? PRICE_WORDS.doneLowerBank : PRICE_WORDS.doneLowerCard)(name, money(next), money(-diff))
+    onDone(cardLower ? (toBank ? PRICE_WORDS.doneLowerBank : PRICE_WORDS.doneLowerCard)(name, money(next), back(-diff))
       : cardRaise ? PRICE_WORDS.doneRaiseCard(name, money(next))
-      : lower ? PRICE_WORDS.doneLower(name, money(next), money(-diff)) : PRICE_WORDS.done(name, money(next)));
+      : lower ? PRICE_WORDS.doneLower(name, money(next), back(-diff)) : PRICE_WORDS.done(name, money(next)));
   }
 
   return (
@@ -116,7 +118,7 @@ export default function PriceWindow({
       onClose={onClose}
       busy={busy}
       dirty={text.trim() !== '' || reason.trim() !== ''}
-      footerStart={<span>{lower ? PRICE_WORDS.footLower(money(-diff)) : PRICE_WORDS.footDefault}</span>}
+      footerStart={<span>{lower ? PRICE_WORDS.footLower(back(-diff)) : PRICE_WORDS.footDefault}</span>}
       footer={(
         <>
           <DialogCancel>{PRICE_WORDS.cancel}</DialogCancel>
@@ -144,7 +146,7 @@ export default function PriceWindow({
           <label className={css.choice}>
             <input type="radio" name="regs-price-back" checked={toCard} onChange={() => setToCard(true)} />
             <span>
-              <span className={css.choiceName}>{(toBank ? PRICE_WORDS.lowerBankChoice : PRICE_WORDS.lowerCardChoice)(money(-diff))}</span>
+              <span className={css.choiceName}>{(toBank ? PRICE_WORDS.lowerBankChoice : PRICE_WORDS.lowerCardChoice)(back(-diff))}</span>
               <span className={ck.hint}>{toBank ? REFUND_WORDS.arrivesBank : PRICE_WORDS.lowerCardSub}</span>
             </span>
           </label>

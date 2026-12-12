@@ -33,7 +33,7 @@ import {
   teamUnrecordedWhy,
 } from './online-payment-words';
 import type { NoticeFacts } from './notification-facts';
-import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone';
+import { formatRecordDay, formatStoredDate } from './timezone';
 import type { Organization, OrgRole } from './types';
 import { syncDealPlace } from './club-sponsorship-deals-server';
 import { emailDealInvoice, emailDealRefund, emailDealRefundCancelled } from './sponsor-invoice-email';
@@ -429,7 +429,7 @@ async function raiseEventDebitReturned(opId: string, emailed?: 'sent' | 'failed'
     org, userIds: await moneyNoticePeople(org, 'event'), eventType: 'debit_returned', subjectKey: 'onlinePaymentId', subjectId: opId,
     title: REFUND_WORDS.notice.debitReturnedTitle(((rec.contact_name as string | null) ?? '').trim() || 'A family', rec.event_name as string),
     body: REFUND_WORDS.notice.debitReturnedBody(Math.round(Number(op.total_amount) * 100),
-      formatShortWeekdayDate(orgDayKey((op.returned_at as string | null) ?? new Date().toISOString())),
+      formatRecordDay((op.returned_at as string | null) ?? new Date().toISOString()),
       debitReasonWords((op.return_reason as string | null) ?? null),
       // This delivery's send result; a redelivery past the release didn't send, and reads the sign-up (/legal SHOULD 2).
       emailed ?? (rec.contact_email ? 'sent' : 'no-address')),
@@ -1707,8 +1707,8 @@ export async function refundOnlinePayment(p: {
 /**
  * A team's PART refund to the card (12c, §0j 1–2): opened with its amount and reason (never the processing fee), asked of
  * Stripe, booked the moment Stripe accepts it — the payment row, the "Refunds" line and the team's lowered entry, so the
- * refund is never owed back — and the team's contact emailed once. A refusal changes nothing; a lost connection is pending
- * and its event books it.
+ * refund is never owed back — and the team's contact emailed once Stripe says it succeeded (L1, `bookTeamRefund`). A refusal
+ * changes nothing; a lost connection is pending and its event books it.
  */
 export async function refundTeamPart(p: {
   onlinePaymentId: string; amount: number; partialReason: string; note: string | null; actorId: string;
@@ -1913,14 +1913,18 @@ const stripeMoment = (refund: Stripe.Refund) => new Date(refund.created * 1000).
 
 /**
  * A team's part refund Stripe accepted (12c, mig 382): the payment row's refunded amount, the "Refunds" line and the team's
- * lowered entry — once (the booking answers the same on a replay). The team's contact is emailed once (claimed).
+ * lowered entry — once (the booking answers the same on a replay). The team's contact is emailed once (claimed), and only
+ * when Stripe says the refund SUCCEEDED (L1, owner ruling 2026-12-12, online payments Stage 2): the email says "was
+ * refunded", and a refund Stripe still shows pending can fail. The team's whole refund on this path already waits
+ * (`landRefund`), so one path has one moment. A pending booking sends nothing; its succeeded settle (Stripe's event, or the
+ * daily sweep's re-read of a refund pending past a day) comes back here with `succeeded` and sends it.
  */
 async function bookTeamRefund(refundId: string, stripeRefundId: string | null, succeeded: boolean): Promise<void> {
   const { error } = await supabaseAdmin.rpc('online_payment_team_refund_book', { p_refund: refundId, p_stripe_refund: stripeRefundId, p_succeeded: succeeded });
   if (error) throw new Error(error.message);
   const { data } = await supabaseAdmin.from('online_payment_refunds').select('org_id').eq('id', refundId).maybeSingle();
   if (data) await clearSettled({ orgIds: [data.org_id as string], kinds: ['card_refund_failed', 'online_payment_not_recorded'] });
-  if (await claimRefundEmail(refundId)) await sendRefundEmail(refundId);
+  if (succeeded && await claimRefundEmail(refundId)) await sendRefundEmail(refundId);
 }
 
 /** A team's booked part refund Stripe returned: its line and lowered entry stay (the club still owes it); the desk sends it
@@ -2398,7 +2402,7 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
       // Session 4A (/legal j, MUST 10): no "receipt"; the sign-up is no longer marked paid; never refund it (the bank has it back).
       title: REFUND_WORDS.notice.lostTitle(f.event),
       body: lossWords(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)),
-        formatShortWeekdayDate(orgDayKey(d.lost_booked_at ?? new Date().toISOString())), f.contact, f.ref),
+        formatRecordDay(d.lost_booked_at ?? new Date().toISOString()), f.contact, f.ref),
     });
   }
   await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed', 'card_dispute_lost'] });

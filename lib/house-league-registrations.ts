@@ -16,7 +16,7 @@ import {
   type FeeState, type LeagueMoneyLine,
 } from './league-money';
 import { leaguePrice, registrationOwes, type LeaguePrice } from './league-price';
-import { formatStoredDate, orgDayKey } from './timezone';
+import { formatRecordDay } from './timezone';
 import { BULK_WORDS, CARD_REFUND_WORDS, END_WORDS, REGS_WORDS, MONEY_REFUSAL, REG_RECORD_WORDS, paymentMethodWord } from './house-league-money-words';
 import { clockOf, isBank, isShown, newestFirst, refundBase, refundState, refundTarget, type CardRefund } from './league-card-refunds';
 import type { RegDebit } from './league-debits';
@@ -99,12 +99,8 @@ export const playerName = (r: Pick<LeagueRegistration, 'playerFirstName' | 'play
 export const guardianName = (r: Pick<LeagueRegistration, 'guardianFirstName' | 'guardianLastName'>) =>
   `${r.guardianFirstName} ${r.guardianLastName}`.trim();
 
-/** "Oct 24"; "Oct 24, 2025" only when the year is not the club's current year (copy §0). */
-export function regDay(value: string | null | undefined, today: string): string {
-  if (!value) return '—';
-  const day = value.length > 10 ? orgDayKey(value) : value;
-  return formatStoredDate(day, { withYear: day.slice(0, 4) !== today.slice(0, 4) });
-}
+/** "Oct 24"; "Oct 24, 2025" only when the year is not the club's current year (copy §0): the shared record day (W3). */
+export const regDay = (value: string | null | undefined, today: string): string => formatRecordDay(value, today);
 
 /** A reason shown in a cell is clipped; the whole one is in the row's record. */
 export function clip(text: string, max: number): string {
@@ -700,7 +696,8 @@ export function registrationHistory(
 ): HistoryItem[] {
   const H = REG_RECORD_WORDS.timeline;
   const CH = CARD_REFUND_WORDS.history;
-  const money = formatLeagueMoney;
+  // W4 (online payments Stage 2): each history line is one payment or refund, so its amount shows cents; a price does not.
+  const money = (n: number) => formatLeagueMoney(n, { record: true });
   const items: HistoryItem[] = [];
   const add = (iso: string | null | undefined, text: string, day?: string) => {
     if (!iso) return;
@@ -736,8 +733,8 @@ export function registrationHistory(
   }
   for (const c of changes) {
     add(c.changedAt, c.kind === 'corrected'
-      ? H.corrected(c.oldAmount != null ? money(c.oldAmount) : '—', money(c.newAmount), c.reason ?? '')
-      : H.moved(c.oldAmount != null ? money(c.oldAmount) : '—', money(c.newAmount)));
+      ? H.corrected(c.oldAmount != null ? formatLeagueMoney(c.oldAmount) : '—', formatLeagueMoney(c.newAmount), c.reason ?? '')
+      : H.moved(c.oldAmount != null ? formatLeagueMoney(c.oldAmount) : '—', formatLeagueMoney(c.newAmount)));
   }
   if (reg.endedAt && !isOpenReg(reg)) {
     add(reg.endedAt, H.ended[endedKind(reg)]);

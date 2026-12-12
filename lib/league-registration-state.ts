@@ -1,4 +1,4 @@
-import { formatStoredDate, orgDayKey, tournamentNow, tournamentToday } from './timezone';
+import { formatRecordDay, orgDayKey, tournamentNow, tournamentToday } from './timezone';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -86,8 +86,8 @@ export function promotesEarlyBird(season: RegDated & { earlyBirdUntil: string | 
 
 /** A stored day as the club reads it (copy §0): "Jun 1", and "Jun 1, 2028" only when the year is not this year. */
 export function clubDay(v: string, today: string = tournamentToday()): string {
-  const d = v.slice(0, 10);
-  return formatStoredDate(d, { withYear: d.slice(0, 4) !== today.slice(0, 4) });
+  // A stored day's own date part (a season date is written as a day): never re-zoned, as before.
+  return formatRecordDay(v.slice(0, 10), today);
 }
 
 const day = (v: string | null | undefined) => (v ? clubDay(v) : null);

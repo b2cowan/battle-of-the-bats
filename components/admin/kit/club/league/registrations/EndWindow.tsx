@@ -27,6 +27,9 @@ import { repKit } from '../../RepKit';
 import { DayField, FormError, MethodField, TextField, moneyKit } from '../../money/MoneyKit';
 import { END_WORDS, MONEY_REFUSAL, methodInBrackets, type EndMode } from '@/lib/house-league-money-words';
 import { formatLeagueMoney, lastPayment, receivedOf, type LeagueMoneyLine } from '@/lib/league-money';
+
+// W4 (online payments Stage 2): an amount in a payment or refund window always shows cents.
+const money = (n: number) => formatLeagueMoney(n, { record: true });
 import { endWaitlistLine, guardianName, refundDayError, regDay } from '@/lib/house-league-registrations';
 import type { DuesPaymentMethod, LeagueRegistration } from '@/lib/types';
 import { REFUND_WORDS, cardLabel } from '@/lib/online-payment-words';
@@ -73,7 +76,7 @@ export default function EndWindow({
   const hasMoney = received > 0;
   const last = lastPayment(lines);
   const payments = lines.filter(l => l.status === 'posted' && l.dir === 'in').length;
-  const amount = formatLeagueMoney(received);
+  const amount = money(received);
   // 12b: every payment for this child came by card (only the card landing writes 'online_card'), so the money goes back
   // to the card. The shares still refundable are read from the server (card, fee share, what is left).
   // 12c: a cleared bank debit is online too — it goes back to the bank account the same way (words §3.9).
@@ -111,7 +114,7 @@ export default function EndWindow({
   const [error, setError] = useState('');
   // 12c Part 6: a bank debit still clearing — its own question, nothing picked.
   const clearing = isClearing(debit) ? debit : null;
-  const clearBase = clearing ? formatLeagueMoney(clearing.shareCents / 100) : '';
+  const clearBase = clearing ? money(clearing.shareCents / 100) : '';
   const clearFeeCents = clearing && clearing.familyPaysFee ? clearing.feeShareCents : 0;
   const canSendBack = !!clearing && payoutsOn && canRefund;
   const [clearAnswer, setClearAnswer] = useState<'send_back' | 'keep' | null>(null);
@@ -127,14 +130,14 @@ export default function EndWindow({
   const hint = !hasMoney || !answer
     ? END_WORDS.hintPlain[mode]
     : answer === 'card' || answer === 'cardPart'
-      ? (toBank ? END_WORDS.hintBank : END_WORDS.hintCard)(mode, name, formatLeagueMoney(cardBackCents / 100))
+      ? (toBank ? END_WORDS.hintBank : END_WORDS.hintCard)(mode, name, money(cardBackCents / 100))
     : answer === 'refunded'
       ? END_WORDS.hintRefunded(mode, name, amount, regDay(day, today), refundedHow)
       : END_WORDS.hintKept(mode, name, amount);
   const waitlistLine = endWaitlistLine(reg, regs, autoPromote);
   const needsChoice = (hasMoney && !answer) || (!!clearing && !clearAnswer);
   const foot = clearing && !hasMoney
-    ? (clearAnswer === 'send_back' ? C.footBack(name, mode, formatLeagueMoney(clearBackCents / 100))
+    ? (clearAnswer === 'send_back' ? C.footBack(name, mode, money(clearBackCents / 100))
       : clearAnswer === 'keep' ? C.footKept(name, mode, clearBase) : C.footChoose(clearBase))
     : !hasMoney ? null
     : answer === 'refunded' || answer === 'card' ? END_WORDS.footRefunded(amount)
@@ -153,7 +156,7 @@ export default function EndWindow({
     if (answer === 'cardPart') {
       const cents = Math.round(Number(partAmount) * 100);
       const leftCents = newest?.leftCents ?? 0;
-      if (!Number.isFinite(cents) || cents <= 0 || cents > leftCents) { setError(END_WORDS.cardPartAmountError(formatLeagueMoney(leftCents / 100))); return; }
+      if (!Number.isFinite(cents) || cents <= 0 || cents > leftCents) { setError(END_WORDS.cardPartAmountError(money(leftCents / 100))); return; }
       if (!partReason.trim()) { setError(END_WORDS.cardPartReasonError); return; }
     }
     setBusy(true); setError('');
@@ -180,7 +183,7 @@ export default function EndWindow({
     }
     if (clearing && clearAnswer) {
       const said = clearAnswer === 'send_back'
-        ? C.doneBack(mode, name, formatLeagueMoney(clearBackCents / 100), reg.guardianEmail || null)
+        ? C.doneBack(mode, name, money(clearBackCents / 100), reg.guardianEmail || null)
         : C.doneKept(mode, name, clearBase, reg.guardianEmail || null);
       onDone({ mode, said: r.promoted ? `${said} ${END_WORDS.done.moved(r.promoted.playerFirstName)}` : said }, r.registration, r.promoted);
       return;
@@ -188,7 +191,7 @@ export default function EndWindow({
     const parts = [END_WORDS.done[mode](name)];
     if (hasMoney && answer === 'refunded') parts.push(END_WORDS.done.refunded(amount));
     if (hasMoney && answer === 'kept') parts.push(END_WORDS.done.kept(amount));
-    if (answer === 'card' || answer === 'cardPart') parts.push((toBank ? END_WORDS.doneBank : END_WORDS.doneCard)(formatLeagueMoney(cardBackCents / 100)));
+    if (answer === 'card' || answer === 'cardPart') parts.push((toBank ? END_WORDS.doneBank : END_WORDS.doneCard)(money(cardBackCents / 100)));
     if (r.promoted) parts.push(END_WORDS.done.moved(r.promoted.playerFirstName));
     onDone({ mode, said: parts.join(' ') }, r.registration, r.promoted);
   }
@@ -234,8 +237,8 @@ export default function EndWindow({
         <>
           <p className={css.endLead}>
             {clearing.siblings.length
-              ? C.leadSibling(possessive(reg.playerFirstName), clearBase, formatLeagueMoney(clearing.totalCents / 100), childList(clearing.siblings))
-              : C.lead(formatLeagueMoney(clearing.totalCents / 100))}
+              ? C.leadSibling(possessive(reg.playerFirstName), clearBase, money(clearing.totalCents / 100), childList(clearing.siblings))
+              : C.lead(money(clearing.totalCents / 100))}
           </p>
           {clearing.siblings.length > 0 && <p className={ck.hint}>{C.siblingNote(childList(clearing.siblings))}</p>}
           <fieldset className={css.choices}>
@@ -253,9 +256,9 @@ export default function EndWindow({
                 <label className={css.choice}>
                   <input type="checkbox" checked={clearFeeOn} onChange={e => setClearFeeOn(e.target.checked)} />
                   <span>
-                    <span className={css.choiceName}>{END_WORDS.feeBox(formatLeagueMoney(clearFeeCents / 100), formatLeagueMoney((clearing.shareCents + clearFeeCents) / 100))}</span>
+                    <span className={css.choiceName}>{END_WORDS.feeBox(money(clearFeeCents / 100), money((clearing.shareCents + clearFeeCents) / 100))}</span>
                     <span className={ck.hint}>
-                      {clearFeeOn ? (clubEnding ? C.feeOnWhy : END_WORDS.feeOnChanged(formatLeagueMoney(clearFeeCents / 100))) : clubEnding ? C.feeOffPlain : C.feeOffWhy}
+                      {clearFeeOn ? (clubEnding ? C.feeOnWhy : END_WORDS.feeOnChanged(money(clearFeeCents / 100))) : clubEnding ? C.feeOffPlain : C.feeOffWhy}
                     </span>
                   </span>
                 </label>
@@ -293,11 +296,11 @@ export default function EndWindow({
               <label className={css.choice}>
                 <input type="checkbox" checked={feeOn} onChange={e => setFeeOn(e.target.checked)} />
                 <span>
-                  <span className={css.choiceName}>{END_WORDS.feeBox(formatLeagueMoney(feeCents / 100), formatLeagueMoney((cardLeftCents + feeCents) / 100))}</span>
+                  <span className={css.choiceName}>{END_WORDS.feeBox(money(feeCents / 100), money((cardLeftCents + feeCents) / 100))}</span>
                   <span className={ck.hint}>
                     {feeOn
-                      ? (clubEnding ? END_WORDS.feeOnWhy(formatLeagueMoney(feeCents / 100)) : END_WORDS.feeOnChanged(formatLeagueMoney(feeCents / 100)))
-                      : END_WORDS.feeOffWhy(formatLeagueMoney(cardLeftCents / 100))}
+                      ? (clubEnding ? END_WORDS.feeOnWhy(money(feeCents / 100)) : END_WORDS.feeOnChanged(money(feeCents / 100)))
+                      : END_WORDS.feeOffWhy(money(cardLeftCents / 100))}
                   </span>
                 </span>
               </label>
@@ -307,7 +310,7 @@ export default function EndWindow({
             <input type="radio" name="regs-end-money" checked={answer === 'cardPart'} onChange={() => setAnswer('cardPart')} />
             <span>
               <span className={css.choiceName}>{END_WORDS.cardPart}</span>
-              <span className={ck.hint}>{END_WORDS.cardPartSub(formatLeagueMoney(newest.leftCents / 100))}</span>
+              <span className={ck.hint}>{END_WORDS.cardPartSub(money(newest.leftCents / 100))}</span>
             </span>
           </label>
           {answer === 'cardPart' && (
@@ -319,7 +322,7 @@ export default function EndWindow({
               <TextField id="regs-end-part-reason" label={END_WORDS.cardPartReason} value={partReason} onChange={setPartReason}
                 required maxLength={500} hint={END_WORDS.cardPartReasonHint} />
               {Number(partAmount) > 0 && Math.round(Number(partAmount) * 100) <= newest.leftCents && (
-                <p className={ck.hint}>{END_WORDS.cardPartRest(formatLeagueMoney((Math.round(received * 100) - Math.round(Number(partAmount) * 100)) / 100))}</p>
+                <p className={ck.hint}>{END_WORDS.cardPartRest(money((Math.round(received * 100) - Math.round(Number(partAmount) * 100)) / 100))}</p>
               )}
             </div>
           )}

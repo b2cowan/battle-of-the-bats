@@ -41,7 +41,7 @@ import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagrap
 import { accountNoticeFootnoteHtml } from './family-mail-footer';
 import { formatGstNumber } from './club-sponsorships';
 import { canonicalAppOrigin } from './app-origin';
-import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
+import { formatRecordDay, tournamentToday } from './timezone';
 import { endSentence } from './utils';
 import { moveWhen } from './club-event-move';
 import { notify } from './notify';
@@ -296,8 +296,8 @@ export async function sendEventCopyOnce(paymentId: string, card?: { brand: strin
       const clearing = m.state === 'clearing';
       // A family that was on Stripe's page at a move is not in the move email: its copy says what changed and that it may withdraw.
       const was = await movedWhilePaying(m);
-      const today = formatShortWeekdayDate(tournamentToday());
-      const paidDay = formatShortWeekdayDate(m.paid_on ?? tournamentToday());
+      const today = formatRecordDay(tournamentToday());
+      const paidDay = formatRecordDay(m.paid_on ?? tournamentToday());
       const payLine = clearing
         ? OW.bankEmail.payLine(charge, bankLast4 ?? null, today)
         // A debit that settled before its "completed" arrived is paid by bank debit, never "by card" (/legal after-build MUST 3).
@@ -342,7 +342,7 @@ export async function sendEventClearedOnce(paymentId: string): Promise<void> {
     const org = await orgOf(m.org_id);
     if (org) {
       sent = await sendEventMail('club_event_payment_cleared', org, m.contact_email, OW.bankEmail.clearedSubject(m.event_name), [
-        warmEmailParagraph(escapeHtml(OW.bankEmail.cleared(chargeOf(m), org.name, m.event_name, formatShortWeekdayDate(m.paid_on ?? tournamentToday())))),
+        warmEmailParagraph(escapeHtml(OW.bankEmail.cleared(chargeOf(m), org.name, m.event_name, formatRecordDay(m.paid_on ?? tournamentToday())))),
       ], OW.paidEmail.because, m.event_name);
     }
   } catch (e) {
@@ -421,7 +421,7 @@ export async function sendEventDebitFailed(onlinePaymentId: string): Promise<'se
     const F = OW.failedEmail;
     return (await sendEventMail('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
       warmEmailParagraph(escapeHtml(F.body(Math.round(Number(op?.total_amount ?? 0) * 100), m.event_name,
-        formatShortWeekdayDate(orgDayKey((op?.returned_at as string | null) ?? new Date().toISOString())), debitReasonWords(reason), org.name))),
+        formatRecordDay((op?.returned_at as string | null) ?? new Date().toISOString()), debitReasonWords(reason), org.name))),
       warmEmailParagraph(escapeHtml(F.questions(contact, org.name))),
     ], F.because, m.event_name)) ? 'sent' : 'failed';
   } catch (e) {

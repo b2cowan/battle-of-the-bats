@@ -87,7 +87,7 @@ export default function ReceiveWindow({
       const r = await patchRegistration(orgQuery, seasonId, t.reg.id, { money: { kind: 'receive', day, method: method || null } });
       if (r.ok) {
         out.done.push(t.reg.id);
-        if (!many && (r.pagesClosed ?? 0) > 0) out.said = PAY_OPEN_WORDS.doneToast(formatLeagueMoney(t.owing), t.name, (r.pagesClosed ?? 0) > 1);
+        if (!many && (r.pagesClosed ?? 0) > 0) out.said = PAY_OPEN_WORDS.doneToast(formatLeagueMoney(t.owing, { record: true }), t.name, (r.pagesClosed ?? 0) > 1);
         continue;
       }
       // A closed fiscal year refuses every line the same way: stop at the first, and say nothing was recorded.
@@ -116,7 +116,7 @@ export default function ReceiveWindow({
       title={many ? RECV_WORDS.bulk.title(targets.length) : RECV_WORDS.title(one.name)}
       onClose={onClose}
       busy={busy}
-      footerStart={<span>{many ? RECV_WORDS.bulk.foot(targets.length, formatLeagueMoney(total)) : RECV_WORDS.foot(formatLeagueMoney(one.owing))}</span>}
+      footerStart={<span>{many ? RECV_WORDS.bulk.foot(targets.length, formatLeagueMoney(total, { record: true })) : RECV_WORDS.foot(formatLeagueMoney(one.owing, { record: true }))}</span>}
       footer={(
         <>
           <DialogCancel>{RECV_WORDS.cancel}</DialogCancel>
@@ -137,7 +137,7 @@ export default function ReceiveWindow({
       <div className={ck.field}>
         <span className={ck.label}>{many ? RECV_WORDS.bulk.totalLabel : RECV_WORDS.amountLabel}</span>
         <div className={repKit.readonlyValue}>
-          {many ? RECV_WORDS.bulk.total(formatLeagueMoney(total), targets.length) : formatLeagueMoney(one.owing)}
+          {many ? RECV_WORDS.bulk.total(formatLeagueMoney(total, { record: true }), targets.length) : formatLeagueMoney(one.owing, { record: true })}
         </div>
         <p className={ck.hint}>{many ? RECV_WORDS.bulk.hint : lastPart ?? RECV_WORDS.hint}</p>
       </div>

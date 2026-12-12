@@ -44,7 +44,8 @@ export default function WhoseWindow({ orgQuery, seasonId, unassignedId, onClose,
     return () => { live = false; };
   }, [url]);
 
-  const money = formatLeagueMoney;
+  // W4 (online payments Stage 2): an amount in a payment or refund window always shows cents.
+  const money = (n: number) => formatLeagueMoney(n, { record: true });
   async function save() {
     if (!read || busy) return;
     const total = Math.round(read.amount * 100);

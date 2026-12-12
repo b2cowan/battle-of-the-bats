@@ -67,10 +67,14 @@ export type FeeState =
 const cents = (n: number) => Math.round(n * 100);
 const dollars = (c: number) => c / 100;
 
-/** "$150", "$150.50", "$1,200"; a negative reads "−$150" (a real minus, before the sign). Copy §0. */
-export function formatLeagueMoney(n: number): string {
+/**
+ * "$150", "$150.50", "$1,200"; a negative reads "−$150" (a real minus, before the sign). Copy §0.
+ * `record`: an amount on ONE payment or refund — its row, its window, its confirm, its toast — always shows cents ("$150.00"),
+ * by W4 (online payments Stage 2, 2026-12-12: a record of money is exact). List cells, summaries, prices and totals leave it off.
+ */
+export function formatLeagueMoney(n: number, opts: { record?: boolean } = {}): string {
   const c = cents(n);
-  const whole = c % 100 === 0;
+  const whole = c % 100 === 0 && !opts.record;
   const s = (Math.abs(c) / 100).toLocaleString('en-CA', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
   return `${c < 0 ? '−' : ''}$${s}`;
 }

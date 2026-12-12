@@ -64,7 +64,7 @@ export default function UndoWindow({
         </>
       )}
     >
-      <p className={ck.hint}>{UNDO_WORDS.body(name, formatLeagueMoney(payment.amount), regDay(payment.day, today))}</p>
+      <p className={ck.hint}>{UNDO_WORDS.body(name, formatLeagueMoney(payment.amount, { record: true }), regDay(payment.day, today))}</p>
       <p className={ck.hint}>{UNDO_WORDS.not}</p>
       <FormError>{gone ? MONEY_REFUSAL.nothingToUndo(name) : error}</FormError>
     </KitDialog>

@@ -45,7 +45,7 @@ import {
 } from '@/lib/export';
 import { formulaSafeRow } from '@/lib/export/formula-safe';
 import { STAFF_FORM_WORDS } from '@/lib/club-form-staff-words';
-import { formatShortWeekdayDate, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
+import { formatRecordDay, formatShortWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import { EVENTS_WORDS } from '@/lib/club-events-words';
 import { answerKey, signupByDay, signupClosesAt, signupSendAgainRefusal, signupSpotsLeft, signupsRemovedOn, signupTakesChanges } from '@/lib/club-event-signup';
 import { answerCell, answerColumns, comingPeople, exportPersonRows, namesLine } from '@/lib/club-event-whos-coming';
@@ -74,7 +74,8 @@ import { BothNames, TeamAnswerWindow, TeamListWindow, TeamsView, sentTeams, team
 const W = EVENTS_WORDS.whosComing;
 const TW = TEAM_SIGNUP_WORDS.whos;
 /** "Apr 8", of a day or of a moment (read on the club's day). */
-const day = (value: string) => formatStoredDate(value, { withYear: false });
+/** A day in the list and the record (W3, online payments Stage 2): the year only when it is not this year. */
+const day = (value: string) => formatRecordDay(value);
 const count = (n: number) => n.toLocaleString('en-CA');
 
 /** The health door (the route refuses anyone but Events and Registrations): one sign-up's, or every sign-up's for the file. */
@@ -744,21 +745,21 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
             <dd>
               <PaymentPill signup={s} long />
               <span className={css.factSub}>
-                {m.state === 'paid' && m.paidOn && m.paidMethod && m.rail ? `${PW.whosComing.window.paidOn(formatShortWeekdayDate(m.paidOn), PW.whosComing.how[m.paidMethod])}. ${PW.whosComing.window.paysOnline(PW.whosComing.how[m.rail])}`
-                  : m.state === 'clearing' ? PW.whosComing.window.clearingSince(formatShortWeekdayDate(orgDayKey(m.startedAt)))
-                  : m.state === 'paid' && m.paidOn && m.paidMethod ? PW.whosComing.window.paidOn(formatShortWeekdayDate(m.paidOn), PW.whosComing.how[m.paidMethod])
-                  : m.state === 'released' ? PW.whosComing.window.releasedOn(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))
+                {m.state === 'paid' && m.paidOn && m.paidMethod && m.rail ? `${PW.whosComing.window.paidOn(formatRecordDay(m.paidOn), PW.whosComing.how[m.paidMethod])}. ${PW.whosComing.window.paysOnline(PW.whosComing.how[m.rail])}`
+                  : m.state === 'clearing' ? PW.whosComing.window.clearingSince(formatRecordDay(m.startedAt))
+                  : m.state === 'paid' && m.paidOn && m.paidMethod ? PW.whosComing.window.paidOn(formatRecordDay(m.paidOn), PW.whosComing.how[m.paidMethod])
+                  : m.state === 'released' ? PW.whosComing.window.releasedOn(formatRecordDay(heldUntilDay(m.heldUntil)))
                     : PW.whosComing.window.paysDirect}
               </span>
               {/* Paid again after it was taken back: its last Mark received says so (4A-9), in its own words, below. */}
               {m.marks.map((k, i) => (k.act === 'received' && !!m.receivedAgainAt && !!m.reversedAt && i === lastReceived ? null : (
                 <span key={i} className={css.factSub}>
-                  {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatShortWeekdayDate(orgDayKey(k.at))) : PW.whosComing.window.undone(k.by, formatShortWeekdayDate(orgDayKey(k.at)))}
+                  {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatRecordDay(k.at)) : PW.whosComing.window.undone(k.by, formatRecordDay(k.at))}
                 </span>
               )))}
               {standing === 'taken_back' && <span className={css.factSub}>{RW.club.takenBack.line(m.rail)}</span>}
               {!!m.reversedAt && !!m.receivedAgainAt && lastReceived >= 0 && (
-                <span className={css.factSub}>{RW.club.takenBack.receivedAgain(m.marks[lastReceived].by, formatShortWeekdayDate(orgDayKey(m.marks[lastReceived].at)))}</span>
+                <span className={css.factSub}>{RW.club.takenBack.receivedAgain(m.marks[lastReceived].by, formatRecordDay(m.marks[lastReceived].at))}</span>
               )}
               {standing === 'clearing' && <span className={css.factSub}>{RW.club.takeOff.clearing}</span>}
               {m.refund && refundLines(m.refund).map(line => <span key={line} className={css.factSub}>{line}</span>)}
@@ -936,7 +937,7 @@ function refundLines(r: SignupRefund): string[] {
   const lines: string[] = [];
   const why = refundWhy(r);
   if (why) lines.push(why);
-  if (r.marked) lines.push(RW.club.byHand.marked(r.marked.by, formatShortWeekdayDate(orgDayKey(r.marked.at)), r.marked.method));
+  if (r.marked) lines.push(RW.club.byHand.marked(r.marked.by, formatRecordDay(r.marked.at), r.marked.method));
   if (r.creditNote) lines.push(RW.email.creditNote.heading(r.creditNote));
   return lines;
 }

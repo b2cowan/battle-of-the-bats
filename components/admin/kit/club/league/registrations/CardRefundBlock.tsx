@@ -75,7 +75,8 @@ export default function CardRefundBlock({
 }) {
   const first = useRef<HTMLElement>(null);
   useEffect(() => { if (focus) first.current?.scrollIntoView({ block: 'nearest' }); }, [focus]);
-  const money = formatLeagueMoney;
+  // W4 (online payments Stage 2): an amount in a payment or refund window always shows cents.
+  const money = (n: number) => formatLeagueMoney(n, { record: true });
   const day = (iso: string | null | undefined) => regDay(iso ?? null, today);
   const email = reg.guardianEmail.trim();
 

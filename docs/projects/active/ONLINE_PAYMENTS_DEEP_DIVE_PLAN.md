@@ -487,7 +487,42 @@ Identifiers never change. "P" = a payer reads it, "S" = staff only.
   Guard: `tests/unit/online-payments-stage2-words.test.ts`, every block green but Session C's help block.
   **Not run:** `check:layout -- --changed` (the shared tree's other sessions' CSS widened it to 389 screens, and the coach and
   club sessions had expired; renewing them signs everyone out, an owner ask). Session B's screens are named in the prompt.
-- **Moved to Session B2 (context, by the prompt's own stop rule):** D18 and D19, then L2 through `/accounting`.
+- **Session B2 built on dev 2026-12-12** (its commit names "Stage 2 Session B2"), each against the code:
+  - **L1:** a tournament team's part refund emails the team only once Stripe says succeeded (`bookTeamRefund` sends only with
+    `succeeded`; the pending booking sends nothing; Stripe's event or the sweep's day-old re-read settles and sends, once,
+    claimed). A failure after a pending booking now leaves the team with no wrong email. The staff toast already said "on its
+    way" at pending. The record's "Team emailed" reads "—" while it is on its way (as a whole refund always did). A refund the
+    club made in Stripe's dashboard as a part refund waits the same way. **House league: RULED 2026-12-12 (owner, as
+    recommended): it keeps its own moment** (ruling 6; its refund rides inside the ending and price emails, and waiting would
+    split each into two). Recorded as known and decided.
+  - **D19 (W3):** one helper, `formatRecordDay` (`lib/timezone.ts`); `regDay`, `PayBlock`'s `clubDay` and
+    `league-registration-state`'s `clubDay` read it. Moved to it: the tournament team record (row days, refund tags, the
+    lowered-entry line, the pay-link line, dispute days) and its payment windows (started and cleared had always shown the
+    year, now only when not this year); events' family payment path (Who's coming list and record, Refund by hand, the
+    family's page, the event payment emails and notices: paid, started, returned, released, marked received, refunded, taken
+    back, refund started). Events lose the weekday on those days. **Left, on purpose:** receipts, credit notes and team-bill
+    documents (a document prints its full date), event team bills (club-to-team money, not this project's three paths), event
+    and deadline days, and days that are not money (asked, signed up, withdrawn, list sent). Who's coming's list `day` moved
+    whole, so its deadline cells gain a year only when it is not this year.
+  - **D18 (W4):** the tournament record's `formatPaymentMoney` always shows cents (payment and refund rows, the remove
+    confirm, the not-recorded row); the entry fee, its lowered line and the Still owing rows moved to `formatMoney` ("$475").
+    House league's `formatLeagueMoney` takes `{ record: true }`: every amount in the End, Receive, Undo, Whose and card-refund
+    windows, the refund confirms and toasts, the row menu's refund hints, the record's history lines, the price window's
+    refund (never the price), and the route's refund messages. Left: list cells, the season and money pages' figures, prices,
+    pay-link emails, the Fee cell and its tips.
+  - **L2:** through `/accounting` first (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE2_L2_REVIEW.md`: books right, newest
+    first, mixed rails fine; MUST built: cap and spend from one read, each refund keeps its database cap). A price correction
+    spreads its difference across the child's online payments, newest first, each capped at what is left; it waits while a
+    refund for the child is still on its way (found in the build: otherwise a reopen took the in-flight amount again from an
+    older payment); the family gets one email per payment refunded, including a refund an earlier stopped run booked (the
+    refund email is one payment's). The ending's part refund keeps the newest payment only. **Open (SHOULD, words):** the price
+    window names one target (the newest line's card or bank); with a card and a bank debit both refunded it names one.
+  - Guard: `tests/unit/online-payments-stage2-words.test.ts` gains L1, L2 and W3/W4 rows; every block green but Session C's
+    help block. **Pre-existing, not B2's:** `board-ready-stage5-p4-s5-a2.test.ts` "no later migration re-creates the reversal"
+    fails on migration 634 (Stage 1 Session B). **Not run:** `check:layout -- --changed` (owner ask: the coach and club test
+    sessions had expired and renewing them signs everyone out). **Found, not fixed:** the family refund emails here are sent
+    without waiting (`void`), the pattern `HOSTING_DROPPED_SENDS_FIX_PLAN.md` covers; an ending refunded across two payments
+    may hit the same one-payment email limit (not checked).
 - **L1, checked 2026-12-12 (report, not built; owner call):** TRUE for a tournament team's **part** refund. `applyStripeRefund`
   books it and emails the payer while Stripe still shows it pending (`online-payment-landing.ts:1892`-`:1898` → `bookTeamRefund`
   → `sendRefundEmail`), and the email reads as done ("… was refunded", block label "Refunded"). A later failure raises only a staff
@@ -495,7 +530,7 @@ Identifiers never change. "P" = a payer reads it, "S" = staff only.
   (`:1900`). House league sends at the same pending point and never tells the family of a failure, by its own ruling 6. Events
   also send at pending but follow up with "About your payment for {event}" on a failure (`tellRefundFailedOnce`).
   **RULED 2026-12-12 (owner, as recommended):** the team part refund's email waits for Stripe's succeeded, as the team's whole
-  refund on the same path does. Built in Session B2. Whether house league follows is still the owner's to say (asked in B2).
+  refund on the same path does. Built in Session B2. House league keeps its moment (ruled 2026-12-12, see "Session B2 built").
 - **Found, not Stage 2's (recorded for `/accounting` and a later stage):** the late-event fee-return door can never record
   "kept". When Stripe shows none of our fee returned, it refuses and writes nothing, so a refund whose Stripe read failed
   at settle time stays on the owner's list and keeps the return export closed. Under S0-6 the answer is "0, kept": a code

@@ -18,18 +18,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { CreditCard, Landmark } from 'lucide-react';
 import { BANK_DEBIT_WORDS as B, DEBIT_NOTICE_WORDS as DW, PAY_WORDS as W, REFUND_STANDS_WORDS, cardLabel, money, paidAtLabel, reasonFull, receiptLabel } from '@/lib/online-payment-words';
-import { formatStoredDate, orgDayKey } from '@/lib/timezone';
+import { formatRecordDay } from '@/lib/timezone';
 import { REFUND_PAY_WORDS as R } from '@/lib/refund-words';
 import styles from './PayBlock.module.css';
 
 const SLOW_AFTER_MS = 20_000;
 export const payDollars = (cents: number) => money(cents / 100);
-/** "Oct 26" — a bank debit's days on a screen, in the club's zone; the year only when it is not this year (words, "How to read this"). */
-const clubDay = (iso: string | null) => {
-  if (!iso) return '';
-  const day = iso.length > 10 ? orgDayKey(iso) : iso;
-  return formatStoredDate(day, { withYear: day.slice(0, 4) !== orgDayKey(new Date().toISOString()).slice(0, 4) });
-};
+/** "Oct 26" — a record day on the pay page, in the club's zone; the year only when it is not this year (W3, `formatRecordDay`). */
+const clubDay = (iso: string | null) => (iso ? formatRecordDay(iso) : '');
 
 /** The block's colour frame: the tournament's theme by default, the club's inside a club page. */
 export function PayFrame({ inClub = false, centered = false, children }: { inClub?: boolean; centered?: boolean; children: ReactNode }) {

@@ -195,6 +195,13 @@ renewing them signs everyone out; ask the owner first), and Session C follows.
 
 Needs: Session B done. `/docs` runs here, last.
 
+**Session B2's result (2026-12-12), start here.** L1, D18, D19 and L2 are built on dev (plan §2 Stage 2, "Session B2 built");
+house league keeps its refund-email moment (ruled). The guard is green but for this session's help block. Owed here as well:
+`check:layout -- --changed` (ask the owner first: renewing the test sessions signs everyone out), and the help for L2 (a
+lowered price on a child paid in two payments now refunds both, newest first) and L1 (a team's part-refund email now comes
+when the refund reaches the card). `/legal` reads no new sentence from B2 (no customer words changed, only when one email
+goes and how days and amounts are written).
+
 **Help to the tournament standard (U9).** Tournaments have 18 topics under "Let teams pay online by card"
 (`lib/help-content/tournaments.tsx:1045`-`:1400`: set-up, states, test and disconnect, fee, fee and the books, terms, team
 pays, pay link and record, new link, paid twice, bank debit, bank debit returned, refunds, refund trouble, dispute, dispute

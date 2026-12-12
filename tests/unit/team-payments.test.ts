@@ -45,7 +45,7 @@ describe('what is still due', () => {
     assert.deepEqual(stillDue(WITH_DEPOSIT, 109.5).map(r => [r.label, r.amount]), [['Balance', 190.5]]);
     assert.deepEqual(stillDue(ONE_PAYMENT, 109.5).map(r => r.amount), [190.5]);
     assert.equal(formatPaymentMoney(109.5), '$109.50');
-    assert.equal(formatPaymentMoney(100), '$100');
+    assert.equal(formatPaymentMoney(100), '$100.00');
   });
 
   it('a Record button gives its payment the row’s label; the "different amount" door gives Payment', () => {
@@ -99,8 +99,9 @@ describe('the list reads in the order the money arrived', () => {
     ]);
     assert.deepEqual(rows.map(r => r.id), ['a', 'b', 'c']);
   });
-  it('a day prints without a year, an undated one says Earlier', () => {
-    assert.equal(paymentDay('2026-10-09', 'Earlier'), 'Oct 9');
+  it('a day prints the year only when it is not this year (W3), an undated one says Earlier', () => {
+    assert.equal(paymentDay('2026-10-09', 'Earlier', '2026-12-12'), 'Oct 9');
+    assert.equal(paymentDay('2025-10-09', 'Earlier', '2026-12-12'), 'Oct 9, 2025');
     assert.equal(paymentDay(null, 'Earlier'), 'Earlier');
   });
 });

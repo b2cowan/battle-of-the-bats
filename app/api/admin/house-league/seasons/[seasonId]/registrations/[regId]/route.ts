@@ -185,15 +185,43 @@ async function refundChildToCard(
   if (!onlinePaymentsOn()) return { refundedCents: 0, error: 'Online payments aren’t available right now. Refund another way.', pending: false, refundIds: [] };
   const shares = await leagueCardShares(regId);
   if (!shares.length) return { refundedCents: 0, error: 'There’s no card payment left to refund.', pending: false, refundIds: [] };
-  const plan = end.amount != null
-    ? [{ share: shares[0], amount: end.amount }]
-    : shares.map(share => ({ share, amount: null as number | null }));
-  if (end.amount != null && Math.round(end.amount * 100) > shares[0].leftCents) {
-    return { refundedCents: 0, error: `A refund to the card is at most ${formatLeagueMoney(shares[0].leftCents / 100)}.`, pending: false, refundIds: [] };
+  // L2 (online payments Stage 2, 2026-12-12, /accounting ONLINE_PAYMENTS_STAGE2_L2_REVIEW.md): a price correction spreads its
+  // difference across the child's online payments, newest first, each refund capped at what is left on that payment, so a
+  // child paid in two payments is no longer finished by hand. The cap and the spend read the SAME shares (one read), and
+  // each refund keeps its own database cap (`online_payment_refund_open`), so a race refuses rather than over-refunds. The
+  // ending's part refund keeps the newest payment only (its window says "up to" that payment).
+  const spread = reason === 'price_corrected' && end.amount != null;
+  if (spread) {
+    // A refund still on its way (Stripe unreachable, or not yet in the season's book) is not in what the book shows received,
+    // so the difference recomputed on a reopen still holds it, while the shares already count it as used: spreading then would
+    // take it again from an older payment. Wait for it, as the window already says.
+    const { data: items } = await supabaseAdmin.from('online_payment_items').select('id').eq('registration_id', regId);
+    const ids = (items ?? []).map(i => i.id as string);
+    const { count } = ids.length
+      ? await supabaseAdmin.from('online_payment_refunds').select('id', { count: 'exact', head: true })
+        .in('online_payment_item_id', ids).eq('status', 'pending').is('booked_at', null)
+      : { count: 0 };
+    if ((count ?? 0) > 0) return { refundedCents: 0, error: 'The refund is on its way to the card. Finish once it shows on the row.', pending: true, refundIds: [] };
+  }
+  const capCents = spread ? shares.reduce((n, s) => n + s.leftCents, 0) : shares[0].leftCents;
+  if (end.amount != null && Math.round(end.amount * 100) > capCents) {
+    return { refundedCents: 0, error: `A refund to the card is at most ${formatLeagueMoney(capCents / 100, { record: true })}.`, pending: false, refundIds: [] };
+  }
+  const plan: Array<{ share: (typeof shares)[number]; amount: number | null }> = [];
+  if (end.amount == null) for (const share of shares) plan.push({ share, amount: null });
+  else if (!spread) plan.push({ share: shares[0], amount: end.amount });
+  else {
+    let restCents = Math.round(end.amount * 100);
+    for (const share of shares) {
+      if (restCents <= 0) break;
+      const takeCents = Math.min(share.leftCents, restCents);
+      plan.push({ share, amount: takeCents / 100 });
+      restCents -= takeCents;
+    }
   }
   let refundedCents = 0;
   const refundIds: string[] = [];
-  const said = (why: string) => (refundedCents > 0 ? `Refunded ${formatLeagueMoney(refundedCents / 100)} to the card, then: ${why} Open it again to finish.` : why);
+  const said = (why: string) => (refundedCents > 0 ? `Refunded ${formatLeagueMoney(refundedCents / 100, { record: true })} to the card, then: ${why} Open it again to finish.` : why);
   for (const { share, amount } of plan) {
     try {
       const r = await refundLeagueToCard({
@@ -424,10 +452,24 @@ export const PATCH = withObservability(async (req: Request,
         if (move.price === registrationOwes(reg, season)) return moneyRefusal('same', reg, season);
         const refunded = await refundChildToCard(regId, ctx!.user.id, 'price_corrected', { amount: diff, feeIncluded: false, partialReason: move.reason, note: null });
         if (refunded.error) return NextResponse.json({ error: refunded.error, code: 'card_refund' }, { status: 409 });
-        cardRefunded = formatLeagueMoney(diff);
+        cardRefunded = formatLeagueMoney(diff, { record: true });
         // Told only once the correction is written (below), with the refund block (12c words §4).
         const priceWords = { kind: 'price' as const, from: formatLeagueMoney(registrationOwes(reg, season) ?? received), to: formatLeagueMoney(move.price) };
-        priceRefundNotice = () => void sendLeagueRefundEmail(refunded.refundIds, priceWords);
+        // L2: a correction spread over two payments that stopped part-way ("… then: … Open it again to finish.") booked its
+        // first refund without telling the family. The run that finishes it tells them about every booked price-correction
+        // refund of this child that no email has gone out for yet, not only its own.
+        const { data: childItems } = await supabaseAdmin.from('online_payment_items').select('id').eq('registration_id', regId);
+        const { data: untold } = childItems?.length
+          ? await supabaseAdmin.from('online_payment_refunds').select('id').in('online_payment_item_id', childItems.map(i => i.id as string))
+            .eq('reason', 'price_corrected').not('booked_at', 'is', null).is('family_emailed_at', null).is('family_email_failed_at', null)
+          : { data: [] };
+        const tellIds = [...new Set([...refunded.refundIds, ...(untold ?? []).map(r => r.id as string)])];
+        // One email per payment refunded: the refund email is one payment's refunds (its receipt, its card), so a correction
+        // spread over two payments sends two, each naming its own refund.
+        const { data: byPay } = await supabaseAdmin.from('online_payment_refunds').select('id, online_payment_id').in('id', tellIds);
+        const groups = new Map<string, string[]>();
+        for (const r of (byPay ?? []) as Array<{ id: string; online_payment_id: string }>) groups.set(r.online_payment_id, [...(groups.get(r.online_payment_id) ?? []), r.id]);
+        priceRefundNotice = () => { for (const ids of groups.values()) void sendLeagueRefundEmail(ids, priceWords); };
       }
     }
     const before = registrationOwes(reg, season);
@@ -747,7 +789,7 @@ export const PATCH = withObservability(async (req: Request,
     const clearDebit = (await loadRegistrationDebits(ctx!.org.id, [regId]))[regId];
     const clearAsk = clearDebit?.state === 'clearing' ? readClearAnswer(body.clear) : null;
     if (clearDebit?.state === 'clearing') {
-      if (!clearAsk) return NextResponse.json({ error: END_WORDS.clear.footChoose(formatLeagueMoney(clearDebit.shareCents / 100)), code: 'clear_choice' }, { status: 409 });
+      if (!clearAsk) return NextResponse.json({ error: END_WORDS.clear.footChoose(formatLeagueMoney(clearDebit.shareCents / 100, { record: true })), code: 'clear_choice' }, { status: 409 });
       if (clearAsk.choice === 'send_back') {
         if (!canMarkLeagueFeePaid(ctx!)) return forbidden();
         if (!(await clubPayoutsConnected(ctx!.org.id))) return NextResponse.json({ error: END_WORDS.clear.disconnected, code: 'clear_disconnected' }, { status: 409 });
@@ -772,7 +814,7 @@ export const PATCH = withObservability(async (req: Request,
     }
     if (cardMail && ('refused' in ended || 'refusal' in ended)) {
       return NextResponse.json({
-        error: `Refunded ${formatLeagueMoney(cardRefundedCents / 100)} to the card, but the registration changed meanwhile and didn’t end. Open it again to finish.`,
+        error: `Refunded ${formatLeagueMoney(cardRefundedCents / 100, { record: true })} to the card, but the registration changed meanwhile and didn’t end. Open it again to finish.`,
         code: 'card_refund_then_changed',
       }, { status: 409 });
     }

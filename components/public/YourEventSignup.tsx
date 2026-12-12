@@ -23,7 +23,7 @@ import {
   askedNames, everyoneTicked, partLines, tickedNames, toggleEveryone, toggleOne, withdrawDoorShows, withdrawTicks,
 } from '@/lib/club-event-withdraw-family';
 import { heldUntilDay } from '@/lib/club-event-price';
-import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
+import { formatRecordDay, formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 
 /**
  * YOUR SIGN-UP (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 6). First names only, ever. Each person's card with
@@ -123,7 +123,7 @@ export default function YourEventSignup(p: {
   const afterStart = p.withdrawOpen && paidCardShown && !takenBack && !p.canEnd && !p.cancelled;
   const partCard = lines.map((l, i) => (
     <p key={i} className={css.small}>{l.kind === 'refunded'
-      ? WD.mine.refunded(l.amountCents, formatShortWeekdayDate(l.day), l.standsCents)
+      ? WD.mine.refunded(l.amountCents, formatRecordDay(l.day), l.standsCents)
       : l.kind === 'pending' ? WD.mine.refundOnItsWay(l.amountCents) : WD.mine.refundByHand(l.amountCents, p.clubName)}</p>
   ));
 
@@ -184,7 +184,7 @@ export default function YourEventSignup(p: {
       {p.cancelled && <p className={`${kit.list} ${kit.edge} ${css.state}`} role="status">{PUBLIC_EVENT_WORDS.cancelled(p.clubName)}</p>}
       {m.state === 'released'
         ? <p className={`${kit.list} ${css.state}`} role="status">{online === 'bank_debit'
-          ? PW.online.mine.failed(p.clubName, formatShortWeekdayDate(orgDayKey(m.money?.releasedAt ?? m.money?.heldUntil ?? new Date().toISOString())))
+          ? PW.online.mine.failed(p.clubName, formatRecordDay(m.money?.releasedAt ?? m.money?.heldUntil ?? new Date().toISOString()))
           : PW.mine.released(p.clubName, heldDay)}</p>
         : !coming && m.state !== 'ended' && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
       {coming && m.money?.state === 'held' && !online && (
@@ -196,7 +196,7 @@ export default function YourEventSignup(p: {
       {coming && m.money?.state === 'clearing' && (
         <div className={`${kit.card} ${css.person}`}>
           <p className={css.personName}>{PW.online.mine.clearingHeld}</p>
-          <p className={css.small}>{PW.online.mine.clearing(m.money.chargeCents, formatShortWeekdayDate(orgDayKey(m.money.startedAt)))}</p>
+          <p className={css.small}>{PW.online.mine.clearing(m.money.chargeCents, formatRecordDay(m.money.startedAt))}</p>
         </div>
       )}
       {refund && m.money && (
@@ -213,10 +213,10 @@ export default function YourEventSignup(p: {
         <div className={`${kit.card} ${css.person}`}>
           <p className={css.personName}>{takenBack ? RW.mine.takenBackTitle(online ?? 'card') : PW.mine.paid}</p>
           {takenBack && online
-            ? <p className={css.small}>{RW.mine.takenBack(m.money.chargeCents, formatShortWeekdayDate(orgDayKey(m.money.reversedAt!)), p.clubName, online)}</p>
+            ? <p className={css.small}>{RW.mine.takenBack(m.money.chargeCents, formatRecordDay(m.money.reversedAt!), p.clubName, online)}</p>
             : m.money.paidOn && <p className={css.small}>{paidOnline
-              ? PW.online.mine.paid(m.money.chargeCents, online!, formatShortWeekdayDate(m.money.paidOn))
-              : PW.mine.paidOn(m.money.totalCents, formatShortWeekdayDate(m.money.paidOn))}</p>}
+              ? PW.online.mine.paid(m.money.chargeCents, online!, formatRecordDay(m.money.paidOn))
+              : PW.mine.paidOn(m.money.totalCents, formatRecordDay(m.money.paidOn))}</p>}
           {partCard}
           {saidNo && <p className={css.small}>{saidNo}</p>}
           {afterStart && !saidNo && p.contactEmail && <p className={css.small}>{questionsOnPage(p.contactEmail)}</p>}

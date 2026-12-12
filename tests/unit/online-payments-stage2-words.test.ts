@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { filesUnder, readCode, readSource } from './_source-code.ts';
+import { between, filesUnder, readCode, readSource } from './_source-code.ts';
 import { ONLINE_EMAIL_WORDS, PAYOUTS_WORDS, PAY_LINK_LINE_WORDS, PAY_WORDS, REFUND_BLOCK_WORDS, REFUND_STANDS_WORDS, REFUND_WORDS, TEAM_ROW_WORDS, UNRECORDED_WORDS, payerQuestions } from '../../lib/online-payment-words.ts';
 import { TEAM_PAYMENT_WORDS } from '../../lib/registration-words.ts';
 import { REFUND_WORDS as EVENT_REFUND_WORDS, WITHDRAW_WORDS, askLine, questionsLine } from '../../lib/club-event-refund-words.ts';
@@ -151,5 +151,85 @@ describe('L4 — a payment with no address gives its receipt claim back', () => 
     const block = src.slice(src.indexOf('export async function sendOnlineReceiptOnce'), src.indexOf('async function sendLeagueReceipt'));
     assert.match(block, /if \(!op\.payer_email\) \{\s*await supabaseAdmin\.from\('online_payments'\)\.update\(\{ receipt_emailed_at: null \}\)\.eq\('id', op\.id\);\s*return;\s*\}/);
     assert.doesNotMatch(block, /if \(!op\?\.payer_email\) return;/);
+  });
+});
+
+describe('L1 — a team part refund emails "was refunded" only once Stripe says succeeded (owner 2026-12-12)', () => {
+  const src = readCode('lib/online-payment-landing.ts');
+  const book = between(src, 'async function bookTeamRefund', 'async function teamPartRefundFailed');
+  const apply = between(src, 'async function applyStripeRefund', 'const stripeMoment');
+
+  it('the pending moment books the refund and sends nothing; the succeeded moment claims and sends, once', () => {
+    assert.match(book, /if \(succeeded && await claimRefundEmail\(refundId\)\) await sendRefundEmail\(refundId\);/);
+    // The only send in the booking is that gated one.
+    assert.equal((book.match(/sendRefundEmail\(/g) ?? []).length, 1);
+  });
+
+  it('both moments reach the booking with Stripe\'s own answer, so a pending one is sent when it settles', () => {
+    const part = between(apply, 'if (rRow?.part_refund)', 'if (refund.status === \'succeeded\')');
+    assert.match(part, /await bookTeamRefund\(refundId, refund\.id, refund\.status === 'succeeded'\);/);
+    // A failure after a pending booking is a staff notice only: no payer email was sent, so none needs taking back.
+    assert.match(part, /teamPartRefundFailed\(/);
+    assert.doesNotMatch(part, /sendRefundEmail\(/);
+  });
+
+  it('the whole refund on the same path keeps its own moment (lands, and emails, only on succeeded)', () => {
+    const tail = apply.slice(apply.indexOf('if (refund.status === \'succeeded\')'));
+    assert.match(tail, /^if \(refund\.status === 'succeeded'\) \{\s*await landRefund\(refundId, refund\.id\);/);
+  });
+});
+
+describe('L2 — a house league price correction spreads across the child\'s online payments (/accounting L2 review)', () => {
+  const src = readCode('app/api/admin/house-league/seasons/[seasonId]/registrations/[regId]/route.ts');
+  const fn = between(src, 'async function refundChildToCard', 'function moneyRefusal');
+
+  it('only the price correction spreads; the ending\'s part refund keeps the newest payment', () => {
+    assert.match(fn, /const spread = reason === 'price_corrected' && end\.amount != null;/);
+    assert.match(fn, /else if \(!spread\) plan\.push\(\{ share: shares\[0\], amount: end\.amount \}\);/);
+  });
+
+  it('caps at the sum of what is left, from the same shares read it spends (the MUST)', () => {
+    assert.equal((fn.match(/await leagueCardShares\(/g) ?? []).length, 1);
+    assert.match(fn, /const capCents = spread \? shares\.reduce\(\(n, s\) => n \+ s\.leftCents, 0\) : shares\[0\]\.leftCents;/);
+    assert.match(fn, /const takeCents = Math\.min\(share\.leftCents, restCents\);/);
+  });
+
+  it('waits while a refund for the child is still on its way, so a reopen never takes it twice', () => {
+    assert.match(fn, /\.eq\('status', 'pending'\)\.is\('booked_at', null\)/);
+    assert.ok(fn.indexOf("eq('status', 'pending')") < fn.indexOf('const capCents'), 'the in-flight check runs before the cap');
+  });
+
+  it('the family is told once per payment refunded, including a refund an earlier stopped run booked', () => {
+    const price = between(src, "refundChildToCard(regId, ctx!.user.id, 'price_corrected'", 'const before = registrationOwes');
+    assert.match(price, /\.eq\('reason', 'price_corrected'\)\.not\('booked_at', 'is', null\)\.is\('family_emailed_at', null\)/);
+    assert.match(price, /for \(const ids of groups\.values\(\)\) void sendLeagueRefundEmail\(ids, priceWords\);/);
+  });
+});
+
+describe('D19 / W3 and D18 / W4 — one record day, and a record of money shows cents', () => {
+  it('a record day shows the year only when it is not this year; the three old copies read it', async () => {
+    const { formatRecordDay } = await import('../../lib/timezone.ts');
+    assert.equal(formatRecordDay('2026-10-24', '2026-12-12'), 'Oct 24');
+    assert.equal(formatRecordDay('2025-10-24', '2026-12-12'), 'Oct 24, 2025');
+    assert.equal(formatRecordDay(null, '2026-12-12'), '—');
+    assert.match(readCode('lib/house-league-registrations.ts'), /export const regDay = [^\n]*formatRecordDay\(value, today\)/);
+    assert.match(readCode('lib/league-registration-state.ts'), /return formatRecordDay\(v\.slice\(0, 10\), today\);/);
+    assert.match(readCode('components/public/PayBlock.tsx'), /const clubDay = \(iso: string \| null\) => \(iso \? formatRecordDay\(iso\) : ''\);/);
+  });
+
+  it('events and the team record no longer write a payment day with a weekday or without its year', () => {
+    for (const f of ['components/public/YourEventSignup.tsx', 'components/admin/kit/club/events/RefundByHand.tsx', 'lib/club-event-card-server.ts']) {
+      assert.doesNotMatch(readCode(f), /formatShortWeekdayDate\((m\.)?(money\.)?paid(On|_on)/, f);
+    }
+    assert.doesNotMatch(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamPayments.tsx'), /OW\.refunded\(formatStoredDate/);
+  });
+
+  it('a payment or refund amount shows cents; a price or a total keeps "$150"', async () => {
+    const { formatLeagueMoney } = await import('../../lib/league-money.ts');
+    const { formatPaymentMoney } = await import('../../lib/team-payments.ts');
+    assert.equal(formatLeagueMoney(150, { record: true }), '$150.00');
+    assert.equal(formatLeagueMoney(150), '$150');
+    assert.equal(formatPaymentMoney(100), '$100.00');
+    assert.match(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamPayments.tsx'), /const entry = formatMoney\(fee\.totalFeeAmount\);/);
   });
 });

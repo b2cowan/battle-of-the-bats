@@ -35,8 +35,8 @@ import {
   PAYMENT_METHODS, draftIssue, formatPaymentMoney, labelForDue, paymentDay, receivedOrder, stillDue,
   type DueRow, type EntryAdjustment, type PaymentMethod, type TeamOnlinePayment, type TeamPayment, type UnrecordedTeamPayment,
 } from '@/lib/team-payments';
-import { formatStoredDate } from '@/lib/timezone';
-import type { FeeSchedule } from '@/lib/tournament-teams';
+import { formatRecordDay, formatStoredDate } from '@/lib/timezone';
+import { formatMoney, type FeeSchedule } from '@/lib/tournament-teams';
 import styles from '../teams-admin.module.css';
 
 interface Props {
@@ -93,7 +93,7 @@ function partTag(o: TeamOnlinePayment): { text: string; warn: boolean; sub: stri
   const parts = o.refunds.filter(r => r.part);
   if (!parts.length) return null;
   const bank = o.rail === 'bank_debit';
-  const day = (iso: string | null) => (iso ? formatStoredDate(iso, { withYear: false }) : '');
+  const day = (iso: string | null) => (iso ? formatRecordDay(iso) : '');
   const failed = parts.find(r => r.state === 'failed');
   if (failed) return { text: OW.refundFailed(bank), warn: true, sub: OW.refundFailedSub(money(failed.amountCents / 100), day(failed.failedAt)) };
   const pending = parts.find(r => r.state === 'pending');
@@ -478,7 +478,7 @@ export default function TeamPayments(props: Props) {
 
   const rows = payments ? receivedOrder(payments) : [];
   const clearing = debit?.state === 'clearing' ? debit : null;
-  const day = (iso: string | null) => (iso ? formatStoredDate(iso, { withYear: false }) : '');
+  const day = (iso: string | null) => (iso ? formatRecordDay(iso) : '');
   /** 12d-1 Part 3 (words §1.1): a dispute's chip under the row's label — amber for the answerer only — and its second line. */
   const disputeTag = (d: DisputeRecord) => {
     const chip = disputeChip(d);
@@ -528,8 +528,8 @@ export default function TeamPayments(props: Props) {
       )}
 
       {adjustments.length > 0 && fee.totalFeeAmount != null && (() => {
-        const entry = formatPaymentMoney(fee.totalFeeAmount);
-        const lowered = (a: EntryAdjustment) => [formatPaymentMoney(a.amountCents / 100), formatStoredDate(a.at, { withYear: false }), a.stripe ? EW.stripe : (a.reason ?? '')] as const;
+        const entry = formatMoney(fee.totalFeeAmount);
+        const lowered = (a: EntryAdjustment) => [formatMoney(a.amountCents / 100), formatRecordDay(a.at, clubToday), a.stripe ? EW.stripe : (a.reason ?? '')] as const;
         return (
           <div className={styles.payEntry}>
             {adjustments.length === 1
@@ -612,7 +612,7 @@ export default function TeamPayments(props: Props) {
                   {p.online?.dispute?.status === 'won' && <span className={styles.payHow}> · {DPW.wonSub(day(p.online.dispute.wonBackAt ?? p.online.dispute.closedAt))}</span>}
                   {p.online?.test && <span className={styles.payTag}>{OW.test}</span>}
                   {p.online && p.status === 'refunded' && (p.online.refundedOn || p.online.refunds[0]) && (
-                    <span className={styles.payTag}>{OW.refunded(formatStoredDate((p.online.refundedOn ?? p.online.refunds[0].succeededAt ?? p.online.refunds[0].createdAt), { withYear: false }), p.online.rail === 'bank_debit')}</span>
+                    <span className={styles.payTag}>{OW.refunded(formatRecordDay(p.online.refundedOn ?? p.online.refunds[0].succeededAt ?? p.online.refunds[0].createdAt, clubToday), p.online.rail === 'bank_debit')}</span>
                   )}
                   {p.online && p.status !== 'refunded' && p.status !== 'reversed' && (() => {
                     // 12c: part refunds read their own tags; a refund in full keeps 12a's.
@@ -684,7 +684,7 @@ export default function TeamPayments(props: Props) {
                     {o.test && <span className={styles.payTag}>{OW.test}</span>}
                     {refundedNow ? (
                       <>
-                        {backDay && <span className={styles.payTag}>{OW.refunded(formatStoredDate(backDay, { withYear: false }), bank)}</span>}
+                        {backDay && <span className={styles.payTag}>{OW.refunded(formatRecordDay(backDay, clubToday), bank)}</span>}
                         <span className={styles.payTagSub}>{UW.refundedLine(back && back.feeBackCents > 0 ? money(back.feeBackCents / 100) : null)}</span>
                       </>
                     ) : o.refund === 'pending' ? (
@@ -723,7 +723,7 @@ export default function TeamPayments(props: Props) {
           <div className={styles.payRows}>
             {due.map(d => (form?.key === d.key ? <div key={d.key}>{recordForm}</div> : (
               <div key={d.key} className={`${styles.payRow} ${styles.payDueRow}`}>
-                <span>{d.label} <span className={styles.payAmt}>{formatPaymentMoney(d.amount)}</span></span>
+                <span>{d.label} <span className={styles.payAmt}>{formatMoney(d.amount)}</span></span>
                 <span className={styles.payHow}>{d.dueDate ? W.dueOn(formatStoredDate(d.dueDate, { withYear: false })) : ''}</span>
                 <span className={styles.payDueActs}>
                   {canRecord && !clearing && (
@@ -748,7 +748,7 @@ export default function TeamPayments(props: Props) {
         <div className={styles.payLinkLine}>
           <span className={styles.payLinkLineText}>
             {online.linkState
-              ? PL[online.linkState.kind](formatStoredDate(online.linkState.at, { withYear: false }))
+              ? PL[online.linkState.kind](formatRecordDay(online.linkState.at, clubToday))
               : PL.line}
           </span>
           <CoachToolbarMenu variant="glyph" overWindow label={PL.menuLabel} icon={<MoreHorizontal size={16} aria-hidden />} disabled={locked}>

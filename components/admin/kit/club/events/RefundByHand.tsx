@@ -15,7 +15,7 @@ import { REFUND_WORDS, WITHDRAW_WORDS, methodWord, refundFailureWords } from '@/
 import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
 import { EVENTS_WORDS } from '@/lib/club-events-words';
 import { money } from '@/lib/club-event-price';
-import { formatShortWeekdayDate, tournamentToday } from '@/lib/timezone';
+import { formatRecordDay, tournamentToday } from '@/lib/timezone';
 import type { RefundListRow } from '@/lib/club-event-refund';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
@@ -143,7 +143,7 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
   return (
     <KitDialog kind="form" size="medium" eyebrow={eventName} title={B.markTitle(name, amountCents)} onClose={onClose} busy={busy}
       footerStart={<span>{money(amountCents)}</span>}
-      footerAbove={taxable ? WR.windowTaxable(name, amountCents, on ? formatShortWeekdayDate(on) : '', method || null) : WR.windowUntaxed(name)}
+      footerAbove={taxable ? WR.windowTaxable(name, amountCents, on ? formatRecordDay(on) : '', method || null) : WR.windowUntaxed(name)}
       footer={(
         <>
           <DialogCancel>{REFUND_WORDS.club.takeOff.keep}</DialogCancel>

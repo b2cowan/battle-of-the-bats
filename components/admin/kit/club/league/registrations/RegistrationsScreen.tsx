@@ -395,8 +395,8 @@ export default function RegistrationsScreen() {
       case 'promote': return { key, label: M.promote.label, hint: M.promote.hint(playerName(reg), division ?? REGS_WORDS.noDivision) };
       case 'payLink': return { key, label: M.payLink.label, hint: reg.payLinkSentAt ? M.payLink.hintSent(regDay(reg.payLinkSentAt, today)) : M.payLink.hint };
       case 'newLink': return { key, label: M.newLink.label, hint: M.newLink.hint(signupKids(reg, read?.registrations ?? []).names) };
-      case 'refundCard': return { key, label: M.refundCard.label, hint: M.refundCard.hint(formatLeagueMoney(read?.unrecordedCard?.[reg.id]?.[0]?.amount ?? 0)) };
-      case 'refundAnotherWay': return { key, label: M.refundAnotherWay.label, hint: M.refundAnotherWay.hint(formatLeagueMoney(read?.returnedRefunds?.[reg.id]?.[0]?.amount ?? 0)) };
+      case 'refundCard': return { key, label: M.refundCard.label, hint: M.refundCard.hint(formatLeagueMoney(read?.unrecordedCard?.[reg.id]?.[0]?.amount ?? 0, { record: true })) };
+      case 'refundAnotherWay': return { key, label: M.refundAnotherWay.label, hint: M.refundAnotherWay.hint(formatLeagueMoney(read?.returnedRefunds?.[reg.id]?.[0]?.amount ?? 0, { record: true })) };
       case 'viewPayment': {
         const last = lastPayment(linesOf(reg.id));
         return { key, label: M.viewPayment.label, hint: last ? M.viewPayment.hint(regDay(last.day, today), howOf(last)) : undefined };
@@ -589,7 +589,7 @@ export default function RegistrationsScreen() {
     const r = await patchRegistration(orgQuery, seasonId, cardAct.reg.id, { [cardAct.op]: cardAct.id });
     setCardBusy(false);
     if (!r.ok) { setCardError(r.error); return; }
-    const amount = formatLeagueMoney(cardAct.amount);
+    const amount = formatLeagueMoney(cardAct.amount, { record: true });
     setCardAct(null);
     afterWrite(false);
     say(cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.done(amount) : REGS_WORDS.refundAnotherWay.done(amount));
@@ -1143,7 +1143,7 @@ export default function RegistrationsScreen() {
         return (
           <ConfirmWindow
             title={go}
-            body={E.body(formatLeagueMoney(r.amount), refundTarget(r), regDay(r.createdAt, today), first, formatLeagueMoney(r.amount - r.feeBack))}
+            body={E.body(formatLeagueMoney(r.amount, { record: true }), refundTarget(r), regDay(r.createdAt, today), first, formatLeagueMoney(r.amount - r.feeBack, { record: true }))}
             go={go}
             onClose={() => setEnrolledAct(null)}
             onConfirm={runEnrolled}
@@ -1214,12 +1214,12 @@ export default function RegistrationsScreen() {
               <button type="button" className="btn btn-lime" onClick={() => void runCardAct()} disabled={cardBusy}>
                 {cardBusy
                   ? (cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.working : REGS_WORDS.refundAnotherWay.working)
-                  : (cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.submit(formatLeagueMoney(cardAct.amount)) : REGS_WORDS.refundAnotherWay.submit)}
+                  : (cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.submit(formatLeagueMoney(cardAct.amount, { record: true })) : REGS_WORDS.refundAnotherWay.submit)}
               </button>
             </>
           )}
         >
-          <p>{cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.body(formatLeagueMoney(cardAct.amount)) : REGS_WORDS.refundAnotherWay.body(formatLeagueMoney(cardAct.amount))}</p>
+          <p>{cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.body(formatLeagueMoney(cardAct.amount, { record: true })) : REGS_WORDS.refundAnotherWay.body(formatLeagueMoney(cardAct.amount, { record: true }))}</p>
           {cardAct.op === 'refundCard' && <p>{REGS_WORDS.refundCard.fee}</p>}
           {cardError && <p role="alert">{cardError}</p>}
         </KitDialog>

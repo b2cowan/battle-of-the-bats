@@ -25,7 +25,7 @@ import { Copy } from 'lucide-react';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import { RepChip } from '@/components/admin/kit/club/RepKit';
-import { formatStoredDate } from '@/lib/timezone';
+import { formatRecordDay } from '@/lib/timezone';
 import {
   DISPUTE_WORDS, OVER_WORDS as O, PAY_LINK_LINE_WORDS as PL, PAY_VIEW_WORDS as V, REFUND_WORDS as R, SCOPE_WORDS, UNRECORDED_WORDS as U, cardLabel, money, paidAtLabel, receiptLabel,
 } from '@/lib/online-payment-words';
@@ -37,7 +37,8 @@ import type { TeamOnlinePayment, TeamRefund, UnrecordedTeamPayment } from '@/lib
 import styles from '../teams-admin.module.css';
 
 const dollars = (cents: number) => money(cents / 100);
-const day = (iso: string | null) => (iso ? formatStoredDate(iso, { withYear: false }) : '—');
+/** A record day (W3): the year only when it is not this year. */
+const day = (iso: string | null) => formatRecordDay(iso);
 const C = CARD_REFUND_WORDS.record;
 
 /** Stripe's reference with Copy as the symbol alone (owner note, 2026-10-26: a smaller window). Copied fades. */
@@ -111,7 +112,7 @@ export function PaymentViewWindow({ p, onClose, entryNow = null, canDesk = false
   const rows: [string, string][] = [
     // 12c Part 6: a bank debit reads the account and both days (words §3.7 `payView.bank`).
     ...(bank
-      ? [[V.started, p.startedAt ? formatStoredDate(p.startedAt) : '—'], [V.cleared, p.paidAt ? formatStoredDate(p.paidAt) : '—']] as [string, string][]
+      ? [[V.started, formatRecordDay(p.startedAt)], [V.cleared, formatRecordDay(p.paidAt)]] as [string, string][]
       : [[V.paid, p.paidAt ? paidAtLabel(p.paidAt) : '—']] as [string, string][]),
     [bank ? V.bank : V.card, bank ? V.bankValue(p.bankLast4 ?? '') : cardLabel(p.brand, p.last4)],
     [V.base, dollars(p.baseCents)],
@@ -171,7 +172,7 @@ export function RefundWindow({ p, teamName, anotherWay, send, onClose, otherLabe
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const paidDay = p.paidAt ? formatStoredDate(p.paidAt, { withYear: false }) : '';
+  const paidDay = p.paidAt ? formatRecordDay(p.paidAt) : '';
   const receipt = receiptLabel(p.receiptNo ?? '');
   const scope = SCOPE_WORDS.scope[p.scope];
   const scopeNoun = SCOPE_WORDS.noun[p.scope];
@@ -357,7 +358,7 @@ export function UnrecordedRefundWindow({ u, teamName, postsToBook, gone = null, 
   const bank = p.rail === 'bank_debit';
   const amount = dollars(p.totalCents);
   const feeBack = p.feePaidByPayer && p.feeCents > 0 ? dollars(p.feeCents) : null;
-  const day = p.paidAt ? formatStoredDate(p.paidAt) : u.paidOn ? formatStoredDate(u.paidOn) : '';
+  const day = p.paidAt ? formatRecordDay(p.paidAt) : u.paidOn ? formatRecordDay(u.paidOn) : '';
 
   async function go() {
     setBusy(true); setError(null);

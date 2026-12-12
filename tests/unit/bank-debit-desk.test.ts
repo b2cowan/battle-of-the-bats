@@ -97,7 +97,7 @@ describe('the band and the book (words §3.4, §3.5)', () => {
     assert.equal(refundedOf(lines), 0);
     assert.equal(lastRefund(lines), null);
     const h = registrationHistory(reg(), lines, [], TODAY, []);
-    assert.ok(h.some(x => x.text === 'Returned by the bank · $150'));
+    assert.ok(h.some(x => x.text === 'Returned by the bank · $150.00'));
     assert.ok(!h.some(x => x.text.startsWith('Refunded')));
   });
   it('the book reads the category, and the Refunds tab leaves the bank\'s line out', () => {

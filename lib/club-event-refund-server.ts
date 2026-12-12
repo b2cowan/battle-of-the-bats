@@ -20,7 +20,7 @@ import { listRefunds, refundToCard, retrieveRefund } from './stripe-connect';
 import { escapeHtml } from './email';
 import { warmEmailButton, warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { formatGstNumber } from './club-sponsorships';
-import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
+import { formatRecordDay, formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
 import { notify } from './notify';
 import { isUuid } from './utils';
 import { emailWhen, type ClubEvent } from './club-events';
@@ -525,7 +525,7 @@ async function tellFromStripe(refundId: string, booked: boolean): Promise<void> 
   if (!claimed?.length) return;
   const note = !!(await liveNote(r.id));
   await notifyEventPeople(org, m, RW.notice.fromStripeTitle(m.event_name),
-    RW.notice.fromStripeBody(r.amount_cents, m.contact_name ?? '', today(), note, r.whole, emailed), `stripe:${r.id}`);
+    RW.notice.fromStripeBody(r.amount_cents, m.contact_name ?? '', formatRecordDay(tournamentToday()), note, r.whole, emailed), `stripe:${r.id}`);
 }
 
 // ─── Refund and take off the list (ruling 8; 4A-5, 4A-6, 4A-12) ───────────────────────────────────────────────────────
@@ -619,7 +619,7 @@ export async function afterTakenBackOff(org: Org, signupId: string): Promise<voi
   const T = RW.email.takenOff;
   await sendOne('club_event_taken_off', org, m.contact_email, T.subject(m.event_name), [
     warmEmailHeading(escapeHtml(T.heading)),
-    warmEmailParagraph(escapeHtml(`${T.takenBack(org.name, m.event_name, charge, formatShortWeekdayDate(orgDayKey(m.reversed_at)), m.rail)} ${questionsLine(await contactOf(org.id), org.name)}`)),
+    warmEmailParagraph(escapeHtml(`${T.takenBack(org.name, m.event_name, charge, formatRecordDay(m.reversed_at), m.rail)} ${questionsLine(await contactOf(org.id), org.name)}`)),
   ], m.event_name);
 }
 
@@ -666,7 +666,7 @@ async function tellRecorded(refundId: string, on: string, method: 'etransfer' | 
   const R = WD.recorded;
   const sent = await sendOne('club_event_refund_recorded', org, m.contact_email, R.subject(org.name, m.event_name), [
     warmEmailHeading(escapeHtml(R.heading(org.name))),
-    warmEmailParagraph(escapeHtml(R.body(org.name, r.amount_cents, formatShortWeekdayDate(on), method, await contactOf(org.id)))),
+    warmEmailParagraph(escapeHtml(R.body(org.name, r.amount_cents, formatRecordDay(on), method, await contactOf(org.id)))),
     creditNoteHtml(n),
   ], m.event_name);
   if (!sent) await supabaseAdmin.from('club_event_credit_notes').update({ emailed_at: null }).eq('id', n.id);
@@ -813,7 +813,7 @@ export async function tellTakenBack(onlinePaymentId: string): Promise<void> {
   const org = m ? await orgOf(m.org_id) : null;
   if (!m || !org || op?.rail !== 'bank_debit') return;
   const charge = chargeOf(m);
-  const on = formatShortWeekdayDate(orgDayKey((op.reversed_at as string | null) ?? new Date().toISOString()));
+  const on = formatRecordDay((op.reversed_at as string | null) ?? new Date().toISOString());
   // Stage 1 Session B (/legal SHOULD 4): the club had cancelled and its refund waited, so it was voided with the reversal (mig 634)
   // and the sign-up ended. "It stays as it is" would be untrue then.
   const waited = await refundVoidedByLoss(onlinePaymentId).catch(() => false);
@@ -868,7 +868,7 @@ export async function sweepClubRefunds(now = new Date()): Promise<{ asked: numbe
       if (!m || !org) continue;
       if (r.reason === 'late_payment') {
         await notifyEventPeople(org, m, RW.notice.lateSlowTitle(m.event_name),
-          RW.notice.lateSlowBody(r.amount_cents, m.adult_count + m.child_count, formatShortWeekdayDate(orgDayKey(r.created_at))), `lateslow:${r.id}`);
+          RW.notice.lateSlowBody(r.amount_cents, m.adult_count + m.child_count, formatRecordDay(r.created_at)), `lateslow:${r.id}`);
       } else {
         await notifyEventPeople(org, m, RW.notice.slowTitle(m.contact_name ?? '', m.event_name), RW.notice.slowBody(r.amount_cents), `slow:${r.id}`);
       }

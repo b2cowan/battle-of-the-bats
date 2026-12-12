@@ -599,6 +599,19 @@ export function formatStoredDate(
 }
 
 /**
+ * THE day on a payment record (online payments Stage 2, owner ruling W3, 2026-12-12): "Oct 24", and "Oct 24, 2025" only
+ * when the year is not the club's current year. Every paid, refunded, started, returned or marked-received day on the
+ * three paths (tournament teams, house league, club events), on staff screens and payer pages, says it this way. The moment
+ * of payment keeps its full stamp (`paidAtLabel`); an event's own date and a deadline are not record days.
+ * A date (`YYYY-MM-DD`) or a timestamp (read in the org zone). `today` is the club's today, passed by a caller that has one.
+ */
+export function formatRecordDay(value: string | null | undefined, today: string = tournamentToday()): string {
+  if (!value) return '—';
+  const day = value.length > 10 ? orgDayKey(value) : value;
+  return formatStoredDate(day, { withYear: day.slice(0, 4) !== today.slice(0, 4) });
+}
+
+/**
  * "Aug 14–16" / "Aug 30 – Sep 1" / single-day "Aug 14" (+ ", 2026" when `withYear`).
  * A range crossing a year boundary always shows BOTH years ("Dec 30, 2026 – Jan 2, 2027")
  * so the start year is never silently dropped.

@@ -120,7 +120,7 @@ describe('the Fee cell reads a card refund (12c words §1)', () => {
   });
   it('the history keeps the book’s figure first and adds the card’s, and the day it came back', () => {
     const h = registrationHistory(declined, paidAndBack, [], TODAY, [refund({ status: 'failed', succeededAt: null, failedAt: '2026-10-27T15:00:00Z' })]).map(x => x.text);
-    assert.ok(h.includes('Refunded $150 · $156.75 to Visa •••• 4242'), h.join(' | '));
+    assert.ok(h.includes('Refunded $150.00 · $156.75 to Visa •••• 4242'), h.join(' | '));
     assert.ok(h.includes('Refund didn’t reach the card · $156.75 to Visa •••• 4242'), h.join(' | '));
   });
 });
