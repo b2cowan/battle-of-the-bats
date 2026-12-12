@@ -38,8 +38,12 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-16 [Development Lifecycle, End to End](https://claude.ai/artifact/2uCZMkt8sG3FvyU3Xm3pKn) — kept 2026-12-12 (owner, on Claude's recommendation): the holistic walk; its "1 · Define" re-walk under ledger §187 has no pass recorded. Free to delete once §187's re-walk is recorded passed.
 - 2026-09-16 [Coach Row-List Recipe](https://claude.ai/artifact/S78c93Zrp4U91mZTpyMsXk) — kept 2026-12-12 (owner, on Claude's recommendation): COACH_ROW_LIST_RECIPE_PLAN.md is still open (session B2 part built) and records "ruled as drawn (Q1–Q6)" without writing Q1–Q6 out; writing them into the plan would free it.
 - 2026-09-21 [Coach Lineups Deep Dive — Review Hub](https://claude.ai/artifact/DkLKncrdzh5eyZbPhsE33b) — kept 2026-12-12 (owner, taking the recommendation): `COACH_LINEUPS_DEEP_DIVE_PLAN.md` still names it the live hub, and its owner walk (parts H and I) lives only on the hub’s QA tab, with no ledger section. Offer again once that walk is recorded.
+- 2026-09-21 [Tinted Panel Retirement](https://claude.ai/artifact/Rj3qtLWpPXDQGUTPnmzBxF) — kept 2026-12-12 (owner, taking the recommendation): its plan's D4 second wave is not built, and its walk (§215, folded into the open Schedule step-0 walk) has not passed. Saved copy `COACH_TINTED_PANEL_RETIREMENT_HUB.html`.
+- 2026-09-21 [Opponent Picker](https://claude.ai/artifact/7BJir7hhGj6C39eVrXGXcn) — kept 2026-12-12 (owner, taking the recommendation): D6 is held, not ruled, and its walk is owed; the design decisions log cites it only as "from mockup hub". Saved copy `COACH_OPPONENT_PICKER_HUB.html`.
 
 ## Queue
+
+(2026-12-12, Board Ready Stage 5 Part 5 part 3: three deleted on the owner's yes — Budget Line Filter (its plan states the rule in words; saved copy `COACH_BVA_MONTH_PANEL_FILTER_MOCKUP.html`), Sponsorship Applies To (closed, §218 passed; saved copy in `docs/projects/archive/`), The Pitching Cell (nothing referenced it; no saved copy). Tinted Panel Retirement and Opponent Picker moved to Kept.)
 
 (2026-12-12, Club Website Phase E: five deleted on the owner’s yes — Library Panel Review, A Station Knows Who Runs It,
 Practices, End to End, Lineups Reads Like Practice Plans, Lineup Coverage Panel. Their plans and the ledger carry the rulings in
@@ -134,11 +138,6 @@ Development Lifecycle, End to End and Coach Row-List Recipe moved to Kept.)
 (2026-12-12, Scheduling stage 4d build: four deleted on the owner’s yes — Dugout Poster Review, A Scrimmage Is a Flag, Add Event
 Form Review, Arrival & Places. Their plans and the ledger carry the rulings in words; saved copies are in `docs/projects/active/`
 (the scrimmage hub in `docs/projects/archive/`). The Lineups review hub moved to Kept.)
-- 2026-09-21 [Tinted Panel Retirement](https://claude.ai/artifact/Rj3qtLWpPXDQGUTPnmzBxF)
-- 2026-09-21 [Opponent Picker](https://claude.ai/artifact/7BJir7hhGj6C39eVrXGXcn)
-- 2026-09-21 [Budget Line Filter](https://claude.ai/artifact/W8NJxoY3CyisAmjirZQD39)
-- 2026-09-21 [Sponsorship Applies To](https://claude.ai/artifact/JhhkcVbSpNQycMRCBYzepR)
-- 2026-09-22 [The Pitching Cell](https://claude.ai/artifact/RB35tHXHzpvYpGchrpWwJy)
 - 2026-09-22 [Practice Week on a Phone](https://claude.ai/artifact/7ToVN8QgtjCsk5hznkrfKQ)
 - 2026-09-22 [Lineup Status Block](https://claude.ai/artifact/JFXHLUf7nz16649tJ52HXk)
 - 2026-09-22 [The Bench Console Re-Draw](https://claude.ai/artifact/48VgBmd2bGwJRY6Y8erSBZ)
