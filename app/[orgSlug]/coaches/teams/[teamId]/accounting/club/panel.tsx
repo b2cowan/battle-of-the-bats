@@ -1140,7 +1140,17 @@ export function ClubPanel({
         value: fmt(figures.outstanding),
         tone: figures.overdue > 0 ? 'danger' : figures.outstanding > 0.005 ? 'warn' : undefined,
       },
-      { label: 'Next due', value: nextDue ? fmt(clubInstallmentDue(nextDue)) : 'Paid off', sub: nextDue ? fmtDate(nextDue.dueDate) : undefined },
+      /* ⚖ NOTHING LEFT TO SEND IS NOT "PAID OFF" WHILE THE CLUB HAS NOT CONFIRMED (owner, walk §662 call 1, 2026-12-12):
+         "Paid off" beside "Left $280.00" contradicted itself on a bill the team had sent. One room serves both kinds (a club
+         bill and a team's bill for event tickets), so the one word reaches both. */
+      {
+        label: 'Next due',
+        value: nextDue ? fmt(clubInstallmentDue(nextDue))
+          // dot-join-ok: the owner's ruled wording for one state (walk §662 call 1), not a run of facts
+          : openSplit.installments.some(i => i.sentAt && !i.paidAt) ? 'Sent · waiting for the club'
+          : 'Paid off',
+        sub: nextDue ? fmtDate(nextDue.dueDate) : undefined,
+      },
     ];
     /* The walk is the list as the coach sees it — unless an action taken IN the room (paying the
        last overdue piece under "Needs attention", filing under "Not filed") has just moved this

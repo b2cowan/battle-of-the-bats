@@ -2712,12 +2712,14 @@ waits for one (no season is shown until then) · an earlier season's bill leaves
 start) waits for the next season to start · a paid bill that moves to ended clears its carrying season, so part 4's team
 refund must keep the season it was carried by · the club ledger's hint on a team bill's line says to undo it on Who's coming
 (the bill window opens from there; Coming due is the other door).
-**Walk owed: QA ledger §662** (27 boxes, two calls) — https://claude.ai/artifact/YHf3GTmThkE6FfJvfrXtWE ·
+**Walk PASSED 27 of 27, 2026-12-12: QA ledger §662** — https://claude.ai/artifact/YHf3GTmThkE6FfJvfrXtWE ·
 `BOARD_READY_STAGE5_P5_S3P2B_WALK.html`. Its own fixture (`node .probe/p5s3-2b/fixture.mjs`): a new "Year-end banquet (walk)"
 made through the product, 15U AAA's $280.00 bill held; walk 659's event stays as walked (the product refuses to delete an event
 with money on it). Found while writing it and fixed: Expenses' "We settled up with the club" line on an event bill (it said
-the installment "shows settled"). Calls on the walk: Next due reads "Paid off" on a sent, unconfirmed bill (shared with club
-bills; recommend "Sent · waiting for the club" on both); Expenses' "Which installment" label (recommend "Which bill").
+the installment "shows settled"). Calls ruled 2026-12-12, both as recommended and applied on dev the same day: Next due reads "Sent ·
+waiting for the club" on a sent, unconfirmed bill of either kind (one room serves both), "Paid off" only once nothing waits;
+Expenses' label reads "Which bill". The same day Expenses' Which bill, Which drive and Which family lists took the portal's
+two-line dropdown (owner request).
 
 ### Stage 6 — Sponsorships (item 7)
 

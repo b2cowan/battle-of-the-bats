@@ -67,7 +67,7 @@ export type IdentityQuestion =
   | 'dues-player'      // "Which player *" — whose bill a dues receipt lands on
   | 'drive'            // "Which drive *"  — which fundraiser the money was raised for
   | 'drive-player'     // "Which player *" — who raised it, off that drive's leaderboard
-  | 'club-installment' // "Which installment *" — which club bill a settlement pays down
+  | 'club-installment' // "Which bill *" — which club bill a settlement pays down
   | 'payout-family'    // "Which family *" — whose held credit is being handed back
   | 'sponsor'          // "Which sponsor?" — an existing sponsor, or one this cheque creates
   | 'spend-target';    // "What did this pay for? *" — a bill owed, or a budget item

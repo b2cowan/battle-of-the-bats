@@ -5189,19 +5189,25 @@ function MoneyRecordsPanel({
             items: drives,
             loading: 'Loading the drives…',
             empty: <>No drive is running — start one on <strong>Fundraising</strong> first.</>,
+            forId: 'record-money-drive',
+            /* ⚖ THE PORTAL'S TWO-LINE LIST (owner 2026-12-12): the drive's name, and what it is raising for
+               beneath it where the drive names a budget line — the same words the hint under the field
+               repeats once one is picked. */
             select: (
-              <select
-                className={styles.select}
-                value={conv.driveId}
-                onChange={e => {
-                  const id = e.target.value;
+              <SublinedChoice
+                id="record-money-drive"
+                label="Which drive *"
+                options={(drives ?? []).map(d => ({
+                  value: d.id,
+                  name: d.name,
+                  sub: d.raisingFor ? `Raising for ${d.raisingFor}` : '',
+                }))}
+                value={conv.driveId || null}
+                onChange={id => {
                   setConv(c => ({ ...c, driveId: id, drivePlayerId: '' }));
-                  if (id && !driveDetail[id]) void loadDriveDetail(id);
+                  if (!driveDetail[id]) void loadDriveDetail(id);
                 }}
-              >
-                <option value="">Choose…</option>
-                {(drives ?? []).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
+              />
             ),
             /* ⚠ WHERE THIS MONEY WILL LAND, STATED BEFORE THE SAVE (mig 285, mockup screen F). A
                drive names the budget line it is raising for, and this is the moment a coach cares:
@@ -5377,24 +5383,32 @@ function MoneyRecordsPanel({
         <>
           {convPickerField({
             question: 'club-installment',
-            label: 'Which installment *',
+            label: 'Which bill *',
             error: clubBillsError,
             items: clubBills,
             loading: "Loading the club's bills…",
             empty: <>Nothing is owed — the club&apos;s bills are settled.</>,
+            forId: 'record-money-club-installment',
+            /* ⚖ THE PORTAL'S TWO-LINE LIST (owner 2026-12-12, same shape as "Which player"): the bill's
+               name, its due date beneath, the amount in the right-hand slot — a native `<option>` ran
+               all three together on one line with a dash. The closed field keeps the due date because
+               a recurring bill (a dome rented monthly) repeats its name, and the name alone could not
+               say which installment was picked. */
             select: (
-              <select
-                className={styles.select}
-                value={conv.clubInstallmentId}
-                onChange={e => setConv(c => ({ ...c, clubInstallmentId: e.target.value }))}
-              >
-                <option value="">Choose…</option>
-                {(clubBills ?? []).map(b => (
-                  <option key={`${b.splitId}:${b.installmentId}`} value={`${b.splitId}:${b.installmentId}`}>
-                    {b.description} — {fmt(b.amount)} due {fmtDate(b.dueDate)}
-                  </option>
-                ))}
-              </select>
+              <SublinedChoice
+                id="record-money-club-installment"
+                label="Which bill *"
+                showClosedSub
+                options={(clubBills ?? []).map(b => ({
+                  value: `${b.splitId}:${b.installmentId}`,
+                  name: b.description,
+                  sub: `Due ${fmtDate(b.dueDate)}`,
+                  closedSub: `due ${fmtDate(b.dueDate)}`,
+                  trail: { text: fmt(b.amount) },
+                }))}
+                value={conv.clubInstallmentId || null}
+                onChange={id => setConv(c => ({ ...c, clubInstallmentId: id }))}
+              />
             ),
             /* Fieldless ON PURPOSE (§2.2): today's settle is one tap — the server derives the
                amount and the date, and an allocation installment has nowhere to keep a method
@@ -5644,23 +5658,26 @@ function MoneyRecordsPanel({
             items: duesBook === null ? null : inCredit,
             loading: 'Loading the dues book…',
             empty: <>No family is in credit right now.</>,
+            forId: 'record-money-payout-family',
+            /* ⚖ THE PORTAL'S TWO-LINE LIST (owner 2026-12-12, the same shape as the dues branch's "Which
+               player"): the name, then the family's credit beneath it. */
             select: (
-              <select
-                className={styles.select}
-                value={conv.payoutPlayerId}
-                onChange={e => {
-                  const id = e.target.value;
+              <SublinedChoice
+                id="record-money-payout-family"
+                label="Which family *"
+                options={inCredit.map(p => ({
+                  value: p.id,
+                  name: p.name,
+                  sub: `${fmt(p.payableNow)} in credit`,
+                }))}
+                value={conv.payoutPlayerId || null}
+                onChange={id => {
                   /* ⚠ CHANGING FAMILY CLEARS THE TICKS. Debt ids belong to one family; carrying a
                      selection across would send the server ids it will (correctly) refuse. */
                   setConv(c => ({ ...c, payoutPlayerId: id, payoutCreditIds: [] }));
                   setForm(f => ({ ...f, amount: '' }));
                 }}
-              >
-                <option value="">Choose…</option>
-                {inCredit.map(p => (
-                  <option key={p.id} value={p.id}>{p.name} — {fmt(p.payableNow)} in credit</option>
-                ))}
-              </select>
+              />
             ),
           })}
           {/* ⚠⚠ THE AMOUNT BOX IS GONE (owner ruling R5, 2026-09-07). A coach typed a number and
