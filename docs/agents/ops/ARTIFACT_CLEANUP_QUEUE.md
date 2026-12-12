@@ -12,6 +12,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-08-16 [Coach Money Build Order](https://claude.ai/artifact/5csLw3kjY9GAGHyGLYoRuM) — kept 2026-12-04 (owner): the Claude memory note `project_coach_club_money_screens.md` says only "Build order + all 15 rulings: [link]"; the 15 rulings are written nowhere else. Restating them in that note would free it.
 - 2026-08-17 [Tryout Setup Checklist](https://claude.ai/artifact/GEPNgELr6qmakGerbVDgfz) — kept 2026-12-04 (owner): the Claude memory note `project_coach_tryout_setup_checklist.md` calls the drawing "the spec" (§1–§5) rather than writing its decisions out.
 - 2026-08-17 [The Month Cell's Dead Link](https://claude.ai/artifact/HqZMqJwznXWuithYC3DK4d) — kept 2026-12-04 (owner): the approved drawing of the still-open `COACH_MONEY_ONE_ARITHMETIC_PLAN.md` (§ Mockup).
+- 2026-09-11 [Coaching Staff Redesign](https://claude.ai/artifact/Rmg8nCRDPFtEErzYWJNpHi) — kept 2026-12-12 (owner, taking the recommendation): four live staff-access documents call it the binding mockup.
+- 2026-09-11 [The Staff List · §169](https://claude.ai/artifact/A2ANNJnXcoxDaNsPbKkSts) — kept 2026-12-12 (owner, taking the recommendation): the QA ledger has no passed result for §169 yet.
 - 2026-08-17 [Three Feeds, One Number](https://claude.ai/artifact/QM9pgfBQyw2dNVwpfHax1D) — kept 2026-12-04 (owner): the evidence the open One-arithmetic plan, its build prompt and PM brief cite.
 - 2026-08-17 [The Families Book, Phase Two](https://claude.ai/artifact/VdAN36uYh8mg4hyCYRNJm6) — kept 2026-12-04 (owner): the "binding spec" of the open `CLUB_FAMILIES_BOOK_PLAN.md` and its P3 prompt.
 
@@ -33,12 +35,16 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-07 [The Dues Ladder](https://claude.ai/artifact/CbrnZ3BzgdX7g6aUGAGBgP) — kept 2026-12-09 (owner, on Claude's recommendation): the owner-approved mockup (round 4) cited by the active `COACH_DUES_LADDER_PLAN.md` and its PM brief.
 - 2026-09-09 [The Item Names the Row](https://claude.ai/artifact/3cBWFJ5xdQMbi39DLHeaZv) — kept 2026-12-09 (owner, on Claude's recommendation): round 1 mockups of the unbuilt `COACH_MONEY_IN_ITEM_NAMES_THE_ROW_PLAN.md`.
 - 2026-09-09 [The Collected Tile](https://claude.ai/artifact/PNWXRi6tHCoNZQLRCEts6T) — kept 2026-12-09 (owner, on Claude's recommendation): the decision mockup of the unbuilt `COACH_DUES_ADJUSTMENTS_LOWER_THE_BILL_PLAN.md` and its PM brief.
-undefined
+- 2026-09-16 [Development Lifecycle, End to End](https://claude.ai/artifact/2uCZMkt8sG3FvyU3Xm3pKn) — kept 2026-12-12 (owner, on Claude's recommendation): the holistic walk; its "1 · Define" re-walk under ledger §187 has no pass recorded. Free to delete once §187's re-walk is recorded passed.
+- 2026-09-16 [Coach Row-List Recipe](https://claude.ai/artifact/S78c93Zrp4U91mZTpyMsXk) — kept 2026-12-12 (owner, on Claude's recommendation): COACH_ROW_LIST_RECIPE_PLAN.md is still open (session B2 part built) and records "ruled as drawn (Q1–Q6)" without writing Q1–Q6 out; writing them into the plan would free it.
 
 ## Queue
 
 (2026-12-12, Online payments Stage 1 Session C: four deleted on the owner’s yes — Coach Development Lifecycle, Header
 Back-Link Redline, Shut Row, Read Aloud, Grouped Focus Rail. Exhibition Tournament Style moved to Kept.)
+(2026-12-12, Scheduling stage 4d drawing: Exhibition Tournament Style DELETED on the owner’s yes in that session, which had
+read the queue before the Kept move above landed. The Kept reason was wrong: §184 is ✅, closed by the owner 2026-10-17. Saved
+copy: `docs/projects/active/TOURNAMENT_EXHIBITION_FORMAT_HUB.html` (dated 2026-09-13); its plan and PM brief now point there.)
 (2026-12-07: the five 2026-08-25/26 entries were deleted on the owner's yes — Phase 3 Reconciliation, Names Switch &
 Score Breakdown, The Schedule on the Fence, Where the Tag Total Sits, Posters, Cards & Brackets. Refill below.)
 (2026-12-07, later: five more deleted on the owner's yes — Roster at a Glance, Three Piles One Tap, What the Add Player
@@ -47,6 +53,7 @@ Form Should Ask, Budget vs. Actual Header Slimdown, The Lone Bill.)
 Walkthrough, The 641–768 Band, A Payment Learns Who Paid It, The Demo's Word Problem. Refill below.)
 (2026-12-11, Scheduling stage 4 follow-up drawing: two more deleted on the owner’s yes — The Schedule's Own Total, Log an Observation. Offered and not answered, so still queued: Project Hub Template, Coaching Staff Redesign, The Staff List · §169.)
 (2026-12-11, Scheduling stage 4b walk §660: three deleted on the owner’s yes — Project Hub Template (the template lives in the repo), Budget Tab Statement Shape, Adjustment Ceiling, Hand-Back Exception. Recommended keep, not answered, so still queued: Coaching Staff Redesign (four live staff-access docs call it the binding mockup), The Staff List · §169 (no passed line for §169 in the ledger).)
+(2026-12-11, Club website Session 5: five more deleted on the owner’s yes — A Bill Lowered, Why Dues Read Two Numbers, Every Door Honest, Budget vs Actual Run Order, Development lifecycle proposal.)
 (2026-12-07, refilled: 20 oldest remaining, 2026-08-28 onward, from a full walk of the account listing.)
 (2026-12-07, Club Website 8B: five more deleted on the owner's yes — Installment Row Redesign, Seven Steps Not
 Sixty-One, New Money or Money Back, What Happens Above 24px, The Forms Left Behind.)
@@ -90,5 +97,57 @@ plans, the ledger and the design decisions log carry the rulings in words, and e
 (2026-12-09, Board Ready Stage 5 Part 5 Session 2 walk: three deleted on the owner’s yes — The Category Goes Missing, Dates and
 Doors, The Category Is the Shelf (the §158 walk, passed 69/69, saved copy in the repo); the run-order hub and §158 carry them in
 words. The Item Names the Row and The Collected Tile moved to Kept.)
-- 2026-09-09 [Behind the Figure Walk](https://claude.ai/artifact/REWBVWtAJYc2J86mQ4edcw)
-- 2026-09-09 [The Written-Off Bill](https://claude.ai/artifact/SGNBKQnVvvUEBvZDjqvYFC)
+(2026-12-10, paid events staging walk §656: five more deleted on the owner's yes — Behind the Figure Walk, The Written-Off
+Bill (no saved copy; its ruling is written in its plan §7b), One Word, One Line, The Word Names the Row, Categories & Items
+Door. All built and passed; the ledger and their plans carry the results and rulings in words.)
+(2026-12-10, Scheduling simplicity stage 4: five more deleted on the owner's yes — The By-Period Close, One Word One Line
+Walk, QA §163 · Categories & Items Door, The By-Period Close Walk, One Way In. All built and closed; each has a saved copy in
+the repo and the ledger and plans carry the results in words. Their links in the BVA run-order hub are now dead.)
+(2026-12-10, refilled: 20 oldest remaining, 2026-09-10 to 2026-09-13, from a full walk of the account listing.)
+(2026-12-10, Board Ready Stage 5 Part 5 Session 3 part 2 drawing: five more deleted on the owner's yes — More Than Once,
+Things, Not Dates, More Than Once Walk, Things, Not Dates Walk, The Plan File Reads Back Whole (walks §165–§167, all ✅).
+Built and passed; each has a saved copy in the repo and the ledger and plans carry the results in words. Their links in
+the BVA run-order hub and two finished build prompts are now dead.)
+(2026-12-11, One app strategy page: three deleted on the owner's yes — Editable Awards (§175 passed), Family Link Removal
+(§176 passed, on production), Adjustment Ceiling Hand-Back Exception (§174 passed; a second page of this name, the one the
+§660 note above deleted, had a comma in its title). Each has a saved copy in the repo and the ledger carries the results in
+words. Recommended keep, not answered, so still queued: Coaching Staff Redesign, The Staff List · §169.)
+(2026-12-11, refilled: 20 oldest remaining, 2026-09-13 to 2026-09-18, from a full walk of the account listing, which
+held about 760.)
+(2026-12-11, Online payments Stage 1 refund-door drawing: three deleted on the owner's yes — Three-State Depth Chart,
+Manage Staff, Delegated, Revenue First Budget Hub. All built and closed; each has a saved copy in the repo and its plan
+or memory note carries the rulings in words. Recommended keep, not answered, so still queued: Coaching Staff Redesign,
+The Staff List · §169.)
+(2026-12-12, Board Ready P5 S3 part 2b walk §662: three deleted on the owner’s yes — Run Tournaments, Delegated,
+Tournaments Empty State, Roster and Player Page Review. All built and walked (§181, §182 or commit 3698f8c75); each has a
+saved copy in the repo and its rulings in words. The owner took the recommendations as offered, so the two recommended
+keep moved to Kept.)
+(2026-12-12, Board Ready P5 S3 part 3 drawing: three deleted on the owner’s yes — The Evidence Door, Coach Shared Style
+Kit, Team Progress. All built (and walked where they had a walk); each has a saved copy in the repo and its rulings in words.
+Development Lifecycle, End to End and Coach Row-List Recipe moved to Kept.)
+(2026-12-12, refilled: 20 oldest remaining, 2026-09-18 to 2026-09-23, from a walk of the account listing.)
+
+- 2026-09-17 [Library Panel Review](https://claude.ai/artifact/6H8NMuwyhS2tkJcsLqmCsg)
+- 2026-09-18 [A Station Knows Who Runs It](https://claude.ai/artifact/XJEkn3p9ff2yLdXJ2Rar2k)
+- 2026-09-18 [Practices, End to End](https://claude.ai/artifact/CPdBMaADr4onweuQz8Vp71)
+- 2026-09-18 [Lineups Reads Like Practice Plans](https://claude.ai/artifact/G728QkCLbmwy4kt9nhv3b4)
+- 2026-09-18 [Lineup Coverage Panel](https://claude.ai/artifact/RPMeEUzvnW6phPZPPH2tCS)
+- 2026-09-20 [Dugout Poster Review](https://claude.ai/artifact/HEpyKsW8SNhi5WZ14S8Vif)
+- 2026-09-21 [Coach Lineups Deep Dive — Review Hub](https://claude.ai/artifact/DkLKncrdzh5eyZbPhsE33b)
+- 2026-09-21 [A Scrimmage Is a Flag](https://claude.ai/artifact/FPcaNdZd7tY9MgBzm48B4x)
+- 2026-09-21 [Add Event Form Review](https://claude.ai/artifact/VzYmNKQ2DTqXRFaPiWKgKx)
+- 2026-09-21 [Arrival & Places](https://claude.ai/artifact/GHsg5ucCcPnr9USu3E5std)
+- 2026-09-21 [Tinted Panel Retirement](https://claude.ai/artifact/Rj3qtLWpPXDQGUTPnmzBxF)
+- 2026-09-21 [Opponent Picker](https://claude.ai/artifact/7BJir7hhGj6C39eVrXGXcn)
+- 2026-09-21 [Budget Line Filter](https://claude.ai/artifact/W8NJxoY3CyisAmjirZQD39)
+- 2026-09-21 [Sponsorship Applies To](https://claude.ai/artifact/JhhkcVbSpNQycMRCBYzepR)
+- 2026-09-22 [The Pitching Cell](https://claude.ai/artifact/RB35tHXHzpvYpGchrpWwJy)
+- 2026-09-22 [Practice Week on a Phone](https://claude.ai/artifact/7ToVN8QgtjCsk5hznkrfKQ)
+- 2026-09-22 [Lineup Status Block](https://claude.ai/artifact/JFXHLUf7nz16649tJ52HXk)
+- 2026-09-22 [The Bench Console Re-Draw](https://claude.ai/artifact/48VgBmd2bGwJRY6Y8erSBZ)
+- 2026-09-22 [What else goes on a handout](https://claude.ai/artifact/6QHogjxYXuwGenVWnpeHfv)
+- 2026-09-22 [Call-ups](https://claude.ai/artifact/KmaWXBMTLHjoetMAfxtXdR)
+- 2026-09-23 [Lineup Toolbar Redesign](https://claude.ai/artifact/B6jeQkNJRhhrRMkw8FVYdA)
+- 2026-09-23 [Money On A Phone](https://claude.ai/artifact/BC3Vx5H4YtVA8UdPJyJZRa)
+- 2026-09-23 [Session Row Redraw](https://claude.ai/artifact/88FTwEYRhDBzS6sfRA2MJa)
+- 2026-09-23 [Setup Panel Modal](https://claude.ai/artifact/3gai8ZZsuuMfGgThTqBUq9)
