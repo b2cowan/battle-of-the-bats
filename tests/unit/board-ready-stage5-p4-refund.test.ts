@@ -94,7 +94,7 @@ const money = (over: Partial<SignupMoney>): SignupMoney => ({
   totalCents: 12500, taxCents: 1438, taxName: 'HST', taxNumber: '812345678RT0001', taxClass: 'taxable', heldUntil: '2026-12-01T00:00:00Z', paidOn: '2026-12-01',
   paidMethod: 'card', releasedAt: null, rail: 'card', chargeCents: 13088, startedAt: '2026-12-01T00:00:00Z', reversedAt: null,
   refundPolicy: 'p', refundFixedLine: null, howToPay: '', sellerName: 'C', marks: [], feeCents: 588, receivedAgainAt: null, refund: null,
-  parts: [], inStripeCents: 0, leftCents: 13088, request: null, refusedPeople: [], movedAt: null,
+  parts: [], inStripeCents: 0, leftCents: 13088, request: null, refusedPeople: [], movedAt: null, disputed: false,
   ...over,
 });
 
@@ -120,8 +120,11 @@ describe('who stands where, and the cancel window’s figures (/accounting 4A §
       { state: 'coming', money: money({ state: 'clearing', rail: 'bank_debit', chargeCents: 4000 }) },
       { state: 'coming', money: null },
       { state: 'not_coming', money: money({}) },
+      // Online payments Stage 1 Session B (O0-1): a disputed card payment's refund waits, out of the press's figure and the fees.
+      { state: 'coming', money: money({ disputed: true, leftCents: 5750 }) },
     ]);
-    assert.deepEqual(p, { online: { n: 1, cents: 13088 }, direct: { n: 1, cents: 12500 }, held: 1, clearing: { n: 1, cents: 4000 }, feesCents: 588, emails: 5 });
+    assert.deepEqual(p, { online: { n: 1, cents: 13088 }, direct: { n: 1, cents: 12500 }, held: 1, clearing: { n: 1, cents: 4000 },
+      disputed: { n: 1, cents: 5750 }, feesCents: 588, emails: 6 });
   });
   it('the day has passed only after the event’s last day', () => {
     assert.equal(eventDayPassed('2026-12-01', '2026-12-01'), false);

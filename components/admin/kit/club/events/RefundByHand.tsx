@@ -29,8 +29,8 @@ const B = REFUND_WORDS.club.byHand;
 const WR = WITHDRAW_WORDS.recorded;
 
 /** The line under a row's name (and the window's): why the club sends this one itself, or where Stripe has it. */
-export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null }): string {
-  if (r.status === 'pending') return B.onItsWay(r.rail ?? 'card');
+export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null; waitsForDispute?: boolean }): string {
+  if (r.status === 'pending') return r.waitsForDispute ? B.waitsForDispute : B.onItsWay(r.rail ?? 'card');
   if (r.status === 'waiting') return REFUND_WORDS.club.cancel.what.clearing;
   if (r.status === 'succeeded') return '';
   return r.rail ? refundFailureWords(r.failureReason) : B.whyDirect;
@@ -97,7 +97,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
               <dt>{PW.whosComing.window.amount}</dt>
               <dd>{money(open.amountCents)}</dd>
               <dt>{PW.whosComing.window.payment}</dt>
-              <dd><span className={`${repKit.chip} ${repKit.chipWarn}`}>{REFUND_WORDS.club.pills.onItsWay}</span><span className={css.factSub}>{refundWhy(open)}</span></dd>
+              <dd><span className={`${repKit.chip} ${repKit.chipWarn}`}>{open.waitsForDispute ? REFUND_WORDS.club.pills.waitsForDispute : REFUND_WORDS.club.pills.onItsWay}</span><span className={css.factSub}>{refundWhy(open)}</span></dd>
             </dl>
           </KitDialog>
         ))}

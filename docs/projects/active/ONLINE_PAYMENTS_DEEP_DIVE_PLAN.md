@@ -266,6 +266,47 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     ("We will not delete an organization while money is still in motion: an open dispute (including a bank's question about
     a payment), or a bank debit still clearing."). It is already true in the code and costs no second agreement, since the
     version isn't served yet. Not folded: the owner decides.
+- **Session B built on dev 2026-12-11 (O0-1, H1).** Cancel goes ahead while a card payment is disputed: everyone else is
+  refunded, that family's refund waits (never asked of Stripe while the dispute blocks refunds), and its family gets the
+  cancellation email in `/legal`'s held words. Take off and a withdrawal's yes still refuse. **Mig 634** (applied to dev;
+  `scripts/online-payments-stage1-dispute-check.sql` passes, failed at T1 before): a lost dispute (or a cleared debit taken back)
+  voids the payment's refunds not yet sent (pending without a Stripe id, waiting, Refund by hand; never succeeded, never one
+  Stripe holds) and ends a voided cancel or take-off's sign-up; a win after the loss opens that refund again; the dispute and
+  the reversal lock the sign-up before the record (Cancel's order). A win, or an inquiry closing, sends the waiting refund at
+  once (`sendWaitingRefunds`; the sweep is the net). Screens: "Refund waits for the dispute" with H1's line on Who's coming,
+  the sign-up window, Refund by hand and the family's page; the cancel window's own row (out of "Cancel and refund $X" and the
+  balance line) and the after-press line. The lost-dispute notice, and a cleared debit taken back after a cancel (family email
+  and notice), say the waiting refund didn't go. Words: `/marketing` (three changed), `/legal`
+  (`docs/agents/legal/ONLINE_PAYMENTS_STAGE1_SESSION_B_REVIEW.md`, no MUST), `/accounting`
+  (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE1_SESSION_B_REVIEW.md`, no MUST: the books are right on every path; its lock
+  order SHOULD applied). Also repointed three source-reading tests Session A's helper move had left failing.
+  - **Lead 3 checked: TRUE, not fixed.** A won dispute recomputes an event payment's status from the tournament/league refund
+    table, so a part-refunded event payment reads `paid` (`/accounting`: no amount reads it; at worst a refund press refuses
+    over the switch or a dispute with nothing to send, until the next refund settles it).
+  - **RULED 2026-12-12 (owner: "I agree with your recommendations"), all four as recommended; built in Session B2**
+    ([ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md)):
+    (1) `/legal` SHOULD 1–3: three sentences of the unserved `2026-12-11` Payments Terms (Cancel
+    refunds everything; a lost event dispute leaves the sign-up on the list; "no refund while disputed" without the Cancel
+    exception) need the held-refund exception, sha recomputed, no new version. (2) `/accounting` SHOULD 1: a dispute LOST, then
+    the event cancelled, then WON: the club keeps the family's money for a cancelled event; recommended: reopen the cancel
+    refund on the win (a take-off after a loss: a staff notice only). (3) `/accounting` SHOULD 2: a withdrawal's part refund the
+    loss voided is not reopened on a win; recommended: a staff notice. (4) `/accounting` NOTE: one line in the cancel window
+    that the held amount needs balance cover if a win sends it.
+  - **`/review` 2026-12-12 (part 1 of the finish prompt), four lenses; nothing Critical or High.** Proved against PROD's live
+    bodies (schema read): `online_payment_dispute_apply` differs only by the sign-up lock; `online_payment_reverse` only by
+    that lock, the void block and `refundsVoided` in its reply. **Fixed:** (a) after a win, a refund Stripe refuses (by hand)
+    now still emails the held family, as the sweep does (`sendWaitingRefunds` calls `emailIfOwed`); (b) the dispute read
+    (`disputedPayments`, `lib/refund-guard.ts`, shared by every refund path) is chunked and paged, so a large event's Who's
+    coming and cancel window never lose it to a too-long request; (c) Cancel's swallowed dispute read now logs; (d) the check
+    gained T8 (a replayed loss changes nothing). **Left for B2 (not ruled; to the owner with B2):** (5) a refund Stripe
+    accepted in the moment a lost dispute (or a put-back) voided its row stays void with no record; narrow (the dispute's
+    own open notice must have been missed) and older than Session B through put-back; recommended: a staff notice when an
+    answer comes back void after Stripe made the refund; (6) the held cancel email says "your payment of $X … in full" where
+    $X is the refund, which is less than the payment after a part refund (`/legal`, `/marketing`); (7) the check does not yet
+    cover a voided `waiting` refund, `late_payment` left alone, a voided withdrawal leaving its sign-up, a take-off reopened on
+    a win; (8) the win's reopen does not ask that the event is still cancelled: after a put-back the sign-up is still ended,
+    so the refund is consistent, but B2 item 2's "event cancelled" rule should be decided for both paths together; (9) no
+    unit row for the `waits_for_dispute` status in `tests/unit/event-signup-views.test.ts`.
 - **Found on the way:** a refund made while a dispute is open already waits and goes out once the dispute closes, so the
   flexible Cancel needs only the lost-dispute database fix and a removed refusal. The team's record hides its Payment
   section for a team no longer accepted, the very case that makes an unrecorded payment. A deleted team's refund sends no

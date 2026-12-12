@@ -400,6 +400,7 @@ function statusWords(s: ClubSignup): string {
   switch (s.status) {
     case 'refunded': return P.refunded;
     case 'on_its_way': return P.onItsWay;
+    case 'waits_for_dispute': return P.waitsForDispute;
     case 'by_hand': return P.byHand;
     case 'when_clears': return P.clearing;
     case 'released': return PW.whosComing.releasedPill;
@@ -416,7 +417,7 @@ function statusWords(s: ClubSignup): string {
 
 function StatusPill({ signup: s }: { signup: ClubSignup }) {
   if ((s.status === 'coming' || s.status === 'asked') && s.money) return <PaymentPill signup={s} />;
-  const warn = s.status === 'asked' || s.status === 'on_its_way' || s.status === 'by_hand' || s.status === 'when_clears' || s.status === 'taken_back';
+  const warn = s.status === 'asked' || s.status === 'on_its_way' || s.status === 'waits_for_dispute' || s.status === 'by_hand' || s.status === 'when_clears' || s.status === 'taken_back';
   return <span className={`${repKit.chip}${warn ? ` ${repKit.chipWarn}` : ''}`}>{statusWords(s)}</span>;
 }
 
@@ -903,7 +904,7 @@ function refundLead(r: SignupRefund): string {
     ? (r.marked || !r.rail
       ? WW.refundedByHand(amount, day(r.refundedOn ?? r.marked?.at ?? r.createdAt), r.startedBy)
       : WW.refundedTo(amount, place, day(r.refundedOn ?? r.createdAt), r.startedBy))
-    : r.status === 'pending' ? WW.refundOnItsWay(amount, place, started, r.startedBy)
+    : r.status === 'pending' ? (r.waitsForDispute ? WW.refundWaitsForDispute(amount, started, r.startedBy) : WW.refundOnItsWay(amount, place, started, r.startedBy))
       : r.status === 'by_hand' ? WW.refundByHand(amount, started, r.startedBy)
         : WW.refundWhenClears(amount, started, r.startedBy);
 }
@@ -941,7 +942,7 @@ function refundPill(m: ClubSignup['money']): { label: string; warn: boolean } | 
   const r = m.refund;
   if (r && (r.whole || r.status !== 'succeeded')) {
     return r.status === 'succeeded' ? { label: P.refunded, warn: false }
-      : r.status === 'pending' ? { label: P.onItsWay, warn: true }
+      : r.status === 'pending' ? { label: r.waitsForDispute ? P.waitsForDispute : P.onItsWay, warn: true }
         : r.status === 'by_hand' ? { label: P.byHand, warn: true }
           : { label: P.clearing, warn: true };
   }

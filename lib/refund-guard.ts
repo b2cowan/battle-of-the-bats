@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
+import { fetchAllIn } from './supabase-paging';
 import { blocksRefund } from './online-payment-dispute';
 import { DISPUTE_WORDS } from './online-payment-words';
 
@@ -19,9 +20,10 @@ export async function disputedPayments(onlinePaymentIds: readonly string[]): Pro
   const ids = [...new Set(onlinePaymentIds)];
   const out = new Set<string>();
   if (!ids.length) return out;
-  const { data, error } = await supabaseAdmin.from('online_payment_disputes').select('online_payment_id, status').in('online_payment_id', ids);
-  if (error) throw new Error(error.message);
-  for (const d of (data ?? []) as Array<{ online_payment_id: string; status: string }>) {
+  // Chunked and paged (/review 2026-12-12): a large event's Who's coming and Cancel ask about every paid record at once.
+  const rows = await fetchAllIn<{ online_payment_id: string; status: string }>(ids, (chunk, a, b) => supabaseAdmin
+    .from('online_payment_disputes').select('online_payment_id, status').in('online_payment_id', chunk).order('id').range(a, b));
+  for (const d of rows) {
     if (blocksRefund(d.status)) out.add(d.online_payment_id);
   }
   return out;

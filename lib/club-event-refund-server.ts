@@ -100,12 +100,20 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
   if (!byId.size) return [];
   const data = await fetchAllIn<RefundRow>([...byId.keys()], (chunk, a, b) => supabaseAdmin.from('club_event_refunds').select('*')
     .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'withdraw']).in('status', ['by_hand', 'pending']).order('created_at').range(a, b));
+  // Stage 1 Session B (O0-1): a refund never asked of Stripe while the payer's bank disputes the payment waits for the dispute. A
+  // screen: a failed read says no dispute (the row reads "on its way", as before) rather than hiding the card.
+  const unasked = data.filter(r => r.status === 'pending' && !r.stripe_refund_id && r.online_payment_id).map(r => r.online_payment_id!);
+  const disputed = await disputedPayments(unasked).catch(e => {
+    console.error('[club-event-refund] the dispute read failed:', e instanceof Error ? e.message : String(e));
+    return new Set<string>();
+  });
   return data.map(r => {
     const m = byId.get(r.payment_id)!;
     return {
       refundId: r.id, signupId: m.signup_id, ref: m.ref, name: m.team_name ?? m.contact_name ?? '', amountCents: r.amount_cents,
       status: r.status as 'by_hand' | 'pending', rail: r.rail, paidMethod: m.paid_method, failureReason: r.failure_reason, paidOn: m.paid_on,
       taxable: m.tax_class === 'taxable', part: !r.whole,
+      waitsForDispute: r.status === 'pending' && !r.stripe_refund_id && !!r.online_payment_id && disputed.has(r.online_payment_id),
     };
   });
 }
@@ -170,6 +178,10 @@ export async function makeClubRefund(refundId: string): Promise<Answer | null> {
  * Asked of the records' online payments that a press would refund now (paid or part refunded): the switch must be on (B8), and no
  * dispute may be open on any of them (B7). A debit still clearing is refunded only when it clears, through the runner, which waits
  * on the switch itself (/review). A record paid to the club directly asks nothing. A failed read throws (closed).
+ *
+ * Stage 1 Session B (O0-1, ruled 2026-12-11): Cancel no longer refuses over a dispute. It ends the event, refunds everyone else, and
+ * that one refund waits (makeClubRefund asks nothing while the dispute is open; a win sends it, a loss voids it, mig 634). Take off
+ * and a withdrawal's yes still refuse: the club can wait for the dispute there without holding up anyone else.
  */
 async function onlineRefundRefusal(scope: { paymentIds: string[] } | { orgId: string; eventId: string }, cancel = false):
   Promise<{ ok: false; status: number; error: string } | null> {
@@ -184,7 +196,7 @@ async function onlineRefundRefusal(scope: { paymentIds: string[] } | { orgId: st
   if (hErr) throw hErr;
   if (!(holding ?? []).length) return null;
   if (!onlinePaymentsOn()) return { ok: false, status: 409, error: cancel ? S.switchOffCancel : S.switchOff };
-  if ((await disputedPayments(ids)).size) return { ok: false, status: 409, error: cancel ? S.disputedCancel : S.disputed };
+  if (!cancel && (await disputedPayments(ids)).size) return { ok: false, status: 409, error: S.disputed };
   return null;
 }
 
@@ -192,6 +204,36 @@ async function onlineRefundRefusal(scope: { paymentIds: string[] } | { orgId: st
 export async function startWaitingRefund(refundId: string): Promise<void> {
   const a = await makeClubRefund(refundId);
   if (a) await afterAnswer(refundId, a, false);
+}
+
+/**
+ * Stage 1 Session B (O0-1): a dispute on this payment no longer blocks refunds (won, or closed as an inquiry): the club refunds that
+ * waited for it are asked of Stripe now, and the family told as the sweep would ("If you win, the refund goes out by itself"). A
+ * refund the loss voided and the win opened again (mig 634) goes the same way. makeClubRefund asks nothing while a dispute is still
+ * open, so a call too early is harmless; the daily sweep is the net. Never throws.
+ */
+export async function sendWaitingRefunds(onlinePaymentId: string): Promise<void> {
+  try {
+    const { data, error } = await supabaseAdmin.from('club_event_refunds').select('id').eq('online_payment_id', onlinePaymentId)
+      .eq('status', 'pending').is('stripe_refund_id', null).in('reason', ['cancel', 'take_off', 'withdraw']).order('created_at');
+    if (error) throw error;
+    for (const { id } of (data ?? []) as { id: string }[]) {
+      const a = await makeClubRefund(id);
+      // As the sweep does: the held family was told it waits, so a refusal (by hand) still owes them its email (/review 2026-12-12).
+      if (a) { await afterAnswer(id, a, false); await emailIfOwed(id); }
+    }
+  } catch (e) {
+    console.error('[club-event-refund] a refund that waited for a dispute was not asked (the sweep asks again):', e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** Stage 1 Session B (O0-1): did this payment's loss void a club refund that was waiting (mig 634: voided when it was reversed)? */
+export async function refundVoidedByLoss(onlinePaymentId: string): Promise<boolean> {
+  const { data: m } = await supabaseAdmin.from('club_event_payments').select('id, reversed_at').eq('online_payment_id', onlinePaymentId).maybeSingle();
+  if (!m?.reversed_at) return false;
+  const { count } = await supabaseAdmin.from('club_event_refunds').select('id', { count: 'exact', head: true })
+    .eq('payment_id', m.id as string).in('reason', ['cancel', 'take_off']).eq('status', 'void').gte('voided_at', m.reversed_at as string);
+  return (count ?? 0) > 0;
 }
 
 /**
@@ -556,6 +598,8 @@ export type CancelResult = {
   event: ClubEvent;
   refunded: { n: number; cents: number }; couldnt: { n: number; cents: number }; onItsWay: number;
   direct: { n: number; cents: number }; clearing: { n: number; cents: number }; held: number;
+  /** Stage 1 Session B (O0-1): refunds held while the payer's bank disputes the payment. */
+  waitsForDispute: { n: number; cents: number };
   notices: { sent: number; failed: number } | null; noticesFailed: boolean;
 };
 
@@ -585,13 +629,21 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
   const after = (await readClubEvent(org.id, event.id)) ?? event;
   const result: CancelResult = {
     event: after, refunded: { n: 0, cents: 0 }, couldnt: { n: 0, cents: 0 }, onItsWay: 0, direct: { n: 0, cents: 0 },
-    clearing: { n: 0, cents: 0 }, held: 0, notices: null, noticesFailed: false,
+    clearing: { n: 0, cents: 0 }, held: 0, waitsForDispute: { n: 0, cents: 0 }, notices: null, noticesFailed: false,
   };
   // One read of each (after the presses, so Stripe's answers are in) rather than one per sign-up.
   const refundIds = outcomes.flatMap(o => o.refundId ?? []);
   const [contact, refunds, records, liveNotes] = await Promise.all([
     contactOf(org.id), refundsByIds(refundIds), recordsByIds(outcomes.map(o => o.paymentId)), liveNotesByRefund(refundIds),
   ]);
+  // O0-1: the refunds Stripe was not asked because the payer's bank disputes the payment. A failed read leaves them as "on their way,
+  // Stripe hasn't answered" (the sweep tells the family once Stripe answers), never as refunded.
+  const unasked = [...refunds.values()].filter(r => r.status === 'pending' && !r.stripe_refund_id && r.online_payment_id).map(r => r.online_payment_id!);
+  const disputed = await disputedPayments(unasked).catch(e => {
+    console.error('[club-event-refund] the dispute read after Cancel failed (no family is told "refunded" early):', e instanceof Error ? e.message : String(e));
+    return new Set<string>();
+  });
+  const heldForDispute = new Set<string>();
   const C = RW.email.cancelled;
   const when = emailWhen(event);
   const bodies = new Map<string, { body: string; extraHtml?: string }>();
@@ -620,6 +672,12 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
       const block = await noteBlock(r, m, liveNotes.get(r.id) ?? null);
       bodies.set(o.signupId, { body: `${C.refunded(org.name, event.name, when, r.amount_cents, r.rail)} ${q}`, extraHtml: block.html });
       if (block.noteId) notes.set(o.signupId, block.noteId);
+    } else if (r.rail && r.status === 'pending' && r.online_payment_id && disputed.has(r.online_payment_id)) {
+      // O0-1 (H1): the event's cancelled email, saying the refund waits for the dispute. Its refund's email stays unclaimed, so a win
+      // that sends the refund tells the family "refunded" then (emailIfOwed); a loss voids it and sends nothing more.
+      result.waitsForDispute.n++; result.waitsForDispute.cents += r.amount_cents;
+      heldForDispute.add(o.signupId);
+      bodies.set(o.signupId, { body: `${C.waitsForDispute(org.name, event.name, when, r.amount_cents, r.rail)} ${q}` });
     } else {
       // Stripe hasn't answered yet (the sweep asks again): left out of this send and told by that answer (emailIfOwed), never
       // "refunded" — or the free notice's "nothing you need to do" — now (/legal after-build N1).
@@ -628,7 +686,7 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
     }
   }
   // Each refund's email is claimed BEFORE the send, so a Stripe answer landing meanwhile (emailIfOwed) never sends a second one.
-  const refundOfSignup = new Map(outcomes.flatMap(o => (o.refundId && bodies.has(o.signupId) ? [[o.signupId, o.refundId] as const] : [])));
+  const refundOfSignup = new Map(outcomes.flatMap(o => (o.refundId && bodies.has(o.signupId) && !heldForDispute.has(o.signupId) ? [[o.signupId, o.refundId] as const] : [])));
   for (const [signupId, refundId] of refundOfSignup) {
     if (!(await claimEmailed(refundId))) { bodies.delete(signupId); unanswered.add(signupId); refundOfSignup.delete(signupId); }
   }
@@ -667,14 +725,18 @@ export async function tellTakenBack(onlinePaymentId: string): Promise<void> {
   if (!m || !org || op?.rail !== 'bank_debit') return;
   const charge = chargeOf(m);
   const on = formatShortWeekdayDate(orgDayKey((op.reversed_at as string | null) ?? new Date().toISOString()));
+  // Stage 1 Session B (/legal SHOULD 4): the club had cancelled and its refund waited, so it was voided with the reversal (mig 634)
+  // and the sign-up ended. "It stays as it is" would be untrue then.
+  const waited = await refundVoidedByLoss(onlinePaymentId).catch(() => false);
   if (m.contact_email) {
     const contact = await contactOf(org.id);
     const T = RW.email.takenBack;
     await sendOne('club_event_payment_taken_back', org, m.contact_email, T.subject(m.event_name), [
-      warmEmailParagraph(escapeHtml(T.body(org.name, m.event_name, charge, on, contact))),
+      warmEmailParagraph(escapeHtml(waited ? T.cancelled(org.name, m.event_name, charge, on, contact) : T.body(org.name, m.event_name, charge, on, contact))),
     ], m.event_name);
   }
-  await notifyEventPeople(org, m, RW.notice.takenBackTitle(m.contact_name ?? '', m.event_name), RW.notice.takenBackBody(charge, on), `takenback:${onlinePaymentId}`);
+  await notifyEventPeople(org, m, RW.notice.takenBackTitle(m.contact_name ?? '', m.event_name),
+    waited ? RW.notice.takenBackCancelledBody(charge, on) : RW.notice.takenBackBody(charge, on), `takenback:${onlinePaymentId}`);
 }
 
 // ─── The daily sweep (Session 3's "Left, said out loud"; /accounting MUST 8; /legal h) ────────────────────────────────

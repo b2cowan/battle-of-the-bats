@@ -14,7 +14,7 @@ import { onlinePaymentsOn } from './online-payments-switch';
 import { refundCardShows } from './refund-words';
 import { listDisputes, listRefunds, listStripeFeeLines, requestBankDebit, retrieveAccount, retrieveChargeWithFee, retrieveCheckout, retrieveDispute, retrievePaymentIntentMetadata, retrieveRefund, refundToCard } from './stripe-connect';
 import { chargeBalanceTransaction, disputeFeeCents, standaloneFeeOf, stripeFeeCents } from './online-payment-stripe-fees';
-import { disputeFromStripe, isDisputeOpen, isInquiry, refundBlockedByDispute } from './online-payment-dispute';
+import { blocksRefund, disputeFromStripe, isDisputeOpen, isInquiry, refundBlockedByDispute } from './online-payment-dispute';
 import { disputeOpenedEmailHtml, disputeReminderEmailHtml, type DisputeEmailEvent } from './online-dispute-email';
 import { sendEmail } from './email';
 import { sendOnlineReceiptOnce, sendRefundEmail } from './online-payment-receipt';
@@ -40,7 +40,7 @@ import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import { debitReasonWords, eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCopyOnce, sendEventDebitFailed, settleEventRefundEvent } from './club-event-card-server';
 import { PAID_WORDS as EVENT_PAID_WORDS } from './club-event-paid-words';
 import { REFUND_WORDS } from './club-event-refund-words';
-import { applyClubRefundEvent, startWaitingRefund, tellTakenBack } from './club-event-refund-server';
+import { applyClubRefundEvent, refundVoidedByLoss, sendWaitingRefunds, startWaitingRefund, tellTakenBack } from './club-event-refund-server';
 import { DisputeOpenError, disputedPayments, refuseWhileDisputed } from './refund-guard';
 
 /**
@@ -2352,6 +2352,9 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
     const { error } = await supabaseAdmin.rpc('club_event_dispute_won', { p_online_payment: op.id });
     if (error) throw new Error(error.message);
   }
+  // Stage 1 Session B (O0-1): a refund that waited for this dispute (a cancel while it was open, or one the loss voided and the win
+  // opened again) goes now that it no longer blocks refunds. A loss voided it in the database (mig 634), so nothing waits then.
+  if (!blocksRefund(d.status) && d.status !== 'lost') await sendWaitingRefunds(op.id);
   const [f, answerer, group] = await Promise.all([eventDisputeFacts(org, op), disputeAnswerer(org.id), moneyNoticePeople(org, 'event')]);
   const receipt = String(op.receipt_no ?? '');
   const link = f.link;
@@ -2376,11 +2379,14 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
     if (!d.opened_emailed_at) await sendDisputeOpenedEmail(org, op, d);
   }
   if (d.lost_booked_at && !d.won_back_at && !(await disputeLostRaised(op.org_id, d.id))) {
+    // O0-1: a refund that waited for the dispute (a cancel, a take-off) was voided with the loss; the sign-up is off the list.
+    const waited = await refundVoidedByLoss(op.id);
+    const lossWords = waited ? REFUND_WORDS.notice.disputeLostWaitedBody : REFUND_WORDS.notice.disputeLostBody;
     await raiseOnce({
       org, userIds: [...new Set([...answerer.ids, ...group])], eventType: 'card_dispute_lost', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
       // Session 4A (/legal j, MUST 10): no "receipt"; the sign-up is no longer marked paid; never refund it (the bank has it back).
       title: REFUND_WORDS.notice.lostTitle(f.event),
-      body: REFUND_WORDS.notice.disputeLostBody(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)),
+      body: lossWords(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)),
         formatShortWeekdayDate(orgDayKey(d.lost_booked_at ?? new Date().toISOString())), f.contact, f.ref),
     });
   }

@@ -201,8 +201,10 @@ export default function YourEventSignup(p: {
       )}
       {refund && m.money && (
         <div className={`${kit.card} ${css.person}`}>
-          {refund.status !== 'by_hand' && <p className={css.personName}>{refund.status === 'succeeded' ? RW.mine.refundedTitle : RW.club.pills.onItsWay}</p>}
+          {refund.status !== 'by_hand' && <p className={css.personName}>{refund.status === 'succeeded' ? RW.mine.refundedTitle
+            : refund.waitsForDispute ? RW.club.pills.waitsForDispute : RW.club.pills.onItsWay}</p>}
           <p className={refund.status === 'by_hand' ? css.personName : css.small}>{refund.status === 'succeeded' ? RW.mine.refunded(refund.amountCents, refund.rail, p.clubName)
+            : refund.status === 'pending' && refund.waitsForDispute ? RW.mine.waitsForDispute(refund.amountCents, refund.rail ?? 'card', p.clubName)
             : refund.status === 'pending' ? RW.mine.onItsWay(refund.amountCents, refund.rail ?? 'card')
               : RW.mine.byHand(refund.amountCents, p.clubName)}</p>
         </div>

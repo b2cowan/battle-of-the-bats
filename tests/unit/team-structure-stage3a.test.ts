@@ -112,7 +112,8 @@ describe('every reader: a limited member with [] sees NO teams, NO level, NO tea
     assert.match(money, /select\('id, user_id, role, capabilities, limited_to_levels'\)/);
     assert.match(money, /if \(!isLimitedToLevels\(m\.limited_to_levels, groups\?\.size \?\? 0\)\) return true;\s*return !!teamGroupId && !!groups\?\.has\(teamGroupId\);/);
     assert.doesNotMatch(money, /groups\.size === 0\) return true/, 'no rows is never "every team" again');
-    const landing = readCode('lib/online-payment-landing.ts');
+    // Online payments Stage 1 Session A (C6): the sponsor payment's people moved to the one notice helper, rule unchanged.
+    const landing = readCode('lib/money-notice-people.ts');
     assert.match(landing, /select\('id, user_id, role, capabilities, limited_to_levels'\)/);
   });
   it('the Members list and Manage member read limited from the same rule, and the Run choice only while limited', () => {

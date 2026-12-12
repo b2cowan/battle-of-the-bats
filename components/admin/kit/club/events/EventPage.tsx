@@ -151,7 +151,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
     const sent = r.notices ? W.page.sentTo(r.notices.sent, r.notices.failed) : null;
     // A paid event's cancel (Session 4A): the window says what each payment did, and the emails with it.
     const m = r.money;
-    if (cancelled && m && (m.refunded.n + m.couldnt.n + m.onItsWay + m.direct.n + m.clearing.n + m.held > 0)) {
+    if (cancelled && m && (m.refunded.n + m.couldnt.n + m.onItsWay + m.direct.n + m.clearing.n + m.held + (m.waitsForDispute?.n ?? 0) > 0)) {
       setCancelResult({ money: m, notices: r.notices, noticesFailed: r.noticesFailed });
     } else if (r.noticesFailed) setNotice({ tone: 'bad', text: W.page.noticesFailed });
     // A cancel is said by the page's own notice (with Put it back); only Put it back gets the toast (/ux 390, 2026-11-28),
@@ -164,7 +164,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups.filter(s => !s.paying)) : null; // a family still paying has no sign-up to tell or refund (ruling 2026-12-04)
   const onList = new Set(who.data?.signups.map(s => s.id));
   const cardRefunds = !e.cancelledAt ? who.refunds : who.data ? who.refunds.filter(r => !r.signupId || !onList.has(r.signupId)) : [];
-  const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.held > 0;
+  const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.disputed.n + preview.held > 0;
   /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
   const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
 
@@ -451,6 +451,7 @@ function CancelTable({ preview: p, isPhone }: { preview: ReturnType<typeof cance
     ...(p.online.n > 0 ? [{ key: 'online', who: C.rows.online(p.online.n), paid: money(p.online.cents), what: C.what.online }] : []),
     ...(p.direct.n > 0 ? [{ key: 'direct', who: C.rows.direct(p.direct.n), paid: money(p.direct.cents), what: C.what.direct }] : []),
     ...(p.clearing.n > 0 ? [{ key: 'clearing', who: C.rows.clearing(p.clearing.n), paid: money(p.clearing.cents), what: C.what.clearing }] : []),
+    ...(p.disputed.n > 0 ? [{ key: 'disputed', who: C.rows.disputed(p.disputed.n), paid: money(p.disputed.cents), what: C.what.disputed }] : []),
     ...(p.held > 0 ? [{ key: 'held', who: C.rows.held(p.held), paid: PW.whosComing.noHow, what: C.what.held }] : []),
   ];
   if (isPhone) {
@@ -496,6 +497,7 @@ function CancelledLines({ result: r }: { result: { money: CancelMoney; notices: 
     m.onItsWay > 0 ? C.onItsWay(m.onItsWay) : null,
     m.direct.n > 0 ? C.direct(m.direct.n, m.direct.cents) : null,
     m.clearing.n > 0 ? C.clearing(m.clearing.n, m.clearing.cents) : null,
+    m.waitsForDispute?.n ? C.waitsForDispute(m.waitsForDispute.n, m.waitsForDispute.cents) : null,
     m.held > 0 ? C.held(m.held) : null,
     r.noticesFailed ? W.page.noticesFailed
       : r.notices && r.notices.failed > 0 ? C.notEmailed(r.notices.failed)

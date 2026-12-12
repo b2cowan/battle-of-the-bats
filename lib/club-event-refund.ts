@@ -12,6 +12,8 @@ export type RefundListRow = {
   rail: Rail | null; paidMethod: string | null; failureReason: string | null; paidOn: string | null;
   /** Session 4B: a taxable sign-up (Mark refunded emails its credit note: /legal M8), and a refund of only part of what was paid (a withdrawal's). */
   taxable: boolean; part: boolean;
+  /** Online payments Stage 1 Session B (O0-1, H1): pending, never asked of Stripe, and the payer's bank is disputing the payment. */
+  waitsForDispute: boolean;
 };
 
 /** What a paid sign-up's money is, for the club's doors (the sign-up window, the cancel window). */
@@ -42,12 +44,13 @@ export type CancelPreview = {
   direct: { n: number; cents: number };   // paid the club directly: Refund by hand
   held: number;                            // held, unpaid: ended
   clearing: { n: number; cents: number }; // bank debits still clearing: refunded when each clears
+  disputed: { n: number; cents: number }; // Stage 1 Session B (O0-1): the payer's bank disputes it; its refund waits for the decision
   feesCents: number;                       // Stripe's fee and ours on the online ones, whoever paid it — never returned
   emails: number;                          // every sign-up still coming is told
 };
 
 export function cancelPreview(signups: readonly { state: string; money: SignupMoney | null }[]): CancelPreview {
-  const p: CancelPreview = { online: { n: 0, cents: 0 }, direct: { n: 0, cents: 0 }, held: 0, clearing: { n: 0, cents: 0 }, feesCents: 0, emails: 0 };
+  const p: CancelPreview = { online: { n: 0, cents: 0 }, direct: { n: 0, cents: 0 }, held: 0, clearing: { n: 0, cents: 0 }, disputed: { n: 0, cents: 0 }, feesCents: 0, emails: 0 };
   for (const s of signups) {
     if (s.state !== 'coming') continue;
     p.emails++;
@@ -57,6 +60,8 @@ export function cancelPreview(signups: readonly { state: string; money: SignupMo
     if (m.state === 'held' && !m.rail) p.held++;
     else if (st === 'clearing') { p.clearing.n++; p.clearing.cents += m.chargeCents; }
     else if (st === 'refundable' && m.leftCents <= 0) continue; // everything already went back (Session 4B): it ends, nothing moves
+    // Not sent now, and not counted in the press's figure or the balance line: it goes out only if the club wins.
+    else if (st === 'refundable' && m.rail && !m.receivedAgainAt && m.disputed) { p.disputed.n++; p.disputed.cents += m.leftCents; }
     else if (st === 'refundable' && m.rail && !m.receivedAgainAt) { p.online.n++; p.online.cents += m.leftCents; p.feesCents += m.feeCents; }
     else if (st === 'refundable') { p.direct.n++; p.direct.cents += m.leftCents; }
   }

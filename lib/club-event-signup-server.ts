@@ -417,7 +417,7 @@ export type MySignup = {
    *  past its time reads released at once (ruling 7). */
   money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt' | 'refundPolicy' | 'refundFixedLine' | 'movedAt'> & {
     /** Session 4A: the club's refund on it, without a staff name or Stripe's words (the page is a bearer link). */
-    refund: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'whole' | 'refundedOn'> | null;
+    refund: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'whole' | 'refundedOn' | 'waitsForDispute'> | null;
     /** Session 4B: each part refund (a withdrawal, a part refund the club made in Stripe) and the latest request, with no staff
      *  name; what is left of the payment. */
     parts: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'refundedOn'>[];
@@ -576,7 +576,9 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
         // Session 4B: the record's own refund words, frozen at payment (Ask to withdraw shows them).
         refundPolicy: m.refundPolicy, refundFixedLine: m.refundFixedLine,
         // A refund the club marked by hand went another way, whatever the payment's rail: never "back to the card" (/review).
-        refund: m.refund ? { status: m.refund.status, rail: m.refund.marked ? null : m.refund.rail, amountCents: m.refund.amountCents, whole: m.refund.whole, refundedOn: m.refund.refundedOn } : null,
+        refund: m.refund ? { status: m.refund.status, rail: m.refund.marked ? null : m.refund.rail, amountCents: m.refund.amountCents, whole: m.refund.whole, refundedOn: m.refund.refundedOn,
+          // Stage 1 Session B (O0-1): its refund waits for the payer's bank's dispute (the family's own, said in /legal's words).
+          waitsForDispute: m.refund.waitsForDispute } : null,
         parts: m.parts.map(p => ({ status: p.status, rail: p.marked ? null : p.rail, amountCents: p.amountCents, refundedOn: p.refundedOn })),
         request: m.request ? { id: m.request.id, kind: m.request.kind, state: m.request.state, everyone: m.request.everyone,
           askedAt: m.request.askedAt, answeredAt: m.request.answeredAt, people: m.request.people } : null,

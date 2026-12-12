@@ -25,18 +25,21 @@ export type ListView = SignupView | 'everyone';
  *  `asked` (Session 4B, mig 589): a family's request to withdraw is open — the row stays in Coming and says "Asked to withdraw". */
 export type SignupStatus =
   | 'coming' | 'asked' | 'refunded' | 'on_its_way' | 'by_hand' | 'when_clears' | 'cant_come' | 'released' | 'taken_off'
-  | 'taken_back' | 'nothing_paid' | 'ended_by_cancel' | 'signed_up';
+  | 'taken_back' | 'nothing_paid' | 'ended_by_cancel' | 'signed_up'
+  /** Online payments Stage 1 Session B (O0-1, H1): a refund held while the payer's bank disputes the payment. */
+  | 'waits_for_dispute';
 
 const LIVE_VIEWS: readonly LiveView[] = ['coming', 'refunded', 'cant_come', 'released', 'taken_off'];
 const CANCELLED_VIEWS: readonly (CancelledView | 'everyone')[] = ['owed', 'refunded', 'nothing', 'cant_come', 'everyone'];
 /** The views a free event (or any event while paid events are closed) never offers. */
 const MONEY_VIEWS: ReadonlySet<string> = new Set(['refunded', 'released', 'owed', 'nothing']);
 
-type Money = Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt'> & { refund: Pick<SignupRefund, 'status'> | null;
+type Money = Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt'> & { refund: (Pick<SignupRefund, 'status'> & { waitsForDispute?: boolean }) | null;
   request?: { state: string } | null };
 
-const refundStatus = (r: Pick<SignupRefund, 'status'>): SignupStatus =>
-  (r.status === 'succeeded' ? 'refunded' : r.status === 'pending' ? 'on_its_way' : r.status === 'by_hand' ? 'by_hand' : 'when_clears');
+const refundStatus = (r: Pick<SignupRefund, 'status'> & { waitsForDispute?: boolean }): SignupStatus =>
+  (r.status === 'succeeded' ? 'refunded' : r.status === 'pending' ? (r.waitsForDispute ? 'waits_for_dispute' : 'on_its_way')
+    : r.status === 'by_hand' ? 'by_hand' : 'when_clears');
 
 /**
  * Where one sign-up sits. `priced`: the event has money on it (paid events open); a free sign-up on a cancelled free event is
@@ -71,7 +74,7 @@ export function placeSignup(s: { state: SignupStoredState; money: Money | null }
 
 /** Status order on a cancelled event's Everyone and its search: owed first. */
 export const STATUS_RANK: Record<SignupStatus, number> = {
-  by_hand: 0, when_clears: 1, on_its_way: 2, asked: 3, coming: 3, refunded: 4, nothing_paid: 5, released: 6, taken_back: 7,
+  by_hand: 0, when_clears: 1, on_its_way: 2, waits_for_dispute: 2, asked: 3, coming: 3, refunded: 4, nothing_paid: 5, released: 6, taken_back: 7,
   ended_by_cancel: 8, taken_off: 9, signed_up: 10, cant_come: 11,
 };
 

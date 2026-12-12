@@ -228,9 +228,11 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.match(code('lib/club-event-signup-server.ts'), /if \(charge && !check\?\.free\) \{/);
   });
   it('Session 3: a connected club is refused until it agrees to terms naming event tickets, except on the local dev server', () => {
-    assert.equal(EVENT_TICKETS_TERMS_VERSION, '2026-12-10', 'the Payments Terms version that names event tickets');
+    // Online payments Stage 1 Session A (L1): the 2026-12-11 version (who is told about event money, the late refund's fee) moved it.
+    assert.equal(EVENT_TICKETS_TERMS_VERSION, '2026-12-11', 'the Payments Terms version that names event tickets');
     assert.equal(eventTermsAgreed('2026-11-28', false), false, 'an earlier version does not cover them');
-    assert.equal(eventTermsAgreed('2026-12-10', false), true, 'the version that names them does');
+    assert.equal(eventTermsAgreed('2026-12-10', false), false, 'nor the version before Stage 1’s, which a club agrees to again');
+    assert.equal(eventTermsAgreed('2026-12-11', false), true, 'the version that names them does');
     // /review 2026-12-09: the old placeholder sorts after every date as text; it is never an agreement to event tickets.
     assert.equal(eventTermsAgreed('placeholder-counsel-pending', false), false, 'the placeholder is not a dated agreement');
     assert.equal(eventTermsAgreed(null, false), false);

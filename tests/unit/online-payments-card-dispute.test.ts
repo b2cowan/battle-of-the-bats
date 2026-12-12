@@ -203,7 +203,10 @@ describe('who hears (ask 3, words §1.4) and no family email (ask 2)', () => {
 describe('no refund while a dispute is open (words §1.2), at the one place every refund goes through', () => {
   it('the check fails closed: a failed read refuses, never lets a second payment out', () => {
     // One guard for every path (Online payments, one standard, Stage 0 B7): lib/refund-guard.ts, which the landing imports.
-    assert.match(body(GUARD, 'disputedPayments'), /if \(error\) throw new Error\(error\.message\);/);
+    // /review 2026-12-12: chunked and paged through fetchAllIn, whose every page throws on an error (lib/supabase-paging.ts).
+    assert.match(body(GUARD, 'disputedPayments'), /await fetchAllIn<[^>]+>\(ids,/);
+    assert.doesNotMatch(body(GUARD, 'disputedPayments'), /\.catch\(/, 'the guard never swallows a failed read');
+    assert.match(readCode('lib/supabase-paging.ts'), /if \(error\) throw error;/);
     assert.match(LANDING, /import \{ DisputeOpenError, disputedPayments, refuseWhileDisputed \} from '\.\/refund-guard';/);
     assert.doesNotMatch(LANDING, /function refuseWhileDisputed\(/, 'no second copy of the guard');
   });

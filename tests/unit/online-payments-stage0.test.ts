@@ -178,7 +178,22 @@ describe('B7, B8 — event refunds: no refund while the switch is off or the ban
   it('the guard reads the switch and the shared dispute check', () => {
     const guard = between(REFUND, 'async function onlineRefundRefusal(', '\n}\n');
     assert.match(guard, /if \(!onlinePaymentsOn\(\)\) return/);
-    assert.match(guard, /if \(\(await disputedPayments\(ids\)\)\.size\) return/);
+    // Stage 1 Session B (O0-1, ruled 2026-12-11): Cancel goes ahead over a dispute and holds that refund; take off and a yes refuse.
+    assert.match(guard, /if \(!cancel && \(await disputedPayments\(ids\)\)\.size\) return \{ ok: false, status: 409, error: S\.disputed \};/);
+  });
+  it('O0-1: Cancel holds a disputed refund, a win sends it, a loss voids it in the database (mig 634)', () => {
+    const cancel = between(REFUND, 'export async function cancelPaidEvent(', '\n}\n');
+    assert.match(cancel, /disputed\.has\(r\.online_payment_id\)\) \{/);
+    assert.match(cancel, /C\.waitsForDispute\(/, 'the family is told its refund waits for the dispute');
+    assert.match(cancel, /!heldForDispute\.has\(o\.signupId\)/, 'its refund email stays unclaimed, so a win tells the family "refunded"');
+    const landing = readCode('lib/online-payment-landing.ts');
+    const after = between(landing, 'async function afterEventDispute(', '\n}\n');
+    assert.match(after, /if \(!blocksRefund\(d\.status\) && d\.status !== 'lost'\) await sendWaitingRefunds\(op\.id\);/);
+    // /review 2026-12-12: as the sweep does, a refusal after the win still owes the held family its email.
+    const send = between(REFUND, 'export async function sendWaitingRefunds(', '\n}\n');
+    assert.match(send, /if \(a\) \{ await afterAnswer\(id, a, false\); await emailIfOwed\(id\); \}/);
+    const mig = readCode('supabase/migrations/634_a_lost_dispute_voids_an_event_refund_not_sent.sql');
+    assert.match(mig, /r\.status IN \('by_hand', 'waiting'\) OR \(r\.status = 'pending' AND r\.stripe_refund_id IS NULL\)/);
   });
   it('the runners themselves wait: the club refund and the late-payment refund ask nothing while off or disputed', () => {
     const run = between(REFUND, 'export async function makeClubRefund(', '\n}\n');

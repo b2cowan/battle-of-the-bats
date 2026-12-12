@@ -252,6 +252,8 @@ export const EVENTS_WORDS = {
       refundedTo: (amount: string, place: string, day: string, by: string | null) => `Refunded ${amount} to the ${place} on ${day}${by ? `, by ${by}` : ''}.`,
       refundedByHand: (amount: string, day: string, by: string | null) => `Refunded ${amount} by hand on ${day}${by ? `, by ${by}` : ''}.`,
       refundOnItsWay: (amount: string, place: string, day: string, by: string | null) => `Refund of ${amount} on its way to the ${place}. Started on ${day}${by ? `, by ${by}` : ''}.`,
+      // Online payments Stage 1 Session B (O0-1, H1; DRAFT for /marketing): held while the payer's bank disputes the payment.
+      refundWaitsForDispute: (amount: string, day: string, by: string | null) => `Refund of ${amount} waits for the dispute. Started on ${day}${by ? `, by ${by}` : ''}.`,
       refundByHand: (amount: string, day: string, by: string | null) => `${amount} to refund by hand. Started on ${day}${by ? `, by ${by}` : ''}.`,
       refundWhenClears: (amount: string, day: string, by: string | null) => `${amount} to refund when the bank payment clears. Started on ${day}${by ? `, by ${by}` : ''}.`,
       because: { take_off: 'Taken off the list.', cancel: 'The event was cancelled.', stripe_dashboard: 'Made in your Stripe dashboard.', withdraw: 'Asked to withdraw by the family.' },

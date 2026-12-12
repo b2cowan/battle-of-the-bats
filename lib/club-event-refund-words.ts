@@ -80,6 +80,11 @@ export const REFUND_WORDS = {
       /** Session 4B: everything it paid had already gone back (part refunds), so nothing moves now. */
       refundedBefore: (club: string, event: string, when: string) =>
         `${club} has cancelled ${event} (${when}). Everything you paid has already been refunded, so there’s nothing more to send back.`,
+      /** Online payments Stage 1 Session B (O0-1, H1; /legal Session B item 1): the payment is disputed, so its refund waits for the
+       *  decision. Where the refund stands only: never a reason, deadline or evidence (rule j). A refund that goes out after a win is
+       *  told by the ordinary "refunded" email (emailIfOwed); a loss sends nothing more. */
+      waitsForDispute: (club: string, event: string, when: string, amount: number, rail: Rail) =>
+        `${club} has cancelled ${event} (${when}). A dispute of your payment of ${money(amount)} is open with your ${railCompany(rail)}, so your refund waits until it is decided. That can take weeks. If the decision goes ${club}’s way, ${club} will refund your payment in full, ${backTo(rail)} If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
     },
     takenOff: {
       refundedSubject: (event: string) => `Refunded and taken off the list: ${event}`,
@@ -125,6 +130,9 @@ export const REFUND_WORDS = {
       subject: (event: string) => `Your bank took back your payment: ${event}`,
       body: (club: string, event: string, amount: number, day: string, contact: string | null) =>
         `Your bank took back your ${money(amount)} payment to ${club} for ${event} on ${day}. ${club} has been told and decides what happens to your sign-up. Until then, it stays as it is. If you think this was a mistake, or you want to sort it out, ${askLine(contact)}.`,
+      /** Stage 1 Session B (/legal Session B SHOULD 4): the event was already cancelled and its refund waited, so it was voided. */
+      cancelled: (club: string, event: string, amount: number, day: string, contact: string | null) =>
+        `Your bank took back your ${money(amount)} payment to ${club} for ${event} on ${day}. ${club} has cancelled the event, so there’s nothing for ${club} to refund. If you have questions, ${askLine(contact)}.`,
     },
     /** The credit note in the refund email (ruling 4A-2; /accounting §3 items 1–7; SOR/91-44 s.3). */
     creditNote: {
@@ -158,12 +166,15 @@ export const REFUND_WORDS = {
         direct: (n: number) => `${n} paid you directly`,
         held: (n: number) => `${n} held`,
         clearing: (n: number) => `${n} still clearing`,
+        // Stage 1 Session B (O0-1; DRAFT for /marketing): a payment the payer's bank is disputing.
+        disputed: (n: number) => `${n} disputed by the bank`,
       },
       what: {
         online: 'Refunded the way they paid',
         direct: 'You send it back. Goes on your Refund by hand list.',
         held: 'Ended, nothing to refund',
         clearing: 'Refunded when each clears',
+        disputed: 'Refund waits for the dispute. Goes out by itself if you win.',
       },
       fees: (n: number, fees: number) =>
         `Stripe’s fee and FieldLogicHQ’s fee on ${n === 1 ? 'this payment' : `these ${n} payments`} aren’t returned to you: ${money(fees)}. If families paid the processing fee, their refund includes it, and you still carry the cost.`,
@@ -183,6 +194,9 @@ export const REFUND_WORDS = {
       direct: (n: number, amount: number) => `${n} paid you directly: ${money(amount)}. On your Refund by hand list.`,
       clearing: (n: number, amount: number) => `${n} bank ${n === 1 ? 'payment is' : 'payments are'} still clearing: ${money(amount)}. Each is refunded when it clears.`,
       held: (n: number) => `${n} held ${n === 1 ? 'sign-up' : 'sign-ups'} ended.`,
+      // Stage 1 Session B (O0-1; DRAFT for /marketing).
+      waitsForDispute: (n: number, amount: number) =>
+        `${n} ${n === 1 ? 'refund waits' : 'refunds wait'} for a dispute: ${money(amount)}. ${n === 1 ? 'It goes' : 'Each goes'} out by itself if you win. If you lose, the bank has already paid that money back and no refund goes.`,
       emailed: (n: number) => `All ${n} sign-ups were emailed.`,
       // /legal after-build N3: nothing retries a notice the provider refused, so the line never promises it.
       notEmailed: (n: number) => `${n} ${n === 1 ? 'email' : 'emails'} didn’t send. Those sign-up pages show the event as cancelled and where the refund stands.`,
@@ -225,6 +239,8 @@ export const REFUND_WORDS = {
       onItsWay: (rail: Rail) => (rail === 'bank_debit'
         ? 'Refund on its way. A bank refund takes about 3 business days. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.'
         : 'Refund on its way. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.'),
+      /** Stage 1 Session B (O0-1, H1 ruled 2026-12-11): a refund held while the payer's bank disputes the payment. */
+      waitsForDispute: 'The payer’s bank is disputing this payment. If you win, the refund goes out by itself. If you lose, the bank has already paid them back and no refund goes.',
       mark: 'Mark refunded',
       markDone: 'Marked refunded.',
       /** /legal 4B Session 1 close: the credit note's email didn't go; the receipt's resend carries it whole. */
@@ -239,7 +255,9 @@ export const REFUND_WORDS = {
       marked: (by: string, on: string, method: 'etransfer' | 'cash' | 'cheque' | 'other') => `Marked refunded by ${by} on ${on}, ${methodWord(method).toLowerCase()}.`,
       close: 'Close',
     },
-    pills: { refunded: 'Refunded', onItsWay: 'Refund on its way', byHand: 'Refund by hand', takenBack: 'Taken back', clearing: 'Refund when it clears' },
+    pills: { refunded: 'Refunded', onItsWay: 'Refund on its way', byHand: 'Refund by hand', takenBack: 'Taken back', clearing: 'Refund when it clears',
+      /** H1 (ruled 2026-12-11): pending, never asked of Stripe, and a dispute that blocks refunds is open on the payment. */
+      waitsForDispute: 'Refund waits for the dispute' },
     takenBack: {
       line: 'The bank or card company took this payment back. It’s reversed in your books.',
       receivedAgain: (by: string, on: string) => `Paid again: marked received by ${by} on ${on}.`,
@@ -259,8 +277,8 @@ export const REFUND_WORDS = {
       switchOff: 'Online payments aren’t available right now. Refund it in Stripe.',
       switchOffCancel: 'Online payments aren’t available right now, so this event’s card and bank refunds can’t be sent. Try again later.',
       // Stage 0 (B7): the shared dispute sentence (DISPUTE_WORDS.noRefund), with what is disputed said first.
+      // Take off and a withdrawal's yes still refuse while disputed. Cancel goes ahead and holds that refund (Stage 1 Session B, O0-1).
       disputed: 'The bank is disputing this payment. No refund while the dispute is open: Stripe has already taken the money back, and a refund on top would pay the family twice.',
-      disputedCancel: 'The bank is disputing a payment for this event. No refund while the dispute is open: Stripe has already taken the money back, and a refund on top would pay the family twice. Cancel the event once the dispute is closed.',
     },
   },
 
@@ -281,6 +299,14 @@ export const REFUND_WORDS = {
     lostTitle: (event: string) => `A dispute over a payment for ${event} was lost`,
     disputeLostBody: (amount: string, day: string, name: string | null, ref: string) =>
       `The bank took back ${amount} on ${day} (reference ${ref}). The payment is reversed in your books. ${name ? `${possessive(name)} sign-up` : 'The sign-up'} is still on the list and is no longer marked paid. Take it off the list, or leave it and press Mark received if the family pays you another way. Don’t refund this payment: the bank has already taken the money back. The processing fee isn’t returned, and Stripe’s dispute fee comes out of your Stripe balance.`,
+    /** Stage 1 Session B (O0-1; /marketing, /legal Session B item 3): the loss came while the club's refund of it waited (a cancel, a
+     *  take-off), so that refund was cancelled, never sent, and the sign-up is off the list. A later win reopens it (mig 634). */
+    disputeLostWaitedBody: (amount: string, day: string, name: string | null, ref: string) =>
+      `The bank took back ${amount} on ${day} (reference ${ref}). The payment is reversed in your books. The refund that was waiting for the dispute didn’t go, because the bank has already paid the payer back. ${name ? `${possessive(name)} sign-up` : 'The sign-up'} is off the list. If you later win the dispute, the payment is put back and the refund goes out by itself. The processing fee isn’t returned, and Stripe’s dispute fee comes out of your Stripe balance.`,
+    /** Stage 1 Session B (/legal Session B SHOULD 4; DRAFT for /marketing): a cleared bank debit taken back after the club cancelled,
+     *  while its refund waited. That refund was voided with it (mig 634); the sign-up is off the list. */
+    takenBackCancelledBody: (amount: number, day: string) =>
+      `The bank took back ${money(amount)} on ${day}. The payment is reversed in your books. The refund that was waiting won’t go out: the bank has already paid the family back. The sign-up is off the list. The processing fee on it isn’t returned, and Stripe may charge a fee of its own.`,
     fromStripeTitle: (event: string) => `A refund made in Stripe was added to ${event}`,
     // /legal 4B Session 1 close: "was emailed" only when it was; otherwise the club is told where the credit note can be sent from.
     fromStripeBody: (amount: number, name: string, day: string, note: boolean, ended: boolean, emailed: boolean) =>
@@ -316,6 +342,9 @@ export const REFUND_WORDS = {
       // /legal after-build S3: a by-hand refund is the club's own record of it, never stated as our fact.
       (rail ? `${club} refunded your payment of ${money(amount)} in full, ${backTo(rail)}` : `${club} has recorded that it returned the ${money(amount)} you paid.`),
     onItsWay: (amount: number, rail: Rail) => `${money(amount)} is on its way back to your ${railPlace(rail)}.`,
+    /** Stage 1 Session B (O0-1; /legal Session B item 2): the payment is disputed, so the refund waits. Rail, amount and club only. */
+    waitsForDispute: (amount: number, rail: Rail, club: string) =>
+      `A dispute of this payment is open with your ${railCompany(rail)}, so your refund of ${money(amount)} waits until it is decided. If the decision goes ${club}’s way, the refund goes back to your ${railPlace(rail)}. If it goes your way, you keep the money your ${railCompany(rail)} returned, and no refund follows.`,
     byHand: (amount: number, club: string) => `${club} will return the ${money(amount)} you paid.`,
     clearingSlow: 'This is taking longer than usual. You don’t need to pay again, and your spots are still held. We’ll email you when it clears.',
   },

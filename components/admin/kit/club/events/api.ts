@@ -100,6 +100,8 @@ export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 
 export type CancelMoney = {
   refunded: { n: number; cents: number }; couldnt: { n: number; cents: number }; onItsWay: number;
   direct: { n: number; cents: number }; clearing: { n: number; cents: number }; held: number;
+  /** Online payments Stage 1 Session B (O0-1): refunds held while the payer's bank disputes the payment. */
+  waitsForDispute: { n: number; cents: number };
 };
 
 /** Cancel, or put it back (ruling 11): what was emailed (`notices`, null when nobody was to be told), or that the emails

@@ -167,7 +167,8 @@ describe('the tournament-ticks read fails closed on every scoped route (owner ru
     assert.ok(firstPut > 0 && takeOff > firstPut && again > takeOff, 'saving groups: in, the others off, in again — never no rows');
     assert.match(member, /if \(offErr\) return NextResponse\.json\(\{ error: offErr\.message \}, \{ status: 500 \}\);/, 'a failed write is an error, never a success');
 
-    const landing = readCode('lib/online-payment-landing.ts');
+    // Online payments Stage 1 Session A (C6): who hears a sponsor payment moved to the one notice helper, rule unchanged.
+    const landing = readCode('lib/money-notice-people.ts');
     assert.match(landing, /!GROUP_UNSCOPED_ROLES\.includes\(m\.role\)\s*&& \(!!scopedErr \|\| isLimitedToLevels\(m\.limited_to_levels, limited\.has\(m\.id\) \? 1 : 0\)\)/,'a failed read: only the never-limited roles hear a sponsor payment');
     assert.match(readCode('app/api/admin/org/permits/route.ts'), /const scoped = await limitedCtx\(\);\s*if \(!scoped\) return forbidden\(\);/, 'the permits team list: no answer is a refusal, never every group');
   });
