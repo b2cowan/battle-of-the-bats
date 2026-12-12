@@ -40,6 +40,9 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-12, Club Website Phase E: five deleted on the owner’s yes — Library Panel Review, A Station Knows Who Runs It,
+Practices, End to End, Lineups Reads Like Practice Plans, Lineup Coverage Panel. Their plans and the ledger carry the rulings in
+words; saved copies of the second, third and fourth are in `docs/projects/active/`.)
 (2026-12-12, Online payments Stage 1 Session C: four deleted on the owner’s yes — Coach Development Lifecycle, Header
 Back-Link Redline, Shut Row, Read Aloud, Grouped Focus Rail. Exhibition Tournament Style moved to Kept.)
 (2026-12-12, Scheduling stage 4d drawing: Exhibition Tournament Style DELETED on the owner’s yes in that session, which had
@@ -127,11 +130,6 @@ Kit, Team Progress. All built (and walked where they had a walk); each has a sav
 Development Lifecycle, End to End and Coach Row-List Recipe moved to Kept.)
 (2026-12-12, refilled: 20 oldest remaining, 2026-09-18 to 2026-09-23, from a walk of the account listing.)
 
-- 2026-09-17 [Library Panel Review](https://claude.ai/artifact/6H8NMuwyhS2tkJcsLqmCsg)
-- 2026-09-18 [A Station Knows Who Runs It](https://claude.ai/artifact/XJEkn3p9ff2yLdXJ2Rar2k)
-- 2026-09-18 [Practices, End to End](https://claude.ai/artifact/CPdBMaADr4onweuQz8Vp71)
-- 2026-09-18 [Lineups Reads Like Practice Plans](https://claude.ai/artifact/G728QkCLbmwy4kt9nhv3b4)
-- 2026-09-18 [Lineup Coverage Panel](https://claude.ai/artifact/RPMeEUzvnW6phPZPPH2tCS)
 - 2026-09-20 [Dugout Poster Review](https://claude.ai/artifact/HEpyKsW8SNhi5WZ14S8Vif)
 - 2026-09-21 [Coach Lineups Deep Dive — Review Hub](https://claude.ai/artifact/DkLKncrdzh5eyZbPhsE33b)
 - 2026-09-21 [A Scrimmage Is a Flag](https://claude.ai/artifact/FPcaNdZd7tY9MgBzm48B4x)
