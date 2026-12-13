@@ -152,3 +152,38 @@ describe('Settings › People and documents (ruling 7)', () => {
     assert.equal((src.match(/hasModuleEntitlement\(currentOrg, 'module_people'\) && <PeopleSettingsCard/g) ?? []).length, 2);
   });
 });
+
+describe('after the review of 8e1a9ab2b (2026-12-12): the defects it found stay fixed', () => {
+  it('the missing-documents export is about no one person, so the Audit log names no one', () => {
+    const src = read('app/api/admin/members/audit/route.ts');
+    assert.match(src, /targetId \? names\.get\(targetId\) \?\? 'Deleted person' : null/);
+  });
+  it('the CSV export can never run as a spreadsheet formula, header row included', () => {
+    const src = read('components/admin/kit/club/people/PeopleDocumentsBoard.tsx');
+    assert.match(src, /generateCSV\(formulaSafeRow\(serializeHeaders\(EXPORT_COLS\)\), serializeRows\(exportRows\(\), EXPORT_COLS\)\.map\(formulaSafeRow\)\)/);
+  });
+  it('the Settings card shows nothing to an admin who does not open People, never an error a refresh cannot fix', () => {
+    const src = read('components/admin/kit/club/PeopleSettingsCard.tsx');
+    assert.match(src, /r\.status === 403 \? null/);
+    assert.match(src, /if \(notYours\) return null;/);
+  });
+  it('the admin turn-off door opens only for a real role a limit can narrow', () => {
+    const src = read('app/api/admin/members/[memberId]/route.ts');
+    assert.match(src, /Object\.hasOwn\(ROLE_DEFAULTS, resultingRole\) && !GROUP_UNSCOPED_ROLES\.includes\(resultingRole\)/);
+  });
+  it('a renewal looks under every row joined into the person, and a late-filed older paper never displaces a newer one', () => {
+    const src = read('lib/club-people-documents-server.ts');
+    assert.match(src, /\.in\('helper_id', person\.ids\)\.eq\('type_id', type\.id\)\.is\('superseded_by', null\)/);
+    assert.match(src, /String\(c\.received_on\) > received/);
+    assert.match(src, /superseded_by: newer\.id/);
+  });
+  it('deleting a renewal takes the file clock off the copy it brings back', () => {
+    const src = read('lib/club-people-documents-server.ts');
+    assert.match(src, /\.eq\('superseded_by', documentId\)/);
+    assert.match(src, /update\(\{ file_remove_after: null, updated_at: new Date\(\)\.toISOString\(\) \}\)/);
+  });
+  it('a bad type id says the type is gone, not the person', () => {
+    const src = read('lib/club-people-documents-server.ts');
+    assert.match(src, /if \(!isUuid\(input\.typeId\)\) return no\(404, 'type_gone'\);/);
+  });
+});

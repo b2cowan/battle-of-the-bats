@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, readLevelLimit } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter } from '@/lib/roles';
+import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter, ROLE_DEFAULTS } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
 import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
@@ -379,7 +379,10 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     // ⚖ Call 3 (§653, owner 2026-12-12): an ADMIN who limits a member to some levels may turn People and its saved files off in
     // that same save, and nothing else. It can only take access away (`isLimitTurnOffOnly`), and only in a save that leaves the
     // member limited; every other access change is still the owner's.
+    // Only a role a limit can narrow (owner, admin and treasurer open every level, so "limited" means nothing for them: stale
+    // scope rows or a failed read there must never open this door), and only a real role (the check below reads its defaults).
     const limitTurnOff = !jobOnly && ctx.role === 'admin' && bodyCaps !== undefined && bodyCaps !== null
+      && Object.hasOwn(ROLE_DEFAULTS, resultingRole) && !GROUP_UNSCOPED_ROLES.includes(resultingRole)
       && isLimitTurnOffOnly(resultingRole as OrgRole, target.capabilities as Record<string, boolean> | null, bodyCaps)
       && (hasRepGroupIdsUpdate ? bodyLimits : await limitedToSomeGroups(memberId));
     if (!jobOnly && !limitTurnOff) {

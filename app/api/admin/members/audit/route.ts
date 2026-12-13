@@ -322,12 +322,13 @@ async function namePayLinkTeams(
 /**
  * The person a People row was about (Board Ready Stage 3), by the name the club holds them under, from one read for the page,
  * inside this organization only. The row holds the person's id and nothing else; once the person is deleted it reads
- * "Deleted person" (a log cannot name someone the club has erased). Never an email address or a document's name.
+ * "Deleted person" (a log cannot name someone the club has erased); a row about no one person names no one. Never an email
+ * address or a document's name.
  */
 async function namePeopleRows(
   orgId: string,
   rows: { action: string; target_id: string | null }[],
-): Promise<(targetId: string | null) => string> {
+): Promise<(targetId: string | null) => string | null> {
   const ids = [...new Set(rows.filter(r => isPeopleAuditAction(r.action)).map(r => r.target_id).filter((id): id is string => !!id))];
   const names = new Map<string, string>();
   if (ids.length > 0) {
@@ -338,5 +339,6 @@ async function namePeopleRows(
       names.set(h.id as string, whole || 'A person with no name yet');
     }
   }
-  return targetId => (targetId ? names.get(targetId) ?? 'Deleted person' : 'Deleted person');
+  // A row with no person at all (the missing-documents export is about the club's list, not one person) names no one.
+  return targetId => (targetId ? names.get(targetId) ?? 'Deleted person' : null);
 }

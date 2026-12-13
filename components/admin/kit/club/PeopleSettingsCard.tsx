@@ -19,14 +19,17 @@ const W = PW.settings;
 export default function PeopleSettingsCard({ orgQuery }: { orgQuery: string }) {
   const [data, setData] = useState<PeopleSettings | null>(null);
   const [failed, setFailed] = useState(false);
+  // An admin who does not open People (the owner, or a limit, turned it off) is refused the read: the card is not theirs, so
+  // it shows nothing at all rather than an error a refresh never fixes.
+  const [notYours, setNotYours] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     let stale = false;
     fetch(`/api/admin/people/settings${orgQuery}`)
-      .then(r => (r.ok ? r.json() as Promise<PeopleSettings> : Promise.reject(new Error())))
-      .then(d => { if (!stale) setData(d); })
+      .then(r => (r.status === 403 ? null : r.ok ? r.json() as Promise<PeopleSettings> : Promise.reject(new Error())))
+      .then(d => { if (stale) return; if (d) setData(d); else setNotYours(true); })
       .catch(() => { if (!stale) setFailed(true); });
     return () => { stale = true; };
   }, [orgQuery]);
@@ -44,6 +47,7 @@ export default function PeopleSettingsCard({ orgQuery }: { orgQuery: string }) {
     setSaid({ ok: true, text: W.saved });
   }
 
+  if (notYours) return null;
   return (
     <section className={styles.card} aria-labelledby="settings-people">
       <h2 id="settings-people" className={styles.cardTitle}>{W.title}</h2>

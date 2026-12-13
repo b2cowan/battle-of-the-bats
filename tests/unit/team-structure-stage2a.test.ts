@@ -264,7 +264,7 @@ describe('every club-side team change is audited (ruling z)', () => {
   });
   it('the log never looks a team id up as a person', () => {
     const src = readCode('app/api/admin/members/audit/route.ts');
-    assert.match(src, /const notAPerson = \(action: string\): boolean => isTeamStructureAuditAction\(action\) \|\| isClubTeamAuditAction\(action\);/);
+    assert.match(src, /const notAPerson = \(action: string\): boolean => isTeamStructureAuditAction\(action\) \|\| isClubTeamAuditAction\(action\) \|\| isPeopleAuditAction\(action\);/);
     assert.match(src, /isClubTeamAuditAction\(r\.action\) \? clubTeamAuditTarget\(payload\)/);
   });
 });
@@ -356,7 +356,7 @@ describe('/review fixes (2026-12-04)', () => {
   });
   it('an admin limiting someone who holds a barred program is told the owner must do it, never sent to a refusal', () => {
     const src = readCode('components/admin/kit/club/ManageMemberDialog.tsx');
-    assert.match(src, /const limitNeedsOwner = canScopeGroups && !canChangeAccess && turnsOff\.length > 0;/);
-    assert.match(src, /if \(limitNeedsOwner\) \{ setRefusal\(\{ text: LL\.limitNeedsOwner\(turnsOff\) \}\); return; \}/);
+    assert.match(src, /const limitNeedsOwner = canScopeGroups && !canChangeAccess && ownerOnlyTurnsOff\.length > 0;/);
+    assert.match(src, /if \(limitNeedsOwner\) \{ setRefusal\(\{ text: LL\.limitNeedsOwner\(ownerOnlyTurnsOff\) \}\); return; \}/);
   });
 });

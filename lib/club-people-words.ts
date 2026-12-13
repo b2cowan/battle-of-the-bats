@@ -118,7 +118,7 @@ export const PEOPLE_WORDS = {
           : `It is deleted ${clock === '12_months' ? '12' : '36'} months after ${name} stops helping the club, unless you change that in Settings.`
       } You can delete it yourself at any time.`,
     // A renewal.
-    renewalTitle: (name: string, type: string) => `${name}’s new ${type}`,
+    renewalTitle: (name: string, type: string) => `${possessive(name)} new ${type}`,
     renewalSub: (expired: boolean, date: string | null) => (date == null ? 'The current one never expires.' : `The current one ${expired ? 'expired' : 'expires'} on ${formatStoredDate(date)}.`),
     renewalNudge: (name: string) => `The earlier copy is deleted in 30 days and can’t be restored. Its dates stay on ${possessive(name)} page.`,
     renewalAdd: 'Add a renewal',

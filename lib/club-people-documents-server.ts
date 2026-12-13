@@ -170,14 +170,16 @@ export interface NewDocument {
   file?: { bytes: Uint8Array; name: string } | null;
 }
 
-async function rootOf(orgId: string, personId: string, org: AgeOrg): Promise<{ id: string; userId: string | null } | null> {
+/** The person at the root of a join, and the ids of every row joined into them (their documents sit under any of those). */
+async function rootOf(orgId: string, personId: string, org: AgeOrg): Promise<{ id: string; userId: string | null; ids: string[] } | null> {
   const read = await readPerson(org, personId);
-  return read && orgId ? { id: read.person.id, userId: read.person.userId } : null;
+  return read && orgId ? { id: read.person.id, userId: read.person.userId, ids: [read.person.id, ...read.person.joined.map(j => j.id)] } : null;
 }
 
 /** Record a document, with its file if one came. A person who already holds a current one of this type is RENEWING it. */
 export async function addDocument(org: AgeOrg, actor: Actor, personId: string, input: NewDocument): Promise<Outcome<{ documentId: string; renewed: boolean }>> {
-  if (!isUuid(personId) || !isUuid(input.typeId)) return no(404, 'gone');
+  if (!isUuid(personId)) return no(404, 'gone');
+  if (!isUuid(input.typeId)) return no(404, 'type_gone');
   const person = await rootOf(actor.orgId, personId, org);
   if (!person) return no(404, 'gone');
   const types = await readTypeRules(actor.orgId);
@@ -205,30 +207,39 @@ export async function addDocument(org: AgeOrg, actor: Actor, personId: string, i
     const { error: upErr } = await supabaseAdmin.storage.from(PEOPLE_FILE_BUCKET).upload(file.path, input.file.bytes, { contentType: checked.contentType, upsert: false });
     if (upErr) throw upErr;
   }
-  const { data: earlier, error: earlyErr } = await supabaseAdmin.from('club_helper_documents').select('id, file_path')
-    .eq('org_id', actor.orgId).eq('helper_id', person.id).eq('type_id', type.id).is('superseded_by', null);
+  // The person's current copies of this type, under their own row or any row joined into them (the card reads all of them).
+  const { data: current, error: earlyErr } = await supabaseAdmin.from('club_helper_documents').select('id, file_path, received_on, created_at')
+    .eq('org_id', actor.orgId).in('helper_id', person.ids).eq('type_id', type.id).is('superseded_by', null);
   if (earlyErr) { await dropObject(file?.path); throw earlyErr; }
+  // A copy RECEIVED LATER than this one stays current: this is an older paper being filed late, so it becomes an earlier copy
+  // itself (a backfill must never push aside, or put on the 30-day file clock, a newer document that is still good).
+  const newer = (current ?? []).filter(c => String(c.received_on) > received)
+    .sort((a, b) => String(b.received_on).localeCompare(String(a.received_on)) || String(b.created_at).localeCompare(String(a.created_at)))[0] ?? null;
+  const earlier = newer ? [] : current ?? [];
+  const removeAfter = new Date(Date.now() + RENEWAL_FILE_DAYS * 86_400_000).toISOString();
 
   const { error } = await supabaseAdmin.from('club_helper_documents').insert({
     id, org_id: actor.orgId, helper_id: person.id, type_id: type.id, received_on: received, expires_on: expires,
     recorded_by: actor.userId, recorded_by_name: actor.name.slice(0, 120),
     file_path: file?.path ?? null, file_name: file?.name ?? null, file_size: file?.size ?? null, file_type: file?.type ?? null,
+    ...(newer ? { superseded_by: newer.id, file_remove_after: file ? removeAfter : null } : {}),
   });
   if (error) { await dropObject(file?.path); throw error; }
 
   // Renewing: the earlier copy points at this one and its file goes 30 days on; its dates stay (ruling 6).
-  const removeAfter = new Date(Date.now() + RENEWAL_FILE_DAYS * 86_400_000).toISOString();
-  for (const e of earlier ?? []) {
+  for (const e of earlier) {
     const { error: supErr } = await supabaseAdmin.from('club_helper_documents')
       .update({ superseded_by: id, file_remove_after: e.file_path ? removeAfter : null, updated_at: new Date().toISOString() })
       .eq('org_id', actor.orgId).eq('id', e.id);
     if (supErr) {
+      // Taking the new one back makes the earlier ones current again (the foreign key clears); their file clocks come off too.
       await supabaseAdmin.from('club_helper_documents').delete().eq('org_id', actor.orgId).eq('id', id);
+      await supabaseAdmin.from('club_helper_documents').update({ file_remove_after: null }).eq('org_id', actor.orgId).in('id', earlier.map(x => x.id));
       throw supErr;
     }
   }
   if (file) await writeOrgAudit(actor.orgId, actor.userId, person.id, 'people_file_added', { documentId: id });
-  return { ok: true, value: { documentId: id, renewed: (earlier?.length ?? 0) > 0 } };
+  return { ok: true, value: { documentId: id, renewed: earlier.length > 0 } };
 }
 
 async function dropObject(path: string | undefined) {
@@ -290,8 +301,17 @@ export async function deleteDocumentFile(actor: Actor, documentId: string): Prom
 export async function deleteDocument(actor: Actor, documentId: string): Promise<Outcome<{ failed: number }>> {
   const cur = await readDoc(actor.orgId, documentId);
   if (!cur) return no(404, 'doc_gone');
+  // The copies this one renewed: they are current again once it goes, so the file clock the renewal put on them comes off too.
+  const { data: renewed, error: renewedErr } = await supabaseAdmin.from('club_helper_documents').select('id')
+    .eq('org_id', actor.orgId).eq('superseded_by', documentId);
+  if (renewedErr) throw renewedErr;
   const { error } = await supabaseAdmin.from('club_helper_documents').delete().eq('org_id', actor.orgId).eq('id', documentId);
   if (error) throw error;
+  if (renewed?.length) {
+    const { error: clockErr } = await supabaseAdmin.from('club_helper_documents').update({ file_remove_after: null, updated_at: new Date().toISOString() })
+      .eq('org_id', actor.orgId).in('id', renewed.map(r => r.id));
+    if (clockErr) throw clockErr;
+  }
   if (cur.file_path) await writeOrgAudit(actor.orgId, actor.userId, cur.helper_id, 'people_file_deleted', { documentId });
   return { ok: true, value: await drainFileRemovals(actor.orgId) };
 }

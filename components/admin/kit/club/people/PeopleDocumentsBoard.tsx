@@ -28,6 +28,7 @@ import type { DocumentsTabRow } from '@/lib/club-people-documents-server';
 import {
   downloadXLSX, generateCSV, downloadCSVBlob, buildFilename, serializeRows, serializeHeaders, type ExportColumnDef,
 } from '@/lib/export';
+import { formulaSafeRow } from '@/lib/export/formula-safe';
 import { peopleApi, send, useDocumentsTab } from './people-api';
 import { StatusChip } from './PersonDocuments';
 import css from './People.module.css';
@@ -89,7 +90,7 @@ export default function PeopleDocumentsBoard() {
   const exportXLSX = () => logged(() => downloadXLSX(
     buildFilename({ org: slug, dataset: B.exportFile }, 'xlsx'), serializeHeaders(EXPORT_COLS), serializeRows(exportRows(), EXPORT_COLS), W.docs.title));
   const exportCSV = () => logged(() => downloadCSVBlob(
-    buildFilename({ org: slug, dataset: B.exportFile }, 'csv'), generateCSV(serializeHeaders(EXPORT_COLS), serializeRows(exportRows(), EXPORT_COLS))));
+    buildFilename({ org: slug, dataset: B.exportFile }, 'csv'), generateCSV(formulaSafeRow(serializeHeaders(EXPORT_COLS)), serializeRows(exportRows(), EXPORT_COLS).map(formulaSafeRow))));
 
   const deskRow = (r: DocumentsTabRow) => (
     <tr key={r.key} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(hrefOf(r)); }}>
