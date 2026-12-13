@@ -144,12 +144,13 @@ it; built and walked §225; no saved copy), Lineup Status Block (memory note car
 `COACH_LINEUP_STATUS_BLOCK_MOCKUP.html`), The Bench Console Re-Draw (rulings written in ledger §224, closed 10-17; saved copy
 `COACH_GAME_DAY_CONSOLE_HUB.html`), What else goes on a handout (memory note records D1–D4; saved copy
 `COACH_HANDOUT_WHAT_ELSE_HUB.html`). Call-ups moved to Kept.)
-- 2026-09-23 [Lineup Toolbar Redesign](https://claude.ai/artifact/B6jeQkNJRhhrRMkw8FVYdA)
-- 2026-09-23 [Money On A Phone](https://claude.ai/artifact/BC3Vx5H4YtVA8UdPJyJZRa)
-- 2026-09-23 [Session Row Redraw](https://claude.ai/artifact/88FTwEYRhDBzS6sfRA2MJa)
-- 2026-09-23 [Setup Panel Modal](https://claude.ai/artifact/3gai8ZZsuuMfGgThTqBUq9)
+(2026-12-13, Scheduling stage 6 paper walk: five deleted on the owner’s yes — Lineup Toolbar Redesign (built 09-23 in
+`0bd19505a`, later redone by §259; nothing linked it; no saved copy), Money On A Phone (§226 closed 10-17 with M1/M2 written
+out; saved copy `COACH_MONEY_PHONE_HUB.html`; the "live at" link in its plan and PM brief is now dead), Session Row Redraw
+(§239 passed 09-25; the code comments state the ruling; no saved copy), Setup Panel Modal (built in `0bd19505a`; the CSS
+comment quotes the ask; no saved copy), Practice Plans on a Phone, the older 8aCK copy (a duplicate of the live hub
+73DbeziBqDjMr4QEhRWTvp, which stays queued below; nothing linked it).)
 (2026-12-12, refilled: 16 oldest remaining, 2026-09-23 to 2026-10-02, from the account listing.)
-- 2026-09-23 [Practice Plans on a Phone](https://claude.ai/artifact/8aCKvQJ4p4BGzDiusKHKC7)
 - 2026-09-25 [Insights Scoreboard](https://claude.ai/artifact/BmAfMYheb7DyinzVYoAj4k)
 - 2026-09-25 [One Row for Notifications](https://claude.ai/artifact/CNimUy8dmco8thDa778zND)
 - 2026-09-25 [Awards at Any Event](https://claude.ai/artifact/SbdfdYBKa2rxd35xXRmXTe)
