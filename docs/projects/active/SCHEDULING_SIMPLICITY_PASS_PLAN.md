@@ -272,6 +272,24 @@ haven't been sent these times yet.", help house league "Who is told" (~900 and ~
 
 **Close review 2026-12-12 (/simplify then /review; owner: commit now, carry the words).** Applied in the commit: a practice claim that throws after the games are claimed lets the games go alone; the hand-out step opens the Tell step whenever nothing waits (as before 4d); the coach count in the foot asks the send's own coach rule; one games-claim helper; dead Tell fields removed. **Carried, none sends a wrong email or loses data:** (1) the "practices left" message always says the practices "changed while this window was open", wrong when the cause was a send still in progress or a finished season (words); (2) a stale second press that carries practices says "changed" where the games alone would say who sent it and when (words); (3) the Tell step's "Everyone has been told" reads a change send as "sent the practice times to N families", and Send again is offered from a change send (words); (4) the hand-out-again question says the changes wait in Changes to send even when no family can be emailed (words); (5) the season read behind the door count and the who-is-notified lines reads every household on each schedule reload, where it read none when everyone was told (cost; no safe cheap cut found); (6) Changes to send's practice read is not fenced, so a read failure there stops the games list too; (7) a window left open past a practice's start time refuses its Send as changed (safe, noisy); (8) the foot undercounts coach teams where a team has no emailable family (safe side); (9) an upper-case division id in the request fails closed. `check:layout` not run (its sign-in sessions expired; re-signing signs everyone else out).
 
+## 6d. Ruled in the Stage 4d walk: a put-back is never refused for a typed place (owner, 2026-12-12)
+
+**Found at walk step 4.** "Put it back" on a cancelled house league practice answered "Pick the place from the venue list…"
+because the practice stood at a typed place (the walk's seed typed every place) and 4c had ruled a put-back is "asked as an
+add is", which refuses a typed place for a league scheduler. A coach's old practice at a typed place could be cancelled and
+never brought back.
+
+**Ruled (owner: do both).** (1) **The walk's data stands on a real Venue library place** ("Walk Park", Fields 1 to 4; games
+too), re-seeded; the walk restarts from step 1. (2) **Changes 4c ruling 7 for typed places only:** a practice at a typed place
+comes back with no place question (it stood there before; a put-back is no new placing). **A picked venue is still asked**
+where it may go and for the one booking pool, as before (its club time may have changed); a refusal there still changes
+nothing. Lean-flexible ruling (2026-12-07): the restriction had no reason a restore could honour. **Not changed:** Add practice
+and editing a practice (a move) still refuse a typed place for a league scheduler.
+
+Built 2026-12-12: the put-back skips the place question when no venue is picked; one test holds it
+(`scheduling-stage4.test.ts`, 4c). Proved on dev as the league admin: cancel then put back succeeds at a picked venue and at a
+typed place.
+
 ## 7. The five-minute demo (the acceptance test)
 
 Six beats, one sentence each; if the presenter must say more to explain a screen, the screen has failed.

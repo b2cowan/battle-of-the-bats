@@ -88,8 +88,10 @@ type Target = {
 
 /**
  * PUT IT BACK (Scheduling simplicity pass 4c, owner 2026-12-10, ruling 7): a cancelled practice returns, with Cancel's three
- * scopes. A practice coming back on is asked as a new one is (`gameIsAsked`'s rule, and the coach side's `revives`): where it
- * may go (`placePractices`), then the one booking pool (`checkLeagueBookings`); a refusal changes nothing. The club's time is
+ * scopes. A practice coming back on at a PICKED venue is asked as a new one is (`gameIsAsked`'s rule, and the coach side's
+ * `revives`): where it may go (`placePractices`), then the one booking pool (`checkLeagueBookings`); a refusal changes nothing.
+ * One at a TYPED place is not asked where it may go (owner 2026-12-12): it stood there before, so a put-back is no new placing,
+ * and refusing it left a cancelled practice that could never come back. The club's time is
  * refused before this (the route's `from_club` lock), and a series never reaches a practice on the club's time, nor one that
  * has already started (a past rainout stays one). Nobody is told at the press: the "Tell the families their practice times"
  * reminder compares its stored snapshot with the practices now, so the put-back is picked up there (one path, never two).
@@ -132,6 +134,9 @@ async function putPracticeBack(
   }
   for (const group of byPlace.values()) {
     const g = group[0];
+    // ⚖ A typed place is never refused on a put-back (owner 2026-12-12): the practice stood there before it was cancelled, so
+    // putting it back is not a new placing. Only a picked venue is asked (its club time may have changed since).
+    if (!g.org_venue_id) continue;
     const placing = await placePractices({
       orgId, seasonId: place.seasonId, ...division,
       occurrences: group.map(t => ({ startsAt: t.scheduled_at!, endsAt: t.ends_at })),

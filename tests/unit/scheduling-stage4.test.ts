@@ -154,6 +154,9 @@ describe('4c · a house league practice comes back', () => {
     assert.ok(place > 0 && pool > place && write > pool, 'placing, then the pool, then the write');
     assert.match(back, /clashReportForLeagueRows\(orgId, place\.season, 'practice'/);
   });
+  it('a practice at a typed place is never refused on a put-back: only a picked venue is asked where it may go (owner 2026-12-12)', () => {
+    assert.match(back, /if \(!g\.org_venue_id\) continue;\s*const placing = await placePractices\(/);
+  });
   it('a series never reaches the club\'s time, nor a practice that has started', () => {
     assert.match(back, /\(!r\.club_schedule_slot_id \|\| own\.has\(r\.club_schedule_slot_id\)\) && \(!r\.scheduled_at \|\| r\.scheduled_at > nowIso\)/);
   });

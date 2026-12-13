@@ -8,8 +8,10 @@
  *
  * Touches ONE club (UAT Rep Club, `uat-rep-club`) and only its own season "Changes to send walk league" (slug below):
  *   - division "U11 Walk", teams Blues, Reds, Greens, teams published and the game schedule PUBLISHED;
- *   - four games on the next four Saturdays at a typed place ("Walk Park, Field 1"), so a game is ready to move;
- *   - practices at typed places: Blues Tuesdays 6:00 to 7:00 p.m. and Reds Thursdays 6:30 to 7:30 p.m. (a weekly run of 4
+ *   - a Venue library place "Walk Park" with Fields 1 to 4 (the product refuses a typed place for a league scheduler, so every
+ *     game and practice here stands at a picked field, as a real club's do);
+ *   - four games on the next four Saturdays at Walk Park, Field 1, so a game is ready to move;
+ *   - practices: Blues Tuesdays 6:00 to 7:00 p.m. and Reds Thursdays 6:30 to 7:30 p.m. (a weekly run of 4
  *     each, from next week), Greens Wednesdays 5:30 to 6:30 p.m.;
  *   - one coach a team (fixture addresses, no sign-in), so the foot's "The 2 teams’ coaches get a copy." has someone to name;
  *   - families: Blues 3 children, Reds 3, Greens 2. The Patel household has a child on Blues AND one on Reds (one address),
@@ -39,7 +41,8 @@ const ORG_SLUG = 'uat-rep-club';
 const SEASON_SLUG = 'changes-to-send-walk-league';
 const SEASON_NAME = 'Changes to send walk league';
 const DIVISION = 'U11 Walk';
-const PLACE = 'Walk Park, Field 1';
+const VENUE = 'Walk Park';
+const MARK = '[changes-to-send walk fixture] Scheduling simplicity pass Stage 4d walk (scripts/seed-changes-to-send-walk.mjs)';
 const BASE = process.env.UAT_BASE_URL ?? 'http://localhost:3000';
 const ADMIN = 'uat-club-league-admin@uat-rep-club.local';
 const PASSWORD = process.env.UAT_PASSWORD ?? ['UAT', 'Password', '2026!'].join('');
@@ -79,13 +82,22 @@ async function counts() {
 async function teardown() {
   console.log('\n── Tear down ─────────────────────────────────────────────────────────');
   const season = await one('season', db.from('league_seasons').select('id').eq('org_id', ORG).eq('slug', SEASON_SLUG).maybeSingle());
-  if (!season) { ok('nothing to remove'); return; }
+  if (!season) { await teardownVenue(); ok('nothing else to remove'); return; }
   for (const table of ['league_practice_emails', 'league_practice_tells', 'league_team_practices_told', 'league_schedule_emails',
     'league_game_changes', 'league_practices', 'league_team_coaches', 'league_games', 'league_registrations', 'league_season_notices']) {
     die(table, (await db.from(table).delete().eq('season_id', season.id)).error);
   }
   die('season', (await db.from('league_seasons').delete().eq('id', season.id)).error);
   ok('the walk season and everything in it removed');
+  await teardownVenue();
+}
+// The walk's own venue, by its mark: a walk that left no season still leaves no venue behind.
+async function teardownVenue() {
+  const venue = await one('venue', db.from('org_venues').select('id').eq('org_id', ORG).eq('name', VENUE).eq('notes', MARK).maybeSingle());
+  if (!venue) return;
+  die('facilities', (await db.from('org_venue_facilities').delete().eq('org_venue_id', venue.id)).error);
+  die('venue', (await db.from('org_venues').delete().eq('id', venue.id)).error);
+  ok(`the walk venue "${VENUE}" removed`);
 }
 
 if (ARGS.has('--counts')) { console.log(JSON.stringify(await counts(), null, 2)); process.exit(0); }
@@ -99,6 +111,14 @@ const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
 const nextMonday = addDays(today, ((8 - weekday) % 7) || 7);
 const END = addDays(nextMonday, 7 * 6);
 const weekly = (first, n = 4) => Array.from({ length: n }, (_, i) => addDays(first, 7 * i));
+
+// A picked place: the venue and its four fields (nothing is booked on them, so no club time applies).
+const venue = await one('venue', db.from('org_venues').insert({ org_id: ORG, name: VENUE, address: '1 Walk Way', notes: MARK, is_active: true }).select('id').single());
+const facilityRows = await one('fields', db.from('org_venue_facilities').insert(
+  [1, 2, 3, 4].map((n, i) => ({ org_id: ORG, org_venue_id: venue.id, name: `Field ${n}`, facility_type: 'field', display_order: i, sections: 1 })),
+).select('id, name'));
+const FIELD = Object.fromEntries(facilityRows.map(f => [f.name, f.id]));
+const at = (field) => ({ org_venue_id: venue.id, org_venue_facility_id: FIELD[field], location: `${VENUE}, ${field}` });
 
 const season = await one('season', db.from('league_seasons').insert({
   org_id: ORG, name: SEASON_NAME, slug: SEASON_SLUG, sport: 'baseball', status: 'registration_open',
@@ -136,23 +156,23 @@ const saturdays = weekly(addDays(nextMonday, 5));
 const PAIRS = [['Blues', 'Reds'], ['Greens', 'Blues'], ['Reds', 'Greens'], ['Blues', 'Greens']];
 die('games', (await db.from('league_games').insert(PAIRS.map(([home, away], i) => ({
   org_id: ORG, season_id: season.id, division_id: division.id, home_team_id: team[home], away_team_id: team[away],
-  scheduled_at: torontoInstant(saturdays[i], '10:00'), ends_at: torontoInstant(saturdays[i], '11:30'), status: 'scheduled', location: PLACE,
+  scheduled_at: torontoInstant(saturdays[i], '10:00'), ends_at: torontoInstant(saturdays[i], '11:30'), status: 'scheduled', ...at('Field 1'), section_mask: 0,
 })))).error);
 // Published only now, as the product's Publish does after the games exist: a game written into a published division is a
 // change that waits (the trigger), so the walk would start with four "added" games waiting.
 die('publish the schedule', (await db.from('league_divisions').update({ schedule_published_at: published }).eq('id', division.id)).error);
-ok(`4 games on Saturdays from ${saturdays[0]} at 10:00 a.m., ${PLACE}`);
+ok(`4 games on Saturdays from ${saturdays[0]} at 10:00 a.m., ${VENUE}, Field 1 (a picked place)`);
 
 const series = (t, firstDay, from, to, where) => {
   const group = crypto.randomUUID();
   return weekly(firstDay).map(d => ({
     org_id: ORG, season_id: season.id, division_id: division.id, team_id: team[t], status: 'scheduled', recurrence_group_id: group,
-    scheduled_at: torontoInstant(d, from), ends_at: torontoInstant(d, to), location: where,
+    scheduled_at: torontoInstant(d, from), ends_at: torontoInstant(d, to), ...at(where),
   }));
 };
 die('Blues and Reds practices', (await db.from('league_practices').insert([
-  ...series('Blues', addDays(nextMonday, 1), '18:00', '19:00', 'Walk Park, Field 2'),
-  ...series('Reds', addDays(nextMonday, 3), '18:30', '19:30', 'Walk Park, Field 3'),
+  ...series('Blues', addDays(nextMonday, 1), '18:00', '19:00', 'Field 2'),
+  ...series('Reds', addDays(nextMonday, 3), '18:30', '19:30', 'Field 3'),
 ])).error);
 ok('practices: Blues Tuesdays 6:00 to 7:00 p.m. (Field 2), Reds Thursdays 6:30 to 7:30 p.m. (Field 3), 4 weeks each');
 
@@ -178,7 +198,7 @@ ok(`Tell pressed: ${read.households} households on Blues and Reds (${JSON.string
 await anon.auth.signOut().catch(() => {});
 
 // Greens' practices only now, so Greens has never been told.
-die('Greens practices', (await db.from('league_practices').insert(series('Greens', addDays(nextMonday, 2), '17:30', '18:30', 'Walk Park, Field 4'))).error);
+die('Greens practices', (await db.from('league_practices').insert(series('Greens', addDays(nextMonday, 2), '17:30', '18:30', 'Field 4'))).error);
 ok('practices: Greens Wednesdays 5:30 to 6:30 p.m. (Field 4), 4 weeks, never told');
 
 console.log('\n── Read back ─────────────────────────────────────────────────────────');
