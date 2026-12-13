@@ -47,7 +47,7 @@ export type PaidSetup = {
   hasAddress: boolean;
   /** Session 3: how the club is paid, added by the paid-setup route (`readEventCardClub`): `records` (Hold my spots, How
    *  families pay) or `card` (at the press; `why` says what a connected club waits for before paid sign-ups open). */
-  way?: { kind: 'records' } | { kind: 'card'; ready: boolean; why: 'paused' | 'terms' | null; feePayer: 'family' | 'club'; bank: boolean };
+  way?: { kind: 'records'; /** Stage 3 Session B (U2 A): the owner's door to the Payouts card, while the club could connect. */ setUpHref?: string | null } | { kind: 'card'; ready: boolean; why: 'paused' | 'terms' | null; feePayer: 'family' | 'club'; bank: boolean };
 };
 
 export async function readPaidSetup(org: { id: string; name: string } & EntitlementOrg, role: string, eventId: string | null, today = tournamentToday()): Promise<PaidSetup> {

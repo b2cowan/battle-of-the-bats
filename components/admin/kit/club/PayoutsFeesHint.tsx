@@ -1,0 +1,60 @@
+'use client';
+/**
+ * THE TOURNAMENT FEES & PAYMENTS CARD POINTS TO PAYOUTS (Online payments, one standard, Stage 3 Session B; U6, drawing tab 5).
+ * One hint under Fee model, worded by the Payouts state and by owner or not. It reads the staff line's state-only read
+ * (`/api/admin/payouts/state`, program `tournament`), never a third one; a plan without online payments answers nothing, and
+ * the hint is absent. The card leaves it out for "Not tracked here" (there is nothing to pay).
+ */
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { payoutsWords, type PayoutsHome } from '@/lib/online-payment-words';
+import { payoutsPath } from '@/lib/online-payment-account';
+import { EVENT_SETTINGS_WORDS } from '@/lib/event-settings-words';
+import type { PayoutsStaffRead } from '@/lib/online-payment-staff-state';
+import { loadPayoutsState } from './PayoutsStatusLine';
+import ck from './ClubKit.module.css';
+
+const H = EVENT_SETTINGS_WORDS.payoutsHint;
+const POLICY_PATH = 'Settings › Refund policy';
+
+export default function PayoutsFeesHint({ orgSlug, planId, home }: { orgSlug: string; planId: string; home: PayoutsHome }) {
+  const [read, setRead] = useState<PayoutsStaffRead | null>(null);
+  useEffect(() => {
+    if (!orgSlug) return;
+    let stale = false;
+    void loadPayoutsState(orgSlug, 'tournament').then(r => { if (!stale) setRead(r); });
+    return () => { stale = true; };
+  }, [orgSlug]);
+  if (!read) return null;
+  const owner = read.isOwner;
+  const cardPath = payoutsWords(home).path(home);
+  // Paused for the refund policy, where the club writes it on the Refund policy card: that is the place to send them.
+  const policyCard = read.state === 'policy' && read.policyElsewhere;
+  const path = policyCard ? POLICY_PATH : cardPath;
+  const href = policyCard ? `/${orgSlug}/admin/org/settings#settings-refund` : payoutsPath({ slug: orgSlug, planId });
+  // A new tab: this page saves as you type, and leaving it inside the save delay would lose the fee being edited.
+  const door = <Link href={href} target="_blank" rel="noopener noreferrer">{path}</Link>;
+
+  let line: React.ReactNode;
+  switch (read.state) {
+    case 'not_set_up':
+    case 'setting_up':
+      line = owner ? <>{H.notYetOwner} {door}</> : H.notYet(path);
+      break;
+    case 'taking':
+    case 'still_on':
+      line = H.on;
+      break;
+    case 'plan_ended':
+      line = owner ? H.planEndedOwner : H.planEnded;
+      break;
+    case 'paused':
+    case 'policy':
+    case 'disconnected':
+      line = owner ? <>{H.offOwner} {door} {H.offOwnerLink}</> : H.off(path);
+      break;
+    default:
+      return null;
+  }
+  return <p className={ck.hint}>{line}</p>;
+}

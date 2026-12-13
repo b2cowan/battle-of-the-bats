@@ -59,6 +59,7 @@ import { formatTime } from '@/lib/utils';
 import { fieldNounFor } from '@/lib/sports';
 import { minutesToTime } from '@/lib/schedule-conflict';
 import es from './event-settings.module.css';
+import PayoutsFeesHint from '@/components/admin/kit/club/PayoutsFeesHint';
 import { RegistrationQuestionsList, useRegistrationQuestions } from './RegistrationQuestions';
 import LoadingState from '@/components/shared/LoadingState';
 import FeeFilingSetting from './FeeFilingSetting';
@@ -1286,6 +1287,11 @@ export default function TournamentEventSettingsPage() {
             </select>
             {feeScope && feeScope !== 'tournament' && <span className={ck.hint}>{W.feeLine[feeScope]}</span>}
           </label>
+          {/* Online payments Stage 3 Session B (U6): the card points to Payouts, worded by its state. Outside the label, so its
+              link is never the select's. Absent for "Not tracked here". */}
+          {feeScope && feeScope !== 'free' && currentOrg && (
+            <PayoutsFeesHint orgSlug={currentOrg.slug} planId={currentOrg.planId} home={isTournamentTier(currentOrg.planId) ? 'tournament' : 'club'} />
+          )}
           {feeScope !== 'free' && feeScope !== 'per_division' && (
             <>
               <div className={es.two}>

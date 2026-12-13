@@ -69,8 +69,8 @@ event dispute block) → C (help, checks, walk, close). Paste each as "Execute d
 
 **Before you start**
 1. `git log -5 --oneline`, `git status --short`; you share the working copy, so stage only your own hunks, explicit paths.
-2. **Ask the owner once:** was Stage 2 walked? If yes and it found something, fix that first. If it is still owed, carry on: its
-   steps fold into the Stage 3 walk in Session C (plan, "Not answered").
+2. **The Stage 2 walk is folded into Stage 3's** (owner 2026-12-12): don't wait for it and don't ask. Session C's walk carries
+   its steps.
 3. Re-open every `file:line` below (they were read 2026-12-12; other sessions commit daily).
 4. **Words first, in one pass:** take every new sentence in the drawing (tabs 1–6) plus the house league price window's L2
    lines (it names one refund target and says nothing of the spread across two payments; `/accounting` L2 SHOULD) to
@@ -136,7 +136,9 @@ Session B. Ask before committing.
 no dispute block) changes to match B3; the staff line, the Events door, what connecting does to priced events, the refund-policy
 line, Refund by hand, and the team record without Mark paid. Then `verify:changed`, the raised-heap typecheck,
 `check:layout -- --changed` on every screen touched, `/review`, one **owner walk** for Stage 3 (a checkable artifact with a
-Copy-summary button, exact logins; fold in the Stage 2 steps if that walk is still owed), the ledger section, and the board line.
+Copy-summary button, exact logins) that **also carries the Stage 2 steps** (ruled 2026-12-12: the words, days and amounts on all
+three paths, the part-refund email waiting for Stripe, a price correction across payments; source: the plan's Stage 2 "Session B
+built" and "Session C built" notes), the ledger section, and the board line.
 Ask before committing.
 
 ## Still open from Stage 1 and 2 (not Stage 3's work; each has a home)

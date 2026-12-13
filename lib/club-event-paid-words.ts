@@ -227,6 +227,10 @@ export const PAID_WORDS = {
       termsOwner: 'you agree to the Payments Terms for event tickets on the Payouts card',
       termsOther: 'the club owner agrees to the Payments Terms for event tickets on the Payouts card',
       paused: 'your Payouts card takes payments again', // (not drawn) Stripe paused the account's card payments
+      /** Stage 3 Session B (U2, drawing tab 2 A and B; /marketing 2026-12-12). A: the owner, payouts not connected. B: connected. */
+      setUpHint: 'Set up payouts and families can pay by card or bank debit when they sign up, instead of holding their spots.',
+      setUpLink: 'Set up payouts',
+      noHold: 'While payouts are connected, families can’t use Hold my spots and pay you later.',
     },
     /** The check step's buttons (/legal 5; ruling 3: each its own total). */
     check: {

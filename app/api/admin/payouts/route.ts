@@ -27,6 +27,9 @@ import { requireFreshCode } from '@/lib/two-step-fresh';
 import { readClubRefundPolicy } from '@/lib/club-money-settings-server';
 import { readRefundSourceWords } from '@/lib/refund-words-server';
 import { REFUND_SOURCES, ownRefundWords, refundCardShows, type RefundSourceWords } from '@/lib/refund-words';
+import { eventTermsAgreed } from '@/lib/club-event-card';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { isTournamentTier } from '@/lib/billing-urls';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -119,6 +122,7 @@ export const GET = withObservability(async (req: Request) => {
   // Board Ready Stage 5 Part 4 (ruling 4): before an account is connected (or after one was disconnected) with no words of
   // its own, "Before you set up payouts" starts from the club's one refund policy (Settings › Refund policy). A live account
   // keeps reading its own row, which the migration's triggers keep equal to that policy. A read fallback only.
+  const pricedEvents = !isTournamentTier(ctx.org.planId) && hasModuleEntitlement(ctx.org, 'module_events') && paidEventsOpen();
   const refundPolicy = facts?.refundPolicy?.trim() ? facts.refundPolicy : ((!facts || facts.disconnectedAt) ? (await readClubRefundPolicy(ctx.org.id).catch(() => null)) ?? '' : '');
   return NextResponse.json({
     state: payoutsState(facts),
@@ -163,7 +167,13 @@ export const GET = withObservability(async (req: Request) => {
       currentVersionDate: termsVersionDate(PAYMENTS_TERMS_VERSION),
       // The published page of the version this owner agreed to (2026-11-24); null for the draft, which has no page.
       agreedHref: row.terms_version && isPublishedVersion('payments', row.terms_version) ? legalPageHref('payments', row.terms_version) : null,
+      // Stage 3 Session B (U4): a League or Club whose priced event sign-ups wait on these terms (lib/club-event-card-server.ts
+      // `why: 'terms'`). The notice says so; Tournament Plus has no events.
+      eventsClosed: pricedEvents && !eventTermsAgreed(row.terms_version),
     } : null,
+    // Stage 3 Session B (U2, U5): the club has Events and priced events are open — the set-up window and the Disconnect
+    // question say what connecting does to them, and the refund line names the event exceptions (/legal MUST 1).
+    pricedEvents,
     // The Payments Terms a tick records now: that version's own page, so the words read are the words agreed to.
     termsHref: legalPageHref('payments', PAYMENTS_TERMS_VERSION),
     // 12d-2 (words §3.3, ask 5): a club without Accounting reads its payouts on the owner's card instead of a tab.

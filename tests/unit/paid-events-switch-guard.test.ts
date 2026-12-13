@@ -107,6 +107,8 @@ describe('every paid door asks the one question (source holds)', () => {
       'app/api/admin/events/[eventId]/withdraw/[requestId]/route.ts',
       'app/api/admin/events/paid-setup/route.ts',
       'app/api/admin/org-settings/gst-hst/route.ts',
+      'app/api/admin/payouts/route.ts',
+      'app/api/admin/payouts/state/route.ts',
       'app/api/coaches/[orgSlug]/teams/[teamId]/allocations/route.ts',
       'app/api/coaches/[orgSlug]/teams/[teamId]/event-bills/[paymentId]/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',
@@ -115,6 +117,7 @@ describe('every paid door asks the one question (source holds)', () => {
       'components/admin/kit/club/SettingsKit.tsx',
       'components/admin/kit/club/events/EventPage.tsx',
       'components/admin/kit/club/events/EventWindow.tsx',
+      'components/admin/kit/club/events/EventsScreen.tsx',
       'components/admin/kit/club/events/WhosComing.tsx',
       'lib/admin-kit-nav.ts',
       'lib/club-event-money-server.ts',
@@ -125,6 +128,7 @@ describe('every paid door asks the one question (source holds)', () => {
       'lib/club-fiscal-reads.ts',
       'lib/club-money-reads.ts',
       'lib/help-content/held.ts',
+      'lib/online-payment-owner-notices.ts',
       'lib/refund-words.ts',
     ].sort());
   });
@@ -147,6 +151,12 @@ describe('every paid door asks the one question (source holds)', () => {
     const page = code('components/admin/kit/club/events/EventPage.tsx');
     assert.match(page, /const preview = paidEventsOpen\(\) && who\.data \?/);
     assert.match(page, /e\.shownTo === 'everyone' && paidEventsOpen\(\) && \(!e\.cancelledAt \|\| cardRefunds\.length > 0\)/);
+  });
+  it('online payments Stage 3 Session B: Payouts says what connecting does to priced events, and the terms words name events, only while open', () => {
+    assert.match(code('app/api/admin/payouts/route.ts'), /const pricedEvents = !isTournamentTier\(ctx\.org\.planId\) && hasModuleEntitlement\(ctx\.org, 'module_events'\) && paidEventsOpen\(\);/);
+    assert.match(code('app/api/admin/payouts/state/route.ts'), /eventTermsClosed: program === 'event' && paidEventsOpen\(\) && !eventTermsAgreed\(row\?\.terms_version\)/);
+    assert.match(code('components/admin/kit/club/events/EventsScreen.tsx'), /currentOrg && paidEventsOpen\(\) && \(/);
+    assert.match(code('lib/online-payment-owner-notices.ts'), /hasModuleEntitlement\(org, 'module_events'\) && paidEventsOpen\(\) && !eventTermsAgreed\(agreed\)/);
   });
   it('no paid route answers while closed', () => {
     // The refund policy route is NOT here since refund wording per source (owner 2026-11-30): the Settings card holds every

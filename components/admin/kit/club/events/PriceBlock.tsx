@@ -9,6 +9,7 @@
  * club policy yet, the owner writes it here (ruling 23); anyone else reads ruling 4's line, and the event still saves. Every field saves with the window (as you go when editing).
  */
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import ck from '../ClubKit.module.css';
 import moneyKit from '../money/Money.module.css';
 import css from './Events.module.css';
@@ -168,6 +169,8 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
                   {setup.way.bank ? PW.online.window.how : PW.online.window.howCardOnly}{' '}
                   {setup.way.feePayer === 'family' ? PW.online.window.feeFamily : PW.online.window.feeClub}
                 </p>
+                {/* Stage 3 Session B (U2 B): connecting took Hold my spots away. Everyone who edits events reads it. */}
+                <p className={ck.hint}>{PW.online.window.noHold}</p>
               </div>
             )}
             {teams && (
@@ -205,6 +208,17 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
               {errLine('howToPay')}
             </div>
           </div>
+          )}
+          {/* Stage 3 Session B (U2 A, drawing tab 2 A): the owner of a club that could take cards, on an event families sign up
+              for — one hint with the door to the Payouts card. */}
+          {families && setup?.way?.kind === 'records' && setup.way.setUpHref && (
+            <p className={ck.hint}>
+              {PW.online.window.setUpHint}{' '}
+              {/* A new tab, so the event being written here is not lost (the set-up window's terms link does the same). */}
+              <Link href={setup.way.setUpHref} target="_blank" rel="noopener noreferrer">
+                {PW.online.window.setUpLink}<span className="sr-only"> (opens in a new tab)</span>
+              </Link>
+            </p>
           )}
 
           {setup && <PolicyRead slug={slug} setup={setup} onSaved={onPolicySaved} />}

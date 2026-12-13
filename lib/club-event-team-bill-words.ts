@@ -69,18 +69,19 @@ export const TEAM_BILL_WORDS = {
       on: 'Received on',
       how: 'How it came',
       reference: 'Reference',
-      referenceHint: (team: string) => `The e-transfer reference or cheque number. It prints on the club’s ledger line and on ${possessive(team)} Club tab. Don’t type a person’s name.`,
+      referenceHint: (team: string) => `The e-transfer reference or cheque number. It prints on the club’s ledger line and in ${possessive(team)} books. Don’t type a person’s name.`, // Stage 3 Session B (U8)
       whole: (amount: string) => `The whole bill, ${amount}. Part payments can’t be recorded.`,
       tickets: 'Event tickets',
       tax: 'GST/HST collected',
       in: (amount: string) => `${amount} in`,
       lineReads: 'The line reads',
       teamBooks: (team: string) => `${possessive(team)} books`,
-      teamBooksLine: (amount: string) => `One line, ${amount} out. It shows Not filed on their Club tab until one of their money people files it.`,
+      // Stage 3 Session B (U8, drawing tab 6; /marketing 2026-12-12): "Club tab" is a coaches-portal word a club admin won't know.
+      teamBooksLine: (amount: string) => `One line, ${amount} out. It shows as Not filed in their books until one of their coaches who handle money files it.`,
       theBill: 'The bill',
       becomes: 'Becomes the Receipt for event tickets',
       coaches: (team: string) => `${possessive(team)} coaches`,
-      coachesSee: 'See it received on their Club tab',
+      coachesSee: 'They see it as received in the team’s books', // Stage 3 Session B (U8)
       cancel: 'Cancel',
       busy: 'Recording…',
       done: (amount: string, team: string) => `${amount} from ${team} is recorded.`,

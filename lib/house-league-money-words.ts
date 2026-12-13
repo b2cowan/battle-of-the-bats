@@ -570,6 +570,13 @@ export const PRICE_WORDS = {
   submitLowerCard: 'Save and refund',
   submitRaiseCard: 'Save and email',
   doneLowerCard: (name: string, price: string, diff: string) => `${possessive(name)} price is now ${price}. Refunded ${diff} to the card.`,
+  // Online payments Stage 3 Session B (/accounting L2 SHOULD; /marketing 2026-12-12): a refund that reaches both a card and a
+  // bank account names both, and one spread across payments says so (the family gets one email per payment refunded).
+  hintLowerBoth: (name: string, paid: string, diff: string) => `${possessive(name)} family paid ${paid} online, some by card and some by bank debit. ${diff} goes back to them the way each payment was made.`,
+  lowerBothChoice: (diff: string) => `Refund ${diff} to the card and the bank account`,
+  lowerBothSub: 'The card company decides when its part shows. The bank part arrives in about 3 business days.',
+  doneLowerBoth: (name: string, price: string, diff: string) => `${possessive(name)} price is now ${price}. Refunded ${diff} to the card and the bank account.`,
+  spreadLine: 'It comes back as separate refunds, newest payment first. The family gets an email for each.',
   doneRaiseCard: (name: string, price: string) => `${possessive(name)} price is now ${price}. We emailed the family a pay link.`,
   hintEven: (name: string, paid: string) => `${possessive(name)} family has paid ${paid}. Nothing more is owing.`,
   hintNoEmail: 'The family is not emailed. Use Email this family to tell them.',

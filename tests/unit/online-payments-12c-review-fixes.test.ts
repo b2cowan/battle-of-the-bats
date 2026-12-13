@@ -29,9 +29,12 @@ describe('a price correction for a child who paid by bank debit goes back to the
     assert.match(src, /l\.method === 'online_card' \|\| l\.method === 'online_bank'/);
   });
   it('and it is worded for the bank account, never the card', () => {
-    assert.match(src, /toBank \? PRICE_WORDS\.hintLowerBank/);
-    assert.match(src, /toBank \? PRICE_WORDS\.lowerBankChoice/);
-    assert.match(src, /toBank \? PRICE_WORDS\.doneLowerBank/);
+    // Online payments Stage 3 Session B (L2): the target is the one the refund reaches (`toBankHere`, from priceRefundReach,
+    // falling back to the newest payment's `toBank`), and a refund reaching both names both.
+    assert.match(src, /toBankHere \? PRICE_WORDS\.hintLowerBank/);
+    assert.match(src, /toBankHere \? PRICE_WORDS\.lowerBankChoice/);
+    assert.match(src, /toBankHere \? PRICE_WORDS\.doneLowerBank/);
+    assert.match(src, /const toBankHere = reach && reach\.payments > 0 \? reach\.bank && !reach\.card : toBank;/);
     assert.equal(PRICE_WORDS.lowerBankChoice('$25'), 'Refund $25 to the bank account');
     assert.equal(PRICE_WORDS.doneLowerBank('Henry', '$125', '$25'), 'Henry’s price is now $125. Refunded $25 to the bank account.');
     assert.doesNotMatch(PRICE_WORDS.hintLowerBank('Henry', '$150', '$25'), /\bcard\b/i);

@@ -249,6 +249,8 @@ export const REFUND_WORDS = {
     /** Refund by hand (ruling 4A-10), the Mark refunded window (ruling 9), and the rows' lines (/legal re-check 8). */
     byHand: {
       title: 'Refund by hand',
+      /** Stage 3 Session B (U8, drawing tab 6; /marketing 2026-12-12): the plain line under the title. */
+      line: 'Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded.',
       count: (n: number, amount: number) => `${n} to do, ${money(amount)}`,
       head: { who: 'Sign-up', paid: 'Paid', how: 'How', why: 'Why' },
       whyDirect: 'Paid you directly',

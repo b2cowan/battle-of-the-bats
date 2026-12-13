@@ -29,6 +29,7 @@ import { Callout, RecordAction, RepChip, SavePill, type ChipTone } from './RepKi
 import ck from './ClubKit.module.css';
 import styles from './Settings.module.css';
 import pc from './PayoutsCard.module.css';
+import dl from './money/PayoutsList.module.css';
 
 export type PayoutsView = {
   state: PayoutsState;
@@ -85,9 +86,14 @@ export type PayoutsView = {
     currentVersionDate: string | null;
     /** The published page of the version this owner agreed to; null for the draft (2026-11-24). */
     agreedHref: string | null;
+    /** Stage 3 Session B (U4): a League or Club whose priced event sign-ups are closed until it agrees (paid events open, and
+     *  the agreed version predates the event-tickets terms). The notice then says so; Tournament Plus never reads true. */
+    eventsClosed?: boolean;
   } | null;
   /** The published Payments Terms page of the version a tick records now (`PAYMENTS_TERMS_VERSION`), built by the server. */
   termsHref: string;
+  /** Stage 3 Session B (U2, U5): the club has Events and priced events are open (League and Club only). */
+  pricedEvents?: boolean;
   /** GST/HST Stage 2 Part 2b (owner ruling A), kept by Stripe-owned pricing Stage 4 call (a): connected, but no billing address
    *  on our records — the tax inside our fee needs its province. The owner's. */
   addressMissing?: boolean;
@@ -291,7 +297,7 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
         {isOwner && view.terms?.standing === 'stale' && state !== 'disconnected' && (
           <div className={`${ck.notice} ${ck.noticeWarn}`} role="status">
             <div className={ck.noticeBody}>
-              {TERMS_WORDS.noticeBody(longDay(view.terms.currentVersionDate))}{' '}
+              {(view.terms.eventsClosed ? TERMS_WORDS.noticeBodyEvents : TERMS_WORDS.noticeBody)(longDay(view.terms.currentVersionDate))}{' '}
               <button type="button" className={pc.linkButton} onClick={() => setTermsWindow('agree')}>{TERMS_WORDS.readAndAgree}</button>
             </div>
           </div>
@@ -346,6 +352,10 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
         {/* 12d-2 (words §3.3): the payouts list, collapsed, for a club without Accounting — before Disconnect, which still
             ends the card's body. */}
         {isOwner && view.everConnected && view.hasAccounting === false && <PayoutsDisclosure orgSlug={orgSlug} />}
+
+        {/* Stage 3 Session B (U7, ruled Ask 2): who does what, by job, closed by default — above Disconnect, which still ends
+            the card. The payouts list's own disclosure, worn as is. */}
+        {!view.windDown && <WhoDoesWhat home={home} />}
 
         {isOwner && !editingRecord && (state === 'taking_payments' || state === 'needs_attention' || state === 'setting_up') && (
           <div className={pc.recordEnd}>
@@ -603,6 +613,8 @@ function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubNam
               }}
             />
             <p id={policyHintId} className={`${ck.hint} ${pc.fieldHint}`}>{blankRefused ? W.record.policyRequired : W.record.policyHint}</p>
+            {/* Stage 3 Session B (U5): the product shows the policy, and never applies it. */}
+            <p className={`${ck.hint} ${pc.fieldHint}`}>{view.pricedEvents ? W.refundNotAppliedEvents : W.refundNotApplied}</p>
           </dd>
         </div>
         )}
@@ -715,6 +727,13 @@ function BeforeWindow({ orgSlug, home, clubName, view, onClose }: { orgSlug: str
           <h3 className={ck.label}>{W.before.moneyLabel}</h3>
           <p>{W.before.moneyBody}</p>
         </section>
+        {/* Stage 3 Session B (U2, drawing tab 2 C): connecting changes every priced event. League and Club, paid events open. */}
+        {view.pricedEvents && (
+          <section>
+            <h3 className={ck.label}>{W.before.pricedLabel}</h3>
+            <p>{W.before.pricedBody}</p>
+          </section>
+        )}
         <section>
           <h3 className={ck.label}>{W.before.refundsLabel}</h3>
           <p>{W.before.refundsBody}</p>
@@ -730,6 +749,7 @@ function BeforeWindow({ orgSlug, home, clubName, view, onClose }: { orgSlug: str
             onChange={e => setTyped(e.target.value)}
           />
           <p id={policyHintId} className={`${ck.hint} ${pc.fieldHint}`}>{W.before.policyHint}</p>
+          <p className={`${ck.hint} ${pc.fieldHint}`}>{view.pricedEvents ? W.refundNotAppliedEvents : W.refundNotApplied}</p>
         </section>
         <label className={pc.terms}>
           <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
@@ -829,6 +849,25 @@ function TermsWindow({ orgSlug, clubName, termsHref, onClose, onAgreed }: {
   );
 }
 
+/** "Who does what" (Stage 3 Session B, U7; drawing tab 4): four lines by job, in the payouts list's disclosure, closed every
+ *  time the card opens. Tournament Plus says teams and tournaments; League and Club name every program. */
+function WhoDoesWhat({ home }: { home: PayoutsHome }) {
+  const D = payoutsWords(home).whoDoes;
+  return (
+    <details className={dl.disclosure}>
+      <summary className={dl.disclosureHead}><span className={dl.disclosureTitle}>{D.summary}</span></summary>
+      <dl className={`${pc.whoDoes} ${dl.disclosureBody}`}>
+        {D.rows.map(r => (
+          <div key={r.label} className={pc.recordRow}>
+            <dt>{r.label}</dt>
+            <dd>{r.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 /** "October 27, 2026" — a stored day or moment, long (the words' {dateLong}). */
 function longDay(value: string | null | undefined): string {
   return formatStoredDate(value ?? null, { longMonth: true });
@@ -871,6 +910,8 @@ function DisconnectWindow({ orgSlug, home, view, onClose, onDone }: {
       }
     >
       <p>{W.disconnect.stops}</p>
+      {/* Stage 3 Session B (U2, drawing tab 2 E): and priced events go back to Hold my spots. League and Club, paid events open. */}
+      {view.pricedEvents && <p>{W.disconnect.pricedEvents}</p>}
       {/* 12d-2 words §4.1: the club home counts families too (it said "No team owes" beside families still owing);
           Tournament Plus keeps its teams-only words. A count that failed is left out, never read as nobody. */}
       {counted && <p>{home === 'club' ? L.owing(view.familiesOwing ?? 0, view.teamsStillOwing ?? 0) : W.disconnect.owing(view.teamsStillOwing ?? 0)}</p>}

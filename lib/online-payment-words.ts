@@ -126,8 +126,11 @@ export const TERMS_WORDS = {
   readTerms: 'Read the terms',
   readAndAgree: 'Read and agree',
   noticeBody: (dateLong: string) => `The payments terms changed on ${dateLong}. Online payments stay on. Agree to the new terms before you set up payouts again or change who pays the fee.`,
+  /** Stage 3 Session B (U4; /legal 2026-12-12): a League or Club whose priced event sign-ups are closed until it agrees. */
+  noticeBodyEvents: (dateLong: string) => `The payments terms changed on ${dateLong}. Other online payments stay on, but priced event sign-ups are closed until you agree. Agree to the new terms before you set up payouts again or change who pays the fee.`,
   itemTitle: 'New payments terms to agree to',
   itemBody: (dateLong: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Online payments stay on while you read them.`,
+  itemBodyEvents: (dateLong: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Priced event sign-ups are closed until you agree. Other online payments stay on.`,
   itemSettled: (name: string) => `Agreed by ${name}`,
   refuseFee: 'Agree to the new payments terms to change who pays the processing fee.',
   refuseSetup: 'Agree to the payments terms first.',
@@ -135,10 +138,13 @@ export const TERMS_WORDS = {
   refuseChanged: 'The payments terms changed while this window was open. Read them again.',
   emailSubject: (clubName: string) => `New payments terms for ${clubName}`,
   emailLead: (dateLong: string, clubName: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Online payments for ${clubName} stay on while you read them.`,
+  emailLeadEvents: (dateLong: string, clubName: string) => `FieldLogicHQ’s payments terms changed on ${dateLong}. Until you agree, priced event sign-ups for ${clubName} are closed. Other online payments for ${clubName} stay on.`,
   emailBody: 'Please read and agree. You’ll need the new terms to set up payouts again, to reconnect, or to change who pays the processing fee.',
+  emailBodyEvents: 'Please read and agree to open priced event sign-ups. You’ll also need the new terms to set up payouts again, to reconnect, or to change who pays the processing fee.',
   emailButton: 'Read and agree',
   reminderSubject: (clubName: string) => `Reminder: new payments terms for ${clubName}`,
   reminderLead: (clubName: string) => `You haven’t agreed to the new payments terms yet. Online payments for ${clubName} are still on.`,
+  reminderLeadEvents: (clubName: string) => `You haven’t agreed to the new payments terms yet. Priced event sign-ups for ${clubName} are still closed. Other online payments for ${clubName} are still on.`,
   windowTitle: 'The new payments terms',
   changedHeading: 'What changed',
   termsHeading: 'The terms',
@@ -489,6 +495,9 @@ export const PAYOUTS_WORDS = {
     moneyBody: 'Straight to your bank account through Stripe. FieldLogicHQ never holds it.',
     refundsLabel: 'Refunds',
     refundsBody: 'You set your own refund policy, and refunds come out of your Stripe balance.',
+    // Stage 3 Session B (U2, drawing tab 2 C; /marketing 2026-12-12): League and Club only, while priced events are open.
+    pricedLabel: 'Priced events',
+    pricedBody: 'Once payouts are connected, families pay for a priced event when they sign up. Hold my spots and paying the club directly are no longer offered.',
     // Required (owner 2026-11-17): written here, before Stripe; "Continue to Stripe" waits for it as it waits for the tick.
     policyLabel: 'Your refund policy',
     policyHint: 'Teams can read it beside Pay before they pay. You can change it later on the Payouts card.',
@@ -538,6 +547,8 @@ export const PAYOUTS_WORDS = {
       ? '1 bank debit is still clearing. It’ll finish, and its money still reaches you.'
       : `${n} bank debits are still clearing. They’ll finish, and their money still reaches you.`),
     past: 'Payments already made stay in your books. Refunds of them are made in Stripe.',
+    // Stage 3 Session B (U2, drawing tab 2 E; /marketing 2026-12-12): League and Club only, while priced events are open.
+    pricedEvents: 'Priced events go back to Hold my spots: families sign up and pay the club directly.',
     cancel: 'Cancel',
     confirm: 'Disconnect',
     done: 'Payouts disconnected.',
@@ -556,7 +567,25 @@ export const PAYOUTS_WORDS = {
       `The owner fixes it in ${onRefundCard ? 'Settings › Refund policy' : home === 'club' ? 'Settings › Payouts' : 'Settings & access › Payouts'}.`,
     offLead: 'Online payments are off',
     offBody: (date: string) => `The owner disconnected payouts on ${date}. Teams see the organizer’s payment instructions.`,
+    // Stage 3 Session B (U3, drawing tab 3; /legal 2026-12-12): the Events list's staff line, connected but priced event
+    // sign-ups closed until the owner agrees to the payments terms that name event tickets.
+    eventTermsBody: 'Priced event sign-ups are closed until the owner agrees to the new payments terms in Settings › Payouts.',
   },
+  /** Stage 3 Session B (U7, drawing tab 4; ruled Ask 2; /marketing 2026-12-12): the card's "Who does what", closed by default.
+   *  Written by job, never by role (roles are custom per club). Tournament Plus words here; League and Club below. */
+  whoDoes: {
+    summary: 'Who does what',
+    rows: [
+      { label: 'The owner', body: 'Sets up payouts, chooses who pays the processing fee, writes the refund policy and answers disputes in Stripe. Only the person who set up payouts can sign in to Stripe.' },
+      { label: 'Refunds', body: 'The owner and whoever runs tournaments. The treasurer never refunds.' },
+      { label: 'Seeing the state', body: 'The treasurer sees this card’s state. Without Accounting, only the owner sees the payouts list.' },
+      { label: 'Alerts', body: 'Stripe asking for something goes to the owner and the treasurer, except the reminder to write a refund policy, which goes to the owner alone. A payment or refund that needs a hand goes to the owner and whoever runs tournaments.' },
+    ] as ReadonlyArray<{ label: string; body: string }>,
+  },
+  /** Stage 3 Session B (U5, drawing tab 4; /legal 2026-12-12): under every place the club writes its refund policy. */
+  refundNotApplied: 'FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund.',
+  /** /legal MUST 1: where the club has Events and priced events are open, the line names the refunds the product makes anyway. */
+  refundNotAppliedEvents: 'FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund, except for events. A cancelled event, a payer who withdraws after you move an event, and a payment that arrives after its spots are gone are refunded whatever your policy says.',
   quiet: {
     line: 'Teams pay you directly, outside FieldLogicHQ.',
     link: 'Let them pay online',
@@ -597,6 +626,16 @@ const PAYOUTS_WORDS_FAMILIES = {
   disconnect: { ...PAYOUTS_WORDS.disconnect, stops: 'Families and teams stop seeing Pay now right away, and pay links already emailed show your “How to pay” text instead.' },
   status: { ...PAYOUTS_WORDS.status, offBody: (date: string) => `The owner disconnected payouts on ${date}. Families and teams see the club’s payment instructions.` },
   quiet: { ...PAYOUTS_WORDS.quiet, line: 'Families and teams pay you directly, outside FieldLogicHQ.' },
+  whoDoes: {
+    summary: PAYOUTS_WORDS.whoDoes.summary,
+    rows: [
+      PAYOUTS_WORDS.whoDoes.rows[0],
+      { label: 'Refunds', body: 'The owner, and whoever runs the program the payment was for: tournament staff for tournaments, the registration desk for house league, whoever has Events for events. The treasurer can refund events only if the owner has given them Events, and never tournaments or house league.' },
+      { label: 'Seeing the state', body: 'The treasurer and anyone with Accounting see this card’s state and the payouts list. Anyone who takes payments sees one line on their own screen when cards are off.' },
+      // The owners are told too (lib/money-notice-people.ts: whoever refunds in that program, plus the owners).
+      { label: 'Alerts', body: 'Stripe asking for something goes to the owner and the treasurer, except the reminder to write a refund policy, which goes to the owner alone. A payment or refund that needs a hand goes to the owner and whoever runs the program it was for.' },
+    ] as ReadonlyArray<{ label: string; body: string }>,
+  },
 };
 
 /** A club's sponsors pay by card too (owner 2026-11-27), so the paused line names them while clubs have Sponsorships. */

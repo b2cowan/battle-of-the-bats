@@ -18,6 +18,9 @@ import PageNotice, { useNotice } from '../PageNotice';
 import { groupEvents, eventRowWhen, type ClubEvent, type EventMonth } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { useClubEvents, withVenue } from './api';
+import { useOrg } from '@/lib/org-context';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import PayoutsStatusLine from '../PayoutsStatusLine';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
 // House league's Past seasons shelf, worn as is (ask 13: past events fold into House league's shipped shelf).
@@ -25,6 +28,7 @@ import hl from '../HouseLeagueHome.module.css';
 
 export default function EventsScreen() {
   const { slug, data, error, setData } = useClubEvents();
+  const { currentOrg } = useOrg();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
@@ -74,6 +78,12 @@ export default function EventsScreen() {
     <div className={css.screen}>
       {notice && <PageNotice notice={notice} />}
       {error && <p className={css.loadFailed} role="alert">{error}</p>}
+      {/* Online payments Stage 3 Session B: D28, the owner's quiet line while payouts aren't set up (a door to the card), and U3,
+          the staff line for whoever refunds events, only while cards are off. Under the header, above the toolbar; only while
+          paid events are open. The treasurer's own line lives on Accounting. */}
+      {currentOrg && paidEventsOpen() && (
+        <PayoutsStatusLine orgSlug={currentOrg.slug} planId={currentOrg.planId} home="club" treasurerLine={false} program="event" />
+      )}
       {nothing ? (
         <ClubSection even>
           <EmptyCard title={W.list.emptyTitle} action={addButton}>{W.list.emptyBody}</EmptyCard>

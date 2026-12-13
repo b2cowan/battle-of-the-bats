@@ -75,10 +75,11 @@ async function activeMembers(orgId: string): Promise<MemberRow[]> {
   return ((data ?? []) as MemberRow[]).filter(m => m.user_id);
 }
 
-/** The owner and the treasurer (A1) — who hears that Stripe needs something. */
-async function payoutsPeople(org: Organization): Promise<string[]> {
+/** The owner and the treasurer (A1) — who hears that Stripe needs something. `ownersOnly`: the refund-policy pause, which only
+ *  the owner can fix (Stage 3 Session B, U5: the treasurer keeps the state line, which already says so). */
+async function payoutsPeople(org: Organization, opts: { ownersOnly?: boolean } = {}): Promise<string[]> {
   const members = await activeMembers(org.id);
-  return [...new Set(members.filter(m => canConnectPayouts(m) || isPayoutsTreasurer(m, org)).map(m => m.user_id))];
+  return [...new Set(members.filter(m => canConnectPayouts(m) || (!opts.ownersOnly && isPayoutsTreasurer(m, org))).map(m => m.user_id))];
 }
 
 /** Whoever may refund (A13: whoever runs tournaments; the treasurer does not refund), plus the owners: who hears that a
@@ -157,7 +158,7 @@ export async function syncPayoutsAccount(stripeAccountId: string): Promise<Payou
     // the policy is saved (the payouts PATCH asks), as Stripe's does when Stripe is satisfied.
     const forPolicy = pausedForRefundPolicy(factsFromRow(row));
     await raiseOnce({
-      org, userIds: await payoutsPeople(org), eventType: 'payouts_need_attention',
+      org, userIds: await payoutsPeople(org, { ownersOnly: forPolicy }), eventType: 'payouts_need_attention',
       subjectKey: 'stripeAccountId', subjectId: stripeAccountId,
       title: forPolicy ? W.policyNeedsTitle : W.stripeNeedsTitle,
       // The policy line names where this club writes it: the Settings "Refund policy" card, or the Payouts card.

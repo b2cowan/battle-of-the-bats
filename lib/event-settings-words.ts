@@ -100,6 +100,19 @@ export const EVENT_SETTINGS_WORDS = {
   feeChoose: 'Choose how fees work for this tournament.',
   /** The card's summary for the fourth choice (was "Free"). */
   feeSummaryNotTracked: 'Not tracked here',
+  /** Online payments Stage 3 Session B (U6, drawing tab 5; /marketing 2026-12-12): one hint under Fee model, by the Payouts
+   *  state and by owner or not. `path` is the card's own path (or Settings › Refund policy when that is what needs writing);
+   *  for the owner it is the link. Absent for "Not tracked here" and while the plan has no online payments. */
+  payoutsHint: {
+    notYetOwner: 'Teams can pay online once payouts are set up.',
+    notYet: (path: string) => `Teams can pay online once the owner sets up payouts in ${path}.`,
+    on: 'Teams can pay this fee online, from their pay link or Pay now.',
+    offOwner: 'Online payments are off, so teams see your “How to pay” text instead of Pay now.',
+    offOwnerLink: 'says what to fix.',
+    off: (path: string) => `Online payments are off, so teams see the “How to pay” text instead of Pay now. The owner fixes it in ${path}.`,
+    planEndedOwner: 'Your plan no longer includes online payments, so teams see your “How to pay” text instead of Pay now.',
+    planEnded: 'The plan no longer includes online payments, so teams see the “How to pay” text instead of Pay now.',
+  },
 
   /** J1-042: which divisions set their own fee, said in the card as a door to Divisions. */
   eachDivisionsFee: 'Each division’s fee',

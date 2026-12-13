@@ -18,7 +18,7 @@ import { repKit } from '../../RepKit';
 import { DayField, FormError, MethodField, TextField, moneyKit } from '../../money/MoneyKit';
 import { MONEY_REFUSAL, PRICE_WORDS } from '@/lib/house-league-money-words';
 import { REFUND_WORDS } from '@/lib/online-payment-words';
-import { formatLeagueMoney, lastPayment, receivedOf, type LeagueMoneyLine } from '@/lib/league-money';
+import { formatLeagueMoney, lastPayment, priceRefundReach, receivedOf, type LeagueMoneyLine } from '@/lib/league-money';
 import { parsePrice, refundDayError, regDay, type PriceChange } from '@/lib/house-league-registrations';
 import type { DuesPaymentMethod, LeagueRegistration } from '@/lib/types';
 import { patchRegistration } from './api';
@@ -72,11 +72,17 @@ export default function PriceWindow({
     : regDay(reg.registeredAt, today);
 
   const cardLower = allCard && lower && toCard;
+  // Stage 3 Session B (L2): which targets the refund reaches, and whether it is more than one refund (words only).
+  const reach = lower && allCard ? priceRefundReach(lines, -diff) : null;
+  const both = !!reach && reach.card && reach.bank;
+  const spread = !!reach && reach.payments > 1;
+  // One target: the one the refund reaches (the newest payment may already be given back), else the newest payment's.
+  const toBankHere = reach && reach.payments > 0 ? reach.bank && !reach.card : toBank;
   const cardRaise = allCard && raise;
   const hint = got === 0 ? PRICE_WORDS.hintUnpaid(name)
     : cardRaise ? PRICE_WORDS.hintRaiseCard(name, money(diff))
     : raise ? PRICE_WORDS.hintRaise(name, paid, money(diff))
-      : lower && allCard ? (toBank ? PRICE_WORDS.hintLowerBank : PRICE_WORDS.hintLowerCard)(name, paid, back(-diff))
+      : lower && allCard ? `${(both ? PRICE_WORDS.hintLowerBoth : toBankHere ? PRICE_WORDS.hintLowerBank : PRICE_WORDS.hintLowerCard)(name, paid, back(-diff))}${spread ? ` ${PRICE_WORDS.spreadLine}` : ''}`
       : lower ? PRICE_WORDS.hintLower(name, paid, back(-diff))
         : even ? PRICE_WORDS.hintEven(name, paid)
           : null;
@@ -104,7 +110,7 @@ export default function PriceWindow({
       if (r.status === 409) onChanged();
       return;
     }
-    onDone(cardLower ? (toBank ? PRICE_WORDS.doneLowerBank : PRICE_WORDS.doneLowerCard)(name, money(next), back(-diff))
+    onDone(cardLower ? (both ? PRICE_WORDS.doneLowerBoth : toBankHere ? PRICE_WORDS.doneLowerBank : PRICE_WORDS.doneLowerCard)(name, money(next), back(-diff))
       : cardRaise ? PRICE_WORDS.doneRaiseCard(name, money(next))
       : lower ? PRICE_WORDS.doneLower(name, money(next), back(-diff)) : PRICE_WORDS.done(name, money(next)));
   }
@@ -146,8 +152,8 @@ export default function PriceWindow({
           <label className={css.choice}>
             <input type="radio" name="regs-price-back" checked={toCard} onChange={() => setToCard(true)} />
             <span>
-              <span className={css.choiceName}>{(toBank ? PRICE_WORDS.lowerBankChoice : PRICE_WORDS.lowerCardChoice)(back(-diff))}</span>
-              <span className={ck.hint}>{toBank ? REFUND_WORDS.arrivesBank : PRICE_WORDS.lowerCardSub}</span>
+              <span className={css.choiceName}>{(both ? PRICE_WORDS.lowerBothChoice : toBankHere ? PRICE_WORDS.lowerBankChoice : PRICE_WORDS.lowerCardChoice)(back(-diff))}</span>
+              <span className={ck.hint}>{both ? PRICE_WORDS.lowerBothSub : toBankHere ? REFUND_WORDS.arrivesBank : PRICE_WORDS.lowerCardSub}</span>
             </span>
           </label>
           <label className={css.choice}>

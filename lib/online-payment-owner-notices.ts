@@ -12,6 +12,14 @@ import { closePagesIfPaymentsEnded, endingBell, readOutstanding, upcomingEnding 
 import type { Organization } from './types';
 import { PLAN_CONFIG } from './plan-config';
 import { orgOwnerEmails, orgOwnerUserIds } from './notify-recipients';
+import { eventTermsAgreed } from './club-event-card';
+import { paidEventsOpen } from './paid-events-open';
+import { isTournamentTier } from './billing-urls';
+import { hasModuleEntitlement } from './module-entitlements';
+
+/** Stage 3 Session B (U4): a League or Club whose priced event sign-ups wait on the new terms (the card's notice asks the same). */
+const eventsClosedBy = (org: Organization, agreed: string | null) =>
+  !isTournamentTier(org.planId) && hasModuleEntitlement(org, 'module_events') && paidEventsOpen() && !eventTermsAgreed(agreed);
 
 /**
  * WHAT THE DAILY JOB TELLS A CLUB'S OWNER ABOUT ONLINE PAYMENTS (Club Tier Stage 12d-2 Parts 3 and 4; owner ruling 4,
@@ -47,13 +55,15 @@ async function orgOf(orgId: string): Promise<Organization | null> {
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? '';
 
-function termsEmail(org: Organization, changedLong: string, reminder: boolean): { subject: string; html: string } {
+function termsEmail(org: Organization, changedLong: string, reminder: boolean, eventsClosed = false): { subject: string; html: string } {
   const W = TERMS_WORDS;
+  const lead = reminder ? (eventsClosed ? W.reminderLeadEvents : W.reminderLead)(org.name)
+    : (eventsClosed ? W.emailLeadEvents : W.emailLead)(changedLong, org.name);
   return {
     subject: reminder ? W.reminderSubject(org.name) : W.emailSubject(org.name),
     html: warmEmailDocument([
-      warmEmailParagraph(escapeHtml(reminder ? W.reminderLead(org.name) : W.emailLead(changedLong, org.name))),
-      warmEmailParagraph(escapeHtml(W.emailBody)),
+      warmEmailParagraph(escapeHtml(lead)),
+      warmEmailParagraph(escapeHtml(eventsClosed ? W.emailBodyEvents : W.emailBody)),
       warmEmailButton(W.emailButton, `${appUrl()}${payoutsPath(org)}`),
     ].join('\n')),
   };
@@ -94,6 +104,7 @@ export async function sendTermsNotices(now: Date = new Date()): Promise<{ told: 
       if (!org) continue;
       const people = await owners(org.id);
       if (!people.userIds.length) continue;
+      const eventsClosed = eventsClosedBy(org, a.terms_version);
       if (a.terms_notice_version !== current) {
         const { data: claimed } = await supabaseAdmin.from('org_payment_accounts')
           .update({ terms_notice_version: current, terms_notice_at: now.toISOString(), terms_reminded_at: null })
@@ -101,10 +112,10 @@ export async function sendTermsNotices(now: Date = new Date()): Promise<{ told: 
         if (!claimed?.length) continue;
         await notify({
           orgId: org.id, userIds: people.userIds, eventType: 'payments_terms_changed',
-          title: TERMS_WORDS.itemTitle, body: TERMS_WORDS.itemBody(changedLong), link: payoutsPath(org),
+          title: TERMS_WORDS.itemTitle, body: (eventsClosed ? TERMS_WORDS.itemBodyEvents : TERMS_WORDS.itemBody)(changedLong), link: payoutsPath(org),
           metadata: { termsVersion: current },
         });
-        const mail = termsEmail(org, changedLong, false);
+        const mail = termsEmail(org, changedLong, false, eventsClosed);
         for (const to of people.emails) {
           await sendEmail(to, mail.subject, mail.html, { kind: 'payments_terms_changed', orgId: org.id, idempotencyKey: `terms-changed:${org.id}:${current}:${to}` });
         }
@@ -114,7 +125,7 @@ export async function sendTermsNotices(now: Date = new Date()): Promise<{ told: 
         const { data: claimed } = await supabaseAdmin.from('org_payment_accounts').update({ terms_reminded_at: now.toISOString() })
           .eq('org_id', org.id).is('terms_reminded_at', null).select('org_id');
         if (!claimed?.length) continue;
-        const mail = termsEmail(org, changedLong, true);
+        const mail = termsEmail(org, changedLong, true, eventsClosed);
         for (const to of people.emails) {
           await sendEmail(to, mail.subject, mail.html, { kind: 'payments_terms_reminder', orgId: org.id, idempotencyKey: `terms-reminder:${org.id}:${current}:${to}` });
         }

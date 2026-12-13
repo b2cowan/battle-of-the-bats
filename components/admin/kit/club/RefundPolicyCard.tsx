@@ -19,6 +19,7 @@ import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import { SavePill } from './RepKit';
 import ck from './ClubKit.module.css';
 import styles from './Settings.module.css';
+import { PAYOUTS_WORDS } from '@/lib/online-payment-words';
 
 export type RefundPolicyView = { policy: string | null; sources: { source: RefundSource; words: string | null }[] };
 
@@ -164,6 +165,14 @@ export default function RefundPolicyCard({ orgQuery, clubName, initial, canChang
     </p>
   );
 
+  // Stage 3 Session B (U5, drawing tab 4): the product shows the policy and never applies it — except the event refunds it makes
+  // anyway, named where the club has Events open (its events box is listed only then; /legal MUST 1).
+  const notApplied = (
+    <p className={ck.hint}>
+      {initial.sources.some(x => x.source === 'event') ? PAYOUTS_WORDS.refundNotAppliedEvents : PAYOUTS_WORDS.refundNotApplied}
+    </p>
+  );
+
   return (
     <section className={styles.card} aria-labelledby="settings-refund">
       {/* Focusable: the Payouts card's "See Refund policy" lands here. */}
@@ -184,6 +193,7 @@ export default function RefundPolicyCard({ orgQuery, clubName, initial, canChang
           />
           {policyHint}
           <p id={`${id}-guide`} className={ck.hint}>{W.guide}</p>
+          {notApplied}
         </div>
       ) : (
         <div className={ck.field}>
@@ -191,6 +201,7 @@ export default function RefundPolicyCard({ orgQuery, clubName, initial, canChang
           <p className={styles.srcWords}>{saved.policy || <span className={ck.muted}>{W.notWritten}</span>}</p>
           <p className={ck.hint}>{W.hint}</p>
           <p className={ck.hint}>{W.guide}</p>
+          {notApplied}
         </div>
       )}
 

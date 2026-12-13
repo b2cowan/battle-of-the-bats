@@ -623,8 +623,67 @@ Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](ONLINE_PAYMENTS
   - **Ruled — Ask 4, P2:** keeps its own session, written as **Stage 3 Session B2**, after Session B.
   - **Ruled — Ask 5, the team record:** "Mark paid · $475" is removed from the Payment head wherever the Still owing rows
     show; it stays for a team with no fee schedule; tournament check-in's one-tap Mark paid is untouched.
-  - **Not answered:** whether Stage 2 was walked. The owner kicked off Session B the same day; Session B asks once, and if the
-    Stage 2 walk is still owed it folds into the Stage 3 walk (Session C).
+  - **Ruled — the Stage 2 walk:** folded into the Stage 3 walk (owner 2026-12-12, "fold the Stage 2 walk into Stage 3").
+    Session C's one owner walk carries the Stage 2 steps (the words, days and amounts on all three paths, the part-refund email
+    waiting for Stripe, a price correction across payments) beside Stage 3's.
+- **Session B built 2026-12-12** (dev, uncommitted until the owner's yes; guard `tests/unit/online-payments-stage3-setup.test.ts`, 16 checks):
+  - **D28 / U1:** the owner's quiet line (`PayoutsStatusLine`, same words) on the Events list, under the header, only while paid
+    events are open and payouts are not set up.
+  - **U3:** the same component gains a staff audience (`program`: tournament, league, event) on Teams, house league Money and the
+    Events list, shown only while cards are off (paused, refund-policy pause, disconnected, plan ended; on Events also the
+    event-terms state). It reads a NEW state-only route, `GET /api/admin/payouts/state` (state, isOwner, the disconnect day,
+    where the policy is written; nothing else), open to whoever refunds in that program and to the owner and treasurer. The card's
+    route is unchanged (still 403 to them). Pure reading: `lib/online-payment-staff-state.ts`. Judgement call: the disconnect
+    DAY rides the read because the treasurer's ruled words name it; no bank, terms, names or deadline.
+  - **U2:** the price section's owner hint with a "Set up payouts" link (opens a NEW TAB so the event being written is not
+    lost: a deviation from the drawing, which drew a plain link), the connected line, the set-up window's Priced events section,
+    the Disconnect sentence. "Priced events open" = League/Club plan with Events and `paidEventsOpen()` (`pricedEvents` on the
+    payouts read).
+  - **U4:** the terms notice, item, email and reminder take the events variants when the club's priced event sign-ups wait on
+    the terms (`eventTermsAgreed()`, never a copy of the comparison: /legal MUST 2); Tournament Plus keeps today's.
+  - **U7:** "Who does what" in the payouts list's disclosure, closed, above Disconnect, both homes.
+  - **U5:** the refund-policy line on the Refund policy card, the set-up window and the Tournament Plus box; the events version
+    where the club has Events open (/legal MUST 1). The refund-policy pause item now goes to owners only; Stripe's still to the
+    owner and the treasurer (one open copy per person and subject, as before).
+  - **U6:** the tournament Fees & payments hint, from the same state read; points at Settings › Refund policy when that is
+    what needs writing; absent for Not tracked here and on a plan without online payments.
+  - **U8:** Refund by hand's line; the team-bill window's three "Club tab" strings.
+  - **Ask 5:** the team record's head Mark paid needs a team with no fee line; Mark unpaid likewise; check-in untouched.
+  - **L2 words:** the house league price window names both targets when the refund reaches a card and a bank account, and says
+    when it spreads across payments (`priceRefundReach` in `lib/league-money.ts`: words only, never the amount).
+  - Guards updated with reasons: `paid-events-switch-guard` census (+4 askers, each with its check), `online-payments-12c-review-fixes`
+    (`toBankHere`).
+  - **Not done in Session B:** `check:layout` (the test sessions have expired; renewing signs everyone out, so it waits for the
+    owner's yes). **Left, not drawn:** the club-bill windows (`components/admin/kit/club/money/BillWindows.tsx` :271, :307) say
+    "Club page" for the coaches' Club tab (/marketing note: a third name); /legal SHOULD 1, Payments Terms `2026-12-11` §13
+    "Online payments stay on in the meantime" has no event exception (unserved: an in-place edit and a sha recompute, owner's call).
+
+#### Stage 3 kept sentences (Session B, 2026-12-12)
+
+`/marketing` wrote them (no working notes kept; this table is the record); `/legal` worded U4, the events-terms staff line and the
+refund-policy line (`docs/agents/legal/ONLINE_PAYMENTS_STAGE3_SESSION_B_REVIEW.md`: two MUSTs, both built; no Terms or Privacy
+change). "P" = a payer reads it, "S" = staff, "O" = the owner.
+
+| Item | Where | Kept |
+|---|---|---|
+| U2 A O | event price section, not connected | Set up payouts and families can pay by card or bank debit when they sign up, instead of holding their spots. · link: Set up payouts |
+| U2 B S | event price section, connected | While payouts are connected, families can’t use Hold my spots and pay you later. |
+| U2 C O | set-up window | Priced events · Once payouts are connected, families pay for a priced event when they sign up. Hold my spots and paying the club directly are no longer offered. |
+| U2 E O | Disconnect question | Priced events go back to Hold my spots: families sign up and pay the club directly. |
+| U4 O | card notice (events variant) | The payments terms changed on {date}. Other online payments stay on, but priced event sign-ups are closed until you agree. Agree to the new terms before you set up payouts again or change who pays the fee. |
+| U4 O | item (events variant) | FieldLogicHQ’s payments terms changed on {date}. Priced event sign-ups are closed until you agree. Other online payments stay on. |
+| U4 O | email lead (events variant) | FieldLogicHQ’s payments terms changed on {date}. Until you agree, priced event sign-ups for {club} are closed. Other online payments for {club} stay on. |
+| U4 O | email body (events variant) | Please read and agree to open priced event sign-ups. You’ll also need the new terms to set up payouts again, to reconnect, or to change who pays the processing fee. |
+| U4 O | reminder lead (events variant) | You haven’t agreed to the new payments terms yet. Priced event sign-ups for {club} are still closed. Other online payments for {club} are still on. |
+| U3 S | Events list staff line | [Needs attention] Priced event sign-ups are closed until the owner agrees to the new payments terms in Settings › Payouts. |
+| U7 O | Who does what (League/Club) | The owner: Sets up payouts, chooses who pays the processing fee, writes the refund policy and answers disputes in Stripe. Only the person who set up payouts can sign in to Stripe. · Refunds: The owner, and whoever runs the program the payment was for: tournament staff for tournaments, the registration desk for house league, whoever has Events for events. The treasurer can refund events only if the owner has given them Events, and never tournaments or house league. · Seeing the state: The treasurer and anyone with Accounting see this card’s state and the payouts list. Anyone who takes payments sees one line on their own screen when cards are off. · Alerts: Stripe asking for something goes to the owner and the treasurer, except the reminder to write a refund policy, which goes to the owner alone. A payment or refund that needs a hand goes to the owner and whoever runs the program it was for. (The owner added to the last sentence by this session: `lib/money-notice-people.ts` tells the owners on every path.) |
+| U7 O | Who does what (Tournament Plus) | The owner: as above · Refunds: The owner and whoever runs tournaments. The treasurer never refunds. · Seeing the state: The treasurer sees this card’s state. Without Accounting, only the owner sees the payouts list. · Alerts: Stripe asking for something goes to the owner and the treasurer, except the reminder to write a refund policy, which goes to the owner alone. A payment or refund that needs a hand goes to the owner and whoever runs tournaments. |
+| U5 O | refund-policy line | FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund. |
+| U5 O | the same, Events open | FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund, except for events. A cancelled event, a payer who withdraws after you move an event, and a payment that arrives after its spots are gone are refunded whatever your policy says. |
+| U6 O/S | Fees & payments hint | not set up, owner: Teams can pay online once payouts are set up. {path} · not set up: Teams can pay online once the owner sets up payouts in {path}. · on: Teams can pay this fee online, from their pay link or Pay now. · off, owner: Online payments are off, so teams see your “How to pay” text instead of Pay now. {path} says what to fix. · off: Online payments are off, so teams see the “How to pay” text instead of Pay now. The owner fixes it in {path}. · plan ended, owner: Your plan no longer includes online payments, so teams see your “How to pay” text instead of Pay now. · plan ended: The plan no longer includes online payments, so teams see the “How to pay” text instead of Pay now. |
+| U8 S | Refund by hand | Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded. |
+| U8 S | team bill, books row / reference hint / coaches row | One line, {amount} out. It shows as Not filed in their books until one of their coaches who handle money files it. · The e-transfer reference or cheque number. It prints on the club’s ledger line and in {team}’s books. Don’t type a person’s name. · They see it as received in the team’s books |
+| L2 S | house league price window | {Name}’s family paid {paid} online, some by card and some by bank debit. {diff} goes back to them the way each payment was made. · Refund {diff} to the card and the bank account · The card company decides when its part shows. The bank part arrives in about 3 business days. · {Name}’s price is now {price}. Refunded {diff} to the card and the bank account. · It comes back as separate refunds, newest payment first. The family gets an email for each. |
 
 ### Stage 4 — The treasurer's view
 

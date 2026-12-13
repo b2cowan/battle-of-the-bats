@@ -220,7 +220,8 @@ export default function MoneyPage() {
       {header(exportButton)}
       {/* 12b: the owner's quiet "Let them pay online" while payouts aren't set up, and the treasurer's payouts status (A6, A1);
           nothing for anyone else, or while online payments aren't offered. */}
-      {currentOrg && <PayoutsStatusLine orgSlug={currentOrg.slug} planId={currentOrg.planId} home="club" />}
+      {/* Stage 3 Session B (U3): and the registration desk's staff line, only while cards are off. */}
+      {currentOrg && <PayoutsStatusLine orgSlug={currentOrg.slug} planId={currentOrg.planId} home="club" program="league" />}
       <MoneySummaryBand
         ariaLabel={W.band.aria(money(band.owed), money(band.received), money(band.owing), band.clearing > 0 ? money(band.clearing) : null)}
         tiles={[

@@ -43,7 +43,7 @@ import { TEAM_RECORD_WORDS as W, TEAM_STATUS_CHIP, TEAMS_LOCK_PLAN, TEAMS_WORDS 
 import { formatPoolName } from '@/lib/utils';
 import type { EventPayments } from '@/lib/invite-only-event';
 import { INVITE_TEAM_WORDS, LOCK_WORDS } from '@/lib/invite-only-words';
-import { formatMoney, owedAmount, paymentLine, type FeeSchedule, type PoolInfo, type PoolSlot, type TeamRecord } from '@/lib/tournament-teams';
+import { paymentLine, type FeeSchedule, type PoolInfo, type PoolSlot, type TeamRecord } from '@/lib/tournament-teams';
 import styles from '../teams-admin.module.css';
 import TeamPayments from './TeamPayments';
 import { OVER_WORDS, money } from '@/lib/online-payment-words';
@@ -330,7 +330,6 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
   const savedPoolName = props.poolChoices?.find(p => p.id === saved.poolId)?.name;
 
   const line = paymentLine(t, props.fee, props.today);
-  const owed = owedAmount(t, props.fee);
 
   // ── The decision / registration sentence, true in every case it can be read ──
   let sentence: string | null = null;
@@ -413,9 +412,12 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
         ) : markedPaid ? (
           <p className={`${screenParts.recordText} ${styles.payHeadText}`}>{TEAMS_WORDS.paid}</p>
         ) : null}
-        {!props.isClubOwnTeam && canWrite && recordsPayments && !clearingNow && (line ? owed > 0 : true) && (
-          line || t.paymentStatus !== 'paid'
-            ? <RowAction onClick={() => void flushThen(() => props.onMarkPaid(t))} disabled={props.busy}>{W.markPaid(line ? formatMoney(owed) : null)}</RowAction>
+        {/* Online payments Stage 3 Session B (ruled Ask 5): with a fee schedule the Still owing rows below record each
+            payment ("Mark received", with its date and how), so the head's one-press "Mark paid · $475" is gone. A team with
+            no fee schedule keeps Mark paid and Mark unpaid here; check-in's one-tap Mark paid is its own. */}
+        {!props.isClubOwnTeam && canWrite && recordsPayments && !clearingNow && !line && (
+          t.paymentStatus !== 'paid'
+            ? <RowAction onClick={() => void flushThen(() => props.onMarkPaid(t))} disabled={props.busy}>{W.markPaid(null)}</RowAction>
             : <button type="button" className={screenParts.plainButton} onClick={() => void flushThen(() => props.onMarkUnpaid(t))} disabled={props.busy}>{W.markUnpaid}</button>
         )}
       </div>}

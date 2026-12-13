@@ -93,6 +93,37 @@ export function refundedOf(lines: readonly LeagueMoneyLine[]): number {
   return dollars(c);
 }
 
+/**
+ * Where a lowered price's refund will go (Online payments Stage 3 Session B; /accounting L2 SHOULD, words only). The server
+ * spreads it across the child's online payments, newest first, each capped at what is left on it (`leagueCardShares`); this
+ * reads the same order from the ledger lines the window holds, with the money already given back taken newest first. It
+ * decides the WORDS only — which targets to name and whether there will be more than one refund — never the amount.
+ */
+export function priceRefundReach(lines: readonly LeagueMoneyLine[], refund: number): { card: boolean; bank: boolean; payments: number } {
+  const shares = lines.filter(l => l.status === 'posted' && l.dir === 'in' && (l.method === 'online_card' || l.method === 'online_bank'))
+    .sort((a, b) => (a.day === b.day ? b.createdAt.localeCompare(a.createdAt) : b.day.localeCompare(a.day)))
+    .map(l => ({ bank: l.method === 'online_bank', left: cents(l.amount) }));
+  // A debit the bank took back ("Returned by the bank") is not a refund, and the server drops that payment from its spread:
+  // leave its line out of the money given back, and the bank payment it undid out of the shares.
+  for (const r of lines) {
+    if (r.status !== 'posted' || r.dir !== 'out' || !r.returned) continue;
+    const at = shares.findIndex(s => s.bank && s.left === cents(r.amount));
+    if (at >= 0) shares.splice(at, 1);
+  }
+  let back = lines.filter(l => l.status === 'posted' && l.dir === 'out' && !l.returned).reduce((n, l) => n + cents(l.amount), 0);
+  for (const sh of shares) { const used = Math.min(sh.left, back); sh.left -= used; back -= used; }
+  let want = cents(refund);
+  const out = { card: false, bank: false, payments: 0 };
+  for (const sh of shares) {
+    if (want <= 0) break;
+    if (sh.left <= 0) continue;
+    want -= Math.min(sh.left, want);
+    out.payments += 1;
+    if (sh.bank) out.bank = true; else out.card = true;
+  }
+  return out;
+}
+
 const latest = (lines: readonly LeagueMoneyLine[], dir: 'in' | 'out') =>
   lines.filter(l => l.status === 'posted' && l.dir === dir && !l.returned)
     .sort((a, b) => (a.day === b.day ? a.createdAt.localeCompare(b.createdAt) : a.day.localeCompare(b.day)))

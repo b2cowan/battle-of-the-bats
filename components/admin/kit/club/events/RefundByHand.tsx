@@ -52,6 +52,8 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
   const how = (r: RefundListRow) => (r.rail ? PW.whosComing.howCell[r.rail] : r.paidMethod ? PW.whosComing.howCell[r.paidMethod as keyof typeof PW.whosComing.howCell] ?? PW.whosComing.noHow : PW.whosComing.noHow);
   return (
     <ClubSection title={B.title} meta={todo.length > 0 ? B.count(todo.length, todo.reduce((n, r) => n + r.amountCents, 0)) : undefined}>
+      {/* Stage 3 Session B (U8): what "Refund by hand" means, under the title. */}
+      <p className={ck.hint} style={{ marginTop: 0 }}>{B.line}</p>
       {isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
           <ClubRowList inset label={B.title}>

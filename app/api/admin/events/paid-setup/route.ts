@@ -5,6 +5,9 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readPaidSetup } from '@/lib/club-event-money-server';
 import { readEventCardClub } from '@/lib/club-event-card-server';
 import { isUuid } from '@/lib/utils';
+import { onlinePaymentsOn } from '@/lib/online-payments-switch';
+import { hasPlanFeature } from '@/lib/plan-features';
+import { payoutsPath } from '@/lib/online-payment-account';
 
 /**
  * GET /api/admin/events/paid-setup?orgSlug=…[&eventId=…] — what the event window's price section reads (Board Ready Stage 5
@@ -27,7 +30,10 @@ export const GET = withObservability(async (req: Request) => {
       readPaidSetup(ctx.org, ctx.role, eventId && isUuid(eventId) ? eventId : null),
       readEventCardClub(ctx.org.id),
     ]);
-    return NextResponse.json({ ...setup, way: way.kind === 'records' ? { kind: 'records' }
+    // Stage 3 Session B (U2 A): the owner of a club that could take cards but hasn't connected gets a door to the Payouts card.
+    const setUpHref = way.kind === 'records' && setup.isOwner && onlinePaymentsOn() && hasPlanFeature(ctx.org.planId, 'online_payments')
+      ? payoutsPath({ slug: ctx.org.slug, planId: ctx.org.planId }) : null;
+    return NextResponse.json({ ...setup, way: way.kind === 'records' ? { kind: 'records', setUpHref }
       : { kind: 'card', ready: way.ready, why: way.ready ? null : way.why, feePayer: way.feePayer, bank: way.bank } });
   } catch (err) {
     return captureAndJson(err, { error: 'That didn’t load. Try again.' }, 500);
