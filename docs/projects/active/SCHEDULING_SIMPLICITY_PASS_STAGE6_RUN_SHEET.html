@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five-minute scheduling demo run sheet</title>
+<meta name="claude:search" content="A presenter's run sheet for a five-minute sales demo of a sports club scheduling product, run on an invented demo club across three signed-in seats: a club admin at a computer, a coach's phone and a parent's phone. One spoken sentence and a few tick boxes per beat, a five-minute clock that stamps each beat, the morning-of checklist, the reset between runs, what not to claim, and a Copy summary button for rehearsal notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* House walk look (green accent, Instrument Sans). One column, no tabs: a sheet held during a demo. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #56635d; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #8a5100; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --admin: #1f6b4f; --coach: #2f5d9e; --parent: #8a5100;
+  --font: "Instrument Sans", "Segoe UI", system-ui, sans-serif; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c;
+  --admin: #6fcca4; --coach: #8db4ec; --parent: #f0b75c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c;
+  --admin: #6fcca4; --coach: #8db4ec; --parent: #f0b75c; color-scheme: dark; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); overflow-x: clip; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 24px max(16px, 4vw) 72px; display: grid; gap: 18px; }
+header { display: grid; gap: 10px; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.06; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-size: 17px; margin: 0; }
+p { margin: 0; max-width: 72ch; }
+.lead { color: var(--muted); font-size: 17px; }
+.small { font-size: 13px; color: var(--muted); }
+code { font-size: 14px; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.bar { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; }
+.clock { font: 700 26px/1 var(--font); font-variant-numeric: tabular-nums; min-width: 3.4ch; }
+.clock.over { color: var(--bad); }
+.now { font-size: 14px; color: var(--muted); flex: 1 1 160px; }
+.count { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+button { font: 600 15px/1 var(--font); padding: 12px 14px; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button.go { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strip { display: flex; height: 54px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.strip a { display: grid; align-content: center; padding: 0 8px; color: #fff; text-decoration: none; font: 600 13px/1.2 var(--font); border-right: 2px solid var(--bg); }
+.strip a:last-child { border-right: 0; }
+.strip .admin { background: #1f6b4f; } .strip .coach { background: #2f5d9e; } .strip .parent { background: #8a5100; }
+.strip a.on { outline: 3px solid var(--ink); outline-offset: -3px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.call { background: var(--warn-soft); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; }
+.call h2, .call h3 { color: var(--warn); }
+.beat { border-left: 6px solid var(--admin); scroll-margin-top: 80px; }
+.beat.coach { border-left-color: var(--coach); } .beat.parent { border-left-color: var(--parent); }
+.beat.on { box-shadow: 0 0 0 2px var(--accent); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: baseline; }
+.slot { font: 600 15px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--muted); }
+.stamp { font-size: 14px; font-weight: 600; }
+.stamp.over { color: var(--bad); } .stamp.ok { color: var(--accent); }
+.where { font-size: 15px; color: var(--muted); }
+.where b { color: var(--ink); }
+.say { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; padding: 12px 14px; background: var(--accent-soft); border-radius: 8px; max-width: none; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+ol.steps li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 8px 6px; border-radius: 6px; }
+ol.steps li:has(input:checked) { background: var(--accent-soft); }
+ol.steps input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); }
+.step { display: grid; gap: 2px; cursor: pointer; }
+.do { font-weight: 600; }
+.see { color: var(--muted); font-size: 15px; }
+.until { font-size: 15px; background: var(--warn-soft); border-radius: 6px; padding: 8px 10px; }
+.until b { color: var(--warn); }
+.alt { font-size: 15px; border: 1px dashed var(--line); border-radius: 6px; padding: 8px 10px; }
+.verdict { display: flex; flex-wrap: wrap; gap: 6px; }
+.verdict label { display: flex; gap: 6px; align-items: center; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer; min-height: 44px; }
+.verdict input { accent-color: var(--accent); }
+textarea { width: 100%; min-height: 56px; font: 15px/1.5 var(--font); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 74ch; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+.seat { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 4px; border-top: 5px solid var(--admin); }
+.seat.coach { border-top-color: var(--coach); } .seat.parent { border-top-color: var(--parent); }
+#summary-box textarea { min-height: 200px; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+@media (max-width: 600px) {
+  table { font-size: 13px; }
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .stack td { display: flow-root; border: 0; padding: 3px 10px; padding-inline-start: 8.5em; }
+  .stack td::before { content: attr(data-l); float: inline-start; width: 7.5em; margin-inline-start: -8em; color: var(--muted); font-weight: 600; }
+  .say { font-size: 19px; }
+  .bar { gap: 6px 10px; }
+  .now { order: 9; flex-basis: 100%; font-size: 13px; }
+  .strip a { font-size: 11px; padding: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="small">Scheduling simplicity pass · stage 6 · Kestrel Bay on staging · run sheet written 2026-12-13 from the timed run on staging the same day</p>
+  <h1>Five minutes, six sentences, three seats.</h1>
+  <p class="lead">One sentence per beat. If you have to explain a screen, the screen has failed. The timed run took about 4:15 at a presenter’s pace, which leaves about 45 seconds for the seat swaps. Beat 2 is the tight one. Press Start as you say the first sentence. Tick each box as you go: the clock stamps a beat when you tick its last box.</p>
+</header>
+
+<div class="bar" role="region" aria-label="Clock and progress">
+  <output class="clock" id="clock" aria-live="off">0:00</output>
+  <button type="button" class="go" id="go">Start</button>
+  <button type="button" id="reset">Reset</button>
+  <span class="now" id="now">Beat 1 when you start</span>
+  <span class="count" id="count">0 of 0</span>
+</div>
+
+<nav class="strip" aria-label="The six beats on the five minutes">
+  <a class="admin" href="#b1" data-b="1" style="flex:60">1 · Permit<br>0:00</a>
+  <a class="admin" href="#b2" data-b="2" style="flex:65">2 · Schedule<br>1:00</a>
+  <a class="admin" href="#b3" data-b="3" style="flex:35">3 · HL<br>2:05</a>
+  <a class="coach" href="#b4" data-b="4" style="flex:50">4 · Home game<br>2:40</a>
+  <a class="admin" href="#b5" data-b="5" style="flex:60">5 · Games<br>3:30</a>
+  <a class="parent" href="#b6" data-b="6" style="flex:30">6 · Family<br>4:30</a>
+</nav>
+<div class="key"><span><i style="background:#1f6b4f"></i>Club admin, computer</span><span><i style="background:#2f5d9e"></i>Coach’s phone</span><span><i style="background:#8a5100"></i>Parent’s phone</span><span>Width = the beat’s slot</span></div>
+
+<div class="call">
+  <h3>Stage 6-4 is not built</h3>
+  <p>The owner ruled five fixes after the timed run (13 December), and none is built yet. Until it is, some screens say things that are about to change. Each beat below has one orange line on what to do about them, usually “say nothing”. The full list is at the bottom of the page.</p>
+</div>
+
+<!-- ============ MORNING ============ -->
+<section class="card" id="morning" aria-labelledby="h-m">
+  <h2 id="h-m">The morning of, in order</h2>
+  <ol class="steps" data-group="m">
+    <li><input type="checkbox" id="m1"><label class="step" for="m1"><span class="do">The day before, or earlier: staging must run today’s dev.</span><span class="see">Staging still runs the dev of 10 December. Local dev and the shared dev have split, so they must be merged, then pushed on your yes, and the staging build has to finish. Check on staging: Add permit reads “Total cost” and “Paid from” (not “Cost” and “Budget line”), and the coach’s Edit Game has the “Tell connected families” tick.</span></label></li>
+    <li><input type="checkbox" id="m2"><label class="step" for="m2"><span class="do">From that push until the demo is over, nothing is pushed to dev.</span><span class="see">This is the release-freeze rule: every push rebuilds staging. Tell every other session.</span></label></li>
+    <li><input type="checkbox" id="m3"><label class="step" for="m3"><span class="do">Demo morning, on your yes (it resets Kestrel Bay): run the base seed.</span><span class="see">In the VS Code terminal, from <code>C:\Users\b2cow\Documents\tournament-website</code>: <code>node --env-file=.env.local scripts/seed-prospect-demo.mjs --club=kestrel</code>. Takes 13 to 17 seconds.</span></label></li>
+    <li><input type="checkbox" id="m4"><label class="step" for="m4"><span class="do">Then the demo layer.</span><span class="see"><code>node --env-file=.env.local scripts/seed-kestrel-demo-layer.mjs</code>. Takes about 6 seconds. It counts the coming Sundays from today.</span></label></li>
+    <li><input type="checkbox" id="m5"><label class="step" for="m5"><span class="do">Then the counts: every row OK.</span><span class="see"><code>node --env-file=.env.local scripts/seed-kestrel-demo-layer.mjs --counts</code>. If any row is not OK, run the two steps above again. All three steps take about 20 to 23 seconds. Staging reads the same database, so nothing needs pushing for the data.</span></label></li>
+    <li><input type="checkbox" id="m6"><label class="step" for="m6"><span class="do">Sign in the three seats at <code>https://dev.fieldlogichq.ca</code> (the cards below).</span><span class="see">Password for all three: <code>UATPassword2026!</code>. Check that none shows a Terms screen or asks for a two-step code.</span></label></li>
+    <li><input type="checkbox" id="m7"><label class="step" for="m7"><span class="do">Leave them. No rehearsal from here.</span><span class="see">A run spends the permit line, U9’s games and the home game. A sign-in on another device signs no seat out.</span></label></li>
+  </ol>
+  <div class="seats">
+    <div class="seat"><b>Club admin · computer</b><span><code>president@kestrel-bay.example.test</code></span><span class="small">A full-width browser window. <b>Tab 1:</b> Permits. <b>Tab 2:</b> the club’s Calendar. Beat 5 depends on tab 1 being left alone after beat 3.</span></div>
+    <div class="seat coach"><b>Coach · phone</b><span><code>rep.coach@kestrel-bay.example.test</code></span><span class="small">Kestrel Bay U13 Ospreys › Schedule. The account is the team’s head coach.</span></div>
+    <div class="seat parent"><b>Parent · phone</b><span><code>adaeze.baptiste@kb.example.test</code></span><span class="small">Your family (<code>/family</code>): two cards, Nia on U9’s Otters and Maeve on the Ospreys. The sign-up row reads Paid.</span></div>
+  </div>
+</section>
+
+<!-- ============ BEAT 1 ============ -->
+<section class="card beat demo" id="b1" data-b="1" data-from="0" data-to="60" aria-labelledby="h-b1">
+  <div class="head"><h2 id="h-b1">1 · The club holds time</h2><span class="slot">0:00–1:00</span></div>
+  <p class="where"><b>Club admin, computer, tab 1</b>, already on Permits.</p>
+  <p class="say">“The town gave us the dome on Sundays, eight to two, October to March.”</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="s1"><label class="step" for="s1"><span class="do">“+ Add permit”.</span><span class="see">The “Add permit” window opens.</span></label></li>
+    <li><input type="checkbox" id="s2"><label class="step" for="s2"><span class="do">Name: Winter dome.</span><span class="see">The name isn’t in the sentence. Type it without comment.</span></label></li>
+    <li><input type="checkbox" id="s3"><label class="step" for="s3"><span class="do">Venue: Kestrel Bay Indoor Dome.</span><span class="see">Leave Fields empty: that means every field, 1 to 6.</span></label></li>
+    <li><input type="checkbox" id="s4"><label class="step" for="s4"><span class="do">Days: Sunday, then tap outside the day list to close it.</span></label></li>
+    <li><input type="checkbox" id="s5"><label class="step" for="s5"><span class="do">Start 8:00 a.m., end 2:00 p.m.</span></label></li>
+    <li><input type="checkbox" id="s6"><label class="step" for="s6"><span class="do">First day Oct 1, 2026; last day Mar 31, 2027.</span></label></li>
+    <li><input type="checkbox" id="s7"><label class="step" for="s7"><span class="do">Total cost: $9,600.</span><span class="see">Leave “Paid from” on “Not on the budget”.</span></label></li>
+    <li><input type="checkbox" id="s8"><label class="step" for="s8"><span class="do">“Add permit”.</span><span class="see">The permit’s window opens on “Permit added. Coaches and house league can still book this time, and are told it isn’t theirs.” Let them read it. Say nothing.</span></label></li>
+  </ol>
+  <p class="until"><b>Until 6-4:</b> the permit’s window says “every facility” where the form said Fields. Say nothing.</p>
+  <div class="verdict" role="radiogroup" aria-label="Beat 1 verdict"><label><input type="radio" name="v1" value="Pass">Pass</label><label><input type="radio" name="v1" value="Issue">Issue</label><label><input type="radio" name="v1" value="Needs a call">Needs a call</label></div>
+  <textarea id="n1" aria-label="Beat 1 notes" placeholder="Notes for beat 1"></textarea>
+</section>
+
+<!-- ============ BEAT 2 ============ -->
+<section class="card beat demo" id="b2" data-b="2" data-from="60" data-to="125" aria-labelledby="h-b2">
+  <div class="head"><h2 id="h-b2">2 · The club gives it to its teams</h2><span class="slot">1:00–2:05 · the tight one</span></div>
+  <p class="where"><b>Club admin, computer, tab 1</b>, on the permit’s window from beat 1.</p>
+  <p class="say">“Eight teams share it. The product works out who gets what.”</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="s9"><label class="step" for="s9"><span class="do">“Hand out this time in a schedule ›”.</span><span class="see">New schedule opens, filled in from the permit, with the eight rep teams ticked.</span></label></li>
+    <li><input type="checkbox" id="s10"><label class="step" for="s10"><span class="do">“Start from the permit”.</span><span class="see">Step 1 of 2. Nothing to change: leave the dates as filled in.</span></label></li>
+    <li><input type="checkbox" id="s11"><label class="step" for="s11"><span class="do">“Generate drafts”.</span><span class="see">Three drafts, each scored out of 100. Point at the drafts.</span></label></li>
+    <li><input type="checkbox" id="s12"><label class="step" for="s12"><span class="do">Pick “Best overall”, then “Save as a draft”.</span><span class="see">The schedule’s own page, with the Draft pill and four tiles.</span></label></li>
+    <li><input type="checkbox" id="s13"><label class="step" for="s13"><span class="do">Tools › “Coach trades”: turn on both switches, then Close.</span><span class="see">Trade and give are set per schedule. With them on, the coach’s third door in beat 4 reads “Trade, give or hand back”.</span></label></li>
+    <li><input type="checkbox" id="s14"><label class="step" for="s14"><span class="do">“Send”, then “Send to 8”.</span><span class="see">Send opens on “Final now” (no bill is set). The toast reads “Sent to … people on 8 teams.”</span></label></li>
+  </ol>
+  <p class="until"><b>Until 6-4:</b> keep their eyes on the drafts. Don’t point at the warning above them (“8 teams short … slots short of their share”) or at the “Billed to teams” tile, and say nothing about billing. If asked about the warning: “It splits the whole dome eight ways. At one practice a day, each team gets every Sunday.”</p>
+  <div class="verdict" role="radiogroup" aria-label="Beat 2 verdict"><label><input type="radio" name="v2" value="Pass">Pass</label><label><input type="radio" name="v2" value="Issue">Issue</label><label><input type="radio" name="v2" value="Needs a call">Needs a call</label></div>
+  <textarea id="n2" aria-label="Beat 2 notes" placeholder="Notes for beat 2"></textarea>
+</section>
+
+<!-- ============ BEAT 3 ============ -->
+<section class="card beat demo" id="b3" data-b="3" data-from="125" data-to="160" aria-labelledby="h-b3">
+  <div class="head"><h2 id="h-b3">3 · House league gets its share, on the same page</h2><span class="slot">2:05–2:40</span></div>
+  <p class="where"><b>Club admin, computer, tab 1.</b></p>
+  <p class="say">“Saturday mornings already go to house league, on the same page.”</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="s15"><label class="step" for="s15"><span class="do">Schedules.</span><span class="see">Both schedules in one list: the one just sent, and house league’s field time.</span></label></li>
+    <li><input type="checkbox" id="s16"><label class="step" for="s16"><span class="do">House league › the season › its Schedule.</span><span class="see">Three taps, onto the season’s Schedule page.</span></label></li>
+    <li><input type="checkbox" id="s17"><label class="step" for="s17"><span class="do">“House league’s time →”.</span><span class="see">The window opens on “From the club, at …”.</span></label></li>
+    <li><input type="checkbox" id="s18"><label class="step" for="s18"><span class="do">On the first Saturday-morning row: “Use it for” › “U9 games”.</span><span class="see">It saves as soon as you pick. The row then reads U9 games.</span></label></li>
+    <li><input type="checkbox" id="s19"><label class="step" for="s19"><span class="do">“Done”. Leave this tab where it is.</span><span class="see">Beat 5 starts here.</span></label></li>
+  </ol>
+  <p class="until"><b>Until 6-4:</b> two Saturday rows share one heading, because the park isn’t named; take the first. If the row doesn’t read “U9 games” straight away, carry on: the pick is already saved and the page has it.</p>
+  <div class="verdict" role="radiogroup" aria-label="Beat 3 verdict"><label><input type="radio" name="v3" value="Pass">Pass</label><label><input type="radio" name="v3" value="Issue">Issue</label><label><input type="radio" name="v3" value="Needs a call">Needs a call</label></div>
+  <textarea id="n3" aria-label="Beat 3 notes" placeholder="Notes for beat 3"></textarea>
+</section>
+
+<!-- ============ BEAT 4 ============ -->
+<section class="card beat demo coach" id="b4" data-b="4" data-from="160" data-to="210" aria-labelledby="h-b4">
+  <div class="head"><h2 id="h-b4">4 · A practice becomes a home game</h2><span class="slot">2:40–3:30</span></div>
+  <p class="where"><b>Coach’s phone</b> (hold it up), then <b>the computer’s tab 2</b>.</p>
+  <p class="say">“Oakville can come this Sunday.”</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="s20"><label class="step" for="s20"><span class="do">Phone, the Ospreys’ Schedule: tap the coming Sunday’s practice.</span><span class="see">On a Sunday, the practice already played is listed first; take the next one. It reads “Practice” and “From the club”, with three doors.</span></label></li>
+    <li><input type="checkbox" id="s21"><label class="step" for="s21"><span class="do">“Make it a home game”.</span><span class="see">Edit Game opens with Home already chosen.</span></label></li>
+    <li><input type="checkbox" id="s22"><label class="step" for="s22"><span class="do">Opponent: Oakville.</span><span class="see">The foot reads “Tell connected families (1)”, ticked.</span></label></li>
+    <li><input type="checkbox" id="s23"><label class="step" for="s23"><span class="do">“Save changes”.</span><span class="see">The row reads “vs Oakville”. There is no toast; the doors change.</span></label></li>
+    <li><input type="checkbox" id="s24"><label class="step" for="s24"><span class="do">Computer, tab 2 (the Calendar): reload. On a Sunday afternoon, also tap Next week.</span><span class="see">The game is on the club’s calendar, and nobody at the club touched it. Don’t touch tab 1.</span></label></li>
+  </ol>
+  <div class="verdict" role="radiogroup" aria-label="Beat 4 verdict"><label><input type="radio" name="v4" value="Pass">Pass</label><label><input type="radio" name="v4" value="Issue">Issue</label><label><input type="radio" name="v4" value="Needs a call">Needs a call</label></div>
+  <textarea id="n4" aria-label="Beat 4 notes" placeholder="Notes for beat 4"></textarea>
+</section>
+
+<!-- ============ BEAT 5 ============ -->
+<section class="card beat demo" id="b5" data-b="5" data-from="210" data-to="270" aria-labelledby="h-b5">
+  <div class="head"><h2 id="h-b5">5 · Generate games, publish</h2><span class="slot">3:30–4:30</span></div>
+  <p class="where"><b>Club admin, computer, back to tab 1</b>, still on the season’s Schedule from beat 3.</p>
+  <p class="say">“Four teams, Saturday mornings. Make the season.”</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="s25"><label class="step" for="s25"><span class="do">Tab 1: the Division pill › U9.</span><span class="see">The page opens on the first division, so U9 must be picked.</span></label></li>
+    <li><input type="checkbox" id="s26"><label class="step" for="s26"><span class="do">“Generate games”.</span><span class="see">Step 1 reads “U9’s game time · from house league’s time”.</span></label></li>
+    <li><input type="checkbox" id="s27"><label class="step" for="s27"><span class="do">“Next”.</span><span class="see">“First games: Week of …”, the first coming Saturday.</span></label></li>
+    <li><input type="checkbox" id="s28"><label class="step" for="s28"><span class="do">“Generate drafts”.</span></label></li>
+    <li><input type="checkbox" id="s29"><label class="step" for="s29"><span class="do">“Save … games”.</span><span class="see">“Saved … games as a draft. Publish when you’re ready.”</span></label></li>
+    <li><input type="checkbox" id="s30"><label class="step" for="s30"><span class="do">“Publish schedule”, then “Publish”.</span><span class="see">The window reads “Reaches 27 families.” Then it reads published.</span></label></li>
+  </ol>
+  <p class="alt"><b>Read from the code, not yet rehearsed:</b> a tab you leave alone keeps the page as you left it, with U9’s time already up to date (it refreshes the moment you pick in beat 3). A reload loses the Division pick, so pick U9 again. <b>If Generate games says “U9 has no game time yet”,</b> the tab was opened before beat 3: close it. Then take the path the timed run used: House league › the season › Schedule, the Division pill › U9, then Generate games (about 10 seconds more).</p>
+  <div class="verdict" role="radiogroup" aria-label="Beat 5 verdict"><label><input type="radio" name="v5" value="Pass">Pass</label><label><input type="radio" name="v5" value="Issue">Issue</label><label><input type="radio" name="v5" value="Needs a call">Needs a call</label></div>
+  <textarea id="n5" aria-label="Beat 5 notes" placeholder="Notes for beat 5"></textarea>
+</section>
+
+<!-- ============ BEAT 6 ============ -->
+<section class="card beat demo parent" id="b6" data-b="6" data-from="270" data-to="300" aria-labelledby="h-b6">
+  <div class="head"><h2 id="h-b6">6 · A family sees its week</h2><span class="slot">4:30–5:00</span></div>
+  <p class="where"><b>Parent’s phone</b>, already on Your family.</p>
+  <p class="say">“And this is all a parent ever sees.”</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="s31"><label class="step" for="s31"><span class="do">Pull down to reload, then hold it up.</span><span class="see">Two cards. Up next shows U9’s first Saturday game on Nia’s card and Sunday’s home game vs Oakville on Maeve’s. The Paid sign-up row sits below them.</span></label></li>
+    <li><input type="checkbox" id="s32"><label class="step" for="s32"><span class="do">“Open →” only if someone asks.</span><span class="see">The team page: the player, the schedule, directions.</span></label></li>
+  </ol>
+  <p class="until"><b>Until 6-4:</b> Up next joins place and field two ways (a dot for a park, a comma for the dome). Say nothing.</p>
+  <div class="verdict" role="radiogroup" aria-label="Beat 6 verdict"><label><input type="radio" name="v6" value="Pass">Pass</label><label><input type="radio" name="v6" value="Issue">Issue</label><label><input type="radio" name="v6" value="Needs a call">Needs a call</label></div>
+  <textarea id="n6" aria-label="Beat 6 notes" placeholder="Notes for beat 6"></textarea>
+</section>
+
+<!-- ============ SLOW ROOM ============ -->
+<section class="card" aria-labelledby="h-slow">
+  <h2 id="h-slow">If the room is slow</h2>
+  <ul class="plain">
+    <li><b>Past 1:00 when beat 1 ends:</b> skip Coach trades in beat 2 (box 13). The coach’s third door then reads differently, but nothing in beat 4 uses it. Saves about 20 seconds from the tight beat.</li>
+    <li><b>Past 2:40 when beat 3 ends:</b> skip beat 4’s Calendar step (box 24). The parent’s phone shows the home game in beat 6 anyway. Saves about 15 seconds.</li>
+    <li><b>Never cut</b> beat 2’s drafts (the heart of the demo) or beat 6 (the close).</li>
+  </ul>
+</section>
+
+<!-- ============ DON'T CLAIM ============ -->
+<section class="call" aria-labelledby="h-claim">
+  <h2 id="h-claim">What not to claim</h2>
+  <ul class="plain">
+    <li><b>That the family app is live for real families.</b> It is switched on only on dev and staging. Production waits on the consent words and your switch.</li>
+    <li><b>That house league families answer In / Out / Maybe, read coach messages, see scores or get alerts on their phone.</b> None of that is built for house league. Push alerts are One App release 2.</li>
+    <li><b>That the teams were billed.</b> No bill went to the teams: billing is its own step, and this demo doesn’t take it. If asked: “Billing the teams is its own step.”</li>
+    <li><b>That anyone got an email you can show.</b> Every Kestrel Bay address receives nothing. The coaches’ emails (beat 2), the family notice (beat 4) and the 27 family schedule emails (beat 5) all go nowhere.</li>
+  </ul>
+</section>
+
+<!-- ============ BETWEEN RUNS ============ -->
+<section class="card" aria-labelledby="h-between">
+  <h2 id="h-between">Between runs</h2>
+  <p><b>Two runs back to back need the whole reset between them:</b> the base seed, the layer, then the counts (morning steps 3 to 5), about 20 to 23 seconds measured. Then put tab 1 back on Permits, reload tab 2 and each phone’s first page: the seed rebuilds the teams but signs no one out. Never run it while a seat is mid-demo.</p>
+  <p><b>The layer’s <code>--reset-run</code> alone is not a reset.</b> It removes the permit, the schedule with its bookings (the home game too) and U9’s use of the time, and makes the permit line ready again. It can’t take back U9’s published games, the emails kept as history or the family notice already sent, so the counts then fail on U9.</p>
+</section>
+
+<!-- ============ 6-4 ============ -->
+<section class="card" aria-labelledby="h-64">
+  <h2 id="h-64">Which screens change when 6-4 is built</h2>
+  <p class="small">Ruled 2026-12-13, all as recommended. Not built, and there is no go yet. When it is built, the orange lines above go, and the sheet needs one more timed run.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Ruled fix</th><th>Beat</th><th>What the screen shows today</th></tr></thead>
+    <tbody>
+      <tr><td>A team’s share counts the club’s own rules</td><td>2</td><td>Every draft reads “8 teams short … 91 slots short of their share” and scores 69/100. At one practice a day, a team can have only its 26 Sundays.</td></tr>
+      <tr><td>No bill, no figure</td><td>2</td><td>The “Billed to teams” tile shows $2,133.33 before Send and “Not billed” after.</td></tr>
+      <tr><td>A new schedule starts today by default</td><td>2</td><td>The schedule starts on the permit’s first day, Oct 1, and books Sundays that have already passed. The spoken sentence keeps “October to March”.</td></tr>
+      <tr><td>House league’s time names the park; a row shows its use as soon as it is picked</td><td>3</td><td>Two Saturday rows share one heading. The row read “U9 games” only on reopening, not straight away.</td></tr>
+      <tr><td>One way to join place and field; “every field”</td><td>1, 6</td><td>The permit’s window says “every facility”. Up next writes “Harbourview Park · Diamond 3” but “Kestrel Bay Indoor Dome, Field 2”. “Permit · 2026” stays: it is the club’s fiscal year.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="foot"><button type="button" class="go" id="copy">Copy summary</button><button type="button" id="clear">Clear ticks</button><span class="small">After a rehearsal, copy the summary and paste it to Claude.</span></div>
+<div id="summary-box" hidden><textarea id="summary" aria-label="Summary to copy" readonly></textarea></div>
+<p class="small">Sources: the timed run on staging, 2026-12-13 (plan §6e, “6-2 run”); the paper walk page’s six beats and screenshots; beat 5’s second tab read from the house league Schedule page’s code. Repo copy: <code>docs/projects/active/SCHEDULING_SIMPLICITY_PASS_STAGE6_RUN_SHEET.html</code>.</p>
+</div>
+
+<script>
+{
+const KEY = 'kb-five-minute-run-sheet-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+state.ticks = state.ticks || {}; state.verdicts = state.verdicts || {}; state.notes = state.notes || {}; state.stamps = state.stamps || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const $ = id => document.getElementById(id);
+const boxes = [...document.querySelectorAll('ol.steps input[type=checkbox]')];
+const beats = [...document.querySelectorAll('.demo')];
+let secs = state.secs || 0, run = null;
+
+const paintStamp = card => {
+  const b = card.dataset.b, s = state.stamps[b], to = Number(card.dataset.to);
+  let el = card.querySelector('.stamp');
+  if (!el) { el = document.createElement('span'); el.className = 'stamp'; card.querySelector('.head').appendChild(el); }
+  if (s == null) { el.textContent = ''; el.className = 'stamp'; return; }
+  el.textContent = 'Done at ' + fmt(s) + (s > to ? ' (over by ' + fmt(s - to) + ')' : '');
+  el.className = 'stamp ' + (s > to ? 'over' : 'ok');
+};
+const paintClock = () => {
+  $('clock').textContent = fmt(secs);
+  $('clock').classList.toggle('over', secs > 300);
+  const cur = beats.find(c => secs >= Number(c.dataset.from) && secs < Number(c.dataset.to));
+  for (const c of beats) c.classList.toggle('on', !!run && c === cur);
+  for (const a of document.querySelectorAll('.strip a')) a.classList.toggle('on', !!run && cur && a.dataset.b === cur.dataset.b);
+  $('now').textContent = secs === 0 && !run ? 'Beat 1 when you start' : cur ? 'Now: beat ' + cur.dataset.b + ' (' + fmt(Number(cur.dataset.from)) + '–' + fmt(Number(cur.dataset.to)) + ')' : 'Past 5:00';
+};
+const count = () => { $('count').textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' ticked'; };
+
+for (const b of boxes) {
+  b.checked = !!state.ticks[b.id];
+  b.addEventListener('change', () => {
+    state.ticks[b.id] = b.checked;
+    const card = b.closest('.demo');
+    if (card) {
+      const own = [...card.querySelectorAll('input[type=checkbox]')];
+      if (b.checked && own.every(x => x.checked) && secs > 0) state.stamps[card.dataset.b] = secs;
+      if (!b.checked) delete state.stamps[card.dataset.b];
+      paintStamp(card);
+    }
+    save(); count();
+  });
+}
+for (const r of document.querySelectorAll('.verdict input')) {
+  if (state.verdicts[r.name] === r.value) r.checked = true;
+  r.addEventListener('change', () => { state.verdicts[r.name] = r.value; save(); });
+}
+for (const t of document.querySelectorAll('.demo textarea')) {
+  t.value = state.notes[t.id] || '';
+  t.addEventListener('input', () => { state.notes[t.id] = t.value; save(); });
+}
+$('go').addEventListener('click', () => {
+  if (run) { clearInterval(run); run = null; $('go').textContent = 'Start'; }
+  else { run = setInterval(() => { secs++; state.secs = secs; save(); paintClock(); }, 1000); $('go').textContent = 'Stop'; }
+  paintClock();
+});
+$('reset').addEventListener('click', () => {
+  if (run) clearInterval(run); run = null; secs = 0; state.secs = 0; state.stamps = {};
+  $('go').textContent = 'Start'; beats.forEach(paintStamp); save(); paintClock();
+});
+$('clear').addEventListener('click', () => {
+  for (const b of boxes) b.checked = false;
+  state.ticks = {}; state.stamps = {}; beats.forEach(paintStamp); save(); count();
+});
+$('copy').addEventListener('click', async () => {
+  const lines = ['Five-minute scheduling demo, run sheet: ' + $('count').textContent + ', clock ' + fmt(secs)];
+  const missedMorning = [...document.querySelectorAll('#morning input[type=checkbox]')].filter(b => !b.checked);
+  lines.push(missedMorning.length ? 'Morning steps not ticked: ' + missedMorning.map(b => b.id.slice(1)).join(', ') : 'Morning: all ticked');
+  for (const c of beats) {
+    const b = c.dataset.b, v = c.querySelector('.verdict input:checked'), s = state.stamps[b];
+    lines.push('');
+    lines.push('Beat ' + c.querySelector('h2').textContent.trim() + ' | slot ' + fmt(Number(c.dataset.from)) + '-' + fmt(Number(c.dataset.to)) + ' | ' + (s == null ? 'no stamp' : 'done at ' + fmt(s)) + ' | ' + (v ? v.value : 'no verdict'));
+    for (const li of c.querySelectorAll('ol.steps li')) {
+      const x = li.querySelector('input');
+      if (!x.checked) lines.push('  not ticked: ' + x.id.slice(1) + '. ' + li.querySelector('.do').textContent);
+    }
+    const n = c.querySelector('textarea').value.trim();
+    if (n) lines.push('  notes: ' + n);
+  }
+  const text = lines.join('\n');
+  const area = $('summary'); area.value = text;
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy summary'; }, 1600); }
+  catch (e) { $('summary-box').hidden = false; area.focus(); area.select(); }
+});
+beats.forEach(paintStamp); count(); paintClock();
+}
+</script>
+</body>
+</html>
