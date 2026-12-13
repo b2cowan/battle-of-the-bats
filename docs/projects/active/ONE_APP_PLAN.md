@@ -2,7 +2,7 @@
 
 > **Status:** on the board (`one-app`). **The owner ruled all twelve asks on 2026-12-11** (§10): eleven as recommended
 > (option A), and Ask 9 as B (the app starts under his own name). Logged in the decisions log the same day (four entries
-> dated 2026-12-11). Nothing is built; the Android half of Stage A1 has a build prompt and starts when he pastes it.
+> dated 2026-12-11). The Android half of Stage A1 ran 2026-12-11/12 (§9). **Ruled 2026-12-12: Android first, in full; the iPhone half waits** (§9).
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -463,6 +463,28 @@ under the same app ID and signing key, at the cost of running two shells meanwhi
 Android release matters. Either way, plan for phones that still have the old installed web app, which takes the
 alerts in the store app's place.
 
+**Ruled 2026-12-12 (owner: "focus on getting the webview app working as we need it to on the android devices … prove
+out a great app experience on the $25 lifetime android app store first … we don't have any active users"): Android
+first, in full; the iPhone half moves behind it.** The WebView shell is taken to a store-ready standard and proved on
+Google Play's closed test before any iPhone work. Every WebView failure in the table above is fixed in the shared shell,
+so the iPhone inherits the fixes. The iPhone half's build prompt stays written and is not dropped. R1 ships on Android
+first; "R1 goes first to get Apple's answer" (§8.2) now applies to the later iPhone submission.
+- **What Android cannot answer, unchanged (§8.2):** Apple's 4.2 review, Apple Pay in Apple's window, alerts on an
+  iPhone, Stripe's guidance on paying inside an iPhone web view.
+- **The pay page** opens in the phone's secure in-app browser (a Chrome Custom Tab on Android), never in the app's own
+  web view; the iPhone reuses the pattern. The return link must use our main address (club addresses cannot be verified).
+- **Proposed, not yet ruled:** one small iPhone check (an Apple account, US$99 a year) once the Android shell is solid
+  and before the native front (Today, Schedule, Inbox) is built. Those screens exist to answer Apple's 4.2; Android does
+  not need them, and written as native Android code they would not carry to the iPhone.
+- **Long lead:** Google's closed test (12 testers for 14 days, §8.4) before the first public Android release. Open the
+  Play account early and decide who the 12 are.
+- **Order of Android sessions (proposed; session 1's build prompt is
+  [ONE_APP_ANDROID_S1_BUILD_PROMPT.md](ONE_APP_ANDROID_S1_BUILD_PROMPT.md), written 2026-12-12; the app's code goes in its
+  own private repository, ruled 2026-12-12):** (1) the app behaves like an app: opening screen, installed layout, no plans or
+  prices, Back, sign-in held; (2) alerts (needs the dropped-sends fix, board "dropped-sends"); (3) pay page, files,
+  branded offline page; then A2's Android items. The container code lives at `C:\flhq-app` in its own repository, with a
+  private remote `flhq-app` under the owner's account (ruled 2026-12-12; session 1 results below).
+
 **What the iPhone half must cover, from Candidate 2's failures** (the iPhone's container is a WebView): the entry
 address; the product reading the app's own marker (the user agent ends `FieldLogicHQApp/…`) to give the installed layout,
 following, no install prompts and no plans or prices; native alerts with a delivery path for the phone's token, a
@@ -497,6 +519,89 @@ wrapper keeps a session; Apple Pay.
 against the signed-in account and removed at sign-out; the sign-in session cookie; files only when the person saves one;
 photos only when the person picks them. No location, contacts or camera use; no analytics added by either container.
 Nothing was collected from anyone but the owner.
+
+### Session 1 results, Android: the app behaves like an app (Pixel 9, 2026-12-12)
+
+Candidate 2 only (the WebView shell, version 4, `FieldLogicHQApp/0.4`), installed **over** the test app and run over
+the cable against the local dev server (owner's answer 4); the Chrome-based app and the A1 phone settings were left as
+they were (the A1 morning clean-up is still his). Build prompt:
+[ONE_APP_ANDROID_S1_BUILD_PROMPT.md](ONE_APP_ANDROID_S1_BUILD_PROMPT.md). The owner's walk: [ONE_APP_ANDROID_S1_WALK.html](ONE_APP_ANDROID_S1_WALK.html) (ledger §669, artifact https://claude.ai/artifact/EaRfjgC5pR3ZQNp56wHTid). The app's code now has its own repository at
+`C:\flhq-app` (recipe §"Where the code lives"). Rulings taken at the start (all five as recommended): inside the app
+"Get started" becomes **"Create an account"** (the family sign-up only; clubs and coaches start on the web); the admin
+and coach billing pages are **left for A2** and named in the build check; the app repo's first commit is local, then
+a private remote, each asked; testing over the cable.
+
+| Test | A1 · WebView | Session 1 · WebView |
+|---|---|---|
+| A · opening screen | **Fail.** `/?source=app` opened the marketing home | **Pass.** Signed out: the directory. The coach: straight to the team. The club owner: the club's admin home. Also after a force-stop and an install over the app |
+| A · looks like an app | **Fail.** Grey status bar; no app bar, follow stars hidden, "Open app" twice | **Pass.** Tournament app bar shown, browser-only strip gone; follow stars show and a tap follows (standings mark the followed row); no install prompt, no "Open app", no "Powered by" badge |
+| A · status bar | Flat grey | **Pass.** Takes the page's colour: the public site, the account, the coach and admin portals in warm (cream, dark icons); the admin portal in dark (near-black, white icons), and the Dark/Warm switch on the account page changes it at once, with no reload. The coach portal in dark: walk. Two product notes below |
+| A · notch, gesture bar | Pass | **Pass** (every screenshot: nothing under the status bar or the gesture bar) |
+| A · keyboard over a long form, landscape | Walk | **Not run** (the keyboard offers his own saved details; rotation is a phone setting): walk |
+| A · no plans or prices | **Fail** | **Pass.** Typed into the app, `/pricing`, `/pricing?plan=club`, `/start`, `/for-clubs`, `/for-coaches/walkthrough`, `/coaches/start`, `/pitch`: every one lands on the front door (the directory, signed out). The same through the app's own page moves (`/pricing`, `/for-leagues`, `/start`). No plan link on the directory, sign-in, account, a tournament, What's new or chat; sign-in reads "New here? Create an account". A tap on an emailed or sponsor link: walk |
+| B · Back | **Fail.** Back with a sheet open closed the app | **Pass, one gap.** The schedule's game sheet, the coach More sheet and the admin More sheet close on Back and the page stays; a page opened from the tab bar goes back; on the opening screen Back puts the app away. **Gap:** a window with no Back handling ("Unfollow team?") is left behind with its page: Back goes to the previous page |
+| B · sign-in holds | Pass only after a minute (a force-stop ~15 s after sign-in signed the coach out) | **Pass.** Force-stop the moment the coach's page appeared: still signed in. A few minutes later: held. Install over the app: held. Sign-out from More, then the club owner: clean |
+| Regression · Chrome-based app | — | **Not run:** it loads staging, which does not have these changes (waits on the push); the app itself was not touched |
+| Regression · Chrome | — | **Pass by address check** (a browser still gets every plan page and the home page, unchanged); on the phone and on the desktop at phone width (More sheet closes on Back): walk |
+| C–K (alerts, links, pay page, files, offline page, speed, what stays) | as above | **Session 2 or 3**, unchanged |
+
+**What changed, in words:** the product recognises the app by its marker and treats it as installed (the same layout
+the Chrome-based app gets). Opening the app always goes through the front door. Inside the app, every page that sells a
+plan sends the person back to the front door, and the links to them (the marketing header and footer, the account's
+Pricing link and Start menu, the "start a tournament" lines, the "Powered by" badge, the Tournament Plus banner, What's
+new's closing call) are not shown; browsers see the product unchanged. A build check fails when a new plan door is
+reachable from the app. The coach, free-coach and admin More sheets close on Back, in a browser too. The shell handles
+Back itself (sheet, then page, then away), writes the sign-in down after every page change and when the app is put
+away, and colours the status bar from the page.
+
+**Found on the way (pushback for the record):**
+- The wrapper's official Back plugin (`@capacitor/app` 9.0.2) **swallows Back on the top screen** unless the page runs
+  code for it; it was not used. The shell's own Back keeps the product free of shell code.
+- The wrapper's built-in bar handling repaints the bar colour on a rotation; the shell re-applies its colour after it.
+- The shared comment-stripper behind dozens of build checks skips real code after a comment that mentions a path
+  ending `/*` (seen in the install prompt, about 90 lines). Checks resting on it can pass when they should fail. Not
+  changed here (shared); routed as a finding.
+
+**Still open after session 1:**
+1. **The A2 surfaces still show plans inside the app,** named in the build check: the admin and coach Plan & billing
+   pages and plan panels, upgrade windows and lock lines, the free coach portal's Premium teasers and explore
+   catalogue, the scope shelf, the tournament-record plan lines, the help page's export-by-plan table. Plan names also
+   appear as labels built from data the check cannot see (the directory's workspace card reads "Club subscription").
+   **The app is not fit for Google's closed test until A2 closes these.**
+2. Windows and sheets with no Back handling (a census, none fixed here): "Unfollow team?", the account menu sheet, the
+   Start, Workspaces and Flip pills, the schedule's month-day sheet, "Download app", the team setup chip and the portal
+   tour, Help, the chat emoji picker, the admin bottom sheets (check-in board, registrations, move), and the small
+   pickers (export, division, business, place, the schedule's add menu, help tips). Settings rolls its own history.
+3. Tournament pages leave the status bar the warm cream above the club's coloured band (the page does not give the phone
+   the club's colour); the dark portals give the phone pure black while their header is navy. Product colour choices,
+   not the shell.
+4. Inside the app the follow alerts switch reads "not supported" (no browser alerts in a WebView): session 2.
+5. **The site's offline helper (service worker) is untested inside the app, and it decides whether the plan pages stay
+   shut on staging and live.** The dev server runs without it, so every check above ran without it. Live, it sits in front
+   of every page and re-asks the server itself; if the WebView sends that request without the app's marker, the plan
+   pages open in the app again. Test on the phone against staging (or by switching it on by hand); if the marker is
+   lost, the remedy is not to switch the helper on inside the app (the shell has its own offline page, and a WebView
+   has no browser alerts for it to carry). Also staging: the CDN ignores "varies by", so `private, no-store` alone
+   keeps the app's redirect out of it, and every hidden plan page must stay a live (never cached) page (all are today;
+   the proxy says so).
+6. Test-build-only items to take out for the store build: the local-server permission (plain `http` to the computer),
+   the inspector, the alert token and opened links written to the phone's log, and the phone's cloud backup and
+   phone-to-phone transfer carrying the signed-in session (exclude the WebView's storage). The signing password
+   should reach only the signing step in the build script.
+7. Shell defects for the next shell build (review, 2026-12-13): Back while offline returns to the failed page, which
+   fails again (the offline page adds a history step), so Back never puts the app away; any server error, a missing
+   page included, shows the offline page; Android's back-to-home preview never shows (the shell always claims Back;
+   claim it only when the page can go back); a rebuilt or relaunched app replays the link it was first opened with;
+   the bar colour reads a transparent or modern-format colour as black and ignores a dark-mode colour; the payment
+   pages get the full shell bridge. A link that opens a new window from a sheet (What's new, Download app) may race
+   the sheet's Back step inside the WebView: check on the phone.
+8. Marketing pages reached inside the app (What's new, legal) keep a blank strip at the foot where the hidden
+   marketing tab bar was, and have no way back but the wordmark and Back. Shared page spacing; left as it is.
+
+**What the iPhone will need that this session fixed only on Android:** the Back handling (the swipe and the page's own
+steps; there is no Back button), writing the sign-in down (iPhone WebViews keep cookies differently), the status-bar
+colour from the page (a native piece per platform), and the local-server permission for testing. The product side (the
+marker, the front door, no plans, the build check, Back on the More sheets) is shared and needs nothing more.
 
 ## 10. Asks (all twelve ruled 2026-12-11: eleven as A, Ask 9 as B)
 

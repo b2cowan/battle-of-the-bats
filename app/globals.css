@@ -2792,3 +2792,10 @@ tbody tr:last-child td { border-bottom: none; }
     justify-content: center;
   }
 }
+
+/* ── The store app (lib/app-shell.ts; One app, Android session 1, 2026-12-12) ───────────────────────────────────────
+   The no-flash script sets `data-app-shell` on <html> inside the app before first paint, so a door swaps with no flash:
+   `data-store-hidden` is never shown in the app (our plans are not sold there, plan §8.3), `data-store-only` only there.
+   tests/unit/app-store-no-plans-guard.test.ts pins both rules. */
+html[data-app-shell] [data-store-hidden] { display: none !important; }
+html:not([data-app-shell]) [data-store-only] { display: none !important; }

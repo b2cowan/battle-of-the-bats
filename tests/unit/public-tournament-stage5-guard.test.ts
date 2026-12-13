@@ -148,9 +148,13 @@ describe('Stage 5 Part 3: the team page and installed-app mounts', () => {
   });
   it('mounts the dock, the rail card and the prompt only inside the installed app, once each (Stage 8 Part 3d: no legacy mount)', () => {
     const gate=readCode('components/public/PublicAppOnly.tsx');
-    assert.match(gate,/useSyncExternalStore\(subscribe, installed, server\)/);
-    assert.match(gate,/const server = \(\) => false/);
+    // One app, Android session 1 (2026-12-12): the gate reads the shared installed check, so the store app counts as
+    // installed too. That check keeps the shape this pin held: an external store whose server answer is false.
+    assert.match(gate,/const active = useStandalonePWA\(\);/);
     assert.match(gate,/active \? children : null/);
+    const device=readCode('lib/device.ts');
+    assert.match(device,/useSyncExternalStore\(subscribeStandalone, isStandalonePWA, browserSnapshot\)/);
+    assert.match(device,/const browserSnapshot = \(\) => false;/);
     // Stage 7: both also pass through the focused-page gate (public-focused-page.test.ts).
     assert.match(layout,/<PublicAppOnly><MyTeamDock orgSlug/);
     assert.match(layout,/<PublicAppOnly><FollowDeepLinkPrompt orgSlug/);

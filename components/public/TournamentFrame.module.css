@@ -301,6 +301,12 @@
 @media (display-mode: standalone) and (min-width: 901px) {
   .bandDoor { display: none; }
 }
+/* The store app is not "standalone" to its web view, so each installed-app rule has a twin keyed on the no-flash
+   script's attribute (lib/app-shell.ts), set before first paint like the display mode. */
+:global(html[data-app-shell]):has(.frame) .browserOnly { display: none; }
+@media (min-width: 901px) {
+  :global(html[data-app-shell]):has(.frame) .bandDoor { display: none; }
+}
 /* On a phone in a browser the account sheet carries the operator door ("Go to"), so the band's own icon steps aside — which
    frees the room the event's name and dates were being cut for. Only where the sheet's trigger is drawn: the installed app
    hides that trigger (`.browserOnly` above) at every width, so there the icon stays.
@@ -308,7 +314,7 @@
    that reads "not (installed AND narrow)" and would hide the door on every desk too. Nest the two conditions instead. */
 @media (max-width: 900px) {
   @media not all and (display-mode: standalone) {
-    .bandDoor.bandDoorInSheet { display: none; }
+    :global(html:not([data-app-shell])):has(.frame) .bandDoor.bandDoorInSheet { display: none; }
   }
 }
 
@@ -316,12 +322,13 @@
    kept for one at the foot of the page. Inside the installed app the bar stays (ConsumerShell.module.css draws it on
    light under the frame). */
 @media not all and (display-mode: standalone) {
-  :global(html):has(.frame) {
+  /* "A browser" = neither installed (the display mode) nor the store app (the `data-app-shell` attribute). */
+  :global(html:not([data-app-shell])):has(.frame) {
     --bottom-nav-height: 0px;
     /* …nor the platform's strip at a desk (the drawing's desk frame; Sign in is in the band, as on a club's pages). */
     --desktop-strip-h: 0px;
   }
-  :global(html):has(.frame) :global([data-app-bar]) {
+  :global(html:not([data-app-shell])):has(.frame) :global([data-app-bar]) {
     display: none;
   }
 }
@@ -371,7 +378,8 @@ a.footHost:focus-visible {
 :global(html):has(.frame) :global([data-growth-banner]) button {
   width: 44px; height: 44px;
 }
-:global(html):has(.frame):has(:global([aria-label='Tournament platform attribution'])) :global([data-public-frame-footer]) > div {
+/* Not in the store app, where the badge is hidden (lib/app-shell.ts): no room is kept for it. */
+:global(html:not([data-app-shell])):has(.frame):has(:global([aria-label='Tournament platform attribution'])) :global([data-public-frame-footer]) > div {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 

@@ -259,7 +259,9 @@ describe('the band (Asks 2, 8, 16 and the app-bar direction)', () => {
     assert.match(band, /<span className=\{styles\.browserOnly\}>/);
     const css = readCode(FRAME_CSS);
     assert.match(css, /@media \(display-mode: standalone\) \{\s*\.browserOnly \{ display: none; \}/);
-    assert.match(css, /@media not all and \(display-mode: standalone\) \{[\s\S]*?:global\(\[data-app-bar\]\) \{\s*display: none;/);
+    // The store app is not "standalone" to its web view: every installed rule has a twin on the no-flash attribute.
+    assert.match(css, /:global\(html\[data-app-shell\]\):has\(\.frame\) \.browserOnly \{ display: none; \}/);
+    assert.match(css, /@media not all and \(display-mode: standalone\) \{[\s\S]*?:global\(html:not\(\[data-app-shell\]\)\):has\(\.frame\) :global\(\[data-app-bar\]\) \{\s*display: none;/);
     assert.match(readCode('components/consumer/ConsumerNav.tsx'), /aria-label="Primary" data-app-bar="">/);
     assert.doesNotMatch(band, /isStandalonePWA|matchMedia/, 'no script decides it after the first paint');
   });
@@ -325,9 +327,11 @@ describe('Part 2: the desk, the footer and the admin preview', () => {
 
   it('in a browser no app bar at any width — the desk strip too; inside the installed app it stays', () => {
     assert.match(readCode('components/consumer/ConsumerNav.tsx'), /<header className=\{`\$\{styles\.topbar\} \$\{styles\.topbarStrip\}`\} data-app-bar="">/);
-    assert.match(css, /@media not all and \(display-mode: standalone\) \{\s*:global\(html\):has\(\.frame\) \{[^}]*--desktop-strip-h: 0px;/);
+    assert.match(css, /@media not all and \(display-mode: standalone\) \{\s*:global\(html:not\(\[data-app-shell\]\)\):has\(\.frame\) \{[^}]*--desktop-strip-h: 0px;/);
     assert.match(css, /@media \(display-mode: standalone\) and \(min-width: 901px\) \{\s*\.bandDoor \{ display: none; \}/,
       'inside the app on a desk the strip carries the operator door, so the band\'s steps aside');
+    assert.match(css, /@media \(min-width: 901px\) \{\s*:global\(html\[data-app-shell\]\):has\(\.frame\) \.bandDoor \{ display: none; \}/,
+      'the same inside the store app');
   });
 
   it('the admin preview always wears the frame, with its links kept inside the preview (Stage 8 Part 4a)', () => {

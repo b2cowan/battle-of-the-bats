@@ -67,6 +67,8 @@
 @media (display-mode: standalone) {
   .table tr[data-followed] > .teamCol { box-shadow: inset 3px 0 0 var(--club-ink); }
 }
+/* …and inside the store app (lib/app-shell.ts: not "standalone" to its web view). */
+:global(html[data-app-shell]) .table tr[data-followed] > .teamCol { box-shadow: inset 3px 0 0 var(--club-ink); }
 @media (min-width: 1024px) {
   /* The tables take the page's 960 column (R1 replaced the old 720 cap). The division picker is a control, not the
      page's width; the toolbar pass sets it to 200 (R8). */

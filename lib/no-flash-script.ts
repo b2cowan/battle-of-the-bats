@@ -7,13 +7,15 @@
  * can't execute — dev warning + FOUC), so all no-flash attributes are consolidated here rather
  * than hand-copied per shell (this supersedes the dead DENSITY_NO_FLASH_SCRIPT in admin-density).
  *
- * Four attributes today:
+ * Five attributes today:
  *   - data-sidebar     (flhq-sidebar → 'strip'; absent = the full sidebar). Every portal's sidebar
  *     narrows to its icon strip under it (lib/sidebar-strip.ts, Sidebar Strip & Grid Width Stage 2).
  *   - data-density     (fl_admin_density → 'comfortable' | 'compact'; coarse-pointer default)
  *   - data-user-theme  (fl_user_theme → 'dark' | 'warm'; WARM is the platform default — the
  *     attribute is always set to 'warm' unless the user explicitly stored 'dark' AND is signed in;
  *     a signed-out browser is warm whatever the device holds)
+ *   - data-app-shell   (present only inside the store app, whose user agent carries lib/app-shell.ts's token).
+ *     Drives the `html[data-app-shell]` rules written beside each `@media (display-mode: standalone)`.
  *   - data-coach-setup-skipped  (set only on /coaches/team/{id} when THAT team's setup panel was
  *     skipped). The skip lives on the device, so the server always renders the setup card; without
  *     this a coach who opted out watched the full card paint and collapse to a one-line link on
@@ -61,6 +63,9 @@ export function applyNoFlashAttributes(themeOnly?: boolean): void {
       }
     } catch { /* no cookie access: treated as signed out */ }
     root.setAttribute('data-user-theme', tv === 'dark' && signedIn ? 'dark' : 'warm');
+    // The store app (lib/app-shell.ts — APP_SHELL_UA_TOKEN / APP_SHELL_ATTR, literals here because this function cannot
+    // import): set beside the theme so every call, the restore after a root hydration failure included, puts it back.
+    try { if (navigator.userAgent.indexOf('FieldLogicHQApp/') !== -1) root.setAttribute('data-app-shell', ''); } catch { /* no navigator */ }
     // The auth watcher re-runs ONLY the theme rule when a session starts or ends mid-page.
     if (themeOnly) return;
     // Admin density: honour the stored choice, else default by pointer type.

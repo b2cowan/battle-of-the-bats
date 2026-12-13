@@ -116,7 +116,8 @@ describe('Stage 4 Part 2: the table-first body follows the revised drawing', () 
   });
   it('a followed-team mark is installed-app only; the preview has neither follow marks nor destinations', () => {
     assert.match(css, /@media \(display-mode: standalone\) \{\s*\.table tr\[data-followed\] > \.teamCol \{ box-shadow:/);
-    assert.equal((css.match(/data-followed/g) ?? []).length, 1);
+    assert.match(css, /:global\(html\[data-app-shell\]\) \.table tr\[data-followed\] > \.teamCol \{ box-shadow:/);
+    assert.equal((css.match(/data-followed/g) ?? []).length, 2, 'the installed rule and its store-app twin, nothing else');
     assert.match(body, /data-followed=\{!isPreview && row.teamId === followedTeamId/);
     assert.doesNotMatch(body, /<Link|highlightTeamId=|selectTeamGames|matchMedia/);
   });

@@ -470,12 +470,12 @@
       "remains": "Nothing to build. Kept as chores: the release (migrations 610, 620 and 622 on production before the code), the award share picture's Privacy words, your browser look at \"Who is it for?\", and a few Lows left as built.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "one-app", "name": "One app: families, fans and staff, in the app stores", "track": "product", "state": "open", "checked": true,
-      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md","ONE_APP_A1_ANDROID_WALK.html","ONE_APP_A1_IPHONE_BUILD_PROMPT.md"], "ledger": [],
+      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md","ONE_APP_A1_ANDROID_WALK.html","ONE_APP_A1_IPHONE_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_WALK.html"], "ledger": ["Android session 1"],
       "goals": ["after"], "lane": "later", "order": 62, "phase": "Planning",
-      "stage": "Now: the Android half of the two-phone test ran on your Pixel 9 (11–12 Dec). You ruled one shell for both stores (the WebView kind); its failures are now the iPhone half’s list. It found that staging never sends follower score alerts (production too, likely) → Next: your phone walk, then the iPhone half",
-      "next": "Run the Android walk on your phone. Email-link checks wait on reconciling dev so staging gets its link file. The dropped-alerts fix has its own board line.",
-      "remains": "A container track (decide, prove it on two phones, make it store-ready, a release routine) and seven releases: game day, my child's team, messages, money in the app, the club on a phone, team life, and what only an app can do.",
+      "stage": "Now: Android session 1 built and checked on the Pixel 9: the app opens on the right screen, shows no plans or prices, Back closes things first, sign-in holds, the status bar follows the page. Your walk is owed → Next: session 2, alerts",
+      "next": "Walk session 1 on the Pixel 9 (ledger §669), then the push so staging gets it. Open the Play account now.",
+      "remains": "Finish the Android shell (alerts, pay page, files, offline page), take plans off the admin and coach billing pages in the app (A2), make it store-ready and prove it on Google Play's closed test. Then the iPhone half, with one small Apple check before any native front. Then seven releases, game day first, on Android.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
-      "youOwe": [] }
+      "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in"] }
   ]
 }

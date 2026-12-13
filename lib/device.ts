@@ -1,10 +1,11 @@
 'use client';
 import { useSyncExternalStore } from 'react';
+import { isAppShell } from '@/lib/app-shell';
 /**
  * lib/device.ts — tiny browser device/standalone detection shared by the PWA
- * surfaces (FollowAlertsToggle, AlertsNudge). InstallAppPrompt keeps its own
- * inline copy (it also distinguishes iOS-Chrome) — these helpers cover the
- * common iOS + standalone checks so the alerts surfaces don't drift.
+ * surfaces (FollowAlertsToggle, AlertsNudge, the install prompts). Every
+ * "am I installed?" question goes through isStandalonePWA() (it also knows the
+ * store app's marker, lib/app-shell.ts) — never a fresh display-mode test.
  */
 
 /** True on iPhone/iPad/iPod (UA sniff — the only reliable signal for iOS Safari). */
@@ -34,10 +35,15 @@ export function isIOSLike(): boolean {
   return isIOSDevice() || isDesktopModeIPad();
 }
 
-/** True when running as an installed/home-screen app (display-mode standalone). */
+/**
+ * True when running as an installed app: the installed web app (display-mode standalone, or an iPhone home-screen
+ * app) OR the store app (lib/app-shell.ts — the store app's web view is not "standalone" to the browser, so its
+ * marker is the only way it is known). The ONE installed test: everything that asks "am I the app?" calls this.
+ */
 export function isStandalonePWA(): boolean {
   if (typeof window === 'undefined') return false;
   return (
+    isAppShell() ||
     (window.navigator as { standalone?: boolean }).standalone === true ||
     window.matchMedia?.('(display-mode: standalone)')?.matches === true
   );

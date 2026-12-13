@@ -36,13 +36,16 @@ export default function AccountRail({ signedIn }: { signedIn: boolean }) {
             href={href}
             className={`${styles.railItem}${active ? ` ${styles.railItemActive}` : ''}`}
             aria-current={active ? 'page' : undefined}
+            // Inside the store app the person is already holding the app (lib/app-shell.ts).
+            data-store-hidden={href === '/account/get-the-app' ? '' : undefined}
           >
             <Icon size={17} aria-hidden />
             {label}
           </Link>
         );
       })}
-      <p className={styles.railNote}>
+      {/* Not inside the store app (lib/app-shell.ts; plan §8.3): the start page sells plans. */}
+      <p className={styles.railNote} data-store-hidden="">
         Run your own event?{' '}
         <Link href="/start" className={styles.pinLink}>Start a tournament →</Link>
       </p>

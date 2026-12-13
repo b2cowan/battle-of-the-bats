@@ -175,6 +175,8 @@
 @media (display-mode: standalone) {
   .appOnly { display: block; }
 }
+/* The store app is not "standalone" to its web view: the no-flash script's attribute carries it (lib/app-shell.ts). */
+:global(html[data-app-shell]) .appOnly { display: block; }
 
 /* ── "Follow this tournament": one line in a card (the hub's `.myteam`), the star its 44 px end ───────────────────── */
 .followCard {

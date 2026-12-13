@@ -152,7 +152,8 @@ describe('3c — a fan’s Home (Ask 9, F18)', () => {
   it('one quiet line under the empty sentence, to /start, and only when Home is empty', () => {
     const home = readCode('components/consumer/HomePersonalization.tsx');
     const empty = home.slice(home.indexOf('{signedInEmpty && ('));
-    assert.match(empty, /^\{signedInEmpty && \(\s*<>\s*<p className=\{styles\.quietEmpty\}>[\s\S]*?<\/p>[^<]*<Link href="\/start" className=\{styles\.startLine\}>Want to run your own\? Start a team or a tournament<\/Link>/);
+    assert.match(empty, /^\{signedInEmpty && \(\s*<>\s*<p className=\{styles\.quietEmpty\}>[\s\S]*?<\/p>[^<]*<Link href="\/start" className=\{styles\.startLine\} data-store-hidden="">Want to run your own\? Start a team or a tournament<\/Link>/);
+    // data-store-hidden: not inside the store app, where the start page sells plans (One app, Android session 1).
     assert.match(home, /const signedInEmpty =\s*loaded && signedIn && !waiting &&/, 'never beside a waiting workspace');
     assert.match(readCode('components/consumer/HomePersonalization.module.css'), /\.startLine \{[^}]*min-height: 44px;/);
   });

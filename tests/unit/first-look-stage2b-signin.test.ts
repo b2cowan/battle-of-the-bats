@@ -26,7 +26,11 @@ describe('sign-in is the one account step (F04)', () => {
   });
   it('one foot link, which keeps where the person was headed (owner, 2b gate)', () => {
     assert.match(page, /New here\?\{' '\}\s*<Link href=\{getStartedHref\}/);
-    assert.match(page, /safeNext \? `\/auth\/signup\?account=1&next=\$\{encodeURIComponent\(safeNext\)\}` : '\/start'/);
+    assert.match(page, /const accountSignupHref = `\/auth\/signup\?account=1\$\{safeNext \? `&next=\$\{encodeURIComponent\(safeNext\)\}` : ''\}`;/);
+    assert.match(page, /const getStartedHref = safeNext \? accountSignupHref : '\/start';/);
+    // Inside the store app (One app, Android session 1, 2026-12-12) the start page sells plans, so the line swaps to
+    // the plain account sign-up; the browser keeps "Get started".
+    assert.match(page, /New here\?\{' '\}\s*<Link href=\{getStartedHref\}[^>]*data-store-hidden="">Get started<\/Link>\s*<Link href=\{accountSignupHref\}[^>]*data-store-only="">Create an account<\/Link>/);
     assert.doesNotMatch(page, /Create a free account|Run a tournament|Invited by an organization|Coaches Portal/);
   });
   it('the next handling, the loop breaker and the demo account’s local sign-out are as they were', () => {

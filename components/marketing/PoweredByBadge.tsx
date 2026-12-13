@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useClubBase, usePublicPathname } from '@/lib/use-public-pathname';
+import { isAppShell } from '@/lib/app-shell';
 import {
   ACQUISITION_BANNER_DISMISSED_EVENT,
   acquisitionBannerDismissKey,
@@ -61,7 +62,8 @@ export default function PoweredByBadge({ orgSlug, tournamentSlug, yieldToBanner 
   useEffect(() => {
     // A badge that is not on screen is not a view — and must not use up the session's one
     // view either, or landing on the register form first would hide every later impression.
-    if (!visible) return;
+    // Nor inside the store app, where the badge is hidden (lib/app-shell.ts).
+    if (!visible || isAppShell()) return;
     const key = `flhq-acq-view-public_powered_by_badge-${orgSlug}-${tournamentSlug}`;
     if (sessionStorage.getItem(key) === '1') return;
     sessionStorage.setItem(key, '1');
@@ -82,6 +84,8 @@ export default function PoweredByBadge({ orgSlug, tournamentSlug, yieldToBanner 
     <aside
       className={styles.poweredBy}
       aria-label="Tournament platform attribution"
+      // "Run your own tournament" leads to our plans: never inside the store app (lib/app-shell.ts; plan §8.3).
+      data-store-hidden=""
     >
       <span>Powered by FieldLogicHQ</span>
       <Link

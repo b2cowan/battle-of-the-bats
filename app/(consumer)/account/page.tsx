@@ -129,7 +129,8 @@ export default async function AccountPage() {
             </div>
 
             {/* Quiet organizer door, pinned to the bottom of the viewport. */}
-            <p className={styles.pinNote}>
+            {/* Not inside the store app (lib/app-shell.ts; plan §8.3): the start page sells plans. */}
+            <p className={styles.pinNote} data-store-hidden="">
               Run your own event?{' '}
               <Link href="/start" className={styles.pinLink}>Start a tournament →</Link>
             </p>
@@ -148,9 +149,12 @@ export default async function AccountPage() {
             <p className={styles.pinNote}>
               Following works on this device without an account — sign in to keep your teams on every
               device you use.
-              <br />
-              Run your own event?{' '}
-              <Link href="/start" className={styles.pinLink}>Start a tournament →</Link>
+              {/* The organizer door, never inside the store app (lib/app-shell.ts; plan §8.3). */}
+              <span data-store-hidden="">
+                <br />
+                Run your own event?{' '}
+                <Link href="/start" className={styles.pinLink}>Start a tournament →</Link>
+              </span>
             </p>
           </>
         )}

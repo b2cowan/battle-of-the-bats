@@ -30,7 +30,8 @@ export default function AccountGetAppCard() {
   if (!showCard) return null;
 
   return (
-    <div className={styles.getAppCard}>
+    // Not inside the store app: the person is already holding it (lib/app-shell.ts).
+    <div className={styles.getAppCard} data-store-hidden="">
       <GetAppQr size={92} />
     </div>
   );

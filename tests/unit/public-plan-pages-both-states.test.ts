@@ -54,6 +54,9 @@ function loaderFor(gating: Gating, legal: typeof LEGAL_LIVE | { dataTermsHref: s
     '@/lib/supabase-server': { createClient: async () => ({}) },
     '@/lib/auth-destination': { getAuthDestination: async () => '/discover' },
     '@/lib/two-step-session': { getSignedInUser: async () => null },
+    // Home reads the request's user agent to send the store app to its front door (One app, Android session 1); these
+    // renders are a browser's visit, which carries no app marker.
+    'next/headers': { headers: async () => new Headers({ 'user-agent': 'Mozilla/5.0 (test browser)' }) },
   });
 }
 

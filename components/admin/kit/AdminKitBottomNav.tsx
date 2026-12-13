@@ -31,6 +31,7 @@ import { useTournament } from '@/lib/tournament-context';
 import { useAdminWorklist } from '@/lib/admin-worklist';
 import { useChatUnread } from '@/lib/use-chat-unread';
 import { useDismissable } from '@/lib/overlay-hooks';
+import { useBackStep } from '@/components/coaches/useBackStep';
 import AdminContextStrip from '@/components/admin/AdminContextStrip';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import MoreSheetTiles, { type SheetTile } from '@/components/coaches/MoreSheetTiles';
@@ -75,6 +76,9 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   useDismissable(moreOpen, moreRef, () => setMoreOpen(false));
+  // Back closes the sheet first, on a phone browser, the installed app and the store app alike (One app, Android session 1,
+  // 2026-12-12): the shared step (useBackStep) every other sheet and window already stands on.
+  useBackStep(moreOpen, () => setMoreOpen(false));
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setMoreOpen(false));
     return () => window.cancelAnimationFrame(frame);

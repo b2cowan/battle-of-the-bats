@@ -13,13 +13,14 @@ Two throwaway Android apps that open **staging** (`https://dev.fieldlogichq.ca`)
 | Package | `com.fieldlogichq.app.twatest` | `com.fieldlogichq.app.captest` |
 | Launcher name | "FLHQ Dev · Chrome" | "FLHQ Dev · WebView" |
 | Project folder | `C:\flhq-app\twa` (Bubblewrap) | `C:\flhq-app\cap` (Capacitor) |
-| Current build | version 2 | version 3 |
+| Current build | version 2 | version 4 (session 1, 2026-12-12) |
 
-- **Code is deliberately outside this repo**, in `C:\flhq-app` with its own git history and **no remote yet**. Reason: the
-  root `tsconfig.json`, lint config, `check-root-files.mjs` and the hosted build's frozen-lockfile install would all pick up a
-  container project placed in this tree. Add nothing to the root `package.json` or lockfile.
-- **Where it lives for good is an open owner question.** Recommendation: a separate private repository (it has its own
-  toolchain, its own release train, and signing material that must never share history with the web product).
+- **The code lives in its own repository at `C:\flhq-app`** (ruled 2026-12-12: a private repository named `flhq-app` under
+  the owner's GitHub account; each step, the first commit and the remote, asked for first). Its `.gitignore` keeps every key,
+  signing file, alert settings file, token file, build output and synced copy out; the 73 files were scanned for secrets
+  on 2026-12-12 with nothing found. **The keys do not live there** (they stay in `C:\flhq-keys`, below). Never inside this
+  repo: the root `tsconfig.json`, lint config, `check-root-files.mjs` and the hosted build's frozen-lockfile install would
+  all pick up a container project placed in this tree. Add nothing to the root `package.json` or lockfile.
 - `com.fieldlogichq.app` is kept clean for the store; the test IDs are throwaways.
 - Scripts in `C:\flhq-app`: `build-apks.sh`, `gen-twa.mjs`, `send-test-alert.mjs`, `score-game.mjs`, `measure-launch.mjs`,
   `measure-page.mjs`, `probe-chrome.mjs`, `probe-webview.mjs`, `link-out.sh`, `shot.sh`. Session notes:
@@ -44,7 +45,9 @@ Two throwaway Android apps that open **staging** (`https://dev.fieldlogichq.ca`)
 **Version bumps of 2026-12-12** (to prove "install over keeps the person signed in"; always `adb install -r`):
 - TWA: v1 to v2. The notes record the install-over test, not a content change.
 - WebView: v1 to v2 changed `server.url` from `/?source=app` to `/?source=pwa`; v2 to v3 added `allowNavigation`
-  `checkout.stripe.com` and set the user-agent marker to `FieldLogicHQApp/0.3 (Android; captest)`.
+  `checkout.stripe.com` and set the user-agent marker to `FieldLogicHQApp/0.3 (Android; captest)`. v3 to v4 (session 1)
+  moved back to `/?source=app` (the product now routes it), set the marker to `FieldLogicHQApp/0.4 (Android; captest)`,
+  and added the shell's own Back, cookie flush, status-bar colour and the local-server permission (below).
 
 ## One-time setup (Windows 11, Git Bash)
 
@@ -68,9 +71,16 @@ Everything under `C:\flhq-tools` (short paths on purpose; this repo's route name
 ## Build, sign, install
 
 ```
-bash C:/flhq-app/build-apks.sh [twa|cap|both]      # output: C:\flhq-app\out\{twatest,captest}-signed.apk
+bash C:/flhq-app/build-apks.sh [twa|cap|both|cap-local]   # output: C:\flhq-app\out\{twatest,captest}-signed.apk
 adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "install over"
 ```
+
+- **`cap-local`** builds the WebView app against **this computer's dev server** (`cap\capacitor.config.local.json`,
+  `http://localhost:3000/?source=app`), so product changes can be tested before they reach staging. Run
+  `adb reverse tcp:3000 tcp:3000` first (again after every re-plug). The script swaps the local config in and puts the
+  staging one back when it exits, even on failure. A test build only: `res/xml/network_security_config.xml` allows plain
+  `http` to `localhost` and `127.0.0.1` and nothing else; **take it out of the store build**.
+- adb is not on Git Bash's path: `/c/flhq-tools/sdk/platform-tools/adb.exe`.
 
 - ⚠ **NEVER run the script with `bash -x`.** The trace prints the keystore password; this happened on 2026-12-12 (test key
   only, the keystore file never left the machine). The script now carries a warning. Whether to change that password with
@@ -88,16 +98,26 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
 
 | Setting | Value | Why |
 |---|---|---|
-| `server.url` | `https://dev.fieldlogichq.ca/?source=pwa` | The product's app router lives on `/?source=pwa` (`app/page.tsx`): signed in goes to the workspace, anonymous to the directory. `?source=app` opened the **marketing home with plans and prices** inside the app (build 1). Capacitor's docs still say `server.url` is "not intended for use in production"; no supported alternative exists for a server-rendered product |
+| `server.url` | `https://dev.fieldlogichq.ca/?source=app` | The front door (`app/page.tsx`) sends the app (by `?source=app`, `?source=pwa` or the marker) to the workspace when signed in and to the directory otherwise. Build 1's `?source=app` opened the marketing home because the product did not route it then; since session 1 it does. Capacitor's docs still say `server.url` is "not intended for use in production"; no supported alternative exists for a server-rendered product |
 | `server.allowNavigation` | `["checkout.stripe.com"]` | Build 2 threw Stripe out to full Chrome and the payer ended outside the app. Build 3 keeps Stripe inside the WebView: card pays and returns to `?paid=`, but there is no wallet, no Link and no address bar. The recommended store route is a Custom Tab (not built) |
-| `appendUserAgent` | `FieldLogicHQApp/0.3 (Android; captest)` | The marker the product could read to know it is the app. The product does not read it yet |
+| `appendUserAgent` | `FieldLogicHQApp/0.4 (Android; captest)` | The marker the product reads (`lib/app-shell.ts`, token `FieldLogicHQApp/`): installed layout, no install prompts, plan pages sent to the front door, plan links hidden. Not an access decision. The iPhone shell must append the same token |
 | `server.errorPath` | `offline.html` (bundled in `cap\www`) | What shows on a cold start with no signal. It is the wrapper's own page, not the product's branded one, and the service worker does not help here |
 | `androidScheme` | `https` | Capacitor's scheme for its own bundled files (the offline page); the remote page is unaffected |
 | `PushNotifications.presentationOptions` | badge, sound, alert | Show an arriving alert as a banner |
 | `android.webContentsDebuggingEnabled` | `true` | Lets the probes reach the page over USB. **Test builds only; remove for a store build** |
 
-Not set, and known to matter for a store build: the App plugin (without it Back closes the app), cookie flush after
-sign-in (a force-stop within ~15 s signed the coach out), notification channels (alerts land in the catch-all
+**The shell's own Android code (`cap\android\app\src\main\java\…\captest\`), session 1:**
+- **Back:** `MainActivity` registers its own Back handler: the page goes back if it can (a sheet's history step closes the
+  sheet first), otherwise Android's default puts the app away. **Do not use the App plugin for this:** `@capacitor/app`
+  9.0.2 with no page-side listener swallows Back on the top screen (it only goes back when it can and otherwise does
+  nothing); it was tried and removed.
+- **Sign-in held:** `CookieManager.flush()` after every page change and page load (and again 2 s later), and when the
+  app is put away. Capacitor's cookie docs say nothing about flushing; WebView only writes cookies down on its own timer.
+- **Status bar:** `ShellBarsPlugin` (`FlhqShell`) watches the page's `theme-color` and paints the bar area and picks
+  dark or light icons by brightness. The Status Bar plugin's colour call does not work on Android 15+ (edge to edge), and
+  the wrapper's built-in bar handling repaints the background on rotation, so the shell re-applies after it.
+
+Not set, and known to matter for a store build: notification channels (alerts land in the catch-all
 `fcm_fallback_notification_channel`), the permission request, a download handler, and for payments in a WebView:
 WebView 136+/137+, androidx.webkit 1.14+, `setPaymentRequestEnabled`, the PAY intent queries and Play services 25.18.30+.
 
@@ -177,7 +197,7 @@ page that is not ours.
 ## Temporary changes on the Pixel 9 (reverse all at the end)
 
 Chrome command-line file and flag (above); WebAPK disabled (`pm enable <package>`); stay-awake while plugged in set to USB
-(`adb shell settings put global stay_on_while_plugged_in 0`); both test apps installed; the alert permission for `captest`
+(`adb shell settings put global stay_on_while_plugged_in 0`); both test apps installed (captest at version 4 since session 1, built against the local server: rebuild with `cap` to point it back at staging); the alert permission for `captest`
 was granted from the computer (`pm grant`); Chrome tabs left open by tests (`chrome://flags`, a sponsor link, a tournament page).
 
 ## Where the keys live (names only; contents never leave `C:\flhq-keys`)

@@ -180,6 +180,8 @@ export default function DayOfTabBar({
             <button
               type="button"
               className={styles.menuRow}
+              // Inside the store app there is nothing to install (lib/app-shell.ts).
+              data-store-hidden=""
               onClick={() => {
                 close();
                 window.dispatchEvent(new CustomEvent('flhq:show-install'));

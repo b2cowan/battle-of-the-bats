@@ -16,6 +16,8 @@
  */
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import { isStandalonePWA } from '@/lib/device';
+import { isAppShell } from '@/lib/app-shell';
 
 const DISMISS_KEY = 'flhq-legacy-install-dismissed';
 const SESSION_FLAG = 'flhq-legacy-pwa';
@@ -26,10 +28,8 @@ export default function LegacyInstallBanner() {
 
   useEffect(() => {
     try {
-      const standalone =
-        window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
-        (window.navigator as { standalone?: boolean }).standalone === true;
-      if (!standalone) return;
+      // The store app never was one of the old per-tournament installs, whatever link it opens.
+      if (!isStandalonePWA() || isAppShell()) return;
 
       // Legacy per-tournament/scorekeeper installs launched with ?pwa=1. Remember it
       // for the session so the banner survives navigation away from the launch URL.

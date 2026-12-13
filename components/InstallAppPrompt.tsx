@@ -19,6 +19,7 @@ import { useState, useEffect, useRef } from 'react';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { X, Download } from 'lucide-react';
 import { followKey, useFollowedTeam } from '@/lib/follow';
+import { isStandalonePWA } from '@/lib/device';
 import warm from './consumer/warmTheme.module.css';
 import styles from './InstallAppPrompt.module.css';
 
@@ -192,9 +193,8 @@ export default function InstallAppPrompt({
     const raw = localStorage.getItem(dismissKey);
     if (raw && Date.now() - parseInt(raw, 10) < DISMISS_MS) return;
 
-    // Already installed / running standalone — nothing to prompt.
-    if ((window.navigator as { standalone?: boolean }).standalone === true) return;
-    if (window.matchMedia?.('(display-mode: standalone)')?.matches) return;
+    // Already installed / running standalone, or inside the store app — nothing to prompt.
+    if (isStandalonePWA()) return;
 
     // If the user follows a team for this tournament, suppress the banner entirely.
     // The My-Team dock takes priority on game day (J6-045), and an engaged follower
@@ -244,8 +244,7 @@ export default function InstallAppPrompt({
   // it. Standalone is still respected — there's nothing to install inside the app.
   useEffect(() => {
     function onShow() {
-      if ((window.navigator as { standalone?: boolean }).standalone === true) return;
-      if (window.matchMedia?.('(display-mode: standalone)')?.matches) return;
+      if (isStandalonePWA()) return;
       manualShowRef.current = true;
       const ua = navigator.userAgent;
       if (/iPhone|iPad|iPod/i.test(ua)) {

@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
+import { isAppShellUserAgent, isStoreHiddenPath } from '@/lib/app-shell';
 import kit from '@/components/marketing/MarketingKit.module.css';
 import styles from './page.module.css';
 import { marketingMetadata } from '@/lib/marketing-metadata';
@@ -320,12 +322,20 @@ export default async function HomePage({
   // marketing page below (SEO/canonical/OG intact). On an app launch we route:
   // signed-in → their workspace (fail-closed via getAuthDestination), anonymous
   // → the public directory front door (browsing is free — no wall).
+  //
+  // The store app (One app, Android session 1, 2026-12-12) takes the same door: it marks every request with its
+  // user-agent marker (lib/app-shell.ts), so whatever address it opens (`/?source=app`, a bare `/`, a link) a person
+  // in the app never meets the marketing page with plans and prices. Browsers and crawlers never carry the marker.
+  // A workspace destination that is itself a plan page (a club with no web address yet is sent to start one) would
+  // bounce off the proxy back here forever inside the app: the app goes to the directory instead.
   const { source } = await searchParams;
-  if (source === 'pwa') {
+  const inStoreApp = isAppShellUserAgent((await headers()).get('user-agent'));
+  if (source === 'pwa' || source === 'app' || inStoreApp) {
     const supabase = await createClient();
     const user = await getSignedInUser(supabase);
     if (user?.email) {
-      redirect(await getAuthDestination());
+      const destination = await getAuthDestination();
+      redirect(inStoreApp && isStoreHiddenPath(destination.split(/[?#]/)[0]) ? '/discover' : destination);
     }
     redirect('/discover');
   }

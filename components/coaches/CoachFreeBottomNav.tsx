@@ -38,6 +38,7 @@ import MoreSheetFoot from './MoreSheetFoot';
 import WhatsNewSheetRow from '@/components/whats-new/WhatsNewSheetRow';
 import { useAnyOverlayOpen } from '@/lib/coaches-overlay';
 import { useDismissable } from '@/lib/overlay-hooks';
+import { useBackStep } from './useBackStep';
 import { useNotificationUnread } from '@/lib/use-notification-unread';
 import { TEAM_COACH_BELL } from '@/lib/notification-bell-scope';
 import { coachTeamToolPath, coachTeamToolSub } from '@/lib/coach-team-tools';
@@ -70,6 +71,9 @@ export default function CoachFreeBottomNav({
   const anyOverlayOpen = useAnyOverlayOpen();
 
   useDismissable(moreOpen, moreRef, () => setMoreOpen(false)); // also Escape-to-close
+  // Back closes the sheet first, on a phone browser, the installed app and the store app alike (One app, Android session 1,
+  // 2026-12-12): the shared step (useBackStep) every other sheet and window already stands on.
+  useBackStep(moreOpen, () => setMoreOpen(false));
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setMoreOpen(false));
     return () => window.cancelAnimationFrame(frame);

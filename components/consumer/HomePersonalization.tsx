@@ -185,7 +185,8 @@ export default function HomePersonalization() {
       {(invites.length > 0 || coachInvites.length > 0) && <PendingInvitationsCard invitations={invites} coachInvitations={coachInvites} />}
 
       {(workspaces.length > 0 || waiting) && (
-        <section className={styles.section}>
+        // The waiting card does not show inside the store app (below), so neither does a heading left over it alone.
+        <section className={styles.section} data-store-hidden={workspaces.length === 0 ? '' : undefined}>
           <div className={styles.sectionHead}>
             <p className={styles.kicker}>Workspaces</p>
           </div>
@@ -274,7 +275,8 @@ export default function HomePersonalization() {
           </p>
           {/* The fan's way to start something (The first look Ask 9, F18, 2026-10-19): one quiet line, no card, no
               button. Never beside a waiting workspace — that card keeps its own door. */}
-          <Link href="/start" className={styles.startLine}>Want to run your own? Start a team or a tournament</Link>
+          {/* Not inside the store app (lib/app-shell.ts; plan §8.3): the start page sells plans. */}
+          <Link href="/start" className={styles.startLine} data-store-hidden="">Want to run your own? Start a team or a tournament</Link>
         </>
       )}
 
@@ -337,6 +339,9 @@ function WaitingWorkspaceCard({ door }: { door: StartDoor }) {
     <Link
       href={START_DOOR_PATH[door]}
       className={styles.wsCard}
+      // The waiting workspace is made through a start door, which sells a plan: a club or coach finishes it on the web,
+      // so the card does not show inside the store app (lib/app-shell.ts; owner 2026-12-12).
+      data-store-hidden=""
       onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'start', door })}
     >
       <span className={styles.wsIcon} data-accent={KIND_ACCENT[card.kind]} aria-hidden>

@@ -124,7 +124,8 @@ export default function Navbar() {
               see .marketingWordmark, which the lockup reads because no `size` is passed. */}
           <BrandLockup href="/" tone="warm" className={styles.marketingWordmark} />
 
-          <div className={styles.marketingLinks}>
+          {/* data-store-hidden: inside the store app the plan and persona links do not show (lib/app-shell.ts; plan §8.3). */}
+          <div className={styles.marketingLinks} data-store-hidden="">
             {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
@@ -179,14 +180,15 @@ export default function Navbar() {
             )}
             {/* Ask 14 (one lime per view): every marketing page carries its own lime door, and this
                 bar is in every view, so its door is the white secondary. */}
-            <Link href={marketingSignedIn ? '/discover' : '/start'} className={styles.marketingCta}>
+            {/* Inside the store app neither door shows: "Open app" is where they already are, "Get started" is the plan chooser. */}
+            <Link href={marketingSignedIn ? '/discover' : '/start'} className={styles.marketingCta} data-store-hidden="">
               {marketingSignedIn ? 'Open app' : 'Get started'}
             </Link>
           </div>
         </div>
       </nav>
 
-      <nav className={styles.bottomNav} aria-label="Main navigation">
+      <nav className={styles.bottomNav} aria-label="Main navigation" data-store-hidden="">
         {navLinks.map(({ href, label }) => (
           <Link
             key={href}

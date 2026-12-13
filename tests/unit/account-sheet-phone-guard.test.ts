@@ -92,7 +92,8 @@ describe('the shared sheet takes an optional attach point and is otherwise uncha
 describe('the door steps aside on a phone only where the sheet carries it', () => {
   it('tournament band: the width rule nests the standalone exception instead of leading with `not`', () => {
     const css = readCss('components/public/TournamentFrame.module.css');
-    assert.match(css, /@media \(max-width: 900px\) \{\s*@media not all and \(display-mode: standalone\) \{\s*\.bandDoor\.bandDoorInSheet \{ display: none; \}/);
+    assert.match(css, /@media \(max-width: 900px\) \{\s*@media not all and \(display-mode: standalone\) \{\s*:global\(html:not\(\[data-app-shell\]\)\):has\(\.frame\) \.bandDoor\.bandDoorInSheet \{ display: none; \}/,
+      'neither installed (the display mode) nor the store app (its <html> attribute, lib/app-shell.ts) — both keep the icon');
     assert.doesNotMatch(css, /@media not all and \(display-mode: standalone\) and \(max-width: 900px\)/,
       'a leading `not` negates the whole query: it would hide the door on every desk');
   });

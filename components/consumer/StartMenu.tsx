@@ -45,7 +45,8 @@ export default function StartMenu({
   }
 
   return (
-    <div className={styles.startWrap} ref={wrapRef}>
+    // Not inside the store app: every door here starts a paid product (lib/app-shell.ts; plan §8.3, owner 2026-12-12).
+    <div className={styles.startWrap} ref={wrapRef} data-store-hidden="">
       <button
         type="button"
         className={`${styles.utilLink} ${styles.startBtn}`}

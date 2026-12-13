@@ -158,6 +158,7 @@ describe('game day (Part 2): the new body is the Overview\'s only body', () => {
     assert.match(line, /export default hideOnClubOwnHost\(FollowTournamentLine\)/);
     const css = readSource('components/public/PublicParts.module.css');
     assert.match(css, /\.appOnly \{ display: none; \}\s*@media \(display-mode: standalone\) \{\s*\.appOnly \{ display: block; \}/);
+    assert.match(css, /:global\(html\[data-app-shell\]\) \.appOnly \{ display: block; \}/, 'and inside the store app');
     assert.match(css, /\.followStar \{[^}]*width: 44px;[^}]*height: 44px/);
   });
   it('the old follow strip left with the old Overview; the line keeps the shared follow behaviour', () => {

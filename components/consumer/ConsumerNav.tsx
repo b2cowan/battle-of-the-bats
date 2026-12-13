@@ -323,7 +323,8 @@ export default function ConsumerNav({
             {/* Standing Pricing link (WI-1) — the low-commitment RESEARCH door. Kept alongside the
                 persona menu for prospects: hiding price behind a CTA reads as "call us" and fights
                 the self-serve free-tier motion (owner answered this explicitly, 2026-08-01). */}
-            <Link href="/pricing" className={styles.utilLink}>Pricing</Link>
+            {/* Never inside the store app (lib/app-shell.ts; plan §8.3): our plans are not sold there. */}
+            <Link href="/pricing" className={styles.utilLink} data-store-hidden="">Pricing</Link>
             {/* The ratified CTA, a persona menu (WI-2) — the ACTION door, all four paths named. */}
             <StartMenu coachHref={startMenu?.coachHref} showLeague={startMenu?.showLeague} showClub={startMenu?.showClub} />
           </>

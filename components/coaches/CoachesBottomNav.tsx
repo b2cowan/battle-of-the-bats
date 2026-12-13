@@ -26,6 +26,7 @@ import { useAnyOverlayOpen } from '@/lib/coaches-overlay';
 import { COACH_MORE_SECTIONS, type CoachMoreItem } from '@/lib/coach-team-nav';
 import styles from './CoachesBottomNav.module.css';
 import { useDismissable } from '@/lib/overlay-hooks';
+import { useBackStep } from './useBackStep';
 
 // The four primary tabs (owner-picked 2026-06-29). Everything else lives in More.
 //
@@ -178,6 +179,9 @@ export default function CoachesBottomNav() {
   }
 
   useDismissable(moreOpen, moreRef, () => setMoreOpen(false)); // also gains Escape-to-close
+  // Back closes the sheet first, on a phone browser, the installed app and the store app alike (One app, Android session 1,
+  // 2026-12-12): the shared step (useBackStep) every other sheet and window already stands on.
+  useBackStep(moreOpen, () => setMoreOpen(false));
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setMoreOpen(false));

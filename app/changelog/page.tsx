@@ -98,8 +98,8 @@ export default function ChangelogPage() {
         </div>
       </section>
 
-      {/* ── Bottom CTA ───────────────────────────────────────────────────── */}
-      <section className={cn(kit.section, kit.band, kit.center)}>
+      {/* ── Bottom CTA ── never inside the store app (lib/app-shell.ts; plan §8.3): both doors sell our plans. */}
+      <section className={cn(kit.section, kit.band, kit.center)} data-store-hidden="">
         <div className="container">
           <h2 className={cn(kit.heading, styles.ctaTitle)}>
             Ready to run your season{' '}

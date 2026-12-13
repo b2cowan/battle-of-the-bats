@@ -43,7 +43,8 @@ export default function ChatPreview({ signedIn }: { signedIn: boolean }) {
       </div>
 
       {/* Two doors — never implies fans/parents get team chat. */}
-      <div className={styles.doors}>
+      {/* Both doors lead to pages that sell our plans: never inside the store app (lib/app-shell.ts; plan §8.3). */}
+      <div className={styles.doors} data-store-hidden="">
         <Link href="/for-coaches" className={styles.door}>
           <span className={`${styles.doorKicker} ${styles.doorKickerCoach}`}>For coaches</span>
           <span className={styles.doorTitle}>Keep your team in the loop</span>

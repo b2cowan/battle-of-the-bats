@@ -10,6 +10,14 @@ import { useLegalLinks } from '@/components/legal/LegalLinksProvider';
 import { DATA_TERMS_LINK, PRIVACY_TITLE, SUBPROCESSORS_LINK, TERMS_TITLE } from '@/lib/legal-words';
 import { SECURITY_LINK } from '@/lib/security-page-words';
 import { useClientSignedIn } from '@/lib/use-client-signed-in';
+import { isStoreHiddenPath } from '@/lib/app-shell';
+
+/**
+ * Inside the store app (lib/app-shell.ts; plan §8.3) a link that sells our plans, or "Open app" (they are in it), does
+ * not show: `data-store-hidden` hides it before first paint (app/globals.css). A column left empty hides whole.
+ * "Open app" is the link itself, not its address, so another footer link to the directory would still show.
+ */
+const hiddenInStoreApp = (link: FooterLink) => link === OPEN_APP_LINK || isStoreHiddenPath(link[1]);
 
 // Static top-level routes that live outside the org-slug space and should show the footer.
 // (Consumer-shell routes like /discover are handled earlier via isConsumerShellPath.)
@@ -168,12 +176,13 @@ export default function Footer() {
               ([, href]) => href !== pathname,
             );
             if (links.length === 0) return null;
+            const hidden = links.map(hiddenInStoreApp);
             return (
-              <div key={group.heading} className={styles.linkCol}>
+              <div key={group.heading} className={styles.linkCol} data-store-hidden={hidden.every(Boolean) ? '' : undefined}>
                 <div className={styles.colHead}>{group.heading}</div>
                 <ul className={styles.links}>
-                  {links.map(([label, href]) => (
-                    <li key={href}>
+                  {links.map(([label, href], i) => (
+                    <li key={href} data-store-hidden={hidden[i] ? '' : undefined}>
                       <Link href={href} className={styles.link}>{label}</Link>
                     </li>
                   ))}
@@ -187,7 +196,8 @@ export default function Footer() {
               find the thing. Skipped on Account, which mounts the same unit as a settings card —
               without this the one screen that has both would say it twice. */}
           {!isAccount && (
-            <div className={styles.qrCol}>
+            // The "get the app" code is no use inside the app.
+            <div className={styles.qrCol} data-store-hidden="">
               <div className={styles.qrBlock}><GetAppQr /></div>
             </div>
           )}

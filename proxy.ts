@@ -6,6 +6,7 @@ import { isOwnHost } from './lib/own-hosts';
 import { clubHostResponse } from './lib/club-host-response';
 import { RESERVED_ORG_SLUGS } from './lib/reserved-slugs';
 import { getSignedInUser } from './lib/two-step-session';
+import { isAppShellUserAgent, isStoreHiddenPath } from './lib/app-shell';
 
 /**
  * One percent-decode of a path segment, as the router decodes it before a page sees it, so a reserved-name test here
@@ -37,6 +38,23 @@ export async function proxy(request: NextRequest) {
   if (!isOwnHost(request.headers.get('host'))) return clubHostResponse(request);
 
   const segments = pathname.split('/').filter(Boolean);
+
+  // ── The store app never meets our plans and prices (One app, Android session 1, 2026-12-12) ───────────────────────
+  // The app marks every request (lib/app-shell.ts). A page that sells our plans sends it to its front door, `/`, which
+  // app/page.tsx routes to the person's workspace or the directory. `private, no-store` is what keeps this redirect out
+  // of every cache (the CDN ignores `Vary` beyond encoding; it stays for caches that honour it). Browsers never reach
+  // here for those pages: the matcher admits only the app's requests (see the config below), except `/coaches/start`,
+  // which keeps the full `/coaches` flow. ⚠ So a browser's copy of a hidden page could reach the app from the CDN if
+  // that page were ever made static: every hidden page must stay dynamic (they all are, 2026-12-13).
+  if (isStoreHiddenPath(pathname) && isAppShellUserAgent(request.headers.get('user-agent'))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '?source=app';
+    const appRes = NextResponse.redirect(url, { status: 307 });
+    appRes.headers.set('Cache-Control', 'private, no-store');
+    appRes.headers.set('Vary', 'User-Agent');
+    return appRes;
+  }
 
   // Build augmented request headers that include x-pathname and x-org-slug
   // so Server Components can read them via headers() without re-parsing the URL.
@@ -312,6 +330,24 @@ export const config = {
     '/:slug/coaches/:path*',
     // The family join page: so `x-pathname` is ours (the early return above, step 6.3).
     '/family/claim/:path*',
+    // The pages that sell our plans, for the store app only: the router runs the proxy here just for a request carrying
+    // the app's marker (lib/app-shell.ts APP_SHELL_UA_TOKEN, as a literal: a matcher cannot read a variable), which is sent
+    // to its front door; every browser visit skips the proxy as before. Paths are STORE_HIDDEN_PATHS, pinned to this list
+    // by tests/unit/app-store-no-plans-guard.test.ts. `/coaches/start` is covered by `/coaches/:path*`.
+    { source: '/pricing', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/pricing/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/start', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/start/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-clubs', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-clubs/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-leagues', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-leagues/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-tournament-organizers', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-tournament-organizers/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-coaches', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/for-coaches/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/pitch', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
+    { source: '/pitch/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
     // ── A club's own web address (Club Tier Stage 4e): every request to a host that is NOT ours ──────────
     // Evaluated by the router before the proxy runs, so a request to www.fieldlogichq.ca pays nothing for this entry.
     // ⚠ The host pattern is a LITERAL copy of OWN_HOST_PATTERN (lib/own-hosts.ts): matcher values must be statically analyzable

@@ -83,6 +83,43 @@ export function stripComments(source: string): string {
 export const readCode = (rel: string): string => stripComments(readSource(rel));
 
 /**
+ * Source as CODE, comments blanked, line count kept. ⚠ Not stripComments above: that one removes block
+ * comments before line comments, so a line comment that mentions a path like `/coaches/*` opens a "block" and eats real
+ * code up to the next `*\/` (found 2026-12-12: it hid ninety lines of InstallAppPrompt.tsx from the One app plan guard). A scan that
+ * misses code passes what it should fail, so this one reads left to right: strings, line comments, block comments.
+ */
+export function codeOnly(src: string): string {
+  let out = '';
+  let mode: 'code' | 'block' | 'line' | 'str' = 'code';
+  let quote = '';
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    const d = src[i + 1];
+    if (mode === 'block') {
+      if (c === '*' && d === '/') { mode = 'code'; i++; out += '  '; continue; }
+      out += c === '\n' ? '\n' : ' ';
+      continue;
+    }
+    if (mode === 'line') {
+      if (c === '\n') { mode = 'code'; out += '\n'; }
+      continue;
+    }
+    if (mode === 'str') {
+      out += c;
+      if (c === '\\' && d !== undefined && d !== '\n') { out += d; i++; continue; }
+      if (c === quote || (c === '\n' && quote !== '`')) mode = 'code';
+      continue;
+    }
+    if (c === '/' && d === '*') { mode = 'block'; i++; out += '  '; continue; }
+    if (c === '/' && d === '/') { mode = 'line'; i++; continue; }
+    if (c === '"' || c === "'" || c === '`') { mode = 'str'; quote = c; }
+    out += c;
+  }
+  return out;
+}
+export const readCodeOnly = (rel: string): string => codeOnly(readSource(rel));
+
+/**
  * The body of ONE function in `code` (read it with `readCode` first), from `function name(` to the
  * next declaration at its own depth. A top-level function ends at the next top-level `function` or
  * `export default function`. ⚠ An INDENTED one (declared inside a component) ends at the next

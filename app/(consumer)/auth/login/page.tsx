@@ -213,7 +213,8 @@ function LoginForm() {
   // "New here?" keeps where the person was headed (owner, Stage 2b gate): with a destination it opens the plain account
   // sign-up, which returns them there once confirmed; with none, the start page and its doors.
   const safeNext = safeNextPath(next, null);
-  const getStartedHref = safeNext ? `/auth/signup?account=1&next=${encodeURIComponent(safeNext)}` : '/start';
+  const accountSignupHref = `/auth/signup?account=1${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ''}`;
+  const getStartedHref = safeNext ? accountSignupHref : '/start';
   const forgotHref = next ? `/auth/forgot-password?next=${encodeURIComponent(next)}` : '/auth/forgot-password';
 
   if (checkingAuth) {
@@ -314,9 +315,13 @@ function LoginForm() {
       </form>
 
       <StartFoot legal>
+        {/* Inside the store app (lib/app-shell.ts; plan §8.3, owner 2026-12-12) the start page sells plans, so "New here?"
+            opens only the plain account sign-up a follower or a parent needs; a club or a coach starts on the web.
+            The attribute pair swaps the two links before first paint (app/globals.css). */}
         <p>
           New here?{' '}
-          <Link href={getStartedHref} className={accountForm.footLink}>Get started</Link>
+          <Link href={getStartedHref} className={accountForm.footLink} data-store-hidden="">Get started</Link>
+          <Link href={accountSignupHref} className={accountForm.footLink} data-store-only="">Create an account</Link>
         </p>
       </StartFoot>
     </StartColumn>

@@ -16,6 +16,7 @@ import {
 import styles from './tournament-growth.module.css';
 
 import { hideOnClubOwnHost } from '@/components/public/hideOnClubOwnHost';
+import { isAppShell } from '@/lib/app-shell';
 type TournamentAcquisitionBannerProps = {
   orgSlug: string;
   tournamentSlug: string;
@@ -63,6 +64,9 @@ function TournamentAcquisitionBanner({
     // Timer is cleared on dep change/unmount so a stale tournament's pick can't land
     // after an SPA navigation (and dev StrictMode doesn't double-advance the rotor).
     const timer = window.setTimeout(() => {
+      // Never inside the store app (lib/app-shell.ts; plan §8.3): both pitches lead to our plans. It stays the
+      // dismissed=true null, so the frame keeps no room for it and the badge waiting behind it never shows either.
+      if (isAppShell()) return;
       const isDismissed = localStorage.getItem(dismissKey) === '1';
       setDismissed(isDismissed);
       if (isDismissed) return;
