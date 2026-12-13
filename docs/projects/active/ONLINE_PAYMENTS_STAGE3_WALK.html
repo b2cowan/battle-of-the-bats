@@ -106,9 +106,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 
   <section class="card" aria-labelledby="before-h">
     <h2 id="before-h">Before you start</h2>
-    <p class="note"><b>These are not boxes.</b> Tell me when you are about to walk and I set the first two up. If one is not true, stop and tell me.</p>
+    <p class="note"><b>These are not boxes.</b> The server is done. For the Stripe window, sign the Stripe tool in once (it asks you to approve in the browser), then tell me and I start it. If one is not true, stop and tell me.</p>
     <ul class="plain">
-      <li><b>The dev server is restarted</b> on the finished code (Session B3 changed shared pieces). A server started earlier shows the old screens.</li>
+      <li><b>The dev server was restarted on Dec 13</b> on the finished code (Session B3 changed shared pieces). A server started earlier shows the old screens.</li>
       <li><b>One Stripe listening window is running</b> for payments on the clubs’ accounts (the “Window 1” command in the Stripe setup guide). Without it the dispute in walk B never reaches this computer.</li>
       <li><b>Leave Dev Club Org connected.</b> Walk A opens the Disconnect question only to read it: press <b>Cancel</b>. Reconnecting means Stripe’s test sign-up again.</li>
       <li>Computer width means 1440 pixels; a phone means 390 pixels in the browser’s device toolbar.</li>
@@ -311,7 +311,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
  "The team bill window no longer says “Club tab” (three strings).",
  "The refund-policy reminder now goes to the owner alone, not the treasurer.",
  "Disputes won and lost on an event sign-up (a win reads Paid; a loss keeps “Taken back by the bank” and says it once).",
- "A layout check of the changed screens: owed, because the test sessions expired and renewing them signs everyone out (your yes needed)."
+ "Layout: seven Stage 3 screens were checked at phone, tablet and computer widths on Dec 13; one too-small link was fixed."
 ];
   var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
   try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}

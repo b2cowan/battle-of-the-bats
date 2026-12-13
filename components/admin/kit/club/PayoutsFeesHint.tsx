@@ -13,6 +13,7 @@ import { EVENT_SETTINGS_WORDS } from '@/lib/event-settings-words';
 import type { PayoutsStaffRead } from '@/lib/online-payment-staff-state';
 import { loadPayoutsState } from './PayoutsStatusLine';
 import ck from './ClubKit.module.css';
+import pc from './PayoutsCard.module.css';
 
 const H = EVENT_SETTINGS_WORDS.payoutsHint;
 const POLICY_PATH = 'Settings › Refund policy';
@@ -33,7 +34,7 @@ export default function PayoutsFeesHint({ orgSlug, planId, home }: { orgSlug: st
   const path = policyCard ? POLICY_PATH : cardPath;
   const href = policyCard ? `/${orgSlug}/admin/org/settings#settings-refund` : payoutsPath({ slug: orgSlug, planId });
   // A new tab: this page saves as you type, and leaving it inside the save delay would lose the fee being edited.
-  const door = <Link href={href} target="_blank" rel="noopener noreferrer">{path}</Link>;
+  const door = <Link href={href} target="_blank" rel="noopener noreferrer" className={pc.hintDoor}>{path}</Link>;
 
   let line: React.ReactNode;
   switch (read.state) {

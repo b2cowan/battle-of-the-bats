@@ -30668,7 +30668,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Walks:** A a connected club's owner (7) · B a disputed event payment on its sign-up (10) · C payouts not set up, the doors from Events (5) · D cards off, the staff line (6) · E the tournament team record and Clear personal details (6) · F Stage 2 on events and house league (4) · G the help (3).
 
-**Claude proved before writing it:** every login signs in on dev; the state read answers as nine logins across the disconnected (UAT Rep Club), never-set-up (UAT Rep Only) and taking (Dev Club Org) clubs as the walk says; help, words and Stage 3 guards 321 of 321; typecheck clean. **Not run:** the layout check of Stage 3's screens (the test sign-ins expired; renewing them signs everyone out).
+**Claude proved before writing it:** every login signs in on dev; the state read answers as nine logins across the disconnected (UAT Rep Club), never-set-up (UAT Rep Only) and taking (Dev Club Org) clubs as the walk says; help, words and Stage 3 guards 321 of 321; typecheck clean. **Layout check (2026-12-13, sign-ins renewed on the owner's yes):** seven Stage 3 screens at three widths; one new finding (the Fees & payments hint's Payouts door, 15px tall on a phone) fixed and re-run clean.
 
 **Owner calls (last card):** (1) Stage 2's part-refund email and the price correction across two payments: accept the tests, or seed fixtures and walk them; (2) the price section's Set up payouts link opens a new tab; (3) B3's wording choices (a count, "by hand", a loss said once).
 <!-- /§670 -->

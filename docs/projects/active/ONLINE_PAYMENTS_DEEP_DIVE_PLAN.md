@@ -776,8 +776,10 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
     refund-policy reminder going to the owner alone: checked, not repeated.
   - **Checks:** help, words and Stage 3 guards 321 of 321; spelling clean; typecheck clean with a raised heap. `verify:changed`
     fails only on another session's uncommitted coaches schedule form (`scheduling-stage4` guard), not on these files.
-    **Not run:** `check:layout -- --changed` on Stage 3's screens (the test sign-ins expired; renewing them signs everyone out:
-    the owner's yes), owed for Sessions B, B2, B3 and C together.
+    **Layout check, run 2026-12-13 on the owner's yes** (test sign-ins renewed): the Events list, a new event, Who's coming,
+    Settings, the tournament Teams page, Event settings and the house league ledger, at 361, 768 and 1440. One new finding, fixed:
+    the Fees & payments hint's Payouts door was 15px tall at 361 (Session B, U6); it now takes the status line's 44px rule on a
+    phone and a tablet. Re-run clean.
   - **Walk §670** ([ONLINE_PAYMENTS_STAGE3_WALK.html](ONLINE_PAYMENTS_STAGE3_WALK.html), https://claude.ai/artifact/8M57rA8APN71ZLWPD27gUP):
     41 boxes in seven walks, carrying Stage 2's steps as ruled. Before writing it, the staff state read was probed on dev as nine
     logins (the disconnected, never-set-up and taking clubs answer as the walk says) and every login was signed in. Three calls:
