@@ -3541,7 +3541,7 @@ const orgHelp: HelpPageContent = {
         'move this event', 'move an event', 'change the day', 'change the time', 'change the venue', 'new day', 'event moved', 'moved event',
         'moved from', 'the end time changed', 'end time', 'who is told', 'move email', 'venue library refuses', 'rename a venue',
         'email me my link', 'lost my link', 'lost link', 'send my link again', 'link no longer works', 'this sign-up has ended',
-        'needs attention', 'reminder', 'seven days', 'refund by hand', 'mark refunded', 'refund policy',
+        'needs attention', 'reminder', 'seven days', 'refund by hand', 'pending refunds', 'mark refunded', 'refund policy',
         'dispute', 'card dispute', 'chargeback', 'bank asking', 'disputed chip', 'disputed pill', 'copy the facts', 'answer in stripe', 'dispute on the sign-up', 'facts for stripe', 'refund waits for the dispute', 'taken back by the bank', 'returned by the bank', 'dispute lost', 'dispute won',
         'processing fee on a refund', 'event tickets', 'club events books', 'payment processing', 'payouts list', 'late payment fee',
       ],
@@ -3666,7 +3666,7 @@ const orgHelp: HelpPageContent = {
               <p>To give a family its money back and take its sign-up off the list, open the sign-up in <strong>Who&rsquo;s coming</strong>. The option you see depends on how it paid.</p>
               <HelpDefs>
                 <HelpDef term="Refund and take off the list">For a card or bank payment that stands. The window asks <em>Refund [name]&rsquo;s $X and take the sign-up off the list?</em> and says what goes back and where. The whole payment goes back the way it came, the processing fee a family paid included, and the family gets one email saying so (with a credit note when the event charges GST/HST). With two or more people coming, the option reads <strong>Refund everyone and take off the list</strong>. A bank debit that is still clearing can be refunded once it clears. A bank refund takes about 3 business days.</HelpDef>
-                <HelpDef term="Refund by hand">For a payment made to the club directly, the option reads <strong>Take off the list</strong> (<strong>Take everyone off the list</strong> for two or more). The sign-up comes off, the family is emailed that your club will return the money, and the amount goes on the <strong>Refund by hand</strong> card above <strong>Who&rsquo;s coming</strong>. Under its title the card says what it is: <em>Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded.</em> The same card lists a card or bank refund Stripe couldn&rsquo;t send, with the reason, and refunds Stripe is still finishing, which say <strong>Refund on its way</strong>.</HelpDef>
+                <HelpDef term="Pending refunds">For a payment made to the club directly, the option reads <strong>Take off the list</strong> (<strong>Take everyone off the list</strong> for two or more). The sign-up comes off, the family is emailed that your club will return the money, and the amount goes on the <strong>Pending refunds</strong> card above <strong>Who&rsquo;s coming</strong>. Under its title the card says what it is: <em>Refunds that haven&rsquo;t gone back yet. Where the club sends the money itself, by e-transfer, cash or cheque, send it, then open the row and choose Mark refunded.</em> The same card lists a card or bank refund Stripe couldn&rsquo;t send, with the reason, and refunds Stripe is still finishing, which say <strong>Refund on its way</strong>.</HelpDef>
                 <HelpDef term="Mark refunded">Once you have sent the money, open its row, choose the <strong>Date refunded</strong> and <strong>How</strong>, and press <strong>Mark refunded</strong>. On a taxable sign-up the family is emailed its credit note; otherwise it isn&rsquo;t emailed. It can&rsquo;t be taken back, so press it only after you have sent the money.</HelpDef>
               </HelpDefs>
               <HelpNote variant="info" title="Refunds come out of your Stripe balance">Stripe&rsquo;s fee and FieldLogicHQ&rsquo;s fee on a payment aren&rsquo;t returned to you. Make sure your Stripe balance can cover a refund, even after the money has been paid out to your bank account.</HelpNote>
@@ -3744,7 +3744,7 @@ const orgHelp: HelpPageContent = {
               <p>Cancelling a paid event refunds everyone still on it. <strong>Cancel this event</strong> asks <strong>Cancel &ldquo;the event&rsquo;s name&rdquo; and refund what was paid?</strong> and shows one row for each way people paid.</p>
               <HelpDefs>
                 <HelpDef term="Paid by card or bank">Refunded the way they paid, the processing fee included for a family that paid it.</HelpDef>
-                <HelpDef term="Paid you directly">You send it back. It goes on your <strong>Refund by hand</strong> list.</HelpDef>
+                <HelpDef term="Paid you directly">You send it back. It goes on your <strong>Pending refunds</strong> list.</HelpDef>
                 <HelpDef term="Held">Ended, nothing to refund.</HelpDef>
                 <HelpDef term="Still clearing">Refunded when each clears.</HelpDef>
               </HelpDefs>
@@ -3775,7 +3775,7 @@ const orgHelp: HelpPageContent = {
             <>
               <p>Open the sign-up and press <strong>Answer the request</strong>. The window lists the people asked about with their ticket prices, and your club&rsquo;s refund policy.</p>
               <HelpDefs>
-                <HelpDef term="Refund and take them off">A yes. A card or bank payment goes back the way it came, through Stripe. A payment you were paid directly lands on <strong>Refund by hand</strong>, and you press <strong>Mark refunded</strong> once you have sent it. The people come off the list, their answers are deleted at once, and the family gets one email with your answer and the new receipt.</HelpDef>
+                <HelpDef term="Refund and take them off">A yes. A card or bank payment goes back the way it came, through Stripe. A payment you were paid directly lands on <strong>Pending refunds</strong>, and you press <strong>Mark refunded</strong> once you have sent it. The people come off the list, their answers are deleted at once, and the family gets one email with your answer and the new receipt.</HelpDef>
                 <HelpDef term="The fee tick">Appears only when the family paid a processing fee. Tick <strong>Also refund their share of the processing fee</strong> to give back their part of it. Stripe and FieldLogicHQ don&rsquo;t return that fee to you, so it comes out of your Stripe balance. The window shows what it costs you.</HelpDef>
                 <HelpDef term="Say no">Closes the request for the people it named. The family gets one email with your refund policy, and those people can&rsquo;t ask again.</HelpDef>
                 <HelpDef term="Everyone">A request that names everyone has no fee tick: the fee comes back in full, and the sign-up ends the way <strong>Refund and take off the list</strong> does. It appears under <strong>Refunded</strong> with its names kept until the event&rsquo;s sign-ups are removed.</HelpDef>

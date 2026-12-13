@@ -53,7 +53,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
   return (
     <ClubSection title={B.title} meta={todo.length > 0 ? B.count(todo.length, todo.reduce((n, r) => n + r.amountCents, 0)) : undefined}>
       {/* Stage 3 Session B (U8): what "Refund by hand" means, under the title. */}
-      <p className={ck.hint} style={{ marginTop: 0 }}>{B.line}</p>
+      <p className={`${ck.hint} ${ck.noteAbove}`}>{B.line}</p>
       {isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
           <ClubRowList inset label={B.title}>

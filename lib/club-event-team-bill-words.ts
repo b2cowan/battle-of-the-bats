@@ -301,8 +301,8 @@ export const TEAM_BILL_WORDS = {
     unpaid: (team: string, from: string, to: string, note: string | null) =>
       `Their bill isn’t paid. A yes lowers it from ${from} to ${to}${note ? ` and gives ${team} credit note ${note}` : ''}. Their head coach and money people get one email with your answer.`,
     sent: (by: string | null, sent: string, day: string, to: string, back: string) =>
-      `${by ?? 'The team'} told you ${sent} was sent on ${day}. A yes lowers the bill to ${to}. When you confirm the ${sent}, ${back} goes on your Refund by hand list.`,
-    received: (paid: string, to: string, back: string) => `They have paid ${paid}. A yes lowers the bill to ${to}, and ${back} goes on your Refund by hand list.`,
+      `${by ?? 'The team'} told you ${sent} was sent on ${day}. A yes lowers the bill to ${to}. When you confirm the ${sent}, ${back} goes on your Pending refunds list.`,
+    received: (paid: string, to: string, back: string) => `They have paid ${paid}. A yes lowers the bill to ${to}, and ${back} goes on your Pending refunds list.`,
     /** A yes that leaves the paid part under the lowered bill: nothing to give back. (not drawn) */
     partPaid: (paid: string, to: string) => `They have paid ${paid}. A yes lowers the bill to ${to}.`,
     sayNo: 'Say no',
@@ -352,8 +352,8 @@ export const TEAM_BILL_WORDS = {
       `${club} said no to taking ${n} ${n === 1 ? 'person' : 'people'} off ${possessive(team)} list for ${event}. They stay on the list and on the bill.`,
     offBody: (club: string, event: string, team: string) => `${club} took 1 person off ${possessive(team)} list for ${event}. Their spot is open again.`,
     lowered: (amount: string, note: string | null) => `Your bill went down by ${amount}${note ? `. Credit note ${note} is below.` : '.'}`,
-    // /legal part 3: a fact the product records (the club's Refund by hand list), never a promise of the club's act.
-    giveBack: (club: string, amount: string) => `You paid ${amount} more than the new bill. ${club} has it on its Refund by hand list.`,
+    // /legal part 3: a fact the product records (the club's Pending refunds list), never a promise of the club's act.
+    giveBack: (club: string, amount: string) => `You paid ${amount} more than the new bill. ${club} has it on its Pending refunds list.`,
     policy: (policy: string) => `Its refund policy: “${policy}”`,
     link: 'Open your team’s Club tab',
     because: (club: string, team: string) => `${club} sent this to you because you are a head coach or money person of ${team}.`,

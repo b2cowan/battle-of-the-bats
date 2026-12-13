@@ -134,7 +134,7 @@ describe('Stage 3 kept sentences (copied verbatim from the plan)', () => {
     assert.equal(payoutsWords('club').whoDoes.rows.length, 4);
     assert.equal(payoutsWords('tournament').whoDoes.rows[1].body, 'The owner and whoever runs tournaments. The treasurer never refunds.');
     assert.equal(EVENT_SETTINGS_WORDS.payoutsHint.on, 'Teams can pay this fee online, from their pay link or Pay now.');
-    assert.equal(EVENT_REFUND_WORDS.club.byHand.line, 'Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded.');
+    assert.equal(EVENT_REFUND_WORDS.club.byHand.line, 'Refunds that haven’t gone back yet. Where the club sends the money itself, by e-transfer, cash or cheque, send it, then open the row and choose Mark refunded.');
     assert.doesNotMatch(TEAM_BILL_WORDS.club.receive.teamBooksLine('$240.00'), /Club tab/);
   });
 });

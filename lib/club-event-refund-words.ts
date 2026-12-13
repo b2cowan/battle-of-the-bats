@@ -185,7 +185,7 @@ export const REFUND_WORDS = {
       },
       what: {
         online: 'Refunded the way they paid',
-        direct: 'You send it back. Goes on your Refund by hand list.',
+        direct: 'You send it back. Goes on your Pending refunds list.',
         held: 'Ended, nothing to refund',
         clearing: 'Refunded when each clears',
         disputed: 'Refund waits for the dispute. Goes out by itself if you win.',
@@ -206,9 +206,9 @@ export const REFUND_WORDS = {
     cancelled: {
       title: (event: string) => `${event} is cancelled`,
       refunded: (n: number, amount: number) => `${n} refunded to cards and bank accounts: ${money(amount)}`,
-      couldnt: (n: number, amount: number) => `${n} ${n === 1 ? 'refund' : 'refunds'} couldn’t be made: ${money(amount)}. ${n === 1 ? 'It’s' : 'They’re'} on your Refund by hand list.`,
+      couldnt: (n: number, amount: number) => `${n} ${n === 1 ? 'refund' : 'refunds'} couldn’t be made: ${money(amount)}. ${n === 1 ? 'It’s' : 'They’re'} on your Pending refunds list.`,
       onItsWay: (n: number) => `${n} ${n === 1 ? 'refund' : 'refunds'} on ${n === 1 ? 'its' : 'their'} way. Stripe hasn’t finished ${n === 1 ? 'it' : 'them'}. We’ll tell you if one fails.`,
-      direct: (n: number, amount: number) => `${n} paid you directly: ${money(amount)}. On your Refund by hand list.`,
+      direct: (n: number, amount: number) => `${n} paid you directly: ${money(amount)}. On your Pending refunds list.`,
       clearing: (n: number, amount: number) => `${n} bank ${n === 1 ? 'payment is' : 'payments are'} still clearing: ${money(amount)}. Each is refunded when it clears.`,
       held: (n: number) => `${n} held ${n === 1 ? 'sign-up' : 'sign-ups'} ended.`,
       // Stage 1 Session B (O0-1; DRAFT for /marketing).
@@ -228,7 +228,7 @@ export const REFUND_WORDS = {
         `${money(amount)} goes back to the bank account they paid from, and they get one email saying so. A bank refund takes about 3 business days.${fee > 0 ? ` This includes the ${money(fee)} processing fee they paid.` : ''} Stripe’s fee and FieldLogicHQ’s fee on this payment aren’t returned to you.`,
       clearing: CLEARING_LINE,
       direct: (amount: number, method: 'etransfer' | 'cash' | 'cheque' | 'other', club: string) =>
-        `They paid you ${money(amount)} directly, ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}. This sign-up comes off the list now, and they get one email saying ${club} will return the money. The ${money(amount)} goes on your Refund by hand list. Press Mark refunded there once you have sent it.`,
+        `They paid you ${money(amount)} directly, ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}. This sign-up comes off the list now, and they get one email saying ${club} will return the money. The ${money(amount)} goes on your Pending refunds list. Press Mark refunded there once you have sent it.`,
       takenBack: (amount: number) =>
         `The bank or card company took back ${money(amount)}, so there’s nothing to refund. The family gets one email saying the sign-up came off the list.`,
       // Mig 586 (rulings 3 and 7 of 2026-12-02): the answers go now; the names stay, under Refunded (or Taken off when there was
@@ -248,9 +248,9 @@ export const REFUND_WORDS = {
     },
     /** Refund by hand (ruling 4A-10), the Mark refunded window (ruling 9), and the rows' lines (/legal re-check 8). */
     byHand: {
-      title: 'Refund by hand',
+      title: 'Pending refunds',
       /** Stage 3 Session B (U8, drawing tab 6; /marketing 2026-12-12): the plain line under the title. */
-      line: 'Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded.',
+      line: 'Refunds that haven’t gone back yet. Where the club sends the money itself, by e-transfer, cash or cheque, send it, then open the row and choose Mark refunded.',
       count: (n: number, amount: number) => `${n} to do, ${money(amount)}`,
       head: { who: 'Sign-up', paid: 'Paid', how: 'How', why: 'Why' },
       whyDirect: 'Paid you directly',
@@ -291,7 +291,7 @@ export const REFUND_WORDS = {
       nothing: 'This sign-up has nothing to refund.',
       clearing: CLEARING_LINE,
       gone: 'This sign-up is no longer on the list.',
-      notByHand: 'This refund isn’t on your Refund by hand list any more.',
+      notByHand: 'This refund isn’t on your Pending refunds list any more.',
       inStripe: 'Stripe already has a refund of this payment. Check it in your Stripe dashboard first.',
       refused: 'Check the date and how it was sent.',
       already: 'This event is already cancelled.',
@@ -310,7 +310,7 @@ export const REFUND_WORDS = {
   notice: {
     failedTitle: (name: string, event: string, rail: Rail) => `${possessive(name)} refund for ${event} didn’t reach the ${railPlace(rail)}`,
     failedBody: (amount: number, refused: boolean) =>
-      `${money(amount)} ${refused ? 'couldn’t be sent' : 'came back'}. This sign-up is on your Refund by hand list. Send the money another way, then press Mark refunded.`,
+      `${money(amount)} ${refused ? 'couldn’t be sent' : 'came back'}. This sign-up is on your Pending refunds list. Send the money another way, then press Mark refunded.`,
     slowTitle: (name: string, event: string) => `${possessive(name)} refund for ${event} isn’t finished yet`,
     slowBody: (amount: number) =>
       `Stripe hasn’t finished refunding ${money(amount)}. Refunds come out of your Stripe balance; if it’s low, add funds in Stripe. Don’t send the money another way while Stripe is still refunding it.`,
@@ -482,7 +482,7 @@ export const WITHDRAW_WORDS = {
       const where = o.amount <= 0 ? 'No money comes back for them, so no money moves.'
         : o.rail === 'card' ? `${money(o.amount)} goes back to the card they paid with.`
           : o.rail === 'bank_debit' ? `${money(o.amount)} goes back to the bank account they paid from, in about 3 business days.`
-            : `${money(o.amount)} goes on your Refund by hand list.`;
+            : `${money(o.amount)} goes on your Pending refunds list.`;
       const off = o.everyone ? 'The sign-up comes off the list and its spots open up.'
         : `${namesOrCount(o.names)} ${o.names.length === 1 ? 'comes' : 'come'} off the list and ${o.spots === 1 ? 'the spot opens' : 'the spots open'} up.`;
       // A pending refund sends two emails, never "one" (/accounting SHOULD 6): the answer now, the note when the money leaves. A card
@@ -493,7 +493,7 @@ export const WITHDRAW_WORDS = {
       return `${where} ${off} ${told}`;
     },
     /** A recorded payment (/accounting SHOULD 5): the credit note and the reissued receipt follow at Mark refunded. */
-    byHandNote: (taxable: boolean) => `Press Mark refunded on your Refund by hand list once you have sent it.${taxable ? ' The family gets the credit note then.' : ''}`,
+    byHandNote: (taxable: boolean) => `Press Mark refunded on your Pending refunds list once you have sent it.${taxable ? ' The family gets the credit note then.' : ''}`,
     go: (amount: number, names: readonly string[], everyone: boolean) =>
       (amount > 0 ? `Refund ${money(amount)} and take ${everyone ? 'the sign-up' : namesOrCount(names)} off the list` : `Take ${everyone ? 'the sign-up' : namesOrCount(names)} off the list`),
     sayNo: 'Say no',

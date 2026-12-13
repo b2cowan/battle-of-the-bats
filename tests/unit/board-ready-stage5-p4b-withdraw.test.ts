@@ -90,7 +90,7 @@ describe('the club\'s answer window says what the family is sent, by rail and ta
     assert.doesNotMatch(bank, /one email/);
   });
   it('a recorded payment goes on Refund by hand; nothing left moves no money', () => {
-    assert.match(WD.club.line({ ...base, rail: null, taxable: true }), /^\$15\.00 goes on your Refund by hand list\./);
+    assert.match(WD.club.line({ ...base, rail: null, taxable: true }), /^\$15\.00 goes on your Pending refunds list\./);
     assert.match(WD.club.line({ ...base, amount: 0, rail: 'card', taxable: true }), /no money comes back for them, so no money moves/i);
   });
   it('the fee line has its figure and says the club carries it', () => {
