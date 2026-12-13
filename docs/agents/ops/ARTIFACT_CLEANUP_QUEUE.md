@@ -40,6 +40,7 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-21 [Coach Lineups Deep Dive — Review Hub](https://claude.ai/artifact/DkLKncrdzh5eyZbPhsE33b) — kept 2026-12-12 (owner, taking the recommendation): `COACH_LINEUPS_DEEP_DIVE_PLAN.md` still names it the live hub, and its owner walk (parts H and I) lives only on the hub’s QA tab, with no ledger section. Offer again once that walk is recorded.
 - 2026-09-21 [Tinted Panel Retirement](https://claude.ai/artifact/Rj3qtLWpPXDQGUTPnmzBxF) — kept 2026-12-12 (owner, taking the recommendation): its plan's D4 second wave is not built, and its walk (§215, folded into the open Schedule step-0 walk) has not passed. Saved copy `COACH_TINTED_PANEL_RETIREMENT_HUB.html`.
 - 2026-09-21 [Opponent Picker](https://claude.ai/artifact/7BJir7hhGj6C39eVrXGXcn) — kept 2026-12-12 (owner, taking the recommendation): D6 is held, not ruled, and its walk is owed; the design decisions log cites it only as "from mockup hub". Saved copy `COACH_OPPONENT_PICKER_HUB.html`.
+- 2026-09-22 [Call-ups](https://claude.ai/artifact/KmaWXBMTLHjoetMAfxtXdR) — kept 2026-12-12 (owner, taking the recommendation): `COACH_CALL_UPS_PLAN.md` is open with "walk owed", and its QA walk lives only on the hub (no ledger section; §274 W2 covers only the amber name). Free to delete once that walk is closed. Saved copy `COACH_CALL_UPS_HUB.html`.
 
 ## Queue
 
@@ -138,11 +139,11 @@ Development Lifecycle, End to End and Coach Row-List Recipe moved to Kept.)
 (2026-12-12, Scheduling stage 4d build: four deleted on the owner’s yes — Dugout Poster Review, A Scrimmage Is a Flag, Add Event
 Form Review, Arrival & Places. Their plans and the ledger carry the rulings in words; saved copies are in `docs/projects/active/`
 (the scrimmage hub in `docs/projects/archive/`). The Lineups review hub moved to Kept.)
-- 2026-09-22 [Practice Week on a Phone](https://claude.ai/artifact/7ToVN8QgtjCsk5hznkrfKQ)
-- 2026-09-22 [Lineup Status Block](https://claude.ai/artifact/JFXHLUf7nz16649tJ52HXk)
-- 2026-09-22 [The Bench Console Re-Draw](https://claude.ai/artifact/48VgBmd2bGwJRY6Y8erSBZ)
-- 2026-09-22 [What else goes on a handout](https://claude.ai/artifact/6QHogjxYXuwGenVWnpeHfv)
-- 2026-09-22 [Call-ups](https://claude.ai/artifact/KmaWXBMTLHjoetMAfxtXdR)
+(2026-12-12, Online payments Stage 3 drawing: four deleted on the owner’s yes — Practice Week on a Phone (nothing referenced
+it; built and walked §225; no saved copy), Lineup Status Block (memory note carries the ruling; saved copy
+`COACH_LINEUP_STATUS_BLOCK_MOCKUP.html`), The Bench Console Re-Draw (rulings written in ledger §224, closed 10-17; saved copy
+`COACH_GAME_DAY_CONSOLE_HUB.html`), What else goes on a handout (memory note records D1–D4; saved copy
+`COACH_HANDOUT_WHAT_ELSE_HUB.html`). Call-ups moved to Kept.)
 - 2026-09-23 [Lineup Toolbar Redesign](https://claude.ai/artifact/B6jeQkNJRhhrRMkw8FVYdA)
 - 2026-09-23 [Money On A Phone](https://claude.ai/artifact/BC3Vx5H4YtVA8UdPJyJZRa)
 - 2026-09-23 [Session Row Redraw](https://claude.ai/artifact/88FTwEYRhDBzS6sfRA2MJa)

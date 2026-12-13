@@ -578,6 +578,54 @@ Visible changes, so `/design` draws them first and the owner rules the drawing.
 
 Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md) (Session A draws first).
 
+- **Session A drawn 2026-12-12** (no code): https://claude.ai/artifact/4pQxntAj462Re83DDFzBVu, saved copy
+  [ONLINE_PAYMENTS_STAGE3_DRAWING.html](ONLINE_PAYMENTS_STAGE3_DRAWING.html). Nine tabs; `/design` pass applied (one chip in
+  place of Paid on a disputed sign-up; specimens re-laid so none clips). Every new sentence is a DRAFT owed to `/marketing`,
+  and the terms notice (U4) and the events-terms staff line to `/legal`, at the start of Session B.
+  - **What the drawing proposes, in words** (so this plan reads without the page):
+    - **U1 / D28:** no card moves. A club sees one Payouts card (Organization › Settings on League/Club; Settings & access ›
+      Payouts on Tournament Plus); Accounting › Payouts is the list of money sent to the bank, a different thing. The owner's
+      quiet line (`PayoutsStatusLine`, same words) is added to the **Events list**, owner only, while payouts are not set up
+      and priced events are open.
+    - **U2:** (a) the event price section, payouts not set up, owner only: one hint "Set up payouts and families pay by card or
+      bank debit when they sign up, instead of holding spots. Set up payouts"; (b) payouts connected, everyone who edits events:
+      "Families can't hold spots and pay you later while payouts are connected."; (c) the set-up window gains a "Priced events"
+      section (club home, priced events open); (d) the Disconnect question says priced events go back to Hold my spots.
+    - **U4:** the event window's foot already names the event-ticket terms (`paidNotReady`). Only the Payouts card's terms
+      notice, its item and its email change: "Online payments stay on, but priced event sign-ups stay closed until you agree."
+      Club home with priced events open only; Tournament Plus keeps today's sentence.
+    - **U3:** the treasurer's line, same component and words, shown to whoever can refund in that program, on its working
+      screen (Teams, house league Money, the Events list), only while cards are off (paused, refund-policy pause,
+      disconnected, plan ended; on Events also "Priced event sign-ups are closed until the owner agrees to the new payments
+      terms."). Not shown when taking payments, when still on with a deadline, or when not set up. Build note: the payouts
+      route answers 403 to these readers today, so a state-only read is needed.
+    - **U7:** a "Who does what" disclosure, closed by default, at the foot of the Payouts card, written by job (the owner;
+      refunds; seeing the state; alerts), corrected per Stage 2 Session C; the same lines in the Payouts help.
+    - **U5:** one line on the Refund policy card, the set-up window's Refunds section and the Tournament Plus policy box:
+      "FieldLogicHQ shows your policy to payers. It doesn't apply it: you decide each refund." The refund-policy pause notice
+      goes to the owner only.
+    - **U6:** a hint under the tournament Fees & payments card's Fee model, worded by Payouts state and by owner/non-owner;
+      absent for "Not tracked here".
+    - **U8:** five of the seven words already sit beside their plain line (Payouts, Held by Stripe, Bank asking, Entry lowered
+      — not in the product — and Not tracked here). Two change: a line under **Refund by hand** ("Money the club sends back
+      itself, by e-transfer, cash or cheque. Send it, then open the row and press Mark refunded."), and the team-bill books
+      row loses the coaches-portal word "Club tab".
+    - **Carried in:** the event dispute block (Ask 1), P2 (Ask 4), the team record's "Mark paid · $475" beside the Still owing
+      rows' "Mark received" (Ask 5). The house league price window's L2 words go to `/marketing` in Session B (words only).
+- **RULED 2026-12-12 (owner, "all 5 as recommended"; the drawing's other proposals stand as drawn and described above):**
+  - **Ruled — Ask 1, the event dispute block:** the shipped dispute block and its chip on the event sign-up (Who's coming),
+    as on tournaments and house league. The chip takes the Paid pill's place while open; the list's Payment column shows it.
+    A build: the dispute read gains the event flow. The owner's dispute email keeps its words; its button opens that sign-up.
+  - **Ruled — Ask 2, Who does what:** a disclosure at the foot of the Payouts card, closed by default, with the four lines
+    by job; the same lines in the Payouts help topic (Session C).
+  - **Ruled — Ask 3, the staff line:** only on each program's working screen (Teams, house league Money, the Events list),
+    only while cards are off, for whoever can refund in that program. Nothing new on a working day.
+  - **Ruled — Ask 4, P2:** keeps its own session, written as **Stage 3 Session B2**, after Session B.
+  - **Ruled — Ask 5, the team record:** "Mark paid · $475" is removed from the Payment head wherever the Still owing rows
+    show; it stays for a team with no fee schedule; tournament check-in's one-tap Mark paid is untouched.
+  - **Not answered:** whether Stage 2 was walked. The owner kicked off Session B the same day; Session B asks once, and if the
+    Stage 2 walk is still owed it folds into the Stage 3 walk (Session C).
+
 ### Stage 4 — The treasurer's view
 
 Books and one new screen. A drawing round first.

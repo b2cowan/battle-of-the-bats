@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set-up you can find · drawing (Online payments Stage 3)</title>
+<meta name="claude:search" content="A design review page for Online payments Stage 3, set-up you can find: where Payouts lives and a door from Events, what connecting payouts does to priced events, a read-only state line for staff, a who-does-what block and refund-policy line on the Payouts card, a hint on the tournament fees card, plain second lines for hard words, a dispute block on an event sign-up, and a note on the tournament team record. Specimens are true size in the warm admin style; numbered circles open explanations; the last tab holds the owner's asks.">
+<style>
+:root{--bg:#E6E9EE;--panel:#F4F5F8;--ink:#161A22;--ink2:#3A414E;--dim:#5A6270;--line:#CBD0D9;--acc:#4B3FD0;--accsoft:rgba(75,63,208,.12);--new:#1E7A45;--newbg:rgba(30,122,69,.1);--same:#5A6270;--samebg:rgba(90,98,112,.1);--chg:#8A4B00;--chgbg:rgba(138,75,0,.1);--font:system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);--chg:#F2B562;--chgbg:rgba(242,181,98,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);--chg:#F2B562;--chgbg:rgba(242,181,98,.12);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+section.pane[hidden],[hidden]{display:none !important}
+.top{padding:20px 20px 0;max-width:1240px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--ink2);max-width:80ch}
+.tabs{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 0}
+.tabs-in{max-width:1240px;margin:0 auto;display:flex;gap:2px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--dim);padding:9px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab:focus-visible,.mk:focus-visible,.tg:focus-visible,.mclose:focus-visible,.vs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.viewrow{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 0 10px;font-size:13px;color:var(--dim)}
+.vs{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px}
+.vs button{appearance:none;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--dim);padding:4px 12px;border-radius:999px;cursor:pointer}
+.vs button[aria-pressed="true"]{background:rgba(87,101,30,.14);color:#2F3A0C}
+body.diff .same{opacity:.28}
+main{max-width:1240px;margin:0 auto;padding:20px}
+h2{font-size:20px;margin:4px 0 6px;text-wrap:balance}
+.h3{font-size:15px;margin:26px 0 8px}
+.lead{margin:0 0 16px;color:var(--ink2);max-width:80ch}
+.small{font-size:13px;color:var(--dim);max-width:86ch;margin:8px 0 0}
+.tagline{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13px;color:var(--dim);margin:0 0 14px}
+.tg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 8px;border:1px solid;cursor:pointer;background:none}
+.tg-new{color:var(--new);background:var(--newbg);border-color:var(--new)}
+.tg-unchanged{color:var(--same);background:var(--samebg);border-color:var(--same)}
+.tg-chg{color:var(--chg);background:var(--chgbg);border-color:var(--chg)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 11px/1 var(--font);cursor:pointer;margin-left:6px;vertical-align:middle;padding:0;flex:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk{color:#14171D}}
+:root[data-theme="dark"] .mk{color:#14171D}
+.notes{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;max-width:88ch}
+.notes li{display:block;font-size:14px;color:var(--ink2)}
+.notes li .tg{margin-right:8px;vertical-align:1px}
+.frame{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cap{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.fb{overflow-x:auto;padding:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:8px 0}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.y{color:var(--new);font-weight:600}
+.tbl td.n{color:var(--same)}
+.verdict{border-left:4px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 16px;margin:0 0 16px;max-width:92ch}
+.verdict p{margin:0 0 6px;color:var(--ink2)}.verdict p:last-child{margin:0}
+.verdict b{color:var(--ink)}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.ask h3{font-size:15px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.an{font-family:var(--mono);font-size:12px;background:var(--accsoft);color:var(--acc);border-radius:6px;padding:1px 7px}
+.aw{margin:0 0 8px;color:var(--dim);font-size:13.5px;max-width:96ch}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opts li{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.opts li.rec{border-color:var(--new);background:var(--newbg)}
+.ob{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.opts li.rec .ob{color:var(--new)}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,18,.5)}
+.mbox{max-width:560px;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-height:80vh;overflow:auto}
+.mbox h4{margin:0 0 8px;font-size:15px}
+.mbox p{margin:0 0 14px;color:var(--ink2);font-size:14px;white-space:pre-line}
+.mclose{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+.copybtn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer;margin-top:10px}
+
+/* ===== PRODUCT SPECIMENS: the warm admin portal as shipped, fixed tokens, never themed by the page ===== */
+.fb{--paper:#F8F4ED;--card:#fff;--p-ink:#241E15;--p-ink2:#4A4235;--p-dim:#615A54;--p-line:rgba(70,55,30,.12);--p-lineS:rgba(70,55,30,.20);--olive:#57651E;--oliveS:rgba(87,101,30,.10);--live:#B03A22;--amber:#835006;--amberInk:#6B4105;--okInk:#2A5222;--blue:#134FD3;background:var(--paper)}
+.fb,.fb *{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.screen{width:960px;color:var(--p-ink);font-size:14px;line-height:1.5}
+.screen-w{width:1200px}
+.pg-eb{margin:0;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--p-dim)}
+.pg-t{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:.01em;color:var(--p-ink)}
+.pg-head{padding:0 0 12px;border-bottom:1px solid var(--p-line);margin-bottom:12px}
+.bar{display:flex;align-items:center;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--p-line);margin-bottom:12px;font-size:14px;color:var(--p-dim)}
+.bar b{color:var(--p-ink);font-size:18px}
+.quiet{margin:0 0 12px;font-size:13px;color:var(--p-dim);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.quiet a,.lnk{color:var(--olive);text-decoration:underline;font-weight:600}
+.quiet .path{color:var(--p-dim)}
+.quiet b{color:var(--p-ink2);font-weight:650}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.count{font-size:14px;color:var(--p-dim)}
+.btn-l{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:6px;background:var(--olive);color:#fff;font-size:14px;font-weight:650;white-space:nowrap;border:0}
+.btn-o{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:1px solid var(--p-lineS);border-radius:6px;background:var(--card);color:var(--p-ink2);font-size:14px;font-weight:650;white-space:nowrap}
+.btn-d{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:6px;background:var(--live);color:#fff;font-size:14px;font-weight:650;border:0}
+.band{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-dim);padding:10px 16px 6px;background:var(--paper);border-bottom:1px solid var(--p-line)}
+.rows{background:var(--card);border:1px solid var(--p-line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr) auto 28px;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--p-line)}
+.band+.row{border-top:0}
+.row .d{font-size:13px;color:var(--p-ink2);font-variant-numeric:tabular-nums}
+.row .n{font-weight:650}
+.row .c{display:block;font-size:12px;color:var(--p-dim);font-weight:400}
+.row .go{color:var(--p-dim);text-align:right}
+.chip{display:inline-flex;align-items:center;font-family:ui-monospace,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.14rem .5rem;border-radius:999px;border:1px solid var(--p-lineS);color:var(--p-ink2);background:var(--oliveS);line-height:1.4;white-space:nowrap}
+.chip.warn{color:var(--amberInk);background:rgba(131,80,6,.08);border-color:rgba(131,80,6,.3)}
+.chip.good{color:var(--okInk);background:rgba(52,102,42,.08);border-color:rgba(52,102,42,.28)}
+.chip.info{color:var(--blue);background:rgba(19,79,211,.07);border-color:rgba(19,79,211,.28)}
+.card{background:var(--card);border:1px solid var(--p-line);border-radius:8px;padding:1.1rem 1.25rem;color:var(--p-ink)}
+.card+.card{margin-top:12px}
+.c-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.c-eb{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--p-dim)}
+.c-t{margin:4px 0 6px;font-size:16px;font-weight:700}
+.c-body{margin:0 0 10px;color:var(--p-ink2)}
+.rec{margin:8px 0 0;padding:0;border-top:1px solid var(--p-line)}
+.rec>div{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--p-line)}
+.rec dt{margin:0;color:var(--p-dim);font-size:13px;font-weight:600}
+.rec dd{margin:0;color:var(--p-ink)}
+.rec dd .h{display:block;font-size:12px;color:var(--p-dim)}
+.hint{margin:4px 0 0;font-size:12px;color:var(--p-dim)}
+.label{display:block;font-size:13px;font-weight:650;color:var(--p-ink2);margin:0 0 4px}
+.field{margin:0 0 14px}
+.input,.ta,.sel{display:block;width:100%;border:1px solid var(--p-lineS);border-radius:6px;background:#fff;padding:8px 10px;font-size:14px;color:var(--p-ink)}
+.ta{min-height:58px;color:var(--p-dim)}
+.sel{display:flex;justify-content:space-between}
+.twoc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.radios{display:flex;gap:18px;font-size:14px;margin:2px 0 0}
+.radios span::before{content:'';display:inline-block;width:13px;height:13px;border:1.5px solid var(--p-lineS);border-radius:50%;margin-right:6px;vertical-align:-2px}
+.radios span.on::before{border:4px solid var(--olive)}
+.notice{border:1px solid rgba(131,80,6,.35);background:rgba(131,80,6,.08);border-radius:8px;padding:10px 12px;margin:0 0 10px;color:var(--p-ink2);font-size:13px}
+.notice b{color:var(--amberInk)}
+.end{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:12px;padding-top:10px;border-top:1px solid var(--p-line)}
+.door{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:14px;color:var(--p-ink)}
+.disc{border-top:1px solid var(--p-line);margin-top:10px}
+.disc-h{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-weight:650;font-size:14px}
+.disc-h .cv{color:var(--p-dim);font-size:13px;font-weight:400}
+.win{background:var(--card);border:1px solid rgba(87,101,30,.3);border-radius:12px;color:var(--p-ink);text-align:left}
+.scrim{background:linear-gradient(rgba(36,30,21,.42),rgba(36,30,21,.42)),#F8F4ED;padding:24px;border-radius:8px;display:flex;justify-content:center;width:max-content;min-width:100%}
+.whead{display:flex;gap:8px;align-items:flex-start;padding:18px 24px 8px}
+.wtb{flex:1}
+.weyebrow{margin:0 0 2px;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--p-dim)}
+.wtitle{margin:0;font-size:16px;font-weight:700}
+.wx{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-dim);font-size:18px}
+.wbody{padding:6px 24px 16px;font-size:14px;color:var(--p-ink2)}
+.wsec{padding:12px 0;border-top:1px solid var(--p-line)}
+.wsec:first-child{border-top:0;padding-top:2px}
+.wsec h4{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--p-ink)}
+.wsec p{margin:0 0 6px}
+.wfoot{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 24px;border-top:1px solid var(--p-line)}
+.foot-note{margin-right:auto;font-size:12px;color:var(--p-dim)}
+.facts{margin:0;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 14px}
+.facts dt{margin:0;padding:7px 0;font-size:13px;font-weight:600;color:var(--p-dim);border-top:1px solid var(--p-line)}
+.facts dd{margin:0;padding:7px 0;color:var(--p-ink);border-top:1px solid var(--p-line)}
+.facts dt:first-of-type,.facts dt:first-of-type+dd{border-top:0}
+.fsub{display:block;font-size:12px;color:var(--p-dim)}
+.dblock{margin:12px 0 0;padding:12px 0 0 12px;border-top:1px solid var(--p-line);border-left:3px solid var(--amber)}
+.dblock h4{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;font-weight:650;color:var(--p-ink)}
+.dblock .lead2{margin:8px 0 0;font-size:12px;color:var(--p-dim)}
+.dbtns{display:flex;gap:8px;margin:10px 0 8px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.uline{color:var(--olive);text-decoration:underline;font-size:12px;margin-left:8px}
+.tbl2{width:100%;border-collapse:collapse;background:var(--card)}
+.tbl2 th{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--p-ink2);padding:9px 14px;border-bottom:1px solid var(--p-lineS)}
+.tbl2 td{padding:10px 14px;border-bottom:1px solid var(--p-line);font-size:14px;color:var(--p-ink)}
+.tbl2 .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl2 .dim{color:var(--p-dim)}
+.sect-t{display:flex;align-items:baseline;gap:10px;margin:0 0 2px;font-size:16px;font-weight:700}
+.sect-meta{font-size:13px;font-weight:400;color:var(--p-dim)}
+.sect-line{margin:0 0 10px;font-size:13px;color:var(--p-dim)}
+.figs{display:flex;gap:28px;padding:4px 0 12px;border-bottom:1px solid var(--p-line);margin-bottom:12px}
+.figs div{display:flex;flex-direction:column}
+.figs .k{font-size:12px;color:var(--p-dim)}
+.figs .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.payhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rowact{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border:1px solid var(--p-lineS);border-radius:6px;background:#fff;font-size:13px;font-weight:650;color:var(--p-ink2)}
+.prow{display:grid;grid-template-columns:4rem minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--p-line);font-size:14px}
+.psub{margin:12px 0 4px;font-size:12px;font-weight:650;color:var(--p-ink2)}
+.plain{background:none;border:0;color:var(--olive);text-decoration:underline;font-size:13px;font-weight:600;padding:0}
+.owes{color:var(--live)}
+.hl{outline:2px dashed var(--olive);outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="top">
+  <p class="eyebrow">Online payments, one standard · Stage 3 · Session A · drawing</p>
+  <h1>Set-up you can find</h1>
+  <p class="sub">Stage 3 draws U1 to U8 and D28: where Payouts lives and a door to it from Events, what connecting payouts does to priced events, a state line for the people taking payments, who does what, and the words a volunteer won’t know. Three items carried in from Stage 2 are here too: a dispute on an event sign-up, P2, and the team record’s two record buttons. Specimens are drawn true size from the shipped components in the warm admin style. New words are drafts: they still go to <b>/marketing</b>, and the terms notice to <b>/legal</b>, before anything is built. Nothing here is built.</p>
+</div>
+<div class="tabs"><div class="tabs-in" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-pane="where" aria-selected="true" id="t-where">1 · Where Payouts lives</button>
+  <button class="tab" role="tab" data-pane="events" aria-selected="false" id="t-events">2 · Priced events</button>
+  <button class="tab" role="tab" data-pane="staff" aria-selected="false" id="t-staff">3 · Staff line</button>
+  <button class="tab" role="tab" data-pane="card" aria-selected="false" id="t-card">4 · Who does what</button>
+  <button class="tab" role="tab" data-pane="fees" aria-selected="false" id="t-fees">5 · Tournament fees</button>
+  <button class="tab" role="tab" data-pane="words" aria-selected="false" id="t-words">6 · Second lines</button>
+  <button class="tab" role="tab" data-pane="dispute" aria-selected="false" id="t-dispute">7 · Event dispute</button>
+  <button class="tab" role="tab" data-pane="team" aria-selected="false" id="t-team">8 · Team record</button>
+  <button class="tab" role="tab" data-pane="asks" aria-selected="false" id="t-asks">9 · Asks</button>
+</div>
+<div class="viewrow"><span>View</span><span class="vs" role="group" aria-label="View"><button type="button" data-view="all" aria-pressed="true">Everything</button><button type="button" data-view="diff" aria-pressed="false">Show only what differs</button></span></div>
+</div>
+<main>
+
+<!-- ============ 1 · WHERE PAYOUTS LIVES ============ -->
+<section class="pane" id="where" role="tabpanel" aria-labelledby="t-where">
+<h2>Each club has one Payouts card. Events is the program with no way to reach it</h2>
+<div class="verdict">
+  <p><b>What the code does, as opposed to what the audit said.</b> U1 called this “three homes”. In practice <b>a club only ever sees one card</b>. League and Club plans have it under Organization › Settings, and Tournament Plus has it as a tab under Settings &amp; access. The plan decides which one, and the card and its words are the same either way. The third place, Accounting › Payouts, is a different thing: the list of money Stripe sent to the bank. Its name is literally correct.</p>
+  <p><b>So the fix is smaller than a move.</b> Every card already says where it is: the owner’s line reads “· Settings › Payouts” and the treasurer’s reads “The owner fixes it in Settings › Payouts”. What’s missing is D28: the Teams page and the house league Money page carry the owner’s quiet line, and the Events screens don’t. Draw that line, and the price section in tab 2 covers the rest of U1.</p>
+</div>
+<div class="tbl"><table>
+  <thead><tr><th>Place</th><th>Which clubs</th><th>Who sees it</th><th>What it is</th><th>Change</th></tr></thead>
+  <tbody>
+    <tr><td>Organization › Settings, the Payouts card</td><td>League, Club</td><td>The owner</td><td>Set-up and state</td><td class="n">None (tab 4 adds two lines)</td></tr>
+    <tr><td>Settings &amp; access › Payouts</td><td>Tournament Plus</td><td>The owner; the treasurer reads it</td><td>The same card</td><td class="n">None (tab 4 adds two lines)</td></tr>
+    <tr><td>Accounting › Payouts</td><td>Any club that has connected</td><td>The treasurer, anyone with Accounting, the owner</td><td>The list of money sent to the bank</td><td class="n">None</td></tr>
+    <tr><td>The owner’s quiet line</td><td>Teams page, house league Money page</td><td>The owner, while payouts aren’t set up</td><td>A door to the card</td><td class="y">Added to the Events list (D28)</td></tr>
+  </tbody></table></div>
+
+<h3 class="h3">The Events list with the owner’s quiet line</h3>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes.">NEW</button><span>the quiet line under the header</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="Drawn from the shipped Events list and left as it is.">UNCHANGED</button><span>the toolbar, the month bands, the rows</span></div>
+<figure class="frame"><figcaption class="cap">Events list · desktop 960 · club owner · priced events open, payouts not set up</figcaption><div class="fb"><div class="screen">
+  <div class="pg-head same"><p class="pg-eb">Club</p><p class="pg-t">Events</p></div>
+  <p class="quiet">Families and teams pay you directly, outside FieldLogicHQ. <a href="#" tabindex="-1">Let them pay online</a> <span class="path">· Settings › Payouts</span><button type="button" class="mk" data-title="The same line, word for word" data-note="This is PayoutsStatusLine, the component already on the Teams page and the house league Money page, with the same words (the club version, “Families and teams…”). Shown only to the owner, only while payouts are not set up, and only once priced events are open (paidEventsOpen). Once payouts are connected it goes away, as it does on the other two screens. No new words." aria-label="Explain marker 1">1</button><button type="button" class="mk" data-title="Why on the list, not on each event" data-note="D28 asks for a pointer on the program’s working screen, like Teams and Money. The Events list is that screen. An event’s own price section speaks for itself (tab 2), so one door per program is enough and the event page stays as it is." aria-label="Explain marker 2">2</button></p>
+  <div class="toolbar same"><span class="count">4 coming up</span><span class="btn-l">+ Add an event</span></div>
+  <div class="rows same">
+    <div class="band">December 2026</div>
+    <div class="row"><span class="d">Sat Dec 19, 6:00 p.m.</span><span class="n">Year-end banquet<span class="c">Milton Sports Centre, Hall B</span></span><span></span><span class="go">›</span></div>
+    <div class="row"><span class="d">Mon Dec 21, 7:00 p.m.</span><span class="n">Coaches’ meeting<span class="c">Clubhouse</span></span><span class="chip">Club staff</span><span class="go">›</span></div>
+    <div class="band">January 2027</div>
+    <div class="row"><span class="d">Sun Jan 10, 1:00 p.m.</span><span class="n">Winter skills clinic<span class="c">Sherwood Dome</span></span><span></span><span class="go">›</span></div>
+    <div class="row"><span class="d">Thu Jan 21, 7:30 p.m.</span><span class="n">AGM<span class="c">Clubhouse</span></span><span></span><span class="go">›</span></div>
+  </div>
+</div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-unchanged" data-title="No new name, no new path" data-note="Payouts stays “Payouts” everywhere; the paths stay “Settings › Payouts” and “Settings &amp; access › Payouts”, each true for its plan.">UNCHANGED</button> <b>One name, one path wording</b> is already true. No card moves.</li>
+  <li><button type="button" class="tg tg-new" data-title="Staff on this list" data-note="Tab 3 puts the staff state line in this same place, for the people who take event payments. The owner’s line and the staff line never show together: the owner’s only shows while payouts aren’t set up, and the staff one only while cards are off.">NEW</button> Staff get their own line in the same spot when cards are off: tab 3.</li>
+</ul>
+</section>
+
+<!-- ============ 2 · PRICED EVENTS ============ -->
+<section class="pane" id="events" role="tabpanel" aria-labelledby="t-events" hidden>
+<h2>Connecting payouts changes how every priced event works. Say so, both ways</h2>
+<div class="verdict">
+  <p><b>The rule (owner ruling, built):</b> a club with payouts connected only takes payment at sign-up. Hold my spots and paying the club directly go away for every priced event. Disconnect, and they come back. Today nothing says this when the owner connects or disconnects, and the price section of a club without payouts never mentions that cards are possible.</p>
+  <p><b>U4 is already half done.</b> The event window’s foot already says “Paid sign-ups open once you agree to the Payments Terms for event tickets on the Payouts card”. Only the Payouts card’s terms notice, and its email and reminder, still say “Online payments stay on.” Specimen D fixes those.</p>
+</div>
+
+<h3 class="h3">A · The price section, payouts not set up (the owner)</h3>
+<figure class="frame"><figcaption class="cap">Add an event window · price section · desktop 640 · club owner · payouts not set up</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:640px"><div class="wbody">
+  <div class="field same"><span class="label">Price</span><div class="radios"><span>Free</span><span class="on">One price</span><span>Adult and Child</span></div></div>
+  <div class="field same" style="max-width:200px"><span class="label">Price per person</span><span class="input">$25.00</span></div>
+  <div class="twoc same">
+    <div class="field"><span class="label">Hold spots for</span><span class="input" style="width:70px;display:inline-block">3</span> days<p class="hint">How long a family has to pay you. Spots go back if you haven’t marked them paid by then. A hold never runs past Sign up by.</p></div>
+    <div class="field"><span class="label">How families pay</span><span class="ta">E-transfer to treasurer@yourclub.ca. Put your reference in the message.</span><p class="hint">Families read this after they sign up.</p></div>
+  </div>
+  <p class="hint" style="margin:-4px 0 14px">Set up payouts and families pay by card or bank debit when they sign up, instead of holding spots. <a class="lnk" href="#" tabindex="-1">Set up payouts</a><button type="button" class="mk" data-title="Cards are possible, and what changes if you turn them on" data-note="U1’s second half and U2 in one line, under the two fields it would replace. Owner only, because only the owner can connect, and staff can’t act on it. One hint at the hint size, not a callout: nothing here is wrong, and a club that doesn’t want cards shouldn’t be nagged. The link goes to the Payouts card. DRAFT words for /marketing." aria-label="Explain marker 1">1</button></p>
+  <div class="field same"><span class="label">Refund policy</span><p style="margin:0;color:var(--p-ink)">Refunded in full until 7 days before the event, then not refunded.</p><p class="hint">Your club policy. It covers every paid event. <a class="lnk" href="#" tabindex="-1">Change in Settings</a></p></div>
+</div></div></div></div></figure>
+
+<h3 class="h3">B · The price section, payouts connected</h3>
+<figure class="frame"><figcaption class="cap">Event window · price section · desktop 640 · anyone who edits events · payouts connected</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:640px"><div class="wbody">
+  <div class="field same"><span class="label">Price</span><div class="radios"><span>Free</span><span class="on">One price</span><span>Adult and Child</span></div></div>
+  <div class="field"><span class="label">How families pay</span><p class="hint" style="margin-top:0">By card or bank debit when they sign up. Families pay the processing fee. That’s your Payouts setting.</p>
+  <p class="hint">Families can’t hold spots and pay you later while payouts are connected.<button type="button" class="mk" data-title="Where Hold my spots went" data-note="Shown to everyone who edits events: the person who used to set a hold is usually not the owner, and is the one who will wonder where the field went. One sentence under the shipped one. DRAFT words for /marketing." aria-label="Explain marker 2">2</button></p></div>
+</div></div></div></div></figure>
+
+<div>
+<div>
+<h3 class="h3">C · The set-up window gains a “Priced events” section</h3>
+<figure class="frame"><figcaption class="cap">Before you set up payouts · desktop 600 · owner · priced events open</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:600px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Before you set up payouts</p></div><span class="wx">×</span></div>
+  <div class="wbody">
+    <div class="wsec same"><h4>Who pays the processing fee</h4><p class="hint" style="margin:0">… (unchanged)</p></div>
+    <div class="wsec same"><h4>Where the money goes</h4><p>Straight to your bank account through Stripe. FieldLogicHQ never holds it.</p></div>
+    <div class="wsec"><h4>Priced events<button type="button" class="mk" data-title="Said before it happens" data-note="U2. Its own short section, shown only when the club has priced events open (League and Club). It sits after “Where the money goes” and before Refunds, because it is about how families pay. DRAFT words for /marketing." aria-label="Explain marker 3">3</button></h4><p>Once payouts are connected, families pay for a priced event when they sign up. Hold my spots and paying the club directly stop being offered.</p></div>
+    <div class="wsec same"><h4>Refunds</h4><p>You set your own refund policy, and refunds come out of your Stripe balance.</p></div>
+  </div>
+  <div class="wfoot same"><span class="btn-o">Cancel</span></div>
+</div></div></div></figure>
+</div>
+<div>
+<h3 class="h3">E · The disconnect question says events change back</h3>
+<figure class="frame"><figcaption class="cap">Disconnect payouts? · question 480 · owner</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:480px">
+  <div class="whead"><div class="wtb"><p class="wtitle">Disconnect payouts?</p></div><span class="wx">×</span></div>
+  <div class="wbody">
+    <p class="same">Families and teams stop seeing Pay now right away, and pay links already emailed show your “How to pay” text instead.</p>
+    <p>Priced events go back to Hold my spots: families sign up and pay you directly.<button type="button" class="mk" data-title="The other direction" data-note="U2 runs both ways. A disconnect quietly brings Hold my spots back (readEventCardClub answers “records” once disconnected). Shown only when the club has priced events open. DRAFT words for /marketing." aria-label="Explain marker 4">4</button></p>
+    <p class="same">Payments already made stay in your books. Refunds of them are made in Stripe, and your Stripe account stays yours.</p>
+  </div>
+  <div class="wfoot same"><span class="btn-o">Cancel</span><span class="btn-d">Disconnect</span></div>
+</div></div></div></figure>
+</div>
+</div>
+
+<h3 class="h3">D · The terms notice on the Payouts card (U4)</h3>
+<figure class="frame"><figcaption class="cap">Payouts card · notice above the body · owner · newer terms to agree to · priced events open</figcaption><div class="fb"><div class="card" style="width:720px">
+  <div class="c-head same"><span class="c-eb">Payouts</span><span class="chip good">Taking payments</span></div>
+  <div class="notice">The payments terms changed on December 11, 2026. Online payments stay on, but <b>priced event sign-ups stay closed until you agree</b>. Agree to the new terms before you set up payouts again or change who pays the fee. <a class="lnk" href="#" tabindex="-1">Read and agree</a><button type="button" class="mk" data-title="The sentence that was false" data-note="Today: “Online payments stay on.” That’s true for tournaments and house league. It isn’t true for events: a priced event takes no sign-up until the owner agrees to the version that names event tickets (2026-12-11). The same sentence changes in the notice item and the email reminder (lib/online-payment-words.ts lines 128 and 129 and the email). Only the club home with priced events open gets the new wording; Tournament Plus keeps today’s. Wording owed to /legal (U4)." aria-label="Explain marker 5">5</button></div>
+  <p class="c-t same">Families and teams can pay online</p>
+</div></div></figure>
+</section>
+
+<!-- ============ 3 · STAFF LINE ============ -->
+<section class="pane" id="staff" role="tabpanel" aria-labelledby="t-staff" hidden>
+<h2>The people taking payments see why cards are off, on the screen where they take them</h2>
+<div class="verdict">
+  <p><b>Today</b> the owner gets notices and the card, and the treasurer gets one line on Accounting. A registrar, a tournament director or an event organizer sees nothing. A family says “there’s no Pay button”, and the volunteer can’t tell why.</p>
+  <p><b>Proposed:</b> the treasurer’s line, with the same component and the same words, shown to anyone who takes fees or refunds in that program, on that program’s working screen (the Teams page, the house league Money page, the Events list). It shows <b>only while cards are actually off</b>. When everything is working the screen stays as it is (Ask 3).</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW for staff" data-note="New to these readers. The line itself already ships for the treasurer (PayoutsStatusLine).">NEW</button><span>the line, for staff</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="The shipped house league Money page.">UNCHANGED</button><span>everything else on the page</span></div>
+<figure class="frame"><figcaption class="cap">House league Money page · desktop 960 · registrar · card payments paused by Stripe</figcaption><div class="fb"><div class="screen">
+  <div class="pg-head same"><p class="pg-eb">House league · 2027 Spring</p><p class="pg-t">Money</p></div>
+  <p class="quiet"><span class="chip warn">Needs attention</span> Online payments are paused: Stripe needs something from the owner. The owner fixes it in Settings › Payouts.<button type="button" class="mk" data-title="The treasurer’s line, word for word" data-note="PayoutsStatusLine’s shipped words (status.needsBody + needsOwnerHint). No link: the registrar can’t open Settings. One line, at hint size, in the place the owner’s quiet line sits on this page. A new reader needs a new read of the state: today the payouts route answers 403 to anyone who isn’t the owner or treasurer, so the build adds a state-only read for these staff (no bank, no terms, no names)." aria-label="Explain marker 1">1</button></p>
+  <div class="figs same"><div><span class="k">Collected</span><span class="v">$18,240</span></div><div><span class="k">Still owing</span><span class="v">$3,105</span></div><div><span class="k">Refunded</span><span class="v">$420</span></div></div>
+  <div class="rows same"><div class="band">Registrations with money owing</div>
+    <div class="row"><span class="d">U9 Girls</span><span class="n">Ava Thompson<span class="c">Second payment due Mar 1</span></span><span class="owes">$95.00</span><span class="go">›</span></div>
+    <div class="row"><span class="d">U11 Boys</span><span class="n">Liam Chen<span class="c">Pays the club directly</span></span><span class="owes">$190.00</span><span class="go">›</span></div>
+  </div>
+</div></div></figure>
+
+<h3 class="h3">What staff read, state by state</h3>
+<div class="tbl"><table>
+  <thead><tr><th>Card state</th><th>Staff line (the treasurer’s words)</th><th>Shown to staff</th></tr></thead>
+  <tbody>
+    <tr><td>Taking payments</td><td>Taking payments · Online payments go to the club’s bank account.</td><td class="n">No: nothing is wrong (Ask 3)</td></tr>
+    <tr><td>Paused by Stripe</td><td>[Needs attention] Online payments are paused: Stripe needs something from the owner. The owner fixes it in Settings › Payouts.</td><td class="y">Yes</td></tr>
+    <tr><td>Paused for the refund policy</td><td>[Needs attention] Online payments are paused: the owner needs to write a refund policy. The owner fixes it in Settings › Refund policy.</td><td class="y">Yes</td></tr>
+    <tr><td>Stripe needs something by a date, still on</td><td>Online payments are still on. Stripe needs something from the owner by Jan 4.</td><td class="n">No: cards still work, and it’s the owner’s job</td></tr>
+    <tr><td>Disconnected</td><td>Online payments are off · The owner disconnected payouts on Nov 20. Families and teams see the club’s payment instructions.</td><td class="y">Yes</td></tr>
+    <tr><td>Plan no longer includes online payments</td><td>Online payments off · Your plan doesn’t include online payments.</td><td class="y">Yes</td></tr>
+    <tr><td>Events only: newer terms not agreed</td><td>[Needs attention] Priced event sign-ups are closed until the owner agrees to the new payments terms.<button type="button" class="mk" data-title="One new sentence" data-note="The only new words on this tab. The events version of the U4 problem: the event organizer is the person who will hear “I can’t sign up”. Events list only. DRAFT words for /marketing and /legal." aria-label="Explain marker 2">2</button></td><td class="y">Yes, on the Events list</td></tr>
+    <tr><td>Not set up</td><td>(nothing)</td><td class="n">No. Every record already reads “Pays the club directly”</td></tr>
+  </tbody></table></div>
+<p class="small">Who counts as staff here: whoever can refund in that program (tournament staff on Teams, the registration desk on Money, whoever opens Events on the Events list). The treasurer’s own line on Accounting is unchanged and keeps showing “Taking payments”.</p>
+</section>
+
+<!-- ============ 4 · WHO DOES WHAT + REFUND POLICY ============ -->
+<section class="pane" id="card" role="tabpanel" aria-labelledby="t-card" hidden>
+<h2>The Payouts card says who does what, and that the refund policy is the club’s to apply</h2>
+<div class="verdict">
+  <p><b>U7, corrected against the code.</b> The plan’s table was wrong twice, as Stage 2 found. The treasurer <b>can</b> read the Payouts state and the Accounting Payouts list. The treasurer refunds events <b>only when the club gave them Events</b>, and never tournaments or house league. The block below is written by job, not by role. Roles are custom per club, so “whoever runs tournaments” is something a club can predict, and a role grid isn’t.</p>
+  <p><b>U5.</b> Payers read the refund policy before paying and keep a copy. Nothing tells the club the product doesn’t apply it. One line on the Refund policy card, and the same line where Tournament Plus writes its policy on this card. The “Write a refund policy” notice goes to the owner only, since only the owner can write it. The treasurer keeps the state line, which already says so.</p>
+</div>
+<div class="two">
+<div>
+<h3 class="h3">The Payouts card, “Who does what” opened</h3>
+<figure class="frame"><figcaption class="cap">Payouts card · Settings · League/Club · owner · taking payments</figcaption><div class="fb"><div class="card" style="width:560px">
+  <div class="c-head same"><span class="c-eb">Payouts</span><span class="chip good">Taking payments</span></div>
+  <p class="c-t same">Families and teams can pay online</p>
+  <dl class="rec same">
+    <div><dt>Payouts go to</dt><dd>Your bank account, on Stripe’s schedule</dd></div>
+    <div><dt>Processing fee</dt><dd>Families and teams pay it: it’s added to what they pay</dd></div>
+    <div><dt>Refund policy</dt><dd>See Refund policy</dd></div>
+  </dl>
+  <div class="disc"><div class="disc-h"><span>Who does what<button type="button" class="mk" data-title="Collapsed by default" data-note="A disclosure at the foot of the card, closed when the page opens (the quiet-history rule: reference below the live content, never default-open). Drawn open here. The help topic carries the same four lines (Session C)." aria-label="Explain marker 1">1</button></span><span class="cv">Hide ▴</span></div>
+    <dl class="rec" style="border-top:0;margin-top:0">
+      <div><dt>The owner</dt><dd>Sets up payouts, chooses who pays the processing fee, writes the refund policy, and answers disputes in Stripe.<span class="h">Only the person who set up payouts can sign in to Stripe.</span></dd></div>
+      <div><dt>Refunds</dt><dd>Whoever runs that program, and the owner: tournament staff for tournaments, the registration desk for house league, whoever has Events for events.<span class="h">The treasurer refunds events only if you gave them Events, and never tournaments or house league.</span></dd></div>
+      <div><dt>Seeing the state</dt><dd>The treasurer and anyone with Accounting see this card’s state and the payouts list. People who take payments see one line on their screen when cards are off.</dd></div>
+      <div><dt>Alerts</dt><dd>Stripe needing something goes to you and the treasurer. A payment or refund that needs a hand goes to whoever runs that program.<button type="button" class="mk" data-title="Checked against Stage 1" data-note="Stage 1 (A1) made event money alerts go to whoever runs Events plus the owners. Payment and refund alerts follow who can refund in each program; Stripe-needs-something goes to payoutsPeople (owner and treasurer). U5 takes the refund-policy notice off the treasurer’s list. Words DRAFT for /marketing." aria-label="Explain marker 2">2</button></dd></div>
+    </dl>
+  </div>
+  <div class="end same"><span class="door">⏻ Disconnect payouts</span></div>
+</div></div></figure>
+</div>
+<div>
+<h3 class="h3">The Refund policy card gains one line</h3>
+<figure class="frame"><figcaption class="cap">Refund policy card · Settings · League/Club · owner</figcaption><div class="fb"><div class="card" style="width:560px">
+  <p class="c-t same" style="margin-top:0">Refund policy</p>
+  <div class="field same"><span class="label">Club policy</span><span class="ta" style="color:var(--p-ink)">Refunded in full until 7 days before the event or the season’s first game, then not refunded. The processing fee isn’t refunded.</span></div>
+  <p class="hint same">Payers read this before they pay, unless you write different words for what they’re paying for. A change is for sign-ups and payments made after it. A refund policy is required once you take payments, so it can’t be left blank.</p>
+  <p class="hint" style="color:var(--p-ink2)">FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund.<button type="button" class="mk" data-title="U5: the club decides" data-note="One line in body ink so it reads as a rule, not small print. The same line goes under the policy box in the set-up window (Refunds section) and on the Tournament Plus card, where the policy is written. DRAFT words for /marketing; /legal checks it doesn’t contradict the Payments Terms (it states the terms’ own position: the club runs its refunds)." aria-label="Explain marker 3">3</button></p>
+  <p class="label same" style="margin-top:12px">Different words (optional)</p>
+  <dl class="rec same"><div><dt>Tournaments</dt><dd>Uses your club policy</dd></div><div><dt>House league</dt><dd>Uses your club policy</dd></div><div><dt>Club events</dt><dd>Uses your club policy</dd></div></dl>
+</div></div></figure>
+</div>
+</div>
+</section>
+
+<!-- ============ 5 · TOURNAMENT FEES ============ -->
+<section class="pane" id="fees" role="tabpanel" aria-labelledby="t-fees" hidden>
+<h2>The tournament’s Fees &amp; payments card points to Payouts</h2>
+<p class="lead">Today the card covers the fee model, the amounts and the payment instructions, and never says teams could pay online. One hint under the fee model, worded for the card’s state. It’s absent for “Not tracked here” (nothing to pay) and absent once a club’s plan has no online payments.</p>
+<figure class="frame"><figcaption class="cap">Event settings › Fees &amp; payments (opened) · desktop 760 · Tournament Plus · owner · payouts not set up</figcaption><div class="fb"><div class="card" style="width:760px">
+  <div class="c-head same" style="justify-content:space-between"><span style="font-size:16px;font-weight:700">Fees &amp; payments</span><span class="hint" style="margin:0">$200 deposit · $500 / team</span></div>
+  <div class="field same" style="max-width:360px;margin-top:10px"><span class="label">Fee model</span><span class="input sel"><span>Tournament-wide</span><span>▾</span></span></div>
+  <p class="hint" style="margin:-8px 0 14px">Teams can pay online once payouts are set up. <a class="lnk" href="#" tabindex="-1">Settings &amp; access › Payouts</a><button type="button" class="mk" data-title="U6, by state" data-note="Owner, not set up: “Teams can pay online once payouts are set up. Settings &amp; access › Payouts” (League/Club: “Settings › Payouts”). Taking payments: “Teams can pay online by card or bank debit. The processing fee is your Payouts setting.” Paused or off: the staff line’s words (tab 3). Someone who isn’t the owner, not set up: “The owner can let teams pay online in Settings &amp; access › Payouts.” with no link. DRAFT words for /marketing." aria-label="Explain marker 1">1</button></p>
+  <div class="twoc same"><div class="field"><span class="label">Deposit amount ($)</span><span class="input">200</span></div><div class="field"><span class="label">Deposit due date</span><span class="input">Apr 1, 2027</span></div><div class="field"><span class="label">Total fee ($)</span><span class="input">500</span></div><div class="field"><span class="label">Total fee due date</span><span class="input">May 1, 2027</span></div></div>
+</div></div></figure>
+</section>
+
+<!-- ============ 6 · SECOND LINES ============ -->
+<section class="pane" id="words" role="tabpanel" aria-labelledby="t-words" hidden>
+<h2>Five of the seven words already have their plain line. Two need one</h2>
+<div class="verdict"><p><b>I read each word where it first appears on screen before drawing anything.</b> U8 was written as one list, but most of those words already sit beside the sentence that explains them. Adding a second explanation would make the screen noisier and fix nothing. So two changes, and five left alone on purpose.</p></div>
+<div class="tbl"><table>
+  <thead><tr><th>Word</th><th>Where it first appears</th><th>What’s beside it today</th><th>Change</th></tr></thead>
+  <tbody>
+    <tr><td>Payouts</td><td>The card’s eyebrow; the Tournament Plus tab</td><td>The card’s title: “Let families and teams pay online”</td><td class="n">None</td></tr>
+    <tr><td>Held by Stripe</td><td>A row of the dispute block</td><td>Its value: “$52.00, taken from the club’s Stripe balance until the bank decides”</td><td class="n">None</td></tr>
+    <tr><td>Bank asking</td><td>A chip on a payment row</td><td>The chip’s tap: “The cardholder’s bank is asking about this payment. Nothing has been taken.” The record’s heading says the same</td><td class="n">None</td></tr>
+    <tr><td>Refund by hand</td><td>A section title on the event page, with “Mark refunded” on each row</td><td>Only a count: “2 to do, $90.00”</td><td class="y">One line under the title</td></tr>
+    <tr><td>Entry lowered</td><td>Not in the product. The record says “Lowered $40.00 on Nov 3 · reason”</td><td>Already plain</td><td class="n">None</td></tr>
+    <tr><td>Not tracked here</td><td>The fee model choice; the closed card’s summary</td><td>The choice’s hint: “No fees are set up, so payments aren’t tracked here. If teams pay, they pay you directly.”</td><td class="n">None</td></tr>
+    <tr><td>Not filed on their Club tab</td><td>The team-bill window’s “{Team}’s books” row</td><td>“…until one of their money people files it”. But “Club tab” is a coaches-portal word a club admin won’t know</td><td class="y">Reword the row</td></tr>
+  </tbody></table></div>
+
+<div class="two">
+<div>
+<h3 class="h3">Refund by hand, with its line</h3>
+<figure class="frame"><figcaption class="cap">Event page · Refund by hand section · desktop · whoever opens Events</figcaption><div class="fb"><div class="card" style="width:560px">
+  <p class="sect-t">Refund by hand <span class="sect-meta">2 to do, $90.00</span></p>
+  <p class="sect-line">Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and press Mark refunded.<button type="button" class="mk" data-title="What the section is" data-note="The rows’ Why column already says each reason (“Paid you directly”, or why Stripe couldn’t send it). What was missing is the job: you send the money, then you mark it. That also tells “Refund by hand” and “Mark refunded” apart, which U8 named. DRAFT words for /marketing." aria-label="Explain marker 1">1</button></p>
+  <table class="tbl2 same"><thead><tr><th>Sign-up</th><th class="num">Paid</th><th>How</th><th>Why</th><th></th></tr></thead><tbody>
+    <tr><td><b>Dana Ruiz</b></td><td class="num">$50.00</td><td>E-transfer</td><td class="dim">Paid you directly</td><td class="dim">›</td></tr>
+    <tr><td><b>Sam Okafor</b></td><td class="num">$40.00</td><td>Online, card</td><td class="dim">The card was closed</td><td class="dim">›</td></tr>
+  </tbody></table>
+</div></div></figure>
+</div>
+<div>
+<h3 class="h3">The team’s books row, reworded</h3>
+<figure class="frame"><figcaption class="cap">Confirm received window · team bill · record facts</figcaption><div class="fb"><div class="card" style="width:520px">
+  <dl class="facts">
+    <dt class="same">The line reads</dt><dd class="same">Event tickets · Year-end banquet · U13 Storm</dd>
+    <dt>U13 Storm’s books</dt><dd>One line, $240.00 out. It shows as Not filed in the team’s own books until one of their coaches who handles money files it.<button type="button" class="mk" data-title="“Club tab” was the coaches’ word" data-note="Today: “It shows Not filed on their Club tab until one of their money people files it.” The Club tab is a screen in the coaches’ portal, which the club admin reading this window never sees. “Not filed” stays as the state’s name, because the coach sees that chip. DRAFT words for /marketing." aria-label="Explain marker 2">2</button></dd>
+    <dt class="same">The bill</dt><dd class="same">Becomes the Receipt for event tickets</dd>
+  </dl>
+</div></div></figure>
+</div>
+</div>
+<p class="small">Also carried in from Stage 2, words only, so not drawn: the house league price window names one refund target and doesn’t say a lowered price spreads across two payments (<b>/accounting</b> L2 SHOULD). It goes to /marketing in Session B.</p>
+</section>
+
+<!-- ============ 7 · EVENT DISPUTE ============ -->
+<section class="pane" id="dispute" role="tabpanel" aria-labelledby="t-dispute" hidden>
+<h2>A disputed event payment reads like the other two paths: the same block on the sign-up</h2>
+<div class="verdict">
+  <p><b>Today</b> a tournament team’s record and a house league registration show “Disputed” or “Bank asking”, the dispute block, <b>Answer in Stripe</b> and <b>Copy the facts</b>. An event sign-up shows nothing and keeps reading Paid. Worse, the owner’s dispute email says “The sign-up has the facts to copy”, and they aren’t there.</p>
+  <p><b>Proposed (Ask 1):</b> the shipped dispute block, unchanged, under the sign-up’s payment facts, and the Disputed chip on the Payment pill. It’s a build, not a wording change. The dispute read handles only tournaments and house league today, so events need their half. No family is told anything, the same as the other paths.</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW on events" data-note="New on this screen; the block itself ships on the other two paths (DisputeBlock).">NEW</button><span>the chip and the block</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="The shipped sign-up window.">UNCHANGED</button><span>the window and its facts</span></div>
+<figure class="frame"><figcaption class="cap">Who’s coming › a sign-up · record window 640 · the owner (who set up payouts) · a card payment disputed</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:640px">
+  <div class="whead"><div class="wtb"><p class="weyebrow">Sign-up</p><p class="wtitle">Dana Ruiz</p></div><span class="wx">×</span></div>
+  <div class="wbody">
+    <dl class="facts">
+      <dt class="same">People</dt><dd class="same">Dana Ruiz<span class="fsub">Adult</span>Mia Ruiz<span class="fsub">Child</span></dd>
+      <dt class="same">Contact</dt><dd class="same">Dana Ruiz<span class="fsub">dana.ruiz@example.com</span></dd>
+      <dt class="same">Signed up</dt><dd class="same">Sat, Nov 28</dd>
+      <dt class="same">Reference</dt><dd class="same">EV-4K7Q</dd>
+      <dt class="same">Amount</dt><dd class="same">$52.00</dd>
+      <dt>Payment</dt><dd><span class="chip warn">Disputed</span><button type="button" class="mk" data-title="One chip, in place of Paid" data-note="“Disputed” or “Bank asking” takes the Paid pill’s place while the dispute is open (a status is said once; the line under it still says when and how it was paid). Tapping it gives the same sentence the team row’s chip gives (DISPUTE_WORDS.tip / tipInquiry). The Who’s coming list’s Payment column shows the same chip, so the row can be found from the list. After a win the pill goes back to Paid; after a loss it reads “Taken back by the bank” (D8)." aria-label="Explain marker 1">1</button><span class="fsub">Paid Nov 28, online, card.</span></dd>
+    </dl>
+    <section class="dblock">
+      <h4>The cardholder’s bank is disputing this payment <span class="chip warn">Answer by Dec 18</span><button type="button" class="mk" data-title="The shipped block, unchanged" data-note="DisputeBlock as it renders on a house league registration: the amber edge and Answer in Stripe for the person who set up payouts only; Copy the facts for whoever refunds here (whoever opens Events) and the owner; everyone else reads the facts plain. Event words differ in one place: the facts name the sign-up (“the sign-up on Nov 28 by Dana Ruiz”, factSignup, already in the word file) and the sign-up reference, not a team." aria-label="Explain marker 2">2</button></h4>
+      <dl class="facts">
+        <dt>Opened</dt><dd>Dec 4</dd>
+        <dt>Why</dt><dd>The cardholder says they didn’t get what they paid for</dd>
+        <dt>Held by Stripe</dt><dd>$52.00, taken from the club’s Stripe balance until the bank decides</dd>
+        <dt>Answer by</dt><dd>Dec 18 at 7:59 p.m.</dd>
+        <dt>Stripe reference</dt><dd><span class="mono">du_1QhT8x2eZvKYlo2C</span><span class="uline">Copy</span></dd>
+      </dl>
+      <div class="dbtns"><span class="btn-l">Answer in Stripe</span><span class="btn-o">Copy the facts</span></div>
+      <p class="lead2">Stripe asks for your side, with evidence. Copy the facts holds what we have: the sign-up on Nov 28 by Dana Ruiz, the refund policy shown before payment, and the receipt emailed to dana.ruiz@example.com on Nov 28.</p>
+      <p class="lead2">No refund while it’s open: Stripe has already taken the money back, and a refund on top would pay the family twice.<button type="button" class="mk" data-title="Already true on events" data-note="Stage 1 built the hold (H1): a refund on a disputed event payment waits for the dispute. The block now says so on the record, where the person about to refund will read it." aria-label="Explain marker 3">3</button></p>
+    </section>
+  </div>
+  <div class="wfoot same"><span class="btn-o">Close</span></div>
+</div></div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-chg" data-title="The email follows" data-note="With the block built, the email’s “The sign-up has the facts to copy” becomes true, and its button “Open the sign-up” should open this window (D5: open the row it’s about).">CHANGED</button> <b>The owner’s email</b> keeps its words and its button now lands on this sign-up.</li>
+  <li><button type="button" class="tg tg-chg" data-title="If Ask 1 is B" data-note="Option B changes only the email: “Answer it in Stripe with your evidence.” (dropping the false clause), and the sign-up keeps reading Paid. That’s cheaper, and events stay the one path where a dispute is invisible on the record.">OPTION B</button> Words only: the email stops promising facts that aren’t there. The sign-up keeps reading Paid.</li>
+</ul>
+</section>
+
+<!-- ============ 8 · TEAM RECORD ============ -->
+<section class="pane" id="team" role="tabpanel" aria-labelledby="t-team" hidden>
+<h2>Three ways to record the same money on one team record</h2>
+<p class="lead">The /design note from Stage 2. When a team has a fee schedule, its Payment section offers “Mark paid · $475” in the head, a “Mark received” on each Still owing row, and “+ Mark a different amount received”. Mark paid records the whole rest in one press, with no date or method asked. The other two open the window that asks “Date received” and “How”. D9 made “Mark received” the one word for recording a hand payment, so the head button is both a duplicate and the odd word out.</p>
+<div class="two">
+<div>
+<figure class="frame"><figcaption class="cap">Team record · Payment · today</figcaption><div class="fb"><div class="card" style="width:520px">
+  <p class="c-t" style="margin-top:0">Payment</p>
+  <div class="payhead"><span><span class="owes">Owes $475</span> · paid $25 of $500</span><span class="rowact hl">Mark paid · $475</span></div>
+  <p class="psub">Received</p>
+  <div class="prow"><span class="hint" style="margin:0">Mar 3</span><span>Deposit, part<span class="fsub">E-transfer</span></span><span>$25.00</span><span></span></div>
+  <p class="psub">Still owing</p>
+  <div class="prow"><span class="hint" style="margin:0">Apr 1</span><span>Deposit, rest</span><span>$175.00</span><span class="plain hl">Mark received</span></div>
+  <div class="prow"><span class="hint" style="margin:0">May 1</span><span>Balance</span><span>$300.00</span><span class="plain hl">Mark received</span></div>
+  <p style="margin:8px 0 0"><span class="plain">+ Mark a different amount received</span></p>
+</div></div></figure>
+</div>
+<div>
+<figure class="frame"><figcaption class="cap">Team record · Payment · proposed (Ask 5 A)</figcaption><div class="fb"><div class="card" style="width:520px">
+  <p class="c-t" style="margin-top:0">Payment</p>
+  <div class="payhead"><span><span class="owes">Owes $475</span> · paid $25 of $500</span><button type="button" class="mk" data-title="The head button goes where the rows show" data-note="With a fee schedule, the Still owing rows already record each part, and “+ Mark a different amount received” records the whole $475 at once, with a date and a method. Mark paid stays where it is today for a team with no fee schedule, where it is the only way to say “paid”. Tournament check-in’s one-tap Mark paid is untouched (D9 ruling ii)." aria-label="Explain marker 1">1</button></div>
+  <p class="psub same">Received</p>
+  <div class="prow same"><span class="hint" style="margin:0">Mar 3</span><span>Deposit, part<span class="fsub">E-transfer</span></span><span>$25.00</span><span></span></div>
+  <p class="psub same">Still owing</p>
+  <div class="prow same"><span class="hint" style="margin:0">Apr 1</span><span>Deposit, rest</span><span>$175.00</span><span class="plain">Mark received</span></div>
+  <div class="prow same"><span class="hint" style="margin:0">May 1</span><span>Balance</span><span>$300.00</span><span class="plain">Mark received</span></div>
+  <p class="same" style="margin:8px 0 0"><span class="plain">+ Mark a different amount received</span></p>
+</div></div></figure>
+</div>
+</div>
+</section>
+
+<!-- ============ 9 · ASKS ============ -->
+<section class="pane" id="asks" role="tabpanel" aria-labelledby="t-asks" hidden>
+<h2>Five asks, recommendation first</h2>
+<p class="lead">Each recommendation is drawn on its tab. The new words are all drafts for /marketing (and /legal for the terms notice), done at the start of Session B before anything is built.</p>
+
+<div class="ask"><h3><span class="an">Ask 1</span> A dispute on an event payment</h3><p class="aw">The owner’s email promises facts on the sign-up that aren’t there, and the sign-up keeps reading Paid while the bank holds the money (tab 7).</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Draw the shipped dispute block and chip on the event sign-up. One standard: a dispute reads the same on every path. A build: events get their half of the dispute read.</span></li>
+<li><span class="ob">B</span><span>Fix only the email’s words. Cheaper, and events stay the one path where a dispute is invisible on the record.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 2</span> Where “Who does what” lives</h3><p class="aw">The people who are confused (staff) can’t open the Payouts card. The owner, who assigns jobs, can (tab 4).</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Collapsed at the foot of the Payouts card, plus the same four lines in the Payouts help topic, which staff can open.</span></li>
+<li><span class="ob">B</span><span>Help only. The card stays as it is.</span></li>
+<li><span class="ob">C</span><span>On the card, always open. Louder, and it pushes Disconnect further down.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 3</span> Where the staff line shows, and when</h3><p class="aw">U3: anyone who can take fees or refund should see why cards are off (tab 3).</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Only on each program’s working screen (Teams, house league Money, the Events list), and only while cards are off. A working day looks exactly as it does today.</span></li>
+<li><span class="ob">B</span><span>The same screens, also showing “Taking payments” when all is well (exactly the treasurer’s line).</span></li>
+<li><span class="ob">C</span><span>Every staff screen of those programs, including each record and each event page.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 4</span> P2, “Clear contact details”</h3><p class="aw">You ruled on 12-12 that P2 keeps its own session. Stage 3’s prompt suggests folding it into this build. I’d keep your ruling.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Its own session, written as Stage 3 Session B2 after this build: same drawing (already ruled), its own permission and route, its own walk.</span></li>
+<li><span class="ob">B</span><span>Fold it into Stage 3 Session B.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 5</span> “Mark paid · $475” on a team record</h3><p class="aw">Three ways to record the same money, one of them with no date or method (tab 8).</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Remove the head’s Mark paid where the Still owing rows show. Keep it for a team with no fee schedule, and keep check-in’s one-tap Mark paid.</span></li>
+<li><span class="ob">B</span><span>Keep it, renamed “Mark $475 received”, opening the date-and-method window.</span></li>
+<li><span class="ob">C</span><span>Leave it.</span></li></ul></div>
+
+<h3 class="h3">Not asks: what I found that narrows the work</h3>
+<ul class="notes">
+  <li><b>U1:</b> a club sees one Payouts card, not three. The work is the Events door (tab 1).</li>
+  <li><b>U4:</b> the event window already names the terms. Only the card’s notice, its item and its email change.</li>
+  <li><b>U8:</b> five of the seven words already have their plain line. Two changes (tab 6).</li>
+  <li><b>U5’s notice routing</b> (the refund-policy pause goes to the owner only) is in the plan’s fix as ruled. No ask.</li>
+</ul>
+<button type="button" class="copybtn" id="copysum">Copy summary</button>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mbox"><h4 id="mtitle"></h4><p id="mbody"></p><button type="button" class="mclose" id="mclose">Close</button></div></div>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('section.pane'));
+  function show(id) {
+    if (!document.getElementById(id)) id = panes[0].id;
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-pane') === id ? 'true' : 'false'); });
+    panes.forEach(function (p) { p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-pane')); }); });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || panes[0].id);
+
+  Array.prototype.slice.call(document.querySelectorAll('.vs button')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var diff = b.getAttribute('data-view') === 'diff';
+      document.body.classList.toggle('diff', diff);
+      Array.prototype.slice.call(document.querySelectorAll('.vs button')).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  var modal = document.getElementById('modal');
+  var mt = document.getElementById('mtitle');
+  var mb = document.getElementById('mbody');
+  var last = null;
+  function open(el) {
+    last = el;
+    mt.textContent = el.getAttribute('data-title') || '';
+    mb.textContent = el.getAttribute('data-note') || '';
+    modal.hidden = false;
+    document.getElementById('mclose').focus();
+  }
+  function close() { modal.hidden = true; if (last) last.focus(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-note]');
+    if (t && !modal.contains(t)) { e.preventDefault(); open(t); return; }
+    if (e.target === modal || e.target.id === 'mclose') close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  var sum = document.getElementById('copysum');
+  sum.addEventListener('click', function () {
+    var lines = ['Online payments Stage 3 drawing: my answers'];
+    Array.prototype.slice.call(document.querySelectorAll('.ask')).forEach(function (a) {
+      var h = a.querySelector('h3').textContent.replace(/\s+/g, ' ').trim();
+      var r = a.querySelector('.rec .ob');
+      lines.push(h + ': ' + (r ? r.textContent.replace(' · recommended', '') + ' (recommended)' : ''));
+    });
+    var text = lines.join('\n');
+    var done = function () { sum.textContent = 'Copied'; setTimeout(function () { sum.textContent = 'Copy summary'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy:', text); });
+    else window.prompt('Copy:', text);
+  });
+})();
+</script>
+</body>
+</html>
