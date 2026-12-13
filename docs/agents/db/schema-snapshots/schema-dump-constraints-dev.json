@@ -16881,6 +16881,16 @@
   },
   {
     "table_name": "teams",
+    "constraint_name": "teams_contact_cleared_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "contact_cleared_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "teams",
     "constraint_name": "teams_fee_changed_by_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "fee_changed_by",

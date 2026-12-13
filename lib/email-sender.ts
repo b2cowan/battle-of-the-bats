@@ -442,6 +442,60 @@ export async function cancelScheduledEmail(orgId: string, emailKey: string): Pro
   }
 }
 
+/**
+ * Cancel every still-QUEUED email of one key to these recipients in an org, and SAY whether it worked (Online payments
+ * Stage 3 Session B2, P2: "Clear personal details" promises no email goes to the addresses it clears, and a cancel that
+ * can't be confirmed stops the clear, owner call 2026-12-13). Unlike `cancelScheduledEmailForRecipient` (best-effort, never
+ * says), this asks Resend what each logged send is now: a send already delivered, bounced or cancelled needs nothing; one
+ * still `scheduled` is cancelled. True = nothing queued is left; false = Resend couldn't be asked or refused a cancel.
+ * The log keeps a `sent` row for a delivered email too (no scheduled time is stored), hence the question first. Kept apart
+ * from the best-effort cancel on purpose: that one runs for every team on each schedule publish, where a status question per
+ * row would be slow and meet Resend's rate limit; here it runs once, for one team. The scheduler cancels a team's previous
+ * reminder before it queues the next, so the rows still `sent` here are few (about one per tournament the coach played).
+ */
+/** A queued send is at most this old: Resend schedules no further ahead than 30 days, so an older row was delivered. */
+const QUEUE_LOOKBACK_MS = 31 * 24 * 60 * 60 * 1000;
+
+export async function cancelQueuedEmailsFor(orgId: string, emailKey: string, recipientEmails: readonly (string | null | undefined)[]): Promise<boolean> {
+  const normalized = [...new Set(recipientEmails.map(e => (e ?? '').trim().toLowerCase()).filter(Boolean))];
+  if (!normalized.length) return true;
+  try {
+    const { data: rows, error } = await supabaseAdmin
+      .from('email_sends')
+      .select('id, resend_message_id')
+      .eq('recipient_org_id', orgId)
+      .eq('email_key', emailKey)
+      .in('recipient_email', normalized)
+      .eq('status', 'sent')
+      .not('resend_message_id', 'is', null)
+      .gte('sent_at', new Date(Date.now() - QUEUE_LOOKBACK_MS).toISOString())
+      .order('sent_at', { ascending: false })
+      .limit(200);
+    if (error) return false;
+    if (!rows || rows.length === 0) return true;
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) return false;
+    const headers = { Authorization: `Bearer ${apiKey}` };
+    for (const row of rows) {
+      const look = await fetch(`${RESEND_API}/${row.resend_message_id}`, { headers });
+      if (look.status === 404) continue; // Resend no longer holds it, so nothing of it is queued
+      if (!look.ok) return false;
+      const { last_event: state } = (await look.json().catch(() => ({}))) as { last_event?: string };
+      if (!state) return false; // an answer that names no state proves nothing: fail closed
+      if (state !== 'scheduled') continue;
+      const res = await fetch(`${RESEND_API}/${row.resend_message_id}/cancel`, { method: 'POST', headers });
+      if (!res.ok) return false;
+      await supabaseAdmin.from('email_sends')
+        .update({ status: 'suppressed', suppression_reason: 'cancelled_details_cleared' })
+        .eq('id', row.id);
+    }
+    return true;
+  } catch (err) {
+    console.error('[email-sender] cancelQueuedEmailsFor error:', err);
+    return false;
+  }
+}
+
 /** Email key for the per-team game-day reminder (Phase 5m). Shared by the scheduler
  *  (schedule-publish) and the cancel-on-reject sites so the string never drifts. */
 export const COACH_GAME_DAY_REMINDER_EMAIL_KEY = 'coach_game_day_reminder';

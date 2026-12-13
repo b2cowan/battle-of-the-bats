@@ -141,6 +141,11 @@ export function exportAnswerColumns(fields: FieldLike[], answers: AnswerLike[]):
   ];
 }
 
+/** The private bucket a registration's files live in, and the one folder per team (`{org}/{tournament}/{team}`): the register
+ *  route writes there, and Clear personal details deletes that folder whole (Online payments Stage 3 Session B2). */
+export const REGISTRATION_FILES_BUCKET = 'tournament-registration-files';
+export const registrationFileFolder = (orgId: string, tournamentId: string, teamId: string): string => `${orgId}/${tournamentId}/${teamId}`;
+
 /**
  * Whether a stored key belongs to this team's registration in this tournament of this club — the signed-link route's last
  * check before it signs (the key is read from our own row, so this is defence in depth, not the access rule).
@@ -148,5 +153,5 @@ export function exportAnswerColumns(fields: FieldLike[], answers: AnswerLike[]):
 export function registrationFileKeyBelongs(key: string, orgId: string, tournamentId: string, teamId: string): boolean {
   if (!key || key.includes('\\') || key.includes('\0')) return false;
   if (key.split('/').some(part => part === '' || part === '.' || part === '..')) return false;
-  return key.startsWith(`${orgId}/${tournamentId}/${teamId}/`);
+  return key.startsWith(`${registrationFileFolder(orgId, tournamentId, teamId)}/`);
 }

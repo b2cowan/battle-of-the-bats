@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12",
-  "total": 418,
+  "generated": "2026-12-13",
+  "total": 423,
   "counts": {
     "tables": 13,
-    "columns": 192,
+    "columns": 195,
     "indexes": 51,
-    "constraints": 76,
-    "rls": 86
+    "constraints": 77,
+    "rls": 87
   },
   "items": [
     {
@@ -347,6 +347,10 @@
     },
     {
       "key": "check:only-dev:rep_program_years.rep_program_years_team_name_len",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:teams.teams_contact_cleared_by_name_check",
       "sig": ""
     },
     {
@@ -1114,6 +1118,18 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:teams.contact_cleared_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:teams.contact_cleared_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:teams.contact_cleared_by_name",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:tournament_archives.taken_off_by",
       "sig": ""
     },
@@ -1419,6 +1435,10 @@
     },
     {
       "key": "constraint:only-dev:club_trophy_line_dismissals.club_trophy_line_dismissals_tournament_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:teams.teams_contact_cleared_by_fkey",
       "sig": ""
     },
     {

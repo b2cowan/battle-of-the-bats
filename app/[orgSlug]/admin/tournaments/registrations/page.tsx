@@ -90,6 +90,8 @@ import TeamList, { type ListMode, type RowFacts } from './components/TeamList';
 import TeamRecordWindow, { type TeamRecordUpdates } from './components/TeamRecord';
 import SharedPaymentDialog from './components/SharedPaymentDialog';
 import AddOurTeamsWindow, { type OwnTeamOption } from './components/AddOurTeamsWindow';
+import ClearDetailsWindow from './components/ClearDetailsWindow';
+import { clearDetailsUrl, type ClearDoor } from '@/lib/team-clear-details';
 import {
   buildListBands, buildSlotBands, computePaymentStatus, getEffectiveFee, hasDepositStep,
   narrowSlotBands, nextOpenSlot, owedAmount, paymentFact, recordOrder, sortedPools,
@@ -245,6 +247,10 @@ export default function UnifiedTeamsPage() {
   const [paymentInstructions, setPaymentInstructions] = useState('');
   // T3 — the team whose record is open (the kit's form window), or null.
   const [openTeamId, setOpenTeamId] = useState<string | null>(null);
+  // Online payments Stage 3 Session B2, P2: the open team's Clear personal details door, when its own route offers it (it
+  // decides who and which team), and whether its window is open over the record.
+  const [clearDoor, setClearDoor] = useState<(ClearDoor & { teamId: string }) | null>(null);
+  const [clearOpen, setClearOpen] = useState(false);
   // WI-2C.3 — passive rep-team linking (League/Club orgs only). repTeams = this org's rep
   // teams for the picker; repLinks = registrationId → linked rep team. repLinkPickerId =
   // which registration's picker popover is open; repLinkSearch = its filter text.
@@ -624,6 +630,23 @@ export default function UnifiedTeamsPage() {
       ? ` ${none} — ${noEmailReason(first, type, selected.length)}.`
       : ` ${none}.`;
   }
+
+  // P2: ask the clear route about the open team (again after a clear, which removes the door). Only an owner or an admin can
+  // ever have it, and never on Our team, so nobody else asks; the route still decides (an admin limited to some tournaments).
+  const openClearedAt = openTeamId ? (regs.find(r => r.id === openTeamId)?.contact_cleared_at ?? null) : null;
+  const clearTournamentId = currentTournament?.id ?? '';
+  const mayAskClear = (userRole === 'owner' || userRole === 'admin') && !!openTeamId && !isClubOwnTeam(openTeamId);
+  useEffect(() => {
+    if (!mayAskClear || !openTeamId || !clearTournamentId || !orgQuery || openClearedAt) return;
+    let live = true;
+    fetch(clearDetailsUrl(clearTournamentId, openTeamId, orgQuery), { credentials: 'same-origin' })
+      .then(res => (res.ok ? res.json() as Promise<ClearDoor> : null))
+      .then(door => { if (live && door?.door) setClearDoor({ ...door, teamId: openTeamId }); })
+      .catch(() => { /* no door */ });
+    return () => { live = false; setClearDoor(null); setClearOpen(false); };
+  }, [mayAskClear, openTeamId, clearTournamentId, orgQuery, openClearedAt]);
+  // The answer is for the team it was asked about: stepping to the next record never shows the last one's door (/review B2).
+  const doorHere = clearDoor?.teamId === openTeamId ? clearDoor : null;
 
   function handleDelete(team: TeamRecord) {
     // Two-step when the team has history. The API refuses to delete a team that still appears in
@@ -1897,6 +1920,7 @@ export default function UnifiedTeamsPage() {
   // ── The team's record (T3): the list's order is the foot's order ──
   const openIndex = openTeamId ? order.findIndex(t => t.id === openTeamId) : -1;
   const openTeam = openTeamId ? (order[openIndex] ?? regs.find(r => r.id === openTeamId) ?? null) : null;
+  const openOwed = clearOpen && openTeam ? owedAmount(openTeam, feeOf(openTeam)) : 0;
   const openSlotOfTeam = openTeam ? slotOf.get(openTeam.id) ?? null : null;
   const slotFill = slotConfigured ? { filled: poolSlots.filter(x => x.teamId).length, total: poolSlots.length } : null;
 
@@ -2387,7 +2411,15 @@ export default function UnifiedTeamsPage() {
           onMarkUnpaid={team => patch(team.id, { paymentStatus: 'pending' })}
           onResend={resendAccessLink}
           onDelete={handleDelete}
+          clearDoor={doorHere !== null}
+          onClear={() => setClearOpen(true)}
         />
+      )}
+      {clearOpen && openTeam && currentTournament && (
+        <ClearDetailsWindow teamName={openTeam.name} tournamentName={currentTournament.name}
+          owing={openOwed > 0 ? money(openOwed) : null} linked={!!doorHere?.linked}
+          url={clearDetailsUrl(currentTournament.id, openTeam.id, orgQuery)}
+          onClose={() => setClearOpen(false)} onCleared={load} />
       )}
       {/* O0-4 R4: a deleted team's payment, refunded from over the Teams list. Its name is the payment's own description's
           first part ("Team · Tournament · Deposit", the pay route's line name): the team row is gone. */}

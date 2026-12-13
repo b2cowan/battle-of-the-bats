@@ -1,4 +1,5 @@
-import { TEAM_RECORD_WORDS } from '@/lib/registration-words';
+import { CLEAR_DETAILS_WORDS, TEAM_RECORD_WORDS } from '@/lib/registration-words';
+import { mayClearTeamDetails } from '@/lib/team-clear-details';
 import { stampTeamPayLinkSent, teamPayNowLink } from '@/lib/online-payment-receipt';
 import {
   sendEmail,
@@ -6,7 +7,7 @@ import {
   coachEmailBlock, resolveCoachRecipient, acceptanceFeeLine,
 } from '@/lib/email';
 import { cancelScheduledEmailForRecipient, COACH_GAME_DAY_REMINDER_EMAIL_KEY } from '@/lib/email-sender';
-import { getAuthContextWithScope, unauthorized, forbidden, scopeGuard, requireTournamentInOrg } from '@/lib/api-auth';
+import { getAuthContextWithScope, unauthorized, forbidden, scopeGuard, requireTournamentInOrg, type AuthContextWithScope } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { canOpenModule } from '@/lib/member-access';
 import { canManageRegistrations } from '@/lib/registration-access';
@@ -54,7 +55,7 @@ import {
 import { claimNextOpenSlot } from '@/lib/slot-claim';
 import { closeTeamPayPages, owedChanged } from '@/lib/online-pay-pages';
 import { teamsWithMoney } from '@/lib/team-money-guard';
-import { ourTeamIdsAmong } from '@/lib/club-own-tournament-team';
+import { isOurTournamentTeam, ourTeamIdsAmong } from '@/lib/club-own-tournament-team';
 import { runsInviteOnlyEvents, teamUpdateAllowed } from '@/lib/invite-only-event';
 import { INVITATION_EMAIL_WORDS, INVITE_REFUSALS } from '@/lib/invite-only-words';
 import {
@@ -770,11 +771,31 @@ export const POST = withObservability(async (req: Request) => {
   }
 }, { route: '/api/admin/teams' });
 
-/** Online payments Stage 0, B1: the refusal for a delete that would take money with it (no confirmation passes it). */
-function moneyRefusal(teams: string[], asked: number): Response {
+/** Online payments Stage 0, B1: the refusal for a delete that would take money with it (no confirmation passes it). For one
+ *  team that its asker may clear (Stage 3 Session B2, P2: an owner or unlimited admin, never Our team), it also points to
+ *  Clear personal details. */
+/** Whether the refusal may point at "Clear personal details": not Our team, not already cleared. A read that fails only
+ *  leaves the pointer off; the delete is refused either way (/review B2). */
+async function clearIsOpen(orgId: string, teamId: string): Promise<boolean> {
+  try {
+    const [ours, { data }] = await Promise.all([
+      isOurTournamentTeam(orgId, teamId),
+      supabaseAdmin.from('teams').select('contact_cleared_at').eq('id', teamId).maybeSingle(),
+    ]);
+    return !ours && !!data && !data.contact_cleared_at;
+  } catch {
+    return false;
+  }
+}
+
+async function moneyRefusal(ctx: AuthContextWithScope, teams: string[], ids: readonly string[]): Promise<Response> {
+  const one = teams.length === 1 && ids.length === 1;
+  const clearInstead = one && mayClearTeamDetails(ctx.role, ctx.assignedTournamentIds) && await clearIsOpen(ctx.org.id, ids[0]);
   return new Response(JSON.stringify({
     error: 'TEAM_HAS_MONEY',
-    message: teams.length === 1 && asked === 1 ? TEAM_RECORD_WORDS.hasMoney(teams[0]) : TEAM_RECORD_WORDS.teamsHaveMoney(teams),
+    message: one
+      ? `${TEAM_RECORD_WORDS.hasMoney(teams[0])}${clearInstead ? ` ${CLEAR_DETAILS_WORDS.refusalAddition}` : ''}`
+      : TEAM_RECORD_WORDS.teamsHaveMoney(teams),
   }), { status: 409, headers: { 'Content-Type': 'application/json' } });
 }
 
@@ -829,7 +850,7 @@ export const DELETE = withObservability(async (req: Request) => {
       // Money first, and no confirmation skips it (Online payments Stage 0, B1; owner rulings A6, S0-1): a team with any
       // record of money keeps it. Reject takes the team out; the refusal names the teams and points there.
       const withMoney = await teamsWithMoney({ teamIds: safeIds });
-      if (withMoney.length) return moneyRefusal(withMoney, safeIds.length);
+      if (withMoney.length) return moneyRefusal(ctx, withMoney, safeIds);
       const idList = safeIds.join(',');
       const { data: linkedGames } = await supabaseAdmin
         .from('games')
@@ -860,7 +881,7 @@ export const DELETE = withObservability(async (req: Request) => {
     // Asked again at the moment of the delete, closing any open pay page first: a page paid a moment ago is money.
     if (ids?.length) {
       const late = await teamsWithMoney({ teamIds: ids as string[] }, 'a team delete');
-      if (late.length) return moneyRefusal(late, ids.length);
+      if (late.length) return moneyRefusal(ctx, late, ids as string[]);
     }
     const { error } = await supabaseAdmin.from('teams').delete().in('id', ids);
     if (error) throw error;

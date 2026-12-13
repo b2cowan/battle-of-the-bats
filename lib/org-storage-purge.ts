@@ -144,6 +144,22 @@ async function removeKeys(storage: StorageLike, bucket: string, keys: string[], 
   return { removed, failures };
 }
 
+/**
+ * Removes every file under ONE folder of one bucket, walked whole: a single record's files (a tournament team's registration
+ * uploads when its personal details are cleared, Online payments Stage 3 Session B2). True when nothing is left to remove;
+ * false when a list or a remove failed (or the folder held more than one run takes), so the caller can stop and retry.
+ * A folder with an empty part, `.` or `..` is refused: it could reach past the record.
+ */
+export async function removeFolderFiles(storage: StorageLike, bucket: string, folder: string): Promise<boolean> {
+  if (!folder || folder.split('/').some(part => !part || part === '.' || part === '..')) return false;
+  const found = await walk(storage, bucket, folder);
+  if (found.failure) return false;
+  if (found.missingBucket || !found.keys.length) return true;
+  const own = `${folder}/`;
+  const { failures } = await removeKeys(storage, bucket, found.keys.filter(k => k.startsWith(own)), own);
+  return failures.length === 0;
+}
+
 /** A malformed id must never become a prefix: an empty one would list the bucket's root, every club's files. */
 function badOrgId(orgId: unknown): PurgeFailure | null {
   if (typeof orgId === 'string' && UUID.test(orgId)) return null;

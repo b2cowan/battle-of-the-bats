@@ -5,8 +5,9 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { readEventNames } from '@/lib/club-events-server';
 import { getUserDisplayName } from '@/lib/user-display';
+import { CLEAR_DETAILS_WORDS } from '@/lib/registration-words';
 import {
-  auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isPayLinkAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
+  auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isTournamentTeamAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
   isClubTeamAuditAction, clubTeamAuditTarget, isPeopleAuditAction,
 } from '@/lib/member-audit';
 
@@ -31,6 +32,7 @@ const ACTION_LABELS: Record<string, string> = {
   pay_link_emailed:  'Pay link emailed',
   pay_link_replaced: 'Pay link replaced',
   pay_link_stopped:  'Pay link stopped',
+  team_details_cleared: CLEAR_DETAILS_WORDS.auditLabel,
   club_form_file_opened:     'Family file opened',
   club_form_health_exported: 'Health answers exported',
   people_file_opened:  'Document file opened',
@@ -186,14 +188,14 @@ export const GET = withObservability(async (req: Request) => {
 
   // P8c: a pay-link row's "To" is the team and its tournament. Names only (never `teams.email` / `coach_email`), and
   // only tournaments of THIS organization — a row's ids were written by our own route, but the read never trusts that.
-  const [payLinkNames, formNames, peopleNames] = membersOnly
-    ? await Promise.all([namePayLinkTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? []), namePeopleRows(ctx.org.id, rows ?? [])])
+  const [teamNames, formNames, peopleNames] = membersOnly
+    ? await Promise.all([nameTournamentTeams(ctx.org.id, rows ?? []), nameFormRows(ctx.org.id, rows ?? []), namePeopleRows(ctx.org.id, rows ?? [])])
     : [null, null, null];
 
   const result = (rows ?? []).map(r => {
     const payload = r.payload as Record<string, unknown> | null;
     // A row with no target person names what it was about: a team (pay links) or a child and season (Stage 4 forms).
-    const namedTarget = payLinkNames && isPayLinkAuditAction(r.action) ? payLinkNames(payload)
+    const namedTarget = teamNames && isTournamentTeamAuditAction(r.action) ? teamNames(payload)
       : formNames && isFormAuditAction(r.action) ? formNames(payload)
       : peopleNames && isPeopleAuditAction(r.action) ? peopleNames(r.target_id as string | null)
       : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action)
@@ -277,15 +279,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const idOf = (v: unknown): string | null => (typeof v === 'string' && UUID.test(v) ? v : null);
 
 /**
- * "{team}, {tournament}" for each pay-link row on this page, from two reads for the page. A team or tournament
+ * "{team}, {tournament}" for each tournament-team row on this page (pay links, details cleared), from two reads for the page. A team or tournament
  * deleted since reads "Deleted team" / "Deleted tournament" (as a deleted person reads "Deleted user"); a team whose
  * tournament is not this organization's is never named.
  */
-async function namePayLinkTeams(
+async function nameTournamentTeams(
   orgId: string,
   rows: { action: string; payload: unknown }[],
 ): Promise<(payload: Record<string, unknown> | null) => string> {
-  const payloads = rows.filter(r => isPayLinkAuditAction(r.action)).map(r => (r.payload ?? {}) as Record<string, unknown>);
+  const payloads = rows.filter(r => isTournamentTeamAuditAction(r.action)).map(r => (r.payload ?? {}) as Record<string, unknown>);
   const tournamentIds = [...new Set(payloads.map(p => idOf(p.tournamentId)).filter((id): id is string => !!id))];
   const teamIds = [...new Set(payloads.map(p => idOf(p.teamId)).filter((id): id is string => !!id))];
 

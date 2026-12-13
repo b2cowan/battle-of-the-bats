@@ -41285,6 +41285,33 @@
         "column_default": null
       },
       {
+        "table_name": "teams",
+        "pos": 33,
+        "column_name": "contact_cleared_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "teams",
+        "pos": 34,
+        "column_name": "contact_cleared_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "teams",
+        "pos": 35,
+        "column_name": "contact_cleared_by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "tournament_archives",
         "pos": 1,
         "column_name": "id",
@@ -51263,6 +51290,13 @@
         "foreign_table": "divisions",
         "foreign_column": "id",
         "constraint_name": "teams_age_group_id_fkey"
+      },
+      {
+        "table_name": "teams",
+        "column_name": "contact_cleared_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "teams_contact_cleared_by_fkey"
       },
       {
         "table_name": "teams",
@@ -69522,6 +69556,12 @@
         "table_name": "teams",
         "detail": "teams_check_in_status_check",
         "check_clause": "(check_in_status = ANY (ARRAY['not_arrived'::text, 'checked_in'::text, 'no_show'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "teams",
+        "detail": "teams_contact_cleared_by_name_check",
+        "check_clause": "((contact_cleared_by_name IS NULL) OR (char_length(contact_cleared_by_name) <= 200))"
       },
       {
         "kind": "CHECK",

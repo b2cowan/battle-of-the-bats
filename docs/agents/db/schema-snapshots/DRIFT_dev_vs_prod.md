@@ -1,16 +1,16 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-12 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-13 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 418 divergence(s)** across dev/prod.
+**⚠️ 423 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 13 | 0 | — |
-| Columns | 191 | 0 | 1 |
+| Columns | 194 | 0 | 1 |
 | Indexes | 49 | 0 | 2 |
-| Constraints | 76 | 0 | — |
-| RLS / CHECK | 76 | 0 | 0 (RLS state) |
+| Constraints | 77 | 0 | — |
+| RLS / CHECK | 77 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (13)
@@ -32,7 +32,7 @@
 _none_
 
 ## Columns
-### Only in DEV (191)
+### Only in DEV (194)
 - `club_document_types.created_at`
 - `club_document_types.created_by`
 - `club_document_types.id`
@@ -222,6 +222,9 @@ _none_
 - `club_trophy_line_dismissals.org_id`
 - `club_trophy_line_dismissals.tournament_id`
 - `rep_program_years.team_name`
+- `teams.contact_cleared_at`
+- `teams.contact_cleared_by`
+- `teams.contact_cleared_by_name`
 - `tournament_archives.taken_off_by`
 - `tournament_archives.taken_off_site_at`
 
@@ -295,7 +298,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (76)
+### Only in DEV (77)
 - `club_document_types.club_document_types_created_by_fkey`
 - `club_document_types.club_document_types_org_id_fkey`
 - `club_document_types.club_document_types_pkey`
@@ -371,6 +374,7 @@ _none_
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_org_id_fkey`
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_pkey`
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_tournament_id_fkey`
+- `teams.teams_contact_cleared_by_fkey`
 - `tournament_archives.tournament_archives_taken_off_by_fkey`
 
 ### Only in PROD (0)
@@ -380,7 +384,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (76)
+### CHECK only in DEV (77)
 - `club_document_types.club_document_types_lasts_months_check`
 - `club_document_types.club_document_types_name_check`
 - `club_event_credit_notes.club_event_credit_notes_team_shape`
@@ -456,6 +460,7 @@ _none_
 - `club_people_settings.club_people_settings_due_soon_days_check`
 - `club_people_settings.club_people_settings_file_clock_check`
 - `rep_program_years.rep_program_years_team_name_len`
+- `teams.teams_contact_cleared_by_name_check`
 - `tournament_archives.tournament_archives_taken_off_who_needs_when`
 
 ### CHECK only in PROD (0)

@@ -247,7 +247,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     roster players and the payer's email (card last four, notes, name and amounts stay; the field list goes to `/legal`
     before the build); a linked coach team is allowed with a line, "Our team" has no door; the team name is never cleared;
     owners and admins only; nothing is emailed; the door sits at the end of the body, above Delete; each cleared field reads
-    "Cleared" with one line naming the day and who; a team that still owes gets a warning and its pay link closes. Not built.
+    "Cleared" with one line naming the day and who; a team that still owes gets a warning and its pay link closes. Built in Stage 3 Session B2 (2026-12-13, see "Session B2 built"), named "Clear personal details".
 - **Session A built on dev 2026-12-11** (its commit names "Stage 1 Session A"). C6: one helper,
   `lib/money-notice-people.ts` (the people who can refund the path, plus owners); tournaments and house league tell exactly
   who they told; events widen to whoever opens Events. Event alerts: Payment received (quiet); a refund that didn't reach the
@@ -684,6 +684,55 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
 | U8 S | Refund by hand | Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded. |
 | U8 S | team bill, books row / reference hint / coaches row | One line, {amount} out. It shows as Not filed in their books until one of their coaches who handle money files it. · The e-transfer reference or cheque number. It prints on the club’s ledger line and in {team}’s books. Don’t type a person’s name. · They see it as received in the team’s books |
 | L2 S | house league price window | {Name}’s family paid {paid} online, some by card and some by bank debit. {diff} goes back to them the way each payment was made. · Refund {diff} to the card and the bank account · The card company decides when its part shows. The bank part arrives in about 3 business days. · {Name}’s price is now {price}. Refunded {diff} to the card and the bank account. · It comes back as separate refunds, newest payment first. The family gets an email for each. |
+
+- **Session B2 built 2026-12-13** (on dev; guard
+  `tests/unit/online-payments-stage3-clear-details.test.ts`). P2, "Clear personal details", to the ruled drawing:
+  - **Owner calls at the build (2026-12-13, all as recommended):** (1) the door is on **every team that can't be deleted**:
+    money on its record, OR any team of a finished tournament (the drawing's "no payments = it can be deleted" is false once a
+    tournament is finished: every delete is refused there); (2) migration 640 applied to dev; (3) the closed-year books lock
+    lets **only** a line's payer name be cleared (nothing else may change with it; setting a name stays refused); (4) a queued
+    game-day reminder that can't be confirmed cancelled **stops the clear** (nothing has changed yet; staff try again).
+  - **/legal** (`docs/agents/legal/ONLINE_PAYMENTS_STAGE3_SESSION_B2_CLEAR_DETAILS_REVIEW.md`): two MUSTs, both built: the coach's
+    name on the club's ledger lines (`accounting_entries.payee_payer`, written by the landing as who paid) is cleared, open and
+    closed years; our send log (`email_sends`) **stays** and the window says so (clearing it by address would stop a later
+    rejection of the same coach's other team cancelling its reminder). Also built from it: the roster's submitted/confirmed dates
+    reset; reminders cancelled for both addresses. Stays: `check_in_notes` (named in the window), `score_submitted_by_email` (a
+    staff seat's address), the legacy claim email (0 rows on prod), the coach-link rows (Ask 2). No policy change to ship; one
+    Privacy §9 and one Data Terms §10 sentence for the NEXT version.
+  - **/marketing** renamed it **"Clear personal details"** (not "contact details": children's names, birth dates and answers go
+    too; /legal finding 2). Words in `CLEAR_DETAILS_WORDS` (`lib/registration-words.ts`), every claim matched to the code.
+  - **Built:** migration 640 (three `teams` columns for who and when; the lock exemption; `tournament_team_clear_details`, one
+    transaction, service_role only); its own route `…/registrations/[regId]/clear-details` (GET = the door, POST = the clear;
+    owners and unlimited admins only, `lib/team-clear-details.ts`): cancel queued reminders → the log line first (ids only) →
+    close pay pages and stop the pay link → delete the team's stored files → the clear. Nothing is emailed. The record: the door
+    above Delete in its own section; each cleared value reads "Cleared" (never "Email not provided"); "Cleared {day} by {name}."
+    under the Team facts; the Delete refusal gains one sentence for whoever sees the door; the owner's activity log reads
+    "Cleared personal details" with the team and tournament as its "To". `cancelQueuedEmailsFor` (`lib/email-sender.ts`)
+    asks Resend each send's state first, because the log keeps a `sent` row for a delivered email too.
+  - **Proven on dev, in rolled-back transactions:** the clear empties every listed field, stamps who and when, and refuses a
+    second press (TC002); on a line in dev's closed fiscal year, clearing the payer's name is allowed and clearing it with an
+    amount change is refused; a payment's payer email clears under the payment guard.
+  - **Not done in Session B2:** `check:layout` (the test sessions have expired; renewing signs everyone out, so it waits for the
+    owner's yes). Help is Session C's. **Release:** migration 640 goes to production after 637 and before this code.
+  - **/simplify, then /review (5 lenses), 2026-12-13.** Fixed from the review: the reminder cancel reads only the last 31 days
+    of sends (Resend schedules at most 30 days ahead; an old delivered send no longer blocks the clear for ever), a send Resend
+    no longer holds counts as nothing queued, an answer naming no state fails closed; the Delete refusal points at the door only
+    for a team not already cleared and not Our team, and a failed read leaves the sentence off instead of a 500; the door is
+    tied to the team it was asked for (no flash on the next record); a second staff member pressing after a clear sees the
+    record catch up, not an error; `admin-reads-capability-guard` knows `mayClearTeamDetails` as a gate; the dictionary's
+    `teams.email` and `online_payments.payer_email` name the exception. Refuted: the record never got the stamp (it does, from
+    `/api/registrations`' raw row); a reserve under the door on a finished tournament (no save pill there). **Owner calls
+    from the review, RULED 2026-12-13 as recommended; migration 640 revised and re-applied to dev:** (1) every ledger line an
+    online payment of this team landed on loses its typed payer (the landing wrote the coach's name as it stood that day, so a
+    coach renamed since still leaves); by hand, only the coach's current name, compared trimmed of every kind of space; a linked
+    payee never; (2) the closed-year exemption answers only the clear (a transaction-local flag set around its one ledger update).
+    Proven on dev, in rolled-back transactions. **Accepted as known:** a schedule publish or a pay
+    page finishing in the seconds a clear takes can queue a reminder or re-save a payer's email; a roster a coach submits after
+    the clear adds names back; a coach with two teams in the club under one address loses the other team's queued reminder until
+    the next publish; a clear that fails partway leaves its activity log line (the log is written first, house rule).
+  - **Known limits, as built:** an answer to a question no longer asked disappears from the record once cleared (the record already
+    hides an empty archived answer); "Cleared" shows on Coach and Email even if one was blank before (the record keeps no
+    before-state).
 
 ### Stage 4 — The treasurer's view
 

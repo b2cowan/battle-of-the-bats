@@ -28,7 +28,7 @@ describe('B1 — no delete for a team with money on its record (A6, S0-1, S0-2)'
     assert.ok(first > 0 && first < del.indexOf("from('games')"), 'money is asked before games');
     assert.ok(!/force[^\n]*teamsWithMoney|teamsWithMoney[^\n]*force/.test(del), 'force never reaches the money check');
     const atDelete = between(del, "teamsWithMoney({ teamIds: ids as string[] }, 'a team delete')", ".from('teams').delete()");
-    assert.match(atDelete, /moneyRefusal\(late, ids\.length\)/);
+    assert.match(atDelete, /moneyRefusal\(ctx, late, ids as string\[\]\)/);
   });
 
   it('the division and tournament deletes refuse the same way, closing pages only at the delete', () => {

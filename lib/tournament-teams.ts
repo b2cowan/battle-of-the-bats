@@ -42,6 +42,10 @@ export interface TeamRecord {
    *  "To refund" chip), and how many such payments it ever had, refunded ones included (R1: the record's group shows). */
   unrecordedToRefund?: number;
   unrecordedCount?: number;
+  /** Online payments Stage 3 Session B2, P2 (mig 640): when staff cleared this team's personal details, and who (their
+   *  name then). Set = each cleared field reads "Cleared" and the door is gone. */
+  contact_cleared_at?: string | null;
+  contact_cleared_by_name?: string | null;
 }
 
 export interface PoolSlot {

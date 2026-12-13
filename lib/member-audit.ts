@@ -3,6 +3,7 @@ import type { Capability } from './roles';
 import { volunteerJobOf, type VolunteerJob } from './volunteer-jobs';
 import { HELPING_WITH } from './volunteer-words';
 import { joinWithAnd } from './utils';
+import { CLEAR_DETAILS_WORDS } from './registration-words';
 
 /**
  * THE BOARD'S HISTORY, AS SENTENCES (Club Tier Stage 1, specimen 11): "Invited as Admin",
@@ -38,6 +39,15 @@ export const MEMBER_AUDIT_ACTIONS = [
  * tournament, named by the route at read time (the row holds only ids, never an address).
  */
 export const PAY_LINK_AUDIT_ACTIONS = ['pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped'] as const;
+
+/**
+ * A tournament team's personal details cleared (Online payments Stage 3 Session B2, P2): the same ids-only payload as a
+ * pay-link row ({ tournamentId, teamId }) and the same "To" ({team}, {tournament}), never a cleared value or a count.
+ */
+export const TEAM_DETAILS_CLEARED_ACTION = 'team_details_cleared';
+
+/** Every row whose "To" is a tournament team and its tournament (the route names them from the payload's two ids). */
+export const TOURNAMENT_TEAM_AUDIT_ACTIONS = [...PAY_LINK_AUDIT_ACTIONS, TEAM_DETAILS_CLEARED_ACTION] as const;
 
 /**
  * A family's file opened by the club, and the one export that carries health answers (Board Ready Stage 4 Part 3,
@@ -132,7 +142,7 @@ export function clubTeamAuditTarget(payload: Record<string, unknown> | null): st
 
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
  *  the club's privacy link, its GST/HST registration, its levels, age groups and labels, and every club-side team change. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS] as const;
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS, ...PEOPLE_AUDIT_ACTIONS, TEAM_DETAILS_CLEARED_ACTION] as const;
 
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -233,6 +243,9 @@ function clubTeamSentence(action: string, p: Record<string, unknown>): string | 
 
 export const isPayLinkAuditAction = (action: string): boolean =>
   (PAY_LINK_AUDIT_ACTIONS as readonly string[]).includes(action);
+
+export const isTournamentTeamAuditAction = (action: string): boolean =>
+  (TOURNAMENT_TEAM_AUDIT_ACTIONS as readonly string[]).includes(action);
 
 /** A pay-link email that went while a stop or replace landed (`linkWorks: false`): its link never worked. */
 const DEAD_ON_ARRIVAL = '(stopped at the same moment, so it doesn’t work)';
@@ -348,6 +361,8 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case 'pay_link_stopped':
       // `asked: 'send'` = a "Send a new link" whose new link did not go: recorded as what it was.
       return p.asked === 'send' ? 'Stopped the pay link (the new one didn’t go out)' : 'Stopped the pay link';
+    case TEAM_DETAILS_CLEARED_ACTION:
+      return CLEAR_DETAILS_WORDS.auditSentence;
     case FILE_OPENED_ACTION:
       return 'Opened a file a family attached';
     case PEOPLE_FILE_OPENED_ACTION:

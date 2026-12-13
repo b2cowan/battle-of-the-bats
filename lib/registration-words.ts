@@ -220,6 +220,43 @@ export const TEAM_RECORD_WORDS = {
   positionWide: (position: string, division: string) => `${position} in ${division}`,
 } as const;
 
+/**
+ * CLEAR PERSONAL DETAILS on a team that can't be deleted (Online payments, one standard, Stage 3 Session B2, ruling P2;
+ * drawing ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html, eight asks ruled 2026-12-12). Every claim checked by /legal against what
+ * the route clears (docs/agents/legal/ONLINE_PAYMENTS_STAGE3_SESSION_B2_CLEAR_DETAILS_REVIEW.md); the words are /marketing's
+ * (2026-12-13), which named it "personal details" (children's names, birth dates and answers go too, not only contacts).
+ * ⚠ A claim here changes only with the route: `goes` is what `tournament_team_clear_details` (mig 640) really empties.
+ */
+export const CLEAR_DETAILS_WORDS = {
+  door: 'Clear personal details…',
+  doorCaption: 'Removes the coach’s and players’ details from this team’s entry. Amounts and receipts stay.',
+  title: (team: string) => `Clear personal details for ${team}?`,
+  lead: (tournament: string) => `This clears the coach’s and the players’ details on this team’s entry in ${tournament}. It can’t be undone.`,
+  goesHeading: (n: number) => `Cleared (${n})`,
+  goes: [
+    'The coach’s name, on the team and on your ledger lines',
+    'The team’s email and the coach’s email',
+    'The answers to your registration questions, and any file the team uploaded',
+    'The players on the event roster: names, birth dates, jersey numbers, positions and notes',
+    'The payer’s email on each online payment',
+  ],
+  staysHeading: 'Stays',
+  stays: 'The team’s name, division, pool and results. Amounts, receipts and your books. The card brand and last four digits of each payment. Your own team notes and check-in notes, so read them first if they name a person. Our own record of the reminder emails we sent.',
+  sent: 'Emails already sent stay where they went, and we can’t recall them. After this, no email goes to the addresses we cleared, and a receipt can’t be sent again from FieldLogicHQ.',
+  linked: 'This entry is linked to a coach’s own account or another club’s team. That account and team aren’t touched, and the coach still gets notices in their own account. Only this tournament’s entry is cleared.',
+  owing: (amount: string) => `This team still owes ${amount}. The pay link stops working and a reminder can’t be sent.`,
+  log: 'Your activity log records the team and tournament names, the day and your name. It keeps none of what was cleared.',
+  confirm: 'Clear personal details',
+  working: 'Clearing…',
+  cleared: 'Cleared',
+  clearedLine: (day: string, name: string | null) => (name ? `Cleared ${day} by ${name}.` : `Cleared ${day}.`),
+  refusalAddition: 'To remove the coach’s and players’ details instead, use Clear personal details at the end of this record.',
+  errorTryAgain: 'We couldn’t stop a scheduled reminder, so nothing was cleared. Try again.',
+  errorGeneric: 'Couldn’t clear the details. Try again.',
+  auditSentence: 'Cleared personal details',
+  auditLabel: 'Personal details cleared',
+} as const;
+
 /** One status, one word, one tone — the club tryouts' map (T5: pending warn · accepted good ·
  *  waitlisted and rejected neutral). No new tone. */
 /**

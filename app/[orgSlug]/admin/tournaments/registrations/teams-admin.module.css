@@ -306,6 +306,14 @@
 /* The admin notes, read: the words as typed, line breaks kept; the quiet ink when there are none. */
 .recordNotes { margin: 0; font-size: var(--type-body); color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
 .recordNotes[data-empty] { color: var(--text-tertiary); }
+/* Clear personal details (Online payments Stage 3 Session B2, P2): a cleared value (.clearQuiet) and its one line in the quiet ink; the
+   door's caption under it; the window's two headings (a heading, not a <p>, for the `.modal p` reason at `.paySub`), its
+   cleared list one item a line with no bullets (no dotted lists), and its notes in the quiet ink. */
+.clearedLine { margin: 0.4rem 0 0; font-size: var(--type-support); color: var(--text-tertiary); }
+.clearCaption { margin: 0.1rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-secondary); }
+.clearHead { margin: 0.75rem 0 0.25rem; font-size: var(--type-support); line-height: 1.3; font-weight: 650; color: var(--text-secondary); }
+.clearList { display: grid; gap: 0.2rem; margin: 0 0 0.25rem; padding: 0; list-style: none; color: var(--text-primary); }
+.clearQuiet { color: var(--text-tertiary); }
 
 /* ── The record's Payment list (mig 345; TeamPayments.tsx): Received, Still due, and the Record / change forms in place ── */
 /* A heading, not a <p>: the window's `.modal p` rule (margin 0 0 0.5rem) outranks a module class on a paragraph and

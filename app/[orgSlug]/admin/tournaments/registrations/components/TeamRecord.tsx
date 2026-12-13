@@ -32,14 +32,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import { Callout, RecordDelete, RepChip, RowAction, SavePill } from '@/components/admin/kit/club/RepKit';
+import { Eraser } from 'lucide-react';
+import { Callout, RecordAction, RecordDelete, RepChip, RowAction, SavePill } from '@/components/admin/kit/club/RepKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import PlanLockLine from '@/components/admin/tournament/PlanLockLine';
 import { RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { formatStoredDate } from '@/lib/timezone';
 import { REGISTRATION_FILE_WORDS } from '@/lib/registration-answers';
-import { TEAM_RECORD_WORDS as W, TEAM_STATUS_CHIP, TEAMS_LOCK_PLAN, TEAMS_WORDS } from '@/lib/registration-words';
+import { CLEAR_DETAILS_WORDS as CW, TEAM_RECORD_WORDS as W, TEAM_STATUS_CHIP, TEAMS_LOCK_PLAN, TEAMS_WORDS } from '@/lib/registration-words';
 import { formatPoolName } from '@/lib/utils';
 import type { EventPayments } from '@/lib/invite-only-event';
 import { INVITE_TEAM_WORDS, LOCK_WORDS } from '@/lib/invite-only-words';
@@ -148,6 +149,11 @@ export interface TeamRecordProps {
   onMarkUnpaid: (team: TeamRecord) => void;
   onResend: (team: TeamRecord) => void;
   onDelete: (team: TeamRecord) => void;
+  /** Online payments Stage 3 Session B2, P2: the route said this team's personal details may be cleared by this person (an
+   *  owner or an unlimited admin; a team that can't be deleted; never Our team; not yet cleared). Shown on a finished
+   *  tournament too, where every other write is closed. */
+  clearDoor: boolean;
+  onClear: (team: TeamRecord) => void;
 }
 
 /** The fields the server holds — when the team is re-read (a Mark paid, another screen) and the form
@@ -306,12 +312,18 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
     </span>
   );
 
+  // P2 (mig 640): a team whose personal details were cleared reads "Cleared" where each value was — never "Email not
+  // provided", which would say the team never gave one — and one line under the facts says when and by whom. A value typed
+  // since (a running tournament's edit) reads as itself.
+  const cleared = !!t.contact_cleared_at;
+  // What an empty value reads: "Cleared" on a cleared team, else the field's own empty word.
+  const blank = (empty: ReactNode): ReactNode => (cleared ? <span className={styles.clearQuiet}>{CW.cleared}</span> : empty);
   // Reading shows what is SAVED — never a held name or half an email still sitting in the form.
   const teamFacts = (
     <>
       <div><dt>{W.nameLabel}</dt><dd>{saved.name.trim() || '—'}</dd></div>
-      <div><dt>{W.coachField}</dt><dd>{saved.coach.trim() || '—'}</dd></div>
-      <div><dt>{W.emailField}</dt><dd>{saved.email.trim() ? <a href={`mailto:${saved.email.trim()}`}>{saved.email.trim()}</a> : W.noEmail}</dd></div>
+      <div><dt>{W.coachField}</dt><dd>{saved.coach.trim() || blank('—')}</dd></div>
+      <div><dt>{W.emailField}</dt><dd>{saved.email.trim() ? <a href={`mailto:${saved.email.trim()}`}>{saved.email.trim()}</a> : blank(W.noEmail)}</dd></div>
     </>
   );
   // The coach-email override, only where it is a second address (coach-facing emails go there).
@@ -495,6 +507,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
           ) : (
             <dl className={styles.recordFacts}>{teamFacts}{teamFixedFacts}</dl>
           )}
+          {cleared && <p className={styles.clearedLine}>{CW.clearedLine(formatStoredDate(t.contact_cleared_at!, { withYear: true }), t.contact_cleared_by_name?.trim() || null)}</p>}
           {/* Follow-ups B1: once linked, the team's own result waits in the trophy case (only for a seat that opens it). */}
           {props.lateLink?.waitingHref && (
             <Callout role="status" flush
@@ -563,7 +576,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
               <dt>{a.label}</dt>
               <dd>{a.file
                 ? <a href={fileHref(a.fieldId)} target="_blank" rel="noopener noreferrer">{a.value}</a>
-                : a.value || '—'}</dd>
+                : a.value || blank('—')}</dd>
             </div>
           );
           const asked = t.customAnswers.filter(a => !a.archived);
@@ -580,6 +593,15 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
         })()}
 
         {registrationBlock}
+
+        {/* P2: the rare door that is not a delete, above Delete in a section of its own with its caption (Delete keeps its own,
+            last; on a finished tournament there is no Delete, and no save pill either, so no reserve sits under this one). */}
+        {props.clearDoor && !cleared && (
+          <RecordSection>
+            <RecordAction icon={<Eraser size={13} aria-hidden />} onClick={() => void flushThen(() => props.onClear(t))} disabled={props.busy}>{CW.door}</RecordAction>
+            <p className={styles.clearCaption}>{CW.doorCaption}</p>
+          </RecordSection>
+        )}
 
         {canWrite && (
           <RecordSection>
