@@ -37,6 +37,7 @@ export default function RecordFromList({ openId, order, lists, onOpen, onClose }
   if (!event) return null;
   const band = order.filter(e => e.status === event.status);
   const inBand = band.findIndex(e => e.id === event.id);
+  // The same id-to-record rule as splitSealedRecords (lib/tournament-lists.ts), which the Tournaments list uses: the first match.
   const seal = sealed.find(s => s.tournamentId === event.id);
   const takenBy = event.status === 'archived' && event.slug
     ? events.find(o => o.id !== event.id && o.status !== 'archived' && o.slug === event.slug)?.name ?? null

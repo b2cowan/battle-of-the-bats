@@ -5,7 +5,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { isFinished, listBands, walkOrder, type ListEvent } from '../../lib/tournament-lists';
+import { isFinished, listBands, splitSealedRecords, walkOrder, type ListEvent } from '../../lib/tournament-lists';
 import { readFileSync } from 'node:fs';
 import { statusConfirm, statusSentence } from '../../lib/tournament-status-words';
 
@@ -91,5 +91,42 @@ describe('the status sentence (/review probe 2026-10-06)', () => {
   });
   it('an event whose last day has come opens with the day it finished', () => {
     assert.match(statusSentence({ ...base, status: 'completed', startDate: '2026-10-02', endDate: '2026-10-04' }), /^Finished Oct 4\. /);
+  });
+});
+
+describe('one row per tournament: a sealed tournament that exists says so on its own row (E5, owner 2026-12-12)', () => {
+  const rec = (archiveId: string, tournamentId: string | null) => ({ archiveId, tournamentId });
+
+  it('a record whose tournament is on the list attaches to it, and leaves the Kept records band', () => {
+    const { attached, kept } = splitSealedRecords(['t1', 't2'], [rec('a1', 't1'), rec('a2', 't2')]);
+    assert.equal(attached.get('t1')?.archiveId, 'a1');
+    assert.equal(attached.get('t2')?.archiveId, 'a2');
+    assert.deepEqual(kept, []);
+  });
+
+  it('a record whose tournament was deleted (no id) is kept', () => {
+    const { attached, kept } = splitSealedRecords(['t1'], [rec('a1', null)]);
+    assert.equal(attached.size, 0);
+    assert.deepEqual(kept.map(k => k.archiveId), ['a1']);
+  });
+
+  it('a record naming a tournament that is not on this list is kept, never dropped', () => {
+    const { attached, kept } = splitSealedRecords(['t1'], [rec('a9', 'gone')]);
+    assert.equal(attached.size, 0);
+    assert.deepEqual(kept.map(k => k.archiveId), ['a9']);
+  });
+
+  it('a mixed club: the tournament that exists is tagged, the deleted one is kept, each exactly once', () => {
+    const records = [rec('a1', 't1'), rec('a2', null), rec('a3', 't3')];
+    const { attached, kept } = splitSealedRecords(['t1', 't3'], records);
+    assert.deepEqual([...attached.keys()].sort(), ['t1', 't3']);
+    assert.deepEqual(kept.map(k => k.archiveId), ['a2']);
+    assert.equal(attached.size + kept.length, records.length);
+  });
+
+  it('two records for one tournament: the first attaches, the second is kept (still reachable)', () => {
+    const { attached, kept } = splitSealedRecords(['t1'], [rec('a1', 't1'), rec('a2', 't1')]);
+    assert.equal(attached.get('t1')?.archiveId, 'a1');
+    assert.deepEqual(kept.map(k => k.archiveId), ['a2']);
   });
 });

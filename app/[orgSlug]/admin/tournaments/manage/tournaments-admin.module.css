@@ -30,11 +30,9 @@
 }
 /* The Completed band's Reuse setup sits in its own column at a desk, right-aligned. */
 .actionCell { text-align: right; white-space: nowrap; }
-/* "None yet…" in the Sealed records band: one sentence, the quiet ink (§3.7). */
-.quiet { font-weight: 400; color: var(--text-tertiary); }
 /* A door out to a public record. */
 .out { color: var(--text-tertiary); }
-/* The Sealed records band row at a desk holds the Public ledger door at its right edge. */
+/* The Kept records band row at a desk holds the Public ledger door at its right edge. */
 .bandRow { display: flex; align-items: center; gap: 0.75rem; }
 .ledgerDoor {
   margin-left: auto;

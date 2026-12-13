@@ -2,7 +2,7 @@
 /**
  * TAKE A SEALED RECORD OFF THE CLUB'S SITE, OR PUT IT BACK — the one question (Club Website Stage 8 follow-ups, Phase E;
  * owner rulings E1-E4, 2026-12-09). Opened from the record's Permanent record section and from the Tournaments list's
- * Sealed records band (the band is the only door once the tournament is deleted). Asks first, in the kit's question
+ * Kept records band (the band is the only door once the tournament is deleted). Asks first, in the kit's question
  * window; the route (app/api/admin/sealed-record-site) is the authority, and its refusal shows in words. Sends nothing.
  */
 import { useState } from 'react';

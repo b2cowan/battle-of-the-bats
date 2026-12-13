@@ -356,8 +356,17 @@ for the owner's go.
 
 **Legal findings (`/legal`, 2026-12-09; not a gate, not a lawyer's opinion)**
 - [x] **E5 RULED 2026-12-12 (owner: "go with the recommendation"): one row per tournament on the Tournaments list, as
-      recommended below. Ruled, NOT built: build-now vs in the project is not yet said (see E4's pattern).** Raised by the owner
-      while walking Phase E. Today a sealed tournament that still exists shows twice: its **Completed** row and its row in the
+      recommended below. BUILT ON DEV 2026-12-13 (owner: "build E5 now"); walk owed.** Raised by the owner while walking Phase E.
+      **As built, three small differences from the recommendation:** (1) the seal is a quiet line on the tournament's own row
+      ("Sealed Dec 12", or "Sealed, record off your site"), NOT a link plus Take off your site: the list's rule is no controls on
+      a row beyond Reuse setup (F35), and the record's Permanent record section already holds both; (2) the empty-band hint
+      ("None yet. Seal a finished tournament…") is gone with the band, since the band now shows only when a kept record exists;
+      (3) the band's **Past tournaments** door goes with it (it lives in the band's header), so a club with no kept record has
+      no admin door to that public page (View site still reaches it). A record that names no tournament on the viewer's list is
+      kept, never dropped; a limited member sees the tag on their assigned tournaments. Checks: typecheck clean; focused lint
+      and `check:spelling` clean; `tournament-lists.test.ts` 16/16 (5 new) plus the neighbouring tests; help articles
+      updated. `/simplify` applied (shared sub-line style, one date-or-off rule, one band label, stale names and comments); `/review` (standard) found no Critical or High; fixed: an empty frame under "No tournaments yet."; accepted and disclosed: the Past tournaments door and the plan lock line now show only with a kept record; left alone: a failed archives read shows no seal notes (the hook has always done this), the walk's steps A1, A7, B3, C1, C7, E1, F1, G2 and two `.probe/s8e-walk` scripts still name the old band. **`check:layout --only=admin-tournaments-list` NOT run:** the stored `repClubOwner` sign-in has expired and the
+      repair signs every other session out (owner's yes first). Today a sealed tournament that still exists shows twice: its **Completed** row and its row in the
       **Sealed records** band (the band reads by club, so it lists every sealed record, deleted tournament or not). Walk steps A7
       and B3 expect both rows, so this was never ruled; it is a side effect. The owner's read: a tournament should have one state.
       Our read from the code: it does have one (Completed); the seal is a separate permanent copy that must outlive the

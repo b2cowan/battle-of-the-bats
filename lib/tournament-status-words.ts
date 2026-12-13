@@ -130,7 +130,7 @@ export const RECORD_WORDS = {
 
 /**
  * A SEALED RECORD ON THE CLUB'S SITE, OR OFF IT (Club Website Stage 8 follow-ups, Phase E; owner rulings E1-E4,
- * 2026-12-09). Said by the record's Permanent record section, the Tournaments list's Sealed records band and the delete
+ * 2026-12-09). Said by the record's Permanent record section, the Tournaments list's Kept records band and the delete
  * question. /marketing 2026-12-12: one voice, "your site" (the plan's "our site" could read as FieldLogicHQ's); the
  * buttons keep the possessive ("Take off site" reads as "off-site").
  * ⚠ /legal (2026-12-09), binding on every word here: say "off your site" / "hidden", NEVER "removed", "deleted" or
@@ -142,6 +142,8 @@ export const SEALED_SITE_WORDS = {
   takeOff: 'Take off your site',
   putBack: 'Put back on your site',
   offSite: 'Off your site',
+  /** A sealed tournament's own row (E5): the seal said on the row, when its record is off the site. One fact, no dot. */
+  sealedOffSite: 'Sealed, record off your site',
   takeOffQuestion: (name: string) => `Take ${name} off your site?`,
   /** `stillListed`: the tournament is Completed, so Past tournaments lists it again as an ordinary finished one (E1). */
   takeOffBody: (stillListed: boolean) => [

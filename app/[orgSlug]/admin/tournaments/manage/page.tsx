@@ -20,10 +20,13 @@
  * Reuse setup (olive on white, A12) — in that band only, the band being the condition (K-08's named
  * exception, as Teams' Accept). NO OTHER CONTROLS ON A ROW (F35): the whole row opens THE EVENT'S RECORD,
  * where every status change asks first. Past tournaments (named as the public page it opens), the old header's door, sits in the
- * Sealed records band, shown when there is a sealed record to list. Every band is open (D7b). A sealed row carries one
- * worded action for whoever can seal, on any plan (Phase E, the band being the condition as Reuse's): Take off your site,
- * or, on a record the club took off, "Off your site" with Put back on your site. It is the only door once the tournament is
- * deleted (the band reads by club). A taken-off row opens nothing: its public page answers "not found".
+ * Kept records band, shown only when a sealed record has lost its tournament. ONE ROW PER TOURNAMENT (E5, owner 2026-12-12):
+ * a sealed tournament that still exists stays in its own band and says "Sealed {date}" on its own row (a quiet line, no control:
+ * its record holds the public link and Take off your site); the band lists only records whose tournament is gone. Every band
+ * is open (D7b). A kept row carries one worded action for whoever can seal, on any plan (Phase E, the band being the condition
+ * as Reuse's): Take off your site, or, on a record the club took off, "Off your site" with Put back on your site. It is the
+ * only door once the tournament is deleted (the band reads by club). A taken-off row opens nothing: its public page answers
+ * "not found".
  *
  * One frame with bands on a phone (S.7); at a desk a table — Tournament · Dates · Teams — with the bands
  * as band rows. This is the list's ONE address (Retire the old tournament-only menu, step 1, 2026-11-20): the
@@ -46,7 +49,7 @@ import SealedRecordSiteQuestion from '@/components/admin/tournament/SealedRecord
 import { useTournamentLists, type SealedRecord } from '@/components/admin/tournament/useTournamentLists';
 import { AFTER_EVENT_LOCK_PLAN, LIST_WORDS } from '@/lib/after-event-words';
 import { RECORD_WORDS, SEALED_SITE_WORDS, STATUS_WORD } from '@/lib/tournament-status-words';
-import { isFinished, listBands, walkOrder, type ListBand, type ListEvent } from '@/lib/tournament-lists';
+import { isFinished, listBands, splitSealedRecords, walkOrder, type ListBand, type ListEvent } from '@/lib/tournament-lists';
 import { formatEventDateRange, formatStoredDate } from '@/lib/timezone';
 import { holdsSlot } from '@/lib/tournament-slot';
 import styles from './tournaments-admin.module.css';
@@ -68,7 +71,7 @@ export default function AdminTournamentsPage({
   const { openNew, openReuse } = useSetupWizard();
   const lists = useTournamentLists(currentOrg?.slug, currentOrg?.planId);
   const [openId, setOpenId] = useState<string | null>(null);
-  // The Sealed records band's question (Phase E): which record, and which way.
+  // The Kept records band's question (Phase E): which record, and which way.
   const [siteAsk, setSiteAsk] = useState<{ record: SealedRecord; to: 'off' | 'on' } | null>(null);
   const createOpened = useRef(false);
 
@@ -102,6 +105,12 @@ export default function AdminTournamentsPage({
   const bands = listBands(lists.events);
   const order = walkOrder(bands);
 
+  // One row per tournament (E5, owner 2026-12-12). A sealed tournament that still exists says so on its OWN row, in whatever
+  // band it is in; the Kept records band lists only the records whose tournament is gone. A record is never lost: one that
+  // names no tournament on this list (deleted, or not this member's to see) falls to the band.
+  const { attached: sealOf, kept } = splitSealedRecords(lists.events.map(e => e.id), lists.sealed);
+  const hasKept = kept.length > 0;
+
   const dates = (e: ListEvent) => formatEventDateRange(e.startDate, e.endDate, true) ?? LIST_WORDS.datesNotSet;
   const caption = (e: ListEvent) => `${dates(e)} · ${LIST_WORDS.teams(e.acceptedTeams, isFinished(e.status))}`;
   const reuse = (e: ListEvent) => canClone && canWrite && e.status === 'completed' ? (
@@ -116,9 +125,16 @@ export default function AdminTournamentsPage({
       <span className={styles.bandNote}>{LIST_WORDS.bandSite[band.key]}</span>
     </>
   );
-  // Past tournaments lists sealed records only, so its door shows when there is one to list: the band's last
-  // row on a phone (a 44px row, as each sealed record's), the band row's right edge at a desk.
-  const hasLedger = canSeal && lists.sealed.length > 0;
+  // Past tournaments' door sits in the Kept records band (the band's last row on a phone, a 44px row as each record's; the
+  // band row's right edge at a desk), so it shows when the band does.
+  const hasLedger = canSeal && hasKept;
+  // The Kept records band's label, said once for the phone list and the desk table.
+  const keptLabel = (
+    <>
+      {LIST_WORDS.keptBand} <span className={repKit.rowBandCount}>{kept.length}</span>
+      <span className={styles.bandNote}>{LIST_WORDS.keptBandNote}</span>
+    </>
+  );
   // The club's Tournaments page, its past part (Stage 4f: the old /archives address only forwards there).
   const ledgerHref = `/${orgSlug}/tournaments#past`;
 
@@ -135,18 +151,21 @@ export default function AdminTournamentsPage({
     </button>
   ) : null;
 
-  // The Sealed records band: each sealed record a door to its public record, on ANY plan — a club that sealed
+  // The Kept records band: each record a door to its public record, on ANY plan — a club that sealed
   // records on Tournament Plus and later moved plans still sees its own (/review 2026-10-06); then, on a plan
-  // without sealing, one plain lock line (never a dashed box); with sealing and nothing sealed, one sentence.
+  // without sealing, one plain lock line (never a dashed box).
   // A taken-off row says that instead of its date (the plan's caption; one fact, never a dotted run).
-  const sealedCaption = (s: SealedRecord) => s.offSite ? SEALED_SITE_WORDS.offSite : RECORD_WORDS.sealed(formatStoredDate(s.sealedAt));
+  // One rule for what a sealed record says: its date, or that it is off the site. A kept row says "Off your site"; a sealed
+  // tournament's own row (E5) says "Sealed, record off your site", since the row is not about the record alone.
+  const sealedCaption = (s: SealedRecord, off: string = SEALED_SITE_WORDS.offSite) => s.offSite ? off : RECORD_WORDS.sealed(formatStoredDate(s.sealedAt));
+  const sealNote = (e: ListEvent) => { const s = sealOf.get(e.id); return s ? sealedCaption(s, SEALED_SITE_WORDS.sealedOffSite) : undefined; };
   const siteAction = (s: SealedRecord) => canSwitchRecord ? (
     <RowAction onClick={ev => { ev.stopPropagation(); setSiteAsk({ record: s, to: s.offSite ? 'on' : 'off' }); }}>
       {s.offSite ? SEALED_SITE_WORDS.putBack : SEALED_SITE_WORDS.takeOff}
     </RowAction>
   ) : null;
-  const sealedPhone = [
-    ...lists.sealed.map(s => s.offSite ? (
+  const keptPhone = [
+    ...kept.map(s => s.offSite ? (
       <ClubRow key={s.archiveId} title={s.name} caption={sealedCaption(s)} beside={siteAction(s)} />
     ) : (
       <ClubRow
@@ -165,9 +184,7 @@ export default function AdminTournamentsPage({
     ] : []),
     ...(!canSeal
       ? [<ClubRow key="lock" title={<PlanLockLine href={planHref} plan={AFTER_EVENT_LOCK_PLAN}>{RECORD_WORDS.lockSeal}</PlanLockLine>} />]
-      : lists.sealed.length === 0
-        ? [<ClubRow key="none" title={<span className={styles.quiet}>{LIST_WORDS.noneSealed}</span>} />]
-        : []),
+      : []),
   ];
 
   return (
@@ -191,97 +208,112 @@ export default function AdminTournamentsPage({
       ) : (
         <>
           {bands.length === 0 && <p className={styles.muted}>{LIST_WORDS.nothingYet}</p>}
-          <div className={repKit.phoneOnly}>
-            <ClubRowFrame>
-              {bands.map(band => (
-                <ClubRowList key={band.key} inset label={STATUS_WORD[band.key]}>
-                  <ClubRowBand>{bandLabel(band)}</ClubRowBand>
-                  {band.events.map(e => (
-                    <ClubRow
-                      key={e.id}
-                      as="button"
-                      aria-haspopup="dialog"
-                      onClick={() => setOpenId(e.id)}
-                      title={e.name}
-                      caption={caption(e)}
-                      chevron
-                      beside={reuse(e) ?? undefined}
-                    />
-                  ))}
-                </ClubRowList>
-              ))}
-              <ClubRowList inset label={LIST_WORDS.sealedBand}>
-                <ClubRowBand>{LIST_WORDS.sealedBand}</ClubRowBand>
-                {sealedPhone}
-              </ClubRowList>
-            </ClubRowFrame>
-          </div>
-          <div className={`${repKit.deskOnly} ${repKit.tableFrame}`}>
-            <table className={repKit.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{LIST_WORDS.colTournament}</th>
-                  <th scope="col">{LIST_WORDS.colDates}</th>
-                  <th scope="col" className={repKit.num}>{LIST_WORDS.colTeams}</th>
-                  <th scope="col"><span className="sr-only">Action</span></th>
-                  <th scope="col" className={repKit.go}><span className="sr-only">Open</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {bands.map(band => [
-                  <tr key={`band-${band.key}`} className={repKit.band}>
-                    <td colSpan={5}>{bandLabel(band)}</td>
-                  </tr>,
-                  ...band.events.map(e => (
-                    <tr key={e.id} className={repKit.rowOpens} onClick={() => setOpenId(e.id)}>
-                      <td>
-                        <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={ev => { ev.stopPropagation(); setOpenId(e.id); }}>{e.name}</button>
-                      </td>
-                      <td className={repKit.dim}>{dates(e)}</td>
-                      <td className={repKit.num}>{e.acceptedTeams}</td>
-                      <td className={styles.actionCell} onClick={ev => ev.stopPropagation()}>{reuse(e)}</td>
-                      <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
-                    </tr>
-                  )),
-                ])}
-                <tr className={repKit.band}>
-                  <td colSpan={5}>
-                    <span className={styles.bandRow}>
-                      {LIST_WORDS.sealedBand}
-                      {hasLedger && (
-                        <a href={ledgerHref} target="_blank" rel="noopener noreferrer" className={styles.ledgerDoor}>
-                          {LIST_WORDS.publicLedger} <ExternalLink size={13} aria-hidden />
-                        </a>
-                      )}
-                    </span>
-                  </td>
-                </tr>
-                {lists.sealed.map(s => (
-                  <tr key={s.archiveId}>
-                    <td>
-                      {s.offSite ? s.name : (
-                        <a className={repKit.nameLink} href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer">{s.name}</a>
-                      )}
-                    </td>
-                    <td className={repKit.dim} colSpan={2}>{sealedCaption(s)}</td>
-                    <td className={styles.actionCell}>{siteAction(s)}</td>
-                    <td className={repKit.go}>
-                      {!s.offSite && (
-                        <a href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: open its public record`} className={styles.out}>
-                          <ExternalLink size={14} aria-hidden />
-                        </a>
-                      )}
-                    </td>
-                  </tr>
+          {(bands.length > 0 || hasKept) && (
+            <>
+            <div className={repKit.phoneOnly}>
+              <ClubRowFrame>
+                {bands.map(band => (
+                  <ClubRowList key={band.key} inset label={STATUS_WORD[band.key]}>
+                    <ClubRowBand>{bandLabel(band)}</ClubRowBand>
+                    {band.events.map(e => {
+                      const note = sealNote(e);
+                      return (
+                        <ClubRow
+                          key={e.id}
+                          as="button"
+                          aria-haspopup="dialog"
+                          onClick={() => setOpenId(e.id)}
+                          title={e.name}
+                          lead={note}
+                          leadOwnLine={note != null}
+                          caption={caption(e)}
+                          chevron
+                          beside={reuse(e) ?? undefined}
+                        />
+                      );
+                    })}
+                  </ClubRowList>
                 ))}
-                {!canSeal ? (
-                  <tr><td colSpan={5}><PlanLockLine href={planHref} plan={AFTER_EVENT_LOCK_PLAN}>{RECORD_WORDS.lockSeal}</PlanLockLine></td></tr>
-                ) : lists.sealed.length === 0 ? (
-                  <tr><td colSpan={5} className={repKit.dim}>{LIST_WORDS.noneSealed}</td></tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
+                {hasKept && (
+                  <ClubRowList inset label={LIST_WORDS.keptBand}>
+                    <ClubRowBand>{keptLabel}</ClubRowBand>
+                    {keptPhone}
+                  </ClubRowList>
+                )}
+              </ClubRowFrame>
+            </div>
+            <div className={`${repKit.deskOnly} ${repKit.tableFrame}`}>
+              <table className={repKit.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">{LIST_WORDS.colTournament}</th>
+                    <th scope="col">{LIST_WORDS.colDates}</th>
+                    <th scope="col" className={repKit.num}>{LIST_WORDS.colTeams}</th>
+                    <th scope="col"><span className="sr-only">Action</span></th>
+                    <th scope="col" className={repKit.go}><span className="sr-only">Open</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bands.map(band => [
+                    <tr key={`band-${band.key}`} className={repKit.band}>
+                      <td colSpan={5}>{bandLabel(band)}</td>
+                    </tr>,
+                    ...band.events.map(e => {
+                      const note = sealNote(e);
+                      return (
+                      <tr key={e.id} className={repKit.rowOpens} onClick={() => setOpenId(e.id)}>
+                        <td>
+                          <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={ev => { ev.stopPropagation(); setOpenId(e.id); }}>{e.name}</button>
+                          {note && <span className={repKit.cellSub}>{note}</span>}
+                        </td>
+                        <td className={repKit.dim}>{dates(e)}</td>
+                        <td className={repKit.num}>{e.acceptedTeams}</td>
+                        <td className={styles.actionCell} onClick={ev => ev.stopPropagation()}>{reuse(e)}</td>
+                        <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
+                      </tr>
+                      );
+                    }),
+                  ])}
+                  {hasKept && (
+                    <tr className={repKit.band}>
+                      <td colSpan={5}>
+                        <span className={styles.bandRow}>
+                          <span>{keptLabel}</span>
+                          {hasLedger && (
+                            <a href={ledgerHref} target="_blank" rel="noopener noreferrer" className={styles.ledgerDoor}>
+                              {LIST_WORDS.publicLedger} <ExternalLink size={13} aria-hidden />
+                            </a>
+                          )}
+                        </span>
+                      </td>
+                    </tr>
+                  )}
+                  {kept.map(s => (
+                    <tr key={s.archiveId}>
+                      <td>
+                        {s.offSite ? s.name : (
+                          <a className={repKit.nameLink} href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer">{s.name}</a>
+                        )}
+                      </td>
+                      <td className={repKit.dim} colSpan={2}>{sealedCaption(s)}</td>
+                      <td className={styles.actionCell}>{siteAction(s)}</td>
+                      <td className={repKit.go}>
+                        {!s.offSite && (
+                          <a href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: open its public record`} className={styles.out}>
+                            <ExternalLink size={14} aria-hidden />
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {hasKept && !canSeal && (
+                    <tr><td colSpan={5}><PlanLockLine href={planHref} plan={AFTER_EVENT_LOCK_PLAN}>{RECORD_WORDS.lockSeal}</PlanLockLine></td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            </>
+          )}
         </>
       )}
 

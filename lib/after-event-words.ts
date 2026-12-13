@@ -210,10 +210,12 @@ export const LIST_WORDS = {
   /** The door to the public page of sealed records — named as that page and its tab name themselves (one name per
    *  thing, design log 2026-10-19; Club Tier Stage 4c-1, the 4b-1 finding "Public ledger"). */
   publicLedger: 'Past tournaments',
-  sealedBand: 'Sealed records',
+  /** The sealed records whose tournament is GONE (Phase E, E5 ruled 2026-12-12: one row per tournament). A sealed
+   *  tournament that still exists carries its seal on its own row; this band appears only when there is one to list. */
+  keptBand: 'Kept records',
+  keptBandNote: 'tournament deleted, record kept',
   /** The Completed band's row action — a named short form; everywhere else "Reuse this setup". */
   reuseRow: 'Reuse setup',
-  noneSealed: 'None yet. Seal a finished tournament from its record to keep a permanent record of its results.',
   /** The record's position at its foot. */
   position: (i: number, n: number) => `${i} of ${n}`,
   positionIn: (i: number, n: number, band: string) => `${i} of ${n} in ${band}`,
