@@ -257,6 +257,11 @@ the fee line in `house-league.tsx:1988`. Check them against A6 and A2.
 
 ---
 
+**Session C's result (2026-12-12): Stage 2 is built on dev; nothing is left in this prompt.** See plan §2 Stage 2, "Session C built".
+The Stage 3 prompt is [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md).
+
+---
+
 ## Carried from Stage 1 (not Stage 2's work, decide where they go)
 
 Stage 1 is built but not closed. These are its open items. Bring them to the owner with a home for each; the suggestions

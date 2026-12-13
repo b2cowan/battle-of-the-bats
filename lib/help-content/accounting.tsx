@@ -864,7 +864,7 @@ const accountingHelp: HelpPageContent = {
             <>
               <p>Open a payout (press its row) to see what it is made of. Each line has a <strong>Date</strong>, <strong>Who</strong>, <strong>What</strong>, <strong>Receipt</strong> and <strong>Amount</strong>, and the last line is the payout&rsquo;s total, <em>Paid to the bank account ending 1234 on</em> its day.</p>
               <HelpDefs>
-                <HelpDef term="A payment">A family&rsquo;s house-league fee or a team&rsquo;s tournament fee, by name and receipt number, with how it was paid: <em>House league &middot; card</em>, or the tournament, its fee and <em>bank debit</em>.</HelpDef>
+                <HelpDef term="A payment">A family&rsquo;s house-league fee or a team&rsquo;s tournament fee, by name and receipt number (a paid event shows as <em>Club event</em>, with the event and a count, never a person), with how it was paid: <em>House league &middot; card</em>, or the tournament, its fee and <em>bank debit</em>.</HelpDef>
                 <HelpDef term="A refund">A negative line: <em>Refund to the card</em> or <em>Refund to the bank account</em>.</HelpDef>
                 <HelpDef term="Returned by the bank">A bank debit that failed before it cleared, coming back out, and, beside it, <em>FieldLogicHQ&rsquo;s fee returned</em>: our part of the processing fee, given back with it (Stripe&rsquo;s own part comes back inside the returned line).</HelpDef>
                 <HelpDef term="Dispute and Dispute won">The day Stripe took the money for a card dispute, or for a bank debit the payer&rsquo;s bank took back after it cleared, with Stripe&rsquo;s dispute fee inside it; and, later, the money coming back if the club won.</HelpDef>

@@ -364,13 +364,13 @@ Words through `/marketing`, emails through `/legal`. No drawing.
 
 `/marketing` first, then the mechanical changes, then `/docs`.
 
-- [ ] D7 to D19 as listed in §3.5, each to the kept form.
-- [ ] D12 with A8: "Your card company decides when it shows" on every path. `/legal` set the events wording; it confirms
+- [x] D7 to D19 as listed in §3.5, each to the kept form (D17 narrowed by W1: no change).
+- [x] D12 with A8: "Your card company decides when it shows" on every path. `/legal` set the events wording; it confirms
       the sentence for tournaments and house league.
-- [ ] D21: the part-refund sentence on the two payer pages, after B11.
-- [ ] Help brought to the tournament standard on house league and events (U9), and the three stale help claims fixed
-      (§3.4).
-- [ ] Unused words removed from the events word file (§3.4).
+- [x] D21: the part-refund sentence on the two payer pages, after B11.
+- [x] Help brought to the tournament standard on house league and events (U9), and the three stale help claims fixed
+      (§3.4). Session C, 2026-12-12; see "Session C built".
+- [x] Unused words removed from the events word file (§3.4).
 
 Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md) (Sessions A, B, C).
 
@@ -523,6 +523,37 @@ Identifiers never change. "P" = a payer reads it, "S" = staff only.
     sessions had expired and renewing them signs everyone out). **Found, not fixed:** the family refund emails here are sent
     without waiting (`void`), the pattern `HOSTING_DROPPED_SENDS_FIX_PLAN.md` covers; an ending refunded across two payments
     may hit the same one-payment email limit (not checked).
+- **Session C built on dev 2026-12-12** (help only; no code, no migration; the commit names "Stage 2 Session C"):
+  - **The three stale claims, each read against the code.** (1) "Must be switched on for your organization" is gone from the
+    tournament FAQ (answer and `answerText`) **and** from its second copy, the "Don't see Payouts?" note. (2) The Refund policy
+    article lists **Club events** (shown once paid events are open, as `refundSourceShows` says). (3) The treasurer: the
+    sentence that was wrong is the tournament topic's "The treasurer doesn't open Payouts"; the code lets the treasurer read
+    the Payouts card state and Accounting › Payouts (`canSeePayouts`), never connect or change it. Reworded there and in the
+    Settings Payouts paragraph (`org.tsx`); that paragraph now also names paid event tickets under what the fee choice covers.
+  - **Stage 2's words in the existing help:** tournament record (Still owing, Mark received, Date received, How), refund
+    timing on all three paths (the card company decides when it shows), "Refund on its way", "Returned by the bank",
+    "This link no longer works", "pay online" without "by card", the part-refund email now waiting for Stripe (L1), a lowered
+    price spreading across a child's payments (L2).
+  - **New topics.** House league: *Turning on online payments: Payouts, the fee and the terms*, *A card payment that couldn't be
+    recorded*, *When a refund doesn't reach the card*, plus the who-does-what line and the fee-on-refund rule on the refund topic.
+    Events: *When a card payment is disputed*, *The processing fee when you refund*, *Payouts, and where event money shows in
+    your books*. Tournaments: the "Not in the record" group and its refund door, in the refund-trouble topic and a pointer from
+    paid twice; the delete-a-team answer (a team with money is rejected, never deleted; the same for its division).
+  - **Fee on a refund, said once per path.** Tournament and house league: the family's fee goes back when the club ends it
+    (box on for a decline or release, off when the family asked to leave) and **always** for a payment that couldn't be recorded
+    (A2). Events: whole refund includes it; a withdrawal's share is a box, off by default; a late or unrecordable payment
+    refunds it all. FieldLogicHQ's own fee is never returned on any path.
+  - **Corrected against the code:** the house league line saying a declined card could leave a payment unrecorded (a declined
+    card creates no payment; the real reasons are listed now); the events line saying a dispute has an **Answer in Stripe**
+    button on the sign-up (it has none: the answer is made in Stripe and the sign-up keeps reading paid).
+  - **Found, not fixed (words and screens, for Stage 3 or 5):** (a) the event dispute email says "The sign-up has the facts to
+    copy" (`online-payment-words.ts` ~:1531, button "Open the sign-up") and nothing on an event sign-up has facts to copy: a
+    `/marketing` fix, or events get the dispute block (a screen: Stage 3). (b) The house league price window names one refund
+    target and says nothing of the spread across two payments (the SHOULD already recorded under L2). (c) Platform-admin's own
+    plan-refund lines keep "5 to 10 business days" on purpose (our own refunds, not A8).
+  - **Not run:** `check:layout -- --changed` (renewing the test sessions signs everyone out: owner ask; help text is not a
+    screen change, so the risk is the Stage 2 words, which Session B named). `/legal`: no email or notice sentence changed in
+    this session. Typecheck: clean (run with a raised heap; the default heap runs out on this repo). Guard: `online-payments-stage2-words.test.ts` now holds the help (33 of 33).
 - **L1, checked 2026-12-12 (report, not built; owner call):** TRUE for a tournament team's **part** refund. `applyStripeRefund`
   books it and emails the payer while Stripe still shows it pending (`online-payment-landing.ts:1892`-`:1898` → `bookTeamRefund`
   → `sendRefundEmail`), and the email reads as done ("… was refunded", block label "Refunded"). A later failure raises only a staff
@@ -544,6 +575,8 @@ Visible changes, so `/design` draws them first and the owner rules the drawing.
 
 - [ ] U1 to U8 as listed in §3.7.
 - [ ] D28: a pointer to Payouts on the Events screens.
+
+Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md) (Session A draws first).
 
 ### Stage 4 — The treasurer's view
 

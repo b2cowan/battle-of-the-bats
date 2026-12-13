@@ -233,3 +233,44 @@ describe('D19 / W3 and D18 / W4 — one record day, and a record of money shows 
     assert.match(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamPayments.tsx'), /const entry = formatMoney\(fee\.totalFeeAmount\);/);
   });
 });
+
+describe('Session C — the help says what the product does now', () => {
+  const tour = () => readCode('lib/help-content/tournaments.tsx');
+  const org = () => readCode('lib/help-content/org.tsx');
+
+  it('no help claims online payments must be switched on for an organization', () => {
+    assert.doesNotMatch(tour(), /must be switched on for your organization/);
+    assert.doesNotMatch(tour(), /FieldLogicHQ has switched them on for your organization/);
+  });
+
+  it('the refund policy article lists Club events, and the Payouts line names events', () => {
+    assert.match(org(), /<strong>Club events<\/strong> that your plan includes/);
+    assert.match(org(), /families paying for paid event tickets/);
+  });
+
+  it('the treasurer can read Payouts, and the help no longer says they cannot open it', () => {
+    assert.doesNotMatch(tour(), /The treasurer doesn&rsquo;t open Payouts/);
+    assert.match(tour(), /The treasurer can read Payouts but never connects or changes it/);
+  });
+
+  it('the old record words are gone from the tournament record help', () => {
+    assert.doesNotMatch(tour(), /Still due<\/strong> lists the deposit/);
+    assert.doesNotMatch(tour(), /<strong>Paid on<\/strong> day/);
+    assert.doesNotMatch(tour(), /Refunding to card&hellip;/);
+    assert.doesNotMatch(readCode('lib/help-content/house-league.tsx'), /<em>pending<\/em>/);
+  });
+
+  it('a team with money is never deleted, and the help says reject instead', () => {
+    assert.match(tour(), /A team with any payment on its record, recorded by hand or paid online, can&rsquo;t be deleted/);
+  });
+
+  it('house league and events each have the topics the tournament guide has', () => {
+    const hl = readCode('lib/help-content/house-league.tsx');
+    for (const id of ['registrations-payouts', 'registrations-not-recorded', 'registrations-refund-trouble']) assert.match(hl, new RegExp(`id: '${id}'`));
+    for (const id of ['club-events-paid-t-dispute', 'club-events-paid-t-fee', 'club-events-paid-t-books']) assert.match(org(), new RegExp(`id: '${id}'`));
+  });
+
+  it('events help does not promise an Answer in Stripe button the sign-up does not have', () => {
+    assert.doesNotMatch(org(), /with the <strong>Answer in Stripe<\/strong> button and an email/);
+  });
+});
