@@ -37,11 +37,14 @@ import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import { PAY_METHODS } from '@/lib/club-event-paid-words';
 import { ratePct } from '@/lib/club-event-price';
 import type { TeamBill } from '@/lib/club-event-team-bill';
+import { teamBillHistory } from '@/lib/club-event-team-bill-history';
+import CoachCollapseSection from '@/components/coaches/CoachCollapseSection';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
 import styles from '../../../../coaches.module.css';
 import ebStyles from './eventBill.module.css';
+import EventBillHistory from './EventBillHistory';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import ViewPills from '@/components/shared/ViewPills';
 import { joinWithAnd } from '@/lib/utils';
@@ -141,24 +144,14 @@ function fmt(n: number) {
 
 /** A team's bill for event tickets, the team's words (part 2b). */
 const EBW = TEAM_BILL_WORDS.coach;
-/** Part 3: the bill room's version line, the request callouts and Change our list. */
+/** Part 3: the bill room's next step, what happened, the open request's card and Change our list. */
 const EBC = TEAM_BILL_WORDS;
-const EBC_SEND = TEAM_BILL_WORDS.send;
-/** "Leo Martin and Noah Singh". */
-/** "May 17" and "Mon, May 17": a version's day, and the day a request was asked or answered. */
+/** "May 17" and "Mon, May 17": a history row's day, and the day a request was asked. */
 const fmtDayShort = (s: string) => formatStoredDate(s, { withYear: false });
 const fmtDayLong = (s: string) => formatShortWeekdayDate(s.length > 10 ? orgDayKey(s) : s);
 
-/** "14 adults × $40.00, 12 children × $15.00. Includes $85.13 HST (13%)." — the bill's lines and the tax inside its total. */
 /** The bill's name on the Club tab: the event's for a team's bill (Dec 9 drawing), the allocation's otherwise. */
 const billName = (s: AllocationSplit): string => s.eventBill?.eventName ?? s.allocationDescription;
-
-function eventBillLines(b: TeamBill): string {
-  const lines = b.lines.map(l => EBW.lineOf(l.count, EBW.noun[l.kind][l.count === 1 ? 0 : 1], fmt(l.eachCents / 100))).join(', ');
-  const tax = b.taxCents > 0 && b.taxName && b.taxRateBp
-    ? ` ${EBW.includes(fmt(b.taxCents / 100), b.taxName, ratePct(b.taxRateBp))}` : '';
-  return `${lines}.${tax}`;
-}
 
 /* ⚠ `formatStoredDate`, never a hand-rolled `new Date(s)` — this screen mixes bare `date` columns
    (an instalment's due date) with timestamps held at org noon (a review stamp), and both hand-rolls
@@ -2098,81 +2091,119 @@ export function ClubPanel({
                 <div className={refusal.body}><p className={refusal.text}>{actionError}</p></div>
               </div>
             )}
+            {/* ⚠ TWO COLUMNS FOR A TEAM'S EVENT BILL, NOT A NARROWER WINDOW (owner, 2026-12-12): the room's Prev / Next walks
+                bills of BOTH kinds, and a window that changed width mid-walk is worse than the empty half it cured. The bill's
+                own words and buttons sit left, "Files under" right; a phone stacks them. Every other bill keeps the plain
+                wrapper (`display: contents`), so its table and filing control lay out exactly as before. */}
+            <div className={openSplit.eventBill ? ebStyles.split : ebStyles.plain}>
             {openSplit.eventBill ? (() => {
               /* ⚖ A TEAM'S BILL FOR EVENT TICKETS (parts 2b and 3; Dec 9 drawing tab 4, the S3P2 drawing tab 5, the S3P3 drawing
-                 tab 3): no installments table — the event's lines and the tax inside, the version line (a version 2 replaces the
-                 one before), the take-off request or the club's answer, what the team said or the club confirmed, then the presses:
-                 We've sent it for what is LEFT to send (ask 76), Take back the $X for each amount the club hasn't confirmed, Change
-                 our list (part 3: until sign-ups close), and the bill document. */
+                 tab 3) READS IN THE ORDER A COACH ASKS (owner, 2026-12-13, drawing "Club bill window drawings", five asks as
+                 recommended): WHAT TO DO NEXT (one sentence of status, how the club asks to be paid, a take-off request still open
+                 with the club, and the presses: We've sent it for what is LEFT to send (ask 76), Take back the $X for each amount
+                 the club hasn't confirmed), WHAT HAPPENED (dated rows, newest first: the bill as issued, each add, each credit note,
+                 a club's no, what the team sent and the club confirmed), then WHAT'S ON THE BILL (a closed fold: the lines and the
+                 tax inside) with Change our list (part 3: until sign-ups close) and the bill document under it. The version line
+                 and the club's yes / no cards are gone: an answered question is a settled row, never a card on top of the window.
+                 ⚠ No installments table — a team's bill has none. Lime is the one press of the next step; nothing else is lime. */
               const eb = openSplit.eventBill;
               const club = currentOrg?.name ?? 'The club';
               const R = EBC.room;
               const rest = openSplit.installments.find(i => i.id === openSplit.id && eb.uncoveredCents > 0) ?? null;
               const waiting = eb.pays.filter(p => p.sent && !p.received);
-              const v = eb.versions.find(x => x.version === eb.version);
-              const prev = eb.versions.find(x => x.version === eb.version - 1);
-              const countWords = EBC_SEND.counts;
-              const versionLine = v && prev && v.change !== 'first'
-                ? (v.change === 'add'
-                  ? R.added(v.version, fmtDayShort(v.issuedOn), v.byName, countWords(v.addedAdults, v.addedChildren), prev.version, fmtDayShort(prev.issuedOn), fmt(prev.totalCents / 100))
-                  : R.lowered(v.version, fmtDayShort(v.issuedOn), club, countWords(v.offAdults, v.offChildren), prev.version, fmtDayShort(prev.issuedOn), fmt(prev.totalCents / 100)))
-                : null;
+              const waitingCents = waiting.reduce((n, p) => n + p.amountCents, 0);
               const q = eb.request;
               const names = q ? joinWithAnd(q.names) : '';
+              // The one sentence of status: what is owed and by when, what is waiting on the club, or that there is nothing to do.
+              // A coach who cannot tell the club it was sent (read-only money) reads what is owed, not an instruction to pay.
+              const late = eb.dueOn < today;
+              const leadWords = canWriteMoney ? (late ? R.next.payLate : R.next.pay) : (late ? R.next.owedLate : R.next.owed);
+              const lead = rest
+                ? leadWords(fmt(eb.uncoveredCents / 100), club, fmtDate(eb.dueOn))
+                : waiting.length ? R.next.waiting(fmt(waitingCents / 100), club) : R.next.nothing;
+              const history = teamBillHistory(eb, {
+                club,
+                money: cents => fmt(cents / 100),
+                day: fmtDayShort,
+                dayKey: s => (s.length > 10 ? orgDayKey(s) : s),
+              });
+              const tax = eb.taxCents > 0 && eb.taxName && eb.taxRateBp
+                ? EBW.includes(fmt(eb.taxCents / 100), eb.taxName, ratePct(eb.taxRateBp)) : null;
+              const lineWords = joinWithAnd(eb.lines.map(l => `${l.count} ${EBW.noun[l.kind][l.count === 1 ? 0 : 1]}`));
               return (
-                <div className={ebStyles.body}>
-                  <p className={ebStyles.lines}>{eventBillLines(eb)}</p>
-                  {versionLine && <p className={ebStyles.state}>{versionLine}</p>}
-                  {q?.state === 'open' && (
-                    <div className={ebStyles.callout}>
-                      <p className={ebStyles.calloutTitle}>{R.asked.title(club, q.adults + q.children)}</p>
-                      <p className={ebStyles.state}>{R.asked.body(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))}</p>
-                      {eb.eventId && canTakeBackRequest && (
-                        <button type="button" className={styles.btnSecondary} disabled={requestBusy}
-                          onClick={() => void takeBackRequest(eb.eventId!)}>{requestBusy ? '…' : R.asked.takeBack}</button>
-                      )}
-                    </div>
-                  )}
-                  {q?.state === 'yes' && q.answeredAt && (
-                    <div className={ebStyles.callout}>
-                      <p className={ebStyles.calloutTitle}>{R.yes.title(club)}</p>
-                      <p className={ebStyles.state}>{R.yes.body(fmtDayLong(q.answeredAt), names, fmt(q.loweredCents / 100), q.creditNumber)}</p>
-                    </div>
-                  )}
-                  {q?.state === 'no' && q.answeredAt && (
-                    <div className={ebStyles.callout}>
-                      <p className={ebStyles.calloutTitle}>{R.no.title(club)}</p>
-                      <p className={ebStyles.state}>{R.no.body(fmtDayLong(q.answeredAt), names)}</p>
-                      {eb.policy && <p className={ebStyles.state}>{R.no.policy(eb.policy)}</p>}
-                    </div>
-                  )}
-                  {eb.received && !rest && !waiting.length ? (
-                    <p className={ebStyles.state}>{EBW.paidLine(fmtDate(eb.received.on), eb.received.how, club)}</p>
-                  ) : null}
-                  {waiting.map(p => (
-                    <p key={p.id} className={ebStyles.state}>{EBW.sentLine(fmtDate(p.sent!.on), p.sent!.how, club)}</p>
-                  ))}
-                  {rest && !waiting.length && eb.howToPay ? <p className={ebStyles.state}>{EBW.howToPay(club, eb.howToPay)}</p> : null}
-                  <div className={ebStyles.actions}>
-                    {canWriteMoney && waiting.map(p => (
-                      <button key={p.id} type="button" className={styles.btnSecondary} disabled={!!takingBack[p.id]}
-                        onClick={() => undoPaid(openSplit, { ...openSplit.installments[0], id: p.id })}>
-                        {takingBack[p.id] ? '…' : waiting.length > 1 || rest ? R.takeBackAmount(fmt(p.amountCents / 100)) : 'Take it back'}
-                      </button>
+                /* keyed by the bill: Previous / Next starts every bill with the lines closed and the latest three rows */
+                <div className={ebStyles.body} key={openSplit.id}>
+                  <section className={ebStyles.sec}>
+                    <h3 className={ebStyles.secTitle}>{R.next.heading}</h3>
+                    <p className={ebStyles.lead}>{lead}</p>
+                    {eb.received && !rest && !waiting.length ? (
+                      <p className={ebStyles.state}>{EBW.paidLine(fmtDate(eb.received.on), eb.received.how, club)}</p>
+                    ) : null}
+                    {waiting.map(p => (
+                      <p key={p.id} className={ebStyles.state}>{EBW.sentLine(fmtDate(p.sent!.on), p.sent!.how, club)}</p>
                     ))}
-                    {rest && canWriteMoney && (
-                      <button type="button" className={styles.btnPrimary} disabled={isMarking(rest)}
-                        onClick={() => { setActionError(''); setSending({ split: openSplit, inst: rest }); }}>
-                        {isMarking(rest) ? '…' : 'We’ve sent it'}
-                      </button>
+                    {rest && !waiting.length && eb.howToPay ? <p className={ebStyles.state}>{EBW.howToPay(club, eb.howToPay)}</p> : null}
+                    {q?.state === 'open' && (
+                      <div className={ebStyles.callout}>
+                        <p className={ebStyles.calloutTitle}>{R.asked.title(club, q.adults + q.children)}</p>
+                        <p className={ebStyles.state}>{R.asked.body(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))}</p>
+                        {eb.eventId && canTakeBackRequest && (
+                          <button type="button" className={styles.btnSecondary} disabled={requestBusy}
+                            onClick={() => void takeBackRequest(eb.eventId!)}>{requestBusy ? '…' : R.asked.takeBack}</button>
+                        )}
+                      </div>
                     )}
-                    {eb.eventId && canChangeList && (
-                      <button type="button" className={styles.btnSecondary} onClick={() => setListFor(eb.eventId!)}>{R.changeList}</button>
-                    )}
-                    <a className={`${styles.linkBtn} ${ebStyles.doc}`} target="_blank" rel="noopener noreferrer"
-                      href={`/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${openSplit.id}?doc=1`}>
-                      {eb.paidOff ? EBW.seeReceipt : EBW.seeBill}
-                    </a>
+                    {canWriteMoney && (waiting.length > 0 || rest) ? (
+                      <div className={ebStyles.actions}>
+                        {waiting.map(p => (
+                          <button key={p.id} type="button" className={styles.btnSecondary} disabled={!!takingBack[p.id]}
+                            onClick={() => undoPaid(openSplit, { ...openSplit.installments[0], id: p.id })}>
+                            {takingBack[p.id] ? '…' : waiting.length > 1 || rest ? R.takeBackAmount(fmt(p.amountCents / 100)) : 'Take it back'}
+                          </button>
+                        ))}
+                        {rest && (
+                          <button type="button" className={styles.btnPrimary} disabled={isMarking(rest)}
+                            onClick={() => { setActionError(''); setSending({ split: openSplit, inst: rest }); }}>
+                            {isMarking(rest) ? '…' : 'We’ve sent it'}
+                          </button>
+                        )}
+                      </div>
+                    ) : null}
+                  </section>
+                  <section className={ebStyles.sec}>
+                    <h3 className={ebStyles.secTitle}>{R.history.heading}</h3>
+                    <EventBillHistory rows={history} />
+                  </section>
+                  <div className={ebStyles.sec}>
+                    <CoachCollapseSection sectionId={`bill-lines-${openSplit.id}`} title={R.lines.heading}
+                      meta={R.lines.summary(lineWords, fmt(eb.totalCents / 100))} defaultOpen={false}>
+                      <table className={styles.table}>
+                        <tbody>
+                          {eb.lines.map(l => (
+                            <tr key={l.kind} className={styles.tr}>
+                              <td className={styles.td}>{l.count} {EBW.noun[l.kind][l.count === 1 ? 0 : 1]}</td>
+                              <td className={`${styles.td} ${styles.tdNum}`}>× {fmt(l.eachCents / 100)}</td>
+                              <td className={`${styles.td} ${styles.tdNum}`}>{fmt(l.amountCents / 100)}</td>
+                            </tr>
+                          ))}
+                          <tr className={`${styles.tr} ${ebStyles.lineTotal}`}>
+                            <td className={styles.td}>{R.lines.total}</td>
+                            <td className={styles.td} />
+                            <td className={`${styles.td} ${styles.tdNum}`}>{fmt(eb.totalCents / 100)}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      {tax && <p className={ebStyles.state}>{tax}</p>}
+                    </CoachCollapseSection>
+                    <div className={ebStyles.actions}>
+                      {eb.eventId && canChangeList && (
+                        <button type="button" className={styles.btnSecondary} onClick={() => setListFor(eb.eventId!)}>{R.changeList}</button>
+                      )}
+                      <a className={`${styles.linkBtn} ${ebStyles.doc}`} target="_blank" rel="noopener noreferrer"
+                        href={`/api/coaches/${orgSlug}/teams/${teamId}/event-bills/${openSplit.id}?doc=1`}>
+                        {eb.paidOff ? EBW.seeReceipt : EBW.seeBill}
+                      </a>
+                    </div>
                   </div>
                 </div>
               );
@@ -2331,6 +2362,7 @@ export function ClubPanel({
                 Until it&apos;s filed, this bill reports under <strong>Not itemized</strong>.
               </p>
             )}
+            </div>
             {openSplit.notes && <p className={styles.clubRecordNote}>{openSplit.notes}</p>}
           </RoomShell>
       )}

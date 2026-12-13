@@ -151,9 +151,6 @@ out; saved copy `COACH_MONEY_PHONE_HUB.html`; the "live at" link in its plan and
 comment quotes the ask; no saved copy), Practice Plans on a Phone, the older 8aCK copy (a duplicate of the live hub
 73DbeziBqDjMr4QEhRWTvp, which stays queued below; nothing linked it).)
 (2026-12-12, refilled: 16 oldest remaining, 2026-09-23 to 2026-10-02, from the account listing.)
-- 2026-09-25 [Insights Scoreboard](https://claude.ai/artifact/BmAfMYheb7DyinzVYoAj4k)
-- 2026-09-25 [One Row for Notifications](https://claude.ai/artifact/CNimUy8dmco8thDa778zND)
-- 2026-09-25 [Awards at Any Event](https://claude.ai/artifact/SbdfdYBKa2rxd35xXRmXTe)
 - 2026-09-25 [Tryouts From a Phone](https://claude.ai/artifact/QYuRFVutfDhACnjKqfAwsu)
 - 2026-09-25 [Coaching From a Phone](https://claude.ai/artifact/WqHGTXUmrns81UN6e2PJvC)
 - 2026-09-25 [Five Schedule Changes](https://claude.ai/artifact/TuKePWta8N51U41BaY78SR)

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club bill window drawings</title>
+<meta name="claude:search" content="Design drawings for a team's bill window in a sports club accounting screen. Tabs compare today's layout with a proposed one that leads with what to do next, then what happened, then what is on the bill. Shows every bill state, a phone view and the decisions needed. Also called a mockup or design review sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: a cool grey page so the warm product frames read as specimens. Frames use the coaches portal's real warm tokens. */
+:root{
+  --pg:#E3E6EA; --pg-ink:#1D2530; --pg-soft:#4B5666; --pg-line:#C5CBD3; --pg-card:#F4F6F8; --pg-accent:#1F4E8C;
+  --paper:#F8F4ED; --card:#fff; --ink:#241E15; --soft:#4A4235; --dim:#615A54;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20);
+  --olive:#57651E; --olive-soft:rgba(87,101,30,.10); --live:#B03A22; --amber:#6B4105; --win:#34662A; --lime:#D9F99D;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--pg);color:var(--pg-ink);font:15px/1.5 var(--font)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--pg-accent);outline-offset:2px}
+
+/* ── page chrome ── */
+.top{max-width:1120px;margin:0 auto;padding:22px 20px 0}
+.top h1{margin:0 0 4px;font-size:22px;text-wrap:balance}
+.top p{margin:0;color:var(--pg-soft);max-width:78ch}
+.tabs{position:sticky;top:0;z-index:20;background:var(--pg);border-bottom:1px solid var(--pg-line);margin-top:14px}
+.tabs .in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;padding:12px 14px;font-size:14px;font-weight:600;color:var(--pg-soft);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--pg-ink);border-bottom-color:var(--pg-accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 20px 80px}
+.panel[hidden]{display:none}
+.lead{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:0 0 16px;max-width:90ch}
+.lead p{margin:0 0 8px}.lead p:last-child{margin:0}
+.lead b{font-weight:600}
+.cap{font-size:13px;font-weight:700;color:var(--pg-soft);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px}
+.scroller{overflow-x:auto;padding:2px 2px 10px}
+.viewrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.viewrow label{font-size:13px;font-weight:600;color:var(--pg-soft)}
+.pick{appearance:none;font:600 14px var(--font);color:var(--olive);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2357651E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid rgba(87,101,30,.45);border-radius:999px;padding:8px 36px 8px 16px;cursor:pointer}
+.statenote{background:#fff;border:1px solid var(--pg-line);border-left:4px solid var(--pg-accent);border-radius:8px;padding:12px 14px;margin:0 0 16px;max-width:90ch}
+.statenote p{margin:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--pg-soft);margin:0 0 12px;align-items:center}
+
+/* annotation tags: always clickable */
+.mk{appearance:none;border:0;cursor:pointer;font:700 10px/1 var(--font);letter-spacing:.06em;padding:4px 7px;border-radius:4px;vertical-align:middle;margin-left:8px}
+.mk.new{background:#1F4E8C;color:#fff}
+.mk.rest{background:#7A4B00;color:#fff}
+.mk.same{background:#E8E6E1;color:#3A352D;border:1px solid #B9B4A8}
+.mk.flag{background:#fff;color:#A3281A;border:1px solid #A3281A}
+.mk.fixes{background:#E4F3E0;color:#1F5A18;border:1px solid #2E7A25}
+
+/* ── the specimen: the bill window, drawn from the shipped room ── */
+.frame-title{font-size:13px;font-weight:700;margin:0 0 6px;color:var(--pg-soft)}
+.frame-title span{font-weight:500}
+.win{width:1040px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:24px 24px 0;color:var(--ink);font:14px/1.45 var(--font);box-shadow:0 1px 2px rgba(70,55,30,.05),0 6px 18px rgba(70,55,30,.07);position:relative}
+.win.phone{width:390px;border-radius:0;padding:14px 14.4px 0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ttl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ttl h2{margin:0;font-size:20px;line-height:1.2;font-weight:700}
+.badge{font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.03em;border:1px solid var(--line2);background:#fff;color:var(--soft)}
+.badge.ok{background:rgba(52,102,42,.10);border-color:rgba(52,102,42,.3);color:#27501F;display:inline-flex;gap:4px;align-items:center}
+.sub{font-size:12px;color:var(--dim);margin:2px 0 0}
+.x{border:0;background:none;color:var(--dim);padding:4px;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:12px;padding:13px 16px;margin:16px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);position:relative}
+.phone .tiles{grid-template-columns:repeat(2,1fr);padding:12px 12px}
+.tile{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.tv{font-size:20px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.phone .tv{font-size:17px}
+.tv.warn{color:var(--amber)}.tv.good{color:var(--win)}
+.tv.txt{font-size:14px;line-height:1.3;padding-top:3px}
+.ts{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;align-items:start}
+.phone .split{grid-template-columns:minmax(0,1fr)}
+.col{display:grid;gap:12px;min-width:0}
+.p{margin:0;color:var(--soft)}
+.q{margin:0;font-size:12px;color:var(--soft)}
+.callout{display:grid;gap:5px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+.callout .ct{margin:0;font-weight:600;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.phone .acts{flex-direction:column;align-items:stretch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;padding:7px 14px;font:600 14px var(--font);border:1px solid var(--line2);background:#fff;color:var(--soft);cursor:default;min-height:34px}
+.btn.lime{background:var(--lime);border-color:transparent;color:var(--ink);font-weight:700}
+.phone .btn{min-height:44px}
+.lnk{font:600 12px var(--font);color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.lnk.dim{color:var(--dim)}
+.lbl{font-size:12px;font-weight:700;color:var(--ink);margin:0 0 6px;display:block}
+.inp{width:100%;border:1px solid var(--line2);border-radius:6px;background:var(--paper);padding:8px 12px;font:14px var(--font);color:var(--dim)}
+.help{margin:6px 0 0;font-size:12px;color:var(--soft)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px -24px 0;padding:12px 24px;border-top:1px solid var(--line);border-radius:0 0 11px 11px}
+.phone .foot{margin:16px -14.4px 0;padding:12px 14.4px;border-radius:0}
+.nav{display:flex;align-items:center;gap:10px;margin-left:auto}
+.nb{border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:600 14px var(--font);background:none;color:var(--ink);display:inline-flex;gap:4px;align-items:center}
+.phone .nb{min-width:44px;min-height:44px;justify-content:center}
+.nc{font-size:12px;color:var(--dim)}
+
+/* proposed blocks */
+.sec h3{margin:0 0 8px;font-size:16px;font-weight:700;line-height:1.3;display:flex;align-items:center;flex-wrap:wrap}
+.np{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.4}
+.np b{font-weight:700}
+.sec .acts{margin-top:10px}
+.hist{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;font-size:14px}
+.hist .d{white-space:nowrap}
+.hist>*{padding:11px 12px 11px 0;border-top:1px solid var(--line)}
+.hist>:nth-child(3n){padding-right:0}
+.hist>:nth-child(n+4):nth-child(-n+6){border-top-color:var(--line2)}
+.hist .h{border-top:0;padding-top:0;padding-bottom:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.hist .d{color:var(--soft);font-variant-numeric:tabular-nums}
+.hist .w{color:var(--ink)}
+.hist .a{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.hist .a.pend,.hist .w.pend{font-style:italic;font-weight:500;color:var(--dim)}
+.hist .a.nochange{font-weight:500;color:var(--dim)}
+.more{margin-top:6px}
+.fold{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer;font:14px var(--font);color:var(--ink);text-align:left}
+.fold b{font-weight:700}
+.fold .s{margin-left:auto;font-size:12px;color:var(--dim);text-align:right}
+.fold svg{flex:none;transition:transform .12s}
+.fold[aria-expanded="true"] svg{transform:rotate(90deg)}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto auto;font-size:14px;padding:8px 2px 2px}
+.bill>*{padding:4px 0 4px 16px}
+.bill>:nth-child(3n+1){padding-left:0}
+.bill .r{text-align:right;font-variant-numeric:tabular-nums}
+.bill .tot{border-top:1px solid var(--line);font-weight:700;color:var(--ink)}
+.bill .note{grid-column:1/-1;font-size:12px;color:var(--dim);padding-top:0}
+.billacts{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:10px}
+.phone .billacts{flex-direction:column;align-items:stretch}
+/* touch floor: every control at a phone width is at least 44px tall */
+.phone .fold{min-height:44px}
+.phone .lnk{min-height:44px;display:inline-flex;align-items:center}
+.phone .billacts .lnk{justify-content:center}
+.win.tablet{width:768px;padding:20px 20px 0}
+.tablet .split{gap:12px 24px}
+.tablet .foot{margin:16px -20px 0;padding:12px 20px}
+.tablet .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px}
+.tablet .tv{font-size:18px}
+
+/* notes dialog (a plain div so it works in the viewer's frame) */
+#note{position:fixed;inset:auto 16px 16px auto;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--pg-line);border-radius:12px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:16px 18px;z-index:50}
+#note[hidden]{display:none}
+#note h4{margin:0 0 6px;font-size:15px;padding-right:56px}
+#note p{margin:0 0 8px;font-size:14px}
+#note .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--pg-soft);margin:10px 0 2px}
+#note button.close{position:absolute;top:10px;right:12px;border:1px solid var(--pg-line);background:#fff;border-radius:6px;padding:4px 10px;font-weight:600;cursor:pointer}
+
+/* asks */
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:0 0 12px;max-width:92ch}
+.ask h3{margin:0 0 4px;font-size:16px}
+.ask p{margin:0 0 8px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.ask li{padding:8px 10px;border:1px solid var(--pg-line);border-radius:8px;background:#fff}
+.ask li.rec{border-color:#2E7A25;background:#F0F8EE}
+.ask li b{font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:#1F5A18;background:#E4F3E0;border-radius:4px;padding:2px 6px;margin-left:6px}
+.keep li{margin:0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>The club bill window: what happened, where it stands, what to do</h1>
+  <p>Drawn from the shipped bill window for a team's event-ticket bill (Coaches portal, Club tab). Frames are drawn at real size: 1040 px wide on a computer, 390 px on a phone. Every coloured tag is clickable and explains itself.</p>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button class="tab" role="tab" id="tab-before" aria-selected="true" aria-controls="p-before" data-tab="before">1 · Before and after</button>
+  <button class="tab" role="tab" id="tab-states" aria-selected="false" aria-controls="p-states" data-tab="states">2 · Every state</button>
+  <button class="tab" role="tab" id="tab-phone" aria-selected="false" aria-controls="p-phone" data-tab="phone">3 · Phone and tablet</button>
+  <button class="tab" role="tab" id="tab-asks" aria-selected="false" aria-controls="p-asks" data-tab="asks">4 · Asks</button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section class="panel" id="p-before" role="tabpanel" aria-labelledby="tab-before">
+  <div class="lead">
+    <p><b>The question the window should answer, in this order:</b> where does this bill stand, what do I do now, and how did it get here.</p>
+    <p>Today it is written in the order things happened, so the finished events (the club's yes, the version change) are the loudest, and the one open task, paying $155.00, is the quietest line. The proposal keeps the figures strip and the Files under column exactly as they are and re-orders the left column into three blocks.</p>
+  </div>
+  <div class="legend"><span>Tap any tag:</span><span class="mk flag" style="margin:0">F1</span><span>a problem today</span><span class="mk new" style="margin:0">NEW</span><span class="mk rest" style="margin:0">RESTYLED</span><span class="mk same" style="margin:0">UNCHANGED</span><span>on the proposal</span></div>
+
+  <p class="cap">Today, as built</p>
+  <div class="scroller"><div id="f-today"></div></div>
+
+  <p class="cap">Proposed, same bill</p>
+  <div class="scroller"><div id="f-prop"></div></div>
+</section>
+
+<!-- 2 -->
+<section class="panel" id="p-states" role="tabpanel" aria-labelledby="tab-states" hidden>
+  <div class="lead"><p>The same three blocks hold in every state. Only the sentence in <b>What to do next</b> and the rows in <b>What happened</b> change. Every state below already exists in the shipped window; this page re-orders it and adds no new rules.</p></div>
+  <div class="viewrow">
+    <label for="state">State</label>
+    <select id="state" class="pick" aria-label="Bill state">
+      <option value="owing">Owing, nothing sent</option>
+      <option value="sent">Sent, waiting for the club to confirm</option>
+      <option value="paid">Paid in full</option>
+      <option value="asked">A take-off request is open with the club</option>
+      <option value="no">The club said no to a take-off</option>
+      <option value="many">Changed many times</option>
+    </select>
+  </div>
+  <div class="statenote" id="statenote"><p></p></div>
+  <div class="scroller"><div id="f-state"></div></div>
+</section>
+
+<!-- 3 -->
+<section class="panel" id="p-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
+  <div class="lead">
+    <p>On a phone the window is already a full-screen sheet with a pinned foot. Nothing about that changes: the figures keep their two-up band and the buttons keep the 44 px floor. The only change is the same re-ordering, and the one lime button is now full width and sits right under the sentence that explains it.</p>
+    <p><b>Open this link on a real phone</b> to judge sizes; the frame is exactly 390 px wide and does not reflow.</p>
+  </div>
+  <p class="cap">Phone, 390 wide</p>
+  <div class="scroller"><div id="f-phone"></div></div>
+  <p class="cap">Tablet, 768 wide (two columns, same re-ordering)</p>
+  <div class="scroller"><div id="f-tablet"></div></div>
+</section>
+
+<!-- 4 -->
+<section class="panel" id="p-asks" role="tabpanel" aria-labelledby="tab-asks" hidden>
+  <div class="lead"><p>Five calls are yours. My recommendation is marked on each. Nothing is built until you rule; per the house rule these drawings also run through the design check before you rule.</p></div>
+
+  <div class="ask"><h3>1 · Order of the left column</h3>
+    <ul>
+      <li class="rec"><b>A.</b> What to do next, then What happened, then What’s on the bill. <span class="tag">Recommended</span><br>The open task first, the explanation of the numbers second, reference last.</li>
+      <li><b>B.</b> Keep today’s order (the bill’s lines first).<br>Familiar, but the open task stays last.</li>
+    </ul></div>
+
+  <div class="ask"><h3>2 · How much history shows</h3>
+    <ul>
+      <li class="rec"><b>A.</b> The latest three rows, with “Show earlier” for the rest. <span class="tag">Recommended</span><br>The window stays the same height however many times a bill has changed.</li>
+      <li><b>B.</b> Every row, always.<br>Complete, but a bill that changed six times pushes the next step down.</li>
+      <li><b>C.</b> History closed behind a fold.<br>Quietest, but hides why the figures read as they do.</li>
+    </ul></div>
+
+  <div class="ask"><h3>3 · What’s on the bill: open or closed</h3>
+    <ul>
+      <li class="rec"><b>A.</b> Closed, with the counts and total on its line. <span class="tag">Recommended</span><br>The strip already carries the money; the lines are reference for the coach who wants to check the sum.</li>
+      <li><b>B.</b> Open by default.<br>Same information as today, in a small table.</li>
+    </ul></div>
+
+  <div class="ask"><h3>4 · Where “Change our list” and “See the bill” live</h3>
+    <ul>
+      <li class="rec"><b>A.</b> Under What’s on the bill, because both act on the bill’s contents. <span class="tag">Recommended</span><br>The next-step block then holds only the payment: one lime button.</li>
+      <li><b>B.</b> Stay beside We’ve sent it.<br>Today’s row; three buttons of similar weight in one line.</li>
+    </ul></div>
+
+  <div class="ask"><h3>5 · A club “no” on a take-off</h3>
+    <ul>
+      <li class="rec"><b>A.</b> A settled row in What happened, with the refund policy under it. <span class="tag">Recommended</span><br>A no never expires, so a boxed card would sit on top of the window for the life of the bill.</li>
+      <li><b>B.</b> A boxed card in the next-step block, as today.<br>Easier to spot the first time, loud forever after.</li>
+    </ul></div>
+
+  <p class="cap">Noticed in the design check, not changed (proposals)</p>
+  <div class="ask keep"><ul>
+    <li><b>Figures strip has no hairline between figures.</b> The house rule (2026-10-08) is one joined band with a 1px hairline between figures. The shipped room draws one frame with none. Drift in a shared part, so it belongs to its own change, not this one.</li>
+    <li><b>The open-request card is the old tinted paper card.</b> The portal’s current callout is white with a coloured edge. Worth restyling when this card is built, since it now appears only while a question is open.</li>
+    <li><b>Phone history rows could stack the date above the sentence</b>, giving the sentence the full width instead of three lines beside a date column.</li>
+    <li><b>Only the warm look is drawn.</b> The dark look uses the same tokens but has not been checked.</li>
+    <li><b>Column headings use the body face here.</b> The portal’s condensed display face is not loaded on this page; the build uses the shared heading style.</li>
+  </ul></div>
+
+  <p class="cap">What I deliberately did not change</p>
+  <div class="ask keep"><ul>
+    <li>The two-column split you ruled on 2026-12-12 (the bill’s words left, Files under right), and the window width.</li>
+    <li>The joined figures strip, its five figures and its wording, including “Sent · waiting for the club”.</li>
+    <li>The label “Files under”: the bills table uses the same words, so one spelling stays.</li>
+    <li>The pinned foot with Previous and Next.</li>
+  </ul></div>
+</section>
+
+</main>
+
+<div id="note" role="dialog" aria-modal="false" aria-labelledby="note-t" hidden>
+  <button class="close" type="button" id="note-x">Close</button>
+  <h4 id="note-t"></h4>
+  <div id="note-b"></div>
+</div>
+
+<script>
+const CLUB = `UAT Rep Club`;
+const HOW = `E-transfer to treasurer@uatrep.ca with your team’s name`;
+const chev = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+const check = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+const xicon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+
+/* explanations behind every tag */
+const NOTES = {
+  f1:{t:`F1 · The finished event is the loudest thing`,td:`The tinted card is the only boxed element in the window, and it describes something that is already done: the club said yes and the credit is applied.`,here:`Here it draws the eye first, ahead of the $155.00 still to pay.`,fix:`The card is kept only for a question that is still open. An answered one becomes a dated row.`},
+  f2:{t:`F2 · The next step is the quietest line`,td:`What the coach has to do is “pay $155.00 by Dec 18”. Today that is never said as a sentence. The amount is in the strip, the date is under it, and how to pay is a small grey line under the card.`,here:`The instruction sits above the buttons but two blocks away from the sentence that would explain it.`,fix:`One plain sentence with the amount and the day, the payment instruction under it, and the one lime button under that.`},
+  f3:{t:`F3 · The headline names who answered, not what happened`,td:`“UAT Rep Club said yes” doesn’t say yes to what. The coach has to read the body to learn that $40.00 came off.`,here:`The result (a $40.00 credit) is in the second line.`,fix:`The row reads as the result: “UAT Rep Club took Riley Assistant off (credit note B24513CF-C1)” with −$40.00 in its own column.`},
+  f4:{t:`F4 · The same money is told three times, in sentences`,td:`The $40.00 credit appears in the strip, in the card and, as the old total of $180.00, in the version line.`,here:`Three places to read the same story, none of them in a column you can add up.`,fix:`One list with a date, a plain sentence and a signed amount. The strip stays as the place for current figures.`},
+  f5:{t:`F5 · “Version 2 replaces version 1” is audit language`,td:`A coach cares that a child was added and it cost $15.00. The version number matters when the coach and the club compare notes.`,here:`The line is a full sentence of dates, a person, a version and a previous total.`,fix:`The row says who added whom and what it cost. The version number stays in brackets for anyone who needs to quote it.`},
+  next:{t:`What to do next`,td:`The one open task, said in one sentence, with the amount and the day. The club’s payment instruction sits under it and the one lime button under that.`,here:`In every state this block holds exactly one sentence of status and, when there is something to press, one primary press. Paid in full reads “Nothing to do”.`,fix:`Fixes F1, F2 and F3.`},
+  hist:{t:`What happened`,td:`Replaces three things at once: the version line, the club’s yes or no card, and the credit notes. One list, newest first: a date, what happened in a sentence, and a signed amount.`,here:`Every row is a fact that already exists on the bill today. Nothing new is stored. A payment you have told the club about shows as “waiting” until the club confirms it.`,fix:`Fixes F3, F4 and F5. Only the latest three rows show; “Show earlier” opens the rest.`},
+  bill:{t:`What’s on the bill`,td:`Today this is a sentence at the top of the window. It becomes a quiet line you can open. Opened, it is a small table of counts, prices and the tax inside the total.`,here:`“Change our list” and “See the bill” sit under it because both act on the bill’s contents, not on the payment.`,fix:`Takes the reference material out of the way of the next step.`},
+  files:{t:`Files under`,td:`Unchanged: same label, same field, same help line. It stays in the right column as ruled on 2026-12-12.`,here:`It is optional bookkeeping, so it should never read as step one. With the next step now leading the left column, it no longer does.`,fix:`No change.`},
+  tiles:{t:`The figures strip`,td:`Unchanged: Billed, Credited, Paid, Left and Next due, in one joined band, with the same states and words as today.`,here:`It answers “where does this stand” and stays first.`,fix:`No change.`}
+};
+
+/* state data */
+const BILL = {adults:3,children:5,aT:`$120.00`,cT:`$75.00`,total:`$195.00`,hst:`$22.43`,sum:`3 adults and 5 children, $195.00`};
+const ROWS_BASE = [
+  {d:`Dec 13`,t:`Jordan Reyes added 1 child (version 2)`,a:`+$15.00`},
+  {d:`Dec 12`,t:`${CLUB} issued the bill (version 1)`,a:`+$180.00`}
+];
+const ST = {
+  owing:{badge:`on`,tiles:[[`Billed`,`$195.00`],[`Credited`,`$40.00`],[`Paid`,`$0.00`],[`Left`,`$155.00`,`warn`],[`Next due`,`$155.00`,``,`Dec 18, 2026`]],
+    next:`pay`,amount:`$155.00`,due:`Dec 18, 2026`,
+    rows:[{d:`Dec 13`,t:`${CLUB} took Riley Assistant off, as you asked (credit note B24513CF-C1)`,a:`−$40.00`},...ROWS_BASE],bill:BILL,
+    note:`The bill in the screenshot. The credit is a settled row now, and the $155.00 is the sentence at the top.`},
+  sent:{badge:`on`,tiles:[[`Billed`,`$195.00`],[`Credited`,`$40.00`],[`Paid`,`$0.00`],[`Left`,`$155.00`,`warn`],[`Next due`,`Sent · waiting for the club`,`txt`]],
+    next:`sent`,
+    rows:[{d:`Dec 14`,t:`You told ${CLUB} $155.00 was sent, by e-transfer`,a:`waiting`,pend:1},{d:`Dec 13`,t:`${CLUB} took Riley Assistant off, as you asked (credit note B24513CF-C1)`,a:`−$40.00`},...ROWS_BASE],bill:BILL,
+    note:`After “We’ve sent it”. The strip keeps its owner-ruled wording. The next step is to wait, and the only button is “Take it back”. The sent payment is a row marked “waiting” until the club confirms it.`},
+  paid:{badge:`paid`,tiles:[[`Billed`,`$195.00`],[`Credited`,`$40.00`],[`Paid`,`$155.00`,`good`],[`Left`,`$0.00`],[`Next due`,`Paid off`,`txt`]],
+    next:`paid`,
+    rows:[{d:`Dec 15`,t:`${CLUB} confirmed your e-transfer`,a:`−$155.00`},{d:`Dec 13`,t:`${CLUB} took Riley Assistant off, as you asked (credit note B24513CF-C1)`,a:`−$40.00`},...ROWS_BASE],bill:BILL,receipt:1,
+    note:`Paid in full. The next-step block says so and offers nothing to press. “See the bill” becomes “See the receipt”, as it does today, and “Change our list” is gone.`},
+  asked:{badge:`on`,tiles:[[`Billed`,`$195.00`],[`Paid`,`$0.00`],[`Left`,`$195.00`,`warn`],[`Next due`,`$195.00`,``,`Dec 18, 2026`]],
+    next:`pay`,amount:`$195.00`,due:`Dec 18, 2026`,ask:1,
+    rows:[{d:`Dec 13`,t:`You asked ${CLUB} to take Riley Assistant off`,a:`waiting`,pend:1},...ROWS_BASE],bill:BILL,
+    note:`The one case where the boxed card earns its place: a question is still open with the club, so it sits in the next-step block with its one button. Payment is still due in full until the club says yes. The row underneath keeps the record.`},
+  no:{badge:`on`,tiles:[[`Billed`,`$195.00`],[`Paid`,`$0.00`],[`Left`,`$195.00`,`warn`],[`Next due`,`$195.00`,``,`Dec 18, 2026`]],
+    next:`pay`,amount:`$195.00`,due:`Dec 18, 2026`,
+    rows:[{d:`Dec 13`,t:`${CLUB} said no to taking Riley Assistant off. Its refund policy: refunds up to 7 days before the event`,a:`no change`,nc:1},...ROWS_BASE],bill:BILL,
+    note:`A no is settled, so it is a row, not a card. The refund policy (free text the club wrote, shown here as an example) stays on the row so the coach can still read it.`},
+  many:{badge:`on`,tiles:[[`Billed`,`$265.00`],[`Credited`,`$55.00`],[`Paid`,`$0.00`],[`Left`,`$210.00`,`warn`],[`Next due`,`$210.00`,``,`Dec 18, 2026`]],
+    next:`pay`,amount:`$210.00`,due:`Dec 18, 2026`,
+    rows:[
+      {d:`Dec 13`,t:`${CLUB} took Sam Okafor off, as you asked (credit note B24513CF-C2)`,a:`−$15.00`},
+      {d:`Dec 13`,t:`${CLUB} took Riley Assistant off, as you asked (credit note B24513CF-C1)`,a:`−$40.00`},
+      {d:`Dec 11`,t:`Jordan Reyes added 2 children (version 4)`,a:`+$30.00`},
+      {d:`Dec 9`,t:`Jordan Reyes added 1 adult (version 3)`,a:`+$40.00`},
+      {d:`Dec 8`,t:`Jordan Reyes added 1 child (version 2)`,a:`+$15.00`},
+      {d:`Dec 6`,t:`${CLUB} issued the bill (version 1)`,a:`+$180.00`}],
+    bill:{adults:4,children:7,aT:`$160.00`,cT:`$105.00`,total:`$265.00`,hst:`$30.49`,sum:`4 adults and 7 children, $265.00`},
+    note:`A bill that has changed six times. Only the latest three rows show, so the window is no taller than any other bill’s and the sentence at the top is where it always is.`}
+};
+
+function mk(kind,key){const lab={new:`NEW`,rest:`RESTYLED`,same:`UNCHANGED`}[kind]||key.toUpperCase();return `<button type="button" class="mk ${kind}" data-note="${key}" aria-label="${lab} tag, explain">${lab}</button>`}
+function flag(key,label){return `<button type="button" class="mk flag" data-note="${key}" aria-label="Problem ${label}, explain">${label}</button>`}
+
+function badge(s){return s.badge===`paid`?`<span class="badge ok">${check} Paid</span>`:`<span class="badge">On track</span>`}
+function tiles(s,tag){return `<div class="tiles" role="group" aria-label="Where this bill stands">${s.tiles.map(t=>`<div class="tile"><span class="tl">${t[0]}</span><span class="tv ${t[2]||``}">${t[1]}</span>${t[3]?`<span class="ts">${t[3]}</span>`:``}</div>`).join(``)}</div>`}
+function head(s,phone){return `<div class="hd"><div><div class="ttl"><h2>Spring social (walk)</h2>${badge(s)}</div><p class="sub">Bill for event tickets · B24513CF</p></div><button class="x" type="button" aria-label="Close">${xicon}</button></div>`}
+function foot(phone){return phone
+  ?`<div class="foot"><div class="nav"><span class="nb" aria-hidden="true">‹</span><span class="nc">11 of 12 bills</span><span class="nb" aria-hidden="true">›</span></div></div>`
+  :`<div class="foot"><div class="nav"><span class="nb">‹ Team banquet (walk)</span><span class="nc">11 of 12 bills</span><span class="nb">Year-end banquet (walk) ›</span></div></div>`}
+function filesCol(tag){return `<div><span class="lbl">Files under ${tag?mk(`same`,`files`):``}</span><input class="inp" type="text" value="" placeholder="Search what this is — e.g. “diamond”, “entry”" aria-label="Files under" tabindex="-1"><p class="help">Until this bill is filed, it reports under <b>Not itemized</b> on Budget vs. Actual — it still counts, it just has no name.</p></div>`}
+
+/* TODAY (only the owing bill, as built) */
+function today(){
+  const s=ST.owing;
+  return `<div class="win" aria-label="Today, as built">${head(s)}${tiles(s)}
+  <div class="split"><div class="col">
+    <p class="p">3 adults × $40.00, 5 children × $15.00. Includes $22.43 HST (13%).</p>
+    <p class="q">Version 2, Dec 13: Jordan Reyes added 1 child. It replaces version 1 of Dec 12 ($180.00). ${flag(`f5`,`F5`)}</p>
+    <div class="callout"><p class="ct">${CLUB} said yes ${flag(`f1`,`F1`)}${flag(`f3`,`F3`)}</p><p class="q">On Sun, Dec 13 it took Riley Assistant off and credited $40.00 (credit note B24513CF-C1). ${flag(`f4`,`F4`)}</p></div>
+    <p class="q">${CLUB} says: “${HOW}” ${flag(`f2`,`F2`)}</p>
+    <div class="acts"><button class="btn lime" type="button">We’ve sent it</button><button class="btn" type="button">Change our list</button><a class="lnk" href="#before" onclick="return false">See the bill</a></div>
+  </div>${filesCol(false)}</div>${foot()}</div>`;
+}
+
+/* PROPOSED */
+function nextBlock(s,tag){
+  let inner=``;
+  if(s.next===`pay`){
+    inner=`<p class="np">Pay <b>${s.amount}</b> to ${CLUB} by <b>${s.due}</b>.</p><p class="q">${CLUB} says: “${HOW}”</p>`;
+    if(s.ask){inner+=`<div class="callout" style="margin-top:10px"><p class="ct">You asked ${CLUB} to take 1 off</p><p class="q">Jordan Reyes asked on Dec 13: Riley Assistant. They stay on the list and on this bill until ${CLUB} answers. A yes lowers it by $40.00.</p><div><button class="btn" type="button">Take the request back</button></div></div>`}
+    inner+=`<div class="acts"><button class="btn lime" type="button">We’ve sent it</button></div>`;
+  } else if(s.next===`sent`){
+    inner=`<p class="np">Waiting for ${CLUB} to confirm your <b>$155.00</b>.</p><p class="q">You told ${CLUB} it was sent Dec 14, by e-transfer. ${CLUB} confirms it when it arrives.</p><div class="acts"><button class="btn" type="button">Take it back</button></div>`;
+  } else {
+    inner=`<p class="np">Nothing to do.</p><p class="q">Paid Dec 15, by e-transfer. ${CLUB} confirmed it.</p>`;
+  }
+  return `<div class="sec"><h3>What to do next ${tag?mk(`new`,`next`)+`<button type="button" class="mk fixes" data-note="next" aria-label="Fixes F1, F2, F3, explain">fixes F1 F2 F3</button>`:``}</h3>${inner}</div>`;
+}
+function histBlock(s,tag,id){
+  const cut=3, many=s.rows.length>cut;
+  const rowHtml=r=>`<span class="d">${r.d}</span><span class="w ${r.pend?`pend`:``}">${r.t}</span><span class="a ${r.pend?`pend`:``} ${r.nc?`nochange`:``}">${r.a}</span>`;
+  const shown=s.rows.slice(0,many?cut:s.rows.length).map(rowHtml).join(``);
+  const rest=many?`<div class="hist" data-rest hidden style="display:none">${s.rows.slice(cut).map(rowHtml).join(``)}</div><button type="button" class="lnk more" data-more>Show ${s.rows.length-cut} earlier</button>`:``;
+  return `<div class="sec"><h3>What happened ${tag?mk(`new`,`hist`)+`<button type="button" class="mk fixes" data-note="hist" aria-label="Fixes F3, F4, F5, explain">fixes F3 F4 F5</button>`:``}</h3><div class="hist"><span class="h">Date</span><span class="h">What happened</span><span class="h" style="text-align:right">Change</span>${shown}</div>${rest}</div>`;
+}
+function billBlock(s,tag,id){
+  const b=s.bill;
+  return `<div class="sec"><h3 style="margin-bottom:0">${tag?`<span style="font-weight:400;color:var(--dim);font-size:12px;margin-right:0"></span>`:``}</h3>
+  <button type="button" class="fold" aria-expanded="false" data-fold><span style="display:inline-flex">${chev}</span><b>What’s on the bill</b><span class="s">${b.sum}</span></button>
+  <div class="bill" data-foldbody hidden style="display:none">
+    <span>${b.adults} adults</span><span class="r">× $40.00</span><span class="r">${b.aT}</span>
+    <span>${b.children} children</span><span class="r">× $15.00</span><span class="r">${b.cT}</span>
+    <span class="tot">Total</span><span class="tot"></span><span class="tot r">${b.total}</span>
+    <span class="note">Includes ${b.hst} HST (13%).</span>
+  </div>
+  <div class="billacts">${s.receipt?``:`<button class="btn" type="button">Change our list</button>`}<a class="lnk" href="#" onclick="return false">${s.receipt?`See the receipt`:`See the bill`}</a>${tag?mk(`rest`,`bill`):``}</div></div>`;
+}
+function proposed(key,opts){
+  opts=opts||{};const s=ST[key],tag=!!opts.tags,ph=!!opts.phone,tb=!!opts.tablet;
+  const left=`<div class="col" style="gap:20px">${nextBlock(s,tag)}${histBlock(s,tag)}${billBlock(s,tag)}</div>`;
+  return `<div class="win ${ph?`phone`:``} ${tb?`tablet`:``}" aria-label="Proposed">${head(s,ph)}${tiles(s)}${tag?`<div style="margin:-8px 0 10px;text-align:right">${mk(`same`,`tiles`)}</div>`:``}
+  <div class="split">${left}${filesCol(tag)}</div>${foot(ph)}</div>`;
+}
+
+/* render */
+const $=id=>document.getElementById(id);
+$(`f-today`).innerHTML=today();
+$(`f-prop`).innerHTML=proposed(`owing`,{tags:true});
+$(`f-phone`).innerHTML=proposed(`owing`,{phone:true});
+$(`f-tablet`).innerHTML=proposed(`owing`,{tablet:true});
+function drawState(){const k=$(`state`).value;$(`f-state`).innerHTML=proposed(k);$(`statenote`).firstElementChild.textContent=ST[k].note}
+$(`state`).addEventListener(`change`,drawState);drawState();
+
+/* folds, show earlier */
+document.addEventListener(`click`,e=>{
+  const f=e.target.closest(`[data-fold]`);
+  if(f){const open=f.getAttribute(`aria-expanded`)===`true`;f.setAttribute(`aria-expanded`,String(!open));const body=f.nextElementSibling;body.hidden=open;body.style.display=open?`none`:`grid`;return}
+  const m=e.target.closest(`[data-more]`);
+  if(m){const r=m.previousElementSibling;r.hidden=false;r.style.display=`grid`;m.remove();return}
+  const n=e.target.closest(`[data-note]`);
+  if(n){const d=NOTES[n.dataset.note];if(!d)return;
+    $(`note-t`).textContent=d.t;
+    $(`note-b`).innerHTML=`<div class="k">What the code does today</div><p>${d.td}</p><div class="k">Where you are looking</div><p>${d.here}</p><div class="k">What the proposal does</div><p>${d.fix}</p>`;
+    $(`note`).hidden=false;$(`note-x`).focus();return}
+});
+$(`note-x`).addEventListener(`click`,()=>{$(`note`).hidden=true});
+document.addEventListener(`keydown`,e=>{if(e.key===`Escape`)$(`note`).hidden=true});
+
+/* tabs, routed on the hash */
+const TABS=[`before`,`states`,`phone`,`asks`];
+function show(name){if(!TABS.includes(name))name=`before`;
+  TABS.forEach(t=>{const on=t===name;$(`tab-${t}`).setAttribute(`aria-selected`,String(on));$(`p-${t}`).hidden=!on});
+  $(`note`).hidden=true}
+document.querySelectorAll(`.tab`).forEach(b=>b.addEventListener(`click`,()=>{show(b.dataset.tab);try{history.replaceState(null,``,`#`+b.dataset.tab)}catch(e){}window.scrollTo(0,0)}));
+window.addEventListener(`hashchange`,()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

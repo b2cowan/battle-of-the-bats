@@ -1,17 +1,55 @@
 /* A team's bill for event tickets in the Club tab's bill room (Board Ready Stage 5 Part 5, part 2b; Dec 9 drawing tab 4, the
-   phone bill room): the event's lines and the tax inside, what the team said or the club confirmed, then We've sent it (or Take it
-   back) and See the bill. The tiles above are the room's own (Billed · Paid · Left · Next due). */
-.body { display: grid; gap: 0.75rem; margin-top: 0.25rem; }
-.lines { margin: 0; font-size: var(--type-body); color: var(--text-secondary); }
+   phone bill room; reordered 2026-12-13): WHAT TO DO NEXT (status, the open request, the presses), WHAT HAPPENED (dated rows,
+   newest first), then WHAT'S ON THE BILL (a closed fold: the lines and the tax) with Change our list and See the bill under it.
+   The tiles above are the room's own (Billed · Paid · Left · Next due). */
+.body { display: grid; gap: 1.25rem; margin-top: 0.25rem; }
+/* ⚖ THE LEFT COLUMN IN THE ORDER A COACH ASKS (owner, 2026-12-13): what to do next, what happened, what's on the bill.
+   Each block is a section with its heading INSIDE the room at 16 / 700 (the portal's section heading), sentence case. */
+.sec { display: grid; gap: 0.6rem; min-width: 0; }
+.secTitle { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--text-primary); }
+/* The one sentence of status under "What to do next": body size, semibold; the lime press is what draws the eye after it. */
+.lead { margin: 0; font-size: var(--type-body); font-weight: 600; line-height: 1.4; color: var(--text-primary); }
 .state { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+/* What happened: the date never wraps; the Change column's words ("waiting", "no change") are quieter than a figure. */
+.histDay { white-space: nowrap; color: var(--text-secondary); }
+/* A narrow phone (361): the table stays a table, so the cells give back side padding and a long sentence may break anywhere. */
+.histText { overflow-wrap: anywhere; }
+.histChange[data-kind='waiting'],
+.histChange[data-kind='none'] { font-weight: 500; color: var(--text-tertiary); }
+.more { align-self: start; margin-top: 0.4rem; font-weight: 600; color: var(--text-primary); }
+/* The lines fold's closing row: set apart by a rule, the same size as the rows above it (standard §3.2). */
+.lineTotal td { font-weight: 700; border-top: 2px solid var(--home-line-strong, var(--border-2)); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
 .doc { font-size: var(--type-support); font-weight: 600; }
 
+/* The bill's words and buttons on the left, "Files under" on the right (owner, 2026-12-12). The room stays one width for every bill
+   so Prev / Next never resizes the window; a team's event bill has no table to fill it, so its two halves share the row. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem 2.5rem;
+  align-items: start;
+}
+/* Every other bill: the wrapper is invisible, so its table and filing control keep their old layout. */
+.plain { display: contents; }
+/* The filing field's own top margin is for stacking under a table; beside the bill it lines up with the first line. */
+.split > :last-child:not(:first-child) { margin-top: 0.25rem; }
+
 /* On a phone the room's one press is a full-width button, as drawn. */
 @media (max-width: 640px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
   .actions { flex-direction: column; align-items: stretch; }
   .actions > button { width: 100%; justify-content: center; }
   .doc { align-self: center; }
+}
+/* The 44px floor on every control at a touch width (standard §3.1): the link rows and the presses are controls too. */
+@media (max-width: 768px) {
+  .more, .doc { min-height: var(--tap-min, 44px); display: inline-flex; align-items: center; }
+  .actions > button, .callout > button { min-height: var(--tap-min, 44px); }
+}
+@media (max-width: 640px) {
+  .histTable th, .histTable td { padding-inline: 0.5rem; }
+  .histTable th { white-space: normal; }
 }
 
 /* Part 3 (S3P3 drawing tab 3): the take-off request, and the club's yes or no, as one quiet card above the presses. */

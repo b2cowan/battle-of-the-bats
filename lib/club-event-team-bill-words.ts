@@ -188,6 +188,12 @@ export const TEAM_BILL_WORDS = {
     footOnce: (people: string, amount: string) => `${people}, ${amount} once you send.`,
     footOff: (names: string, club: string) => `${names} come off only if ${club} says yes.`,
     footAsked: (n: number, day: string) => `${n} asked to take off, ${day}.`,
+    /** 2026-12-13 (/marketing): changes are waiting. States only what is true whether it is adds or take-offs: what the club has now.
+     *  Never "your bill stays at": sending a take-off only ASKS the club, so the bill doesn't move on send. The amount is named
+     *  only when adds are waiting (a take-off-only foot already shows the current figure). */
+    notSentLead: 'Not sent yet.',
+    notSent: (club: string, day: string | null, billedAmount: string | null) =>
+      `${club} has your list${day ? ` from ${day}` : ''}${billedAmount ? `, billed at ${billedAmount}` : ''}.`,
     headSends: 'A head coach sends the changes.',
     send: 'Send the changes',
     ask: 'Ask the club',
@@ -224,25 +230,57 @@ export const TEAM_BILL_WORDS = {
 
   /** The coach's bill room (tab 3) and the Club tab's row. */
   room: {
-    added: (n: number, day: string, by: string | null, what: string, prev: number, prevDay: string, prevAmount: string) =>
-      `Version ${n}, ${day}: ${by ?? 'Your team'} added ${what}. It replaces version ${prev} of ${prevDay} (${prevAmount}).`,
-    lowered: (n: number, day: string, club: string, what: string, prev: number, prevDay: string, prevAmount: string) =>
-      `Version ${n}, ${day}: ${club} took ${what} off. It replaces version ${prev} of ${prevDay} (${prevAmount}).`, // (not drawn) an exempt bill
+    /* ⚖ THE ROOM READS IN THE ORDER A COACH ASKS (owner, 2026-12-13, drawing "Club bill window drawings", all five asks as
+       recommended): what to do next, what happened, what's on the bill. The version line and the club's yes / no cards became
+       dated rows of "What happened"; only a question still OPEN with the club keeps its card (`asked`, below). */
+    next: {
+      heading: 'What to do next',
+      pay: (amount: string, club: string, day: string) => `Pay ${amount} to ${club} by ${day}.`,
+      /** The day has passed: say it, never "by" a day that is gone. */
+      payLate: (amount: string, club: string, day: string) => `Pay ${amount} to ${club}. It was due ${day}.`,
+      waiting: (amount: string, club: string) => `Waiting for ${club} to confirm your ${amount}.`,
+      /** A coach who cannot tell the club it was sent reads what is owed, not an instruction (/review 2026-12-13). */
+      owed: (amount: string, club: string, day: string) => `${amount} is due to ${club} by ${day}.`,
+      owedLate: (amount: string, club: string, day: string) => `${amount} to ${club} was due ${day}.`,
+      nothing: 'Nothing to do.',
+    },
+    history: {
+      heading: 'What happened',
+      date: 'Date',
+      what: 'What happened',
+      change: 'Change',
+      issued: (club: string, version: number) => `${club} issued the bill (version ${version})`,
+      added: (by: string | null, what: string, version: number) => `${by ?? 'Your team'} added ${what} (version ${version})`,
+      /** An exempt bill's take-off reissues it lower (a taxable one is a credit note). */
+      lowered: (club: string, what: string, version: number) => `${club} took ${what} off (version ${version})`,
+      credit: (club: string, who: string, note: string, asked: boolean) => `${club} took ${who} off${asked ? ', as you asked' : ''} (credit note ${note})`,
+      asked: (club: string, who: string) => `You asked ${club} to take ${who} off`,
+      no: (club: string, who: string, policy: string | null) => `${club} said no to taking ${who} off.${policy ? ` Its refund policy: ${policy}` : ''}`,
+      sent: (club: string, amount: string, how: string | null) => `You told ${club} ${amount} was sent${how ? `, by ${how}` : ''}`,
+      confirmed: (club: string, how: string | null) => `${club} confirmed your ${how || 'payment'}`,
+      recorded: (club: string, how: string | null) => `${club} recorded your ${how || 'payment'}`,
+      /** A confirmed payment the club has since given part of back by hand (Refund by hand): the change is what it kept. */
+      gaveBack: (club: string, how: string | null, back: string) => `${club} confirmed your ${how || 'payment'} and gave back ${back}`,
+      /** The team is overpaid after a credit: the club owes the difference back, by hand, until it gives it. */
+      owesBack: (club: string, amount: string) => `${club} owes you ${amount} back`,
+      /** The Change column for a row that is still with the club, and for an answer that changed nothing. */
+      waiting: 'waiting',
+      noChange: 'no change',
+      earlier: (n: number) => `Show ${n} earlier`,
+      fewer: 'Show fewer',
+    },
+    /** The fold under What happened: closed, it reads the counts and the total. */
+    lines: {
+      heading: 'What’s on the bill',
+      total: 'Total',
+      /** "3 adults and 5 children, $195.00". */
+      summary: (counts: string, total: string) => `${counts}, ${total}`,
+    },
     asked: {
       title: (club: string, n: number) => `You asked ${club} to take ${n} off`,
       body: (by: string, day: string, names: string, club: string, lowers: string) =>
         `${by} asked on ${day}: ${names}. They stay on the list and on this bill until ${club} answers. A yes lowers it by ${lowers}.`,
       takeBack: 'Take the request back',
-    },
-    yes: {
-      title: (club: string) => `${club} said yes`,
-      body: (day: string, names: string, amount: string, note: string | null) =>
-        `On ${day} it took ${names} off and ${note ? `credited ${amount} (credit note ${note})` : `lowered the bill by ${amount}`}.`,
-    },
-    no: {
-      title: (club: string) => `${club} said no`,
-      body: (day: string, names: string) => `On ${day}. ${names} stay on the list and on this bill.`,
-      policy: (policy: string) => `Its refund policy: ${policy}`,
     },
     rowAsked: (n: number) => `You asked to take ${n} off`,
     changeList: 'Change our list',
