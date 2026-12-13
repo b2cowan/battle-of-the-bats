@@ -21,7 +21,7 @@ import { toCents } from './coach-register';
 import { latestClosedSeasonOf, liveSeasonOf } from './season-live';
 import { carriedByTeam, owedRows, teamNeedsYou, type CarriedIn, type TeamNeedsYou, type YearBill, type YearName } from './club-team-needs';
 import { askSummaries } from './club-hand-back-reads';
-import { billFacts, readTeamBills } from './club-event-team-bill-server';
+import { billFactList, readTeamBills } from './club-event-team-bill-server';
 import { paidEventsOpen } from './paid-events-open';
 import type { CreditMove } from './club-hand-back-words';
 import type { RepAllocationInstallment } from './types';
@@ -855,7 +855,7 @@ export async function briefMoneyCounts(orgId: string, teamIds: string[], today: 
   const inScope = new Set(teamIds);
   const f = clubBillFigures([
     ...open.map(r => installmentFactsOf(r as Parameters<typeof installmentFactsOf>[0])),
-    ...eventBills.filter(b => b.teamId && inScope.has(b.teamId)).map(billFacts),
+    ...eventBills.filter(b => b.teamId && inScope.has(b.teamId)).flatMap(billFactList),
   ], today);
   return { installmentsDue: f.overdue.count + f.dueSoon.count, installmentsSent: f.sent.count, installmentsOverdue: f.overdue.count };
 }

@@ -21,7 +21,7 @@ import { closerNames } from './club-fiscal-year-server';
 import { NOT_FILED_ID } from './club-ledger';
 import { NOT_FILED_WORD, OUTSIDE_YOUR_GROUPS_WORD } from './club-money-words';
 import { owedEventBillRows, owedRows, type OpenInstallmentRow } from './club-team-needs';
-import { billFacts, readTeamBills } from './club-event-team-bill-server';
+import { billFactList, readTeamBills } from './club-event-team-bill-server';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import { paidEventsOpen } from './paid-events-open';
 import { readClubBankMarksQuietly } from './bank-club-read';
@@ -178,7 +178,7 @@ export async function closeQuestion(
   const owed = [
     ...owedRows(loop, allocations, a => allocationInYear(a, year, setting), today, scope),
     ...owedEventBillRows(
-      teamBills.map(b => ({ ...b, facts: billFacts(b) })),
+      teamBills.flatMap(b => billFactList(b).map(facts => ({ ...b, facts }))),
       due => fiscalYearOf(due, setting).key === year.key, today, scope, TEAM_BILL_WORDS.club.what),
   ].sort((x, y) => x.dueDate.localeCompare(y.dueDate) || x.teamName.localeCompare(y.teamName, undefined, { numeric: true }));
   // 2. Requests waiting on the club, filed in the year.

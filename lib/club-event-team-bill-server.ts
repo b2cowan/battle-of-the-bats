@@ -19,7 +19,6 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { paidEventsOpen } from './paid-events-open';
 import { isUuid } from './utils';
-import { comingDueBand, clubInstallmentDaysLate, clubInstallmentState, type ComingDueBand } from './club-money-figures';
 import { howItCame } from './club-money-words';
 import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
 import type { TeamBill, TeamBillLine, TeamBillNote, TeamBillPay, TeamBillRequest, TeamBillVersion } from './club-event-team-bill';
@@ -220,24 +219,8 @@ export async function readTeamBill(orgId: string, paymentId: string): Promise<Te
   return (await shapeAll([data as unknown as BillRow]))[0];
 }
 
-/**
- * The facts the club bills' own band rule reads, for what the bill still asks of the team: the amount left to send (due on the
- * bill's day), else what waits for the club (the Sent band), else nothing (received, or credited whole).
- */
-export const billFacts = (b: TeamBill) => {
-  if (b.uncoveredCents > 0) return { amount: b.uncoveredCents / 100, credited: 0, dueDate: b.dueOn, paidAt: null, sentAt: null, sentOn: null };
-  if (b.waitingCents > 0) return { amount: b.waitingCents / 100, credited: 0, dueDate: b.dueOn, paidAt: null, sentAt: b.sent?.on ?? b.dueOn, sentOn: b.sent?.on ?? null };
-  return { amount: 0, credited: 0, dueDate: b.dueOn, paidAt: b.received?.on ?? b.dueOn, sentAt: null, sentOn: null };
-};
-
-/** Where a team bill sits in Coming due: the club bills' bands (overdue, sent, due in 14 days), 'later', or null once nothing is asked. */
-export function teamBillBand(b: TeamBill, today: string): ComingDueBand | 'later' | null {
-  if (b.uncoveredCents === 0 && b.waitingCents === 0) return null;
-  const f = billFacts(b);
-  return comingDueBand(f, today) ?? (clubInstallmentState(f, today) === 'upcoming' ? 'later' : null);
-}
-
-export const teamBillDaysLate = (b: TeamBill, today: string): number => clubInstallmentDaysLate(billFacts(b), today);
+// The facts a bill asks, its bands and its Coming due rows are pure, so they live in ./club-event-team-bill-parts (a test loads them).
+export { billFacts, billFactList, teamBillBand, teamBillParts, teamBillDaysLate } from './club-event-team-bill-parts';
 
 // ══ THE TEAM'S SIDE (part 2b, mig 633; part 3, mig 638) ═══════════════════════════════════════════════════════════════════
 // A team's bill is shaped as a club bill (`SeasonClubBill`, with `eventBill` as its kind marker) so every team money figure counts

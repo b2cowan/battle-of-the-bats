@@ -7,7 +7,7 @@ import { loadHeadCoaches } from '@/lib/club-team-board';
 import { resolvePersonNamer } from '@/lib/db';
 import { COMING_DUE_DAYS, sumMoney } from '@/lib/club-money-figures';
 import { paidEventsOpen } from '@/lib/paid-events-open';
-import { readTeamBills, billFacts, teamBillBand, teamBillDaysLate } from '@/lib/club-event-team-bill-server';
+import { readTeamBills, teamBillParts } from '@/lib/club-event-team-bill-server';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import { tournamentToday } from '@/lib/timezone';
 
@@ -57,23 +57,23 @@ export const GET = withObservability(async (req: Request) => {
   const later = named(due.later);
   if (bills.length > 0) {
     for (const b of bills) {
-      const band = teamBillBand(b, today);
-      if (!band) continue;
-      // What the bill still asks, as its band reads it (part 3, ask 76: left to send, else what waits for the club), never the
-      // whole total: a part-paid or credited bill would overstate the band.
-      const amount = billFacts(b).amount;
-      const group = {
-        band, allocationId: '', allocationDescription: TEAM_BILL_WORDS.club.what(b.eventName),
-        installmentNumber: 1, installmentCount: 1, dueDate: b.dueOn, daysLate: teamBillDaysLate(b, today), amount,
-        eventBill: { id: b.id },
-        teams: [{
-          teamId: b.teamId ?? '', teamName: b.teamName, splitId: '', installmentId: b.id, amount,
-          sentOn: b.sent?.on ?? null, sentHow: b.sent?.how ?? null, sentBy: b.sent?.byName ?? null,
-          headCoach: headName(b.teamId),
-        }],
-      };
-      const into = band === 'later' ? later : bands[band];
-      into.groups.push(group);
+      // What the bill still asks, as its bands read it (part 3, ask 76; walk 668 call 8): each part is its own row, so a bill with
+      // an unsent part AND a part waiting for the club shows both (the unsent part in its due band, the waiting part in Sent),
+      // never the whole total (a part-paid or credited bill would overstate the band).
+      for (const { band, amount, daysLate } of teamBillParts(b, today)) {
+        const group = {
+          band, allocationId: '', allocationDescription: TEAM_BILL_WORDS.club.what(b.eventName),
+          installmentNumber: 1, installmentCount: 1, dueDate: b.dueOn, daysLate, amount,
+          eventBill: { id: b.id },
+          teams: [{
+            teamId: b.teamId ?? '', teamName: b.teamName, splitId: '', installmentId: b.id, amount,
+            sentOn: b.sent?.on ?? null, sentHow: b.sent?.how ?? null, sentBy: b.sent?.byName ?? null,
+            headCoach: headName(b.teamId),
+          }],
+        };
+        const into = band === 'later' ? later : bands[band];
+        into.groups.push(group);
+      }
     }
     for (const b of [...Object.values(bands), later]) {
       b.groups.sort((x, y) => x.dueDate.localeCompare(y.dueDate) || x.allocationDescription.localeCompare(y.allocationDescription));

@@ -300,7 +300,7 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const sendFoot = !changeFoot && v.canSend && !v.shut && !sent;
   const footLine = ch ? (
     <p className={own.foot}>
-      {changing && onceTotal != null ? <b>{CH.footOnce(L.foot(total + stillComing - offs.length), money(onceTotal))}</b>
+      {changing && onceTotal != null ? <b>{CH.footOnce(L.foot(total + stillComing), money(onceTotal))}</b>
         : billedTotal != null ? <b>{SB.footTotal(L.foot(total + stillComing), money(billedTotal))}</b> : <b>{L.foot(total)}:</b>}{' '}
       {[
         !changing && v.billed ? SB.footBilled(v.billed.dueDay) : null,
