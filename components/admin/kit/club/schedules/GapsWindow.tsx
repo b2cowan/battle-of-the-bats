@@ -68,7 +68,9 @@ function doorsOf(gr: GapGroup): { door: GapDoor; label: string }[] {
     case 'kept': return [{ door: 'fieldRules', label: G.doorFieldRules }];
     case 'plays': return [{ door: gr.cap === 'week' ? 'perWeek' : 'perDay', label: gr.cap === 'week' ? G.doorPerWeek : G.doorPerDay }];
     case 'other': return [{ door: 'rules', label: G.doorRules }];
-    case 'spare': case 'full': return [{ door: 'shares', label: G.doorShares }];
+    // Open under the club's own rules (6-4 ruling 1): the door is the rules, not the shares (they already hand out all of it).
+    case 'spare': return gr.byRules ? [{ door: 'rules', label: G.doorRules }] : [{ door: 'shares', label: G.doorShares }];
+    case 'full': return [{ door: 'shares', label: G.doorShares }];
     case 'free': return [];
   }
 }
@@ -114,7 +116,7 @@ function Group({ gr, gaps, teams, nameOf, placeOf, facilityName, onDoor, onGive 
       ) : (
         <>
           {shortTeams.length > 0 && <ShortTable teams={shortTeams} nameOf={nameOf} />}
-          {slots.length > 0 && <OpenTable slots={slots} nameOf={nameOf} placeOf={placeOf} />}
+          {slots.length > 0 && <OpenTable slots={slots} nameOf={nameOf} placeOf={placeOf} byRules={gr.kind === 'spare' && gr.byRules} />}
         </>
       )}
     </section>
@@ -152,8 +154,9 @@ function ShortTable({ teams, nameOf }: { teams: readonly ShortTeam[]; nameOf: (t
 
 /** Open slots: When · Where · Who could take it. A slot a team can take is a row of its own, with "Give it to ▾"; a
  *  day's slots nobody can take read as one row ("Sun, Mar 7 · 8:00 a.m., 9:00 a.m. and 10:00 a.m. · Fields 5 and 6"). */
-function OpenTable({ slots, perSlot = false, nameOf, placeOf, onGive }: {
-  slots: readonly OpenSlot[]; perSlot?: boolean;
+function OpenTable({ slots, perSlot = false, byRules = false, nameOf, placeOf, onGive }: {
+  /** `byRules`: open because every team has what the club's rules allow (the spare group's, 6-4 ruling 1). */
+  slots: readonly OpenSlot[]; perSlot?: boolean; byRules?: boolean;
   nameOf: (teamId: string) => string; placeOf: (slot: OpenSlot['slot']) => string; onGive?: (slotKey: string, teamId: string) => void;
 }) {
   const [all, setAll] = useState(false);
@@ -162,7 +165,7 @@ function OpenTable({ slots, perSlot = false, nameOf, placeOf, onGive }: {
     // A slot of an added part takes only that part's teams (the server says so), so it is never given from here.
     ? slots.map(o => ({ key: o.slot.key, when: G.when(o.slot.day, [o.slot.startClock]), where: placeOf(o.slot), who: G.who(o, names), give: o.slot.partId ? null : o }))
     : [...groupByDay(slots)].map(([day, list]) => ({
-      key: day, when: G.when(day, list.map(o => o.slot.startClock)), where: G.where(list.map(o => placeOf(o.slot))), who: G.who(list[0], names), give: null as OpenSlot | null,
+      key: day, when: G.when(day, list.map(o => o.slot.startClock)), where: G.where(list.map(o => placeOf(o.slot))), who: G.who(list[0], names, byRules), give: null as OpenSlot | null,
     }));
   const shown = all ? rows : rows.slice(0, FOLD);
   const giving = !!onGive && rows.some(r => r.give);

@@ -77,7 +77,10 @@ export interface OpenSlot { slot: GapSlot; why: OpenWhy; takers: string[] }
 
 export type GapGroup =
   | { kind: 'free'; slots: OpenSlot[] }
-  | { kind: 'spare'; slots: OpenSlot[] }
+  /** `byRules` (6-4 ruling 1): the shares hand out the whole time, so what leaves it open is the club's own rules — every
+   *  team has what they let it hold (a share is measured against that, `measuredTargets`). Otherwise the shares hand out
+   *  less than the time. */
+  | { kind: 'spare'; slots: OpenSlot[]; byRules: boolean }
   | { kind: 'cap'; cap: 'day' | 'week'; perCap: number; most: number; units: number; teams: ShortTeam[]; slots: OpenSlot[] }
   | { kind: 'kept'; keptFor: string[]; facilityIds: string[]; teams: ShortTeam[]; slots: OpenSlot[]; /** No short team (held back or not) may play there. */ allowedMet: boolean }
   | { kind: 'plays'; cap: 'day' | 'week'; teams: ShortTeam[]; slots: OpenSlot[] }
@@ -188,10 +191,19 @@ export function scheduleGaps(input: GapsInput): Gaps {
     groups.push({ kind: 'plays', cap: anyWeek ? 'week' : 'day', teams: liveShort, slots: of('plays') });
   }
   if (of('other').length) groups.push({ kind: 'other', teams: liveShort, slots: of('other') });
-  if (of('spare').length) groups.push({ kind: 'spare', slots: of('spare') });
+  if (of('spare').length) groups.push({ kind: 'spare', slots: of('spare'), byRules: sharesWholeTime(input) && !input.rules.sharing?.length });
   // Short with nothing open to take, and no rule that explains it: every slot is handed out.
   if (liveShort.length && !openSlots.length) groups.push({ kind: 'full', teams: liveShort });
   return { short, open, groups, weekday, rules: ruleReport({ slots: input.slots, teams: input.teams, rules, gameOn: input.gameOn }) };
+}
+
+/** (6-4 /review: a sharing rule leaves the ceiling uncounted, `teamsCanHold` null, so open time there keeps "its share".)
+ *  The shares hand out the whole time: Evenly, or percentages that add up to 100 or more over the teams measured. A set
+ *  number a week names its own figure, so time it leaves open is the shares'. */
+function sharesWholeTime(input: Pick<GapsInput, 'split' | 'results'>): boolean {
+  const { method, values } = input.split;
+  if (method === 'even') return true;
+  return method === 'percentage' && input.results.reduce((n, r) => n + Number(values[r.teamId] ?? 0), 0) >= 100 - 1e-9;
 }
 
 // ── The words ───────────────────────────────────────────────────────────────────────────────────
@@ -277,7 +289,7 @@ export const GAP_WORDS = {
     const slots = n === 1 ? '1 slot is open' : `${n} slots are open`;
     switch (gr.kind) {
       case 'free': return n === 1 ? '1 slot is open that a short team can take' : `${n} slots are open that short teams can take`;
-      case 'spare': return `${slots}, and every team has its share`;
+      case 'spare': return gr.byRules ? `${slots}, and every team has what the rules allow` : `${slots}, and every team has its share`;
       case 'cap': {
         const rule = gr.cap === 'day' ? `${pluralize(gr.perCap, 'practice')} a day` : `${pluralize(gr.perCap, 'practice')} a week`;
         return n ? `${slots} because ${rule} holds ${nameOfGroup(gr.teams)} back` : `The rule of ${rule} holds ${nameOfGroup(gr.teams)} back`;
@@ -292,7 +304,8 @@ export const GAP_WORDS = {
   explain(gr: GapGroup, g: Gaps, oneOf: (teams: readonly ShortTeam[]) => string, placeNames: (facilityIds: readonly string[]) => string[]): string {
     switch (gr.kind) {
       case 'free': return 'A team that is short, free then and allowed there can have it.';
-      case 'spare': return 'The shares hand out less than the time there is, so nobody is owed it.';
+      case 'spare': return gr.byRules ? 'Every team has as much as the club’s rules allow, so nobody is owed this time.'
+        : 'The shares hand out less than the time there is, so nobody is owed it.';
       case 'cap': {
         // "on these 10 Sundays" / "on this Sunday" / "on these 6 weeks" — the dates that hold time.
         const unit = g.weekday ? (gr.units === 1 ? weekdayOne(g.weekday) : weekdayPlural(g.weekday)) : (gr.cap === 'day' ? (gr.units === 1 ? 'day' : 'days') : (gr.units === 1 ? 'week' : 'weeks'));
@@ -316,10 +329,10 @@ export const GAP_WORDS = {
     }
   },
   /** Who could take an open slot, or why nobody can. */
-  who(o: OpenSlot, names: (ids: readonly string[]) => string): string {
+  who(o: OpenSlot, names: (ids: readonly string[]) => string, byRules = false): string {
     switch (o.why) {
       case 'free': return names(o.takers);
-      case 'spare': return 'Nobody: every team has its share';
+      case 'spare': return byRules ? 'Nobody: every team has what the rules allow' : 'Nobody: every team has its share';
       case 'cap': return 'Nobody: the teams still short can’t play more';
       case 'kept': return 'Nobody: the field is kept for teams that aren’t short';
       case 'plays': return 'Nobody: every team still short already plays then';

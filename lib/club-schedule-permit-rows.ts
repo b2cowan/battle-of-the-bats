@@ -294,6 +294,17 @@ export function permitsSpan(permits: readonly { startsOn: string; endsOn: string
   };
 }
 
+/**
+ * ⚖ WHERE A NEW SCHEDULE'S FROM STARTS (Scheduling simplicity pass 6-4, owner ruling 3, 2026-12-13): no earlier than today
+ * by default. Time that began earlier starts today, so a schedule made in December from an October permit never books the
+ * practices that have already happened; time that has already ended keeps its own dates (there is nothing to start from).
+ * A DEFAULT, never a rule: a date the admin types is kept as typed, and From stays editable. A part's From already starts
+ * so (`partFromFor`, lib/club-schedule-family.ts).
+ */
+export function fromTodayOn<T extends { startsOn: string; endsOn: string }>(span: T, today: string): T {
+  return span.startsOn < today && span.endsOn >= today ? { ...span, startsOn: today } : span;
+}
+
 // ── Found time into rows (Session D, "Find the time"; drawing tab 2 frames "picked" and "both"; owner rulings P4 A, P7b A) ──
 
 /** Ticking a finder row (its key: venue | facility, then `maskSuffix` for a part): a field's rows (the whole field, its

@@ -73,6 +73,11 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
 
   const billCents = fairBill(view);
   const showBill = view.canMoney && billCents.size > 0;
+  // ⚖ 6-4 ruling 2 (owner 2026-12-13, "no bill, no figure"): a schedule with no bill set, draft or final, reads Not billed
+  // on its tile and shows no Bill column (ask 1 A: the column follows the tile); the figures are made in Bill the teams,
+  // which shows each team's share before it saves. The money layout (Slots, Hours, the tile's place) stays: `showBill`
+  // still says the time is priced. A bill set before Send (`bill_plan`, `view.bill`) or made at Finalize (`pays`) shows.
+  const noBill = showBill && !view.bill && !view.pays;
   const moved = settings.timeMode === 'moved';
   const hours = (r: { pricedMinutes: number }) => Math.round((r.pricedMinutes / 60) * 10) / 10;
   const used = new Set(view.slots.map(x => x.facilityId));
@@ -105,9 +110,9 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   })) : [];
   const billCol: Column = { head: W.colBill, cell: r => money(billCents.get(r.teamId) ?? 0), group: rs => money(sum(rs, r => billCents.get(r.teamId) ?? 0)) };
   const columns: Column[] = moved
-    ? [allCol, { head: W.colEarly, cell: r => r.early, group: rs => sum(rs, r => r.early) }, { head: facilityWord, cell: r => r.facilities, group: () => '' }, ...(showBill ? [billCol] : [])]
+    ? [allCol, { head: W.colEarly, cell: r => r.early, group: rs => sum(rs, r => r.early) }, { head: facilityWord, cell: r => r.facilities, group: () => '' }, ...(showBill && !noBill ? [billCol] : [])]
     : showBill
-      ? [{ ...allCol, head: W.colSlots }, ...(permitHourCols.length ? permitHourCols : [hoursCol]), billCol]
+      ? [{ ...allCol, head: W.colSlots }, ...(permitHourCols.length ? permitHourCols : [hoursCol]), ...(noBill ? [] : [billCol])]
       : [
         percent
           ? { head: W.colShare, cell: r => `${share(r.teamId)}%`, group: rs => `${Math.round(sum(rs, r => share(r.teamId)) * 100) / 100}%` }
@@ -126,8 +131,6 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
       s.heldBy!.startMs != null && s.heldBy!.endMs != null ? clashTimeRange(s.heldBy!.startMs, s.heldBy!.endMs) : null))
     : W.clashGroupLines(clashGroups(clashes));
   const t = fairness.totals;
-  // A schedule finalized with no bill: the permit's price is an estimate, not a bill — the tile says so (2026-11-14).
-  const finalNoBill = showBill && schedule.state === 'final' && !view.bill;
   // ⚖ Stage 5 (hub tab 6 note cs2): the tiles say what they count — Given, Teams short of time, Clashes, Billed to teams.
   // "Given" is the club's one word for the act; its total counts a slot given while a booking holds it, so it never reads
   // "15 of 0" (small defect 1; equal to the seats when nothing clashes). "Teams short of time" counts TEAMS (the band's own
@@ -140,7 +143,7 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
     { key: 'clashes', label: T.clashes, value: String(t.clashes), amber: t.clashes > 0 },
     // The door to Fair shares and the bill (13c C4): Billed to teams for a money reader (the same figure as "The bill"),
     // Open for anyone else — the fourth tile either way.
-    { ...(showBill ? { key: 'bill', label: T.billed, value: finalNoBill ? T.notBilled : money(billTotal), quiet: finalNoBill } : { key: 'open', label: T.open, value: String(t.open) }), door: true },
+    { ...(showBill ? { key: 'bill', label: T.billed, value: noBill ? T.notBilled : money(billTotal), quiet: noBill } : { key: 'open', label: T.open, value: String(t.open) }), door: true },
   ];
   // Hours count a shared slot and a half field each half (Stage 11c Ask 3) — said once, where Hours shows and either is on
   // the schedule; "every team has 37.5 full-field hours" when they all do.
@@ -159,11 +162,10 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   ].filter(Boolean).join(' ');
 
   // The bill's door: "The bill · 3 payments ›" once a bill rides with the schedule, else "Bill the teams ›".
+  // A schedule with no bill shows no figure (6-4 ruling 2), so 13c's note that the Bill column was the permit's estimate
+  // went with the column; the door makes the bill, without reopening the schedule.
   const billDoor = view.bill ? W.billDoor(view.bill.dues.length) : W.billTeamsDoor;
-  // A schedule finalized with no bill reads the permit's estimate in its Bill column — said once, so it isn't mistaken for a
-  // bill that went out (13c). The door beside it makes one, without reopening the schedule.
-  const unbilled = finalNoBill ? W.billLateNote : null;
-  return { results, bands, ordered, shorts, columns, groupsOf, withGroups, tiles, lines: clashLines, kept, notes, billDoor, unbilled };
+  return { results, bands, ordered, shorts, columns, groupsOf, withGroups, tiles, lines: clashLines, kept, notes, billDoor };
 }
 
 /**
@@ -256,7 +258,6 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
           </button>
         )}
       </div>
-      {model.unbilled && <p className={sch.fairNote}>{model.unbilled}</p>}
       <div className={sch.fairCols}>
         <table className={sch.fairTable}>
           <thead>

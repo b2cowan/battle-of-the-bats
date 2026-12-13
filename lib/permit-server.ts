@@ -77,6 +77,9 @@ export interface PermitBlockView {
   /** Null = every facility at the venue. */
   facilityIds: string[] | null;
   facilityNames: string[] | null;
+  /** A whole-venue block's own kinds (its venue's facilities), so its "every field" is its venue's word, as the Permits list
+   *  says it (6-4 /review); null where the block names its facilities. */
+  everyKinds: string[] | null;
   weekdays: number[];
   startTime: string;
   endTime: string;
@@ -368,8 +371,8 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
         .then(r => r.data as { id: string; description: string; org_fiscal_years: { first_day: string; name: string } } | null)
       : Promise.resolve(null),
     schedulesHandingOut(orgId, p.id),
-    fetchAllIn<{ facility_type: string | null }>(placeIds, (c, a, b) => supabaseAdmin.from('org_venue_facilities')
-      .select('facility_type').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
+    fetchAllIn<{ id: string; facility_type: string | null }>(placeIds, (c, a, b) => supabaseAdmin.from('org_venue_facilities')
+      .select('id, facility_type').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
   ]);
   const fileShut = p.document && opts.fileOutsideGroups ? await opts.fileOutsideGroups(p.heldForTeamId) : false;
   const u = use.get(p.id)!;
@@ -378,6 +381,7 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
   const prices = fieldPrices(p, t.venueFacilities, shares, p.cost);
   const year = fiscalYearOf(p.startsOn, opts.setting);
 
+  const kindOf = new Map(kindRows.map(k => [k.id, k.facility_type]));
   const blocks: PermitBlockView[] = p.blocks.map(b => {
     const h = held.blocks.find(x => x.blockId === b.id);
     const bu = u.blocks.find(x => x.blockId === b.id);
@@ -385,6 +389,8 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
       id: b.id, venueId: b.venueId, venueName: t.venueName.get(b.venueId) ?? 'A venue',
       facilityIds: b.facilityIds.length ? [...b.facilityIds] : null,
       facilityNames: b.facilityIds.length ? b.facilityIds.map(f => t.facilityName.get(f) ?? '') : null,
+      everyKinds: b.facilityIds.length ? null
+        : [...new Set((t.venueFacilities.get(b.venueId) ?? []).map(f => kindOf.get(f)).filter((k): k is string => !!k))],
       weekdays: [...b.weekdays], startTime: b.startTime, endTime: b.endTime, fromDate: b.fromDate, untilDate: b.untilDate,
       heldMinutes: h?.heldMinutes ?? 0, weekMinutes: h?.weekMinutes ?? 0,
       bookedMinutes: bu?.bookedMinutes ?? 0, unplacedMinutes: bu?.unplacedMinutes ?? 0, who: bu?.who ?? [],

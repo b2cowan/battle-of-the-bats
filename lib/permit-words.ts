@@ -213,6 +213,18 @@ export function permitNoun(kinds?: readonly string[] | null): string {
   return facilityWordAt(known as FacilityType[], null).toLowerCase();
 }
 
+/**
+ * ⚖ A PERMIT'S WHOLE PLACE, IN THE FORM'S OWN NOUN (Scheduling simplicity pass 6-4, owner ruling 5 and ask 2 A, 2026-12-13):
+ * "every field" where the permit form says Fields, "every diamond", "every rink" — Add permit's own word (`facilityWordAt`,
+ * as its facility picker chooses "Fields" or "Every diamond"), so a rink's permit never says "field", and "every facility"
+ * where one permit mixes kinds. Lowercase. With no kinds known, "every facility". Unlike `permitNoun` (the prices' word), a
+ * venue whose facilities are all Other reads exactly as the form's picker does (the same `facilityWordAt` call).
+ */
+export function everyFacilityWords(kinds?: readonly string[] | null): string {
+  const known = (kinds ?? []).filter(Boolean);
+  return `every ${known.length ? facilityWordAt(known as FacilityType[], null).toLowerCase() : 'facility'}`;
+}
+
 /** "diamonds", "facilities" — the noun said of `n` places. */
 export const nounPlural = (noun: string, n: number) => (n === 1 ? noun : noun === 'facility' ? 'facilities' : `${noun}s`);
 

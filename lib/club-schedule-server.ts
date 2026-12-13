@@ -18,7 +18,7 @@ import { readAmount } from './club-bill-split';
 import { byFirstHeld, clock, fieldPrices, overlappingBlocks, shareOf, type DateOff, type PlaceUnit } from './permit-time';
 import { permitPlaces, rowOffItsPermit, savedPermitPlaces } from './club-schedule-permit-rows';
 import {
-  clubTeamAge, cutSlots, draftsOn, gameDaysOf, heldSlots, slotPlaceStart, seatCounts, seatSlots, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
+  clubTeamAge, cutSlots, draftsOn, gameDaysOf, heldSlots, measuredTargets, slotPlaceStart, seatCounts, seatSlots, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
   type DraftHold, type EngineInput, type EngineTeam, type PoolBooking, type ScheduleBlock, type ScheduleTime, type Slot, type TeamBooking, type TeamResult,
   type WeightOf,
 } from './club-schedule-engine';
@@ -1250,7 +1250,9 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
     // House league is always named when a slot holds it, whether or not the club still has house league.
     readClubTeams(orgId, { houseLeague: true }),
     // The family's practices are never "a booking already on the books" here: `familyShown` names them by part (Phase 8).
-    engineContext(orgId, { slotIds: [...loaded.slots.map(s => s.id), ...(opts.familySlotIds ?? [])], ownSlots: loaded.slots, teamIds: [], fromMs, toMs, permitId, rowPermits: loaded.time.blocks.map(b => b.permitId), finalSlotsAt: [...new Set(loaded.slots.map(s => s.venueId))] }),
+    // 6-4 ruling 1: the ticked teams' own bookings are read only while a rule reads them (never on a game day, never over a
+    // booking), so a team's share is measured against what those rules let it hold, as the drafts measured it.
+    engineContext(orgId, { slotIds: [...loaded.slots.map(s => s.id), ...(opts.familySlotIds ?? [])], ownSlots: loaded.slots, teamIds: ruleRules.avoidGameDays || ruleRules.avoidBookings ? loaded.settings.teamIds : [], fromMs, toMs, permitId, rowPermits: loaded.time.blocks.map(b => b.permitId), finalSlotsAt: [...new Set(loaded.slots.map(s => s.venueId))] }),
     resolvePersonNamer(orgId, [row.sent_by, row.finalized_by]),
     row.state === 'final' ? waitingAsksOfSchedule(orgId, row.id) : Promise.resolve([]),
     billed ? scheduleMoney(orgId, row.id, row.allocation_id!) : Promise.resolve(null),
@@ -1297,7 +1299,15 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const seatable = seatSlots(slots, eventKeys);
   const counts = seatCounts(seatable, loaded.settings, held, kept);
   const seats = counts.capacity;
-  const targets = shareTargets(ticked, loaded.settings, counts, { sizeOf: teamSlotSizes(seatable, ticked, loaded.settings.rules) });
+  const sizeOf = teamSlotSizes(seatable, ticked, loaded.settings.rules);
+  // ⚖ 6-4 ruling 1 (owner 2026-12-13): each team is measured against its share held to what the club's rules let it hold
+  // (`measuredTargets`, the drafts' own measure) — the Teams short of time tile, the page line, Gaps and the coach's trades
+  // read it. Only the measure: the slots a team holds, and the bill priced from them, are read as stored.
+  const measureInput: EngineInput = {
+    slots, teams: ticked, settings: loaded.settings, held, teamBookings: ctx.teamBookings,
+    fixed: new Map(stored.filter(keptAsStored).map(s => [s.key, s.teamIds.filter(id => tickedIds.has(id))])), outside: eventKeys,
+  };
+  const targets = measuredTargets(measureInput, shareTargets(ticked, loaded.settings, counts, { sizeOf }), sizeOf);
   const results = teamResults(slots, assignments, allTeams, targets);
   // Slots given to a team — a shared slot once (Stage 11c: "Handed out 250 of 300").
   const handedOut = stored.filter(s => s.teamIds.length > 0 && !eventKeys.has(s.key)).length;

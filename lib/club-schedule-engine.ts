@@ -927,6 +927,29 @@ export function teamsCanHold(input: EngineInput, limit: number | null): { total:
   return { total, each };
 }
 
+/**
+ * WHAT A TEAM IS MEASURED AGAINST (Scheduling simplicity pass 6-4, owner ruling 1, 2026-12-13: "a share counts the club's
+ * own rules"). Its share, held to what the rules would let it hold on its own: at most the per-day limit, never two at
+ * once, its days off, game days and field rules, the week's cap (`teamsCanHold`'s ceiling). A team is short only of that,
+ * so one practice a day on Sunday-only time is due its Sundays, never "short" of a share it could not hold.
+ * ⚠ ONLY THE MEASURE (the shortage, the warning, the score, the tile, the page line): the drafts are placed against the
+ * share as before (`prepare`), so what a team is given, and any bill (priced from the slots it got), never move. The
+ * share as it was where the ceiling isn't counted (a program, or teams that share a facility: `teamsCanHold` is null).
+ * Under units the ceiling (counted in the team's own slots) is held at its slot size.
+ * A team whose ceiling is 0 keeps its share: the rules leave it nothing, so it is short, loudly.
+ */
+export function measuredTargets<T extends Pick<ShareTargets, 'slots' | 'prime' | 'counts'>>(input: EngineInput, targets: T,
+  sizeOf: (teamId: string) => number = teamSlotSizes(input.slots, input.teams, input.settings.rules)): T {
+  const held = teamsCanHold(input, input.settings.rules.maxPerDay);
+  if (!held) return targets;
+  const ceiling = (id: string) => held.each.get(id)! * (targets.counts === 'units' ? sizeOf(id) : 1);
+  // A ceiling of 0 means the rules keep the team off every slot: it stays short of its whole share, the one loud sign of
+  // that (6-4 /review), never "owed nothing" and dropped from Fair shares.
+  const slots = new Map([...targets.slots].map(([id, n]) => [id, held.each.get(id) ? Math.min(n, ceiling(id)) : n]));
+  const prime = new Map([...targets.prime].map(([id, n]) => [id, Math.min(n, slots.get(id) ?? n)]));
+  return { ...targets, slots, prime };
+}
+
 const STRATEGIES_SAME: DraftStrategy[] = ['best', 'mix', 'youngest'];
 const STRATEGIES_MOVED: DraftStrategy[] = ['best', 'mix', 'third'];
 
@@ -935,7 +958,9 @@ const STRATEGIES_MOVED: DraftStrategy[] = ['best', 'mix', 'third'];
  */
 export function generateDrafts(input: EngineInput, round = 0): Draft[] {
   const strategies = input.settings.timeMode === 'moved' ? STRATEGIES_MOVED : STRATEGIES_SAME;
-  const shared = { rules: buildRules(input), prep: prepare(input) };
+  const prep = prepare(input);
+  // What every draft is measured against, worked out once (a flow a week): the three drafts share it.
+  const shared = { rules: buildRules(input), prep, measured: measuredTargets(input, prep.targets) };
   const drafts = strategies.map((strategy, i) => makeDraft(input, strategy, round, 1 + round * 101 + i * 7919, shared));
   const order = (s: DraftStrategy) => strategies.indexOf(s);
   return drafts.sort((a, b) => b.score - a.score || order(a.strategy) - order(b.strategy));
@@ -965,7 +990,7 @@ const EPS = 1e-9;
 
 /** One draft. Exported for the tests (a strategy at a known seed). */
 export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0, seed = 1,
-  shared: { rules: Rules; prep: ReturnType<typeof prepare> } = { rules: buildRules(input), prep: prepare(input) }): Draft {
+  shared: { rules: Rules; prep: ReturnType<typeof prepare>; measured?: ShareTargets } = { rules: buildRules(input), prep: prepare(input) }): Draft {
   const { slots, teams, settings, fixed } = input;
   const { rules, prep } = shared;
   const { weeks, seatsByWeek, targets, sharing } = prep;
@@ -1656,7 +1681,7 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
     lastWeek = nowHeld;
   }
 
-  return measure(input, prep, rules, assignments, strategy, round, dropped);
+  return measure(input, prep, rules, assignments, strategy, round, dropped, shared.measured);
 }
 
 /** A placement `holdable` dropped: its slot, its day and its placer's teams. */
@@ -1688,9 +1713,10 @@ export function matchPlaces<T extends { id: string }, P>(members: readonly T[], 
 // ── 6. What a draft says about itself ────────────────────────────────────────────────────────────
 
 function measure(input: EngineInput, prep: ReturnType<typeof prepare>, rules: Rules, assignments: Map<string, string[]>, strategy: DraftStrategy, round: number,
-  dropped: readonly Drop[] = []): Draft {
+  dropped: readonly Drop[] = [], measured?: ShareTargets): Draft {
   const { teams, slots, settings } = input;
-  const { targets } = prep;
+  // Measured against what the rules let each team hold (6-4 ruling 1); the drafts were placed against `prep.targets`.
+  const targets = measured ?? measuredTargets(input, prep.targets);
   const results = teamResults(slots, assignments, teams, targets);
   const shortList = results.filter(r => r.short > 0).map(r => ({ teamId: r.teamId, short: r.short }));
   const counts = [...new Set(results.map(r => r.got))];

@@ -20,7 +20,7 @@ import { useFamilyAnswers } from './FamilyAnswers';
 import answerStyles from './FamilyAnswers.module.css';
 import { MARK_WORDS } from '@/lib/place-closures';
 import { LIVE_NOW } from '@/lib/club-game-live';
-import { eventFieldName } from '@/lib/field-parts';
+import { parkFieldWords, sectionsOf } from '@/lib/field-parts';
 import { CLUB_EVENT_ROW_WORDS } from '@/lib/club-event-team-row';
 
 /**
@@ -38,8 +38,10 @@ import { CLUB_EVENT_ROW_WORDS } from '@/lib/club-event-team-row';
  * the address bar the family would then share.
  */
 
+/** ⚖ 6-4 ruling 5 (owner 2026-12-13): a place reads one way, here and on Your family — "Harbourview Park · Diamond 3", the
+ *  part after the field with a comma ("Diamond 3, side A"). */
 function placeLabel(entry: FamilyScheduleEntry): string {
-  return [entry.location, eventFieldName(entry.fieldNumber, entry)].filter(Boolean).join(' · ');
+  return parkFieldWords(entry.location, entry.fieldNumber?.trim() ? entry.fieldNumber : null, entry.sectionMask, sectionsOf(entry.fieldSections));
 }
 
 /** The warm consumer token set's rendering of a result tone. The public page maps the same tone to the dark public tokens —

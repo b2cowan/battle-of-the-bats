@@ -30674,3 +30674,14 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (last card):** (1) Stage 2's part-refund email and the price correction across two payments: accept the tests, or seed fixtures and walk them; (2) the price section's Set up payouts link opens a new tab; (3) B3's wording choices (a count, "by hand", a loss said once).
 <!-- /§670 -->
+
+## §671 · Scheduling simplicity pass · Stage 6-4 · The five fixes on Kestrel Bay — **A team is short only of what the club’s rules let it hold, no bill means no dollar figure, a new schedule starts today, house league’s time names the park, and place and field are joined one way** — owed
+<!-- §671 -->
+**Walk:** [SCHEDULING_SIMPLICITY_PASS_STAGE6_4_WALK.html](SCHEDULING_SIMPLICITY_PASS_STAGE6_4_WALK.html), artifact https://claude.ai/artifact/Ui7rFR6EHGwNXv1woHx5PV. Plan: `SCHEDULING_SIMPLICITY_PASS_PLAN.md` §6e ("6-4 built"). `http://localhost:3000`, not staging. Logins: club admin `president@kestrel-bay.example.test`, parent `adaeze.baptiste@kb.example.test`, both `UATPassword2026!`.
+
+**Walks:** A the permit says every field (5) · B New schedule starts today and nobody is short (7) · C the schedule page with no bill and the open-time window (5) · D house league’s time names the park (4) · E U9’s games (6) · F a parent reads where, one way (4). 31 boxes.
+
+**Claude proved before writing it:** Kestrel Bay reset 2026-12-13 (base seed, layer, every count row OK); every quoted word traced to its render branch; focused tests pass; typecheck clean; layout check on the permit, schedule, New schedule, bill and house league screens at three widths, no new findings. Walk B’s figures assume Sun, Dec 13 (16 Sundays), with Dec 14–19 given beside them (15).
+
+**Owner calls (last card):** (1) a team the rules keep off every slot stays short of its whole share; (2) "Not billed" or "Not billed yet" on a draft. Kestrel Bay is reset again after the walk (owner yes, before and after).
+<!-- /§671 -->

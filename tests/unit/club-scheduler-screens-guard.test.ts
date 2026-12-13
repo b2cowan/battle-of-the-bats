@@ -447,10 +447,19 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     assert.match(page, /const stateChip = shown \? <ScheduleStateChip state=\{shown\.schedule\.state\} changed=\{shown\.schedule\.changedSinceSent\} \/> : undefined;/, 'the header wears the pill for every state');
     assert.equal((list.match(/<ScheduleStateChip state=\{r\.state\} changed=\{r\.changedSinceSent\} \/>/g) ?? []).length, 2, 'the list wears it on a computer row and a phone row');
     assert.doesNotMatch(parts + page + list, /tileNotBilled|Not billed/, '"Not billed" is a Bill-tile figure, never a state pill, a header chip or a list row mark');
-    assert.match(fair, /value: finalNoBill \? T\.notBilled : money\(billTotal\), quiet: finalNoBill/,'the Bill tile is the one place it is said');
+    assert.match(fair, /value: noBill \? T\.notBilled : money\(billTotal\), quiet: noBill/,'the Bill tile is the one place it is said');
+  });
+  it('⚖ 6-4 ruling 2 (owner 2026-12-13, "no bill, no figure"): no bill set reads Not billed before Send as after, and the Bill column follows the tile (ask 1 A)', () => {
+    // A draft too: never the permit-price estimate ($2,133.33 in the timed run) on a schedule nobody billed.
+    assert.match(fair, /const noBill = showBill && !view\.bill && !view\.pays;/, 'any state; a bill set before Send (bill_plan) or made at Finalize (pays) still shows');
+    assert.doesNotMatch(fair, /finalNoBill|schedule\.state === 'final' && !view\.bill/, 'never a final-only test again');
+    // The money layout stays (Slots, Hours, the tile in its place): `showBill` still says the time is priced; only the column goes.
+    assert.match(fair, /\? \[\{ \.\.\.allCol, head: W\.colSlots \}, \.\.\.\(permitHourCols\.length \? permitHourCols : \[hoursCol\]\), \.\.\.\(noBill \? \[\] : \[billCol\]\)\]/);
+    assert.match(fair, /\.\.\.\(showBill && !noBill \? \[billCol\] : \[\]\)\]/, 'moved around: the same');
+    assert.doesNotMatch(fair, /billLateNote|model\.unbilled/, 'the note that called the column an estimate went with the column');
   });
   it('the band’s door is the Bill tile for a money reader and the Open tile for anyone else — nobody loses Fair shares', () => {
-    assert.match(fair, /\{ \.\.\.\(showBill \? \{ key: 'bill', label: T\.billed, value: finalNoBill \? T\.notBilled : money\(billTotal\), quiet: finalNoBill \} : \{ key: 'open', label: T\.open, value: String\(t\.open\) \}\), door: true \}/);
+    assert.match(fair, /\{ \.\.\.\(showBill \? \{ key: 'bill', label: T\.billed, value: noBill \? T\.notBilled : money\(billTotal\), quiet: noBill \} : \{ key: 'open', label: T\.open, value: String\(t\.open\) \}\), door: true \}/);
     assert.match(fair, /'door' in t && t\.door && onOpen \? \{ \.\.\.t, onOpen \} : 'gaps' in t && t\.gaps && onGaps \? \{ \.\.\.t, onOpen: onGaps \} : t/);
     // The Short tile is a door only while something is short — never to an empty window (schedule gaps ruling 3).
     // Stage 5: the tile counts TEAMS short of time (the band's own set); its door still opens only while something is short.
@@ -547,11 +556,13 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     assert.match(overview, /\{outsideDays\.map\(o => \(/);
     assert.match(overview, /pluralize\(exceptions\.length \+ outsideDays\.length, 'difference'\)/);
   });
-  it('Slots reads "25 of 65" while the per-day setting limits the teams, the plain share otherwise (C5 = A)', () => {
+  it('⚖ 6-4 ruling 1: Slots reads each team’s share held to what the club’s rules let it hold, a plain figure (replaced C5 = A’s "25 of 65")', () => {
     assert.match(genRoute, /const held = teamsCanHold\(input, perDay\);\s*const canHold = held\?\.total \?\? null;/, 'one walk: the hint and the column read the same ceilings');
-    assert.match(genRoute, /const alone = dayLimit \? held!\.each : null;/);
-    assert.match(form, /dayLimit && got != null \? W\.ofSlots\(got, share\) : String\(share\)/);
-    assert.match(form, /slots: limitedWords\(dayLimit\?\.canUse \?\? null, practicesShown\),/, 'the total agrees with the setting’s hint');
+    assert.match(genRoute, /const slots = Math\.min\(targets\.practices\.get\(x\.id\) \?\? 0, ceilingOf\(x\.id\)\);/);
+    assert.doesNotMatch(genRoute + form, /canGet|W\.ofSlots/, 'never "25 of 25", and never a figure the rules rule out');
+    assert.match(form, /slots: slotsWords\(practicesShown\),/, 'the total adds the same figures');
+    // The open time the per-day setting leaves stays said, once, as open time: the setting's own hint.
+    assert.match(form, /W\.practicesPerDayCanUse\(shown\.dayLimit\.perDay, shown\.targets\.length, shown\.dayLimit\.canUse, shown\.seats\)/);
   });
   it('the league admin’s sentence names no door they cannot open; whoever opens Schedules keeps theirs (C6 = A)', () => {
     const time = readCode('lib/league-time.ts');
@@ -575,7 +586,7 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     assert.match(seasonPage, /\{showNoTime && \(\s*!access\?\.askForTime\s*(?:\/\/[^\n]*\n\s*)*\? <Callout role="note" action=\{<Link href=\{`\/\$\{orgSlug\}\/admin\/house-league\/seasons\/\$\{seasonId\}\/schedule\?time=1&add=1`\}[\s\S]*?\{SF\.noTimeOwner\}<\/Callout>\s*: <Callout role="note" action=\{<AskForTime\b[\s\S]*?\{SF\.noTime\}<\/Callout>/, 'the season line asks; the owner and admin read the sentence and its door (13d, Stage 6)');
     assert.doesNotMatch(seasonPage, /<span className=\{s\.deskOnly\}>[^<]*<AskForTime/, 'the button is never hidden with the desk-only sentence on a phone');
   });
-  it('the drafts’ short warning says why and goes back to the setting, only when the setting is why (hub tab 13)', () => {
+  it('the drafts’ short warning says why and goes back to the setting, only when the setting is why (hub tab 13); since 6-4 a team is short only of what the rules let it hold', () => {
     assert.match(form, /const shortWhy = pick && gen\?\.summary\.dayLimit && pickShort\?\.kind === 'shares' && pickShort\.short\.length/);
     assert.match(form, /document\.getElementById\('ns-max-per-day'\)\?\.focus\(\)/);
   });

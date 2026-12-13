@@ -89,9 +89,11 @@ export const POST = withObservability(async (req: Request) => {
   // The second count (no daily limit) only runs when the limit actually leaves shares unplaced.
   const dayLimit = perDay != null && canHold != null && canHold < targets.handedOut && canHold < (slotsTeamsCanHold(input, null) ?? 0)
     ? { perDay, canUse: canHold } : null;
-  // 13c Session C (C5 = A): while the limit is what leaves them open, each team's Slots cell reads what it can get at it
-  // "of" its share ("25 of 65"); otherwise the plain share, as before.
-  const alone = dayLimit ? held!.each : null;
+  // ⚖ 6-4 ruling 1 (owner 2026-12-13, a share counts the club's own rules): each team's Slots cell reads its share held to
+  // what the rules let it hold on its own (`teamsCanHold`'s ceiling, the drafts' measure), a plain figure. It replaced
+  // 13c Session C's "25 of 65", which kept a figure the rules rule out in sight. The open time is the setting's hint.
+  // A ceiling of 0 keeps the share (`measuredTargets`): the rules leave that team nothing, so it reads short, not owed nothing.
+  const ceilingOf = (teamId: string) => held?.each.get(teamId) || Infinity;
   const slotKeys = new Set(input.slots.map(s => s.key));
   const heldHere = avoid ? input.slots.filter(s => input.held.has(s.key) && !input.fixed.has(s.key)) : [];
   const summary = {
@@ -104,8 +106,8 @@ export const POST = withObservability(async (req: Request) => {
     // Each team's practices its share comes to (a shared slot is half a facility, so a team that shares holds more of
     // them for the same share — Stage 11c), and the slots they fill, a shared slot once ("250 slots for 8 teams.").
     targets: input.teams.map(x => {
-      const slots = targets.practices.get(x.id) ?? 0;
-      return { teamId: x.id, slots, prime: targets.prime.get(x.id) ?? 0, ...(alone ? { canGet: Math.min(slots, alone.get(x.id) ?? 0) } : {}) };
+      const slots = Math.min(targets.practices.get(x.id) ?? 0, ceilingOf(x.id));
+      return { teamId: x.id, slots, prime: Math.min(targets.prime.get(x.id) ?? 0, slots) };
     }),
     handedOut, open: Math.max(0, counts.capacity - handedOut), dayLimit,
     // The half facilities a sharing rule never shares (the rule's sentence names them).

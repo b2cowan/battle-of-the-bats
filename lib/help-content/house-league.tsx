@@ -1452,7 +1452,7 @@ const houseLeagueHelp: HelpPageContent = {
               <ol>
                 <li>On a <strong>Not used yet</strong> row choose <strong>Use it for</strong>, then <strong>U12 games</strong> or <strong>U12 practice time</strong> (a pair for each division). The whole row goes to that piece.</li>
                 <li>For only some of a stretch, choose <strong>Choose parts&hellip;</strong>. It asks <strong>Which time are you choosing parts for?</strong>; pick a division&apos;s games or its practice time, then <strong>Choose parts</strong>.</li>
-                <li>A piece&apos;s window lists its parts with a tick each, by weekday and by stretch. The hint reads <em>Tick the time U12&apos;s games use. Nothing changes until you save.</em> A tick has the division use that time when you save; unticking sends it back to <strong>Not used yet</strong>. A part with only some dates ticked reads &ldquo;8 of 12 dates&rdquo;.</li>
+                <li>A piece&apos;s window lists its parts with a tick each, by weekday and by stretch; each stretch&apos;s heading names the park (<em>Sat, 9:00 a.m.&ndash;12:00 p.m. at Harbourview Park on Diamond 2 and Diamond 3</em>). The hint reads <em>Tick the time U12&apos;s games use. Nothing changes until you save.</em> A tick has the division use that time when you save; unticking sends it back to <strong>Not used yet</strong>. A part with only some dates ticked reads &ldquo;8 of 12 dates&rdquo;.</li>
                 <li>The foot counts your changes (&ldquo;Nothing is saved yet.&rdquo;, &ldquo;1 change&rdquo;). <strong>Save</strong> saves them all at once.</li>
               </ol>
               <ul>

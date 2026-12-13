@@ -128,7 +128,7 @@ place), Session B = stage 3 (a team's club time).** Build prompt: [SCHEDULING_SI
 | 3 · A team's club time | The rep home games build, with three doors and "From the club". | 6, 10 | Go 2026-12-07, Session B. Changes how rep asks 11 and 12 are shown. **Built and closed on dev 2026-12-08** (with C1, a cancelled practice passed on, and C2, families told a game as a game; migrations 617 and 619, dev only). Walk §646 closed 2026-12-09 on the owner's word (walks B to D not run); six calls ruled, call 1 changed (a phone pins nothing on club time). |
 | 4 · One word per act, and who is told | Put it back everywhere; a way back for a house league practice; practices leave with the games; every window's foot says who is told. | 7, 8 | **Drawn 2026-12-10 and all ten calls ruled as recommended** ([drawing](SCHEDULING_SIMPLICITY_PASS_STAGE4_DRAWINGS.html)). Split into **4a words, 4b who is told (coach side), 4c house league practice Put it back** (go given; [build prompt](SCHEDULING_SIMPLICITY_PASS_STAGE4_BUILD_PROMPT.md)) and **4d practices through the one door (drawn 2026-12-12, all ten calls ruled as recommended the same day and a go given for 4d-1 and 4d-2 as one session, ledger §663: [drawing](SCHEDULING_SIMPLICITY_PASS_STAGE4D_DRAWINGS.html), see §6c)**. **4a to 4c built on dev 2026-12-10** (no migration): /legal and /marketing read every sentence before it went in (/legal changed the money-back sentence to "If the club accepts the practices back, connected families are notified then that those practices are off.", which promises no acceptance and names no count; /marketing changed five strings; both reads' points not taken are owner calls on the walk). Walk [§657](SCHEDULING_SIMPLICITY_PASS_STAGE4_WALK.html) **passed 40 of 40 on 2026-12-11; owner calls 1 to 3 ruled "As built", call 3 then reversed and call 4 ruled by §6b; nothing to fix in the stage as walked**; **the stage was simplified, reviewed (no Critical or High finding), helped, layout-swept (no new findings) and design-read, then committed ahead of the walk on the owner's yes**. Found in the code: a tournament delete queues no follower notice, so its window draws no sentence (as drawn); deleting a game cancelled inside the alert's quiet window also drops that queued cancellation alert (recorded); the test titled "families are sent nothing" passed through a gap in its pattern (fixed: it now asserts families are told); a coach's own repeating-series save notifies families even when only the notes changed (owner call 3 on the walk, ruled "as built" 2026-12-11, then reversed the same day by §6b). Recorded, not built: the house league cancel modal is the older modal, not the kit's (drift); the stray words still in `permitLine`, Generate games' "give" verbs, `noneGivenClubHint`, `openNote`, `billNoPermitHint`, the row detail "days · clock · place" (`partsWords`), the Rain delay row's "Cancel game"; the generator foot "The rest stays not given."; a single-date coach save tells families on every save (owner call 4, ruled the same day by §6b: families are told only for real changes, with a tick to tell or not; Cancel wears danger colour in the coach's question, not the tournament window). **§6b (families told only for real changes, one tick) built 2026-12-11, no migration, committed `9e5ecf0b4`; walk [§660](SCHEDULING_SIMPLICITY_PASS_STAGE4B_WALK.html) passed 31 of 31 on 2026-12-12, calls 1 to 4 ruled as built** (see §6b). **4d (4d-1 and 4d-2) built on dev 2026-12-12, no migration, committed `48ce1d71a`; walk [§666](SCHEDULING_SIMPLICITY_PASS_STAGE4D_WALK.html) passed 35 of 35 on 2026-12-12, both owner calls ruled as built** (see §6c). |
 | 5 · The club's own screens | Date off; the schedule page's top; the Add permit form; a no-permit club. | 9, 11, 12 | **Built on dev 2026-12-09 (Session C), reviewed, drawn, worded and helped; walk §651 PASSED 45 of 45 on 2026-12-09 (owner calls 1 and 2 both "As built"); committed `c9a6f671d`** ([build prompt](SCHEDULING_SIMPLICITY_PASS_STAGE5_BUILD_PROMPT.md), [close prompt](SCHEDULING_SIMPLICITY_PASS_STAGE5_CLOSE_PROMPT.md), [close drawings](SCHEDULING_SIMPLICITY_PASS_STAGE5_CLOSE_DRAWINGS.html), [walk](SCHEDULING_SIMPLICITY_PASS_STAGE5_WALK.html)). Open points ruled 2026-12-09, all as recommended: P1 house league's window IN; P2 "See it a week at a time ›" for everyone who reads the window; P3 one mark, "Set by hand" (census: every hand move locks, a rebuild keeps both, Unlock clears both); P4 the no-permit door is New schedule with House league ticked; P5 New schedule on a phone recorded, not built; **P6 a limited admin sees For and Team in the first view: ruled on a state that cannot exist** (the database refuses an owner or admin limited to some levels, and only an owner or admin can add a permit); the small branch stays, no drawing or walk (owner 2026-12-09). No migration. The close found and fixed one defect the tests could not see: a booking's window never said its date-off sentence or showed "See the permit", because it opened outside the marks' context. Recorded, not built: "Changed since sent" stays after a change is undone (the flag is cleared only by a send; the fix needs a DB change); the schedule page draws no four figures on a phone (never did); stray words for stage 4 (the close prompt's list, plus "Not given yet" still said by the own-time form in `lib/league-own-time.ts`, dotted joins in the schedule Overview's "Different on a date" rows and the league window's stretch headings, and the phone Calendar's long dotted captions). |
-| 6 · The five-minute demo | A demo club that runs all six beats, a family login, the run sheet rewritten. | 13 | Ruled: Kestrel Bay, seeded. No go. Scripted, timed on paper only. **Paper walk prompt written 2026-12-12** (no build: the six beats checked against today's product, the demo club's data, a draft run sheet, a proposed cut and asks): [SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK_PROMPT.md). **Paper walk done 2026-12-12 (§6e): every beat runs on today's product and waits on Kestrel Bay's data; eight asks ruled 2026-12-13, all as recommended** ([page](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html)). **Go for session 6-1 (the Kestrel Bay demo layer, scripts only) given 2026-12-13:** [SCHEDULING_SIMPLICITY_PASS_STAGE6_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE6_BUILD_PROMPT.md). **6-1 built on dev 2026-12-13** (see §6e). **6-2 run 2026-12-13 on staging** ([prompt](SCHEDULING_SIMPLICITY_PASS_STAGE6_2_BUILD_PROMPT.md); §6e "6-2 run": every beat ran and saved, about 4:15 at a presenter's pace, beat 2 at its limit; five owner questions, ruled as recommended the same day). **Go for 6-3 (the run sheet) given 2026-12-13:** [prompt](SCHEDULING_SIMPLICITY_PASS_STAGE6_3_BUILD_PROMPT.md). **6-3 done 2026-12-13:** its own sheet for Kestrel Bay (ask ruled A), [run sheet](SCHEDULING_SIMPLICITY_PASS_STAGE6_RUN_SHEET.html) (https://claude.ai/artifact/XttBtGteXqLYjN98K8kfMc; §6e "6-3 run sheet"); Milton's Demo 1 points to it. 6-4 (fixes from the five rulings) has no go. |
+| 6 · The five-minute demo | A demo club that runs all six beats, a family login, the run sheet rewritten. | 13 | Ruled: Kestrel Bay, seeded. No go. Scripted, timed on paper only. **Paper walk prompt written 2026-12-12** (no build: the six beats checked against today's product, the demo club's data, a draft run sheet, a proposed cut and asks): [SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK_PROMPT.md). **Paper walk done 2026-12-12 (§6e): every beat runs on today's product and waits on Kestrel Bay's data; eight asks ruled 2026-12-13, all as recommended** ([page](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html)). **Go for session 6-1 (the Kestrel Bay demo layer, scripts only) given 2026-12-13:** [SCHEDULING_SIMPLICITY_PASS_STAGE6_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE6_BUILD_PROMPT.md). **6-1 built on dev 2026-12-13** (see §6e). **6-2 run 2026-12-13 on staging** ([prompt](SCHEDULING_SIMPLICITY_PASS_STAGE6_2_BUILD_PROMPT.md); §6e "6-2 run": every beat ran and saved, about 4:15 at a presenter's pace, beat 2 at its limit; five owner questions, ruled as recommended the same day). **Go for 6-3 (the run sheet) given 2026-12-13:** [prompt](SCHEDULING_SIMPLICITY_PASS_STAGE6_3_BUILD_PROMPT.md). **6-3 done 2026-12-13:** its own sheet for Kestrel Bay (ask ruled A), [run sheet](SCHEDULING_SIMPLICITY_PASS_STAGE6_RUN_SHEET.html) (https://claude.ai/artifact/XttBtGteXqLYjN98K8kfMc; §6e "6-3 run sheet"); Milton's Demo 1 points to it. **Go for 6-4 (the five rulings) given 2026-12-13:** [prompt](SCHEDULING_SIMPLICITY_PASS_STAGE6_4_BUILD_PROMPT.md). **6-4 built on dev 2026-12-13** (§6e "6-4 built"; walk §671, [page](SCHEDULING_SIMPLICITY_PASS_STAGE6_4_WALK.html)). The re-timed run on staging has no go. |
 | 7 · Events book like everything else | The tick list goes; saving an event on open club time takes it. | 5 | Ruled in direction. No go. One form drawn; owes its own drawing session. Changes Board Ready stage 5 part 2. |
 
 **Against the rep home games build** (drawn and ruled 2026-12-07, not built): stage 1 goes before it or is its first
@@ -461,6 +461,69 @@ opens. So a tab loaded before beat 3 would read "U9 has no game time yet". The s
 paper walk page's "Run sheet (draft)" tab (now "Run sheet (draft, replaced)") and its Stage 6 cut row point to the sheet;
 Milton's Demo 1 carries the one line. Next: 6-4 has no go; the demo itself needs staging to carry today's dev (merge, push on the
 owner's yes, freeze), then the morning list.
+**Go for 6-4 given 2026-12-13** (owner: "commit, then write the 6-4 prompt", after the 6-3 session recommended building it before
+any prospect sees the demo: the run sheet works, but only by telling the presenter to say nothing about four screens, and beat 2's
+drafts open on the shortage warning right after "The product works out who gets what"):
+[SCHEDULING_SIMPLICITY_PASS_STAGE6_4_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE6_4_BUILD_PROMPT.md). Ruling 1 is held to the
+measure (the shortage, the warning, the score, the tile, the page line): what a team is given and what a bill charges do not
+change, the bill being priced from the slots a team got, never a target (§9 rule 3's exception, kept narrow). Read in the code for
+the prompt: the per-day ceiling already exists (`teamsCanHold`), parts already start at the later of the permit and today, the
+one-way place and field helper already exists, and House league's time already re-reads a row after "Use it for" (ruling 4's
+second half: confirm, build nothing). Two asks open the session: the Bill column with no bill, and how far "every facility" goes.
+The re-timed run on staging, and taking the run sheet's "Until 6-4" lines off, have no go.
+
+**6-4 built on dev 2026-12-13** (walk §671, [page](SCHEDULING_SIMPLICITY_PASS_STAGE6_4_WALK.html),
+https://claude.ai/artifact/Ui7rFR6EHGwNXv1woHx5PV). Both opening asks were ruled A: the Bill column follows the tile, and
+"every facility" changes in all four places. No migration, no plan gate, no seed change.
+1. **The share counts the rules.** `measuredTargets` (engine) holds each team's share to `teamsCanHold`'s ceiling, kept at its
+   slot size under units. Only the measure reads it: `measure()` (short, over, the score, the cap warning), the New schedule
+   Slots column (the route; it was "25 of 65", now one plain figure), and the saved page. The saved page now reads the ticked teams'
+   bookings when an avoid rule is on, so it measures the way the drafts do. The drafts are placed against `prep.targets` exactly
+   as before, and a bill is priced from the slots a team got. Gaps: open time with nobody short, under a split that hands out the
+   whole time, reads "N slots are open, and every team has what the rules allow" with the Change the rules door. A sharing rule
+   keeps "its share", because the ceiling isn't counted there.
+2. **No bill, no figure.** The tile reads "Not billed" whenever no bill is set and nothing was paid, draft or final. Fair shares
+   drops its Bill column until a bill exists. The "finalized without a bill" note is gone.
+3. **From is today.** `fromTodayOn` fills From with today in four places: starting from a permit, ticking a permit, Find the
+   time, and Copy a year on. A typed date is kept, an ended permit keeps its dates, and Settings… never moves. A permit's dates
+   off before From are no longer copied in. No new refusal.
+4. **House league's time names the park** in a stretch's heading ("… at Harbourview Park on Diamond 2 and Diamond 3"). The row
+   refresh was confirmed in the code (save, then reload with no-store; rows render from the reload). Nothing was built for it.
+5. **Words.** Up next on Your family and the team page joins place and field with `parkFieldWords`, which also keeps the part. A
+   whole venue says the permit form's own noun through `everyFacilityWords`, in the permit window, the Permits list and its
+   export, New schedule ("Every field on this permit"), and the workbook. Each block reads its own venue's kinds (`everyKinds`).
+
+**Pinned tests changed, each because it pinned what the rulings changed:**
+- The day-off test now expects no shortage, against a target of 48.
+- The 7U quarters test now expects short 0, against a target of 7.5.
+- The 13c C5 "25 of 65" guard was replaced with a ruling-1 guard.
+- The tile regexes now read `noBill`.
+- Two parts guards now accept the new family helper and the saved page's team read.
+- New tests: the 8-team Sunday case (each team gets 25, target 25, score at least 90, placement unchanged), the zero ceiling, the
+  per-venue noun, and `scheduling-simplicity-6-4.test.ts`.
+
+**/review:** no Critical or High findings.
+- Fixed: a team the rules keep off every slot now keeps its whole share, so it reads short instead of vanishing (owner call 1
+  on the walk).
+- Fixed: the sharing-rule wording, the past dates off, and the per-venue noun.
+- Recorded, not changed:
+  - The saved page now runs the ceiling's flow on every load. Measure it on a large club.
+  - Draft order can change with the score, though what each draft hands out cannot.
+  - The trade coach's "over" now means over what the rules allow.
+  - The Fair shares window keeps its title, since Bill the teams lives there.
+  - A schedule's outside-the-permit dates-off row still says "every facility". It is not a ruled place.
+
+**/marketing:** every sentence kept except the Gaps explanation, which was reworded. /docs updated the org and house league help.
+/accounting was not triggered: no price, fee, bill or share of a bill changes. Checks:
+- The focused tests all pass.
+- Typecheck clean.
+- Spelling, dates and dictionary pass; the dot-joins this change touched carry their reasons.
+- Layout: 8 screens at three widths, no new findings.
+
+The full suite's 8 failures belong to other sessions' unfinished files.
+
+Next: the owner's walk, then a push on the owner's yes, then the re-timed run on staging. The run sheet's "Until 6-4" lines come off
+after that run.
 
 ## 7. The five-minute demo (the acceptance test)
 

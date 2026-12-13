@@ -53,7 +53,7 @@ import YearPill from '@/components/admin/kit/club/money/YearPill';
 import pm from '@/components/admin/kit/club/Permits.module.css';
 import type { LibraryVenue } from '@/lib/venue-library';
 import {
-  PERMIT_WORDS as PW, facilityListWords, hoursNumber, hoursWords, permitMoney, takenAlso, takenFlag, usedOfWords, usedPercent, usedRatio,
+  PERMIT_WORDS as PW, everyFacilityWords, facilityListWords, hoursNumber, hoursWords, permitMoney, takenAlso, takenFlag, usedOfWords, usedPercent, usedRatio,
 } from '@/lib/permit-words';
 import { buildFilename, downloadXLSX } from '@/lib/export';
 import type { PermitListRow, PermitsYearRead } from '@/lib/permit-server';
@@ -64,8 +64,11 @@ type Level =
   | { kind: 'permit'; id: string; edit?: boolean; said?: string | null; clubTimePointer?: ClubTimePointer | null; focusDay?: string | null }
   | { kind: 'line'; lineId: string; yearKey: string };
 
-/** "Lions Park · Diamond 2" — where a permit holds time, a line per venue. */
-const whereLines = (p: PermitListRow) => p.where.map(w => `${w.venueName} · ${w.facilities ? facilityListWords(w.facilities) : PW.everyFacility.toLowerCase()}`);
+/** "Lions Park · Diamond 2" — where a permit holds time, a line per venue. A whole venue says the permit form's own noun,
+ *  "Lions Park · every diamond" (6-4 ruling 5, ask 2 A: `everyFacilityWords`); `kindsOf` reads the venue library. */
+const whereLines = (p: PermitListRow, kindsOf: (venueId: string) => readonly string[]) =>
+  // dot-join-ok: a quiet caption of two, the venue and its fields (6-4 ruling 5)
+  p.where.map(w => `${w.venueName} · ${w.facilities ? facilityListWords(w.facilities) : everyFacilityWords(kindsOf(w.venueId))}`);
 
 /** The state of a permit on the day, said once as a band. */
 function bandOf(p: PermitListRow, today: string): 'now' | 'later' | 'ended' {
@@ -115,6 +118,8 @@ export default function PermitsPage() {
     if (r?.ok) setVenues(r.data.venues);
   }, [slug, planAllowed, q]);
   useDeferredLoad(!orgLoading && !!slug, loadVenues);
+  /** A venue's facility kinds, for its whole-venue noun (until the library lands, "every facility"). */
+  const kindsOf = (venueId: string) => venues?.find(v => v.id === venueId)?.facilities.map(f => f.facilityType) ?? [];
 
   // ?permit=<id> opens that permit once (the Overview's card and the notice's doors land here).
   // ?day=YYYY-MM-DD (the calendar's "See the permit") opens it on that date off, highlighted.
@@ -149,7 +154,7 @@ export default function PermitsPage() {
     try {
       const headers = ['Permit', 'Issuer', 'Reference', 'Where', 'From', 'To', 'A week (h)', 'Held (h)', 'Booked (h)', 'Used', ...(money ? ['Cost'] : [])];
       const rows = permitList.map(p => [
-        p.name, p.issuer ?? '', p.reference ?? '', whereLines(p).join('; '), p.startsOn, p.endsOn,
+        p.name, p.issuer ?? '', p.reference ?? '', whereLines(p, kindsOf).join('; '), p.startsOn, p.endsOn,
         hoursNumber(p.weekMinutes), hoursNumber(p.heldMinutes), hoursNumber(p.bookedMinutes),
         usedRatio(p.bookedMinutes, p.heldMinutes),
         // A permit that began in an earlier year is counted there: its Cost cell is empty here (S1·1).
@@ -236,7 +241,7 @@ export default function PermitsPage() {
               return [
                 <tr key={`band-${b.id}`} className={repKit.band}><td colSpan={money ? 7 : 6}>{b.label}</td></tr>,
                 ...rows.map(p => {
-                  const where = whereLines(p);
+                  const where = whereLines(p, kindsOf);
                   return (
                     <tr key={p.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; openFromPage({ kind: 'permit', id: p.id }); }}>
                       <td>

@@ -85,7 +85,8 @@ describe('1. A schedule’s own house-league games never hold its time (a regene
     assert.match(server, /b\.program === 'league' \? homes\.get\(b\.gameSlotOf \?\? b\.clubSlotOf \?\? ''\)/);
     assert.match(server, /if \(home === undefined \? ownEvent\(b\.clubSlotOf\) : b\.endAssumed\) return \[\];/);
     // The page reads the family's slot ids too; a family member's slots are not this schedule's own.
-    assert.match(server, /ownSlots: loaded\.slots, teamIds: \[\]/);
+    // 6-4 ruling 1: the ticked teams’ bookings are read only where a rule uses them (the drafts’ own measure).
+    assert.match(server, /ownSlots: loaded\.slots, teamIds: ruleRules\.avoidGameDays \|\| ruleRules\.avoidBookings \? loaded\.settings\.teamIds : \[\]/);
     assert.match(server, /ownSlots: p\.storedSlots/);
   });
 

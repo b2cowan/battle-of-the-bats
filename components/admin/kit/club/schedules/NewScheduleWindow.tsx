@@ -61,7 +61,7 @@ import { spreadGroupFigure } from '@/lib/club-bill-split';
 import { formatTimeRange, joinWithAnd, pluralize, possessive } from '@/lib/utils';
 import { useAnchoredMenu, useDismissable } from '@/lib/overlay-hooks';
 import { addCalendarDays, formatShortWeekdayDate, formatStoredDate, isCalendarDate, tournamentToday } from '@/lib/timezone';
-import { WEEKDAY_OPTIONS, facilityListWords, renewedName } from '@/lib/permit-words';
+import { WEEKDAY_OPTIONS, everyFacilityWords, facilityListWords, renewedName } from '@/lib/permit-words';
 import { ruleMembers, rulesOn, type ScheduleSettings } from '@/lib/club-schedule-settings';
 import {
   EMPTY_SETTINGS, figureOf as figureIn, groupsIn, newKey, positive, ruleApplies, ruleIsWhole, sameTimeSent, settingsDraftOf, settingsOf as settingsFromDraft, teamsIn, wholeWeekly,
@@ -84,7 +84,7 @@ import type { DraftMeasure, TeamResult } from '@/lib/club-schedule-engine';
 import { HOUSE_LEAGUE, isProgramHolder } from '@/lib/club-schedule-holders';
 import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
 import {
-  datesOffChanged, dateOffVenues, fieldsLeftOff, mergeDatesOff, permitPlaces, permitRowDates, permitsSpan, rowsFromFound, settleOverlaps, tickFound, type DateOffParks,
+  datesOffChanged, dateOffVenues, fieldsLeftOff, fromTodayOn, mergeDatesOff, permitPlaces, permitRowDates, permitsSpan, rowsFromFound, settleOverlaps, tickFound, type DateOffParks,
 } from '@/lib/club-schedule-permit-rows';
 import { hoursNumber } from '@/lib/club-draft-bill';
 import type { DateOff, TimeBlock } from '@/lib/permit-time';
@@ -252,12 +252,15 @@ function rowsOfPermit(p: InputPermit, places: readonly InputPlace[]): HoursRow[]
 }
 /** A permit's dates off as the form's rows, each remembering the permit. */
 const offsOfPermit = (p: InputPermit): OffRow[] => offRows(p.datesOff).map(o => ({ ...o, permitId: p.id }));
-/** The form started from one permit (its page's "Start a schedule from it"): its time, dates and dates off. */
-function fromPermit(p: InputPermit, places: readonly InputPlace[]): Partial<Draft> {
+/** The form started from one permit (its page's "Start a schedule from it"): its time, dates and dates off — From no
+ *  earlier than today (6-4 ruling 3, `fromTodayOn`). */
+function fromPermit(p: InputPermit, places: readonly InputPlace[], today: string): Partial<Draft> {
   const rows = rowsOfPermit(p, places);
+  const { startsOn } = fromTodayOn(p, today);
   return {
-    permitIds: [p.id], startsOn: p.startsOn, endsOn: p.endsOn, venueId: rows[0]?.place?.venueId ?? '',
-    rows: rows.length ? rows : [emptyRow()], datesOff: offsOfPermit(p),
+    permitIds: [p.id], startsOn, endsOn: p.endsOn, venueId: rows[0]?.place?.venueId ?? '',
+    // A date off before From is behind the schedule: not copied in (6-4 /review).
+    rows: rows.length ? rows : [emptyRow()], datesOff: offsOfPermit(p).filter(o => o.day >= startsOn),
   };
 }
 /** A row of hours the admin has filled in. */
@@ -443,7 +446,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       const leagueNow = runningNow.filter(t => isProgramHolder(t.id));
       const base: Draft = { ...EMPTY, ticked: (startHouseLeague && leagueNow.length ? leagueNow : teamsNow.length ? teamsNow : runningNow).map(t => t.id) };
       const permit = startPermitId ? r.data.permits.find(p => p.id === startPermitId) : null;
-      setDraft(permit ? { ...base, ...fromPermit(permit, r.data.places), name: permit.name } : base);
+      setDraft(permit ? { ...base, ...fromPermit(permit, r.data.places, tournamentToday()), name: permit.name } : base);
     }).catch(() => { if (live) setInputsFailed(true); });
     return () => { live = false; };
     // The inputs load once, as the window opens.
@@ -505,7 +508,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       // The shared Venue and its facilities move together: a permit at another venue never leaves a copy's facilities behind.
       const placed = rows.find(r => r.place)?.place;
       const moved = !!placed && placed.venueId !== d.venueId;
-      let startsOn = span && !d.datesTyped.start ? span.startsOn : d.startsOn;
+      // 6-4 ruling 3: From no earlier than today unless typed (Settings… holds its dates as typed, so it never moves here).
+      let startsOn = span && !d.datesTyped.start ? fromTodayOn(span, tournamentToday()).startsOn : d.startsOn;
       let endsOn = span && !d.datesTyped.end ? span.endsOn : d.endsOn;
       // Settings…: a permit ticked widens the schedule's own dates to cover it, never narrows them.
       const widen = editing && added.length ? permitsSpan(added.map(id => byId.get(id)!)) : null;
@@ -516,7 +520,9 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       if (partDates && !d.datesTyped.start) startsOn = partDates.startsOn;
       if (partDates && !d.datesTyped.end) endsOn = partDates.endsOn;
       return fieldsInTime({
-        ...d, permitIds: ids, rows, datesOff, startsOn, endsOn,
+        ...d, permitIds: ids, rows, startsOn, endsOn,
+        // A permit's date off before From is behind the schedule (6-4 /review); Settings… keeps every row as it was.
+        datesOff: editing || !isCalendarDate(startsOn) ? datesOff : datesOff.filter(o => !o.permitId || o.day >= startsOn),
         venueId: moved ? placed.venueId : d.venueId,
         facilityIds: moved ? [...placed.facilityIds] : d.facilityIds,
         facilityParts: moved ? partsWithin(placed.parts, placed.facilityIds) : d.facilityParts,
@@ -549,8 +555,10 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     const spanOf = (rows: readonly { fromDate: string; untilDate: string }[]) =>
       permitsSpan(rows.map(f => ({ startsOn: f.fromDate, endsOn: f.untilDate })))!;
     const { startsOn: foundFrom, endsOn: hi } = spanOf(found);
-    // A part never starts before today (the schedule it is added to has been sent).
-    const lo = partOf && foundFrom < tournamentToday() ? tournamentToday() : foundFrom;
+    // A part never starts before today (the schedule it is added to has been sent); a new schedule not by default (6-4
+    // ruling 3). Settings… keeps the schedule's own dates (found time only widens them, below).
+    const lo = partOf && foundFrom < tournamentToday() ? tournamentToday()
+      : editing ? foundFrom : fromTodayOn({ startsOn: foundFrom, endsOn: hi }, tournamentToday()).startsOn;
     setDraft(d => {
       const fresh = replacesTime(d, d.rows);
       const kept = fresh ? [] : typedRowsKept(d, d.rows);
@@ -614,7 +622,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       ...(d.permitIds.length ? {} : {
         // Last year's rows come as typed time ("No permit"): this year's permits replace them (N3 A).
         ...timeFromBlocks(v.time.blocks.map(b => ({ ...b, permitId: null })), inputs.places, yearOn),
-        startsOn: yearOn(v.schedule.startsOn), endsOn: yearOn(v.schedule.endsOn),
+        // A year on, From no earlier than today (6-4 ruling 3).
+        ...fromTodayOn({ startsOn: yearOn(v.schedule.startsOn), endsOn: yearOn(v.schedule.endsOn) }, tournamentToday()),
         datesOff: offRows(v.time.datesOff, yearOn),
       }),
       copyFrom: id, name: d.name.trim() ? d.name : renewedName(v.schedule.name),
@@ -1051,6 +1060,9 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       selected: all ? [] : ticksOfPlaces({ facilityIds: ids, parts: named }).filter(id => options.some(o => o.id === id)),
       order: fields.map(f => f.id), fields,
       everyIds: every.map(f => f.id), everyWords: facilityListWords(every.map(f => f.name)),
+      // The permit form's own noun for them (6-4 ruling 5, ask 2 A): "every field", "every rink"; mixed kinds "every facility".
+      everyNoun: everyFacilityWords((inputs?.venues ?? []).find(x => x.id === venueId)?.facilities
+        .filter(f => every.some(e => e.id === f.id)).map(f => f.kind ?? '') ?? []),
     };
   };
   /** Ask 3 A: the fields a permit's card leaves off, said under its name — whole fields, never hours. */
@@ -1119,7 +1131,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       <div key={r.key} className={`${sch.dayRow}${withPlace ? ` ${sch.placeRow}` : ''}`}>
         {at && (at.options.length ? (
           <PickField id={`ns-fac-${i}`} label={W.facilities} labelAside={at.venueName} options={at.options} selected={at.selected}
-            everyLabel={r.permitId ? W.everyFacilityOnPermit : W.everyFacility} everyValue={at.everyWords}
+            everyLabel={r.permitId ? W.everyOnPermit(at.everyNoun) : W.everyAt(at.everyNoun)} everyValue={at.everyWords}
             valueWords={ticks => rowPlacesWords(at.fields, placesOfTicks(ticks, at.order))}
             onChange={ids => {
               // A place and a place inside it are never both ticked: a part unticks its whole field, and the reverse.
@@ -1398,12 +1410,10 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     return figureInput(shown2, W.groupFigure(groupLabel(key), draft.method === 'percentage' ? 'share' : 'slots a week, each'),
       text => setGroupFigure(key, text), unit ?? W.each);
   };
-  // ⚖ 13c Session C (C5 = A): while the per-day setting is what leaves slots open, Slots reads what each team can get at it
-  // OF its share ("25 of 65", groups "75 of 193", the total "175 of 450") — the share stays in sight, so changing the
-  // setting reads as getting it back. No daily limit, or one that limits nothing: the plain share, as before.
-  const dayLimit = shown?.dayLimit ?? null;
-  const canGetOf = (teamId: string) => targetById.get(teamId)?.canGet ?? null;
-  const limitedWords = (got: number | null, share: number | null) => (share == null ? '—' : dayLimit && got != null ? W.ofSlots(got, share) : String(share));
+  // ⚖ 6-4 ruling 1 (owner 2026-12-13): Slots reads each team's share held to what the club's rules let it hold, a plain
+  // figure (the server's `targets`). It replaced 13c Session C's "25 of 65", which kept a figure the rules rule out in
+  // sight; the open time the per-day setting leaves is said once, in the setting's own hint.
+  const slotsWords = (share: number | null) => (share == null ? '—' : String(share));
   // Once the club has checked its age groups, a row is its label under its age group (ruling c) and the season is said
   // once above the list when every team is on it (ruling e) — otherwise each row says its own.
   const ageBands = ordered ? bands.filter(b => b.key !== PROGRAM_BAND).flatMap(b => b.ages.map(a => ({ band: b, age: a }))) : [];
@@ -1430,22 +1440,21 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       key: t.id, name: agePlace.get(t.id)?.title ?? t.name, group: groupKeys.length || (programsAlone && isProgramHolder(t.id)) ? groupKeyOf(t) : undefined,
       subgroup: agePlace.get(t.id)?.age, nameNote: note,
       ticked: isIn, tickLabel: W.tick(t.name), onTick: next => tickTo(next ? [...draft.ticked, t.id] : draft.ticked.filter(x => x !== t.id)),
-      cells: { figure: isIn && !wholeHouseLeague ? figureCell(t) : '', slots: isIn ? limitedWords(canGetOf(t.id), slots) : '' },
+      cells: { figure: isIn && !wholeHouseLeague ? figureCell(t) : '', slots: isIn ? slotsWords(slots) : '' },
       phoneLine: note,
-      phoneFigure: isIn ? (draft.method === 'even' || wholeHouseLeague ? limitedWords(canGetOf(t.id), slots) : figureCell(t)) : undefined,
+      phoneFigure: isIn ? (draft.method === 'even' || wholeHouseLeague ? slotsWords(slots) : figureCell(t)) : undefined,
     };
   });
   const groups: FormTableGroup[] = headingKeys.map(key => {
     const members = membersOf(key);
     const on = members.filter(t => tickedSet.has(t.id));
     const slots = on.length && shown ? on.reduce((s, t) => s + (targetOf(t.id) ?? 0), 0) : null;
-    const got = on.length && dayLimit ? on.reduce((s, t) => s + (canGetOf(t.id) ?? targetOf(t.id) ?? 0), 0) : null;
     return {
       key, label: groupLabel(key), count: W.teamsCount(members.length),
       state: tickOf(members.map(m => m.id), tickedSet),
       onTick: next => tickTo(next ? [...new Set([...draft.ticked, ...members.map(m => m.id)])] : draft.ticked.filter(x => !members.some(m => m.id === x))),
       tickLabel: W.tickGroup(groupLabel(key)),
-      cells: { figure: groupFigureCell(key), slots: on.length ? limitedWords(got, slots) : '' },
+      cells: { figure: groupFigureCell(key), slots: on.length ? slotsWords(slots) : '' },
       phoneFigure: groupFigureCell(key) || undefined,
     };
   });
@@ -1601,9 +1610,10 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
             label: W.teamsCount(inOrder.length),
             cells: {
               figure: draft.method === 'percentage' ? `${percentHundredths / 100}%` : draft.method === 'weekly' ? W.aWeek(weeklySum) : '',
-              slots: limitedWords(dayLimit?.canUse ?? null, practicesShown),
+              slots: slotsWords(practicesShown),
             },
-            phone: `${W.teamsCount(inOrder.length)}${practicesShown != null ? ` · ${dayLimit ? `${W.ofSlots(dayLimit.canUse, practicesShown)} slots` : pluralize(practicesShown, 'slot')}` : ''}`,
+            // dot-join-ok: the phone’s closing row, a quiet caption of two (the teams, the slots)
+            phone: `${W.teamsCount(inOrder.length)}${practicesShown != null ? ` · ${pluralize(practicesShown, 'slot')}` : ''}`,
             note: note?.words, noteBad: note?.over, noteRow: true,
           }}
         />

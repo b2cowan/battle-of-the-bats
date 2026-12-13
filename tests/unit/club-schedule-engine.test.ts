@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
-  apportionByGroup, clubTeamAge, cutSlots, generateDrafts, heldSlots, makeDraft, matchPool, planMove, shareTargets, slotPatterns, slotsTeamsCanHold, teamsCanHold, teamResults,
+  apportionByGroup, clubTeamAge, cutSlots, generateDrafts, heldSlots, makeDraft, matchPool, measuredTargets, planMove, shareTargets, slotPatterns, slotsTeamsCanHold, teamsCanHold, teamResults,
   teamTwice, type DraftMeasure, type EngineInput, type EngineTeam, type PoolBooking, type Slot,
 } from '../../lib/club-schedule-engine.ts';
 import { fixtureAge } from './_schedule-fixture-age.ts';
@@ -296,13 +296,15 @@ describe('a slot the week’s quota left open goes to a team still owed time', (
 });
 
 describe('the rules, one by one', () => {
-  it('a team’s day off — 13U AAA on the Sunday before Christmas — gives its slots to nobody else’s share, and says so', () => {
+  it('a team’s day off — 13U AAA on the Sunday before Christmas — gives its slots to nobody else’s share; it is due only the Sundays it can play (6-4 ruling 1)', () => {
     const input = domeInput({ rules: { daysOff: [{ teamId: 't13aaa', date: '2026-12-20', weekday: null, note: 'away at a tournament' }], fieldsBy: [{ facilityIds: ['f-5', 'f-6'], groupIds: [JUNIOR], teamIds: [] }] } });
     const d = makeDraft(input, 'best');
     const dec20 = input.slots.filter(s => s.day === '2026-12-20');
     assert.ok(dec20.every(s => !(d.assignments.get(s.key) ?? []).includes('t13aaa')));
     assert.equal(d.teams.find(r => r.teamId === 't13aaa')!.got, 48);
-    assert.deepEqual((d.measures.find(m => m.kind === 'shares') as { short: unknown }).short, [{ teamId: 't13aaa', short: 2 }]);
+    // ⚖ Owner 2026-12-13: a day off is the club's own rule, so the 2 slots it rules out are no shortage (was short 2).
+    assert.equal(d.teams.find(r => r.teamId === 't13aaa')!.target, 48, 'measured against what the rules let it hold');
+    assert.deepEqual((d.measures.find(m => m.kind === 'shares') as { short: unknown }).short, []);
   });
   it('every Tuesday off (11U AA, the coach works nights)', () => {
     const input = lanesInput({ split: { method: 'weekly', values: Object.fromEntries(ids.map(t => [t, 3])) }, rules: { daysOff: [{ teamId: 't11aa', date: null, weekday: 2, note: null }] } });
@@ -696,7 +698,7 @@ describe('Stage 13 fix-now 3 · Evenly is even, whatever the per-day limit', () 
     assert.equal(slotsTeamsCanHold(input(), 3), 450);
     assert.equal(slotsTeamsCanHold(input(), null), 450);
   });
-  it('13c C5: each team’s own ceiling at 1 a day is 25 — the Slots column’s "25 of 65", adding to the hint’s 175', () => {
+  it('13c C5: each team’s own ceiling at 1 a day is 25, adding to the hint’s 175 (since 6-4 the Slots column reads it plainly)', () => {
     const held = teamsCanHold(input(), 1)!;
     assert.equal(held.total, 175);
     for (const t of SEVEN) assert.equal(held.each.get(t.id), 25, t.name);
@@ -724,6 +726,84 @@ describe('Stage 13 fix-now 3 · Evenly is even, whatever the per-day limit', () 
   it('sharing a facility or a program: no ceiling is said (a shared slot holds two teams)', () => {
     assert.equal(slotsTeamsCanHold({ ...input(), settings: settings({ teamIds: SEVEN.map(t => t.id), rules: { sharing: [{ teamIds: [SEVEN[0].id, SEVEN[1].id], groupIds: [], atOnce: 2 }] } }) }, 1), null);
     assert.equal(slotsTeamsCanHold({ ...input(), teams: [{ ...SEVEN[0], many: true }, ...SEVEN.slice(1)] }, 1), null);
+  });
+});
+
+// ── Scheduling simplicity pass 6-4, owner ruling 1 (2026-12-13): a share counts the club's own rules ──────────────────
+// The timed run's dome: Sunday-only time, one practice a day, eight teams, Evenly. Every draft opened on "8 teams short …
+// 91 slots short of their share" at 69/100, right after the presenter said "The product works out who gets what". A team
+// is now measured against what the rules let it hold; what it is given, and so any bill, is unchanged (the fix-now 3
+// block above pins that, untouched).
+describe('6-4 ruling 1 · a team is short only of what the club’s rules let it hold', () => {
+  const SUNDAYS = { startsOn: '2026-10-04', endsOn: '2027-03-21', blocks: [block('b1', DOME, F, [7], '08:00', '11:00')], datesOff: [] };
+  const sundays = cutSlots(SUNDAYS, { slotMinutes: 60, changeoverMinutes: 0, prime: null, venueFacilities: DOME_VF });
+  const input = (rules: Partial<ScheduleSettings['rules']> = { maxPerDay: 1 }): EngineInput => ({
+    slots: sundays, teams: TEAMS, held: new Map(), teamBookings: new Map(), fixed: new Map(),
+    settings: settings({ slotMinutes: 60, split: { method: 'even', values: {} }, rules }),
+  });
+  const names = (id: string) => TEAMS.find(t => t.id === id)!.name;
+
+  for (const d of generateDrafts(input())) {
+    it(`${d.strategy}: at 1 a day each team gets its 25 Sundays and is short of nothing; the card says so and the score isn’t docked`, () => {
+      assert.deepEqual(d.teams.map(r => r.got), [25, 25, 25, 25, 25, 25, 25, 25], 'what a team is given: unchanged');
+      for (const r of d.teams) assert.equal(r.target, 25, `${r.teamId}: measured against its ceiling, not 450 ÷ 8`);
+      assert.deepEqual(d.measures.find(m => m.kind === 'shares'), { kind: 'shares', allMet: true, sameCount: 25, short: [] });
+      const lines = measureLines(d.measures, names);
+      assert.ok(lines.includes('Every team gets 25 slots'), lines.join(' | '));
+      assert.ok(!lines.some(l => /short/.test(l)), 'no line says short');
+      // The open time stays a fact, said as open time.
+      assert.deepEqual(d.measures.find(m => m.kind === 'open'), { kind: 'open', count: 250 });
+      assert.ok(d.score >= 90, `the shortage penalty was the whole 31 points of 69; now ${d.score}`);
+    });
+  }
+  it('the drafts are still PLACED against the even share (shareTargets is unchanged): 450 ÷ 8, never the ceiling', () => {
+    const counted = { capacity: 450, primeCapacity: 0, weeks: 25 };
+    const t = shareTargets(TEAMS, input().settings, counted);
+    assert.equal([...t.slots.values()].reduce((a, b) => a + b, 0), 450);
+    assert.ok([...t.slots.values()].every(n => n === 56 || n === 57));
+  });
+  it('a team the rules keep off every slot (a ceiling of 0) keeps its whole share, so it reads short, never “owed nothing”', () => {
+    // Every slot kept for team 2: team 1 can hold none of them; team 2 holds one a Sunday.
+    const kept: EngineInput = { ...input(), fixed: new Map(sundays.map(s => [s.key, [TEAMS[1].id]])) };
+    const t = shareTargets(TEAMS, kept.settings, { capacity: 450, primeCapacity: 0, weeks: 25 });
+    const m = measuredTargets(kept, t);
+    assert.equal(m.slots.get(TEAMS[0].id), t.slots.get(TEAMS[0].id), 'ceiling 0: the share stands');
+    assert.equal(m.slots.get(TEAMS[1].id), 25, 'ceiling 25: held to it');
+  });
+  it('the ceiling only ever lowers a share: at 3 a day (75 each) every team is measured against its even share', () => {
+    const at3 = input({ maxPerDay: 3 });
+    const [d] = generateDrafts(at3);
+    const share = shareTargets(TEAMS, at3.settings, { capacity: 450, primeCapacity: 0, weeks: 25 });
+    for (const r of d.teams) assert.equal(r.target, share.slots.get(r.teamId), r.teamId);
+    assert.deepEqual(d.teams.map(r => r.target).sort(), [56, 56, 56, 56, 56, 56, 57, 57]);
+  });
+  it('teams compete for slots: a team can still be short of its own ceiling when the others take the time', () => {
+    // One field, one hour, Sundays: 25 slots, three teams, each able to hold all 25 alone at 1 a day.
+    const one = cutSlots({ ...SUNDAYS, blocks: [block('b1', DOME, ['f-1'], [7], '08:00', '09:00')] }, { slotMinutes: 60, changeoverMinutes: 0, prime: null, venueFacilities: DOME_VF });
+    const three = TEAMS.slice(0, 3);
+    const tight: EngineInput = { slots: one, teams: three, held: new Map(), teamBookings: new Map(), fixed: new Map(),
+      settings: settings({ slotMinutes: 60, teamIds: three.map(t => t.id), split: { method: 'even', values: {} }, rules: { maxPerDay: 1 } }) };
+    const d = makeDraft(tight, 'best');
+    assert.deepEqual(d.teams.map(r => r.target).sort(), [8, 8, 9], 'the even share is under each ceiling of 25, so it stands');
+  });
+  it('sharing a facility: no ceiling is counted, so the share is measured as before', () => {
+    const shared = input({ maxPerDay: 1, sharing: [{ teamIds: [TEAMS[0].id, TEAMS[1].id], groupIds: [], atOnce: 2 }] });
+    assert.equal(teamsCanHold(shared, 1), null);
+    const d = makeDraft(shared, 'best');
+    assert.ok(d.teams.some(r => r.target > 25), 'the even share stands where the ceiling isn’t counted');
+  });
+  it('the Gaps window: nobody short, the open time is said as open under the club’s rules, its door the rules', () => {
+    const [d] = generateDrafts(input());
+    const g = scheduleGaps({
+      slots: sundays.map(s => ({ ...s, teamIds: d.assignments.get(s.key) ?? [], heldBy: null, locked: false, movedByHand: false })),
+      results: d.teams, teams: TEAMS.map(t => ({ id: t.id, name: t.name, groupId: t.groupId })), rules: input().settings.rules, split: { method: 'even', values: {} },
+    });
+    assert.deepEqual(g.short, []);
+    assert.deepEqual(g.groups.map(x => [x.kind, 'byRules' in x ? x.byRules : null]), [['spare', true]]);
+    assert.equal(G.head(g.groups[0], () => ''), '250 slots are open, and every team has what the rules allow');
+    assert.equal(G.explain(g.groups[0], g, () => '', () => []), 'Every team has as much as the club’s rules allow, so nobody is owed this time.');
+    assert.equal(G.who(g.open[0], () => '', true), 'Nobody: every team has what the rules allow');
+    assert.doesNotMatch(G.sharesLine(g, [], 'on these Sundays') ?? '', /short/);
   });
 });
 

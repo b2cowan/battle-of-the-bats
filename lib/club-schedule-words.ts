@@ -921,8 +921,11 @@ export const SCHEDULE_SCREEN_WORDS = {
   /** The card of rows typed here, with no permit. */
   typedCard: 'Typed here',
   /** A permit row's Facilities list, its first row (pick-fields drawing, tab 3 note 1): a permit can hold fewer fields
-   *  than its venue has. A row with no permit says `everyFacility`. */
-  everyFacilityOnPermit: 'Every facility on this permit',
+   *  than its venue has. A row with no permit says `everyAt`. `every`: the permit form's own noun, "every field" (6-4
+   *  ruling 5, ask 2 A: `everyFacilityWords`; "every facility" where kinds mix or aren't known). */
+  everyOnPermit: (every: string) => `${every.charAt(0).toUpperCase()}${every.slice(1)} on this permit`,
+  /** A typed row's Facilities list, its first row: the venue's every facility, in the form's own noun ("Every field"). */
+  everyAt: (every: string) => `${every.charAt(0).toUpperCase()}${every.slice(1)}`,
   /** Under a permit's name, when a field it holds is on none of its rows (Ask 3 A): whole fields, never hours. The venue
    *  is named only when the permit holds time at more than one. */
   notOnSchedule: (fields: string, many: boolean, venue: string | null) =>
@@ -1315,7 +1318,6 @@ export const SCHEDULE_SCREEN_WORDS = {
    *  and the band's door that scrolls to it. */
   fairTeamsTitle: 'Fair shares by team',
   // The four tiles' words live in CLUB_SCREENS_WORDS.schedule.tiles (stage 5: Given, Teams short of time, Clashes, Billed to teams).
-  ofSlots: (a: number, b: number) => `${a} of ${b}`,
   colThisWeek: 'A week',
   colPrimeTime: 'Prime time',
   colGroup: 'Level',
@@ -1561,7 +1563,6 @@ export const SCHEDULE_SCREEN_WORDS = {
   billLateStatement: (payments: number, word: string | null) =>
     `The schedule stays as it is. Sending the bill puts each team’s share on its Money › Club tab with its ${payments === 1 ? 'payment' : `${payments} payments`}${word ? `, filed under ${word} where the team’s budget has it` : ''}, and tells its coaches.`,
   billLateGo: 'Review the bill',
-  billLateNote: 'This schedule was finalized without a bill, so these figures are the time at the permit’s price, not a bill. Bill the teams makes one without reopening the schedule.',
   billSendTitle: 'Send the bill',
   billSendGo: (n: number) => `Send the bill to ${pluralize(n, 'person', 'people')}`,
   // [marketing] Owner 2026-11-13: only the coaches who can open Money are emailed the bill.

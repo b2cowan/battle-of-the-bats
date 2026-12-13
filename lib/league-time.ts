@@ -251,6 +251,7 @@ export function partsShapes(parts: readonly ShapeInput[]): PartsShape[] {
       const clock = formatTimeRange(clockOf(c.start), clockOf(c.end));
       shapes.push({
         firstDay: days[0], start: c.start, days, places: g.places,
+        // dot-join-ok: a quiet caption of two, the days and the clock
         when: `${weekdaysWords(days)} · ${clock}`,
         clock,
         minutesAWeek: (c.end - c.start) * days.length * g.places.reduce((n, x) => n + weight(x), 0),
@@ -262,16 +263,21 @@ export function partsShapes(parts: readonly ShapeInput[]): PartsShape[] {
     .map(({ days, when, clock, places, minutesAWeek, where }) => ({ days, when, clock, places, minutesAWeek, ...(where ? { where } : {}) }));
 }
 
-/** A stretch's title: the days, the clock and the facilities house league holds in it, as one envelope. */
-function stretchTitle(parts: readonly LeagueTimePart[]): string {
+/** A stretch's title: the days, the clock, the park and the facilities house league holds in it, as one envelope.
+ *  `parks`: the venues its facilities stand in (a slot that is the venue itself already names it as its place). */
+function stretchTitle(parts: readonly LeagueTimePart[], parks: readonly string[]): string {
   const days = [...new Set(parts.map(p => p.weekday))];
   const start = Math.min(...parts.map(p => minutesOf(p.start)));
   const end = Math.max(...parts.map(p => minutesOf(p.end)));
   const places = [...new Set(parts.map(p => p.place))].sort(byName);
   const fieldOf = new Map(parts.flatMap(p => (p.field ? [[p.place, p.field] as const] : [])));
+  const where = foldedWhere(places, fieldOf) ?? facilityListWords(places);
   // Scheduling simplicity pass 4a (a stray word stage 5 recorded): no dotted join in the heading — "Tue and Thu, 6:00–7:30 p.m.
-  // at Diamond 1" (was "days · clock · fields").
-  return `${weekdaysWords(days)}, ${formatTimeRange(clockOf(start), clockOf(end))} at ${foldedWhere(places, fieldOf) ?? facilityListWords(places)}`;
+  // at Diamond 1" (was "days · clock · fields"). 6-4 ruling 4 (owner 2026-12-13): the park is named, so two stretches at two
+  // parks never read the same — "Sat, 9:00 a.m.–12:00 p.m. at Harbourview Park on Diamond 2 and Diamond 3" (the row's own
+  // detail already says "on Diamond 2 and Diamond 3").
+  const at = parks.length ? `${joinWithAnd([...parks].sort(byName))} on ${where}` : where;
+  return `${weekdaysWords(days)}, ${formatTimeRange(clockOf(start), clockOf(end))} at ${at}`;
 }
 
 /**
@@ -299,10 +305,14 @@ export function groupLeagueTime(p: {
     if (!mine.length) continue;
     // Parts: weekday + clock + place + use, across the weeks.
     const parts = new Map<string, LeagueTimePart & { blockKey: string }>();
+    // The parks each block's facilities stand in (6-4 ruling 4: the stretch's heading names them).
+    const parksOf = new Map<string, Set<string>>();
     for (const s of [...mine].sort((a, b) => a.day.localeCompare(b.day) || a.start.localeCompare(b.start))) {
       const field = partOfSlot(s, p.placeOf(s.venueId, s.facilityId), p.sectionsOf);
       const place = field ? fieldPartName(field.name, field.mask, field.sections, ', ') : p.placeOf(s.venueId, s.facilityId);
       const blockKey = s.blockId ?? 'none';
+      const park = s.facilityId ? p.venueOf(s.venueId) : '';
+      if (park && park !== place) (parksOf.get(blockKey) ?? parksOf.set(blockKey, new Set()).get(blockKey)!).add(park);
       // Side A and side B at one clock are two parts (a part's key carries its mask; a whole field keys as before).
       const key = `${blockKey}|${s.weekday}|${s.start}|${s.end}|${s.venueId}|${s.facilityId ?? ''}${maskSuffix(s.sectionMask)}|${keyOfUse(s.use)}`;
       const part = parts.get(key);
@@ -332,7 +342,7 @@ export function groupLeagueTime(p: {
       for (const part of list) rows.set(keyOfUse(part.use), [...(rows.get(keyOfUse(part.use)) ?? []), part]);
       return {
         key: `${schedule.id}|${blockKey}`,
-        title: stretchTitle(list),
+        title: stretchTitle(list, [...(parksOf.get(blockKey) ?? [])]),
         minutesAWeek: list.reduce((n, x) => n + x.minutes, 0),
         rows: [...rows.entries()]
           .map(([key, rowParts]): LeagueTimeRow => {

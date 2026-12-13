@@ -13,7 +13,7 @@
 import { formatStoredDate, timesInZoneSentence } from './timezone.ts';
 import { formatTimeRange } from './utils.ts';
 import { facilityWords } from './venue-clash-words.ts';
-import { heldUnusedWords, hoursNumber, hoursWords, permitMoney, shareWords, usedRatio, weekdaysWords, facilityListWords } from './permit-words.ts';
+import { everyFacilityWords, heldUnusedWords, hoursNumber, hoursWords, permitMoney, shareWords, usedRatio, weekdaysWords, facilityListWords } from './permit-words.ts';
 import type { XlsxExtraSheet, XlsxNote } from './export/xlsx.ts';
 import type { PermitView } from './permit-server.ts';
 
@@ -42,9 +42,10 @@ function placeLabel(p: PermitView['places'][number], oneVenue: boolean, sport: s
   return fac ? `${p.venueName} · ${fac}` : p.venueName;
 }
 
-/** "Lions Park · Diamond 2 · Tue and Thu, 5:30–9:00 p.m." — one block as the subtitle names it. */
-function blockWords(b: PermitView['blocks'][number], sport: string | null): string {
-  const facs = b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(sport, f) || f)) : 'every facility';
+/** "Lions Park · Diamond 2 · Tue and Thu, 5:30–9:00 p.m." — one block as the subtitle names it. A whole venue says the
+ *  permit form's own noun, "every field" (6-4 ruling 5, ask 2 A: `everyFacilityWords` over the permit's kinds). */
+function blockWords(b: PermitView['blocks'][number], sport: string | null, kinds: readonly string[]): string {
+  const facs = b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(sport, f) || f)) : everyFacilityWords(b.everyKinds ?? kinds);
   return `${b.venueName} · ${facs} · ${weekdaysWords(b.weekdays)}, ${formatTimeRange(b.startTime, b.endTime)}`;
 }
 
@@ -99,7 +100,7 @@ export function permitUseSheets(view: PermitView, opts: { today: string; sport: 
     d.day, formatStoredDate(d.day, { withYear: false }), hoursNumber(d.heldMinutes), hoursNumber(d.bookedMinutes),
     hoursNumber(Math.max(0, d.heldMinutes - d.bookedMinutes)),
   ]);
-  const where = view.blocks.map(b => blockWords(b, sport)).join('; ');
+  const where = view.blocks.map(b => blockWords(b, sport, view.kinds)).join('; ');
   const dates = `${formatStoredDate(view.startsOn)} – ${formatStoredDate(view.endsOn)}`;
   return {
     sheetName: 'Use',

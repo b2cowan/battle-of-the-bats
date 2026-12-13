@@ -15,7 +15,7 @@ const view: PermitView = {
   heldFor: 'club', heldForTeam: null, startsOn: '2026-10-04', endsOn: '2027-03-28', notes: null, updatedAt: '2026-10-11T12:00:00Z',
   document: null, year: { key: '2026-09-01', name: '2026–27', locked: false }, kinds: [],
   blocks: [{
-    id: 'b', venueId: 'v', venueName: 'Lakeshore Dome', facilityIds: null, facilityNames: null, weekdays: [7],
+    id: 'b', venueId: 'v', venueName: 'Lakeshore Dome', facilityIds: null, facilityNames: null, everyKinds: null, weekdays: [7],
     startTime: '08:00', endTime: '11:00', fromDate: null, untilDate: null, heldMinutes: 450 * 60, weekMinutes: 18 * 60,
     bookedMinutes: 445.5 * 60, unplacedMinutes: 0, who: ['15U AAA', '13U AAA'],
   }],
@@ -78,6 +78,17 @@ describe('a permit\'s use workbook — the arithmetic from its own rows', () => 
   it('the masthead says what it holds and when it was true, with the cost for Accounting', () => {
     assert.match(s.subtitle, /^Permit W26-118 · Lakeshore Dome · every facility · Sun, 8:00–11:00 a\.m\. · Oct 4, 2026 – Mar 28, 2027$/);
     assert.match(s.meta, /^As at March 29, 2027 · held 450 h · \$27,000\.00$/);
+  });
+  it('⚖ 6-4 ruling 5, ask 2 A: a whole venue says the permit form’s own noun — "every field" at the dome, "every rink" at an arena', () => {
+    const at = (kinds: string[]) => permitUseSheets({ ...view, kinds }, { today: '2027-03-29', sport: 'baseball', money: true }).subtitle;
+    assert.match(at(['field']), /· Lakeshore Dome · every field · Sun,/);
+    assert.match(at(['rink']), /· Lakeshore Dome · every rink · Sun,/);
+    assert.match(at(['field', 'rink']), /· every facility · /, 'kinds that mix say facility');
+  });
+  it('a block says its OWN venue’s word, as the Permits list does: a permit at a dome and an arena reads every field at the dome', () => {
+    const blocks = view.blocks.map(b => ({ ...b, everyKinds: ['field'] }));
+    const sub = permitUseSheets({ ...view, kinds: ['field', 'rink'], blocks }, { today: '2027-03-29', sport: 'baseball', money: true }).subtitle;
+    assert.match(sub, /· Lakeshore Dome · every field · Sun,/);
   });
   it('the notes say what the three words mean, the clock, and the dates off — under the table', () => {
     const text = s.notes.map(n => n.runs.map(r => r.text).join('')).join(' ');

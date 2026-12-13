@@ -42,6 +42,12 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-21 [Opponent Picker](https://claude.ai/artifact/7BJir7hhGj6C39eVrXGXcn) — kept 2026-12-12 (owner, taking the recommendation): D6 is held, not ruled, and its walk is owed; the design decisions log cites it only as "from mockup hub". Saved copy `COACH_OPPONENT_PICKER_HUB.html`.
 - 2026-09-22 [Call-ups](https://claude.ai/artifact/KmaWXBMTLHjoetMAfxtXdR) — kept 2026-12-12 (owner, taking the recommendation): `COACH_CALL_UPS_PLAN.md` is open with "walk owed", and its QA walk lives only on the hub (no ledger section; §274 W2 covers only the amber name). Free to delete once that walk is closed. Saved copy `COACH_CALL_UPS_HUB.html`.
 
+- 2026-09-25 [Tryouts From a Phone](https://claude.ai/artifact/QYuRFVutfDhACnjKqfAwsu) — kept 2026-12-13 (owner, taking the recommendation): the Tryouts from a phone project waits on the eight calls (T1 to T8) ruled on these drawings.
+- 2026-09-25 [Coaching From a Phone](https://claude.ai/artifact/WqHGTXUmrns81UN6e2PJvC) — kept 2026-12-13 (owner, taking the recommendation): the phone programme hub; two live design prompts (COACH_SCHEDULE_DEEP_DIVE_DESIGN_PROMPT.md, COACH_TRYOUTS_PHONE_DESIGN_PROMPT.md) match its look.
+- 2026-09-25 [Five Schedule Changes](https://claude.ai/artifact/TuKePWta8N51U41BaY78SR) — kept 2026-12-13 (owner, taking the recommendation): the walk of §212, §214, §219, §222 and §236 (COACH_SCHEDULE_DEEP_DIVE_PLAN.md row 0); the ledger does not show them passed.
+- 2026-09-25 [Practice Plans on a Phone](https://claude.ai/artifact/73DbeziBqDjMr4QEhRWTvp) — kept 2026-12-13 (owner, taking the recommendation): the project hub of COACH_PRACTICE_PLANS_PHONE_PLAN.md (one artifact for the project’s life), plan still active.
+- 2026-09-27 [Your Team, in Your Own Tournament](https://claude.ai/artifact/PezNrdJBmun7LqEft3YDsR) — kept 2026-12-13 (owner, taking the recommendation): the hub of COACH_HOST_OWN_TEAM_ENTRY_PLAN.md; built on dev, its production migration (297) still owed.
+
 ## Queue
 
 (2026-12-12, Board Ready Stage 5 Part 5 part 3: three deleted on the owner's yes — Budget Line Filter (its plan states the rule in words; saved copy `COACH_BVA_MONTH_PANEL_FILTER_MOCKUP.html`), Sponsorship Applies To (closed, §218 passed; saved copy in `docs/projects/archive/`), The Pitching Cell (nothing referenced it; no saved copy). Tinted Panel Retirement and Opponent Picker moved to Kept.)
@@ -151,11 +157,6 @@ out; saved copy `COACH_MONEY_PHONE_HUB.html`; the "live at" link in its plan and
 comment quotes the ask; no saved copy), Practice Plans on a Phone, the older 8aCK copy (a duplicate of the live hub
 73DbeziBqDjMr4QEhRWTvp, which stays queued below; nothing linked it).)
 (2026-12-12, refilled: 16 oldest remaining, 2026-09-23 to 2026-10-02, from the account listing.)
-- 2026-09-25 [Tryouts From a Phone](https://claude.ai/artifact/QYuRFVutfDhACnjKqfAwsu)
-- 2026-09-25 [Coaching From a Phone](https://claude.ai/artifact/WqHGTXUmrns81UN6e2PJvC)
-- 2026-09-25 [Five Schedule Changes](https://claude.ai/artifact/TuKePWta8N51U41BaY78SR)
-- 2026-09-25 [Practice Plans on a Phone](https://claude.ai/artifact/73DbeziBqDjMr4QEhRWTvp)
-- 2026-09-27 [Your Team, in Your Own Tournament](https://claude.ai/artifact/PezNrdJBmun7LqEft3YDsR)
 - 2026-09-28 [Observation Before a Skill](https://claude.ai/artifact/Vp3yEPvfupC8kHoiopiM3d)
 - 2026-09-28 [Practice Groups](https://claude.ai/artifact/Jkd7EmKs6tjwechsDk2N5t)
 - 2026-09-29 [Phone Lists, One Frame](https://claude.ai/artifact/QPSyRQTwHssxSXfTJJk7TZ)

@@ -160,13 +160,15 @@ describe('round 2 Ask 3 A: quarters beside a whole field', () => {
   const teams = [team('t7aa', '7U AA'), team('t7a', '7U A'), team('t7b', '7U B'), team('t7c', '7U C'), team('t15aa', '15U AA'), team('t15a', '15U A')];
   const sevens = teams.slice(0, 4).map(t => t.id), fifteens = teams.slice(4).map(t => t.id);
   const fieldsBy = [{ facilityIds: [F1], groupIds: [], teamIds: sevens }, { facilityIds: [F2], groupIds: [], teamIds: fifteens }];
-  it('Evenly: each 7U team 30 on a quarter, 10 short ("30 of 40"); each 15U team 10; 10 open on Field 2; $6,000.00 of $7,200.00', () => {
+  it('Evenly: each 7U team 30 on a quarter, all its field rule lets it hold, so never short (6-4 ruling 1; was "30 of 40"); each 15U team 10; 10 open on Field 2; $6,000.00 of $7,200.00', () => {
     const input = inputFor({ [F1]: [1, 2, 4, 8] }, teams, fieldsBy, { method: 'even', values: {} });
     const d = makeDraft(input, 'best');
     const by = new Map(d.teams.map(r => [r.teamId, r]));
     for (const id of sevens) {
       assert.equal(by.get(id)!.got, 30, id);
-      assert.equal(by.get(id)!.short, 10, `${id}: 2.5 units short is 10 quarters`);
+      // ⚖ Owner 2026-12-13: the field rule keeps 7U on Field 1's quarters, so 30 is its share as measured (7.5 units).
+      assert.equal(by.get(id)!.short, 0, `${id}: kept to Field 1 by the club's rule, it is short of nothing`);
+      assert.equal(by.get(id)!.target, 7.5, `${id}: its ceiling, 30 quarters, in units`);
     }
     for (const id of fifteens) assert.equal(by.get(id)!.got, 10, id);
     assert.equal(d.totals.open, 10);

@@ -118,7 +118,8 @@ describe('the readers carry the part (source guards)', () => {
       'app/[orgSlug]/coaches/teams/[teamId]/game/[eventId]/page.tsx', 'app/(consumer)/family/teams/[teamId]/FamilyTeamClient.tsx', 'app/(consumer)/family/page.tsx',
     ]) {
       const src = readCode(f);
-      assert.match(src, /event(Surface|Field)(Label|Name)\(/, f);
+      // 6-4 ruling 5a: the family pages join park and field through parkFieldWords, which takes the part (its mask).
+      assert.match(src, /event(Surface|Field)(Label|Name)\(|parkFieldWords\([^;]*sectionMask/, f);
       assert.doesNotMatch(src, /surfaceLabel\([^)]*\.fieldNumber\)/, `${f}: an event's field through surfaceLabel alone drops the part`);
     }
   });

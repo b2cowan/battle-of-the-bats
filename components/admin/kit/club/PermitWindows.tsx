@@ -52,7 +52,7 @@ import {
   EMPTY_PERMIT_DRAFT, blockFilled, parseCost, permitHeldReason, permitPayload, shareStores, type PermitBlockDraft, type PermitDraft,
 } from '@/lib/permit-form';
 import {
-  HELD_FOR_OPTIONS, PERMIT_WORDS as W, WEEKDAY_OPTIONS, facilityListWords, fieldHourSentence, fieldPricesSentence, fileSizeWords,
+  HELD_FOR_OPTIONS, PERMIT_WORDS as W, WEEKDAY_OPTIONS, everyFacilityWords, facilityListWords, fieldHourSentence, fieldPricesSentence, fileSizeWords,
   heldForWords, heldUnusedWords, hoursWords, permitMoney, permitNoun, priceGroups, sharePercent, spanWords, takenHeading, usedOfWords, usedPercent, weekdaysShort,
   bookedThatDayWords, type PermitHeldFor, type TakenKind,
 } from '@/lib/permit-words';
@@ -629,8 +629,11 @@ function UseRow({ title, who, whoLevel, note, figure }: {
   );
 }
 
-const blockWhere = (b: PermitView['blocks'][number]) =>
-  `${b.venueName} · ${b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(null, f) || f)) : W.everyFacility.toLowerCase()}`;
+/** A block's place. Its whole venue says the form's own noun (6-4 ruling 5: "every field" where the form says Fields, a
+ *  rink's permit never "field"; `kinds` are the permit's, `everyFacilityWords`). */
+const blockWhere = (b: PermitView['blocks'][number], kinds: readonly string[]) =>
+  // dot-join-ok: a quiet caption of two, the venue and its fields (6-4 ruling 5)
+  `${b.venueName} · ${b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(null, f) || f)) : everyFacilityWords(b.everyKinds ?? kinds)}`;
 
 export function PermitWindow({
   q, orgSlug, orgName, permitId, venues: givenVenues, steps, startEditing = false, said, onSaidDone, clubTimePointer, focusDay = null, fromLine = false,
@@ -944,7 +947,7 @@ export function PermitWindow({
             {blocksRead.length ? (
               <div className={own.rows}>
                 {blocksRead.map(b => (
-                  <ReadRow key={b.id} title={blockWhere(b)} sub={`${weekdaysShort(b.weekdays)} · ${formatTimeRange(b.startTime, b.endTime)}`} figure={hoursWords(b.heldMinutes)} />
+                  <ReadRow key={b.id} title={blockWhere(b, view.kinds)} sub={/* dot-join-ok: a quiet caption of two, the days and the clock */ `${weekdaysShort(b.weekdays)} · ${formatTimeRange(b.startTime, b.endTime)}`} figure={hoursWords(b.heldMinutes)} />
                 ))}
               </div>
             ) : <p className={vl.quiet}>No time entered yet.</p>}
@@ -1013,7 +1016,7 @@ export function PermitWindow({
             ]} note={heldUnusedWords(u.heldUnused, u.unusedMinutes) ?? undefined} /></div>
             <div className={own.rows}>
               {blocksRead.map(b => (
-                <UseRow key={b.id} title={blockWhere(b)} who={b.who} whoLevel={u.whoLevel}
+                <UseRow key={b.id} title={blockWhere(b, view.kinds)} who={b.who} whoLevel={u.whoLevel}
                   note={b.unplacedMinutes > 0 ? `${hoursWords(b.unplacedMinutes)} with no facility set` : undefined}
                   figure={`${usedOfWords(b.bookedMinutes, b.heldMinutes)} · ${usedPercent(b.bookedMinutes, b.heldMinutes)}`} />
               ))}

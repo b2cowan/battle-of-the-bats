@@ -55,11 +55,29 @@ describe('House league’s time — grouped as the window reads it (k2)', () => 
     assert.deepEqual(sources[0].venues, ['Maple Grove Park']);
   });
 
-  it('a stretch per block, in the week’s order, titled by the time house league holds in it', () => {
+  it('a stretch per block, in the week’s order, titled by the time house league holds in it, the park named (6-4 ruling 4)', () => {
     const titles = sources[0].stretches.map(s => s.title);
     assert.equal(titles.length, 2);
-    assert.equal(titles[0], 'Mon, Tue, Wed and Thu, 6:00–9:00 p.m. at Diamond 1 and Diamond 2');
-    assert.equal(titles[1], 'Sat, 10:00 a.m.–1:00 p.m. at Diamond 1 and Diamond 2');
+    assert.equal(titles[0], 'Mon, Tue, Wed and Thu, 6:00–9:00 p.m. at Maple Grove Park on Diamond 1 and Diamond 2');
+    assert.equal(titles[1], 'Sat, 10:00 a.m.–1:00 p.m. at Maple Grove Park on Diamond 1 and Diamond 2');
+    for (const t of titles) assert.doesNotMatch(t, / · /, 'no dotted join (4a)');
+  });
+  it('⚖ 6-4 ruling 4: two Saturday stretches at two parks with the same diamonds never read the same; a slot that is the venue names it once', () => {
+    const at = (venueId: string, facilityId: string | null, block: string) => [7, 14].map(d => ({
+      id: `p${++n}`, scheduleId: SCHEDULE, blockId: block, venueId, facilityId, day: `2027-06-${String(d + 5).padStart(2, '0')}`, weekday: 6, start: '09:00', end: '12:00', use: null,
+    }));
+    const two = groupLeagueTime({
+      slots: [...at('harbour', D2, 'H'), ...at('pines', D2, 'P'), ...at('dome', null, 'D')],
+      schedules: [{ id: SCHEDULE, name: 'Summer', startsOn: '2027-06-01', endsOn: '2027-08-31' }],
+      divisions: [],
+      placeOf: (v, f) => (f ? 'Diamond 2' : v === 'dome' ? 'Kestrel Bay Indoor Dome' : ''),
+      venueOf: v => (v === 'harbour' ? 'Harbourview Park' : v === 'pines' ? 'Pines Park' : 'Kestrel Bay Indoor Dome'),
+    });
+    assert.deepEqual(two[0].stretches.map(s => s.title).sort(), [
+      'Sat, 9:00 a.m.–12:00 p.m. at Harbourview Park on Diamond 2',
+      'Sat, 9:00 a.m.–12:00 p.m. at Kestrel Bay Indoor Dome',
+      'Sat, 9:00 a.m.–12:00 p.m. at Pines Park on Diamond 2',
+    ]);
   });
 
   it('rows follow the divisions, games before practice time, Not used yet last', () => {
