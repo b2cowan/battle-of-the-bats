@@ -20,6 +20,8 @@
  *      connect it: the placement invitation (U9 child, first parent, registration match) and the coach's rep invitation (the
  *      rep child, email match), each issued through the product's issue function, then claimed, linked verified and given
  *      its consent record, in the same words the accept page shows. Terms acceptance by the fixture helper. No email.
+ *      The U9 child's fee recorded as received the way the admin's "Mark received" records it (the product's money function
+ *      writes the ledger line; owner, 2026-12-13, 6-2 ask 1), so Your family's sign-up row reads "Paid", not "$120.00 to pay".
  *   7. The one-time "Permit added…" line: Kestrel Bay's `club_time_pointer_shown` audit line removed, on every run.
  *   8. No permit, no club schedule but the base seed's "{YEAR} field time": added by nothing here; --reset-run removes what a
  *      demo run left.
@@ -29,7 +31,8 @@
  *     (no flag)     build what is missing, then print the counts
  *     --counts      print the counts only (today / needed / OK); writes nothing
  *     --reset-run   put back what one demo run leaves, then build and count (U9's games, once made, need the reseed)
- *     --teardown    remove what this layer made (its fixed ids, the parent's two connections, the dome's marker) and put U9 back
+ *     --teardown    remove what this layer made (its fixed ids, the parent's two connections, the U9 fee it recorded, undone
+ *                   through the money function's Undo, the dome's marker) and put U9 back
  *                   as the base seed leaves it. It does not undo what it adopted: the pictures' Ospreys keep rep.coach and an
  *                   active season. Run --reset-run first when a demo run left a permit or schedule (the dome stays until then).
  *     --demo-day    the coming Sundays are counted from this day (default today, America/Toronto)
@@ -70,6 +73,8 @@ const LAYER_MARK = '[KESTREL_DEMO_LAYER]';
 const DOME = { name: 'Kestrel Bay Indoor Dome', address: '500 Quarry Rd, Kestrel Bay', fields: ['Field 1', 'Field 2', 'Field 3', 'Field 4', 'Field 5', 'Field 6'],
   notes: `Indoor dome. Rep teams on winter Sundays. ${LAYER_MARK}` };
 const GAME_MINUTES = 90;
+/** How the parent's U9 fee is recorded (6-2 ask 1); teardown undoes the lines carrying this note. */
+const FEE = { method: 'etransfer', note: 'Paid by e-transfer' };
 const REP_COACH = { email: `rep.coach@${D}`, name: 'Nadia Kowalczyk' };
 const GAME_TYPES = ['league_game', 'tournament_game', 'scrimmage', 'external_tournament'];
 
@@ -189,7 +194,17 @@ async function teardown() {
   const sibRow = await one('rep sibling', db.from('rep_roster_players').select('child_id, guardian_email').eq('id', SIBLING.id).eq('org_id', ORG).maybeSingle());
   const famEmail = sibRow?.guardian_email?.toLowerCase() ?? (await demoFamily(u9))?.email ?? null;
   if (famEmail) {
-    const u9Child = u9 ? (await one('U9 child', db.from('league_registrations').select('child_id').eq('org_id', ORG).eq('division_id', u9.id).ilike('guardian_email', famEmail).limit(1).maybeSingle()))?.child_id : null;
+    const u9Reg = u9 ? await one('U9 child', db.from('league_registrations').select('id, child_id').eq('org_id', ORG).eq('division_id', u9.id).ilike('guardian_email', famEmail).limit(1).maybeSingle()) : null;
+    const u9Child = u9Reg?.child_id ?? null;
+    // the U9 fee the layer recorded, undone through the same money function (its Undo), never deleted from the book
+    const feeLines = u9Reg ? await one('U9 fee lines', db.from('accounting_entries').select('id').eq('source_module', 'league_registration').eq('source_entity_id', u9Reg.id)
+      .eq('status', 'posted').eq('entry_type', 'income').eq('notes', FEE.note)) : [];
+    for (const line of feeLines) {
+      const res = await one('undo U9 fee', db.rpc('club_league_money', { p_org: ORG, p_season: season.id, p_registration: u9Reg.id, p_action: 'undo', p_amount: null,
+        p_day: null, p_method: null, p_reason: null, p_actor: ADMIN, p_entry: line.id }));
+      const r = Array.isArray(res) ? res[0] : res;
+      if (r?.refusal) warn(`the U9 fee line stays (refused: ${r.refusal})`); else ok('the U9 fee the layer recorded undone');
+    }
     const childIds = [u9Child, sibRow?.child_id].filter(Boolean);
     const links = childIds.length ? (await one('parent links', db.from('family_links').delete().eq('org_id', ORG).eq('invited_email', famEmail).in('child_id', childIds).select('id'))).map(l => l.id) : [];
     if (links.length) die('consents', (await db.from('family_consents').delete().eq('org_id', ORG).eq('source_table', 'family_links').in('source_id', links)).error);
@@ -448,6 +463,19 @@ async function build() {
   const b = await accepted({ childId: sib.child_id, firstName: sib.player_first_name, source: 'rep_coach', repEntryId: sib.id, repTeamId: ospreys.liveId, sentBy: ospreys.coachId, invitedAs: 'rep_coach' });
   ok(`placement invitation accepted (the U9 child): ${a ? 'connected now' : 'already connected'}`);
   ok(`the coach's rep invitation accepted (the Ospreys child): ${b ? 'connected now' : 'already connected'}`);
+  // the U9 fee, recorded as received the way the admin's "Mark received" records it (owner, 2026-12-13, 6-2 ask 1): the
+  // product's one money function writes the ledger line and works out "paid" from it; nothing is flipped by hand. Your family
+  // then reads "Paid" on the sign-up row (the row stays: the product shows a sign-up while its season runs). "Mark received"
+  // also closes the child's open online pay pages; this family never opens one, so one found here stops the run.
+  const payItems = (await one('pay pages', db.from('online_payment_items').select('online_payment_id').eq('registration_id', fam.id))).map(i => i.online_payment_id);
+  if (payItems.length && (await one('open pay pages', db.from('online_payments').select('id').eq('flow', 'league_signup').eq('status', 'open').in('id', payItems))).length) {
+    die('U9 fee', { message: 'the demo family has an open online pay page; close it from the registration before recording the fee' });
+  }
+  const fee = await one('U9 fee', db.rpc('club_league_money', { p_org: ORG, p_season: season.id, p_registration: fam.id, p_action: 'receive', p_amount: null,
+    p_day: TODAY, p_method: FEE.method, p_reason: FEE.note, p_actor: ADMIN, p_entry: null }));
+  const feeRow = Array.isArray(fee) ? fee[0] : fee;
+  if (feeRow?.refusal && feeRow.refusal !== 'already_received') die('U9 fee', { message: `refused: ${feeRow.refusal}` });
+  ok(feeRow?.refusal ? 'the U9 fee already received' : `the U9 fee recorded as received today (${FEE.method}), as "Mark received" records it`);
 
   // 7. the permit line, on every run
   head('7 · The one-time permit line');
@@ -522,6 +550,9 @@ async function counts() {
     const toU9 = links.some(l => l.child_id === fam.child_id), toRep = !!sib && links.some(l => l.child_id === sib.child_id && l.rep_team_id === sib.team_id && sib.team_id === ospreys?.id);
     row('Parent account', user ? `${fam.email}: ${links.length} verified link(s)${toU9 ? ', U9 child' : ''}${toRep ? ', Ospreys child' : ''}` : `${fam.email}: no account`,
       'verified links: a U9 child, an Ospreys child', !!user && links.length === 2 && toU9 && toRep);
+    // read only: the money function keeps this column in step with the ledger lines (Your family reads the lines)
+    const paid = (await one('U9 fee', db.from('league_registrations').select('registration_fee_paid').eq('id', fam.id).maybeSingle()))?.registration_fee_paid === true;
+    row('The parent\'s U9 fee', paid ? 'received (Your family reads "Paid")' : 'owing (Your family reads "… to pay")', 'received', paid);
   } else row('Parent account', 'no U9 family qualifies', 'one', false);
   // no-mail addresses
   const [regMail, repMail] = await Promise.all([
