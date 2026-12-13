@@ -299,7 +299,7 @@ export default function AdminTournamentsPage({
                       <td className={styles.actionCell}>{siteAction(s)}</td>
                       <td className={repKit.go}>
                         {!s.offSite && (
-                          <a href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: open its public record`} className={styles.out}>
+                          <a href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: open its public record`} className={repKit.goLink}>
                             <ExternalLink size={14} aria-hidden />
                           </a>
                         )}
