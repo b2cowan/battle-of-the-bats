@@ -573,8 +573,8 @@ Identifiers never change. "P" = a payer reads it, "S" = staff only.
 
 Visible changes, so `/design` draws them first and the owner rules the drawing.
 
-- [ ] U1 to U8 as listed in §3.7.
-- [ ] D28: a pointer to Payouts on the Events screens.
+- [x] U1 to U8 as listed in §3.7 (Sessions B, B2, B3; help in Session C).
+- [x] D28: a pointer to Payouts on the Events screens (Session B).
 
 Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md) (Session A draws first).
 
@@ -762,6 +762,29 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
   - **Not done in Session B3:** `check:layout` (the test sessions have expired; renewing signs everyone out). Help is Session C's
     (the events help's dispute paragraph says today the sign-up has no block). No migration. Shared modules changed, so the dev
     server needs a restart before the browser test.
+- **Session C built 2026-12-13** (help and the walk; no code, no migration; the commit names "Stage 3 Session C"):
+  - **Help, each line read against the code** (`/docs` pattern, `keywords` and `searchText` for each). Events (`org.tsx`):
+    *When a card payment is disputed* rewritten for B3 (the chip in Paid's place and its sentence, the phone caption, the block
+    under the payment facts, Answer in Stripe for the person who set up payouts, Copy the facts for whoever opens Events and the
+    owner, what the facts hold and never hold, the lost line); the old "the sign-up has no block" sentence and its search words
+    are gone. The Refund by hand card's line. Tournaments (`tournaments.tsx`): "Mark paid … in one tap" corrected in four places
+    (the head’s Mark paid is only for a team with no fee set for its division or tournament, with Mark unpaid; check-in’s untouched); a new
+    question, *Removing a team's personal details* (`faq-clear-team-details`), with what is cleared and what stays copied from
+    `CLEAR_DETAILS_WORDS`, and pointers from the record's section list and the delete answer; the Tournament Plus Payouts topic
+    gains *Who does what* (the Tournament Plus words) and the refund-policy line. Session B's help commit (`d90fa9be5`) already
+    covered the staff line, the Events door, the price-section words, the events terms, the League/Club Who does what and the
+    refund-policy reminder going to the owner alone: checked, not repeated.
+  - **Checks:** help, words and Stage 3 guards 321 of 321; spelling clean; typecheck clean with a raised heap. `verify:changed`
+    fails only on another session's uncommitted coaches schedule form (`scheduling-stage4` guard), not on these files.
+    **Not run:** `check:layout -- --changed` on Stage 3's screens (the test sign-ins expired; renewing them signs everyone out:
+    the owner's yes), owed for Sessions B, B2, B3 and C together.
+  - **Walk §670** ([ONLINE_PAYMENTS_STAGE3_WALK.html](ONLINE_PAYMENTS_STAGE3_WALK.html), https://claude.ai/artifact/8M57rA8APN71ZLWPD27gUP):
+    41 boxes in seven walks, carrying Stage 2's steps as ruled. Before writing it, the staff state read was probed on dev as nine
+    logins (the disconnected, never-set-up and taking clubs answer as the walk says) and every login was signed in. Three calls:
+    (1) Stage 2's part-refund email and the price correction across payments are proven by the tests, not walked (no club on dev
+    takes house league payments online; the refundable team has no address); (2) the Set up payouts link's new tab; (3) B3's
+    three wording choices.
+  - **Stage 3 closes** on the owner's word after the walk.
 
 ### Stage 4 — The treasurer's view
 
