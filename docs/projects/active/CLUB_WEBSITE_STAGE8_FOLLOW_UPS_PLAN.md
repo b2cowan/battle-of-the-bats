@@ -326,10 +326,15 @@ the tournament is deleted, and why the record stays. Answered from the code, and
       `admin-reads-capability-guard` (:234).
 - [x] `/docs`: the two sealing help articles (`lib/help-content/tournaments.tsx`, ~2908, 2909, 3070-3074) and the delete
       copy; "permanent" now needs saying precisely: the results are permanent, the page is the club's to show or hide.
-- [ ] Walk (a checkable Artifact, one action per step; fixture `.probe/s8e-walk/seed.mjs`): seal, take off, check the public page / list / tab, put back,
+- [x] Walk (a checkable Artifact, one action per step; fixture `.probe/s8e-walk/seed.mjs`): seal, take off, check the public page / list / tab, put back,
       delete the tournament with the record on, then off; both a phone and desk; a club on Tournament and one on Tournament Plus.
 - [ ] Prod order: the migration before the code.
 
+      **Passed 37 of 37, 2026-12-12 (ledger §665).** Calls: the limited-user finding → fix as its own piece of work; the 9 Dec
+      release-note sentence → leave; the count and the release order → noted. After the walk the desk ↗ on a Sealed records row was
+      made a real link (it was a picture).
+- [ ] **Own piece of work (owner, 2026-12-12; not Phase E's):** deleting a limited user's LAST assigned tournament leaves them with no
+      assignment rows, which the access check reads as "every tournament". Keep them limited, to nothing, until someone assigns one.
 **Asked of the owner (recommendations first; flexible by default)**
 **RULED 2026-12-09: all four as recommended (owner).** E1 yes (an ordinary unsealed past row; the delete window offers both
 at once). E2 the record stays on the site by default, with the checkbox "Also take it off our site". E3 no wipe is built
@@ -350,6 +355,17 @@ for the owner's go.
       independent of them. Recommended: schedule it in the project after D (it shares D's staff-and-take-down thinking).
 
 **Legal findings (`/legal`, 2026-12-09; not a gate, not a lawyer's opinion)**
+- [x] **E5 RULED 2026-12-12 (owner: "go with the recommendation"): one row per tournament on the Tournaments list, as
+      recommended below. Ruled, NOT built: build-now vs in the project is not yet said (see E4's pattern).** Raised by the owner
+      while walking Phase E. Today a sealed tournament that still exists shows twice: its **Completed** row and its row in the
+      **Sealed records** band (the band reads by club, so it lists every sealed record, deleted tournament or not). Walk steps A7
+      and B3 expect both rows, so this was never ruled; it is a side effect. The owner's read: a tournament should have one state.
+      Our read from the code: it does have one (Completed); the seal is a separate permanent copy that must outlive the
+      tournament, which is why the band can't be tied to it. Moving a sealed tournament into a "Sealed" state would lose
+      Reuse setup, its normal record page, and the plain meaning of Delete.
+      **Recommended:** while the tournament exists, its Completed row carries a small "Sealed ‹date›" tag (link to the public
+      record, with Take off your site); the band lists only records whose tournament is gone, renamed ("Kept records") and shown
+      only when it has one. Cost: walks A and B, the two sealing help articles and the list's tests change. **Not a build go.**
 - [x] **Words say "hidden", never "removed", "deleted" or "erased"**, and never promise that search engines, caches, archives or
       an already shared link stop showing it. The take-off confirm and the help say the copy stays with us and can be put back.
 - [x] **The switch sends nothing** (no email, bell or notice to families, coaches or sponsors, on or off).

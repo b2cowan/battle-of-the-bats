@@ -265,7 +265,13 @@ export default function AdminTournamentsPage({
                     </td>
                     <td className={repKit.dim} colSpan={2}>{sealedCaption(s)}</td>
                     <td className={styles.actionCell}>{siteAction(s)}</td>
-                    <td className={repKit.go}>{!s.offSite && <ExternalLink size={14} aria-hidden className={styles.out} />}</td>
+                    <td className={repKit.go}>
+                      {!s.offSite && (
+                        <a href={`/${orgSlug}/archives/${s.archiveId}`} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: open its public record`} className={styles.out}>
+                          <ExternalLink size={14} aria-hidden />
+                        </a>
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {!canSeal ? (
