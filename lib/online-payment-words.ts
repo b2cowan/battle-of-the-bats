@@ -8,6 +8,7 @@
 import { formatStoredDate, utcToZonedInputs } from './timezone';
 import { sponsorshipsOpen } from './sponsorships-open';
 import { formatTime, joinWithAnd, pluralize, possessive } from './utils';
+import { isInquiry } from './online-payment-dispute';
 import { FACT_LABELS as L, capFactList, factRow, noticeFacts, type FactRow, type NoticeFacts } from './notification-facts';
 
 /**
@@ -1388,8 +1389,9 @@ export const DISPUTE_WORDS = {
   lost: (fee: string) => `${fee} owing · dispute lost`,
   lostSub: (day: string, receiptNo: string) => `Taken back by the bank ${day} · receipt ${receiptNo}`,
   teamRowLost: (day: string) => `Taken back by the bank, ${day}`,
-  tip: (held: string, book: 'season' | 'tournament') =>
-    `The cardholder’s bank is disputing this payment. Stripe is holding ${held} from the club’s Stripe balance until the bank decides. The payment stays in the ${book === 'season' ? 'season’s' : 'tournament’s'} book.`,
+  // Stage 3 Session B3 (/marketing 2026-12-13): an event's money sits in the club's books ("It’s reversed in your books").
+  tip: (held: string, book: 'season' | 'tournament' | 'event') =>
+    `The cardholder’s bank is disputing this payment. Stripe is holding ${held} from the club’s Stripe balance until the bank decides. ${book === 'event' ? 'The payment stays in your books until then.' : `The payment stays in the ${book === 'season' ? 'season’s' : 'tournament’s'} book.`}`,
   tipAnswered: 'The cardholder’s bank is disputing this payment. Nothing is left for the club to do; the bank decides, and this can take weeks.',
   // Derived (the item's inquiry words, §1.4) for the chip's tap on an inquiry, where nothing is held: owed to /marketing.
   tipInquiry: 'The cardholder’s bank is asking about this payment. Nothing has been taken.',
@@ -1425,12 +1427,20 @@ export const DISPUTE_WORDS = {
   factPolicy: 'the refund policy shown before payment',
   factPolicyNotKept: 'The refund words this payer saw weren’t kept, so they aren’t included.',
   factReceipt: (receiptNo: string, email: string, day: string) => `receipt ${receiptNo} emailed to ${email} on ${day}`,
+  // A club event (Stage 3 Session B3; /legal B3, /marketing 2026-12-13): never "receipt"; the kept cancel-or-move line is named with
+  // the policy; the refunds already made are in the text.
+  factPolicyEvent: 'the refund policy and the cancel-or-move line shown before payment',
+  factCopy: (email: string, day: string) => `the copy of what was paid emailed to ${email} on ${day}`,
+  factRefunds: (n: number) => (n === 1 ? 'the refund already made' : 'the refunds already made'),
   onlyAnswerer: (name: string, emailedDay: string | null, team: boolean) =>
     `Only ${name}, who set up payouts, can sign in to Stripe.${emailedDay ? ` We emailed ${name} on ${emailedDay}.` : ''} If the ${team ? 'team' : 'family'} calls, they can withdraw it with their bank.`,
   noRefund: (team: boolean) => `No refund while it’s open: Stripe has already taken the money back, and a refund on top would pay the ${team ? 'team' : 'family'} twice.`,
   refunded: (day: string) => `This payment was refunded on ${day}. Tell Stripe that in your answer.`,
   won: (day: string) => `Won ${day}. The money is back in the club’s Stripe balance.`,
   // The team's book is the tournament's (12c's reversed-debit sentence names its book the same way).
+  /** An event sign-up has no balance owed (no "Owing again"): its pill is the event's "Taken back by the bank" (Stage 3 Session B3). */
+  lostLineEvent: (day: string, amount: string, ref: string, paidAgain = false) =>
+    `Lost ${day}. The bank took back ${amount} (sign-up reference ${ref}). It’s reversed in your books${paidAgain ? '.' : ', and the sign-up is no longer marked paid.'}`,
   lostLine: (day: string, receiptNo: string, book: 'season' | 'tournament', owesAgain: string) =>
     `Lost ${day}. The bank took back receipt ${receiptNo}. It’s out of the ${book === 'season' ? 'season’s' : 'tournament’s'} book, and ${owesAgain}.`,
   siblings: (children: string) => `This is one payment for ${children}. The dispute is on the whole payment.`,
@@ -1528,6 +1538,44 @@ export function disputeFactsText(f: {
     f.receiptEmailedDay && f.payerEmail ? `Receipt ${f.receiptNo} was emailed to ${f.payerEmail} on ${f.receiptEmailedDay}.` : null,
     `Contact: ${f.club}${f.contactEmail ? `, ${f.contactEmail}` : ''}.`,
   ].filter((l): l is string => !!l).join('\n');
+}
+
+/**
+ * "Copy the facts" for a club event's payment (Stage 3 Session B3, Ask 1; /legal ONLINE_PAYMENTS_STAGE3_SESSION_B3_EVENT_DISPUTE_REVIEW.md,
+ * /marketing 2026-12-13). §1.3's shape: plain facts, each line dropped when its fact is missing. Never "receipt" (a sign-up reference),
+ * never a name of anyone coming (a count in the units the price used), the contact as who signed up (never "Paid by": not proven to
+ * be the cardholder), the record's OWN kept words quoted (never built fresh), and every refund already made.
+ */
+export function eventDisputeFactsText(f: {
+  test: boolean; ref: string; amount: string; paidDay: string; cardLast4: string | null; inquiry: boolean;
+  signedUpDay: string | null; contactName: string | null; contactEmail: string | null;
+  eventName: string; eventDay: string | null; people: string; club: string;
+  refundPolicy: string | null; refundFixedLine: string | null; copyEmailedDay: string | null;
+  refunds: ReadonlyArray<{ amount: string; day: string; byHand: boolean }>; clubEmail: string | null;
+}): string {
+  const by = f.contactName ? ` by ${f.contactName}${f.contactEmail ? ` (${f.contactEmail})` : ''}` : '';
+  return [
+    f.test ? 'Test mode: no money moved.' : null,
+    `${f.inquiry ? 'Payment the bank is asking about' : 'Disputed payment'}: sign-up reference ${f.ref}, ${f.amount}, paid ${f.paidDay} by card${f.cardLast4 ? ` ending ${f.cardLast4}` : ''}.`,
+    f.signedUpDay ? `Signed up ${f.signedUpDay}${by}.` : null,
+    `For: ${[`${f.eventName}${f.eventDay ? ` on ${f.eventDay}` : ''}`, f.people || null, f.club ? `with ${f.club}` : null].filter(Boolean).join(', ')}.`,
+    'The payer entered the card on Stripe’s secure payment page.',
+    f.refundPolicy ? `Refund policy shown on the sign-up form before payment: “${f.refundPolicy}”` : null,
+    f.refundFixedLine ? `${f.refundPolicy ? 'Also shown before payment' : 'Shown on the sign-up form before payment'}: “${f.refundFixedLine}”` : null,
+    f.copyEmailedDay && f.contactEmail ? `A copy of what was paid was emailed to ${f.contactEmail} on ${f.copyEmailedDay}.` : null,
+    ...f.refunds.map(r => `${r.amount} refunded${r.byHand ? ' by hand' : ''} on ${r.day}.`),
+    `Contact: ${f.club}${f.clubEmail ? `, ${f.clubEmail}` : ''}.`,
+  ].filter((l): l is string => !!l).join('\n');
+}
+
+/** The dispute chip's tap sentence (words §1.1), one for every path: an inquiry took nothing; a dispute names what Stripe holds
+ *  and the book the payment stays in (an event's: the club's own books). `fmt` is the path's own amount format (house league's
+ *  Fee cell writes whole dollars, /review 2026-12-13), dollars in. */
+export function disputeTip(d: { status: string; answered: boolean; held: number; amount: number; book: 'season' | 'tournament' | 'event' },
+  fmt: (dollars: number) => string = money): string {
+  const D = DISPUTE_WORDS;
+  if (isInquiry(d.status)) return d.answered ? D.tipInquiryAnswered : D.tipInquiry;
+  return d.answered ? D.tipAnswered : D.tip(fmt(d.held > 0 ? d.held : d.amount), d.book);
 }
 
 /** §1.6: the email to the person who answers, when a dispute opens (FieldLogicHQ's own envelope). The reminder three days

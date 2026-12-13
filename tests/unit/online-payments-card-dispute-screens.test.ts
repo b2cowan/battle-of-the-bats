@@ -112,7 +112,9 @@ describe('amber and the Stripe door are the answerer’s; no refund door while o
 
   it('what this reader may not use is never sent: the facts and the owner’s fee line are blanked on the server', () => {
     const READ = readCode('lib/online-dispute-read.ts');
-    assert.match(READ, /factsText: !canCopy \? '' : disputeFactsText\(/);
+    // One record builder for every flow (Stage 3 Session B3): each flow's text is built only for a reader who may copy it.
+    assert.match(READ, /text = \(\) => disputeFactsText\(/);
+    assert.match(READ, /factsText: canCopy \? text\(\) : ''/);
     assert.match(READ, /stripeFee: youAnswer \? view\.stripeFee : null/);
     // Never a long id list (the URL-length limit, the 1,000-row cap): it starts from the club's disputes.
     assert.doesNotMatch(READ, /\.in\('registration_id'/);

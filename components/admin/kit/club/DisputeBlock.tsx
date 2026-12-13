@@ -1,7 +1,8 @@
 'use client';
 /**
  * THE DISPUTE BLOCK (Club Tier Stage 12d-1 Part 3; words docs/projects/active/CLUB_TIER_STAGE12D_COPY.md §1.2). One block,
- * both flows: under a house-league record's Fee facts and under a team's payment rows. Everyone who opens the record reads
+ * every flow: under a house-league record's Fee facts, under a team's payment rows, and (online payments Stage 3 Session B3,
+ * Ask 1) under a club event sign-up's payment facts in Who's coming, in the event's words (`d.book === 'event'`). Everyone who opens the record reads
  * it. Amber and "Answer in Stripe" are the answerer's alone (the person who set up payouts, the only one who can sign in
  * to Stripe) and absent for anyone else; "Copy the facts" for whoever refunds in that flow and the owner. The treasurer
  * reads the facts with no button. Nothing is ever submitted from here (ask 13).
@@ -17,6 +18,7 @@ import { RepChip } from './RepKit';
 import { disputeOutcome, isInquiry, isPastDue, type DisputeRecord } from '@/lib/online-payment-dispute';
 import { DISPUTE_WORDS as D, PAYOUTS_WORDS, disputeDue, disputeWhyFull, money } from '@/lib/online-payment-words';
 import { CARD_REFUND_WORDS } from '@/lib/house-league-money-words';
+import { REFUND_WORDS as EVENT_REFUND_WORDS } from '@/lib/club-event-refund-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { childList } from '@/lib/league-pay-words';
 import css from './DisputeBlock.module.css';
@@ -28,6 +30,10 @@ const day = (v: string | null | undefined) => (v ? formatStoredDate(v, { withYea
  *  money and shows nothing. */
 export const disputeShows = (d: Pick<DisputeRecord, 'status'> | null | undefined): d is DisputeRecord =>
   !!d && (disputeOutcome(d.status) === 'open' || d.status === 'won' || d.status === 'lost');
+
+/** The block's lost state says the loss (Stage 3 Session B3: the event window then leaves its own taken-back line out). */
+export const disputeSaysLoss = (d: Pick<DisputeRecord, 'status' | 'lostBookedAt'> | null | undefined): boolean =>
+  d?.status === 'lost' && !!d.lostBookedAt;
 
 function useTransient(): [string | null, (s: string) => void] {
   const [said, setSaid] = useState<string | null>(null);
@@ -62,8 +68,11 @@ function Reference({ value, isPhone }: { value: string; isPhone: boolean }) {
   );
 }
 
-export default function DisputeBlock({ d, orgSlug, team, isPhone = false }: {
+export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAgain = false }: {
   d: DisputeRecord; orgSlug: string; team: boolean; isPhone?: boolean;
+  /** An event sign-up the club marked received again after the loss (4A-9): no taken-back pill, and the line doesn't say "no longer
+   *  marked paid" beside the window's "Paid again" (/review 2026-12-13). */
+  paidAgain?: boolean;
 }) {
   const [opening, setOpening] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
@@ -111,13 +120,21 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false }: {
     );
   }
   if (outcome === 'lost') {
+    // An event sign-up owes no balance: it wears the event's own taken-back pill, and its line names the sign-up's reference.
+    const saysLoss = disputeSaysLoss(d);
     return (
       <section className={css.block} aria-label={D.headingLost}>
         <h4 className={css.head}>
           <span>{D.headingLost}</span>
-          {d.lostBookedAt && <RepChip tone="warn">{D.pillOwingAgain}</RepChip>}
+          {saysLoss && !(d.book === 'event' && paidAgain) && <RepChip tone="warn">{d.book === 'event' ? EVENT_REFUND_WORDS.club.pills.takenBack('card') : D.pillOwingAgain}</RepChip>}
         </h4>
-        {d.lostBookedAt && <p className={css.line}>{D.lostLine(day(d.lostBookedAt), String(d.receiptNo ?? ''), d.book, d.owesAgain)}</p>}
+        {saysLoss && (
+          <p className={css.line}>
+            {d.book === 'event'
+              ? D.lostLineEvent(day(d.lostBookedAt), money(d.amount), d.signupRef ?? '', paidAgain)
+              : D.lostLine(day(d.lostBookedAt), String(d.receiptNo ?? ''), d.book, d.owesAgain)}
+          </p>
+        )}
       </section>
     );
   }

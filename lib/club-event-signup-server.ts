@@ -51,6 +51,7 @@ import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
 import { placeSignup, type SignupStatus, type SignupStoredState, type SignupView } from './club-event-signup-views';
 import { refundAmountCents } from './club-event-refund';
+import type { DisputeRecord } from './online-payment-dispute';
 
 /** Asked lazily, as house league's pages do: the landing (and Stripe) stay out of this module's graph until a debit is clearing. */
 async function settleOverdueDebits(at: { eventId: string }): Promise<void> {
@@ -730,6 +731,9 @@ export type ClubSignup = {
   takenOffBy: string | null;
   /** Part 4: its money (a priced sign-up), with every Mark received and undo; null for a free one or while paid events are closed. */
   money: SignupMoney | null;
+  /** Online payments Stage 3 Session B3 (Ask 1): the card dispute on its online payment, as this reader's record shows it (the shared
+   *  dispute block and chip). Attached by the Who's coming route (`readSignupDisputes`); absent with none. */
+  dispute?: DisputeRecord;
   contactName: string; contactEmail: string;
   createdAt: string; endedAt: string | null;
   people: ClubSignupPerson[];

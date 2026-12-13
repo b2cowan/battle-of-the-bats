@@ -304,7 +304,8 @@ describe('receipts and dispute facts quote the payment’s own words', () => {
   it('the dispute read takes them from the payment, never from today’s policy', () => {
     const read = readCode('lib/online-dispute-read.ts');
     assert.match(read, /const policy = op\.refund_policy\?\.trim\(\) \|\| null;/);
-    assert.match(read, /wordsNotKept: canCopy && !policy,/);
+    assert.match(read, /wordsKept = !!policy;/);
+    assert.match(read, /wordsNotKept: canCopy && !wordsKept,/);
     assert.doesNotMatch(read, /org_payment_accounts|club_refund_policies/);
   });
   it('a sponsor’s receipt carries them only on the paid email of a card payment that kept them', () => {

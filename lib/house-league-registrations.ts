@@ -21,8 +21,8 @@ import { BULK_WORDS, CARD_REFUND_WORDS, END_WORDS, REGS_WORDS, MONEY_REFUSAL, RE
 import { clockOf, isBank, isShown, newestFirst, refundBase, refundState, refundTarget, type CardRefund } from './league-card-refunds';
 import type { RegDebit } from './league-debits';
 import { childList } from './league-pay-words';
-import { DISPUTE_WORDS, disputeDue, reasonShort } from './online-payment-words';
-import { disputeChip, isInquiry, isPastDue, type DisputeRecord } from './online-payment-dispute';
+import { DISPUTE_WORDS, disputeDue, disputeTip, reasonShort } from './online-payment-words';
+import { disputeChip, isPastDue, type DisputeRecord } from './online-payment-dispute';
 import { leagueUnrecordedWhy } from './online-payment-words';
 
 // ── What the screen reads ───────────────────────────────────────────────────────────────────────
@@ -301,8 +301,7 @@ export function feeCell(
     const D = DISPUTE_WORDS;
     const kind = disputeChip(dispute);
     if (kind) {
-      const tip = isInquiry(dispute.status) ? (dispute.answered ? D.tipInquiryAnswered : D.tipInquiry)
-        : dispute.answered ? D.tipAnswered : D.tip(money(dispute.held > 0 ? dispute.held : dispute.amount), 'season');
+      const tip = disputeTip({ ...dispute, book: 'season' }, money);
       flag = { text: D.chip[kind], tone: dispute.youAnswer ? 'warn' : 'info', tip };
       sub = dispute.answered ? D.answered(regDay(dispute.answeredAt, today))
         : isPastDue(dispute) ? D.wasDue(disputeDue(dispute.dueBy))

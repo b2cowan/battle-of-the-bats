@@ -60,6 +60,9 @@ import { DayField, FormError } from '../money/MoneyKit';
 import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
 import { heldUntilDay, money } from '@/lib/club-event-price';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import DisputeBlock, { disputeSaysLoss, disputeShows } from '../DisputeBlock';
+import { disputeChip, isInquiry, type DisputeChip, type DisputeRecord } from '@/lib/online-payment-dispute';
+import { DISPUTE_WORDS, disputeTip } from '@/lib/online-payment-words';
 import { Callout, ClubRow, ClubRowList, ClubSection, RecordDelete, repKit, useDeferredLoad } from '../RepKit';
 import { JoinedBand } from '../schedules/ScheduleParts';
 import { eventsApi } from './api';
@@ -521,6 +524,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   slug: string; event: ClubEvent; signup: ClubSignup; data: WhosComingData; onClose: () => void; onDone: (text: string) => void;
 }) {
   const WW = W.window;
+  const isPhone = useIsPhone();
   const [health, setHealth] = useState<Record<string, string> | null>(null);
   const [healthFailed, setHealthFailed] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -580,6 +584,8 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   // remain: the server says); undo a Mark received. Session 4A: what the money is decides the doors (refundStanding).
   const m = paidEventsOpen() ? s.money : null;
   const standing = refundStanding(m);
+  // Stage 3 Session B3: a lost dispute's block says the loss; the payment facts don't say it a second time.
+  const lostShown = disputeSaysLoss(s.dispute);
   // Session 3: a card or bank payment is Stripe's answer — never marked or undone by hand (ES038), except one the bank or card
   // company took back (Session 4A ruling 4A-9): the family may pay another way, and Mark received says so.
   // Mig 586: a sign-up the club took off is listed (its names kept to the clean-up) but has no door left, except Mark refunded on
@@ -757,7 +763,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
                   {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatRecordDay(k.at)) : PW.whosComing.window.undone(k.by, formatRecordDay(k.at))}
                 </span>
               )))}
-              {standing === 'taken_back' && <span className={css.factSub}>{RW.club.takenBack.line(m.rail)}</span>}
+              {standing === 'taken_back' && !lostShown && <span className={css.factSub}>{RW.club.takenBack.line(m.rail)}</span>}
               {!!m.reversedAt && !!m.receivedAgainAt && lastReceived >= 0 && (
                 <span className={css.factSub}>{RW.club.takenBack.receivedAgain(m.marks[lastReceived].by, formatRecordDay(m.marks[lastReceived].at))}</span>
               )}
@@ -777,6 +783,8 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
           </>
         )}
       </dl>
+      {/* Stage 3 Session B3 (Ask 1): the card dispute, the block tournament teams and house league show, in the event's words. */}
+      {disputeShows(s.dispute) && <DisputeBlock d={s.dispute} orgSlug={slug} team={false} isPhone={isPhone} paidAgain={!!m?.reversedAt && !!m.receivedAgainAt} />}
       {/* Off the list, its names are on the same clock as everyone's (rulings 3 and 7 of 2026-12-02). */}
       {s.state !== 'coming' && <p className={wc.note}>{cleanUpLine}</p>}
       {s.state === 'coming' && (per.length > 0 || once.length > 0) && (
@@ -875,6 +883,9 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
   const refund = refundPill(m);
   if (refund) return <span className={`${repKit.chip}${refund.warn ? ` ${repKit.chipWarn}` : ''}`}>{refund.label}</span>;
   if (!m || m.state === 'ended') return <>{PW.whosComing.noHow}</>;
+  // Stage 3 Session B3 (Ask 1): an open card dispute in Paid's place (a win reads Paid again; a loss is the taken-back pill above).
+  const chip = s.dispute ? disputeChip(s.dispute) : null;
+  if (s.dispute && chip) return <DisputeChipPill d={s.dispute} kind={chip} />;
   // Session 4B: a family's open request to withdraw, in amber, over what was paid.
   if (m.request?.state === 'open') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{WD.club.chip}</span>;
   if (m.state === 'paid') return <span className={`${repKit.chip} ${repKit.chipGood}`}>{PW.whosComing.paidPill}</span>;
@@ -884,6 +895,22 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
     return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{long ? PW.whosComing.window.heldUntil(formatShortWeekdayDate(d)) : PW.whosComing.heldUntilPill(day(d))}</span>;
   }
   return <span className={repKit.chip}>{PW.whosComing.releasedPill}</span>;
+}
+
+/** Stage 3 Session B3 (Ask 1): an open dispute's chip, amber only for the person who answers in Stripe (who set up payouts), its
+ *  sentence on tap. Its own press: the row behind it opens the sign-up. */
+function DisputeChipPill({ d, kind }: { d: DisputeRecord; kind: DisputeChip }) {
+  const [open, setOpen] = useState(false);
+  const tip = disputeTip(d);
+  return (
+    <span className={wc.disputeChip}>
+      <button type="button" className={`${repKit.chip} ${d.youAnswer ? repKit.chipWarn : repKit.chipInfo} ${wc.chipButton}`} title={tip} aria-expanded={open}
+        onClick={ev => { ev.stopPropagation(); setOpen(o => !o); }}>
+        {DISPUTE_WORDS.chip[kind]}
+      </button>
+      {open && <span className={wc.disputeTip}>{tip}</span>}
+    </span>
+  );
 }
 
 /**
@@ -963,6 +990,7 @@ function phoneCaption(s: ClubSignup): string {
   if (s.paying) return PW.whosComing.phonePaying(n);
   const refund = refundPill(s.money);
   if (refund) return W.phoneSub(n, refund.label.toLowerCase());
+  if (s.dispute && disputeChip(s.dispute)) return W.phoneSub(n, (isInquiry(s.dispute.status) ? DISPUTE_WORDS.chip.inquiry : DISPUTE_WORDS.chip.disputed).toLowerCase());
   if (s.money?.request?.state === 'open') return W.phoneSub(n, WD.club.chip.toLowerCase());
   if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
   if (s.money?.state === 'clearing') return PW.whosComing.phoneClearing(n);

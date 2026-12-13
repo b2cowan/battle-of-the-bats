@@ -67,3 +67,9 @@
 .split { display: block; margin-top: 2px; font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
 /* Part 3 (S3P3 drawing tab 4): a billed team's take-off request reads amber on its row and on each asked name. */
 .amber { color: var(--badge-warning-ink, var(--warning)); font-weight: 600; }
+/* Online payments Stage 3 Session B3 (Ask 1): a card dispute's chip in the Paid pill's place, its sentence under it on tap (house
+   league's Fee cell, FeeCell.tsx). The sentence wraps inside a no-wrap Payment cell. */
+.disputeChip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.chipButton { cursor: pointer; }
+.chipButton:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.disputeTip { white-space: normal; max-width: 28ch; overflow-wrap: anywhere; font-size: var(--type-support); color: var(--text-secondary); }

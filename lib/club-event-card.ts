@@ -67,12 +67,17 @@ export function eventCharge(ticketsCents: number, ticketsTaxCents: number, taxBp
   };
 }
 
+/** What a sign-up bought, in the units its price used, naming no one: "3 people", or "2 adults, 1 child" (/legal must-have 5;
+ *  Stripe's line and, since online payments Stage 3 Session B3, a dispute's copied facts). */
+export function eventPeople(adults: number, children: number, one: boolean): string {
+  const n = (k: number, a: string, b: string) => `${k} ${k === 1 ? a : b}`;
+  return one ? n(adults + children, 'person', 'people')
+    : [adults ? n(adults, 'adult', 'adults') : '', children ? n(children, 'child', 'children') : ''].filter(Boolean).join(', ');
+}
+
 /** The line Stripe and the payment's own record carry: the event and the counts, never a person (/legal must-have 5). */
 export function stripeLine(eventName: string, adults: number, children: number, one: boolean): string {
-  const n = (k: number, a: string, b: string) => `${k} ${k === 1 ? a : b}`;
-  const who = one ? n(adults + children, 'person', 'people')
-    : [adults ? n(adults, 'adult', 'adults') : '', children ? n(children, 'child', 'children') : ''].filter(Boolean).join(', ');
-  return `${eventName}: ${who}`.slice(0, 200);
+  return `${eventName}: ${eventPeople(adults, children, one)}`.slice(0, 200);
 }
 
 /** A late payment's reason, as the landing (`club_event_online_land`, mig 581) stamps it on the online payment: the event had been

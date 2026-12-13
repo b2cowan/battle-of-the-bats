@@ -733,6 +733,35 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
   - **Known limits, as built:** an answer to a question no longer asked disappears from the record once cleared (the record already
     hides an empty archived answer); "Cleared" shows on Coach and Email even if one was blank before (the record keeps no
     before-state).
+- **Session B3 built 2026-12-13** (committed on dev that day, its commit names "Stage 3 Session B3"; guard
+  `tests/unit/online-payments-stage3-event-dispute.test.ts`). Ask 1, the event dispute block:
+  - **Found at the start (said out loud):** the owner's event dispute email already said "Open the sign-up" and already opened that
+    sign-up (`eventNoticeHref`, `?signup=`, Stage 1 Session A). Step 4 was a guard, not a change; what the email promised and the
+    sign-up lacked was the facts, which this session adds.
+  - **/legal** (`docs/agents/legal/ONLINE_PAYMENTS_STAGE3_SESSION_B3_EVENT_DISPUTE_REVIEW.md`): no policy change, nothing emailed.
+    MUSTs, all built: the record's own kept refund words, with its cancel-or-move line when kept (never today's); the event's
+    refunds from `club_event_refunds` (the shared read asked only `online_payment_refunds`); never "receipt" (the family's copy
+    instead); never a name of anyone coming (a count in the price's units). SHOULDs, built: "Signed up {day} by {contact}"
+    (never "Paid by"); one line per refund made; the event and its day as bought.
+  - **/marketing** (2026-12-13): the facts text and its fragments (`eventDisputeFactsText`, `factPolicyEvent`, `factCopy`,
+    `factRefunds`); the tip's event ending ("The payment stays in your books until then."); the lost line `lostLineEvent` with
+    the event's own "Taken back by the bank" pill and no "Owing again"; the phone caption in two words ("2 people, disputed" /
+    "bank asking"); "family" kept in the open state's lines. Choices taken as recommended, open to the owner: the count in the
+    price's units; "by hand" on a hand refund; the loss said once (the block, not the payment facts too).
+  - **Built:** `readDisputes` gains the event flow (one record builder for every flow, so the reader rule lives once);
+    `readSignupDisputes` (one event's disputes by sign-up, from the club's disputes, read beside the list); Who's coming's route
+    attaches them behind the Events door, Copy for `canRefundEventOnline` and the answerer; the window mounts `DisputeBlock`
+    (`team={false}`); the Payment pill and column show the chip in Paid's place while open, its sentence on tap (`disputeTip`,
+    now shared with house league); a win reads Paid; a loss keeps the D8 pill and the block says it once. The "Signed up" day is
+    the payment record's (made by the sign-up's own press), so the read never opens `club_event_signups` (the mig 586 guard).
+  - **/simplify, then /review (4 lenses), 2026-12-13.** Fixed from the review: a payment refunded in full through part refunds
+    names its newest refund's day (not only a "whole" one); a lost payment the club marked received again drops the pill and
+    the "no longer marked paid" clause; "by hand" only when staff marked it; house league's chip sentence keeps whole dollars
+    (the shared helper takes each path's format); the event reads carry the club's id. Accepted as known: the club's dispute
+    list is read whole (as house league's), and the event page's cancel questions read the same route.
+  - **Not done in Session B3:** `check:layout` (the test sessions have expired; renewing signs everyone out). Help is Session C's
+    (the events help's dispute paragraph says today the sign-up has no block). No migration. Shared modules changed, so the dev
+    server needs a restart before the browser test.
 
 ### Stage 4 — The treasurer's view
 

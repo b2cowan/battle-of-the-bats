@@ -129,7 +129,10 @@ export type DisputeRecord = DisputeView & {
   paidAgain: string[];
   /** The lost sentence's `{owesAgain}` ("Henry owes $150.00 again"). */
   owesAgain: string;
-  book: 'season' | 'tournament';
+  /** Stage 3 Session B3: a club event's payment reads its own words (a sign-up reference, never a receipt; no "Owing again"). */
+  book: 'season' | 'tournament' | 'event';
+  /** A club event's sign-up reference (its lost line names it); absent on the other paths. */
+  signupRef?: string;
 };
 
 /** The one dispute a payment's row and record speak of: the open one first, else the latest. */
