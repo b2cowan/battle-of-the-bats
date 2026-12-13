@@ -76,6 +76,18 @@ function recordPaymentAction(
 }
 
 /**
+ * ⚖ A TEAM'S EVENT BILL IS SHOWN AT WHAT THE TEAM SENT, AND WHAT THE CLUB GAVE BACK IS ITS OWN ROW (owner 2026-12-13).
+ * A line the club has confirmed and then given money back on carries that money as `credited` (mig 638: `back_cents`, written
+ * in the same step as the refund's own line in the team's book). The book used to net it into the bill row ($180 sent, $15
+ * back, one row of $165), so a coach never saw the refund arrive. Now the row keeps the $180 and a Refund row of $15 follows
+ * on the day it was given back. The net is identical, so Cash on hand and `check:register` hold. ⚠ Only money GIVEN BACK is
+ * split out: a credit note (the bill lowered before it was paid) stays netted, because no cash moved.
+ */
+function eventBillRefunded(b: { eventBill?: unknown }, i: { paidAt: string | null; credited?: number | null }): number {
+  return b.eventBill && i.paidAt ? Math.round(Number(i.credited ?? 0) * 100) / 100 : 0;
+}
+
+/**
  * Every row of one season's book, each unsettled piece already tagged with how overdue it is.
  */
 export async function loadSeasonRegisterRows(
@@ -232,8 +244,8 @@ export async function loadSeasonRegisterRows(
     Promise.resolve({
       // Each payment at its DUE — its amount less any credit (Club Tier Stage 11d); one a credit covers whole is owed by
       // nobody and moves no cash, so it is no row.
-      data: splitsRes.flatMap(b => b.installments.filter(i => clubInstallmentDue(i) > 0).map((i): AllocationInstallmentRow => ({
-        id: i.id, split_id: b.id, installment_number: i.installmentNumber, amount: clubInstallmentDue(i), due_date: i.dueDate,
+      data: splitsRes.flatMap(b => b.installments.filter(i => clubInstallmentDue(i) + eventBillRefunded(b, i) > 0).map((i): AllocationInstallmentRow => ({
+        id: i.id, split_id: b.id, installment_number: i.installmentNumber, amount: clubInstallmentDue(i) + eventBillRefunded(b, i), due_date: i.dueDate,
         paid_at: i.paidAt, sent_at: i.sentAt, sent_on: i.sentOn, paid_on: i.paidOn,
         sent_method: i.sentMethod, sent_reference: i.sentReference, paid_method: i.paidMethod, paid_reference: i.paidReference,
       }))),
@@ -622,6 +634,57 @@ export async function loadSeasonRegisterRows(
         installmentNumber: i.installment_number,
         paidHow: howItCame(i.sent_method, i.sent_reference) ?? howItCame(i.paid_method, i.paid_reference),
       });
+    }
+
+    /* The money the club gave back on a team's event bill: one Refund row per refund the club marked, dated the day it
+       was given back, in the amount this season's lines carry (so the rows always net to what the old single row read,
+       to the cent). The day and the split come from the refund's own line in the team's book. */
+    const refundedByBill = new Map<string, number>();
+    for (const b of splitsRes) {
+      if (!b.eventBill) continue;
+      const cents = b.installments.reduce((t, i) => t + toCents(eventBillRefunded(b, i)), 0);
+      if (cents > 0) refundedByBill.set(b.id, cents);
+    }
+    if (refundedByBill.size > 0) {
+      const { data: given } = await supabaseAdmin
+        .from('accounting_entries')
+        .select('id, entry_date, amount, source_entity_id')
+        .eq('source_module', 'club_event_team_bill').eq('entry_type', 'income').eq('status', 'posted')
+        .in('source_entity_id', [...refundedByBill.keys()])
+        .order('entry_date').order('created_at');
+      const entries = (given ?? []) as { id: string; entry_date: string; amount: number | string; source_entity_id: string }[];
+      for (const [billId, total] of refundedByBill) {
+        const split = splitById.get(billId);
+        const bill = splitsRes.find(b => b.id === billId);
+        const mine = entries.filter(e => e.source_entity_id === billId);
+        /* The balance must never lose a dollar: with no refund line to date it by (not expected), the money still shows,
+           on the day the club confirmed the line it came back on. */
+        const days = mine.length > 0 ? mine.map(e => ({ id: e.id, on: e.entry_date, cents: toCents(Number(e.amount)) }))
+          : [{ id: `${billId}-given`, on: (bill?.installments ?? []).map(i => i.paidOn ?? i.paidAt ?? '').sort().pop() || null, cents: total }];
+        let left = total;
+        days.forEach((e, n) => {
+          if (left <= 0) return;
+          // The last line takes whatever the lines carry that its own amount does not reach, so the rows sum to the bill's.
+          const cents = n === days.length - 1 ? left : Math.min(e.cents, left);
+          left -= cents;
+          rows.push({
+            id: `team-bill-refund-${e.id}`,
+            date: e.on,
+            kind: 'refund',
+            description: TEAM_BILL_WORDS.club.refundRow(split?.rep_cost_allocations?.description ?? 'Club allocation'),
+            categoryName: split?.budget_category_id ? catName.get(split.budget_category_id) ?? null : null,
+            itemName: split?.budget_item_id ? itemName.get(split.budget_item_id) ?? null : null,
+            moneyOut: 0,
+            moneyIn: cents / 100,
+            scheduled: false,
+            overdueDays: null,
+            movesCash: true,
+            open: { kind: 'workspace', section: 'club' },
+            recordPayment: null,
+            detail: TEAM_BILL_WORDS.club.refundDetail,
+          });
+        });
+      }
     }
   }
 

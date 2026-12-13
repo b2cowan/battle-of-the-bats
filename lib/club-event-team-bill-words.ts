@@ -26,6 +26,10 @@ export const TEAM_BILL_WORDS = {
   club: {
     /** Coming due's What column (ask 67): "Year-end banquet tickets". */
     what: (event: string) => `${event} tickets`,
+    /** The Ledger's Refund row for money the club gave back on a bill (the bill's own row keeps what the team sent). */
+    // dot-join-ok: a Ledger row's What, the word and the bill it came back on, as the refund's own line in the book reads
+    refundRow: (bill: string) => `Refunded · ${bill}`,
+    refundDetail: 'Given back by the club',
     /** The bill window's title and kicker. */
     title: BILL_TITLE,
     // dot-join-ok: a window's eyebrow, two items (the event and the team), as every club window's eyebrow reads
