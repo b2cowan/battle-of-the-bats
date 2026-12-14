@@ -40,7 +40,7 @@ import { planToTemplateShape } from './rep-plan-templates';
 import { blockToCircuitShape } from './rep-circuits';
 import { computeTournamentStandings, type DivisionStandingRow } from './tie-breakers';
 import { parseStandingsSlot, resolvePlayoffWinner, samePoolName } from './playoff-bracket';
-import { feedWrites, hasPoolResult, isPlayedStatus, isSettledPoolGame, type PlayedNextAnswer } from './playoff-feeds';
+import { feedWrites, hasPoolResult, isPlayedStatus, isSettledPoolGame, undoWrites, type PlayedNextAnswer } from './playoff-feeds';
 import { DEFAULT_SPORT } from './sports';
 import { SELF_TOKEN_HASH_PREFIX } from './tryout-evaluator-token';
 import { resolveCoachCapabilities, type CoachCapabilities, type AssistantCapabilityGrants } from './coach-capabilities';
@@ -1194,6 +1194,43 @@ export async function advancePlayoffs(game: Game, options: GameWriteOptions = {}
 
   // 2. Once pool play is decided, (re-)fill the seed/pool-rank placeholders.
   await resolveAndFillPlayoffSeeds(game.tournamentId, game.divisionId, options);
+}
+
+/**
+ * Undo a game's result and take back what it sent on (Hosting dropped-sends Phase 4, owner ruling 2026-12-13, A).
+ * Empties every UNPLAYED side the result had filled (`undoWrites`, lib/playoff-feeds), THEN runs `writeUndo` (the
+ * caller's reset of the score). A played game keeps the teams who took the field (A1, 2026-12-01). Before this, an
+ * undone Semifinal left its winner in the Final (seen on staging 2026-12-12).
+ *
+ * Order is the recovery: the sides go first, read from the result as it still stands, so if any write fails the result
+ * is still there and pressing Undo again finishes the job (resetting first would leave a retry nothing to read). The read
+ * is strict, so a failed read stops the undo before anything changes. Each side is emptied only while it still holds the
+ * team this result sent and its game is still unplayed: a re-score or a scorekeeper racing the undo is never wiped.
+ * A second Grand Final the first one called off stays as it is: re-scoring the Grand Final decides it again (the
+ * advancer's GF → GF2 step), and reinstating it here would skip the schedule's own reinstate check.
+ */
+export async function undoGameResult(id: string, writeUndo: () => Promise<void>, options: GameWriteOptions = {}): Promise<void> {
+  const client = options.admin ? supabaseAdmin : authClient();
+  const { data: row, error: rowError } = await client.from('games').select('tournament_id').eq('id', id).maybeSingle();
+  if (rowError) throw rowError;
+  if (row) {
+    const games = await getGames(row.tournament_id as string, { ...options, strict: true });
+    const before = games.find(g => g.id === id);
+    if (before?.isPlayoff && before.bracketCode) {
+      const playoffGames = games.filter(g => g.isPlayoff && g.divisionId === before.divisionId);
+      for (const c of undoWrites(before, playoffGames)) {
+        for (const [col, team] of [['home_team_id', c.home], ['away_team_id', c.away]] as const) {
+          if (!team) continue;
+          // Emptied straight on the row (Game's team fields take no null; Delete game empties fed sides the same way),
+          // and only while it still holds this team, unplayed. A team-only write never advances anything.
+          const { error } = await client.from('games').update({ [col]: null })
+            .eq('id', c.game.id).eq(col, team).not('status', 'in', '(submitted,completed,forfeit)');
+          if (error) throw error;
+        }
+      }
+    }
+  }
+  await writeUndo();
 }
 
 /**

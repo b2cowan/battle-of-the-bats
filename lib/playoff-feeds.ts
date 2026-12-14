@@ -12,7 +12,10 @@
  *   "keep" (the games stand as played) or "move" (the games were entered under the wrong teams).
  * - `feedMismatches`: played games whose team no longer matches the decided result that feeds them — the organizer's
  *   quiet note ("Played before Semifinal 1 was changed."). Worked out from the games, never stored, so it also
- *   explains the same gap left by a revert, a forfeit or a finalize.
+ *   explains the same gap left by a forfeit or a finalize.
+ * - `undoWrites`: what undoing a decided result takes back out — its winner and loser from every UNPLAYED game it filled
+ *   (owner ruling 2026-12-13, A). A played game keeps who took the field; the quiet note above needs a decided source,
+ *   so it says nothing for a played game whose source was undone until that source is scored again.
  *
  * Pure + dependency-free for `node --test`.
  */
@@ -194,4 +197,30 @@ export function feedMismatches(games: readonly FeedGame[]): Map<string, FeedGame
     }
   }
   return out;
+}
+
+/** One game's sides to empty when the result that filled them is undone: each side names the team it must still hold. */
+export type FeedClear = { game: FeedGame; home?: string; away?: string };
+
+/**
+ * What undoing a decided result takes back out (Hosting dropped-sends Phase 4, owner ruling 2026-12-13, A): every side
+ * this result filled that has NOT been played — still holding the very team the result sent — is emptied, back to its
+ * "Winner SF1" placeholder. A PLAYED game keeps the teams who took the field, the 2026-12-01 rule (A1): an undo never
+ * rewrites a played game. A side holding some other team was not filled by this result and is left alone. `source` is
+ * the game AS IT WAS before the undo; an undecided or tied result sent no one, so it takes nothing back. A second Grand
+ * Final the first one called off is left as it is (re-scoring the Grand Final decides it again).
+ */
+export function undoWrites(source: FeedGame, games: readonly FeedGame[]): FeedClear[] {
+  const outcome = feedOutcome(source);
+  if (!outcome) return [];
+  const byGame = new Map<string, FeedClear>();
+  for (const f of feedSidesOf(source, games)) {
+    if (isPlayedStatus(f.game.status)) continue;
+    const sent = f.kind === 'winner' ? outcome.winner : outcome.loser;
+    if (sideTeam(f.game, f.side) !== sent) continue;
+    const c = byGame.get(f.game.id) ?? { game: f.game };
+    c[f.side] = sent;
+    byGame.set(f.game.id, c);
+  }
+  return [...byGame.values()];
 }

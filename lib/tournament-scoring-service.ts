@@ -1,4 +1,4 @@
-import { getGames, updateGame as updateGameRecord } from './db';
+import { getGames, undoGameResult, updateGame as updateGameRecord } from './db';
 import { playedFeedConflicts, sameOutcome, type PlayedNextAnswer } from './playoff-feeds';
 import { getEffectiveScoreFinalization } from './tournament-score-policy';
 import { notifyFansForGame } from './fan-notify';
@@ -96,6 +96,12 @@ export type TournamentScoringServiceDependencies = {
    * swallows a failure, so a send can never fail a save.
    */
   onScored?: (gameId: string, status: GameStatus) => Promise<void> | void;
+  /**
+   * Undo a result and take back what it sent on: runs `writeUndo` (the score reset), then empties the unplayed games
+   * the result had filled (owner ruling 2026-12-13, A; lib/db.ts `undoGameResult`). Optional so tests can leave it out,
+   * in which case only the score is reset.
+   */
+  undoResult?: (gameId: string, writeUndo: () => Promise<void>) => Promise<void>;
   /** The played games a result (these scores, this status) would re-point (A1). Optional so tests can leave it out. */
   findPlayedNext?: (gameId: string, result: { homeScore: number; awayScore: number; status: GameStatus }) => Promise<PlayedNextGame[]>;
 };
@@ -318,7 +324,7 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
   }
 
   async function revertTournamentScore(gameId: string) {
-    await deps.updateGame(gameId, {
+    const writeUndo = () => deps.updateGame(gameId, {
       status: 'scheduled',
       homeScore: null,
       awayScore: null,
@@ -327,6 +333,9 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
       scoreSubmittedAt: null,
       scoreSubmissionSource: null,
     }, { admin: true });
+    // A playoff result's winner and loser come back out of the games they were sent into, unless played (2026-12-13).
+    if (deps.undoResult) await deps.undoResult(gameId, writeUndo);
+    else await writeUndo();
 
     return { status: 'scheduled' as const };
   }
@@ -345,6 +354,7 @@ const tournamentScoringService = createTournamentScoringService({
   updateGame: updateGameRecord,
   getEffectiveScoreFinalization,
   findPlayedNext: findPlayedNextInDb,
+  undoResult: (gameId, writeUndo) => undoGameResult(gameId, writeUndo, { admin: true }),
   // All three run at once and are waited for (see `onScored`); each never throws, and allSettled keeps one failure from
   // cutting the others short.
   onScored: async (gameId, status) => {

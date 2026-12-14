@@ -8,6 +8,7 @@ import {
   isPlayedStatus,
   playedFeedConflicts,
   sameOutcome,
+  undoWrites,
   type FeedGame,
 } from '../../lib/playoff-feeds.ts';
 
@@ -168,5 +169,56 @@ describe('feedWrites with a missing team', () => {
 describe('isPlayedStatus', () => {
   it('pending, final and forfeit are played; scheduled and cancelled are not', () => {
     assert.deepEqual(['submitted', 'completed', 'forfeit', 'scheduled', 'cancelled'].map(isPlayedStatus), [true, true, true, false, false]);
+  });
+});
+
+// Hosting dropped-sends Phase 4 (owner ruling 2026-12-13, A): undoing a result takes its winner and loser back out of
+// every game it fed that has NOT been played; a played game keeps the teams who took the field (A1, 2026-12-01).
+describe('undoWrites', () => {
+  // The Final and the 3rd Place game filled from both Semifinals, neither played yet.
+  const finWaiting = g({ ...fin, homeScore: null, awayScore: null, status: 'scheduled' });
+  const p3Waiting = g({ ...p3, homeScore: null, awayScore: null, status: 'scheduled' });
+  const ids = (cs: ReturnType<typeof undoWrites>) => cs.map(c => `${c.game.id}:${c.home ? 'home' : ''}${c.away ? 'away' : ''}`);
+
+  it('next game NOT played: the winner comes out of the Final and the loser out of the 3rd Place game', () => {
+    const clears = undoWrites(sf1, [sf1, sf2, finWaiting, p3Waiting]);
+    assert.deepEqual(ids(clears).sort(), ['fin:home', 'p3:home']);
+    // Each side names the team it must still hold when it is emptied (the write's compare-and-set).
+    assert.deepEqual(clears.map(c => c.home).sort(), ['hawks', 'thunder']);
+  });
+
+  it('next game played (pending, final or forfeit): it keeps the teams who took the field', () => {
+    for (const status of ['submitted', 'completed', 'forfeit']) {
+      const playedFin = g({ ...fin, status });
+      const clears = undoWrites(sf1, [sf1, sf2, playedFin, p3Waiting]);
+      assert.deepEqual(ids(clears), ['p3:home'], `a ${status} Final is left as played`);
+    }
+  });
+
+  it('a side holding some other team was not filled by this result and is left alone', () => {
+    const otherTeam = g({ ...finWaiting, homeTeamId: 'storm' });
+    assert.deepEqual(ids(undoWrites(sf1, [sf1, otherTeam])), []);
+  });
+
+  it('a pending, tied or unscored result sent no one, so it takes nothing back', () => {
+    for (const source of [
+      { ...sf1, status: 'submitted' },
+      { ...sf1, homeScore: 4, awayScore: 4 },
+      { ...sf1, status: 'scheduled', homeScore: null, awayScore: null },
+    ]) {
+      assert.deepEqual(undoWrites(source, [source, finWaiting, p3Waiting]), []);
+    }
+  });
+
+  it('never reaches another bracket or division', () => {
+    const otherBracket = g({ ...finWaiting, id: 'fin-b2', bracketId: 'b2' });
+    const otherDivision = g({ ...finWaiting, id: 'fin-u15', divisionId: 'u15' });
+    assert.deepEqual(ids(undoWrites(sf1, [sf1, otherBracket, otherDivision])), []);
+  });
+
+  it('a Grand Final undone: its winner and loser leave the unplayed second game, whose status is left as it is', () => {
+    const gf = g({ id: 'gf', bracketCode: 'GF', homeTeamId: 'hawks', awayTeamId: 'bolts', homeScore: 5, awayScore: 3, status: 'completed' });
+    const gf2 = g({ id: 'gf2', bracketCode: 'GF2', homePlaceholder: 'Winner GF', awayPlaceholder: 'Loser GF', homeTeamId: 'hawks', awayTeamId: 'bolts', status: 'cancelled' });
+    assert.deepEqual(ids(undoWrites(gf, [gf, gf2])), ['gf2:homeaway']);
   });
 });

@@ -43,6 +43,7 @@ const NOT_HELD: { file: string; match: string; reason: string }[] = [
   { file: 'app/api/dev/seed/tournament/route.ts', match: '', reason: 'The dev seed is not held (A11).' },
   { file: 'lib/db.ts', match: 'insert(row)', reason: '`saveGame`: no callers (Findings §2).' },
   { file: 'lib/db.ts', match: 'update(updates)', reason: '`updateGame`: scores, submission and team fields; it can map a time but no caller passes one (Findings §2).' },
+  { file: 'lib/db.ts', match: 'update({ [col]: null })', reason: '`undoGameResult` (Hosting dropped-sends Phase 4, 2026-12-13): empties a team side an undone playoff result had filled, only while it still holds that team unplayed; no time, date or order changes.' },
 ];
 
 type Site = { file: string; line: number; at: number; text: string };
