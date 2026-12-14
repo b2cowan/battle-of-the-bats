@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { HelpCircle, MessageSquarePlus, Download, LogOut } from 'lucide-react';
 import { signOut } from '@/lib/auth';
 import { isInstallEligibleBrowser } from '@/lib/device';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import styles from './CoachesBottomNav.module.css';
 
 const noSubscribe = () => () => {};
@@ -25,7 +26,7 @@ const noSubscribe = () => () => {};
 export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback, children }: {
   /** The bar's id family ('admin-mob', 'coaches-mob', 'free-mob') — tours and tests anchor on the rows' ids. */
   idPrefix: string;
-  /** The guide for where you are, opened in a new tab. */
+  /** The guide for where you are, opened in a new tab (in the same window inside the store app). */
   helpHref: string;
   /** Closes the sheet. */
   onClose: () => void;
@@ -35,6 +36,7 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
 }) {
   const router = useRouter();
   const canInstall = useSyncExternalStore(noSubscribe, isInstallEligibleBrowser, () => false);
+  const inApp = useInStoreApp();
 
   async function handleSignOut() {
     await signOut();
@@ -44,7 +46,9 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
   return (
     <div className={styles.dropGrid} data-cols="2">
       {/* The sheet closes a beat after the tap: removing the link in the same tick can cancel its new tab in some browsers. */}
-      <Link className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target="_blank" rel="noopener noreferrer" onClick={() => window.setTimeout(onClose)}>
+      {/* ⚠ Inside the store app Help opens in the SAME window: the app's web view has no second window, so a new-tab link
+          there does nothing at all (owner report 2026-12-14: "More → Help, nothing happens"). A browser keeps its new tab. */}
+      <Link className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener noreferrer'} onClick={() => window.setTimeout(onClose)}>
         <HelpCircle size={17} aria-hidden /><span>Help</span>
       </Link>
       <button type="button" className={styles.dropItem} role="menuitem" id={`${idPrefix}-feedback`} onClick={() => { onClose(); onFeedback(); }}>

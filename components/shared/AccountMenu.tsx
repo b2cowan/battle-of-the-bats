@@ -62,6 +62,7 @@ import { markReleasesSeen, useReleaseUnread } from '@/components/whats-new/relea
 import { getSession, signOut } from '@/lib/auth';
 import { useDismissable } from '@/lib/overlay-hooks';
 import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import { useFlipReturn } from '@/lib/hooks/useFlipReturn';
 import { flipDoorRows, flipSurfaceLabel, type FlipResolution } from '@/lib/flip-twins';
 import {
@@ -150,6 +151,7 @@ export default function AccountMenu({
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const releaseUnread = useReleaseUnread();
+  const inApp = useInStoreApp();
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   // The phone's sheet attaches inside this element (state, not a ref: the sheet reads it while rendering).
@@ -302,8 +304,10 @@ export default function AccountMenu({
             href="/changelog"
             className={rowClass()}
             role={itemRole(inSheet)}
-            target="_blank"
-            rel="noopener noreferrer"
+            // Inside the store app the same window, never a new tab: its web view has no second window, so a new-tab link does
+            // nothing there (owner report 2026-12-14, the same fault as More → Help).
+            target={inApp ? undefined : '_blank'}
+            rel={inApp ? undefined : 'noopener noreferrer'}
             onClick={() => { markReleasesSeen(); window.setTimeout(() => setOpen(false)); }}
           >
             <Sparkles size={15} aria-hidden />
