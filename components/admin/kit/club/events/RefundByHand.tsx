@@ -30,7 +30,9 @@ const B = REFUND_WORDS.club.byHand;
 const WR = WITHDRAW_WORDS.recorded;
 
 /** The line under a row's name (and the window's): why the club sends this one itself, or where Stripe has it. */
-export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null; waitsForDispute?: boolean; teamOff?: number | null }): string {
+export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null; waitsForDispute?: boolean; teamOff?: number | null; teamCancel?: boolean }): string {
+  // Part 4 (S3P4 drawing tab 4): a team's money going back because the club cancelled the event.
+  if (r.teamCancel) return TEAM_BILL_WORDS.cancelled.refundWhy;
   // Part 3 (S3P3 drawing tab 5): a team's money given back after people came off its billed list.
   if (r.teamOff != null) return TEAM_BILL_WORDS.answer.refundWhy(r.teamOff);
   if (r.status === 'pending') return r.waitsForDispute ? B.waitsForDispute : B.onItsWay(r.rail ?? 'card');
@@ -81,7 +83,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
                   <td>
                     <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                       onClick={ev => { ev.stopPropagation(); setOpen(r); }}>{r.name}</button>
-                    {r.teamOff != null && <span className={wc.names}>{TEAM_BILL_WORDS.answer.refundRow}</span>}
+                    {(r.teamOff != null || r.teamCancel) && <span className={wc.names}>{TEAM_BILL_WORDS.answer.refundRow}</span>}
                   </td>
                   <td className={repKit.num}>{money(r.amountCents)}</td>
                   <td className={wc.nowrap}>{how(r)}</td>

@@ -36,6 +36,19 @@ type Draft = { ticked: Set<string>; answers: Answers; added: ListPerson[] };
 const SB = TEAM_BILL_WORDS.send;
 const CH = TEAM_BILL_WORDS.change;
 const CA = TEAM_BILL_WORDS.changeAsk;
+/** Part 4: a list the club moved after it was sent. */
+const MW = TEAM_BILL_WORDS.moved;
+
+/** The Send the changes question's facts: a short label and a short value per row (never a paragraph). */
+function AskFacts({ rows }: { rows: Array<[string, string]> }) {
+  return (
+    <dl className={own.askFacts}>
+      {rows.map(([label, value]) => (
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+      ))}
+    </dl>
+  );
+}
 /** What a priced send question showed (part 2a): checked in the lock, so a price, policy or day that moved is refused. Part 3
  *  adds what the window knew: the list was sent (a send-changes question) or not, and the draft's stamp. */
 type Expect = { total?: number; tax?: number; policy?: string | null; when?: string; sent?: boolean; draft?: string | null };
@@ -148,6 +161,8 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const v = view;
   const sent = v.answer === 'sent';
   const editable = v.canEdit && !v.shut;
+  /** Part 4: sign-ups closed, but the club moved the event after the list was sent — names can only come off. */
+  const moved = !!v.takeOffOnly;
   const onList = everyone(v, added).filter(p => ticked.has(p.key));
   const hiddenContacts = v.contacts ? 0 : v.contactsTicked;
   const total = onList.length + hiddenContacts;
@@ -240,7 +255,7 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
         <div className={own.sectionHead}>
           <h3 className={own.sectionTitle}>{title}</h3>
           {opts.headDoor}
-          {editable && opts.tickAll !== false && tickable.length > 1 && (
+          {editable && !moved && opts.tickAll !== false && tickable.length > 1 && (
             <span className={own.sectionDoors}>
               <button type="button" className={own.textDoor} onClick={() => setTick(tickable, true)}>{L.tickAll(tickable.length)}</button>
               <button type="button" className={own.textDoor} onClick={() => setTick(tickable, false)}>{L.clear}</button>
@@ -255,8 +270,13 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
             const askedOff = !!ch && p.mark === 'asked' && !on;
             const takingOff = !!ch && !on && wasSent(p) && p.mark !== 'asked' && !p.takenOff;
             const isNew = !!ch && on && !wasSent(p) && !p.takenOff;
-            const locked = !editable || p.takenOff || (askedOff && !v.canSend);
-            const sub = p.takenOff ? L.takenOff(v.club) : askedOff ? CH.askedRow(p.askedDay ?? '') : takingOff ? CH.offRow : isNew ? CH.newRow(p.child) : p.sub;
+            // Part 4 (S3P4 drawing tab 3): after a move past sign-ups closing, a name can only come off — one not sent can't be ticked.
+            const locked = !editable || p.takenOff || (askedOff && !v.canSend) || (moved && !wasSent(p) && !on);
+            const paid = (ch?.bill?.paidCents ?? 0) > 0;
+            const sub = p.takenOff ? L.takenOff(v.club)
+              : askedOff ? (moved ? (paid ? MW.markAskedPaid(v.club) : MW.markAskedUnpaid(v.club)) : CH.askedRow(p.askedDay ?? ''))
+                : takingOff ? (moved ? (paid ? MW.markPaid(v.club) : MW.markUnpaid(v.club)) : CH.offRow)
+                  : isNew ? CH.newRow(p.child) : p.sub;
             return (
               <li key={p.key} className={own.row}>
                 <label className={`${own.tick}${locked ? ` ${own.tickOff}` : ''}`}>
@@ -294,21 +314,30 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const billedTotal = v.billed?.totalCents ?? figures?.total ?? null;
   // Part 3 (tab 1): a billed list with changes waiting reads what it comes to once sent, who comes off only on a yes, and who sent it.
   const changing = !!ch && adds.length + offs.length > 0;
+  // 2026-12-13 (/marketing): a tick saves as a draft the club knows nothing about until Send. Three words say so: the foot's
+  // "Not sent yet." line, the pill's "Draft saved", and the closing button's "Close for now". A sent FREE list is the opposite
+  // (its ticks reach the club as you tick), so none of the three show there; nor does "sees nothing" show once the team said
+  // "not coming" (the club sees that), or while a Send-blocking line is already in the foot.
+  const waiting = editable && (ch ? changing : !sent && total > 0);
+  const showFirstNotSent = waiting && !ch && !v.billed && v.answer !== 'not_coming' && !sendWaits;
   const onceTotal = changeBill ? (adds.length ? changeBill.after : changeBill.totalCents) : figures?.total ?? null;
   // The foot's buttons: a billed list's change foot (part 3), else the first send's, else Done.
   const changeFoot = !!ch && v.canSend && !v.shut;
   const sendFoot = !changeFoot && v.canSend && !v.shut && !sent;
   const footLine = ch ? (
     <p className={own.foot}>
-      {changing && onceTotal != null ? <b>{CH.footOnce(L.foot(total + stillComing), money(onceTotal))}</b>
+      {/* Only ADDS move the bill on send; a take-off only asks the club, so a take-off-only foot keeps the bill as it stands. */}
+      {changing && adds.length > 0 && onceTotal != null ? <b>{CH.footOnce(L.foot(total + stillComing), money(onceTotal))}</b>
         : billedTotal != null ? <b>{SB.footTotal(L.foot(total + stillComing), money(billedTotal))}</b> : <b>{L.foot(total)}:</b>}{' '}
       {[
         !changing && v.billed ? SB.footBilled(v.billed.dueDay) : null,
         offs.length ? CH.footOff(joinWithAnd(offs.map(p => `${p.first} ${p.last}`)), v.club) : null,
         ch.request ? CH.footAsked(ch.request.count, ch.request.askedDay) : null,
-        shutLine ? null : SB.sentBy(v.sentByName, v.sentDay ?? ''),
+        // While changes wait, "Not sent yet." below says what the club has (and when), so the sent-by line isn't said twice.
+        shutLine || changing ? null : SB.sentBy(v.sentByName, v.sentDay ?? ''),
         !shutLine && !v.canSend ? CH.headSends : v.canSend && changing ? sendWaits : null,
       ].filter(Boolean).join(' ')}
+      {changing && !shutLine && <>{' '}<b>{CH.notSentLead}</b> {CH.notSent(v.club, ch.bill && ch.bill.version > 1 ? null : v.sentDay, adds.length > 0 && v.billed ? money(v.billed.totalCents) : null)}</>}
     </p>
   ) : (
     <p className={own.foot}>
@@ -318,6 +347,7 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
         // A billed list stays as it is until part 3: who sent it, never "a head coach changes it".
         shutLine ? null : v.billed ? SB.sentBy(v.sentByName, v.sentDay ?? '') : sent ? (v.canEdit ? L.sentChanges : L.sentReadOnly(v.sentByName, v.sentDay ?? '')) : !v.canSend ? sendsLine : editable ? sendWaits : null,
       ].filter(Boolean).join(' ')}
+      {showFirstNotSent && <>{' '}<b>{L.notSent.lead}</b> {L.notSent.first(v.club)}</>}
     </p>
   );
 
@@ -339,24 +369,29 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
           </>
         )}>
         {changedLine && <p className={own.notice} role="alert">{changedLine}</p>}
-        {whole ? <p>{TEAM_BILL_WORDS.wholeAsk.body(v.club, money(wholeLowers))}</p> : (
+        {whole ? <AskFacts rows={TEAM_BILL_WORDS.wholeAsk.body(v.club, money(wholeLowers))} /> : (
           <>
             {adds.length > 0 && (
               <section className={own.askPart}>
                 <h3 className={own.sectionTitle}>{CA.adding(what)}</h3>
                 <p>{CA.names(joinWithAnd(adds.map(p => `${p.first} ${p.last}`)))}</p>
-                <p>{changeBill
-                  ? (changeBill.after > changeBill.totalCents
-                    ? CA.goesUp(money(changeBill.after - changeBill.totalCents), money(changeBill.totalCents), money(changeBill.after), changeBill.version + 1, changeBill.dueDay)
-                    : CA.noCost)
-                  : first && v.sendBill ? CA.firstBill(v.sendBill.team, money(first.total), v.sendBill.dueDay) : CA.noCost}</p>
+                {(() => {
+                  const rows = changeBill
+                    ? (changeBill.after > changeBill.totalCents
+                      ? CA.goesUp(money(changeBill.after - changeBill.totalCents), money(changeBill.totalCents), money(changeBill.after), changeBill.version + 1, changeBill.dueDay)
+                      : null)
+                    : first && v.sendBill ? CA.firstBill(v.sendBill.team, money(first.total), v.sendBill.dueDay) : null;
+                  return rows ? <AskFacts rows={rows} /> : <p>{CA.noCost}</p>;
+                })()}
               </section>
             )}
             {offs.length > 0 && (
               <section className={own.askPart}>
                 <h3 className={own.sectionTitle}>{CA.takingOff(offs.length)}</h3>
                 <p>{CA.names(joinWithAnd(offs.map(p => `${p.first} ${p.last}`)))}</p>
-                <p>{CA.asks(v.club, money(changeBill?.lowers ?? 0))}</p>
+                {/* Part 4 (S3P4 drawing tab 3): after a move the club takes them off; it doesn't decide. */}
+                {v.takeOffOnly && <p>{MW.askLead(v.club)}</p>}
+                <AskFacts rows={CA.asks(v.club, money(changeBill?.lowers ?? 0))} />
               </section>
             )}
           </>
@@ -399,7 +434,7 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
         subtitle={`${v.event.when}, ${v.event.where}`}
         footerStart={footLine}
         // The kit's floating save pill (transient, over the body's corner above the foot): the word never takes a line of the list.
-        status={editableNow ? <SavePill inline saving={autosave.saving} dirty={autosave.dirty} error={autosave.saveError || null} onRetry={() => void autosave.handleSave()} /> : undefined}
+        status={editableNow ? <SavePill inline saving={autosave.saving} dirty={autosave.dirty} error={autosave.saveError || null} onRetry={() => void autosave.handleSave()} savedLabel={waiting ? L.draftSaved : undefined} /> : undefined}
         footer={(
           <>
             {/* Part 3: everyone off a billed list is one request (not coming as a team asks the club). */}
@@ -408,13 +443,14 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
             {/* "We're not coming as a team" is a button of its own, beside Send (owner, 2026-12-09: it sat alone in a ⋯ menu). */}
             {sendFoot && v.answer !== 'not_coming' && <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setAsking('not_coming')}>{L.notComing}</button>}
             {sendFoot && <button type="button" className="btn btn-lime" disabled={!!sendWaits || busy || autosave.saving} onClick={() => setAsking('send')}>{L.send}</button>}
-            {!sendFoot && !(changeFoot && changing) && <QuestionCancel>{L.done}</QuestionCancel>}
+            {!sendFoot && !(changeFoot && changing) && <QuestionCancel>{waiting ? L.closeForNow : L.done}</QuestionCancel>}
           </>
         )}>
         <p className={own.lede}>{L.lede}</p>
         <p className={own.food}>{L.foodNote(v.club, v.closesDay, v.foodContact ?? '—')}</p>
         {v.answer === 'not_coming' && <p className={own.notice}>{v.sentDay ? L.notComingSaid(v.sentDay) : TEAM_SIGNUP_WORDS.row.notComing}</p>}
         {shutLine && <p className={own.notice}>{shutLine}</p>}
+        {v.takeOffOnly && <p className={own.notice}>{MW.listOpen(v.closesDay ?? '', v.club, v.takeOffOnly.until)}</p>}
         {error && <p className={own.error} role="alert">{error}</p>}
         {section(L.players(playersOn, v.players.length), v.players, { empty: L.noPlayers })}
         {v.contacts ? (v.contacts.length > 0 && section(L.contacts(contactsOn, v.contacts.length), v.contacts)) : (
@@ -426,7 +462,7 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
         {v.staff.length > 0 && section(L.staff(staffOn, v.staff.length), v.staff)}
         {section(L.added(added.length), added, {
           tickAll: false, removable: true,
-          headDoor: editable ? <button type="button" className={own.textDoor} onClick={() => setAdding(true)}>{L.addSomeone}</button> : undefined,
+          headDoor: editable && !moved ? <button type="button" className={own.textDoor} onClick={() => setAdding(true)}>{L.addSomeone}</button> : undefined,
         })}
       </QuestionShell>
       {adding && <AddSomeone onAdd={addPerson} onClose={() => setAdding(false)} />}

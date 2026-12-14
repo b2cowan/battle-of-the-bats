@@ -40,6 +40,9 @@ export type TeamClubEvent = {
   /** Part 5 Session 2 (ruling 35, F4): the team's own answer, on a rep team's staff schedule only, and only when the event is
    *  offered to the team (or the team has a list for it). Absent everywhere else: the row reads as before. */
   teamList?: TeamListAnswer;
+  /** Part 5 Session 3 part 4 (ask 82A): the day (YYYY-MM-DD) the club moved the event from; its row and sheet say "Moved from …".
+   *  Absent or null when it never moved, or is cancelled. */
+  movedFrom?: string | null;
 };
 
 /** The team's answer as its row and sheet read it (the server's `TeamListState`). */
@@ -71,6 +74,8 @@ export const CLUB_EVENT_ROW_WORDS = {
   /** The sheet's last line, above a rule; no door (ruling 5, F2). */
   onlyTheClub: 'Only the club can change this event.',
   cancelled: 'Cancelled',
+  /** Part 5 Session 3 part 4 (ask 82A): a moved event's row and sheet, the family's Your sign-up's words ("Moved from Sat, Jun 26."). */
+  movedFrom: (day: string) => `Moved from ${day}.`,
   when: 'When',
   where: 'Where',
   shownTo: 'Shown to',

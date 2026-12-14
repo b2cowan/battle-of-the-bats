@@ -12,6 +12,8 @@
 .state { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
 /* What happened: the date never wraps; the Change column's words ("waiting", "no change") are quieter than a figure. */
 .histDay { white-space: nowrap; color: var(--text-secondary); }
+/* A figure never breaks between its sign and its amount (/ux 390: "−" above "$180.00"). */
+.histChange { white-space: nowrap; }
 /* A narrow phone (361): the table stays a table, so the cells give back side padding and a long sentence may break anywhere. */
 .histText { overflow-wrap: anywhere; }
 .histChange[data-kind='waiting'],
@@ -59,3 +61,8 @@
 }
 .callout > button { justify-self: start; }
 .calloutTitle { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+/* The request's facts: a short label and a short value per row, never a paragraph. */
+.calloutFacts { margin: 0; padding: 0; }
+.calloutFacts > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.3rem 0; border-top: 1px solid var(--border-subtle, var(--white-10)); }
+.calloutFacts dt { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+.calloutFacts dd { margin: 0; font-size: var(--type-support); font-weight: 600; color: var(--text-primary); }

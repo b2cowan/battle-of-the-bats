@@ -66,6 +66,8 @@ export const EVENT_ICONS: Record<string, string> = {
   club_bill_arrived:                 '🧾',
   club_event_team_list:              '🎟️',
   club_event_team_answer:            '🎟️',
+  club_event_team_moved:             '🎟️',
+  club_event_team_cancelled:         '🎟️',
   club_guardians_asked:              '👪',
   club_payment_handed_off:           '💵',
   club_payment_not_received:         '💵',

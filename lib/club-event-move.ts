@@ -6,6 +6,7 @@
  */
 import { checkEventDraft, draftOf, eventDayLine, type ClubEvent, type ClubEventDraft, type EventFieldErrors } from './club-events';
 import { MOVE_WORDS as MV } from './club-event-move-words';
+import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import { formatShortWeekdayDate } from './timezone';
 import { formatTime } from './utils';
 
@@ -73,12 +74,17 @@ export function movedTo(before: ClubEvent, after: ClubEvent): string {
 }
 
 /** The notice whole: what moved, then what was sent ("Sent to 31. 2 couldn't be sent." when some didn't go). */
-export function moveNotice(before: ClubEvent, after: ClubEvent, notices: { sent: number; failed: number } | null, sendFailed: boolean): { tone: 'good' | 'bad'; text: string } {
+export function moveNotice(before: ClubEvent, after: ClubEvent, notices: { sent: number; failed: number } | null, sendFailed: boolean,
+  teams: { told: number; failed: readonly string[] } | null = null): { tone: 'good' | 'bad'; text: string } {
+  // Part 4 (drawing tab 2): the teams in their own line, after the families'.
+  const teamLine = !teams || teams.told + teams.failed.length === 0 ? ''
+    : teams.failed.length ? ` ${TEAM_BILL_WORDS.moved.doneSome(teams.told, teams.failed)}` : ` ${TEAM_BILL_WORDS.moved.doneAll(teams.told)}`;
+  const teamBad = !!teams && teams.failed.length > 0;
   const head = movedTo(before, after);
-  if (sendFailed) return { tone: 'bad', text: `${head} ${MV.done.sendFailed}` };
-  if (!notices || notices.sent + notices.failed === 0) return { tone: 'good', text: head };
-  if (notices.failed > 0) return { tone: 'bad', text: `${head} ${MV.done.someFailed(notices.sent, notices.failed)}` };
-  return { tone: 'good', text: `${head} ${MV.done.allEmailed(notices.sent)}` };
+  if (sendFailed) return { tone: 'bad', text: `${head} ${MV.done.sendFailed}${teamLine}` };
+  if (!notices || notices.sent + notices.failed === 0) return { tone: teamBad ? 'bad' : 'good', text: `${head}${teamLine}` };
+  if (notices.failed > 0) return { tone: 'bad', text: `${head} ${MV.done.someFailed(notices.sent, notices.failed)}${teamLine}` };
+  return { tone: teamBad ? 'bad' : 'good', text: `${head} ${MV.done.allEmailed(notices.sent)}${teamLine}` };
 }
 
 /** The four wordings a sign-up's move email takes (/legal M1), and $0.00 sign-ups (nothing to refund) read as held. */

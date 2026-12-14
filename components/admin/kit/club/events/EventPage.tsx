@@ -46,7 +46,8 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import { money } from '@/lib/club-event-price';
 import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
-import { cancelPreview, eventDayPassed } from '@/lib/club-event-refund';
+import { cancelPreview, eventDayPassed, teamCancelPreview, type TeamCancelPreview } from '@/lib/club-event-refund';
+import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
 import WhosComingCard, { useWhosComing } from './WhosComing';
 import RefundByHandCard from './RefundByHand';
 import wc from './WhosComing.module.css';
@@ -151,7 +152,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
     const sent = r.notices ? W.page.sentTo(r.notices.sent, r.notices.failed) : null;
     // A paid event's cancel (Session 4A): the window says what each payment did, and the emails with it.
     const m = r.money;
-    if (cancelled && m && (m.refunded.n + m.couldnt.n + m.onItsWay + m.direct.n + m.clearing.n + m.held + (m.waitsForDispute?.n ?? 0) > 0)) {
+    if (cancelled && m && (m.refunded.n + m.couldnt.n + m.onItsWay + m.direct.n + m.clearing.n + m.held + (m.waitsForDispute?.n ?? 0) + (m.teams?.n ?? 0) > 0)) {
       setCancelResult({ money: m, notices: r.notices, noticesFailed: r.noticesFailed });
     } else if (r.noticesFailed) setNotice({ tone: 'bad', text: W.page.noticesFailed });
     // A cancel is said by the page's own notice (with Put it back); only Put it back gets the toast (/ux 390, 2026-11-28),
@@ -164,7 +165,13 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups.filter(s => !s.paying)) : null; // a family still paying has no sign-up to tell or refund (ruling 2026-12-04)
   const onList = new Set(who.data?.signups.map(s => s.id));
   const cardRefunds = !e.cancelledAt ? who.refunds : who.data ? who.refunds.filter(r => !r.signupId || !onList.has(r.signupId)) : [];
-  const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.disputed.n + preview.held > 0;
+  // Part 5 Session 3 part 4 (drawing tab 4; ask 83): the teams' bills join the question as their own section.
+  const teamPreview = paidEventsOpen() && who.teams ? teamCancelPreview(who.teams.teams) : null;
+  const teamMoney = !!teamPreview && teamPreview.paid.n + teamPreview.sent.n + teamPreview.billed > 0;
+  const moneyCancel = (!!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.disputed.n + preview.held > 0) || teamMoney;
+  // The press names everything that goes back now (drawing tab 4: $2,545.00): the cards and banks, what the club sends back by
+  // hand, and what teams paid it. Money still clearing, disputed or said sent is not counted: none of it goes back yet.
+  const backNow = (preview ? preview.online.cents + preview.direct.cents : 0) + (teamPreview?.paid.cents ?? 0);
   /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
   const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
 
@@ -324,17 +331,25 @@ export default function EventPage({ eventId }: { eventId: string }) {
             <>
               <DialogCancel>{RW.club.cancel.keep}</DialogCancel>
               {/* Ruling 4A-13: red, like Refund and take off the list. */}
-              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void setCancelled(true)}>{RW.club.cancel.go(preview.online.cents)}</button>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void setCancelled(true)}>{RW.club.cancel.go(backNow)}</button>
             </>
           )}>
           <p className={css.askMeta}>{eventDayLine(e)}</p>
           {eventDayPassed(e.endsOn, today) && <Callout tone="warn" role="note">{RW.club.cancel.dayPassed}</Callout>}
-          <CancelTable preview={preview} isPhone={isPhone} />
-          <p className={css.askBody}>{RW.club.cancel.emails(preview.emails)}</p>
+          <CancelTable preview={preview} teams={teamPreview} isPhone={isPhone} />
+          {teamPreview && teamPreview.notes.n > 0 && (
+            <p className={css.askBody}>{TBW.cancelled.notesLine(teamPreview.notes.n, money(teamPreview.notes.cents),
+              teamPreview.notes.unsentCents > 0 ? money(teamPreview.notes.unsentCents) : null)}</p>
+          )}
+          {teamPreview && teamPreview.exempt > 0 && <p className={css.askBody}>{TBW.cancelled.notesExempt(teamPreview.exempt)}</p>}
           {preview.feesCents > 0 && <p className={css.askBody}>{RW.club.cancel.fees(preview.online.n, preview.feesCents)}</p>}
           {preview.online.cents > 0 && <p className={css.askBody}>{RW.club.cancel.balance(preview.online.cents)}</p>}
           {/* Session B2 (/accounting Session B NOTE, ruled 2026-12-12 item 4): a held refund needs balance cover too, if the club wins. */}
           {preview.disputed.n > 0 && <p className={css.askBody}>{RW.club.cancel.disputedBalance(preview.disputed.n, preview.disputed.cents)}</p>}
+          {preview.emails > 0 && <p className={css.askBody}>{RW.club.cancel.emails(preview.emails)}</p>}
+          {teamPreview && teamPreview.n > 0 && (
+            <p className={css.askBody}>{teamPreview.notes.n > 0 ? TBW.cancelled.teamsEmail : TBW.cancelled.teamsEmailNoNote}</p>
+          )}
           {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
         </KitDialog>
       )}
@@ -447,8 +462,16 @@ function PublicPageFact({ slug, path }: { slug: string; path: string | null }) {
 }
 
 /** The cancel window's table (drawing tab 1): who, what they paid, what happens. A phone reads it as rows. */
-function CancelTable({ preview: p, isPhone }: { preview: ReturnType<typeof cancelPreview>; isPhone: boolean }) {
+function CancelTable({ preview: p, teams: t, isPhone }: { preview: ReturnType<typeof cancelPreview>; teams: TeamCancelPreview | null; isPhone: boolean }) {
   const C = RW.club.cancel;
+  const T = TBW.cancelled;
+  // Part 5 Session 3 part 4 (drawing tab 4): the teams' own section, by where their bills stand.
+  const teamRows: { key: string; who: string; sub?: string; paid: string; what: string }[] = t ? [
+    ...(t.paid.n > 0 ? [{ key: 't-paid', who: T.teamsPaid(t.paid.n), sub: t.paid.givenCents > 0 ? T.teamsPaidGiven(money(t.paid.givenCents)) : undefined, paid: money(t.paid.cents), what: T.teamsPaidWhat }] : []),
+    ...(t.sent.n > 0 ? [{ key: 't-sent', who: T.teamsSent(t.sent.n), paid: money(t.sent.cents), what: T.teamsSentWhat }] : []),
+    ...(t.billed > 0 ? [{ key: 't-billed', who: T.teamsBilled(t.billed), paid: PW.whosComing.noHow, what: T.teamsBilledWhat }] : []),
+    ...(t.noBill > 0 ? [{ key: 't-none', who: T.teamsNoBill(t.noBill), paid: PW.whosComing.noHow, what: T.teamsNoBillWhat }] : []),
+  ] : [];
   const rows = [
     ...(p.online.n > 0 ? [{ key: 'online', who: C.rows.online(p.online.n), paid: money(p.online.cents), what: C.what.online }] : []),
     ...(p.direct.n > 0 ? [{ key: 'direct', who: C.rows.direct(p.direct.n), paid: money(p.direct.cents), what: C.what.direct }] : []),
@@ -459,9 +482,16 @@ function CancelTable({ preview: p, isPhone }: { preview: ReturnType<typeof cance
   if (isPhone) {
     return (
       <div className={`${wc.rows} ${wc.ruled} ${wc.beforeText}`}>
-        <ClubRowList inset label={C.head.what}>
-          {rows.map(r => <ClubRow key={r.key} title={r.who} caption={r.what} trail={<span className={wc.figure}>{r.paid}</span>} />)}
-        </ClubRowList>
+        {rows.length > 0 && (
+          <ClubRowList inset label={C.head.what}>
+            {rows.map(r => <ClubRow key={r.key} title={r.who} caption={r.what} trail={<span className={wc.figure}>{r.paid}</span>} />)}
+          </ClubRowList>
+        )}
+        {teamRows.length > 0 && (
+          <ClubRowList inset label={T.teamsHead}>
+            {teamRows.map(r => <ClubRow key={r.key} title={r.who} caption={r.sub ? `${r.sub}. ${r.what}` : r.what} trail={<span className={wc.figure}>{r.paid}</span>} />)}
+          </ClubRowList>
+        )}
       </div>
     );
   }
@@ -483,6 +513,16 @@ function CancelTable({ preview: p, isPhone }: { preview: ReturnType<typeof cance
               <td>{r.what}</td>
             </tr>
           ))}
+          {teamRows.length > 0 && (
+            <tr className={wc.groupRow}><th scope="colgroup" colSpan={3}>{T.teamsHead}</th></tr>
+          )}
+          {teamRows.map(r => (
+            <tr key={r.key}>
+              <td>{r.who}{r.sub && <span className={wc.names}>{r.sub}</span>}</td>
+              <td className={repKit.num}>{r.paid}</td>
+              <td>{r.what}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -493,6 +533,7 @@ function CancelTable({ preview: p, isPhone }: { preview: ReturnType<typeof cance
 function CancelledLines({ result: r }: { result: { money: CancelMoney; notices: { sent: number; failed: number } | null; noticesFailed: boolean } }) {
   const C = RW.club.cancelled;
   const m = r.money;
+  const t = m.teams;
   const lines = [
     m.refunded.n > 0 ? C.refunded(m.refunded.n, m.refunded.cents) : null,
     m.couldnt.n > 0 ? C.couldnt(m.couldnt.n, m.couldnt.cents) : null,
@@ -501,6 +542,9 @@ function CancelledLines({ result: r }: { result: { money: CancelMoney; notices: 
     m.clearing.n > 0 ? C.clearing(m.clearing.n, m.clearing.cents) : null,
     m.waitsForDispute?.n ? C.waitsForDispute(m.waitsForDispute.n, m.waitsForDispute.cents) : null,
     m.held > 0 ? C.held(m.held) : null,
+    // Part 5 Session 3 part 4 (drawing tab 4): the team bills, then whether every team was told.
+    t && t.n > 0 ? TBW.cancelled.doneTeams(t.n, t.paid.n, money(t.paid.cents), t.sent.n, money(t.sent.cents)) : null,
+    t && t.n > 0 ? (t.failed.length ? TBW.moved.doneSome(t.told, t.failed) : TBW.moved.doneAll(t.n)) : null,
     r.noticesFailed ? W.page.noticesFailed
       : r.notices && r.notices.failed > 0 ? C.notEmailed(r.notices.failed)
         : r.notices && r.notices.sent > 0 ? C.emailed(r.notices.sent) : null,

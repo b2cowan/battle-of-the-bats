@@ -72,10 +72,18 @@ import wc from './WhosComing.module.css';
 import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
 import type { ClubTeamList, ClubTeamSide } from '@/lib/club-event-team-list-server';
 import { TeamBillFlow } from './TeamBillWindows';
-import { BothNames, TeamAnswerWindow, TeamListWindow, TeamsView, sentTeams, teamComing, teamMatches, type BothName } from './TeamLists';
+import {
+  AskedChip, BothNames, TeamAnswerWindow, TeamListWindow, TeamsView, endedTeamBackTo, endedTeamCaption, endedTeamOwed, endedTeamView, endedTeams,
+  openRequests, sentTeams, teamComing, teamMatches, type BothName,
+} from './TeamLists';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
+import { kitCountText } from '@/lib/admin-kit-nav';
+import frame from '../../AdminKitFrame.module.css';
 
 const W = EVENTS_WORDS.whosComing;
 const TW = TEAM_SIGNUP_WORDS.whos;
+const AW = TEAM_BILL_WORDS.answer;
+const TBW = TEAM_BILL_WORDS;
 /** "Apr 8", of a day or of a moment (read on the club's day). */
 /** A day in the list and the record (W3, online payments Stage 2): the year only when it is not this year. */
 const day = (value: string) => formatRecordDay(value);
@@ -155,7 +163,9 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   if (!data) return null;
 
   const cancelled = !!e.cancelledAt;
-  const priced = !!data.money;
+  // Part 5 Session 3 part 4 (S3P4 drawing tab 4, ask 84): the lists the cancel ended stay on the cancelled event's one list.
+  const ended = cancelled ? endedTeams(teams) : [];
+  const priced = !!data.money || ended.some(t => !!t.bill);
   // Part 5 Session 2: the event offers its teams a list, or a team has one. The Coming figure counts a sent list's people.
   const hasTeams = (teams?.teams.length ?? 0) > 0;
   const onTeamLists = teams?.onTeamLists ?? 0;
@@ -180,11 +190,27 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   const removed = data.signups.length === 0 ? data.removed : null;
   // Ruling 5 of 2026-12-02: a cancelled event's figures describe the cancel (the server's, the one source); a free one has no money.
   const removedOnDay = removed ? day(removed.on) : day(signupsRemovedOn(e));
+  // Ask 84: the band counts the ended team lists too: their people, what went back to them, and what is still to go back (what a
+  // team said it sent counts once the club confirms it, so the figure says how much of it waits).
+  const endedPeople = ended.reduce((n, t) => n + teamComing(t).length, 0);
+  const endedGiven = ended.reduce((n, t) => n + (t.bill?.backGivenCents ?? 0), 0);
+  const endedOwed = ended.reduce((n, t) => n + endedTeamOwed(t), 0);
+  const endedWaiting = ended.reduce((n, t) => n + (t.bill?.waitingCents ?? 0), 0);
+  const signedUpSplit = ended.length ? TBW.cancelled.bandSplit(data.signups.length + ended.length, ended.length) : undefined;
   const tiles: { key: string; label: string; value: ReactNode; caption?: string; phoneValue?: string }[] = cancelled ? [
-    { key: 'signed', label: W.cancelledBand.signedUp, value: W.signedUpPeople(data.cancel?.signedUp ?? 0) },
-    ...(priced && data.cancel ? [
-      { key: 'refunded', label: W.cancelledBand.refunded, value: money(data.cancel.refundedCents) },
-      { key: 'owed', label: W.cancelledBand.owed, value: money(data.cancel.owedCents) },
+    { key: 'signed', label: W.cancelledBand.signedUp,
+      value: signedUpSplit
+        ? <>{W.signedUpPeople((data.cancel?.signedUp ?? 0) + endedPeople)}<span className={wc.split}>{signedUpSplit}</span></>
+        : W.signedUpPeople(data.cancel?.signedUp ?? 0),
+      caption: signedUpSplit, phoneValue: W.signedUpPeople((data.cancel?.signedUp ?? 0) + endedPeople) },
+    ...(priced ? [
+      { key: 'refunded', label: W.cancelledBand.refunded, value: money((data.cancel?.refundedCents ?? 0) + endedGiven) },
+      { key: 'owed', label: W.cancelledBand.owed,
+        value: endedWaiting > 0
+          ? <>{money((data.cancel?.owedCents ?? 0) + endedOwed)}<span className={wc.split}>{TBW.cancelled.waitsConfirm(money(endedWaiting))}</span></>
+          : money((data.cancel?.owedCents ?? 0) + endedOwed),
+        caption: endedWaiting > 0 ? TBW.cancelled.waitsConfirm(money(endedWaiting)) : undefined,
+        phoneValue: money((data.cancel?.owedCents ?? 0) + endedOwed) },
     ] : []),
     { key: 'removed', label: W.cancelledBand.namesRemoved, value: removedOnDay },
   ] : [
@@ -202,14 +228,15 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   ];
   const passed = today > e.endsOn;
   // The removal's record only while nothing newer is on the list: sign-ups taken after a put-back have their own date.
-  const anyTeamList = (teams?.teams ?? []).some(t => t.signupId);
+  const anyTeamList = (teams?.teams ?? []).some(t => t.signupId || t.endedAt);
   const cleanUp = removed
     ? W.removed(removed.count, day(removed.on))
     : (passed || e.cancelledAt) && (data.signups.length > 0 || anyTeamList)
       ? (anyTeamList ? TW.removeOnTeams : W.removeOn)(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt) : null;
 
   // The list: one view at a time, or every sign-up that matches the search (ruling 2). Placed by the server (`view`, `status`).
-  const { options: familyOptions, opens } = viewsFor(data.signups, at);
+  // A cancelled event's views count its ended team lists as rows (ask 84).
+  const { options: familyOptions, opens } = viewsFor([...data.signups, ...ended.map(t => ({ view: endedTeamView(t) }))], at);
   // Part 5: the Coming view counts each sent team list as a row, and Teams (every team offered or with a list) follows it.
   const sent = sentTeams(teams);
   const options = familyOptions.flatMap<{ view: ListView | 'teams'; count: number }>(o => (o.view === 'coming'
@@ -223,10 +250,18 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   // A cancelled event's search and its Everyone read owed first.
   const shown = cancelled && (searching || view === 'everyone') ? [...base].sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status]) : base;
   // The sent team lists on the view: all of them under Coming, those with a matching name in the search.
-  const teamRows = searching ? sent.filter(t => teamMatches(t, query)) : view === 'coming' && !cancelled ? sent : [];
+  // A cancelled event's views carry its ended lists by where their money stands (ask 84); Everyone carries them all.
+  const teamRows = searching ? [...sent, ...ended].filter(t => teamMatches(t, query))
+    : cancelled ? ended.filter(t => view === 'everyone' || endedTeamView(t) === view)
+      : view === 'coming' ? sent : [];
+  // A team's take-off request waits for the club's answer: Teams carries an amber count, in the menu and (like Registrations'
+  // To review) on the pill whichever view is open, so it is seen from Coming without opening the menu.
+  const waiting = searching ? 0 : openRequests(teams);
+  const waitingChip = waiting > 0 ? <span className={frame.count} aria-label={AW.waitingAria(waiting)}>{kitCountText(waiting)}</span> : null;
   const pillOptions = options.map(o => ({
-    id: o.view, label: o.view === 'teams' ? TW.teamsView : viewLabel(o.view, cancelled), detail: count(o.count),
-    pillMark: <span className={repKit.dim}>&nbsp;{count(o.count)}</span>,
+    id: o.view, label: o.view === 'teams' ? TW.teamsView : viewLabel(o.view, cancelled),
+    detail: o.view === 'teams' && waitingChip ? <>{count(o.count)} {waitingChip}</> : count(o.count),
+    pillMark: <><span className={repKit.dim}>&nbsp;{count(o.count)}</span>{waitingChip && <>&nbsp;{waitingChip}</>}</>,
   }));
   const columns = searching ? searchColumns(at, query) : familyView === 'coming' ? comingColumns(at, cols) : viewColumns(familyView, at);
 
@@ -285,7 +320,7 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
           <div className={tb.phoneSearchRow}><SearchField value={query} onChange={setQuery} label={W.search} layout="fill" /></div>
         </>
       )}
-      {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length + teamRows.length, data.signups.length + sent.length, query.trim())}</p>}
+      {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length + teamRows.length, data.signups.length + sent.length + ended.length, query.trim())}</p>}
 
       {view === 'teams' && !searching ? (
         <TeamsView slug={slug} eventId={e.id} side={teams!} taking={taking} isPhone={isPhone} onOpen={setOpenTeam} onBill={t => t.bill && setTeamBill(t.bill.id)} onAnswer={setAnswering}
@@ -302,11 +337,18 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
                 ? <ClubRow key={s.id} title={s.contactName} caption={caption} trail={trail} />
                 : <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName} caption={caption} trail={trail} chevron />;
             })}
-            {teamRows.map(t => (
+            {teamRows.map(t => (t.endedAt ? (
+              // Ask 84: an ended list opens its bill (Confirm received on money the team said it sent); one with no bill is a plain row.
+              t.bill
+                ? <ClubRow key={`ended-${t.bill.id}`} as="button" onClick={() => setTeamBill(t.bill!.id)} aria-haspopup="dialog" title={t.teamName}
+                  caption={endedTeamCaption(t)} trail={<span className={wc.figure}>{money(endedTeamOwed(t) || t.bill.backGivenCents)}</span>} chevron />
+                : <ClubRow key={`ended-${t.teamName}`} title={t.teamName} caption={endedTeamCaption(t)} trail={<span className={wc.figure}>{dash}</span>} />
+            ) : (
               <ClubRow key={`team-${t.signupId}`} as="button" onClick={() => setOpenTeam(t)} aria-haspopup="dialog" title={t.teamName}
-                caption={searching ? TW.onList(t.teamName) : TW.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '')}
+                caption={t.request ? <span className={wc.amber}>{AW.rowAskedPhone(t.request.people.length, day(t.request.askedAt))}</span>
+                  : searching ? TW.onList(t.teamName) : TW.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '')}
                 trail={<span className={wc.figure}>{count(teamComing(t).length)}</span>} chevron />
-            ))}
+            )))}
           </ClubRowList>
         </div>
       ) : (
@@ -333,17 +375,33 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
                   <td className={repKit.go}>{!s.paying && <span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span>}</td>
                 </tr>
               ))}
-              {teamRows.map(t => (
+              {teamRows.map(t => (t.endedAt ? (
+                // Ask 84: an ended list opens its bill; money the team said it sent shows Confirm received in the row.
+                <tr key={`ended-${t.bill?.id ?? t.teamName}`} className={t.bill ? repKit.rowOpens : undefined}
+                  onClick={t.bill ? () => { if (window.getSelection()?.toString()) return; setTeamBill(t.bill!.id); } : undefined}>
+                  <td>
+                    {t.bill
+                      ? <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
+                        onClick={ev => { ev.stopPropagation(); setTeamBill(t.bill!.id); }}>{t.teamName}</button>
+                      : <span className={wc.nameStill}>{t.teamName}</span>}
+                    <span className={wc.names}>{endedTeamCaption(t)}</span>
+                  </td>
+                  {columns.map(c => <td key={c.key} className={c.num ? repKit.num : wc.nowrap}>{endedTeamCell(t, c.key, () => setTeamBill(t.bill!.id))}</td>)}
+                  <td className={repKit.go}>{t.bill && <span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span>}</td>
+                </tr>
+              ) : (
                 <tr key={`team-${t.signupId}`} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; setOpenTeam(t); }}>
                   <td>
                     <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                       onClick={ev => { ev.stopPropagation(); setOpenTeam(t); }}>{t.teamName}</button>
+                    {/* While searching the Status column carries the same chip: not twice on a row. */}
+                    {!searching && <AskedChip team={t} className={wc.askedChip} />}
                     <span className={wc.names}>{teamComing(t).map(p => `${p.first} ${p.last}`).join(', ')}</span>
                   </td>
                   {columns.map(c => <td key={c.key} className={c.num ? repKit.num : wc.nowrap}>{teamCell(t, c.key)}</td>)}
                   <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>
@@ -353,12 +411,14 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
 
       {openTeam && teams && (
         <TeamListWindow slug={slug} event={e} team={openTeam} questions={teams.questions} onClose={() => setOpenTeam(null)}
-          onBill={openTeam.bill ? () => { setTeamBill(openTeam.bill!.id); setOpenTeam(null); } : undefined}
-          onAnswer={openTeam.request ? () => { setAnswering(openTeam); setOpenTeam(null); } : undefined}
+          onBill={openTeam.bill && !openTeam.request ? () => { setTeamBill(openTeam.bill!.id); setOpenTeam(null); } : undefined}
+          onAnswer={openTeam.request?.canAnswer ? () => { setAnswering(openTeam); setOpenTeam(null); } : undefined}
           onDone={text => { setOpenTeam(null); onSaid(text); onChanged(); }} onStale={onChanged} />
       )}
       {answering && (
-        <TeamAnswerWindow slug={slug} eventId={e.id} team={answering} onClose={() => setAnswering(null)}
+        // Read from the reloaded list, not the copy taken when it opened (review 12-13): after a refusal (a Move since, ES074) the
+        // window shows the team as it now stands, a moved list's request with no Say no.
+        <TeamAnswerWindow slug={slug} eventId={e.id} team={teams?.teams.find(t => t.signupId === answering.signupId) ?? answering} onClose={() => setAnswering(null)}
           onDone={text => { setAnswering(null); onSaid(text); onChanged(); }} onStale={onChanged} />
       )}
       {teamBill && currentOrg && (
@@ -494,8 +554,30 @@ function teamCell(t: ClubTeamList, key: string): ReactNode {
     case 'people': return count(teamComing(t).length);
     case 'signedUp': case 'on': return t.sentAt ? day(t.sentAt) : dash;
     case 'by': return t.sentByName ?? dash;
-    case 'status': return <span className={repKit.chip}>{TW.onList(t.teamName)}</span>;
+    case 'status': return t.request ? <AskedChip team={t} /> : <span className={repKit.chip}>{TW.onList(t.teamName)}</span>;
     default: return '';
+  }
+}
+
+/** An ended team list's cell on a cancelled event's view (ask 84): what still goes back, how, and Confirm received while money the
+ *  team said it sent waits (its bill window, `onConfirm`). */
+function endedTeamCell(t: ClubTeamList, key: string, onConfirm: () => void): ReactNode {
+  const b = t.bill;
+  const where = endedTeamView(t);
+  switch (key) {
+    case 'people': return count(teamComing(t).length);
+    case 'amount': return !b || where === 'nothing' ? dash : money(where === 'owed' ? endedTeamOwed(t) : b.backGivenCents);
+    case 'back': return b ? money(b.backGivenCents) : dash;
+    case 'status':
+      if (b && b.waitingCents > 0) {
+        return <button type="button" className="btn btn-outline btn-sm" onClick={ev => { ev.stopPropagation(); onConfirm(); }}>{TEAM_BILL_WORDS.club.confirm}</button>;
+      }
+      if (where === 'owed') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{RW.club.pills.byHand}</span>;
+      if (where === 'refunded') return <span className={repKit.chip}>{RW.club.pills.refunded}</span>;
+      return <span className={repKit.chip}>{b ? TEAM_BILL_WORDS.cancelled.status.cancelled : W.status.ended_by_cancel}</span>;
+    case 'how': return endedTeamBackTo(t) ?? dash;
+    case 'on': return t.endedAt ? day(t.endedAt) : dash;
+    default: return dash;
   }
 }
 

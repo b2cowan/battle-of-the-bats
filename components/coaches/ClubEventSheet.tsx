@@ -51,7 +51,9 @@ export default function ClubEventSheet({ event, onClose, onOpenList }: {
       </div>
       <dl className={own.facts}>
         <dt>{W.when}</dt>
-        <dd>{daysWords(event)}<span className={own.sub}>{several ? `${time} ${W.eachDay}` : time}</span></dd>
+        <dd>{daysWords(event)}<span className={own.sub}>{several ? `${time} ${W.eachDay}` : time}</span>
+          {/* Ask 82A: the day the club moved it from. */}
+          {event.movedFrom && <span className={own.sub}>{W.movedFrom(formatShortWeekdayDate(event.movedFrom))}</span>}</dd>
         <dt>{W.where}</dt>
         <dd>{event.location}{event.locationAddress && <span className={own.sub}>{event.locationAddress}</span>}</dd>
         <dt>{W.shownTo}</dt>

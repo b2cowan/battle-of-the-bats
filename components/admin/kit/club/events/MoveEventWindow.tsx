@@ -15,6 +15,7 @@ import { addCalendarDays, formatShortWeekdayDate } from '@/lib/timezone';
 import type { ClubEvent, EventField, EventFieldErrors } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
+import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
 import { moveDraftOf, moveWhen, type MoveDraft } from '@/lib/club-event-move';
 import { sendMove, type EventVenue } from './api';
 import VenuePicker from './VenuePicker';
@@ -24,7 +25,7 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
   slug: string;
   event: ClubEvent;
   venues: readonly EventVenue[];
-  standing: { signups: number; priced: number; familyFee: boolean; payingNow: number };
+  standing: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[] };
   /** The event holds field time from a permit: a new day or venue lets go of what no longer fits (Part 2 ruling 7). */
   holdsFieldTime: boolean;
   onMoved: (event: ClubEvent, notice: { tone: 'good' | 'bad'; text: string }) => void;
@@ -121,10 +122,18 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
           {errLine('venueId')}
         </div>
         <p className={css.askBody}>
-          {standing.signups > 0 && <>{MV.window.told(standing.signups)}{' '}</>}
+          {standing.signups > 0 && <>{standing.teams > 0 ? MV.window.toldFamilies(standing.signups) : MV.window.told(standing.signups)}{' '}</>}
           {standing.payingNow > 0 && <>{MV.window.paying(standing.payingNow)}{' '}</>}
-          {MV.window.limit(e.name, standing.familyFee)}
+          {(standing.signups > 0 || standing.payingNow > 0) && MV.window.limit(e.name, standing.familyFee)}
         </p>
+        {/* Part 4 (drawing tab 2; F1): the teams, told apart, and the limit the club reads before the press. */}
+        {(standing.teams > 0 || standing.teamsNotAnswered.length > 0) && (
+          <p className={css.askBody}>
+            {standing.teams > 0 && <>{TBW.moved.teamsTold(standing.teams)}{' '}</>}
+            {standing.teamsNotAnswered.length > 0 && <>{TBW.moved.notAnswered(standing.teamsNotAnswered)}{' '}</>}
+            {standing.teams > 0 && TBW.moved.cantSayNo}
+          </p>
+        )}
         {holdsFieldTime && <p className={`${ck.hint} ${css.deskOnly}`}>{MV.window.fieldTime(formatShortWeekdayDate(e.startsOn))}</p>}
         {formError && <p className={css.fieldError} role="alert">{formError}</p>}
       </div>

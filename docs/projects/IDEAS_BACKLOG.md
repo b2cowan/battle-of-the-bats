@@ -251,3 +251,9 @@ record: [SCHEDULING_END_TO_END_PLAN.md](active/SCHEDULING_END_TO_END_PLAN.md) §
 - **Join back-to-back slots before cutting (S8·GL11 ruled A, the /ux check leaned B).** A club that cuts a 3-hour evening into
   two 90-minute slots gets two 60-minute games from it, not three. Joining a division's back-to-back slots on one facility
   (where the club set no changeover) would fix it, and Practice time would change with it.
+
+## Club events: team lists (2026-12-13)
+
+- **Two head coaches editing one draft list overwrite each other's ticks** (Board Ready Stage 5 Part 5, part 4 carried item
+  C6, left by the owner 2026-12-13). The draft is one per team, saved whole, so the second save wins. It is rare, and part 3's
+  "someone else just sent it" words already catch it at the send. If a club hits it, save each tick on its own instead.

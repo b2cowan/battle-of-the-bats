@@ -14,6 +14,7 @@ import { retryEventCopies } from '@/lib/club-event-card-server';
 import { settleOverdueDebits } from '@/lib/bank-debit-overdue';
 import { sweepClubRefunds } from '@/lib/club-event-refund-server';
 import { remindMovedRequests } from '@/lib/club-event-move-server';
+import { remindMovedTeamRequests } from '@/lib/club-event-team-list-server';
 
 /**
  * THE ONLINE-PAYMENTS DAILY JOB (Club Tier Stage 12d-1 Part 4; owner 2026-10-27, the build's ask 2: one new daily job).
@@ -52,6 +53,8 @@ import { remindMovedRequests } from '@/lib/club-event-move-server';
  *  10. (Online payments, one standard — Stage 0, B4 and B5) the safety sweeps cover EVERY path: a tournament or house league
  *      card refund stuck "on its way" is settled or asked again (as sponsorships and events already were), and a bank debit
  *      still clearing past Stripe's window is asked about for tournament teams and house league families too, not events only.
+ *  11. (Board Ready Stage 5 Part 5 Session 3 part 4) after a move, the families' unanswered withdraw requests and the teams'
+ *      unanswered take-off requests each get ONE Needs attention reminder 7 days on.
  * One step's failure never stops the next.
  *
  * Callers: the pg_cron scheduler (daily, via x-cron-secret) or a person with `run_jobs`, by hand.
@@ -108,6 +111,9 @@ export const POST = withObservability(async (req: Request) => {
   // Session 4B Session 2 (/legal 4B S7; owner call 2, 2026-12-03): an after-move request to withdraw unanswered 7 days puts ONE
   // reminder in the club's Needs attention (claimed once by the database; never a family email).
   await run('event_withdraw_reminders', () => remindMovedRequests(now));
+  // Board Ready Stage 5 Part 5 Session 3 part 4 (mig 641): a team's take-off request on a list the club moved after it was sent,
+  // still open 7 days after the move, puts ONE reminder in Needs attention for the people who can answer that team.
+  await run('event_team_take_off_reminders', () => remindMovedTeamRequests(now));
   // Stripe-owned pricing Stage 3: Stripe's own fee on a payment it wasn't ready for at the landing (and a dispute fee whose
   // event came before the landing), and Stripe's stand-alone fees (a failed debit's $5, an answered dispute's $15) matched
   // to their payment and booked (owner ruling (d), 2026-11-18). LAST (hardening, owner 2026-11-18): they read Stripe per

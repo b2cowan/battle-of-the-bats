@@ -66,6 +66,12 @@ export function teamBillHistory(b: TeamBill, f: BillHistoryFormat): BillHistoryR
       // The new version already holds the credit notes on the one before it: add them back, or the credit counts twice.
       const creditedBefore = b.notes.filter(n => n.version === prev.version).reduce((sum, n) => sum + n.amountCents, 0);
       push(`v${v.version}`, v.issuedOn, at, H.added(v.byName, counts(v.addedAdults, v.addedChildren), v.version), signed(v.totalCents - prev.totalCents + creditedBefore), 'money');
+    } else if (v.change === 'cancel') {
+      push(`v${v.version}`, v.issuedOn, at, H.cancelled(club, v.version), signed(v.totalCents - prev.totalCents), 'money');
+    } else if (v.change === 'again') {
+      // Like an add: the cancel's credit note sits on the version before, so the change is against what that version left owing.
+      const creditedBefore = b.notes.filter(n => n.version === prev.version).reduce((sum, n) => sum + n.amountCents, 0);
+      push(`v${v.version}`, v.issuedOn, at, H.again(club, v.version), signed(v.totalCents - prev.totalCents + creditedBefore), 'money');
     } else {
       push(`v${v.version}`, v.issuedOn, at, H.lowered(club, counts(v.offAdults, v.offChildren), v.version), signed(v.totalCents - prev.totalCents), 'money');
     }
@@ -82,7 +88,7 @@ export function teamBillHistory(b: TeamBill, f: BillHistoryFormat): BillHistoryR
     const asked = !!q && q.creditNumber === n.number && q.names.length > 0;
     const whoOff = asked ? joinWithAnd(q!.names) : counts(n.offAdults, n.offChildren);
     const seq = Number(/(\d+)$/.exec(n.number)?.[1] ?? 0) / 1000;
-    push(`note${n.id}`, n.issuedOn, n.version * 10 + 5 + seq, H.credit(club, whoOff, n.number, asked), signed(-n.amountCents), 'money');
+    push(`note${n.id}`, n.issuedOn, n.version * 10 + 5 + seq, n.cancel ? H.creditCancel(club, n.number) : H.credit(club, whoOff, n.number, asked), signed(-n.amountCents), 'money');
   }
 
   // Money: confirmed by the club (a confirmed amount shows once, on the day the club had it), or sent and waiting.

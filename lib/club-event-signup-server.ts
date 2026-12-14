@@ -446,6 +446,9 @@ export type MoveStanding = {
   signups: number; priced: number; familyFee: boolean;
   /** Gap 3 (owner 2026-12-03): sign-ups on the card or bank page now. Not emailed by the move; if they pay they can ask to withdraw. */
   payingNow: number;
+  /** Part 4 (mig 641): team lists sent (each team told by email and bell), and offered teams that haven't sent one (their schedule
+   *  shows the new day). Filled by the route from the team side (`readMoveTeams`); 0 and none until then. */
+  teams: number; teamsNotAnswered: string[];
 };
 
 /** Move this event (Session 4B Session 2, mig 592): how many sign-ups a move would tell (each still coming with spots held,
@@ -454,19 +457,22 @@ export async function readMoveStanding(eventId: string): Promise<MoveStanding> {
   // Every payment record, whatever its state: a sign-up with NO record (a $0.00 one) is told too (the database's told list, /legal M1).
   const [{ data, error }, { data: all, error: e0 }] = await Promise.all([
     supabaseAdmin.from('club_event_payments').select('signup_id, rail, fee_payer, state').eq('event_id', eventId),
-    supabaseAdmin.from('club_event_signups').select('id').eq('event_id', eventId).eq('state', 'coming'),
+    supabaseAdmin.from('club_event_signups').select('id, kind').eq('event_id', eventId).eq('state', 'coming'),
   ]);
   if (error) throw error;
   if (e0) throw e0;
   const every = (data ?? []) as { signup_id: string | null; rail: string | null; fee_payer: string | null; state: string }[];
   const rows = every.filter(r => ['held', 'clearing', 'paid'].includes(r.state));
   const withRecord = new Set(every.map(r => r.signup_id).filter((x): x is string => !!x));
-  const noRecord = ((all ?? []) as { id: string }[]).filter(x => !withRecord.has(x.id)).length;
+  const allComing = (all ?? []) as { id: string; kind: 'family' | 'team' }[];
+  // Part 4 (F1): the move emails FAMILIES. A team list has no email address; its head coaches and money people are told apart.
+  const families = new Set(allComing.filter(x => x.kind === 'family').map(x => x.id));
+  const noRecord = allComing.filter(x => x.kind === 'family' && !withRecord.has(x.id)).length;
   // A family still on the card page made no sign-up (Session 3): the guard counts it, the move tells it nothing.
   const ids = rows.filter(r => r.signup_id && !(r.rail && r.state === 'held')).map(r => r.signup_id as string);
   // `all` is every sign-up still coming, so it already says which of the payment records' sign-ups are.
-  const comingIds = new Set(((all ?? []) as { id: string }[]).map(x => x.id));
-  const coming = new Set(ids.filter(id => comingIds.has(id)));
+  const comingIds = new Set(allComing.map(x => x.id));
+  const coming = new Set(ids.filter(id => families.has(id)));
   // The database's own rule (club_event_priced_standing) also counts a family still on the card page: it locks the window, it is just not told.
   const priced = new Set(rows.filter(r => r.signup_id && comingIds.has(r.signup_id)).map(r => r.signup_id)).size;
   // Gap 3 (/accounting 2026-12-03 SHOULD 2): a family on the card or bank page is marked moved at the Move, so if it pays it may be
@@ -477,6 +483,7 @@ export async function readMoveStanding(eventId: string): Promise<MoveStanding> {
     priced,
     payingNow: paying.size,
     familyFee: rows.some(r => r.signup_id && comingIds.has(r.signup_id) && r.rail && r.fee_payer === 'family'),
+    teams: allComing.filter(x => x.kind === 'team').length, teamsNotAnswered: [],
   };
 }
 

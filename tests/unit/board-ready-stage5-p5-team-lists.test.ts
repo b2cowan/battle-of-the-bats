@@ -193,9 +193,10 @@ describe('Session 3 part 1: /review 2026-12-10 fixes', () => {
   it('the total the page showed is checked whatever the total is now (a family\'s way, mig 594)', () => {
     assert.match(sql, /if p_act = 'send' and v_s\.state <> 'coming' and p_bill \? 'expectTotal'/);
   });
-  it('cancel refuses plainly while a team bill stands, before the cancel function (which would end a team list) runs', () => {
+  it('part 4: cancel no longer refuses a team bill — it reaches the cancel function, which ends the team lists with it', () => {
     const srv = code('lib/club-event-refund-server.ts');
-    assert.match(srv, /not\('team_name', 'is', null\)[\s\S]*TEAM_BILL_WORDS\.cancelBilled[\s\S]*rpc\('club_event_paid_cancel'/);
+    assert.doesNotMatch(srv, /TEAM_BILL_WORDS\.cancelBilled/);
+    assert.match(srv, /rpc\('club_event_paid_cancel'/);
   });
   it('a card club that takes team lists still asks how teams pay, and a Club staff team event shows its price', () => {
     const pb = code('components/admin/kit/club/events/PriceBlock.tsx');

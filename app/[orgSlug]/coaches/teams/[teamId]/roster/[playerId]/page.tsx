@@ -767,7 +767,9 @@ export default function PlayerDetailPage({
         : credit > 0 ? `${formatMoney(credit)} credit held` : `${dues.paidInstallmentCount}/${dues.installmentCount} installments paid`,
       caption: !dues.hasSchedule ? undefined
         : credit > 0 ? `${formatMoney(credit)} credit held` : `${dues.paidInstallmentCount}/${dues.installmentCount} installments paid`,
-      tone: dues.hasSchedule && dues.balance > 0 ? 'danger' as const : undefined,
+      // Red means LATE, not "money still owed": a family on schedule owes a balance too, and a red figure
+      // would tell the coach to chase them (owner 2026-12-09).
+      tone: dues.hasSchedule && dues.balance > 0 && dues.overdue ? 'danger' as const : undefined,
       words: !dues.hasSchedule || dues.balance <= 0,
     }] : []),
     {
@@ -1186,7 +1188,7 @@ export default function PlayerDetailPage({
                 <div><dt>Paid</dt><dd>− {formatMoney(dues.ladder.paid)}</dd></div>
                 {dues.ladder.handedBack > 0 && <div><dt>Handed back</dt><dd>+ {formatMoney(dues.ladder.handedBack)}</dd></div>}
                 <div className={styles.duesLedgerTotal}>
-                  <dt>Balance</dt><dd data-tone={dues.balance > 0 ? 'danger' : 'good'}>{balanceLabel}</dd>
+                  <dt>Balance</dt><dd data-tone={dues.balance <= 0 ? 'good' : dues.overdue ? 'danger' : undefined}>{balanceLabel}</dd>
                 </div>
               </dl>
             ) : (
@@ -1217,7 +1219,7 @@ export default function PlayerDetailPage({
               )}
               <div className={styles.statBox}>
                 {/* One figure, one reading (F12): a negative balance is a credit, said as one. */}
-                <span className={styles.statBoxValue} data-tone={dues.balance > 0 ? 'danger' : 'good'}>{balanceLabel}</span>
+                <span className={styles.statBoxValue} data-tone={dues.balance <= 0 ? 'good' : dues.overdue ? 'danger' : undefined}>{balanceLabel}</span>
                 <span className={styles.statBoxLabel}>Balance</span>
               </div>
             </div>

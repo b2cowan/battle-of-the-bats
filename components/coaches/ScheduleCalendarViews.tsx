@@ -17,7 +17,7 @@ import { opponentSuffix } from '@/lib/coach-tournament-games';
 import type { CoachScheduleTournamentGame } from '@/lib/basic-coach-teams';
 import { WEEK_EMPTY_SUFFIX, groupWeekDays, weekEmptyLine } from '@/lib/coach-schedule-phone';
 import { SCRIMMAGE_LABEL } from '@/lib/coach-schedule-vocab';
-import { formatEventDateRange, formatInOrgZone, formatWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
+import { formatEventDateRange, formatInOrgZone, formatShortWeekdayDate, formatWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import {
   WEEKDAY_HEADS, dayHeading, dayOfMonth, dayWords, monthCells, monthWords, nowLineAt, weekDays, weekRangeWords,
   widestRangeWords,
@@ -223,7 +223,9 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
         <span className={styles.eventChipCancelled}>{CW.cancelled}</span>
       </span>
     ) : e.name;
-    const face = { className: styles.schedRow, 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption: from, trail: answer ?? undefined };
+    // Ask 82A: a moved event's caption leads with the day it moved from (S3P4 drawing tab 3).
+    const caption = e.movedFrom ? `${CW.movedFrom(formatShortWeekdayDate(e.movedFrom))} ${from}` : from;
+    const face = { className: styles.schedRow, 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption, trail: answer ?? undefined };
     return onOpen
       ? <CoachRow as="button" onClick={() => onOpen(e)} aria-haspopup="dialog" tooltip={label} {...face} />
       : <CoachRow as="static" {...face} />;

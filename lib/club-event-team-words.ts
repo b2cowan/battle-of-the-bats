@@ -122,6 +122,15 @@ export const TEAM_SIGNUP_WORDS = {
     close: 'Close', // (not drawn)
     done: 'Done', // (not drawn) the window's foot once nothing waits on Send
     saving: 'Saving…', // (not drawn)
+    /** 2026-12-13 (/marketing): a draft is saved as you tick, but the club has nothing until the list is sent. Said once in the
+     *  foot ("Not sent yet." then the line), on the pill, and on the closing button, so "Done" never reads as "the club knows". */
+    notSent: {
+      lead: 'Not sent yet.',
+      /** "the list is sent" (not "you send"): an assistant coach can build the list but only a head coach sends it. */
+      first: (club: string) => `${club} sees nothing until the list is sent.`,
+    },
+    draftSaved: 'Draft saved',
+    closeForNow: 'Close for now',
     /** When Send can't go (drawing tab 3's four cases). */
     nothingTicked: 'Tick who’s coming, or choose We’re not coming as a team.',
     overSpots: (left: number, over: number, club: string) => `Only ${count(left)} ${left === 1 ? 'spot is' : 'spots are'} left. Take ${count(over)} ${over === 1 ? 'person' : 'people'} off to send, or ask ${club} for more.`,
@@ -163,22 +172,33 @@ export const TEAM_SIGNUP_WORDS = {
     teamRowSub: (n: number, day: string) => `${people(n)}, ${day}`,
     window: {
       eyebrow: 'Team list', // (not drawn)
-      /** The window's head: how many are coming, then the split and who sent it. */
-      comingLine: (n: number) => `${people(n)} coming`,
-      splitLine: (children: number, adults: number) => `${count(children)} ${children === 1 ? 'child' : 'children'}, ${count(adults)} ${adults === 1 ? 'adult' : 'adults'}`,
-      sentLine: (name: string, day: string | null) => `Sent by ${name}${day ? ` on ${day}` : ''}.`,
+      /** The window's head: one joined band of figures (who is coming, the split, the bill), then the facts under it. */
+      tileComing: 'People coming',
+      tileChildren: 'Children',
+      tileAdults: 'Adults',
+      tileBilled: 'Billed',
+      factSentBy: 'Sent by',
+      factSentOn: 'Sent on',
+      factPayment: 'Payment',
+      factRemoved: 'List removed',
+      paymentDue: (day: string) => `Due ${day}`,
       /** The two groups, each with how many are coming. */
       groupChildren: (n: number) => `Children, ${count(n)}`,
       groupAdults: (n: number) => `Adults, ${count(n)}`,
       meal: (q: string) => q,
       removeName: 'Remove a name',
       removeAsk: (name: string) => `Take ${name} off this team’s list?`, // (not drawn)
-      removeBody: (team: string) => `Their spot opens up. The name stays on ${possessive(team)} list, unticked, marked “Taken off by the club”. No email is sent.`, // (not drawn)
+      removeBody: (): Array<[string, string]> => [
+        ['Their spot', 'Opens up'],
+        ['The name', 'Stays on their list, unticked, marked “Taken off by the club”'],
+        ['Told by email', 'No one'],
+      ], // (not drawn)
       removeGo: 'Take off the list', // (not drawn)
       removed: 'Taken off', // (not drawn)
       removedToast: 'Taken off the team’s list.', // (not drawn)
       noFoodNeeds: 'A team list doesn’t ask about food. Each person tells you their own needs.', // (not drawn; ruling 40)
-      cleanUp: (day: string, cancelled: boolean) => `This list is removed on ${day}, ${cancelled ? '30 days after the cancel' : '90 days after the event'}, with every sign-up.`, // (not drawn)
+      /** The fact's value: the day, and why that day. */
+      removedOn: (day: string, cancelled: boolean) => `${day}, ${cancelled ? '30 days after the cancel' : '90 days after the event'}, with every sign-up`, // (not drawn)
     },
     teamCol: 'Team',
     /** The removal line names team lists too (/legal M5; ruling 63). (not drawn) */

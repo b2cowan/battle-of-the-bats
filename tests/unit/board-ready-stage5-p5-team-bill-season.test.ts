@@ -28,7 +28,9 @@ describe('mig 633 · a team bill on the team\'s side', () => {
     assert.match(sql, /and \(team_sent_method is null or team_sent_method in \('etransfer', 'cash', 'cheque', 'other'\)\)/);
   });
 
-  it('a club refund, take-off or cancel refuses a team\'s bill (ES068)', () => {
+  // Part 4 (mig 641) replaced club_event_paid_cancel: a cancel now ends a team's bill (tests/unit/board-ready-stage5-p5-move-cancel.test.ts).
+  // This holds 633's own text, the way 628 and 629 are held; the take-off refusal still stands.
+  it('as 633 wrote them: a club refund, take-off or cancel refuses a team\'s bill (ES068)', () => {
     assert.match(fn('club_event_refund_take_off'), /if v_m\.team_name is not null then raise exception using errcode = 'ES068'/);
     assert.match(fn('club_event_paid_cancel'), /m\.event_id = p_event and m\.team_name is not null\) then\s+raise exception using errcode = 'ES068'/);
   });

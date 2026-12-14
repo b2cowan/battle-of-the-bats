@@ -1,13 +1,13 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-13 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-14 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 423 divergence(s)** across dev/prod.
+**⚠️ 429 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 13 | 0 | — |
-| Columns | 194 | 0 | 1 |
+| Columns | 200 | 0 | 1 |
 | Indexes | 49 | 0 | 2 |
 | Constraints | 77 | 0 | — |
 | RLS / CHECK | 77 | 0 | 0 (RLS state) |
@@ -32,7 +32,7 @@
 _none_
 
 ## Columns
-### Only in DEV (194)
+### Only in DEV (200)
 - `club_document_types.created_at`
 - `club_document_types.created_by`
 - `club_document_types.id`
@@ -42,6 +42,7 @@ _none_
 - `club_document_types.org_id`
 - `club_document_types.retired_at`
 - `club_document_types.updated_at`
+- `club_event_credit_notes.team_cancel`
 - `club_event_credit_notes.team_left_cents`
 - `club_event_credit_notes.team_off_adults`
 - `club_event_credit_notes.team_off_children`
@@ -139,10 +140,15 @@ _none_
 - `club_event_team_requests.org_id`
 - `club_event_team_requests.payment_id`
 - `club_event_team_requests.refund_id`
+- `club_event_team_requests.reminded_at`
 - `club_event_team_requests.signup_id`
 - `club_event_team_requests.state`
 - `club_event_team_requests.told_at`
 - `club_event_team_requests.whole`
+- `club_events.moved_from_all_day`
+- `club_events.moved_from_start_time`
+- `club_events.moved_from_starts_on`
+- `club_events.moved_on_at`
 - `club_events.teams_pay_by`
 - `club_events.who_signs_up`
 - `club_helper_documents.created_at`

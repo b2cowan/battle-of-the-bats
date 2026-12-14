@@ -14,7 +14,7 @@ export type TeamBillLine = { kind: 'adult' | 'child' | 'person'; count: number; 
 
 /** A version of the bill (version 1 is the bill as sent). */
 export type TeamBillVersion = {
-  version: number; issuedOn: string; change: 'first' | 'add' | 'lower';
+  version: number; issuedOn: string; change: 'first' | 'add' | 'lower' | 'cancel' | 'again';
   totalCents: number; taxCents: number; adults: number; children: number;
   addedAdults: number; addedChildren: number; offAdults: number; offChildren: number; byName: string | null;
 };
@@ -25,6 +25,8 @@ export type TeamBillNote = {
   offAdults: number; offChildren: number; version: number;
   /** Left to pay, and paid, as they stood after it. */
   leftCents: number; paidCents: number;
+  /** Part 4: the note a cancel issued (its words say why). */
+  cancel: boolean;
 };
 
 /** One amount that left the team: what the team said it sent, and/or what the club confirmed. */
@@ -87,4 +89,23 @@ export type TeamBill = {
   /** Nothing left to send, nothing waits, the club holds it: the document reads Receipt (S4). */
   paidOff: boolean;
   request: TeamBillRequest | null;
+  /** Part 4: the day (YYYY-MM-DD) the club cancelled the event and ended this bill; null while it stands. */
+  cancelledOn: string | null;
+  /** Part 4: the last day the club gave money back by hand (YYYY-MM-DD), or null. */
+  backGivenOn: string | null;
+  /** Part 4: the day (YYYY-MM-DD) the event moved from, when the club moved it after this bill was made and it still stands. */
+  movedFrom: string | null;
 };
+
+/**
+ * Part 4: where a CANCELLED bill stands, the one rule both portals read (the coach's row and room, the club's cancelled list):
+ * money on the club's Pending refunds (owed), said sent and waiting for Confirm received (waiting), all given back (given), or
+ * nothing paid. Owed comes first: a bill with some on the list and some waiting is owed, and the waiting part is said beside it.
+ */
+export type CancelStanding = { kind: 'owed' | 'waiting' | 'given' | 'nothing'; cents: number };
+export function cancelStanding(b: Pick<TeamBill, 'backOwedCents' | 'backGivenCents' | 'waitingCents'>): CancelStanding {
+  if (b.backOwedCents > 0) return { kind: 'owed', cents: b.backOwedCents };
+  if (b.waitingCents > 0) return { kind: 'waiting', cents: b.waitingCents };
+  if (b.backGivenCents > 0) return { kind: 'given', cents: b.backGivenCents };
+  return { kind: 'nothing', cents: 0 };
+}

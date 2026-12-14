@@ -19,6 +19,7 @@ import { formatTime } from './utils';
 import { readClubEvent } from './club-events-server';
 import { readClubMailingAddress } from './club-event-money-server';
 import { REFUND_WORDS as RW } from './club-event-refund-words';
+import { TEAM_BILL_WORDS as TBW } from './club-event-team-bill-words';
 import { creditNoteHtml } from './club-event-refund-server';
 import { contactOf, sendEventMail, type MailOrg } from './club-event-card-server';
 import { resolveOrgPdfSettings } from './export/resolve-pdf-settings';
@@ -51,9 +52,11 @@ type PaymentRow = {
   /** A team's bill (migs 628, 629, 638): the team, who sent the list, when it is due and how, and its version. */
   team_name: string | null; team_billed_by_name: string | null; due_on: string | null; how_to_pay: string | null;
   team_version: number | null; state: string;
+  /** Part 4 (mig 641): 'club' when the club's cancel ended it. */
+  ended_by: string | null;
 };
 const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at, created_at, paid_at, '
-  + 'team_name, team_billed_by_name, due_on, how_to_pay, team_version, state';
+  + 'team_name, team_billed_by_name, due_on, how_to_pay, team_version, state, ended_by';
 
 /** Who a record is for, on its documents: a family's contact; a team, with the person the club deals with under it (whoever said
  *  the last confirmed amount was sent, else whoever sent the list: the Dec 9 drawing, /accounting S4). Part 3: who said it was
@@ -230,7 +233,7 @@ export async function teamBillPdf(org: PdfOrg, paymentId: string, versionParam?:
 }
 
 type TeamVersionRow = {
-  version: number; issued_on: string; change: 'first' | 'add' | 'lower'; adult_count: number; child_count: number; adult_cents: number; child_cents: number;
+  version: number; issued_on: string; change: 'first' | 'add' | 'lower' | 'cancel' | 'again'; adult_count: number; child_count: number; adult_cents: number; child_cents: number;
   total_cents: number; tax_cents: number; added_adults: number; added_children: number; off_adults: number; off_children: number;
 };
 
@@ -242,7 +245,7 @@ export async function readTeamBillDoc(orgId: string, m: PaymentRow, version?: nu
     supabaseAdmin.from('club_event_credit_notes').select('*').eq('org_id', orgId).eq('payment_id', m.id).is('refund_id', null).is('cancelled_at', null).order('seq'),
     supabaseAdmin.from('club_event_team_bill_pays').select('amount_cents, back_cents, sent_by_name, received_on, received_method, created_at')
       .eq('org_id', orgId).eq('payment_id', m.id).not('received_on', 'is', null).order('created_at'),
-    supabaseAdmin.from('club_event_refunds').select('amount_cents, status').eq('org_id', orgId).eq('payment_id', m.id).eq('reason', 'team_take_off').in('status', ['by_hand', 'succeeded']),
+    supabaseAdmin.from('club_event_refunds').select('amount_cents, status, created_at').eq('org_id', orgId).eq('payment_id', m.id).eq('reason', 'team_take_off').in('status', ['by_hand', 'succeeded']),
     m.event_id ? readClubEvent(m.org_id, m.event_id).catch(() => null) : Promise.resolve(null),
     readClubMailingAddress(orgId).catch(() => null),
     contactOf(orgId),
@@ -254,7 +257,7 @@ export async function readTeamBillDoc(orgId: string, m: PaymentRow, version?: nu
   const v = versions.find(x => x.version === want);
   if (!v) return null;
   const pays = (paysRes.data ?? []) as { amount_cents: number; back_cents: number; sent_by_name: string | null; received_on: string; received_method: 'etransfer' | 'cash' | 'cheque' | 'other'; created_at: string }[];
-  const refunds = (refundsRes.data ?? []) as { amount_cents: number; status: string }[];
+  const refunds = (refundsRes.data ?? []) as { amount_cents: number; status: string; created_at: string }[];
   const backGiven = refunds.filter(r => r.status === 'succeeded').reduce((n, r) => n + r.amount_cents, 0);
   const backOwed = refunds.filter(r => r.status === 'by_hand').reduce((n, r) => n + r.amount_cents, 0);
   const lastPay = pays[pays.length - 1] ?? null;
@@ -267,17 +270,27 @@ export async function readTeamBillDoc(orgId: string, m: PaymentRow, version?: nu
   };
   const taxable = m.tax_class === 'taxable';
   const issuedOf = (n: number) => versions.find(x => x.version === n)?.issued_on ?? orgDayKey(m.created_at);
-  const notes: TeamDocNote[] = taxable ? ((notesRes.data ?? []) as (NoteRow & { team_version: number | null; team_off_adults: number; team_off_children: number; team_left_cents: number | null })[])
+  const notes: TeamDocNote[] = taxable ? ((notesRes.data ?? []) as (NoteRow & { team_version: number | null; team_off_adults: number; team_off_children: number; team_left_cents: number | null; team_cancel?: boolean; created_at: string })[])
     .filter(n => (n.team_version ?? 1) === want).map(n => ({
       number: n.number, issuedOn: n.issued_on, sellerName: n.seller_name, taxNumber: formatGstNumber(n.tax_number), teamName: m.team_name ?? '',
       ref: m.ref, version: n.team_version ?? 1, versionIssuedOn: issuedOf(n.team_version ?? 1),
       offLine: teamCountsLine(m.price_kind, n.team_off_adults, n.team_off_children, v.adult_cents, v.child_cents),
       amountCents: n.amount_cents, taxCents: n.tax_cents, taxName: n.tax_name, taxRateBp: n.tax_rate_bp,
       leftCents: n.team_left_cents ?? 0, paidCents: n.stands_paid_cents,
+      why: n.team_cancel ? TBW.cancelled.noteWhy(n.seller_name) : null,
+      // What the club held when the cancel's note was issued: the give-back the cancel wrote in the same transaction (the same
+      // created_at, as the refunds list matches a lowering). Read from that row, so the issued note reads the same after the money
+      // goes back (review 12-13: reading the pays' back_cents changed it on a later print).
+      heldCents: n.team_cancel ? refunds.filter(r => Date.parse(r.created_at) === Date.parse(n.created_at))
+        .reduce((sum, r) => sum + r.amount_cents, 0) : 0,
     })) : [];
+  const cancelled = m.state === 'ended' && m.ended_by === 'club';
+  // The cancel's credit note on a version (the send-again's lead names it).
+  const cancelNoteOf = (ver: number): string | null => ((notesRes.data ?? []) as { number: string; team_version: number | null; team_cancel?: boolean }[])
+    .find(n => n.team_cancel && (n.team_version ?? 1) === ver)?.number ?? null;
   const inForce = want === current;
   const paidOff = inForce && m.state === 'paid';
-  const plain = want === 1 && inForce && !notes.length && pays.length <= 1 && backGiven + backOwed === 0;
+  const plain = !cancelled && want === 1 && inForce && !notes.length && pays.length <= 1 && backGiven + backOwed === 0;
   const body = firstBody(m);
   let layout: ReceiptLayout;
   if (plain && paidOff && lastPay) {
@@ -301,14 +314,19 @@ export async function readTeamBillDoc(orgId: string, m: PaymentRow, version?: nu
       priceKind: m.price_kind, adultCents: v.adult_cents, childCents: v.child_cents,
       version: { n: v.version, issuedOn: v.issued_on, adults: v.adult_count, children: v.child_count, totalCents: v.total_cents, taxCents: v.tax_cents },
       previous: prev && v.change !== 'first' ? {
-        n: prev.version, issuedOn: prev.issued_on, totalCents: prev.total_cents, change: v.change === 'add' ? 'add' : 'lower',
+        n: prev.version, issuedOn: prev.issued_on, totalCents: prev.total_cents,
+        change: v.change === 'add' || v.change === 'cancel' || v.change === 'again' ? v.change : 'lower',
+        whyLine: v.change === 'cancel' ? TBW.cancelled.versionWhy(receiptDay(v.issued_on), m.seller_name)
+          : v.change === 'again' ? TBW.cancelled.againWhy(cancelNoteOf(prev.version), prev.version) : undefined,
         changeLine: v.change === 'add'
           ? teamCountsLine(m.price_kind, v.added_adults, v.added_children, v.adult_cents, v.child_cents)
           : teamCountsLine(m.price_kind, v.off_adults, v.off_children, v.adult_cents, v.child_cents),
       } : null,
       next: next ? { n: next.version, issuedOn: next.issued_on } : null,
+      keepNotes: next?.change === 'again',
       pays: pays.map(p => ({ on: p.received_on, method: p.received_method, amountCents: p.amount_cents })),
       notes, backGivenCents: backGiven, backOwedCents: backOwed, paidOff,
+      cancelledLine: cancelled ? (backOwed > 0 ? TBW.cancelled.footOwed(m.seller_name) : TBW.cancelled.footNothing(m.seller_name)) : null,
     }, receiptDay);
   }
   return { layout, version: want, notes };

@@ -112,6 +112,8 @@ export const EMAIL_KINDS = {
   // Board Ready Stage 5 Part 5 Session 2: a club event offered to a team, to its head coaches (and Remind the coach).
   club_event_team_offered:              { klass: 'team', label: 'Club event offered to a team' },
   club_event_team_answer:               { klass: 'team', label: 'Club answered a team list change' },
+  club_event_team_moved:                { klass: 'team', label: 'Club moved an event a team sent a list to' },
+  club_event_team_cancelled:            { klass: 'team', label: 'Club cancelled an event a team sent a list to' },
   // 11b Part 5: Send the changes tells a house-league team's coaches when the club moved or cancelled its practices.
   club_schedule_league_coach:           { klass: 'team', label: 'Club schedule, house league' },
   // Club Website Stage 2 (K10, K11): a closed place's rep game, to the team's head coach (or its other coaches); Reopen's line.

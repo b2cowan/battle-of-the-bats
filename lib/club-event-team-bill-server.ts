@@ -19,7 +19,9 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { paidEventsOpen } from './paid-events-open';
 import { isUuid } from './utils';
+import { readEventMoves } from './club-events-server';
 import { howItCame } from './club-money-words';
+import { orgDayKey } from './timezone';
 import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
 import type { TeamBill, TeamBillLine, TeamBillNote, TeamBillPay, TeamBillRequest, TeamBillVersion } from './club-event-team-bill';
 import type { RepAllocationInstallment, DuesPaymentMethod } from './types';
@@ -34,10 +36,11 @@ type BillRow = {
   total_cents: number; tax_class: 'taxable' | 'exempt' | 'none'; tax_name: 'GST' | 'HST' | null; tax_rate_bp: number | null; tax_cents: number;
   how_to_pay: string | null; team_billed_by_name: string | null; paid_on: string | null; paid_method: string | null;
   team_version: number | null; team_reissued_on: string | null; refund_policy: string | null;
+  ended_at: string | null; ended_by: string | null;
 };
 const BILL_COLUMNS = 'id, event_id, signup_id, ref, event_name, event_starts_on, rep_team_id, team_name, due_on, state, created_at, '
   + 'price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, '
-  + 'how_to_pay, team_billed_by_name, paid_on, paid_method, team_version, team_reissued_on, refund_policy';
+  + 'how_to_pay, team_billed_by_name, paid_on, paid_method, team_version, team_reissued_on, refund_policy, ended_at, ended_by';
 
 type PayRow = {
   id: string; payment_id: string; amount_cents: number; back_cents: number; created_at: string;
@@ -46,14 +49,14 @@ type PayRow = {
   carried_by_program_year_id: string | null;
 };
 type VersionRow = {
-  payment_id: string; version: number; issued_on: string; change: 'first' | 'add' | 'lower'; adult_count: number; child_count: number;
+  payment_id: string; version: number; issued_on: string; change: 'first' | 'add' | 'lower' | 'cancel' | 'again'; adult_count: number; child_count: number;
   total_cents: number; tax_cents: number; added_adults: number; added_children: number; off_adults: number; off_children: number; by_name: string | null;
 };
 type NoteRow = {
   id: string; payment_id: string; seq: number; number: string; issued_on: string; amount_cents: number; tax_cents: number; team_version: number | null;
-  team_off_adults: number; team_off_children: number; team_left_cents: number | null; stands_paid_cents: number; cancelled_at: string | null;
+  team_off_adults: number; team_off_children: number; team_left_cents: number | null; stands_paid_cents: number; cancelled_at: string | null; team_cancel: boolean;
 };
-type RefundRow = { payment_id: string; amount_cents: number; status: string };
+type RefundRow = { payment_id: string; amount_cents: number; status: string; refunded_on: string | null };
 type RequestRow = {
   id: string; payment_id: string; signup_id: string; state: string; whole: boolean; asked_at: string; asked_by_name: string;
   answered_at: string | null; answered_by_name: string | null; off_adults: number | null; off_children: number | null;
@@ -75,6 +78,10 @@ const lineOf = (m: Pick<BillRow, 'price_kind' | 'adult_count' | 'child_count' | 
 type Beside = {
   pays: Map<string, PayRow[]>; versions: Map<string, VersionRow[]>; notes: Map<string, NoteRow[]>;
   refunds: Map<string, RefundRow[]>; requests: Map<string, TeamBillRequest>;
+  /** Part 4 (mig 641): each event's last move, by event id (the day it moved from, and when). */
+  /** Part 4: each event's Move presses and the day it moved from; each list's send (a move after it opens take-offs). */
+  moves: Map<string, { from: string | null; moves: string[] }>;
+  sentAt: Map<string, string | null>;
 };
 
 const group = <T extends { payment_id: string }>(rows: T[]): Map<string, T[]> => {
@@ -83,10 +90,12 @@ const group = <T extends { payment_id: string }>(rows: T[]): Map<string, T[]> =>
   return out;
 };
 
-async function readBeside(ids: readonly string[]): Promise<Beside> {
-  if (!ids.length) return { pays: new Map(), versions: new Map(), notes: new Map(), refunds: new Map(), requests: new Map() };
+async function readBeside(rows: readonly Pick<BillRow, 'id' | 'event_id' | 'signup_id'>[]): Promise<Beside> {
+  const ids = rows.map(r => r.id);
+  if (!ids.length) return { pays: new Map(), versions: new Map(), notes: new Map(), refunds: new Map(), requests: new Map(), moves: new Map(), sentAt: new Map() };
   const list = [...ids];
-  const [pays, versions, notes, refunds, requests] = await Promise.all([
+  const events = [...new Set(rows.map(r => r.event_id).filter((x): x is string => !!x))];
+  const [pays, versions, notes, refunds, requests, moves, sends] = await Promise.all([
     fetchAllIn<PayRow>(list, (c, a, b) => supabaseAdmin.from('club_event_team_bill_pays')
       .select('id, payment_id, amount_cents, back_cents, created_at, sent_at, sent_on, sent_method, sent_reference, sent_by, sent_by_name, received_on, received_method, received_reference, received_by_name, carried_by_program_year_id')
       .in('payment_id', c).order('created_at').order('id').range(a, b)),
@@ -94,14 +103,19 @@ async function readBeside(ids: readonly string[]): Promise<Beside> {
       .select('payment_id, version, issued_on, change, adult_count, child_count, total_cents, tax_cents, added_adults, added_children, off_adults, off_children, by_name')
       .in('payment_id', c).order('version').range(a, b)),
     fetchAllIn<NoteRow>(list, (c, a, b) => supabaseAdmin.from('club_event_credit_notes')
-      .select('id, payment_id, seq, number, issued_on, amount_cents, tax_cents, team_version, team_off_adults, team_off_children, team_left_cents, stands_paid_cents, cancelled_at')
+      .select('id, payment_id, seq, number, issued_on, amount_cents, tax_cents, team_version, team_off_adults, team_off_children, team_left_cents, stands_paid_cents, cancelled_at, team_cancel')
       .in('payment_id', c).is('refund_id', null).order('seq').range(a, b)),
-    fetchAllIn<RefundRow>(list, (c, a, b) => supabaseAdmin.from('club_event_refunds').select('payment_id, amount_cents, status')
+    fetchAllIn<RefundRow>(list, (c, a, b) => supabaseAdmin.from('club_event_refunds').select('payment_id, amount_cents, status, refunded_on')
       .in('payment_id', c).eq('reason', 'team_take_off').in('status', ['by_hand', 'succeeded']).order('id').range(a, b)),
     fetchAllIn<RequestRow>(list, (c, a, b) => supabaseAdmin.from('club_event_team_requests')
       .select('id, payment_id, signup_id, state, whole, asked_at, asked_by_name, answered_at, answered_by_name, off_adults, off_children, lowered_cents, credit_note_id, club_event_signups ( team_changed_at )')
       .in('payment_id', c).in('state', ['open', 'yes', 'no']).order('asked_at', { ascending: false }).range(a, b)),
+    readEventMoves(events),
+    // The list's send, through the bill's own row (the sign-up rows have their one door, mig 586's guard).
+    fetchAllIn<{ signup_id: string; club_event_signups: { sent_at: string | null } | null }>(ids, (c, a, b) => supabaseAdmin.from('club_event_payments')
+      .select('signup_id, club_event_signups!signup_id ( sent_at )').in('id', c).not('signup_id', 'is', null).order('id').range(a, b)),
   ]);
+  const sentAt = new Map(sends.map(r => [r.signup_id, r.club_event_signups?.sent_at ?? null]));
   const noteNumber = new Map(notes.map(n => [n.id, n.number]));
   // The open request, else the last one answered — only until the list next changes (a later Send the changes replaces it).
   const latest = new Map<string, RequestRow>();
@@ -129,7 +143,7 @@ async function readBeside(ids: readonly string[]): Promise<Beside> {
       creditNumber: r.credit_note_id ? noteNumber.get(r.credit_note_id) ?? null : null,
     });
   }
-  return { pays: group(pays), versions: group(versions), notes: group(notes), refunds: group(refunds), requests: out };
+  return { pays: group(pays), versions: group(versions), notes: group(notes), refunds: group(refunds), requests: out, moves, sentAt };
 }
 
 const sentOf = (p: PayRow) => p.sent_on
@@ -175,7 +189,7 @@ function shape(m: BillRow, x: Beside): TeamBill {
     notes: allNotes.map((n): TeamBillNote => ({
       id: n.id, number: n.number, issuedOn: n.issued_on, amountCents: n.amount_cents, taxCents: n.tax_cents,
       offAdults: n.team_off_adults, offChildren: n.team_off_children, version: n.team_version ?? 1,
-      leftCents: n.team_left_cents ?? 0, paidCents: n.stands_paid_cents,
+      leftCents: n.team_left_cents ?? 0, paidCents: n.stands_paid_cents, cancel: n.team_cancel === true,
     })),
     pays: pays.map((p): TeamBillPay => ({ id: p.id, amountCents: p.amount_cents, backCents: p.back_cents, sent: sentOf(p), received: receivedOf(p) })),
     owedCents: owed, paidCents: paid, waitingCents: waiting, uncoveredCents: uncovered, backOwedCents: backOwed, backGivenCents: backGiven,
@@ -183,6 +197,15 @@ function shape(m: BillRow, x: Beside): TeamBill {
     received: lastReceived ? { ...receivedOf(lastReceived)!, byName: lastReceived.received_by_name ?? '', amountCents: lastReceived.amount_cents } : null,
     paidOff: uncovered === 0 && waiting === 0 && paid - backOwed > 0,
     request: requestOf(x.requests.get(m.id), m, owed),
+    cancelledOn: m.state === 'ended' && m.ended_by === 'club' && m.ended_at ? orgDayKey(m.ended_at) : null,
+    backGivenOn: refunds.filter(r => r.status === 'succeeded' && r.refunded_on).map(r => r.refunded_on!).sort().pop() ?? null,
+    // A Move press after the list was sent (club_event_team_after_move's rule, so the coach's room and the club's answer agree): the
+    // team can take people off until the new day (ruling 4B-2). The day shown is where the event was before its latest change.
+    movedFrom: (() => {
+      const mv = m.event_id ? x.moves.get(m.event_id) : undefined;
+      const sent = m.signup_id ? x.sentAt.get(m.signup_id) : null;
+      return mv?.from && sent && m.state !== 'ended' && mv.moves.some(at => Date.parse(at) > Date.parse(sent)) ? mv.from : null;
+    })(),
   };
 }
 
@@ -194,7 +217,7 @@ function requestOf(q: TeamBillRequest | undefined, m: Pick<BillRow, 'adult_cents
 }
 
 async function shapeAll(rows: BillRow[]): Promise<TeamBill[]> {
-  const beside = await readBeside(rows.map(r => r.id));
+  const beside = await readBeside(rows);
   return rows.map(r => shape(r, beside));
 }
 
@@ -239,8 +262,11 @@ type TeamSideRow = BillRow & {
 };
 const TEAM_SIDE_COLUMNS = `${BILL_COLUMNS}, team_program_year_id, team_budget_category_id, team_budget_item_id, `
   + 'budget_items!team_budget_item_id ( name ), budget_categories!team_budget_category_id ( name )';
-/** What the team's figures count: a bill owed or received (a team bill is never released or ended). */
-const COUNTED_STATES = ['held', 'paid'];
+/** What the team's figures count: a bill owed or received, and (Part 4, mig 641) one the club's cancel ended — its credit note
+ *  takes it to $0.00, and what the team sent stays counted until the club gives it back (a team bill is never released). */
+const COUNTED_STATES = ['held', 'paid', 'ended'];
+/** The bills a payables lane lists: owed or received, never a cancelled one (nothing is due on it). */
+const DUE_STATES = ['held', 'paid'];
 
 type Installment = RepAllocationInstallment & { carriedByProgramYearId: string | null };
 
@@ -259,7 +285,8 @@ function installmentsOf(m: TeamSideRow, b: TeamBill, pays: readonly PayRow[]): I
   // The line still to send, before the credit notes: so its due (rest less credited) is exactly the bill's uncovered, in every
   // state, a bill raised after money was given back included.
   const rest = Math.max(m.total_cents - held, 0);
-  if (rest > 0 || lines.length === 0) {
+  // A bill the cancel took to $0.00 with nothing sent has no line: a $0 stand-in reads as due, then overdue (review 12-13).
+  if (rest > 0 || (lines.length === 0 && m.state !== 'ended')) {
     lines.push({
       id: m.id, splitId: m.id, installmentNumber: lines.length + 1, amount: rest / 100, dueDate: m.due_on,
       paidAt: null, paidBy: null, accountingEntryId: null, reminderSentAt: null, createdAt: m.created_at,
@@ -289,7 +316,7 @@ async function teamSideRows(teamId: string, narrow: (q: any) => any, extra = '')
   const rows = await fetchAll<TeamSideRow & Record<string, any>>((a, b) => narrow(supabaseAdmin.from('club_event_payments')
     .select(`${TEAM_SIDE_COLUMNS}${extra}`).eq('rep_team_id', teamId).not('team_name', 'is', null))
     .order('due_on').order('id').range(a, b));
-  const beside = await readBeside(rows.map(r => r.id));
+  const beside = await readBeside(rows);
   return { rows, beside, bills: new Map(rows.map(r => [r.id, shape(r, beside)])) };
 }
 
@@ -355,7 +382,7 @@ export async function teamBillsDueBy(teamId: string, lastDay: string, includePai
   const { rows, beside, bills } = await teamSideRows(teamId, q => {
     // A bill still waiting for a season is on no Club tab yet, so it isn't on this lane either (its link would open nothing).
     const due = q.lte('due_on', lastDay).not('team_program_year_id', 'is', null);
-    return includePaid ? due.in('state', COUNTED_STATES) : due.eq('state', 'held');
+    return includePaid ? due.in('state', DUE_STATES) : due.eq('state', 'held');
   });
   const keep = includePaid ? rows : rows.filter(m => bills.get(m.id)!.uncoveredCents > 0);
   return wholeBills(keep, beside, bills);

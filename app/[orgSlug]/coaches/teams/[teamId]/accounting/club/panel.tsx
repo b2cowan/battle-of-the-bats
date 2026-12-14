@@ -36,7 +36,7 @@ import { CLUB_MONEY_COLUMNS, clubMoneyRows } from '@/lib/coach-money-exports';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import { PAY_METHODS } from '@/lib/club-event-paid-words';
 import { ratePct } from '@/lib/club-event-price';
-import type { TeamBill } from '@/lib/club-event-team-bill';
+import { cancelStanding, type TeamBill } from '@/lib/club-event-team-bill';
 import { teamBillHistory } from '@/lib/club-event-team-bill-history';
 import CoachCollapseSection from '@/components/coaches/CoachCollapseSection';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
@@ -395,8 +395,23 @@ function StatusBadge({ status, on, paid = false }: { status: string; on?: string
   );
 }
 
+/** Part 4 (S3P4 drawing tab 5): where a bill the club's cancel ended stands for the team — the club still owes it money back, gave
+ *  it all back, or there was nothing to give back. Null on a bill that stands. */
+type CancelledState = { word: 'owedBack' | 'givenBack' | 'cancelled'; cents: number } | null;
+function cancelledState(b: TeamBill | undefined): CancelledState {
+  if (!b?.cancelledOn) return null;
+  // The shared rule (lib/club-event-team-bill.ts): money waiting for the club's confirm reads Cancelled with its amount, not $0.00.
+  const s = cancelStanding(b);
+  return { word: s.kind === 'owed' ? 'owedBack' : s.kind === 'given' ? 'givenBack' : 'cancelled', cents: s.cents };
+}
+
 /** A bill's state chip — the same on its row and in its room's header, so the two can never disagree. */
-function BillStatusBadge({ overdue, outstanding }: { overdue: number; outstanding: number }) {
+function BillStatusBadge({ overdue, outstanding, cancelled = null }: { overdue: number; outstanding: number; cancelled?: CancelledState }) {
+  if (cancelled) {
+    const S = TEAM_BILL_WORDS.cancelled.status;
+    if (cancelled.word === 'givenBack') return <span className={`${styles.badge} ${styles.badgeApproved}`}><CheckCircle2 size={11} aria-hidden /> {S.givenBack}</span>;
+    return <span className={`${styles.badge} ${cancelled.word === 'owedBack' ? styles.badgeOverdue : styles.badgeDraft}`}>{S[cancelled.word]}</span>;
+  }
   if (overdue > 0) {
     return (
       <span className={`${styles.badge} ${styles.badgeOverdue}`}>
@@ -1158,6 +1173,8 @@ export function ClubPanel({
       {
         label: 'Next due',
         value: nextDue ? fmt(clubInstallmentDue(nextDue))
+          // Part 4 (S3P4 drawing tab 5): a bill the club's cancel ended has nothing due, whatever waits on the club.
+          : openSplit.eventBill?.cancelledOn ? EBC.cancelled.nothingDue
           // dot-join-ok: the owner's ruled wording for one state (walk §662 call 1), not a run of facts
           : openSplit.installments.some(i => i.sentAt && !i.paidAt) ? 'Sent · waiting for the club'
           : 'Paid off',
@@ -1183,6 +1200,7 @@ export function ClubPanel({
   const billRow = (split: AllocationSplit) => {
     const { paid, outstanding, overdue: splitOverdue } =
       splitFigures.get(split.id) ?? EMPTY_FIGURES;
+    const cancelled = cancelledState(split.eventBill);
     return (
       <tr
         key={split.id}
@@ -1200,7 +1218,7 @@ export function ClubPanel({
           {/* A team's bill for event tickets (part 2b): the event's name, "Bill for event tickets" under it (Dec 9 drawing, tab 4). */}
           {billName(split)}
           {/* dot-join-ok: a quiet caption, two items at most (what was paid, and a credit when there is one); unchanged by part 3 */}
-          <span className={styles.listRowSub}>{split.eventBill ? (split.eventBill.request?.state === 'open' ? EBC.room.rowAsked(split.eventBill.request.adults + split.eventBill.request.children) : EBW.kind) : <>{fmt(paid)} paid of {fmt(split.amount)}{(splitFigures.get(split.id)?.credited ?? 0) > 0.005 ? ` · ${fmt(splitFigures.get(split.id)!.credited)} ${HB.credited.toLowerCase()}` : ''}</>}</span>
+          <span className={styles.listRowSub}>{split.eventBill?.cancelledOn ? EBC.cancelled.rowCaption(fmtDayShort(split.eventBill.cancelledOn)) : split.eventBill ? (split.eventBill.request?.state === 'open' ? EBC.room.rowAsked(split.eventBill.request.adults + split.eventBill.request.children) : EBW.kind) : <>{fmt(paid)} paid of {fmt(split.amount)}{(splitFigures.get(split.id)?.credited ?? 0) > 0.005 ? ` · ${fmt(splitFigures.get(split.id)!.credited)} ${HB.credited.toLowerCase()}` : ''}</>}</span>
         </td>
         {/* ⚠ THE CELL READS, IT DOES NOT ACT. The picker that changes this lives in
             the bill's room, one tap away — see the filing note at the top of this
@@ -1209,10 +1227,12 @@ export function ClubPanel({
           <Filing category={split.budgetCategoryName} item={split.budgetItemName} />
         </td>
         <td className={`${styles.td} ${styles.tdNum}`} data-label="Amount" style={{ fontWeight: 700 }}>
-          {outstanding > 0.005 ? fmt(outstanding) : <span className={styles.mutedInline}>—</span>}
+          {/* Part 4: a cancelled bill's amount is what comes back (Owed back, Given back), else $0.00. */}
+          {cancelled ? fmt(cancelled.cents / 100)
+            : outstanding > 0.005 ? fmt(outstanding) : <span className={styles.mutedInline}>—</span>}
         </td>
         <td className={`${styles.td} ${styles.clubStatusCell}`} data-label="Status">
-          <BillStatusBadge overdue={splitOverdue} outstanding={outstanding} />
+          <BillStatusBadge overdue={splitOverdue} outstanding={outstanding} cancelled={cancelled} />
         </td>
         <td className={`${styles.td} ${styles.cardActionCell} ${styles.cardActionCorner}`}>
           <span className={styles.listRowActions}>
@@ -2073,7 +2093,7 @@ export function ClubPanel({
             title={billName(openSplit)}
             // dot-join-ok: a window subtitle, two items (what it is and its reference)
             subtitle={openSplit.eventBill ? `${EBW.kind} · ${openSplit.eventBill.ref}` : undefined}
-            status={<BillStatusBadge overdue={billRoom.figures.overdue} outstanding={billRoom.figures.outstanding} />}
+            status={<BillStatusBadge overdue={billRoom.figures.overdue} outstanding={billRoom.figures.outstanding} cancelled={cancelledState(openSplit.eventBill)} />}
             tiles={billRoom.tiles}
             busy={filingBusy || openSplit.installments.some(isMarking)}
             recordKey={openSplit.id}
@@ -2121,6 +2141,21 @@ export function ClubPanel({
               const lead = rest
                 ? leadWords(fmt(eb.uncoveredCents / 100), club, fmtDate(eb.dueOn))
                 : waiting.length ? R.next.waiting(fmt(waitingCents / 100), club) : R.next.nothing;
+              // Part 4: the cancel's callout — owed back, waiting for the club to confirm, given back, or nothing owed.
+              // A Move press after the list was sent, and the take-off window still open (until the event's day).
+              const moved = !eb.cancelledOn && !!eb.movedFrom && today <= eb.eventDay;
+              const cancelled = (() => {
+                if (!eb.cancelledOn) return null;
+                const X = EBC.cancelled;
+                const on = fmtDayShort(eb.cancelledOn);
+                const note = eb.notes.find(n => n.cancel)?.number ?? null;
+                const s = cancelStanding(eb);
+                const amount = fmt(s.cents / 100);
+                if (s.kind === 'owed') return { title: X.roomOwesTitle(club, amount), body: X.roomOwes(club, on, amount) };
+                if (s.kind === 'waiting') return { title: X.roomTitle(club), body: X.roomWaiting(on, note, amount, club) };
+                if (s.kind === 'given' && eb.backGivenOn) return { title: X.roomTitle(club), body: X.roomGiven(club, amount, fmtDayShort(eb.backGivenOn)) };
+                return { title: X.roomTitle(club), body: X.roomUnpaid(on, note) };
+              })();
               const history = teamBillHistory(eb, {
                 club,
                 money: cents => fmt(cents / 100),
@@ -2135,8 +2170,21 @@ export function ClubPanel({
                 <div className={ebStyles.body} key={openSplit.id}>
                   <section className={ebStyles.sec}>
                     <h3 className={ebStyles.secTitle}>{R.next.heading}</h3>
-                    <p className={ebStyles.lead}>{lead}</p>
-                    {eb.received && !rest && !waiting.length ? (
+                    {/* Part 4 (S3P4 drawing tab 5): a bill the club's cancel ended says what the team is owed, or that nothing is. */}
+                    {cancelled ? (
+                      <div className={ebStyles.callout}>
+                        <p className={ebStyles.calloutTitle}>{cancelled.title}</p>
+                        <p className={ebStyles.state}>{cancelled.body}</p>
+                      </div>
+                    ) : <p className={ebStyles.lead}>{lead}</p>}
+                    {/* Part 4 (S3P4 drawing tab 3): the club moved the event after the list was sent; take-offs stay open until the new day. */}
+                    {moved && (
+                      <div className={ebStyles.callout}>
+                        <p className={ebStyles.calloutTitle}>{EBC.moved.roomTitle(fmtDayShort(eb.eventDay))}</p>
+                        <p className={ebStyles.state}>{EBC.moved.roomBody(club, fmtDayShort(eb.movedFrom ?? eb.eventDay), fmtDayShort(eb.eventDay))}</p>
+                      </div>
+                    )}
+                    {eb.received && !rest && !waiting.length && !cancelled ? (
                       <p className={ebStyles.state}>{EBW.paidLine(fmtDate(eb.received.on), eb.received.how, club)}</p>
                     ) : null}
                     {waiting.map(p => (
@@ -2146,7 +2194,13 @@ export function ClubPanel({
                     {q?.state === 'open' && (
                       <div className={ebStyles.callout}>
                         <p className={ebStyles.calloutTitle}>{R.asked.title(club, q.adults + q.children)}</p>
-                        <p className={ebStyles.state}>{R.asked.body(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))}</p>
+                        <dl className={ebStyles.calloutFacts}>
+                          {/* Part 4: after a move there is no yes or no to wait for (ES074): the last row says what the club does. */}
+                          {(moved ? EBC.moved.roomAsked(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))
+                            : R.asked.body(q.askedBy, fmtDayLong(q.askedAt), names, fmt(q.loweredCents / 100))).map(([label, value]) => (
+                            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                          ))}
+                        </dl>
                         {eb.eventId && canTakeBackRequest && (
                           <button type="button" className={styles.btnSecondary} disabled={requestBusy}
                             onClick={() => void takeBackRequest(eb.eventId!)}>{requestBusy ? '…' : R.asked.takeBack}</button>
@@ -2196,7 +2250,7 @@ export function ClubPanel({
                       {tax && <p className={ebStyles.state}>{tax}</p>}
                     </CoachCollapseSection>
                     <div className={ebStyles.actions}>
-                      {eb.eventId && canChangeList && (
+                      {eb.eventId && canChangeList && !eb.cancelledOn && (
                         <button type="button" className={styles.btnSecondary} onClick={() => setListFor(eb.eventId!)}>{R.changeList}</button>
                       )}
                       <a className={`${styles.linkBtn} ${ebStyles.doc}`} target="_blank" rel="noopener noreferrer"
@@ -2331,7 +2385,7 @@ export function ClubPanel({
                  while this stays mounted, and an unkeyed control carried its last pick — its
                  `pending` — onto the next bill and showed it as that bill's filing. */
               <ClubFilingControl
-                key={openSplit.id}
+                key={`filing-${openSplit.id}`}
                 stored={toSelection(openSplit)}
                 selectId={`club-bill-item-${openSplit.id}`}
                 onBusyChange={setFilingBusy}

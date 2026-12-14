@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<title>Walk · Move and cancel for team lists and team bills (part 4)</title>
+<meta name="claude:search" content="A checkable QA walk for Board Ready Stage 5 Part 5 Session 3 part 4: the club moves an event that teams have sent lists and bills for, a team that asked to take someone off before the move has the club take them off with no Say no, the club cancels an event with team bills (credit notes, Pending refunds, a team that said it sent money waits for Confirm received), the teams read the cancel on their Club tab and in the bill document, and a cancelled event is put back and a team sends again. Tick steps, pick on five calls, press Copy summary and paste it back.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One tab per walk (only the open tab shows), setup first, a copy-back at the foot.
+   Cool slate chrome (the drawings' tokens). Part 3's walk sheet, reused with tabs; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.step.failed { box-shadow: inset 3px 0 0 var(--no); padding-left: 9px; }
+.step .res { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.step .res label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.step .res input[type=radio] { width: 16px; height: 16px; accent-color: var(--no); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 600 13px/1 var(--doc-font); padding: 9px 12px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.tabs button .t { font: 600 11px/1 var(--doc-mono); opacity: 0.8; margin-left: 6px; }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Board Ready Stage 5 Part 5 · Session 3 part 4 · Move and cancel for team lists and team bills · 2026-12-13</span>
+    <h1>The club moves or cancels an event its teams have lists and bills for</h1>
+    <p class="lede">Seven short walks, 46 steps, then five calls. Open one tab at a time and walk them in order: each changes what the next shows. Tick a step when it does what “You see” says; if it doesn’t, press <b>Didn’t match</b> and say what you saw. Then press <b>Copy summary</b> on the last tab and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 46</span><button type="button" class="copy" id="copy">Copy summary</button><span id="copied" class="muted"></span></div>
+  <nav class="tabs" id="tabs" aria-label="Walks"></nav>
+
+  <section class="card" data-tab="Setup">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). Two windows: your normal one for the club, and a private one for the coaches (sign out between the two coaches). Every password is <code>UATPassword2026!</code>.</li>
+      <li><b>Set up first</b> (in a terminal in the project, with the dev server running): <code>node .probe/p5s3-4/fixture.mjs</code>. It ends <b>FIXTURE OK</b> and is safe to run again until a walk moves or cancels an event; then it stops and says so. It makes three events of its own on UAT Rep Club, each priced Adult $40.00 and Child $15.00 with HST (13%), listed on 15U AAA and 13U AAA. Every team bill is <b>3 adults and 4 children, $180.00, including $20.71 HST, version 1</b>.</li>
+      <li><b>Year-end banquet (walk 4)</b>, Tue, Jan 5, 2027, 6:00 p.m., event <code>0bfad9ef-f367-42d9-8e89-2b8833abd409</code>. 15U AAA: bill <b>85C7A801</b>, <b>unpaid</b>, with an <b>open request</b> from Jordan Reyes to take one adult off (Jordan Reyes himself). 13U AAA: bill <b>7CED06D4</b>, <b>sent</b> by the team, not confirmed. Teams pay by Sat, Dec 26. Walks A, B and C use it (a move).</li>
+      <li><b>Awards gala (walk)</b>, Tue, Jan 12, 2027, event <code>2e72ca7c-7b4b-4d02-b717-a617b561de29</code>. 15U AAA: bill <b>6A4AEDE8</b>, <b>sent and confirmed received</b> ($180.00 paid). 13U AAA: bill <b>A3B202D1</b>, <b>sent</b>, not confirmed. Walks D, E and F use it (a cancel with money).</li>
+      <li><b>Skills clinic (walk 4)</b>, Tue, Jan 19, 2027, event <code>3961538b-1451-4bc5-80b8-81ca98c9f68c</code>. 15U AAA only: bill <b>6D20B4A9</b>, <b>unpaid</b>, with an open request from Jordan Reyes to take Ada Okafor (a child) off. No 13U list. Walk G uses it (a cancel with nothing paid, then Put it back).</li>
+      <li><b>Logins</b> (all <code>@uat-rep-club.local</code>): the club owner <code>uat-club-owner@</code> (normal window); Jordan Reyes, 15U AAA’s head coach, <code>uat-club-coach-15aaa@</code>, and 13U AAA’s head coach <code>uat-club-coach-13aaa@</code> (private window, one at a time). The club’s pages: <code>http://localhost:3000/uat-rep-club/admin/events/{event id}</code>. A team’s Club tab: <code>http://localhost:3000/uat-rep-club/coaches/teams/{team id}/accounting?section=club</code>, 15U AAA <code>638ac88f-e941-41e7-ad3e-50869b7cb379</code>, 13U AAA <code>7474b814-4f13-42b5-bbcf-336edd33d30c</code>.</li>
+      <li><b>Figures worked out:</b> tax inside a total is the total × 13 ÷ 113, rounded to the cent. $180.00 holds $20.71 HST. Taking an adult ($40.00) off a $180.00 bill leaves $140.00, and the credit note’s tax is the tax before minus the tax after: $20.71 − $16.11 = <b>$4.60</b>. A cancel’s credit note is the whole bill still owed: <b>$180.00, including $20.71 HST</b>.</li>
+      <li><b>“Today’s day”</b> in a step is the day you walk it, in the form the screen prints (for example <b>Dec 13</b>, or <b>Sun, Dec 13</b> where the screen adds the weekday). The take-off requests were asked on <b>Sun, Dec 13</b> when the fixture was built.</li>
+      <li><b>Not in this walk:</b> the take-off-only window that stays open after sign-ups close (every fixture event still takes sign-ups until the day before it; the build’s tests hold that rule, and a tick that can’t be added after a move is refused there); a family’s sign-up on a moved or cancelled event (earlier parts); a team whose money the club never confirmed and an exempt bill reissued at $0.00 (the tests hold both); and any email’s text (family and team emails can’t be read from here; the bell stands in for them).</li>
+    </ul>
+  </section>
+
+  <section class="card" data-tab="A" data-walk="A">
+    <h2>A · The club moves the Year-end banquet (club owner) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In a terminal in the project, run <code>node .probe/p5s3-4/fixture.mjs</code>.</span><span class="see">The last line <b>FIXTURE OK</b>, and the three events listed with their references: 85C7A801 and 7CED06D4, 6A4AEDE8 and A3B202D1, 6D20B4A9, and the two take-off requests (open).</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">In your normal window sign in at <code>http://localhost:3000/login</code> as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>, and open <code>http://localhost:3000/uat-rep-club/admin/events/0bfad9ef-f367-42d9-8e89-2b8833abd409</code> with the window wide.</span><span class="see">The event’s page. At the foot of the event’s card, beside <b>Delete</b>, two buttons: <b>Move this event</b> and <b>Cancel this event</b>.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Move this event</b>.</span><span class="see">A window titled <b>Move this event</b>, small heading <b>Year-end banquet (walk 4)</b>, and its first line <b>Now Tue, Jan 5, 2027, 6:00 p.m., at Generate Walk Park</b>. Below it the day, start time and venue fields, with buttons <b>Cancel</b> and <b>Move it and tell them</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Read the paragraph above the buttons.</span><span class="see"><b>2 teams sent lists. Each team’s head coach and money people get one email and a bell notice with the new day.</b> then <b>Until the new day, a team can take people off its list. You take them off and lower its bill; you can’t say no.</b> No sentence about families (no family has signed up) and no “hasn’t answered” sentence (both teams have sent).</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Change the day to <b>Fri, Jan 8, 2027</b> (type <code>2027-01-08</code> in the day box), leave the time and venue, and press <b>Move it and tell them</b>.</span><span class="see">The window closes and a notice reads <b>Moved to Fri, Jan 8. All 2 teams were told.</b> The event’s page now shows the new day, Fri, Jan 8, 2027.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Under <b>Who’s coming</b> open the <b>Which sign-ups</b> menu and choose <b>Teams</b>.</span><span class="see">Two rows. <b>15U AAA</b>: Answer <b>Asked to take 1 off</b> in amber with <b>You moved this event</b> beside it, People <b>7</b>, and a button <b>Answer the request</b>. <b>13U AAA</b>: Answer <b>Sent</b>, People <b>7</b>, and a button <b>Confirm received</b>. The menu and the pill carry an amber <b>1</b> (one request to answer).</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="B" data-walk="B">
+    <h2>B · The coaches read the move (15U AAA head coach, then 13U AAA) <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Open a private window. Sign in at <code>http://localhost:3000/login</code> as <code>uat-club-coach-15aaa@uat-rep-club.local</code>, password <code>UATPassword2026!</code>, make the window wide and open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/accounting?section=club</code>.</span><span class="see">The Club tab. The <b>Year-end banquet (walk 4)</b> row has <b>You asked to take 1 off</b> under its name (the open request).</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press the <b>Year-end banquet (walk 4)</b> row, and read under <b>What to do next</b>.</span><span class="see">The room: title <b>Year-end banquet (walk 4)</b>, under it <b>Bill for event tickets · 85C7A801</b>, <b>Billed $180.00</b> · <b>Paid $0.00</b> · <b>Left $180.00</b> · <b>Next due $180.00</b>, Dec 26, 2026. First <b>Pay $180.00 to UAT Rep Club by Dec 26, 2026.</b> then a box titled <b>Moved to Jan 8</b> reading <b>UAT Rep Club moved this event from Jan 5. If anyone can’t come, take them off in Our list until Jan 8. UAT Rep Club takes them off and lowers your bill.</b></span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Read the second box in the same section, the request.</span><span class="see">Titled <b>You asked UAT Rep Club to take 1 off</b>, with four rows: <b>Asked</b> <b>Jordan Reyes, Sun, Dec 13</b>; <b>Taking off</b> <b>Jordan Reyes</b>; <b>Until then</b> <b>Stays on the list and the bill</b>; <b>Next</b> <b>UAT Rep Club takes them off. Bill goes down $40.00</b>. A button <b>Take the request back</b>. Nowhere in the room does a sentence say the club “can’t say no” or that the request “can’t be refused”: that line is the club’s alone.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Close the room and open the bell in the top bar.</span><span class="see">A notice <b>Year-end banquet (walk 4) moved to Fri, Jan 8</b> with <b>Your list and bill stay as they are. You can take people off until Jan 8.</b> under it.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Open the team’s <b>Schedule</b> (the Schedule item in the team’s menu) and find the <b>Year-end banquet (walk 4)</b> row in the list.</span><span class="see">The row’s day is <b>Fri, Jan 8</b>, and its grey line under the name reads <b>Moved from Tue, Jan 5. From the club</b>.</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press that row.</span><span class="see">The event’s sheet. Under <b>When</b> the day <b>Fri, Jan 8</b> and, in grey under the time, <b>Moved from Tue, Jan 5.</b></span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Sign out. Sign in as <code>uat-club-coach-13aaa@uat-rep-club.local</code>, open <code>http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/accounting?section=club</code> and press the <b>Year-end banquet (walk 4)</b> row.</span><span class="see">The room for bill <b>7CED06D4</b>: <b>Waiting for UAT Rep Club to confirm your $180.00.</b>, the same box <b>Moved to Jan 8</b> with the same sentence as in B2, and no request box (this team asked for nothing).</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="C" data-walk="C">
+    <h2>C · The club answers the request after the move: only a yes (club owner) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">In your normal window, on the Year-end banquet’s page (Teams view), press <b>Answer the request</b> on the <b>15U AAA</b> row.</span><span class="see">A window titled <b>15U AAA asked to take 1 person off</b>, small heading <b>Team list</b>, and under it <b>Asked by Jordan Reyes on Sun, Dec 13. You moved this event on</b> today’s day with its weekday <b>.</b> One line <b>Jordan Reyes</b> <b>$40.00</b>, then <b>Lowers the bill by $40.00</b> with <b>Includes $4.60 HST</b> under it.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Read the rest of the window and its buttons.</span><span class="see">A heading <b>You moved this event</b> over <b>After a move a team can take people off until the new day, so this request can’t be refused.</b> (not the refund policy). Rows <b>Their bill</b> <b>Not paid yet</b>; <b>If yes</b> <b>Bill goes from $180.00 to $140.00</b>; <b>Credit note</b> <b>85C7A801-C1</b>; <b>Told by email</b> <b>Their head coach and money people</b>. Two buttons only: <b>Close</b> and <b>Take Jordan off the list</b>. There is no <b>Say no</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>Take Jordan off the list</b>.</span><span class="see">A message <b>Taken off 15U AAA’s list.</b> The 15U AAA row no longer says “Asked to take 1 off”: Answer <b>Sent</b>, People <b>6</b>, and the button is <b>Record received</b> (the bill is unpaid, nothing sent).</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">In the private window sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code> again, open the Club tab (the same address as B1) and press the <b>Year-end banquet (walk 4)</b> row.</span><span class="see"><b>Billed $180.00</b> · <b>Credited $40.00</b> · <b>Paid $0.00</b> · <b>Left $140.00</b> · <b>Next due $140.00</b>, Dec 26, 2026. The request box and its <b>Take the request back</b> button are gone; the box <b>Moved to Jan 8</b> stays; the lead reads <b>Pay $140.00 to UAT Rep Club by Dec 26, 2026.</b></span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Read <b>What happened</b>.</span><span class="see">A row <b>UAT Rep Club took Jordan Reyes off, as you asked (credit note 85C7A801-C1)</b> with <b>−$40.00</b>, above <b>UAT Rep Club issued the bill (version 1)</b> with <b>+$180.00</b>.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="D" data-walk="D">
+    <h2>D · The club cancels the Awards gala: one paid bill, one said sent (club owner) <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">In your normal window open <code>http://localhost:3000/uat-rep-club/admin/events/2e72ca7c-7b4b-4d02-b717-a617b561de29</code> and choose <b>Teams</b> in the <b>Which sign-ups</b> menu.</span><span class="see">Two rows. <b>15U AAA</b>: Answer <b>Sent</b>, People <b>7</b> and, in place of a button, <b>Received</b> with a day. <b>13U AAA</b>: Answer <b>Sent</b>, People <b>7</b> and a button <b>Confirm received</b>.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press <b>Cancel this event</b> at the foot of the event’s card.</span><span class="see">A window <b>Cancel “Awards gala (walk)” and refund what was paid?</b>, its first line <b>Tue, Jan 12, 2027</b>, and a table headed <b>Sign-ups</b>, <b>Paid</b>, <b>What happens</b> with one group line <b>Teams</b> and two rows: <b>1 team paid you</b>, <b>$180.00</b>, <b>You send it back. Goes on your Pending refunds list.</b>; and <b>1 team said it sent money</b>, <b>$180.00</b>, <b>Confirm it when it arrives. It then goes on your Pending refunds list.</b></span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Read under the table.</span><span class="see"><b>Each of the 2 team bills gets a credit note for what is still billed: $360.00 in all.</b> (no sentence about money a team hadn’t sent: both bills are fully sent) then <b>Each team’s head coach and money people get one email and a bell notice with its credit note and what comes back.</b></span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Read the two buttons, then press the red one.</span><span class="see">Buttons <b>Keep it</b> and a red <b>Cancel and refund $180.00</b> (only what the club holds goes back now; the $180.00 a team said it sent is not counted). A window titled <b>Awards gala (walk) is cancelled</b> with <b>2 team bills cancelled. $180.00 from 1 team is on your Pending refunds list. $180.00 from 1 team goes there when you confirm it arrived.</b> and, under it, <b>All 2 teams were told.</b></span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Press <b>Close</b> in that window.</span><span class="see">The event’s page now has a notice <b>Cancelled.</b> with a button <b>Put it back</b>. Do not press it.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Look at the card <b>Pending refunds</b> above Who’s coming.</span><span class="see">The card’s count reads <b>1 to do, $180.00</b>. One row: <b>15U AAA</b> with <b>Team list</b> under the name, <b>$180.00</b> under Paid, <b>E-transfer</b> under How, and <b>Team list. You cancelled the event.</b> under Why. Nothing for 13U AAA yet (its money isn’t confirmed).</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Read the figures at the top of the list, <b>Who signed up</b>.</span><span class="see">The figure <b>Refunded</b> reads <b>$0.00</b> and <b>Still to refund</b> reads <b>$360.00</b> with <b>$180.00 waits for Confirm received</b> beside or under it.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Open the <b>Which sign-ups</b> menu and choose <b>Still to refund</b>.</span><span class="see">Two rows. <b>15U AAA</b> with <b>Team list, paid $180.00 on</b> the day the fixture confirmed it (Dec 13 when it was built) under the name; Amount <b>$180.00</b>; a chip <b>Refund by hand</b>; How <b>By hand</b>. <b>13U AAA</b> with <b>Team list, said $180.00 was sent</b> and a day under the name; Amount <b>$180.00</b>; a button <b>Confirm received</b>; How <b>By hand, once received</b>.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="E" data-walk="E">
+    <h2>E · The teams read the cancel, and the cancelled bill’s document (both coaches) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">In the private window sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code>, open the Club tab (the address in B1) and look at the <b>Awards gala (walk)</b> row.</span><span class="see">Under the name <b>Bill for event tickets. Event cancelled</b> and today’s day (for example Dec 13); the Amount <b>$180.00</b> (what comes back, not what is owed); a red chip <b>Owed back</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press the row, and read under <b>What to do next</b>.</span><span class="see">A box titled <b>UAT Rep Club owes you $180.00</b> reading <b>It cancelled this event on</b> today’s day <b>and has the $180.00 on its list to give back by hand. You’ll see it here as Given back once UAT Rep Club marks it given.</b> The tile <b>Next due</b> reads <b>Nothing due</b>. No <b>We’ve sent it</b> button and no <b>Change our list</b> button; <b>See the bill</b> is there.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Read <b>What happened</b>.</span><span class="see">A row <b>UAT Rep Club owes you $180.00 back</b> marked <b>waiting</b>, and a row <b>UAT Rep Club cancelled the event (credit note 6A4AEDE8-C1)</b> with <b>−$180.00</b>.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Press <b>See the bill</b>.</span><span class="see">A PDF <b>Bill for event tickets</b> (not a receipt), reference <b>6A4AEDE8</b>. Lines: <b>Version 1 total $180.00</b> (<b>Includes $20.71 HST (13%)</b>), <b>Credit note 6A4AEDE8-C1,</b> a day, <b>−$180.00</b> (<b>Includes $20.71 HST (13%)</b>), a row starting <b>Refund owed to</b> for $180.00, and the total <b>Left to pay, by</b> a day <b>$0.00</b>. Under <b>Credit notes on this bill</b>: <b>UAT Rep Club cancelled the event.</b>, <b>Amount credited $180.00, which includes $20.71 HST (13%).</b> and <b>After it: nothing to pay. The $180.00 paid is on the club’s list to give back by hand.</b> The foot’s first line: <b>UAT Rep Club cancelled this event. What it still owes back is on its list to give back by hand.</b> No person’s name on the page.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Sign out. Sign in as <code>uat-club-coach-13aaa@uat-rep-club.local</code>, open the Club tab (the address in B7), and press the <b>Awards gala (walk)</b> row.</span><span class="see">The row’s chip reads <b>Cancelled</b> (grey, not red) with the Amount <b>$180.00</b>. In the room a box titled <b>UAT Rep Club cancelled this event</b> reading <b>On</b> today’s day<b>, with credit note A3B202D1-C1. When UAT Rep Club confirms your $180.00 arrived, it puts the money on its list to give back by hand.</b> The tile <b>Next due</b> reads <b>Nothing due</b>.</span></div>
+    <div class="step" data-id="E6"><input type="checkbox" aria-label="E6 done"><span class="id">E6</span><span class="do">Open the bell as this coach, then (after signing out and in) as the 15U AAA coach.</span><span class="see">13U AAA’s coach: <b>Awards gala (walk) is cancelled</b> with <b>Your bill is cancelled. Once UAT Rep Club confirms your $180.00 arrived, it gives it back.</b> 15U AAA’s coach: <b>Awards gala (walk) is cancelled</b> with <b>Your bill is cancelled. UAT Rep Club owes you $180.00.</b></span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="F" data-walk="F">
+    <h2>F · The club confirms the 13U money, and gives the 15U money back (club owner) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">In your normal window, on the Awards gala’s page (the <b>Still to refund</b> view), press <b>Confirm received</b> on the <b>13U AAA</b> row.</span><span class="see">A window titled <b>Confirm $180.00 received</b>. Its first line says <b>You cancelled this event on</b> today’s day <b>. Once you confirm it arrived, the $180.00 goes on your Pending refunds list to give back to 13U AAA.</b> The day it was sent, how (E-transfer) and the reference (Walk 4) are filled in. In its list of facts a row <b>Pending refunds</b> reading <b>$180.00 to 13U AAA</b>.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Press the window’s <b>Confirm $180.00 received</b> button.</span><span class="see">A message <b>$180.00 from 13U AAA is recorded.</b> The card <b>Pending refunds</b> now reads <b>2 to do, $360.00</b>, with a second row for <b>13U AAA</b> (<b>Team list</b> under the name, <b>Team list. You cancelled the event.</b> under Why). The figure <b>Still to refund</b> reads <b>$360.00</b> with no “waits for Confirm received”.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press the <b>15U AAA</b> row in the <b>Pending refunds</b> card.</span><span class="see">A window <b>Mark 15U AAA’s $180.00 refunded</b> with the amount <b>$180.00</b> read-only and <b>Date refunded</b> (today), <b>How</b>, and above the buttons <b>15U AAA isn’t emailed.</b></span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">Choose <b>E-transfer</b> under How, keep today, and press <b>Mark refunded</b>.</span><span class="see">A message <b>Marked refunded.</b> The card now reads <b>1 to do, $180.00</b> with only the 13U AAA row.</span></div>
+    <div class="step" data-id="F5"><input type="checkbox" aria-label="F5 done"><span class="id">F5</span><span class="do">In the private window reload the Club tab as <b>13U AAA</b> (<code>uat-club-coach-13aaa@</code>) and press the <b>Awards gala (walk)</b> row; then do the same as <b>15U AAA</b> (<code>uat-club-coach-15aaa@</code>).</span><span class="see">13U AAA: the chip <b>Owed back</b> (red) and the box <b>UAT Rep Club owes you $180.00</b> (the money now confirmed). 15U AAA: the chip <b>Given back</b> with a tick and a box <b>UAT Rep Club cancelled this event</b> reading <b>UAT Rep Club gave back $180.00 on</b> today’s day<b>.</b></span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="G" data-walk="G">
+    <h2>G · Cancel the Skills clinic with a request open, put it back, and the team sends again <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">In your normal window open <code>http://localhost:3000/uat-rep-club/admin/events/3961538b-1451-4bc5-80b8-81ca98c9f68c</code> and choose <b>Teams</b> in the <b>Which sign-ups</b> menu.</span><span class="see">One row, <b>15U AAA</b>: Answer <b>Asked to take 1 off</b> in amber (this event was never moved, so no “You moved this event”), People <b>7</b>, and a button <b>Answer the request</b>.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Press <b>Cancel this event</b> at the foot of the event’s card.</span><span class="see">The window <b>Cancel “Skills clinic (walk 4)” and refund what was paid?</b>, its first line <b>Tue, Jan 19, 2027</b>, the group line <b>Teams</b> and one row <b>1 team billed, nothing sent</b>, <b>—</b> under Paid, <b>Bill cancelled, nothing to give back</b>. Under it <b>The team’s bill gets a credit note for what is still billed: $180.00. $180.00 the team hadn’t sent is no longer owed.</b> and <b>Each team’s head coach and money people get one email and a bell notice with its credit note and what comes back.</b> The red button reads <b>Cancel the event</b> (nothing goes back, so no figure).</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Press <b>Cancel the event</b>.</span><span class="see">A window <b>Skills clinic (walk 4) is cancelled</b> with <b>1 team bill cancelled.</b> and <b>The team was told.</b> Press <b>Close</b>; the page shows <b>Cancelled.</b> and <b>Put it back</b>.</span></div>
+    <div class="step" data-id="G4"><input type="checkbox" aria-label="G4 done"><span class="id">G4</span><span class="do">In the private window sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code>, open the Club tab and press the <b>Skills clinic (walk 4)</b> row.</span><span class="see">The row: <b>Bill for event tickets. Event cancelled</b> and today’s day, Amount <b>$0.00</b>, a grey chip <b>Cancelled</b>. The room: a box <b>UAT Rep Club cancelled this event</b> reading <b>On</b> today’s day<b>. Your bill is cancelled with credit note 6D20B4A9-C1, and nothing is owed.</b> The take-off request box <b>You asked UAT Rep Club to take 1 off</b> is gone (the cancel closed it), and <b>Next due</b> reads <b>Nothing due</b>.</span></div>
+    <div class="step" data-id="G5"><input type="checkbox" aria-label="G5 done"><span class="id">G5</span><span class="do">Open the bell.</span><span class="see">A notice <b>Skills clinic (walk 4) is cancelled</b> with <b>Your bill is cancelled. Nothing is owed.</b></span></div>
+    <div class="step" data-id="G6"><input type="checkbox" aria-label="G6 done"><span class="id">G6</span><span class="do">In your normal window press <b>Put it back</b> on the Skills clinic’s page.</span><span class="see">No question is asked (no family is signed up). A message <b>Event put back.</b> and the <b>Cancelled.</b> notice is gone.</span></div>
+    <div class="step" data-id="G7"><input type="checkbox" aria-label="G7 done"><span class="id">G7</span><span class="do">In the private window open the team’s <b>Schedule</b>, press the <b>Skills clinic (walk 4)</b> row, and in its sheet press <b>Our list</b>.</span><span class="see">The sheet’s <b>Our answer</b> reads <b>Not sent</b> (the cancel ended the old list; Put it back leaves it ended). Pressing <b>Our list</b> opens the list with a green <b>Send the list</b> button. Tick the same seven people as before if any are unticked (three adults, four children).</span></div>
+    <div class="step" data-id="G8"><input type="checkbox" aria-label="G8 done"><span class="id">G8</span><span class="do">Press <b>Send the list</b>, then <b>Send the list</b> in the question.</span><span class="see">The question first reads <b>Send the list and bill 15U AAA $180.00?</b> (the total of the people ticked: seven is $180.00). Afterwards, on the Club tab, the <b>Skills clinic (walk 4)</b> room shows <b>What happened</b> with a top row <b>UAT Rep Club sent the bill again after putting the event back (version 2)</b> with <b>+$180.00</b>, above <b>UAT Rep Club cancelled the event (credit note 6D20B4A9-C1)</b> with <b>−$180.00</b>; the chip is no longer Cancelled.</span></div>
+    <div class="step" data-id="G9"><input type="checkbox" aria-label="G9 done"><span class="id">G9</span><span class="do">In your normal window open <code>http://localhost:3000/uat-rep-club/admin/accounting/allocations?view=coming-due</code>, find 15U AAA’s <b>Skills clinic (walk 4) tickets</b> row and press it.</span><span class="see">The window <b>Bill for event tickets</b>, <b>Reference 6D20B4A9, version 2</b>; <b>Billed $180.00</b>; and, in the facts, two rows: <b>Version 1</b> with the day and <b>$180.00</b>, and <b>Version 2</b> with the day, <b>$180.00</b> and <b>Sent again</b>.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="Calls">
+    <h2>Calls</h2>
+    <div class="call" data-call="1"><b>1 · The Cancel button’s figure counts every payment the club holds</b><p>Before part 4 a families-only event with money families paid the club directly (by e-transfer or cash) read <b>Cancel the event</b>; now its red button reads <b>Cancel and refund $X</b> for that money too, as D4 shows for a team’s paid bill. Online card and bank refunds were already counted. <b>Built:</b> every payment the club holds is in the figure.</p><div class="pick"><label><input type="radio" name="c-1" value="Count direct payments too"> Keep: direct payments are counted (as built)</label><label><input type="radio" name="c-1" value="Count only online payments"> Change: count only what goes back by card or bank</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · The bill’s ruled line says the club refunds what you paid, with no qualifier</b><p>Every team’s send question and the bill carry <b>If UAT Rep Club cancels or moves this event, it refunds what you paid.</b> as ruled. /legal and /marketing both suggested a qualifier (for example “it refunds under its refund policy”) because a move keeps the lists and bills and only a take-off is refunded. <b>Built:</b> as ruled, no qualifier.</p><div class="pick"><label><input type="radio" name="c-2" value="Keep as ruled"> Keep as ruled (as built)</label><label><input type="radio" name="c-2" value="Add a qualifier"> Change: add a qualifier (the refund policy)</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · A known limit: a bill sent again takes today’s tax facts</b><p>When a cancelled bill is sent again (G8), the bill’s tax facts (the rate and the club’s GST/HST number) are rewritten to today’s. The earlier versions’ documents keep the facts they were issued with. It matters only if the rate or the number changed between the cancel and the send. <b>Built:</b> the bill carries today’s facts; the old documents keep theirs.</p><div class="pick"><label><input type="radio" name="c-3" value="Accept for now"> Keep: accept for now (as built)</label><label><input type="radio" name="c-3" value="Fix before release"> Change: fix before release</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="4"><b>4 · A known limit: a move that changes only the start time reads oddly in a team’s room</b><p>If the club changes only the start time, the day stays the same, so the team’s room box reads <b>Moved to Jan 5</b> and then <b>moved this event from Jan 5</b>: the same day twice, with nothing to say what changed. The email and the bell name the new time. A day that moves reads correctly (B2). <b>Built:</b> the same day twice.</p><div class="pick"><label><input type="radio" name="c-4" value="Accept for now"> Keep: accept for now (as built)</label><label><input type="radio" name="c-4" value="Say the time"> Change: say the old and new time in the room</label></div><textarea aria-label="Call 4 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="5"><b>5 · A bill the club owes back sits in the amount column, in red</b><p>On the team’s Club tab list (E1), the Awards gala’s row shows <b>$180.00</b> in the amount column with a red <b>Owed back</b> badge: the same column and red as a bill the team still has to pay, though here the club owes the team. The bill’s own room says it plainly (“UAT Rep Club owes you $180.00”). <b>Built:</b> the ruled badge (84A) in the overdue red, the amount in the usual column.</p><div class="pick"><label><input type="radio" name="c-5" value="Keep as built"> Keep as built</label><label><input type="radio" name="c-5" value="Calmer badge, amount as owed to you"> Change: a calmer badge colour, and the amount marked as owed to the team</label></div><textarea aria-label="Call 5 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card" data-tab="Calls">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "br5p5-s3p4-move-cancel-team-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var res = document.createElement("span"); res.className = "res";
+    res.innerHTML = '<label><input type="radio" name="r-' + id + '" value="fail"> Didn’t match</label>';
+    var fail = res.querySelector("input");
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(res); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; fail.checked = get("fail-" + id) === "1"; ta.value = get("note-" + id) || "";
+    function paint() { s.classList.toggle("done", cb.checked); s.classList.toggle("failed", fail.checked); }
+    paint();
+    cb.addEventListener("change", function () {
+      put("cb-" + id, cb.checked ? "1" : "0");
+      if (cb.checked && fail.checked) { fail.checked = false; put("fail-" + id, "0"); }
+      paint(); tally();
+    });
+    fail.addEventListener("click", function () {
+      var on = get("fail-" + id) !== "1";
+      fail.checked = on; put("fail-" + id, on ? "1" : "0");
+      if (on && cb.checked) { cb.checked = false; put("cb-" + id, "0"); }
+      paint(); tally();
+    });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+
+  /* Tabs: one tab shows at a time (the [hidden] rule above does the hiding). */
+  var names = [];
+  Array.prototype.slice.call(document.querySelectorAll("[data-tab]")).forEach(function (c) { if (names.indexOf(c.dataset.tab) < 0) names.push(c.dataset.tab); });
+  var tabsEl = document.getElementById("tabs");
+  var LABEL = { Setup: "Setup", Calls: "Calls and summary" };
+  function show(name) {
+    put("tab", name);
+    Array.prototype.slice.call(document.querySelectorAll("[data-tab]")).forEach(function (c) { c.hidden = c.dataset.tab !== name; });
+    Array.prototype.slice.call(tabsEl.querySelectorAll("button")).forEach(function (b) { b.setAttribute("aria-selected", b.dataset.go === name ? "true" : "false"); });
+  }
+  names.forEach(function (name) {
+    var b = document.createElement("button"); b.type = "button"; b.dataset.go = name; b.setAttribute("aria-selected", "false");
+    var walk = document.querySelector('[data-walk="' + name + '"]');
+    b.textContent = LABEL[name] || ("Walk " + name);
+    if (walk) { var t = document.createElement("span"); t.className = "t"; t.textContent = walk.querySelectorAll(".step").length; b.appendChild(t); }
+    b.addEventListener("click", function () { show(name); window.scrollTo(0, 0); });
+    tabsEl.appendChild(b);
+  });
+  var first = get("tab");
+  show(first && names.indexOf(first) >= 0 ? first : names[0]);
+
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Move and cancel for team lists and team bills (Board Ready Stage 5 Part 5, Session 3 part 4): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        var ticked = s.querySelector("input").checked;
+        var failed = s.classList.contains("failed");
+        if (!ticked || n || failed) lines.push("  " + s.dataset.id + (ticked ? " ✓ " : failed ? " ✗ " : " – ") + (n || (failed ? "(didn’t match, no note)" : "(not ticked)")));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+    if (names.indexOf("Calls") >= 0) show("Calls");
+  });
+})();
+</script>

@@ -21,6 +21,8 @@
 /* The names under a sign-up's contact (drawing tab 7): one quiet line. */
 .names { display: block; margin-top: 2px; font-size: var(--type-support); color: var(--text-tertiary); }
 .nowrap { white-space: nowrap; }
+/* Part 5 Session 3 part 4 (S3P4 drawing tab 4): the cancel question's Teams heading, a quiet row across the table. */
+.groupRow > th { padding-top: 0.75rem; text-align: left; font-size: var(--type-support); font-weight: 600; color: var(--text-tertiary); }
 .answer { color: var(--text-secondary); font-size: var(--type-support); }
 
 /* The list's toolbar (owner ruling 2 of 2026-12-02): the view pill leads, the search at the end — Families' line
@@ -45,9 +47,18 @@
 
 /* A sent team list's window: the head says how many are coming, then Children and Adults as ruled rows, one line each. The team's
    answers (or why a name is off the list) sit in a quiet column; Remove is a text door at the row's end, not a button on every row. */
-.listHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; margin: 0 0 0.35rem; color: var(--text-primary); }
-.listHead b { font-size: var(--type-body); font-weight: 650; }
 .listHeadSub { font-size: var(--type-support); color: var(--text-secondary); }
+/* The answer window (a billed team's take-off request): one even rhythm, 0.85rem under the asker, 1rem above the total and
+   1.25rem between each block after it, so the total never sits tight under the last name's rule. */
+.answerSub { margin: 0 0 0.85rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+.answerTotal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; margin: 1rem 0 0; color: var(--text-primary); }
+.answerTotal b { font-size: var(--type-body); font-weight: 650; }
+.answerBlock { margin: 1.25rem 0 0; }
+.answerFacts { margin: 0; padding: 0; }
+.answerFacts > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.35rem 0; border-top: 1px solid var(--border-subtle, var(--white-10)); }
+.answerFacts dt { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+.answerFacts dd { margin: 0; font-weight: 600; color: var(--text-primary); }
+.answerPolicy { margin: 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 .listGroup { margin: 1.1rem 0 0; }
 .listGroupTitle { margin: 0 0 0.35rem; font-size: var(--type-support); font-weight: 650; color: var(--text-secondary); text-transform: none; }
 .listRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-subtle, var(--white-10)); }
@@ -67,6 +78,8 @@
 .split { display: block; margin-top: 2px; font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
 /* Part 3 (S3P3 drawing tab 4): a billed team's take-off request reads amber on its row and on each asked name. */
 .amber { color: var(--badge-warning-ink, var(--warning)); font-weight: 600; }
+/* The same request as an amber chip beside the team's name in the Coming view and the search. */
+.askedChip { margin-left: 0.5rem; vertical-align: middle; }
 /* Online payments Stage 3 Session B3 (Ask 1): a card dispute's chip in the Paid pill's place, its sentence under it on tap (house
    league's Fee cell, FeeCell.tsx). The sentence wraps inside a no-wrap Payment cell. */
 .disputeChip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }

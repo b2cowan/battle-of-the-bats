@@ -164,7 +164,8 @@ describe('the coach says SENT, with the day, how and the reference (Ask 1, speci
   const club = readCode('app/[orgSlug]/coaches/teams/[teamId]/accounting/club/panel.tsx');
   it('"We\'ve sent it" opens a window and sends what the club needs to match it', () => {
     assert.match(club, /function SentWindow\(/);
-    assert.match(club, /body: JSON\.stringify\(\{ sentOn: form\.sentOn, method: form\.method \|\| null, reference: form\.reference\.trim\(\) \|\| null \}\)/);
+    // Part 3 (ask 76): a team's bill for event tickets also sends the amount the window showed.
+    assert.match(club, /body: JSON\.stringify\(\{ sentOn: form\.sentOn, method: form\.method \|\| null, reference: form\.reference\.trim\(\) \|\| null,\s*\.\.\.\(split\.eventBill \? \{ expectCents: split\.eventBill\.uncoveredCents \} : \{\}\) \}\)/);
     assert.doesNotMatch(club, /\bmarkPaid\(/, 'the one-tap "record as paid" is gone');
   });
   it('a stale tap is refused in words and the bill re-reads in place', () => {

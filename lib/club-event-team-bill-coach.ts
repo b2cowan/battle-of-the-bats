@@ -29,11 +29,12 @@ const TEAM_SENT_METHODS = new Set<string>(PAY_METHODS);
 type Who = { orgId: string; orgName: string; teamId: string; paymentId: string };
 
 /** The database's answer (mig 638 section 7): done, or what the bill is now, as one coded refusal. */
-function answered(p: Who, data: unknown): Moved<object> {
+function answered(p: Who, data: unknown, takeBack = false): Moved<object> {
   const a = data as { ok: boolean; code?: string } | null;
   if (a?.ok) return { ok: true };
   switch (a?.code) {
-    case 'received': return refused(409, { error: W.received(p.orgName), code: MONEY_STATE_CHANGED, state: 'received', fixedBy: 'club' });
+    // C7 (Part 4, mig 641): Take it back on an amount the club already confirmed says so, not "recorded this bill as paid".
+    case 'received': return refused(409, { error: takeBack ? BW.alreadyConfirmed(p.orgName) : W.received(p.orgName), code: MONEY_STATE_CHANGED, state: 'received', fixedBy: 'club' });
     case 'sent': return refused(409, { error: W.sent, code: MONEY_STATE_CHANGED, state: 'sent', fixedBy: 'coach' });
     case 'unsent': return refused(409, { error: W.unsent, code: MONEY_STATE_CHANGED, state: 'unpaid', fixedBy: null });
     case 'moved': return refused(409, { error: W.moved, code: MONEY_STATE_CHANGED, state: 'moved', fixedBy: null });
@@ -65,5 +66,5 @@ export async function coachTakeBackTeamBill(p: Who & { payId?: unknown }): Promi
     p_org: p.orgId, p_payment: p.paymentId, p_team: p.teamId, p_pay: typeof p.payId === 'string' && isUuid(p.payId) ? p.payId : null,
   });
   if (error) throw error;
-  return answered(p, data);
+  return answered(p, data, true);
 }

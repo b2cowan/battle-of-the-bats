@@ -172,7 +172,9 @@ describe('6 · the dropdown’s groups and its list-only mark are opt-in', () =>
     assert.deepEqual(marks, [ACCOUNT]);
     // The season switch moved to the two-line row's opt-in chip (a1f6b049f): it alone passes `trail` and `roomy`.
     const FRAME = 'components/admin/kit/club/SeasonFrame.tsx';
-    const trailing = callers.filter(f => /\btrail: |\broomy\b/.test(readCode(f))).map(f => f.replace(/\\/g, '/'));
+    // A `<SublinedChoice>`'s own trail (the Record money form's "Which bill" amount, walk 662 call 2) is that picker's, not the dropdown's.
+    const outsideSublined = (c: string) => c.replace(/<SublinedChoice\b[\s\S]*?\/>/g, '');
+    const trailing = callers.filter(f => /\btrail: |\broomy\b/.test(outsideSublined(readCode(f)))).map(f => f.replace(/\\/g, '/'));
     assert.deepEqual(trailing, [FRAME]);
     assert.match(dd, /\{o\.trail != null && <span className=\{styles\.multiSelectPickTrail\}>\{o\.trail\}<\/span>\}/, 'the dropdown draws it');
     assert.match(readCode(FRAME), /trail: <SeasonStatePill season=\{s\} \/>,/, 'every season row wears its state, a finished one too');

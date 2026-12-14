@@ -6,7 +6,8 @@ import { changeClubEvent, deleteClubEvent, eventListedOnLines, readClubEvent, re
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import { eventSideFacts, letGoLine } from '@/lib/club-event-field-time-server';
 import { readEventSignupForm } from '@/lib/club-event-signup-server';
-import type { ClubEventDraft } from '@/lib/club-events';
+import { teamsSignUp, type ClubEventDraft } from '@/lib/club-events';
+import { readMoveTeams } from '@/lib/club-event-team-list-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readMoveStanding } from '@/lib/club-event-move-server';
@@ -43,8 +44,11 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       // venue read as plain values and Move this event is the door. Only while paid events are open. A CANCELLED event is counted
       // too (Part 4 Session 5): the database still holds its day and venue while a sign-up with money stands, so its window is locked
       // with a notice; the page never offers Move on a cancelled event (EventPage `standing`).
-      paidEventsOpen() && event.shownTo === 'everyone' ? readMoveStanding(event.id) : Promise.resolve(null),
+      // Part 4: a team-only event (team lists, no public page) is counted too: its team bills lock the day the same way.
+      paidEventsOpen() && (event.shownTo === 'everyone' || teamsSignUp(event.signup)) ? readMoveStanding(event.id) : Promise.resolve(null),
     ]);
+    // Part 4 (drawing tab 2): the offered teams that haven't sent a list, named in the Move window.
+    if (standing && standing.priced > 0) standing.teamsNotAnswered = await readMoveTeams(orgId, event);
     const signupQuestions = (form?.questions ?? []).map(q => ({ label: q.label, asked: q.asked, health: q.health }));
     return NextResponse.json({ event, venues, ...facts, listedOn, publicPath: pages.get(event.id) ?? null, signupQuestions, standing });
   } catch (err) {

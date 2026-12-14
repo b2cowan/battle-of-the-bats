@@ -17,6 +17,8 @@ export type RefundListRow = {
   /** Board Ready 5 Part 5 part 3 (mig 638): a team's money given back after people came off its billed list — how many came off
    *  (0 when the list of who is unknown: a take-off said yes to while the money was on its way). Null: a family's refund. */
   teamOff: number | null;
+  /** Part 4 (mig 641): a team's money going back because the club cancelled the event (`teamOff` is null then). */
+  teamCancel?: boolean;
 };
 
 /** What a paid sign-up's money is, for the club's doors (the sign-up window, the cancel window). */
@@ -67,6 +69,45 @@ export function cancelPreview(signups: readonly { state: string; money: SignupMo
     else if (st === 'refundable' && m.rail && !m.receivedAgainAt && m.disputed) { p.disputed.n++; p.disputed.cents += m.leftCents; }
     else if (st === 'refundable' && m.rail && !m.receivedAgainAt) { p.online.n++; p.online.cents += m.leftCents; p.feesCents += m.feeCents; }
     else if (st === 'refundable') { p.direct.n++; p.direct.cents += m.leftCents; }
+  }
+  return p;
+}
+
+/**
+ * The cancel window's Teams rows (Board Ready Stage 5 Part 5 Session 3 part 4, drawing tab 4; asks 83 and 84): over the team lists
+ * still coming. Every list ends; a bill is credited for what is still billed (a credit note on a taxable bill, the $0.00 version on
+ * an exempt one) and what the club holds goes on Pending refunds, by hand (`club_event_team_cancel`, mig 641). A team can sit in two
+ * rows (paid part, said it sent the rest): each row is its own money.
+ */
+export type TeamCancelPreview = {
+  n: number;                                              // team lists still coming: each ends and is told
+  paid: { n: number; cents: number; givenCents: number }; // the club holds money: it goes on Pending refunds (already given back is not counted)
+  sent: { n: number; cents: number };                     // said it sent, not confirmed: on Pending refunds once confirmed
+  billed: number;                                         // billed, nothing sent or held: the bill is cancelled
+  noBill: number;                                         // a list with no bill: it ends
+  notes: { n: number; cents: number; unsentCents: number }; // taxable bills with something still billed: one credit note each
+  exempt: number;                                         // exempt bills with something still billed: reissued at $0.00
+};
+
+type TeamForCancel = {
+  answer: string;
+  bill: { owedCents: number; paidCents: number; waitingCents: number; uncoveredCents: number; backGivenCents: number;
+    taxName: string | null; cancelledOn: string | null } | null;
+};
+
+export function teamCancelPreview(teams: readonly TeamForCancel[]): TeamCancelPreview {
+  const p: TeamCancelPreview = { n: 0, paid: { n: 0, cents: 0, givenCents: 0 }, sent: { n: 0, cents: 0 }, billed: 0, noBill: 0,
+    notes: { n: 0, cents: 0, unsentCents: 0 }, exempt: 0 };
+  for (const t of teams) {
+    if (t.answer !== 'sent') continue;
+    p.n++;
+    const b = t.bill && !t.bill.cancelledOn ? t.bill : null;
+    if (!b) { p.noBill++; continue; }
+    if (b.paidCents > 0) { p.paid.n++; p.paid.cents += b.paidCents; p.paid.givenCents += b.backGivenCents; }
+    if (b.waitingCents > 0) { p.sent.n++; p.sent.cents += b.waitingCents; }
+    if (b.paidCents <= 0 && b.waitingCents <= 0) p.billed++;
+    if (b.owedCents > 0 && b.taxName) { p.notes.n++; p.notes.cents += b.owedCents; p.notes.unsentCents += b.uncoveredCents; }
+    else if (b.owedCents > 0) p.exempt++;
   }
   return p;
 }

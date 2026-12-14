@@ -32,6 +32,10 @@ export const MOVE_WORDS = {
     told: (n: number) => (n === 1
       ? 'The 1 sign-up gets one email with the new day, time and venue.'
       : `Each of the ${n} sign-ups gets one email with the new day, time and venue.`),
+    /** Part 4 (drawing tab 2): with teams on the event, the families are named as such. */
+    toldFamilies: (n: number) => (n === 1
+      ? 'The 1 family sign-up gets one email with the new day, time and venue.'
+      : `Each of the ${n} family sign-ups gets one email with the new day, time and venue.`),
     /** Gap 3 (owner 2026-12-03; /accounting SHOULD 2): families on Stripe's page now are not emailed, and if they pay they can ask to
      *  withdraw like anyone else. Shown only when there are some; the fee sentence of `limit` then counts them too. */
     paying: (n: number) => (n === 1

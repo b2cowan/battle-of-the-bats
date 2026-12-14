@@ -3431,6 +3431,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_event_credit_notes",
+        "pos": 30,
+        "column_name": "team_cancel",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
         "table_name": "club_event_listings",
         "pos": 1,
         "column_name": "id",
@@ -5906,6 +5915,15 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_team_requests",
+        "pos": 21,
+        "column_name": "reminded_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_event_withdraw_requests",
         "pos": 1,
         "column_name": "id",
@@ -6361,6 +6379,42 @@
         "column_name": "teams_pay_by",
         "data_type": "date",
         "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 34,
+        "column_name": "moved_from_starts_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 35,
+        "column_name": "moved_from_start_time",
+        "data_type": "time without time zone",
+        "udt_name": "time",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 36,
+        "column_name": "moved_from_all_day",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 37,
+        "column_name": "moved_on_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -61101,7 +61155,7 @@
         "kind": "CHECK",
         "table_name": "club_event_signups",
         "detail": "club_event_signups_team_states",
-        "check_clause": "((kind = 'family'::text) OR (state = ANY (ARRAY['saved'::text, 'coming'::text, 'not_coming'::text])))"
+        "check_clause": "((kind = 'family'::text) OR (state = ANY (ARRAY['saved'::text, 'coming'::text, 'not_coming'::text, 'ended'::text])))"
       },
       {
         "kind": "RLS",
@@ -61203,7 +61257,7 @@
         "kind": "CHECK",
         "table_name": "club_event_team_bill_versions",
         "detail": "club_event_team_bill_versions_change_check",
-        "check_clause": "(change = ANY (ARRAY['first'::text, 'add'::text, 'lower'::text]))"
+        "check_clause": "(change = ANY (ARRAY['first'::text, 'add'::text, 'lower'::text, 'cancel'::text, 'again'::text]))"
       },
       {
         "kind": "CHECK",

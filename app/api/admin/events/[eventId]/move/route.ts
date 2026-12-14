@@ -7,6 +7,7 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { actorOf } from '@/lib/club-sponsorship-deal-actions';
 import { readClubEvent } from '@/lib/club-events-server';
 import { moveClubEvent, readMoveStanding } from '@/lib/club-event-move-server';
+import { readMoveTeams } from '@/lib/club-event-team-list-server';
 import type { MoveDraft } from '@/lib/club-event-move';
 
 /**
@@ -30,7 +31,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   try {
     const event = await readClubEvent(gate.ctx.org.id, eventId);
     if (!event) return notFound();
-    return NextResponse.json({ standing: await readMoveStanding(eventId) });
+    const standing = await readMoveStanding(eventId);
+    if (standing.priced > 0) standing.teamsNotAnswered = await readMoveTeams(gate.ctx.org.id, event);
+    return NextResponse.json({ standing });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }

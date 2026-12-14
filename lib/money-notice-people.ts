@@ -82,6 +82,43 @@ export async function eventMoneyPeople(orgId: string): Promise<string[]> {
 }
 
 /**
+ * A TEAM's event-money notice (Board Ready Stage 5 Part 5 Session 3 part 4, carried item C5; §668 call 9): the events group above,
+ * narrowed to the people who can answer that team. A member limited to some levels hears only its levels' teams (an ungrouped team
+ * reaches no limited member), the same rule the answer press keeps (`teamInLevels`). Fails CLOSED: a failed read of the limits
+ * leaves only the roles a level never limits (the owners among them), never everyone.
+ */
+export async function eventTeamMoneyPeople(orgId: string, teamGroupId: string | null): Promise<string[]> {
+  const userIds = await eventMoneyPeople(orgId);
+  if (!userIds.length) return userIds;
+  try {
+    const { data, error } = await supabaseAdmin.from('organization_members').select('id, user_id, role, limited_to_levels')
+      .eq('organization_id', orgId).eq('status', 'active').in('user_id', userIds); // ⚠ organization_id (predates org_id)
+    if (error) throw error;
+    const rows = (data ?? []) as { id: string; user_id: string; role: OrgRole; limited_to_levels: boolean | null }[];
+    const narrowable = rows.filter(m => !GROUP_UNSCOPED_ROLES.includes(m.role));
+    const groups = new Map<string, Set<string>>();
+    if (narrowable.length) {
+      const { data: scoped, error: sErr } = await supabaseAdmin.from('org_member_rep_group_scopes').select('member_id, group_id')
+        .in('member_id', narrowable.map(m => m.id));
+      if (sErr) throw sErr;
+      for (const r of (scoped ?? []) as { member_id: string; group_id: string }[]) {
+        groups.set(r.member_id, (groups.get(r.member_id) ?? new Set<string>()).add(r.group_id));
+      }
+    }
+    const hears = new Set(rows.filter(m => {
+      if (GROUP_UNSCOPED_ROLES.includes(m.role)) return true;
+      const g = groups.get(m.id);
+      if (!isLimitedToLevels(m.limited_to_levels, g?.size ?? 0)) return true;
+      return !!teamGroupId && !!g?.has(teamGroupId);
+    }).map(m => m.user_id));
+    return userIds.filter(u => hears.has(u));
+  } catch (e) {
+    console.error('[money-notice-people] the level limits could not be read; telling the owners:', orgId, e instanceof Error ? e.message : String(e));
+    try { return await orgOwnerUserIds(orgId); } catch { return []; }
+  }
+}
+
+/**
  * Where an event's money notice opens (D5): the sign-up it is about (the event page opens its window from `signup=`), else the
  * event, else the Events list. Staff side only.
  */

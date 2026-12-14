@@ -3429,6 +3429,15 @@
     "ordinal_position": 29
   },
   {
+    "table_name": "club_event_credit_notes",
+    "column_name": "team_cancel",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 30
+  },
+  {
     "table_name": "club_event_listings",
     "column_name": "id",
     "data_type": "uuid",
@@ -5904,6 +5913,15 @@
     "ordinal_position": 20
   },
   {
+    "table_name": "club_event_team_requests",
+    "column_name": "reminded_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 21
+  },
+  {
     "table_name": "club_event_withdraw_requests",
     "column_name": "id",
     "data_type": "uuid",
@@ -6361,6 +6379,42 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 33
+  },
+  {
+    "table_name": "club_events",
+    "column_name": "moved_from_starts_on",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 34
+  },
+  {
+    "table_name": "club_events",
+    "column_name": "moved_from_start_time",
+    "data_type": "time without time zone",
+    "udt_name": "time",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 35
+  },
+  {
+    "table_name": "club_events",
+    "column_name": "moved_from_all_day",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 36
+  },
+  {
+    "table_name": "club_events",
+    "column_name": "moved_on_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 37
   },
   {
     "table_name": "club_form_answer_clears",

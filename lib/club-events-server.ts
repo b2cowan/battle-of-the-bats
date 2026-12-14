@@ -37,8 +37,10 @@ type Row = {
   signups_removed_count: number | null; signups_removed_at: string | null;
   price_kind: EventPriceKind; price_cents: number | null; price_adult_cents: number | null; price_child_cents: number | null;
   tax_class: EventTaxClass; hold_days: number; how_to_pay: string | null; teams_pay_by: string | null;
+  /** Part 5 Session 3 part 4 (mig 641): the day the event's last move took it from (a team's schedule row says so, ask 82A). */
+  moved_from_starts_on: string | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay, teams_pay_by';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay, teams_pay_by, moved_from_starts_on';
 
 const mapRow = (r: Row): ClubEvent => ({
   id: r.id, name: r.name, kind: r.kind, startsOn: r.starts_on, endsOn: r.ends_on, allDay: r.all_day,
@@ -283,6 +285,29 @@ export async function readEventNames(orgId: string, eventIds: readonly string[])
   const { data, error } = await supabaseAdmin.from('club_events').select('id, name, cancelled_at').eq('org_id', orgId).in('id', ids);
   if (error) throw error;
   return new Map((data ?? []).map(r => [r.id as string, { name: r.name as string, cancelled: !!r.cancelled_at }]));
+}
+
+/**
+ * Part 4 (mig 641): for these events, every press of Move this event (club_event_moves, the rule club_event_team_after_move uses,
+ * never a plain edit of the day) and the day the event was on before its latest change (a team's bill reads both).
+ */
+export async function readEventMoves(eventIds: readonly string[]): Promise<Map<string, { from: string | null; moves: string[] }>> {
+  const ids = [...new Set(eventIds)].filter(isUuid);
+  if (!ids.length) return new Map();
+  // Chunked (review 12-13): a club-wide bill read (Coming due, the brief) can name hundreds of events.
+  const [moves, events] = await Promise.all([
+    fetchAllIn<{ event_id: string; moved_at: string }>(ids, (chunk, a, b) => supabaseAdmin.from('club_event_moves')
+      .select('event_id, moved_at').in('event_id', chunk).order('moved_at').order('id').range(a, b)),
+    fetchAllIn<{ id: string; moved_from_starts_on: string | null }>(ids, (chunk, a, b) => supabaseAdmin.from('club_events')
+      .select('id, moved_from_starts_on').in('id', chunk).not('moved_on_at', 'is', null).order('id').range(a, b)),
+  ]);
+  const from = new Map(events.map(e => [e.id, e.moved_from_starts_on]));
+  const out = new Map<string, { from: string | null; moves: string[] }>();
+  // Chunks arrive one after another, so each event's moves stay in time order within its own chunk.
+  for (const m of moves) {
+    (out.get(m.event_id) ?? out.set(m.event_id, { from: from.get(m.event_id) ?? null, moves: [] }).get(m.event_id)!).moves.push(m.moved_at);
+  }
+  return out;
 }
 
 /**
@@ -577,12 +602,17 @@ export async function readListedEvents(orgId: string, team: ListedTeam, audience
     if (range.fromDay) eq = eq.gte('ends_on', range.fromDay);
     return eq.order('starts_on').order('id').range(a, b);
   });
-  return events.filter(r => eventReaches({ shownTo: r.shown_to }, audience)).map(mapRow)
-    .map((e): TeamClubEvent => ({
-      id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, allDay: e.allDay, startTime: e.startTime, endTime: e.endTime,
-      location: e.location, locationAddress: e.locationAddress, shownTo: e.shownTo, about: e.about, cancelled: !!e.cancelledAt,
-      clubName: gate.clubName,
-    }));
+  return events.filter(r => eventReaches({ shownTo: r.shown_to }, audience))
+    .map((r): TeamClubEvent => {
+      const e = mapRow(r);
+      return {
+        id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, allDay: e.allDay, startTime: e.startTime, endTime: e.endTime,
+        location: e.location, locationAddress: e.locationAddress, shownTo: e.shownTo, about: e.about, cancelled: !!e.cancelledAt,
+        clubName: gate.clubName,
+        // Ask 82A: every moved event's row says the day it moved from (a cancelled one says Cancelled instead).
+        movedFrom: !e.cancelledAt && r.moved_from_starts_on && r.moved_from_starts_on !== e.startsOn ? r.moved_from_starts_on : null,
+      };
+    });
 }
 
 // ── Part 3: the event's public address (mig 568) and the public reads ───────────────────────────────────────────────────

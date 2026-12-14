@@ -29,6 +29,7 @@ import { sendEventNotices, signupStanding } from './club-event-signup-server';
 import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, peopleCount, questionsLine, type Rail } from './club-event-refund-words';
 import { MOVE_WORDS as MV } from './club-event-move-words';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
+import { tellTeamsCancelled, type CancelledTeam } from './club-event-team-notice-server';
 import { clearSettled } from './needs-attention';
 import { onlinePaymentsOn } from './online-payments-switch';
 import { disputedPayments } from './refund-guard';
@@ -60,8 +61,10 @@ type PaymentRecord = {
   adult_count: number; child_count: number;
   /** A team's bill (mig 628): the team pays, so the team is the payer's name. */
   team_name: string | null;
+  /** Part 4 (mig 641): a team bill the event's cancel ended (ended_by 'club'). */
+  ended_at: string | null; ended_by: string | null;
 };
-const RECORD = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, total_cents, tax_class, paid_on, rail, fee_payer, fee_cents, seller_name, paid_method, adult_count, child_count, team_name';
+const RECORD = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, total_cents, tax_class, paid_on, rail, fee_payer, fee_cents, seller_name, paid_method, adult_count, child_count, team_name, ended_at, ended_by';
 
 async function refundOf(id: string): Promise<RefundRow | null> {
   const { data, error } = await supabaseAdmin.from('club_event_refunds').select('*').eq('id', id).maybeSingle();
@@ -133,12 +136,16 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
   });
   return data.map(r => {
     const m = byId.get(r.payment_id)!;
+    // Part 4 (mig 641): a team's give-back the event's cancel made (at the cancel, or at a Confirm received after it) says so.
+    const byCancel = (r.reason as string) === 'team_take_off' && !!m.team_name && m.ended_by === 'club' && !!m.ended_at
+      && Date.parse(r.created_at) >= Date.parse(m.ended_at);
     return {
       refundId: r.id, signupId: m.signup_id, ref: m.ref, name: m.team_name ?? m.contact_name ?? '', amountCents: r.amount_cents,
       status: r.status as 'by_hand' | 'pending', rail: r.rail, paidMethod: m.paid_method, failureReason: r.failure_reason, paidOn: m.paid_on,
       // A team's credit note was issued when the bill was lowered, so Mark refunded emails none (taxable: false here).
       taxable: m.tax_class === 'taxable' && (r.reason as string) !== 'team_take_off', part: !r.whole,
-      teamOff: (r.reason as string) === 'team_take_off' ? offOf.get(r.id) ?? 0 : null,
+      teamOff: (r.reason as string) === 'team_take_off' && !byCancel ? offOf.get(r.id) ?? 0 : null,
+      teamCancel: byCancel,
       waitsForDispute: r.status === 'pending' && !r.stripe_refund_id && !!r.online_payment_id && disputed.has(r.online_payment_id),
     };
   });
@@ -711,25 +718,20 @@ export type CancelResult = {
   /** Stage 1 Session B (O0-1): refunds held while the payer's bank disputes the payment. */
   waitsForDispute: { n: number; cents: number };
   notices: { sent: number; failed: number } | null; noticesFailed: boolean;
+  /** Part 4 (mig 641): the team lists the cancel ended, and how many teams were told. */
+  teams: { n: number; paid: { n: number; cents: number }; sent: { n: number; cents: number }; told: number; failed: string[] };
 };
 
 type Outcome = { signupId: string; paymentId: string; kind: 'online' | 'by_hand' | 'clearing' | 'held' | 'taken_back' | 'refunded_before'; refundId: string | null; amountCents: number };
 
 export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor): Promise<CancelResult | RefundAct> {
-  // Board Ready Stage 5 Part 5 Session 3 part 1 (mig 628; /review 2026-12-10): cancel does not know a team's bill until part 4. The
-  // cancel function would try to end the team's list, which the database refuses (a team list is never "ended"), and the club
-  // would read a failure. Say so in plain words instead, before anything is touched. Part 4 replaces this with the real cancel.
-  const { count: teamBills, error: teamErr } = await supabaseAdmin.from('club_event_payments').select('id', { count: 'exact', head: true })
-    .eq('org_id', org.id).eq('event_id', event.id).not('team_name', 'is', null);
-  if (teamErr) throw teamErr;
-  if ((teamBills ?? 0) > 0) return { ok: false, status: 409, error: TEAM_BILL_WORDS.cancelBilled };
   const held = await onlineRefundRefusal({ orgId: org.id, eventId: event.id }, true);
   if (held) return held;
   const { data, error } = await supabaseAdmin.rpc('club_event_paid_cancel', { p_org: org.id, p_event: event.id, p_actor: actor.id, p_actor_name: actor.name });
-  // A team billed between the check above and this call: the database refuses (ES068), in the cancel's own words.
-  if (error?.code === 'ES068') return { ok: false, status: 409, error: TEAM_BILL_WORDS.cancelBilled };
   if (error) return refusal(error);
   const outcomes = ((data as { signups: Outcome[] }).signups ?? []);
+  // Part 4 (mig 641): every team list sent ended with the cancel, its bill credited (club_event_team_cancel).
+  const teamOutcomes = ((data as { teams?: CancelledTeam[] }).teams ?? []);
   // Card and bank: asked of Stripe now, one by one (a broken connection leaves it pending for the sweep, the sign-up standing).
   for (const o of outcomes) {
     if (o.kind === 'online' && o.refundId) {
@@ -740,7 +742,20 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
   const result: CancelResult = {
     event: after, refunded: { n: 0, cents: 0 }, couldnt: { n: 0, cents: 0 }, onItsWay: 0, direct: { n: 0, cents: 0 },
     clearing: { n: 0, cents: 0 }, held: 0, waitsForDispute: { n: 0, cents: 0 }, notices: null, noticesFailed: false,
+    teams: {
+      n: teamOutcomes.length,
+      paid: { n: teamOutcomes.filter(t => t.backCents > 0).length, cents: teamOutcomes.reduce((a, t) => a + t.backCents, 0) },
+      sent: { n: teamOutcomes.filter(t => t.waitingCents > 0).length, cents: teamOutcomes.reduce((a, t) => a + t.waitingCents, 0) },
+      told: 0, failed: [],
+    },
   };
+  // Each team hears it once (email and bell, its credit note whole). Best-effort: the cancel has landed.
+  if (teamOutcomes.length) {
+    const told = await tellTeamsCancelled(org, after, teamOutcomes, actor.id)
+      .catch(e => { console.error('[club-event-refund] the team cancel notices failed', e instanceof Error ? e.message : String(e)); return null; });
+    result.teams.told = told?.told ?? 0;
+    result.teams.failed = told?.failed ?? teamOutcomes.map(t => t.teamName);
+  }
   // One read of each (after the presses, so Stripe's answers are in) rather than one per sign-up.
   const refundIds = outcomes.flatMap(o => o.refundId ?? []);
   const [contact, refunds, records, liveNotes] = await Promise.all([

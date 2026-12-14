@@ -21,6 +21,7 @@ import { contactOf, type MailOrg } from './club-event-card-server';
 import { eventMoneyPeople, eventNoticeHref } from './money-notice-people';
 import { MOVE_WORDS as MV } from './club-event-move-words';
 import { checkMove, moveNotice, moveWhen, type MoveDraft, type MoveKind } from './club-event-move';
+import { tellTeamsMoved, type MovedTeam, type TeamsTold } from './club-event-team-notice-server';
 
 // The sign-ups a move would tell are read through the sign-ups' one door (the taken-off readers guard).
 export { readMoveStanding, type MoveStanding } from './club-event-signup-server';
@@ -53,6 +54,8 @@ export async function moveClubEvent(org: MailOrg, event: ClubEvent, body: Partia
     throw error;
   }
   const told = ((data as { signups: Told[] }).signups ?? []);
+  // Part 4 (mig 641, ruling 56): the teams that sent a list come back apart from the families (a team list has no email address).
+  const teams = ((data as { teams?: MovedTeam[] }).teams ?? []);
   // The move is committed: a failed read must not tell staff it didn't move (a second press would find "nothing changed" and the
   // families would never be told). Fall back to what was moved.
   const after = (await readClubEvent(org.id, event.id).catch(() => null))
@@ -67,7 +70,14 @@ export async function moveClubEvent(org: MailOrg, event: ClubEvent, body: Partia
     });
     if (sent) notices = { sent: sent.sent, failed: sent.failed };
   }
-  return { ok: true, event: after, notice: moveNotice(event, after, notices, sendFailed) };
+  let teamsTold: TeamsTold | null = null;
+  if (teams.length) {
+    teamsTold = await tellTeamsMoved(org, event, after, teams, actor.id).catch(e => {
+      console.error('[club-event-move] the team move notices failed', e instanceof Error ? e.message : String(e));
+      return { told: 0, failed: teams.map(t => t.teamName) };
+    });
+  }
+  return { ok: true, event: after, notice: moveNotice(event, after, notices, sendFailed, teamsTold) };
 }
 
 /** One email to each sign-up told, in its own wording (/legal M1), through the shared event-notice door (the batch, the club's

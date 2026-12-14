@@ -6167,17 +6167,18 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
   font-family: inherit;
   font-size: var(--type-body);
   font-weight: 600;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--home-line, rgba(255,255,255,0.12));
-  border-radius: var(--home-radius-pill, 999px);
+  /* The portal's own secondary button (`.btnSecondary`): a solid card face, the stronger line, 6px corners —
+     not a see-through pill, which vanished on the warm ground (owner 2026-12-11). */
+  color: var(--text-primary);
+  background: var(--home-card, rgba(255,255,255,0.07));
+  border: 1px solid var(--home-line-strong, rgba(255,255,255,0.12));
+  border-radius: 6px;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.12s, border-color 0.12s;
+  transition: background 0.12s, border-color 0.12s;
 }
 .notAssignedDoor:hover:not(:disabled) {
-  color: var(--text-primary);
-  border-color: var(--home-ink-soft, rgba(255,255,255,0.35));
+  background: var(--home-olive-soft, rgba(255,255,255,0.11));
 }
 .notAssignedDoor:disabled { cursor: default; opacity: 0.65; }
 

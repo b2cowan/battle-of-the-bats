@@ -2780,6 +2780,70 @@ coaches editing a draft at once overwrite each other's ticks silently (by design
 already received answers "Not sent"; the money functions accept a missing expected figure (only a hand-built call reaches it);
 version 1's issue day is Toronto's, not the club's own zone.
 
+**Part 4 (move and cancel for teams) DRAWN and RULED 2026-12-13** (owner: "agreed with your recommendations"). Drawing
+https://claude.ai/artifact/VfmbmEkab4atCSYHXoJUoQ, source `BOARD_READY_STAGE5_P5_S3P4_DRAWINGS.html`. The rulings, in words:
+- **A move** (Move this event, which runs only while someone is paid or held): each team that sent a list gets one email and
+  one bell notice, to its head coaches and money people, with the new day, never a name. Its bill does not change. Until the
+  new day a head coach may take anyone off, even after sign-ups close; adding still closes with sign-ups. A team's take-off
+  request open at the move, or made after it, has no Say no (Part 4 Session 4B ruling 2, as a family's withdraw): the club
+  still presses, and the yes is part 3's (credit note; anything paid above goes on Pending refunds). The Move window counts
+  families and teams honestly and tells the club it can't refuse a team's take-offs afterwards. **The team's words never say
+  "can't say no"** (owner, 2026-12-13): they say what the club does ("Taking off asks {club}. It refunds her share when it
+  does." / "It comes off your bill when it does."); "can't be refused" is the club's line alone.
+- **82A:** an event moved without Move this event (free, or nobody paid or held) stays silent for teams, as for families; the
+  team's schedule row shows the new day with "Moved from {old day}" on every moved event.
+- **A cancel** with team bills works. The question lists teams by where their bill stands before the red press. Every team
+  bill is credited for everything still billed (one credit note for the whole of it, the open request closing with the
+  cancel); received money goes on Pending refunds; a bill already partly given back refunds only the remainder. The team gets
+  one email and bell notice carrying the credit note whole and what comes back. The Club tab reads Cancelled, Owed back or
+  Given back; the room reads "Nothing due" and what the club owes. Team lists keep the 30-day clock after a cancel (ruling 63).
+- **83A:** an amount a team said it sent but the club hasn't confirmed waits for Confirm received on the cancelled event, and
+  at that confirm goes on Pending refunds; if it never went, the team takes it back.
+- **84A:** team lists are rows in the cancelled event's one list (Still to refund · Refunded · Nothing paid), named for the team
+  with "Team list"; a sent amount sits behind Confirm received. No separate Teams view.
+- **85A:** on an exempt event the cancel reissues the bill as the next version at $0.00 ("Replaces version 1 … Cancelled by
+  {club} on {day}."), the same document ruling 81 makes. No credit note.
+- **86A:** Put it back leaves each team's list ended and its bill cancelled; the event is offered again and a head coach sends a
+  list again, which bills as the next version.
+- **Carried items:** build C1 (both whole-refund paths hand a team list to the team's own end), C3 (a cancelled bill offers
+  Confirm only for an amount said sent), C4 (a give-back keeps the season of the payment it comes off), C5 (the request notice
+  and after-move reminder reach only people who can answer that team), C7 (Take it back on a confirmed amount: "{club} already
+  confirmed this. Ask it to change anything."), C8 (every money press checks the figure the window showed), C9 (every document
+  dates by the club's own day). Leave C2 (a team-billed event can't be deleted, by design), C6 (two coaches on one draft, to
+  the ideas backlog), C10 (2b's carry-overs), C11 (part 3's two `/accounting` SHOULDs, notes for the accountant export).
+
+**Part 4 BUILT on dev 2026-12-13; migration 641 applied to dev** (`641_a_team_hears_a_move_and_a_cancel.sql`; production order
+in MANUAL_PROD_STEPS: after 628, 629, 633, 638 and BEFORE the part 4 code, because the shared events reader selects the new
+`moved_from_*` columns). What it does, beyond the rulings above: the Move window names the offered teams that haven't sent a
+list; a move stamps the event's old day (`moved_from_*`, display only) and the team's bill and schedule row read "Moved from";
+the after-move rule (a Move press after the list's latest send) is one rule in the database and the code; an open request after
+a move gets a reminder to the club after 7 days (the daily job); the cancel and the move tell teams by email and bell team by
+team (one team's failure never silences the others); the cancelled bill's document says why ("Cancelled with the event") and what
+is still owed back; a send again reads "Sent again" in the bill's history, naming the cancel's note. C9 needed no change (the
+product has one zone). **Reviews:** `/accounting` (`docs/agents/accounting/BOARD_READY_STAGE5_P5_S3_4_REVIEW.md`: MUST fixed, a
+list sent with no bill made the cancel fail; three SHOULDs fixed), `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P5_S3_4_REVIEW.md`:
+M2 and S1–S3 fixed), `/marketing` (applied, ruled words kept), `/simplify` (one move rule, one cancel-standing rule shared by both
+portals, notices in parallel; follow-ups below), `/review` high-risk, five lenses. **`/review` fixes:** the move guard kept 592's
+`security definer`; a free event with team lists now cancels through the door that ends the lists and tells the teams; after Put
+it back a billed team can send again (the ended bill no longer locks the list); a send after "not coming" or after Put it back is
+a new send (so a move the team already knew of is not "after"); a $0 priced list keeps the take-off window the screen and email
+offer; a cancelled $0 bill no longer reads overdue on the team's Club tab; the cancel note's held figure is read from the give-back
+it wrote, so a reprint after the money goes back reads the same; one team's note that fails to read no longer silences every team;
+the club's answer window reads the reloaded list after a refusal; Pending refunds tags a cancel give-back "Team list"; the moves
+read is chunked; the release check for 641 corrected. **Checks:** typecheck clean; related guards pass (184; the one failure is
+another session's TeamListWindow restyle); focused lint 0 errors; `check:spelling` clean; `check:register` balanced; SQL fixture
+`tests/sql/club-event-team-move-cancel-fixture.sql` 36/36 on dev, before and after `/review`; end-to-end probe through the product (.probe/p5s3-4/flow.mjs) 52/52 after one more fix it found: the coach's window saves before it sends, so a save that reopens a "not coming" or cancelled list clears its old send time.
+`check:layout --changed` NOT run: the club owner's sweep sign-in has expired and repairing it signs every session out (owner's yes
+owed), and another session's shared-stylesheet edit widens the sweep to the whole list. **Known limits, recorded:** a send again
+rewrites the bill row's tax facts to today's (earlier versions' documents keep theirs; `/accounting` S3); after Put it back and a
+send again, a cancel give-back still waiting on Pending refunds loses its "cancel" reason (it is read from the bill's end stamp;
+a refund reason column is the fix); a move that changes only the start time reads "Moved to {day} … from {same day}"; a failed bell
+on the reminder day loses that request's reminder; the Cancel press sends no expected figure (the families' side never did);
+the club's cancel figure now counts money families paid directly too ("Cancel and refund $X"). **Walk §673** (https://claude.ai/artifact/Ur8YZz4Mw6BkJQKukQYei5, `BOARD_READY_STAGE5_P5_S3P4_WALK.html`, 46 boxes, 5 calls). **`/ux` at 390 on the head coach's bill** (the probe's moved, cancelled and sent-again bills): no sideways scroll, every control 44px or more, the team's words never say "can't say no"; three fixes (a history figure no longer breaks between its sign and amount; a cancelled bill's document drops "It becomes the receipt once the club confirms it is paid"; the room's two same-keyed siblings, older than part 4); recorded, not built: an Owed back row reads like a bill to pay (walk call 5), a move leaves no trace in the room after the event day, the moved callout still reads as pending once its request is granted, and "What to do next" heads a cancelled bill with nothing to do. **Owed with the release:** the
+dated Privacy version and Data Terms §11 team-bill sentence (part 3's, still unwritten) widened with "cancelled" (`/legal` M1).
+**`/simplify` follow-ups (not done):** merge the move/cancel team notices with part 3's answer notice; the three facts boxes into
+one; a shared reminder claim loop; cancel band figures from the server; a refund reason column.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

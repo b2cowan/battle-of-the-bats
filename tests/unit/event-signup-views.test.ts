@@ -114,8 +114,11 @@ describe('no money view while paid events are closed, and the cancel’s figures
   });
   it('a cancelled event’s band reads the server’s figures, never its own sums', () => {
     const card = readFileSync('components/admin/kit/club/events/WhosComing.tsx', 'utf8');
-    assert.match(card, /value: money\(data\.cancel\.refundedCents\)/);
-    assert.match(card, /value: money\(data\.cancel\.owedCents\)/);
+    // Part 4 (ask 84): plus the ended team bills, each read as its own server figure (given back; on Pending refunds and waiting),
+    // never a sum of the family rows on this screen.
+    assert.match(card, /value: money\(\(data\.cancel\?\.refundedCents \?\? 0\) \+ endedGiven\)/);
+    assert.match(card, /money\(\(data\.cancel\?\.owedCents \?\? 0\) \+ endedOwed\)/);
+    assert.match(card, /const endedGiven = ended\.reduce\(\(n, t\) => n \+ \(t\.bill\?\.backGivenCents \?\? 0\), 0\);/);
   });
   it('a cancelled event has no Refund by hand card (ruling 6), except for a refund whose sign-up the clean-up removed', () => {
     const page = readFileSync('components/admin/kit/club/events/EventPage.tsx', 'utf8');

@@ -131,6 +131,10 @@ export const RECEIPT_WORDS = {
         `Amount credited ${money(amount)}, which includes ${money(tax)} ${name} (${pct}%).`,
       appliesTo: (ref: string, version: number, day: string) => `Applies to: reference ${ref}, version ${version} of ${day}.`,
       after: (left: number, paid: number) => `After it: ${money(left)} to pay, ${money(paid)} paid.`,
+      /** A cancel's note (/accounting S3_4 S1): nothing is left to pay, and what was paid is the club's to give back. */
+      afterCancel: (held: number) => (held > 0
+        ? `After it: nothing to pay. The ${money(held)} paid is on the club’s list to give back by hand.`
+        : 'After it: nothing to pay.'),
     },
   },
   head: ['Tickets', 'Price', 'Amount'] as [string, string, string],
@@ -329,6 +333,10 @@ export type TeamDocNote = {
   number: string; issuedOn: string; sellerName: string; taxNumber: string; teamName: string; ref: string;
   version: number; versionIssuedOn: string; offLine: string;
   amountCents: number; taxCents: number; taxName: string; taxRateBp: number; leftCents: number; paidCents: number;
+  /** Part 4 (mig 641): why it was issued, when it isn't a take-off ("Riverdale Minor Ball cancelled the event."). */
+  why?: string | null;
+  /** A cancel's note: what the club held when it was issued (its after line says it goes back). */
+  heldCents?: number;
 };
 
 export function teamNoteLines(n: TeamDocNote, day: (iso: string) => string): string[] {
@@ -337,10 +345,11 @@ export function teamNoteLines(n: TeamDocNote, day: (iso: string) => string): str
     N.heading(n.number, day(n.issuedOn)),
     N.from(n.sellerName, n.taxNumber),
     N.to(n.teamName),
+    ...(n.why ? [n.why] : []),
     N.off(n.offLine),
     N.credited(n.amountCents, n.taxCents, n.taxName, ratePct(n.taxRateBp)),
     N.appliesTo(n.ref, n.version, day(n.versionIssuedOn)),
-    N.after(n.leftCents, n.paidCents),
+    n.why ? N.afterCancel(n.heldCents ?? 0) : N.after(n.leftCents, n.paidCents),
   ];
 }
 
@@ -350,9 +359,15 @@ export type TeamDocInput = Omit<ReceiptInput, 'version' | 'issuedOn' | 'replaces
   /** The version this document is. */
   version: { n: number; issuedOn: string; adults: number; children: number; totalCents: number; taxCents: number };
   /** The version it replaced, and what changed (version 2 and later). */
-  previous: { n: number; issuedOn: string; totalCents: number; change: 'add' | 'lower'; changeLine: string } | null;
+  /** Part 4 (mig 641): a version the club's cancel made ('cancel', the $0.00 reissue of an exempt bill) or a bill sent again after the
+   *  event was put back ('again'); `whyLine` says which. */
+  previous: { n: number; issuedOn: string; totalCents: number; change: 'add' | 'lower' | 'cancel' | 'again'; changeLine: string; whyLine?: string } | null;
+  /** Part 4: the club cancelled the event — the foot's first line says what is still owed back, if anything. */
+  cancelledLine?: string | null;
   /** An earlier version: the one that replaced it. Null on the version in force. */
   next: { n: number; issuedOn: string } | null;
+  /** The version after this one is a send-again: this version's notes (the cancel's) still print here, or they print nowhere. */
+  keepNotes?: boolean;
   /** The version in force only: confirmed amounts (gross), the credit notes on it, what was given back. */
   pays: { on: string; method: ReceiptInput['paidMethod']; amountCents: number }[];
   notes: TeamDocNote[];
@@ -377,7 +392,7 @@ export function buildTeamBillVersion(i: TeamDocInput, day: (iso: string) => stri
   };
   const inForce = !i.next;
   const receipt = inForce && i.paidOff;
-  const notes = inForce && taxable ? i.notes : [];
+  const notes = (inForce || i.keepNotes) && taxable ? i.notes : [];
   const pays = inForce ? i.pays : [];
   const shell = buildReceipt({ ...i, version: v.n, issuedOn: v.issuedOn, replacesIssuedOn: null, rail: null, paidMethod: null, paidOn: i.dueOn, reversedOn: null, notes: [], body }, day);
   const event = shell.keys.find(k => k.label === W.keys.event);
@@ -406,7 +421,8 @@ export function buildTeamBillVersion(i: TeamDocInput, day: (iso: string) => stri
   const issued = v.n > 1 ? W.reissued(day(v.issuedOn)) : W.issued(day(v.issuedOn));
   const lead = i.next ? B.replacedBy(i.next.n, day(i.next.issuedOn))
     : i.previous ? B.replaces(i.previous.n, day(i.previous.issuedOn), money(i.previous.totalCents))
-      + (i.previous.change === 'add' ? B.added(day(v.issuedOn), i.previous.changeLine) : B.takenOff(day(v.issuedOn), i.previous.changeLine))
+      + (i.previous.whyLine ? ` ${i.previous.whyLine}`
+        : i.previous.change === 'add' ? B.added(day(v.issuedOn), i.previous.changeLine) : B.takenOff(day(v.issuedOn), i.previous.changeLine))
     : null;
   const keys = receipt
     ? [
@@ -438,6 +454,7 @@ export function buildTeamBillVersion(i: TeamDocInput, day: (iso: string) => stri
     reversed: null,
     notesHeading: notes.length ? B.notesHeading : null,
     notes: notes.map(n => teamNoteLines(n, day)),
-    foot: [W.foot.currency, receipt ? W.foot.notReceipt : B.notReceipt, W.foot.issuedBy(i.seller.name), ...(i.contact ? [questionsOnPage(i.contact)] : [])],
+    // A cancelled bill never becomes the receipt (/ux 390, 12-13): its cancel line stands in for that sentence.
+    foot: [...(inForce && i.cancelledLine ? [i.cancelledLine] : []), W.foot.currency, ...(inForce && i.cancelledLine ? [] : [receipt ? W.foot.notReceipt : B.notReceipt]), W.foot.issuedBy(i.seller.name), ...(i.contact ? [questionsOnPage(i.contact)] : [])],
   };
 }

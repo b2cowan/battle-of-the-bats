@@ -77,6 +77,8 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   try {
     const bill = await readTeamBill(gate.ctx.org.id, paymentId);
     if (!bill || !(await gate.inScope(bill))) return gone();
+    // Part 4 (mig 641): a cancelled bill's received money is already on Pending refunds; it is given back there, never undone.
+    if (body.act === 'undo_received' && bill.cancelledOn) return NextResponse.json({ error: BW.cancelled.undoCancelled, code: 'cancelled' }, { status: 409 });
     // Every money act records who and when (/legal AMEND 3): the member's name as it is now, kept on the mark.
     const who = await actorOf(gate.ctx);
     const actor = { id: who.userId, name: who.name };

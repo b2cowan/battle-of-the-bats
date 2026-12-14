@@ -56,7 +56,7 @@ export type EventRead = {
   /** Part 3 Session 3: the Sign-up card's question names (never an answer). */
   signupQuestions?: { label: string; asked: 'per_subject' | 'once'; health: boolean }[];
   /** Session 4B Session 2 (ruling 1): the sign-ups a move would tell (paid events open, a live Everyone event), or null. */
-  standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number } | null;
+  standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[] } | null;
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */
@@ -102,6 +102,8 @@ export type CancelMoney = {
   direct: { n: number; cents: number }; clearing: { n: number; cents: number }; held: number;
   /** Online payments Stage 1 Session B (O0-1): refunds held while the payer's bank disputes the payment. */
   waitsForDispute: { n: number; cents: number };
+  /** Part 5 Session 3 part 4 (mig 641): the team lists the cancel ended, and how many teams were told (`failed` names the rest). */
+  teams?: { n: number; paid: { n: number; cents: number }; sent: { n: number; cents: number }; told: number; failed: string[] };
 };
 
 /** Cancel, or put it back (ruling 11): what was emailed (`notices`, null when nobody was to be told), or that the emails

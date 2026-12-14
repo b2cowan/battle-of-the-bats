@@ -168,12 +168,17 @@ function TeamBillWindow({ slug, bill: b, daysLate: late, canMove, opensEvents, s
       <RecordFacts rows={[
         [C.due, longDay(b.dueOn)],
         ...(b.versions.length > 1 ? b.versions.map(v => [CB.factVersion(v.version), CB.factVersionLine(shortDay(v.issuedOn), money(v.totalCents),
-          v.change === 'add' ? `+${TEAM_BILL_WORDS.send.counts(v.addedAdults, v.addedChildren)}` : null)] as [string, string]) : []),
+          v.change === 'add' ? `+${TEAM_BILL_WORDS.send.counts(v.addedAdults, v.addedChildren)}`
+            : v.change === 'cancel' ? CB.factVersionCancel : v.change === 'again' ? CB.factVersionAgain : null)] as [string, string]) : []),
         b.request?.state === 'open' && [CB.factRequest, CB.factRequestLine(b.request.adults + b.request.children, b.request.askedBy, shortDay(orgDayKey(b.request.askedAt)))],
         b.waitingCents > 0 && b.sent && [C.teamSaysPaid, C.teamSaysPaidLine(longDay(b.sent.on), howWords(b.sent.how, b.sent.method), b.sent.byName)],
         b.received && [C.received, C.receivedLine(longDay(b.received.on), howWords(b.received.how, b.received.method), b.received.byName)],
+        // Part 4 (S3P4 drawing tab 4): the cancel that ended it, and the credit note it issued.
+        b.cancelledOn ? [TEAM_BILL_WORDS.cancelled.status.cancelled,
+          TEAM_BILL_WORDS.cancelled.billFact(shortDay(b.cancelledOn), b.notes.find(n => n.cancel)?.number ?? null)] : null,
       ]} />
-      {canMove && b.received && (
+      {/* A cancelled bill's money is on Pending refunds: a confirm is not undone there (it is given back instead). */}
+      {canMove && b.received && !b.cancelledOn && (
         <p className={moneyKit.quietDoor}>
           <RowAction quiet onClick={onUndo}>{C.undo}</RowAction>
         </p>
@@ -234,6 +239,8 @@ export function TeamReceiveWindow({ slug, bill: b, raised = false, onClose, onDo
         </>
       )}>
       {sent && b.waitingCents > 0 && <p className={moneyKit.lead1}>{R.lead(sent.byName, b.teamName, amount, longDay(sent.on), howWords(sent.how, sent.method))}</p>}
+      {/* Part 4 (S3P4 drawing tab 4, ask 83): on a cancelled event the confirmed money goes straight on Pending refunds. */}
+      {b.cancelledOn && <p className={moneyKit.lead1}>{TEAM_BILL_WORDS.cancelled.confirmFact(shortDay(b.cancelledOn), amount, b.teamName)}</p>}
       {b.waitingCents > 0 && b.uncoveredCents > 0 && (
         <p className={moneyKit.lead1}>{CB.confirmPart(sent?.byName ?? null, amount, money(b.uncoveredCents), b.version, shortDay(b.reissuedOn ?? b.dueOn))}</p>
       )}
@@ -246,7 +253,12 @@ export function TeamReceiveWindow({ slug, bill: b, raised = false, onClose, onDo
       {/* The whole bill; else, after a version 2, what is left (a part the team sent says so in the line above instead). */}
       {cover === b.owedCents ? <p className={css.whole}>{R.whole(amount)}</p>
         : b.waitingCents === 0 ? <p className={css.whole}>{CB.wholeLeft(amount)}</p> : null}
-      <RecordFacts rows={[
+      <RecordFacts rows={b.cancelledOn ? [
+        net > 0 && [R.tickets, R.in(money(net))],
+        coverTax > 0 && [R.tax, R.in(money(coverTax))],
+        !!b.teamId && [R.teamBooks(b.teamName), R.teamBooksLine(amount)],
+        [TEAM_BILL_WORDS.cancelled.pendingRow, TEAM_BILL_WORDS.cancelled.pendingLine(amount, b.teamName)],
+      ] : [
         net > 0 && [R.tickets, R.in(money(net))],
         coverTax > 0 && [R.tax, R.in(money(coverTax))],
         [R.lineReads, lineReads(b)],

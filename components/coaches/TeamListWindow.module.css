@@ -38,3 +38,8 @@
 /* Part 3: the Send the changes question's two parts (Adding · Taking off). */
 .askPart { margin: 0 0 1rem; }
 .askPart p { margin: 0.25rem 0 0; }
+/* The Send the changes question's facts: a short label and a short value per row, never a paragraph. */
+.askFacts { margin: 0.5rem 0 0; padding: 0; }
+.askFacts > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; padding: 0.35rem 0; border-top: 1px solid var(--border-subtle, var(--white-10)); }
+.askFacts dt { margin: 0; color: var(--text-secondary); font-size: var(--type-support); }
+.askFacts dd { margin: 0; color: var(--text-primary); font-weight: 600; }

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-13",
-  "total": 423,
+  "generated": "2026-12-14",
+  "total": 429,
   "counts": {
     "tables": 13,
-    "columns": 195,
+    "columns": 201,
     "indexes": 51,
     "constraints": 77,
     "rls": 87
@@ -398,6 +398,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_credit_notes.team_cancel",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_credit_notes.team_left_cents",
       "sig": ""
     },
@@ -786,6 +790,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_team_requests.reminded_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_team_requests.signup_id",
       "sig": ""
     },
@@ -799,6 +807,22 @@
     },
     {
       "key": "column:only-dev:club_event_team_requests.whole",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.moved_from_all_day",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.moved_from_start_time",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.moved_from_starts_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.moved_on_at",
       "sig": ""
     },
     {

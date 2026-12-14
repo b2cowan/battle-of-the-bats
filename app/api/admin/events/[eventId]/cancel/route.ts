@@ -8,6 +8,7 @@ import { sendEventNotices } from '@/lib/club-event-signup-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { cancelPaidEvent, eventHasMoney, putPaidEventBack } from '@/lib/club-event-refund-server';
+import { eventHasTeamLists } from '@/lib/club-event-team-list-server';
 import { actorOf } from '@/lib/club-sponsorship-deal-actions';
 
 /**
@@ -38,12 +39,20 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (paidEventsOpen()) {
     const event = await readClubEvent(org.id, eventId);
     if (!event) return notFound();
-    if (await eventHasMoney(org.id, eventId)) {
+    // Part 4: or a team sent a list (a free event's lists end, and each team is told).
+    const money = await eventHasMoney(org.id, eventId);
+    if (money || await eventHasTeamLists(org.id, eventId)) {
       const who = await actorOf(gate.ctx);
       const res = body.cancelled
         ? await cancelPaidEvent(org, event, { id: who.userId, name: who.name })
         : await putPaidEventBack(org, event);
       if ('ok' in res) return NextResponse.json({ error: res.ok ? W.say.failed : res.error }, { status: res.ok ? 500 : res.status });
+      // A free event's families have no payment for the money's door to tell: they get the plain notice, as before (review).
+      if (!money) {
+        const sent = await sendEventNotices(org, res.event, body.cancelled ? 'cancelled' : 'back_on')
+          .catch(e => { console.error('[events] notices failed', e instanceof Error ? e.message : String(e)); return null; });
+        if (sent && sent.sent + sent.failed > 0) return NextResponse.json({ ...res, notices: sent });
+      }
       return NextResponse.json(res);
     }
   }

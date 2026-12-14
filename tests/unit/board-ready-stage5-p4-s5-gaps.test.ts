@@ -143,7 +143,8 @@ describe('a family still on Stripe\'s page at a Move (gap 3, owner 2026-12-03)',
     assert.match(s, /payingNow: paying\.size/);
     const w = code('components/admin/kit/club/events/MoveEventWindow.tsx');
     assert.match(w, /standing\.payingNow > 0 && <>\{MV\.window\.paying\(standing\.payingNow\)\}/);
-    assert.match(w, /standing\.signups > 0 && <>\{MV\.window\.told\(standing\.signups\)\}/);
+    // Part 4: with teams on it, the told line counts family sign-ups only (the teams have their own line).
+    assert.match(w, /standing\.signups > 0 && <>\{standing\.teams > 0 \? MV\.window\.toldFamilies\(standing\.signups\) : MV\.window\.told\(standing\.signups\)\}/);
   });
 });
 
@@ -179,7 +180,8 @@ describe('a cancelled event that still has money standing (gap 5a)', () => {
     assert.match(p, /const standing = !e\.cancelledAt && data\?\.standing/, 'the Move door still never shows on a cancelled event');
     // The page can only count a cancelled event's sign-ups if the route reads them for one (the notice was unreachable while it did not).
     const r = code('app/api/admin/events/[eventId]/route.ts');
-    assert.match(r, /paidEventsOpen\(\) && event\.shownTo === 'everyone' \? readMoveStanding\(event\.id\)/);
+    // Part 4: a staff-only event that takes team lists is counted too (its teams hear a move).
+    assert.match(r, /paidEventsOpen\(\) && \(event\.shownTo === 'everyone' \|\| teamsSignUp\(event\.signup\)\) \? readMoveStanding\(event\.id\)/);
     assert.doesNotMatch(r, /cancelledAt \? readMoveStanding/);
   });
   it('the words say why and name no one', () => {

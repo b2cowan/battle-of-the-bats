@@ -43,7 +43,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const [whosComing, refunds, teams, disputes] = await Promise.all([
       readWhosComing(event, readsEventHealth({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org), ctx.org.id),
       paidEventsOpen() ? readRefundList(ctx.org.id, event.id) : Promise.resolve([]),
-      readClubTeamSide(ctx.org.id, event),
+      readClubTeamSide(ctx.org.id, event, ctx.repGroupIds ?? null),
       paidEventsOpen()
         ? readSignupDisputes({
           orgId: ctx.org.id, eventId: event.id,

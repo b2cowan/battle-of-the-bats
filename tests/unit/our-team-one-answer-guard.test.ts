@@ -22,6 +22,7 @@ const EXEMPT: Record<string, string> = {
   'lib/mark-paid.ts': 'fee resolution for Mark paid; the database refuses a fee for our team (mig 345) and the routes ask first',
   'lib/email.ts': 'templates; the routes that send them decide the fee line (our team gets none)',
   'app/dev/email-preview/page.tsx': 'dev-only template preview',
+  'components/admin/kit/club/events/TeamLists.tsx': 'a club event\'s team lists; `paymentDue(` here is a sentence builder for a rep team\'s event-ticket bill, not a tournament registration fee',
 };
 
 describe('our team has one answer (Stage 7b)', () => {

@@ -332,7 +332,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   ) : null;
 
   const fields = (
-    <div className={css.form}>
+    // data-hold-scroll: the window's scroll stays where it is when a pick opens fields below it (KitDialog.module.css).
+    <div className={css.form} data-hold-scroll>
       <div className={css.twoCol}>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="ev-name">{W.window.name} <span className={ck.required} aria-hidden>*</span></label>

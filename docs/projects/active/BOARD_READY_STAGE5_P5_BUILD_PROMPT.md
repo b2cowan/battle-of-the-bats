@@ -4,7 +4,7 @@
 > until the owner said build). Run it in a fresh `/clear` chat:
 > *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 1."*
 > **Session 1 DONE 2026-12-09 (asks 50 to 66 all ruled A). Session 2 BUILT 2026-12-09 (walk §654). Session 3 is written below:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3."*
-> **Session 3 part 2a BUILT and committed 2026-12-11 (`7808712a5`, walk §659). Part 2b is next:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3 part 2b."*
+> **Session 3 parts 1–4 built** (part 4, move and cancel for teams, built on dev 2026-12-13, migration 641 on dev, walk owed). **Session 4 is next:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 4."*
 > Session 1 drew what the 2026-11-25 drawing left open and got it ruled; it built nothing. Later sessions are
 > sketched below and written after the one before lands, from what actually shipped (`BOARD_READY_PROMPTS_INDEX.md`).
 > Plan of record: `BOARD_READY_PLAN.md` §5 Stage 5, "Round 3, TEAM SIGN-UPS". **The plan beats this prompt; the code beats
@@ -362,14 +362,13 @@ version and its Data Terms §11 match, e.g. "When a team was billed, the bill st
 organization exists: the team's name, the counts and prices, the payment, any reference typed, and the names of the head
 coach who sent the list and of whoever said it was sent." **Ruled 2026-12-11 (walk 659 call 1, as recommended): keep the
 names for the life of the organization**, the head coach's AND whoever says We've sent it (2b's `team_sent_by_name`); the
-sentence above ships in that release, never cleared at the 90-day clean-up. Still open from /legal: should the send question
-name that the team's money people see the bill (recommended once 2b exists; ask it in 2b's UX summary); the Send button
-reads "Send the list" as drawn or "Send and bill {amount}" (walk 659 call 2, not yet ruled).
+sentence above ships in that release, never cleared at the 90-day clean-up. **Ruled 2026-12-11 (walk 659 call 2): the Send
+button keeps "Send the list"** (not "Send and bill {amount}"). Still open from /legal: should the send question name that the
+team's money people see the bill (recommended once 2b exists; ask it in 2b's UX summary).
 
-**Walk 659 (2a) is published and NOT yet walked**, on the same dev copy 2b edits. The owner walks it while 2b is still on its
-UX summary and reading (say so when you reach the summary: "a good moment to walk 659"), or after 2b, together with 2b's own
-walk. Don't reset, re-seed or change the walk's "Team banquet (walk)" event or 15U AAA's banquet bill; make 2b's own fixture.
-A fix the walk finds in 2a lands in this session, named as a 2a fix in the commit.
+**Walk 659 (2a) PASSED 34 of 34 on 2026-12-11 with no fixes owed, and call 3 ruled: 2a is released only together with 2b.**
+The walk's data ("Team banquet (walk)" and 15U AAA's banquet bill) is the walked copy; 2b may reset or re-seed it
+(`node .probe/p5s2-walk/seed.mjs --reset`, then the seed) or make its own fixture, whichever is simpler, and says which.
 
 **/accounting 2a carry-overs:** the coach's figures must count the bill ONCE: from the bill itself through the reader, never
 also from its `club_event_team_bill` ledger line (until 2b the team's book on the club's Ledger shows a negative the coach's
@@ -399,7 +398,7 @@ list sent; 13U AAA left unsent; walk 659's event untouched). Part 3's walk can s
 
 ### Session 3 part 3 — change a billed list (drawn and RULED 2026-12-12; this prompt rewritten from the rulings the same day)
 
-> **BUILT on dev 2026-12-12** (mig 638; walk §668). Part 4 is written below: *"Read and follow
+> **BUILT on dev 2026-12-12, WALKED 2026-12-13 (§668 passed 43 of 43, all nine calls ruled, fixes `1bd44d0e7`).** Part 4 is written below: *"Read and follow
 > `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3 part 4."*
 
 **What it is (ruling 66, Session 3's row):** Change our list on a list that has a bill. Adds raise the bill as **version 2**
@@ -525,9 +524,16 @@ commit, and part 4's prompt.
 
 ### Session 3 part 4 — move and cancel for teams (written 2026-12-12 from what part 3 shipped)
 
-**Part 3 BUILT on dev 2026-12-12** (mig 638 on dev; walk §668; the plan's "Part 3 BUILT" note holds what it did, the review's
-fixes and the owner calls). **Start with the walk's calls:** if §668 is not yet walked or its calls are open, say so and ask the
-owner before building (a call can change what part 4 stands on, call 4 most of all).
+> **DRAWN and RULED 2026-12-13: asks 82A to 86A, carried items as recommended (build C1, C3, C4, C5, C7, C8, C9; leave C2,
+> C6, C10, C11), and the team's words never say "can't say no".** The rulings in words: the plan's "Part 4 … RULED" note.
+> Drawing https://claude.ai/artifact/VfmbmEkab4atCSYHXoJUoQ, source `BOARD_READY_STAGE5_P5_S3P4_DRAWINGS.html` (eight tabs).
+> Note: the "no Say no after a move" ruling is Part 4 **Session 4B ruling 2** (plan L2531), not Session 1 ruling 2.
+
+**Part 3 BUILT on dev 2026-12-12 and WALKED 2026-12-13** (mig 638 on dev; walk §668 passed 43 of 43; the plan's "Part 3 BUILT"
+note holds what it did, the review's fixes and the owner calls). **All nine of §668's calls are ruled** (eight as built; call 8
+fixed in `1bd44d0e7`, its two steps re-walked and passed 2026-12-13), so nothing about part 3 is open. Two rulings part 4 stands
+on: **call 4, a refund lands on the season of the payment it comes off, even after the season closes**, and **call 9, a member
+limited to some levels answers only their teams' requests but may confirm and mark refunded for any team (kept as built)**.
 
 **What it is (ruling 66, Session 3's row):** move and cancel when teams are on the event. A Move tells a billed team (today
 `club_event_move` counts it and emails no one, part 1's note); a cancel ends a team's list and its bill (today `cancelPaidEvent`
@@ -557,9 +563,8 @@ move, Part 4 Session 1 ruling 2: the club still presses, in the same window, wit
 - From part 3's `/review` (not fixed there): the request notice reaches every events money person, a level-limited one
   included; two head coaches editing one draft at once overwrite each other's ticks silently; a take-back on a line already
   received answers "Not sent"; the money functions accept a missing expected figure (a hand-built call only); version 1's issue
-  day is Toronto's, not the club's zone; the known limit (a bill with both an unsent part and a sent part waiting shows only the
-  unsent part in Coming due and the club's cards); a level-limited member answers only their teams' requests but confirms any
-  team's bill and marks any team's refund given (2a accepted the confirm; §668's last call asks whether that holds).
+  day is Toronto's, not the club's zone. **No longer carried:** the Coming due limit (a bill with both an unsent and a sent part
+  waiting) was fixed in `1bd44d0e7`, and the level-limited member's confirm and refund were ruled to stay open (§668 call 9).
 - The 2b carry-overs (the fiscal year's still-open list and close snapshot, a budget-word merge, the ledger hint) stay out
   unless part 4 touches them.
 
@@ -573,6 +578,200 @@ Session 3 below.
 `/accounting` and `/legal` before hand-off (money changes), one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on
 the head coach's bill, a probe, a checkable Artifact walk (20–50 boxes, exact logins, `UATPassword2026!`). Record the commit
 and walk number in the plan, the prompts index row and the board line in the same commit, and write Session 4's prompt.
+
+## Session 4: only people with the link (written 2026-12-13 from what Session 3 shipped)
+
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 4."* Model: Opus (a public page, a shipped
+> payment function re-created, a migration). **Plan beats this prompt; the code beats the plan.** Where either happens, say so.
+> No money moves in this session, so it ships with Events (ruling 50, 66), not with the paid-events switch. **Drawing first:**
+> five things are unruled (below), so this session opens with a short drawing and a stop for the owner's rulings, as Session 3's
+> parts 2, 3 and 4 did. **UX summary and task list first** (plain language, `AGENCY_RULES.md`), then the drawing, then build.
+
+### What the club gets
+
+A third choice under **Shown to**: **Only people with the link.** The event has a page and an address, and nothing lists it:
+not the public site's home, Coming up, News, Open now, a season's schedule, a family's team schedule or calendar, the sitemap
+or search. Anyone who is sent the address can open it and, if the club turned sign-ups on, sign up as a family. The teams the
+club lists it on still see it on their staff schedules (so a team can answer an offer). The club's Events list and calendar
+show it with a "Link only" chip. The event page shows its address with Copy and the note that anyone sent it can pass it on.
+Any editor can switch it back to Everyone.
+
+### Start conditions (check again)
+
+1. `git status` / `git log`: the event window, the event page (admin), Events list, club calendar, the coaches' club-event
+   sheet and the public event page may carry other sessions' unfinished work (Part 4's team move-and-cancel files sit in the
+   same folders). If any file you will touch is modified by someone else, stop and ask.
+2. Migrations: the next free number at build time, never in this session (641 was the highest on 2026-12-13). Session 4's
+   migration widens constraints that mig **625** made, so on production it goes in after 625; read `MANUAL_PROD_STEPS.json`
+   for what production has. Production: counts and schema only.
+3. Part 4's walk is owed and its `check:layout --changed` was not run (the club owner's sweep sign-in has expired; repairing it
+   signs every session out, so ask the owner before doing it). Both are Part 4's, not this session's, but this session's
+   layout check needs that sign-in: ask for the yes early.
+4. Events is open on production by its policy date; paid events is not. Link-only is a listing rule with no money, so it is
+   free-safe. A link-only event can still carry a price once paid events open (its doors below must treat it as an Everyone
+   event for money).
+
+### What earlier sessions left that bears on it (true 2026-12-13; each checked in the code, not the plan)
+
+- **One listing rule, and a safe default.** `eventReaches(e, audience)` in `lib/club-event-team-row.ts` is "THE one rule" for
+  listings: `staff` reaches everything, `families` and `public` reach only `shownTo === 'everyone'`. Its own comment saves the
+  place for this choice. A third value that is neither `'everyone'` nor `'staff'` is therefore **left out of every listing the
+  day it exists** (home, Coming up, Open now, a season's schedule, the family's schedule, the sitemap, sponsor places); the
+  work is the doors where it must be let **in**. Coach staff schedules and feeds already read `staff`, so a link-only event
+  shows there with no change.
+- **The doors that compare the string directly** (the plan's "more than a dozen places" is about right: roughly nine in
+  TypeScript, five in the database). To let in: the sign-up box (`lib/club-event-signup.ts` lines ~115 and ~127,
+  `lib/club-event-signup-server.ts` ~81); the event window's family sign-up and price blocks (`EventWindow.tsx`,
+  `PriceBlock.tsx`) and `lib/club-events.ts`' `signupsOn` rule (~205); the admin event page's `listed`, public-page fact and the
+  paid-events cards (`EventPage.tsx`, `app/api/admin/events/[eventId]/route.ts`); and in the database the
+  inline CHECK on `shown_to` (mig 556, `IN ('everyone','staff')`; read its name from the live schema), the CHECK `club_events_signups_everyone` (mig 625: sign-ups need
+  Everyone or a team-only event), and **`club_event_signup_place`'s `shown_to <> 'everyone'` refusal (ES001)**. To leave out on
+  purpose: the sponsor-place readers (`readEventIdsShownToEveryone`, `club-sponsorships-server.ts` ~258, mig 595).
+  To teach the word: the types (`ClubEventShownTo`, `TeamClubEvent.shownTo`, the calendar's `clubEvent`), `W.shownTo` and its hint
+  (`lib/club-events-words.ts`), `EVENT_SHOWN_TO`, the Events list chip (`EventsScreen.tsx`), the club calendar views, and the
+  coaches' sheet (`CLUB_EVENT_ROW_WORDS.shownToWord` / `shownToLine`, `ClubEventSheet.tsx`). **Add one named rule for "families can
+  sign up for this" and use it everywhere, as `eventReaches` is used; do not write the third copy of the string.**
+- **The confirmed fact behind "Today the database refuses sign-ups on any event not shown to everyone"** (Session 2's text): true
+  for family sign-ups, from three places: the CHECK in mig 625, the guard's ES060 for Club staff, and `club_event_signup_place`
+  (re-created last in **mig 594**; 569's body was replaced by 578, 580, 581, 594). Team lists were let through in 625. The
+  function is live payment code: re-create it from 594's body with that one line changed, nothing else, and run every club-event
+  SQL fixture in `tests/sql/`.
+- **The public door is one function.** The event page, its sign-up page, Your sign-up, the receipt, Email me my link and the share
+  card all read through `readClubEventPage` → `readPublicEvent` (`lib/club-events-server.ts` ~639), which asks `eventReaches(…, 'public')`.
+  Letting a link-only event in there lets it in everywhere a page needs it. The sitemap (`readSearchableEventAddresses`), Open
+  now (`readSignupEvents`) and Coming up (`readComingUpEvents`) each ask Everyone separately and stay as they are.
+- **The address (mig 568, `club_event_addresses`).** Made once, by a trigger, only when the event is Everyone, from the name and
+  year; one row per event (unique index); never remade (a unit test and the migration's comment say so: ruling 2 of Part 3); a
+  deleted event's address becomes `gone-{hash}`, so it stays taken and shows nothing. Slug shape allows up to 100 characters of
+  lower-case words and digits, so a code of 8+ fits after an 80-character name and its year. **Ruling 61 departs from "never
+  changed" on purpose** (a flip to link-only makes a new address): the migration, its comment and that unit test move with it, and
+  say so. The existing "forget the words on release" trigger already turns a released address into `gone-{hash}`, which is
+  exactly "the old one shows not found"; reuse it, do not write a second mechanism. Mail that names the address
+  (`signupHref`, `eventSignupPath`) reads the current address each time, so new emails follow a flip.
+- **The page's search rules.** `generateMetadata` indexes a coming event and no-indexes the rest (`eventIsSearchable`). A link-only
+  page is never indexed in any state. **No HTML page in the product sends `X-Robots-Tag` or `Referrer-Policy` today** (only file and
+  feed routes do); `/legal` M8 and S5 ask for both on this page. A page can set them only through `proxy.ts` or `next.config`, shared
+  modules (restart rule applies); metadata can carry `robots` and a `referrer` tag. Decide at build, record which, and tell
+  `/legal`. Throttles today guard form posts and file routes (`lib/public-form-throttle.ts`), not a page read; M8 asks for a
+  per-visitor limit on wrong guesses of the code, which is new.
+- **The event window saves as you tick** ("Saved", "Done editing"). The drawing's "a line before Done" does not exist for a
+  radio that takes effect at once. See candidate ask 87.
+- **A sponsor already placed on an event is read with no Shown to check** (`eventSponsorsFor`), so an event that goes link-only
+  keeps its sponsor on the page. See candidate ask 91.
+- **Guard tests quote these lines exactly** (`board-ready-stage5-p3-public.test.ts`, `paid-events-switch-guard.test.ts`,
+  `board-ready-stage5-p2-listing.test.ts`, `event-signup-views.test.ts`): moving a line moves its test in the same unit.
+
+### The rulings it builds (the plan's words win; asks 43, 50 to 53, 61, 62, 66; `/legal` M4, M8, S5, S8)
+
+- **43** a third choice, off the site, feed, News, Open now, schedules and search, with `/legal`'s words: "Not listed on your
+  website, or in search. Anyone who has the link can open it." and "Send this only to people you want at the event. Anyone who is
+  sent it can pass it on." Never "private", "secure" or "invite only". ⚠ The drawing (tab 2) words the first line "Not listed on
+  your public site, or in search engines." Words canon is "public site, never club site": take the drawing's, keep `/legal`'s
+  second sentence verbatim, and run `/marketing` and `/legal` over the pair.
+- **50** link-only ships with Events; **52** family sign-ups stay for Everyone **and link-only**; Each team works with any Shown to
+  (done in Session 2); **53** the field stays "Shown to": Everyone · Club staff · Only people with the link; "Who it's for" stays the
+  birth years; **62** any editor can switch it back to Everyone.
+- **61** a link-only address ends in a random code of **at least 8** letters and digits from a cryptographic source (not
+  `random()`, not an id or the name), never searchable, never in the sitemap, with no robots line; Everyone → link-only makes a
+  new address and the old one shows not found. `/legal` **M8**: `noindex`, no sitemap entry, **no team's name in the title or card**
+  (nothing invites a team yet, but the rule is written once now), a stopped or withdrawn link shows no event details, and a
+  per-visitor limit on wrong guesses. **S5** `no-referrer`. **S8** the flip notes (below).
+- **The drawing's tab 8 table** (https://claude.ai/artifact/JEknQWqHhk9vbYNRLUDfHS, source `BOARD_READY_STAGE5_P5_DRAWINGS.html`) is the
+  picture of 53, 61 and 62: left out of Club home Open now / Coming up / News, a season's public schedule, a family's team schedule
+  and calendar, the sitemap and sponsor places; shown on a team's staff schedule and feeds; the club's Events list and calendar show it
+  with a "Link only" chip; the About card shows "Shown to: Only people with the link" and "Its link … Copy" under the `/legal` note.
+  Build to it. Its Everyone-to-link-only and back notes are S8's words and need candidate ask 87.
+- **Words:** "Public site", never "club site"; "spots", never "places"; one spelling (`npm run check:spelling`); the coach's sheet needs
+  a line for link-only (its Club staff line says "Your team's families don't see it").
+
+### What is NOT in it
+
+Other clubs' teams, one link per team, the invitation email and its page, the "Invitations to other clubs' teams need Everyone or
+Only people with the link" line under Shown to (`/legal` M4), the stop-list rename and the 60-day step: **Session 5**. Help and the
+release list: **Session 6**. A tournament's "Who can enter" (ruling 48). Anything priced beyond letting a link-only event take the
+same price block an Everyone event has.
+
+### Privacy and terms (with the release that carries Session 4, not another)
+
+Session 1's `/legal` review (M7) put the link-only clause in **Session 4's** release, and Session 2's draft says so
+(`docs/agents/legal/drafts/PRIVACY_POLICY_TEAM_LISTS_ADDENDUM.md`, header). It is **not in the frozen text.** The sentence it owes is
+Privacy §5's "About a club's events" bullet, `lib/legal-documents/privacy/2026-12-11.md` (the latest version when this was
+written): "a club can give an event a page that anyone can open … Search engines may list the page while the event is coming up."
+That is untrue for a link-only event, and the policy has nothing saying a club can choose not to list a page. Write the sentence
+in a new draft under `docs/agents/legal/drafts/` (for example `PRIVACY_POLICY_LINK_ONLY_ADDENDUM.md`), never in a published
+version; it ships with this release; **`/legal` decides the words and whether Data Terms or Terms need a line** (expected: no). Do
+not stretch it to an invited team's page: that is Session 5's (M7).
+
+### Start with the drawing, not code: candidate asks (numbered after the last ruled ask, 86)
+
+Run `/design` for a short drawing (tabs: the two flips and the question before each; a signed-up family's link; the page's tab, card and
+preview line; the sponsor line; the window and the coach's sheet at 390) with the asks, each a recommendation and an option.
+No code before the owner rules. Candidates (the code facts are above):
+
+- **87 The flip needs a question before it saves.** The window saves as you tick, so Everyone → Only people with the link would end
+  the old address at once on a stray tap, and the drawing's "a line before Done" never gets read. Recommended: a small question
+  before the change is written, both ways: to link-only ("Its current address stops working and a new one is made. Make it"), to
+  Everyone ("It will be listed on your public site and calendar, and search engines may list it."), with `/legal` S8's
+  "Search engines may still show the old address for a while." Alternative: a note only, as drawn.
+- **88 Everyone → link-only while people are signed up.** Families already hold emailed Your sign-up, receipt and withdraw links
+  under the old address, and that address stops. Money is involved on a priced event. Options: (A, recommended) refuse while
+  anyone is coming or held, in the words Club staff already uses ("People are signed up. Close the sign-up first."), because a dead link
+  to a paid sign-up is a stated reason; (B) allow it and keep a signed-up family's own pages working at the old address while the
+  event page itself shows not found; (C) allow it and let those links die.
+- **89 Link-only → Everyone: which address.** `/legal` S8 and the drawing are silent. Recommended: the coded address stays (every link
+  already sent keeps working; the "never remade" rule survives for this direction); the alternative makes a name-only one and ends
+  the coded one.
+- **90 The page's tab, link preview and share card for a link-only event.** Today the page names the event in the tab title and card.
+  The drawing's tab 8 says the card shows "the club's name only"; ruling 61 and M8 only say no team is named. Recommended: as drawn
+  (the club's name only, event details on the page itself), because a chat shows the preview to everyone in it; the flexible
+  alternative names the event as an Everyone page does.
+- **91 A sponsor already on an event that goes link-only.** Tab 8 says sponsor places are "left out", which stops new ones (the place
+  picker lists Everyone events only); the page would still show one already placed. Recommended: it stays on that page (the club
+  put it there for that event; nobody else is shown it) and the place picker refuses new ones while link-only, with one line in
+  the event window; the alternative hides it from the link-only page.
+
+Not asks, decide and record: the header (`X-Robots-Tag`, `Referrer-Policy`) versus metadata only (a shared-module change, ask for the
+owner's yes if it means `proxy.ts`); the wrong-guess limit's home (M8 binds it: a per-visitor limit keyed as `lib/public-form-throttle.ts`
+keys the receipt and sponsor routes, applied where the code is looked up).
+
+### What Session 4 builds (after the rulings)
+
+1. **Migration** (dev only at the owner's yes; dictionary and snapshots in the same unit; `MANUAL_PROD_STEPS.json` after 625): widen the
+   `shown_to` CHECK; replace `club_events_signups_everyone`; re-create `club_event_signup_place` (594's body, one refusal changed);
+   the address trigger's link-only branch (a random code, on insert or update, and the release of the name address on a flip to
+   link-only); `club_events_signups_guard` reviewed for link-only (it already refuses only Club staff). Never shortcut around the
+   unique index or write addresses from code (a guard test holds that).
+2. **The door:** the one rule for "families can sign up for this", `readPublicEvent` letting link-only in, the page's metadata
+   (never indexed, `referrer`, the card per ask 90), the throttle.
+3. **The window and the admin page:** the third radio with its hint, the flip question (87), the signed-up refusal (88), the
+   address fact with Copy and the note, the "Link only" chip, the calendar and Events list, the coach sheet line.
+4. **Words** in `lib/club-events-words.ts` and `club-event-team-row.ts`, built only once, through `/marketing`.
+5. **Tests:** a build check that the sitemap, Open now, Coming up, the season row, the family schedule and the sponsor place reader
+   each leave a link-only event out (one test over `eventReaches`' three audiences and the direct readers); the page door lets it in;
+   a SQL fixture for the new function body and both flips; the moved guard-test lines.
+
+### Standing rules
+
+Session 2's standing rules apply unchanged (branch `dev`, explicit paths, no commit or push without the owner's yes, migrations dev-only
+at the owner's yes, `npm run verify:changed` and `npm run typecheck`, restart the dev server before the owner tests, production counts
+and schema only, record the commit and walk number in the plan, the prompts index row and the board line in the same commit, a tabbed
+drawing or walk carries `section.pane[hidden] { display: none }` and is checked in Playwright before hand-off). The sign-in rule in start
+condition 3 applies to `check:layout --changed`.
+
+### Closing Session 4
+
+`/legal` before hand-off (a public page, who can open it and what the policy says; this is "work that touches it", not an optional
+extra) and its draft sentence; `/accounting` only if a charged, invoiced or refunded figure changed (none is expected: re-creating
+`club_event_signup_place` changes one refusal); one `/marketing` pass over the new words; `/simplify` then `/review` (high-risk: a
+public page and a payment function re-created); `check:register` if money code was touched; `npm run check:layout -- --changed`; `/ux`
+at 390 on the link-only page (the sign-up box, the About card's address and Copy) and on the coach's sheet; a probe (a link-only event:
+the page opens by its address, a name guess shows not found, it is in no list, the sitemap or Open now, a family signs up, both flips,
+the refusal in ask 88 as ruled, a wrong code shows the same not-found as a Club staff event); then a checkable Artifact walk (20 to 50
+boxes, one action each, exact logins with password `UATPassword2026!`: the club owner, a member without Events, a head coach (sees it on
+the staff schedule), a family on the team (does not), a signed-out visitor with the link and one without; the `uat-rep-club` fixture,
+not the `uat-test-org` copy). Record the commit and walk number in the plan, the prompts index row and the board line in the same
+commit, hand back what `/release` must do (the migration order after 625, the Privacy draft), and write Session 5's prompt from what
+shipped.
 
 ## Running beside Stage 3
 

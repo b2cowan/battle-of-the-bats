@@ -5,7 +5,7 @@ import { coachToldWords, type CoachToldLine } from '@/lib/league-practice-tell';
 import { SCHEDULE_PUBLIC_WORDS as P } from '@/lib/league-schedule-words';
 import { SEASON_PUBLIC_WORDS, SEASON_SCHEDULE_WORDS } from '@/lib/league-season-calendar';
 import { STATE_WORDS, TODAY_WORD, dayWords } from '@/lib/calendar-recipe';
-import { formatInOrgZone, orgDayKey, utcToZonedInputs } from '@/lib/timezone';
+import { formatInOrgZone, formatShortWeekdayDate, orgDayKey, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime, formatTimeRange } from '@/lib/utils';
 import column from '../../../league-column.module.css';
 import kit from '@/components/public/ClubKit.module.css';
@@ -103,7 +103,9 @@ function GameRow({ game: g, today }: { game: CoachGame; today: string }) {
 function ClubEventRow({ row: d, today }: { row: ClubEventDay; today: string }) {
   const e = d.event;
   // dot-join-ok: the row's place line, as the practice row's (drawn, F3: "Riverdale Legion Hall · From Riverdale Minor Ball").
-  const sub = [e.location, CW.from(e.clubName)].filter(Boolean).join(' · ');
+  const place = [e.location, CW.from(e.clubName)].filter(Boolean).join(' · ');
+  // Ask 82A (Part 5 Session 3 part 4): a moved event leads its place line with the day it moved from.
+  const sub = e.movedFrom ? `${CW.movedFrom(formatShortWeekdayDate(e.movedFrom))} ${place}` : place;
   return (
     <li className={`${column.game}${e.cancelled ? ` ${column.struck}` : ''}`}>
       <When iso={d.startsAt} today={today} />

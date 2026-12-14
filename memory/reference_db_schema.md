@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-12 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-14 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-12
+# DB Schema Reference — 2026-12-14
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -60,7 +60,7 @@ id (uuid), tournament_id (uuid) → tournaments.id, title NOT NULL, display_orde
 - Indexes: rules_tournament_id_idx
 
 ### teams
-id (uuid), tournament_id (uuid) → tournaments.id, division_id (uuid) → divisions.id, name NOT NULL, coach, email, status, payment_status, registered_at, admin_notes, pool_id (uuid) → pools.id, deposit_paid (numeric), total_paid (numeric), waitlist_position (integer), slot_id (uuid) → pool_slots.id, check_in_status, checked_in_at, checked_in_by_user_id (uuid), checked_in_by_name, roster_submitted_at, roster_confirmed_at, payment_collected_at, check_in_notes, seed (integer), coach_email, fee_book_baseline (numeric), fee_changed_by (uuid), pay_link_sent_at, entry_lowered (numeric), link_version (integer), link_replaced_at
+id (uuid), tournament_id (uuid) → tournaments.id, division_id (uuid) → divisions.id, name NOT NULL, coach, email, status, payment_status, registered_at, admin_notes, pool_id (uuid) → pools.id, deposit_paid (numeric), total_paid (numeric), waitlist_position (integer), slot_id (uuid) → pool_slots.id, check_in_status, checked_in_at, checked_in_by_user_id (uuid), checked_in_by_name, roster_submitted_at, roster_confirmed_at, payment_collected_at, check_in_notes, seed (integer), coach_email, fee_book_baseline (numeric), fee_changed_by (uuid), pay_link_sent_at, entry_lowered (numeric), link_version (integer), link_replaced_at, contact_cleared_at, contact_cleared_by (uuid), contact_cleared_by_name
 - Indexes: idx_teams_slot_id, teams_division_id_idx, teams_pool_id_idx, teams_tournament_id_idx
 
 ### tournament_archives
@@ -850,12 +850,16 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, surface NOT NULL, ref_id
 id (uuid), child_a_id (uuid) → org_children.id NOT NULL, child_b_id (uuid) → org_children.id NOT NULL, door NOT NULL, rejected_by (uuid), rejected_at
 - Indexes: child_match_rejections_child_b_idx, child_match_rejections_pair_uniq
 
+### club_document_types
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, lasts_months (integer), needed_by, retired_at, created_by (uuid), created_at, updated_at
+- Indexes: club_document_types_name_key, club_document_types_org_idx
+
 ### club_event_addresses
 org_id (uuid) → organizations.id NOT NULL, slug NOT NULL, event_id (uuid) → club_events.id, created_at
 - Indexes: club_event_addresses_one_per_event
 
 ### club_event_credit_notes
-id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, refund_id (uuid) → club_event_refunds.id, seq (integer) NOT NULL, number NOT NULL, issued_on NOT NULL, seller_name NOT NULL, tax_number NOT NULL, payer_name, ref NOT NULL, event_name NOT NULL, event_starts_on NOT NULL, paid_on, amount_cents (integer) NOT NULL, tax_cents (integer) NOT NULL, fee_cents (integer), fee_tax_cents (integer), tax_name NOT NULL, tax_rate_bp (integer) NOT NULL, stands_paid_cents (integer) NOT NULL, cancelled_at, emailed_at, created_at, event_moved_from, team_version (integer), team_off_adults (integer), team_off_children (integer), team_left_cents (integer)
+id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, refund_id (uuid) → club_event_refunds.id, seq (integer) NOT NULL, number NOT NULL, issued_on NOT NULL, seller_name NOT NULL, tax_number NOT NULL, payer_name, ref NOT NULL, event_name NOT NULL, event_starts_on NOT NULL, paid_on, amount_cents (integer) NOT NULL, tax_cents (integer) NOT NULL, fee_cents (integer), fee_tax_cents (integer), tax_name NOT NULL, tax_rate_bp (integer) NOT NULL, stands_paid_cents (integer) NOT NULL, cancelled_at, emailed_at, created_at, event_moved_from, team_version (integer), team_off_adults (integer), team_off_children (integer), team_left_cents (integer), team_cancel (boolean)
 - Indexes: club_event_credit_notes_live_uniq, club_event_credit_notes_org_id_number_key, club_event_credit_notes_org_idx, club_event_credit_notes_payment_id_seq_key
 
 ### club_event_listings
@@ -906,7 +910,7 @@ event_id (uuid) → club_events.id NOT NULL, rep_team_id (uuid) → rep_teams.id
 - Indexes: club_event_team_notices_org_idx
 
 ### club_event_team_requests
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_event_signups.id NOT NULL, payment_id (uuid) → club_event_payments.id, state, whole (boolean), asked_at, asked_by (uuid), asked_by_name NOT NULL, answered_at, answered_by (uuid), answered_by_name, off_adults (integer), off_children (integer), lowered_cents (integer), credit_note_id (uuid) → club_event_credit_notes.id, refund_id (uuid) → club_event_refunds.id, told_at, created_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_event_signups.id NOT NULL, payment_id (uuid) → club_event_payments.id, state, whole (boolean), asked_at, asked_by (uuid), asked_by_name NOT NULL, answered_at, answered_by (uuid), answered_by_name, off_adults (integer), off_children (integer), lowered_cents (integer), credit_note_id (uuid) → club_event_credit_notes.id, refund_id (uuid) → club_event_refunds.id, told_at, created_at, reminded_at
 - Indexes: club_event_team_requests_one_open, club_event_team_requests_org_idx
 
 ### club_event_withdraw_requests
@@ -914,7 +918,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_withdraw_requests_open_uniq, club_event_withdraw_requests_org_idx, club_event_withdraw_requests_refund_idx, club_event_withdraw_requests_signup_idx
 
 ### club_events
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at
 - Indexes: club_events_org_days_idx, club_events_venue_idx
 
 ### club_form_answer_clears
@@ -968,6 +972,14 @@ id (uuid), send_id (uuid) → club_group_email_sends.id NOT NULL, org_id (uuid) 
 ### club_group_email_sends
 id (uuid), org_id (uuid) → organizations.id NOT NULL, kind NOT NULL, group_kind NOT NULL, group_key NOT NULL, group_label NOT NULL, group_params (jsonb), reaches_rep (boolean), reaches_house_league (boolean), sent_by (uuid), sender_name, sender_role, reply_to NOT NULL, club_copy, sent_at, retried_at, recipient_count (integer), left_out_count (integer), reached_count (integer), failed_count (integer), status, words_cleared_at, names_cleared_at
 - Indexes: club_group_email_sends_group_idx, club_group_email_sends_names_due_idx, club_group_email_sends_org_sent_idx, club_group_email_sends_words_due_idx
+
+### club_helper_documents
+id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_id (uuid) → club_helpers.id NOT NULL, type_id (uuid) → club_document_types.id NOT NULL, received_on NOT NULL, expires_on, recorded_by (uuid), recorded_by_name, file_path, file_name, file_size (integer), file_type, superseded_by (uuid) → club_helper_documents.id, file_remove_after, created_at, updated_at
+- Indexes: club_helper_documents_helper_idx, club_helper_documents_org_idx, club_helper_documents_remove_after_idx, club_helper_documents_type_idx
+
+### club_helper_file_removals
+path NOT NULL, org_id (uuid) NOT NULL, created_at
+- Indexes: club_helper_file_removals_org_created_idx
 
 ### club_helper_match_rejections
 id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_a_id (uuid) → club_helpers.id NOT NULL, helper_b_id (uuid) → club_helpers.id NOT NULL, rejected_by (uuid), rejected_at
