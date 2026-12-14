@@ -370,7 +370,7 @@ promises; run it in Stage 7 and apply or record each result.
 - **`/marketing`:** every word on the screens, both emails and the public page (§12); **no prices or plan names** in any of
   them.
 - **`/accounting`:** closing does not touch our own tax or Stripe; the only point is the billing-contact move in §6.1.
-- **`/docs`:** a user-facing flow moves (new Profile row, handover action, public page): help articles in
+- **`/docs`:** a user-facing flow moves (new Close account card on Sign-in & security, handover action, public page): help articles in
   `lib/help-content/*.tsx` in Stage 7.
 - **`/review`** after the build; **`/simplify`** if the pure `account-close-plan` module and the close function look like they
   duplicate `member-account-keep`.
@@ -384,7 +384,7 @@ row), so one extra frame per page is enough.
 
 | # | Screen | Draw from (shipped) | Shows |
 |---|---|---|---|
-| 1 | **The Profile page, with the new "Close account" row** | `app/(consumer)/account/page.tsx` rows: `styles.row` / `rowIcon` / `rowLabel` / `rowSub` / `rowChevron` (as "Sign-in & security", `Notification settings`), `AccountSignOutButton`, `legalRows`; `account.module.css` | Where the row sits: recommended **below the Terms/Privacy rows and above Sign out**, no accent colour, a quiet icon, second line "Ends your sign-in; you can undo for 14 days". **One door only** (owner 2026-12-14, ask D2: a second door on Sign-in & security was redundant); the drawing's frame 1b is dropped. |
+| 1 | **The door: a "Close account" card, last on Sign-in & security (D2; the Profile-row wording below is the original proposal)** | `app/(consumer)/account/page.tsx` rows: `styles.row` / `rowIcon` / `rowLabel` / `rowSub` / `rowChevron` (as "Sign-in & security", `Notification settings`), `AccountSignOutButton`, `legalRows`; `account.module.css` | Where the row sits: recommended **below the Terms/Privacy rows and above Sign out**, no accent colour, a quiet icon, second line "Ends your sign-in; you can undo for 14 days". **Superseded by D2 (owner 2026-12-14): the ONLY door is the last card on Sign-in & security** (`SecurityClient.tsx` `styles.card`, the drawing's frame 1b); the Account page gets no row (frame 1a dropped). |
 | 2 | **The close screen, ordinary person** (family, follower or free coach, nothing owed) | a full page in the Account shell (`app/(consumer)/account/` layout); list rows as the Profile; `PageNotice` tones; the primary/ghost buttons the Profile uses (`ctaPrimary`/`ctaGhost`) | "What ends" list, "What stays and why" (two lines), the 14-day line, **Close my account** and **Keep my account**. |
 | 3 | **Person with records** (club staff, treasurer, coach who touched money or documents) | same | "What stays": the kinds of records as **counts** ("12 money entries, 3 documents"), never rows; "a bare name on them, nothing else". |
 | 4 | **Coach with a live season / only staff on a team** | same, with `PageNotice` | The warning band: "Your team carries on with its other staff", or "You are the only coach: here is what happens to the team", per §6.2, §6.3; no gate. |
@@ -410,7 +410,7 @@ Run each phone frame through `/design` (Portal-as-benchmark, drawn from the ship
 - **§9.4 item 7** (the public confirm page refusing a sole club owner) had no row here; drawn as 12c.
 - **§9.2, a person with no password** (link sign-in) needs a third re-confirm, an emailed code; drawn as two, flagged.
 - **§6.1:** the co-owner window is drawn once (6c) and serves the Members screen's door too.
-- **Row 1's second door** on Sign-in & security (D2): **RULED 2026-12-14, one door, on Profile.** The owner: two doors to the same screen is redundant. Frame 1b is dropped.
+- **Where the door goes (D2): RULED 2026-12-14, one door, the last card on Sign-in & security** (frame 1b); no row on the Account page (frame 1a dropped). The owner: two doors is redundant, and Sign-in & security is a place that makes sense without putting closing in front of everyone each time they open Account. Every signed-in person sees that row (first on Account); the store forms give the path Account › Sign-in & security › Close account.
 - **Row 11** is drawn from the forgot-password sent state, not `SystemScreen`, to match its sibling page.
 
 **Migration number:** 642 and 643 were taken by other work on 2026-12-14 (People reminders). Take the next free number at
@@ -432,7 +432,7 @@ build time; §3, §7 and §13 say 642 only as the number free when this was writ
 - **Stage 3 — The sole-owner handover.** The owner-only "make co-owner" route and its second line of defence in the close
   engine; the invite-route comment updated; `tests/unit/two-step-fresh-code-guard.test.ts` extended; Premium handover built
   **only after Ask 1 is ruled**; test 7.
-- **Stage 4 — The in-app screens.** The Profile row, the close screens per case, the re-confirm window, "closed" screen;
+- **Stage 4 — The in-app screens.** The Close account card on Sign-in & security, the close screens per case, the re-confirm window, "closed" screen;
   no plan words in the app (test 10); `/design` pass; the owner's phone walk.
 - **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, undo landing, the three
   limiters, no-tell (test 8); the three emails (§9.5).
@@ -458,7 +458,7 @@ Release timing is the owner's; none is stated here.
 
 ## 15. Words for /marketing
 > Settled in ONE `/marketing` pass before the walk (not per sentence). Prices, plan names and offers are not held here.
-- [ ] The Profile row and its second line, on Profile only (D2) — every signed-in person.
+- [ ] The Close account card, last on Sign-in & security, the only door (D2) — every signed-in person.
 - [ ] The close screens: what ends, what stays and why (per kind), the 14-day line, the warning bands (live season, money,
   plan not cancelled), the buttons — signed-in person.
 - [ ] The sole-owner screen and the Premium-owner screen — owners.
