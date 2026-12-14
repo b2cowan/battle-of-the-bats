@@ -1,0 +1,18 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fieldlogichq.app.twatest",
+      "sha256_cert_fingerprints": ["55:11:5E:60:AD:23:BC:E3:B0:1F:27:5F:F6:19:53:EC:B7:8A:64:94:F8:71:5A:1A:51:23:A5:EE:50:9F:4F:9D"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fieldlogichq.app.captest",
+      "sha256_cert_fingerprints": ["55:11:5E:60:AD:23:BC:E3:B0:1F:27:5F:F6:19:53:EC:B7:8A:64:94:F8:71:5A:1A:51:23:A5:EE:50:9F:4F:9D"]
+    }
+  }
+]
