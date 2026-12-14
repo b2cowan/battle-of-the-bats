@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| **Version** | draft 0.1 |
+| **Version** | draft 0.2 |
 | **Status** | draft, not owner-approved, not reviewed by a lawyer |
 | **Effective date** | none yet |
-| **Last reviewed** | 2026-12-09 (`/legal`, `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md`) |
+| **Last reviewed** | 2026-12-14 (`/legal` re-check of Session 3; first review 2026-12-09, `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md`) |
 | **Starts from** | `lib/legal-documents/privacy/2026-12-09.md` and `data-terms/2026-12-09.md` (frozen; never edit them) |
-| **Change log** | 0.1 (2026-12-09): P1-P5 and D1-D3 written before the drawing; every sentence describes what the product must do, conditions below. |
+| **Change log** | 0.1 (2026-12-09): P1-P5 and D1-D3 written before the drawing; every sentence describes what the product must do, conditions below. 0.2 (2026-12-14, Session 3 re-check): P1 and D2 name the person opening their own file ("Your documents"); P2 drops "The club sees which reminders were sent" (no screen shows it) and adds the club's email to the people who need a document and its 24-month record; P3 says a person is deleted once they hold no role; P5 covers both emails. |
 
 > NOTE — Do not publish, freeze or re-hash anything from this file. The Privacy Policy is one dated version for the whole
 > release; the release session merges these sentences with the other open stage's sentences into one new dated file. A new
@@ -23,21 +23,27 @@
   the roles they hold and the seasons they hold them, and, for each document the club asks them for (for example a
   screening check or a training certificate), the document's name, the date the club received it, when it runs out, who at the
   club recorded it and, if the club saves one, the file itself. The club decides which documents to ask for and how long to
-  keep them. We store them for the club and never read, scan or share them. Only the people the club gives document access to
-  can open a file. It opens through a private link that lasts an hour, and each opening is recorded in the club's audit log.
+  keep them. We store them for the club and never read, scan or share them. Only the people the club gives document access to,
+  and the person themselves when signed in to their own FieldLogicHQ account, can open a file. It opens through a private link that lasts an hour, and each opening is recorded in the club's audit log.
 
 **P2 — §5, a new paragraph after "Emails a club sends through FieldLogicHQ":**
 
 **Reminders about a person's documents.** When a club turns on reminders, we email a person at the address the club recorded
 for them, before a document of theirs runs out and again on the day it does. The subject says only that it is a reminder
-from the club. The email names the document and its date, never what is in it. The club sees which reminders were sent.
+from the club. The email names the document and its date, never what is in it.
+
+A club may also email the people who need a document, one email each, listing only that person's own documents. The club
+keeps a record of whom that email reached (their names and how many of their documents needed attention, never a document's
+name or an address) for 24 months. When a person asks the club to stop these emails, the club turns their reminders off, which
+also leaves them out of the club's emails about documents.
 
 **P3 — §9, a new bullet after "Sign-up files and health answers":**
 
 - **People who help run a club** (§5). A club's record of a person and their documents stays while the club keeps it. A
   file is deleted [12 months] after the person's last role at the club ends, or at the other time the club chose, or when the
   club deletes it. When a club replaces a file with a newer one, the earlier file is deleted 30 days later. A club can delete
-  a person at any time, which deletes their record and files at once. Files are not in our backups, so a deleted file is
+  a person once they no longer hold a role at the club, which deletes their record and files at once and takes their name off
+  the club's record of its emails about documents. Files are not in our backups, so a deleted file is
   gone at once; copies of the record in our routine database backups are gone within 7 days. When the organization is deleted,
   these are deleted with it. The club's audit log keeps a line for each time a file was opened, with no name in it, for as
   long as the organization exists.
@@ -47,8 +53,8 @@ parent, guardian, member, sponsor, coach or other helper** and have a question a
 your child". Nothing else in the paragraph changes.
 
 **P5 — §12 "Unsubscribing from emails", after the sentence about coaches and the board:** "A club's reminder about a person's
-documents (§5) is the same: it has no unsubscribe link, says who the club is and why you got it, and you can reply to the club
-to stop it."
+documents, and its email to the people who need a document (§5), are the same: neither has an unsubscribe link, each says who the club is and why you got it, and you can reply to the club
+to stop them."
 
 ## Data Terms
 
@@ -61,7 +67,7 @@ to stop it."
 
 **D2 — §12 "Children's information", after the sentence about sign-up files:** "Documents your organization keeps about the
 people who help run it are treated the same way: never on a public page, never in an email, and open only to the people you
-allow, through a link that lasts an hour, each opening recorded in your audit log."
+allow and to the person themselves when signed in, through a link that lasts an hour, each opening recorded in your audit log."
 
 **D3 — §8, no change.** "Uploaded documents are private and open only through links that expire after one hour" stays true if
 the build holds to it.

@@ -45,7 +45,8 @@ describe('R2–R4 · the reply choice, the same in all three windows', () => {
     assert.match(colleague, /\.\.\.reply\.fields/);
   });
   it('the inbox copy is offered on the family and coach windows and never on the board’s (legal addendum 6a)', () => {
-    assert.match(colleague, /offerCopy=\{!board && options\.copy\}/);
+    // People's email (Board Ready Stage 3) is a colleague kind with no inbox copy either.
+    assert.match(colleague, /offerCopy=\{!board && !people && options\.copy\}/);
     assert.match(family, /state=\{reply\} offerCopy \/>/);
   });
   it('the board opens on "Replies come to me" (owner 2026-11-20); the other two on the server’s default (the club when it has a contact)', () => {
@@ -171,7 +172,8 @@ describe('Send again to these people (coach drawing tab 6; the board’s record)
   });
   it('the door is absent once who it went to was deleted, and for a seat that may not write to that group', () => {
     assert.match(record, /canSendAgain && !detail\.namesCleared/);
-    assert.match(screen, /canSendAgain=\{open\.kind === 'board' \? !!seat\?\.board && !!boardOffered : !!seat\?\.coaches\}/);
+    // A People email (Board Ready Stage 3) is sent again from People, never from its record.
+    assert.match(screen, /canSendAgain=\{open\.kind === 'people' \? false : open\.kind === 'board' \? !!seat\?\.board && !!boardOffered : !!seat\?\.coaches\}/);
   });
 });
 

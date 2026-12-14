@@ -34,6 +34,7 @@ const NO_REASON = new Set([
   'club_form_files_sweep',
   // Club Website Stage 3 Session 3F: the club photo clear-out (a photo past its clock, old refusals, the file queue, stray files).
   'club_photos_sweep',
+  'people_reminders_sweep',
   // Plans & pricing Stage 2 Part 4: the Renewals export (a work tool; the entry is its own record).
   'export_renewals',
   // Stage 0 Part 10: sign in again and the owner's email. Each sits beside the change that carries the reason.

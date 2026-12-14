@@ -12,13 +12,13 @@
  */
 import { canOpenModule } from './member-access';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
-import { isLevelLead, seatOf, type Seat } from './club-group-email-rules';
+import { isLevelLead, seatOf, type Seat, type StoredKind } from './club-group-email-rules';
 import { runsSomeLevel } from './club-team-access';
+import { opensPeople } from './club-people-access';
 import type { Capability } from './roles';
 import type { OrgRole } from './types';
 import { isUuid } from './utils';
 import type { EmailLogFilter } from './families-emails-log';
-import type { ColleagueKind } from './club-group-email-words';
 
 export interface PlaceFacts {
   role: OrgRole;
@@ -116,6 +116,7 @@ export function placeFacts(
       planRep: hasModuleEntitlement(org, 'module_rep_teams'), planLeague: hasModuleEntitlement(org, 'module_house_league'),
       leagueModule: can('module_house_league'),
       runsLevel: !!member.runsLevel, planFamilies, repModule: can('module_rep_teams'), ledLevelIds: member.ledLevelIds ?? [],
+      opensPeople: opensPeople(member, org),
     }),
   };
 }
@@ -141,11 +142,12 @@ export function memberPlaceFacts(
  * are OR; the two groups are AND, as every Filter in the product. An empty group narrows nothing. A season is a family
  * email's, so a season ticked leaves no coach or board email (they have none).
  */
-export type CommsKind = 'families' | ColleagueKind;
+export type CommsKind = 'families' | StoredKind;
 export interface CommsFilter { kinds: readonly CommsKind[]; seasons: readonly string[] }
 export const commsFilterOff = (f: CommsFilter) => f.kinds.length === 0 && f.seasons.length === 0;
 
-const COMMS_KINDS: readonly CommsKind[] = ['families', 'coaches', 'board'];
+/** 'people': People's "Email everyone who needs a document" (Board Ready Stage 3), read here by its sender and People openers. */
+const COMMS_KINDS: readonly CommsKind[] = ['families', 'coaches', 'board', 'people'];
 /** More seasons than a club could have emailed is a malformed request, not a filter; the rest are dropped. */
 const MAX_FILTER_SEASONS = 100;
 /** The list's address → the ticks: `who=families,coaches,board&season=<id>,<id>`. An unknown word or a malformed id is dropped. */
@@ -161,10 +163,11 @@ export function familyFilter(f: CommsFilter): EmailLogFilter | null {
   if (f.kinds.length > 0 && !f.kinds.includes('families')) return null;
   return f.seasons.length > 0 ? { seasonIds: f.seasons } : 'all';
 }
-/** The coach and board read under the Filter: absent when a season is ticked (theirs have none) or only families are. */
-export function colleagueFilter(f: CommsFilter): ColleagueKind | 'all' | null {
+/** The coach, board and People read under the Filter: absent when a season is ticked (theirs have none) or only families are.
+ *  'all' = no kind ticked; otherwise the kinds ticked (three kinds no longer fit "one, or all"). */
+export function colleagueFilter(f: CommsFilter): readonly StoredKind[] | 'all' | null {
   if (f.seasons.length > 0) return null;
   if (f.kinds.length === 0) return 'all';
-  const picked = f.kinds.filter((k): k is ColleagueKind => k !== 'families');
-  return picked.length > 1 ? 'all' : picked[0] ?? null;
+  const picked = f.kinds.filter((k): k is StoredKind => k !== 'families');
+  return picked.length > 0 ? picked : null;
 }

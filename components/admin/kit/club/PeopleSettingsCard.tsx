@@ -13,11 +13,15 @@ import type { PeopleSettings } from '@/lib/club-people-documents-server';
 import ck from './ClubKit.module.css';
 import styles from './Settings.module.css';
 import SwitchRow from './sponsorships/SwitchRow';
+import NoContactLine from './people/NoContactLine';
 
 const W = PW.settings;
 
 export default function PeopleSettingsCard({ orgQuery }: { orgQuery: string }) {
   const [data, setData] = useState<PeopleSettings | null>(null);
+  // Session 3: whether the club has a contact email (the read says; a save keeps what the read said).
+  const [hasContact, setHasContact] = useState<boolean | null>(null);
+  const slug = new URLSearchParams(orgQuery.replace(/^\?/, '')).get('orgSlug') ?? '';
   const [failed, setFailed] = useState(false);
   // An admin who does not open People (the owner, or a limit, turned it off) is refused the read: the card is not theirs, so
   // it shows nothing at all rather than an error a refresh never fixes.
@@ -28,8 +32,8 @@ export default function PeopleSettingsCard({ orgQuery }: { orgQuery: string }) {
   useEffect(() => {
     let stale = false;
     fetch(`/api/admin/people/settings${orgQuery}`)
-      .then(r => (r.status === 403 ? null : r.ok ? r.json() as Promise<PeopleSettings> : Promise.reject(new Error())))
-      .then(d => { if (stale) return; if (d) setData(d); else setNotYours(true); })
+      .then(r => (r.status === 403 ? null : r.ok ? r.json() as Promise<PeopleSettings & { hasContact?: boolean }> : Promise.reject(new Error())))
+      .then(d => { if (stale) return; if (d) { setData(d); setHasContact(d.hasContact !== false); } else setNotYours(true); })
       .catch(() => { if (!stale) setFailed(true); });
     return () => { stale = true; };
   }, [orgQuery]);
@@ -60,6 +64,7 @@ export default function PeopleSettingsCard({ orgQuery }: { orgQuery: string }) {
               onChange={v => void change({ dueSoonDays: Number(v) as DueSoonDays })} />
             <p className={ck.hint}>{W.dueSoonHint}</p>
           </div>
+          {data.remindersOn && hasContact === false && <NoContactLine slug={slug} />}
           <SwitchRow id="people-reminders" name={W.remindersLabel} hint={W.remindersHint} on={data.remindersOn} disabled={busy}
             onChange={on => void change({ remindersOn: on })} />
           <div className={ck.field}>

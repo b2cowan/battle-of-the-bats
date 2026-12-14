@@ -45,8 +45,11 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-25 [Tryouts From a Phone](https://claude.ai/artifact/QYuRFVutfDhACnjKqfAwsu) — kept 2026-12-13 (owner, taking the recommendation): the Tryouts from a phone project waits on the eight calls (T1 to T8) ruled on these drawings.
 - 2026-09-25 [Five Schedule Changes](https://claude.ai/artifact/TuKePWta8N51U41BaY78SR) — kept 2026-12-13 (owner, taking the recommendation): the walk of §212, §214, §219, §222 and §236 (COACH_SCHEDULE_DEEP_DIVE_PLAN.md row 0); the ledger does not show them passed.
 - 2026-09-27 [Your Team, in Your Own Tournament](https://claude.ai/artifact/PezNrdJBmun7LqEft3YDsR) — kept 2026-12-13 (owner, taking the recommendation): the hub of COACH_HOST_OWN_TEAM_ENTRY_PLAN.md; built on dev, its production migration (297) still owed.
+- 2026-10-10 [Schedule Deep Dive](https://claude.ai/artifact/5yvmCESNKNWnpFiHg8b7Lc) — kept 2026-12-14 (owner, taking the recommendation): the live hub of COACH_SCHEDULE_DEEP_DIVE_PLAN.md, and its walk §242 has no recorded result; offer again once §242 is recorded passed (saved copy COACH_SCHEDULE_DEEP_DIVE_HUB.html).
 
 ## Queue
+
+(2026-12-14, Board Ready Stage 3 Session 3 walk: four deleted on the owner’s yes — Game-Day Board Flags, Sheet Frame, Lineup Close × Walk, Edit a Repeating Practice (each ruling written out in the design decisions log, each walk passed; saved copies in docs/projects). Schedule Deep Dive moved to Kept.)
 
 (2026-12-13, Board Ready Stage 5 Part 5 part 4 drawing: two deleted on the owner's yes, reversing that morning's keep from another session — Coaching From a Phone (the phone programme closed 09-25; saved copy `docs/projects/archive/COACH_MOBILE_EXPERIENCE_HUB.html`; the two design prompts that matched its look now point there) and Practice Plans on a Phone (every stage walked and passed; saved copy `COACH_PRACTICE_PLANS_PHONE_HUB.html` carries the walk tab; its plan, PM brief and two stage prompts now point there). Tryouts From a Phone, Five Schedule Changes and Your Team, in Your Own Tournament stay Kept.)
 
@@ -165,11 +168,6 @@ saved copy `ADMIN_CONTROL_HEIGHT_HUB.html`), Ledger Phone Filter (§261 passed; 
 `FILTER_COUNTS_HUB.html`), Undo Note Placement (§265 passed; Q1–Q3 in its archived plan; no saved copy) and Notifications
 Open in Place (§265/§267/§272 passed; D1–D9 in the design decisions log; saved copy in the archive). All five were already
 gone from the account when the delete ran (not found; a known-live entry looked up fine), so nothing was deleted here.)
-- 2026-10-06 [Game-Day Board Flags](https://claude.ai/artifact/WaY9Wi25z4gefJk4ET2msz)
-- 2026-10-07 [Sheet Frame](https://claude.ai/artifact/GDVi8DXFYsxrbq1rLarstc)
-- 2026-10-07 [Lineup Close × Walk](https://claude.ai/artifact/UM1MuMTcFqYgQPx97ap9LM)
-- 2026-10-09 [Edit a Repeating Practice](https://claude.ai/artifact/1NaTneZ5YFprr9SCt8bESG)
-- 2026-10-10 [Schedule Deep Dive](https://claude.ai/artifact/5yvmCESNKNWnpFiHg8b7Lc)
 - 2026-10-11 [Permit Use: Outside It](https://claude.ai/artifact/MaSwbkNjaL2pPT6SEeVPX7)
 - 2026-10-11 [Permit Window Cost](https://claude.ai/artifact/VA6EkqanHhEadNuDYeN3x5)
 - 2026-10-11 [Weekly Series Dates](https://claude.ai/artifact/NKSa5J2q25Rm13aEXFwk2G)

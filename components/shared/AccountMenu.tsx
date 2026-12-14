@@ -56,7 +56,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePublicPathname } from '@/lib/use-public-pathname';
-import { User, Shirt, Bell, Settings, MessageSquarePlus, LogOut, Check, Building2, Globe, Sparkles, Users, HelpCircle, ShieldCheck } from 'lucide-react';
+import { User, Shirt, Bell, Settings, MessageSquarePlus, LogOut, Check, Building2, Globe, Sparkles, Users, HelpCircle, ShieldCheck, FileText } from 'lucide-react';
+import { YOURS } from '@/lib/club-people-reminder-words';
 import { markReleasesSeen, useReleaseUnread } from '@/components/whats-new/release-seen';
 import { getSession, signOut } from '@/lib/auth';
 import { useDismissable } from '@/lib/overlay-hooks';
@@ -143,6 +144,9 @@ export default function AccountMenu({
   // exactly as before (Part 9 guard a).
   const [familyHref, setFamilyHref] = useState<string | null>(null);
   const familyAsked = useRef(false);
+  // "Your documents" (Board Ready Stage 3 Session 3, ruling 12): only for an account a club with People lists. Asked with
+  // "Your family", once, when the menu first opens; 404 otherwise.
+  const [documentsHref, setDocumentsHref] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const releaseUnread = useReleaseUnread();
@@ -212,6 +216,10 @@ export default function AccountMenu({
       fetch('/api/family/me', { cache: 'no-store' })
         .then(r => (r.ok ? r.json() : null))
         .then((d: { href?: unknown } | null) => { if (d && typeof d.href === 'string') setFamilyHref(d.href); })
+        .catch(() => {});
+      fetch('/api/people/me', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then((d: { href?: unknown } | null) => { if (d && typeof d.href === 'string') setDocumentsHref(d.href); })
         .catch(() => {});
     }
   }
@@ -316,6 +324,12 @@ export default function AccountMenu({
           <Link href={familyHref} className={rowClass()} role={itemRole(inSheet)} onClick={() => setOpen(false)}>
             <Users size={15} aria-hidden />
             Your family
+          </Link>
+        )}
+        {showAccount && documentsHref && (
+          <Link href={documentsHref} className={rowClass()} role={itemRole(inSheet)} onClick={() => setOpen(false)}>
+            <FileText size={15} aria-hidden />
+            {YOURS.menu}
           </Link>
         )}
         {showAccount && (

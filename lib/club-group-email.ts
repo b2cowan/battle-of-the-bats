@@ -33,14 +33,16 @@ import {
   type CoachGroup, type ColleagueGroup, type CoachPerson, type Seat, type Seen,
 } from './club-group-email-rules';
 import { runsSomeLevel } from './club-team-access';
+import { opensPeople } from './club-people-access';
+import { PEOPLE_MAIL } from './club-people-reminder-words';
 import { loadCoachRows, type CoachRows } from './club-group-email-people';
 import { loadBoardMembers } from './club-group-email-board';
 import { lastColleagueSend, loadReadableSend, STOPPED_AFTER_MS, type ReadableSend } from './club-group-email-read';
 
 export type Out = { ok: true; body: Record<string, unknown> } | { ok: false; status: number; body: { error: string; code: string } & Record<string, unknown> };
-const refuse = (status: number, code: string, error: string, extra: Record<string, unknown> = {}): Out =>
+export const refuse = (status: number, code: string, error: string, extra: Record<string, unknown> = {}): Out =>
   ({ ok: false, status, body: { error, code, ...extra } });
-const okay = (body: Record<string, unknown>): Out => ({ ok: true, body });
+export const okay = (body: Record<string, unknown>): Out => ({ ok: true, body });
 
 // ── The gate ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -59,6 +61,7 @@ export function seatFor(ctx: AuthContextWithRole): Seat {
     planFamilies: hasModuleEntitlement(ctx.org, 'module_families'),
     repModule: canOpenModule(ctx, ctx.org, 'module_rep_teams'),
     ledLevelIds: ctx.repGroupIds ?? [],
+    opensPeople: opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, ctx.org),
   });
 }
 
@@ -75,20 +78,20 @@ export async function colleagueGate(req: Request): Promise<{ ctx: AuthContextWit
 // ── The sender, the reply target ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** The sender's name as the club holds it (their member name, else their account's), never an address (R1). */
-async function senderNameOf(orgId: string, user: User): Promise<string | null> {
+export async function senderNameOf(orgId: string, user: User): Promise<string | null> {
   const { data } = await supabaseAdmin.from('organization_members').select('display_name')
     .eq('organization_id', orgId).eq('user_id', user.id).maybeSingle();
   return cleanName(data?.display_name as string | null) ?? cleanName(getUserPersonName(user));
 }
 
 /** R2: the reply mode a request asks for; the club when it has a contact and the request names none. */
-function replyModeOf(body: Record<string, unknown>, clubContact: string | null): ReplyMode {
+export function replyModeOf(body: Record<string, unknown>, clubContact: string | null): ReplyMode {
   if (body.replyTo === 'club' || body.replyTo === 'sender') return body.replyTo;
   return clubContact ? 'club' : 'sender';
 }
 
 /** The address the email promises replies reach, or the refusal (the rule is `replyTarget`, legal addendum finding 5). */
-function replyTargetOf(mode: ReplyMode, senderEmail: string | null, clubContact: string | null): { replyTo: string } | Out {
+export function replyTargetOf(mode: ReplyMode, senderEmail: string | null, clubContact: string | null): { replyTo: string } | Out {
   const t = replyTarget(mode, senderEmail, clubContact);
   return t.ok ? { replyTo: t.replyTo } : refuse(t.status, t.code, t.error);
 }
@@ -214,7 +217,7 @@ async function audienceOf(ctx: AuthContextWithRole, seat: Seat, body: Record<str
   return { group, coaches: r.people, members: null, noAddress: r.noAddress.length, pending: [], world: w };
 }
 
-const isOut = (x: unknown): x is Out => typeof x === 'object' && x !== null && 'ok' in x && (x as Out).ok === false;
+export const isOut = (x: unknown): x is Out => typeof x === 'object' && x !== null && 'ok' in x && (x as Out).ok === false;
 const peopleOf = (a: Audience) => a.coaches ? a.coaches.map(shownCoach) : (a.members ?? []).map(shownMember);
 
 /** The rep invitations a group leaves out (coach ask 8): All coaches and Rep coaches every one, Head coaches only the head ones. */
@@ -241,7 +244,7 @@ export async function colleagueCount(ctx: AuthContextWithRole, seat: Seat, body:
 
 // ── The words of a send ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-function wordsOf(body: Record<string, unknown>): { subject: string; message: string } | Out {
+export function wordsOf(body: Record<string, unknown>): { subject: string; message: string } | Out {
   const subject = typeof body.subject === 'string' ? body.subject.replace(/\s*[\r\n]+\s*/g, ' ').trim() : '';
   const message = typeof body.body === 'string' ? body.body.trim() : '';
   if (!subject) return refuse(400, 'subject', SAY.needSubject);
@@ -257,8 +260,8 @@ interface Rcpt { key: string; aliases: string[]; userId: string | null; leagueCo
 
 /** A name and a line as the record may hold them (its CHECKs: no '@', 200 and 300 characters): a team called "A @ B" or a
  *  very long name must not refuse the whole send (/review 2026-11-17). */
-const storedName = (n: string | null) => (n ? n.replace(/@/g, ' at ').slice(0, 200).trim() || null : null);
-const storedLine = (l: string | null) => (l ? l.replace(/@/g, ' at ').slice(0, 300).trim() || null : null);
+export const storedName = (n: string | null) => (n ? n.replace(/@/g, ' at ').slice(0, 200).trim() || null : null);
+export const storedLine = (l: string | null) => (l ? l.replace(/@/g, ' at ').slice(0, 300).trim() || null : null);
 
 function recipientsOf(a: Audience): Rcpt[] {
   if (a.coaches) return a.coaches.map(p => ({
@@ -323,7 +326,7 @@ async function deliverOne(orgId: string, sendId: string, to: string, mail: { sub
 /** The transport's kind for a colleague email of this kind (the build guard pins these two names). */
 const mailKindOf = (kind: ColleagueKind): 'club_board_email' | 'club_coach_email' => kind === 'board' ? 'club_board_email' : 'club_coach_email';
 
-async function markRecipient(id: string, status: 'sent' | 'failed') {
+export async function markRecipient(id: string, status: 'sent' | 'failed') {
   const { error } = await supabaseAdmin.from('club_group_email_recipients').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) console.error('[club-group-email] an outcome was not recorded (the send goes on):', error.message);
 }
@@ -437,6 +440,9 @@ function paramsOf(g: ColleagueGroup): Record<string, unknown> {
 export async function finishColleagueEmail(ctx: AuthContextWithRole, seat: Seat, sendId: string): Promise<Out> {
   const send = await loadReadableSend(ctx, seat, sendId);
   if (!send) return refuse(404, 'not_found', SAY.notFound);
+  // A People email is never finished here: each person's list was as it stood when it went (the record says so).
+  if (send.kind === 'people') return refuse(409, 'not_offered', PEOPLE_MAIL.noFinish);
+  const colleagueKind: ColleagueKind = send.kind;
   if (!canFinish(seat, ctx.user.id, send)) return refuse(403, 'not_yours', SAY.finishWho(send.kind, send.senderName));
   if (send.wordsClearedAt) return refuse(409, 'words_gone', SAY.wordsGone); // T25
   if (send.state !== 'stopped') return refuse(409, 'not_stopped', SAY.notStopped);
@@ -520,7 +526,7 @@ export async function finishColleagueEmail(ctx: AuthContextWithRole, seat: Seat,
       subject: words.subject as string, body: words.body as string,
       recipient: { firstName: firstName(r.name as string | null), basis: r.basis as ColleagueBasis, boardRole: r.board_role as string | null },
     });
-    const s = await deliverOne(ctx.org.id, sendId, to, mail, mailKindOf(send.kind), replyTo);
+    const s = await deliverOne(ctx.org.id, sendId, to, mail, mailKindOf(colleagueKind), replyTo);
     await markRecipient(r.id as string, s);
     return s;
   });
@@ -601,6 +607,8 @@ async function stillInTheGroup(ctx: AuthContextWithRole, seat: Seat, send: Reada
 export async function againColleagueEmail(ctx: AuthContextWithRole, seat: Seat, sendId: string): Promise<Out> {
   const send = await loadReadableSend(ctx, seat, sendId);
   if (!send) return refuse(404, 'not_found', SAY.notFound);
+  // A People email is sent again from People, where each person's list is read fresh.
+  if (send.kind === 'people') return refuse(403, 'not_offered', SAY.notOffered);
   if (send.namesClearedAt) return refuse(409, 'names_gone', SAY.namesGone);
   const pickGroup = send.kind === 'board' ? 'board_picked' : 'coaches_picked';
   if (!groupOffered(seat, pickGroup)) return refuse(403, 'not_offered', SAY.notOffered);

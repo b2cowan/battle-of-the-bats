@@ -118,9 +118,10 @@ export const PEOPLE_WORDS = {
     expiresNever: 'Never expires',
     expiresFromType: (months: number | null) => (months == null ? 'This type never expires.' : `${months} ${months === 1 ? 'month' : 'months'} after it’s received, as set for this type.`),
     submit: 'Add the document',
-    // /legal's add-file notice, word for word. {Name} is the person's first name; the clock is the club's own setting.
+    // /legal's add-file notice, word for word ("and {Name} when signed in": /legal re-check 2026-12-14, since "Your documents").
+    // {Name} is the person's first name; the clock is the club's own setting.
     notice: (name: string, clock: FileClock) =>
-      `${name} should know the club keeps this file. Only people you give document access to can open it, and each time it is opened FieldLogicHQ records who and when. ${
+      `${name} should know the club keeps this file. Only people you give document access to, and ${name} when signed in, can open it, and each time it is opened FieldLogicHQ records who and when. ${
         clock === 'until_deleted' ? 'It stays until you delete it.'
           : clock === 'when_stopped' ? `It is deleted when ${name} stops helping the club, unless you change that in Settings.`
           : `It is deleted ${clock === '12_months' ? '12' : '36'} months after ${name} stops helping the club, unless you change that in Settings.`
@@ -169,10 +170,10 @@ export const PEOPLE_WORDS = {
     dueSoonHint: 'A document shows as Due soon this many days before it expires.',
     dueSoon: (days: number) => `${days} days before it expires`,
     remindersLabel: 'Send reminders',
-    remindersHint: 'Email each person a reminder before a document of theirs expires. You can turn reminders off for one person on their page.',
+    remindersHint: 'Email each person when a document becomes Due soon and on the day it expires. Nothing is sent if the date has already passed when the document is recorded. You can turn reminders off for one person on their page.',
     clockLabel: 'Keep saved files',
     clockHint: 'How long a saved file is kept once the person stops helping the club. You can delete a file yourself at any time.',
-    clock: { when_stopped: 'Until they stop helping', '12_months': '12 months after they stop', '36_months': '36 months after they stop', until_deleted: 'Until I delete them' },
+    clock: { when_stopped: 'Until they stop helping', '12_months': '12 months after they stop', '36_months': '36 months after they stop', until_deleted: 'Until I delete the files' },
     ownerAdmin: 'The club’s owner and admins change these.',
     saved: 'Saved',
     saveFailed: 'That didn’t save. Try again.',

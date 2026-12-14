@@ -50,6 +50,8 @@ export interface HelperRow {
   createdBy: string | null;
   addedByName: string | null;
   createdAt: string;
+  /** "Send {name} reminders" (Session 3, ruling 10); absent reads as on. */
+  remindersOn?: boolean;
 }
 
 export interface RoleRow {
@@ -278,6 +280,8 @@ export interface PersonView {
   roles: RoleView[];
   /** The rows joined into this one (Duplicates), for Undo. */
   joined: { id: string; name: string; email: string }[];
+  /** "Send {name} reminders" (Session 3, ruling 10): this row's own switch. */
+  remindersOn: boolean;
 }
 
 const WHERE_OF: Record<HelperSource, RoleWhere> = { member: 'member', rep_seat: 'rep', rep_invite: 'rep', league_coach: 'league', club: 'club' };
@@ -331,6 +335,7 @@ export function buildPeople(helpers: readonly HelperRow[], roles: readonly RoleR
     out.push({
       id: h.id, first: h.first, last: h.last, name: fullName(h), email: h.email, userId: h.userId, live,
       notHelpingSince: live ? null : ends[ends.length - 1] ?? null, roles: rs, joined: joinedOf.get(h.id) ?? [],
+      remindersOn: h.remindersOn !== false,
     });
   }
   return out.sort(comparePeople);

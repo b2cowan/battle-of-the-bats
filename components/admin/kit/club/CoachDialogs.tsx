@@ -29,6 +29,7 @@ import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import { STAFF_KIND_COPY } from '@/lib/coach-capabilities';
 import { formatStoredDate } from '@/lib/timezone';
 import { joinWithAnd, possessive } from '@/lib/utils';
+import { DocumentWarningLine, useDocumentWarnings } from './people/DocumentWarning';
 
 /** Two-step sign-in on the coach's window (Board Ready, Part 3; ask A, drawn and approved 2026-11-11). */
 type CoachTwoStep = { on: boolean; since: string | null; door: 'none' | 'support' | 'own_first' | 'club' };
@@ -67,6 +68,8 @@ export function InviteCoachDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const ready = EMAIL_RE.test(email.trim()) && kind !== '';
+  // Board Ready Stage 3 Session 3 (ruling 11): the amber line under the seat, for someone who can open People; never a block.
+  const warning = useDocumentWarnings(kind ? [{ key: 'invite', role: kind, email }] : []).get('invite');
 
   async function send() {
     if (!ready || busy) return;
@@ -117,6 +120,7 @@ export function InviteCoachDialog({
           <option value="assistant_coach">Assistant coach — coaches the team</option>
         </select>
       </label>
+      {warning && kind && <DocumentWarningLine w={warning} role={kind} slug={orgSlug} />}
       {kind && (
         <div className={repKit.facts}>
           <span className={repKit.factsLabel}>What they’ll be able to open</span>

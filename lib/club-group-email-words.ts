@@ -28,7 +28,10 @@ export const BOARD_SEATS = BOARD_ROLES;
 export type BoardSeat = (typeof BOARD_SEATS)[number];
 
 /** "3 coaches" / "1 board member": the people a colleague email reaches, said for its kind. */
-const whoWord = (kind: ColleagueKind, n: number) => kind === 'board' ? pluralize(n, 'board member', 'board members') : pluralize(n, 'coach', 'coaches');
+/** 'people': People's "Email everyone who needs a document" (Board Ready Stage 3), drawn on this same window. */
+export type WindowKind = ColleagueKind | 'people';
+const whoWord = (kind: WindowKind, n: number) => kind === 'board' ? pluralize(n, 'board member', 'board members')
+  : kind === 'people' ? pluralize(n, 'person', 'people') : pluralize(n, 'coach', 'coaches');
 
 // ── The email itself (pinned) ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -82,10 +85,10 @@ export function reasonLine(i: Pick<ColleagueMailInput, 'club' | 'mode' | 'sender
   return r.basis === 'rep_staff' ? MAIL.reason.rep_staff(club) : MAIL.reason.house_league(club);
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** The sender's own message, as paragraphs: blank lines split them, single line breaks are kept. Never scanned (legal). */
-function bodyParagraphs(body: string): string[] {
+export function bodyParagraphs(body: string): string[] {
   return body.replace(/\r\n?/g, '\n').split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
 }
 
@@ -176,6 +179,8 @@ export const LINES = {
 
 export const NAMELESS = {
   coach: 'A coach',
+  /** A People email's person with no name on the record (Board Ready Stage 3). */
+  person: 'A person with no name yet',
   boardMember: (role: OrgRole) => `A board member (${ROLE_LABEL[role].toLowerCase()})`,
 };
 
@@ -216,20 +221,20 @@ export const WINDOW = {
   countFailed: "We couldn't load who this would reach.",
   loadingEmail: 'Loading the email…' as const,
   /** "See the email" (level 2): the To line. */
-  mailTo: (kind: ColleagueKind, n: number) => `${whoWord(kind, n)}, one email each`,
+  mailTo: (kind: WindowKind, n: number) => `${whoWord(kind, n)}, one email each`,
   /** Under the mail view's own "This is how it will arrive. Nothing has been sent." */
   mailNote: 'Each person’s first name is added for you, or “Hi,” when there is none.',
   mailFailed: "We couldn't load the email.",
   /** "See who gets it" (level 3): its head and the people it won't reach, last and dimmed, each with its reason. */
-  whoHead: (kind: ColleagueKind, n: number) => `Who gets it · ${whoWord(kind, n)}`,
+  whoHead: (kind: WindowKind, n: number) => `Who gets it · ${whoWord(kind, n)}`,
   wontInvited: "Won't get it: the invitation isn't accepted yet",
   wontNoEmail: (n: number) => n === 1 ? "1 person has no email on file and won't get it" : `${n} people have no email on file and won't get it`,
   lastSent: 'Last sent',
   /** `at` is the date as the screen writes it ("Nov 3"). */
-  lastSentValue: (at: string, by: string | null, subject: string | null, n: number, kind: ColleagueKind) =>
+  lastSentValue: (at: string, by: string | null, subject: string | null, n: number, kind: WindowKind) =>
     `${at}${by ? ` by ${by}` : ''}${subject ? ` · “${subject}”` : ''} · ${whoWord(kind, n)}`,
   /** The press: sent, and what it didn't reach. */
-  sent: (kind: ColleagueKind, reached: number, of: number) => `Sent. Reached ${reached} of ${whoWord(kind, of)}.`,
+  sent: (kind: WindowKind, reached: number, of: number) => `Sent. Reached ${reached} of ${whoWord(kind, of)}.`,
   missed: (n: number, named: string | null) => named ? `${n} didn’t go: ${named}.` : `${pluralize(n, 'person', 'people')} didn’t get it.`,
   /** The pointer line (coach drawing tab 2): only while a tournament is running; tournament teams are not a coach group. */
   tournamentPointer: (tournament: string) => `Coaches of the teams in ${tournament} are emailed from the tournament.`,
@@ -352,6 +357,8 @@ export const PLACE = {
   filterFamilies: 'Families',
   filterCoaches: 'Coaches',
   filterBoard: 'The board',
+  /** People's "Email everyone who needs a document" (Board Ready Stage 3): the place it was sent from. */
+  filterPeople: 'People',
   filterSeason: 'Season',
   noMatch: 'No emails match this filter.',
   /** New email (asks 1, 10): with one choice the button names it; with more, the create menu. */

@@ -6,6 +6,10 @@
  * shows each band's count. One row per person per document: the row opens that person. On a phone: one row per person and
  * document. Export (xlsx / csv) is the one tool: it carries names, document names, status and dates, never a file or an
  * address, and its line is on the Audit log BEFORE the file is made. Anyone who opens People may read the list.
+ *
+ * Session 3 (item 2): "Email everyone who needs a document" opens the colleague window on People's own Who rows; under the
+ * list, when it was last sent, by whom and to how many (every People opener sees THAT it went; its words stay in
+ * Communications). With reminders on and no club contact, the amber line says reminders aren't going out.
  */
 import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -32,6 +36,10 @@ import {
 import { formulaSafeRow } from '@/lib/export/formula-safe';
 import { peopleApi, send, useDocumentsTab } from './people-api';
 import { StatusChip } from './PersonDocuments';
+import NoContactLine from './NoContactLine';
+import EmailColleaguesWindow from '../communications/EmailColleaguesWindow';
+import { PEOPLE_MAIL } from '@/lib/club-people-reminder-words';
+import { inThisYear } from '@/lib/families-words';
 import css from './People.module.css';
 
 const B = W.board;
@@ -53,7 +61,8 @@ export default function PeopleDocumentsBoard() {
   const isPhone = useIsPhone();
   const router = useRouter();
   const { currentOrg } = useOrg();
-  const { slug, data, error } = useDocumentsTab();
+  const { slug, data, error, reload } = useDocumentsTab();
+  const [writing, setWriting] = useState(false);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState(EVERYTHING);
   const [group, setGroup] = useState(EVERYTHING);
@@ -183,6 +192,9 @@ export default function PeopleDocumentsBoard() {
   );
 
   const nothing = data.rows.length === 0;
+  // The door is offered while anyone needs something a role of theirs asks for (whatever the pills show); the window counts live.
+  const needsAny = data.rows.some(r => r.needed && r.status !== 'ok');
+  const last = data.lastSent ?? null;
   const none = shown.length === 0;
   const allClear = !nothing && counts.missing + counts.expired + counts.soon === 0 && status === EVERYTHING && !query.trim();
 
@@ -198,7 +210,12 @@ export default function PeopleDocumentsBoard() {
           </>
         )}
         actions={(
-          <ExportMenu formats={['xlsx', 'csv']} onExportXLSX={exportXLSX} onExportCSV={exportCSV} disabled={shown.length === 0} planId={currentOrg?.planId} />
+          <>
+            {needsAny && (
+              <button type="button" className="btn btn-outline" onClick={() => setWriting(true)}>{PEOPLE_MAIL.door}</button>
+            )}
+            <ExportMenu formats={['xlsx', 'csv']} onExportXLSX={exportXLSX} onExportCSV={exportCSV} disabled={shown.length === 0} planId={currentOrg?.planId} />
+          </>
         )}>
         <SingleSelectDropdown label={B.colStatus} options={statusOptions} value={status} onChange={setStatus} lead />
       </CoachListToolbar>
@@ -207,7 +224,12 @@ export default function PeopleDocumentsBoard() {
           <SearchField value={query} onChange={setQuery} label={B.search} layout="fill" />
         </div>
       )}
+      {/* Last sent sits under the door, where someone deciding whether to send again looks (the 390 pass). */}
+      {last && (
+        <p className={ck.hint}>{PEOPLE_MAIL.lastSent(formatStoredDate(last.at, { withYear: !inThisYear(last.at) }), last.by ?? PEOPLE_MAIL.noName, last.reached)}</p>
+      )}
       {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
+      {data.remindersOn && data.hasContact === false && <NoContactLine slug={slug} />}
       {allClear && <ClubSection even><p className={ck.hint}>{B.allClear}</p></ClubSection>}
       {nothing ? (
         <ClubSection even><p className={ck.hint}>{data.hasTypes ? B.allClear : B.noRows}</p></ClubSection>
@@ -215,6 +237,11 @@ export default function PeopleDocumentsBoard() {
         <ClubSection even><p className={ck.hint}>{B.noneFound}</p></ClubSection>
       ) : isPhone ? phone : desk}
       {!nothing && <p className={`${ck.hint} ${ck.tableNote}`}>{B.dueNote(data.dueSoonDays)}</p>}
+      {writing && (
+        <EmailColleaguesWindow kind="people" q={`orgSlug=${encodeURIComponent(slug)}`} slug={slug} eyebrow={W.place}
+          onClose={() => setWriting(false)}
+          onSent={text => { setWriting(false); setSaid(text); void reload(); }} />
+      )}
     </>
   );
 }

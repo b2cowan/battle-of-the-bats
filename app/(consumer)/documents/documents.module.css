@@ -1,0 +1,54 @@
+/* /documents — "Your documents" (Board Ready Stage 3, Session 3; ruling 12; tab 8A). The family page's paper and tokens. */
+
+.page { width: 100%; max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.title { font-size: var(--type-title); line-height: 1.2; margin: 0.2rem 0 0.9rem; color: var(--home-ink); }
+
+.card {
+  background: var(--home-card);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--home-shadow-sm);
+}
+.card + .card { margin-top: 1rem; }
+.club { font-size: var(--type-heading); margin: 0 0 0.3rem; color: var(--home-ink); }
+.lede { color: var(--home-dim); font-size: var(--type-body); line-height: 1.5; margin: 0 0 0.85rem; overflow-wrap: anywhere; }
+.empty { color: var(--home-dim); font-size: var(--type-body); margin: 0; }
+
+.table { width: 100%; border-collapse: collapse; font-size: var(--type-body); }
+.table th, .table td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--home-line); vertical-align: middle; color: var(--home-ink); }
+.table thead th { font-size: var(--type-support); font-weight: 600; color: var(--home-dim); }
+.table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.doc { font-weight: 600; color: var(--home-ink); }
+
+.status { font-weight: 700; font-size: var(--type-body); }
+.missing, .expired { color: var(--home-live); }
+.soon { color: var(--badge-warning-ink); }
+.ok { color: var(--home-olive); }
+
+.open {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--home-line);
+  background: var(--home-card);
+  color: var(--home-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.open:disabled { opacity: 0.6; cursor: default; }
+.open:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.error { display: block; margin-top: 0.3rem; font-size: var(--type-support); color: var(--home-live); }
+.signIn { color: var(--home-olive); font-weight: 700; }
+
+/* A phone: each document is a row of its own, the column's name beside each fact (tap targets stay 44px). */
+@media (max-width: 640px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table, .table tbody, .table tr, .table th, .table td { display: block; width: 100%; }
+  .table tr { padding: 0.6rem 0; border-bottom: 1px solid var(--home-line); }
+  .table tbody tr:last-child { border-bottom: 0; }
+  .table th, .table td { border-bottom: 0; padding: 0.15rem 0; }
+  .table td { display: flex; justify-content: space-between; gap: 1rem; }
+  .table td::before { content: attr(data-label); color: var(--home-dim); font-size: var(--type-support); }
+  .open { min-height: 44px; }
+}

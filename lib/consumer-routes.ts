@@ -23,7 +23,9 @@ import { safeNextPath } from './safe-redirect';
 // third shell), so it must suppress the marketing Navbar/Footer and paint warm like the
 // rest of the fan experience. A family member arrives here from a link in their team's
 // group chat; landing them on a marketing header would be the wrong product entirely.
-export const CONSUMER_SHELL_PREFIXES = ['/discover', '/scores', '/chat', '/following', '/account', '/auth', '/family'] as const;
+// /documents (Board Ready Stage 3 Session 3, "Your documents", ruling 12) joins for the same reason as /family: a person's own
+// page reached from the account menu, not a tab.
+export const CONSUMER_SHELL_PREFIXES = ['/discover', '/scores', '/chat', '/following', '/account', '/auth', '/family', '/documents'] as const;
 
 export function isConsumerShellPath(pathname: string): boolean {
   return CONSUMER_SHELL_PREFIXES.some(p => pathname === p || pathname.startsWith(p + '/'));

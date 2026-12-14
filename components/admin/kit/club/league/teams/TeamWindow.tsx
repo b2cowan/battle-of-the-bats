@@ -15,6 +15,8 @@ import ck from '../../ClubKit.module.css';
 import { TEAMS_WORDS as W } from '@/lib/house-league-teams-screen-words';
 import { dayOf, send, type BoardCoach, type BoardTeam, type TeamsRoutes } from './api';
 import css from './Teams.module.css';
+import { useOrg } from '@/lib/org-context';
+import { DocumentWarningLine, useDocumentWarnings } from '../../people/DocumentWarning';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const first = (name: string) => name.trim().split(/\s+/)[0] ?? name;
@@ -53,6 +55,10 @@ export default function TeamWindow({ team, divisionName, published, playerCount,
   const [asks, setAsks] = useState<Ask[]>([]);
   const [deleting, setDeleting] = useState(startDeleting);
   const [resending, setResending] = useState<string | null>(null);
+  // Board Ready Stage 3 Session 3 (ruling 11; tab 7): a coach being added who is short of a document a house-league coach needs
+  // gets one amber line once their row has an email, before ✓, for someone who can open People. Never a block.
+  const orgSlug = useOrg().currentOrg?.slug ?? '';
+  const warnings = useDocumentWarnings(adds.map(a => ({ key: `n:${a.key}`, role: 'league_coach' as const, email: a.email, name: coachName(a) || null })));
 
   const baseOf = (c: BoardCoach): Fix => ({ id: c.id, first: c.firstName, last: c.lastName, email: c.email });
   const draftOf = (c: BoardCoach): Fix => (edits[c.id] ? { ...edits[c.id], email: c.state === 'joined' ? c.email : edits[c.id].email } : baseOf(c));
@@ -271,6 +277,7 @@ export default function TeamWindow({ team, divisionName, published, playerCount,
                 <button type="button" className={css.iconBtn} aria-label={W.team.removeCoach(coachName(a) || W.team.coach)}
                   onClick={() => setAdds(list => list.filter(x => x.key !== a.key))}><X size={16} aria-hidden /></button>
                 {errors[a.key] && <p className={css.error} role="alert">{errors[a.key]}</p>}
+                {warnings.has(`n:${a.key}`) && <DocumentWarningLine w={warnings.get(`n:${a.key}`)!} role="league_coach" slug={orgSlug} />}
               </div>
             ))}
             <button type="button" className={css.addLink} onClick={() => setAdds(list => [...list, { key: Date.now(), first: '', last: '', email: '' }])}>

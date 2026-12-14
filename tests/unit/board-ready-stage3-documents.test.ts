@@ -147,7 +147,7 @@ describe('the promises a policy sentence will make', () => {
   });
   it('the add-file notice is /legal\'s words, with the club\'s own clock', () => {
     assert.equal(PEOPLE_WORDS.docs.notice('Priya', '12_months'),
-      'Priya should know the club keeps this file. Only people you give document access to can open it, and each time it is opened FieldLogicHQ records who and when. It is deleted 12 months after Priya stops helping the club, unless you change that in Settings. You can delete it yourself at any time.');
+      'Priya should know the club keeps this file. Only people you give document access to, and Priya when signed in, can open it, and each time it is opened FieldLogicHQ records who and when. It is deleted 12 months after Priya stops helping the club, unless you change that in Settings. You can delete it yourself at any time.');
     assert.match(PEOPLE_WORDS.docs.notice('Priya', 'until_deleted'), /It stays until you delete it\./);
     assert.match(PEOPLE_WORDS.docs.notice('Priya', '36_months'), /36 months after Priya stops helping/);
   });

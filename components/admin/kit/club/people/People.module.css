@@ -16,7 +16,8 @@
 .bandToggle:hover { text-decoration: underline; }
 .bandToggle:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
 .foldCount { color: var(--text-tertiary); font-weight: 400; }
-@media (max-width: 640px) {
+/* Touch widths (the layout check's tap floor reaches 768): the fold is a full tap target. */
+@media (max-width: 768px) {
   .bandToggle { min-height: 44px; }
 }
 
@@ -162,3 +163,13 @@ tr.ended td, tr.ended td button { color: var(--text-tertiary); }
 .startBtn { justify-self: start; margin: 0 0 0.6rem; }
 .earlier { margin-top: 0.75rem; }
 .earlierList { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--type-support); color: var(--text-secondary); display: grid; gap: 0.25rem; }
+
+/* Session 3 · the warning where the club puts someone on a team (ruling 11; tab 7): one amber line, never a block. */
+.warnLine { margin: 0.35rem 0 0; font-size: var(--type-support); color: var(--badge-warning-ink); line-height: 1.4; }
+.warnLink { color: inherit; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+/* Touch widths: the link is a full tap target (it opens People in a new tab, so a half-filled invitation stays). */
+@media (max-width: 768px) { .warnLink { display: inline-flex; align-items: center; min-height: 44px; } }
+/* The staff list's chip: the status, the document under it, right-aligned in the row. */
+.warnChip { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; text-align: right; }
+.warnChipStatus { font-size: var(--type-support); font-weight: 700; color: var(--badge-warning-ink); }
+.warnChipDoc { font-size: var(--type-support); color: var(--text-tertiary); }

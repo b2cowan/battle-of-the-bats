@@ -30722,3 +30722,14 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (last card):** (1) the help articles still name plans (not built: hide them in the app, or keep them as facts); (2) plan words in server messages a screen shows (the seat-limit refusal, `app/api/admin/members/invite/route.ts:92`); (3) the draft words in `lib/store-app-words.ts` go to `/marketing`. Fixed before hand-off: Teams › Export on the free plan opened an empty menu in the app (its one locked row was a plan link the app hides); it is now a dimmed "Not included in your current plan" row, and the Export menu and tryout report PDF rows no longer name the plans that include them (a guard test holds both).
 <!-- /§674 -->
+
+## §675 · Board Ready · Stage 3 · Session 3 · People reminders and emails — **A club's people hear about their documents: one email when a document becomes Due soon and one on the day it expires, never twice and nothing for a date already passed when recorded; "Email everyone who needs a document" sends each person their own list, kept on Communications; a person's switch leaves them out of both; the warning names a missing document where the club puts someone on a team; a signed-in person reads "Your documents" and opens their own file.** — BUILT on dev 2026-12-14 (migrations 642 and 643 on dev); walk owed (37 boxes, 5 calls)
+<!-- §675 -->
+**Built on dev 2026-12-14; migrations 642 and 643 applied to dev, production steps pending (after 626 and 639).** Plan `BOARD_READY_PLAN.md` (Stage 3, "Session 3 ... built on dev 2026-12-14"); build prompt `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_BUILD_PROMPT.md` (Session 3). Words: `lib/club-people-reminder-words.ts`. [Interactive walk](https://claude.ai/artifact/39JiTUMUSKuVoy5vyXx2z5) · source `docs/projects/active/BOARD_READY_STAGE3_SESSION3_PEOPLE_WALK.html`.
+
+**Walks:** A one person, three roles (5) · B the reminders switch (4) · C email everyone who needs a document (10) · D the registrar (2) · E a member given People by name (3) · F the warning (5) · G Jordan's own documents (7) · H a plan without People (1).
+
+**Checks:** typecheck clean; People and colleague-email tests pass (the four failing tests are other sessions': Who's coming, Stage 5 payments, the Kestrel seed, the tryouts page); `check:layout` on People and Documents clean after the fold fix; probe 13/13 on dev (`.probe/people-s3/`), data restored except three count-only platform audit rows (append-only).
+
+**Owner calls (last card):** (1) the People email against the Communications switch; (2) one reminder email per person per day; (3) a short wait before "Until they stop helping" deletes, with /legal's notice wording; (4) refuse a Join of two people who each sign in; (5) who may delete a file or a person.
+<!-- /§675 -->

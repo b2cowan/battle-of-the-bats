@@ -30,6 +30,7 @@ import {
   useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import type { ClubStaffRow } from '@/components/admin/kit/club/CoachDialogs';
+import { DocumentStatusChip, useDocumentWarnings } from '@/components/admin/kit/club/people/DocumentWarning';
 import { formatStoredDate } from '@/lib/timezone';
 import { possessive } from '@/lib/utils';
 
@@ -95,6 +96,13 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
 
   const teamName = read?.team.name ?? null;
   usePageTitle(teamName ? `Coaches · ${teamName}` : 'Coaches');
+  // Board Ready Stage 3 Session 3 (ruling 11; tab 7): a staff row or invitation short of a document its seat needs carries a
+  // status chip, for someone who can open People. Never a block, never in the coach portal.
+  const seatOf = (role: string) => (role === 'head_coach' ? 'head_coach' as const : 'assistant_coach' as const);
+  const warnings = useDocumentWarnings([
+    ...(read?.staff ?? []).map(s => ({ key: `s:${s.membershipId}`, role: seatOf(s.coachRole), userId: s.userId, email: s.email, name: s.name })),
+    ...(read?.invitations ?? []).map(i => ({ key: `i:${i.id}`, role: seatOf(i.coachRole), email: i.email })),
+  ]);
 
   const openPerson = (membershipId: string | null) => setPersonId(membershipId);
 
@@ -182,6 +190,7 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
               key={inv.id}
               title={<>{inv.email} <RepChip tone="warn">Invited</RepChip></>}
               caption={`${inv.kindWord} · invited ${formatStoredDate(inv.invitedAt, { withYear: false })}${inv.sentBy === 'portal' && inv.invitedByName ? ` by ${inv.invitedByName}` : ''} · ${linkClock(inv)}`}
+              trail={warnings.has(`i:${inv.id}`) ? <DocumentStatusChip w={warnings.get(`i:${inv.id}`)!} /> : undefined}
               actions={read.canWrite ? (
                 <>
                   {inv.status !== 'pending_approval' && (
@@ -202,6 +211,7 @@ export default function TeamCoachesPage({ params }: { params: Promise<{ orgSlug:
               onClick={() => openPerson(s.membershipId)}
               title={s.name || s.email || 'A coach'}
               caption={`${s.kindWord} · since ${formatStoredDate(s.since, { withYear: false })}`}
+              trail={warnings.has(`s:${s.membershipId}`) ? <DocumentStatusChip w={warnings.get(`s:${s.membershipId}`)!} /> : undefined}
               chevron
             />
           ))}

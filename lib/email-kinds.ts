@@ -124,6 +124,9 @@ export const EMAIL_KINDS = {
   club_coach_email:                     { klass: 'team', label: 'Club email to coaches' },
   club_board_email:                     { klass: 'team', label: 'Club email to the board' },
   club_inbox_copy:                      { klass: 'team', label: "Copy for the club's inbox" },
+  // Board Ready Stage 3 Session 3: a People document reminder (ruling 10), and "Email everyone who needs a document".
+  people_reminder:                      { klass: 'team', label: 'Document reminder' },
+  club_people_email:                    { klass: 'team', label: 'Club email about documents' },
   // House League 9d-3 Part 5: a team's coaches get one copy the first time its families are told their practice times.
   house_league_practice_coach_copy:     { klass: 'team', label: 'House league practice times, coach copy' },
   club_payment_handoff_coach:           { klass: 'team', label: 'Club payment hand-off' },

@@ -42,7 +42,7 @@ type Writing =
   /** Team Structure Stage 2b: a level lead's families window, fixed to one of their levels. */
   | { door: 'level'; id: string; name: string }
   | { door: ColleagueKind; again?: SendAgain; level?: { id: string; name: string } };
-const KIND_WORD: Record<CommsKind, string> = { families: PLACE.filterFamilies, coaches: PLACE.filterCoaches, board: PLACE.filterBoard };
+const KIND_WORD: Record<CommsKind, string> = { families: PLACE.filterFamilies, coaches: PLACE.filterCoaches, board: PLACE.filterBoard, people: PLACE.filterPeople };
 
 export default function CommunicationsScreen() {
   const { currentOrg, loading: orgLoading } = useOrg();
@@ -247,10 +247,11 @@ export default function CommunicationsScreen() {
           <button type="button" className="btn btn-outline" onClick={() => void loadMore()} disabled={more}>{PLACE.showMore}</button>
         </div>
       )}
-      {open && (open.kind === 'coaches' || open.kind === 'board') ? (
+      {open && (open.kind === 'coaches' || open.kind === 'board' || open.kind === 'people') ? (
         <ColleagueRecord row={open} eyebrow={PLACE.eyebrow} q={q}
           // "Send again to these people" only to a seat that may write to that same group now (the server asks again).
-          canSendAgain={open.kind === 'board' ? !!seat?.board && !!boardOffered : !!seat?.coaches}
+          // A People email is sent again from People, never from here (its lists are read fresh there).
+          canSendAgain={open.kind === 'people' ? false : open.kind === 'board' ? !!seat?.board && !!boardOffered : !!seat?.coaches}
           onSendAgain={(kind, again) => { setOpen(null); setWriting({ door: kind, again }); }}
           onClose={() => setOpen(null)}
           onFinished={openDone} />

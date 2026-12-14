@@ -8825,7 +8825,10 @@ is read as stopped after the grace period (gotcha 4).
 **`joined_into`** (self FK SET NULL, nullable) — the row this one was joined into on Duplicates; **`joined_by`** (FK → auth.users SET NULL) / **`joined_at`** — who joined them and when (audited as `people_joined`; Undo as `people_join_undone`).
 
 <!-- dict:col:club_helpers.reminders_on -->
-**`reminders_on`** (boolean, default true) — this person's renewal reminders (Stage 3 Session 3); unused in Session 1.
+**`reminders_on`** (boolean, default true) — "Send {name} reminders" on the person's page (Stage 3 Session 3, ruling 10): off, the daily reminder sweep and "Email everyone who needs a document" leave this person out. Read from the row a person resolves to (`joined_into` followed).
+
+<!-- dict:col:club_helpers.first_mail_at -->
+**`first_mail_at`** (timestamptz, nullable; **mig 642**) — when the first People email (a reminder, or "Email everyone who needs a document") reached this person. While null and `created_by` is set (the club typed the address), the email carries /legal's "{Adder} at {Club} added your address." line; the send sets it.
 
 <!-- dict:col:club_helpers.created_by -->
 <!-- dict:col:club_helpers.added_by_name -->
@@ -8962,6 +8965,18 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_helper_file_removals.org_id -->
 <!-- dict:col:club_helper_file_removals.created_at -->
 **`path`** (text PK: the object's key in `club-people-files`, `{org_id}/…`) / **`org_id`** (uuid, not a foreign key: the club may already be going) / **`created_at`**.
+
+## `club_helper_reminders`
+<!-- dict:table:club_helper_reminders -->
+
+**Purpose:** **One row per People document reminder emailed** (Board Ready Stage 3 Session 3, **mig 642**, ruling 10, `/legal` B5). The daily sweep (`lib/club-people-reminders-server.ts`, scheduled by mig 643) CLAIMS the row before the email goes; the unique pair `(document_id, milestone)` refuses a second, so each milestone goes once per document. A send the mail service definitely refused (or throttled) deletes its row so the next run tries again; an unanswered one keeps it (never twice). Ids and a time only: never an address, a name or a document type. Service role only (RLS on, no policies).
+
+<!-- dict:col:club_helper_reminders.id -->
+<!-- dict:col:club_helper_reminders.org_id -->
+<!-- dict:col:club_helper_reminders.document_id -->
+<!-- dict:col:club_helper_reminders.milestone -->
+<!-- dict:col:club_helper_reminders.sent_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE; indexed) / **`document_id`** (FK → `club_helper_documents` CASCADE: a renewal's new document starts clean, a deleted person leaves nothing) / **`milestone`** (text `soon` = the day the club's Due soon window starts, sent on the first run on or after it while the document is still before its date; `expiry` = on the expiry day only) / **`sent_at`** (timestamptz, default now()). **Gotcha:** a milestone whose day had already passed when the document was recorded is never sent, and has no row.
 
 <!-- dict:col:club_events.who_signs_up -->
 <!-- dict:col:club_events.teams_pay_by -->
@@ -9406,7 +9421,7 @@ address** — not the sender's, the club's contact or a recipient's. **Service-r
 <!-- dict:col:club_group_email_sends.group_key -->
 <!-- dict:col:club_group_email_sends.group_label -->
 <!-- dict:col:club_group_email_sends.group_params -->
-**`kind`** (text NOT NULL: `coaches` · `board`) — which colleague path. **`group_kind`** (text NOT NULL, 1–40, **open-ended**
+**`kind`** (text NOT NULL: `coaches` · `board` · **`people`**, mig 642) — which colleague path; `people` is "Email everyone who needs a document" (Board Ready Stage 3 Session 3, ruling 10: sent from People's Documents tab, read by the sender and anyone who opens People; `group_kind` `people_attention` · `people_overdue` · `people_picked`). **`group_kind`** (text NOT NULL, 1–40, **open-ended**
 so Stage 3 adds a value, never a rewire): `coaches_all` · `rep_staff` · `rep_head` · `league_season` · `league_division` ·
 `coaches_picked` · `board_all` · `board_picked` · **`level_coaches`** (Team Structure Stage 2b, 2026-12-04, no migration: the
 staff of one level's live rep teams; sent by the owner, an admin, or that level's lead). **`group_key`** (text NOT NULL, 1–200) — the group with its parameters
@@ -9427,8 +9442,8 @@ least one house-league coach.
 <!-- dict:col:club_group_email_sends.sender_name -->
 <!-- dict:col:club_group_email_sends.sender_role -->
 **`sent_by`** (uuid, not FK-checked: a record) — who pressed Send. **`sender_name`** (text, 1–200, CHECK no `@`) — their name
-as it was (R1: a sender with no name is refused). **`sender_role`** (text, CHECK one of the five board seats) — their seat
-at the send; the email's sender line is built from both.
+as it was (R1: a sender with no name is refused). **`sender_role`** (text, CHECK one of the five board seats, or `staff` · `official` since mig 642 for a People send by someone
+given People by name) — their seat at the send; the email's sender line is built from both.
 
 <!-- dict:col:club_group_email_sends.reply_to -->
 <!-- dict:col:club_group_email_sends.club_copy -->
@@ -9491,7 +9506,12 @@ and a stale one never kept. Written before the first email; deleted 24 months af
 <!-- dict:col:club_group_email_recipients.league_coach_id -->
 **`user_id`** (uuid, not FK-checked) — the account (rep staff, a board seat, a house-league coach with an account); the board
 read rule reads it (partial index `club_group_email_recipients_user_idx` on user_id, send_id). **`league_coach_id`** (uuid,
-not FK-checked) — the `league_team_coaches` row of a house-league coach with no account. CHECK: at least one is set.
+not FK-checked) — the `league_team_coaches` row of a house-league coach with no account.
+
+<!-- dict:col:club_group_email_recipients.helper_id -->
+**`helper_id`** (uuid, not FK-checked; **mig 642**) — the `club_helpers` row of a People recipient (kind `people`); set on every
+People recipient, the only source for a club-added helper with no account. CHECK `club_group_email_recipients_source`: at
+least one of `user_id`, `league_coach_id`, `helper_id` is set.
 
 <!-- dict:col:club_group_email_recipients.name -->
 <!-- dict:col:club_group_email_recipients.line -->
@@ -9503,7 +9523,7 @@ or the board seat ("Treasurer").
 <!-- dict:col:club_group_email_recipients.board_role -->
 <!-- dict:col:club_group_email_recipients.rep -->
 <!-- dict:col:club_group_email_recipients.house_league -->
-**`basis`** (text NOT NULL: `rep_staff` · `house_league` · `picked` · `board`) — why they got it, from their OWN role (legal
+**`basis`** (text NOT NULL: `rep_staff` · `house_league` · `picked` · `board` · `documents` (mig 642: a People send, whose reason line is the generic "because {sender} picked you", /legal Stage 3 finding 4)) — why they got it, from their OWN role (legal
 C8; staff wins over house league), which picks the email's reason line. **`board_role`** (text, one of the five seats; set
 exactly when `basis = 'board'`). **`rep`** / **`house_league`** (boolean NOT NULL, default false) — they were rep staff / a
 house-league coach; a league seat reading the record sees the `house_league` ones named and the rest as one count.

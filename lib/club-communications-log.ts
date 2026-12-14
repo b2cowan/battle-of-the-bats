@@ -75,17 +75,19 @@ export async function readCommunications(g: CommunicationsGate, before: string |
     .sort((a, b) => (a.sentAt < b.sentAt ? 1 : a.sentAt > b.sentAt ? -1 : 0));
 
   const familyTotal = family?.total ?? 0;
-  const colleagueTotal = counts ? (col === 'all' ? counts.coaches + counts.board : col ? counts[col] : 0) : 0;
+  const colleagueAll = counts ? counts.coaches + counts.board + counts.people : 0;
+  const colleagueTotal = counts ? (col === 'all' ? colleagueAll : col ? col.reduce((n, k) => n + counts[k], 0) : 0) : 0;
   const famAll = commsFilterOff(filter) ? family : everything;
   const kinds: CommsKind[] = !first ? [] : [
     ...((famAll?.total ?? 0) > 0 ? ['families' as const] : []),
     ...(counts && counts.coaches > 0 ? ['coaches' as const] : []),
     ...(counts && counts.board > 0 ? ['board' as const] : []),
+    ...(counts && counts.people > 0 ? ['people' as const] : []),
   ];
   return {
     rows,
     total: first ? familyTotal + colleagueTotal : 0,
-    whole: first ? (famAll?.total ?? 0) + (counts ? counts.coaches + counts.board : 0) : 0,
+    whole: first ? (famAll?.total ?? 0) + colleagueAll : 0,
     next: cut,
     seasons: first ? (famAll?.seasons ?? []) : [],
     kinds,

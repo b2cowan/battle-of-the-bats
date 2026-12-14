@@ -189,11 +189,13 @@ describe('Communications Filter — the ticks (owner 2026-11-20)', () => {
     assert.equal(familyFilter(of('who=families')), 'all');
     assert.equal(colleagueFilter(of('who=families')), null);
     assert.equal(familyFilter(of('who=coaches')), null);
-    assert.equal(colleagueFilter(of('who=coaches')), 'coaches');
-    assert.equal(colleagueFilter(of('who=board')), 'board');
-    assert.equal(colleagueFilter(of('who=coaches,board')), 'all');
+    assert.deepEqual(colleagueFilter(of('who=coaches')), ['coaches']);
+    assert.deepEqual(colleagueFilter(of('who=board')), ['board']);
+    // Three colleague kinds (People's email, Board Ready Stage 3): two ticked read those two, never the third.
+    assert.deepEqual(colleagueFilter(of('who=coaches,board')), ['coaches', 'board']);
+    assert.deepEqual(colleagueFilter(of('who=people')), ['people']);
     assert.equal(familyFilter(of('who=families,board')), 'all');
-    assert.equal(colleagueFilter(of('who=families,board')), 'board');
+    assert.deepEqual(colleagueFilter(of('who=families,board')), ['board']);
   });
 
   it('a season narrows the family emails and leaves no coach or board email (AND across groups)', () => {

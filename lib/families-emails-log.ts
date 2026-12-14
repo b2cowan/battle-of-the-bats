@@ -42,7 +42,7 @@ export interface EmailLogRow {
   key: string;
   /** club: a typed email (club-wide or a season's); family: a one-household message; notice: an automatic notice to many
    *  families (9d1·4); earlier: the old season log (read-only, counted per child). */
-  kind: 'club' | 'family' | 'notice' | 'earlier' | ColleagueKind;
+  kind: 'club' | 'family' | 'notice' | 'earlier' | ColleagueKind | 'people';
   id: string;
   sentAt: string;
   /** The subject (a typed email), or null (a one-household message keeps no words). */

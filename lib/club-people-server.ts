@@ -24,6 +24,7 @@ import { ROLE_LABEL } from './member-access';
 import { volunteerJobOf } from './volunteer-jobs';
 import { VOLUNTEER_DUTY } from './volunteer-words';
 import { writeOrgAudit } from './org-audit';
+import { PEOPLE_REMINDERS_SET_ACTION } from './member-audit';
 import {
   buildPeople, looksLikeEmail, normEmail, pairKey, planSync, proposeDuplicates, rootOf, splitName,
   type HelperRow, type PersonView, type RoleRow, type SourceSeat,
@@ -35,7 +36,7 @@ import type { OrgRole } from './types';
 /** The member seats People lists (ruling 1, ruling 15): the board, Staff and the Volunteer seat. Never a coach row. */
 export const PEOPLE_MEMBER_ROLES: readonly OrgRole[] = ['owner', 'admin', 'league_admin', 'league_registrar', 'treasurer', 'staff', 'official'];
 
-const HELPER_COLS = 'id, user_id, email, first_name, last_name, joined_into, joined_at, created_by, added_by_name, created_at';
+const HELPER_COLS = 'id, user_id, email, first_name, last_name, joined_into, joined_at, created_by, added_by_name, created_at, reminders_on';
 const ROLE_COLS = 'id, helper_id, source, source_key, seat, role_name_id, role_label, title, team_label, season_label, rep_team_id, league_team_id, league_season_id, ends_with_season, started_at, ended_at, ended_by, ended_by_sync, added_by_name, created_at';
 
 type Raw = Record<string, unknown>;
@@ -45,7 +46,7 @@ function helperFrom(r: Raw): HelperRow {
   return {
     id: String(r.id), userId: s(r.user_id), email: String(r.email), first: String(r.first_name ?? ''), last: String(r.last_name ?? ''),
     joinedInto: s(r.joined_into), joinedAt: s(r.joined_at), createdBy: s(r.created_by), addedByName: s(r.added_by_name),
-    createdAt: String(r.created_at),
+    createdAt: String(r.created_at), remindersOn: r.reminders_on !== false,
   };
 }
 function roleFrom(r: Raw): RoleRow {
@@ -360,6 +361,12 @@ export async function readPeople(org: AgeOrg): Promise<PeopleRead> {
   return (await readAll(org)).read;
 }
 
+/** The people as stored, WITHOUT the sync: for a read that changes nothing and must stay cheap (a person's own documents). */
+export async function readStoredPeople(orgId: string): Promise<PersonView[]> {
+  const [helpers, roles] = await Promise.all([readHelpers(orgId), readRoles(orgId)]);
+  return buildPeople(helpers, roles);
+}
+
 export async function readDuplicates(orgId: string) {
   const { helpers, roles } = await syncPeople(orgId);
   return proposeDuplicates(buildPeople(helpers, roles), await readRejections(orgId));
@@ -378,6 +385,37 @@ export interface Actor { orgId: string; userId: string; name: string }
 export async function actorOf(ctx: { org: { id: string; name: string }; user: { id: string; email?: string | null } }): Promise<Actor> {
   const name = (await resolvePersonNamer(ctx.org.id, [ctx.user.id]).catch(() => () => null))(ctx.user.id);
   return { orgId: ctx.org.id, userId: ctx.user.id, name: name ?? ctx.user.email ?? ctx.org.name };
+}
+
+/**
+ * "Send {name} reminders" (Session 3, ruling 10; /legal condition e): the person's own switch, on their page. Anyone who opens
+ * People records the person's ask. Only a row nobody was joined into (the page's own id) is changed.
+ */
+/**
+ * The "added your address" line (/legal B5), read and marked in ONE place for both People emails (the sweep and "Email everyone
+ * who needs a document"): the people the club typed in (Add a person, the import: `created_by` set) who have had no People email
+ * yet (`first_mail_at` null), each with who added them. Their first email says so, then `markFirstMailed`.
+ */
+export async function typedUnmailedAdders(orgId: string): Promise<Map<string, string>> {
+  const rows = await fetchAll<{ id: string; added_by_name: string | null }>((a, b) => supabaseAdmin.from('club_helpers')
+    .select('id, added_by_name').eq('org_id', orgId).is('first_mail_at', null).not('created_by', 'is', null).order('id').range(a, b));
+  return new Map(rows.map(r => [String(r.id), r.added_by_name?.trim() || 'Someone']));
+}
+
+export async function markFirstMailed(helperId: string): Promise<void> {
+  const { error } = await supabaseAdmin.from('club_helpers').update({ first_mail_at: new Date().toISOString() }).eq('id', helperId).is('first_mail_at', null);
+  if (error) console.error('[club-people] a first email was not marked (the send stands):', error.message);
+}
+
+export async function setPersonReminders(actor: Actor, personId: string, on: boolean): Promise<Outcome<{ remindersOn: boolean }>> {
+  if (!isUuid(personId)) return no(404, 'gone');
+  const { data, error } = await supabaseAdmin.from('club_helpers').update({ reminders_on: on, updated_at: new Date().toISOString() })
+    .eq('org_id', actor.orgId).eq('id', personId).is('joined_into', null).select('id');
+  if (error) throw error;
+  if (!data?.length) return no(404, 'gone');
+  // Who turned a person's reminders off (or back on) is the club's to see: ids and the answer only.
+  await writeOrgAudit(actor.orgId, actor.userId, personId, PEOPLE_REMINDERS_SET_ACTION, { on });
+  return { ok: true, value: { remindersOn: on } };
 }
 
 export interface RoleInput {

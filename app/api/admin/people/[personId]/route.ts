@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { refuseCode, requirePeople } from '@/lib/club-people-auth';
-import { actorOf, addRole, readPerson } from '@/lib/club-people-server';
+import { actorOf, addRole, readPerson, setPersonReminders } from '@/lib/club-people-server';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { deletePerson, liveRoleEnds } from '@/lib/club-people-documents-server';
 
@@ -34,6 +34,18 @@ export const POST = withObservability(async (req: Request, { params }: Ctx) => {
   });
   if (!out.ok) return refuseCode(out);
   return NextResponse.json(out.value, { status: 201 });
+}, { route: '/api/admin/people/[personId]' });
+
+/** "Send {name} reminders" (Session 3, ruling 10): { remindersOn: boolean }. */
+export const PATCH = withObservability(async (req: Request, { params }: Ctx) => {
+  const gate = await requirePeople(req);
+  if ('failure' in gate) return gate.failure;
+  const { personId } = await params;
+  const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
+  if (typeof b.remindersOn !== 'boolean') return refuseCode({ status: 400, code: 'bad_setting' });
+  const out = await setPersonReminders(await actorOf(gate.ctx), personId, b.remindersOn);
+  if (!out.ok) return refuseCode(out);
+  return NextResponse.json(out.value);
 }, { route: '/api/admin/people/[personId]' });
 
 export const DELETE = withObservability(async (req: Request, { params }: Ctx) => {

@@ -4,6 +4,7 @@ import { refuseCode, refused, requirePeople } from '@/lib/club-people-auth';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { actorOf } from '@/lib/club-people-server';
 import { readPeopleSettings, savePeopleSettings } from '@/lib/club-people-documents-server';
+import { clubPublicContact } from '@/lib/club-email-context';
 
 /**
  * SETTINGS › PEOPLE AND DOCUMENTS (Board Ready Stage 3, Session 2; ruling 7): Due soon (30, 60 or 90 days), Send reminders,
@@ -17,7 +18,9 @@ export const dynamic = 'force-dynamic';
 export const GET = withObservability(async (req: Request) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
-  return NextResponse.json(await readPeopleSettings(gate.ctx.org.id));
+  const [settings, contact] = await Promise.all([readPeopleSettings(gate.ctx.org.id), clubPublicContact(gate.ctx.org.id)]);
+  // Session 3 (ruling 10): with no contact the reminders don't go, and the card says so.
+  return NextResponse.json({ ...settings, hasContact: !!contact });
 }, { route: '/api/admin/people/settings' });
 
 export const PATCH = withObservability(async (req: Request) => {

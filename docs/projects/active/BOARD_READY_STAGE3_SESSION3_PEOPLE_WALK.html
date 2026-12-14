@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<title>People Walk · Reminders and emails (Session 3)</title>
+<meta name="claude:search" content="A checkable QA walk for a sports club admin's People reminders: the per-person reminders switch, emailing everyone who needs a document, its record in Communications, the warning when adding a coach, and a person's own documents page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Board Ready Stage 3 · Session 3 · People reminders and emails · 2026-12-14</span>
+    <h1>People hear about their documents, and see their own</h1>
+    <p class="lede">Eight short walks, 37 steps, then five calls. Tick a step when it does what “You see” says, or type a note in its box when it doesn’t. Walk them in order: later walks use what earlier ones add. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 37</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, at <code>http://localhost:3000</code> (dev data). Every password is <code>UATPassword2026!</code>. I restarted the dev server before handing this over.</li>
+      <li><b>Windows:</b> your normal window is the club owner, <code>uat-club-owner@uat-rep-club.local</code> (Morgan Ellis, UAT Rep Club). Walks D, E, G and H each use a private window for one other login, named in the walk.</li>
+      <li><b>Nothing reaches a real inbox.</b> The one email you send goes to Jordan Reyes only, at a test address the mail service is never handed. Don’t send to “Missing, expired or due soon”: your own test address is on the club’s board on dev.</li>
+      <li><b>What the walk changes:</b> First aid certificate also becomes needed by every coach, Jordan Reyes gets a Volunteer role and a document, and the treasurer gets People for a moment. I take it all back afterwards.</li>
+      <li><b>Not walked, proven by checks and the probe:</b> the daily reminder email itself (once before a document expires and once on the day, never twice, nothing for a date already passed when recorded); a club with no contact email (Settings and Documents say reminders aren’t going out); another club’s people; the coach portal never showing the warning.</li>
+      <li><b>Not in this session:</b> the help article, the retention clock running by itself, and the policy sentences (Session 4). People stays off the live site until Session 4.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · One person, three roles (club owner) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window sign in at <code>http://localhost:3000/login</code> as <code>uat-club-owner@uat-rep-club.local</code>, then press <b>People</b> in the sidebar.</span><span class="see">The tabs <b>People</b>, <b>Documents</b> and <b>Document types</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Document types</b>, press <b>First aid certificate</b>, tick <b>Every coach</b> under <b>Needed by</b>, then close the window.</span><span class="see">Before you close it, a line saying how many more people now need it. The row’s <b>Needed by</b> reads The board and Every coach.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press the <b>People</b> tab, then press <b>Jordan Reyes</b>.</span><span class="see">Jordan’s page. Under <b>Roles</b> two coaching roles.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Press <b>Add a role</b>, choose or type <b>Volunteer</b>, and press <b>Add the role</b>.</span><span class="see"><b>Role added to Jordan Reyes.</b> Three roles under <b>Roles</b>.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Look at Jordan’s <b>Documents</b> card.</span><span class="see"><b>First aid certificate</b>, <b>Missing</b>. Its <b>Needed for</b> names his coaching roles, not Volunteer.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Jordan’s reminders switch (club owner) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">On Jordan’s page find <b>Send Jordan reminders</b>.</span><span class="see">The switch is on. Under it: <b>An email before a document expires and on the day it does. Off also leaves Jordan out of “Email everyone who needs a document”. Turn off if Jordan asks you to.</b></span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Turn the switch off.</span><span class="see"><b>Saved</b>.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press the <b>Documents</b> tab, press <b>Email everyone who needs a document</b>, keep <b>Missing, expired or due soon</b>, and press <b>See who gets it</b>.</span><span class="see">Jordan Reyes is in the list with <b>Reminders are off for them, so they won’t get it</b>. At the foot: <b>One person has reminders off and won’t get it.</b></span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Close the window without sending, go back to Jordan’s page and turn <b>Send Jordan reminders</b> on again.</span><span class="see"><b>Saved</b>, and the switch is on.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Email everyone who needs a document (club owner) <span class="cnt">10 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Press the <b>Documents</b> tab.</span><span class="see">A button <b>Email everyone who needs a document</b> on the tab.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press it.</span><span class="see">A window titled <b>Email everyone who needs a document</b>. Three choices, each with a hint: <b>Missing, expired or due soon</b>, <b>Missing or expired</b>, <b>People I pick</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Keep <b>Missing, expired or due soon</b> and press <b>See who gets it</b>.</span><span class="see">One row per person, each with how many of their documents need attention, for example <b>1 document needs attention</b>. The foot: <b>{n} people. Each gets their own email.</b></span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Choose <b>People I pick</b> and tick <b>Jordan Reyes</b> only.</span><span class="see">The foot: <b>1 person. Each gets their own email.</b></span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Look at <b>Subject</b>.</span><span class="see">It already reads <b>A reminder from UAT Rep Club</b>. Under it: <b>Keep the subject general. It can show on a lock screen.</b></span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Type <b>Please send your first aid certificate by Friday.</b> in the message box.</span><span class="see">A line: <b>Anyone who can open People sees that it was sent. Those who can also open Communications can read it there and see who it reached.</b> Near Send: <b>Emails each person you pick, one email each, with their own documents listed.</b> and where replies go.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Press <b>Preview</b>.</span><span class="see">Jordan’s email: <b>Hello Jordan,</b>, your message, <b>Your documents that need attention:</b>, <b>First aid certificate: not on file.</b>, then <b>You got this because Morgan Ellis picked you.</b> with how to reply. No link anywhere.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Press <b>Send</b>.</span><span class="see"><b>Sent. Reached 1 of 1 person.</b> Back on the Documents tab: <b>Last sent Dec 14 by Morgan Ellis, to 1 person.</b></span></div>
+    <div class="step" data-id="C9"><input type="checkbox" aria-label="C9 done"><span class="id">C9</span><span class="do">Open <b>Communications</b>. In the email list’s <b>Who</b> filter, tick <b>People</b>.</span><span class="see">Only the email you just sent: To <b>1 person picked</b>, your subject, today.</span></div>
+    <div class="step" data-id="C10"><input type="checkbox" aria-label="C10 done"><span class="id">C10</span><span class="do">Press that row.</span><span class="see">Who it reached: <b>Jordan Reyes</b>, <b>1 document needs attention</b>, <b>Sent</b>. No <b>Send again</b> and no button to finish sending.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The registrar (People, without saved files) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Open a private window, sign in as <code>uat-club-registrar@uat-rep-club.local</code>, press <b>People</b>, then the <b>Documents</b> tab.</span><span class="see">The <b>Email everyone who needs a document</b> button and <b>Last sent Dec 14 by Morgan Ellis, to 1 person.</b></span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press the button, choose <b>People I pick</b>, tick <b>Jordan Reyes</b>, and press <b>Preview</b>. Then close the window without sending, and close the private window.</span><span class="see">The preview shows, and <b>Send</b> is there: anyone who opens People may send it.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A member given People and its files by name (the treasurer) <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">As owner, open <b>Members</b>, press the treasurer (<code>uat-club-treasurer@uat-rep-club.local</code>), press <b>Manage member</b>, turn on <b>People</b> and <b>Open saved files</b>, and save.</span><span class="see">Both read <b>Yes</b> for the treasurer.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Open a private window, sign in as <code>uat-club-treasurer@uat-rep-club.local</code>, press <b>People</b>, then the <b>Documents</b> tab.</span><span class="see"><b>People</b> is in the sidebar. The tab shows the button and the <b>Last sent</b> line. Close the private window.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">As owner, open the treasurer in <b>Manage member</b> again, turn <b>People</b> off, and save.</span><span class="see"><b>People</b> and <b>Open saved files</b> read <b>No</b>.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · The warning where the club puts someone on a team (club owner) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Open <b>Rep teams</b>, press <b>15U AAA</b>, then its <b>Coaches</b> page.</span><span class="see">At the right of Jordan Reyes’s row, in amber, <b>Missing</b> with <b>First aid certificate</b> under it.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Start inviting a coach: choose <b>Head coach</b> and type <code>uat-club-coach-14aa@uat-rep-club.local</code>.</span><span class="see">One amber line: <b>Taylor Brooks has no First aid certificate on file, and a head coach needs one. You can still send the invitation.</b> and <b>Open in People</b>.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Close the invitation without sending it.</span><span class="see">Nothing was sent; the Coaches page is as it was.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">Open <b>House league</b>, then <b>Teams</b>, press any team, and add a coach with the email <code>uat-club-coach-14aa@uat-rep-club.local</code>. Don’t save.</span><span class="see">Under the new coach, one amber line: <b>Taylor Brooks has no First aid certificate on file. Taylor is still added. You can record one in People.</b></span></div>
+    <div class="step" data-id="F5"><input type="checkbox" aria-label="F5 done"><span class="id">F5</span><span class="do">Close the team window without saving.</span><span class="see">The team is as it was.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Jordan’s own documents (Jordan signs in as a coach) <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Open a private window and sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code> (Jordan Reyes). Open the account menu.</span><span class="see">A <b>Your documents</b> row in the menu.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Press <b>Your documents</b>.</span><span class="see">A page <b>Your documents</b>, then <b>Your documents at UAT Rep Club</b> and <b>What UAT Rep Club keeps for you. To send an updated document, reply to the club’s reminder or email info@uat-rep-club.local.</b> One row: <b>First aid certificate</b>, <b>Missing</b>, <b>—</b>, <b>No file</b>.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">In your owner window, on Jordan’s page press <b>Add a document</b>, choose any small PDF or photo as the file, and press <b>Add the document</b>.</span><span class="see"><b>First aid certificate added.</b> and <b>Up to date</b>.</span></div>
+    <div class="step" data-id="G4"><input type="checkbox" aria-label="G4 done"><span class="id">G4</span><span class="do">In Jordan’s window, reload the page.</span><span class="see">The row reads <b>Up to date</b>, an expiry date three years out, and <b>Open</b> under File.</span></div>
+    <div class="step" data-id="G5"><input type="checkbox" aria-label="G5 done"><span class="id">G5</span><span class="do">Press <b>Open</b>.</span><span class="see">The file opens in a new tab.</span></div>
+    <div class="step" data-id="G6"><input type="checkbox" aria-label="G6 done"><span class="id">G6</span><span class="do">In your owner window open <b>Organization</b>, then <b>Audit log</b>.</span><span class="see">The newest line: <b>Opened a document file</b>, naming Jordan Reyes as who did it. No file name.</span></div>
+    <div class="step" data-id="G7"><input type="checkbox" aria-label="G7 done"><span class="id">G7</span><span class="do">Back on Jordan’s page, open his first aid certificate and change <b>Expires</b> to a day 20 days from now. Then reload Jordan’s window.</span><span class="see">Both read <b>Due soon</b>. (No reminder goes for it today: a corrected date counts as newly recorded.) Close Jordan’s window.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · A plan without People <span class="cnt">1 step</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">Open a private window, sign in as <code>uat-owner@uat-test-org.local</code> and open the <b>UAT Test Org</b> admin (a Tournament Plus club).</span><span class="see">No <b>People</b> in the sidebar.</span></div>
+    <div class="verdict" data-verdict="H"><div class="row"><span class="lab">Walk H</span><label><input type="radio" name="v-H" value="pass"> Pass</label><label><input type="radio" name="v-H" value="issue"> Issue</label><label><input type="radio" name="v-H" value="call"> Needs a call</label></div><textarea aria-label="Walk H note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Five things to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · People email when the club has turned Communications off</b><p>A club that turns Communications off sends no group email from any screen, but anyone in People can still send “Email everyone who needs a document”, because you ruled that anyone in People may. The two rules disagree. <b>Recommend:</b> the People email follows the Communications switch, because a club that turned group email off meant it.</p><div class="pick"><label><input type="radio" name="c-1" value="Follow the Communications switch"> Follow the Communications switch (recommended)</label><label><input type="radio" name="c-1" value="People email stays on regardless"> People email stays on regardless</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · Several reminders on one day</b><p>Today a person with two documents due the same day gets two reminder emails that day, one per document. <b>Recommend:</b> one email per person per day listing each document, built in Session 4, because two near-identical emails read like a mistake.</p><div class="pick"><label><input type="radio" name="c-2" value="One email per person per day"> One email per person per day (recommended)</label><label><input type="radio" name="c-2" value="One email per document"> Keep one per document</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · When a file goes after someone stops helping</b><p>The file clock’s choice “Until they stop helping” deletes the file the day their last role ends, and a season’s end ends many roles at once. Legal asked whether a short wait is kinder, and whether the 36-month and “until they stop” words in the notice are settled. <b>Recommend:</b> “30 days after they stop helping”, so a coach who returns next season isn’t asked again at once.</p><div class="pick"><label><input type="radio" name="c-3" value="30 days after they stop helping"> 30 days after they stop helping (recommended)</label><label><input type="radio" name="c-3" value="As soon as they stop helping"> As soon as they stop helping (today)</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="4"><b>4 · Joining two people who each sign in</b><p>Join as one person can merge two people who each have their own sign-in (Mike Smith and Michael Smith). I made “Your documents” show nothing to either when that happens, so no one sees another’s file. <b>Recommend:</b> also refuse the Join itself in that case, in Session 4, saying they each sign in separately.</p><div class="pick"><label><input type="radio" name="c-4" value="Refuse the Join"> Refuse the Join (recommended)</label><label><input type="radio" name="c-4" value="Allow it, as now"> Allow it, as now</label></div><textarea aria-label="Call 4 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="5"><b>5 · Who may delete a saved file or a person</b><p>Today anyone who opens People can delete a person, and anyone who opens saved files can delete a file. Both can’t be undone. <b>Recommend:</b> deleting a person needs Open saved files too (it deletes their files), so a registrar with People alone can’t.</p><div class="pick"><label><input type="radio" name="c-5" value="Deleting a person needs Open saved files"> Deleting a person needs Open saved files (recommended)</label><label><input type="radio" name="c-5" value="Anyone in People, as now"> Anyone in People, as now</label><label><input type="radio" name="c-5" value="Owner and admins only"> Owner and admins only</label></div><textarea aria-label="Call 5 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "br3-people-s3-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["People walk §675 (Board Ready Stage 3, Session 3, reminders and emails): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

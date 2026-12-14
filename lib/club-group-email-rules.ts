@@ -6,7 +6,7 @@
  * Spec: docs/agents/legal/CLUB_COMMUNICATIONS_STAGE1.md §2c (the route table and "what each seat may read") + addendum
  * 2026-11-17; coach drawing asks 1, 2, 4, 8, 11; board asks 15–17. Plan: docs/projects/active/CLUB_COMMUNICATIONS_PLAN.md.
  */
-import { LINES, NAMELESS, RECORD, SAY, BOARD_SEATS, type BoardSeat, type ColleagueBasis, type ColleagueKind, type ReplyMode } from './club-group-email-words';
+import { LINES, NAMELESS, RECORD, SAY, BOARD_SEATS, type BoardSeat, type ColleagueBasis, type ColleagueKind, type ReplyMode, type WindowKind } from './club-group-email-words';
 import { usableContactEmail } from './email-club-identity';
 import type { OrgRole } from './types';
 
@@ -38,6 +38,9 @@ export interface SeatFacts {
   /** The levels the lead runs, as the SERVER read them on this request (the recheck, legal condition 3). The browser never
    *  knows them and passes none: it only asks whether the person is a lead. */
   ledLevelIds?: readonly string[];
+  /** Board Ready Stage 3 Session 3: the person opens People (`opensPeople`), so reads the club's People emails ("Email
+   *  everyone who needs a document") here. It adds no group and no place: a seat with none still reads nothing. */
+  opensPeople?: boolean;
 }
 
 /**
@@ -58,6 +61,8 @@ export interface Seat {
   levels: SeatLevels;
   /** Has any group at all: reads the place's rows (each still filtered by `canReadSend`). */
   any: boolean;
+  /** Opens People: reads every People email (its sender reads their own whatever this says). Optional: absent = no. */
+  people?: boolean;
 }
 
 /** May this seat email this level (its families or its coaches)? The one answer every level door asks, per request. */
@@ -99,7 +104,7 @@ export function seatOf(f: SeatFacts): Seat {
   if (coaches && !coaches.rep && !coaches.league) coaches = null;
   const board = isBoardSeat(f.role);
   const levels: SeatLevels = (f.role === 'owner' || f.role === 'admin') && f.planRep ? 'any' : null;
-  return { role: f.role, coaches, board, levels, any: !!coaches || board };
+  return { role: f.role, coaches, board, levels, any: !!coaches || board, people: !!f.opensPeople };
 }
 
 // ── Groups ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -179,7 +184,7 @@ export function parseColleagueGroup(body: Record<string, unknown>): Parsed<Colle
 }
 
 /** A short, stable fingerprint of a pick (the just-sent check compares groups; a pick of other people is another group). */
-function pickPrint(keys: readonly string[]): string {
+export function pickPrint(keys: readonly string[]): string {
   let h = 5381;
   for (const ch of [...keys].sort().join(',')) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
   return `${keys.length}:${h.toString(36)}`;
@@ -368,8 +373,12 @@ export function recount(expected: readonly Seen[], now: readonly { key: string; 
 
 // ── Reading ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** A stored send's kind: the two colleague mails, and People's "Email everyone who needs a document" (Board Ready Stage 3
+ *  Session 3), which shares their record but not their window rules: it is read here, never finished or sent again from here. */
+export type StoredKind = WindowKind;
+
 export interface SendFacts {
-  kind: ColleagueKind; groupKind: string; reachesRep: boolean; sentBy: string | null;
+  kind: StoredKind; groupKind: string; reachesRep: boolean; sentBy: string | null;
   /** A level's coaches: the level it went to (`group_params.levelId`). */
   levelId?: string | null;
 }
@@ -392,6 +401,8 @@ function leagueSeatReadsCoachRow(row: SendFacts): boolean {
  */
 export function canReadSend(seat: Seat, viewerId: string, row: SendFacts, isRecipient: boolean): boolean {
   if (!seat.any) return false;
+  // A People email (Board Ready Stage 3, item 2): its sender and whoever opens People now. No program rule reaches it.
+  if (row.kind === 'people') return row.sentBy === viewerId || !!seat.people;
   // A level lead (call 2): the coach emails to their own levels, by anyone — and nothing else, the board included (a limited
   // member never has the board, even a league seat who is on it: /review 2026-12-05). Asked first, so no role rule applies.
   if (isLevelLead(seat)) return row.kind === 'coaches' && row.groupKind === 'level_coaches' && !!row.levelId && seatMayEmailLevel(seat, row.levelId);
@@ -403,6 +414,8 @@ export function canReadSend(seat: Seat, viewerId: string, row: SendFacts, isReci
 
 /** Ask 14 + the board's narrower rule: anyone who may send to that group NOW; a board email its sender, the owner, an admin. */
 export function canFinish(seat: Seat, viewerId: string, row: SendFacts): boolean {
+  // A People email lists each person's own documents as they stood when it went: it is never finished from a record.
+  if (row.kind === 'people') return false;
   if (row.kind === 'board') return seat.board && (row.sentBy === viewerId || seat.role === 'owner' || seat.role === 'admin');
   if (row.groupKind === 'level_coaches') return !!row.levelId && seatMayEmailLevel(seat, row.levelId);
   const c = seat.coaches;
@@ -428,7 +441,8 @@ export function seatSeesEveryMissed(seat: Seat, groupKind: string, missed: reado
 }
 
 export interface StoredRecipient {
-  name: string | null; line: string | null; basis: ColleagueBasis; boardRole: string | null; houseLeague: boolean;
+  /** 'documents': a People email's person (mig 642). */
+  name: string | null; line: string | null; basis: ColleagueBasis | 'documents'; boardRole: string | null; houseLeague: boolean;
   /** Also rep staff: a league seat sees them named (they coach in its house league) but never their rep-team line. */
   rep: boolean;
   status: 'pending' | 'sent' | 'failed';
@@ -437,8 +451,9 @@ interface RecordPerson { name: string; line: string | null; status: StoredRecipi
 interface RecordOthers { label: string; sub: string; sent: number; failed: number; pending: number }
 
 /** The name a reader sees: as sent, or the nameless word — never an address (T17). */
-export function displayName(r: Pick<StoredRecipient, 'name' | 'boardRole'>, kind: ColleagueKind): string {
+export function displayName(r: Pick<StoredRecipient, 'name' | 'boardRole'>, kind: StoredKind): string {
   if (r.name) return r.name;
+  if (kind === 'people') return NAMELESS.person;
   return kind === 'board' && r.boardRole && isBoardSeat(r.boardRole) ? NAMELESS.boardMember(r.boardRole) : NAMELESS.coach;
 }
 
@@ -447,7 +462,7 @@ export function displayName(r: Pick<StoredRecipient, 'name' | 'boardRole'>, kind
  * coach email sees its house-league coaches named and everyone else as one counted line; owners and admins, and every reader
  * of a board email, see every name.
  */
-export function shapeRecipients(seat: Seat, kind: ColleagueKind, rows: readonly StoredRecipient[]): { people: RecordPerson[]; others: RecordOthers | null } {
+export function shapeRecipients(seat: Seat, kind: StoredKind, rows: readonly StoredRecipient[]): { people: RecordPerson[]; others: RecordOthers | null } {
   const person = (r: StoredRecipient): RecordPerson => ({ name: displayName(r, kind), line: r.line, status: r.status });
   if (kind === 'coaches' && LEAGUE_SEATS.includes(seat.role)) {
     const outside = rows.filter(r => !r.houseLeague);

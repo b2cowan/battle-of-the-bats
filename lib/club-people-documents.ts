@@ -59,6 +59,14 @@ export interface HeldDoc {
   createdAt: string;
 }
 
+/** A stored document row (club_helper_documents' own column names), as every People read selects it. */
+export interface HeldDocRow { id: string; type_id: string; received_on: string; expires_on: string | null; superseded_by: string | null; created_at: string }
+/** The one mapping from a stored row to what the rules read (Session 3: the card, the tab, the sweep, the warning, your own). */
+export const heldFromRow = (r: HeldDocRow): HeldDoc => ({
+  id: String(r.id), typeId: String(r.type_id), receivedOn: String(r.received_on), expiresOn: r.expires_on ?? null,
+  supersededBy: r.superseded_by ?? null, createdAt: String(r.created_at),
+});
+
 export interface DocLine<D extends HeldDoc = HeldDoc> {
   type: TypeRule;
   /** The roles that need it ("Head coach, House league coach"); empty when the person holds it without needing it. */

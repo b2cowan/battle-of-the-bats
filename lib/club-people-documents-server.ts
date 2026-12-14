@@ -17,15 +17,17 @@ import { checkDocumentUpload } from './document-upload';
 import { formatStoredDate, tournamentToday } from './timezone';
 import { PEOPLE_WORDS as W } from './club-people-words';
 import { isUuid } from './utils';
-import { no, readPeople, readPerson, type Actor, type Outcome } from './club-people-server';
+import { no, readPeople, readPerson, readStoredPeople, syncPeople, type Actor, type Outcome, type PeopleRead } from './club-people-server';
 import { readTypeRules } from './club-document-types-server';
 import { NEEDED_BY_GROUPS, expiryFrom, nameKey, roleMatchesKey } from './club-document-types';
 import {
-  buildDocLines, DUE_SOON_CHOICES, FILE_CLOCKS, MAX_FILE_BYTES, readDay, RENEWAL_FILE_DAYS, STATUS_ORDER, STATUS_WORDS,
-  type DocStatus, type DueSoonDays, type FileClock, type HeldDoc,
+  buildDocLines, dueSoonStarts, DUE_SOON_CHOICES, FILE_CLOCKS, MAX_FILE_BYTES, readDay, RENEWAL_FILE_DAYS, STATUS_ORDER, STATUS_WORDS,
+  type DocLine, type DocStatus, type DueSoonDays, type FileClock, type HeldDoc,
 } from './club-people-documents';
 import { PEOPLE_FILE_OPENED_ACTION } from './member-audit';
 import type { AgeOrg } from './team-age-group-server';
+import { buildPeople, type PersonView } from './club-people-model';
+import { fetchAllIn } from './supabase-paging';
 
 /** The private bucket mig 639 makes (no storage policy; listed in ORG_FILE_BUCKETS). */
 export const PEOPLE_FILE_BUCKET = 'club-people-files';
@@ -281,7 +283,26 @@ export async function updateDocumentDates(actor: Actor, documentId: string, inpu
   const { error } = await supabaseAdmin.from('club_helper_documents').update({ ...patch, updated_at: new Date().toISOString() })
     .eq('org_id', actor.orgId).eq('id', documentId);
   if (error) throw error;
+  if ('expiresOn' in input && expires !== cur.expires_on) await resetReminders(actor.orgId, documentId, expires);
   return { ok: true, value: null };
+}
+
+/** A corrected expiry is a new date to remind about: the reminders already claimed go, and a milestone the new date has
+ *  already reached is claimed unsent, as when a document is recorded (nothing for a milestone already passed). */
+async function resetReminders(orgId: string, documentId: string, expires: string | null): Promise<void> {
+  const { error } = await supabaseAdmin.from('club_helper_reminders').delete().eq('org_id', orgId).eq('document_id', documentId);
+  if (error) throw error;
+  if (!expires) return;
+  const today = tournamentToday(new Date());
+  const { dueSoonDays } = await readPeopleSettings(orgId);
+  const passed = [
+    ...(today >= dueSoonStarts(expires, dueSoonDays) ? ['soon'] : []),
+    ...(today >= expires ? ['expiry'] : []),
+  ];
+  if (passed.length === 0) return;
+  const { error: claimErr } = await supabaseAdmin.from('club_helper_reminders')
+    .upsert(passed.map(milestone => ({ org_id: orgId, document_id: documentId, milestone })), { onConflict: 'document_id,milestone', ignoreDuplicates: true });
+  if (claimErr) throw claimErr;
 }
 
 /** Delete a document's saved file and keep its record ("You can delete it yourself at any time"). */
@@ -363,41 +384,72 @@ export interface DocumentsTabRow {
   role: string;
   /** The Needed by groups the person's live roles fall in (the Document types keys), for the Group pill. */
   groups: string[];
+  /** A live role needs it (false: held, but nothing they do now asks for it). */
+  needed: boolean;
 }
 export interface DocumentsTabRead {
   today: string; dueSoonDays: number; hasTypes: boolean; rows: DocumentsTabRow[];
   /** The club's own role names, so the Group pill can name a "name:" key. */
   roleNames: { id: string; name: string }[];
+  /** Session 3: the club's reminders switch, whether it has a contact to reply to (no contact = no reminder goes, and the tab
+   *  says so), and the latest "Email everyone who needs a document" (when, by whom, how many: never its subject). */
+  remindersOn: boolean;
+  hasContact?: boolean;
+  lastSent?: { at: string; by: string | null; reached: number } | null;
 }
 
 /**
  * One row per (person who is helping now) × (type they hold a current document of or need), worst status first. A person
  * not helping now has no row: nothing is Missing for them, and the tab is the club's to-do list (never a file or an address).
  */
-export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
-  const [{ people, roleNames }, types, settings] = await Promise.all([readPeople(org), readTypeRules(org.id), readPeopleSettings(org.id)]);
+/**
+ * Everyone helping now, each with their Documents lines (the same lines their card draws): the one read behind the Documents
+ * tab and People's "Email everyone who needs a document" (Session 3), so the list and the email never disagree on who needs
+ * what.
+ */
+export async function readLiveDocLines(org: AgeOrg, read: 'tab' | 'stored' | 'synced' = 'tab') {
+  // 'tab': the whole People read (the Documents tab names role groups); 'stored': the rows as stored, writing nothing (the email
+  // window's counts and preview, opened from a tab that has just synced); 'synced': brought up to date, without the tab's extras
+  // (the email's send, whose recount then sees any role that changed).
+  const peopleRead = read === 'tab' ? readPeople(org)
+    : read === 'stored' ? readStoredPeople(org.id).then(people => ({ people, roleNames: [] as PeopleRead['roleNames'] }))
+    : syncPeople(org.id).then(({ helpers, roles }) => ({ people: buildPeople(helpers, roles), roleNames: [] as PeopleRead['roleNames'] }));
+  const [{ people, roleNames }, types, settings] = await Promise.all([peopleRead, readTypeRules(org.id), readPeopleSettings(org.id)]);
   const today = tournamentToday(new Date());
   const live = people.filter(p => p.live);
-  const out: DocumentsTabRead = { today, dueSoonDays: settings.dueSoonDays, hasTypes: types.some(t => !t.retired), rows: [], roleNames: roleNames.map(r => ({ id: r.id, name: r.name })) };
-  const groupKeys = [...NEEDED_BY_GROUPS as readonly string[], ...roleNames.map(r => nameKey(r.id))];
-  if (live.length === 0 || types.length === 0) return out;
+  const base = { today, settings, types, roleNames };
+  if (live.length === 0 || types.length === 0) return { ...base, people: [] as { person: PersonView; lines: DocLine[] }[] };
   const rootOfId = new Map<string, string>();
   for (const p of live) { rootOfId.set(p.id, p.id); for (const j of p.joined) rootOfId.set(j.id, p.id); }
-  const { data, error } = await supabaseAdmin.from('club_helper_documents').select(DOC_COLUMNS).eq('org_id', org.id).in('helper_id', [...rootOfId.keys()]);
-  if (error) throw error;
+  const data = await fetchAllIn<DocRow>([...rootOfId.keys()], (ids, a, b) => supabaseAdmin.from('club_helper_documents')
+    .select(DOC_COLUMNS).eq('org_id', org.id).in('helper_id', ids).order('id').range(a, b));
   const byPerson = new Map<string, (HeldDoc & { row: DocRow })[]>();
-  for (const r of (data ?? []) as DocRow[]) {
+  for (const r of data) {
     const root = rootOfId.get(r.helper_id);
     if (!root) continue;
     const list = byPerson.get(root) ?? [];
     list.push({ id: r.id, typeId: r.type_id, receivedOn: r.received_on, expiresOn: r.expires_on, supersededBy: r.superseded_by, createdAt: r.created_at, row: r });
     byPerson.set(root, list);
   }
-  for (const p of live) {
-    const { lines } = buildDocLines({
-      roles: p.roles.map(r => ({ source: r.source, seat: r.seat, roleNameId: r.roleNameId, live: r.live, label: r.label })),
-      live: true, types, docs: byPerson.get(p.id) ?? [], today, dueSoonDays: settings.dueSoonDays,
-    });
+  return {
+    ...base,
+    people: live.map(person => ({
+      person,
+      lines: buildDocLines({
+        roles: person.roles, live: true, types, docs: byPerson.get(person.id) ?? [], today, dueSoonDays: settings.dueSoonDays,
+      }).lines as DocLine[],
+    })),
+  };
+}
+
+export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
+  const { today, settings, types, roleNames, people } = await readLiveDocLines(org);
+  const out: DocumentsTabRead = {
+    today, dueSoonDays: settings.dueSoonDays, hasTypes: types.some(t => !t.retired), rows: [], roleNames: roleNames.map(r => ({ id: r.id, name: r.name })),
+    remindersOn: settings.remindersOn,
+  };
+  const groupKeys = [...NEEDED_BY_GROUPS as readonly string[], ...roleNames.map(r => nameKey(r.id))];
+  for (const { person: p, lines } of people) {
     const firstRole = p.roles.find(r => r.live)?.label ?? '';
     const liveRoles = p.roles.filter(r => r.live);
     const groups = groupKeys.filter(k => liveRoles.some(r => roleMatchesKey(r, k)));
@@ -405,7 +457,7 @@ export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
       out.rows.push({
         key: `${p.id}:${l.type.id}`, personId: p.id, person: p.name, typeId: l.type.id, typeName: l.type.name, status: l.status,
         expiresOn: l.doc?.expiresOn ?? null, receivedOn: l.doc?.receivedOn ?? null, role: l.neededFor.length ? l.neededFor.join(', ') : firstRole,
-        groups,
+        groups, needed: l.neededFor.length > 0,
       });
     }
   }
@@ -448,6 +500,11 @@ export async function deletePerson(org: AgeOrg, actor: Actor, personId: string):
   const { count, error: cErr } = await supabaseAdmin.from('club_helper_documents').select('id', { count: 'exact', head: true }).eq('org_id', actor.orgId).in('helper_id', ids);
   if (cErr) throw cErr;
   if (!(await writeOrgAuditFirst(actor.orgId, actor.userId, read.person.id, 'people_deleted', { documents: count ?? 0 }))) return no(503, 'unrecorded');
+  // Their name comes off the club's record of its emails about documents too (the policy's "deletes their record", /legal
+  // re-check 2026-12-14): the record keeps a nameless line, so its counts stay true.
+  const { error: sErr } = await supabaseAdmin.from('club_group_email_recipients').update({ name: null, line: null })
+    .eq('org_id', actor.orgId).in('helper_id', ids);
+  if (sErr) throw sErr;
   const { error } = await supabaseAdmin.from('club_helpers').delete().eq('org_id', actor.orgId).in('id', ids);
   if (error) throw error;
   return { ok: true, value: await drainFileRemovals(actor.orgId) };
@@ -476,12 +533,15 @@ export async function personHeldPage(org: AgeOrg, orgName: string, actor: Actor,
     ...docs.lines.filter(l => l.doc).map(l => docRow(l.doc!, STATUS_WORDS[l.status])),
     ...docs.earlier.map(d => docRow(d, W.board.earlierWord)),
   ].join('');
+  const gone = person.live ? '' : person.notHelpingSince ? W.person.notHelpingSince(person.notHelpingSince) : W.list.notHelping;
+  // dot-join-ok: the printed sheet’s quiet caption under the name: the address and, for someone no longer helping, since when (two items)
+  const caption = gone ? `${person.email} · ${gone}` : person.email;
   const missing = docs.lines.filter(l => !l.doc).map(l => `<li>${esc(l.typeName)}</li>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${esc(W.person.held(person.name))}</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;color:#111;max-width:860px;margin:32px auto;padding:0 20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}p{margin:4px 0}.q{color:#555}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{font-weight:600;border-bottom:2px solid #999}@media print{body{margin:0}}</style></head><body>
 <h1>${esc(W.person.held(person.name))}</h1>
 <p class="q">${esc(orgName)}, ${esc(formatStoredDate(docs.today))}</p>
-<p>${esc(person.email)}${person.live ? '' : ` · ${esc(person.notHelpingSince ? W.person.notHelpingSince(person.notHelpingSince) : W.list.notHelping)}`}</p>
+<p>${esc(caption)}</p>
 <h2>${esc(W.person.roles)}</h2>
 <table><thead><tr><th>${esc(W.person.colRole)}</th><th>${esc(W.person.colTeam)}</th><th>${esc(W.person.colSeason)}</th><th>Started</th><th>${esc(W.person.colEnded)}</th></tr></thead><tbody>${roleRows}</tbody></table>
 <h2>${esc(D.title)}</h2>

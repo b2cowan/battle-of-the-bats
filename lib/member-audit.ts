@@ -69,9 +69,13 @@ export const isFormAuditAction = (action: string): boolean =>
  * Session 1's join answers are here too: they were written and never listed.
  */
 export const PEOPLE_FILE_OPENED_ACTION = 'people_file_opened';
+/** Session 3: "Send {name} reminders" switched (`{ on }`), and "Email everyone who needs a document" sent (`{ sendId, count,
+ *  reached, failed }`; the send's own record, in Communications, holds who). */
+export const PEOPLE_REMINDERS_SET_ACTION = 'people_reminders_set';
+export const PEOPLE_EMAILED_ACTION = 'people_emailed';
 export const PEOPLE_AUDIT_ACTIONS = [
   PEOPLE_FILE_OPENED_ACTION, 'people_file_added', 'people_file_deleted', 'people_deleted', 'people_exported',
-  'people_joined', 'people_join_undone', 'people_not_same',
+  'people_joined', 'people_join_undone', 'people_not_same', PEOPLE_REMINDERS_SET_ACTION, PEOPLE_EMAILED_ACTION,
 ] as const;
 export const isPeopleAuditAction = (action: string): boolean =>
   (PEOPLE_AUDIT_ACTIONS as readonly string[]).includes(action);
@@ -381,6 +385,10 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return 'Undid a join';
     case 'people_not_same':
       return 'Said two people are not the same person';
+    case PEOPLE_REMINDERS_SET_ACTION:
+      return p.on === false ? 'Turned a person’s document reminders off' : 'Turned a person’s document reminders on';
+    case PEOPLE_EMAILED_ACTION:
+      return 'Emailed people about their documents';
     case HEALTH_EXPORT_ACTION:
       // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
       return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';

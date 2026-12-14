@@ -19,7 +19,9 @@ import ck from '../ClubKit.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatStoredDate } from '@/lib/timezone';
-import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
+import { PEOPLE_WORDS as W, firstWord } from '@/lib/club-people-words';
+import { REMINDER_SIDE as RS } from '@/lib/club-people-reminder-words';
+import SwitchRow from '../sponsorships/SwitchRow';
 import type { RoleView } from '@/lib/club-people-model';
 import { peopleApi, send, usePerson } from './people-api';
 import AddPersonWindow from './AddPersonWindow';
@@ -39,6 +41,30 @@ function RoleCell({ r }: { r: RoleView }) {
       {r.title && r.title.trim().toLowerCase() !== r.label.trim().toLowerCase() && <span className={css.quiet}> {r.label}</span>}
       {r.invited && <span className={css.quiet}> ({W.list.invited})</span>}
     </>
+  );
+}
+
+/** "Send {name} reminders" (Session 3, ruling 10; tab 3): the person's own switch, saved the moment it is pressed. */
+function PersonReminders({ slug, personId, first, initial, onSaid }: {
+  slug: string; personId: string; first: string; initial: boolean; onSaid: (text: string) => void;
+}) {
+  const [on, setOn] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function change(next: boolean) {
+    setBusy(true);
+    setError(null);
+    setOn(next);
+    const r = await send<{ remindersOn: boolean }>(peopleApi(slug, `/${encodeURIComponent(personId)}`), 'PATCH', { remindersOn: next });
+    setBusy(false);
+    if (!r.ok) { setOn(!next); setError(r.error || RS.switchFailed); return; }
+    onSaid(RS.switchSaved);
+  }
+  return (
+    <ClubSection even>
+      <SwitchRow id="person-reminders" name={RS.switchLabel(first)} hint={RS.switchHint(first)} on={on} disabled={busy} onChange={v => void change(v)} />
+      {error && <p className={css.error} role="alert">{error}</p>}
+    </ClubSection>
   );
 }
 
@@ -128,6 +154,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
         {p.roles.length === 0 ? <p className={ck.hint}>{W.person.noRoles}</p> : isPhone ? phone : desk}
       </ClubSection>
       <PersonDocuments person={p} slug={slug} />
+      <PersonReminders key={`${p.id}:${p.remindersOn}`} slug={slug} personId={p.id} first={firstWord(p.name)} initial={p.remindersOn} onSaid={setSaid} />
       <ClubSection title={W.person.held(p.name)}>
         <p className={`${ck.hint} ${ck.noteAbove}`}>{W.person.heldHint}</p>
         <a className={`btn btn-outline ${css.startBtn}`} href={peopleApi(slug, `/${encodeURIComponent(p.id)}/held`)} target="_blank" rel="noopener">

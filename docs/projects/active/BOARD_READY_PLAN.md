@@ -1134,6 +1134,28 @@ the rep staff seats already hold. Neither build waits on the other.
 wins where the drawing differs: "Up to date" (not "Valid"), Saved / No file, Where, Not the same person / Join as one
 person, Add a renewal, "Email everyone who needs a document", Cancel (not "Keep Kelly"), Themselves, Received before Expires.
 
+**Session 2 (documents) committed 2026-12-12** (`8e1a9ab2b`, `d2d6aa9db`; migration 639 on dev); walk §667 passed 35 of 35
+2026-12-14. Its three calls were answered as built: a file is attached only when a document is first added; invited coaches
+count as needing a document; anyone who opens People adds and changes document types.
+
+**Session 3 (reminders, the bulk email, the warning, your own view) built on dev 2026-12-14.** Migrations 642 (the
+reminder claims, the People kind on the colleague email record) and 643 (the daily job, 13:41 UTC) applied to dev at the
+owner's yes; both are pending production steps, after 626 and 639. Reviewed: `/legal` (no gate; the reminder is its words
+exactly), `/marketing`, `/simplify`, `/review` (high-risk, ten fixes, among them: a Join of two people who each sign in no
+longer lets either open the other's file in "Your documents"; a corrected expiry resets that document's reminders and
+counts as newly recorded), `/ux` at 390, probe 13/13 (`.probe/people-s3/`). Walk §675 https://claude.ai/artifact/39JiTUMUSKuVoy5vyXx2z5.
+- **Owner rulings 2026-12-14:** anyone who can open People sends "Email everyone who needs a document"; its record is listed
+  on Communications for those who can reach Communications, and a "Last sent" line on the Documents tab shows it to everyone
+  in People; a person whose reminders are off is left out of it (the switch says so); the file clock's choice reads "Until I
+  delete the files".
+- **Owner calls in walk §675:** the People email against the Communications switch; one reminder email per person per day;
+  a short wait before "Until they stop helping" deletes (with /legal's 36-month and "until they stop" notice wording);
+  refusing a Join of two people who each sign in; who may delete a file or a person.
+- **Carried to Session 4:** two simultaneous adds of one type; last-write-wins on People settings and Needed by; file-cleanup
+  gaps and the removal queue of a deleted club; a long People send against the route's time limit (shared with Coaches
+  emails); the sender's own words are not checked for links (as Coaches emails; /legal to look); deleting a person keeps
+  their account id on the email record (the name and line go).
+
 ### Stage 4 — Forms (item 5) — FOUNDATION: Forms — ✅ COMPLETE (owner's word, 2026-11-22)
 All three parts and 4.P are built, committed and walked (§546 41/41, §551 50/50, §553 32/32, §555 19/19). Left, and not part of the
 stage: the production promote of Parts 1–3 together (call C1, with its release conditions) and the walk fixture's `off` step on dev.
@@ -3561,7 +3583,7 @@ parallel.
 | 5 | **0a-4** Privacy policy + terms published (the legal-pages work in GST/HST Stage 6) | 2 | that plan | no | Not started here (tracked in that plan). Data terms for clubs and the supplier list: not started |
 | 6 | **0c** Board pack: brief, diagrams, questionnaire answers, Security page, the public roadmap | 2 | 1, 3, 4, 5 | the page only | Roadmap drawn and ruled 2026-11-16; everything else not started |
 | 7 | **Stage 2** Group email to coaches | 2 | 1 (done) | yes | **Drawn 2026-11-16** (https://claude.ai/artifact/WVuNq47ywkxKgmFSYew2eF), asks 1–13 owed; nothing built. The public roadmap carries it as Committed for 2026 only if it is built before the roadmap is first shown (roadmap ask 11) |
-| 8 | **Stage 3** The club's people + documents with expiry | 3 | nothing (adds groups to 7) | yes | **Drawn 2026-12-09** (https://claude.ai/artifact/M5rzpXrPnpFrYTiHoxWeHv, after `/legal`, `/design`, `/ux`); **all 18 asks ruled 2026-12-09 as recommended** (§5 Stage 3); build prompt `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_BUILD_PROMPT.md` (four sessions); **Session 1 (the record and the list) built 2026-12-09, walk §653 passed 37/37 2026-12-12** (migration 626 on dev; call 3, an admin who limits a member also turns People off, ruled and not yet built); Sessions 2–4 next |
+| 8 | **Stage 3** The club's people + documents with expiry | 3 | nothing (adds groups to 7) | yes | **Drawn 2026-12-09** (https://claude.ai/artifact/M5rzpXrPnpFrYTiHoxWeHv, after `/legal`, `/design`, `/ux`); **all 18 asks ruled 2026-12-09 as recommended** (§5 Stage 3); build prompt `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_BUILD_PROMPT.md` (four sessions); **Session 1 (the record and the list) built 2026-12-09, walk §653 passed 37/37 2026-12-12** (migration 626 on dev; call 3 built in Session 2); **Session 2 (documents) committed 2026-12-12** (`8e1a9ab2b`, migration 639 on dev), walk §667 passed 35/35 2026-12-14; **Session 3 (reminders, the bulk email, the warning, your own view) built on dev 2026-12-14** (migrations 642 and 643 on dev), walk §675 https://claude.ai/artifact/39JiTUMUSKuVoy5vyXx2z5; Session 4 (the legal close and the release list) next |
 | 9 | **Stage 4** Custom forms (house-league sign-up first) | 3 | nothing | yes | **✅ COMPLETE 2026-11-22 (owner's word): Parts 1–3 and 4.P built and walked; the production promote of Parts 1–3 is what remains.** History: **Drawn 2026-11-20** (round 2 after `/legal`, `/ux`, `/design`): https://claude.ai/artifact/THVuyR2zxwU8ezeFti5of9, source `BOARD_READY_STAGE4_FORMS_DRAWINGS.html`; **all 20 asks ruled 2026-11-20 as recommended** (§5 Stage 4); build prompt `BOARD_READY_STAGE4_FORMS_BUILD_PROMPT.md` (three parts) and the tournament fixes `BOARD_READY_TOURNAMENT_QUESTION_FIXES_PROMPT.md` written 2026-11-20; nothing built. **First in the owner's order of 2026-11-20** (prompt `BOARD_READY_STAGE4_FORMS_DRAWING_PROMPT.md`) |
 | 10 | **Stage 5** Club events | 3 | ~~Q7~~ (ruled yes 2026-11-15) | yes | **Drawn 2026-11-24** with Stage 7 (https://claude.ai/artifact/RdoaEjuySmXcVLyEQc6RtD); its asks 1–10 and 19 **ruled 2026-11-24, all as recommended** (§5 Stage 5). Round 2, paid events (https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA), drawn 2026-11-25, **asks 20–33 ruled 2026-11-25, all as recommended**; it builds as Part 4, after the free sign-up and before camps. Round 3, team sign-ups (https://claude.ai/artifact/PYZ1ewhJmPQNBQ1v18v3oB), drawn 2026-11-25, **asks 34–49 ruled 2026-11-25, all as recommended**; it builds as Part 5, after paid events. Not built; no build prompt yet |
 | 11 | **Stage 6** Sponsorships | 4 | 9 (10 no longer, owner 2026-11-20: a club event joins later); live card pay waits on Club Tier Stage 12 | yes | Drawn 2026-11-22 (round 1) and all 15 asks ruled the same day (§5 Stage 6); round 2 (the "sponsor pays the fee" case) and the build prompt next. Not built. Sponsors on the public tournament pages wait for this stage (owner 2026-11-20); their drawing can now start |

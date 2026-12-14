@@ -178,6 +178,7 @@ const STAYS: Record<string, string> = {
   club_document_types: 'the club’s own document types for the people who help (mig 639); the club’s words, and a team workspace never opens People, so it holds none to move',
   club_helper_documents: 'a document a person who helps the club holds, with its optional saved file (mig 639); the club’s record about its own people, never a team’s',
   club_helper_file_removals: 'saved People files still to delete from storage (mig 639); the club’s own clean-up queue, never a team’s',
+  club_helper_reminders: 'which People document reminders went (mig 642); hangs off the club’s own documents, never a team’s',
   club_event_listings: 'which team schedules a club event is listed on (Board Ready Stage 5 Part 2, mig 565); a Coaches Portal has no club events',
   club_event_addresses: 'a club event\'s public page address (Board Ready Stage 5 Part 3, mig 568); a Coaches Portal has no club events',
   club_event_signups: 'a family\'s sign-up for a club event (Board Ready Stage 5 Part 3, mig 569); a Coaches Portal has no club events',
