@@ -18,9 +18,15 @@ carries one of these today; no gate changes.
 
 **Expected impact:** The alerts and emails we promise start arriving. Score saves stay fast (alerts go to many phones
 at once rather than one by one). Some customers will notice alerts they never got before; that is the fix working.
-Separately, undoing a playoff score will take the winner back out of the next game instead of leaving them placed there.
+Separately, undoing a playoff score will take the winner back out of the next game (unless that game has been played: then it keeps the teams who took the field, owner 2026-12-13) instead of leaving them placed there.
 
-**Priority:** High, recommended as a release fix ahead of the app work: it affects production today, app or no app, and
+**What the scope check found (2026-12-13):** 39 places, not about 26. The extra ones are house league family emails
+(approved, waitlisted, moved up off the waitlist, declined with a refund), the staff access emails (removed, suspended,
+changed) and the tryout application email. On production no tournament has saved a score since July 12, so no
+follower has actually missed an alert yet; the defect waits for the first live tournament. A new automatic check fails
+the build if a send is ever started without waiting again.
+
+**Priority:** High, recommended as a release fix ahead of the app work: it sits in production today, waiting for the first live tournament, app or no app, and
 the app's first release leans on these alerts.
 
 **Success criteria:** On staging, a score saved from a second device reaches a follower's phone and the staff bell

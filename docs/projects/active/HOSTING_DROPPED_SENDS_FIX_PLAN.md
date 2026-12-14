@@ -1,9 +1,10 @@
 # Alerts and emails that never leave — Implementation Plan
 
-> **Status:** Planning — priority NOW, ahead of the app (owner 2026-12-12); routed from One app Stage A1; not built
+> **Status:** Phases 1–2 committed `5627dbcd8`, Phase 4 `832a72482`, Phase 5 guard `63b5f06f5` (2026-12-13; asks ruled that day: Phase 4 = A, guard = yes, staging = A — the owner pushes with his release); Phase 3 (the staging proof) follows that push
 > **Created:** 2026-12-12
 > **Branch:** dev
 > **PM brief:** [HOSTING_DROPPED_SENDS_FIX_PM_BRIEF.md](HOSTING_DROPPED_SENDS_FIX_PM_BRIEF.md)
+> **Build prompt:** [HOSTING_DROPPED_SENDS_BUILD_PROMPT.md](HOSTING_DROPPED_SENDS_BUILD_PROMPT.md) (written 2026-12-13; pasting it is the go for Phases 0–4)
 
 ## Goal
 
@@ -46,41 +47,75 @@ already promise start arriving, starting with the Tournament Plus score alerts; 
 Inside `lib/fan-notify.ts` and `lib/notify.ts` every `sendWebPush` / `sendEmail` is awaited; the defect is only at the
 call sites.
 
+### Corrected census (Phase 0, 2026-12-13: every line opened by hand; a helper's AST sweep of `app/` + `lib/` for the misses)
+
+**39 statements**, not 26. The Phase 5 guard, run over the pre-fix files, flags exactly these 39 and nothing else.
+
+| Group | Sites | Correction to the first count |
+|---|---|---|
+| Fan alerts and champions (5) | scoring hook: `notifyFansForGame`, `announceChampionsIfComplete`, `announcePlayoffsSetForGame`; `lib/champions-notify.ts` staff `notify` and `notifyFansForChampions` | Champions also drop on the routes that DO await it (`admin/divisions`, `admin/schedule-publish`), and its claim is stamped first, so a drop is lost for good |
+| Staff alerts (18) | score notice ×3 (admin forfeit, admin submit, scorekeeper); check-in no-show; own-team; our-teams (one per team); teams route ×4; bulk ×4; public registration; house league desk sign-up (a `.then` chain); team marked paid; billing payment failed | Team marked paid drops although every caller awaits `announceTeamPaid` (the notify inside does not); the online landing returns before it |
+| Emails (16) | feedback confirmation; game-day reminder re-sync ×2 (inside an awaited `announceScheduleChanges` and the bulk shift); house league `[regId]`: door refund, price-correction refunds, waitlist promoted ×3 calls, approved, waitlisted, declined / released / withdrawn; staff access removed, suspended, changed (`admin/members/[memberId]`); tryout application received | **New:** the house league family emails beyond the refund, the three staff-access emails and the tryout email were missed. A dropped refund email also leaves the refund unstamped as emailed |
+| Already awaited (census wrong) | `register` route's other emails (`Promise.allSettled`), `lib/family-notify.ts`, `lib/families-payment.ts`, `lib/playoffs-set.ts` body, `club-money-moves`, `club-schedule-trade-coach` | Reported, not changed |
+| Not a send, same pattern | `refreshTournamentChatMembership(...).catch` in `admin/teams/our-teams` and `own-team` (chat room seats) | Reported, not changed (out of scope: no alert or email) |
+
+No `after(` anywhere; no server actions.
+
+### Production counts (Phase 0, 2026-12-13, counts only; owner ruling 2026-11-18)
+
+| Count | Production | Dev |
+|---|---|---|
+| `score_submitted` bells, last 90 days | 0 | — |
+| Tournament games given a score, last 90 days | **0** | — |
+| `score_submitted` bells ever / games scored ever | 83 / 53 | 675 / 480 |
+| Last tournament score saved | **2026-07-12** | 2026-12-13 |
+| Signed-in follower devices (used in 90 days) | 1 (1) | — |
+| Legacy anonymous fan devices (used in 90 days) | 13 (0) | 0 |
+| Most follower devices on one team: account / anonymous | 1 / 6 | 1 / 0 |
+| All bell rows, last 90 days | 126 | 2,276 |
+
+**What they say.** Production has had no tournament score since 2026-07-12, so no follower has missed a score alert in
+five months: the defect is latent there and bites the first live tournament. In July, staff score bells DID land on
+production under the same un-awaited code (83 for 53 saves; the notice was a bare `notify(...).catch` then too), so
+production may drop only some of the time (a container kept busy finishes detached work; a quiet one freezes it). The
+staging test is the proof, not production's history. The largest fan-out (7 devices on one team) makes parallel
+sending a fraction of a second: **no outbox is needed** (the conditional decision below stays unused).
+
 ## Phases
 
 ### Phase 0 — Confirm the scope (no code change)
-- [ ] Re-verify every census row line by line (the numbers above are approximate and a helper's); add any it missed by
+- [x] *(2026-12-13, "Corrected census" above)* Re-verify every census row line by line (the numbers above are approximate and a helper's); add any it missed by
       searching for `void ` before an async call, a bare un-awaited call to a known sender (`notify`, `say.notify`,
       `sendEmail`, `sendWebPush`, `notifyFansFor*`, `send*Notice`, `announce*`), `.then(` chains into a sender,
       `.catch(() => …)` on a call that is not awaited, an un-awaited `Promise.all`/`allSettled`, and `after(`.
-- [ ] Confirm on **production with counts only** (owner ruling 2026-11-18: AI sessions read production as counts and
+- [x] *(2026-12-13, "Production counts" above)* Confirm on **production with counts only** (owner ruling 2026-11-18: AI sessions read production as counts and
       schema, never a person's rows): e.g. the number of `notifications` rows of type `score_submitted` in the last 90
       days against the number of games given a score by an admin in the same window; the number of fan
       `push_subscriptions` whose `last_used_at` moved in the last 90 days. A near-zero ratio confirms production drops
       too. Record the counts here.
-- [ ] Measure the biggest real fan-out (count only): the largest number of follower devices on one team / one game on
+- [x] *(2026-12-13: 1 account + 6 anonymous devices on one team; no queue)* Measure the biggest real fan-out (count only): the largest number of follower devices on one team / one game on
       production. This decides Phase 1's shape (see the decision below).
 
 ### Phase 1 — The score path (fan alerts, the staff score notice, champions, playoffs set)
-- [ ] Make the score path wait for its sends: `onScored` returns a promise that `submit`, `forfeit` and `finalize`
+- [x] *(built 2026-12-13: `afterScore` awaits the hook in try/catch; the hook runs the three with `Promise.allSettled`)* Make the score path wait for its sends: `onScored` returns a promise that `submit`, `forfeit` and `finalize`
       await (or the routes await it), each send wrapped so it can never fail the save
       (`lib/tournament-scoring-service.ts`, `app/api/admin/games/route.ts`, `app/api/scorekeeper/[orgSlug]/score/route.ts`).
-- [ ] `sendScoreNotice` awaited at both admin sites and the scorekeeper site.
-- [ ] `lib/champions-notify.ts`: await both the staff `notify` (~109) and `notifyFansForChampions` (~120) — the second
+- [x] *(built 2026-12-13)* `sendScoreNotice` awaited at both admin sites and the scorekeeper site.
+- [x] *(built 2026-12-13, `Promise.all`)* `lib/champions-notify.ts`: await both the staff `notify` (~109) and `notifyFansForChampions` (~120) — the second
       is dropped even when callers await today.
-- [ ] Send to many devices **in parallel with a cap** inside `sendToTargets` (`lib/fan-notify.ts`) instead of one after
+- [x] *(built 2026-12-13: `lib/fan-push-dispatch.ts` on the shared `lib/in-batches.ts`, 10 at a time; each push now gives up after 5 s unanswered, `PUSH_TIMEOUT_MS` in `lib/web-push.ts`, staff pushes included)* Send to many devices **in parallel with a cap** inside `sendToTargets` (`lib/fan-notify.ts`) instead of one after
       another, so waiting does not make a score save slow: bounded concurrency (for example 10 at a time), each
       endpoint never-throw, dead endpoints still cleaned up.
-- [ ] Unit tests: the scoring service awaits `onScored`; a throwing sender never fails a save; `sendToTargets` keeps
+- [x] *(2026-12-13: `fan-push-dispatch.test.ts` behaviour; `tournament-scoring-sends-awaited.test.ts` reads the source, because the runner cannot load `lib/db.ts`; `playoffs-set.test.ts` updated from the old `void` line)* Unit tests: the scoring service awaits `onScored`; a throwing sender never fails a save; `sendToTargets` keeps
       dedupe and dead-endpoint cleanup under concurrency (`tests/unit/`).
 
 ### Phase 2 — The other staff alerts and emails
-- [ ] Each remaining census site awaited with the never-throw pattern (staff `notify` sites; `lib/team-payment-notices.ts`
+- [x] *(built 2026-12-13, all 31 sites in the corrected census outside the score path; after /review: the reminder re-sync runs 2 teams at a time (its single sends have no "too busy" retry) and, on a rain delay, after the schedule-change notices are queued; the one-per-team staff notices (our teams, bulk team changes) go 8 at a time; the price-correction refund email goes after the pay pages close)* Each remaining census site awaited with the never-throw pattern (staff `notify` sites; `lib/team-payment-notices.ts`
       — dropped even though its callers await; the billing webhook's payment-failed notice; the feedback confirmation;
       the door refund email; the game-day reminder resync).
-- [ ] Reuse the existing never-throw convention; add a shared helper only if three or more sites would otherwise repeat
+- [x] *(2026-12-13: no new helper; each site keeps its own never-throw — `notify` never throws, the rest carry `.catch` or a whole try/catch)* Reuse the existing never-throw convention; add a shared helper only if three or more sites would otherwise repeat
       the same wrapper (then offer `/simplify`).
-- [ ] The billing webhook: Stripe retries a webhook that answers slowly or with an error. Keep the notice never-throw and
+- [x] *(2026-12-13: adds one owners' `notify` — a bell row, a push and an email per owner, about a second — well inside Stripe's webhook timeout)* The billing webhook: Stripe retries a webhook that answers slowly or with an error. Keep the notice never-throw and
       check its added time stays well inside Stripe's timeout.
 
 ### Phase 3 — Prove it on staging (after a push to `dev`; respect a release freeze)
@@ -93,15 +128,15 @@ call sites.
 - [ ] A checkable walk for the owner (20–50 boxes, exact logins, Copy-summary, through `/design`).
 
 ### Phase 4 — Undoing a playoff score clears the next game's slot (second defect)
-- [ ] Seen 2026-12-12: undoing (`revert-score`) the A2 Walk Classic U13 semifinal left the winner as the final's away
+- [x] *(ruled 2026-12-13: **A** — a played next game keeps the teams who took the field; built: `undoWrites` in `lib/playoff-feeds.ts`, `undoGameResult` in `lib/db.ts`. After /review: the slots are emptied BEFORE the score is reset (a failed undo is finished by pressing Undo again), each only while it still holds that team unplayed (a racing re-score is never wiped), from a strict read; a called-off second Grand Final is NOT reinstated (re-scoring the Grand Final decides it again, and reinstating would skip the schedule's reinstate check))* Seen 2026-12-12: undoing (`revert-score`) the A2 Walk Classic U13 semifinal left the winner as the final's away
       team (placeholder "Winner SF1"); restored by hand on dev. Read `revertTournamentScore` and the playoff advance
       (`lib/tournament-scoring-service.ts`, the bracket advance it calls) and decide with the owner: undoing a score
       takes its winner back out of every game it fed, **unless that game has been played** — then follow the existing
       "who played next" rule (owner 2026-12-01) rather than rewriting a played game.
-- [ ] Unit test for the undo, both cases.
+- [x] Unit test for the undo, both cases. *(2026-12-13, `playoff-feeds.test.ts` "undoWrites", 6 cases)*
 
 ### Phase 5 — A guard against new dropped sends (**only on the owner's explicit ask**)
-- [ ] A unit test or lint rule that fails when a known sender is called without being awaited on a request path. This
+- [x] *(owner's yes 2026-12-13, built: `tests/unit/request-path-sends-awaited-guard.test.ts`, own commit)* A unit test or lint rule that fails when a known sender is called without being awaited on a request path. This
       is a change to the shared checks; per `AGENCY_RULES.md` (2026-09-26) it is built only when the owner asks for it
       in that conversation, in its own commit. Recommended: yes, a unit test over `app/api/**` and `lib/**` for the
       named senders, because this defect class is invisible on a local server and was missed for months.
@@ -140,5 +175,5 @@ None. No customer wording changes. (The release heads-up above is a note, not co
 ## Open Questions
 
 - [x] Priority — **ruled 2026-12-12: now, ahead of the app work** (owner: "yes, move it to now").
-- [ ] Phase 4's rule when the next game has already been played (owner call).
-- [ ] Phase 5's guard (owner's explicit ask).
+- [x] Phase 4's rule when the next game has already been played — **ruled 2026-12-13: A** (it keeps the teams who took the field; refusing the undo was B).
+- [x] Phase 5's guard — **ruled 2026-12-13: yes**, in its own commit. Getting the fix onto staging — **ruled 2026-12-13: A** (merge `origin/dev` into local `dev`, typecheck, push).
