@@ -4,6 +4,8 @@
 **History (not kept current):** PLAN written 2026-11-15, on the owner's word ("write a plan and give me the prompt to kick off stage 1").
 Each stage records its own commit in the ladder below when it lands. Owner asks (§7): A3 ruled yes 2026-11-15; A2 ruled
 yes and A4 re-confirmed off 2026-11-22; A1 and A5 answered yes 2026-11-22 as intent, confirmed in the 1B session.
+§2.7 and Stages 4–6 (asks A7–A9) written 2026-12-09 on the owner's word ("yes, write 1–3 into the plan"), after he
+asked why releases take all day; they are PROPOSED, not ruled.
 Companion brief: `RELEASE_PROCESS_HARDENING_PM_BRIEF.md`.
 Kickoff prompts: `RELEASE_PROCESS_HARDENING_STAGE1A_PROMPT.md`, `RELEASE_PROCESS_HARDENING_STAGE1B_PROMPT.md`.
 
@@ -155,6 +157,44 @@ it treat the dev server as a production build (four pages at once, 30 s budgets)
 wording change re-raises an accepted entry; a tick box is reported even when its label or tap area meets the floor; the
 `admin-sponsorships-form` ready marker is stale.
 
+### 2.7 Why a release takes all day (measured 2026-12-09)
+
+> "why is our release process taking so long now? sometimes all day or bleeding into a second day" — owner, 2026-12-09
+
+**The machine steps are not the cause.** Measured: the gate 7–11 min (12-09 419 s, 12-01 9 min 14 s, 12-02 11 min 07 s);
+a staging build ~8 min (job 452, 12-09 19:34 → 19:42); a whole-product sweep 23–33 min (Run cost lines in
+`.probe/release-2026-11-2*/`, `.probe/release-2026-12-0*/`: 24:17, 27:43, 23:21, 25:54). Sources: tag times, Amplify jobs,
+`.probe` file times, and the release sessions' own timestamps (idle time before each message, split by whether a sweep/build
+or the owner ended it). Transcripts before ~11-10 are gone, so October wall-clock is not measurable.
+
+| Release | Commits | Prod migrations | Span | Waiting on the owner | Sweep/build waits |
+|---|---|---|---|---|---|
+| 11-15 | 431 | ~70 | two days (11-14 13:43 → 11-15 16:51) | one 9 h gap | sweep ran 2 h 18 min, wrote nothing, skipped |
+| 11-22 | 283 | ~35 | 2.9 h | 1.3 h | — |
+| 11-27 | 148 | ~25 | 3.9 h | 1.5 h | 1.1 h |
+| 12-01 | 166 | 28 | 5.1 h + failed prod build | 3.6 h | 0.7 h |
+| 12-06 | 141 | 21 | ~5 h, ended 00:10 | ~2.0 h | 1.6 h (two full sweeps) |
+| 12-09 | 121 | 20 | 7.5 h and still open at 22:07 | 3.9 h | 1.7 h (two full sweeps) |
+
+Commits per release by month: Jul ~20, Aug ~39, Sep ~47, Oct ~115, Nov ~177, Dec ~100–140. Production migrations per
+release: 1–5 in mid-October, 20–70 since 10-27. Days between releases: Jul 1.5, Oct 2.3, Nov 4.0.
+
+**The three causes, largest first:**
+1. **The release parks at each owner decision.** Accept/fix sweep findings, release-note wording, legal-version wording,
+   "apply the migrations", "push": four or five separate stops, each answered whenever the owner is next free. 2–4 h of
+   idle per release, ~14 h across the last six (measured idle; the reason for each gap is not known).
+2. **Release day is fix day.** The sweep finds real problems almost every time (nine tap-floor regressions 12-06; more
+   12-09). A finding costs fix → commit → staging rebuild → a full re-sweep (the gate requires the sweep's build id to
+   equal the build staging serves, §5.2 review point 3) → the gate again: about an hour a loop, two loops on 12-06 and
+   12-09. Gate fixes, legal-version renames, records and snapshot refreshes land in the release window too (12-06: 14 of
+   31 commits in the window were prep or fix commits).
+3. **Batches got large.** The bigger the batch, the more the release-day checks find and the more migrations to apply and
+   read back. Build failures (12-01 job 297 schema parity, 12-02 the size cap, 11-22 job 400) each add 30–60 min.
+
+What this is not: the gate's speed, and the sweep's speed. Making either faster saves minutes; the hours are in 1 and 2.
+Stages 4–6 (§6.3–6.5) answer them. Stage 2 (the cloud runner, its own project) is the full answer to 2; Stage 5 is the
+cheap version that needs no new machinery.
+
 ## 3. The shape of the fix
 
 1. **Make the checks code, not prose.** One command runs the gate for both routes and prints one table. A waiver
@@ -179,6 +219,12 @@ because the runner calls the same gate steps. 3 is independent of 2.
 | **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
 | **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
 | **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `stack-health.mjs` | needs A4 |
+| **4 · Smaller releases** | §6.3 | none (a release-agent habit) | PROPOSED 2026-12-09; needs A7 |
+| **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | PROPOSED 2026-12-09; needs A8 |
+| **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | PROPOSED 2026-12-09; needs A9; works best after 5 |
+
+Stages 4–6 are independent of 2 and 3 and cost no machinery. Order among them: 5 before 6, because a sheet asked at the
+start cannot hold sweep findings that are only found mid-release. 4 can start at any release.
 
 ## 5. Stage 1
 
@@ -407,6 +453,47 @@ names every check `/release master` names.
 - ~~The demo re-seed moves to after the deploy is live, and a failed re-seed is reported, not swallowed.~~ Dropped 2026-11-26: the public demos are retired.
 - A check that every table keeps its access policies (the snapshots learn the policies, not only on/off).
 
+### 6.3 Stage 4 — smaller releases (PROPOSED 2026-12-09, needs A7)
+
+Answers §2.7 cause 3. No build: a habit of the release agent and the owner.
+- **Target:** a promote every 2–3 days, as October ran, rather than when a large piece of work finishes. Work not ready
+  stays dark behind its existing switch (paid events already work this way) instead of holding the batch.
+- **The nudge:** when a session runs `/release` or the morning brief is refreshed, it says how far dev has drifted from
+  production (commits and production migrations owed) and recommends a release past a threshold. Proposed thresholds:
+  ~40 commits or ~8 migrations or 3 days, whichever first. The owner sets the numbers (A7).
+- **Cost:** more releases, each with a fixed overhead (the gate, one sweep, a promote, records): ~1 h of machine time
+  each when nothing is found. The trade is several short releases for one long one.
+- **Done when:** three releases in a row carry fewer than ~50 commits each and finish within a sitting.
+
+### 6.4 Stage 5 — release day starts clean (PROPOSED 2026-12-09, needs A8)
+
+Answers §2.7 cause 2 without waiting for Stage 2's cloud runner.
+- **A pre-release pass, the day before (or the morning of) a release:** a session runs the whole-product sweep and the
+  gate against the current staging build, on the PC, and the findings are fixed as ordinary work with ordinary
+  commits. Release-day records that can be done early (release-note draft, legal-version dating, the migrations list
+  with its read-back plan, snapshot refresh) are drafted in the same pass.
+- **Release day then runs one sweep** on the final build, which should find nothing new. The full re-sweep after any
+  commit stays as it is (§5.2 review point 3 is a real defect it closed); the point is to make that one run clean.
+- **Not proposed:** a scheduled or nightly sweep. Anything that runs by itself is shared automation under the agency
+  rules and needs the owner's own ask; Stage 2 is that answer, done properly, off the PC.
+- **Guard:** the pass never runs beside another sweep or on a busy PC (the existing memory guard holds).
+- **Done when:** a release's own sweep finds zero new findings, and no fix commits land in the release window.
+
+### 6.5 Stage 6 — your answers in one sitting (PROPOSED 2026-12-09, needs A9)
+
+Answers §2.7 cause 1. A change to the release agent's procedure only.
+- **One release sheet, asked once at the start:** the agent gathers every decision before it begins: findings to fix or
+  accept (from the Stage 5 pass), the release-note wording and whether it is announced, any legal-version wording, the
+  numbered list of production migrations to apply, and "push when everything is green". The owner answers the sheet in
+  one sitting; the agent then runs to the end.
+- **What still stops:** the A1 push lock still asks at the push and at each production database change (one click each,
+  by design; it is not loosened). Anything new found after the sheet (a red gate step, a failed build) stops and asks,
+  with the rest of the sheet still standing.
+- **What the yes covers:** exactly the items on the sheet, by number. Anything not on it needs a fresh answer; the agent
+  does not stretch an earlier yes.
+- **Done when:** a release runs with at most one owner sitting plus the push-lock clicks, and idle time waiting on the
+  owner falls under 30 min.
+
 ## 7. Owner asks
 
 Answered on the Wave 1 owner checklist, pasted back 2026-11-22. A1 and A5 change shared agent automation, so under the
@@ -420,6 +507,9 @@ agency rules the yes counts only when given in the session that builds them: the
 | **A4** | Confirm in the Supabase account whether point-in-time recovery is on for production. | **RULED off, 2026-11-16, re-confirmed 2026-11-22**: off ("daily is enough before a first customer"); the 2026-11-18 rehearsal found it off and restored from a daily backup. Stage 3's safety net leans on the daily backups (7 days kept). | Stage 3 |
 | **A5** | Also run the secret scan at every commit, not only at release? | Yes. **RULED yes 2026-12-01, confirmed in the 1B session ("Yes, build it (Recommended)")**; own commit | Stage 1B item 8 |
 | **A6** | The dependency audit found 5 critical and 22 high advisories (§5.2 "Measured"), 5 critical in `next` itself. Upgrade, or accept one by one? | **RULED 2026-12-01 (owner, in the 1B session: "A"): upgrade Next as its own project, soon.** Nothing is accepted, so the gate's audit step stays red until it lands. | Stage 1B item 3.7; a new project, not part of 1B |
+| **A7** | Release smaller and more often: a promote every 2–3 days, with the agent recommending one past a threshold? Which numbers (proposed ~40 commits, ~8 production migrations or 3 days)? | Yes, with the proposed numbers. **OPEN (proposed 2026-12-09)** | Stage 4 |
+| **A8** | Run the whole-product sweep and gate on staging the day before a release, and fix its findings as ordinary work, so release day starts clean? | Yes, run by a session, not scheduled. **OPEN (proposed 2026-12-09)** | Stage 5 |
+| **A9** | Answer every release decision on one sheet at the start, then let the release run to the end (the push lock still asks at the push and each production database change)? | Yes. **OPEN (proposed 2026-12-09)** | Stage 6 |
 
 ## 8. Risks
 
@@ -440,3 +530,5 @@ agency rules the yes counts only when given in the session that builds them: the
 - No promote reaches production without a type check and a green unit suite, on either route.
 - A waived step appears in the release summary with its reason.
 - After Stage 2: the release's own checking time is minutes, and none of it loads the PC.
+- After Stages 4–6: a release finishes within one sitting (under ~2 h from start to promote), with its span and its
+  idle-waiting time in the release record, measured the way §2.7 measured them.

@@ -157,12 +157,14 @@ The trophy case table is not on production yet.
 
 **Tasks**
 - [x] Drawn: the staff door, what the club reads, what the public sees; the owner ruled asks D1 and D2 (both A).
-- [ ] `/db` migration: a staff reason on News posts and a staff marker on trophy rows, plus the request record (told,
+- [x] `/db` migration: a staff reason on News posts and a staff marker on trophy rows, plus the request record (told,
       taken down, put back). The database's own put-back must refuse a staff take-down, not only the app.
-- [ ] Staff door beside the photo and Instagram doors; the club's told notice; the ten-day clock; urgent; audit; cached
-      News cleared at once (`forgetClubNews`). The parent's name is never kept.
-- [ ] Fix the places that would call a new News reason "automatic" (`lib/club-news-desk.ts`, `W.automatic`).
-- [ ] After the tool exists, and only then: `/legal` writes the policy sentence for News and trophies together, in one
+      (Built; Sessions 2 and 3 committed `ee87bad03`, `04a44b5c9` (mig 624's hold refusals carry a marker), `b221fda41`.)
+- [x] Staff door beside the photo and Instagram doors; the club's told notice; the ten-day clock; urgent; audit; cached
+      News cleared at once (`forgetClubNews`). The parent's name is never kept. (Walks §650 and §652 passed.)
+- [x] Fix the places that would call a new News reason "automatic" (`lib/club-news-desk.ts`, `W.automatic`).
+- [ ] **The one Phase D item still open** (not in the Privacy or Data Terms on disk as of 2026-12-12; Half 2 of
+      `CLUB_WEBSITE_STAGE8_PHASE_E_BUILD_PROMPT.md` carries it together with Phase E's sentence). After the tool exists, and only then: `/legal` writes the policy sentence for News and trophies together, in one
       dated version with the owner's go (the same version may carry the 12-month coach-answer sentence, if it is the next).
       No help article mentions the step before that version.
 
@@ -328,13 +330,13 @@ the tournament is deleted, and why the record stays. Answered from the code, and
       copy; "permanent" now needs saying precisely: the results are permanent, the page is the club's to show or hide.
 - [x] Walk (a checkable Artifact, one action per step; fixture `.probe/s8e-walk/seed.mjs`): seal, take off, check the public page / list / tab, put back,
       delete the tournament with the record on, then off; both a phone and desk; a club on Tournament and one on Tournament Plus.
-- [ ] Prod order: the migration before the code.
-
       **Passed 37 of 37, 2026-12-12 (ledger §665).** Calls: the limited-user finding → fix as its own piece of work; the 9 Dec
       release-note sentence → leave; the count and the release order → noted. After the walk the desk ↗ on a Sealed records row was
       made a real link (it was a picture).
 - [ ] **Own piece of work (owner, 2026-12-12; not Phase E's):** deleting a limited user's LAST assigned tournament leaves them with no
       assignment rows, which the access check reads as "every tournament". Keep them limited, to nothing, until someone assigns one.
+- [ ] Prod order: the migration before the code.
+
 **Asked of the owner (recommendations first; flexible by default)**
 **RULED 2026-12-09: all four as recommended (owner).** E1 yes (an ordinary unsealed past row; the delete window offers both
 at once). E2 the record stays on the site by default, with the checkbox "Also take it off our site". E3 no wipe is built
@@ -353,8 +355,6 @@ for the owner's go.
       never a club control.
 - [x] **E4 Build now or in the project?** The owner's order for the follow-ups is A, D, B, C; this is a fifth, small, and
       independent of them. Recommended: schedule it in the project after D (it shares D's staff-and-take-down thinking).
-
-**Legal findings (`/legal`, 2026-12-09; not a gate, not a lawyer's opinion)**
 - [x] **E5 RULED 2026-12-12 (owner: "go with the recommendation"): one row per tournament on the Tournaments list, as
       recommended below. BUILT ON DEV 2026-12-13 (owner: "build E5 now"); walk owed.** Raised by the owner while walking Phase E.
       **As built, three small differences from the recommendation:** (1) the seal is a quiet line on the tournament's own row
@@ -375,6 +375,8 @@ for the owner's go.
       **Recommended:** while the tournament exists, its Completed row carries a small "Sealed ‹date›" tag (link to the public
       record, with Take off your site); the band lists only records whose tournament is gone, renamed ("Kept records") and shown
       only when it has one. Cost: walks A and B, the two sealing help articles and the list's tests change. **Not a build go.**
+
+**Legal findings (`/legal`, 2026-12-09; not a gate, not a lawyer's opinion)**
 - [x] **Words say "hidden", never "removed", "deleted" or "erased"**, and never promise that search engines, caches, archives or
       an already shared link stop showing it. The take-off confirm and the help say the copy stays with us and can be put back.
 - [x] **The switch sends nothing** (no email, bell or notice to families, coaches or sponsors, on or off).

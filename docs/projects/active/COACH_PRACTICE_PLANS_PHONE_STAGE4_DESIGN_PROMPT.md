@@ -28,7 +28,7 @@ drawing anything. Stage 3's asks were re-framed that way once measured, and it w
   unchanged), **§6b (stage 1b: read first, edit on purpose; this changed the head)**, and §6f–§6g for
   the method this project uses (measure → re-frame → draw → rule → build).
 - `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PM_BRIEF.md`.
-- The hub, **one artifact for the project's life**: https://claude.ai/artifact/73DbeziBqDjMr4QEhRWTvp
+- The hub, **one artifact for the project's life**: (deleted 2026-12-13 on the owner's yes; the saved copy COACH_PRACTICE_PLANS_PHONE_HUB.html is the record, republish it for a new link)
   (source `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_HUB.html`). Read it with the Artifact tool
   before changing it. Add a tab **"4 · The head of the page"** and republish to the **same URL**. Never
   make a second artifact.

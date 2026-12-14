@@ -1,7 +1,7 @@
 # PM Brief — Exhibition: a third tournament style, no playoffs
 
 > Plan: `TOURNAMENT_EXHIBITION_FORMAT_PLAN.md` · Hub (mockup · brief · plan · decisions):
-> https://claude.ai/code/artifact/1ec04652-246a-4c18-a6a4-bfd308a7dfd9 · Proposed 2026-09-13; the owner
+> [TOURNAMENT_EXHIBITION_FORMAT_HUB.html](TOURNAMENT_EXHIBITION_FORMAT_HUB.html) (saved copy; the artifact was deleted 2026-12-12) · Proposed 2026-09-13; the owner
 > ruled the name (Exhibition) and that no standings-less format is needed the same day, accepted
 > the two remaining recommendations, and it was **built on dev the same day** (no migration) —
 > `/simplify` + `/review` (one real defect found and fixed) + `/docs` done the same day — QA walk

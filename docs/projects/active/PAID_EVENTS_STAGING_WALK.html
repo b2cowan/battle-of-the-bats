@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paid events on staging walk</title>
+<meta name="claude:search" content="A checkable walk for trying paid club event tickets on the staging site before they go live: the club owner agrees to the new payments terms, a family signs up and pays with a test card, and the club refunds. Each step has a tick box, a pass or issue verdict and a copyable summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready · Paid events · the switch, on staging · walk §656</span>
+    <h1>Paid event tickets on staging, before they go live</h1>
+    <p class="lead">Paid events are switched on, along with the December 10 policies, on the staging site. In this walk the club owner agrees to the new payments terms, a family pays for two tickets with Stripe’s test card, and the club refunds them. Once it passes, the next step is the release check and your “push” to production.</p>
+    <p class="lead">4 walks, 18 steps, <b>in order</b>: each walk starts from what the one before it left. It runs on <b>staging</b> (<code>https://dev.fieldlogichq.ca</code>), on dev data and Stripe test mode. Written Dec 10, 2026. One call.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>https://dev.fieldlogichq.ca/auth/login</code>, the <b>staging</b> site, not this computer.</dd>
+      <dt>Dev Club Org owner</dt><dd><code>owner@dev.local</code>, password <code>devpass123</code>. Every club step, in your normal window.</dd>
+      <dt>The family</dt><dd>A <b>private browser window</b>, nobody signed in. There is no password.</dd>
+      <dt>Stripe’s test card</dt><dd><code>4242 4242 4242 4242</code>, any future date, any three digits, any name, postal code <code>M5V 2T6</code> if it asks.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Staging is on the new build.</b> I tell you when it has finished building; do not start before then.</li>
+      <li><b>The event is already made</b>: <b>Card walk banquet 3</b>, Sat, Jan 9, 2027, 6:00 p.m. at Walk hall, for Everyone, Adult $40.00 and Child $15.00 with HST included, 20 spots. Its public page is <code>https://dev.fieldlogichq.ca/dev-club-org/events/card-walk-banquet-3-2027</code>.</li>
+      <li>Dev Club Org has payouts connected in Stripe test mode, takes card and bank debit, and <b>pays the processing fee itself</b>, so a sign-up costs exactly the tickets. Its owner agreed to the payments terms of November 24, so it must agree again before it can sell event tickets. That is what walks A and B check.</li>
+      <li>The payment and the refund are real Stripe <b>test</b> payments. No real money moves.</li>
+      <li><b>Family emails go to a made-up address</b>, so none can be read. If a page says the copy couldn’t be emailed, that is the made-up address, not a defect: note it and carry on.</li>
+      <li><b>The club’s pages do not update by themselves.</b> Where a step says reload, reload.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls</h2>
+    <div style="display:grid;gap:8px">
+      <h3>Call 1 · What a family sees before the club agrees</h3>
+      <p>Until its owner agrees to the new payments terms, a club with payouts connected can’t sell event tickets. During that time a family on the event’s page reads only <b>“Sign-ups are closed.”</b> (walk A, step 1). The club is told why in its own event window. No club on production has payouts connected today, so no family would see this at launch.</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="1" value="keep"> <span><b>Keep it as it is</b> (recommended): it is rare, it lasts only until the owner presses Agree, and the club knows why.</span></label>
+        <label><input type="checkbox" data-call="1" value="soon"> <span><b>Change it</b> to something like “Sign-ups open soon.” for this case, after the release.</span></label>
+      </div>
+    </div>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything you want to say"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="left-h">
+    <h2 id="left-h">Left out of this walk</h2>
+    <ul class="plain">
+      <li><b>Paying by bank debit</b>: it takes up to five business days to clear. It was walked on this computer (walk §607).</li>
+      <li><b>Moving the event, a family asking to withdraw, cancelling, and the refund for a payment that arrives too late</b>: each was walked before the switch (§618, §621). The switch changes none of them.</li>
+      <li><b>The emails</b> (the family’s copy, the refund email, the owners’ “New payments terms” email): the family’s address is made up. The owners’ item and email come from a daily job at 6:15 a.m., not when a page opens. Tomorrow morning on staging, the owner of Milton Bats (your <code>+owner</code> Gmail address) may get one, because that club is still on the November 24 terms.</li>
+      <li><b>The policy pages in full</b>: the delta read checked every new sentence against the code. Walk B opens the Payments Terms only to see that its date is right.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "paid-events-staging-walk-656-v1";
+  var PAGE = "Board Ready · Paid event tickets on staging, before they go live (§656)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Before the club agrees to the new terms",
+  "job": "A signed-out family, then the Dev Club Org owner · computer width",
+  "forText": "A club that agreed only to older payments terms can’t sell event tickets. The family sees sign-ups closed, the club’s event window says why, and the Payouts card asks the owner to agree.",
+  "passes": "No family can sign up yet, and the owner is shown where to agree and why.",
+  "notIn": "Agreeing (walk B).",
+  "who": "The family in a <b>private window</b>, nobody signed in. The owner in your normal window: <code>owner@dev.local</code>, password <code>devpass123</code>.",
+  "where": "Staging, <code>https://dev.fieldlogichq.ca</code>.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Family window: open <code>https://dev.fieldlogichq.ca/dev-club-org/events/card-walk-banquet-3-2027</code>.",
+    "s": "The <b>Card walk banquet 3</b> page. Its sign-up box says <b>Sign-ups are closed.</b> and there is no Sign up button. <b>Stop if the page is not found</b>: tell me."
+   },
+   {
+    "d": "Owner window: sign in, open <b>Events</b>, open <b>Card walk banquet 3</b>, and press the pencil to edit it. Scroll to the sign-up part of the window.",
+    "s": "A line reads <b>Paid sign-ups open once you agree to the Payments Terms for event tickets on the Payouts card.</b> Close the window without saving."
+   },
+   {
+    "d": "Owner window: go to <code>https://dev.fieldlogichq.ca/dev-club-org/admin/org/settings#payouts</code> and find the Payouts card.",
+    "s": "A notice: <b>The payments terms changed on December 10, 2026. Online payments stay on. Agree to the new terms before you set up payouts again or change who pays the fee.</b> with a <b>Read and agree</b> button. The <b>Payments terms</b> row reads “Agreed by … on …, version of November 24, 2026. There are newer terms to read.” and has its own <b>Read and agree</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The owner agrees, and the event opens",
+  "job": "The Dev Club Org owner · computer width",
+  "forText": "The owner reads what changed, opens the Payments Terms, and agrees. From then on, the club’s event takes paid sign-ups.",
+  "passes": "The window says what changed in plain words, the terms are dated December 10, and after Agree the event window no longer waits on the terms.",
+  "notIn": "The owners’ email about the new terms (a daily job, and dev has made-up addresses).",
+  "who": "The owner in your normal window.",
+  "where": "The Payouts card, then the event.",
+  "steps": [
+   {
+    "d": "Owner window: press <b>Read and agree</b> on the notice.",
+    "s": "A window titled <b>The new payments terms</b>. Under <b>What changed</b>: “Event tickets can now be paid online, once you agree to these terms. Section 6 explains event refunds, including the refund we make when a payment arrives too late.” Under <b>The terms</b>, a <b>Read the terms</b> link. A tick box “I agree to the FieldLogicHQ payments terms for Dev Club Org.” The footer has <b>Not now</b>, and <b>no Agree button</b> until the box is ticked."
+   },
+   {
+    "d": "Owner window: press <b>Read the terms</b>.",
+    "s": "A new tab opens <b>Payments Terms</b> with <b>Effective December 10, 2026</b> under the title. Section 6 has the parts “Refunding an event ticket” and “A payment for spots that are no longer held”. Close the tab."
+   },
+   {
+    "d": "Owner window: tick the box and press <b>Agree</b>.",
+    "s": "The window closes and the page reloads. The notice is gone. The Payments terms row reads “Agreed by … on December 10, 2026, version of December 10, 2026”, with <b>Read the terms</b> after it."
+   },
+   {
+    "d": "Owner window: open <b>Card walk banquet 3</b> again and press the pencil. Scroll to the sign-up part.",
+    "s": "The “Paid sign-ups open once …” line is <b>gone</b>. How families pay reads “By card or bank debit when they sign up. Your club pays the processing fee. That’s your Payouts setting.” Close the window without saving."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A family pays for two tickets by card",
+  "job": "The signed-out family, then the owner · computer width",
+  "forText": "A family signs up two people and pays on Stripe’s page with the test card. The family gets its paid sign-up and receipt, and the club sees the payment in Who’s coming.",
+  "passes": "The family pays $55.00, sees it paid with a receipt, and the club’s list shows a green Paid row for $55.00 by card.",
+  "notIn": "Bank debit (it takes days to clear). The family’s emails (made-up address).",
+  "who": "The family’s private window and the owner’s window. Stripe’s test card <code>4242 4242 4242 4242</code>.",
+  "where": "The event’s public page, Stripe’s test page, and the club’s event page.",
+  "steps": [
+   {
+    "d": "Family window: reload the event page.",
+    "s": "The sign-up box now reads <b>20 spots left</b>, <b>Adult $40.00, Child $15.00</b>, <b>Tax included.</b>, a “Sign up by …” line, and a <b>Sign up</b> button."
+   },
+   {
+    "d": "Family window: press <b>Sign up</b>. Fill in <b>Person 1</b> as <b>Pat</b>, <b>Tester</b>, <b>Adult</b>. Press <b>＋ Add another person</b> and fill in <b>Person 2</b> as <b>Sam</b>, <b>Tester</b>, <b>Child</b>. Under <b>Your contact</b> type <b>Pat Tester</b> and <code>walk.staging@example.com</code>.",
+    "s": "The two people show their prices (<b>Adult $40.00</b>, <b>Child $15.00</b>). Nothing has been sent yet."
+   },
+   {
+    "d": "Family window: press <b>Check your sign-up</b>.",
+    "s": "<b>Check your sign-up</b>: Pat and Sam with their prices, <b>Total $55.00</b> and an “Includes … HST” line. Then the club’s <b>Refund policy</b>, “If Dev Club Org cancels or moves this event, it refunds what you paid.” and “By paying, you accept Dev Club Org’s refund policy above.” Two buttons: <b>Sign up and pay $55.00 by card</b> and <b>Sign up and pay $55.00 by bank debit</b>. Below: “Your spots are held for 30 minutes while you pay. All amounts are in Canadian dollars.” and “Sold by Dev Club Org. FieldLogicHQ provides this page and is not part of the sale.” No processing-fee line."
+   },
+   {
+    "d": "Family window: press <b>Sign up and pay $55.00 by card</b>.",
+    "s": "Stripe’s test payment page for Dev Club Org, for $55.00. <b>Do not pay yet.</b>"
+   },
+   {
+    "d": "Owner window: open <b>Card walk banquet 3</b>’s page and look at <b>Who’s coming</b>.",
+    "s": "A row for Pat Tester with a quiet <b>Paying</b> pill: the family is on Stripe’s page."
+   },
+   {
+    "d": "Family window: enter the test card, any future date, any three digits, any name, and press the pay button.",
+    "s": "The page returns to <b>You’re signed up</b>: “Your payment of $55.00 went through.”, then either “We sent your copy to walk.staging@example.com.” or “We couldn’t email your copy. …” (the made-up address). If it says “We’re confirming your payment”, reload once."
+   },
+   {
+    "d": "Family window: look at the paid card on <b>Your sign-up</b>, then press <b>Receipt for event tickets</b>.",
+    "s": "The card reads <b>Paid. $55.00 by card on Thu, Dec 10.</b> The receipt opens from Dev Club Org with Pat’s and Sam’s tickets, $55.00 and the HST in it."
+   },
+   {
+    "d": "Owner window: reload the event page.",
+    "s": "The figures read <b>Paid $55.00</b> and <b>Held, unpaid $0.00</b>. Pat Tester’s row shows Amount <b>$55.00</b>, a green <b>Paid</b> pill, and How <b>Card</b>."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The club refunds and takes the sign-up off",
+  "job": "The Dev Club Org owner, then the family · computer width",
+  "forText": "The club takes the paid sign-up off its list. The money goes back to the test card through Stripe, and the family’s page shows it.",
+  "passes": "The window says plainly what goes back and what doesn’t, the row moves out of Coming, and the family’s page shows the refund.",
+  "notIn": "The refund email (made-up address). A refund to the club’s own Stripe account.",
+  "who": "The owner, then the family’s private window.",
+  "where": "The same event.",
+  "steps": [
+   {
+    "d": "Owner window: press Pat Tester’s row.",
+    "s": "The sign-up window. <b>Payment</b> reads “Paid Thu, Dec 10 (card). Paid online by card at sign-up”. At the very end is a red line <b>Refund everyone and take off the list</b>."
+   },
+   {
+    "d": "Owner window: press <b>Refund everyone and take off the list</b>.",
+    "s": "A window titled <b>Refund Pat Tester’s $55.00 and take the sign-up off the list?</b> It says “$55.00 goes back to the card they paid with, and they get one email saying so. Stripe’s fee and FieldLogicHQ’s fee on this payment aren’t returned to you.” and that the answers are deleted now while the names stay under Refunded. Buttons <b>Keep it</b> and <b>Refund and take off the list</b>."
+   },
+   {
+    "d": "Owner window: press <b>Refund and take off the list</b>, then reload the event page.",
+    "s": "Pat Tester is no longer under Coming. The sign-up shows under <b>Refunded</b> with a <b>Refunded</b> pill, or <b>Refund on its way</b> if Stripe has not finished (reload again in a minute)."
+   },
+   {
+    "d": "Family window: reload <b>Your sign-up</b>.",
+    "s": "The page says <b>Dev Club Org took this sign-up off the list.</b> The money reads “Refunded $55.00 on Thu, Dec 10. …”, or “A refund of $55.00 is on its way.” if Stripe has not finished."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Call " + id + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
+</body>
+</html>

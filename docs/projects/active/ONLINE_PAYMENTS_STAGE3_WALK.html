@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-<style>
 /* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
 :root {
   --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
@@ -63,6 +62,7 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
 .step .body { display: grid; gap: 6px; min-width: 0; }
 .step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .as { font-size: 14px; }
 .step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .opts { display: grid; gap: 6px; }
 .opts label { display: flex; gap: 8px; align-items: flex-start; }
@@ -80,7 +80,6 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 @media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
 @media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
 </style>
-</style>
 </head>
 <body>
 
@@ -88,7 +87,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   <header class="card" style="gap:8px">
     <span class="eyebrow">Walk §670 · Online payments, one standard · Stage 3 (and Stage 2's steps)</span>
     <h1>Set-up you can find, and the event dispute block</h1>
-    <p class="lead">One purpose: check that the people running a club can find where online payments are set up, can tell why cards are off, and see a disputed event payment on its sign-up. It also carries Stage 2's steps (the words, days and amounts), folded in by your ruling of Dec 12.</p>
+    <p class="lead">One purpose: check that the people running a club can find where online payments are set up, can tell why cards are off, and see a disputed event payment on its sign-up. It also carries Stage 2’s steps (the words, days and amounts), folded in by your ruling of Dec 12.</p>
+    <p class="lead">Seven walks, 45 steps, <b>in order</b>. Walk G clears a team’s personal details for good, so it goes last. Three owner calls sit below the walks and are not steps. Written Dec 13, 2026. It runs on this computer on the dev clubs.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
@@ -96,8 +96,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <h2 id="signin-h">Sign in as</h2>
     <dl class="kv">
       <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site</b>: Stripe’s test messages reach this computer only.</dd>
-      <dt>Dev Club Org (payouts connected, test mode)</dt><dd>Owner <code>owner@dev.local</code> · password <code>devpass123</code>. Admin <code>j10-club-admin@dev.local</code> · <code>devpass123</code>. Walks A, B, D, E, F.</dd>
-      <dt>UAT Rep Club (payouts disconnected Nov 18)</dt><dd>All password <code>UATPassword2026!</code>: owner <code>uat-club-owner@uat-rep-club.local</code>, admin <code>uat-club-admin@uat-rep-club.local</code>, league admin <code>uat-club-league-admin@uat-rep-club.local</code>, treasurer <code>uat-club-treasurer@uat-rep-club.local</code>. Walks D, F.</dd>
+      <dt>Dev Club Org (payouts connected, test mode)</dt><dd>Owner <code>owner@dev.local</code> · password <code>devpass123</code>. Admin <code>j10-club-admin@dev.local</code> · <code>devpass123</code>. Walks A, B, D, E, F and G.</dd>
+      <dt>UAT Rep Club (payouts disconnected Nov 18)</dt><dd>All password <code>UATPassword2026!</code>: owner <code>uat-club-owner@uat-rep-club.local</code>, admin <code>uat-club-admin@uat-rep-club.local</code>, league admin <code>uat-club-league-admin@uat-rep-club.local</code>, treasurer <code>uat-club-treasurer@uat-rep-club.local</code>. Walks D, E.</dd>
       <dt>UAT Rep Only (payouts never set up)</dt><dd>Owner <code>uat-rep-only-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Walk C.</dd>
       <dt>A family (walk B)</dt><dd>No sign-in. A private window on the club’s public Events page. Test card <code>4000 0000 0000 0259</code>, any future date, any CVC: it pays, then Stripe disputes it by itself.</dd>
     </dl>
@@ -123,18 +123,19 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 
   <section id="walkHost"></section>
 
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Tick one box for each.</p>
+  </section>
+
   <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
     <h2 id="notin-h">Left out (held by the tests, not walked)</h2>
     <ul class="plain" id="notInList"></ul>
   </section>
 
-  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
-    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
-  </section>
-
   <section class="card" aria-labelledby="clean-h">
     <h2 id="clean-h">When you are done</h2>
-    <p>Walk B leaves one disputed sign-up on <b>Card walk small 1</b>; it stays as a dev record. Walk E clears the personal details of the Dev Club Org team <b>Pay Page Owing</b>, which can’t be undone; the Stripe walk seed builds a fresh one if a later walk needs it.</p>
+    <p>Walk B leaves one disputed sign-up on <b>Card walk small 1</b>; it stays as a dev record. Walk G clears the personal details of the Dev Club Org team <b>Pay Page Owing</b>, which can’t be undone; the Stripe walk seed builds a fresh one if a later walk needs it.</p>
   </section>
 
   <section class="card" aria-labelledby="sum-h">
@@ -151,7 +152,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 <script>
 (function () {
   "use strict";
-  var KEY = "op-stage3-670-walk-v1";
+  var KEY = "op-stage3-670-walk-v2";
   var PAGE = "Online payments, one standard · Stage 3 walk (with Stage 2) · §670";
   var WALKS = [
  {
@@ -165,9 +166,10 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "where": "http://localhost:3000/dev-club-org/admin/events and http://localhost:3000/dev-club-org/admin/org/settings at 1440 px.",
   "data": "Dev Club Org is connected to a Stripe test account and has Events open; priced events such as <b>Card walk small 1</b> ($20.00, Dec 31).",
   "steps": [
-   { "stop": true, "d": "Sign in as the owner and open <b>Events</b>.", "s": "The Events list, with <b>no</b> payouts line under the header: payouts are taking payments, so nothing new shows." },
-   { "d": "Open <b>Card walk small 1</b>, press the pencil and find its price section.", "s": "Under the sentence that says families pay when they sign up, one more: <b>While payouts are connected, families can’t use Hold my spots and pay you later.</b>" },
-   { "d": "Close the event without saving. Open <b>Settings</b> and find the <b>Refund policy</b> card.", "s": "Under the policy, one line: <b>FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund, except for events.</b> It goes on to name the three event refunds made whatever the policy says (a cancelled event, a payer who withdraws after a move, a payment that arrives after its spots are gone)." },
+   { "stop": true, "who": "Owner", "as": "Sign in as <code>owner@dev.local</code>", "d": "Open <b>Events</b>.", "s": "The Events list, with <b>no</b> payouts line under the header: payouts are taking payments, so nothing new shows." },
+   { "d": "Press the pencil on <b>Card walk small 1</b> and look at its price section.", "s": "Under the sentence that says families pay when they sign up, one more: <b>While payouts are connected, families can’t use Hold my spots and pay you later.</b>" },
+   { "d": "Close the window without saving.", "s": "Back on the Events list. Nothing was changed." },
+   { "d": "Open <b>Settings</b> and look at the <b>Refund policy</b> card.", "s": "Under the policy, one line: <b>FieldLogicHQ shows your policy to payers. It doesn’t apply it: you decide each refund, except for events.</b> It goes on to name the three event refunds made whatever the policy says (a cancelled event, a payer who withdraws after a move, a payment that arrives after its spots are gone)." },
    { "d": "Scroll to the <b>Payouts</b> card.", "s": "Near its foot, above <b>Disconnect payouts</b>, a closed <b>Who does what</b> line. Nothing under it shows until you open it." },
    { "d": "Open <b>Who does what</b>.", "s": "Four lines by job: <b>The owner</b>, <b>Refunds</b>, <b>Seeing the state</b>, <b>Alerts</b>. Refunds names tournament staff, the registration desk and whoever has Events, and says the treasurer refunds events only if given Events. Alerts says the refund-policy reminder goes to the owner alone." },
    { "d": "Press <b>Disconnect payouts</b> (only to read it).", "s": "The question <b>Disconnect payouts?</b> includes: <b>Priced events go back to Hold my spots: families sign up and pay the club directly.</b>" },
@@ -185,16 +187,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "where": "Private window: http://localhost:3000/dev-club-org/events. Owner: http://localhost:3000/dev-club-org/admin/events.",
   "data": "<b>Card walk small 1</b>, Dec 31, $20.00 a person, open to everyone, no sign-ups yet.",
   "steps": [
-   { "stop": true, "who": "Family", "d": "In a private window open the club’s Events page, choose <b>Card walk small 1</b> and sign up 1 person with any name and the email <code>walk-dispute@dev-club-org.local</code>.", "s": "The pay step offers card (and bank debit if Stripe allows it for this account)." },
-   { "who": "Family", "d": "Pay by card with <code>4000 0000 0000 0259</code>.", "s": "Stripe’s page takes it and the club’s page says you are signed up and paid." },
-   { "who": "Owner", "d": "Wait about a minute. As the owner, open <b>Card walk small 1</b> and its <b>Who’s coming</b>.", "s": "The new sign-up’s Payment column reads <b>Disputed</b> in amber where <b>Paid</b> would be. (If it still reads Paid, wait another minute and reload: Stripe opens the dispute a moment after the payment.)" },
+   { "stop": true, "who": "Family", "as": "No sign-in: use a <b>private window</b>", "d": "Open the club’s public Events page and choose <b>Card walk small 1</b>.", "s": "Its sign-up form opens." },
+   { "who": "Family", "d": "Sign up 1 person with any name and the email <code>walk-dispute@dev-club-org.local</code>.", "s": "The pay step offers card (and bank debit if Stripe allows it for this account)." },
+   { "who": "Family", "d": "Pay by card with <code>4000 0000 0000 0259</code>, any future date, any CVC.", "s": "Stripe’s page takes it and the club’s page says you are signed up and paid." },
+   { "who": "Owner", "as": "Sign in as <code>owner@dev.local</code> (normal window)", "d": "Open <b>Card walk small 1</b> and its <b>Who’s coming</b>. Give it about a minute after paying.", "s": "The new sign-up’s Payment column reads <b>Disputed</b> in amber where <b>Paid</b> would be. (If it still reads Paid, wait another minute and reload: Stripe opens the dispute a moment after the payment.)" },
    { "who": "Owner", "d": "Tap the <b>Disputed</b> chip.", "s": "One sentence under it: <b>The cardholder’s bank is disputing this payment. Stripe is holding $20.00 from the club’s Stripe balance until the bank decides. The payment stays in your books until then.</b> The sign-up does not open." },
    { "who": "Owner", "d": "Open the sign-up.", "s": "Under the payment facts, an amber block: <b>The cardholder’s bank is disputing this payment</b>, with Opened, Held by Stripe, Answer by and the Stripe reference, and two buttons, <b>Answer in Stripe</b> and <b>Copy the facts</b>." },
-   { "who": "Owner", "d": "Press <b>Copy the facts</b> and paste into a note.", "s": "Lines that start <b>Disputed payment: sign-up reference …, $20.00, paid [today] by card ending 0259.</b>, then <b>Signed up [today] by</b> the name and email you typed, <b>For: Card walk small 1 on Dec 31, 1 person, with Dev Club Org.</b>, the secure payment page line, the refund words shown before payment, and <b>Contact: Dev Club Org</b>. No team, and no other person’s name." },
+   { "who": "Owner", "d": "Press <b>Copy the facts</b> and paste what it copied into a note.", "s": "Lines that start <b>Disputed payment: sign-up reference …, $20.00, paid [today] by card ending 0259.</b>, then <b>Signed up [today] by</b> the name and email you typed, <b>For: Card walk small 1 on Dec 31, 1 person, with Dev Club Org.</b>, the secure payment page line, the refund words shown before payment, and <b>Contact: Dev Club Org</b>. No team, and no other person’s name." },
    { "who": "Owner", "d": "Press <b>Answer in Stripe</b>.", "s": "Stripe’s test dashboard opens on this dispute in a new tab. Close it; nothing is sent from FieldLogicHQ." },
    { "who": "Owner", "d": "Open <b>Needs attention</b> and press the item <b>A card payment for Card walk small 1 is disputed</b>.", "s": "It opens this event’s Who’s coming with <b>that sign-up</b> open, not the Events list." },
    { "who": "Owner", "d": "Switch the browser to phone width (390) and look at Who’s coming’s list.", "s": "The sign-up’s line under its name reads <b>1 person, disputed</b>." },
-   { "who": "Admin", "d": "Sign in as <code>j10-club-admin@dev.local</code> (devpass123) and open the same sign-up.", "s": "The same block without the amber and without <b>Answer in Stripe</b>: it says <b>Only [owner’s name], who set up payouts, can sign in to Stripe.</b> and that the family can withdraw it with their bank. <b>Copy the facts</b> is there (this admin opens Events)." }
+   { "who": "Admin", "as": "Sign in as <code>j10-club-admin@dev.local</code> (back at computer width)", "d": "Open the same sign-up.", "s": "The same block without the amber and without <b>Answer in Stripe</b>: it says <b>Only [owner’s name], who set up payouts, can sign in to Stripe.</b> and that the family can withdraw it with their bank. <b>Copy the facts</b> is there (this admin opens Events)." }
   ]
  },
  {
@@ -208,11 +211,12 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "where": "http://localhost:3000/uat-rep-only/admin/events and http://localhost:3000/uat-rep-only/admin/org/settings at 1440 px.",
   "data": "UAT Rep Only is on the Club plan and has never set up payouts.",
   "steps": [
-   { "stop": true, "d": "Sign in as the owner and open <b>Events</b>.", "s": "Under the header, above the toolbar, a quiet line: <b>Families and teams pay you directly, outside FieldLogicHQ.</b> with a <b>Let them pay online</b> link." },
-   { "d": "Start a new event and open its price section.", "s": "One hint: <b>Set up payouts and families can pay by card or bank debit when they sign up, instead of holding their spots.</b> with a <b>Set up payouts</b> link." },
-   { "d": "Press <b>Set up payouts</b>.", "s": "Settings opens on the Payouts card <b>in a new tab</b>, so the event you were writing is still there in the first tab (owner call 2)." },
-   { "d": "In that tab press <b>Set up payouts</b> on the card (only to read the window).", "s": "<b>Before you set up payouts</b> has a <b>Priced events</b> section: <b>Once payouts are connected, families pay for a priced event when they sign up. Hold my spots and paying the club directly are no longer offered.</b> Its Refunds section carries the refund-policy line." },
-   { "d": "Close the window without continuing, and close the new event without saving.", "s": "Nothing was set up; the card still reads not set up." }
+   { "stop": true, "who": "Owner", "as": "Sign in as <code>uat-rep-only-owner@uat-rep-club.local</code>", "d": "Open <b>Events</b>.", "s": "Under the header, above the toolbar, a quiet line: <b>Families and teams pay you directly, outside FieldLogicHQ.</b> with a <b>Let them pay online</b> link." },
+   { "d": "Start a new event and look at its price section.", "s": "One hint: <b>Set up payouts and families can pay by card or bank debit when they sign up, instead of holding their spots.</b> with a <b>Set up payouts</b> link." },
+   { "d": "Press <b>Set up payouts</b> in that hint.", "s": "Settings opens on the Payouts card <b>in a new tab</b>, so the event you were writing is still there in the first tab (owner call 2)." },
+   { "d": "In the new tab press <b>Set up payouts</b> on the card (only to read the window).", "s": "<b>Before you set up payouts</b> has a <b>Priced events</b> section: <b>Once payouts are connected, families pay for a priced event when they sign up. Hold my spots and paying the club directly are no longer offered.</b> Its Refunds section carries the refund-policy line." },
+   { "d": "Close the window without continuing.", "s": "Nothing was set up; the card still reads not set up." },
+   { "d": "Back in the first tab, close the new event without saving.", "s": "Nothing was saved." }
   ]
  },
  {
@@ -226,64 +230,65 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "where": "UAT Rep Club’s Tournaments › Teams, House league › a season › Money, and Events, at 1440 px.",
   "data": "UAT Rep Club disconnected payouts on Nov 18. Tournament: <b>UAT Rep Club Invitational 2026</b>.",
   "steps": [
-   { "stop": true, "d": "Sign in as <code>uat-club-admin@uat-rep-club.local</code> and open <b>Tournaments</b> › <b>UAT Rep Club Invitational 2026</b> › <b>Teams</b>.", "s": "One line above the list: <b>Online payments are off</b> · <b>The owner disconnected payouts on Nov 18. Families and teams see the club’s payment instructions.</b>" },
-   { "d": "Sign in as <code>uat-club-league-admin@uat-rep-club.local</code> and open <b>House league</b>, any season, <b>Money</b>.", "s": "The same line, same words, near the top of Money." },
-   { "d": "As the league admin, open <b>Events</b>.", "s": "The same line under the header. No <b>Let them pay online</b> link (only the owner gets that, and only before set-up)." },
-   { "d": "Sign in as <code>uat-club-treasurer@uat-rep-club.local</code> and open the tournament’s <b>Teams</b>.", "s": "The treasurer’s line, worded as before Stage 3 (the staff line is the same component and words; you should see one line, not two)." },
-   { "d": "Sign in as <code>uat-club-owner@uat-rep-club.local</code> and open the tournament’s <b>Event settings</b> › <b>Fees &amp; payments</b>.", "s": "Under the Fee model: <b>Online payments are off, so teams see your “How to pay” text instead of Pay now.</b> naming <b>Settings › Payouts</b> as where to fix it." },
-   { "d": "Sign in as <code>j10-club-admin@dev.local</code> (devpass123) and open a Dev Club Org tournament’s <b>Teams</b>.", "s": "<b>No</b> payouts line: Dev Club Org is taking payments." }
+   { "stop": true, "who": "Admin", "as": "Sign in as <code>uat-club-admin@uat-rep-club.local</code>", "d": "Open <b>Tournaments</b> › <b>UAT Rep Club Invitational 2026</b> › <b>Teams</b>.", "s": "One line above the list: <b>Online payments are off</b> · <b>The owner disconnected payouts on Nov 18. Families and teams see the club’s payment instructions.</b>" },
+   { "who": "League admin", "as": "Sign in as <code>uat-club-league-admin@uat-rep-club.local</code>", "d": "Open <b>House league</b> › any season › <b>Money</b>.", "s": "The same line, same words, near the top of Money." },
+   { "who": "League admin", "d": "Open <b>Events</b>.", "s": "The same line under the header. No <b>Let them pay online</b> link (only the owner gets that, and only before set-up)." },
+   { "who": "Treasurer", "as": "Sign in as <code>uat-club-treasurer@uat-rep-club.local</code>", "d": "Open the tournament’s <b>Teams</b>.", "s": "The treasurer’s line, worded as before Stage 3 (the staff line is the same component and words; you should see one line, not two)." },
+   { "who": "Owner", "as": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>", "d": "Open the tournament’s <b>Event settings</b> › <b>Fees &amp; payments</b>.", "s": "Under the Fee model: <b>Online payments are off, so teams see your “How to pay” text instead of Pay now.</b> naming <b>Settings › Payouts</b> as where to fix it." },
+   { "who": "Dev Club Org admin", "as": "Sign in as <code>j10-club-admin@dev.local</code> (devpass123)", "d": "Open a Dev Club Org tournament’s <b>Teams</b>.", "s": "<b>No</b> payouts line: Dev Club Org is taking payments." }
   ]
  },
  {
   "id": "E",
-  "title": "A tournament team record: amounts, no Mark paid, Clear personal details",
-  "job": "Owner · Dev Club Org · computer width",
-  "forText": "Stage 2 settled one day and amount format on the team record; Stage 3 removed the head’s “Mark paid · $475” where Still owing rows show, and added Clear personal details for a team that can’t be deleted.",
-  "passes": "Payment rows show cents, fee lines whole dollars, there is no Mark paid at the head, and the clear empties the listed details and stamps who and when.",
-  "notIn": "A team with no fee schedule keeps Mark paid (held by the tests). The clear on a closed fiscal year (proven on dev in the build).",
-  "who": "owner@dev.local, password devpass123.",
-  "where": "http://localhost:3000/dev-club-org/admin/tournaments/registrations, tournament <b>Stripe Walk Invitational</b>.",
-  "data": "Team <b>Pay Page Owing</b>: fee $300 (deposit $100); a $100.00 card payment that stands and a $200.00 one the bank took back.",
-  "steps": [
-   { "stop": true, "d": "Open the tournament’s <b>Teams</b> and open <b>Pay Page Owing</b>.", "s": "The record opens on <b>Payment</b>. The head has <b>no</b> <b>Mark paid · $…</b> button." },
-   { "d": "Read the Payment section.", "s": "Received rows show cents (<b>$100.00</b>, <b>$200.00</b>), the $200.00 row struck through and <b>Taken back by the bank</b>; Still owing rows show whole dollars with a <b>Mark received</b> button each; days read like <b>Nov 18</b>, no year." },
-   { "d": "Scroll to the end of the record.", "s": "Above <b>Delete this team…</b>, its own section with <b>Clear personal details…</b> and the line <b>Removes the coach’s and players’ details from this team’s entry. Amounts and receipts stay.</b>" },
-   { "d": "Press <b>Clear personal details…</b>.", "s": "<b>Clear personal details for Pay Page Owing?</b> lists <b>Cleared (5)</b> (coach’s name, both emails, registration answers and files, the event roster, payers’ emails) and <b>Stays</b>, plus a line that the team still owes and its pay link stops working." },
-   { "d": "Press <b>Clear personal details</b>.", "s": "The window closes. The coach and email read <b>Cleared</b>, and under the Team facts: <b>Cleared [today] by [your name].</b> The door is gone. Amounts and the Payment section are unchanged." },
-   { "d": "Open the club’s <b>Audit log</b> (the activity log).", "s": "A line <b>Cleared personal details</b> naming Pay Page Owing and Stripe Walk Invitational, with you and the day, and none of what was cleared." }
-  ]
- },
- {
-  "id": "F",
   "title": "Stage 2: the same words, days and amounts on events and house league",
   "job": "Owner · Dev Club Org, then UAT Rep Club",
-  "forText": "Stage 2 put one day format and one amount format on the three payment paths. Tournaments were checked in walk E; this walk checks events and house league.",
+  "forText": "Stage 2 put one day format and one amount format on the three payment paths. Tournaments are checked in walk G; this walk checks events and house league.",
   "passes": "Money days read like “Dec 2” (a year only when it isn’t this year, no weekday) and an amount with cents wherever money moved.",
   "notIn": "The part-refund email waiting for Stripe, and a price correction spread across two payments: no fixture can show them without an inbox or a connected house league (owner call 1).",
   "who": "owner@dev.local (devpass123); then uat-club-owner@uat-rep-club.local (UATPassword2026!).",
   "where": "Dev Club Org Events; UAT Rep Club House league › Registrations.",
   "data": "Dev Club Org’s <b>Refund walk banquet</b> events hold paid and refunded sign-ups; UAT Rep Club has house league sign-ups paid online.",
   "steps": [
-   { "stop": true, "d": "As the Dev Club Org owner, open <b>Refund walk banquet 9:48 p.m.</b> and its <b>Who’s coming</b>.", "s": "Payment days read like <b>Dec 2</b>: no weekday, no year. Amounts with cents." },
-   { "d": "Open a sign-up that was refunded or taken off.", "s": "Its first fact names what happened, the amount with cents, the day and who pressed it, for example <b>Refunded $40.00 to the card on Dec 2, by [a name]. Taken off the list.</b>" },
-   { "d": "If the event page shows a <b>Refund by hand</b> card, read its top. (If no Refund walk banquet event has one, skip this box and say so.)", "s": "Under the card’s title: <b>Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded.</b>" },
-   { "d": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>, open <b>House league</b>, a season with online payments, <b>Registrations</b>, and open a child whose fee was paid online.", "s": "The record’s history lines show amounts with cents (for example <b>$105.00</b>) and days like <b>Nov 18</b>." }
+   { "stop": true, "who": "Dev Club Org owner", "as": "Sign in as <code>owner@dev.local</code>", "d": "Open <b>Refund walk banquet 9:48 p.m.</b> and its <b>Who’s coming</b>.", "s": "Payment days read like <b>Dec 2</b>: no weekday, no year. Amounts with cents." },
+   { "who": "Dev Club Org owner", "d": "Open a sign-up that was refunded or taken off.", "s": "Its first fact names what happened, the amount with cents, the day and who pressed it, for example <b>Refunded $40.00 to the card on Dec 2, by [a name]. Taken off the list.</b>" },
+   { "who": "Dev Club Org owner", "d": "Look at the event page for a <b>Refund by hand</b> card and read its top.", "opts": ["Did it", "Skipped it: no Refund walk banquet event has the card"], "s": "Under the card’s title: <b>Money the club sends back itself, by e-transfer, cash or cheque. Send it, then open the row and choose Mark refunded.</b>" },
+   { "who": "UAT Rep Club owner", "as": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>", "d": "Open <b>House league</b> › a season with online payments › <b>Registrations</b>.", "s": "The registrations list for that season opens." },
+   { "who": "UAT Rep Club owner", "d": "Open a child whose fee was paid online.", "s": "The record’s history lines show amounts with cents (for example <b>$105.00</b>) and days like <b>Nov 18</b>." }
   ]
  },
  {
-  "id": "G",
+  "id": "F",
   "title": "The help says what the screens do",
   "job": "Owner · either club · Help",
   "forText": "The guides now describe the event dispute block, the team record without Mark paid, Clear personal details, Who does what and the refund-policy line.",
-  "passes": "Each topic reads as the screen you just saw.",
+  "passes": "Each topic reads as the screen you saw.",
   "notIn": "Every other help line changed in Session B (the staff line, the Fees &amp; payments line, the events terms) is held by the tests.",
   "who": "owner@dev.local (devpass123).",
   "where": "Help, from the admin menu.",
   "data": "None.",
   "steps": [
-   { "stop": true, "d": "Open Help, then Organization › Events › <b>When a card payment is disputed</b>.", "s": "It describes the Disputed chip in Paid’s place, the block on the sign-up, Answer in Stripe for the owner who set up payouts and Copy the facts for whoever opens Events. It no longer says the sign-up has no block." },
-   { "d": "In Help search, type <b>clear personal details</b>.", "s": "<b>Removing a team’s personal details</b> comes up and lists what is cleared and what stays, as walk E’s window did." },
+   { "stop": true, "who": "Owner", "as": "Sign in as <code>owner@dev.local</code>", "d": "Open Help, then Organization › Events › <b>When a card payment is disputed</b>.", "s": "It describes the Disputed chip in Paid’s place, the block on the sign-up, Answer in Stripe for the owner who set up payouts and Copy the facts for whoever opens Events. It no longer says the sign-up has no block." },
+   { "d": "In Help search, type <b>clear personal details</b>.", "s": "<b>Removing a team’s personal details</b> comes up and lists what is cleared and what stays." },
    { "d": "In Help search, type <b>who does what</b>.", "s": "The Payouts topics come up (Organization settings and Tournaments) with the four lines." }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "A tournament team record: amounts, no Mark paid, Clear personal details (last: it can’t be undone)",
+  "job": "Owner · Dev Club Org · computer width",
+  "forText": "Stage 2 settled one day and amount format on the team record; Stage 3 removed the head’s “Mark paid · $475” where Still owing rows show, and added Clear personal details for a team that can’t be deleted. <b>This walk clears a team’s personal details for good, so it goes last.</b>",
+  "passes": "Payment rows show cents, fee lines whole dollars, there is no Mark paid at the head, and the clear empties the listed details and stamps who and when.",
+  "notIn": "A team with no fee schedule keeps Mark paid (held by the tests). The clear on a closed fiscal year (proven on dev in the build).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "http://localhost:3000/dev-club-org/admin/tournaments/registrations, tournament <b>Stripe Walk Invitational</b>.",
+  "data": "Team <b>Pay Page Owing</b>: fee $300 (deposit $100); a $100.00 card payment that stands and a $200.00 one the bank took back.",
+  "steps": [
+   { "stop": true, "who": "Owner", "as": "Sign in as <code>owner@dev.local</code>", "d": "Open <b>Pay Page Owing</b> from <b>Stripe Walk Invitational</b>’s <b>Teams</b>.", "s": "The record opens on <b>Payment</b>. The head has <b>no</b> <b>Mark paid · $…</b> button." },
+   { "d": "Read the Payment section.", "s": "Received rows show cents (<b>$100.00</b>, <b>$200.00</b>), the $200.00 row struck through and <b>Taken back by the bank</b>; Still owing rows show whole dollars with a <b>Mark received</b> button each; days read like <b>Nov 18</b>, no year." },
+   { "d": "Scroll to the end of the record.", "s": "Above <b>Delete this team…</b>, its own section with <b>Clear personal details…</b> and the line <b>Removes the coach’s and players’ details from this team’s entry. Amounts and receipts stay.</b>" },
+   { "d": "Press <b>Clear personal details…</b>.", "s": "<b>Clear personal details for Pay Page Owing?</b> lists <b>Cleared (5)</b> (coach’s name, both emails, registration answers and files, the event roster, payers’ emails) and <b>Stays</b>, plus a line that the team still owes and its pay link stops working." },
+   { "d": "Press <b>Clear personal details</b> to confirm. <b>This can’t be undone.</b>", "s": "The window closes. The coach and email read <b>Cleared</b>, and under the Team facts: <b>Cleared [today] by [your name].</b> The door is gone. Amounts and the Payment section are unchanged." },
+   { "d": "Open the club’s <b>Audit log</b> (the activity log).", "s": "A line <b>Cleared personal details</b> naming Pay Page Owing and Stripe Walk Invitational, with you and the day, and none of what was cleared." }
   ]
  }
 ];
@@ -292,17 +297,20 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
  {
   "id": "1",
   "q": "Two Stage 2 behaviours are proven by the tests, not walked: a team’s part refund emails only once Stripe confirms it, and a lowered house league price spreads its refund across the child’s online payments, newest first.",
-  "why": "No club on dev takes house league payments online today (UAT Rep Club is disconnected), and the team that can be refunded at Dev Club Org has no email address. A = accept the tests and the accounting review. B = I seed a connected house league family who paid twice and a team with a real inbox, and add a short walk."
+  "why": "No club on dev takes house league payments online today (UAT Rep Club is disconnected), and the team that can be refunded at Dev Club Org has no email address.",
+  "opts": [["A", "Accept the tests and the accounting review"], ["B", "Seed a connected house league family who paid twice and a team with a real inbox, and add a short walk"], ["C", "Something else (say in the notes)"]]
  },
  {
   "id": "2",
   "q": "The event price section’s “Set up payouts” link opens Settings in a new tab.",
-  "why": "The drawing showed a plain link. Opening in the same tab would lose the event being written. A = keep the new tab. B = same tab."
+  "why": "The drawing showed a plain link. Opening in the same tab would lose the event being written.",
+  "opts": [["A", "Keep the new tab"], ["B", "Open it in the same tab"], ["C", "Something else (say in the notes)"]]
  },
  {
   "id": "3",
   "q": "The copied dispute facts for an event: a count in the price’s units (“1 person”, never names), “by hand” on a refund staff marked, and a lost dispute said once (in the block, not again in the payment facts).",
-  "why": "Three wording choices taken as recommended in Session B3, open to you. A = as built. B = change one (say which)."
+  "why": "Three wording choices taken as recommended in Session B3, open to you.",
+  "opts": [["A", "As built"], ["B", "Change one (say which in the notes)"]]
  }
 ];
   var NOTIN = [
@@ -313,8 +321,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
  "Disputes won and lost on an event sign-up (a win reads Paid; a loss keeps “Taken back by the bank” and says it once).",
  "Layout: seven Stage 3 screens were checked at phone, tablet and computer widths on Dec 13; one too-small link was fixed."
 ];
-  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
-  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.pick = got.pick || {}; state.open = got.open || "A"; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
   function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
@@ -362,16 +370,32 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
       w.steps.forEach(function (s, i) {
         var id = sid(w, i);
         var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
-        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
-        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
-        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
-        li.appendChild(cb);
+        if (s.opts) { li.appendChild(el("span")); } else {
+          var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+          cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+          cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+          li.appendChild(cb);
+        }
         var body = el("div", "body");
         if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
         body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        if (s.as) body.appendChild(el("p", "as", s.as));
         body.appendChild(el("p", null, s.d));
         body.appendChild(el("span", "lab", "You should see"));
         body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var og = el("div", "opts"), bx = [];
+          s.opts.forEach(function (t, k) {
+            var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.pick[id] === k; bx.push(r);
+            r.addEventListener("change", function () {
+              if (r.checked) { state.pick[id] = k; state.ticks[id] = true; } else { delete state.pick[id]; state.ticks[id] = false; }
+              bx.forEach(function (x, j) { x.checked = state.pick[id] === j; });
+              li.className = "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""); save(); refresh();
+            });
+            lb.appendChild(r); lb.appendChild(el("span", null, t)); og.appendChild(lb);
+          });
+          body.appendChild(og);
+        }
         li.appendChild(body);
         ol.appendChild(li);
       });
@@ -420,31 +444,23 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   }
 
   // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
-  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
   function renderCalls() {
     var box = document.getElementById("callsHost");
     if (!CALLS.length) return;
     box.hidden = false;
     CALLS.forEach(function (c) {
-      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
-      var o = el("div", "opts");
-      var boxes = {};
-      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
-      how.setAttribute("aria-label", "How would you change call " + c.id);
-      how.hidden = state.choice[c.id] !== "B";
-      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
-      CALL_OPTS.forEach(function (op) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id)); card.appendChild(el("p", null, "<b>" + c.q + "</b>")); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts"), boxes = {};
+      c.opts.forEach(function (op) {
         var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
         boxes[op[0]] = r;
         r.addEventListener("change", function () {
           state.choice[c.id] = r.checked ? op[0] : "";
-          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
-          how.hidden = state.choice[c.id] !== "B";
+          c.opts.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
           save(); refresh();
         });
-        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+        lb.appendChild(r); lb.appendChild(el("span", null, op[0] + ". " + op[1])); o.appendChild(lb);
       });
-      o.appendChild(how);
       card.appendChild(o); box.appendChild(card);
     });
     var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
@@ -460,8 +476,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     var lines = ["Owner calls (outside the count)"];
     CALLS.forEach(function (c) {
       var a = state.choice[c.id], label = "NOT ANSWERED";
-      if (a === "A") label = "As built";
-      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      c.opts.forEach(function (op) { if (op[0] === a) label = op[0] + ". " + op[1]; });
       lines.push("  Call " + c.id + " (" + c.q + "): " + label);
     });
     var n = (state.notes.calls || "").trim();
@@ -472,7 +487,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   function walkSummary(w) {
     var c = counts(w), v = state.verdict[w.id];
     var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
-    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d) + (s.opts ? " — " + (state.pick[sid(w, i)] != null ? s.opts[state.pick[sid(w, i)]] : "NOT ANSWERED") : "")); });
     var n = (state.notes[w.id] || "").trim();
     if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
     return lines.join("\n");
@@ -499,7 +514,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     var b = document.getElementById("reset");
     if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
     armed = false; b.textContent = "Clear my ticks";
-    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" }; save();
     document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
     renderCalls(); render();
   });

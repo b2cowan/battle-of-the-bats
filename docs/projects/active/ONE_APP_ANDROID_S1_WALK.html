@@ -109,8 +109,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   <section class="card signin" aria-labelledby="signin-h">
     <h2 id="signin-h">Phone, app and logins</h2>
     <dl class="kv">
-      <dt>Phone</dt><dd>The <b>Pixel 9</b>, plugged into this computer by its cable.</dd>
-      <dt>App</dt><dd><b>FLHQ Dev · WebView</b> (version 4). It opens <b>this computer’s dev server</b> through the cable, not staging.</dd>
+      <dt>Phone</dt><dd>The <b>Pixel 9</b>, linked to this computer over Wi-Fi (the cable only for the first link and after a restart).</dd>
+      <dt>App</dt><dd><b>FLHQ Dev · WebView</b> (version 4). It opens <b>this computer’s dev server</b> through the Wi-Fi link, not staging (staging does not have the app changes until the push).</dd>
       <dt>Rep coach</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code> (club <b>UAT Rep Club</b>, team <b>15U AAA</b>)</dd>
       <dt>Club admin</dt><dd><code>uat-club-owner@uat-rep-club.local</code> (signed in on the app now)</dd>
       <dt>Password</dt><dd><code>UATPassword2026!</code> for both.</dd>
@@ -122,7 +122,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <h2 id="before-h">Before you start</h2>
     <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
     <ul class="plain">
-      <li><b>The cable stays in</b> and the computer stays on with the dev server running. If the app ever shows “Webpage not available”, tell Claude: the cable link needs setting again (it drops on every re-plug or restart).</li>
+      <li><b>Link check, before the first step and any time the app shows “no connection” or “Webpage not available”:</b> in a terminal run <code>bash C:/flhq-app/phone-link.sh</code>. It checks the phone, the cable link and the dev server, and repairs the cable link itself. It must end with <b>ALL LINKED</b>; if a line says FIX, do what it says and run it again. Then reopen the app.</li>
+      <li><b>The cable is only needed once.</b> The first time, plug it in (USB mode <b>File transfer</b>, phone unlocked) and run the link check: it switches the phone to Wi-Fi, and the cable can come out. The phone and this computer must stay on the <b>same Wi-Fi</b>, and the computer awake with the dev server running.</li>
+      <li><b>Why it drops:</b> the app reaches the dev server only through this link. It is lost when the phone restarts (it needs the cable once more, then the check again), when either side changes Wi-Fi network, or when the computer sleeps. A restarted dev server is also “no connection” until it says Ready.</li>
       <li><b>Order:</b> A to F today, in order; G’s restart today and its last step tomorrow morning.</li>
       <li><b>Not part of this walk:</b> the A1 walk’s morning clean-up of the phone. It stays as it is until you do that walk.</li>
     </ul>
@@ -429,12 +431,12 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "forText": "Neither a restart nor a night idle signs the coach out.",
   "passes": "The coach is still signed in after both.",
   "who": "The rep coach.",
-  "where": "FLHQ Dev · WebView. The app reaches this computer through the cable: after a restart Claude must re-link it.",
+  "where": "FLHQ Dev · WebView. The app reaches this computer through the cable: after a restart, run the link check to re-link it.",
   "steps": [
    {
     "who": "WebView app",
-    "d": "<b>Restart the phone, unlock it, and tell Claude “restarted”.</b>",
-    "s": "Claude says the cable is linked again."
+    "d": "<b>Restart the phone, unlock it, plug the cable in (File transfer), then run the link check</b> (<code>bash C:/flhq-app/phone-link.sh</code>). A restart ends the Wi-Fi link, so the cable is needed this once; it can come out again after the check.",
+    "s": "The check ends with <b>ALL LINKED</b>."
    },
    {
     "who": "WebView app",

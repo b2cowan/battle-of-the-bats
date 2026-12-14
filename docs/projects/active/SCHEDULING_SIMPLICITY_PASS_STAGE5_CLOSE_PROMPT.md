@@ -270,5 +270,5 @@ Ask the owner before any commit. List the files and hunks, stage explicit paths 
 - [x] `/docs` (2026-12-09): `org.tsx` and `house-league.tsx` only (every hunk mine); `coaches.tsx` is another session's
 - [x] The walk published, opened, and its ledger section written (2026-12-09, §651, 45 boxes: https://claude.ai/artifact/WXWKYT6117Sd1mvzFAQiS5). The close also found and fixed a defect: a booking's window opened outside the marks' context and never said its date-off line
 - [x] Artifact cleanup offer (5) made in the hand-over reply
-- [x] Records: board line, plan row, progress boxes. **Still owed after the walk: remove the walk's second Kinsmen permit** (`.probe/simplicity-pass/unseed-also.sql`; check its blocks and date off went with it)
-- [ ] The owner's yes to commit
+- [x] Records: board line, plan row, progress boxes. The walk's second Kinsmen permit was removed from dev 2026-12-09 (`.probe/simplicity-pass/unseed-also.sql`; its block and date off went with it, none left)
+- [x] Committed `c9a6f671d` (2026-12-09); the owner's walk §651 passed 45 of 45 the same day, owner calls 1 and 2 "As built"

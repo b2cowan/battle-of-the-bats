@@ -81,6 +81,15 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
   staging one back when it exits, even on failure. A test build only: `res/xml/network_security_config.xml` allows plain
   `http` to `localhost` and `127.0.0.1` and nothing else; **take it out of the store build**.
 - adb is not on Git Bash's path: `/c/flhq-tools/sdk/platform-tools/adb.exe`.
+- **"No connection" in the WebView app = the link check:** `bash C:/flhq-app/phone-link.sh` (added 2026-12-13). It checks
+  the phone, sets `adb reverse tcp:3000 tcp:3000` again and probes the dev server; ends `ALL LINKED` or says what to fix.
+  The tunnel is lost on every re-plug, USB-mode change, phone restart or adb restart; a dev server mid-restart looks the same.
+  Walks that use `cap-local` carry this check in their "Before you start".
+  **Cable-free (2026-12-13):** with the cable in once, the script reads the phone's Wi-Fi address (kept in
+  `C:\flhq-app\phone-ip.txt`), runs `adb tcpip 5555` and `adb connect <ip>:5555`; `adb reverse` then works over Wi-Fi with
+  the cable out. A phone restart drops `tcpip` mode (cable once more); a changed Wi-Fi network needs the same. Staging
+  cannot replace this for walks of unpushed work: on 2026-12-13 it opened the marketing home for `?source=app`, the local
+  server the directory (the app behaviour, commit `ad1ff62f7`, was not pushed).
 
 - ⚠ **NEVER run the script with `bash -x`.** The trace prints the keystore password; this happened on 2026-12-12 (test key
   only, the keystore file never left the machine). The script now carries a warning. Whether to change that password with

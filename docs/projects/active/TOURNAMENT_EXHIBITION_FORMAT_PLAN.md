@@ -21,7 +21,7 @@
 > **Created:** 2026-09-13
 > **Branch:** dev
 > **PM brief:** `TOURNAMENT_EXHIBITION_FORMAT_PM_BRIEF.md` (same folder)
-> **Project hub (mockup · brief · plan · decisions, one URL):** https://claude.ai/code/artifact/1ec04652-246a-4c18-a6a4-bfd308a7dfd9 —
+> **Project hub (mockup · brief · plan · decisions, one URL):** [TOURNAMENT_EXHIBITION_FORMAT_HUB.html](TOURNAMENT_EXHIBITION_FORMAT_HUB.html) (saved copy; the artifact was deleted 2026-12-12) —
 > source `TOURNAMENT_EXHIBITION_FORMAT_HUB.html` (republish the same path every round)
 > **Origin:** the owner, on the setup wizard's "Tournament style" step in `uat-standalone`
 > (2026-09-13): *"should we have a tournament style for just 'exhibition no playoffs', especially

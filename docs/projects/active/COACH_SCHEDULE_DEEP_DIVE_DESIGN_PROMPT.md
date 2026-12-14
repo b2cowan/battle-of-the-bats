@@ -22,7 +22,7 @@ list of decisions. You build nothing in this session.
    (stage 2 · Schedule: C1–C4, the rulings, "Built as", and the one question it left open — "C1 · the
    desktop": the desktop keeps its toolbar, toggle and April at open, to be re-asked after the walk;
    that question is now yours)**, §9.3 (the road in and back out of the lineup builder), §13 (the two
-   drawer layers). Hub https://claude.ai/artifact/WqHGTXUmrns81UN6e2PJvC, tab "2 · Schedule" — match
+   drawer layers). Hub (deleted 2026-12-13 on the owner's yes; its saved copy is docs/projects/archive/COACH_MOBILE_EXPERIENCE_HUB.html), tab "2 · Schedule" — match
    its visual identity; you are starting a new hub, not adding a tab to this one.
 2. `docs/projects/active/OWNER_QA_LEDGER.md`: **§216** (stage 2, walked 35/35 — the schedule's phone
    baseline), and the five sections that are BUILT and NOT walked, all on this surface:

@@ -1,6 +1,6 @@
 # Practice plans on a phone — building and running a practice at phone width, re-evaluated
 
-**Created:** 2026-09-23 · **Owner:** product owner · **Hub (walk · stage drawings · plan · brief · QA walks, one artifact for the project's life):** `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_HUB.html` — published as a Claude Artifact at `https://claude.ai/artifact/73DbeziBqDjMr4QEhRWTvp` (republish the same file path to stack a version).
+**Created:** 2026-09-23 · **Owner:** product owner · **Hub (walk · stage drawings · plan · brief · QA walks, one artifact for the project's life):** `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_HUB.html` — published as a Claude Artifact at (deleted 2026-12-13 on the owner's yes; the saved copy COACH_PRACTICE_PLANS_PHONE_HUB.html is the record, republish it for a new link) (republish the same file path to stack a version).
 **PM brief:** `COACH_PRACTICE_PLANS_PHONE_PM_BRIEF.md` · **TODO:** one line under the coach portal group, beside "Coaching from a phone" · **Ledger:** no § until a stage is built (a planning entry is not a §).
 
 > **One stage at a time.** Each stage: drawn at true size on the hub → owner rules (paste-back) → build → `/review` → QA walk added to the hub → owner QA → next stage. No stage starts before the one before it is ruled.

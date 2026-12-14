@@ -322,4 +322,4 @@ prompt if the context is deep. **Ask before any commit.**
 - [x] House league's time window (if P1 is "in")
 - [x] A club with no permits (three places cleared, the two doors kept)
 - [x] Tests and checks
-- [ ] Close: reviews, drawings, words, help, the walk (§651) and records done 2026-12-09; the owner's walk and yes to commit remain
+- [x] Close: reviews, drawings, words, help, the walk (§651) and records done 2026-12-09; committed `c9a6f671d`; walk §651 passed 45 of 45 (2026-12-09), calls 1 and 2 "As built"

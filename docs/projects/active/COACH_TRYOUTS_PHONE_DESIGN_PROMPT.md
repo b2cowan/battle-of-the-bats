@@ -32,7 +32,7 @@ on cold links — and the fall tryout window is open now.
 2. `docs/projects/active/COACH_MOBILE_EXPERIENCE_PLAN.md` — §2 (the seven standing rules; **S.5 the
    field floor** is the one this project applies most: check-in and scoring are screens read standing
    up), §4 (stage 0 — the shell, the field floor A4, the More sheet), §13 (the two drawer layers). The
-   hub https://claude.ai/artifact/WqHGTXUmrns81UN6e2PJvC — match the visual identity of its stage
+   hub (deleted 2026-12-13 on the owner's yes; its saved copy is docs/projects/archive/COACH_MOBILE_EXPERIENCE_HUB.html) — match the visual identity of its stage
    drawings; you are starting a new hub, not adding a tab to this one.
 3. `docs/projects/active/OWNER_QA_LEDGER.md` §81 (the One Room walk) and §108 (tryout decision emails
    removed). Skim §48 (tryouts one checklist) and §1.11 (Tryout Insights) for what they settled.

@@ -8,11 +8,81 @@
 
 ---
 
+### 2026-12-12 — The store app ships Android first, in full; the iPhone half waits behind it. The app's code lives in its own private repository (Decided; One app, sequencing)
+**Status:** **Decided** (owner, 2026-12-12) for items 1 and 2. Items 3 to 5 are **Proposed**, not ruled. Logged the same
+day on his "yes, log it". **Not yet built beyond the Android test:** the first Android build session has a prompt
+(`docs/projects/active/ONE_APP_ANDROID_S1_BUILD_PROMPT.md`), and pasting it is the go for that session only.
+**Decision:**
+1. **Android first, in full (Decided).** The store app is taken to a store-ready standard and proved on Google Play before
+   any iPhone work starts. In his words: *"focus on getting the webview app working as we need it to on the android
+   devices, then that should make adding it to the ios app store as turn key as we can make it. I'd rather prove out a
+   great app experience on the $25 lifetime android app store first than have an ok app in both stores and build it up
+   from there, we don't have any active users at the moment anyways."* The shell stays the one WebView shell for both
+   stores (Capacitor), ruled earlier the same day after the Android test ("yes, one shell for both"; plan §9, which is
+   the record of that call because the log had no entry for it). Every WebView failure the Android test found is fixed
+   in the shared shell so the iPhone inherits it. **The iPhone half is moved behind Android, not dropped:** its build
+   prompt stays written.
+2. **The app's code lives in its own private repository (Decided),** not inside the product repository. Recommended
+   shape, to be confirmed when it is created: the first commit made locally in place, then a private remote under the
+   owner's own account (name proposed: `flhq-app`). Signing keys, the alert service's key and settings file never enter
+   any repository.
+3. **Proposed, not decided: one small iPhone check** (an Apple developer account, US$99 a year) once the Android shell is
+   solid and **before** any native front (Today, Schedule, Inbox) is built. Those screens exist to answer Apple's
+   "repackaged website" rule (guideline 4.2); Android does not need them, and written as native Android code they would
+   not carry across to the iPhone. Android cannot answer Apple's review, Apple Pay in Apple's window, alerts on an
+   iPhone, or Stripe's guidance on paying inside an iPhone web view.
+4. **Proposed, not decided: the order of the Android sessions:** (1) the app behaves like an app (opening screen,
+   installed layout, no plans or prices on the doors a person enters by, Back, sign-in held, status bar); (2) alerts,
+   after the dropped-sends fix (board project `dropped-sends`); (3) the pay page, files and the branded offline page.
+5. **Proposed, not decided: the pay page opens in the phone's secure in-app browser** (a Chrome Custom Tab on Android),
+   never in the app's own web view, so wallets, Link and the address bar work; the iPhone reuses the pattern. The return
+   link uses our main address (a club's own address cannot be verified for the app).
+**Rationale:** there are no active users, so nothing is lost by shipping to one store first; Android needs no Apple
+account, no Mac and carries no review risk of Apple's kind; the Google Play account is a one-time US$25; and one shell
+means the fixes carry across. The honest limit: the iPhone is **not** fully turnkey, because the four iPhone-only
+unknowns above stay open until a real iPhone is tried, which is why item 3 is proposed. Evidence: plan §9, "A1 results,
+Android".
+**Consequences to carry:**
+- **R1 "Game day" ships on Android first.** The plan's reason for keeping R1 small and first, "to get Apple's answer"
+  (plan §8.2, §13 risk 1), now applies to the later iPhone submission.
+- **Google's closed test is the long-lead item.** A new personal Play account must run a closed test with **12 testers
+  for 14 days** before the first public Android release (plan §8.4). The owner opens the Play account early and decides
+  who the 12 are.
+- **The app is not fit for the closed test until the store-ready stage (A2) closes the admin and coach billing
+  surfaces** inside it (Plan & billing pages, upgrade panels, lock lines, the free coach portal's Premium teasers).
+  Session 1 closes only the doors a person enters by, and holds the rest in a named allowlist of the guard test.
+**Affects:** roadmap and sequencing of board project `one-app`; the plan's §9 ladder and §13; `/release` (a store release
+is a step, only when the shell changes). **No price, plan name, band, limit or SKU moves** and `lib/plan-config.ts` does
+not change for it.
+**Handoff:**
+```
+HANDOFF → /plan
+- Done: plan §9 carries the ruling; session 1 build prompt written (not yet pasted). Write session 2 (alerts) and session
+  3 (pay page, files, offline page) prompts only when the owner asks. The iPhone half's prompt waits.
+HANDOFF → /billing (the plan's store-ready stage, A2)
+- The in-app reading of every billing surface must close before the Google closed test starts. Held by the build check
+  that session 1 adds.
+HANDOFF → /legal (the plan's store-ready stage)
+- Google's Data safety form and the privacy answers for the Android app first; Apple's labels later. No change to the
+  seller-name ruling (own name, Ask 9).
+HANDOFF → /marketing
+- Nothing yet. No surface promises an app until the owner says so; store listing words are written at the store-ready
+  stage, for Google Play first.
+OWNER STEPS
+- Open the Google Play developer account (US$25 once) and choose the 12 closed-test testers. Create the private
+  repository for the app's code when the session asks.
+```
+**Supersedes:** narrows the 2026-12-11 "The store app goes ahead" entry on **sequencing only** (it did not say both stores
+together, but the plan recommended it): see the in-place note there. It also narrows the 2026-07-11 G5 entry's triggers
+only in the sense that "Android first, one listing" returns, for a different reason (no active users and one shared
+shell, not a Trusted Web Activity); the 2026-12-11 entry had set G5's triggers aside.
+
 ### 2026-12-11 — The store app goes ahead: today's product in a native wrapper, one app for everyone, both stores, Canada only; nothing of ours is sold inside it (Decided; One app, asks 1, 2, 3, 9, 10, 11, 12)
 **Status:** **Decided** (owner, 2026-12-11, on the twelve asks of `docs/projects/active/ONE_APP_PLAN.md` §10, each ruled
 as recommended: *"I agree with the 12 recommendations."* Logged the same day on his "yes".) **Ask 9 was then ruled B the
 same day** (item 4): the app starts under the owner's own name. **Not yet built, and no stage has a go:** a ruling is not
-a go to build.
+a go to build. **Sequencing narrowed 2026-12-12:** the stores go **Android first, in full**, with the iPhone half behind
+it, not both together; see the 2026-12-12 entry above. Nothing else in this entry changes.
 **Decision:**
 1. **How it is built (ask 1).** FieldLogicHQ goes into the App Store and Google Play as **today's product inside a native
    wrapper**: one codebase, every screen still a web screen, the wrapper adding only what a browser cannot do (alerts that
