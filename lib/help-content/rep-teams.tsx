@@ -234,7 +234,7 @@ const repTeamsHelp: HelpPageContent = {
           title: 'Add a team and start its first season',
           content: (
             <ol>
-                <li>Go to <strong>Rep teams</strong> and press <strong>Add team</strong>. Enter the name, public address, sport and colour. Pick its <strong>Level</strong> (the box is missing when your club has one level or none) and, if you use them, a <strong>Label</strong> such as Purple or White. At your plan&apos;s team limit you&apos;re offered the larger plan, or you can archive a team you no longer run.</li>
+                <li>Go to <strong>Rep teams</strong> and press <strong>Add team</strong>. Enter the name, public address, sport and colour. Pick its <strong>Level</strong> (the box is missing when your club has one level or none) and, if you use them, a <strong>Label</strong> such as Purple or White. At your plan&apos;s team limit <span data-store-hidden="">you&apos;re offered the larger plan, or </span>you can archive a team you no longer run.</li>
                 <li>To start its first season now, fill in <strong>First season</strong> (the year) and the team&apos;s <strong>Birth years</strong>; it says which age group they make, like <strong>That&rsquo;s U13.</strong> This is the same season <strong>Start the first season</strong> makes. Then press <strong>Add team</strong>. Leave the birth years empty and the team is added with no season: open it later and press <strong>Start the first season</strong> to give it a name and a year.</li>
                 <li>Invite the team&apos;s head coach from <strong>Coaches</strong> (see How to invite a coach).</li>
               </ol>
@@ -504,7 +504,7 @@ const repTeamsHelp: HelpPageContent = {
           answerText: 'Bringing a team in uses one of your plan’s team places. At the limit, Approve offers the move to a larger plan, or you can archive a team you no longer run first.',
           keywords: ['team limit', 'team places', 'cap', 'full'],
           answer: (
-            <p>Bringing a team in uses one of your plan&apos;s team places. At the limit, <strong>Approve</strong> offers the move to a larger plan, or you can archive a team you no longer run first.</p>
+            <p>Bringing a team in uses one of your plan&apos;s team places. At the limit, <span data-store-hidden=""><strong>Approve</strong> offers the move to a larger plan, or you can archive a team you no longer run first.</span><span data-store-only="">archive a team you no longer run.</span></p>
           ),
         },
         {

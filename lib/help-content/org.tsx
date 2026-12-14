@@ -62,15 +62,15 @@ const orgHelp: HelpPageContent = {
           title: 'Before the checklist, and what to set up around it',
           content: (
             <>
-              <p>Before the checklist comes the plan: Club or Club · Association, the club&rsquo;s billing address, and the Terms. If you started the club yourself from the <strong>Start a club</strong> page, those came as steps after your account and the club&rsquo;s name:</p>
-              <ol>
+              <p data-store-hidden="">Before the checklist comes the plan: Club or Club · Association, the club&rsquo;s billing address, and the Terms. If you started the club yourself from the <strong>Start a club</strong> page, those came as steps after your account and the club&rsquo;s name:</p>
+              <ol data-store-hidden="">
                 <li><strong>The plan.</strong> Club and Club · Association side by side, by how many teams will have a Premium Coaches Portal (house league teams are unlimited). Each says whether this purchase starts a trial; if the club has had a subscription before, it says there&rsquo;s no second trial before you reach checkout.</li>
                 <li><strong>The billing address</strong>, on a step of its own.</li>
                 <li><strong>Payment</strong>, on Stripe&rsquo;s page. Back out of it and you return to the plan step, with nothing charged; sign in later and the club opens on that same step.</li>
                 <li><strong>Setting up your club</strong> waits a few seconds while the payment is confirmed, then this checklist opens. If it takes longer it says <strong>Still setting up your club</strong>: don&rsquo;t start another payment, check again in a minute.</li>
               </ol>
-              <p>If we built a preview of your club&rsquo;s site for a meeting, tap <strong>Claim it</strong> on it and enter the <strong>claim code</strong> from the card we left (it is on the card, never emailed). You make your account and claim the club: its name, logo and colours stay, and the sample teams, games and sponsors are cleared. You become the club&rsquo;s owner, then choose a plan exactly as above. A preview nobody claims is removed 30 days after the meeting, and for 90 days afterward its link says <strong>This preview has ended</strong>; write to us and we can make a new one.</p>
-              <p><strong>Plan &amp; billing</strong> (owner only) keeps all of that afterward (see <a href="#club-plan-and-billing">Plan &amp; billing</a>). The checklist covers the eight things every rep club needs first, venues, permits and handing out the time among them; these are the rest, and the rest of the detail, in the order most presidents reach them:</p>
+              <p>If we built a preview of your club&rsquo;s site for a meeting, tap <strong>Claim it</strong> on it and enter the <strong>claim code</strong> from the card we left (it is on the card, never emailed). You make your account and claim the club: its name, logo and colours stay, and the sample teams, games and sponsors are cleared. You become the club&rsquo;s owner<span data-store-hidden="">, then choose a plan exactly as above</span>. A preview nobody claims is removed 30 days after the meeting, and for 90 days afterward its link says <strong>This preview has ended</strong>; write to us and we can make a new one.</p>
+              <p><span data-store-hidden=""><strong>Plan &amp; billing</strong> (owner only) keeps all of that afterward (see <a href="#club-plan-and-billing">Plan &amp; billing</a>). </span>The checklist covers the eight things every rep club needs first, venues, permits and handing out the time among them; these are the rest, and the rest of the detail, in the order most presidents reach them:</p>
               <ol>
                 <li><strong>Settings.</strong> In <strong>Organization &rsaquo; Settings</strong>, check the club&rsquo;s name and web address before you share any link, and set <strong>When birthdays count from</strong> before you enter birth years on teams. The same page holds the two-step sign-in requirement (see <a href="#settings">Settings and your web address</a>).</li>
                 <li><strong>Venues and permits</strong> (checklist steps 4 and 5). In <strong>Organization &rsaquo; Venue library</strong>, add the club&rsquo;s venues and their facilities; coaches, house league and tournaments pick from that list (see <a href="#venue-library">The Venue library</a>). Then add the town permits and dome contracts the club holds under <strong>Permits</strong>, directly under Calendar (see <a href="#permits">Permits</a>).</li>
@@ -234,7 +234,7 @@ const orgHelp: HelpPageContent = {
                 <p>An invitation stays open for 30 days from the last time it was sent. After that it has run out. Resending opens it for another 30 days.</p>
                 <ul>
                   <li><strong>On Members</strong> the row reads <strong>Invitation ran out</strong> in amber (on a phone, <em>[role] &middot; invitation ran out</em>). <strong>Manage</strong> says <em>invitation ran out, Resend to send it again</em>.</li>
-                  <li><strong>It holds no seat.</strong> The staff seat count drops while it is run out. Resending a run-out invitation needs a free seat, so at the plan&rsquo;s limit you are asked to free a seat or upgrade first.</li>
+                  <li><strong>It holds no seat.</strong> The staff seat count drops while it is run out. Resending a run-out invitation needs a free seat<span data-store-hidden="">, so at the plan&rsquo;s limit you are asked to free a seat or upgrade first</span>.</li>
                   <li><strong>The person</strong> no longer sees it on Home and can&rsquo;t accept it. The link says <em>This invitation has run out. Ask [club] to send it again.</em></li>
                   <li><strong>Inviting the same email again</strong> says <em>Their invitation has run out. Resend it from their row on Members.</em></li>
                   <li><strong>It doesn&rsquo;t block them elsewhere.</strong> A run-out invitation doesn&rsquo;t stop that person from starting their own club or league. A coach who was offered a board role keeps coaching either way.</li>
@@ -364,7 +364,7 @@ const orgHelp: HelpPageContent = {
             <li>Open <strong>Plan &amp; billing</strong> at the foot of the sidebar, or in <strong>More &gt; You</strong> on a phone. Only the owner sees it.</li>
             <li>Review your current plan and its included modules.</li>
             <li>Look in the left navigation — included modules show up there for members with matching access.</li>
-            <li>If a module is missing, it is not part of your current plan. Review upgrade options, or contact support if you believe it should already be included.</li>
+            <li>If a module is missing, it is not part of your current plan.<span data-store-hidden=""> Review upgrade options, or contact support if you believe it should already be included.</span></li>
           </ol>
           <p>Having a module gives the organization the feature. Members still need the correct role or capability before they can use it.</p>
         </>
@@ -452,7 +452,7 @@ const orgHelp: HelpPageContent = {
         { label: 'Plan & billing', href: '../org/billing' },
       ],
       content: (
-        <p>Every plan uses the same Plan &amp; billing page: Your plan, What&rsquo;s in use, any free-time band, Change plan, What&rsquo;s included, and Reduce or cancel. A Premium Coaches Portal says its one tournament slot as a line on the plan card instead of a What&rsquo;s in use column. On a Premium Coaches Portal and the Tournament plans the last section is <strong>Delete [name]</strong>: <strong>Request deletion&hellip;</strong> asks us to delete it, we reply within 30 days, and nothing is deleted until you confirm by email. A club asks from its Settings page instead. While a cancel is waiting, an amber <strong>Ending</strong> chip, &ldquo;Ends on [date]&rdquo; and a <strong>Keep</strong> button that names your plan replace Reduce or cancel and the change buttons. While a move to the free plan is waiting, the card says &ldquo;Moves to [plan] on [date]&rdquo; with the same Keep button, and the change buttons are gone. Open it at the foot of the sidebar, or in More &gt; You on a phone. Only the owner can use it; every other member sees a locked card.</p>
+        <p data-store-hidden="">Every plan uses the same Plan &amp; billing page: Your plan, What&rsquo;s in use, any free-time band, Change plan, What&rsquo;s included, and Reduce or cancel. A Premium Coaches Portal says its one tournament slot as a line on the plan card instead of a What&rsquo;s in use column. On a Premium Coaches Portal and the Tournament plans the last section is <strong>Delete [name]</strong>: <strong>Request deletion&hellip;</strong> asks us to delete it, we reply within 30 days, and nothing is deleted until you confirm by email. A club asks from its Settings page instead. While a cancel is waiting, an amber <strong>Ending</strong> chip, &ldquo;Ends on [date]&rdquo; and a <strong>Keep</strong> button that names your plan replace Reduce or cancel and the change buttons. While a move to the free plan is waiting, the card says &ldquo;Moves to [plan] on [date]&rdquo; with the same Keep button, and the change buttons are gone. Open it at the foot of the sidebar, or in More &gt; You on a phone. Only the owner can use it; every other member sees a locked card.</p>
       ),
       subtopics: [
         {
@@ -461,10 +461,10 @@ const orgHelp: HelpPageContent = {
           content: (
             <>
               <p>Sometimes FieldLogicHQ gives an organization a plan for a while. Plan &amp; billing then shows a band reading <strong>Free through</strong> the last free day, and the plan card says the same instead of a price. Until that day your organization has that plan, with everything that comes with it.</p>
-              <p>On the next day it goes back to your own plan automatically. Nothing is charged for the free time, nothing you made is deleted, and there is nothing to do. In the last 14 days the band turns amber and says how many days are left; if the plan is open for sign-up, use Contact us to ask to keep it.</p>
+              <p>On the next day it goes back to your own plan automatically. Nothing is charged for the free time, nothing you made is deleted, and there is nothing to do. In the last 14 days the band turns amber and says how many days are left<span data-store-hidden="">; if the plan is open for sign-up, use Contact us to ask to keep it</span>.</p>
               <p>Every owner of your organization is also emailed 14 days and 3 days before the last free day. The same two emails come when FieldLogicHQ gives you sections or a billing status for a while, which have no band. Free time given with <strong>no end date</strong> shows the plan with no date, sends no reminder, and stays until FieldLogicHQ ends it.</p>
               <p>For 30 days after it ends, the band says <strong>Free time ended</strong>. Everything you made is kept, but tools that come only with the plan you were given stay closed until you choose it. While a Club plan is free, the page does not show Payment method, Move or Cancel, because there is nothing to pay.</p>
-              <p>Free time does not stop you buying a plan. <strong>Change plan</strong> offers the plans above the one you were given (see <strong>Starting a paid plan</strong>), and starting one does not end your free time. If that paid plan later ends while your free time is still running, your organization goes back to the free plan it was given, through its last free day. It stays open, and nothing is suspended or archived. A paid plan that outlasts the free time closes as any ended plan does (see <strong>Cancelling, and reactivating</strong>).</p>
+              <p data-store-hidden="">Free time does not stop you buying a plan. <strong>Change plan</strong> offers the plans above the one you were given (see <strong>Starting a paid plan</strong>), and starting one does not end your free time. If that paid plan later ends while your free time is still running, your organization goes back to the free plan it was given, through its last free day. It stays open, and nothing is suspended or archived. A paid plan that outlasts the free time closes as any ended plan does (see <strong>Cancelling, and reactivating</strong>).</p>
             </>
           ),
         },
@@ -472,11 +472,13 @@ const orgHelp: HelpPageContent = {
           id: 'club-plan-and-billing-t-teams',
           title: 'What’s in use',
           content: (
-            <p>The plan card shows how many teams you&rsquo;ve given a Premium Coaches Portal (every team set up under Rep teams, whatever you call it) against your size&rsquo;s limit. House league teams are unlimited, and archived teams and teams entered in your tournaments don&rsquo;t count. The bar turns amber as you approach the limit, and once you&rsquo;re at it, the card names the size to move to.</p>
+            <p>The plan card shows how many teams you&rsquo;ve given a Premium Coaches Portal (every team set up under Rep teams, whatever you call it) against your size&rsquo;s limit. House league teams are unlimited, and archived teams and teams entered in your tournaments don&rsquo;t count. The bar turns amber as you approach the limit<span data-store-hidden="">, and once you&rsquo;re at it, the card names the size to move to</span>.</p>
           ),
         },
         {
           id: 'club-plan-and-billing-t-address',
+          // Teaches checkout, a trial, a move between plans or a reactivation: not shown inside the store app (One app A2, owner 2026-12-14).
+          hideInApp: true,
           title: 'Your billing address',
           content: (
             <>
@@ -500,18 +502,20 @@ const orgHelp: HelpPageContent = {
             <>
               <p>Our prices are {BILLING_TAX_WORDS.plusTax}. The tax is worked out from your organization&rsquo;s billing address: GST, or HST in the provinces that charge it, named with its rate on every quote and invoice, for example <strong>HST 13%</strong>.</p>
               <ul>
-                <li>Before you pay, the window shows the plan&rsquo;s price, the tax on its own line, and <strong>Due today</strong>, which is the total you&rsquo;re charged.</li>
-                <li>If the charge has changed by the time you press the button, nothing is charged. The window shows the new figure and asks you to check it and press again.</li>
+                <li data-store-hidden="">Before you pay, the window shows the plan&rsquo;s price, the tax on its own line, and <strong>Due today</strong>, which is the total you&rsquo;re charged.</li>
+                <li data-store-hidden="">If the charge has changed by the time you press the button, nothing is charged. The window shows the new figure and asks you to check it and press again.</li>
                 <li>A renewal shows the price before tax, with <strong>{BILLING_TAX_WORDS.plusTax}</strong> under it.</li>
                 <li>You can type your organization&rsquo;s GST/HST number on Stripe&rsquo;s payment page. It prints on your invoices; the tax still applies.</li>
                 <li>If a charge is ever refunded, Stripe emails a credit note that shows the tax given back.</li>
               </ul>
-              <HelpNote variant="info" title="If the tax can’t be worked out">The window says &ldquo;We couldn&rsquo;t work out the tax for this billing address. Check the address and try again.&rdquo; Open <strong>Billing address</strong> on the plan card and check the street, city, province and postal code.</HelpNote>
+              <div data-store-hidden=""><HelpNote variant="info" title="If the tax can’t be worked out">The window says &ldquo;We couldn&rsquo;t work out the tax for this billing address. Check the address and try again.&rdquo; Open <strong>Billing address</strong> on the plan card and check the street, city, province and postal code.</HelpNote></div>
             </>
           ),
         },
         {
           id: 'club-plan-and-billing-t-start',
+          // Teaches checkout, a trial, a move between plans or a reactivation: not shown inside the store app (One app A2, owner 2026-12-14).
+          hideInApp: true,
           title: 'Starting a paid plan',
           content: (
             <>
@@ -529,6 +533,8 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'club-plan-and-billing-t-sizes',
+          // Teaches checkout, a trial, a move between plans or a reactivation: not shown inside the store app (One app A2, owner 2026-12-14).
+          hideInApp: true,
           title: 'Moving between paid plans',
           content: (
             <>
@@ -544,6 +550,8 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'club-plan-and-billing-t-cap',
+          // Teaches checkout, a trial, a move between plans or a reactivation: not shown inside the store app (One app A2, owner 2026-12-14).
+          hideInApp: true,
           title: 'Adding a team at the cap',
           content: (
             <p>Adding a team once you&rsquo;re at your size&rsquo;s limit offers two ways out, in place, without losing what you typed: move up a size (the same window as the plan page, with Stripe&rsquo;s prorated figure), or archive a team you no longer run. Only the owner can make the move; anyone else is told to ask them. Above the largest size, the way out is to contact us.</p>
@@ -551,6 +559,8 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'club-plan-and-billing-t-emails',
+          // Teaches checkout, a trial, a move between plans or a reactivation: not shown inside the store app (One app A2, owner 2026-12-14).
+          hideInApp: true,
           title: 'Free trials, and the emails about your plan',
           content: (
             <>
@@ -568,6 +578,8 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'club-plan-and-billing-t-cancel',
+          // Teaches checkout, a trial, a move between plans or a reactivation: not shown inside the store app (One app A2, owner 2026-12-14).
+          hideInApp: true,
           title: 'Cancelling, and reactivating',
           content: (
             <>
@@ -594,7 +606,7 @@ const orgHelp: HelpPageContent = {
               <p>Both are linked at the foot of every page, under <strong>Sign out</strong> in the account menu (<strong>Terms</strong> &middot; <strong>Privacy</strong>), on your account page, and on the sign-in and sign-up cards. Each version stays at its own address.</p>
               <ul>
                 <li><strong>When you agree:</strong> you tick one box when you create your account. If you had an account before the Terms were published, a one-time screen asks you on your next sign-in. If we make a change that reduces your rights or raises what you pay, we email the owners 30 days ahead and the screen asks again; an owner of a paid plan can cancel from it instead.</li>
-                <li><strong>Before a plan starts or changes</strong>, a &ldquo;Before you continue&rdquo; window appears if you haven&rsquo;t agreed to the current version, then carries on where you left off. The line beside a plan&rsquo;s button reminds you the plan renews until you cancel.</li>
+                <li data-store-hidden=""><strong>Before a plan starts or changes</strong>, a &ldquo;Before you continue&rdquo; window appears if you haven&rsquo;t agreed to the current version, then carries on where you left off. The line beside a plan&rsquo;s button reminds you the plan renews until you cancel.</li>
                 <li><strong>What we keep:</strong> which version you agreed to, the words you ticked, your email address, when and where &mdash; no internet (IP) address &mdash; for at least six years after your account closes. Your purchase email links the version for that purchase.</li>
               </ul>
             </>
@@ -627,14 +639,14 @@ const orgHelp: HelpPageContent = {
       ],
       content: (
         <>
-          <p><strong>A cancelled plan ends on the renewal date, the end of the period you paid for.</strong> Until that day everything keeps working, nothing is switched off early, no more plan payments are taken, and the owner can press <strong>Keep</strong> (it names your plan) on Plan &amp; billing to carry on. <strong>When the plan ends, a retention window starts.</strong> Plan &amp; billing names how long your records are kept. Reactivate within that window to restore the tools and retained records your plan allows. Records beyond its limits stay in retention until their deadline; data past that deadline may no longer be available.</p>
+          <p><strong>A cancelled plan ends on the renewal date, the end of the period you paid for.</strong> Until that day everything keeps working, nothing is switched off early, no more plan payments are taken, and the owner can press <strong>Keep</strong> (it names your plan) on Plan &amp; billing to carry on. <strong>When the plan ends, a retention window starts.</strong> Plan &amp; billing names how long your records are kept. <span data-store-hidden="">Reactivate within that window to restore the tools and retained records your plan allows.</span> Records beyond its limits stay in retention until their deadline; data past that deadline may no longer be available.</p>
           <p><strong>What stops.</strong> On the day the plan ends, access ends across everything: the Coaches Portal, tournament setup, scheduling and score entry, the scorekeeper and check-in apps, your public tournament pages, and the family-facing team pages and calendar feeds. Coaches and volunteers see a short note saying the subscription has ended and that nothing has been deleted — not an error, and not a page that half works.</p>
           <p>Two related things stop as well, so nobody is left wondering: <strong>tryout registration closes</strong> (a form that is no longer being watched should not keep collecting families&rsquo; details), and <strong>automated dues reminder emails stop going out</strong>.</p>
           <p><strong>Your Plan &amp; billing page keeps working.</strong> An admin who opens the admin area lands there. Only the owner can reactivate; everyone else sees the locked card. It remains reachable at the foot of the sidebar and in More &gt; You on a phone for the owner.</p>
           <p><strong>A missed payment is not the same as cancelling, but it can end the plan.</strong> If a payment fails, your account is marked past due and <em>everything keeps working</em> while the payment is retried and you are told about it. Update your payment method from Plan &amp; billing to clear it. If the payment still can&rsquo;t be collected, the plan ends sooner than any date you were shown, on the day the payment provider stops trying, and you&rsquo;re emailed that it has ended.</p>
           <p><strong>A free Coaches Portal is not affected.</strong> Teams a coach set up on their own free portal belong to that person rather than to your organization, so there is no subscription involved and their own work stays exactly as it was.</p>
           <p><strong>Free time can catch an ending.</strong> If FieldLogicHQ gave you free time on a plan and it is still running on the day your paid plan ends, the club isn&rsquo;t suspended: it goes back to the free plan it was given, stays open, and nothing is archived beyond that plan&rsquo;s limit. A paid plan that ends after the free time does ends as described above. A Premium Coaches Portal doesn&rsquo;t fall back.</p>
-          <p>Running a Club? <strong>Plan &amp; billing</strong> covers your two sizes, moving between them, and exactly what reactivating restores.</p>
+          <p data-store-hidden="">Running a Club? <strong>Plan &amp; billing</strong> covers your two sizes, moving between them, and exactly what reactivating restores.</p>
         </>
       ),
       faqs: [
@@ -647,7 +659,7 @@ const orgHelp: HelpPageContent = {
           answer: (
             <>
               <p><strong>No.</strong> Nothing is deleted when a subscription ends. Your seasons, rosters, schedules, records and history are all kept for the retention window below.</p>
-              <p>Your account records are retained for <strong>90 days</strong> after the plan ends. Reactivate within that window to restore retained records within your plan limits — there is nothing to re-enter and nothing to import.</p>
+              <p>Your account records are retained for <strong>90 days</strong> after the plan ends. <span data-store-hidden="">Reactivate within that window to restore retained records within your plan limits — there is nothing to re-enter and nothing to import.</span></p>
             </>
           ),
         },
@@ -667,6 +679,7 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'faq-subscription-restore',
+          hideInApp: true, // teaches reactivating or changing plan: not shown inside the store app (One app A2)
           question: 'How do we get everything back?',
           answerText: 'If you cancelled and the plan has not ended yet, press Keep on Plan & billing (the button names your plan), confirm, and it carries on as before. Once it has ended, press Reactivate on Plan & billing. That page keeps working even while access is stopped, precisely so you can come back. Reactivate within the retention window to restore the tools and records your plan allows. Records beyond its limits stay in retention until their deadline. Your records are kept for 90 days after the plan ends.',
           keywords: ['get everything back', 'restore access', 'reactivate', 'reactivate plan', 'keep plan', 'renew', 'start again', 'come back'],
@@ -708,6 +721,7 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'faq-change-after-cancel',
+          hideInApp: true, // teaches reactivating or changing plan: not shown inside the store app (One app A2)
           question: 'Why does it say “Keep [plan] first, then change it”?',
           answerText: 'While a cancel or a move to the free plan is waiting for the renewal date, a plan change is refused, so a move up never charges you for a plan that is about to end. The message reads Your plan ends on the date, Keep and the plan name first, then change it (over a waiting move: Your plan moves to the plan on the date, Keep the plan first, then change it). Press the Keep button that names your plan on Plan & billing, confirm, then make the change. A cancel still replaces a waiting move to the free plan.',
           keywords: ['keep first then change it', 'cannot change plan', 'change plan refused', 'move up refused', 'plan ends on', 'keep plan'],
@@ -725,6 +739,7 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'faq-move-to-free-plan',
+          hideInApp: true, // teaches reactivating or changing plan: not shown inside the store app (One app A2)
           question: 'How do we move down to the free plan?',
           answerText: 'Choose the free plan under Change plan. The window asks which tournament to keep active, lists the tools that turn off, and its button reads Downgrade on the date. Nothing is credited, and you keep every tool until the renewal date. On that date the plan moves, and the tournaments you did not choose are archived for 90 days. Plan & billing shows Moves to a named plan on the date and a Keep button until then.',
           keywords: ['downgrade to free', 'move to the free plan', 'free plan', 'downgrade on', 'choose a tournament to keep', 'keep active', 'tools turn off', 'archive retention', 'moves to tournament'],
@@ -763,9 +778,9 @@ const orgHelp: HelpPageContent = {
           </ul>
           <p>Owners and admins also see a <strong>Two-step</strong> column on Members: <strong>On</strong>, <strong>Off</strong>, or an amber <strong>Not set up</strong> for a person whose role the club requires it for and who hasn&rsquo;t yet. Treasurers and registrars don&rsquo;t see it. <strong>Export</strong> adds a <strong>Two-Step</strong> column to match.</p>
           <p>To resend an invitation to someone who hasn't accepted yet, open <strong>Manage</strong> on their row and choose <strong>Resend invite</strong>. Someone who hasn&rsquo;t accepted yet shows as <strong>Invited</strong> on their row, and holds a seat until they accept, decline, the invitation runs out, or you choose <strong>Cancel invitation&hellip;</strong> in <strong>Manage</strong> (<em>Keep it</em> or <em>Cancel invitation</em> in the window that asks).</p>
-          <p>An invitation stays open for 30 days from when it was last sent. After that the row reads <strong>Invitation ran out</strong>, it holds no seat, and the person can&rsquo;t accept it. <strong>Resend invite</strong> opens it for another 30 days, and at the seat limit you free a seat or upgrade first. See <em>When an invitation runs out</em> under <em>How to invite a member and choose the right role</em>.</p>
+          <p>An invitation stays open for 30 days from when it was last sent. After that the row reads <strong>Invitation ran out</strong>, it holds no seat, and the person can&rsquo;t accept it. <strong>Resend invite</strong> opens it for another 30 days<span data-store-hidden="">, and at the seat limit you free a seat or upgrade first</span>. See <em>When an invitation runs out</em> under <em>How to invite a member and choose the right role</em>.</p>
           <p><strong>Volunteer links</strong> (Tournament Plus and above; the free Tournament plan has no Staff kit): each tournament&rsquo;s <strong>Staff kit</strong> holds a QR code and a link for each job, Scorekeeper and Gate, and prints them on one page for the volunteer table. To try the volunteers&rsquo; screens yourself, use <strong>Scorekeeper</strong> on Results &amp; scoring or <strong>Gate view</strong> on Check-in.</p>
-          <p><strong>Seat limits:</strong> Your plan's seat limit counts admins and staff only — <strong>volunteers (Tournament Plus and above) never count toward it</strong>, so bring as many as your event needs. The free Tournament plan includes three seats (you and up to two staff) and has no volunteers: you and your staff enter the scores. If you're near the limit, a banner appears on the Members page with an upgrade link. Paid plans have unlimited staff seats.</p>
+          <p><strong>Seat limits:</strong> Your plan's seat limit counts admins and staff only — <strong>volunteers (Tournament Plus and above) never count toward it</strong>, so bring as many as your event needs. The free Tournament plan includes three seats (you and up to two staff) and has no volunteers: you and your staff enter the scores. <span data-store-hidden="">If you're near the limit, a banner appears on the Members page with an upgrade link.</span> Paid plans have unlimited staff seats.</p>
           <p>You can <strong>export</strong> your member list (Excel or CSV) from the Members page for your own records.</p>
           <p><strong>Limit a member to some levels.</strong> For a member of staff with <strong>Rep teams</strong> on, the Rep teams row in <strong>Manage</strong> shows its levels without a tap: <strong>Every level</strong>, or <strong>Only these levels</strong> with a tick and a team count for each. A limited person is then either <strong>Run the teams</strong> (Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.) or <strong>Look only</strong> (open the teams and change nothing). The Members list reads <strong>Runs Select</strong> or <strong>Sees Select</strong> on its own line. A person limited to some levels can email their levels&rsquo; families and coaches only when they <strong>Run the teams</strong> and have <strong>Communications</strong> on; <strong>Look only</strong> can&rsquo;t email (see <a href="../help/communications#comms-t-level-lead">If you run a level</a>). Owners, admins and treasurers have no level picker (<em>Admins open every level.</em>); a limit can&rsquo;t be set on them, and changing someone&rsquo;s role to one of them clears it. <strong>Families</strong>, <strong>Sponsorships</strong>, <strong>Accounting</strong> and <strong>Members</strong> can&rsquo;t be given to a member limited to some teams, and limiting someone who holds one turns it off (<em>Limiting them to some levels turns off Accounting.</em>). What they then see and change is in <a href="../help/rep-teams#run-a-level">Running a level</a>.</p>
         </>
@@ -2385,7 +2400,7 @@ const orgHelp: HelpPageContent = {
           title: 'Cancelling your plan',
           content: (
             <>
-              <p>Open the cancel window from <strong>Reduce or cancel</strong> on Plan &amp; billing. When payouts are connected, it adds <strong>Online payments stop on [date]</strong>, the day the plan ends. Until then families and teams pay you online as now. Keep your plan before then and nothing stops; reactivate later and online payments come back. From the date, nobody can pay you online and open pay pages close. The window counts the families and teams who still owe, the pay pages open right now, and the bank debits still clearing, which finish and reach your bank.</p>
+              <p>Open the cancel window from <strong>Reduce or cancel</strong> on Plan &amp; billing. When payouts are connected, it adds <strong>Online payments stop on [date]</strong>, the day the plan ends. Until then families and teams pay you online as now. Keep your plan before then and nothing stops<span data-store-hidden="">; reactivate later and online payments come back</span>. From the date, nobody can pay you online and open pay pages close. The window counts the families and teams who still owe, the pay pages open right now, and the bank debits still clearing, which finish and reach your bank.</p>
               <p>A plan with no paid period to wait for, such as a plan on free time, says <strong>Online payments stop now</strong> instead. If free time will catch the ending and the free plan takes online payments, the window has no such section, because nothing stops.</p>
               <p>Your Stripe account stays yours, and money in it keeps paying out to your bank. While you are suspended, refunds, any open disputes and any open bank questions about card payments are handled in Stripe.</p>
             </>

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useOrg } from '@/lib/org-context';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import { useTournament } from '@/lib/tournament-context';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import { PageHelpDoor, usePageHelpPublisher, usePublishPageHelp, usePublishedPageHelp } from '@/components/help/PageHelpChannel';
@@ -22,6 +23,8 @@ function useAdminPageHelp(suspended: boolean): HelpRequest | null {
   const { currentTournament } = useTournament();
   const place = useClubPlaceAt();
   const published = usePublishedPageHelp();
+  // Inside the store app a topic marked `hideInApp` draws no "?" (the server drew it with `data-store-hidden`, so it never showed).
+  const inApp = useInStoreApp();
   if (suspended || !currentOrg) return null;
   if (published) return published;
   const base = `/${currentOrg.slug}/admin`;
@@ -29,7 +32,7 @@ function useAdminPageHelp(suspended: boolean): HelpRequest | null {
   const onOverview = !isTournamentOnlyWorkspace(currentOrg) && pathname.replace(/\/+$/, '') === base;
   // The chosen event is on the server's first paint for a tournament page (navigation Phase 0), so this agrees on both sides.
   const topic = adminPageTopicAt(pathname, base, place, onOverview, { opens: canOpen('module_tournaments'), hasEvent: !!currentTournament?.id });
-  return topic ? helpRequestFor(topic, base) : null;
+  return topic && !(inApp && topic.hideInApp) ? helpRequestFor(topic, base) : null;
 }
 
 /** One end's "?": the strip's or the phone bar's, in that end's own wrapper. */

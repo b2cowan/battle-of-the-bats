@@ -7,6 +7,8 @@ import { usePublicPathname } from '@/lib/use-public-pathname';
 import { Search, X, ChevronRight } from 'lucide-react';
 import type { HelpFaq, HelpSection, HelpSubtopic } from '@/lib/help-content';
 import { resolveSectionId, resolveFaqId, resolveSubtopicId } from '@/lib/help-content';
+import { pageFaqsForApp, sectionsForApp } from '@/lib/help-content/app-hidden';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import {
   buildHelpArticles,
   buildHelpHashIndex,
@@ -99,9 +101,24 @@ export default function HelpPageLayout({
   role,
   intro,
   searchPlaceholder,
-  sections,
-  faqs = EMPTY_FAQS,
+  sections: allSections,
+  faqs: allFaqs = EMPTY_FAQS,
 }: HelpPageLayoutProps) {
+  /* ⚖ INSIDE THE STORE APP (One app A2, owner 2026-12-14: "hide the buying instructions, keep the plan facts"): a
+     section, sub-topic or FAQ marked `hideInApp` is cut out ONCE, here, so the contents list, the article pages, the
+     "In this topic" list, the search results and the pager all lose it together. The phone decides, never the server
+     (`useInStoreApp`): the server's HTML is the browser's form, so what the server DOES draw for a hidden section — its
+     contents row and landing card — carries `data-store-hidden` and is gone before first paint. An article body is
+     never drawn by the server (the page opens on the landing page), so it needs no marker. A hash naming a hidden
+     article finds no article and the reader stays on the contents, never a blank page. */
+  const inApp = useInStoreApp();
+  const sections = useMemo(() => sectionsForApp(allSections, inApp), [allSections, inApp]);
+  const faqs = useMemo(() => pageFaqsForApp(allFaqs, inApp), [allFaqs, inApp]);
+  /** The answer count a landing card says in each form: [browser, app]. Differs only where a sub-topic is hidden in the app. */
+  const answerCounts = useMemo(() => new Map(allSections.map((section, i) => [
+    resolveSectionId(section, i),
+    [section.subtopics?.length ?? 0, section.subtopics?.filter(topic => !topic.hideInApp).length ?? 0] as const,
+  ])), [allSections]);
   const [query, setQuery] = useState('');
   // null = the guide's landing page (its contents). Otherwise the open article.
   const [articleId, setArticleId] = useState<string | null>(null);
@@ -445,6 +462,7 @@ export default function HelpPageLayout({
                 <div
                   key={group}
                   className={`${styles.helpTocGroup} ${isOpen ? '' : styles.helpTocGroupCollapsed}`}
+                  data-store-hidden={visible.every(sub => sub.items.every(it => it.section.hideInApp)) ? '' : undefined}
                 >
                   <button
                     type="button"
@@ -469,7 +487,7 @@ export default function HelpPageLayout({
                       const isCurrentSection = article?.sectionId === id;
                       const isCurrentArticle = article?.id === id;
                       return (
-                        <div key={id}>
+                        <div key={id} data-store-hidden={section.hideInApp ? '' : undefined}>
                           <a
                             {...hashLink(id)}
                             aria-current={isCurrentArticle ? 'page' : undefined}
@@ -721,7 +739,7 @@ export default function HelpPageLayout({
               </div>
             ) : (
               groups.map(({ group, subgroups }) => (
-                <div key={group} className={styles.helpLandingGroup}>
+                <div key={group} className={styles.helpLandingGroup} data-store-hidden={subgroups.every(sub => sub.items.every(it => it.section.hideInApp)) ? '' : undefined}>
                   {/* tabIndex so the group crumb can put focus here, not just
                       scroll — a keyboard reader lands where they aimed. */}
                   <h2 id={groupSlug(group)} tabIndex={-1} className={styles.helpGroupHeading}>{group}</h2>
@@ -742,12 +760,19 @@ export default function HelpPageLayout({
                         {items.map(({ section, id }) => {
                           const answers = answersOfSection(id);
                           return (
-                            <a key={id} {...hashLink(id)} className={styles.helpLandingCard}>
+                            <a key={id} {...hashLink(id)} className={styles.helpLandingCard} data-store-hidden={section.hideInApp ? '' : undefined}>
                               <strong>{section.heading}</strong>
                               {section.summary && <em>{section.summary}</em>}
-                              {answers.length > 0 && (
-                                <span className={styles.helpLandingCount}>{answers.length} answers</span>
-                              )}
+                              {answers.length > 0 && (() => {
+                                const [inBrowser, inStoreApp] = answerCounts.get(id) ?? [answers.length, answers.length];
+                                // The server draws the browser's count; where the app's differs, both forms are drawn and the stylesheet picks.
+                                return inBrowser === inStoreApp
+                                  ? <span className={styles.helpLandingCount}>{answers.length} answers</span>
+                                  : <>
+                                      <span className={styles.helpLandingCount} data-store-hidden="">{inBrowser} answers</span>
+                                      <span className={styles.helpLandingCount} data-store-only="">{inStoreApp} answers</span>
+                                    </>;
+                              })()}
                             </a>
                           );
                         })}

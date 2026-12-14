@@ -19,6 +19,8 @@ export default function CoachBillingPage() {
   return <div className={styles.page}>
     <CoachPageHeader icon={CreditCard} title={W.page.title} helpLabel={W.page.title} help={{
       module: 'coaches', sectionIds: ['premium'],
+      // Not offered inside the store app (One app A2, owner 2026-12-14): its full-guide door is the buying walkthrough.
+      hideInApp: true,
       fullGuideHref: `/${slug}/coaches/help#faq-premium-plan-billing`,
     }} />
     <BillingBody billingBase={getBillingHref({ ...currentOrg, slug }, { host: 'coach', purpose: 'return' })} teamsHref={COACHES_TEAMS_PATH} />

@@ -17,6 +17,9 @@ export interface HelpHubCard {
 export interface HelpHubRolePathStep {
   label: string;
   href: string;
+  /** Not shown inside the store app (One app A2, owner 2026-12-14): a quick link to the buying walkthrough. Hidden by the
+   *  stylesheet (`data-store-hidden`), so it is gone before first paint. */
+  hideInApp?: boolean;
 }
 
 export interface HelpHubRolePath {
@@ -58,7 +61,7 @@ function RolePathGrid({ paths }: { paths: HelpHubRolePath[] }) {
           <h3 className={styles.helpHubRolePathTitle}>{path.title}</h3>
           <ol className={styles.helpHubRolePathList}>
             {path.steps.map(step => (
-              <li key={`${path.title}-${step.href}`}>
+              <li key={`${path.title}-${step.href}`} data-store-hidden={step.hideInApp ? '' : undefined}>
                 <Link href={step.href}>{step.label}</Link>
               </li>
             ))}

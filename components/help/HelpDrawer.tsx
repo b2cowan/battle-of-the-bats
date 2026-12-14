@@ -9,6 +9,8 @@ import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
 import { hasPlayoffs, isGameDay } from '@/lib/tournament-phase';
 import { daysUntilStart, getStageShortcuts, resolveGuidanceStage, type TaskShortcut } from '@/lib/tournament-guidance';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { PortalKitRoot } from '@/components/admin/AdminKitProvider';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import type { HelpRequest } from './help-drawer-context';
@@ -45,6 +47,8 @@ export default function HelpDrawer({
   }, [onClose]);
 
   const open = request !== null;
+  // Inside the store app the panel shows no plan to buy, no price, no link to buy (One app A2, owner 2026-12-14).
+  const inApp = useInStoreApp();
 
   useEffect(() => {
     if (!open) return;
@@ -130,7 +134,7 @@ export default function HelpDrawer({
 
   if (!open || typeof document === 'undefined' || !request) return null;
 
-  const sections = getHelpSections(request.module, request.sectionIds);
+  const sections = getHelpSections(request.module, request.sectionIds, { inApp });
   const headerTitle = request.label ?? 'Help';
 
   // Admin Design Continuity (ruling R4): the drawer portals to <body>, a SIBLING of the shell, so no
@@ -173,6 +177,14 @@ export default function HelpDrawer({
               <ul className={styles.helpDrawerShortcutList}>
                 {shortcuts.map((s, i) => (
                   <li key={i}>
+                    {/* A locked shortcut in the store app: no "Plus" chip, no link to the billing page (One app A2, owner
+                        2026-12-14: "plan as a fact, no link"). It says what is true and is dimmed. */}
+                    {s.locked && inApp ? (
+                      <span className={`${styles.helpDrawerShortcut} ${styles.helpDrawerShortcutLocked}`}>
+                        <span>{s.label}</span>
+                        <span className={styles.helpDrawerShortcutNote}>{STORE_APP_WORDS.notInPlan}</span>
+                      </span>
+                    ) : (
                     <Link
                       href={s.href}
                       className={styles.helpDrawerShortcut}
@@ -185,6 +197,7 @@ export default function HelpDrawer({
                         <span className={styles.helpDrawerShortcutArrow} aria-hidden>→</span>
                       )}
                     </Link>
+                    )}
                   </li>
                 ))}
               </ul>

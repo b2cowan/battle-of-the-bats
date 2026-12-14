@@ -13,6 +13,8 @@ export interface HelpFaq {
   group?: string;
   keywords?: string[];
   popular?: boolean;
+  /** Hidden inside the FieldLogicHQ store app (One app, Stage A2). See `HelpSection.hideInApp`. */
+  hideInApp?: boolean;
 }
 
 /** One titled sub-answer inside a long section (scannable-format standard, 2026-08-14).
@@ -26,6 +28,8 @@ export interface HelpSubtopic {
   id?: string;
   title: string;
   content: ReactNode;
+  /** Hidden inside the FieldLogicHQ store app (One app, Stage A2). See `HelpSection.hideInApp`. */
+  hideInApp?: boolean;
 }
 
 export interface HelpSection {
@@ -48,6 +52,13 @@ export interface HelpSection {
   /** Long sections (>~6 paragraphs) must break into sub-topics — see the format
    *  standard in `.claude/commands/docs.md`. Sections without them are untouched. */
   subtopics?: HelpSubtopic[];
+  /** ⚖ HIDE IN THE STORE APP (One app, Stage A2, owner 2026-12-14: "hide the buying instructions, keep the plan facts").
+   *  Set on a section, a sub-topic or a FAQ that teaches a purchase or a move between plans (upgrade, trial, checkout,
+   *  reactivate). In the store app it leaves the contents list, its own page, the "?" panel and search, all together
+   *  (`lib/help-content/app-hidden.ts`); a browser sees it word for word. ONE article, no second app version.
+   *  A single sentence inside a section that stays is hidden with the `data-store-hidden` marker on its element instead.
+   *  Plain facts about what a plan INCLUDES never need it. Build-checked: tests/unit/app-store-no-plans-guard.test.ts. */
+  hideInApp?: boolean;
 }
 
 export interface HelpPageContent {

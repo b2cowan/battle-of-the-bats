@@ -38,6 +38,8 @@ export default function HelpButton({
       onClick={() => openHelp({ ...help, label: help.label ?? label })}
       aria-haspopup="dialog"
       aria-label={label ? `Help: ${label}` : 'Help'}
+      // A "?" whose topic is not offered inside the store app (One app A2): the stylesheet hides it before first paint.
+      data-store-hidden={help.hideInApp ? '' : undefined}
     >
       <HelpCircle size={iconOnly ? 20 : 13} aria-hidden />
       {!iconOnly && <span className={styles.helpButtonLabel}>Help</span>}

@@ -26,6 +26,10 @@ export interface HelpRequest {
   label?: string;
   /** Optional href to the full guide section for the "Open full guide" footer link. */
   fullGuideHref?: string;
+  /** The "?" that opens this is not offered inside the store app (One app A2, owner 2026-12-14: Plan & billing's help is the
+   *  buying walkthrough's door). Set by `lib/admin-page-help.ts`; read by `PageHelpDoor`, which draws the door with
+   *  `data-store-hidden` so nothing flashes, and by `AdminPageHelpDoor`, which draws none once the phone knows it is the app. */
+  hideInApp?: boolean;
 }
 
 export interface HelpDrawerContextValue {

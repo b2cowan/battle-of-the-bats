@@ -105,7 +105,7 @@ export function PageHelpDoor({ help, reserve = false, holdMs = 120, className, s
   const loading = useStillLoading(reserve && !help, holdMs);
   if (!help) return loading ? <span className={spacerClassName} aria-hidden /> : null;
   return (
-    <span className={className}>
+    <span className={className} data-store-hidden={help.hideInApp ? '' : undefined}>
       <HelpButton iconOnly label={help.label} help={help} />
     </span>
   );

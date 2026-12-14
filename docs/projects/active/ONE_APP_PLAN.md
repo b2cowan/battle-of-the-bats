@@ -575,8 +575,11 @@ away, and colours the status bar from the page.
    onboarding's plan step is one plain line; the free coach portal's Premium teasers, Explore's Premium block and the
    pitch banners are hidden. Decided in the phone from its own user agent (never by the server), so the offline helper
    (item 5) cannot reopen them; a stylesheet safety net hides any link that asks for a plan's panel or leads to a hidden
-   page. The build check's "not gated yet" list is empty and gone. **Still open:** plan names in help articles and plan
-   words in server error messages that a screen shows as they come (owner calls in the walk); the item-5 test on staging.
+   page. The build check's "not gated yet" list is empty and gone. **Help articles:** ruled and built 2026-12-14 ("hide
+   the buying instructions, keep the plan facts"; ledger §676): one setting hides a section, a sub-topic or a question in the
+   app, the "?" on Plan & billing and the help home's two plan quick links are gone there, a locked "I want to…" shortcut
+   says "Not included in your current plan", and a build check holds it. **Still open:** plan words in server error messages that
+   a screen shows as they come (owner calls in the walk); the item-5 test on staging.
 2. Windows and sheets with no Back handling (a census, none fixed here): "Unfollow team?", the account menu sheet, the
    Start, Workspaces and Flip pills, the schedule's month-day sheet, "Download app", the team setup chip and the portal
    tour, Help, the chat emoji picker, the admin bottom sheets (check-in board, registrations, move), and the small

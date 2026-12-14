@@ -164,7 +164,8 @@ export default function AdminHelpHubPage() {
         ...(canPublicSite ? [{ label: 'Post news on your club’s site', href: `${helpBase}/org#club-site-news` }] : []),
         // Club Website Stage 8C-1: the Trophy case tab is the owner's and the club admins' (mayKeepTrophyCase).
         ...(canPublicSite && canOrgAdmin ? [{ label: 'Keep your club’s trophy case', href: `${helpBase}/org#club-trophy-case` }] : []),
-        { label: 'Plan & billing, your billing address and taxes', href: `${helpBase}/org#club-plan-and-billing` },
+        // The two plan quick links are not shown inside the store app (One app A2, owner 2026-12-14: the buying walkthrough's doors).
+        { label: 'Plan & billing, your billing address and taxes', href: `${helpBase}/org#club-plan-and-billing`, hideInApp: true },
         // Club Tier Stage 6b: the club calendar and the Venue library, where the plan carries the library.
         ...(hasOrgVenueLibrary(currentOrg?.planId) ? [
           { label: 'See the whole club’s week', href: `${helpBase}/org#club-calendar` },
@@ -174,7 +175,7 @@ export default function AdminHelpHubPage() {
         ] : []),
         // Club Tier Stage 11a: Schedules, where the plan carries it (the page's own gate).
         ...(clubSchedulerOn(currentOrg?.planId) ? [{ label: 'Hand the club’s time out to its teams', href: `${helpBase}/org#club-schedules` }] : []),
-        { label: 'If your subscription ends', href: `${helpBase}/org#subscription-ends` },
+        { label: 'If your subscription ends', href: `${helpBase}/org#subscription-ends`, hideInApp: true },
       ],
     }] : []),
     {

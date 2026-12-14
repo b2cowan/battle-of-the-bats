@@ -27,8 +27,10 @@ import { filesUnder, readCodeOnly as readCode, readSource, sourceExists } from '
  * pages, plan panels, lock lines, upgrade dialogs, the free coach portal's Premium teasers and onboarding's plan step all
  * have their store-app reading, and the "not gated yet" list is gone. Under the check sits a stylesheet safety net
  * (app/globals.css, pinned below): in the app no link asks for a plan's panel or leads to a page the app never shows.
- * Not seen by this scan, and owed (plan ONE_APP_PLAN.md §9): plan names in help articles (lib/help-content) and plan
- * words in server error messages (app/api) that a screen shows as they come.
+ * Help articles (lib/help-content) are held by their own check, app-store-help-hidden.test.ts (built 2026-12-14, owner:
+ * "hide the buying instructions, keep the plan facts"): a buying instruction there is hidden in the app or named with its
+ * reason. Still not seen by either scan, and owed (plan ONE_APP_PLAN.md §9): plan words in server error messages
+ * (app/api) that a screen shows as they come.
  *
  * Out of the scan, with the reason: lib/ (copy and link suppliers — they show nothing; the screens that import them are
  * scanned, and the link builders are patterns of their own), app/api/ (server answers; the screens that show them are

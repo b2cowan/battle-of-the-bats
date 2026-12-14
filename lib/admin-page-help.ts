@@ -22,7 +22,7 @@ import type { HelpModuleKey } from '@/lib/help-content/registry';
 import { isTournamentOrgScreen } from './admin-kit-nav';
 
 /** A topic: the guide, the section(s) in order, the sub-topic to open on, and the page's name for the drawer's header. */
-export type PageHelpTopic = { module: HelpModuleKey; sectionIds: readonly string[]; subtopicId?: string; label: string };
+export type PageHelpTopic = { module: HelpModuleKey; sectionIds: readonly string[]; subtopicId?: string; label: string; hideInApp?: boolean };
 
 /** Topics in one guide: `inGuide('rep-teams')(['team-board'], 'Teams', 'a-sub-topic')`. */
 const inGuide = (module: HelpModuleKey) => (sectionIds: readonly string[], label: string, subtopicId?: string): PageHelpTopic =>
@@ -130,7 +130,9 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'public-site/photos': org(['club-site-photos', 'club-site-photos-answers', 'club-site-photos-take-down'], 'Photos'),
   // Club Website Stage 8C-1: the trophy case article (the tab, and the page families read).
   'public-site/trophy-case': org(['club-trophy-case'], 'Trophy case'),
-  billing: org(['club-plan-and-billing'], 'Plan & billing'),
+  // ⚖ No "?" inside the store app (One app A2, owner 2026-12-14): this article is the buying walkthrough's door, and the page itself
+  // already says what the app needs. A browser keeps it. (`hideInApp`: components/help/PageHelpChannel.tsx.)
+  billing: { ...org(['club-plan-and-billing'], 'Plan & billing'), hideInApp: true },
   notifications: org(['notifications-audit'], 'Notifications', 'notifications-audit-t-notifications'),
 };
 
@@ -165,7 +167,7 @@ export const TOURNAMENT_PAGE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'settings/payouts': t(['online-payments'], 'Payouts', 'online-payments-setup'),
   // Plan & billing on the Tournament plans (GST/HST §557 B5, 2026-11-22): it drew no "?", so a tournament organizer could not
   // reach the billing-address and tax help. The organization guide's section covers every plan's Plan & billing page.
-  'settings/subscription': org(['club-plan-and-billing'], 'Plan & billing'),
+  'settings/subscription': { ...org(['club-plan-and-billing'], 'Plan & billing'), hideInApp: true },
   // ── The club's own screens, reused by Settings & access on the Tournament plans: the club's topic ──
   'settings/members': CLUB_PLACE_HELP['org/org/members'],
   'settings/members/audit': CLUB_PLACE_HELP['org/org/audit'],
@@ -179,6 +181,7 @@ export function helpRequestFor(topicAt: PageHelpTopic, base: string): HelpReques
     module: topicAt.module,
     sectionIds: [...topicAt.sectionIds],
     ...(topicAt.subtopicId ? { subtopicId: topicAt.subtopicId } : {}),
+    ...(topicAt.hideInApp ? { hideInApp: true } : {}),
     label: topicAt.label,
     fullGuideHref: `${base}/help/${topicAt.module}#${topicAt.sectionIds[0]}`,
   };

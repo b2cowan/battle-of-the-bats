@@ -353,6 +353,7 @@ const coachesHelp: HelpPageContent = {
         },
         {
           id: 'explore-premium-list',
+          hideInApp: true, // Explore's list of what Premium adds is not shown inside the store app (One app A2)
           title: 'Where to see what Premium adds',
           content: (
             <p>Explore is also the one place that lists it, if you ever want to look: game lineups, attendance tracking, <strong>assistant coaches with their own sign-in</strong> (a free team is a single login — there&apos;s no way to give another coach their own access), team documents, dues schedules with automatic reminders, a season budget, and carrying your roster into next season. Everything above stays free either way.</p>
@@ -1167,7 +1168,7 @@ const coachesHelp: HelpPageContent = {
             <>
               <p>It stays put — nothing is deleted or archived away. The tournament moves from <strong>Coming up</strong> to <strong>Finished</strong> on your list, and its page shows a <strong>Finished</strong> chip — <strong>Finished &middot; 2nd of 4</strong> when the organizer publishes standings and your division played a round robin, otherwise just <strong>Finished</strong>.</p>
               <p><strong>Your games</strong> keeps every game with its score and result, and the <strong>Standings</strong> link beside the heading opens the final standings on the tournament&apos;s public site. The <strong>Registration</strong> card still shows what you paid, and <strong>From the organizer</strong> still has what they posted.</p>
-              <p>On the free portal you&apos;ll also see a short note underneath about what carries forward if you move to the <strong>Premium Coaches Portal</strong> — season history, playing time and awards — because on the free portal those stay with the event rather than with your team. That note is the <em>only</em> place the portal mentions upgrading during a tournament: nothing is shown before or during your event, deliberately.</p>
+              <p data-store-hidden="">On the free portal you&apos;ll also see a short note underneath about what carries forward if you move to the <strong>Premium Coaches Portal</strong> — season history, playing time and awards — because on the free portal those stay with the event rather than with your team. That note is the <em>only</em> place the portal mentions upgrading during a tournament: nothing is shown before or during your event, deliberately.</p>
             </>
           ),
         },
@@ -1568,16 +1569,17 @@ const coachesHelp: HelpPageContent = {
               <ul>
                 <li>When you cancel, you&rsquo;re emailed &ldquo;Premium for your [team] Coaches Portal ends on [date]&rdquo; with a <strong>Keep Premium</strong> button, then a reminder seven days before (when there are that many days left). Press Keep Premium and &ldquo;Premium will renew&rdquo; confirms it.</li>
                 <li>When it has ended, the email &ldquo;Premium for your [team] Coaches Portal has ended&rdquo; gives the exact date your team is kept until. We try to email you again about a month before that date.</li>
-                <li>Select <strong>Reactivate Premium</strong> in that email before the date and the same team comes back as you left it, with nothing to re-enter. You do not start a new portal.</li>
-                <li>Or do it from the portal: if you own it, the first screen you meet has a <strong>Reactivate Premium</strong> button (<strong>Keep Premium</strong> when your free time has ended). Anyone else on the team sees the explanation but no button.</li>
+                <li data-store-hidden="">Select <strong>Reactivate Premium</strong> in that email before the date and the same team comes back as you left it, with nothing to re-enter. You do not start a new portal.</li>
+                <li data-store-hidden="">Or do it from the portal: if you own it, the first screen you meet has a <strong>Reactivate Premium</strong> button (<strong>Keep Premium</strong> when your free time has ended). Anyone else on the team sees the explanation but no button.</li>
                 <li>Your free portal and tournament records stay available the whole time.</li>
               </ul>
-              <p>If your last payment failed and is still due, Premium can end sooner than its date, on the day the payment provider stops trying. The ended email and the way back are the same.</p>
+              <p>If your last payment failed and is still due, Premium can end sooner than its date, on the day the payment provider stops trying.<span data-store-hidden=""> The ended email and the way back are the same.</span></p>
             </>
           ),
         },
         {
           id: 'faq-premium-plan-billing',
+          hideInApp: true, // teaches changing plan, checkout or Start your club: not shown inside the store app (One app A2)
           question: 'Where do I see my Premium plan, change it, or update my payment method?',
           answerText: 'Open Plan & billing. On a computer it is at the foot of the list on the left. On a phone, open More and choose Plan & billing. It shows your plan and your tournament slot, lets you change plan, and opens the secure billing portal for your payment method and invoices; Reduce or cancel is near the bottom; while a cancel is waiting it is hidden, the plan card shows an Ending chip, and Keep Premium sits beside Payment method & invoices. A plan change is refused then with Your plan ends on the date, Keep Premium first, then change it. After you buy or come back to Premium we email you The details of your purchase, a summary, not a receipt (your invoice is on your billing page); on a yearly plan we also email you about a month before it renews, with the date and the amount. If FieldLogicHQ has given you Premium as free time, the page says Free through the last free day instead of a price, and we email you 14 days and 3 days before it ends; after it you go back to the free Coaches Portal automatically. Free time with no end date says Free from FieldLogicHQ instead: no countdown, no reminder emails. Either way there is nothing to pay or cancel. The last section, Delete [team], asks us to delete the team’s Coaches Portal and everything in it: we reply within 30 days, nothing is deleted until you confirm by email, and Request sent [date] stays there until we answer. It is there after Premium is cancelled too. It is there whenever you own the portal, including between seasons. If your team is not set up yet, the Coaches Portal not ready screen has a Plan & billing button instead. Opening the Start a club page while you own a Premium portal brings you here instead: a new club there would be a second organization without your team, and Start your club on this page turns your portal into the club, with your team in it. Only the person who owns the portal sees it: assistant coaches, other helpers and coaches whose team belongs to a club do not (a club team is billed by the club). Someone who opens the address anyway is told that only the owner can see and change the plan.',
           keywords: ['plan and billing', 'plan & billing', 'billing', 'where is billing', 'change plan', 'change my plan', 'update payment method', 'update my payment method', 'payment method', 'ending', 'keep premium first then change it', 'invoices', 'receipts', 'cancel premium', 'reduce or cancel', 'upgrade', 'who can see billing', 'assistant coach billing', 'club team billing', 'owner only', 'start a club', 'start your club', 'turn my portal into a club', 'free time', 'free through', 'free from fieldlogichq', 'no end date', 'free time ending email', 'nothing to cancel', 'delete my team', 'delete the portal', 'request deletion', 'delete my account'],
@@ -1600,6 +1602,7 @@ const coachesHelp: HelpPageContent = {
         },
         {
           id: 'faq-premium-billing-address',
+          hideInApp: true, // teaches changing plan, checkout or Start your club: not shown inside the store app (One app A2)
           question: 'Why am I asked for my home address before I pay?',
           answerText: 'You buy Premium as yourself, so before your first paid checkout we ask for your home address: on the sign-up page it is the third step, Address; anywhere else a Your home address window opens. You answer once. It covers every portal you pay for, and later purchases go straight through and say Billed to your address. We use it only to work out the GST or HST you are charged, and it prints on your invoices. Change it and your next charge is taxed for the new address. A PO Box on its own cannot be a billing address. To change it, open Plan & billing and choose Billing address on the plan card. Stripe\'s billing page updates your payment method and invoices but no longer changes the address. Choosing United States says We\'re not selling in the United States yet. A Québec address can be saved, but a new purchase or a move up is refused: We\'re not selling in Québec yet. A plan you already have keeps renewing, and you can still cancel it. If you turn your portal into a club with Start your club, the club gets its own billing address, filled in from yours, and you can change it. On the free Coaches Portal you are not asked until you press a button that pays.',
           keywords: ['billing address', 'home address', 'why my address', 'address before paying', 'change billing address', 'change my address', 'billed to', 'sales tax', 'tax', 'GST', 'HST', 'receipt address', 'PO Box', 'United States', 'american coach', 'Québec', 'Quebec', 'club billing address', 'start your club address'],
@@ -1629,7 +1632,7 @@ const coachesHelp: HelpPageContent = {
               <p>Both are linked at the foot of every page, under <strong>Sign out</strong> in the account menu (<strong>Terms</strong> &middot; <strong>Privacy</strong>), on your account page, and on the sign-in and sign-up cards. Each version stays at its own address.</p>
               <ul>
                 <li><strong>When you agree:</strong> you tick one box when you create your account. If you had an account before the Terms were published, a one-time screen asks you on your next sign-in. If we make a change that reduces your rights or raises what you pay, we email the owners 30 days ahead and the screen asks again; an owner of a paid plan can cancel from it instead.</li>
-                <li><strong>Before a plan starts or changes</strong>, a &ldquo;Before you continue&rdquo; window appears if you haven&rsquo;t agreed to the current version, then carries on where you left off. The line beside a plan&rsquo;s button reminds you the plan renews until you cancel.</li>
+                <li data-store-hidden=""><strong>Before a plan starts or changes</strong>, a &ldquo;Before you continue&rdquo; window appears if you haven&rsquo;t agreed to the current version, then carries on where you left off. The line beside a plan&rsquo;s button reminds you the plan renews until you cancel.</li>
                 <li><strong>What we keep:</strong> which version you agreed to, the words you ticked, your email address, when and where &mdash; no internet (IP) address &mdash; for at least six years after your account closes. Your purchase email links the version for that purchase.</li>
               </ul>
             </>
@@ -1644,14 +1647,14 @@ const coachesHelp: HelpPageContent = {
             <>
               <p>Our prices are {BILLING_TAX_WORDS.plusTax}. The tax is worked out from your billing address: GST, or HST in the provinces that charge it, named with its rate on every quote and invoice, for example <strong>HST 13%</strong>.</p>
               <ul>
-                <li>Before you pay, the window shows the price, the tax on its own line, and <strong>Due today</strong>, which is the total you&rsquo;re charged.</li>
-                <li>If the charge has changed by the time you press the button, nothing is charged. The window shows the new figure and asks you to check it and press again.</li>
+                <li data-store-hidden="">Before you pay, the window shows the price, the tax on its own line, and <strong>Due today</strong>, which is the total you&rsquo;re charged.</li>
+                <li data-store-hidden="">If the charge has changed by the time you press the button, nothing is charged. The window shows the new figure and asks you to check it and press again.</li>
                 <li>A renewal shows the price before tax, with <strong>{BILLING_TAX_WORDS.plusTax}</strong> under it.</li>
                 <li>You can type a GST/HST number on Stripe&rsquo;s payment page. It prints on your invoices; the tax still applies.</li>
                 <li>If a charge is ever refunded, Stripe emails a credit note that shows the tax given back.</li>
-                <li>If you turn your portal into a club with <strong>Start your club</strong>, the club&rsquo;s address and name go on the club&rsquo;s invoices, and the unused part of your Premium period is credited against the first Club charge.</li>
+                <li data-store-hidden="">If you turn your portal into a club with <strong>Start your club</strong>, the club&rsquo;s address and name go on the club&rsquo;s invoices, and the unused part of your Premium period is credited against the first Club charge.</li>
               </ul>
-              <HelpNote variant="info" title="A portal that shares its billing">If your billing also pays for another Coaches Portal, the portal can&rsquo;t become a club on its own. The window says so; contact us and we&rsquo;ll set the club up.</HelpNote>
+              <div data-store-hidden=""><HelpNote variant="info" title="A portal that shares its billing">If your billing also pays for another Coaches Portal, the portal can&rsquo;t become a club on its own. The window says so; contact us and we&rsquo;ll set the club up.</HelpNote></div>
             </>
           ),
         },

@@ -108,7 +108,7 @@ const houseLeagueHelp: HelpPageContent = {
             <li><strong>Exports</strong>: the schedule, registrations and friend requests export to Excel and CSV.</li>
           </ul>
           <p>Club includes everything in League Plus plus the rest of the platform.</p>
-          <p>A new league can start straight on League Plus from the <strong>Start a league season</strong> page while League Plus is open for sign-up: your account, the league&rsquo;s name, the League Plus plan, a billing address, then payment on Stripe&rsquo;s page. Back out of Stripe&rsquo;s page and you return to the plan, with nothing charged; <strong>Setting up your league</strong> waits a few seconds after you pay. While League Plus isn&rsquo;t open for sign-up, the page shows a way to tell us you&rsquo;re interested.</p>
+          <p data-store-hidden="">A new league can start straight on League Plus from the <strong>Start a league season</strong> page while League Plus is open for sign-up: your account, the league&rsquo;s name, the League Plus plan, a billing address, then payment on Stripe&rsquo;s page. Back out of Stripe&rsquo;s page and you return to the plan, with nothing charged; <strong>Setting up your league</strong> waits a few seconds after you pay. While League Plus isn&rsquo;t open for sign-up, the page shows a way to tell us you&rsquo;re interested.</p>
         </>
       ),
     },
@@ -323,7 +323,7 @@ const houseLeagueHelp: HelpPageContent = {
                 <li><strong>Archive this question</strong> takes it off the sign-up page. Answers already given stay on each registration, under <em>No longer asked</em>.</li>
                 <li><strong>Delete this question</strong> is there only while nobody has answered it.</li>
               </ul>
-              <HelpNote>Your own questions are a plan feature. If your plan doesn&apos;t include them, the card says so and links to the plans. Documents are on every plan.</HelpNote>
+              <HelpNote>Your own questions are a plan feature. If your plan doesn&apos;t include them, the card says so<span data-store-hidden=""> and links to the plans</span>. Documents are on every plan.</HelpNote>
             </>
           ),
         },

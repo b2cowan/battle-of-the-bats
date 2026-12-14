@@ -1754,6 +1754,10 @@
 .helpDrawerShortcutArrow {
   color: var(--white-40, rgba(255, 255, 255, 0.4));
 }
+/* A locked shortcut inside the store app: dimmed, not a link, no chip (One app A2). */
+.helpDrawerShortcutLocked { opacity: 0.6; cursor: default; }
+.helpDrawerShortcutLocked:hover { background: none; border-color: transparent; color: var(--white-70, rgba(255, 255, 255, 0.7)); }
+.helpDrawerShortcutNote { font-size: 0.7rem; color: var(--white-40, rgba(255, 255, 255, 0.4)); text-align: right; }
 .helpDrawerShortcutPlus {
   font-family: var(--font-data, inherit);
   font-size: 0.56rem;
