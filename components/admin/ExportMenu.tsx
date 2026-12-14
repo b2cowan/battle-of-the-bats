@@ -33,10 +33,10 @@ import { Download, FileSpreadsheet, FileText, FileJson, Calendar, Lock } from 'l
 import { useAnchoredMenu, useDismissable } from '@/lib/overlay-hooks';
 import type { OrgPlan } from '@/lib/types';
 import type { PlanFeature } from '@/lib/plan-features';
-import { hasPlanFeature, requiresPlanCopy } from '@/lib/plan-features';
+import { hasPlanFeature } from '@/lib/plan-features';
 import { PlanLockName } from '@/components/admin/tournament/PlanLockLine';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
-import { STORE_APP_WORDS } from '@/lib/store-app-words';
+import { planGateCopy } from '@/lib/store-app-words';
 import styles from './ExportMenu.module.css';
 
 export type ExportFormat = 'xlsx' | 'csv' | 'ics' | 'pdf';
@@ -211,7 +211,7 @@ export default function ExportMenu({
     !planId || hasPlanFeature(planId, pdfFeatureKey);
   // In the store app a locked row names no plan and opens nothing (the One App rule: no plans, prices or upgrades).
   const inApp = useInStoreApp();
-  const pdfUpgradeCopy = pdfAccessible ? '' : inApp ? STORE_APP_WORDS.notInPlan : requiresPlanCopy(pdfFeatureKey);
+  const pdfUpgradeCopy = pdfAccessible ? '' : planGateCopy(inApp, pdfFeatureKey);
   const pdfRowHint = !pdfAccessible ? pdfUpgradeCopy : exportDisabled ? 'No rows available to export' : pdfHint;
 
   // Sensitive opt-in gate. Unset key = no plan question on this surface (see the prop's note);
@@ -219,7 +219,7 @@ export default function ExportMenu({
   const sensitiveAccessible =
     !sensitiveFeatureKey || !planId || hasPlanFeature(planId, sensitiveFeatureKey);
   const sensitiveUpgradeCopy =
-    sensitiveAccessible || !sensitiveFeatureKey ? '' : inApp ? STORE_APP_WORDS.notInPlan : requiresPlanCopy(sensitiveFeatureKey);
+    sensitiveAccessible || !sensitiveFeatureKey ? '' : planGateCopy(inApp, sensitiveFeatureKey);
 
   /** A row the plan doesn't include, in the Tools-menu lock's shape (`planLock`). */
   const lockRow = (name: string) => planLock && (inApp ? (

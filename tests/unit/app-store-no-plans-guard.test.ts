@@ -283,15 +283,24 @@ describe('our plans are not sold in the store app: every door to them is gated o
   });
 
   // The scan reads plan names written in a file; the shared "…included with Tournament Plus, League Plus, and Club"
-  // sentence comes from requiresPlanCopy() and names them out of sight. A screen that shows it gives the app the plain
-  // words instead (the Export menu and the tryout report's PDF row did not, until 2026-12-14).
+  // sentence comes from requiresPlanCopy() and names them out of sight. A screen that shows it goes through
+  // planGateCopy(inApp, feature) (lib/store-app-words.ts), which gives the app the plain words (the Export menu and the
+  // tryout report's PDF row did not, until 2026-12-14).
+  const CODE_LINE = (l: string) => !/^\s*(import|\*|\/\/)/.test(l);
   it('a screen that shows the plans-that-include-it sentence swaps it for the plain words in the app', () => {
-    const callers = [...CODE].filter(([, code]) => /\brequiresPlanCopy\(/.test(code));
+    const callers = [...CODE].filter(([, code]) => code.split('\n').some((l) => /\bplanGateCopy\(/.test(l) && CODE_LINE(l)));
     assert.ok(callers.length >= 2, 'the scan finds the screens that show the sentence (a broken pattern would pass everything)');
     for (const [file, code] of callers) {
-      assert.match(code, IN_APP_SOURCE, `${file} shows requiresPlanCopy() and must read useInStoreApp`);
-      for (const line of code.split('\n').filter((l) => /\brequiresPlanCopy\(/.test(l) && !/^\s*(import|\*|\/\/)/.test(l))) {
-        assert.match(line, /inApp \? STORE_APP_WORDS\.notInPlan : requiresPlanCopy\(/, `${file}: "${line.trim()}" gives the app STORE_APP_WORDS.notInPlan`);
+      assert.match(code, IN_APP_SOURCE, `${file} shows planGateCopy() and must read useInStoreApp`);
+      for (const line of code.split('\n').filter((l) => /\bplanGateCopy\(/.test(l) && CODE_LINE(l))) {
+        assert.match(line, /planGateCopy\(inApp, /, `${file}: "${line.trim()}" passes the app flag (useInStoreApp's inApp)`);
+      }
+    }
+  });
+  it('no screen calls requiresPlanCopy() itself — it would show the plan names in the app', () => {
+    for (const [file, code] of CODE) {
+      for (const line of code.split('\n').filter((l) => /\brequiresPlanCopy\(/.test(l) && CODE_LINE(l))) {
+        assert.fail(`${file}: "${line.trim()}" calls requiresPlanCopy() directly; use planGateCopy(inApp, feature)`);
       }
     }
   });
@@ -371,8 +380,10 @@ describe('the hidden routes are held by the proxy and the page swap by one pair 
     assert.ok(net.includes('html[data-app-shell] a[href*="/billing"][href*="plan="]'), 'Plan & billing with a plan asked for');
     assert.ok(net.includes('html[data-app-shell] a[href*="/settings/subscription"][href*="plan="]'), 'the tournament tier\'s billing page with a plan asked for');
     for (const p of STORE_HIDDEN_PATHS) {
-      const prefix = p.startsWith('/for-') ? '/for-' : p;
-      assert.ok(net.includes(`html[data-app-shell] a[href^="${prefix}"]`), `the safety net is missing links to ${p}`);
+      // The path itself or a segment under it, never a bare prefix: `/startown-hockey/admin` is a club's address.
+      const forms = [`[href="${p}"]`, `[href^="${p}/"]`, `[href^="${p}?"]`, `[href^="${p}#"]`];
+      assert.ok(net.includes(`html[data-app-shell] a:is(${forms.join(', ')})`), `the safety net is missing links to ${p} (path, /…, ?…, #…)`);
     }
+    assert.ok(!/a\[href\^="\/(?:pricing|start|coaches\/start|for-|pitch)"\]/.test(net), 'no bare-prefix selector: it would hide a club whose slug starts with the same letters');
   });
 });

@@ -2802,11 +2802,16 @@ html:not([data-app-shell]) [data-store-only] { display: none !important; }
 /* The safety net under every door the build check cannot see (One app, Stage A2, ruled 2026-12-14): in the app no link
    asks for a plan's panel (Plan & billing's two addresses with `plan=`), and none leads to a page the app never shows
    (lib/app-shell.ts STORE_HIDDEN_PATHS, where the proxy would only send it to the front door). Plan & billing itself
-   stays reachable: in the app it shows the plan as a fact. tests/unit/app-store-no-plans-guard.test.ts pins the list. */
+   stays reachable: in the app it shows the plan as a fact. Each hidden path matches as the path itself or a segment under it
+   (`/p`, `/p/…`, `/p?…`, `/p#…`), never as a bare prefix: a club's address is `/{slug}/…` and `startown-hockey` is a
+   legal slug, which the proxy already tells apart (isStoreHiddenPath). tests/unit/app-store-no-plans-guard.test.ts pins the list. */
 html[data-app-shell] a[href*="/billing"][href*="plan="],
 html[data-app-shell] a[href*="/settings/subscription"][href*="plan="],
-html[data-app-shell] a[href^="/pricing"],
-html[data-app-shell] a[href^="/start"],
-html[data-app-shell] a[href^="/coaches/start"],
-html[data-app-shell] a[href^="/for-"],
-html[data-app-shell] a[href^="/pitch"] { display: none !important; }
+html[data-app-shell] a:is([href="/pricing"], [href^="/pricing/"], [href^="/pricing?"], [href^="/pricing#"]),
+html[data-app-shell] a:is([href="/start"], [href^="/start/"], [href^="/start?"], [href^="/start#"]),
+html[data-app-shell] a:is([href="/coaches/start"], [href^="/coaches/start/"], [href^="/coaches/start?"], [href^="/coaches/start#"]),
+html[data-app-shell] a:is([href="/for-clubs"], [href^="/for-clubs/"], [href^="/for-clubs?"], [href^="/for-clubs#"]),
+html[data-app-shell] a:is([href="/for-leagues"], [href^="/for-leagues/"], [href^="/for-leagues?"], [href^="/for-leagues#"]),
+html[data-app-shell] a:is([href="/for-tournament-organizers"], [href^="/for-tournament-organizers/"], [href^="/for-tournament-organizers?"], [href^="/for-tournament-organizers#"]),
+html[data-app-shell] a:is([href="/for-coaches"], [href^="/for-coaches/"], [href^="/for-coaches?"], [href^="/for-coaches#"]),
+html[data-app-shell] a:is([href="/pitch"], [href^="/pitch/"], [href^="/pitch?"], [href^="/pitch#"]) { display: none !important; }

@@ -30,6 +30,7 @@ import { CoachCard, CoachDoorCard, CoachEyebrow, CoachFigure } from '@/component
 import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, RepChip } from '@/components/admin/kit/club/RepKit';
 import { GAME_DAY_LIST, GAME_DAY_WORDS, gameWhen } from '@/lib/game-day-words';
 import { tournamentToday } from '@/lib/timezone';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import HealthRow from '@/components/admin/tournament/HealthRow';
 import styles from './GameDayBoard.module.css';
 
@@ -234,6 +235,7 @@ export default function GameDayBoard({
   /** Opens Customize; null while it is open. */
   onCustomize: (() => void) | null;
 }) {
+  const inApp = useInStoreApp();
   const today = tournamentToday();
   const gameHref = (id: string) => `${base}/results?gameId=${encodeURIComponent(id)}`;
   const needsYou = `${base}/results`;
@@ -264,7 +266,7 @@ export default function GameDayBoard({
 
   // The rain-delay door: while the event has unplayed games from today on and is not locked. On the
   // Tournament plan it keeps its place with the lock and the plan's name, and opens what Plus includes.
-  const door = visible('rainDelay') && gd.hasGamesToShift && !locked ? (
+  const door = visible('rainDelay') && gd.hasGamesToShift && !locked && (canRainDelay || !inApp) ? (
     canRainDelay ? (
       <BoardDoor href={`${base}/schedule?tool=rain-delay`} eyebrow={GAME_DAY_WORDS.doorEyebrow}
         title={GAME_DAY_WORDS.doorTitle} line={GAME_DAY_WORDS.doorLine} />

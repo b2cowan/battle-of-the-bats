@@ -18,6 +18,7 @@ import dynamic from 'next/dynamic';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { planPanelFromHref, type PanelPlanKey } from '@/lib/plan-upgrade';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { isAppShell } from '@/lib/app-shell';
 
 const PlanPanelDrawer = dynamic(() => import('./PlanPanelDrawer'), { ssr: false });
 
@@ -37,6 +38,8 @@ export default function PlanPanelHost() {
     // default already prevented and stands down (next/link checks `defaultPrevented`). No stopPropagation — a menu's
     // own click still closes the menu the locked row sat in.
     function onClick(e: MouseEvent) {
+      // In the store app the panel never opens (below): let the tap go where the link goes, to Plan & billing's plan fact.
+      if (isAppShell()) return;
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement)) return;

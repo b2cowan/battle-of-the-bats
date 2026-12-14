@@ -7,6 +7,7 @@
  * One home, so every screen says it the same way (AGENCY_RULES "one spelling"). Final wording is /marketing's.
  */
 import { formatStoredDate } from './timezone';
+import { requiresPlanCopy, type PlanFeature } from './plan-features';
 
 const day = (iso: string) => formatStoredDate(iso, { longMonth: true });
 
@@ -33,4 +34,13 @@ export const STORE_APP_WORDS = {
  */
 export function planLockToast(inApp: boolean, what: string, browser: { title: string; message: string }): { title: string; message: string } {
   return inApp ? { title: STORE_APP_WORDS.notInPlanTitle(what), message: STORE_APP_WORDS.managedOnWeb } : browser;
+}
+
+/**
+ * The sentence a locked row or button shows where a browser says which plans include a feature ("…included with
+ * Tournament Plus, League Plus, and Club"). The store app gets the plain words and names no plan. Screens call this
+ * instead of `requiresPlanCopy`, with `useInStoreApp()` as `inApp` (the build check pins it).
+ */
+export function planGateCopy(inApp: boolean, feature: PlanFeature): string {
+  return inApp ? STORE_APP_WORDS.notInPlan : requiresPlanCopy(feature);
 }

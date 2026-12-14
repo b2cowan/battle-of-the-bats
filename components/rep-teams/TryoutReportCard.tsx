@@ -5,9 +5,9 @@ import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import CategoryBars from '@/components/coaches/CategoryBars';
 import { useOrg } from '@/lib/org-context';
 import { useAnchoredMenu, useDismissable } from '@/lib/overlay-hooks';
-import { hasPlanFeature, requiresPlanCopy } from '@/lib/plan-features';
+import { hasPlanFeature } from '@/lib/plan-features';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
-import { STORE_APP_WORDS } from '@/lib/store-app-words';
+import { planGateCopy } from '@/lib/store-app-words';
 import {
   downloadXLSX, buildFilename, downloadPDF, downloadTryoutBoardSummary, abbreviateHeadings,
   fetchResolvedPdfSettings, DEFAULT_PDF_SETTINGS, type OrgPdfSettings,
@@ -91,7 +91,7 @@ export default function TryoutReportCard({ apiBase, orgSlug, teamId, rosterHref,
   }
 
   const canUsePDF = currentOrg ? hasPlanFeature(currentOrg.planId, 'pdf_exports') : true;
-  const pdfGateCopy = canUsePDF ? '' : inApp ? STORE_APP_WORDS.notInPlan : requiresPlanCopy('pdf_exports');
+  const pdfGateCopy = canUsePDF ? '' : planGateCopy(inApp, 'pdf_exports');
   const blind = report.candidateRows === null;
 
   const f = report.funnel;

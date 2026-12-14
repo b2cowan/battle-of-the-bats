@@ -33,6 +33,8 @@ import { CHAT_PAUSED } from '@/lib/chat-pause';
 import { BoardNote } from './GameDayBoard';
 import { INVITE_BOARD_WORDS, teamsAndPools } from '@/lib/invite-only-words';
 import { GAME_DAY_WORDS } from '@/lib/game-day-words';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { REGISTRATION_HEALTH_WORDS } from '@/lib/registration-words';
 import type { RegistrationHealthView } from '@/lib/registration-health';
 import dash from './dashboard.module.css';
@@ -162,6 +164,7 @@ export default function WeeksBeforeBoard({
   onHide: (id: PanelId) => void;
   onShow: (id: PanelId) => void;
 }) {
+  const inApp = useInStoreApp();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -269,6 +272,8 @@ export default function WeeksBeforeBoard({
           })}
           {followUps.map(b => {
             const locked = Boolean(b.plusOnly && !paymentTools);
+            // In the store app a locked follow-up keeps its count and says what is not included; it opens nothing (One app, A2).
+            if (locked && inApp) return <ClubRow key={b.key} title={`${b.count} ${b.label.toLowerCase()}`} caption={STORE_APP_WORDS.notInPlan} />;
             return (
               <ClubRow
                 key={b.key}

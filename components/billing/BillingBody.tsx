@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, ChevronRight, CreditCard } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { isAppShell } from '@/lib/app-shell';
 import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { freeTimeCatchesEnd, moveLandsAt, ownPlanOf } from '@/lib/free-time';
 import { PLAN_RANK } from '@/lib/plan-features';
@@ -574,7 +575,9 @@ function useBillingRead<T>(url: string | null, revision: string): BillingRead<T>
   const identity = `${url}:${revision}`;
   const [read, setRead] = useState<{ url: string; identity: string; value: BillingRead<T> } | null>(null);
   useEffect(() => {
-    if (!url) return;
+    // The owner body mounts for one render before the page knows it is in the store app (the server's HTML and hydration);
+    // the app reads nothing from billing, so it asks nothing here.
+    if (!url || isAppShell()) return;
     const abort = new AbortController();
     fetch(url, { cache: 'no-store', signal: abort.signal }).then(async response => {
       if (!response.ok) throw new Error('Read failed');
@@ -591,7 +594,8 @@ function useBillingRead<T>(url: string | null, revision: string): BillingRead<T>
  * plan the club or coach HAS (its name, its status, the date it is paid through) and one line saying plans are managed
  * on the web: no price, no plan to move to, no button, no link, no Stripe (Apple 3.1.3(f), Google Play payments: no
  * purchase and no call to action). A browser sees the page unchanged. Before the page knows it is in the app, the owner
- * body draws the fact beside a browser-only body (no flash); once it knows, the fact alone, so no billing read runs there.
+ * body draws the fact beside a browser-only body (no flash); once it knows, the fact alone. The billing reads check the app
+ * marker themselves, so none goes out from the app (the deletion-request read is the one that still may; nothing shows it).
  * A cancelled club's one-page wall lands here too, and reads its status the same way.
  */
 function StorePlanFact({ org }: { org: Organization }) {
@@ -614,7 +618,7 @@ export default function BillingBody({ billingBase, teamsHref }: { billingBase: s
   if (loading || !currentOrg || !userRole) return <LoadingState label={W.page.loading} />;
   // Plan & billing is the owner's alone (owner, 2026-10-29). No billing reads mount for anyone else, including free-time and cancelled states.
   if (userRole !== 'owner') return <LockedCard orgName={currentOrg.name} />;
-  // In the app, once the page knows it: the fact alone, and no billing read ever runs. Before then (the server's page and
+  // In the app, once the page knows it: the fact alone, and the billing reads ask nothing. Before then (the server's page and
   // hydration), the owner body below carries the fact beside a browser-only body, so nothing flashes.
   if (inApp) return <StorePlanFact org={currentOrg} />;
   return <BillingOwnerBody key={currentOrg.id} org={currentOrg} refresh={refresh} billingBase={billingBase} teamsHref={teamsHref} />;

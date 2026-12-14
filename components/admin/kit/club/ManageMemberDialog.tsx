@@ -433,8 +433,9 @@ export default function ManageMemberDialog({
     setRefusal(null);
     try {
       const res = await fetch(`/api/admin/members/${member.id}/reinvite${orgQuery}`, { method: 'POST' });
-      const d = await res.json().catch(() => ({})) as { error?: string; existingAccount?: boolean };
-      if (!res.ok) { refuse({ text: d.error ?? 'The invite didn’t go out. Try again.' }); return; }
+      const d = await res.json().catch(() => ({})) as { error?: string; code?: string; existingAccount?: boolean };
+      // `seat`: the store app swaps the server's "upgrade" sentence for plain words (refusalNotice).
+      if (!res.ok) { refuse({ text: d.error ?? 'The invite didn’t go out. Try again.', seat: d.code === 'seat_limit_reached' }); return; }
       // The resend refreshes the invitation's date, which the list shows — read it again, and close with the page's notice.
       // Someone who already has an account accepts from Home when they sign in (trust close-out 13). Either way the
       // invitation stays open 30 days from this resend (P2c), which revives one that had run out.
