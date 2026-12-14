@@ -133,8 +133,12 @@ describe('4. the "?" has one door per width', () => {
   it('More → Help stays the full guide in a new tab — a different door, not a second copy of the page’s', () => {
     const foot = readCode('components/coaches/MoreSheetFoot.tsx');
     assert.match(foot, /<Link className=\{styles\.dropItem\} href=\{helpHref\} role="menuitem" id=\{`\$\{idPrefix\}-help`\} target=\{inApp \? undefined : '_blank'\}/);
-    // The store app's web view has no second window, so there the same link opens in place (2026-12-14: "nothing happens").
+    // Inside the store app the same link opens in place (2026-12-14: "nothing happens").
     assert.match(foot, /const inApp = useInStoreApp\(\);/);
+    // …and there the sheet closes IN the tap. A close deferred past the click makes the sheet's Back step run
+    // `history.back()` over the navigation, which cancels it. Both of the sheet's page links that wait in a browser.
+    assert.match(foot, /onClick=\{inApp \? onClose : \(\) => window\.setTimeout\(onClose\)\}/);
+    assert.match(readCode('components/whats-new/WhatsNewSheetRow.tsx'), /if \(inApp\) onClose\(\); else window\.setTimeout\(onClose\);/);
     assert.ok(!/openHelp|useHelpDrawer/.test(foot), 'the foot never opens the page’s panel');
   });
 });

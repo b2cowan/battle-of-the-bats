@@ -304,8 +304,8 @@ export default function AccountMenu({
             href="/changelog"
             className={rowClass()}
             role={itemRole(inSheet)}
-            // Inside the store app the same window, never a new tab: its web view has no second window, so a new-tab link does
-            // nothing there (owner report 2026-12-14, the same fault as More → Help).
+            // Inside the store app the same window, never a new tab: its web view has no second window. (This menu's sheet
+            // holds no Back step, so its delayed close is safe; the More sheet's is not — `MoreSheetFoot`.)
             target={inApp ? undefined : '_blank'}
             rel={inApp ? undefined : 'noopener noreferrer'}
             onClick={() => { markReleasesSeen(); window.setTimeout(() => setOpen(false)); }}

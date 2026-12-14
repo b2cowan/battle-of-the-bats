@@ -45,10 +45,12 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
 
   return (
     <div className={styles.dropGrid} data-cols="2">
-      {/* The sheet closes a beat after the tap: removing the link in the same tick can cancel its new tab in some browsers. */}
-      {/* ⚠ Inside the store app Help opens in the SAME window: the app's web view has no second window, so a new-tab link
-          there does nothing at all (owner report 2026-12-14: "More → Help, nothing happens"). A browser keeps its new tab. */}
-      <Link className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener noreferrer'} onClick={() => window.setTimeout(onClose)}>
+      {/* In a browser the sheet closes a beat after the tap: removing the link in the same tick can cancel its new tab. */}
+      {/* ⚠ Inside the store app Help opens in the SAME window, and there the sheet closes IN the tap, like every other row.
+          The sheet holds a Back step (`useBackStep`): closed during the click, it sees the link leaving and lets the
+          navigation push over its entry; closed a beat later it cannot, so it runs `history.back()` while the guide is still
+          loading and cancels it (owner, 2026-12-14, twice: "More → Help, nothing happens"). */}
+      <Link className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener noreferrer'} onClick={inApp ? onClose : () => window.setTimeout(onClose)}>
         <HelpCircle size={17} aria-hidden /><span>Help</span>
       </Link>
       <button type="button" className={styles.dropItem} role="menuitem" id={`${idPrefix}-feedback`} onClick={() => { onClose(); onFeedback(); }}>
