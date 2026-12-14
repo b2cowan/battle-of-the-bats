@@ -441,6 +441,9 @@
    a name that opens a page (/design 2026-10-01, seen on Allocations and Payment requests; it reaches every
    name button — Check-in, Payees, Communications, tryouts, documents, tournament Teams). */
 .nameButton.nameLink { font-weight: 650; }
+/* The kit's own keyboard ring (olive), not the browser's default double ring — it showed on a name button
+   after its window closed and focus came back to it. */
+.nameButton:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
 @media (max-width: 768px) {
   .nameButton { min-height: var(--tap-min, 44px); }
   /* At a touch width the row is the thumb's target; the name keeps the floor for the keyboard's door,

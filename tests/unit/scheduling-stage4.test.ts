@@ -128,7 +128,8 @@ describe('4b · who is told, coach side (the Cancel question\'s shape and varian
     assert.match(functionBody(parts, 'TakeBackQuestion'), /<p className=\{own\.what\}>\{W\.takeBackLead\(\{ reached, told:/);
     // §6b (2026-12-11): the pencil's foot holds the tick over its sentence, still at the foot's left.
     const form = readCode('components/coaches/ScheduleEventForm.tsx');
-    assert.match(form, /footerStart=\{footSentence \? \(\s*showTick \? \(\s*<div className=\{own\.tellFoot\}>\s*<TellFamiliesTick [^>]*\/>\s*<span className=\{styles\.formHint\}>\{footSentence\}<\/span>/);
+    // Owner 2026-12-12: the team's own pencil drops the sentence under the tick (the tick's label says who hears); the club-slot form keeps it.
+    assert.match(form, /footerStart=\{showTick \? \(\s*<div className=\{own\.tellFoot\}>\s*<TellFamiliesTick [^>]*\/>\s*\{footSentence \? <span className=\{styles\.formHint\}>\{footSentence\}<\/span> : null\}/);
     // An unread count (undefined) reaches the windows as itself, never turned into "closed to families".
     const sheet = readCode('components/coaches/ScheduleEventSheet.tsx');
     assert.match(sheet, /const reachedRead = familiesSeeSchedule \? connectedFamilies : null;/);

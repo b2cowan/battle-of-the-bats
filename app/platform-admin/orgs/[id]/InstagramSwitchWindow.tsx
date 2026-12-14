@@ -24,8 +24,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { possessive } from '@/lib/utils';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
-import mine from './PhotoTakedownWindow.module.css';
-import { Choices as PickOne, Frame, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
+import { Choices as PickOne, Frame, ModeTabs, type ModeTab, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
 
 export type InstagramDoorRead = { door: boolean; posts: StaffInstagramPost[]; requests: StaffInstagramRequest[] };
 
@@ -67,7 +66,7 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
   }
 
   return (
-    <Frame title={offTitle(orgName)} sub="Step 1 of 2: tell the club"
+    <Frame title={offTitle(orgName)}
       footNote={urgent ? 'The club sees it now and the Instagram post is switched off at once.' : 'The club sees it now. The 10 days count from today.'}
       busy={busy} dirty={reason.trim().length > 0} onClose={onClose}
       buttons={(
@@ -78,11 +77,12 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
           </button>
         </>
       )}>
-      <div className={styles.sentence}>
-        Puts a notice on {possessive(orgName)} News tab that a parent or guardian asked us to stop a news post from showing its Instagram post.
-      </div>
+      {more}
+      <p className={kit.caption}>
+        {more ? '' : 'Step 1 of 2. '}Puts a notice on {possessive(orgName)} News tab that a parent or guardian asked us to stop a news post from showing its Instagram post.
+      </p>
       {items.length === 0 ? <p className={kit.caption}>Every news post with an Instagram post already has an open request.</p> : (
-        <Choices items={items} selectedId={postId} onPick={setPostId} label="Which news post" hint="Only news posts on the site now." />
+        <Choices narrow items={items} selectedId={postId} onPick={setPostId} label="Which news post" hint="Only news posts on the site now." />
       )}
       <label className={kit.fieldGroup}>
         <span className={kit.label}>When the parent wrote to us</span>
@@ -98,7 +98,6 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
         <span className={kit.hint}>Tells the club and switches it off now, in one step, under the Terms (§11, “needed to protect children”).</span>
       </div>
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -127,7 +126,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
   }
 
   return (
-    <Frame title={offTitle(orgName)} sub="Step 2 of 2: switch it off"
+    <Frame title={offTitle(orgName)} sub={more ? undefined : 'Step 2 of 2: switch it off'}
       footNote={open ? 'Shows on the club’s Story.' : `You can switch it off after ${dayWords(request.deadline)}, 10 days after the club was told.`}
       warn={!open} busy={busy} dirty={open && reason.trim().length > 0 && reason !== offered} onClose={onClose}
       buttons={open ? (
@@ -138,6 +137,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
           </button>
         </>
       ) : <DialogCancel className="btn btn-secondary">Close</DialogCancel>}>
+      {more}
       <div className={styles.sentence}>
         Stops every news post of {possessive(orgName)} from showing Instagram post {request.code}; the plain link may stay. Only our
         staff can switch it back on. Nothing comes off Instagram.
@@ -145,7 +145,6 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
       <Choices items={items} selectedId={request.id} onPick={onPick} />
       {open && <WhyField value={reason} onChange={setReason} placeholder="Why is it being switched off?" />}
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -190,6 +189,7 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
           </button>
         </>
       )}>
+      {more}
       <div className={styles.sentence}>
         Lets {possessive(orgName)} news posts show Instagram post {request.code} again, where both of the club’s boxes are ticked.
         Use this when the family withdrew the request, or the post changed on Instagram so the child is not in it.
@@ -197,7 +197,6 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
       <Choices items={items} selectedId={request.id} onPick={onPick} />
       <WhyField value={reason} onChange={setReason} placeholder="Why is it switched back on?" />
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -230,15 +229,12 @@ export default function InstagramSwitchWindow({ orgId, orgName, onDone, onClose 
   const back = read.requests.filter(r => r.state === 'switched_off');
   const first: Mode = pending.length ? 'off' : read.posts.length ? 'tell' : 'back';
   const mode = picked ?? first;
-  const doors: Array<{ mode: Mode; label: string }> = [];
-  if (mode !== 'tell' && read.posts.length > 0) doors.push({ mode: 'tell', label: pending.length ? 'Tell the club about another Instagram post' : 'Tell the club about an Instagram post' });
-  if (mode !== 'off' && pending.length > 0) doors.push({ mode: 'off', label: `Instagram posts the club has been told about (${pending.length})` });
-  if (mode !== 'back' && back.length > 0) doors.push({ mode: 'back', label: `Switch back on an Instagram post we switched off (${back.length})` });
-  const more = doors.length > 0 ? (
-    <div className={mine.sideDoors}>
-      {doors.map(d => <button key={d.mode} type="button" className={`${kit.door} ${kit.doorSm}`} onClick={() => setPicked(d.mode)}>{d.label}</button>)}
-    </div>
-  ) : null;
+  // Tabs along the top, so every state is visible from the start; drawn only when there is more than one place to go.
+  const tabs: ModeTab<Mode>[] = [];
+  if (read.posts.length > 0 || mode === 'tell') tabs.push({ mode: 'tell', label: 'Tell the club' });
+  if (pending.length > 0 || mode === 'off') tabs.push({ mode: 'off', label: 'Club told', count: pending.length });
+  if (back.length > 0 || mode === 'back') tabs.push({ mode: 'back', label: 'Switch back on', count: back.length });
+  const more = tabs.length > 1 ? <ModeTabs tabs={tabs} mode={mode} onPick={setPicked} /> : null;
 
   const props: ViewProps = { orgId, orgName, state: read, more, onDone, onClose };
   if (mode === 'tell') return <TellView {...props} />;

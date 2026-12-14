@@ -135,7 +135,8 @@ describe('one definition, read by the route and the form', () => {
     assert.match(sheet, /body: JSON\.stringify\(\{ status: nextStatus, notifyFamilies: tellFamilies \}\)/);
   });
   it('the tick shows only where someone can be told; Cancel is red on both kinds (calls 6, 8)', () => {
-    assert.match(form, /const showTick = formChange !== null && !saveRefused && typeof tickReach === 'number' && tickReach > 0;/);
+    // Owner 2026-12-12: the team's own pencil keeps the tick but drops the sentence under it; only the club-slot form keeps one.
+    assert.match(form, /const showTick = formChange !== null && !saveRefused && typeof tickReach === 'number' && tickReach > 0\s*&& \(footSentence !== null \|\| \(!!editingEventId && !restricted\)\);/);
     assert.match(sheet, /const canTell = typeof reached === 'number' && reached > 0;/);
     assert.match(sheet, /\{canTell && <TellFamiliesTick /);
     const cancels = sheet.match(/go: (CLUB_TIME_WORDS\.cancelGo\(clubNoun\)|`Cancel \$\{word\}`), goClass: styles\.(\w+)/g) ?? [];

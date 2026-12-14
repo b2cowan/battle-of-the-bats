@@ -19,7 +19,7 @@ import { PEOPLE_WORDS as W } from './club-people-words';
 import { isUuid } from './utils';
 import { no, readPeople, readPerson, type Actor, type Outcome } from './club-people-server';
 import { readTypeRules } from './club-document-types-server';
-import { expiryFrom } from './club-document-types';
+import { NEEDED_BY_GROUPS, expiryFrom, nameKey, roleMatchesKey } from './club-document-types';
 import {
   buildDocLines, DUE_SOON_CHOICES, FILE_CLOCKS, MAX_FILE_BYTES, readDay, RENEWAL_FILE_DAYS, STATUS_ORDER, STATUS_WORDS,
   type DocStatus, type DueSoonDays, type FileClock, type HeldDoc,
@@ -361,18 +361,25 @@ export interface DocumentsTabRow {
   receivedOn: string | null;
   /** The roles that need it ("Head coach, Volunteer"); the person's first live role when they hold it without needing it. */
   role: string;
+  /** The Needed by groups the person's live roles fall in (the Document types keys), for the Group pill. */
+  groups: string[];
 }
-export interface DocumentsTabRead { today: string; dueSoonDays: number; hasTypes: boolean; rows: DocumentsTabRow[] }
+export interface DocumentsTabRead {
+  today: string; dueSoonDays: number; hasTypes: boolean; rows: DocumentsTabRow[];
+  /** The club's own role names, so the Group pill can name a "name:" key. */
+  roleNames: { id: string; name: string }[];
+}
 
 /**
  * One row per (person who is helping now) × (type they hold a current document of or need), worst status first. A person
  * not helping now has no row: nothing is Missing for them, and the tab is the club's to-do list (never a file or an address).
  */
 export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
-  const [{ people }, types, settings] = await Promise.all([readPeople(org), readTypeRules(org.id), readPeopleSettings(org.id)]);
+  const [{ people, roleNames }, types, settings] = await Promise.all([readPeople(org), readTypeRules(org.id), readPeopleSettings(org.id)]);
   const today = tournamentToday(new Date());
   const live = people.filter(p => p.live);
-  const out: DocumentsTabRead = { today, dueSoonDays: settings.dueSoonDays, hasTypes: types.some(t => !t.retired), rows: [] };
+  const out: DocumentsTabRead = { today, dueSoonDays: settings.dueSoonDays, hasTypes: types.some(t => !t.retired), rows: [], roleNames: roleNames.map(r => ({ id: r.id, name: r.name })) };
+  const groupKeys = [...NEEDED_BY_GROUPS as readonly string[], ...roleNames.map(r => nameKey(r.id))];
   if (live.length === 0 || types.length === 0) return out;
   const rootOfId = new Map<string, string>();
   for (const p of live) { rootOfId.set(p.id, p.id); for (const j of p.joined) rootOfId.set(j.id, p.id); }
@@ -392,10 +399,13 @@ export async function readDocumentsTab(org: AgeOrg): Promise<DocumentsTabRead> {
       live: true, types, docs: byPerson.get(p.id) ?? [], today, dueSoonDays: settings.dueSoonDays,
     });
     const firstRole = p.roles.find(r => r.live)?.label ?? '';
+    const liveRoles = p.roles.filter(r => r.live);
+    const groups = groupKeys.filter(k => liveRoles.some(r => roleMatchesKey(r, k)));
     for (const l of lines) {
       out.rows.push({
         key: `${p.id}:${l.type.id}`, personId: p.id, person: p.name, typeId: l.type.id, typeName: l.type.name, status: l.status,
         expiresOn: l.doc?.expiresOn ?? null, receivedOn: l.doc?.receivedOn ?? null, role: l.neededFor.length ? l.neededFor.join(', ') : firstRole,
+        groups,
       });
     }
   }

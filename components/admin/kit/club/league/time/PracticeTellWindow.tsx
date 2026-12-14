@@ -9,7 +9,6 @@ import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { PRACTICE_TELL_WORDS as W } from '@/lib/league-practice-tell';
 import type { LeftOutFamily, TellRead } from '@/lib/league-practice-tell-server';
-import cts from '../schedule/ChangesToSend.module.css';
 import p from './PracticeTime.module.css';
 
 /**
@@ -324,18 +323,15 @@ function SeeThem({ orgSlug, seasonId, families, onClose, onFixed, onDone, sendAg
 }
 
 /**
- * The schedule's one action row (frame c3, redrawn owner 2026-10-31): "{n} teams' families haven't been sent their practice
- * times" with its button, in the house's white card with an amber edge, the count in the waiting-count chip. It is the
- * first thing under the title, and absent when nobody is owed anything.
+ * The schedule's one action row (frame c3, redrawn owner 2026-10-31): "{n} teams haven't been sent their practice times"
+ * with its button, in the house's white card with an amber edge. The count is in the sentence only (owner 2026-12-12: the
+ * chip beside it said the same number twice). It is the first thing under the title, and absent when nobody is owed anything.
  */
 export function PracticeTellReminder({ teams, onOpen }: { teams: number; onOpen: () => void }) {
   if (teams <= 0) return null;
   return (
     <Callout tone="warn" role="status" action={<button type="button" className="btn btn-outline" onClick={onOpen}>{W.tellThem}</button>}>
-      <span className={p.reminder}>
-        <span className={cts.count} aria-hidden>{teams > 9 ? '9+' : teams}</span>
-        <span>{W.reminder(teams)}</span>
-      </span>
+      {W.reminder(teams)}
     </Callout>
   );
 }

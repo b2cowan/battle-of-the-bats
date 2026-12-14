@@ -725,13 +725,13 @@ export default function ScheduleEventForm({
   // silent (no line); a mirrored game is the organizer's.
   // A save that is refused (no start, a time the club hasn't given) tells no one, so the foot waits for Save to be possible.
   const saveRefused = !formHasStart || tournamentParentMissing || resourcesInvalid || practiceEndInvalid || timeRefused;
-  const ownEditFoot = editingEventId && !restricted && !saveRefused
-    ? CLUB_TIME_WORDS.editFoot({ reached: init.editing?.reached, series: seriesEdit, real: formChange !== null, tell: tellFamilies })
-    : null;
-  const footSentence = clubFoot ?? ownEditFoot;
+  // Owner 2026-12-12: the team's own pencil keeps the tick but drops the sentence under it ("N connected families are notified…" /
+  // "No one is notified…") — the tick's own label already says who hears. Only the club-slot form still carries a foot sentence.
+  const footSentence = clubFoot;
   // The tick shows only where someone can be told and the save really changes something they are told about.
   const tickReach = editingClub ? editingClub.reached : init.editing?.reached;
-  const showTick = formChange !== null && !saveRefused && typeof tickReach === 'number' && tickReach > 0;
+  const showTick = formChange !== null && !saveRefused && typeof tickReach === 'number' && tickReach > 0
+    && (footSentence !== null || (!!editingEventId && !restricted));
   // What the request says: the tick where it shows; off where the form found no real change, so the foot's "No one is
   // notified." holds even if a date the form can't see (another date of a series) differs; on otherwise (the server tells
   // no one where the schedule is closed or no family is connected).
@@ -1059,14 +1059,12 @@ export default function ScheduleEventForm({
         // ⚰ "Apply your changes to: This event only · This & future · All events" (→ 2026-10-09): the question moved to the
         // pencil, before the form opens, so the form knows the dates it checks. Save saves them in one press.
         // §6b: the tick over the sentence, at the foot's left, never among the buttons (drawing tab 6, the foot rule).
-        footerStart={footSentence ? (
-          showTick ? (
-            <div className={own.tellFoot}>
-              <TellFamiliesTick count={tickReach ?? 0} checked={tellFamilies} onChange={setTellFamilies} disabled={saving} />
-              <span className={styles.formHint}>{footSentence}</span>
-            </div>
-          ) : <span className={styles.formHint}>{footSentence}</span>
-        ) : undefined}
+        footerStart={showTick ? (
+          <div className={own.tellFoot}>
+            <TellFamiliesTick count={tickReach ?? 0} checked={tellFamilies} onChange={setTellFamilies} disabled={saving} />
+            {footSentence ? <span className={styles.formHint}>{footSentence}</span> : null}
+          </div>
+        ) : footSentence ? <span className={styles.formHint}>{footSentence}</span> : undefined}
         footer={<>
           <QuestionCancel className={styles.btnGhost} />
           <button

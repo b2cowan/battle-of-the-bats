@@ -24,6 +24,7 @@ import { useOrg } from '@/lib/org-context';
 import { formatStoredDate } from '@/lib/timezone';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
 import { STATUS_ORDER, STATUS_WORDS, type DocStatus } from '@/lib/club-people-documents';
+import { nameKey } from '@/lib/club-document-types';
 import type { DocumentsTabRow } from '@/lib/club-people-documents-server';
 import {
   downloadXLSX, generateCSV, downloadCSVBlob, buildFilename, serializeRows, serializeHeaders, type ExportColumnDef,
@@ -55,18 +56,29 @@ export default function PeopleDocumentsBoard() {
   const { slug, data, error } = useDocumentsTab();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState(EVERYTHING);
+  const [group, setGroup] = useState(EVERYTHING);
   const [upOpen, setUpOpen] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
 
-  const { counts, shown } = useMemo(() => {
+  const { counts, shown, inGroup, groupOptions } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const all = data?.rows ?? [];
+    // The Group pill narrows first, so the Status counts say how the chosen group stands (Board: 3 Missing).
+    const inGroup = group === EVERYTHING ? all : all.filter(r => r.groups.includes(group));
     const counts: Record<DocStatus, number> = { missing: 0, expired: 0, soon: 0, ok: 0 };
-    for (const r of all) counts[r.status]++;
-    const shown = all.filter(r => (status === EVERYTHING || r.status === status)
+    for (const r of inGroup) counts[r.status]++;
+    const shown = inGroup.filter(r => (status === EVERYTHING || r.status === status)
       && (!q || r.person.toLowerCase().includes(q) || r.typeName.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)));
-    return { counts, shown };
-  }, [data, query, status]);
+    // Only a group someone in the club is in (and has a line for) is offered, in Needed by's own order, the club's roles last.
+    const present = new Set(all.flatMap(r => r.groups));
+    const roleNames = data?.roleNames ?? [];
+    const groupOptions = [
+      { id: EVERYTHING, label: W.list.everyone },
+      ...Object.entries(W.types.neededByGroups).filter(([k]) => present.has(k)).map(([k, g]) => ({ id: k, label: g.label })),
+      ...roleNames.filter(r => present.has(nameKey(r.id))).map(r => ({ id: nameKey(r.id), label: r.name })),
+    ];
+    return { counts, shown, inGroup, groupOptions };
+  }, [data, query, status, group]);
 
   if (error) return <p className={css.error} role="alert">{error}</p>;
   if (!data) return <LoadingState label={W.loading} />;
@@ -74,7 +86,7 @@ export default function PeopleDocumentsBoard() {
   const base = `/${slug}/admin/people`;
   const hrefOf = (r: DocumentsTabRow) => `${base}/${encodeURIComponent(r.personId)}`;
   const statusOptions = [
-    { id: EVERYTHING, label: `${W.list.everyone} (${data.rows.length})` },
+    { id: EVERYTHING, label: `${W.list.everyone} (${inGroup.length})` },
     ...STATUS_ORDER.map(s => ({ id: s, label: `${STATUS_WORDS[s]} (${counts[s]})` })),
   ];
   // Picking Up to date opens its band: a filter that showed a closed fold would look empty.
@@ -177,7 +189,14 @@ export default function PeopleDocumentsBoard() {
   return (
     <>
       <CoachListToolbar
-        filters={isPhone ? undefined : <SearchField value={query} onChange={setQuery} label={B.search} />}
+        filters={(
+          <>
+            {!isPhone && <SearchField value={query} onChange={setQuery} label={B.search} />}
+            {groupOptions.length > 2 && (
+              <SingleSelectDropdown label={B.group} options={groupOptions} value={group} onChange={setGroup} restQuiet restValue={EVERYTHING} />
+            )}
+          </>
+        )}
         actions={(
           <ExportMenu formats={['xlsx', 'csv']} onExportXLSX={exportXLSX} onExportCSV={exportCSV} disabled={shown.length === 0} planId={currentOrg?.planId} />
         )}>
@@ -195,7 +214,7 @@ export default function PeopleDocumentsBoard() {
       ) : none ? (
         <ClubSection even><p className={ck.hint}>{B.noneFound}</p></ClubSection>
       ) : isPhone ? phone : desk}
-      {!nothing && <p className={ck.hint}>{B.dueNote(data.dueSoonDays)}</p>}
+      {!nothing && <p className={`${ck.hint} ${ck.tableNote}`}>{B.dueNote(data.dueSoonDays)}</p>}
     </>
   );
 }

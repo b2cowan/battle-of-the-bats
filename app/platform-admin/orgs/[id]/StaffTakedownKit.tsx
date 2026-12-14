@@ -63,26 +63,103 @@ export async function postStep(orgId: string, path: DoorPath, body: Record<strin
   return ok ? null : errorOf(data, failed);
 }
 
-/** One choice (radio rows, as the record window's pick-one) or, for a single one, a plain row. `radioName` keeps the groups apart. */
-export function Choices({ radioName, items, selectedId, onPick, label, hint }: {
-  radioName: string; items: { id: string; name: string; sub: string }[]; selectedId: string; onPick: (id: string) => void; label?: string; hint?: ReactNode;
+/** A short state word on a choice's row ("Live", "Draft"), drawn as the console's chip. The word carries the state; the tone only helps. */
+export type ChoiceTag = { label: string; tone: 'ok' | 'warn' | 'quiet' };
+export type Choice = {
+  id: string; name: string; sub: string;
+  /** With a tag the row is ONE line (name, tag at the right) and `sub` rides along as the row's tooltip. */
+  tag?: ChoiceTag;
+  /** Which kind it is ("News posts", "Trophies"): two or more kinds give the list a Type dropdown. */
+  group?: string;
+  /** Something drawn between the radio and the words (the photo window's thumbnail). */
+  lead?: ReactNode;
+  /** Extra words the search looks in (what the post or trophy says). Never shown, never kept. */
+  find?: string;
+};
+
+/** The list shows this many rows; the rest scroll inside it, so it can never push the fields under it off the screen. */
+const CHOICES_SHOWN = 4;
+const TONE: Record<ChoiceTag['tone'], string> = { ok: kit.chipOk, warn: kit.chipWarn, quiet: kit.chipQuiet };
+
+/**
+ * One choice (radio rows, as the record window's pick-one) or, for a single one, a plain row. `radioName` keeps the groups apart.
+ *
+ * `narrow` (only the windows that PICK an item to tell the club about, never the ones that choose among open requests): once the
+ * list is long enough to scroll, a Search box and, when there are two kinds, a Type dropdown sit above it. Narrowing always leaves
+ * the picked row visible or clears the pick, so the button can never act on a row staff cannot see.
+ */
+export function Choices({ radioName, items, selectedId, onPick, label, hint, narrow = false }: {
+  radioName: string; items: Choice[]; selectedId: string; onPick: (id: string) => void; label?: string; hint?: ReactNode; narrow?: boolean;
 }) {
+  const [query, setQuery] = useState('');
+  const [group, setGroup] = useState('');
+  const groups = [...new Set(items.map(i => i.group).filter((g): g is string => !!g))];
+  const tools = narrow && items.length > CHOICES_SHOWN;
+  const needle = query.trim().toLowerCase();
+  const shown = tools
+    ? items.filter(i => (!group || i.group === group) && (!needle || `${i.name} ${i.sub} ${i.find ?? ''}`.toLowerCase().includes(needle)))
+    : items;
+
+  /** Narrow to what the box and dropdown now say, then keep the pick on a row that is still listed. */
+  function narrowTo(nextQuery: string, nextGroup: string) {
+    setQuery(nextQuery);
+    setGroup(nextGroup);
+    const n = nextQuery.trim().toLowerCase();
+    const left = items.filter(i => (!nextGroup || i.group === nextGroup) && (!n || `${i.name} ${i.sub} ${i.find ?? ''}`.toLowerCase().includes(n)));
+    if (!left.some(i => i.id === selectedId)) onPick(left[0]?.id ?? '');
+  }
+
   return (
     <div className={kit.fieldGroup}>
       {label && <span className={kit.label}>{label}</span>}
+      {tools && (
+        <div className={mine.pickTools}>
+          <input type="search" className={`${kit.search} ${mine.pickSearch}`} value={query} placeholder="Search by title or words"
+            aria-label="Search the list" onChange={e => narrowTo(e.target.value, group)} />
+          {groups.length > 1 && (
+            <select className={kit.select} value={group} aria-label="Type" onChange={e => narrowTo(query, e.target.value)}>
+              <option value="">All types</option>
+              {groups.map(g => <option key={g} value={g}>{g}</option>)}
+            </select>
+          )}
+        </div>
+      )}
       {items.length === 1 ? (
         <div className={mine.row}><span className={mine.text}><span className={mine.name}>{items[0].name}</span><span className={mine.sub}>{items[0].sub}</span></span></div>
       ) : (
-        <div className={styles.choices} role="radiogroup" aria-label={label}>
-          {items.map(it => (
-            <label key={it.id} className={`${styles.choice} ${it.id === selectedId ? styles.choiceOn : ''}`}>
+        <div className={`${styles.choices} ${narrow ? mine.pickList : ''}`} role="radiogroup" aria-label={label}>
+          {shown.map(it => (
+            <label key={it.id} className={`${styles.choice} ${it.id === selectedId ? styles.choiceOn : ''}`} title={it.tag ? it.sub : undefined}>
               <input type="radio" name={radioName} checked={it.id === selectedId} onChange={() => onPick(it.id)} />
-              <span className={mine.text}><span className={mine.name}>{it.name}</span><span className={mine.sub}>{it.sub}</span></span>
+              {it.lead}
+              <span className={mine.text}>
+                <span className={mine.name}>{it.name}</span>
+                {!it.tag && <span className={mine.sub}>{it.sub}</span>}
+              </span>
+              {it.tag && <span className={`${kit.chip} ${TONE[it.tag.tone]} ${mine.pickTag}`}>{it.tag.label}</span>}
             </label>
           ))}
+          {shown.length === 0 && <p className={kit.caption}>Nothing matches. Clear the search or pick another type.</p>}
         </div>
       )}
+      {tools && <span className={kit.hint}>{shown.length === items.length ? `${items.length} in all` : `Showing ${shown.length} of ${items.length}`}</span>}
       {hint && <span className={kit.hint}>{hint}</span>}
+    </div>
+  );
+}
+
+export type ModeTab<M extends string> = { mode: M; label: string; count?: number };
+
+/** The states a take-down window can be in, as tabs along its top (the console's own tab look), so none of them is a hidden link. */
+export function ModeTabs<M extends string>({ tabs, mode, onPick }: { tabs: ModeTab<M>[]; mode: M; onPick: (m: M) => void }) {
+  return (
+    <div className={kit.tabs} role="tablist">
+      {tabs.map(t => (
+        <button key={t.mode} type="button" role="tab" aria-selected={t.mode === mode} className={`${kit.tab} ${t.mode === mode ? kit.tabOn : ''}`}
+          onClick={() => onPick(t.mode)}>
+          {t.label}{t.count !== undefined && <span className={kit.tabCount}>{t.count}</span>}
+        </button>
+      ))}
     </div>
   );
 }

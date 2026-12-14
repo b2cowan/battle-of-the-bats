@@ -78,11 +78,61 @@ tr.ended td, tr.ended td button { color: var(--text-tertiary); }
 .readyWord { color: var(--text-secondary); }
 .fileRow { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 
-/* Document types (Session 2): a tick's hint under its label, the Lasts months box, and what a Needed by change did. */
-.tickHint { display: block; margin: 0; }
-.monthsLine { display: grid; gap: 0.4rem; }
-.monthsInput { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); }
-.monthsInput input { width: 4.5rem; min-height: 2rem; }
+/* A document's record window: the facts a club cannot edit sit under the two dates it can, behind a hairline; the file's delete is
+   a quiet danger word beside "Open the file" (it is the file's, not the window's), and "Themselves" rides beside the name. */
+.recordFacts { margin: 0.5rem 0 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
+.sideNote { margin-left: 0.6rem; font-size: var(--type-support); }
+.fileDelete { all: unset; cursor: pointer; color: var(--danger-light, var(--danger)); font-weight: 600; font-size: var(--type-support); }
+.fileDelete:hover { text-decoration: underline; }
+.fileDelete:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
+.fileDelete:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+@media (max-width: 640px) {
+  .fileDelete { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* Document types (Session 2; redrawn 2026-12-13): Lasts is the portal's switch with its months box beside it, Needed by is ONE framed
+   list in two bands (a tick, a name, what it covers, a count of people at the row's end), and what a Needed by change did. */
+.lastsField { border: 0; padding: 0; min-width: 0; }
+.lastsRow { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; min-height: 2.5rem; }
+.monthsInput { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: var(--type-body); }
+.monthsInput input { width: 4.5rem; text-align: center; }
+.nbField { border: 0; padding: 0; min-width: 0; }
+.nbFrame { border: 1px solid var(--home-line-strong); border-radius: 8px; overflow: hidden; background: var(--card-bg); }
+.nbBand { padding: 0.4rem 0.75rem; background: var(--home-paper); border-bottom: 1px solid var(--home-line); font-size: var(--type-support); font-weight: 650; color: var(--text-secondary); }
+.nbBandHead { display: flex; justify-content: space-between; gap: 0.75rem; }
+.nbRow {
+  display: grid;
+  grid-template-columns: 16px 8rem minmax(0, 1fr) 3.5rem;
+  column-gap: 0.6rem;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--home-line);
+  cursor: pointer;
+}
+.nbRow:last-child { border-bottom: 0; }
+.nbName { font-size: var(--type-body); color: var(--text-primary); }
+.nbNote { font-size: var(--type-support); line-height: 1.4; color: var(--text-tertiary); }
+.nbCount { text-align: right; font-size: var(--type-support); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.nbCountNone { color: var(--text-tertiary); }
+/* The roles always sit in two columns on a desk (owner 2026-12-13: never let an odd one stretch); a lone last role keeps its half and the
+   other half stays empty. The hairlines are cell borders: a line above every row after the first, a divider right of the left column. */
+.nbRoles { display: grid; grid-template-columns: 1fr 1fr; }
+.nbRoleRow { grid-template-columns: 16px minmax(0, 1fr) 3.5rem; border-bottom: 0; }
+.nbRoles .nbRoleRow:nth-child(n+3) { border-top: 1px solid var(--home-line); }
+.nbRoles .nbRoleRow:nth-child(odd) { border-right: 1px solid var(--home-line); }
+.nbRoleEmpty { cursor: default; }
+@media (max-width: 640px) {
+  .lastsRow { display: grid; gap: 0.6rem; }
+  .lastsRow > [role='group'] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  .nbRow { grid-template-columns: 16px minmax(0, 1fr) 3rem; min-height: 48px; row-gap: 0; padding: 0.4rem 0.75rem; }
+  .nbNote { grid-column: 2; }
+  .nbCount { grid-row: 1; grid-column: 3; }
+  .nbRoles { grid-template-columns: 1fr; }
+  .nbRoles .nbRoleRow:nth-child(n+2) { border-top: 1px solid var(--home-line); }
+  .nbRoles .nbRoleRow:nth-child(odd) { border-right: 0; }
+  .nbRoleEmpty { display: none; }
+}
 .nudge {
   margin: 0.2rem 0 0;
   padding: 0.5rem 0.75rem;

@@ -63,3 +63,11 @@ Code only (paths above). No statute text was fetched for this note.
 
 ## Lawyer's eye needed?
 No for the wording. A lawyer would only matter if the club data-processing terms promise the club access to activity records.
+
+## Re-verify 2026-12-12 — People documents (Board Ready Stage 3, Session 2)
+New logged kinds, all written by `lib/club-people-documents-server.ts` / the People routes and listed by `AUDIT_LOG_ACTIONS` in
+`lib/member-audit.ts`: `people_file_opened` (written BEFORE the link is made; no line = no link), `people_file_added`,
+`people_file_deleted`, `people_deleted`, `people_exported`, `people_joined`, `people_join_undone`, `people_not_same`. The payload holds
+ids only; the audit route names the person at read time. **Scope note applied (words only, `AuditLogKit.tsx`):** "…and each time a
+document file for a person who helps the club is opened, added or deleted, a person is joined, deleted or exported." Still true:
+the note does not claim every export is recorded. Owner only, like the family rows. The Audit log export catalog summary (`lib/export/catalog.ts` org-member-audit) now names them too (2026-12-12). Still stale for `/docs`: the Organization help only.

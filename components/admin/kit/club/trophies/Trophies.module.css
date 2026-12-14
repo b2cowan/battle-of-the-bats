@@ -111,3 +111,5 @@
    stay one row, the phone's 44 px floor included). */
 .tickRow { composes: tickRow from '../news/News.module.css'; min-height: 44px; } /* the whole row is the tap, at every width */
 .tickSmall { composes: small from '../news/News.module.css'; }
+/* The "told" notice's last line ("If you think this is a mistake…"): the News notice's small line, under the words. */
+.noticeSmall { composes: small from '../news/News.module.css'; }

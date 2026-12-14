@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document types: the Add window and a type’s record, redrawn</title>
+<meta name="claude:search" content="A design mockup page for a sports club admin tool. It compares today’s Add a document type window with a redrawn one: a switch for how long a document lasts, and a framed tick list of who needs it with people counts and a live total in the foot. Includes the record window, a phone version, and six owner decisions to tick.">
+<style>
+  :root{
+    --paper:#F8F4ED; --card:#FFFFFF; --ink:#241E15; --ink2:#4A4235; --dim:#615A54;
+    --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20);
+    --olive:#57651E; --olive-soft:rgba(87,101,30,.10); --olive-rgb:87,101,30;
+    --lime:#D9F99D; --on-lime:#0f1123; --scrim:#B0ABA4;
+    --amber:#835006; --amber-soft:rgba(131,80,6,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E7E9EC;color:#1c2024;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+  h1{font-size:26px;margin:0 0 6px;line-height:1.2}
+  h2{font-size:19px;margin:44px 0 4px}
+  .lede{margin:0 0 14px;color:#3b4148;max-width:760px}
+  .tag{display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:4px 7px;border-radius:4px;vertical-align:middle;margin-right:8px}
+  .tag.new{background:#1c2024;color:#fff}.tag.re{background:#fff;color:#1c2024;border:1px solid #1c2024}.tag.same{background:#d5d9de;color:#3b4148}
+  .cap{color:#3b4148;margin:0 0 12px;max-width:820px;font-size:14px}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .notes{flex:1 1 260px;max-width:340px;font-size:14px}
+  .notes ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+  .notes li{background:#fff;border:1px solid #cdd2d8;border-radius:8px;padding:10px 12px;cursor:pointer}
+  .notes li b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1c2024;color:#fff;font-size:12px;margin-right:8px}
+  .notes li.on{border-color:#1c2024;box-shadow:0 0 0 2px #1c2024}
+  .hl{outline:2px dashed #1c2024;outline-offset:3px;border-radius:6px}
+  .keep{background:#fff;border:1px solid #cdd2d8;border-radius:8px;padding:12px 14px;font-size:14px;max-width:820px}
+
+  /* ── the specimen: the product's real tokens (warm portal) ── */
+  .stage{background:var(--scrim);padding:28px;display:flex;justify-content:center;border-radius:6px;flex:0 0 auto}
+  .win{width:640px;max-width:100%;background:var(--card);border:1px solid rgba(var(--olive-rgb),.3);border-radius:12px;color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+  .win .head{display:flex;align-items:flex-start;gap:10px;padding:18px 24px 6px}
+  .win .title{flex:1;margin:0;font-size:16px;font-weight:700;line-height:1.25;padding-top:4px}
+  .win .ident{margin:2px 0 0;font-size:12px;color:var(--dim);font-weight:400}
+  .win .x{width:32px;height:32px;border:0;background:none;font-size:22px;line-height:1;color:var(--ink2);cursor:pointer;border-radius:6px}
+  .win .body{padding:8px 24px 18px}
+  .win .foot{display:flex;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid var(--line)}
+  .win .foot .start{margin-right:auto;font-size:12px;line-height:1.4;color:var(--dim)}
+  .btn{height:36px;padding:0 16px;border-radius:8px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;border:1px solid var(--line2);background:#fff;color:var(--ink)}
+  .btn.lime{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:700}
+  .field{display:flex;flex-direction:column;gap:5px;margin:0 0 14px}
+  .lab{font-size:12px;font-weight:650;color:var(--ink2)}
+  .req{margin-left:2px}
+  .inp{height:36px;width:100%;padding:0 10px;background:var(--paper);border:1px solid var(--line2);border-radius:6px;color:var(--ink);font:inherit}
+  .inp:focus{outline:none;border-color:var(--olive)}
+  .hint{margin:0;font-size:12px;color:var(--dim);line-height:1.45}
+  input[type=checkbox]{--check-edge:color-mix(in srgb,currentColor 58%,transparent);--check-bg:color-mix(in srgb,currentColor 6%,transparent);appearance:none;-webkit-appearance:none;width:16px;height:16px;display:grid;place-content:center;flex-shrink:0;border:1.5px solid var(--check-edge);border-radius:3px;background:var(--check-bg);cursor:pointer;margin:0;color:var(--ink)}
+  input[type=checkbox]::before{content:"";width:4px;height:8px;border:solid var(--on-lime);border-width:0 2px 2px 0;opacity:0;transform:rotate(45deg) translateY(-1px)}
+  input[type=checkbox]:checked{border-color:var(--on-lime);background:var(--lime)}
+  input[type=checkbox]:checked::before{opacity:1}
+  input[type=checkbox]:focus-visible,.seg button:focus-visible{outline:2px solid color-mix(in srgb,currentColor 70%,transparent);outline-offset:2px}
+
+  /* the shipped ViewSwitch look (CoachKit .calViews / .calView) */
+  .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:999px;background:var(--card)}
+  .seg button{min-height:34px;padding:4px 14px;border:0;border-radius:999px;background:none;font:600 12px/1 inherit;font-family:inherit;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .seg button:hover{background:var(--olive-soft);color:var(--ink)}
+  .seg button.on,.seg button.on:hover{background:var(--olive-soft);color:var(--olive)}
+  .lastsRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:40px}
+  .months{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-size:14px}
+  .months .inp{width:72px;text-align:center}
+
+  /* Needed by: one framed list, two bands, three columns (who · what it covers · people) */
+  .legend{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 5px}
+  .frame{border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--card)}
+  .band{padding:6px 12px;background:var(--paper);font-size:12px;font-weight:650;color:var(--ink2);border-bottom:1px solid var(--line)}
+  .nbrow{display:grid;grid-template-columns:16px 128px minmax(0,1fr) 56px;column-gap:10px;align-items:center;min-height:38px;padding:5px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .nbrow:last-child{border-bottom:0}
+  .nbrow .nm{font-size:14px;color:var(--ink)}
+  .nbrow .nt{font-size:12px;color:var(--dim);line-height:1.4}
+  .nbrow .ct{font-size:13px;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .nbrow .ct.q{color:var(--dim)}
+  .roles{display:grid;grid-template-columns:1fr 1fr}
+  .roles .nbrow{grid-template-columns:16px minmax(0,1fr) 48px}
+  .roles .nbrow:nth-child(odd){border-right:1px solid var(--line)}
+  .roles .nbrow:nth-last-child(-n+2){border-bottom:0}
+  .roles .nbrow:nth-child(odd):last-child{border-right:0}
+  .nudge{margin:12px 0 0;padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--olive);border-radius:0 8px 8px 0;font-size:12px;color:var(--ink2)}
+  .nudge button{border:0;background:none;color:var(--olive);font:650 12px/1 inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 4px}
+  .door{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  .door button{border:0;background:none;color:var(--dim);font:600 13px/1 inherit;font-family:inherit;cursor:pointer;padding:6px 0;text-decoration:underline}
+  .pill{font-size:12px;color:var(--olive);font-weight:600;padding-top:7px}
+
+  /* phone */
+  .phonestage{background:var(--scrim);padding:20px;display:flex;justify-content:center;border-radius:6px}
+  .phone{width:390px;max-width:100%;background:var(--card);border-radius:0;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;border:1px solid var(--line2)}
+  .phone .head{display:flex;align-items:center;gap:6px;padding:10px 14px 8px 8px;border-bottom:1px solid var(--line)}
+  .phone .head .back{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink2)}
+  .phone .head .title{margin:0;font-size:16px;font-weight:700}
+  .phone .body{padding:14px 20px 8px}
+  .phone .inp{height:44px}
+  .phone .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .phone .seg button{min-height:44px}
+  .phone .lastsRow{display:grid;gap:10px}
+  .phone .nbrow{grid-template-columns:16px minmax(0,1fr) 48px;min-height:48px;row-gap:0;padding:6px 12px}
+  .phone .nbrow .nt{grid-column:2}
+  .phone .nbrow .ct{grid-row:1;grid-column:3}
+  .phone .roles{grid-template-columns:1fr}
+  .phone .roles .nbrow:nth-child(odd){border-right:0}
+  .phone .roles .nbrow:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
+  .phone .roles .nbrow:last-child{border-bottom:0}
+  .phone .foot{padding:12px 20px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
+  .phone .foot .start{font-size:12px;color:var(--dim)}
+  .phone .foot .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .phone .btn{height:44px}
+
+  /* today (as shipped) */
+  .today .radios{display:grid;gap:6px;margin:0 0 14px;border:0;padding:0}
+  .today .radios label{display:flex;align-items:center;gap:8px;font-size:14px}
+  .today .radios input[type=radio]{accent-color:#0a6cff;margin:0}
+  .today .tick{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;font-size:14px}
+  .today .tick span small{display:block;font-size:12px;color:var(--dim)}
+  .today .ticks{display:grid;gap:4px;border:0;padding:0;margin:0 0 6px}
+
+  /* asks */
+  .ask{background:#fff;border:1px solid #cdd2d8;border-radius:10px;padding:14px 16px;margin:0 0 12px;max-width:860px}
+  .ask h3{margin:0 0 2px;font-size:15px}
+  .ask p{margin:0 0 8px;font-size:14px;color:#3b4148}
+  .ask label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14px;cursor:pointer}
+  .ask label input{margin-top:4px}
+  .ask .rec{font-size:11px;font-weight:700;background:#E4F5C2;border-radius:4px;padding:2px 6px;margin-left:6px}
+  .copybar{display:flex;gap:12px;align-items:center;margin:16px 0}
+  .copybar button{height:38px;padding:0 16px;border-radius:8px;border:1px solid #1c2024;background:#1c2024;color:#fff;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+  #out{display:none;width:100%;max-width:860px;height:170px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid #cdd2d8;border-radius:8px}
+  table.chk{border-collapse:collapse;max-width:860px;width:100%;background:#fff;border:1px solid #cdd2d8;font-size:14px}
+  table.chk td,table.chk th{border-top:1px solid #e1e4e8;padding:7px 10px;text-align:left;vertical-align:top}
+  table.chk th{background:#f3f4f6;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#3b4148;border-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Document types: the Add window and a type’s record</h1>
+<p class="lede">People › Document types. Only the inside of the window changes: how long a document lasts, and who needs it. The title, Name field, buttons and the table behind it stay as they are. The Add window and the record window share these two parts, so they change together. Frames are drawn at true size in the portal’s real colours; the redrawn windows work (tick, switch). The people counts are sample numbers.</p>
+<p class="cap"><span class="tag new">NEW</span>drawn new &nbsp; <span class="tag re">RESTYLED</span>same job, new look &nbsp; <span class="tag same">UNCHANGED</span>as shipped</p>
+
+<!-- ═════════ 1 · TODAY ═════════ -->
+<h2>1 · Today, as it ships</h2>
+<p class="cap">Redrawn from the screen you sent, so the comparison is fair. Click a note to see where it points.</p>
+<div class="row">
+  <div class="stage">
+    <div class="win today" id="today">
+      <div class="head"><h3 class="title">Add a document type</h3><button class="x" aria-label="Close">×</button></div>
+      <div class="body">
+        <div class="field"><label class="lab">Name <span class="req">*</span></label><input class="inp"></div>
+        <fieldset class="radios" id="t-lasts"><legend class="lab" style="padding:0;margin-bottom:6px">Lasts</legend>
+          <label><input type="radio" name="tl" checked> A set time after it’s received</label>
+          <div style="margin-left:24px;display:flex;align-items:center;gap:8px"><input class="inp" style="width:72px"> <span style="color:var(--ink2)">months</span></div>
+          <label><input type="radio" name="tl"> Never expires</label>
+        </fieldset>
+        <fieldset class="ticks" id="t-needed"><legend class="lab" style="padding:0;margin-bottom:6px">Needed by</legend>
+          <label class="tick"><input type="checkbox"><span>Every coach<small>Rep team staff and house-league coaches</small></span></label>
+          <label class="tick"><input type="checkbox"><span>Head coaches</span></label>
+          <label class="tick"><input type="checkbox"><span>The board<small>Owner, admins, league admin, registrar, treasurer</small></span></label>
+          <label class="tick"><input type="checkbox"><span>Staff<small>Members with the Staff seat, such as a VP limited to rep teams</small></span></label>
+          <label class="tick"><input type="checkbox"><span>Volunteer</span></label>
+          <label class="tick"><input type="checkbox"><span>Bench helper</span></label>
+          <label class="tick"><input type="checkbox"><span>Fundraising lead</span></label>
+          <label class="tick"><input type="checkbox"><span>Snack table</span></label>
+        </fieldset>
+        <p class="hint" id="t-sum">No one needs it yet. You can still add it.</p>
+      </div>
+      <div class="foot"><button class="btn">Cancel</button><button class="btn lime">Add the type</button></div>
+    </div>
+  </div>
+  <div class="notes"><ol>
+    <li data-t="t-lasts"><b>1</b>Lasts is three stacked lines. The months box is a blank slab, and the native radios are the one control in this window that isn’t the portal’s own look.</li>
+    <li data-t="t-needed"><b>2</b>Needed by is one run of eight ticks. Five are built-in seats and groups; three are the club’s own roles. Nothing separates them, and only some rows carry a hint.</li>
+    <li data-t="t-needed"><b>3</b>“Every coach” already includes “Head coaches”. Nothing says so.</li>
+    <li data-t="t-sum"><b>4</b>The one line that tells you what ticking did sits in the body, below the ticks, in grey. It reads like a warning. The portal’s rule puts a window’s sentence at the foot’s left.</li>
+  </ol></div>
+</div>
+
+<!-- ═════════ 2 · PROPOSED · ADD ═════════ -->
+<h2>2 · Proposed: the Add window</h2>
+<p class="cap"><span class="tag re">RESTYLED</span>Lasts and Needed by &nbsp; <span class="tag new">NEW</span>people counts, the two bands, the “already included” line, the summary in the foot &nbsp; <span class="tag same">UNCHANGED</span>title, Name, buttons, window size (640), the words of the existing hints and summary.</p>
+
+<p class="cap" style="margin-top:14px"><b>2a · As it first opens</b> (nothing ticked, a set time chosen)</p>
+<div class="stage"><div class="win" data-add data-ticks="" data-never="0" data-months="">
+  <div class="head"><h3 class="title">Add a document type</h3><button class="x" aria-label="Close">×</button></div>
+  <div class="body">
+    <div class="field"><label class="lab">Name <span class="req">*</span></label><input class="inp"></div>
+    <div data-lasts></div>
+    <div data-nb></div>
+  </div>
+  <div class="foot"><span class="start" data-sum></span><button class="btn">Cancel</button><button class="btn lime">Add the type</button></div>
+</div></div>
+
+<p class="cap" style="margin-top:26px"><b>2b · Filled in</b> (Every coach, Volunteer and Bench helper ticked). Try ticking Head coaches, or switching to Never expires.</p>
+<div class="stage"><div class="win" data-add data-ticks="coaches,vol,r0" data-never="0" data-months="24">
+  <div class="head"><h3 class="title">Add a document type</h3><button class="x" aria-label="Close">×</button></div>
+  <div class="body">
+    <div class="field"><label class="lab">Name <span class="req">*</span></label><input class="inp" value="Police record check"></div>
+    <div data-lasts></div>
+    <div data-nb></div>
+  </div>
+  <div class="foot"><span class="start" data-sum></span><button class="btn">Cancel</button><button class="btn lime">Add the type</button></div>
+</div></div>
+
+<!-- ═════════ 3 · RECORD ═════════ -->
+<h2>3 · Proposed: a type’s record window</h2>
+<p class="cap"><span class="tag re">RESTYLED</span>the same two parts, with the same behaviour: it saves as you go, there is no foot, and “Retire this type” still ends the body. The change note stays under the list, with Undo; it now also repeats what the counts show.</p>
+<div class="stage"><div class="win" data-add data-record data-ticks="coaches,board" data-never="0" data-months="12" data-oldticks="coaches">
+  <div class="head"><div style="flex:1"><h3 class="title" style="padding-top:4px">Police record check</h3><p class="ident">12 on file</p></div><span class="pill">Saved</span><button class="x" aria-label="Close">×</button></div>
+  <div class="body">
+    <div class="field"><label class="lab">Name</label><input class="inp" value="Police record check"></div>
+    <div data-lasts></div>
+    <div data-nb></div>
+    <p class="nudge" role="status">5 more people now need it. 3 are Missing. <button type="button">Undo</button></p>
+    <div class="door"><button type="button">Retire this type</button></div>
+  </div>
+</div></div>
+
+<!-- ═════════ 4 · PHONE ═════════ -->
+<h2>4 · Proposed: on a phone (390)</h2>
+<p class="cap">A form covers the screen; ← replaces the ✕. Every tick row is the 44 px floor, the hint sits under its name, the count stays at the row’s end, the switch takes the full row, and the roles stack in one column. The foot’s sentence sits above the two buttons.</p>
+<div class="phonestage"><div class="phone" data-add data-ticks="coaches,board" data-never="0" data-months="12">
+  <div class="head"><button class="back" aria-label="Back">←</button><h3 class="title">Add a document type</h3></div>
+  <div class="body">
+    <div class="field"><label class="lab">Name <span class="req">*</span></label><input class="inp"></div>
+    <div data-lasts></div>
+    <div data-nb></div>
+  </div>
+  <div class="foot"><span class="start" data-sum></span><div class="pair"><button class="btn">Cancel</button><button class="btn lime">Add the type</button></div></div>
+</div></div>
+
+<!-- ═════════ 5 · ASKS ═════════ -->
+<h2>5 · Six calls for you</h2>
+<p class="cap">Recommended is ticked. Change any, then press Copy my answers and paste them back to me.</p>
+<form id="asks" onsubmit="return false">
+  <div class="ask"><h3>1 · Lasts</h3><p>How is “a set time or never” chosen?</p>
+    <label><input type="radio" name="a1" value="A" checked><span>A switch (the portal’s own switch): Set time | Never expires, with the months box beside it only when “Set time” is on.<span class="rec">RECOMMENDED</span></span></label>
+    <label><input type="radio" name="a1" value="B"><span>Keep the two radio lines, redrawn in the tick boxes’ look, months box beside the first.</span></label>
+  </div>
+  <div class="ask"><h3>2 · Needed by, the layout</h3><p>What does the list look like?</p>
+    <label><input type="radio" name="a2" value="A" checked><span>One framed list in two bands (“Seats and groups”, “Your club’s roles”), with a “covers” column beside each name. The club’s own roles pack two to a row.<span class="rec">RECOMMENDED</span></span></label>
+    <label><input type="radio" name="a2" value="B"><span>The same two bands, hints underneath the names (taller, no covers column).</span></label>
+    <label><input type="radio" name="a2" value="C"><span>Leave the single run of ticks and only add the counts.</span></label>
+  </div>
+  <div class="ask"><h3>3 · People counts</h3><p>Show how many people each tick brings in, at the row’s end?</p>
+    <label><input type="radio" name="a3" value="A" checked><span>Yes. A tick shows what it does before you press it.<span class="rec">RECOMMENDED</span></span></label>
+    <label><input type="radio" name="a3" value="B"><span>No. Keep only the total in the foot.</span></label>
+  </div>
+  <div class="ask"><h3>4 · “Every coach” and “Head coaches” overlap</h3><p>Today ticking both does nothing extra, and nothing says so.</p>
+    <label><input type="radio" name="a4" value="A" checked><span>Once Every coach is ticked, the Head coaches row says “Already included in Every coach”. It stays tickable, and the total counts each person once.<span class="rec">RECOMMENDED</span></span></label>
+    <label><input type="radio" name="a4" value="B"><span>Ticking Every coach greys out Head coaches.</span></label>
+    <label><input type="radio" name="a4" value="C"><span>Say nothing, as today.</span></label>
+  </div>
+  <div class="ask"><h3>5 · The total sentence</h3><p>“14 people will need it.” / “No one needs it yet. You can still add it.”</p>
+    <label><input type="radio" name="a5" value="A" checked><span>Move it to the foot’s left, beside the buttons, same words. That is the portal’s ruled place for a window’s sentence.<span class="rec">RECOMMENDED</span></span></label>
+    <label><input type="radio" name="a5" value="B"><span>Leave it in the body under the list.</span></label>
+  </div>
+  <div class="ask"><h3>6 · Words</h3><p>Three small additions: the two band names, the “People” caption, and “Rep team head coaches only” in the covers column for Head coaches (it has no hint today). “Volunteer” gets no covers text, as today.</p>
+    <label><input type="radio" name="a6" value="A" checked><span>As drawn.<span class="rec">RECOMMENDED</span></span></label>
+    <label><input type="radio" name="a6" value="B"><span>I’ll word them.</span></label>
+  </div>
+</form>
+<div class="copybar"><button type="button" id="copy">Copy my answers</button><span id="copied" style="font-size:14px;color:#3b4148"></span></div>
+<textarea id="out" readonly aria-label="Your answers"></textarea>
+
+<!-- ═════════ 6 · FORMATTING CHECK ═════════ -->
+<h2>6 · Formatting check (done before this page came to you)</h2>
+<table class="chk">
+  <tr><th style="width:34%">Check</th><th>Result</th></tr>
+  <tr><td>Built from what ships</td><td>The switch is the portal’s ViewSwitch look. Ticks are the shipped box (lime fill, dark tick). Field, label, hint, window edge and foot are the kit’s. Radios disappear in the redraw, which also removes today’s one off-brand control.</td></tr>
+  <tr><td>No dotted cells</td><td>Name, what it covers and count are three columns. No middle-dot strings anywhere.</td></tr>
+  <tr><td>Window foot rule</td><td>The sentence goes left, buttons right. Today’s sentence sits in the body, so this also fixes a drift.</td></tr>
+  <tr><td>One lime per screen</td><td>“Add the type” only. Selected ticks are lime too, as everywhere in the portal; the switch is olive.</td></tr>
+  <tr><td>Required marker</td><td>A plain star on Name only, in the label’s ink. No “optional” tags.</td></tr>
+  <tr><td>Phone</td><td>44 px rows, switch and buttons at the touch floor, one column.</td></tr>
+  <tr><td>Window width</td><td>Stays at the 640 “medium” form. The window is a little shorter than today’s because Lasts goes from three lines to one.</td></tr>
+  <tr><td>Honest limits</td><td>Counts here are sample numbers and assume nobody holds two roles. The real total counts each person once. The portal’s switch is described for views of a list; the schedule windows already use it for a choice inside a form, which is the precedent for call 1.</td></tr>
+</table>
+
+</div>
+
+<script>
+(function(){
+  var GROUPS=[
+    {k:"coaches",nm:"Every coach",nt:"Rep team staff and house-league coaches",n:14},
+    {k:"head",nm:"Head coaches",nt:"Rep team head coaches only",n:6,within:"coaches"},
+    {k:"board",nm:"The board",nt:"Owner, admins, league admin, registrar, treasurer",n:5},
+    {k:"staff",nm:"Staff",nt:"Members with the Staff seat, such as a VP limited to rep teams",n:2},
+    {k:"vol",nm:"Volunteer",nt:"",n:11}
+  ];
+  var ROLES=[{k:"r0",nm:"Bench helper",n:9},{k:"r1",nm:"Fundraising lead",n:3},{k:"r2",nm:"Snack table",n:0}];
+
+  function sumLine(n){return n===0?"No one needs it yet. You can still add it.":(n===1?"1 person will need it.":n+" people will need it.");}
+  function total(t){
+    var s=0;
+    GROUPS.forEach(function(g){ if(t.has(g.k)&&!(g.within&&t.has(g.within))) s+=g.n; });
+    ROLES.forEach(function(r){ if(t.has(r.k)) s+=r.n; });
+    return s;
+  }
+
+  function init(root){
+    var t=new Set((root.getAttribute("data-ticks")||"").split(",").filter(Boolean));
+    var never=root.getAttribute("data-never")==="1";
+    var months=root.getAttribute("data-months")||"";
+    var isRecord=root.hasAttribute("data-record");
+    var lastsEl=root.querySelector("[data-lasts]"), nbEl=root.querySelector("[data-nb]"), sumEl=root.querySelector("[data-sum]");
+
+    function drawLasts(){
+      var hint=isRecord?'<p class="hint" style="margin-top:6px">Applies to documents added from now on. The 12 on file keep their dates.</p>':"";
+      lastsEl.innerHTML='<div class="field"><span class="lab" id="lh">Lasts</span>'+
+        '<div class="lastsRow"><div class="seg" role="group" aria-labelledby="lh">'+
+        '<button type="button" data-l="set" class="'+(never?"":"on")+'" aria-pressed="'+(!never)+'">Set time</button>'+
+        '<button type="button" data-l="never" class="'+(never?"on":"")+'" aria-pressed="'+never+'">Never expires</button></div>'+
+        (never?"":'<span class="months"><input class="inp" inputmode="numeric" maxlength="3" aria-label="Number of months" value="'+months+'"> months after it’s received</span>')+
+        '</div>'+hint+'</div>';
+      lastsEl.querySelectorAll("[data-l]").forEach(function(b){
+        b.addEventListener("click",function(){never=b.getAttribute("data-l")==="never";drawLasts();});
+      });
+      var mi=lastsEl.querySelector(".months .inp");
+      if(mi) mi.addEventListener("input",function(){months=mi.value.replace(/\D/g,"");mi.value=months;});
+    }
+
+    function row(g){
+      var on=t.has(g.k);
+      var nt=g.nt;
+      if(g.within&&t.has(g.within)) nt="Already included in Every coach";
+      return '<label class="nbrow"><input type="checkbox" data-k="'+g.k+'"'+(on?" checked":"")+'>'+
+        '<span class="nm">'+g.nm+'</span><span class="nt">'+nt+'</span><span class="ct">'+g.n+'</span></label>';
+    }
+    function rrow(r){
+      return '<label class="nbrow"><input type="checkbox" data-k="'+r.k+'"'+(t.has(r.k)?" checked":"")+'>'+
+        '<span class="nm">'+r.nm+'</span><span class="ct'+(r.n===0?" q":"")+'">'+(r.n===0?"No one":r.n)+'</span></label>';
+    }
+    function drawNb(){
+      nbEl.innerHTML='<div class="field" style="margin-bottom:0"><div class="legend"><span class="lab" id="nh">Needed by</span><span class="hint">People</span></div>'+
+        '<div class="frame" role="group" aria-labelledby="nh"><div class="band">Seats and groups</div>'+GROUPS.map(row).join("")+
+        '<div class="band" style="border-top:1px solid var(--line)">Your club’s roles</div><div class="roles">'+ROLES.map(rrow).join("")+'</div></div></div>';
+      nbEl.querySelectorAll("input[type=checkbox]").forEach(function(c){
+        c.addEventListener("change",function(){
+          var k=c.getAttribute("data-k"); if(c.checked)t.add(k); else t.delete(k);
+          drawNb(); drawSum();
+        });
+      });
+    }
+    function drawSum(){ if(sumEl) sumEl.textContent=sumLine(total(t)); }
+    drawLasts(); drawNb(); drawSum();
+  }
+  document.querySelectorAll("[data-add]").forEach(init);
+
+  // today: live sentence stays at zero (the real one counts); only the ticks and radios respond
+  // notes: click to highlight
+  document.querySelectorAll(".notes li").forEach(function(li){
+    li.addEventListener("click",function(){
+      document.querySelectorAll(".hl").forEach(function(e){e.classList.remove("hl")});
+      document.querySelectorAll(".notes li.on").forEach(function(e){e.classList.remove("on")});
+      li.classList.add("on"); var el=document.getElementById(li.getAttribute("data-t")); if(el) el.classList.add("hl");
+    });
+  });
+
+  // asks
+  var LABEL={a1:"1 Lasts",a2:"2 Needed by layout",a3:"3 People counts",a4:"4 Overlap",a5:"5 Total sentence",a6:"6 Words"};
+  var NAMES={
+    a1:{A:"Switch",B:"Radios in the tick look"},
+    a2:{A:"Framed list, two bands, covers column",B:"Two bands, hints underneath",C:"Single run of ticks plus counts"},
+    a3:{A:"Show counts",B:"Total only"},
+    a4:{A:"Already included line",B:"Grey out Head coaches",C:"Say nothing"},
+    a5:{A:"Foot left",B:"Stay in the body"},
+    a6:{A:"As drawn",B:"I will word them"}
+  };
+  document.getElementById("copy").addEventListener("click",function(){
+    var lines=["Document types window: my answers"];
+    Object.keys(LABEL).forEach(function(k){
+      var v=document.querySelector('input[name="'+k+'"]:checked');
+      lines.push(LABEL[k]+": "+v.value+" ("+NAMES[k][v.value]+")");
+    });
+    var text=lines.join("\n"); var out=document.getElementById("out"); var msg=document.getElementById("copied");
+    out.value=text; out.style.display="block";
+    try{ navigator.clipboard.writeText(text).then(function(){msg.textContent="Copied.";},function(){msg.textContent="Select the text below and copy it.";}); }
+    catch(e){ msg.textContent="Select the text below and copy it."; out.select(); }
+  });
+})();
+</script>
+</body>
+</html>

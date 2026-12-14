@@ -9,4 +9,14 @@
 .text { display: grid; gap: 0.1rem; min-width: 0; }
 .name { font-size: var(--type-body); font-weight: 650; color: var(--text-primary); }
 .sub { font-size: var(--type-support); line-height: 1.4; color: var(--text-tertiary); }
-.sideDoors { display: flex; gap: 0.5rem 1.25rem; flex-wrap: wrap; }
+
+/* The pick-an-item list (StaffTakedownKit `Choices` with `narrow`): about four one-line rows show, the rest scroll INSIDE the list,
+   so a club with forty posts never pushes the required fields under it off the screen. The half row at the bottom says "more". */
+.pickList { max-height: 13.5rem; overflow-y: auto; overscroll-behavior: contain; padding: 1px 4px 1px 1px; }
+.pickTools { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pickSearch { flex: 1 1 12rem; min-width: 0; }
+.pickTag { margin-left: auto; flex: none; align-self: center; }
+/* The date and the can't-wait tick share a row (Site take-down window), the tick level with the date field. */
+.pairRow { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0.6rem 1.25rem; align-items: end; }
+.pairTick { display: flex; align-items: center; min-height: var(--admin-control-h); }
+@media (max-width: 640px) { .pairRow { grid-template-columns: minmax(0, 1fr); } }

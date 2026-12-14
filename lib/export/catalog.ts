@@ -982,7 +982,7 @@ export const EXPORT_CATALOG: ExportCatalogEntry[] = [
     includesSensitiveFields: false,
     respectsCurrentFilters: true,
     serverSide: false,
-    helpSummary: 'Export the audit log — invites, role and access changes, suspensions, removals, two-step sign-in settings, each time a team’s pay link is emailed, replaced or stopped, each time a family’s file is opened, each export that carries health answers, and each change to the club’s privacy policy link. Visible to org owners only.',
+    helpSummary: 'Export the audit log — invites, role and access changes, suspensions, removals, two-step sign-in settings, each time a team’s pay link is emailed, replaced or stopped, each time a family’s file is opened, each export that carries health answers, each change to the club’s privacy policy link, and each time a document file for a person who helps the club is opened, added or deleted, or a person is joined, deleted or exported. Visible to org owners only.',
   },
   {
     // The id is the entry's key and keeps its name; the list moved to the Permits place (Club Tier 13c, C1 = A).

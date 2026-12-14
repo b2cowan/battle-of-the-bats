@@ -448,7 +448,8 @@ export const PRACTICE_TELL_WORDS = {
   keep: 'Keep what’s there',
   again: 'Hand out again',
   /** A team's FIRST practice email only (4d, call 4): a told team never returns here. */
-  reminder: (n: number) => `${teamsPossessive(n)} families haven’t been sent their practice times`,
+  /** Owner 2026-12-12: "1 team’s families haven’t…" read as a plural for one; the team is the subject, the button names the families. */
+  reminder: (n: number) => (n === 1 ? '1 team hasn’t been sent its practice times' : `${n} teams haven’t been sent their practice times`),
   tellThem: 'Tell the families',
   // C · the email
   intro: (season: string) => `Here are the practice times for ${season}. Every date is listed, because the time can change from week to week.`,

@@ -12,7 +12,7 @@ import { useId, useMemo, useRef, useState, type ReactNode, type RefObject } from
 import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { RecordDelete } from '../RepKit';
+import { Callout, RecordDelete } from '../RepKit';
 import ChoicePair from '@/components/shared/ChoicePair';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { picksFromLevels, teamPickOneOptions } from '@/lib/team-order';
@@ -320,10 +320,11 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
           {row?.hidden &&<p className={`${ck.notice} ${ck.noticeWarn}`} role="note">{hiddenLine(dayWithYear(row.hidden.on), row.hidden.by, row.hidden.reason)}</p>}
           {/* Our staff's step (Phase D, Session 3): the ten days run, or it is off and only they put it back. */}
           {row?.told && (
-            <p className={`${ck.notice} ${ck.noticeWarn}`} role="status">
+            <Callout tone="warn" role="status">
               <b>{staffToldTrophyLead(row.year, row.event, [row.ageGroup, row.teamLevel].filter(Boolean).join(' ') || row.teamName)}</b>{' '}
-              {staffToldTrophyBody(day(row.told))} {PW.staffNoticeMistake}
-            </p>
+              {staffToldTrophyBody(day(row.told))}
+              <span className={css.noticeSmall}>{PW.staffNoticeMistake}</span>
+            </Callout>
           )}
           {row?.staffHidden && <p className={`${ck.notice} ${ck.noticeWarn}`} role="status">{takenOffTrophyNotice(row.year)}</p>}
           {/* The club hid it itself after being told: the hold stays, so say why there is no Put it back. */}

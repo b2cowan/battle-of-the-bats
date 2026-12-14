@@ -178,7 +178,8 @@ describe('the words', () => {
   it('singulars', () => {
     assert.equal(W.lead(1, 1), 'Practice times go to 1 family on 1 team.');
     assert.equal(W.lead(8, 2), 'Practice times go to 8 families on 2 teams.');
-    assert.equal(W.reminder(1), '1 team’s families haven’t been sent their practice times');
+    assert.equal(W.reminder(1), '1 team hasn’t been sent its practice times');
+    assert.equal(W.reminder(3), '3 teams haven’t been sent their practice times');
     assert.equal(W.tellThem, 'Tell the families');
     assert.equal(W.totalWords(0), 'One email per family.');
     assert.equal(W.totalWords(1), 'One email per family. 1 family has a child on more than one team, so it counts once.');

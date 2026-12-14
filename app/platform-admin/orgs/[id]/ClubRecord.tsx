@@ -1572,6 +1572,7 @@ const FILE_STORE_WORDS: Record<string, string> = {
   'org-permit-documents': 'permit documents',
   'rep-team-documents': 'player and team documents',
   'tournament-registration-files': 'registration files',
+  'club-people-files': 'documents kept for the people who help the club',
 };
 
 /**

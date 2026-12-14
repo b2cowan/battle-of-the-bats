@@ -11,11 +11,11 @@ import { ChevronRight, Plus } from 'lucide-react';
 import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, ClubSection, NoticePill, RecordDelete, SavePill, repKit } from '../RepKit';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { CoachListToolbar } from '@/components/coaches/kit';
+import { CoachListToolbar, ViewSwitch } from '@/components/coaches/kit';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { PEOPLE_WORDS as W } from '@/lib/club-people-words';
-import { NEEDED_BY_GROUPS, nameKey, orderKeys, peopleNeeding, readLasts } from '@/lib/club-document-types';
+import { GROUP_COACHES, NEEDED_BY_GROUPS, SEAT_HEAD_COACH, nameKey, orderKeys, peopleNeeding, readLasts } from '@/lib/club-document-types';
 import type { DocumentTypeView, DocumentTypesRead } from '@/lib/club-document-types-server';
 import { peopleApi, send, useDocumentTypes } from './people-api';
 import css from './People.module.css';
@@ -40,60 +40,90 @@ function NeededByLines({ type, roleNames }: { type: DocumentTypeView; roleNames:
   );
 }
 
-/** The Needed by ticks: the groups as the drawing offers them (a hint under the ones that need one), then the club's own roles. */
-function NeededByTicks({ keys, roleNames, disabled, onChange }: {
+/**
+ * The Needed by list: ONE framed list in two bands ("Seats and groups", then the club's own roles when it has any), a tick on
+ * each row, what a seat or group covers beside it, and how many people it brings in at the row's end (owner 2026-12-13, the
+ * Document types window redraw). Ticking Every coach says Head coaches are already included; both stay tickable, and the
+ * total in the foot counts each person once.
+ */
+function NeededByTicks({ keys, roleNames, who, disabled, onChange }: {
   keys: readonly string[];
   roleNames: DocumentTypesRead['roleNames'];
+  who: DocumentTypesRead['who'];
   disabled?: boolean;
   onChange: (next: string[]) => void;
 }) {
-  const all = [
-    ...NEEDED_BY_GROUPS.map(k => ({ key: k as string, label: T.neededByGroups[k].label, hint: T.neededByGroups[k].hint })),
-    ...roleNames.map(r => ({ key: nameKey(r.id), label: r.name, hint: '' })),
-  ];
   const toggle = (key: string, on: boolean) => {
     const next = on ? [...keys, key] : keys.filter(k => k !== key);
     onChange(orderKeys(next, id => roleNames.find(r => r.id === id)?.name ?? null));
   };
+  const coachesTicked = keys.includes(GROUP_COACHES);
+  const countOf = (key: string) => peopleNeeding(who, [key]).length;
+  const tick = (key: string) => (
+    <input type="checkbox" checked={keys.includes(key)} disabled={disabled} onChange={e => toggle(key, e.target.checked)} />
+  );
   return (
-    <fieldset className={`${ck.field} ${css.choices}`}>
+    <fieldset className={`${ck.field} ${css.nbField}`}>
       <legend className={ck.label}>{T.neededBy}</legend>
-      {all.map(o => (
-        <label key={o.key} className={css.choice}>
-          <input type="checkbox" checked={keys.includes(o.key)} disabled={disabled} onChange={e => toggle(o.key, e.target.checked)} />
-          <span>
-            {o.label}
-            {o.hint && <span className={`${ck.hint} ${css.tickHint}`}>{o.hint}</span>}
-          </span>
-        </label>
-      ))}
+      <div className={css.nbFrame}>
+        <div className={`${css.nbBand} ${css.nbBandHead}`}><span>{T.bandSeats}</span><span aria-hidden>{T.peopleCaption}</span></div>
+        {NEEDED_BY_GROUPS.map(k => {
+          const g = T.neededByGroups[k];
+          const note = k === SEAT_HEAD_COACH && coachesTicked ? T.alreadyIncluded(T.neededByGroups[GROUP_COACHES].label) : g.hint;
+          return (
+            <label key={k} className={css.nbRow}>
+              {tick(k)}
+              <span className={css.nbName}>{g.label}</span>
+              <span className={css.nbNote}>{note}</span>
+              <span className={css.nbCount}>{countOf(k)}</span>
+            </label>
+          );
+        })}
+        {roleNames.length > 0 && (
+          <>
+            <div className={css.nbBand}>{T.bandRoles}</div>
+            <div className={css.nbRoles}>
+              {roleNames.map(r => {
+                const key = nameKey(r.id);
+                const n = countOf(key);
+                return (
+                  <label key={key} className={`${css.nbRow} ${css.nbRoleRow}`}>
+                    {tick(key)}
+                    <span className={css.nbName}>{r.name}</span>
+                    <span className={`${css.nbCount}${n === 0 ? ` ${css.nbCountNone}` : ''}`}>{n === 0 ? T.noOneCount : n}</span>
+                  </label>
+                );
+              })}
+              {/* An odd last role leaves its neighbour's half empty: a blank cell of its own, so the hairline above it runs on and the
+                  empty half reads as an empty cell, not as the role above it grown tall (owner 2026-12-13). Hidden on a phone's one column. */}
+              {roleNames.length % 2 === 1 && <span className={`${css.nbRoleRow} ${css.nbRoleEmpty}`} aria-hidden />}
+            </div>
+          </>
+        )}
+      </div>
     </fieldset>
   );
 }
 
-/** Lasts: "A set time after it's received" with its months, or "Never expires". `months` is what is typed. */
+/** Lasts: the portal's switch, "Set time" or "Never expires", with its months beside it only while a set time is chosen. `months` is what is typed. */
 function LastsField({ never, months, disabled, hint, onNever, onMonths, onCommit }: {
   never: boolean; months: string; disabled?: boolean; hint?: string;
   onNever: (never: boolean) => void; onMonths: (typed: string) => void; onCommit: () => void;
 }) {
+  const views = [{ id: 'set', label: T.lastsSet }, { id: 'never', label: T.lastsNever }] as const;
   return (
-    <fieldset className={`${ck.field} ${css.choices}`}>
+    <fieldset className={`${ck.field} ${css.lastsField}`} disabled={disabled}>
       <legend className={ck.label}>{T.lastsLabel}</legend>
-      <label className={css.choice}>
-        <input type="radio" name="dt-lasts" checked={!never} disabled={disabled} onChange={() => onNever(false)} />
-        <span className={css.monthsLine}>
-          {T.lastsSet}
+      <div className={css.lastsRow}>
+        <ViewSwitch views={views} value={never ? 'never' : 'set'} onChange={v => onNever(v === 'never')} label={T.lastsLabel} />
+        {!never && (
           <span className={css.monthsInput}>
-            <input className={ck.input} inputMode="numeric" maxLength={3} aria-label={T.monthsLabel} value={months} disabled={disabled || never}
-              onFocus={() => onNever(false)} onChange={e => onMonths(e.target.value.replace(/\D/g, ''))} onBlur={onCommit} />
-            {T.months}
+            <input className={ck.input} inputMode="numeric" maxLength={3} aria-label={T.monthsLabel} value={months}
+              onChange={e => onMonths(e.target.value.replace(/\D/g, ''))} onBlur={onCommit} />
+            {T.monthsAfter}
           </span>
-        </span>
-      </label>
-      <label className={css.choice}>
-        <input type="radio" name="dt-lasts" checked={never} disabled={disabled} onChange={() => onNever(true)} />
-        {T.lastsNever}
-      </label>
+        )}
+      </div>
       {hint && <p className={ck.hint}>{hint}</p>}
     </fieldset>
   );
@@ -131,6 +161,7 @@ function AddTypeWindow({ slug, read, onClose, onDone }: {
 
   return (
     <KitDialog kind="form" size="medium" title={T.addTitle} onClose={onClose} busy={busy} dirty={!!(name || months || keys.length || never)}
+      footerStart={T.foot(willNeed)}
       footer={(
         <>
           <DialogCancel />
@@ -143,8 +174,7 @@ function AddTypeWindow({ slug, read, onClose, onDone }: {
           <input id="dt-name" className={ck.input} maxLength={80} autoComplete="off" value={name} onChange={e => setName(e.target.value)} required />
         </div>
         <LastsField never={never} months={months} onNever={setNever} onMonths={setMonths} onCommit={() => {}} />
-        <NeededByTicks keys={keys} roleNames={read.roleNames} onChange={setKeys} />
-        <p className={ck.hint} role="status">{T.foot(willNeed)}</p>
+        <NeededByTicks keys={keys} roleNames={read.roleNames} who={read.who} onChange={setKeys} />
         {error && <p className={css.error} role="alert">{error}</p>}
       </div>
     </KitDialog>
@@ -242,7 +272,7 @@ function TypeRecordWindow({ slug, read, type, onClose, onChanged, onSaid }: {
               <LastsField never={never} months={months} disabled={busy} hint={T.lastsHint(type.onFile)}
                 onNever={v => { setNever(v); if (v) void save({ lastsMonths: null }); }}
                 onMonths={v => { setMonths(v); setDirty(true); }} onCommit={commitMonths} />
-              <NeededByTicks keys={keys} roleNames={read.roleNames} disabled={busy}
+              <NeededByTicks keys={keys} roleNames={read.roleNames} who={read.who} disabled={busy}
                 onChange={next => { setKeys(next); void save({ neededBy: next }); }} />
               {nudge && (
                 <p className={css.nudge} role="status">
@@ -290,7 +320,7 @@ export default function DocumentTypes() {
   const row = (t: DocumentTypeView) => (
     <tr key={t.id} className={repKit.rowOpens} onClick={() => { if (!window.getSelection()?.toString()) setOpen(t.id); }}>
       <td>
-        <button type="button" className={repKit.nameLink} aria-haspopup="dialog" onClick={e => { e.stopPropagation(); setOpen(t.id); }}>{t.name}</button>
+        <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={e => { e.stopPropagation(); setOpen(t.id); }}>{t.name}</button>
       </td>
       <td className={t.retired ? css.ended : undefined}>{W.types.lasts(t.lastsMonths)}</td>
       <td className={t.retired ? css.ended : undefined}><NeededByLines type={t} roleNames={data.roleNames} /></td>

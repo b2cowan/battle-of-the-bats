@@ -306,13 +306,14 @@
    permit last and quietest, a door. On a phone each fact is a label/value row (the drawing's 390 px frame). */
 .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: -0.4rem 0 0.9rem; font-size: var(--type-support); color: var(--text-primary); }
 .facts > div { min-width: 0; }
-.facts dt { font-size: var(--type-label); color: var(--text-tertiary); }
+/* The label is the kit eyebrow, the same as the band's tiles below it (owner, 2026-12-09). */
+.facts dt { font-family: var(--font-data); font-size: var(--type-label); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-tertiary); } /* type-ok: eyebrow */
 .facts dd { margin: 0.1rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .facts .factPermit dd { font-weight: 400; }
 @media (max-width: 640px) {
   .facts { display: block; margin-top: 0; }
   .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--home-line); }
-  .facts dt { flex: none; font-size: var(--type-support); }
+  .facts dt { flex: none; }
   .facts dd { margin: 0; text-align: right; }
   .facts .factPermit dd { display: flex; flex-direction: column; align-items: flex-end; }
 }

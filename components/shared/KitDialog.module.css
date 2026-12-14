@@ -216,6 +216,11 @@
 /* The caller draws its own type (`ownType`: the coaches portal's forms, One Window Stage 2) — the body keeps its
    padding and scroll; its face, size and ink are the page's, as they were in the portal's own window. */
 .body.ownType { font-size: inherit; line-height: inherit; color: inherit; }
+/* A window whose picks open fields BELOW them (`data-hold-scroll` on its content: the club event's Price) holds its scroll
+   still. Left to itself the browser's scroll anchoring pinned a line below the new fields and scrolled the body by their
+   whole height, so the pick the coach had just made went out of view (measured 2026-12-11: scrollTop 557 → 1306 on
+   choosing Adult and Child; with anchoring off it stays 557 and the new boxes open under the pick). */
+.body:has([data-hold-scroll]) { overflow-anchor: none; }
 
 .foot {
   display: flex;

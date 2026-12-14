@@ -98,7 +98,7 @@ export function SponsorsList({ slug, data, error, reload, tournamentsOnly = fals
       {data.sponsors.length === 0 ? (
         <ClubSection even><p className={ck.hint}>{W.sponsors.empty}</p></ClubSection>
       ) : showing.length + notShowing.length === 0 ? (
-        <ClubSection><p className={ck.hint}>{W.sponsors.noMatch}</p></ClubSection>
+        <ClubSection even><p className={ck.hint}>{W.sponsors.noMatch}</p></ClubSection>
       ) : (
         <ClubRowFrame>
           {showing.length > 0 && (

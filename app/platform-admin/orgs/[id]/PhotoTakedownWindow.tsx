@@ -29,7 +29,7 @@ import { possessive } from '@/lib/utils';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
 import mine from './PhotoTakedownWindow.module.css';
-import { Frame, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
+import { Choices, Frame, ModeTabs, type ModeTab, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
 
 export type PhotoDoorRead = StaffDoorState & { door: boolean };
 
@@ -91,6 +91,8 @@ interface ViewProps { orgId: string; orgName: string; state: PhotoDoorRead; more
 
 const post = (orgId: string, body: Record<string, unknown>, failed: string) => postStep(orgId, 'photos', body, failed);
 
+const PHOTO_HINT = 'Only photos on the site now. If the parent didn’t say which team’s page, ask them.';
+
 // ── Step 1 of 2: tell the club ───────────────────────────────────────────────────────────────────────────────────────────
 function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
   const today = tournamentToday();
@@ -105,6 +107,8 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
     id: p.photoId, facts: p,
     sub: `On ${pageWords(p)} since ${consoleDay(p.since)}`,
   }));
+  // The button is off until a photo is picked and the Why is written: the foot says which, instead of leaving it pale.
+  const missing = !photoId ? 'Pick a photo to continue.' : !reason.trim() ? 'Add a reason to continue.' : null;
 
   async function confirm() {
     if (!ready || busy) return;
@@ -119,8 +123,8 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
   return (
     <Frame
       title={`Take a photo off ${possessive(orgName)} site`}
-      sub="Step 1 of 2: tell the club"
-      footNote={urgent ? 'The club sees it now and the photo comes off at once.' : 'The club sees it now. The 10 days count from today.'}
+      sub={more ? undefined : 'Step 1 of 2: tell the club'}
+      footNote={missing ?? (urgent ? 'The club sees it now and the photo comes off at once.' : 'The club sees it now. The 10 days count from today.')}
       busy={busy}
       dirty={reason.trim().length > 0}
       onClose={onClose}
@@ -133,26 +137,33 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
         </>
       )}
     >
-      <div className={styles.sentence}>
-        Puts a notice on {possessive(orgName)} Photos screen that a parent or guardian asked us to take this photo off its website.
-      </div>
-      <PhotoChoices orgId={orgId} items={items} selectedId={photoId} onPick={setPhotoId} label="Which photo"
-        hint="Only photos on the site now. If the parent didn’t say which team’s page, ask them." />
-      <label className={kit.fieldGroup}>
-        <span className={kit.label}>When the parent wrote to us</span>
-        <DateInput className={kit.field} value={wrote} max={today} onChange={setWrote} required />
-      </label>
+      {more}
+      <p className={kit.caption}>
+        {more ? '' : 'Step 1 of 2. '}Puts a notice on {possessive(orgName)} Photos screen that a parent or guardian asked us to take this photo off its website.
+      </p>
+      {items.length === 1 ? (
+        <PhotoChoices orgId={orgId} items={items} selectedId={photoId} onPick={setPhotoId} label="Which photo" hint={PHOTO_HINT} />
+      ) : (
+        <Choices narrow radioName="photo" label="Which photo" hint={PHOTO_HINT} selectedId={photoId} onPick={setPhotoId}
+          items={items.map(i => ({
+            id: i.id, name: nameOf(i.facts), sub: i.sub, lead: <Thumb orgId={orgId} photoId={i.facts.photoId} />,
+            group: i.facts.place === 'banner' ? 'Home page' : i.facts.place === 'news' ? 'News posts' : 'Team pages',
+          }))} />
+      )}
       <WhyField value={reason} onChange={setReason} placeholder="What was asked, not who. No names, no custody or safety detail."
         hint="Kept for good on the club’s Story." />
-      <div className={kit.fieldGroup}>
-        <label className={kit.check}>
+      <div className={mine.pairRow}>
+        <label className={kit.fieldGroup}>
+          <span className={kit.label}>When the parent wrote to us</span>
+          <DateInput className={kit.field} value={wrote} max={today} onChange={setWrote} required />
+        </label>
+        <label className={`${kit.check} ${mine.pairTick}`}>
           <input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} />
           <span>This can’t wait: we were told a child’s safety is at risk.</span>
         </label>
-        <span className={kit.hint}>Tells the club and takes the photo off now, in one step, under the Terms (§11, “needed to protect children”).</span>
       </div>
+      {urgent && <span className={kit.hint}>Tells the club and takes the photo off now, in one step, under the Terms (§11, “needed to protect children”).</span>}
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -185,7 +196,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
   return (
     <Frame
       title={`Take a photo off ${possessive(orgName)} site`}
-      sub="Step 2 of 2: take it off"
+      sub={more ? undefined : 'Step 2 of 2: take it off'}
       footNote={ready ? 'Shows on the club’s Story.' : `You can take it off after ${dayWords(request.deadline)}, 10 days after the club was told.`}
       warn={!ready}
       busy={busy}
@@ -200,13 +211,13 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
         </>
       ) : <DialogCancel className="btn btn-secondary">Close</DialogCancel>}
     >
+      {more}
       <div className={styles.sentence}>
         Takes {offWords(request)} off {possessive(orgName)} site{andPosts(request)}. The club can keep it or delete it, but can’t put it back on the site.
       </div>
       <PhotoChoices orgId={orgId} items={items} selectedId={request.id} onPick={onPick} />
       {ready && <WhyField value={reason} onChange={setReason} placeholder="Why is it coming off?" />}
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -225,13 +236,13 @@ function ActedView({ orgName, state, more, onClose }: ViewProps) {
   const acted = state.requests.filter(r => r.state === 'club_acted');
   return (
     <Frame title={`Take a photo off ${possessive(orgName)} site`} onClose={onClose} buttons={<DialogCancel className="btn btn-secondary">Close</DialogCancel>}>
+      {more}
       {acted.map(r => (
         <div key={r.id} className={styles.sentence}>
           {acted.length > 1 && <><strong>{nameOf(r)}.</strong>{' '}</>}
           Already off the site since {consoleDay(r.actedAt)}. {ACTED_WORDS[r.actedHow ?? 'other']} Nothing to take off.
         </div>
       ))}
-      {more}
     </Frame>
   );
 }
@@ -274,13 +285,13 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
         </>
       )}
     >
+      {more}
       <div className={styles.sentence}>
         Puts {offWords(request)} back on {possessive(orgName)} site, where it was. Use this when we took it off by mistake.
       </div>
       <PhotoChoices orgId={orgId} items={items} selectedId={request.id} onPick={onPick} />
       <WhyField value={reason} onChange={setReason} placeholder="Why is it going back?" />
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -316,17 +327,13 @@ export default function PhotoTakedownWindow({ orgId, orgName, onDone, onClose }:
   const first: Mode = pending.length ? 'off' : read.showing.length ? 'tell' : acted.length ? 'acted' : 'back';
   const mode = picked ?? first;
 
-  // Quiet side doors to the window's other states. A window that opens on one request still reaches the others.
-  const doors: Array<{ mode: Mode; label: string }> = [];
-  if (mode !== 'tell' && read.showing.length > 0) doors.push({ mode: 'tell', label: pending.length ? 'Tell the club about another photo' : 'Tell the club about a photo' });
-  if (mode !== 'off' && pending.length > 0) doors.push({ mode: 'off', label: `Photos the club has been told about (${pending.length})` });
-  if (mode !== 'acted' && acted.length > 0) doors.push({ mode: 'acted', label: `Photos already off the site (${acted.length})` });
-  if (mode !== 'back' && back.length > 0) doors.push({ mode: 'back', label: `Put back a photo we took off (${back.length})` });
-  const more = doors.length > 0 ? (
-    <div className={mine.sideDoors}>
-      {doors.map(d => <button key={d.mode} type="button" className={`${kit.door} ${kit.doorSm}`} onClick={() => setPicked(d.mode)}>{d.label}</button>)}
-    </div>
-  ) : null;
+  // Tabs along the top, so every state is visible from the start; drawn only when there is more than one place to go.
+  const tabs: ModeTab<Mode>[] = [];
+  if (read.showing.length > 0 || mode === 'tell') tabs.push({ mode: 'tell', label: 'Tell the club' });
+  if (pending.length > 0 || mode === 'off') tabs.push({ mode: 'off', label: 'Club told', count: pending.length });
+  if (acted.length > 0 || mode === 'acted') tabs.push({ mode: 'acted', label: 'Already off the site', count: acted.length });
+  if (back.length > 0 || mode === 'back') tabs.push({ mode: 'back', label: 'Put back', count: back.length });
+  const more = tabs.length > 1 ? <ModeTabs tabs={tabs} mode={mode} onPick={setPicked} /> : null;
 
   const props: ViewProps = { orgId, orgName, state: read, more, onDone, onClose };
   if (mode === 'tell') return <TellView {...props} />;

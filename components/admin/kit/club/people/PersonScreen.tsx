@@ -129,7 +129,7 @@ export default function PersonScreen({ personId }: { personId: string }) {
       </ClubSection>
       <PersonDocuments person={p} slug={slug} />
       <ClubSection title={W.person.held(p.name)}>
-        <p className={ck.hint}>{W.person.heldHint}</p>
+        <p className={`${ck.hint} ${ck.noteAbove}`}>{W.person.heldHint}</p>
         <a className={`btn btn-outline ${css.startBtn}`} href={peopleApi(slug, `/${encodeURIComponent(p.id)}/held`)} target="_blank" rel="noopener">
           <FileText size={14} aria-hidden /> {W.person.held(p.name)}
         </a>

@@ -85,6 +85,3 @@ dl dd.figNone { color: var(--text-tertiary); font-weight: 600; }
 .getsBody { flex: 1 1 14rem; font-size: var(--type-support); color: var(--text-secondary); }
 .fix { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
 .fix input { flex: 1; min-width: 0; }
-/* The schedule's action row: the count chip beside its words (the chip's own left margin is for text it follows). */
-.reminder { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-.reminder > :first-child { margin-left: 0; }

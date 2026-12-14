@@ -402,8 +402,10 @@ type SaveState = 'held' | 'error' | 'saving' | 'dirty' | 'saved';
  * knows) — the pill fades by opacity and its text clears once hidden. Retry lands focus on the pill
  * first, because the button it replaces leaves in the same render.
  */
-export function SavePill({ saving, dirty, error, held, onRetry, inline = false }: {
+export function SavePill({ saving, dirty, error, held, onRetry, inline = false, savedLabel = 'Saved' }: {
   saving: boolean; dirty: boolean; error?: string | null;
+  /** The word a landed save shows. "Draft saved" where a save is not yet shared with anyone (the team list before it is sent). */
+  savedLabel?: string;
   /** Why the edit is held right now (a required field emptied), or null. Shown while dirty. */
   held?: string | null;
   onRetry: () => void;
@@ -451,7 +453,7 @@ export function SavePill({ saving, dirty, error, held, onRetry, inline = false }
             )
               : state === 'saving' ? 'Saving…'
                 : state === 'dirty' ? 'Unsaved changes'
-                  : <><Check size={13} aria-hidden /> Saved</>}
+                  : <><Check size={13} aria-hidden /> {savedLabel}</>}
       </span>
     </div>
   );

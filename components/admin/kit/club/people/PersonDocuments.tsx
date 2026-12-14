@@ -199,10 +199,8 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
     <>
       <KitDialog kind="form" size="medium" record title={doc.typeName} identity={person.name} onClose={onClose} busy={busy}
         status={<SavePill inline saving={busy} dirty={dirty} error={error} onRetry={() => setError(null)} />}>
-        <div className={css.form}>
-          <dl className={css.facts}>
-            <dt>{D.status}</dt><dd><StatusChip status={line.status} /></dd>
-          </dl>
+        {/* No wrapper: the window's last child must be the delete door itself, or the dialog keeps its tall bottom reserve for the Saved pill. */}
+        <>
           <div className={css.pair}>
             <div className={ck.field}>
               <label className={ck.label} htmlFor="pdr-received">{D.received}</label>
@@ -225,23 +223,30 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
               </label>
             </div>
           </div>
-          <dl className={css.facts}>
-            <dt>{D.colRecordedBy}</dt><dd><Recorder doc={doc} /> <span className={css.quiet}>{formatStoredDate(doc.recordedOn)}</span></dd>
+          {/* The read-only facts, set off from the two dates above (the part a club edits): the status the dates give, who recorded it
+              and when, and the file with its own door beside it. */}
+          <dl className={`${css.facts} ${css.recordFacts}`}>
+            <dt>{D.status}</dt><dd><StatusChip status={line.status} /></dd>
+            <dt>{D.colRecordedBy}</dt>
+            <dd>{doc.recordedBy ?? D.none}{doc.themselves && <span className={`${css.quiet} ${css.sideNote}`}>{D.themselves}</span>}</dd>
+            <dt>{D.colRecordedOn}</dt><dd>{formatStoredDate(doc.recordedOn)}</dd>
             <dt>{D.file}</dt>
             <dd>
-              {!doc.hasFile ? D.fileNone : canOpenFiles
-                ? <button type="button" className={css.nudgeUndo} disabled={busy} onClick={() => void open()}>{D.openFile}</button>
-                : D.fileKept}
+              <span className={css.fileRow}>
+                {!doc.hasFile ? D.fileNone : canOpenFiles
+                  ? <button type="button" className={css.nudgeUndo} disabled={busy} onClick={() => void open()}>{D.openFile}</button>
+                  : D.fileKept}
+                {doc.hasFile && <button type="button" className={css.fileDelete} disabled={busy} onClick={() => setAsking('file')}>{D.deleteFile}</button>}
+              </span>
               {doc.hasFile && doc.fileRemoveAfter && <span className={`${css.email} ${css.quiet}`}>{D.earlierFile(doc.fileRemoveAfter)}</span>}
             </dd>
           </dl>
-          {doc.hasFile && <button type="button" className={`btn btn-outline ${css.startBtn}`} disabled={busy} onClick={() => setAsking('file')}>{D.deleteFile}</button>}
           <button type="button" className={`btn btn-outline ${css.startBtn}`} disabled={busy} onClick={() => onRenew(doc.typeId)}>{D.renewalAdd}</button>
           {error && <p className={css.error} role="alert">{error}</p>}
           <div className={css.rareDoor}>
             <RecordDelete onClick={() => setAsking('document')} disabled={busy}>{D.deleteDocument}</RecordDelete>
           </div>
-        </div>
+        </>
       </KitDialog>
       {asking && (
         <KitDialog kind="question" raised busy={busy} onClose={() => setAsking(null)}
@@ -295,7 +300,7 @@ export default function PersonDocuments({ person, slug }: { person: PersonView; 
           {data.lines.map(l => (
             <tr key={l.typeId} className={repKit.rowOpens} onClick={() => openLine(l)}>
               <td>
-                <button type="button" className={repKit.nameLink} aria-haspopup="dialog" onClick={e => { e.stopPropagation(); openLine(l); }}>{l.typeName}</button>
+                <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={e => { e.stopPropagation(); openLine(l); }}>{l.typeName}</button>
               </td>
               <td>{l.neededFor.length ? <span className={css.roles}>{l.neededFor.map(n => <span key={n} className={css.roleLine}>{n}</span>)}</span> : <span className={css.quiet}>{D.none}</span>}</td>
               <td><StatusChip status={l.status} /></td>

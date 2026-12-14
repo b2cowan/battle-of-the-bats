@@ -196,7 +196,7 @@ export default function DealsList() {
       {data.deals.length === 0 ? (
         <ClubSection even><p className={ck.hint}>{data.again ? D.again.emptyYear(data.year.name) : D.list.empty}</p></ClubSection>
       ) : groups.length === 0 ? (
-        <ClubSection><p className={ck.hint}>{D.list.noMatch}</p></ClubSection>
+        <ClubSection even><p className={ck.hint}>{D.list.noMatch}</p></ClubSection>
       ) : isPhone ? phone : desk}
       {data.deals.length > 0 && !isPhone && <p className={css.note}>{D.list.foot}</p>}
       {offering && (

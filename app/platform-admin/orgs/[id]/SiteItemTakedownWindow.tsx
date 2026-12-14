@@ -26,7 +26,7 @@ import { possessive } from '@/lib/utils';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
 import mine from './PhotoTakedownWindow.module.css';
-import { Choices as PickOne, Frame, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
+import { Choices as PickOne, type ChoiceTag, Frame, ModeTabs, type ModeTab, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
 
 export type SiteItemDoorRead = { door: boolean; items: StaffSiteItem[]; requests: StaffSiteRequest[] };
 
@@ -40,6 +40,11 @@ const ACTED_WORDS: Record<StaffOffHow, string> = {
   staff: 'Our staff took it off.',
   deleted: 'The club deleted it.',
 };
+/** The one-word state on a pick-list row. */
+const TAG_WORDS: Record<StaffOffHow, string> = {
+  club_took_down: 'Taken down', club_hid: 'Hidden', win_rule: 'Taken down', draft: 'Draft', staff: 'Off', deleted: 'Deleted',
+};
+const tagOf = (i: StaffSiteItem): ChoiceTag => (i.off ? { label: TAG_WORDS[i.off.how], tone: i.off.how === 'draft' ? 'quiet' : 'warn' } : { label: 'Live', tone: 'ok' });
 const offOf = (r: StaffSiteRequest) => r.item?.off ?? { how: 'deleted' as const, at: null };
 
 type Mode = 'tell' | 'off' | 'acted' | 'back';
@@ -101,9 +106,11 @@ function TellView({ orgId, orgName, groups: { choosable }, more, onDone, onClose
   }
 
   const owner = <strong>Email the club’s owner too.</strong>;
+  // The button is off until a post or trophy is picked and the Why is written: the foot says which, instead of leaving it pale.
+  const missing = !item ? 'Pick a News post or trophy to continue.' : !reason.trim() ? 'Add a reason to continue.' : null;
   return (
-    <Frame title={offTitle(orgName)} sub="Step 1 of 2: tell the club"
-      footNote={urgent ? <>The club sees it now and it comes off the site at once. {owner}</> : <>The club sees it now. The 10 days count from today. {owner}</>}
+    <Frame title={offTitle(orgName)}
+      footNote={missing ?? (urgent ? <>The club sees it now and it comes off the site at once. {owner}</> : <>The club sees it now. The 10 days count from today. {owner}</>)}
       busy={busy} dirty={reason.trim().length > 0} onClose={onClose}
       buttons={(
         <>
@@ -113,26 +120,27 @@ function TellView({ orgId, orgName, groups: { choosable }, more, onDone, onClose
           </button>
         </>
       )}>
-      <div className={styles.sentence}>Use this only when a parent or guardian asks for their child’s name to come off.</div>
+      {more}
+      <p className={kit.caption}>{more ? '' : 'Step 1 of 2. '}Use this only when a parent or guardian asks for their child’s name to come off.</p>
       {choosable.length === 0 ? <p className={kit.caption}>Every News post and trophy already has an open request.</p> : (
-        <Choices items={choosable.map(i => ({ id: i.id, name: i.name, sub: i.sub }))} selectedId={itemId} onPick={setItemId}
-          label="Which News post or trophy" hint="Drafts, taken-down posts and hidden trophies are listed below these." />
+        <Choices narrow items={choosable.map(i => ({
+          id: i.id, name: i.name, sub: i.sub, tag: tagOf(i), group: i.kind === 'trophy' ? 'Trophies' : 'News posts',
+          find: `${i.words.title} ${i.words.body ?? ''}`,
+        }))} selectedId={itemId} onPick={setItemId} label="Which News post or trophy" />
       )}
-      <label className={kit.fieldGroup}>
-        <span className={kit.label}>When the parent wrote to us</span>
-        <DateInput className={kit.field} value={wrote} max={today} onChange={setWrote} required />
-      </label>
       <WhyField value={reason} onChange={setReason} placeholder="What was asked, not who."
-        hint="Don’t type the parent’s name, the child’s name or any words from the post or trophy. Kept for good on the club’s Story." />
-      <div className={kit.fieldGroup}>
-        <label className={kit.check}>
+        hint="Don’t type the parent’s or child’s name, or any words from the post or trophy. Kept for good on the club’s Story." />
+      <div className={mine.pairRow}>
+        <label className={kit.fieldGroup}>
+          <span className={kit.label}>When the parent wrote to us</span>
+          <DateInput className={kit.field} value={wrote} max={today} onChange={setWrote} required />
+        </label>
+        <label className={`${kit.check} ${mine.pairTick}`}>
           <input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} />
           <span>This can’t wait: we were told a child’s safety is at risk.</span>
         </label>
-        <span className={kit.hint}>Tells the club and takes it off now, in one step.</span>
       </div>
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -158,7 +166,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
   }
 
   return (
-    <Frame title={offTitle(orgName)} sub="Step 2 of 2: take it off"
+    <Frame title={offTitle(orgName)} sub={more ? undefined : 'Step 2 of 2: take it off'}
       footNote={open ? 'Shows on the club’s Story.' : `You can take it off after ${dayWords(request.deadline)}, 10 days after the club was told.`}
       warn={!open} busy={busy} dirty={open && reason.trim().length > 0 && reason !== offered} onClose={onClose}
       buttons={open ? (
@@ -169,6 +177,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
           </button>
         </>
       ) : <DialogCancel className="btn btn-secondary">Close</DialogCancel>}>
+      {more}
       {pending.length > 1 && (
         <Choices items={pending.map(r => ({ id: r.id, name: nameOf(r), sub: `The club was told on ${consoleDay(r.toldAt)} by ${r.toldBy}.` }))}
           selectedId={request.id} onPick={onPick} />
@@ -181,7 +190,6 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
       <Words item={request.item} />
       {open && <WhyField value={reason} onChange={setReason} placeholder="Why is it coming off?" />}
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -199,6 +207,7 @@ function OffView(props: ViewProps) {
 function ActedView({ orgName, groups: { acted }, more, onClose }: ViewProps) {
   return (
     <Frame title={offTitle(orgName)} onClose={onClose} buttons={<DialogCancel className="btn btn-secondary">Close</DialogCancel>}>
+      {more}
       {acted.map(r => {
         const off = offOf(r);
         return (
@@ -208,7 +217,6 @@ function ActedView({ orgName, groups: { acted }, more, onClose }: ViewProps) {
           </div>
         );
       })}
-      {more}
     </Frame>
   );
 }
@@ -245,6 +253,7 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
           </button>
         </>
       )}>
+      {more}
       {list.length > 1 && (
         <Choices items={list.map(r => ({
           id: r.id, name: nameOf(r),
@@ -264,7 +273,6 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
       {ours && request.takenOffAt && <p className={kit.caption}>Taken off on {consoleDay(request.takenOffAt)}.</p>}
       <WhyField value={reason} onChange={setReason} placeholder="Why is it going back?" />
       {error && <p className={kit.fieldError} role="alert">{error}</p>}
-      {more}
     </Frame>
   );
 }
@@ -300,17 +308,14 @@ export default function SiteItemTakedownWindow({ orgId, orgName, onDone, onClose
   const first: Mode = pending.length ? 'off' : choosable ? 'tell' : acted.length ? 'acted' : 'back';
   const mode = picked ?? first;
 
-  // Quiet side doors to the window's other states. A window that opens on one request still reaches the others.
-  const doors: Array<{ mode: Mode; label: string }> = [];
-  if (mode !== 'tell' && choosable > 0) doors.push({ mode: 'tell', label: pending.length ? 'Tell the club about another one' : 'Tell the club about a News post or trophy' });
-  if (mode !== 'off' && pending.length > 0) doors.push({ mode: 'off', label: `The club has been told about (${pending.length})` });
-  if (mode !== 'acted' && acted.length > 0) doors.push({ mode: 'acted', label: `Already off the site (${acted.length})` });
-  if (mode !== 'back' && back.length > 0) doors.push({ mode: 'back', label: `Put back, or lift our hold (${back.length})` });
-  const more = doors.length > 0 ? (
-    <div className={mine.sideDoors}>
-      {doors.map(d => <button key={d.mode} type="button" className={`${kit.door} ${kit.doorSm}`} onClick={() => setPicked(d.mode)}>{d.label}</button>)}
-    </div>
-  ) : null;
+  // Tabs along the top, so every state this window can be in is visible from the start (a put-it-back link at the bottom
+  // went unseen). Drawn only when there is more than one place to go; the current state always has its tab.
+  const tabs: ModeTab<Mode>[] = [];
+  if (choosable > 0 || mode === 'tell') tabs.push({ mode: 'tell', label: 'Tell the club' });
+  if (pending.length > 0 || mode === 'off') tabs.push({ mode: 'off', label: 'Club told', count: pending.length });
+  if (acted.length > 0 || mode === 'acted') tabs.push({ mode: 'acted', label: 'Already off the site', count: acted.length });
+  if (back.length > 0 || mode === 'back') tabs.push({ mode: 'back', label: 'Put back or lift hold', count: back.length });
+  const more = tabs.length > 1 ? <ModeTabs tabs={tabs} mode={mode} onPick={setPicked} /> : null;
 
   const props: ViewProps = { orgId, orgName, groups, more, onDone, onClose };
   if (mode === 'tell') return <TellView {...props} />;
