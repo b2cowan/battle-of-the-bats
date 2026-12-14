@@ -80,9 +80,8 @@
 .amber { color: var(--badge-warning-ink, var(--warning)); font-weight: 600; }
 /* The same request as an amber chip beside the team's name in the Coming view and the search. */
 .askedChip { margin-left: 0.5rem; vertical-align: middle; }
-/* Online payments Stage 3 Session B3 (Ask 1): a card dispute's chip in the Paid pill's place, its sentence under it on tap (house
-   league's Fee cell, FeeCell.tsx). The sentence wraps inside a no-wrap Payment cell. */
-.disputeChip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* Online payments Stage 3 Session B3 (Ask 1): a card dispute's chip in the Paid pill's place; its sentence opens as a floating card
+   (FloatingTip.tsx), so the row never grows. */
+.disputeChip { display: inline-flex; align-items: flex-start; }
 .chipButton { cursor: pointer; }
 .chipButton:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
-.disputeTip { white-space: normal; max-width: 28ch; overflow-wrap: anywhere; font-size: var(--type-support); color: var(--text-secondary); }

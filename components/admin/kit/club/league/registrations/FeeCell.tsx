@@ -7,15 +7,18 @@
  * 12c (refund visibility, words §1): a refund to the card is on the second line; one the card's bank sent back is an amber
  * pill in the primary line's place, and — for the desk, given `onAlert` — the door to "Record the refund sent another
  * way" (display-only where the reader has no door). The third line also carries a card refund that never entered the book.
+ *
+ * Each chip's detail opens as a small floating card (owner 2026-12-14), never inside the cell: in the cell the sentence wrapped to a few
+ * characters a line and stretched the row. See FloatingTip.
  */
-import { useState } from 'react';
 import type { FeeCellParts } from '@/lib/house-league-registrations';
+import FloatingTip, { useFloatingTip } from '../../FloatingTip';
 import css from './Registrations.module.css';
 
 export default function FeeCell({ parts, onAlert }: { parts: FeeCellParts; onAlert?: (refundId: string) => void }) {
-  const [tipOpen, setTipOpen] = useState(false);
-  const [chipOpen, setChipOpen] = useState(false);
-  const [flagOpen, setFlagOpen] = useState(false);
+  const thirdTip = useFloatingTip();
+  const chipTip = useFloatingTip();
+  const flagTip = useFloatingTip();
   if (!parts.primary && !parts.alert && !parts.chip && !parts.third) return <span className={css.feeNone}>—</span>;
   const pill = parts.tone === 'good' ? `${css.feePill} ${css.feeGood}` : parts.tone === 'warn' ? `${css.feePill} ${css.feeWarn}` : null;
   const { alert, chip, flag, third } = parts;
@@ -34,35 +37,35 @@ export default function FeeCell({ parts, onAlert }: { parts: FeeCellParts; onAle
         : <span className={`${css.feePill} ${css.feeWarn}`}>{alert.text}</span>)}
       {/* 12c Part 6: a bank debit on its way — the info chip, its detail on tap (words §3.1). */}
       {chip && (
-        <button type="button" className={`${css.feePill} ${css.feeInfo} ${css.feeAlert}`} title={chip.tip} aria-expanded={chipOpen}
-          onClick={e => { e.stopPropagation(); setChipOpen(o => !o); }}>
+        <button type="button" className={`${css.feePill} ${css.feeInfo} ${css.feeAlert}`} aria-expanded={chipTip.open}
+          onClick={chipTip.toggle}>
           {chip.text}
         </button>
       )}
       {!alert && !chip && parts.primary && <span className={pill ?? css.feePlain}>{parts.primary}</span>}
       {/* 12d-1 Part 3: a card dispute — its chip after the paid line (amber for the answerer only), detail on tap (§1.1). */}
       {flag && (
-        <button type="button" className={`${css.feePill} ${flag.tone === 'warn' ? css.feeWarn : css.feeInfo} ${css.feeAlert}`} title={flag.tip} aria-expanded={flagOpen}
-          onClick={e => { e.stopPropagation(); setFlagOpen(o => !o); }}>
+        <button type="button" className={`${css.feePill} ${flag.tone === 'warn' ? css.feeWarn : css.feeInfo} ${css.feeAlert}`} aria-expanded={flagTip.open}
+          onClick={flagTip.toggle}>
           {flag.text}
         </button>
       )}
       </span>
       {parts.sub && <span className={css.feeSub}>{parts.sub}</span>}
-      {chip && chipOpen && <span className={css.feeTip}>{chip.tip}</span>}
-      {flag && flagOpen && <span className={css.feeTip}>{flag.tip}</span>}
+      {chip && <FloatingTip tip={chipTip} label={chip.text}>{chip.tip}</FloatingTip>}
+      {flag && <FloatingTip tip={flagTip} label={flag.text}>{flag.tip}</FloatingTip>}
       {third && (
         <button
           type="button"
           className={`${css.feeCorrected}${third.tone === 'warn' ? ` ${css.feeCorrectedWarn}` : ''}`}
-          title={third.tip}
-          aria-expanded={thirdDoor ? undefined : tipOpen}
-          onClick={e => { e.stopPropagation(); if (thirdDoor) onAlert!(thirdDoor); else setTipOpen(o => !o); }}
+          title={thirdDoor ? third.tip : undefined}
+          aria-expanded={thirdDoor ? undefined : thirdTip.open}
+          onClick={e => { if (thirdDoor) { e.stopPropagation(); onAlert!(thirdDoor); } else thirdTip.toggle(e); }}
         >
           {third.text}
         </button>
       )}
-      {third && !thirdDoor && tipOpen && <span className={css.feeTip}>{third.tip}</span>}
+      {third && !thirdDoor && <FloatingTip tip={thirdTip} label={third.text}>{third.tip}</FloatingTip>}
     </span>
   );
 }

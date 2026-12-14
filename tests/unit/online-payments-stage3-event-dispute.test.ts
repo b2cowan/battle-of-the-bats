@@ -124,7 +124,9 @@ describe('the block on a disputed sign-up', () => {
     assert.match(w, /\{ key: 'payment', head: PW\.whosComing\.cols\.payment, cell: \(s: ClubSignup\) => <PaymentPill signup=\{s\} \/> \}/,
       'the list’s Payment column reads the same pill');
     // Its own press: the row behind it opens the sign-up.
-    assert.match(between(w, 'function DisputeChipPill(', '\n}\n'), /ev\.stopPropagation\(\)/);
+    // (Since 2026-12-14 the press is the shared floating card's: the chip hands its click to `useFloatingTip`, whose toggle stops it.)
+    assert.match(between(w, 'function DisputeChipPill(', '\n}\n'), /onClick=\{tip\.toggle\}/);
+    assert.match(readCode('components/admin/kit/club/FloatingTip.tsx'), /ev\.stopPropagation\(\)/);
     // The loss is said once: the block, not the payment facts too.
     assert.match(w, /standing === 'taken_back' && !lostShown/);
     assert.match(w, /const lostShown = disputeSaysLoss\(s\.dispute\);/, 'the window and the block share one rule for saying the loss');

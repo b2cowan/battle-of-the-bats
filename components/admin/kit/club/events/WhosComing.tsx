@@ -63,6 +63,7 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import DisputeBlock, { disputeSaysLoss, disputeShows } from '../DisputeBlock';
 import { disputeChip, isInquiry, type DisputeChip, type DisputeRecord } from '@/lib/online-payment-dispute';
 import { DISPUTE_WORDS, disputeTip } from '@/lib/online-payment-words';
+import FloatingTip, { useFloatingTip } from '../FloatingTip';
 import { Callout, ClubRow, ClubRowList, ClubSection, RecordDelete, repKit, useDeferredLoad } from '../RepKit';
 import { JoinedBand } from '../schedules/ScheduleParts';
 import { eventsApi } from './api';
@@ -980,17 +981,17 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
 }
 
 /** Stage 3 Session B3 (Ask 1): an open dispute's chip, amber only for the person who answers in Stripe (who set up payouts), its
- *  sentence on tap. Its own press: the row behind it opens the sign-up. */
+ *  sentence on tap in a small floating card (owner 2026-12-14: in the cell it wrapped to a few characters a line and made the row
+ *  hundreds of pixels tall; see FloatingTip). Its own press: the row behind it opens the sign-up. */
 function DisputeChipPill({ d, kind }: { d: DisputeRecord; kind: DisputeChip }) {
-  const [open, setOpen] = useState(false);
-  const tip = disputeTip(d);
+  const tip = useFloatingTip();
   return (
     <span className={wc.disputeChip}>
-      <button type="button" className={`${repKit.chip} ${d.youAnswer ? repKit.chipWarn : repKit.chipInfo} ${wc.chipButton}`} title={tip} aria-expanded={open}
-        onClick={ev => { ev.stopPropagation(); setOpen(o => !o); }}>
+      <button type="button" className={`${repKit.chip} ${d.youAnswer ? repKit.chipWarn : repKit.chipInfo} ${wc.chipButton}`}
+        aria-expanded={tip.open} onClick={tip.toggle}>
         {DISPUTE_WORDS.chip[kind]}
       </button>
-      {open && <span className={wc.disputeTip}>{tip}</span>}
+      <FloatingTip tip={tip} label={DISPUTE_WORDS.chip[kind]}>{disputeTip(d)}</FloatingTip>
     </span>
   );
 }

@@ -74,7 +74,6 @@
 /* 12c: the pill for a refund the card sent back is the desk's door ("Record the refund sent another way"). */
 .feeAlert { font: inherit; font-size: var(--type-body); font-weight: 650; cursor: pointer; }
 .feeAlert:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
-.feeTip { font-size: var(--type-support); color: var(--text-secondary); max-width: 28ch; overflow-wrap: anywhere; }
 
 /* ── The table's own cells ── */
 .tickCol { width: 2.75rem; }
