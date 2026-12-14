@@ -18,8 +18,9 @@ with a long lead, so it is built before the first Google Play test upload.
 - **Club staff:** the same, with their name kept only on the club's records that need it.
 - **Club owners:** an owner who is the club's only owner cannot just vanish. They make one of their admins a co-owner
   (confirmed with their two-step code, like adding an admin), or ask us to delete the club. This is a new power for owners:
-  until now only our own staff could hand over a club. A Premium coach team's owner gets the same idea; its exact shape is
-  an open question for the owner.
+  until now only our own staff could hand over a club. A Premium coach team's owner may hand the team to another coach on it,
+  but never has to: closing without handing over simply stops the team's plan renewing (it stays paid through its date, no
+  refund), and reopening within 14 days keeps it. Nobody is blocked or sent to the web, and nobody is charged after closing.
 - **Us:** the stores accept the app, and a mistaken or hijacked close can be undone.
 
 **The four calls the owner made (2026-12-14).**
@@ -34,7 +35,8 @@ code" step. A "closed, you have 14 days to undo" screen and an email with the un
 public page: type your email, get a link, confirm. The page never says whether an account exists.
 
 **Role differences.** Families, followers and free coaches: nothing stays. Staff and coaches who touched money or documents:
-a bare name stays on those records. Sole owners and Premium team owners: hand over or request deletion first.
+a bare name stays on those records. A club's only owner: make an admin a co-owner, or ask us to delete the club, first. A Premium team's owner: may hand over;
+if not, the team's plan stops renewing.
 
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.

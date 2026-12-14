@@ -24,7 +24,7 @@ pages in both (`app/(consumer)/account/`).
 ## PM Brief
 See [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md) (what a person sees, why, who, priority, success criteria).
 
-## 2. Owner rulings, 2026-12-14 (his answers to four questions in the planning chat) — RULED
+## 2. Owner rulings, 2026-12-14 (four questions in the planning chat, then two from the drawing) — RULED
 
 | # | Question | Ruled (2026-12-14) |
 |---|---|---|
@@ -32,6 +32,8 @@ See [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md) (what a person 
 | 2 | At once or after a wait | **At once, with 14 days to undo.** Sign-in and every club membership end straight away. The confirmation email carries an undo link valid 14 days (it guards a mistaken or hijacked close). After 14 days contact details are wiped for good. |
 | 3 | Unsettled money | **Warn, never block**, like the coaches portal's unsettled-money rule. |
 | 4 | (Part B, context only) Plan & billing inside the app | Shows the plan as a fact, with no link. Not built here. |
+| 5 | Where the door goes (drawing ask D2) | **One door: a "Close account" card, last on Sign-in & security.** No row on the Account page. Two doors to one screen is redundant, and this keeps closing out of everyone's way each time they open Account. |
+| 6 | A paid Premium coach team's owner closes (Ask 1, §6.2) | **Closing never blocks and never sends anyone to the web; closing ends the team's plan by the cancel rule of 2026-10-31.** The plan does not renew, stays paid through its date, no refund; reopening inside the 14 days makes it renew again ("Keep my plan"). Handing over to another coach is **optional**, offered only when the team has other coaches. The owner's reason: the drawn screen read as "you can't close unless someone takes over", and the earlier plan let a closed account's card keep being charged with no way left to stop it. |
 
 ⚠ **Ruling 1 changes a standing rule, on purpose.** Today **only platform staff can hand out ownership**
 (`app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts`), and the invite route says so in a comment
@@ -91,7 +93,7 @@ costs nothing to recreate.
 | Family connections (`family_links`) | `status` → `revoked` (their own side only; the child's other guardians are untouched). |
 | Everything that would still mail or buzz them | Notification and marketing settings turned off; every sender that builds a recipient list from an account must skip a closed one (Stage 2 census, §10 risk 1). |
 | Alert addresses | **Removed at once, not held**: every web push subscription row of theirs; later the native alert addresses and Firebase's installation record (§9). Undo costs the person one re-allow at next sign-in. |
-| What was changed | One row, `account_closures` (§7): state, when, undo-link hash, and a snapshot of every row's previous status, so undo restores exactly what was suspended. |
+| What was changed | One row, `account_closures` (§7): state, when, undo-link hash, and a snapshot of every row's previous status, so undo restores exactly what was suspended; for a paid coach team it also records that closing set the plan not to renew (§6.2), so undo can run "Keep my plan". |
 
 **Moment 2 — day 14, for good** (a nightly job, §8).
 - **Email, name and sign-in details are wiped.** The kept account (if any, §6.4) gets an unusable placeholder email, a random
@@ -112,7 +114,7 @@ Words are `/marketing`'s and `/legal`'s (§11). What the screen must convey, per
 | **Follower with an account** | Sign-in, follows, alert settings, alert addresses. | Nothing. |
 | **Follower with no account** | Nothing to close: follows live on the phone and the alert address has no account column (`fan_push_subscriptions`). The close page says "you don't have an account; turn off alerts on this phone" and the sign-out path already removes the address. | — |
 | **Free coach** (Basic Coaches Portal) | Sign-in, team membership; a team they were the only member of is deleted at day 14 (with its players, events, fees and announcements). A team with other members stays. | A team's own records that name them as author (the no-foreign-key `created_by_user_id` columns, §5) keep a bare id with no name. |
-| **Premium coach** | Sign-in, team staff seat. | A team with other staff carries on. The owner and billing owner must be handed over first (§6.2). |
+| **Premium coach** | Sign-in, team staff seat. | A team with other staff carries on. Handing over the owner and billing owner is optional; without it the team's plan stops renewing (§2 ruling 6, §6.2). |
 | **Club staff** (admin, treasurer, registrar, league roles, coach with a club row) | Sign-in, every club membership, alert addresses. | **A bare name** on every record that names them as who did it (money entries, documents, sent emails, §6.4). The screen lists which kinds of record, as counts, never rows. |
 | **Scorekeeper / official / volunteer** (`organization_members` role `official`/`staff`, `club_helpers`) | Sign-in, memberships. | The scoring and helper history the club keeps (`games.score_submitted_by_user_id`, `club_helpers.joined_by`) shows a bare name or nothing. |
 | **Club owner** | Same as staff, after the sole-owner rule (§6.1). | Same as staff. |
@@ -164,25 +166,37 @@ every club is resolved.
 
 **Billing.** The Stripe customer is the **organization** (`organizations.stripe_customer_id`) or the **workspace**
 (`team_workspaces.stripe_customer_id`, `billing_owner_user_id`), never the person, so **closing an account never cancels a
-plan**. The sole-owner rule therefore also moves who the plan answers to. Stage 1 checks whether anything mails the **closing
+club's plan** (a Premium coach team's plan is the exception: ruling 6, §6.2). The sole-owner rule therefore also moves who the plan answers to. Stage 1 checks whether anything mails the **closing
 person's address** as the plan's contact (receipts, renewal reminders, the billing emails) and, if so, moves that to the new
 owner in the same handover. If the Stripe customer's email field is that address, it is updated with the handover.
 
-### 6.2 A Premium coach team's owner (RULED in principle, shape OPEN)
+### 6.2 A Premium coach team's owner (RULED 2026-12-14, §2 ruling 6)
 
 A Premium workspace has **no board seats** (2026-11-20); its people are team staff (`rep_team_staff_memberships`); its owner
 is `team_workspaces.primary_owner_user_id` and its billing owner `team_workspaces.billing_owner_user_id` (both SET NULL on
 account delete today, which would leave a paying workspace with **no owner and no billing owner**). Ruling 1 says the same
-idea: **hand over in the product**. The shape that follows from the code, put to the owner as **Ask 1**:
+idea: **hand over in the product**, but for a coach team it is **optional** (ruling 6). As ruled:
 
-- *Recommended (flexible):* the owner picks **one of the team's existing active team staff** and makes them owner **and**
+- *Handing over (optional, only when the team has other active staff):* the owner picks **one of the team's existing active team staff** and makes them owner **and**
   billing owner in one action (two-step code). The old owner stays team staff until they close. No new "seat" exists.
   The converted-person question the 2026-11-20 entry left open (what a person keeps) is answered only for this one case:
   the new owner keeps their staff kind, and gains the owner's powers.
-- *If the team has no other staff:* the close screen says plainly what happens to the team. **A paying team is not closed
-  by closing the account** (the plan keeps renewing, nothing cancels it): the screen shows the plan as a fact and names where
-  it is ended (the web, **no link, no price, no upgrade** inside the app, A2's rule). A free solo team is deleted at day 14
-  with its players, events, fees and announcements, and the screen says so before the button.
+- *Closing without handing over* (always allowed, with or without other staff): **closing ends the team's plan by the
+  2026-10-31 cancel rule** (`PLAN_ENDS_AT_RENEWAL_PLAN.md`): it does not renew, it stays paid through its date, no refund,
+  no proration. Built on the same cancel-at-renewal path the plan page uses, never a new one. The screen states it as figure
+  rows (Plan · won't renew; Paid through · the date), with **no price, no plan name, no link and nothing to do on the web**
+  (A2's rule).
+  - *Other staff on the team:* they keep using it through the paid date; after that it becomes a free team, and any of them
+    can take the plan up again on the web. Ownerless meanwhile: Stage 1 decides who may act as owner of a team with no owner
+    (recommended: the head coach, if there is one; otherwise support), and records it here.
+  - *No other staff:* the team is deleted with the account at day 14, like a free solo team (its players, events, fees and
+    announcements), and the screen says so before the button, with "The time already paid isn't refunded."
+  - *Undo:* reopening inside the 14 days runs "Keep my plan" (it renews again). If the renewal date falls inside the 14 days,
+    the plan has already ended; reopening restores the account and the team (if it was kept) but not the plan, and the undo
+    page says so.
+  - *Words that carry it:* the close screen (6b), the closed screen (8), the undo page (9), the confirmation email (13a).
+  - *A free solo team* is deleted at day 14 with its players, events, fees and announcements, and the screen says so before
+    the button.
 
 ### 6.3 A coach with a live season
 
@@ -228,7 +242,7 @@ factors on a kept account; the fallback (a restricted-schema edit) is a `/dba` q
 
 - `account_closures`: `id`, `user_id` (uuid, **no foreign key** — the row must outlive the account), `state`
   (`closed` | `reopened` | `wiped`), `closed_at`, `closed_via` (`app` | `web_request`), `purge_after` (= `closed_at` + 14 days),
-  `undo_token_hash` (a hash, never the token), `snapshot` (jsonb: the previous status of every row suspended, so undo
+  `undo_token_hash` (a hash, never the token), `snapshot` (jsonb: the previous status of every row suspended, and any paid coach team whose plan closing set not to renew, so undo
   restores exactly), `wiped_at`, `end_state` (`deleted` | `kept_as_who`). **No email, no name, no contact detail ever sits
   here**, and the `snapshot` is cleared at wipe. RLS on, no grants to `authenticated` (service role only), like the other
   server-only records.
@@ -314,7 +328,8 @@ no sign-in. What it must convey (`/marketing` and `/legal` own the words):
    them" points to support, which can already run the 24-hour two-step reset (`two_step_owner_resets`, migration 470) and
    then close. Ask 6 puts the strictness to the owner.
 7. A person who is a sole club owner gets the §6.1 rule here too (the confirm page refuses and says why; they sign in to
-   hand over).
+   hand over). A paid coach team's owner closing here gets the same plan line as the in-app screen (§6.2: won't renew, paid
+   through the date), so the web path is never the one that hides it.
 It is not the in-app path: Apple wants the in-app path, Google wants both.
 
 ### 9.5 The email (a service message)
@@ -349,7 +364,9 @@ Nothing here is built until the drawing is approved, but these are named now so 
 9. **Alert addresses:** `removeAccountAlertAddresses` covers every table that holds one (§9.3).
 10. **The close entry point obeys the app rules:** inside the store app the close screen shows no price, plan name to buy,
     upgrade or link (`tests/unit/app-store-no-plans-guard.test.ts` is where its allowlist lives; the new screen is added so
-    the guard sees it).
+    the guard sees it). The paid-team lines (§6.2: "won't renew", "paid through" a date) are facts, added to its FACTS list.
+    And: **closing ends a paid coach team's plan at renewal through the existing cancel path, and undo runs "Keep my plan"**
+    (a test on the close and undo functions, with the Stripe call injected).
 11. **Senders skip a closed account** (Stage 2's census becomes a test: each recipient resolver for family, coach and club
     email filters closed accounts), and **staff "Delete this person" refuses a closed account**.
 12. A layout check for every new screen: `npm run check:layout -- --changed`.
@@ -366,10 +383,13 @@ promises; run it in Stage 7 and apply or record each result.
   (staff notes) on close; (e) CASL: the three emails are service messages (a request or transaction the person made); (f) the
   public page's retention line; (g) Privacy §9 sentence suggested by that file (recommendation 4): "If a club's records name
   you as the person who did something, those records keep showing it was you after you close your account"; (h) Québec
-  exposure begins at the first open release, not closed testing.
+  exposure begins at the first open release, not closed testing; (i) ruling 6: closing ends a paid coach team's plan at
+  renewal with no refund of the time left, stated on the screen before the button (the 2026-10-31 no-refund rule, now reached
+  by closing an account).
 - **`/marketing`:** every word on the screens, both emails and the public page (§12); **no prices or plan names** in any of
   them.
-- **`/accounting`:** closing does not touch our own tax or Stripe; the only point is the billing-contact move in §6.1.
+- **`/accounting`:** closing does not touch our own tax; it touches Stripe in one place, ruling 6: closing ends a Premium coach
+  team's plan at renewal (the existing cancel path, no refund). Review that with the billing-contact move in §6.1.
 - **`/docs`:** a user-facing flow moves (new Close account card on Sign-in & security, handover action, public page): help articles in
   `lib/help-content/*.tsx` in Stage 7.
 - **`/review`** after the build; **`/simplify`** if the pure `account-close-plan` module and the close function look like they
@@ -470,11 +490,10 @@ Release timing is the owner's; none is stated here.
 
 ## 16. Owner asks (flexible option recommended in each; the four rulings of §2 are not asked again)
 
-1. **Premium coach team: the exact shape of the handover** (the 2026-11-20 entry left it unruled). *Recommended:* the owner
-   picks an existing active team staff member and makes them owner and billing owner in one action, two-step confirmed; the
-   old owner stays team staff until they close; the new owner keeps their staff kind. *Alternative:* only platform staff may
-   move a Premium workspace's owner (then a sole Premium owner's close is "contact support", which would fail Apple's
-   in-app reading). 
+1. **Premium coach team: the exact shape of the handover** — **RULED 2026-12-14 (§2 ruling 6):** handing over is optional
+   (an existing active team staff member becomes owner and billing owner, two-step confirmed); closing without it is always
+   allowed and ends the team's plan at renewal, no refund, undone by reopening inside the 14 days. Never a block, never the
+   web. Detail in §6.2.
 2. **Which end state:** the hybrid (**C**, recommended) vs always delete (A) vs always keep a placeholder (B). §6.4.
 3. **The kept name:** *Recommended:* the display name exactly as the record already shows it (the 2026-11-30 rule). *Narrower:*
    first name and last initial. (`/legal` may narrow it.)

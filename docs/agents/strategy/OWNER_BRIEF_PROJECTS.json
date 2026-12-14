@@ -164,9 +164,9 @@
       "goals": ["board"], "lane": "next", "order": 11, "phase": "Building",
       "stage": "Now: sign-up forms and sponsorships are live; free club events are on production since 1 Dec (job 298); paid club events are on production since 10 Dec (job 304, walked §656 19 of 19): a club agrees to the 10 Dec Payments Terms, then families pay by card and the club can refund. → Next: team sign-ups, people and documents, then camps and clinics.",
       "next": "Team sign-ups: move and cancel next, then promote them with People (migrations 625 to 627 go to production first); camps and clinics after.",
-      "remains": "Done on production: free events and paid events. Left: team sign-ups (bill, Club tab and changes walked, fixes built; move and cancel next), people and documents, camps, security questionnaire, roadmap. Production does not yet hold migrations 625 to 627.",
+      "remains": "Done on production: free events and paid events. Left: team sign-ups (bill, Club tab and changes walked, fixes built; move and cancel next), people and documents (Sessions 1 to 3 built on dev; Session 4, the legal close, next), camps, security questionnaire, roadmap. Production does not yet hold migrations 625 to 627, 639, 642 or 643.",
       "waitsOn": [], "finishesAfter": ["gst-hst","club-communications","roadmap"],
-      "youOwe": [] },
+      "youOwe": [{ "text": "Walk §675, People reminders and emails (37 boxes, 5 calls)", "url": "WALKLINK" }] },
     { "id": "roadmap", "name": "Product roadmap (the version shown to the board)", "track": "product", "state": "open", "checked": true,
       "files": ["PRODUCT_ROADMAP.md"], "ledger": [],
       "goals": ["board"], "lane": "later", "order": 12, "phase": "Asks to rule",
@@ -494,10 +494,10 @@
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
       "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 66, "phase": "Drawing",
-      "stage": "Now: plan, PM brief and the drawing are done (13 screens through /design); you ruled five calls on 12-14 (one door, on Sign-in & security) → Next: your review of the drawing and its 12 asks",
-      "next": "Review the close-my-account drawing and answer its 12 asks (the plan's eight, starting with a Premium team owner's handover, plus four from drawing), then Stage 1 can start.",
+      "stage": "Now: plan, PM brief and the drawing are done (13 screens through /design); you ruled six calls on 12-14 (one door on Sign-in & security; a paid team's plan stops renewing on close, never a block) → Next: the redrawn screens and 10 asks",
+      "next": "Review the close-my-account drawing and answer its 10 asks (the plan's seven left, starting with which end state, plus three from drawing), then Stage 1 can start.",
       "remains": "Draw and approve the screens, then build: the rules and table, the close engine, the sole-owner handover, the in-app screens, the public request page, the nightly wipe. Must be done before the first Google Play closed-test upload.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": ["Review the close-my-account drawing and answer its 12 asks (the plan's eight in section 16, plus D1, D3, D4 and D5)"] }
+      "youOwe": ["Review the close-my-account drawing and answer its 10 asks (asks 2 to 8 in section 16, plus D1, D4 and D5)"] }
   ]
 }
