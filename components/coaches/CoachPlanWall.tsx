@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 import CoachEmptyState from './CoachEmptyState';
+import { PLAN_BILLING_TITLE } from '@/lib/plan-billing-title';
 import { getBillingHref } from '@/lib/billing-urls';
 import { possessive } from '@/lib/utils';
 
@@ -43,14 +44,17 @@ export default function CoachPlanWall({
   const icon = <Lock size={22} strokeWidth={1.75} aria-hidden />;
 
   if (viewerIsOwner) {
-    return (
-      <CoachEmptyState
-        icon={icon}
-        headline={headline}
-        description={description}
-        primaryAction={{ href: getBillingHref({ slug: orgSlug, planId }, { host: 'admin' }), label: 'See plans' }}
-      />
-    );
+    const billing = getBillingHref({ slug: orgSlug, planId }, { host: 'admin' });
+    // One app, Stage A2 (ruled 2026-12-14): in the store app the owner's door is Plan & billing, which shows the plan as a
+    // fact; "See plans" is a call to buy, so it stays in the browser. Both render; the no-flash attribute decides.
+    return (<>
+      <div data-store-hidden="">
+        <CoachEmptyState icon={icon} headline={headline} description={description} primaryAction={{ href: billing, label: 'See plans' }} />
+      </div>
+      <div data-store-only="">
+        <CoachEmptyState icon={icon} headline={headline} description={description} primaryAction={{ href: billing, label: PLAN_BILLING_TITLE }} />
+      </div>
+    </>);
   }
 
   return (

@@ -617,7 +617,8 @@ export default function ClubHubKit() {
       {/* ── Today's "Coming soon" teaser, restyled: an owner on a plan without the club programs
             (League Plus). It never shows on a Club (specimen 1's note). ────── */}
       {isOwner && !club && !canOpen('module_accounting') && !canOpen('module_rep_teams') && (
-        <section className={ck.section} aria-labelledby="hub-soon">
+        // One app, Stage A2 (ruled 2026-12-14): a plan to move to, so never shown in the store app.
+        <section className={ck.section} aria-labelledby="hub-soon" data-store-hidden="">
           <div className={ck.sectionHead}><span id="hub-soon" className={kit.eye}>In League Plus and Club</span></div>
           <p className={ck.lede}>
             {[

@@ -38,8 +38,8 @@ export default async function CoachesTeamWorkspacesPage() {
           </div>
           {/* Canon (PLAN_PRICING_FACTS coach bridge, /strategy 2026-07-14): the portal is
               absorbed at CLUB tier only — never imply any paid org plan carries it. */}
-          <p>Premium adds the serious-operator tools — a lineup builder, dues automation, team budget, and document storage. If your organization joins FieldLogicHQ on the Club plan, your portal is included — you stop paying for it.</p>
-          <Link href={COACHES_START_PATH} className={`btn btn-ghost btn-sm ${styles.emptyAction}`}>Express interest</Link>
+          <p data-store-hidden="">Premium adds the serious-operator tools — a lineup builder, dues automation, team budget, and document storage. If your organization joins FieldLogicHQ on the Club plan, your portal is included — you stop paying for it.</p>
+          <Link href={COACHES_START_PATH} className={`btn btn-ghost btn-sm ${styles.emptyAction}`} data-store-hidden="">Express interest</Link>
         </div>
       ) : (
         <section className={styles.section}>

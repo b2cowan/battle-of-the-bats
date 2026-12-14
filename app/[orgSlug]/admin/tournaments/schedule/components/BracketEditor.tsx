@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import { Trophy, Check, RefreshCw, Sparkles, AlertTriangle, Layers, Plus, Trash2, Ban } from 'lucide-react';
 import { Division, Team, Venue, Tournament, Game, PlayoffTierConfig } from '@/lib/types';
 import { findOrderProblems, orderLengthsOf, orderPairKey, type OrderProblem } from '@/lib/game-order';
@@ -71,6 +72,8 @@ function serializeRows(rows: PreviewRow[]): string {
 const NO_GAMES: Game[] = [];
 
 export default function BracketEditor({ division, tournamentId, tournament = null, orgSlug, existingGames, poolGames = NO_GAMES, canAutoGenerate, onUseAutoGenerator, focusGameId, minRestMinutes = 60, onDone, onClear }: Props) {
+  // One app, Stage A2 (ruled 2026-12-14): the store app names no plan.
+  const inApp = useInStoreApp();
   const kx = useKitStyle();
   // Row-invariant kit patches — computed once per render, not once per row/map() call.
   const panelStyle = kx({ border: '1px solid var(--border)', borderRadius: '2px', background: 'var(--surface)', margin: '0 0 1rem' }, KIT_SURFACE.card);
@@ -520,7 +523,7 @@ export default function BracketEditor({ division, tournamentId, tournament = nul
               <button type="button" className="btn btn-ghost btn-data" onClick={startEmpty}>Start empty</button>
               <span style={{ flex: 1 }} />
               {canAutoGenerate && onUseAutoGenerator && (
-                <button type="button" className="btn btn-outline btn-data" onClick={onUseAutoGenerator} title="Generate a full bracket from a format (Tournament Plus)">
+                <button type="button" className="btn btn-outline btn-data" onClick={onUseAutoGenerator} title={inApp ? 'Generate a full bracket from a format' : 'Generate a full bracket from a format (Tournament Plus)'}>
                   Use the playoff generator
                 </button>
               )}

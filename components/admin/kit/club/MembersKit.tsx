@@ -388,7 +388,7 @@ export default function MembersKit() {
         <p className={ck.lede}>
           <span className={ck.strong}>{seatCount} of {planCfg.seatLimit}</span> staff seats used
           {planCfg.officialsFreeSeats && scorekeepers.length > 0 ? ` · ${scorekeepers.length} volunteer${scorekeepers.length === 1 ? '' : 's'}, free on this plan` : ''}.
-          {atSeatLimit && isOwner && <> <Link href={billingHref} className={ck.link}>Upgrade to add more</Link></>}
+          {atSeatLimit && isOwner && <> <Link href={billingHref} className={ck.link} data-store-hidden="">Upgrade to add more</Link></>}
         </p>
       )}
 

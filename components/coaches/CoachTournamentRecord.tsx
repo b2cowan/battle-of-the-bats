@@ -564,7 +564,7 @@ export default async function CoachTournamentRecord({
 
         {/* The afterglow — free tier only; a paying coach is past these asks. */}
         {isResultPhase && !suppressUpsell && (
-          <div className={`card ${styles.afterglow}`}>
+          <div className={`card ${styles.afterglow}`} data-store-hidden="">
             <p className={styles.afterglowLede}>
               {hasFinalRecord
                 ? <>That&apos;s the first line of <strong>{possessive(team.name)}</strong> season history.</>

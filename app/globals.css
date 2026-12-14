@@ -2799,3 +2799,14 @@ tbody tr:last-child td { border-bottom: none; }
    tests/unit/app-store-no-plans-guard.test.ts pins both rules. */
 html[data-app-shell] [data-store-hidden] { display: none !important; }
 html:not([data-app-shell]) [data-store-only] { display: none !important; }
+/* The safety net under every door the build check cannot see (One app, Stage A2, ruled 2026-12-14): in the app no link
+   asks for a plan's panel (Plan & billing's two addresses with `plan=`), and none leads to a page the app never shows
+   (lib/app-shell.ts STORE_HIDDEN_PATHS, where the proxy would only send it to the front door). Plan & billing itself
+   stays reachable: in the app it shows the plan as a fact. tests/unit/app-store-no-plans-guard.test.ts pins the list. */
+html[data-app-shell] a[href*="/billing"][href*="plan="],
+html[data-app-shell] a[href*="/settings/subscription"][href*="plan="],
+html[data-app-shell] a[href^="/pricing"],
+html[data-app-shell] a[href^="/start"],
+html[data-app-shell] a[href^="/coaches/start"],
+html[data-app-shell] a[href^="/for-"],
+html[data-app-shell] a[href^="/pitch"] { display: none !important; }

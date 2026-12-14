@@ -86,7 +86,7 @@ export default async function ScopeShelf({
     ? 'Upgrade to Premium →'
     : 'See everything it includes →';
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-store-hidden="">
       {lead && <p className={styles.footerLead}>{lead}</p>}
       <p className={styles.footerEyebrow}>{PLAN_CONFIG.team.label}</p>
       <p className={styles.footerBody}>

@@ -1,0 +1,53 @@
+# PM Brief — Close my account
+
+> Plan: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md) · Status: on the board (`close-my-account`) · Written 2026-12-14 ·
+> The owner ruled four calls the same day (below). No code until he has drawn and approved the screens.
+
+**What it does.** Anyone with a FieldLogicHQ account can close it themselves, from the app or the website, and a person who
+can no longer sign in can ask on a public page. Closing ends their sign-in and every club or team membership straight away.
+They get an email with a link to undo it for 14 days. After that their contact details are deleted for good. Where a club's own
+record needs to say who did something (a money entry, a document, a sent email), only a bare name stays.
+
+**Why it matters.** Both app stores refuse an app that cannot delete an account from inside it, and Google also wants a public
+web page for it. Our privacy policy already promises "ask us to close your account", and today we cannot keep that promise:
+nobody can close their own account, and the records that name staff block a plain delete. This is the one store requirement
+with a long lead, so it is built before the first Google Play test upload.
+
+**Who benefits.**
+- **Families, fans and coaches:** a clear way out, with what is removed and what is kept said in plain words.
+- **Club staff:** the same, with their name kept only on the club's records that need it.
+- **Club owners:** an owner who is the club's only owner cannot just vanish. They make one of their admins a co-owner
+  (confirmed with their two-step code, like adding an admin), or ask us to delete the club. This is a new power for owners:
+  until now only our own staff could hand over a club. A Premium coach team's owner gets the same idea; its exact shape is
+  an open question for the owner.
+- **Us:** the stores accept the app, and a mistaken or hijacked close can be undone.
+
+**The four calls the owner made (2026-12-14).**
+1. A sole owner **hands over in the product** (make an admin a co-owner) or asks to delete the club.
+2. Closing is **immediate, with 14 days to undo**; then the contact details are wiped for good.
+3. **Money owed warns, it never blocks** (like the coaches portal).
+4. (Next piece of work) Plan & billing inside the app shows the plan as a fact, with no link.
+
+**What a person sees.** A quiet "Close account" row on their Account page. A screen listing what ends and what stays and why,
+plus warnings (live season, money owing, a plan that is not cancelled by closing). A "type your password" or "type your
+code" step. A "closed, you have 14 days to undo" screen and an email with the undo link. Anyone who cannot sign in uses a
+public page: type your email, get a link, confirm. The page never says whether an account exists.
+
+**Role differences.** Families, followers and free coaches: nothing stays. Staff and coaches who touched money or documents:
+a bare name stays on those records. Sole owners and Premium team owners: hand over or request deletion first.
+
+**Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
+stops getting hand-made deletion requests.
+
+**Priority.** **High.** It gates the first Google Play test upload, and the stores will not accept the app without it. It is
+sequenced before the family release.
+
+**Success criteria.**
+- A person closes from the app in one screen and cannot sign in afterwards; every membership is off at once.
+- The undo link restores everything exactly, for 14 days, once; after 14 days it is refused.
+- After 14 days no email, password or alert address of theirs remains; a closed person never receives another family,
+  coach or club email.
+- A person the club's records name never causes an error; the records show a bare name only.
+- The public page answers the same words for any address; it is rate-limited like the password reset.
+- A club never loses its last owner by a close; a new database link to a person with no close rule fails the build.
+- Google and Apple's account-deletion questions can be answered "yes" from the built app.

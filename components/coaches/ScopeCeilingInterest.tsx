@@ -76,7 +76,7 @@ export default function ScopeCeilingInterest({ basicTeamId, checkoutOpen = false
   // Gate open (dev / post-launch): a real upgrade CTA into the checkout instead of interest capture.
   if (checkoutOpen) {
     return (
-      <div className={styles.panel}>
+      <div className={styles.panel} data-store-hidden="">
         <div className={styles.copy}>
           {/* B3.1: this panel's ONLY call site is the post-event afterglow, so it argues from
               the moment the coach is in — the weekend is over and everything about it is about
@@ -98,7 +98,7 @@ export default function ScopeCeilingInterest({ basicTeamId, checkoutOpen = false
   }
 
   return (
-    <div className={styles.panel}>
+    <div className={styles.panel} data-store-hidden="">
       <div className={styles.copy}>
         <h3>Need more than Basic?</h3>
         <p>Tell us which team tools matter next. Basic stays free; this just helps us prioritize follow-up.</p>

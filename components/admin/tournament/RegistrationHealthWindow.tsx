@@ -11,6 +11,8 @@
  * Teams filters its list in place, the dashboard goes to Teams with the filter in the link.
  */
 import { AlertTriangle, CheckCircle2, Info, Lock, ShieldAlert } from 'lucide-react';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { GAME_DAY_WORDS } from '@/lib/game-day-words';
 import type { RegistrationAttentionKey } from '@/lib/registration-attention';
@@ -34,6 +36,8 @@ export default function RegistrationHealthWindow({
   onUpgrade: () => void;
   onClose: () => void;
 }) {
+  // One app, Stage A2 (ruled 2026-12-14): in the store app the locked cell names no plan and opens nothing.
+  const inApp = useInStoreApp();
   const { metrics, capacityTotal, capacityAccepted } = health;
   const tone: Tone = metrics.tone === 'good' || metrics.tone === 'warning' || metrics.tone === 'danger' ? metrics.tone : 'good';
 
@@ -85,7 +89,7 @@ export default function RegistrationHealthWindow({
               onClick={paymentsCount > 0 ? () => onJumpToBucket(metrics.pastDue > 0 ? 'past_due' : 'unpaid') : undefined}
             />
           ) : (
-            <Cell label={W.cellPayments} value="—" detail="Tournament Plus" locked onClick={onUpgrade} />
+            <Cell label={W.cellPayments} value="—" detail={inApp ? STORE_APP_WORDS.notInPlan : 'Tournament Plus'} locked onClick={inApp ? undefined : onUpgrade} />
           ))}
           <Cell
             label={W.cellNeedsAction}

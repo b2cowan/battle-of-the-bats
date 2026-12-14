@@ -217,7 +217,7 @@ export default function HomePersonalization() {
                     <span className={styles.lapsedTitle} style={{ display: 'block' }}>{l.orgName}</span>
                     <span className={styles.lapsedMeta}>{l.planLabel} · Subscription lapsed</span>
                   </span>
-                  <span className={styles.lapsedCta}>Reactivate →</span>
+                  <span className={styles.lapsedCta} data-store-hidden="">Reactivate →</span>
                 </Link>
                 <HideRow name={l.orgName} busy={busyOrg === l.orgId} onHide={() => setWorkspaceHidden(l.orgId, true)} />
               </div>

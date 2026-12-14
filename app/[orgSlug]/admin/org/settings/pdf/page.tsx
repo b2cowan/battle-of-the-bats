@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { Save, Eye, AlertTriangle, Lock } from 'lucide-react';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { useOrg } from '@/lib/org-context';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { DEFAULT_PDF_SETTINGS, downloadPDF, fetchResolvedPdfSettings, type OrgPdfSettings } from '@/lib/export/pdf';
@@ -38,6 +40,8 @@ function emptyForm(org: { name?: string; themeAccent?: string | null } | null): 
 
 export default function PdfSettingsPage() {
   const { currentOrg, userRole, loading: orgLoading } = useOrg();
+  // One app, Stage A2 (ruled 2026-12-14): in the store app the upgrade callout is not shown and the lock names no plan.
+  const inApp = useInStoreApp();
   const orgQuery = currentOrg?.slug ? `?orgSlug=${encodeURIComponent(currentOrg.slug)}` : '';
   const [form, setForm]     = useState<OrgPdfSettings | null>(null);
   const [saved, setSaved]   = useState<OrgPdfSettings | null>(null);
@@ -184,7 +188,7 @@ export default function PdfSettingsPage() {
         actions={headerActions}
       />
 
-      {!canCustomize && (
+      {!canCustomize && !inApp && (
         <HelpCallout
           variant="info"
           title="Limited customization on free plan"
@@ -284,7 +288,7 @@ export default function PdfSettingsPage() {
                 }
                 hint={canCustomize
                   ? 'FieldLogicHQ logo in the footer of every page'
-                  : 'FieldLogicHQ branding always shown on the free Tournament plan. Upgrade to suppress it.'}
+                  : inApp ? `FieldLogicHQ branding always shown. ${STORE_APP_WORDS.notInPlan}.` : 'FieldLogicHQ branding always shown on the free Tournament plan. Upgrade to suppress it.'}
                 disabled={!canCustomize}
               />
             </div>

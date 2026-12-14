@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app A2 · plans out walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: on the owner’s phone, inside the store app, plans and prices are gone (a plan is shown only as a fact), then the same screens in a desktop browser still show prices, plan chips, Upgrade and Premium. Each step has a box to tick, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Stage A2 · plans and prices out of the app · 2026-12-14</span>
+    <h1>One app · A2 · plans and prices out of the app</h1>
+    <p class="lead">One purpose: confirm on your own hand that inside the store app nothing shows a price, a plan to buy, an upgrade or a link to buy, and that a browser still sees all of it. Ruling 2026-12-14: “plan as a fact, no link”. Do walks A to F on the phone, then walk H in Chrome. A short note at the foot says what to repeat after the push.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already checked</h2>
+    <p class="lead">From the code and the dev database, not on the phone. You do not need to re-check these.</p>
+    <ul class="plain">
+      <li>Every login below signs in on dev with the password given (tried just now), and each fixture’s plan, status and date was read from the dev database.</li>
+      <li>Every word a step expects was traced to the screen branch that renders it for that login’s plan and state.</li>
+      <li>The app’s shell was not rebuilt or changed. This stage is the website’s own pages, read through the same app as Android session 1.</li>
+    </ul>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Phone, app and logins</h2>
+    <dl class="kv">
+      <dt>Phone</dt><dd>The <b>Pixel 9</b>, linked to this computer, exactly as for Android session 1 (the same app, <b>FLHQ Dev · WebView</b>, pointed at this computer’s dev server).</dd>
+      <dt>Computer</dt><dd>Chrome at <code>localhost:3000</code>, the dev server running.</dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below except the League Plus owner (<code>devpass123</code>).</dd>
+      <dt>Club owner, Club plan</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · club <b>UAT Rep Club</b> · walk A</dd>
+      <dt>Club on a trial</dt><dd><code>uat-rep-only-owner@uat-rep-club.local</code> · club <b>UAT Lakeshore Lynx</b> · walk B</dd>
+      <dt>League Plus owner</dt><dd><code>league-owner@dev.local</code> · club <b>Dev League Org</b> · walk C</dd>
+      <dt>Free Tournament plan owner</dt><dd><code>uat-owner@uat-test-org.local</code> · <b>UAT Plus Org</b> (free Tournament plan) · walk D. This login also owns UAT Test Org: stay in UAT Plus Org.</dd>
+      <dt>Premium Coaches Portal owner</dt><dd><code>uat-paying-coach@uat-free-coach.local</code> · <b>UAT Paying Team</b> · walk E</dd>
+      <dt>Free coach</dt><dd><code>uat-free-coach@uat-free-coach.local</code> · <b>UAT Free Team</b> · walk F</dd>
+    </dl>
+    <p class="lead">Test sign-ins only. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Link check, before the first step and any time the app shows “no connection”:</b> in a terminal run <code>bash C:/flhq-app/phone-link.sh</code>. It must end with <b>ALL LINKED</b>; if a line says FIX, do what it says and run it again. Then reopen the app. The phone and this computer stay on the same Wi-Fi, the computer awake, the dev server showing Ready.</li>
+      <li><b>Order:</b> A to F on the phone, then H in Chrome. Each walk starts by switching account, so run them in the order listed.</li>
+      <li><b>If a door is not where a step says,</b> do not tick it: write the step number and what you found in that walk’s notes.</li>
+      <li><b>Not part of this walk:</b> anything in Android session 1’s walk (the opening screen, Back, the status strip).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">After the push (not boxes for today)</h2>
+    <p>On the staging site the site’s offline helper is switched on, and it sits in front of every page. If it ever loses the app’s marker, the plan pages open in the app again (plan section 9, item 5). After the push, with the app pointed at staging, repeat three checks on the phone: <b>Plan &amp; billing</b> still shows only the fact card, <b>one lock line</b> (Branding on UAT Plus Org) still says “Not included in your current plan”, and <b>Explore</b> still has no Premium block. Claude rebuilds the app for staging first, and will ask you for that session.</p>
+    <p>When you are done today, copy the summary below and paste it to Claude.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-a2-plans-out-walk-v1";
+  var PAGE = "One app · A2 plans out walk · 2026-12-14";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A club owner on Club: Plan & billing is a fact, and Help drops the plan column",
+  "job": "Pixel 9 · UAT Rep Club owner · Plan & billing, then Help",
+  "forText": "Inside the app the owner of a Club still finds Plan & billing, but it only says which plan the club has. No price, no plan to move to, no button.",
+  "passes": "One card with the plan’s name and status and the line that plans are managed on the web, and nothing under it. Help’s export table has no “Plan required” column.",
+  "who": "uat-club-owner@uat-rep-club.local (club UAT Rep Club, plan Club, no paid-through date on file)",
+  "where": "FLHQ Dev · WebView on the Pixel 9. If the app opens another club, switch to UAT Rep Club from the name at the top.",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>",
+    "s": "The <b>UAT Rep Club</b> admin home."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Plan &amp; billing.</b>",
+    "s": "One card: a small label <b>“Your plan”</b> with a chip <b>“Active”</b>, the name <b>“Club”</b> under it, and the line <b>“Your plan and billing are managed on the web.”</b> There is no “Paid through” line: this club has no date on file."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Scroll to the bottom of the page.</b>",
+    "s": "Nothing under the card: no price, no “Change plan” list, no button, no link, no payment method."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Help, then “Exports &amp; downloads”,</b> and open <b>“Where exports are available”</b>.",
+    "s": "A table of every page that has an Export button."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Read the table’s column headings.</b>",
+    "s": "They run: the page, its formats (Excel, CSV, Calendar, PDF, Structured file) and <b>“Can you edit it and put it back?”</b>. There is <b>no “Plan required” column</b>, and no plan name in any row."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A club on a trial: the date reads “Trial ends”",
+  "job": "Pixel 9 · UAT Lakeshore Lynx owner · Plan & billing",
+  "forText": "The same card for a club still in its free trial: the status says Trial and the date line says when it ends.",
+  "passes": "Chip “Trial”, plan “Club”, “Trial ends January 23, 2027”, then the web line.",
+  "who": "uat-rep-only-owner@uat-rep-club.local (club UAT Lakeshore Lynx, plan Club, on a trial)",
+  "where": "FLHQ Dev · WebView.",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>uat-rep-only-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>",
+    "s": "The <b>UAT Lakeshore Lynx</b> admin home."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Plan &amp; billing.</b>",
+    "s": "The card: chip <b>“Trial”</b>, the name <b>“Club”</b>, then <b>“Trial ends January 23, 2027”</b>, then <b>“Your plan and billing are managed on the web.”</b> No price, no button."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A League Plus owner: no teaser, no plan to move to",
+  "job": "Pixel 9 · Dev League Org owner · the admin home, then Plan & billing",
+  "forText": "A League Plus club used to be shown what Club adds, with a link to the plans. In the app that block is gone, and Plan & billing is the fact card.",
+  "passes": "No “In League Plus and Club” block anywhere on the home page; the card reads League Plus.",
+  "who": "league-owner@dev.local (club Dev League Org, plan League Plus). ⚠ This older dev login’s password is <code>devpass123</code>, not the standard one: no League Plus fixture with the standard password exists. Call it out if you would rather have one.",
+  "where": "FLHQ Dev · WebView.",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>league-owner@dev.local</code>, password <code>devpass123</code>",
+    "s": "The <b>Dev League Org</b> admin home."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Scroll the admin home from top to bottom.</b>",
+    "s": "No section headed <b>“In League Plus and Club”</b>, and no link <b>“View billing and upgrade options”</b>."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Plan &amp; billing.</b>",
+    "s": "The card: chip <b>“Active”</b>, the name <b>“League Plus”</b>, then <b>“Your plan and billing are managed on the web.”</b> No date line, no price, no button."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A free Tournament organizer: locks that name no plan and open nothing",
+  "job": "Pixel 9 · UAT Plus Org owner · Plan & billing, PDF settings, Branding, Schedule Tools, Teams",
+  "forText": "On the free Tournament plan the product shows padlocks that say which plan unlocks something. In the app they say what is not included, and tapping does nothing.",
+  "passes": "No “Tournament Plus”, “Upgrade” or plan chip anywhere on these screens; every lock reads “Not included in your current plan” and does nothing when tapped.",
+  "who": "uat-owner@uat-test-org.local (owner of UAT Plus Org and also of UAT Test Org). ⚠ Use <b>UAT Plus Org</b>: on dev today it is the free “Tournament” plan, and UAT Test Org is Tournament Plus (the two look swapped from the old setup notes). Step 2 shows which one you are in.",
+  "where": "FLHQ Dev · WebView. Use the event <b>UAT Phase 2C Plus Championship 2026</b> (22 teams, 11 games). Doors are named from the code: if one is not where a step says, tick nothing and tell me the step.",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>uat-owner@uat-test-org.local</code>, password <code>UATPassword2026!</code> (if it opens UAT Test Org, switch to <b>UAT Plus Org</b> from the workspace name)",
+    "s": "The <b>UAT Plus Org</b> admin."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Plan &amp; billing.</b>",
+    "s": "The card: chip <b>“Active”</b>, the name <b>“Tournament”</b>, and <b>“Your plan and billing are managed on the web.”</b> ⚠ If the name reads “Tournament Plus”, stop: this is the wrong workspace."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Scroll to the bottom of the page.</b>",
+    "s": "Nothing under the card: no price, no plan table, no button."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Open Settings &amp; access, then the PDF settings tab.</b>",
+    "s": "The PDF settings form. There is <b>no box titled “Limited customization on free plan”</b> above it."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Find the switch “Show FieldLogicHQ branding” and read the line under it.</b>",
+    "s": "The switch is greyed and the line reads <b>“FieldLogicHQ branding always shown. Not included in your current plan.”</b>"
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Open the event’s Branding</b> (the Site tab on a draft event, otherwise More, then Branding) <b>and scroll to the foot of Pages.</b>",
+    "s": "One line with a padlock: <b>“Your logo, colours and type on this site”</b>, and at its right <b>“Not included in your current plan”</b>. No “Tournament Plus” chip."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap that line.</b>",
+    "s": "Nothing happens: you stay on Branding, no panel opens and no new page loads."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Open Schedule and tap Tools.</b>",
+    "s": "The rows <b>“Round-robin generator”</b> and <b>“Playoff generator”</b> are dimmed, each with <b>“Not included in your current plan”</b> beside it. No “Tournament Plus”."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap “Round-robin generator”.</b>",
+    "s": "Nothing happens: no window opens and no message appears."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Open Teams and tap the Registration health button</b> (on a phone it may be an icon beside Export).",
+    "s": "The <b>Registration health</b> window. If the event collects fees, its Payments cell shows <b>“—”</b> with <b>“Not included in your current plan”</b> under it. (If the strip has only three cells, tell me in the notes.)"
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap the Payments cell.</b>",
+    "s": "Nothing happens: no message, no panel."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Close the window, then tap Export on Teams.</b>",
+    "s": "One dimmed row with a padlock, <b>“Export the team list”</b> and <b>“Not included in your current plan”</b>. Tapping it does nothing. No row says “Tournament Plus” or offers a plan."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "A Premium Coaches Portal owner: the plan as a fact, with its date",
+  "job": "Pixel 9 · UAT Paying Team · Plan & billing",
+  "forText": "A coach who pays for Premium still finds Plan & billing, with the plan and the date it is paid through, and no way to change or cancel it from the phone.",
+  "passes": "Chip “Active”, “Premium Coaches Portal”, a paid-through date, the web line, nothing else.",
+  "who": "uat-paying-coach@uat-free-coach.local (workspace UAT Paying Team Coaches Portal, Premium, active, paid through December 20, 2026 on dev today)",
+  "where": "FLHQ Dev · WebView.",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>uat-paying-coach@uat-free-coach.local</code>, password <code>UATPassword2026!</code>",
+    "s": "The <b>UAT Paying Team</b> Overview."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Plan &amp; billing.</b>",
+    "s": "The card: chip <b>“Active”</b>, the name <b>“Premium Coaches Portal”</b>, a line <b>“Paid through …”</b> with a date (<b>December 20, 2026</b> today; the pass condition is that it equals the renewal date the browser shows in H16), then <b>“Your plan and billing are managed on the web.”</b>"
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Scroll to the bottom of the page.</b>",
+    "s": "Nothing under the card: no price, no cancel, no payment method, no button."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "A free coach: Explore keeps its free tools and drops Premium",
+  "job": "Pixel 9 · UAT Free Team · Explore and the Overview",
+  "forText": "The free Coaches Portal’s Explore page used to push Premium and our club plans. In the app it only shows the free tools, and the Premium footer under the team pages is gone.",
+  "passes": "No Premium block, no “Running a whole club or league?” line, no Premium footer.",
+  "who": "uat-free-coach@uat-free-coach.local (team UAT Free Team, the free Coaches Portal)",
+  "where": "FLHQ Dev · WebView.",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>uat-free-coach@uat-free-coach.local</code>, password <code>UATPassword2026!</code>",
+    "s": "The <b>UAT Free Team</b> Overview, with the bar Overview, Tournaments, Chat, More."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Scroll the Overview to the bottom.</b>",
+    "s": "No footer headed <b>“Premium Coaches Portal”</b> and no link <b>“Upgrade to Premium →”</b> or <b>“See everything it includes →”</b>."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Explore</b> (the last tile).",
+    "s": "The Explore page, listing the free tools. <b>No block</b> headed <b>“Ready for the full toolkit?”</b>."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Scroll Explore to the bottom.</b>",
+    "s": "No line <b>“Running a whole club or league?”</b>."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "Browsers are unchanged",
+  "job": "The computer’s Chrome at localhost:3000 · the same logins · the same screens",
+  "forText": "Everything above is the app only. A browser still sees prices, the plan chips, Upgrade and Premium exactly as before. Use a private window if Chrome keeps your own sign-in.",
+  "passes": "Every screen below shows what the app hid.",
+  "who": "The same six logins as walks A to F, in Chrome. Passwords as above (league owner devpass123).",
+  "where": "Chrome on this computer at localhost:3000 (the dev server must be running).",
+  "steps": [
+   {
+    "who": "Chrome · club owner",
+    "d": "<b>Open</b> <code>localhost:3000/auth/login</code> <b>and sign in as</b> <code>uat-club-owner@uat-rep-club.local</code>",
+    "s": "The signed-in home."
+   },
+   {
+    "who": "Chrome · club owner",
+    "d": "<b>Open</b> <code>localhost:3000/uat-rep-club/admin/org/billing</code>",
+    "s": "Plan &amp; billing in full: <b>“Your plan”</b> with the price, then <b>“Change plan”</b> with the plans and their prices, as always."
+   },
+   {
+    "who": "Chrome · club owner",
+    "d": "<b>Open</b> <code>localhost:3000/uat-rep-club/admin/help/exports</code> <b>and the section “Where exports are available”.</b>",
+    "s": "The table <b>has the “Plan required” column</b>, with a plan name or “Any plan” in each row."
+   },
+   {
+    "who": "Chrome · league owner",
+    "d": "<b>Sign out, then sign in as</b> <code>league-owner@dev.local</code> (devpass123) <b>and open</b> <code>localhost:3000/dev-league-org/admin</code>",
+    "s": "The admin home."
+   },
+   {
+    "who": "Chrome · league owner",
+    "d": "<b>Scroll the home page to the bottom.</b>",
+    "s": "The block <b>“In League Plus and Club”</b> with the link <b>“View billing and upgrade options”</b>. (If it is missing here, the fixture is wrong, not the app: tell me.)"
+   },
+   {
+    "who": "Chrome · tournament owner",
+    "d": "<b>Sign out, then sign in as</b> <code>uat-owner@uat-test-org.local</code> <b>and open</b> <code>localhost:3000/uat-plus-org/admin/tournaments/settings/subscription</code>",
+    "s": "Plan &amp; billing for the <b>Tournament</b> plan, with prices and the plans to change to."
+   },
+   {
+    "who": "Chrome · tournament owner",
+    "d": "<b>Open</b> <code>localhost:3000/uat-plus-org/admin/tournaments/branding</code> <b>and look at the foot of Pages</b> (pick the event <b>UAT Phase 2C Plus Championship 2026</b> if asked).",
+    "s": "The padlock line <b>“Your logo, colours and type on this site”</b> with a <b>“Tournament Plus”</b> chip at its right."
+   },
+   {
+    "who": "Chrome · tournament owner",
+    "d": "<b>Click that line.</b>",
+    "s": "The Tournament Plus plan panel opens, with its price and an Upgrade button."
+   },
+   {
+    "who": "Chrome · tournament owner",
+    "d": "<b>Open</b> <code>localhost:3000/uat-plus-org/admin/tournaments/settings/pdf</code>",
+    "s": "The box <b>“Limited customization on free plan”</b> above the form, and under the branding switch <b>“FieldLogicHQ branding always shown on the free Tournament plan. Upgrade to suppress it.”</b>"
+   },
+   {
+    "who": "Chrome · tournament owner",
+    "d": "<b>Open Teams for that event and click Export.</b>",
+    "s": "One locked row <b>“Export the team list”</b> with the <b>“Tournament Plus”</b> chip, linking to the plan."
+   },
+   {
+    "who": "Chrome · tournament owner",
+    "d": "<b>Close the menu, click Registration health and read the Payments cell</b> (if the event collects fees).",
+    "s": "<b>“—”</b> with <b>“Tournament Plus”</b> under it, and it opens the plan panel when clicked."
+   },
+   {
+    "who": "Chrome · free coach",
+    "d": "<b>Sign out, then sign in as</b> <code>uat-free-coach@uat-free-coach.local</code> <b>and open</b> <code>localhost:3000/coaches/team/d9d23b10-4f8f-4b58-a928-6f1c48422894/explore</code>",
+    "s": "Explore with a Premium block headed <b>“Ready for the full toolkit?”</b> under the free tools."
+   },
+   {
+    "who": "Chrome · free coach",
+    "d": "<b>Scroll Explore to the bottom.</b>",
+    "s": "The line <b>“Running a whole club or league?”</b> with an arrow."
+   },
+   {
+    "who": "Chrome · free coach",
+    "d": "<b>Open the team’s Overview and scroll to the bottom.</b>",
+    "s": "The Premium footer: <b>“Premium Coaches Portal”</b> and a link <b>“Upgrade to Premium →”</b> or <b>“See everything it includes →”</b>."
+   },
+   {
+    "who": "Chrome · Premium coach",
+    "d": "<b>Sign out, then sign in as</b> <code>uat-paying-coach@uat-free-coach.local</code> <b>and open</b> <code>localhost:3000/uat-paying-team-coaches-portal/coaches/billing</code>",
+    "s": "Plan &amp; billing for the Premium Coaches Portal, with its price and its management buttons."
+   },
+   {
+    "who": "Chrome · Premium coach",
+    "d": "<b>Find the renewal or paid-through date on that page.</b>",
+    "s": "The <b>same date</b> the phone card showed in E2 (December 20, 2026 on dev today). If it differs, tell me both dates."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "The help articles still name plans",
+  "opts": [
+   [
+    "A",
+    "Hide them in the app"
+   ],
+   [
+    "B",
+    "Keep them as facts"
+   ],
+   [
+    "C",
+    "Something else (say what)"
+   ]
+  ],
+  "why": "Not built: the article “Exports & downloads” (lib/help-content/exports.tsx) still says, above its table, that the table lists “the plan it needs”, and under it explains that on the free Tournament plan the Teams export is one locked row. Other help articles name plans and prices too. The table’s own column is hidden in the app, so this one sentence now points at a column that is not there. Hide the articles’ plan sentences in the app, or leave them as facts about what a plan includes (no price, no link)?"
+ },
+ {
+  "id": "2",
+  "q": "Plan words in server messages a screen shows",
+  "opts": [
+   [
+    "A",
+    "Leave them"
+   ],
+   [
+    "B",
+    "Say them without the plan in the app"
+   ],
+   [
+    "C",
+    "Something else (say what)"
+   ]
+  ],
+  "why": "A refusal the server sends is shown as written. Example: adding a member past the seat limit answers “Seat limit reached (3 seats on the Tournament plan). Upgrade to add more members.” (app/api/admin/members/invite/route.ts:92). In the app that is an upgrade call to action. Not changed in A2: the server cannot tell which client asked without a signal from the app."
+ },
+ {
+  "id": "3",
+  "q": "The draft words in lib/store-app-words.ts",
+  "opts": [
+   [
+    "A",
+    "Send them to /marketing"
+   ],
+   [
+    "B",
+    "Keep as written"
+   ],
+   [
+    "C",
+    "Something else (say what)"
+   ]
+  ],
+  "why": "Words used: “Not included in your current plan”, “… isn’t included in your current plan”, “Your plan and billing are managed on the web.”, “Paid through …”, “Trial ends …”, “Choosing your plan is done on the web. Your club is saved, and everything you set up here stays.”. The file says the final wording is /marketing’s."
+ }
+];
+  var NOTIN = [
+ "Left out for want of a fixture on dev (Claude can set any of these up if you want it walked): the team limit window (needs a Club with 15 active teams; UAT Rep Club has 12), “Upgrade to add more” at the seat limit (a Tournament plan org with 3 staff seats; UAT Plus Org has 2), the onboarding step with a plan still to choose (an org that has not chosen), the Premium plan wall (an owner whose club’s plan lacks the Coaches Portal, and a door to it in the app), the post-event “afterglow” card, the Coaches Portal home pitch banners and the Teams page’s Premium paragraph (UAT Free Team is that coach’s only team, so the home page skips straight to it), the lapsed workspace’s “Reactivate →”, the tournament summary’s closing link.",
+ "The toasts (“Export isn’t included in your current plan”, the generators, Rain delay, Payment reminders, Payment tracking): on the free plan the rows that raise them are dimmed or hidden in the app, so a tap cannot reach them (steps D8 to D12). Their words are untested by hand.",
+ "The non-owner “Billing access required” card: an admin has no Plan & billing door, and the card is the same as before.",
+ "Prices, upgrades and plan links on the public pages: walked in the Android session 1 walk.",
+ "The shell: not rebuilt or changed for this stage."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function optsOf(c) { return c.opts || CALL_OPTS; }
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "Say what, if it is not the first option"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = !state.choice[c.id] || state.choice[c.id] === "A";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      optsOf(c).forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          optsOf(c).forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = !state.choice[c.id] || state.choice[c.id] === "A";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a) { optsOf(c).forEach(function (op) { if (op[0] === a) label = op[1]; }); var hw = (state.how[c.id] || "").trim(); if (hw) label += ": " + hw; }
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

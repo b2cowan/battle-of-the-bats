@@ -13,15 +13,22 @@ import { filesUnder, readCodeOnly as readCode, readSource, sourceExists } from '
  * Every line of app/ and components/ that shows a price, names a plan, offers an upgrade, or links to the pricing page,
  * the plan chooser, a persona page or the Premium sign-up must be ONE of:
  *   1. on a route the app never reaches (lib/app-shell.ts STORE_HIDDEN_PATHS; proxy.ts sends the app to its front door);
- *   2. beside the app marker: `data-store-hidden` (hidden before first paint, app/globals.css), `isAppShell()`, or the
- *      Footer's `hiddenInStoreApp` within a few lines;
- *   3. in ALLOWLIST below, with the reason; a file kept as `ok` also carries a regex its code must match, proving the gate.
+ *   2. beside the app marker: `data-store-hidden` / `data-store-only` (decided before first paint, app/globals.css),
+ *      `isAppShell()`, the Footer's `hiddenInStoreApp`, or `inApp` (a file that uses it reads it from useInStoreApp,
+ *      checked below) within a few lines;
+ *   3. a mount of a component that gates ITSELF (GATED_COMPONENTS: the lock line, Plan & billing, the team-cap window,
+ *      the free coach portal's Premium teasers), whose own file proves the gate;
+ *   4. a FACT: the plan a club or coach HAS, named as a fact (owner ruling 2026-12-14, "plan as a fact, no link"), listed
+ *      line by line in FACTS;
+ *   5. in ALLOWLIST below, with the reason; a file kept as `ok` also carries a regex its code must match, proving the gate.
  * A line in none of them fails the build. A new door to our plans is a decision: gate it, or name it here and say why.
  *
- * ⚠ The A2 entries are NOT gated. They are the admin and coach portals' billing pages, plan panels, lock lines, upgrade
- * dialogs, the free coach portal's Premium teasers and explore catalogue, and onboarding's plan step, which Stage A2
- * gives a store-app reading (owner 2026-12-12: left for A2). **The app is not fit for Google's closed test, or any store
- * submission, until the A2 list below is empty.** Never move an entry to another kind to make the list shorter.
+ * ⚖ Stage A2 (built 2026-12-14, on the owner's ruling "plan as a fact, no link"): the admin and coach portals' billing
+ * pages, plan panels, lock lines, upgrade dialogs, the free coach portal's Premium teasers and onboarding's plan step all
+ * have their store-app reading, and the "not gated yet" list is gone. Under the check sits a stylesheet safety net
+ * (app/globals.css, pinned below): in the app no link asks for a plan's panel or leads to a page the app never shows.
+ * Not seen by this scan, and owed (plan ONE_APP_PLAN.md §9): plan names in help articles (lib/help-content) and plan
+ * words in server error messages (app/api) that a screen shows as they come.
  *
  * Out of the scan, with the reason: lib/ (copy and link suppliers — they show nothing; the screens that import them are
  * scanned, and the link builders are patterns of their own), app/api/ (server answers; the screens that show them are
@@ -41,31 +48,70 @@ const PATTERNS: [kind: string, re: RegExp][] = [
 ];
 
 /** The app marker beside a hit (the line itself, the 6 code lines above or the 4 below — a JSX element's attributes). */
-const MARKER = /data-store-hidden|data-store-only|\bisAppShell\(|\bhiddenInStoreApp\(/;
+const MARKER = /data-store-hidden|data-store-only|\bisAppShell\(|\bhiddenInStoreApp\(|\binApp\b/;
+/** The hook every `inApp` must come from (lib/hooks/useInStoreApp.ts), or a parameter its caller fills with isAppShell(). */
+const IN_APP_SOURCE = /const inApp = useInStoreApp\(\);|\binApp: boolean\b/;
 
 type Entry = {
   /** A repo-relative file, or a folder ending in `/` (everything under it). */
   path: string;
-  /** A2: not gated yet, by ruling. hidden-route-only: mounted only behind hidden routes (checked below). ok: gated, staff
-   *  only, or not a door a person taps. */
-  kind: 'A2' | 'hidden-route-only' | 'ok';
+  /** hidden-route-only: mounted only behind hidden routes or a GATE (checked below). behind-gate: the same, for a piece of
+   *  a gated screen. ok: gated, staff only, or not a door a person taps. */
+  kind: 'hidden-route-only' | 'behind-gate' | 'ok';
   why: string;
   /** For a FILE kept as `ok`: what gates it, as its code must read it. */
   proof?: RegExp;
+  /** This file decides, for everything it mounts, that none of it shows in the app (proof required). */
+  gate?: true;
 };
 
+/** Components that gate themselves: a mount of one is covered by the proof in its own file (an `ok` entry with `gate`). */
+const GATED_COMPONENTS: Record<string, string> = {
+  PlanLockLine: 'components/admin/tournament/PlanLockLine.tsx',
+  PlanLockedTool: 'components/admin/tournament/PlanLockLine.tsx',
+  BillingBody: 'components/billing/BillingBody.tsx',
+  TeamCapDialog: 'components/admin/kit/club/TeamCapDialog.tsx',
+  ScopeShelf: 'components/coaches/ScopeShelf.tsx',
+  ScopeCeilingInterest: 'components/coaches/ScopeCeilingInterest.tsx',
+  CoachExploreCatalog: 'components/coaches/CoachExploreCatalog.tsx',
+};
+
+/** The plan a club or coach HAS, said as a fact (owner ruling 2026-12-14): one line each, never a whole file. */
+const FACTS: { path: string; text: RegExp; why: string }[] = [
+  { path: 'app/[orgSlug]/coaches/teams/[teamId]/page.tsx', text: /^helpLabel="Premium Coaches Portal"$/, why: 'the Premium team overview\'s help button names the portal the coach is in' },
+  { path: 'app/coaches/checkout/complete/page.tsx', text: /^title: 'Premium Coaches Portal',$/, why: 'the tab title after a purchase made on the web' },
+];
+
+/** Files that mount a plan screen only behind a gate of their own; no hit of their own is required. */
+const GATE_FILES: { path: string; why: string; proof: RegExp }[] = [
+  { path: 'app/[orgSlug]/admin/org/billing/mock-portal/page.tsx', why: 'the billing mock is off unless switched on for a test (never on production)',
+    proof: /if \(!isBillingMockEnabled\(\)\) notFound\(\);/ },
+];
+
 const ALLOWLIST: Entry[] = [
-  // ── A2: the store-app reading is Stage A2's. NOT gated today; the app is not store-ready until this group is empty ──
-  { path: 'app/[orgSlug]/admin/', kind: 'A2', why: 'the admin portal: Plan & billing, onboarding\'s plan step, Tournament Plus lock lines, upgrade copy' },
-  { path: 'components/admin/', kind: 'A2', why: 'the admin portal\'s kit: lock lines, the team-cap and plan dialogs, Plan & billing in the bars, seat limits' },
-  { path: 'components/billing/', kind: 'A2', why: 'Plan & billing itself: plan panel, move and cycle dialogs, the billing body, the ended wall' },
-  { path: 'app/[orgSlug]/coaches/', kind: 'A2', why: 'the Premium Coaches Portal: its Plan & billing page and plan wall' },
-  { path: 'app/coaches/', kind: 'A2', why: 'the free coach portal: the team home, explore and the post-checkout page (its /coaches/start is a hidden route)' },
-  { path: 'components/coaches/CoachExploreCatalog.tsx', kind: 'A2', why: 'the free coach portal\'s explore catalogue: Premium price, "Upgrade to Premium"' },
-  { path: 'components/coaches/ScopeShelf.tsx', kind: 'A2', why: 'the free coach portal\'s Premium teaser' },
-  { path: 'components/coaches/ScopeCeilingInterest.tsx', kind: 'A2', why: 'the free coach portal\'s "Upgrade to Premium" at the scope ceiling' },
-  { path: 'components/coaches/CoachTournamentRecord.tsx', kind: 'A2', why: 'a coach\'s tournament record: the afterglow link to pricing' },
-  { path: 'components/help/ExportAvailabilityTable.tsx', kind: 'A2', why: 'admin help: which exports need which plan' },
+  // ── ok · gated, Stage A2 (ruled 2026-12-14: plan as a fact, no link) ──
+  { path: 'components/billing/BillingBody.tsx', kind: 'ok', gate: true, why: 'Plan & billing: in the app, the plan as a fact (name, status, paid-through date) and "managed on the web"; the billing body never mounts there',
+    proof: /const inApp = useInStoreApp\(\);[\s\S]*if \(inApp\) return <StorePlanFact org=\{currentOrg\} \/>;[\s\S]*<StorePlanFact org=\{org\} \/>\s*<div data-store-hidden=""><BillingBodyView snapshot=/ },
+  { path: 'components/admin/tournament/PlanLockLine.tsx', kind: 'ok', gate: true, why: 'the lock line and the locked menu row: in the app no plan named and nothing opened',
+    proof: /<span data-store-hidden=""><RepChip>\{plan\}<\/RepChip><\/span><span data-store-only=""[\s\S]*return inApp\s*\? <CoachToolbarMenuItem icon=\{icon\} label=\{label\} onSelect=\{\(\) => \{\}\} disabled \/>[\s\S]*<Link href=\{href\} className=\{styles\.line\}[^>]*data-store-hidden="">[\s\S]*<span className=\{styles\.line\} data-store-only="">/ },
+  { path: 'components/billing/PlanPanelHost.tsx', kind: 'ok', gate: true, why: 'the plan panel never opens in the app',
+    proof: /const inApp = useInStoreApp\(\);\s*return plan && !inApp \? <PlanPanelDrawer/ },
+  { path: 'components/admin/kit/club/TeamCapDialog.tsx', kind: 'ok', gate: true, why: 'the team cap in the app: the limit as a fact and Archive, no move and no "Contact us"',
+    proof: /const inApp = useInStoreApp\(\);[\s\S]*if \(inApp\) \{\s*return \([\s\S]*?<\/KitDialog>\s*\);\s*\}\s*if \(moving && refusal\.moveUp\)/ },
+  { path: 'app/[orgSlug]/admin/onboarding/page.tsx', kind: 'ok', gate: true, why: 'onboarding: the plan step and the plan chooser are one plain line in the app',
+    proof: /if \(planChoiceRequired && inApp\) \{\s*return <CoachWelcomeCard[\s\S]*\{planChooserOpen && !inApp && [\s\S]*\{planChooserOpen && !inApp && / },
+  { path: 'components/coaches/ScopeShelf.tsx', kind: 'ok', gate: true, why: 'the free coach portal\'s Premium teaser is hidden in the app',
+    proof: /<footer className=\{styles\.footer\} data-store-hidden="">/ },
+  { path: 'components/coaches/ScopeCeilingInterest.tsx', kind: 'ok', gate: true, why: 'both forms of the scope-ceiling panel are hidden in the app',
+    proof: /<div className=\{styles\.panel\} data-store-hidden="">[\s\S]*<div className=\{styles\.panel\} data-store-hidden="">/ },
+  { path: 'components/coaches/CoachExploreCatalog.tsx', kind: 'ok', gate: true, why: 'Explore keeps its free tools in the app; the Premium block and the organization nudge are hidden',
+    proof: /className=\{styles\.premiumBlock\}[^>]*data-store-hidden="">[\s\S]*className=\{styles\.orgNudge\}\s*data-store-hidden=""/ },
+  { path: 'components/coaches/CoachTournamentRecord.tsx', kind: 'ok', why: 'the afterglow card (Premium and the organizer pitch) is hidden in the app',
+    proof: /<div className=\{`card \$\{styles\.afterglow\}`\} data-store-hidden="">/ },
+  { path: 'app/coaches/page.tsx', kind: 'ok', why: 'the free coach home\'s two pitch banners and its start link are hidden in the app (they lead to pages the app never shows)',
+    proof: /<div className=\{styles\.pitchBanner\} data-store-hidden="">[\s\S]*<div className=\{styles\.pitchBanner\} data-store-hidden="">/ },
+  { path: 'components/help/ExportAvailabilityTable.tsx', kind: 'ok', why: 'the "Plan required" column is hidden in the app',
+    proof: /<th data-store-hidden="">Plan required<\/th>[\s\S]*<td data-store-hidden="">\{e\.minPlan \? PLAN_LABEL/ },
 
   // ── ok · staff only: no customer reaches these, in the app or anywhere ──
   { path: 'app/platform-admin/', kind: 'ok', why: 'platform admin (our staff)' },
@@ -100,6 +146,17 @@ const ALLOWLIST: Entry[] = [
   { path: 'app/team/TeamSignupClient.tsx', kind: 'hidden-route-only', why: 'the Premium sign-up (/coaches/start)' },
   { path: 'components/coaches/CoachStartInterest.tsx', kind: 'hidden-route-only', why: 'the Premium interest page (/coaches/start)' },
 
+  // ── pieces of a gated screen: every importer is a gate (checked below) ──
+  { path: 'components/billing/PlanArticlePanel.tsx', kind: 'behind-gate', why: 'the plan panel: mounted by Plan & billing\'s body and the panel drawer' },
+  { path: 'components/billing/PlanCycleDialog.tsx', kind: 'behind-gate', why: 'the monthly or yearly choice before a checkout' },
+  { path: 'components/billing/PlanMoveDialog.tsx', kind: 'behind-gate', why: 'the move window: Plan & billing and the team cap' },
+  { path: 'components/billing/PlanPanelDrawer.tsx', kind: 'behind-gate', why: 'the panel drawer the host opens' },
+  { path: 'app/[orgSlug]/admin/onboarding/PlanStep.tsx', kind: 'behind-gate', why: 'onboarding\'s plan step' },
+  { path: 'app/[orgSlug]/admin/onboarding/PaidPlanStep.tsx', kind: 'behind-gate', why: 'onboarding\'s paid plan step' },
+  { path: 'app/[orgSlug]/admin/onboarding/AddressStep.tsx', kind: 'behind-gate', why: 'the billing address before a paid plan' },
+  { path: 'app/[orgSlug]/admin/onboarding/PlanStepParts.tsx', kind: 'behind-gate', why: 'the plan steps\' shared parts' },
+  { path: 'app/[orgSlug]/admin/org/billing/mock-portal/MockPortalClient.tsx', kind: 'behind-gate', why: 'the billing mock (a test tool)' },
+
   // ── ok · not a door a person taps ──
   { path: 'app/sitemap.ts', kind: 'ok', why: 'the crawlers\' sitemap', proof: /MetadataRoute\.Sitemap/ },
   { path: 'app/team/page.tsx', kind: 'ok', why: 'a server redirect to /coaches/start; the proxy sends the app on to its front door',
@@ -112,6 +169,11 @@ const ALLOWLIST: Entry[] = [
     proof: /export function buildTournamentAcquisitionHref/ },
 ];
 
+/** A mount of a self-gating component: the hit's tag is in GATED_COMPONENTS. */
+const gatedMount = (h: { kind: string; text: string }) =>
+  h.kind === 'plan-surface' && Object.keys(GATED_COMPONENTS).some((name) => new RegExp(`<${name}\\b`).test(h.text));
+const factFor = (h: { file: string; kind: string; text: string }) =>
+  FACTS.find((x) => x.path === h.file && h.kind === 'plan-name' && x.text.test(h.text));
 const covers = (e: Entry, file: string) => (e.path.endsWith('/') ? file.startsWith(e.path) : file === e.path);
 const entryFor = (file: string) => ALLOWLIST.find((e) => covers(e, file));
 
@@ -175,12 +237,12 @@ describe('our plans are not sold in the store app: every door to them is gated o
   });
 
   it('every hit is on a hidden route, beside the app marker, or in the allowlist', () => {
-    const loose = HITS.filter((h) => !onHiddenRoute(h.file) && !MARKED.has(h) && !entryFor(h.file));
+    const loose = HITS.filter((h) => !onHiddenRoute(h.file) && !MARKED.has(h) && !entryFor(h.file) && !gatedMount(h) && !factFor(h));
     assert.deepEqual(
       loose.map((h) => `${h.file}:${h.line} [${h.kind}] ${h.text.slice(0, 120)}`),
       [],
-      'A door to our plans that the store app can reach. Hide it in the app (data-store-hidden, see app/globals.css) or, '
-        + 'if it is an admin or coach billing surface, add it to the A2 list with its reason.',
+      'A door to our plans that the store app can reach. Hide it in the app (data-store-hidden, see app/globals.css, or '
+        + 'useInStoreApp for words chosen at a tap), or, if it is the plan the club or coach HAS, add it to FACTS with its reason.',
     );
   });
 
@@ -190,10 +252,7 @@ describe('our plans are not sold in the store app: every door to them is gated o
       if (!e.path.endsWith('/')) {
         assert.ok(HITS.some((h) => h.file === e.path), `allowlist entry no longer has a hit; remove it: ${e.path}`);
       }
-      if (e.kind === 'A2') {
-        assert.equal(e.proof, undefined, `an A2 entry is NOT gated; it has no proof: ${e.path}`);
-        continue;
-      }
+      if (e.gate) assert.ok(e.kind === 'ok' && e.proof, `a gate proves its gate: ${e.path}`);
       if (e.kind === 'ok' && !e.path.endsWith('/')) {
         assert.ok(e.proof, `a file kept as ok proves its gate: ${e.path}`);
         assert.match(CODE.get(e.path) ?? readCode(e.path), e.proof!, `${e.path}: ${e.why}`);
@@ -201,13 +260,51 @@ describe('our plans are not sold in the store app: every door to them is gated o
     }
   });
 
+  it('every self-gating component, fact and gate file is real and proves itself', () => {
+    for (const [name, file] of Object.entries(GATED_COMPONENTS)) {
+      const e = entryFor(file);
+      assert.ok(e?.gate && e.proof, `${name} is counted as gating itself, so ${file} is an ok entry with gate and proof`);
+      assert.match(CODE.get(file) ?? '', new RegExp(`export (?:default )?(?:async )?function ${name}\\b`), `${file} defines ${name}`);
+    }
+    for (const x of FACTS) {
+      assert.ok(HITS.some((h) => h.file === x.path && h.kind === 'plan-name' && x.text.test(h.text)), `a FACTS line no longer matches; remove it: ${x.path}`);
+    }
+    for (const g of GATE_FILES) assert.match(readCode(g.path), g.proof, `${g.path}: ${g.why}`);
+  });
+
+  it('a hit marked only by `inApp` reads it from useInStoreApp (or from a caller that passes isAppShell())', () => {
+    const marker = /data-store-hidden|data-store-only|\bisAppShell\(|\bhiddenInStoreApp\(/;
+    for (const h of MARKED) {
+      const lines = (CODE.get(h.file) ?? '').split('\n');
+      const window = lines.slice(Math.max(0, h.line - 7), h.line + 4);
+      if (window.some((l) => marker.test(l))) continue;
+      assert.match(CODE.get(h.file) ?? '', IN_APP_SOURCE, `${h.file}:${h.line} is marked by inApp, which must be useInStoreApp's`);
+    }
+  });
+
+  // The scan reads plan names written in a file; the shared "…included with Tournament Plus, League Plus, and Club"
+  // sentence comes from requiresPlanCopy() and names them out of sight. A screen that shows it gives the app the plain
+  // words instead (the Export menu and the tryout report's PDF row did not, until 2026-12-14).
+  it('a screen that shows the plans-that-include-it sentence swaps it for the plain words in the app', () => {
+    const callers = [...CODE].filter(([, code]) => /\brequiresPlanCopy\(/.test(code));
+    assert.ok(callers.length >= 2, 'the scan finds the screens that show the sentence (a broken pattern would pass everything)');
+    for (const [file, code] of callers) {
+      assert.match(code, IN_APP_SOURCE, `${file} shows requiresPlanCopy() and must read useInStoreApp`);
+      for (const line of code.split('\n').filter((l) => /\brequiresPlanCopy\(/.test(l) && !/^\s*(import|\*|\/\/)/.test(l))) {
+        assert.match(line, /inApp \? STORE_APP_WORDS\.notInPlan : requiresPlanCopy\(/, `${file}: "${line.trim()}" gives the app STORE_APP_WORDS.notInPlan`);
+      }
+    }
+  });
+
   const importersOf = (file: string) => IMPORTERS.get(file) ?? [];
-  /** Only ever on screens the app cannot reach, or on A2 screens: a hidden route, the marketing branch of the home page
-   *  (below the app's redirect, proved above), an A2 surface, or a module every importer of which is one of those.
+  /** Only ever on screens the app cannot reach, or behind a gate: a hidden route, the marketing branch of the home page
+   *  (below the app's redirect, proved above), a GATE (an ok entry with `gate`, or a GATE_FILES file), or a module every
+   *  importer of which is one of those.
    *  One answer per file, kept (an import cycle reads as "behind" while it is being decided, as a seen-set would). */
   const behind = new Map<string, boolean>();
+  const isGate = (file: string) => entryFor(file)?.gate === true || GATE_FILES.some((g) => g.path === file);
   const onlyBehindHiddenOrA2 = (file: string): boolean => {
-    if (onHiddenRoute(file) || file === 'app/page.tsx' || entryFor(file)?.kind === 'A2') return true;
+    if (onHiddenRoute(file) || file === 'app/page.tsx' || isGate(file)) return true;
     const known = behind.get(file);
     if (known !== undefined) return known;
     behind.set(file, true);
@@ -217,8 +314,8 @@ describe('our plans are not sold in the store app: every door to them is gated o
     return answer;
   };
 
-  it('a component kept only for hidden routes is mounted only behind them (or on A2 screens)', () => {
-    for (const e of ALLOWLIST.filter((x) => x.kind === 'hidden-route-only')) {
+  it('a component kept only for hidden routes or a gate is mounted only behind them', () => {
+    for (const e of ALLOWLIST.filter((x) => x.kind === 'hidden-route-only' || x.kind === 'behind-gate')) {
       const importers = importersOf(e.path);
       assert.ok(importers.length > 0, `${e.path} has no importer; remove it and its entry`);
       for (const imp of importers) {
@@ -266,5 +363,16 @@ describe('the hidden routes are held by the proxy and the page swap by one pair 
     const css = readSource('app/globals.css');
     assert.match(css, /html\[data-app-shell\] \[data-store-hidden\] \{ display: none !important; \}/);
     assert.match(css, /html:not\(\[data-app-shell\]\) \[data-store-only\] \{ display: none !important; \}/);
+  });
+
+  it('the safety net: in the app no link asks for a plan\'s panel or leads to a hidden page (every hidden path listed)', () => {
+    const css = readSource('app/globals.css');
+    const net = css.slice(css.indexOf('html[data-app-shell] a[href'), css.indexOf('{ display: none !important; }', css.indexOf('html[data-app-shell] a[href')));
+    assert.ok(net.includes('html[data-app-shell] a[href*="/billing"][href*="plan="]'), 'Plan & billing with a plan asked for');
+    assert.ok(net.includes('html[data-app-shell] a[href*="/settings/subscription"][href*="plan="]'), 'the tournament tier\'s billing page with a plan asked for');
+    for (const p of STORE_HIDDEN_PATHS) {
+      const prefix = p.startsWith('/for-') ? '/for-' : p;
+      assert.ok(net.includes(`html[data-app-shell] a[href^="${prefix}"]`), `the safety net is missing links to ${p}`);
+    }
   });
 });

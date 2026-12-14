@@ -159,7 +159,8 @@ describe('Part 5 · Plan & billing on free time (drawing D)', () => {
   it('Keep Premium is the owner\'s, and says "Keep Premium" on the start page too', () => {
     const gate = page.indexOf('if (!s.canManageBilling) return <LockedCard');
     assert.ok(gate > 0 && gate < page.indexOf("const keepPremium = portal && portal.state !== 'open' ?"), 'the locked card returns before the card is built');
-    assert.match(page, /if \(userRole !== 'owner'\) return <LockedCard[^\n]*\n\s*return <BillingOwnerBody/);
+    // One app, Stage A2 (2026-12-14): the store app's plan fact is the one line allowed between, and it is the owner's too.
+    assert.match(page, /if \(userRole !== 'owner'\) return <LockedCard[^\n]*\n\s*(?:if \(inApp\) return <StorePlanFact org=\{currentOrg\} \/>;\s*)?return <BillingOwnerBody/);
     assert.match(page, /teamWorkspaceReactivatePath\(org\)\}&keep=1/);
     const start = readCode('app/team/TeamSignupClient.tsx');
     assert.match(start, /isKeepPremium\s*\? 'Keep Premium'/);

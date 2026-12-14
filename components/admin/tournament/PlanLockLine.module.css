@@ -21,3 +21,5 @@
 .plan { flex: none; margin-left: auto; }
 /* PlanLockedTool: a Tools row's name with the plan's chip beside it. */
 .tool { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+/* In the store app the chip's place says "Not included in your current plan" (One app A2): plain text, never a chip. */
+.notInPlan { color: var(--text-tertiary); font-size: var(--type-support); }

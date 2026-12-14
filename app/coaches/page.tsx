@@ -199,7 +199,7 @@ export default async function CoachesPortalPage() {
           <div className={styles.empty}>
             <p>Your teams show up here. Register a team for a tournament, or start a free team home to manage your season.</p>
             {/* Hub empty-state primary CTA → btn-lime (CP-4/CP-10); CP-1 bans btn-sm as a primary size. */}
-            <Link href={COACHES_START_PATH} className="btn btn-lime">Start free team home</Link>
+            <Link href={COACHES_START_PATH} className="btn btn-lime" data-store-hidden="">Start free team home</Link>
           </div>
         </section>
       )}
@@ -241,7 +241,7 @@ export default async function CoachesPortalPage() {
                                             thing they're missing)
           The empty state above owns the truly-empty case. */}
       {pitch && (
-        <div className={styles.pitchBanner}>
+        <div className={styles.pitchBanner} data-store-hidden="">
           <div className={styles.pitchBannerText}>
             <p className={styles.pitchBannerTitle}>{pitch.title}</p>
             <p className={styles.pitchBannerBody}>{pitch.body}</p>
@@ -264,7 +264,7 @@ export default async function CoachesPortalPage() {
           unlike the team-tools pitch above, running an event is orthogonal to
           what they already have. */}
       {claimable.length === 0 && !isEmpty && (
-        <div className={styles.pitchBanner}>
+        <div className={styles.pitchBanner} data-store-hidden="">
           <div className={styles.pitchBannerText}>
             <p className={styles.pitchBannerTitle}>Run your own event</p>
             <p className={styles.pitchBannerBody}>

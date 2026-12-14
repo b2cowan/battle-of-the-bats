@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { planPanelFromHref, type PanelPlanKey } from '@/lib/plan-upgrade';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 
 const PlanPanelDrawer = dynamic(() => import('./PlanPanelDrawer'), { ssr: false });
 
@@ -53,5 +54,8 @@ export default function PlanPanelHost() {
   }, []);
 
   const close = useCallback(() => setPlan(null), []);
-  return plan ? <PlanPanelDrawer plan={plan} onClose={close} /> : null;
+  // ⚖ Never in the store app (One app, Stage A2, ruled 2026-12-14): the panel prices plans and offers Upgrade. Its
+  // links are hidden there (app/globals.css), and this holds even for one the stylesheet misses.
+  const inApp = useInStoreApp();
+  return plan && !inApp ? <PlanPanelDrawer plan={plan} onClose={close} /> : null;
 }

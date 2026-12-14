@@ -1,5 +1,7 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { isAppShell } from '@/lib/app-shell';
+import { planLockToast } from '@/lib/store-app-words';
 import { useSearchParams } from 'next/navigation';
 import { Plus, Pencil, X, Trophy, MapPin, Globe, Wrench } from 'lucide-react';
 import { bracketGameLabel, nextManualBracketCode } from '@/lib/playoff-bracket';
@@ -207,11 +209,11 @@ export default function AdminSchedulePage() {
   // Rain delay lives in the Tools menu whenever the event has upcoming (still-scheduled) games.
   const hasUpcomingGames = games.some(g => g.status === 'scheduled' && !!g.date && g.date >= scheduleToday);
 
-  function showScheduleUpgrade(title: string, feature: 'auto_schedule' | 'playoff_generator' | 'bulk_reschedule') {
+  // One app, Stage A2 (ruled 2026-12-14): in the store app the lock names no plan (planLockToast); `inApp` is read at the tap.
+  function showScheduleUpgrade(inApp: boolean, title: string, what: string, feature: 'auto_schedule' | 'playoff_generator' | 'bulk_reschedule') {
     setFeedback({
       isOpen: true,
-      title,
-      message: requiresTournamentPlusCopy(feature),
+      ...planLockToast(inApp, what, { title, message: requiresTournamentPlusCopy(feature) }),
       type: 'warning',
     });
   }
@@ -219,7 +221,7 @@ export default function AdminSchedulePage() {
   function openGenerator() {
     if (!resolveHasRoundRobin(currentTournament)) return; // no round robin in bracket-only events
     if (!canAutoGenerateSchedule) {
-      showScheduleUpgrade('The round-robin generator is on Tournament Plus', 'auto_schedule');
+      showScheduleUpgrade(isAppShell(), 'The round-robin generator is on Tournament Plus', 'The round-robin generator', 'auto_schedule');
       return;
     }
     setShowGenerator(true);
@@ -244,7 +246,7 @@ export default function AdminSchedulePage() {
   // + crossover, + auto-schedule). Gated to Tournament Plus.
   function openAutoGenerator() {
     if (!canAutoBracket) {
-      showScheduleUpgrade('The playoff generator is on Tournament Plus', 'playoff_generator');
+      showScheduleUpgrade(isAppShell(), 'The playoff generator is on Tournament Plus', 'The playoff generator', 'playoff_generator');
       return;
     }
     setShowPlayoffGenerator(true);
@@ -254,7 +256,7 @@ export default function AdminSchedulePage() {
   // prompt (they keep manual single-game edits + the free rain-delay banner).
   function openRainDelay() {
     if (!canRainDelay) {
-      showScheduleUpgrade('Rain delay is on Tournament Plus', 'bulk_reschedule');
+      showScheduleUpgrade(isAppShell(), 'Rain delay is on Tournament Plus', 'Rain delay', 'bulk_reschedule');
       return;
     }
     setShowShiftDay(true);

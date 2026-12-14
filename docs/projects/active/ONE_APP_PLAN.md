@@ -568,6 +568,15 @@ away, and colours the status bar from the page.
    catalogue, the scope shelf, the tournament-record plan lines, the help page's export-by-plan table. Plan names also
    appear as labels built from data the check cannot see (the directory's workspace card reads "Club subscription").
    **The app is not fit for Google's closed test until A2 closes these.**
+   **A2 built 2026-12-14 on dev** (prompt [ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md](ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md),
+   Part B1), on the owner's ruling that day: **plan as a fact, no link** — inside the app Plan & billing shows the plan's
+   name, status and paid-through date and "Your plan and billing are managed on the web", with no price, button or link;
+   lock lines say "Not included in your current plan" and open nothing; the team-cap window offers Archive only;
+   onboarding's plan step is one plain line; the free coach portal's Premium teasers, Explore's Premium block and the
+   pitch banners are hidden. Decided in the phone from its own user agent (never by the server), so the offline helper
+   (item 5) cannot reopen them; a stylesheet safety net hides any link that asks for a plan's panel or leads to a hidden
+   page. The build check's "not gated yet" list is empty and gone. **Still open:** plan names in help articles and plan
+   words in server error messages that a screen shows as they come (owner calls in the walk); the item-5 test on staging.
 2. Windows and sheets with no Back handling (a census, none fixed here): "Unfollow team?", the account menu sheet, the
    Start, Workspaces and Flip pills, the schedule's month-day sheet, "Download app", the team setup chip and the portal
    tour, Help, the chat emoji picker, the admin bottom sheets (check-in board, registrations, move), and the small

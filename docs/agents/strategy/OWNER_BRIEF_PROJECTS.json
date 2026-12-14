@@ -484,12 +484,20 @@
       "remains": "Nothing to build.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "one-app", "name": "One app: families, fans and staff, in the app stores", "track": "product", "state": "open", "checked": true,
-      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md","ONE_APP_A1_ANDROID_WALK.html","ONE_APP_A1_IPHONE_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_WALK.html"], "ledger": ["Android session 1"],
+      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html","ONE_APP_A1_ANDROID_BUILD_PROMPT.md","ONE_APP_A1_ANDROID_WALK.html","ONE_APP_A1_IPHONE_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_BUILD_PROMPT.md","ONE_APP_ANDROID_S1_WALK.html","ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md","ONE_APP_A2_PLANS_OUT_WALK.html"], "ledger": ["Android session 1","A2 plans out of the app"],
       "goals": ["after"], "lane": "later", "order": 62, "phase": "Planning",
-      "stage": "Now: Android session 1 built and checked on the Pixel 9: the app opens on the right screen, shows no plans or prices, Back closes things first, sign-in holds, the status bar follows the page. Your walk is owed → Next: session 2, alerts",
-      "next": "Walk session 1 on the Pixel 9 (ledger §669), then the push so staging gets it; it also carries the alerts fix, which unblocks session 2 (alerts). Open the Play account now.",
-      "remains": "Finish the Android shell (alerts, pay page, files, offline page), take plans off the admin and coach billing pages in the app (A2), make it store-ready and prove it on Google Play's closed test. Then the iPhone half, with one small Apple check before any native front. Then seven releases, game day first, on Android.",
+      "stage": "Now: Android session 1 built and checked on the Pixel 9; A2 built on dev 12-14: in the app Plan & billing is the plan as a fact, locks name no plan and open nothing, the Premium and League Plus pitches are gone. Two walks owed → Next: session 2, alerts",
+      "next": "Walk session 1 (§669) and A2 (§674, 3 calls) on the Pixel 9, then the push so staging gets both; then session 2, alerts. Open the Play account now.",
+      "remains": "Finish the Android shell (alerts, pay page, files, offline page), rule A2's three calls (help articles and server messages that name plans, the app's words), build \"close my account\" (its own project; before the first closed-test upload), then prove it on Google Play's closed test. Then the iPhone half, then seven releases.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
-      "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in"] }
+      "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in", "Walk A2, plans out of the app, on the Pixel 9 (45 boxes and 3 calls, ledger §674)"] },
+    { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
+      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html"], "ledger": [],
+      "goals": ["after"], "lane": "later", "order": 66, "phase": "Drawing",
+      "stage": "Now: plan, PM brief and the drawing are done (13 screens through /design); you ruled four calls on 12-14 → Next: your review of the drawing and its 13 asks",
+      "next": "Review the close-my-account drawing and answer its 13 asks (the plan's eight, starting with a Premium team owner's handover, plus five from drawing), then Stage 1 can start.",
+      "remains": "Draw and approve the screens, then build: the rules and table, the close engine, the sole-owner handover, the in-app screens, the public request page, the nightly wipe. Must be done before the first Google Play closed-test upload.",
+      "waitsOn": [], "finishesAfter": [],
+      "youOwe": ["Review the close-my-account drawing and answer its 13 asks (the plan's eight in section 16, plus D1 to D5)"] }
   ]
 }

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, ChevronRight, CreditCard } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { freeTimeCatchesEnd, moveLandsAt, ownPlanOf } from '@/lib/free-time';
 import { PLAN_RANK } from '@/lib/plan-features';
 import { PLAN_BILLING_PROFILES, type PlanBillingProfile, type BillingPlanChange } from '@/lib/plan-billing-profile';
@@ -584,11 +586,37 @@ function useBillingRead<T>(url: string | null, revision: string): BillingRead<T>
   return read?.identity === identity || read?.url === url ? read!.value : { status: 'loading' };
 }
 
+/**
+ * ⚖ PLAN AS A FACT, NO LINK (One app, Stage A2; owner ruling 2026-12-14). Inside the store app Plan & billing shows the
+ * plan the club or coach HAS (its name, its status, the date it is paid through) and one line saying plans are managed
+ * on the web: no price, no plan to move to, no button, no link, no Stripe (Apple 3.1.3(f), Google Play payments: no
+ * purchase and no call to action). A browser sees the page unchanged. Before the page knows it is in the app, the owner
+ * body draws the fact beside a browser-only body (no flash); once it knows, the fact alone, so no billing read runs there.
+ * A cancelled club's one-page wall lands here too, and reads its status the same way.
+ */
+function StorePlanFact({ org }: { org: Organization }) {
+  const profile = PLAN_BILLING_PROFILES[org.planId];
+  const until = org.subscriptionStatus === 'canceled' ? null : org.currentPeriodEnd;
+  const tone = org.subscriptionStatus === 'canceled' ? 'danger' : org.subscriptionStatus === 'past_due' ? 'warn' : 'good';
+  return <div className={styles.body} data-store-only="">
+    <CoachCard className={styles.planCard}>
+      <CoachEyebrow chip={<CoachChip tone={tone}>{W.plan.status(org.subscriptionStatus)}</CoachChip>}>{W.page.sections.plan}</CoachEyebrow>
+      <h2 className={styles.planName}>{profile.config.label}</h2>
+      {until && <p className={styles.hint}>{org.subscriptionStatus === 'trialing' ? STORE_APP_WORDS.trialEnds(until) : STORE_APP_WORDS.paidThrough(until)}</p>}
+      <p className={styles.hint}>{STORE_APP_WORDS.managedOnWeb}</p>
+    </CoachCard>
+  </div>;
+}
+
 export default function BillingBody({ billingBase, teamsHref }: { billingBase: string; teamsHref: string }) {
   const { currentOrg, userRole, loading, refresh } = useOrg();
+  const inApp = useInStoreApp();
   if (loading || !currentOrg || !userRole) return <LoadingState label={W.page.loading} />;
   // Plan & billing is the owner's alone (owner, 2026-10-29). No billing reads mount for anyone else, including free-time and cancelled states.
   if (userRole !== 'owner') return <LockedCard orgName={currentOrg.name} />;
+  // In the app, once the page knows it: the fact alone, and no billing read ever runs. Before then (the server's page and
+  // hydration), the owner body below carries the fact beside a browser-only body, so nothing flashes.
+  if (inApp) return <StorePlanFact org={currentOrg} />;
   return <BillingOwnerBody key={currentOrg.id} org={currentOrg} refresh={refresh} billingBase={billingBase} teamsHref={teamsHref} />;
 }
 
@@ -872,8 +900,9 @@ function BillingPlanBody({ org, refresh, billingBase, teamsHref }: BillingOwnerP
   if (landing) return <BillingStartSetup orgSlug={org.slug} orgName={org.name} plan={landing} sessionId={null}
     onNothing={() => { setLanding(null); reloadAfterAction(); }} />;
   return <>
-    <BillingBodyView snapshot={{ org, canManageBilling: true, usage, freeTime, gating, cancellation, move }} profile={profile} ownProfile={ownProfile} actions={actions} notice={notice} waitNotice={waitNotice} detail={detail} onCloseDetail={() => setDetail(null)} billingAddress={address.info?.location ? { line: formatBillingAddress(address.info.location), onEdit: () => address.edit() } : null}
-      deletion={deletionWorkspace ? { read: deletion.read, onRequest: () => setDeleteOpen(true) } : null} leftStart={leftStart} />
+    <StorePlanFact org={org} />
+    <div data-store-hidden=""><BillingBodyView snapshot={{ org, canManageBilling: true, usage, freeTime, gating, cancellation, move }} profile={profile} ownProfile={ownProfile} actions={actions} notice={notice} waitNotice={waitNotice} detail={detail} onCloseDetail={() => setDetail(null)} billingAddress={address.info?.location ? { line: formatBillingAddress(address.info.location), onEdit: () => address.edit() } : null}
+      deletion={deletionWorkspace ? { read: deletion.read, onRequest: () => setDeleteOpen(true) } : null} leftStart={leftStart} /></div>
     {deleteOpen && deletionWorkspace && deletion.read.status === 'ready' && <DeletionRequestWindow orgSlug={org.slug}
       orgName={deletionName(org, deletionWorkspace)} workspace={deletionWorkspace} facts={deletion.read.data}
       paid={deletionPaid ? { plan: deletionPlanName(ownProfile.key as OrgPlan), until: deletionPaid } : null}

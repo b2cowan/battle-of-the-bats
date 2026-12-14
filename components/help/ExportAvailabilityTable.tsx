@@ -64,7 +64,8 @@ export default function ExportAvailabilityTable() {
           <th>Calendar</th>
           <th>PDF</th>
           <th>Structured file</th>
-          <th>Plan required</th>
+          {/* One app, Stage A2 (ruled 2026-12-14): which plan to buy for an export is not said in the store app. */}
+          <th data-store-hidden="">Plan required</th>
           <th>Can you edit it and put it back?</th>
         </tr>
       </thead>
@@ -78,7 +79,7 @@ export default function ExportAvailabilityTable() {
             <td>{has(e, 'ics')}</td>
             <td>{has(e, 'pdf')}</td>
             <td>{has(e, 'json')}</td>
-            <td>{e.minPlan ? PLAN_LABEL[e.minPlan] ?? e.minPlan : 'Any plan'}</td>
+            <td data-store-hidden="">{e.minPlan ? PLAN_LABEL[e.minPlan] ?? e.minPlan : 'Any plan'}</td>
             <td>
               {e.roundTrip
                 ? 'Yes — import it back'

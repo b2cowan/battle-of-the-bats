@@ -29,6 +29,8 @@ import AddressStep from './AddressStep';
 import StartPlanSetup from './StartPlanSetup';
 import planStepStyles from './PlanStep.module.css';
 import { CoachWelcomeCard } from '@/components/consumer/CoachWelcomeCard';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import { accountForm } from '@/components/auth/AccountForm';
 import styles from './onboarding.module.css';
 import { tournamentToday } from '@/lib/timezone';
@@ -269,6 +271,9 @@ function OnboardingPageLegacy() {
   const [completing, setCompleting] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [planChooserOpen, setPlanChooserOpen] = useState(false);
+  // ⚖ Plans are chosen on the web, never in the store app (One app, Stage A2, ruled 2026-12-14): the plan step and the plan
+  // chooser are replaced there by one plain line; nothing priced, nothing to tap. Clubs start on the web (Session 1 ruling).
+  const inApp = useInStoreApp();
   const [wizardDismissed, setWizardDismissed] = useState(false);
   const [workflowRedirecting, setWorkflowRedirecting] = useState(false);
   const [stepSaving, setStepSaving] = useState(false);
@@ -1425,6 +1430,10 @@ function OnboardingPageLegacy() {
     return <StartPlanSetup orgSlug={currentOrg.slug} sessionId={setupSessionId} door={setupDoor} />;
   }
 
+  if (planChoiceRequired && inApp) {
+    return <CoachWelcomeCard pageClassName={planStepStyles.page} icon="clock" quiet title={currentOrg.name} sub={STORE_APP_WORDS.planStepOnWeb} />;
+  }
+
   if (planChoiceRequired) {
     // A paid door's plan step waits for the server's offer, so a club buyer never sees Run a tournament's cards first.
     if (!startOfferRead) return null;
@@ -1494,7 +1503,7 @@ function OnboardingPageLegacy() {
     return (
       <div className={styles.workflowOnlyPage}>
         {renderActiveModal()}
-        {planChooserOpen && <div className={styles.modalOverlay} role="presentation">{renderPlanChooser()}</div>}
+        {planChooserOpen && !inApp && <div className={styles.modalOverlay} role="presentation">{renderPlanChooser()}</div>}
         {address.dialog}
         {terms.window}
       </div>
@@ -1522,6 +1531,7 @@ function OnboardingPageLegacy() {
               type="button"
               className={`${styles.stepCta} ${styles.stepCtaSecondary}`}
               onClick={() => setPlanChooserOpen(true)}
+              data-store-hidden=""
             >
               View plans <ArrowRight size={13} />
             </button>
@@ -1618,7 +1628,7 @@ function OnboardingPageLegacy() {
       </div>
 
       {renderActiveModal()}
-      {planChooserOpen && <div className={styles.modalOverlay} role="presentation">{renderPlanChooser()}</div>}
+      {planChooserOpen && !inApp && <div className={styles.modalOverlay} role="presentation">{renderPlanChooser()}</div>}
       {address.dialog}
       {terms.window}
     </div>

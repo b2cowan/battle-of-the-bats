@@ -129,7 +129,7 @@ export default function CoachExploreCatalog({
       {error && <p className={styles.error} role="alert">{error}</p>}
 
       {/* PRIMARY upsell — upgrade THIS team to the paid Premium Coaches Portal. */}
-      <section className={styles.premiumBlock} aria-label={`Upgrade to the ${PLAN_CONFIG.team.label}`}>
+      <section className={styles.premiumBlock} aria-label={`Upgrade to the ${PLAN_CONFIG.team.label}`} data-store-hidden="">
         <div className={styles.premiumHead}>
           <span className={styles.premiumEyebrow}>{PLAN_CONFIG.team.label}</span>
           <h2 className={styles.premiumHeading}>Ready for the full toolkit?</h2>
@@ -161,6 +161,7 @@ export default function CoachExploreCatalog({
       <Link
         href="/pricing?source=coach_explore"
         className={styles.orgNudge}
+        data-store-hidden=""
         target="_blank"
         rel="noopener noreferrer"
       >

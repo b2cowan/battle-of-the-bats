@@ -15,6 +15,12 @@
  *
  * PlanLockedTool is the same lock inside a Tools menu (Stage 3, A44): the tool keeps its own name, the plan's chip
  * beside it, the row opening the plan's panel. The schedule's Tools and Teams' Tools wear it.
+ *
+ * ⚖ IN THE STORE APP (One app, Stage A2; owner ruling 2026-12-14 "plan as a fact, no link"): a lock names no plan and
+ * opens nothing. The line keeps its padlock and its words, and the chip becomes "Not included in your current plan";
+ * the menu row is the same, with no link. Both forms render and the no-flash attribute decides (`data-store-hidden` /
+ * `data-store-only`, app/globals.css); the menu row, which only renders after a tap, reads `useInStoreApp`.
+ * tests/unit/app-store-no-plans-guard.test.ts proves it, so every caller of these three is covered from here.
  */
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
@@ -22,6 +28,8 @@ import { RepChip } from '@/components/admin/kit/club/RepKit';
 import { CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import { getBillingHref, type BillingUrlOrg } from '@/lib/billing-urls';
 import { useOrg } from '@/lib/org-context';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import styles from './PlanLockLine.module.css';
 
 /** Plan & billing with the Tournament Plus panel asked for — the door every Tournament Plus lock line opens. */
@@ -42,12 +50,18 @@ const TOURNAMENT_PLUS = 'Tournament Plus';
 
 /** A locked row's name: the tool's own name, then the plan's chip (never a bare padlock). Every menu's lock row wears it. */
 export function PlanLockName({ name, plan = TOURNAMENT_PLUS }: { name: string; plan?: string }) {
-  return <span className={styles.tool}>{name} <RepChip>{plan}</RepChip></span>;
+  return <span className={styles.tool}>{name} <span data-store-hidden=""><RepChip>{plan}</RepChip></span><span data-store-only="" className={styles.notInPlan}>{STORE_APP_WORDS.notInPlan}</span></span>;
 }
 
 /** A Tools row the plan doesn't include: the padlock, the tool's own name, then the plan's. */
 export function PlanLockedTool({ name, href, plan = TOURNAMENT_PLUS }: { name: string; href: string; plan?: string }) {
-  return <CoachToolbarMenuItem icon={<Lock size={16} aria-hidden />} label={<PlanLockName name={name} plan={plan} />} href={href} />;
+  const inApp = useInStoreApp();
+  const icon = <Lock size={16} aria-hidden />;
+  const label = <PlanLockName name={name} plan={plan} />;
+  // In the app the row opens nothing: a disabled row with no link (the menu row is a link only when it goes somewhere).
+  return inApp
+    ? <CoachToolbarMenuItem icon={icon} label={label} onSelect={() => {}} disabled />
+    : <CoachToolbarMenuItem icon={icon} label={label} href={href} />;
 }
 
 export default function PlanLockLine({ href, plan = TOURNAMENT_PLUS, children }: {
@@ -58,11 +72,17 @@ export default function PlanLockLine({ href, plan = TOURNAMENT_PLUS, children }:
   /** What the plan adds here, in a few words ("Show under chosen divisions"). */
   children: string;
 }) {
-  return (
-    <Link href={href} className={styles.line} aria-label={`${children} · ${plan}`}>
+  return (<>
+    {/* dot-join-ok: a screen reader's name for the line (its words, then the plan's chip), never shown */}
+    <Link href={href} className={styles.line} aria-label={`${children} · ${plan}`} data-store-hidden="">
       <Lock size={13} aria-hidden className={styles.icon} />
       <span className={styles.words}>{children}</span>
       <span className={styles.plan}><RepChip>{plan}</RepChip></span>
     </Link>
-  );
+    <span className={styles.line} data-store-only="">
+      <Lock size={13} aria-hidden className={styles.icon} />
+      <span className={styles.words}>{children}</span>
+      <span className={`${styles.plan} ${styles.notInPlan}`}>{STORE_APP_WORDS.notInPlan}</span>
+    </span>
+  </>);
 }

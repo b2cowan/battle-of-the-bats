@@ -35,6 +35,8 @@ import type { OrgPlan } from '@/lib/types';
 import type { PlanFeature } from '@/lib/plan-features';
 import { hasPlanFeature, requiresPlanCopy } from '@/lib/plan-features';
 import { PlanLockName } from '@/components/admin/tournament/PlanLockLine';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import styles from './ExportMenu.module.css';
 
 export type ExportFormat = 'xlsx' | 'csv' | 'ics' | 'pdf';
@@ -207,7 +209,9 @@ export default function ExportMenu({
   // PDF gate: if planId provided, check against pdfFeatureKey
   const pdfAccessible =
     !planId || hasPlanFeature(planId, pdfFeatureKey);
-  const pdfUpgradeCopy = pdfAccessible ? '' : requiresPlanCopy(pdfFeatureKey);
+  // In the store app a locked row names no plan and opens nothing (the One App rule: no plans, prices or upgrades).
+  const inApp = useInStoreApp();
+  const pdfUpgradeCopy = pdfAccessible ? '' : inApp ? STORE_APP_WORDS.notInPlan : requiresPlanCopy(pdfFeatureKey);
   const pdfRowHint = !pdfAccessible ? pdfUpgradeCopy : exportDisabled ? 'No rows available to export' : pdfHint;
 
   // Sensitive opt-in gate. Unset key = no plan question on this surface (see the prop's note);
@@ -215,15 +219,20 @@ export default function ExportMenu({
   const sensitiveAccessible =
     !sensitiveFeatureKey || !planId || hasPlanFeature(planId, sensitiveFeatureKey);
   const sensitiveUpgradeCopy =
-    sensitiveAccessible || !sensitiveFeatureKey ? '' : requiresPlanCopy(sensitiveFeatureKey);
+    sensitiveAccessible || !sensitiveFeatureKey ? '' : inApp ? STORE_APP_WORDS.notInPlan : requiresPlanCopy(sensitiveFeatureKey);
 
   /** A row the plan doesn't include, in the Tools-menu lock's shape (`planLock`). */
-  const lockRow = (name: string) => planLock && (
+  const lockRow = (name: string) => planLock && (inApp ? (
+    <span role="menuitem" aria-disabled="true" className={`${styles.menuItem} ${styles.menuLock}`}>
+      <Lock size={14} className={styles.menuLockIcon} aria-hidden />
+      <span className={styles.menuItemLabel}><PlanLockName name={name} plan={planLock.plan} /></span>
+    </span>
+  ) : (
     <Link role="menuitem" href={planLock.href} className={`${styles.menuItem} ${styles.menuLock}`} onClick={() => setOpen(false)}>
       <Lock size={14} className={styles.menuLockIcon} aria-hidden />
       <span className={styles.menuItemLabel}><PlanLockName name={name} plan={planLock.plan} /></span>
     </Link>
-  );
+  ));
   // What the plan locks, decided once: the whole menu; Excel and CSV as one row; or the PDF rows by their names.
   const lockAll = planLock?.rows === 'all';
   const lockSheets = planLock?.rows === 'spreadsheets';

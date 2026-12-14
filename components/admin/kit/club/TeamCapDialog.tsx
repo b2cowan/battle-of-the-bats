@@ -6,6 +6,10 @@
  * `PlanMoveDialog`), or archive a team the club no longer runs. The move is the owner's (billing);
  * anyone else is told who can make it. Above the largest band, the way out is to contact us.
  *
+ * ⚖ IN THE STORE APP (One app, Stage A2, ruled 2026-12-14): the move window prices a plan and "Contact us" asks to buy a
+ * larger one, so neither is offered there. The limit is said as a fact, archiving is the way out, and the plan is
+ * "managed on the web". Decided by useInStoreApp: the window only opens after a refusal, never on the server.
+ *
  * Reads the structured refusal session 1's team cap answers with (`lib/team-cap.ts`):
  *   { code: 'team_limit_reached', teamLimit, activeTeams, moveUp: { planKey, label, teamLimit } | null, contactUs }
  */
@@ -16,6 +20,8 @@ import type { OrgPlan } from '@/lib/types';
 import KitDialog from './KitDialog';
 import PlanMoveDialog, { CONTACT_HREF } from './PlanMoveDialog';
 import { possessive } from '@/lib/utils';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 
 export type TeamCapRefusal = {
   teamLimit: number;
@@ -41,8 +47,18 @@ export default function TeamCapDialog({
   onMoved: (notice: string) => void;
 }) {
   const [moving, setMoving] = useState(false);
+  const inApp = useInStoreApp();
   const plan = PLAN_CONFIG[org.planId];
   const next = ordinal(refusal.teamLimit + 1);
+
+  if (inApp) {
+    return (
+      <KitDialog kind="question" title={`${org.name} holds ${refusal.teamLimit} teams on ${plan.label}`} onClose={onClose}
+        footer={<button type="button" className="btn btn-outline" onClick={onArchive ?? onClose} data-autofocus="">Archive a team</button>}>
+        <p>To add a {next} team, archive a team you no longer run. {STORE_APP_WORDS.managedOnWeb}</p>
+      </KitDialog>
+    );
+  }
 
   if (moving && refusal.moveUp) {
     return (

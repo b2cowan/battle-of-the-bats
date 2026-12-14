@@ -6,6 +6,8 @@
  * refusal carries its way out as a link ("See plans").
  */
 import { useEffect, useState } from 'react';
+import { isAppShell } from '@/lib/app-shell';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import ck from './PageNotice.module.css';
@@ -32,8 +34,11 @@ export function useNotice(initial: Notice | null | (() => Notice | null) = null)
   return [notice, setNotice] as const;
 }
 
-/** A server refusal as a notice; a seat-limit one offers the owner the way out, Plan & billing. */
+/** A server refusal as a notice; a seat-limit one offers the owner the way out, Plan & billing.
+ *  ⚖ In the store app (One app, Stage A2, ruled 2026-12-14) a seat-limit refusal names no plan and offers no way to buy:
+ *  the server's sentence says "Upgrade", so the app says the fact instead. Read at the moment the refusal arrives. */
 export function refusalNotice(refusal: { text: string; seat?: boolean }, billingHref?: string | null): Notice {
+  if (refusal.seat && isAppShell()) return { tone: 'bad', text: STORE_APP_WORDS.seatsFull };
   return {
     tone: 'bad',
     text: refusal.text,

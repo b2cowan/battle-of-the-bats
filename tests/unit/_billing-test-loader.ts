@@ -57,6 +57,9 @@ export function billingTestLoader(overrides: Record<string, unknown> = {}) {
       if (Object.hasOwn(overrides, specifier)) return overrides[specifier];
       if (specifier === '@/lib/billing-location-server') return billingLocationOnFile;
       if (specifier === '@/lib/legal-acceptance') return termsAccepted;
+      // One app, Stage A2: these tests are the browser's reading (the store app's is pinned by app-store-no-plans-guard).
+      // A component called as a plain function has no React dispatcher, so the hook answers as a browser would.
+      if (specifier === '@/lib/hooks/useInStoreApp') return { useInStoreApp: () => false };
       if (specifier.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
       if (specifier === 'next/link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', props, children as never) };
       if (specifier === 'server-only') return {};

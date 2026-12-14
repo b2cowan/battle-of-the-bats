@@ -78,6 +78,9 @@ import { CoachToolbarMenu, CoachToolbarMenuHeading, CoachToolbarMenuItem } from 
 import DivisionPicker from '@/components/admin/tournament/DivisionPicker';
 import ImportSheet from '@/components/admin/tournament/ImportSheet';
 import { PlanLockedTool, useTournamentPlusHref } from '@/components/admin/tournament/PlanLockLine';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
+import { isAppShell } from '@/lib/app-shell';
+import { STORE_APP_WORDS, planLockToast } from '@/lib/store-app-words';
 import { IMPORT_WORDS } from '@/lib/tournament-import-words';
 import { canManageRegistrations, mayLinkRepTeams } from '@/lib/registration-access';
 import HealthButton from '@/components/admin/tournament/HealthButton';
@@ -189,6 +192,8 @@ export default function UnifiedTeamsPage() {
   const { currentTournament, isLocked, loading: tournamentLoading } = useTournament();
   const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
   const planHref = useTournamentPlusHref();
+  // One app, Stage A2 (ruled 2026-12-14): in the store app a lock names no plan and opens nothing.
+  const inApp = useInStoreApp();
   const searchParams = useSearchParams();
   const router = useRouter();
   usePageTitle('Teams');
@@ -1071,7 +1076,7 @@ export default function UnifiedTeamsPage() {
     if (!currentTournament || !currentOrg) return false;
     // A Premium coach's PDF report is made here from the list on screen; the plan's PDF grant is its gate (R1, M2).
     if (exportLock && !(format === 'pdf' && exportLock.rows === 'spreadsheets')) {
-      setFeedback({ title: 'Export is on Tournament Plus', message: requiresTournamentPlusCopy('registration_export'), type: 'warning' });
+      setFeedback({ ...planLockToast(isAppShell(), 'Export', { title: 'Export is on Tournament Plus', message: requiresTournamentPlusCopy('registration_export') }), type: 'warning' });
       return false;
     }
     return true;
@@ -1225,7 +1230,7 @@ export default function UnifiedTeamsPage() {
     if (!currentTournament || selectedRegistrationIds.size === 0) return;
 
     if (!currentOrg || !hasPlanFeature(currentOrg.planId, 'payment_readiness_tools')) {
-      setFeedback({ title: 'Payment reminders are on Tournament Plus', message: requiresTournamentPlusCopy('payment_readiness_tools'), type: 'warning' });
+      setFeedback({ ...planLockToast(isAppShell(), 'Payment reminders', { title: 'Payment reminders are on Tournament Plus', message: requiresTournamentPlusCopy('payment_readiness_tools') }), type: 'warning' });
       setShowReminderModal(false);
       return;
     }
@@ -1649,8 +1654,10 @@ export default function UnifiedTeamsPage() {
 
   const showCommandCenterUpgrade = useCallback(() => {
     setFeedback({
-      title: 'Payment tracking is on Tournament Plus',
-      message: 'Tournament Plus turns payment, required intake, and placement follow-ups into one focused list.',
+      ...planLockToast(isAppShell(), 'Payment tracking', {
+        title: 'Payment tracking is on Tournament Plus',
+        message: 'Tournament Plus turns payment, required intake, and placement follow-ups into one focused list.',
+      }),
       type: 'warning',
     });
   }, []);
@@ -2246,11 +2253,11 @@ export default function UnifiedTeamsPage() {
           <Callout role="status" icon={<AlertCircle size={16} aria-hidden />}>
             <div className={styles.modeNote}>
               <span>
-                <b>{activeAttentionLocked ? `${label} — Tournament Plus` : TEAMS_WORDS.attentionHere(label, here, selectedGroup?.name ?? '')}</b>
+                <b>{activeAttentionLocked ? `${label} — ${inApp ? STORE_APP_WORDS.notInPlan : 'Tournament Plus'}` : TEAMS_WORDS.attentionHere(label, here, selectedGroup?.name ?? '')}</b>
                 {!activeAttentionLocked && elsewhere > 0 && <span className={styles.modeSub}>{TEAMS_WORDS.attentionElsewhere(elsewhere)}</span>}
                 {activeAttentionLocked && <span className={styles.modeSub}>{activeAttentionBucket.description}</span>}
               </span>
-              {activeAttentionLocked && <Link href={planHref} className={styles.modeDone}>{TEAMS_WORDS.upgrade}</Link>}
+              {activeAttentionLocked && !inApp && <Link href={planHref} className={styles.modeDone}>{TEAMS_WORDS.upgrade}</Link>}
               <button type="button" className={styles.modeDone} onClick={clearAttentionFocus}>{TEAMS_WORDS.clear}</button>
             </div>
           </Callout>

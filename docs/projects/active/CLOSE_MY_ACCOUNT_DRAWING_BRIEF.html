@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close my account · drawing brief</title>
+<meta name="claude:search" content="A drawing brief for a 'close my account' feature in a sports club app: phone-size screens for the profile row, the close screen in four cases, the sole-owner hand-over, the password and code re-confirm windows, the closed and undo pages, a public request page and three emails. The reader marks open decisions with radio choices and presses Copy my answers. Looks like a design review board with tabs, specimen frames and checklists. Also called a wireframe set or mockup review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light dark;
+  --pg-bg:#f2f3f5; --pg-card:#ffffff; --pg-ink:#15181d; --pg-soft:#454c57; --pg-dim:#5d6571; --pg-line:#d6d9df;
+  --pg-accent:#3d5a13; --pg-accent-soft:rgba(61,90,19,.1);
+  --spec:#cdd3dc; --spec-edge:#b3bbc7;
+  --ann:#c2185b;
+  --f-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-disp:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --pg-bg:#0f1216; --pg-card:#181d24; --pg-ink:#eceff3; --pg-soft:#b9c0ca; --pg-dim:#98a1ae; --pg-line:#2b323c;
+    --pg-accent:#c6e48b; --pg-accent-soft:rgba(198,228,139,.12);
+    --spec:#2b323d; --spec-edge:#3b4452;
+    --ann:#ff6fa5;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pg-bg);color:var(--pg-ink);font-family:var(--f-sans);font-size:15px;line-height:1.5;overflow-x:hidden}
+section.pane[hidden],[hidden]{display:none!important}
+a{color:var(--pg-accent)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+
+/* header */
+.hd{padding:26px 0 8px}
+.hd .kick{font:700 11px/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--pg-dim);margin:0 0 6px}
+.hd h1{font:700 30px/1.1 var(--f-sans);letter-spacing:-.015em;margin:0 0 10px}
+.hd p{margin:0 0 10px;max-width:78ch;color:var(--pg-soft)}
+.hd .gate{display:inline-block;padding:8px 12px;border-left:3px solid var(--ann);background:var(--pg-card);border-radius:6px;font-weight:600;color:var(--pg-ink);max-width:78ch}
+.rul{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:r}
+.rul li{counter-increment:r;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 12px 10px 38px;position:relative;font-size:13.5px;color:var(--pg-soft)}
+.rul li::before{content:counter(r);position:absolute;left:11px;top:10px;width:19px;height:19px;border-radius:50%;background:var(--pg-accent-soft);color:var(--pg-accent);font:700 11px/19px var(--f-mono);text-align:center}
+.rul b{color:var(--pg-ink)}
+.sample{font-size:13px;color:var(--pg-dim);margin:8px 0 0}
+.counter{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--pg-accent-soft);color:var(--pg-accent);font:700 11.5px/1.6 var(--f-mono)}
+
+/* sticky tabs + toolbar */
+.bar{position:sticky;top:0;z-index:50;background:var(--pg-bg);border-bottom:1px solid var(--pg-line);margin:10px 0 0}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 0 0;scrollbar-width:thin}
+.tab{flex:none;appearance:none;border:1px solid transparent;border-bottom:0;background:none;color:var(--pg-soft);font:600 13.5px/1 var(--f-sans);padding:10px 13px;border-radius:9px 9px 0 0;cursor:pointer;white-space:nowrap}
+.tab:hover{background:var(--pg-card)}
+.tab[aria-selected="true"]{background:var(--pg-card);color:var(--pg-ink);border-color:var(--pg-line);box-shadow:inset 0 -3px 0 var(--pg-accent)}
+.tab .n{font:700 11px var(--f-mono);color:var(--pg-dim);margin-right:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 0;font-size:13px;color:var(--pg-soft)}
+.tools label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.vs{display:inline-flex;padding:3px;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;gap:2px}
+.vs button{appearance:none;border:0;background:none;color:var(--pg-soft);font:600 12.5px/1 var(--f-sans);padding:7px 11px;border-radius:7px;cursor:pointer}
+.vs button[aria-pressed="true"]{background:var(--pg-accent-soft);color:var(--pg-accent)}
+
+/* panes and specimens */
+.pane{padding:18px 0 60px}
+.pane>h2{font:700 21px/1.2 var(--f-sans);margin:0 0 4px}
+.pane>.lede{margin:0 0 18px;max-width:80ch;color:var(--pg-soft)}
+.spec{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:flex-start;margin:0 0 30px;padding:18px;background:var(--spec);border:1px solid var(--spec-edge);border-radius:14px}
+.spec>.stage{min-width:0;max-width:100%;overflow-x:auto;padding:2px 2px 8px}
+.spec>.stage.row2{display:flex;gap:18px;align-items:flex-start}
+.cap{flex:1 1 280px;max-width:420px;min-width:0;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:12px;padding:14px 16px;color:var(--pg-soft);font-size:13.5px}
+.cap h3{font:700 16px/1.25 var(--f-sans);color:var(--pg-ink);margin:0 0 8px}
+.cap p{margin:0 0 8px}
+.cap ul{margin:0 0 8px;padding-left:18px}
+.cap li{margin:0 0 4px}
+.cap .k{display:block;font:700 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pg-dim);margin:10px 0 3px}
+.tag{display:inline-block;font:700 10.5px/1 var(--f-mono);letter-spacing:.08em;padding:4px 7px;border-radius:5px;margin:0 6px 6px 0;vertical-align:middle}
+.scope{font-size:13px;color:var(--pg-soft);margin-right:12px;vertical-align:middle}
+.cropl{font:700 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pg-dim);margin:0 0 6px}
+.col2{display:flex;flex-direction:column;gap:16px}
+.tag.new{background:#2f5d17;color:#fff}
+.tag.rst{background:#9a5b0b;color:#fff}
+.tag.unc{background:#5e6672;color:#fff}
+.dw{font:700 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pg-dim);border:1px dashed var(--pg-dim);padding:3px 6px;border-radius:5px;margin-left:4px}
+.ask{font:700 11px/1 var(--f-mono);padding:3px 7px;border-radius:999px;background:var(--pg-accent-soft);color:var(--pg-accent);margin-right:4px;display:inline-block}
+.sub3{font:700 13px/1.3 var(--f-sans);color:var(--pg-ink);margin:2px 0 8px}
+.gap{flex:0 0 100%;height:0}
+.note{background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--ann);border-radius:8px;padding:10px 14px;margin:0 0 16px;max-width:90ch;color:var(--pg-soft)}
+.note b{color:var(--pg-ink)}
+
+/* "outline what is new" toggle */
+body.showNew .isnew{outline:2px dashed var(--ann);outline-offset:3px;border-radius:12px}
+/* "only what differs" view */
+.pane[data-view="diff"] .same{opacity:.2;filter:grayscale(1)}
+
+/* asks */
+.asks{display:grid;gap:12px;max-width:980px}
+.q{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:12px;padding:14px 16px}
+.q h3{font:700 15px/1.3 var(--f-sans);margin:0 0 4px}
+.q .src{font:600 11px var(--f-mono);color:var(--pg-dim);margin-left:6px}
+.q p{margin:0 0 8px;color:var(--pg-soft);font-size:13.5px}
+.opts{display:grid;gap:6px;margin:6px 0 8px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--pg-line);border-radius:9px;cursor:pointer;font-size:13.5px;color:var(--pg-ink)}
+.opt:has(input:checked){border-color:var(--pg-accent);background:var(--pg-accent-soft)}
+.opt input{margin-top:3px;accent-color:#4d6a16}
+.opt em{font-style:normal;font-weight:700;color:var(--pg-accent);font-size:11px;font-family:var(--f-mono);letter-spacing:.05em;text-transform:uppercase;margin-left:6px}
+.q textarea,.gen textarea{width:100%;min-height:52px;resize:vertical;background:var(--pg-bg);color:var(--pg-ink);border:1px solid var(--pg-line);border-radius:8px;padding:8px 10px;font:13.5px/1.4 var(--f-sans)}
+.q h4{font:700 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pg-dim);margin:18px 0 6px}
+.gen{max-width:980px;margin:18px 0 0;display:grid;gap:10px}
+.btnc{appearance:none;border:1px solid var(--pg-accent);background:var(--pg-accent);color:#fff;font:700 14px/1 var(--f-sans);padding:12px 18px;border-radius:10px;cursor:pointer;justify-self:start}
+@media (prefers-color-scheme: dark){.btnc{color:#11160a}}
+.copied{font-size:13px;color:var(--pg-accent);font-weight:600}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.mini div{background:var(--pg-bg);border:1px solid var(--pg-line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--pg-ink)}
+.mini small{display:block;font:700 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pg-dim);margin-bottom:3px}
+.rv{display:grid;gap:12px;max-width:980px}
+.rv .q ul{margin:0;padding-left:18px;color:var(--pg-soft);font-size:13.5px}
+
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .hd h1{font-size:24px}
+  .spec{padding:12px;gap:12px}
+  .cap{flex-basis:100%;max-width:none}
+  .mini{grid-template-columns:1fr}
+}
+
+/* ═══════════════ THE PRODUCT FRAMES — real tokens (warmTheme.module.css .warmVars) ═══════════════ */
+.fx{
+  --home-paper:#F8F4ED; --home-card:#FFFFFF; --home-ink:#241E15; --home-ink-soft:#4A4235; --home-dim:#615A54;
+  --home-line:rgba(70,55,30,.12); --home-line-strong:rgba(70,55,30,.20); --home-field-edge:rgba(70,55,30,.20);
+  --home-olive:#57651E; --home-olive-soft:rgba(87,101,30,.10); --home-olive-rgb:87,101,30;
+  --home-live:#B03A22; --home-amber:#835006; --home-notice-amber:#B7791F; --home-fill:rgba(70,55,30,.08);
+  --home-radius:14px; --home-radius-sm:9px;
+  --home-shadow-sm:0 1px 2px rgba(70,55,30,.06);
+  --home-lime:#D9F99D; --home-lime-ink:#241E15;
+  --type-display:2rem; --type-heading:1rem; --type-body:.875rem; --type-support:.75rem; --type-label:.6875rem;
+  font-family:var(--f-sans);color:var(--home-ink);font-size:16px;line-height:1.5;text-align:left;
+}
+.fx *{box-sizing:border-box}
+.fx h1,.fx h2,.fx h3,.fx p,.fx ul,.fx li{margin:0;padding:0}
+.fx ul{list-style:none}
+.fx a{color:var(--home-olive);font-weight:600;text-decoration:none}
+.ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.phone{position:relative;width:390px;flex:none;background:var(--home-paper);border:1px solid rgba(20,20,20,.35);border-radius:22px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.phone.tall{min-height:680px;display:flex;flex-direction:column}
+.phone.tall>.pg,.phone.tall>.ac1,.phone.tall>.sys{flex:1}
+.ph-top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-bottom:1px solid var(--home-line)}
+.wm{font-size:17px;line-height:1;color:var(--home-ink);letter-spacing:-.01em}
+.wm b{font-weight:700}.wm i{font-style:normal;font-weight:600;color:var(--home-olive)}
+.ph-top .u{display:inline-flex;color:var(--home-dim)}.ph-top .u.on{color:var(--home-olive)}
+.ph-tabs{display:flex;height:64px;padding:6px 4px;background:#fff;border-top:1px solid var(--home-line)}
+.pt{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--home-dim);font-size:.62rem;font-weight:600;line-height:1}
+.pt .iw{width:44px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.pt.on{color:var(--home-olive)}.pt.on .iw{background:var(--home-olive-soft)}
+.pt .ic{width:21px;height:21px}
+
+.pg{padding:20px 16px 28px;display:flex;flex-direction:column}
+.ttl{font-family:var(--f-sans);font-weight:700;font-size:1.5rem;letter-spacing:-.01em;color:var(--home-ink);margin:0 0 1.1rem}
+.lead{font-size:.95rem;line-height:1.5;color:var(--home-ink-soft);margin:-.3rem 0 1rem}
+.surface{background:var(--home-card);border:1px solid var(--home-line);border-radius:var(--home-radius);box-shadow:var(--home-shadow-sm)}
+.identity{display:flex;align-items:center;gap:.85rem;padding:1rem}
+.avatar{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--home-olive-soft);color:var(--home-olive);font:700 1.15rem var(--f-mono)}
+.im{display:flex;flex-direction:column;min-width:0;gap:.15rem}
+.il{font:700 .6rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--home-dim)}
+.iv{font-size:.95rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.rows{display:flex;flex-direction:column;gap:.6rem;margin-top:1.1rem}
+.row{display:flex;align-items:center;gap:.8rem;width:100%;min-height:52px;padding:.85rem 1rem;color:var(--home-ink);font:inherit;text-align:left}
+.ri{flex:none;display:inline-flex;color:var(--home-olive)}
+.rl{flex:1 1 auto;min-width:0;font-size:.95rem;font-weight:600;color:var(--home-ink)}
+.rl small{display:block;margin-top:.1rem;font-size:.8rem;font-weight:500;color:var(--home-ink-soft);line-height:1.4}
+.chev{flex:none;color:var(--home-dim)}.chev.ic{width:18px;height:18px}
+.signout{margin-top:.9rem}.signout .ri{color:var(--home-dim)}
+.quiet .ri{color:var(--home-dim)}
+.pin{font:.75rem/1.6 var(--f-mono);color:var(--home-dim);padding-top:1.5rem}
+.pin a{color:var(--home-olive);font-weight:700}
+.appear{padding:1rem 1.1rem 1.1rem;margin:1.25rem 0 0}
+.appear h2{font-size:.95rem;font-weight:700;margin:0 0 .85rem}
+.appear .opts{display:flex;gap:.75rem}
+.appear .o{flex:1;display:flex;flex-direction:column;gap:.55rem;padding:.5rem;border:2px solid var(--home-line-strong);border-radius:var(--home-radius-sm);font-size:.85rem;font-weight:600}
+.appear .o.on{border-color:var(--home-olive);background:var(--home-olive-soft)}
+.appear .sw{height:46px;border-radius:7px;border:1px solid var(--home-line-strong)}
+
+/* Security cards (SecurityClient) */
+.stack{display:grid;gap:.9rem}
+.card{padding:1.05rem 1.15rem;display:grid;gap:.55rem}
+.card h3{display:flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:700}
+.card .body{font-size:.93rem;line-height:1.45;color:var(--home-ink-soft)}
+.fine{font-size:.82rem;color:var(--home-ink-soft);opacity:.85;line-height:1.4}
+.chipOn{display:inline-flex;padding:.1rem .5rem;border-radius:999px;background:var(--home-olive-soft);color:var(--home-olive);font-size:.75rem;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:48px;padding:.55rem 1rem;border-radius:var(--home-radius);font:600 .9rem var(--f-sans);background:var(--home-card);color:var(--home-ink);border:1px solid var(--home-line-strong);box-shadow:var(--home-shadow-sm)}
+.btn.lime{background:var(--home-lime);color:var(--home-lime-ink);border-color:var(--home-lime);font-weight:700;box-shadow:none}
+.btn.lg{min-height:52px;padding:.85rem 1rem;font-size:.95rem}
+.btn.off{opacity:.55}
+.acts{display:flex;flex-direction:column;gap:.55rem;margin-top:.2rem}
+.stk{display:flex;flex-direction:column;gap:.6rem;margin-top:1.1rem}
+.callout{display:grid;gap:.25rem;padding:.75rem .9rem;border-left:3px solid var(--home-notice-amber);background:rgba(183,121,31,.09);border-radius:var(--home-radius-sm);font-size:.9rem;line-height:1.45;color:var(--home-ink)}
+.callout strong{font-weight:700}
+.callout.ok{border-left-color:var(--home-olive);background:var(--home-olive-soft)}
+.callout .c2{color:var(--home-ink-soft)}
+.callout.ci{display:flex;gap:.6rem;align-items:flex-start}
+.callout.ci .ic{margin-top:.1rem;color:var(--home-notice-amber);width:18px;height:18px}
+.callout.ok.ci .ic{color:var(--home-olive)}
+.gap1{margin-top:.9rem}
+
+/* the close screen's cards: heading INSIDE the card at 16/700, rows with hairlines */
+.grp{padding:1rem 0 .25rem;margin-top:.9rem}
+.grp>h3{font-size:1rem;font-weight:700;padding:0 1.15rem .35rem}
+.li{display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 1.15rem;border-top:1px solid var(--home-line)}
+.grp>h3+.li{border-top:1px solid var(--home-line)}
+.li .ri{margin-top:.1rem}
+.li .lt{flex:1;min-width:0;font-size:.93rem;font-weight:600;line-height:1.35}
+.li .lt small{display:block;margin-top:.1rem;font-size:.82rem;font-weight:500;color:var(--home-ink-soft);line-height:1.4}
+.li.txt{font-size:.9rem;line-height:1.45;color:var(--home-ink-soft);font-weight:500;display:block}
+.li .fg{flex:none;font:700 1rem var(--f-sans);font-variant-numeric:tabular-nums;color:var(--home-ink);margin-top:.1rem}
+.rec{margin:.25rem 1.15rem 1rem;padding:.6rem .8rem;border:1px solid var(--home-line);border-radius:var(--home-radius-sm);background:var(--home-paper);font-size:.84rem;line-height:1.4}
+.rec small{display:block;font:700 .6rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--home-dim);margin-bottom:.2rem}
+.rec b{font-weight:600}
+.pk{display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;border:1px solid var(--home-line-strong);border-radius:var(--home-radius-sm);background:var(--home-card);font-size:.93rem;font-weight:600}
+.pk small{display:block;font-weight:500;font-size:.8rem;color:var(--home-ink-soft)}
+.pk .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--home-line-strong)}
+.pk.on{border-color:var(--home-olive);background:var(--home-olive-soft)}
+.pk.on .rd{border-color:var(--home-olive);background:radial-gradient(circle,var(--home-olive) 0 45%,transparent 50%)}
+.why{font-size:.82rem;color:var(--home-ink-soft);line-height:1.4;text-align:center;margin-top:.5rem}
+.done{color:var(--home-olive)}
+
+/* windows: KitDialog on the warm page (.kitWindow) */
+.scrim{position:absolute;inset:0;background:rgba(36,30,21,.34);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{width:100%;background:var(--home-card);border:1px solid rgba(var(--home-olive-rgb),.3);border-radius:12px;color:var(--home-ink)}
+.dh{display:flex;align-items:flex-start;gap:.6rem;padding:1.1rem 20px .4rem}
+.dt{flex:1;font-size:1rem;font-weight:700;line-height:1.25;padding-top:.3rem}
+.dx{width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;color:var(--home-dim);flex:none}
+.dx .ic{width:18px;height:18px}
+.did{font-size:.75rem;color:var(--home-dim);margin-top:.2rem}
+.db{padding:.6rem 20px 1rem;font-size:.875rem;line-height:1.5;color:var(--home-ink-soft);display:grid;gap:.75rem}
+.dl{font-size:.875rem;color:var(--home-ink-soft)}
+.df{display:flex;gap:.6rem;justify-content:flex-end;padding:.85rem 20px;border-top:1px solid var(--home-line);flex-wrap:wrap}
+.df .fs{margin-right:auto;font-size:.75rem;color:var(--home-dim);align-self:center;flex:1 1 100%}
+.kb{min-height:44px;padding:.45rem .9rem;border-radius:6px;font:650 .875rem var(--f-sans);border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
+.kb.out{background:var(--home-card);color:var(--home-ink-soft);border-color:var(--home-line-strong)}
+.kb.pri{background:var(--home-lime);color:var(--home-lime-ink)}
+.kb.dan{background:rgba(239,68,68,.15);color:var(--home-live);border-color:rgba(239,68,68,.3)}
+.fld{display:grid;gap:.35rem}
+.fld label{font-size:.82rem;font-weight:600;color:var(--home-ink)}
+.inp{min-height:44px;padding:.55rem .75rem;border:1px solid var(--home-line-strong);border-radius:6px;background:var(--home-card);font:1rem var(--f-sans);color:var(--home-ink);display:flex;align-items:center;justify-content:space-between}
+.inp .ph{color:var(--home-dim);opacity:.8}
+.inp.dat{font-family:var(--f-mono);letter-spacing:.08em}
+.inp .ic{width:15px;height:15px;color:var(--home-dim)}
+.tbtn{font-size:.9rem;font-weight:600;color:var(--home-olive);text-decoration:underline;text-underline-offset:2px;min-height:44px;display:inline-flex;align-items:center}
+.fullwin{display:flex;flex-direction:column;min-height:640px;background:var(--home-card)}
+.fullwin .db{flex:1;align-content:start}
+.fullwin .dh{padding-top:.9rem}
+.fullwin .df{position:sticky;bottom:0;background:var(--home-card)}
+
+/* System screen (SystemScreen) */
+.sys{padding:1.75rem 1.25rem 2.5rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;min-height:560px;justify-content:center}
+.sys .tile{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--home-olive-soft);border:1px solid rgba(var(--home-olive-rgb),.35)}
+.sys .tile svg{width:30px;height:30px;fill:none;stroke:var(--home-olive);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sys h1{font-family:var(--f-disp);font-size:32px;font-weight:700;line-height:1.05;color:var(--home-ink);text-wrap:balance}
+.sys .b{font-size:16px;line-height:1.5;color:var(--home-ink-soft);max-width:34ch}
+.sys .nt{font-size:14px;line-height:1.5;color:var(--home-dim);max-width:34ch}
+.sys .ac{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
+.sb{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:10px;border:1px solid transparent;font:700 16px/1 var(--f-sans);width:100%}
+.sb.p{background:var(--home-lime);color:var(--home-lime-ink)}
+.sb.s{background:var(--home-card);color:var(--home-ink);border-color:var(--home-dim)}
+.sys .foot{margin-top:14px;font-size:15px}
+
+/* Auth column (AccountForm kit) */
+.ac1{padding:.75rem 1rem 1.25rem}
+.col{max-width:420px;margin:0 auto;padding-top:.25rem}
+.hd2{text-align:center;margin-bottom:1rem;padding-bottom:.875rem;border-bottom:1px solid var(--home-line)}
+.at{margin:.25rem 0 .5rem;font-family:var(--f-disp);font-weight:700;font-size:var(--type-display);line-height:1.05;text-wrap:balance}
+.as{font-size:var(--type-heading);line-height:1.45;color:var(--home-dim)}
+.as strong{color:var(--home-ink);font-weight:600;overflow-wrap:anywhere}
+.fm{display:flex;flex-direction:column;gap:.875rem}
+.af{display:flex;flex-direction:column;gap:.375rem}
+.af label{font-size:var(--type-body);font-weight:600;color:var(--home-ink-soft);line-height:1.3}
+.ai{height:48px;padding:0 .875rem;background:var(--home-card);border:1px solid var(--home-field-edge);border-radius:10px;font-size:var(--type-heading);color:var(--home-ink);display:flex;align-items:center}
+.ai.ph{color:var(--home-dim)}
+.ai.foc{border-color:var(--home-olive);box-shadow:0 0 0 3px rgba(var(--home-olive-rgb),.16)}
+.ai.dat{font-family:var(--f-mono);letter-spacing:.08em}
+.ah{font-size:var(--type-body);line-height:1.45;color:var(--home-dim)}
+.ap{min-height:48px;margin-top:.25rem;padding:.5rem 1rem;border:0;border-radius:10px;background:var(--home-lime);color:var(--home-lime-ink);font:700 var(--type-heading)/1.2 var(--f-sans);display:flex;align-items:center;justify-content:center;width:100%}
+.asec{min-height:48px;padding:.5rem 1rem;border-radius:10px;background:var(--home-card);border:1px solid var(--home-field-edge);color:var(--home-ink);font:700 var(--type-heading)/1.2 var(--f-sans);display:flex;align-items:center;justify-content:center;width:100%}
+.afoot{margin-top:1.125rem;padding-top:.25rem;border-top:1px solid var(--home-line);display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.125rem;font-size:var(--type-body);color:var(--home-dim)}
+.afoot>*{display:inline-flex;align-items:center;min-height:44px}
+.afoot.split{justify-content:space-between}
+.afoot>p{display:block;padding:.6rem 0;line-height:1.5}
+.afoot a,.afoot .fl{font-weight:600;color:var(--home-olive)}
+.ac-c{padding:.75rem .875rem;border:1px solid var(--home-line);border-left:3px solid var(--home-olive);border-radius:8px;background:var(--home-card);font-size:var(--type-body);line-height:1.5;color:var(--home-ink)}
+.ac-c strong{font-weight:700}
+.ac-c.warn{border-left-color:var(--home-notice-amber)}
+.ac-c.warn>strong:first-child{display:block;font-size:var(--type-heading);line-height:1.3;margin-bottom:.125rem}
+.ac-c ul{padding-left:1.1rem;display:grid;gap:.2rem;list-style:disc;margin-top:.3rem}
+.ac-c h3{font-size:var(--type-heading);font-weight:700;margin-bottom:.25rem}
+.focusb{padding-top:1.5rem}
+.focusb .at{margin-bottom:.875rem}.focusb .as{line-height:1.6}.focusb .hd2{margin-bottom:.5rem;padding-bottom:1.25rem}
+
+/* Emails: lib/email-envelope-warm.ts, warm and fixed */
+.mailphone{width:390px;flex:none;background:#fff;border:1px solid rgba(20,20,20,.35);border-radius:22px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.22);font-family:Arial,Helvetica,sans-serif;color:#211c15}
+.mh{padding:12px 16px;border-bottom:1px solid #e3e0d9;background:#fafafa}
+.mh .s{font:700 15px/1.3 Arial,sans-serif;color:#211c15}
+.mh .f{font:12px/1.4 Arial,sans-serif;color:#665f57;margin-top:2px}
+.mg{background:#f6f1ea;padding:14px 10px 20px}
+.mc{background:#fff;border:1px solid #c9c1b2;border-radius:12px;padding:22px 18px;text-align:left}
+.mwm{margin:0 0 22px;line-height:1;font-size:18px;color:#211c15}.mwm b{font-weight:700}.mwm i{font-style:normal;font-weight:400;color:#55641c}
+.mhd{margin:0 0 14px;font-size:24px;line-height:1.2;font-weight:700;color:#211c15}
+.mp{margin:0 0 14px;font-size:16px;line-height:1.55;color:#211c15}
+.ms{margin:0 0 14px;font-size:13px;line-height:1.55;color:#665f57}
+.mb{display:inline-block;margin:6px 0 18px;background:#d9f99d;border:1px solid #55641c;border-radius:10px;padding:14px 26px;font-size:16px;line-height:1.2;font-weight:700;color:#211c15}
+.mb.sec{background:#fff}
+.mul{margin:0 0 14px;padding-left:22px;font-size:16px;line-height:1.55;color:#211c15}
+.mrule{margin:28px 0 0;padding-top:16px;border-top:1px solid #dad3c9;font-size:12px;line-height:1.55;color:#665f57}
+.mrule a{color:#55641c;text-decoration:underline}
+
+/* desktop frame */
+.desk{width:1024px;flex:none;background:var(--home-paper);border:1px solid rgba(20,20,20,.35);border-radius:12px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.dk-top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#fff;border-bottom:1px solid var(--home-line)}
+.dk-nav{display:flex;gap:22px;margin-left:26px;font-size:.9rem;font-weight:600;color:var(--home-dim)}
+.dk-l{display:flex;align-items:center}
+.dk-col{max-width:1012px;margin:0 auto;padding:1.4rem 1rem 2.2rem}
+.dk-col>h1{font-weight:700;font-size:1.5rem;letter-spacing:-.01em;margin:0 0 1.1rem}
+.dk-grid{display:grid;grid-template-columns:248px minmax(0,1fr);gap:2rem}
+.rail{display:flex;flex-direction:column;gap:.25rem}
+.ri2{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border:1px solid transparent;border-radius:var(--home-radius-sm);font-size:.92rem;font-weight:600;color:var(--home-ink-soft)}
+.ri2 .ic{width:17px;height:17px;color:var(--home-dim)}
+.ri2.on{background:var(--home-card);border-color:var(--home-line);box-shadow:var(--home-shadow-sm);color:var(--home-ink);font-weight:700}
+.ri2.on .ic{color:var(--home-olive)}
+.pane2{display:flex;flex-direction:column;gap:1rem}
+.pane2 .row{max-width:440px}
+.inl{display:inline-flex;align-items:center;gap:.5rem;width:max-content;min-height:44px;padding:.55rem 1.1rem;border-radius:var(--home-radius);background:var(--home-card);color:var(--home-ink);border:1px solid var(--home-line-strong);box-shadow:var(--home-shadow-sm);font:600 .9rem var(--f-sans)}
+.inl .ic{width:16px;height:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-userx" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-checkc" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header class="hd">
+  <p class="kick">Drawing brief for the owner · Close my account · dev branch</p>
+  <h1>Close my account: the screens, drawn</h1>
+  <p>Anyone can close their own account from the app or the web, and a person who cannot sign in can ask on a public page. This page draws every screen at true phone size (390 px) from the components the product already ships, so you can say yes, no or “change this” before any code.</p>
+  <p class="gate">Nothing is built until you approve these drawings.</p>
+  <ol class="rul">
+    <li><b>Hand over in the product.</b> A sole owner makes an admin a co-owner, or asks us to delete the club.</li>
+    <li><b>At once, with 14 days to undo.</b> Sign-in and memberships end now; contact details are wiped on day 14.</li>
+    <li><b>Money owed warns, never blocks.</b> Same as the coaches portal.</li>
+    <li><b>Plan &amp; billing in the app shows the plan as a fact,</b> with no link. Not built here.</li>
+  </ol>
+  <p class="sample">All names, dates and amounts are sample content (Jordan Lee, Riverside Minor Ball, Oakridge Thunder). Words marked <span class="dw">draft words</span> are for /marketing and /legal to settle. Chrome around the frames is simplified. <span class="counter" id="counter">0 of 13 asks answered</span></p>
+</header>
+<div class="bar" id="bar">
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-entry" aria-controls="p-entry" aria-selected="false" data-tab="entry"><span class="n">1</span>Profile row</button><button class="tab" role="tab" id="t-close" aria-controls="p-close" aria-selected="false" data-tab="close"><span class="n">2</span>Close screens</button><button class="tab" role="tab" id="t-owner" aria-controls="p-owner" aria-selected="false" data-tab="owner"><span class="n">3</span>Sole owner</button><button class="tab" role="tab" id="t-confirm" aria-controls="p-confirm" aria-selected="false" data-tab="confirm"><span class="n">4</span>Re-confirm</button><button class="tab" role="tab" id="t-after" aria-controls="p-after" aria-selected="false" data-tab="after"><span class="n">5</span>After closing</button><button class="tab" role="tab" id="t-public" aria-controls="p-public" aria-selected="false" data-tab="public"><span class="n">6</span>Public page</button><button class="tab" role="tab" id="t-emails" aria-controls="p-emails" aria-selected="false" data-tab="emails"><span class="n">7</span>Emails</button><button class="tab" role="tab" id="t-review" aria-controls="p-review" aria-selected="false" data-tab="review"><span class="n">8</span>Design review</button><button class="tab" role="tab" id="t-asks" aria-controls="p-asks" aria-selected="false" data-tab="asks"><span class="n">9</span>Asks</button>
+  </div>
+  <div class="tools">
+    <label><input type="checkbox" id="showNew"> Outline what is new</label>
+    <span id="viewTool" hidden>View <span class="vs" role="group" aria-label="View"><button type="button" data-view="all" aria-pressed="true">Everything</button><button type="button" data-view="diff" aria-pressed="false">Only what differs</button></span></span>
+  </div>
+</div>
+<main>
+<section class="pane" id="p-entry" role="tabpanel" aria-labelledby="t-entry" data-view="all" hidden>
+<h2>1 · Where a person finds it</h2>
+<p class="lede">One quiet row on the Account page, a last card on Sign-in &amp; security, and the same row inside the desktop Account shell. It carries no accent colour, so nobody meets it by accident.</p>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Account</h1>
+  <div class="identity surface"><span class="avatar">J</span><span class="im"><span class="il">Signed in</span><span class="iv">jordan.lee@example.com</span></span></div>
+  <div class="appear surface"><h2>Appearance</h2><div class="opts"><div class="o on"><div class="sw" style="background:#F8F4ED"></div>Warm</div><div class="o"><div class="sw" style="background:#0A0A0A"></div>Dark</div></div></div>
+  <div class="rows">
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg></span><span class="rl">Sign-in &amp; security<small>Two-step sign-in is off</small></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-bell"/></svg></span><span class="rl">Notification settings</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-buoy"/></svg></span><span class="rl">Help &amp; support</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-file"/></svg></span><span class="rl">Terms of Service</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-file"/></svg></span><span class="rl">Privacy Policy</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface quiet isnew"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-userx"/></svg></span><span class="rl">Close account<small>Ends your sign-in. You can undo for 14 days.</small></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface signout"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-logout"/></svg></span><span class="rl">Sign out</span></div>
+  </div>
+  <p class="pin">Run your own event? <a>Start a tournament →</a></p>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">row</span><span class="tag unc">UNCHANGED</span><span class="scope">page</span><span class="dw">draft words</span></div><h3>Screen 1a Profile page with the new “Close account” row (phone)</h3><span class="k">Borrows from the shipped</span><ul><li><code>app/(consumer)/account/page.tsx</code> rows: <code>row</code>, <code>rowIcon</code>, <code>rowLabel</code>, <code>rowSub</code>, <code>rowChevron</code></li><li><code>AccountSignOutButton</code> and the <code>legalRows</code></li><li><code>account.module.css</code> tokens: 14px card, 52px row, olive icon</li></ul><span class="k">Owner asks it touches</span><span class="ask">D3</span><span class="k">Look at</span><ul><li>The row sits below Terms and Privacy and above Sign out, as the plan recommends. Its icon is the dim one Sign out uses, not the olive of the other rows.</li><li>Second line has a fact, not a hint: it says what happens and that it can be undone.</li><li>Install row and the “Run your own event?” note are the shipped ones; the note is hidden inside the store app.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Sign-in &amp; security</h1>
+  <div class="stack">
+    <section class="card surface"><h3>Two-step sign-in <span class="chipOn">On</span></h3><p class="body">On since Oct 3, 2026. Signing in asks for a code from your authenticator app.</p><div class="acts"><div class="btn">Set up a new phone</div><div class="btn">New backup codes</div></div><p class="fine">8 of 10 backup codes left.</p></section>
+    <section class="card surface"><h3>Signed in on other devices</h3><div class="acts"><div class="btn">Sign out everywhere else</div></div></section>
+    <section class="card surface"><h3>Password</h3><p class="body">Change the password you sign in with.</p><div class="acts"><div class="btn">Change password</div></div></section>
+    <section class="card surface isnew"><h3>Close account</h3><p class="body">Ends your sign-in and removes you from every team and club. You can undo it for 14 days.</p><div class="acts"><div class="btn">Close my account</div></div></section>
+  </div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">card</span><span class="tag unc">UNCHANGED</span><span class="scope">page</span><span class="dw">draft words</span></div><h3>Screen 1b Sign-in &amp; security with a last card (phone)</h3><span class="k">Borrows from the shipped</span><ul><li><code>security/SecurityClient.tsx</code> <code>styles.card</code>, <code>styles.btn</code></li><li><code>security.module.css</code>: 1rem heading, 0.93rem body, 48px full-width buttons on a phone</li></ul><span class="k">Owner asks it touches</span><span class="ask">D2</span><span class="k">Look at</span><ul><li>The button is the white one the other cards use, never lime and never red. It opens the same close screen as 1a: a second door to one screen, not a second way to close.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="desk">
+  <div class="dk-top"><div class="dk-l"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><div class="dk-nav"><span>Home</span><span>Scores</span><span>Chat</span></div></div><span class="u" style="color:var(--home-olive);display:inline-flex"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div>
+  <div class="dk-col"><h1>Account</h1>
+    <div class="dk-grid">
+      <nav class="rail"><div class="ri2 on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg>Profile</div><div class="ri2"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg>Sign-in &amp; security</div><div class="ri2"><svg class="ic " aria-hidden="true"><use href="#i-bell"/></svg>Notifications</div><div class="ri2"><svg class="ic " aria-hidden="true"><use href="#i-sun"/></svg>Appearance</div><div class="ri2"><svg class="ic " aria-hidden="true"><use href="#i-phone"/></svg>Get the app</div><div class="ri2"><svg class="ic " aria-hidden="true"><use href="#i-buoy"/></svg>Help</div></nav>
+      <div class="pane2">
+        <div class="identity surface" style="max-width:440px"><span class="avatar">J</span><span class="im"><span class="il">Signed in</span><span class="iv">jordan.lee@example.com</span></span></div>
+        <div class="row surface quiet isnew"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-userx"/></svg></span><span class="rl">Close account<small>Ends your sign-in. You can undo for 14 days.</small></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+        <div class="inl"><svg class="ic " aria-hidden="true"><use href="#i-logout"/></svg>Sign out</div>
+      </div>
+    </div>
+  </div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">row</span><span class="tag unc">UNCHANGED</span><span class="scope">Account shell</span><span class="dw">draft words</span></div><h3>Screen 1c Profile page on a computer (≥1024 px)</h3><span class="k">Borrows from the shipped</span><ul><li><code>account/layout.tsx</code> and <code>AccountRail.tsx</code> (no new rail section)</li><li><code>profilePane</code>: identity, then the one session action, button-sized</li></ul><span class="k">Look at</span><ul><li>The row keeps its phone look, capped at 440 px so it does not stretch across the pane. The rail does not change.</li><li>Drawn at true size, 1024 px wide: scroll the frame sideways on a small screen.</li></ul></div></div></section>
+<section class="pane" id="p-close" role="tabpanel" aria-labelledby="t-close" data-view="all" hidden>
+<h2>2 · The close screens</h2>
+<p class="lede">One screen, four cases. Everything the cases share is the same on every phone; switch to “Only what differs” to dim what is identical and see only what each case adds.</p>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Close my account</h1>
+  <p class="lead same">Closing ends your sign-in on every device. You have 14 days to change your mind.</p>
+  <section class="grp surface "><h3>What ends</h3><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg></span><span class="lt">Your sign-in<small>Email, password and two-step on every device</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg></span><span class="lt">Your link to Mia<small>You stop seeing her teams. Her other guardians are not affected.</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-bell"/></svg></span><span class="lt">Alerts and emails<small>Notification settings, phone alerts and your calendar link</small></span></div></section>
+  <section class="grp surface "><h3>What stays, and why</h3><div class="li txt">Records the club keeps about Mia, such as attendance and what is owed, stay with Oakridge Thunder.</div><div class="li txt">What the law makes us keep, such as the terms you accepted.</div></section>
+  <div class="same" style="margin-top:.9rem"><div class="callout ok ci "><svg class="ic " aria-hidden="true"><use href="#i-clock"/></svg><div style="display:grid;gap:.2rem"><span class="c2">You can undo this for 14 days. We will email a link to <b>jordan.lee@example.com</b>. After 14 days your details are deleted for good.</span></div></div></div>
+  <div class="stk same"><div class="btn lime lg">Keep my account</div><div class="btn lg">Close my account</div></div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">screen</span><span class="dw">draft words</span></div><h3>Screen 2 Ordinary person: family, follower or free coach, nothing owed</h3><span class="k">Borrows from the shipped</span><ul><li>The Profile rows (<code>styles.row</code>, hairlines), the white 14px card, the olive left edge callout from <code>SecurityClient</code> <code>styles.callout</code></li><li><code>ctaPrimary</code> (ink on lime) and <code>ctaGhost</code> (white) at 52 px</li><li>Section heading inside its card at 16/700, as the portal does</li></ul><span class="k">Owner asks it touches</span><span class="ask">D1</span><span class="k">Look at</span><ul><li>“What ends” is three one-line rows. “What stays, and why” is two sentences.</li><li>The one lime on the screen is Keep my account. Close my account is the white button, 52 px, full width: easy to find, hard to hit by accident.</li><li>The 14-day line is the olive-edge callout (nothing has gone wrong).</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Close my account</h1>
+  <p class="lead same">Closing ends your sign-in on every device. You have 14 days to change your mind.</p>
+  <section class="grp surface "><h3>What ends</h3><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg></span><span class="lt">Your sign-in<small>Email, password and two-step on every device</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg></span><span class="lt">Your seat<small>Treasurer at Riverside Minor Ball. You lose access to the club’s screens.</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-bell"/></svg></span><span class="lt">Alerts and emails<small>Notification settings and phone alerts</small></span></div></section>
+  <section class="grp surface "><h3>What stays, and why</h3><div class="li txt isnew">Riverside Minor Ball’s records show you as the person who did these. They keep a bare name and nothing else.</div><div class="li"><span class="lt">Money entries</span><span class="fg">12</span></div><div class="li"><span class="lt">Documents</span><span class="fg">3</span></div><div class="li"><span class="lt">Emails sent to families</span><span class="fg">4</span></div><div class="rec isnew"><small>How one record reads afterwards</small>Refund, U10 registration<br><b>Added by Jordan Lee (closed account)</b></div></section>
+  <div class="same" style="margin-top:.9rem"><div class="callout ok ci "><svg class="ic " aria-hidden="true"><use href="#i-clock"/></svg><div style="display:grid;gap:.2rem"><span class="c2">You can undo this for 14 days. We will email a link to <b>jordan.lee@example.com</b>. After 14 days your details are deleted for good.</span></div></div></div>
+  <div class="stk same"><div class="btn lime lg">Keep my account</div><div class="btn lg">Close my account</div></div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">screen</span><span class="dw">draft words</span></div><h3>Screen 3 Person with records: club staff, treasurer, a coach who touched money</h3><span class="k">Borrows from the shipped</span><ul><li>Same as 2</li><li>The dashboard’s figure rows (one white frame, hairlines, label left, figure right), because a phone shows figures as rows, never tiles</li></ul><span class="k">Owner asks it touches</span><span class="ask">2</span><span class="ask">3</span><span class="k">Look at</span><ul><li>Records are counts, never rows: 12 money entries, 3 documents, 4 emails.</li><li>The small “how one record reads” box answers Ask 3 visually: the recommended line is shown here, the narrower one is on the Asks tab.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Close my account</h1>
+  <p class="lead same">Closing ends your sign-in on every device. You have 14 days to change your mind.</p>
+  <section class="grp surface "><h3>What ends</h3><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg></span><span class="lt">Your sign-in<small>Email, password and two-step on every device</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg></span><span class="lt">Your team seat<small>Oakridge Thunder U12, a free team</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-bell"/></svg></span><span class="lt">Alerts and emails<small>Notification settings and phone alerts</small></span></div></section>
+  <div class="gap1 isnew"><div class="callout ci "><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg><div style="display:grid;gap:.2rem"><strong>You are the only coach on Oakridge Thunder U12.</strong><span class="c2">Its season is live. When your 14 days end, the team is deleted with its players, events, fees and announcements. Download or print anything you need first.</span></div></div></div>
+  <section class="grp surface "><h3>What stays, and why</h3><div class="li txt">What the law makes us keep, such as the terms you accepted.</div></section>
+  <div class="same" style="margin-top:.9rem"><div class="callout ok ci "><svg class="ic " aria-hidden="true"><use href="#i-clock"/></svg><div style="display:grid;gap:.2rem"><span class="c2">You can undo this for 14 days. We will email a link to <b>jordan.lee@example.com</b>. After 14 days your details are deleted for good.</span></div></div></div>
+  <div class="stk same"><div class="btn lime lg">Keep my account</div><div class="btn lg">Close my account</div></div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="stage"><div class="col2"><div><p class="cropl">Same screen, other staff on the team</p><div class="fx"><div class="phone" style="width:390px;border-radius:14px"><div class="pg" style="padding:16px"><div class="callout ok ci "><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg><div style="display:grid;gap:.2rem"><strong>Oakridge Thunder U12 carries on.</strong><span class="c2">Its other coaches keep the team, its season and its records. Only your seat ends.</span></div></div></div></div></div></div><div><p class="cropl">Same screen, a paid team with no other staff</p><div class="fx"><div class="phone" style="width:390px;border-radius:14px"><div class="pg" style="padding:16px"><div class="callout ci "><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg><div style="display:grid;gap:.2rem"><strong>You are the only coach on Oakridge Thunder U12.</strong><span class="c2">Its season, roster, money and families’ records stay with the team until someone deletes it.</span></div></div><div style="margin-top:.6rem"><div class="callout ok ci "><svg class="ic " aria-hidden="true"><use href="#i-checkc"/></svg><div style="display:grid;gap:.2rem"><span class="c2">The team’s plan isn’t cancelled by closing your account. It is ended on the web.</span></div></div></div></div></div></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">band</span><span class="dw">draft words</span></div><h3>Screen 4 Coach with a live season: only staff on a team</h3><span class="k">Borrows from the shipped</span><ul><li>Same as 2</li><li>Amber-edge callout: <code>SecurityClient</code> <code>styles.callout</code> (nobody did anything wrong, so never red)</li><li>“Download or print anything you need first” is the deletion window’s own line</li></ul><span class="k">Owner asks it touches</span><span class="ask">4</span><span class="ask">1</span><span class="k">Look at</span><ul><li>The phone: a free team with no other coach. The band says the team is deleted at day 14 and with what.</li><li>First crop: other staff on the team. Olive, one sentence, nothing else.</li><li>Second crop: a paid team with no other staff. It says the plan is not cancelled and where it ends, with no price and no link, so it is safe inside the store app.</li><li>Nothing blocks. The buttons are the same as on screen 2.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Close my account</h1>
+  <p class="lead same">Closing ends your sign-in on every device. You have 14 days to change your mind.</p>
+  <section class="grp surface "><h3>What ends</h3><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg></span><span class="lt">Your sign-in<small>Email, password and two-step on every device</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg></span><span class="lt">Your link to Mia<small>You stop seeing her teams. Her other guardians are not affected.</small></span></div><div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-bell"/></svg></span><span class="lt">Alerts and emails<small>Notification settings, phone alerts and your calendar link</small></span></div></section>
+  <div class="gap1 isnew"><div class="callout ci "><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg><div style="display:grid;gap:.2rem"><strong>Closing doesn’t cancel what is owed.</strong><span class="c2">Oakridge Thunder will still ask for it. The money is Mia’s, not your account’s.</span></div></div>
+    <section class="grp surface" style="margin-top:.6rem;padding-bottom:0"><div class="li"><span class="lt">Unpaid installments for Mia<small>Oakridge Thunder</small></span><span class="fg">2</span></div></section></div>
+  <section class="grp surface "><h3>What stays, and why</h3><div class="li txt">Records the club keeps about Mia, such as attendance and what is owed, stay with Oakridge Thunder.</div></section>
+  <div class="same" style="margin-top:.9rem"><div class="callout ok ci "><svg class="ic " aria-hidden="true"><use href="#i-clock"/></svg><div style="display:grid;gap:.2rem"><span class="c2">You can undo this for 14 days. We will email a link to <b>jordan.lee@example.com</b>. After 14 days your details are deleted for good.</span></div></div></div>
+  <div class="stk same"><div class="btn lime lg">Keep my account</div><div class="btn lg">Close my account</div></div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="stage"><div class="col2"><div><p class="cropl">Same band, a coach on a team with unsettled money</p><div class="fx"><div class="phone" style="width:390px;border-radius:14px"><div class="pg" style="padding:16px"><div class="callout ci "><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg><div style="display:grid;gap:.2rem"><strong>Oakridge Thunder has unsettled money.</strong><span class="c2">3 families still owe. It stays with the team. It doesn’t stop you closing.</span></div></div></div></div></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">band</span><span class="dw">draft words</span></div><h3>Screen 5 Money owing: warn, never block</h3><span class="k">Borrows from the shipped</span><ul><li>Same as 2</li><li>Figure rows as on screen 3</li><li><code>lib/season-close-warning.ts</code> supplies the count, as the season close does</li></ul><span class="k">Look at</span><ul><li>The phone: a family. The band says closing does not cancel what is owed and why (the money is the child’s). One figure row, a count.</li><li>Crop: a coach on a team with unsettled money. Same amber band, one line.</li><li>Both buttons stay on. The warning is a line, not a gate.</li></ul></div></div></section>
+<section class="pane" id="p-owner" role="tabpanel" aria-labelledby="t-owner" data-view="all" hidden>
+<h2>3 · A sole owner</h2>
+<p class="lede">Ruled: hand over in the product, or ask us to delete the club. The screen refuses with both ways out, each one action, and the Close button stays off with its reason.</p>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Close my account</h1>
+  <div class="isnew"><div class="callout ci "><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg><div style="display:grid;gap:.2rem"><strong>Hand over Riverside Minor Ball before you close.</strong><span class="c2">Make an admin a co-owner, or ask us to delete the club.</span></div></div></div>
+  <section class="grp surface" style="padding-bottom:.25rem"><h3>Your clubs</h3>
+    <div class="li"><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg></span><span class="lt">Riverside Minor Ball<small>You are the only owner. Needs a co-owner, or a deletion request.</small></span></div>
+    <div class="li"><span class="ri done"><svg class="ic " aria-hidden="true"><use href="#i-checkc"/></svg></span><span class="lt">Lakeshore Hockey<small>Has other owners. Nothing to do.</small></span></div>
+  </section>
+  <div class="rows isnew" style="margin-top:.9rem">
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg></span><span class="rl">Make an admin a co-owner<small>They own the club with you. We ask for your two-step code.</small></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-file"/></svg></span><span class="rl">Ask us to delete the club<small>We reply within 30 days. Nothing is deleted until you confirm.</small></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+  </div>
+  <div class="stk"><div class="btn lime lg">Keep my account</div><div class="btn lg off">Close my account</div><p class="why">Off until every club above has a tick.</p></div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">screen</span><span class="dw">draft words</span></div><h3>Screen 6a Sole owner of a club</h3><span class="k">Borrows from the shipped</span><ul><li>The Profile rows for the two ways out</li><li><code>components/billing/DeletionRequest.tsx</code>: “Ask us to delete the club” opens that same window, unchanged</li><li><code>KitDialog</code> for the pick window (6c)</li></ul><span class="k">Owner asks it touches</span><span class="ask">5</span><span class="k">Look at</span><ul><li>An owner of several clubs sees each one, and Close stays off until every club has a tick.</li><li>The disabled button is dimmed and says why in one sentence under it. It is not hidden: absent beats disabled only when there is nothing to explain.</li><li>With a deletion request open, Close turns on (Ask 5, recommended).</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg">
+  <h1 class="ttl">Close my account</h1>
+  <div class="isnew"><div class="callout ci "><svg class="ic " aria-hidden="true"><use href="#i-warn"/></svg><div style="display:grid;gap:.2rem"><strong>You own Oakridge Thunder U12.</strong><span class="c2">It is a paid team. Hand it over to another coach on the team before you close.</span></div></div></div>
+  <section class="grp surface" style="padding-bottom:.25rem"><h3>Coaches on the team</h3>
+    <div class="li"><span class="lt">Priya Shah<small>Head coach</small></span></div>
+    <div class="li"><span class="lt">Marcus Bell<small>Assistant coach</small></span></div>
+  </section>
+  <div class="rows isnew" style="margin-top:.9rem">
+    <div class="row surface  "><span class="ri"><svg class="ic " aria-hidden="true"><use href="#i-users"/></svg></span><span class="rl">Hand over to a coach<small>They become the owner and the billing owner. We ask for your two-step code.</small></span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+  </div>
+  <p class="fine" style="margin-top:.9rem">The team’s plan keeps running. Closing your account doesn’t cancel it. It is ended on the web.</p>
+  <div class="stk"><div class="btn lime lg">Keep my account</div><div class="btn lg off">Close my account</div><p class="why">Off until another coach is the owner.</p></div>
+</div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">screen</span><span class="dw">draft words</span></div><h3>Screen 6b Owner of a paid Premium coach team (recommended shape)</h3><span class="k">Borrows from the shipped</span><ul><li>Same as 6a</li></ul><span class="k">Owner asks it touches</span><span class="ask">1</span><span class="k">Look at</span><ul><li>Drawn for the recommended shape of Ask 1: pick an existing coach on the team; they become owner and billing owner.</li><li>The plan line says it keeps running and that it is ended on the web. No price, no plan name, no link, because this screen is inside the store app.</li><li>If the team has no other coach, the screen says what happens to the team, as in screen 4.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="fullwin">
+  <div class="dh"><span class="dx"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></span><div class="dt">Make an admin a co-owner</div></div>
+  <div class="db">
+    <p class="dl">Pick one of Riverside Minor Ball’s admins. They become an owner with you, and we email them. You stay an owner until you close your account.</p>
+    <div class="pk on"><span class="rd"></span><span>Sam Patel<small>Admin since Mar 2025</small></span></div>
+    <div class="pk"><span class="rd"></span><span>Dana Okafor<small>Admin since Jan 2026</small></span></div>
+    <div class="pk"><span class="rd"></span><span>Chris Wong<small>Admin since Aug 2026</small></span></div>
+    <p class="fine">Only active admins are listed. Making someone an owner starts their own two-step set-up.</p>
+  </div>
+  <div class="df"><span class="kb out">Cancel</span><span class="kb pri">Make co-owner</span></div>
+</div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">window</span><span class="dw">draft words</span></div><h3>Screen 6c The “make an admin a co-owner” window</h3><span class="k">Borrows from the shipped</span><ul><li><code>KitDialog</code> kind “form”: on a phone it fills the screen and covers the bar</li><li>Radio rows in the Profile row’s 9px card edge; olive when chosen</li><li>The code window that follows is drawn once, on the next tab (7b)</li></ul><span class="k">Look at</span><ul><li>Only active admins are listed. A non-member can never be picked.</li><li>Also offered from the Members screen (the plan names that door; not drawn here, it is the same window).</li></ul></div></div></section>
+<section class="pane" id="p-confirm" role="tabpanel" aria-labelledby="t-confirm" data-view="all" hidden>
+<h2>4 · The re-confirm step</h2>
+<p class="lede">After “Close my account”, the person proves it is them again: a password if two-step is off, a code if it is on. Same small window the product already uses.</p>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg" style="padding-top:20px"><h1 class="ttl">Close my account</h1><div class="grp surface" style="height:150px"></div><div class="stk"><div class="btn lime lg">Keep my account</div><div class="btn lg">Close my account</div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div><div class="scrim"><div class="dlg">
+  <div class="dh"><div class="dt">Close your account?</div><span class="dx"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></span></div>
+  <div class="db isnew"><p class="dl">Type your password to close your account. You will be signed out everywhere.</p>
+    <div class="fld"><label>Password</label><div class="inp"><span class="ph">••••••••••</span><svg class="ic " aria-hidden="true"><use href="#i-eye"/></svg></div></div></div>
+  <div class="df"><span class="kb out">Cancel</span><span class="kb dan">Close my account</span></div></div></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">window</span><span class="dw">draft words</span></div><h3>Screen 7a Type your password (two-step off)</h3><span class="k">Borrows from the shipped</span><ul><li><code>KitDialog</code> kind “question” (centred, small)</li><li><code>ChangePasswordWindow</code> and <code>PasswordInput</code> in <code>SecurityClient.tsx</code></li><li><code>DeletionRequest</code>’s red-tinted confirm button (<code>btn-danger</code>)</li></ul><span class="k">Owner asks it touches</span><span class="ask">D5</span><span class="k">Look at</span><ul><li>The confirm button names the act: Close my account, in the red tint the deletion window uses for the same kind of act.</li><li>A sign-in that never had a password (a link sign-in) asks for an emailed code instead; the plan leaves which sign-ins exist to Stage 1.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone tall" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u on"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pg" style="padding-top:20px"><h1 class="ttl">Close my account</h1><div class="grp surface" style="height:150px"></div><div class="stk"><div class="btn lime lg">Keep my account</div><div class="btn lg">Close my account</div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</span><span class="pt on"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Account</span></div><div class="scrim"><div class="dlg">
+  <div class="dh"><div class="dt">Close your account?</div><span class="dx"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></span></div>
+  <div class="db isnew"><p class="dl">Type the 6-digit code from your authenticator app. You will be signed out everywhere.</p>
+    <div class="fld"><label>Code</label><div class="inp dat"><span class="ph">6-digit code</span></div></div>
+    <span class="tbtn" style="justify-self:start">Use a backup code</span></div>
+  <div class="df"><span class="kb out">Cancel</span><span class="kb dan">Close my account</span></div></div></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">use of the shipped window</span><span class="dw">draft words</span></div><h3>Screen 7b Type your two-step code, or a backup code</h3><span class="k">Borrows from the shipped</span><ul><li><code>components/shared/CodeAgainWindow.tsx</code>: one field, the data face for the code, “Use a backup code” link</li><li><code>CodeAgainProvider.tsx</code></li></ul><span class="k">Owner asks it touches</span><span class="ask">D5</span><span class="k">Look at</span><ul><li>Shipped as is, except the confirm button: the window always draws its confirm in lime. For this act it needs a red-tint option (a one-prop build note).</li><li>Wrong code, too many tries and the backup-code field are the shipped states, not redrawn.</li></ul></div></div></section>
+<section class="pane" id="p-after" role="tabpanel" aria-labelledby="t-after" data-view="all" hidden>
+<h2>5 · After closing, and the undo page</h2>
+<p class="lede">The person is signed out the moment they confirm. They see one calm screen, get an email, and can undo from the email’s link without signing in.</p>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="sys">
+  <div class="tile"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg></div>
+  <h1>Your account is closed</h1>
+  <p class="b">You have until Dec 28, 2026 to change your mind.</p>
+  <p class="nt">We emailed an undo link to jordan.lee@example.com. Open it before then and your account comes back as it was.</p>
+  <div class="ac"><div class="sb p">Back to sign in</div></div>
+  <div class="foot wm"><b>FieldLogic</b><i>HQ</i></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">screen</span><span class="dw">draft words</span></div><h3>Screen 8 “Closed. You have 14 days to undo.”</h3><span class="k">Borrows from the shipped</span><ul><li><code>components/shared/SystemScreen.tsx</code>: the 64 px tile (<code>mail</code> icon), headline, one sentence, one note, one button</li><li><code>SystemAction kind="primary"</code></li></ul><span class="k">Owner asks it touches</span><span class="ask">D4</span><span class="k">Look at</span><ul><li>The date of “for good” is in the first sentence. The note says an undo link was emailed.</li><li>The plan’s brief says the only button is “Sign out of this device”. Every session has already ended, so that button would end nothing. Drawn as “Back to sign in” (Ask D4). In the app it moves on to the sign-in page after a short beat.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="hd2"><h1 class="at">Reopen your account?</h1><p class="as">Your account was closed on Dec 14, 2026. You can reopen it until <strong>Dec 28, 2026</strong>.</p></div>
+  <div class="fm"><div class="ap">Reopen my account</div>
+  <div class="afoot"><p><span class="fl">Back to sign in</span></p></div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="focusb"><div class="hd2"><h1 class="at">Welcome back</h1><p class="as">Your account is open again, as it was. Sign in to pick up where you left off.</p></div>
+  <div class="fm"><div class="ap">Sign in</div></div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="hd2"><h1 class="at">This link can’t be used</h1></div>
+  <div class="fm"><div class="ac-c warn"><strong>That link has expired or was already used.</strong>If your account was closed more than 14 days ago, its details have been deleted. Write to privacy@fieldlogichq.ca if you need help.</div>
+  <div class="asec">Back to sign in</div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">page</span><span class="dw">draft words</span></div><h3>Screen 9 The undo landing page (no sign-in): three states</h3><span class="k">Borrows from the shipped</span><ul><li><code>auth/reset-confirm/page.tsx</code>: heading, one sentence, one lime button that acts on a press, never on opening the link (so an email scanner cannot use it)</li><li><code>AccountForm.module.css</code>: 420 px column, display-face heading, amber-edge notice for “expired”</li></ul><span class="k">Look at</span><ul><li>Left: Reopen my account, with the date it runs out.</li><li>Middle: it worked. One button, Sign in.</li><li>Right: the link has expired or was used. Amber, one way forward: write to us.</li></ul></div></div></section>
+<section class="pane" id="p-public" role="tabpanel" aria-labelledby="t-public" data-view="all" hidden>
+<h2>6 · The public page, for someone who cannot sign in</h2>
+<p class="lede">Google also wants a page on our website. It never says whether an account exists, and the emailed link confirms before anything closes.</p>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="hd2"><h1 class="at">Close your account</h1><p class="as">Can’t sign in, or would rather not open the app? Enter your email and we will send you a link.</p></div>
+  <div class="fm"><div class="af"><label>Email</label><div class="ai ph foc">you@example.com</div></div>
+  <div class="ap">Send me a link</div>
+  <div class="ac-c"><h3>What happens next</h3>We email a link to that address. Opening it asks you to confirm. Closing ends your sign-in at once. You have 14 days to change your mind, then your details are deleted for good.</div>
+  <p class="ah">Some records stay: ones a club or the law makes us keep. <a>Read what, in our Privacy Policy</a>.</p>
+  <div class="afoot"><p>Signed in? Close it from Account, then Close account.</p></div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="focusb"><div class="hd2"><h1 class="at">Check your email</h1><p class="as">If an account exists for <strong>jordan.lee@example.com</strong>, a link is on its way. It works for 1 hour. Check your spam folder too.</p></div>
+  <div class="afoot split"><span class="fl">Use a different email</span><a>Back to home</a></div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">page</span><span class="tag unc">UNCHANGED</span><span class="scope">check-your-email pattern</span><span class="dw">draft words</span></div><h3>Screens 10 and 11 Ask for a link, then “Check your email”</h3><span class="k">Borrows from the shipped</span><ul><li><code>auth/forgot-password/page.tsx</code>: <code>StartHead</code>, <code>EmailField</code>, the lime Send button, the <code>focusBlock</code> sent state with “Use a different email” and a back link</li><li>The no-tell sentence is the forgot-password one: “If an account exists for …”</li></ul><span class="k">Owner asks it touches</span><span class="ask">8</span><span class="k">Look at</span><ul><li>Left: one field, one lime button, then what happens next in an olive-edge card, then what is kept in one line with a Privacy link.</li><li>Right: the same words for any address. “Works for 1 hour” is Ask 8.</li><li>The address of this page is for the build; this draws the content.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="hd2"><h1 class="at">Close your account?</h1><p class="as">Check this is what you want. Nothing happens until you press the button.</p></div>
+  <div class="fm"><div class="ac-c"><h3>What ends</h3><ul><li>Your sign-in on every device</li><li>Your links to teams and clubs</li><li>Alerts and emails</li></ul></div>
+  <div class="ac-c" style="border-left-color:var(--home-line-strong)"><h3>What stays, and why</h3>Records a club keeps about a child or about its own money, and what the law makes us keep.</div>
+  <div class="ac-c"><strong>You can undo this for 14 days.</strong> We email you a link. After that your details are deleted for good.</div><div class="asec">Close my account</div><div class="ap" style="margin-top:0">Keep my account</div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="hd2"><h1 class="at">Close your account?</h1><p class="as">Check this is what you want. Nothing happens until you press the button.</p></div>
+  <div class="fm"><div class="ac-c"><h3>What ends</h3><ul><li>Your sign-in on every device</li><li>Your links to teams and clubs</li><li>Alerts and emails</li></ul></div>
+  <div class="ac-c" style="border-left-color:var(--home-line-strong)"><h3>What stays, and why</h3>Records a club keeps about a child or about its own money, and what the law makes us keep.</div>
+  <div class="ac-c"><strong>You can undo this for 14 days.</strong> We email you a link. After that your details are deleted for good.</div>
+  <div class="af isnew"><label>Two-step code</label><div class="ai dat ph">6-digit code</div><p class="ah">From your authenticator app, or use a backup code.</p></div>
+  <div class="asec">Close my account</div><div class="ap" style="margin-top:0">Keep my account</div>
+  <div class="afoot isnew"><p>Lost your codes? <a>Contact support</a>. We can reset them in 24 hours.</p></div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="stage"><div class="fx"><div class="phone" style="width:390px"><div class="ph-top"><span class="wm"><b>FieldLogic</b><i>HQ</i></span><span class="u"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="ac1"><div class="col"><div class="hd2"><h1 class="at">Close your account?</h1></div>
+  <div class="fm"><div class="ac-c warn isnew"><strong>You are the only owner of Riverside Minor Ball.</strong>Sign in to hand it over, or ask us to delete it, before you close your account.</div>
+  <div class="ap">Sign in</div></div></div></div><div class="ph-tabs"><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-home"/></svg></span>Home</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-radio"/></svg></span>Scores</span><span class="pt"><span class="iw"><svg class="ic " aria-hidden="true"><use href="#i-user"/></svg></span>Sign in</span></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">page</span><span class="dw">draft words</span></div><h3>Screen 12 The confirm page behind the emailed link, and its variants</h3><span class="k">Borrows from the shipped</span><ul><li><code>auth/reset-confirm/page.tsx</code></li><li><code>CodeAgainWindow</code>’s code field and “backup code” wording, drawn inline on the page</li><li>The lists of screen 2, in the auth column’s olive-edge cards</li></ul><span class="k">Owner asks it touches</span><span class="ask">6</span><span class="ask">D1</span><span class="k">Look at</span><ul><li>Left: same lists as screen 2, and Close my account on a press. Same lime rule: Keep my account is the lime.</li><li>Middle: two-step on. A code field, and “Lost your codes?” pointing at support’s 24-hour reset (Ask 6).</li><li>Right: a sole club owner. The page refuses and says why. This variant is in the plan text (§9.4) but not in its table.</li></ul></div></div></section>
+<section class="pane" id="p-emails" role="tabpanel" aria-labelledby="t-emails" data-view="all" hidden>
+<h2>7 · The three emails</h2>
+<p class="lede">All three are service messages in the warm, fixed email look every account email uses. Only the first has a link. Plain, no promotion, no “come back” pitch.</p>
+<div class="spec "><div class="stage"><div class="mailphone"><div class="mh"><div class="s">Your account is closed. You can undo it until Dec 28.</div><div class="f">From FieldLogicHQ, to jordan.lee@example.com</div></div><div class="mg"><div class="mc"><p class="mwm"><b>FieldLogic</b><i>HQ</i></p><h1 class="mhd">Your account is closed</h1>
+   <p class="mp">You closed your FieldLogicHQ account today. Your sign-in has ended on every device.</p>
+   <p class="mp">Changed your mind? Use the button within 14 days and everything comes back as it was.</p>
+   <span class="mb">Reopen my account</span>
+   <p class="ms">The link works until Dec 28, 2026, and once. After that your details are deleted for good. Some records a club or the law makes us keep stay, with a bare name only.</p>
+   <p class="ms">If this wasn’t you, use the button now, then change your password. You can reach us at privacy@fieldlogichq.ca.</p></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">email</span><span class="dw">draft words</span></div><h3>Email 13a You closed your account (with the undo link)</h3><span class="k">Borrows from the shipped</span><ul><li><code>platformPasswordResetHtml</code> in <code>lib/email.ts</code> and <code>lib/email-envelope-warm.ts</code>: wordmark line, 24 px heading, 16 px body, lime button with olive edge, 13 px fine print</li><li>A new <code>account</code>-class email kind, so it is logged</li></ul><span class="k">Look at</span><ul><li>The date the link runs out is in the subject, the button’s line and the fine print.</li><li>The fine print says what stays and why in one sentence, and who to write to.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="mailphone"><div class="mh"><div class="s">Your account is now closed for good.</div><div class="f">From FieldLogicHQ, to jordan.lee@example.com</div></div><div class="mg"><div class="mc"><p class="mwm"><b>FieldLogic</b><i>HQ</i></p><h1 class="mhd">Your account is closed for good</h1>
+   <p class="mp">Your 14 days are over. We have deleted your email address, your password and your alert settings.</p>
+   <p class="mp">Records a club or the law makes us keep stay, with a bare name only. You can sign up again any time with a new account.</p>
+   <div class="mrule">This is the last email we will send to this address.</div></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">email</span><span class="dw">draft words</span></div><h3>Email 13b Day 14: closed for good (one short note)</h3><span class="k">Borrows from the shipped</span><ul><li>Same envelope; no button</li></ul><span class="k">Owner asks it touches</span><span class="ask">7</span><span class="k">Look at</span><ul><li>Goes before the address is wiped, so the closure is never silent. If Ask 7 is answered “none”, this email is not built.</li></ul></div></div>
+<div class="spec "><div class="stage"><div class="mailphone"><div class="mh"><div class="s">You are now an owner of Riverside Minor Ball.</div><div class="f">From FieldLogicHQ, to sam.patel@example.com</div></div><div class="mg"><div class="mc"><p class="mwm"><b>FieldLogic</b><i>HQ</i></p><h1 class="mhd">You are now an owner of Riverside Minor Ball</h1>
+   <p class="mp">Casey Morgan, an owner of the club, made you a co-owner. You can now do everything an owner can.</p>
+   <p class="mp">Owners sign in with a two-step code. We will ask you to set it up within 14 days.</p>
+   <span class="mb">Open Riverside Minor Ball</span>
+   <p class="ms">If you didn’t expect this, write to us at privacy@fieldlogichq.ca.</p></div></div></div></div><div class="cap"><div><span class="tag new">NEW</span><span class="scope">email</span><span class="dw">draft words</span></div><h3>Email 13c The new co-owner’s notice</h3><span class="k">Borrows from the shipped</span><ul><li>Same envelope; one lime button</li></ul><span class="k">Look at</span><ul><li>Names who made them an owner and what that means. It also says their two-step set-up window is starting, because a new owner is held to the owner rule.</li></ul></div></div></section>
+<section class="pane" id="p-review" role="tabpanel" aria-labelledby="t-review" data-view="all" hidden>
+<h2>8 · Design review</h2>
+<p class="lede">The review pass I ran on these frames before handing them over: the Portal as the benchmark, drawn from the shipped components, true size.</p>
+<div class="rv">
+<div class="q"><h3>What the pass checked</h3>
+<ul>
+<li>Portal as the benchmark: one lime per screen, section headings inside their card at 16 px bold, figures as rows on a phone (never tiles), no links or buttons inside table cells, no dotted lines in any row or cell, a status said once, 44 px or taller tap targets.</li>
+<li>Drawn from the shipped component: every frame copies the real token values of the warm vocabulary (<code>warmTheme.module.css</code>), the Account rows, the Security cards, <code>KitDialog</code> and <code>CodeAgainWindow</code>, <code>SystemScreen</code>, the <code>AccountForm</code> auth column and the warm email envelope.</li>
+<li>True size: every phone is 390 px wide, the desktop frame 1024 px. The page chrome is a different ground so the frames read as specimens.</li>
+</ul></div>
+<div class="q"><h3>What it changed</h3>
+<ul>
+<li><b>A status said once.</b> Screen 6a said “you are the only owner” in the band, in the club row and under the button. The band now says what to do, the row says the fact, and the reason under the button is one short line.</li>
+<li><b>One button order.</b> The sole-owner and Premium-owner screens put Keep my account after the disabled Close button; the other screens put it first. All screens now put Keep my account (the one lime) first.</li>
+<li><b>Pick rows were taller than their words.</b> The co-owner window stretched its rows to fill the phone. Rows now sit at their natural height under the lead.</li>
+<li><b>Short pages drawn short.</b> The sign-in pages (undo, request, confirm) are drawn at their natural height rather than padded to a phone height, so the empty paper does not read as part of the design.</li>
+<li><b>Cases that share a screen are grouped.</b> The other-staff and paid-team bands, and the coach money band, now sit beside the phone they belong to, each with its own label, instead of floating as separate frames.</li>
+<li><b>Tags read as labels.</b> NEW, RESTYLED and UNCHANGED are now followed by what they apply to (row, page, window), so a frame can be both: a NEW row on an UNCHANGED page.</li>
+<li><b>Footer sentence on the two-step confirm page</b> was breaking into three pieces; it is now one sentence.</li>
+</ul></div>
+<div class="q"><h3>Things the pass found and left as they are</h3>
+<ul>
+<li><b>The Account shell is not the coaches portal.</b> Its cards are 14 px with the soft shadow and its headings are the body face at 700. That is the shipped Account vocabulary, so the frames use it rather than the portal’s 8 px cards.</li>
+<li><b>The warning bands use the Account shell’s own amber callout</b> (<code>SecurityClient</code> <code>styles.callout</code>), not <code>PageNotice</code>. <code>PageNotice</code> is the admin kit’s 12 px notice and reads the kit’s text tokens, which the consumer shell does not set. The plan names <code>PageNotice</code>; the build should reuse the callout on this page.</li>
+<li><b>The code window’s confirm button is always lime.</b> Frame 7b needs a red-tint option on <code>CodeAgainWindow</code> (Ask D5).</li>
+<li><b>Frames use Inter, Barlow Condensed and IBM Plex Mono from Google Fonts</b> for the product’s own faces. If the page opens offline, the fallbacks are close but not identical.</li>
+</ul></div></div></section>
+<section class="pane" id="p-asks" role="tabpanel" aria-labelledby="t-asks" data-view="all" hidden>
+<h2>9 · Asks</h2>
+<p class="lede">The eight open asks of the plan’s §16, each with the recommended answer first, then five calls I made while drawing. Mark them, then press Copy my answers and paste the text back into the chat.</p>
+<div class="asks">
+  <h4 style="font:700 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pg-dim);margin:4px 0 0">The plan’s asks</h4>
+  
+<div class="q" data-id="1" data-title="Premium coach team: the shape of the handover">
+  <h3>Ask 1: Premium coach team: the shape of the handover<span class="src">§16 Ask 1</span></h3>
+  <p>The 2026-11-20 entry left it unruled. Drawn on screen 6b.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q1" value="0"><span>The owner picks an existing active coach and makes them owner and billing owner in one action, with a two-step code. The old owner stays a coach until they close.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q1" value="1"><span>Only platform staff can move a Premium workspace’s owner. A sole Premium owner’s close becomes “contact support”, which fails Apple’s in-app reading.</span></label>
+    <label class="opt"><input type="radio" name="q1" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 1"></textarea>
+</div>
+<div class="q" data-id="2" data-title="Which end state at day 14">
+  <h3>Ask 2: Which end state at day 14<span class="src">§16 Ask 2</span></h3>
+  <p>§6.4. Not drawn: it changes nothing on any screen, only what is left in the database.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q2" value="0"><span>Hybrid: delete the account outright when no record names them; keep a name-only placeholder when a record does.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q2" value="1"><span>Always delete (impossible where the database refuses).</span></label><label class="opt"><input type="radio" name="q2" value="2"><span>Always keep a placeholder.</span></label>
+    <label class="opt"><input type="radio" name="q2" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 2"></textarea>
+</div>
+<div class="q" data-id="3" data-title="The name that stays on a club’s record">
+  <h3>Ask 3: The name that stays on a club’s record<span class="src">§16 Ask 3</span></h3>
+  <p>Shown on screen 3. Same example both ways below.</p>
+  <div class="mini"><div><small>Recommended</small>Added by Jordan Lee (closed account)</div><div><small>Narrower</small>Added by Jordan L. (closed account)</div></div>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q3" value="0"><span>The display name exactly as the record already shows it: “Jordan Lee (closed account)”.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q3" value="1"><span>First name and last initial: “Jordan L. (closed account)”.</span></label>
+    <label class="opt"><input type="radio" name="q3" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 3"></textarea>
+</div>
+<div class="q" data-id="4" data-title="A coach on a live-season team that has other staff">
+  <h3>Ask 4: A coach on a live-season team that has other staff<span class="src">§16 Ask 4</span></h3>
+  <p>Drawn on screen 4, first crop.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q4" value="0"><span>Warn, then close. The team carries on.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q4" value="1"><span>Block until another coach is in place.</span></label>
+    <label class="opt"><input type="radio" name="q4" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 4"></textarea>
+</div>
+<div class="q" data-id="5" data-title="A club owner with a deletion request open">
+  <h3>Ask 5: A club owner with a deletion request open<span class="src">§16 Ask 5</span></h3>
+  <p>Drawn on screen 6a (the button turns on).</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q5" value="0"><span>Allow the close. Our reply to the club goes out before day 14; the requester’s email on that request is held until it is answered.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q5" value="1"><span>Block the close until the request is answered.</span></label>
+    <label class="opt"><input type="radio" name="q5" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 5"></textarea>
+</div>
+<div class="q" data-id="6" data-title="Public page: an account with two-step on">
+  <h3>Ask 6: Public page: an account with two-step on<span class="src">§16 Ask 6</span></h3>
+  <p>Drawn on screen 12, middle.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q6" value="0"><span>Ask for a code or a backup code; “lost them” points to support’s 24-hour reset.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q6" value="1"><span>The emailed link alone is enough (the 14-day undo and the notice are the protection).</span></label>
+    <label class="opt"><input type="radio" name="q6" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 6"></textarea>
+</div>
+<div class="q" data-id="7" data-title="The day-14 “closed for good” email">
+  <h3>Ask 7: The day-14 “closed for good” email<span class="src">§16 Ask 7</span></h3>
+  <p>Drawn as email 13b.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q7" value="0"><span>Yes: one short service message before the address is wiped.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q7" value="1"><span>No email at day 14.</span></label>
+    <label class="opt"><input type="radio" name="q7" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 7"></textarea>
+</div>
+<div class="q" data-id="8" data-title="How long the emailed link works">
+  <h3>Ask 8: How long the emailed link works<span class="src">§16 Ask 8</span></h3>
+  <p>Drawn on screens 11 and 12.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q8" value="0"><span>1 hour.<em>recommended</em></span></label><label class="opt"><input type="radio" name="q8" value="1"><span>Longer (say how long in the note).</span></label>
+    <label class="opt"><input type="radio" name="q8" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for 8"></textarea>
+</div>
+  <h4 style="font:700 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pg-dim);margin:14px 0 0">Calls I made while drawing</h4>
+  
+<div class="q" data-id="D1" data-title="Which button is the lime on the close screen">
+  <h3>D1: Which button is the lime on the close screen<span class="src">Drawn call</span></h3>
+  <p>Screens 2 to 5 and 12.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="qD1" value="0"><span>Keep my account is the lime; Close my account is the white button. Both are full width and 52 px.<em>recommended</em></span></label><label class="opt"><input type="radio" name="qD1" value="1"><span>Close my account is the lime; Keep is white.</span></label>
+    <label class="opt"><input type="radio" name="qD1" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for D1"></textarea>
+</div>
+<div class="q" data-id="D2" data-title="A second door: a last card on Sign-in & security">
+  <h3>D2: A second door: a last card on Sign-in &amp; security<span class="src">Drawn call</span></h3>
+  <p>Screen 1b. The plan asks for it; it opens the same screen as the Profile row.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="qD2" value="0"><span>Keep the card.<em>recommended</em></span></label><label class="opt"><input type="radio" name="qD2" value="1"><span>Profile row only (one door).</span></label>
+    <label class="opt"><input type="radio" name="qD2" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for D2"></textarea>
+</div>
+<div class="q" data-id="D3" data-title="Where the Profile row sits">
+  <h3>D3: Where the Profile row sits<span class="src">Drawn call</span></h3>
+  <p>Screen 1a.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="qD3" value="0"><span>Below Terms and Privacy, above Sign out (the plan’s recommendation).<em>recommended</em></span></label><label class="opt"><input type="radio" name="qD3" value="1"><span>Higher, next to Help &amp; support.</span></label>
+    <label class="opt"><input type="radio" name="qD3" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for D3"></textarea>
+</div>
+<div class="q" data-id="D4" data-title="The one button on the “closed” screen">
+  <h3>D4: The one button on the “closed” screen<span class="src">Drawn call</span></h3>
+  <p>Screen 8. The plan says “Sign out of this device”, but the sessions have already ended.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="qD4" value="0"><span>Back to sign in.<em>recommended</em></span></label><label class="opt"><input type="radio" name="qD4" value="1"><span>Sign out of this device (as the plan wrote it).</span></label>
+    <label class="opt"><input type="radio" name="qD4" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for D4"></textarea>
+</div>
+<div class="q" data-id="D5" data-title="The confirm button in the re-confirm windows">
+  <h3>D5: The confirm button in the re-confirm windows<span class="src">Drawn call</span></h3>
+  <p>Screens 7a and 7b.</p>
+  
+  <div class="opts">
+    <label class="opt"><input type="radio" name="qD5" value="0"><span>The red tint the deletion window uses (needs a one-prop option on the code window).<em>recommended</em></span></label><label class="opt"><input type="radio" name="qD5" value="1"><span>Lime, as the code window ships today.</span></label>
+    <label class="opt"><input type="radio" name="qD5" value="x"><span>Something else, or talk first (use the note)</span></label>
+  </div>
+  <textarea placeholder="Note (optional)" aria-label="Note for D5"></textarea>
+</div>
+</div>
+<div class="gen">
+  <div class="q"><h3>Notes on any frame</h3><textarea id="general" placeholder="Anything you want changed on a drawing, by frame number" aria-label="General notes"></textarea></div>
+  <button type="button" class="btnc" id="copyBtn">Copy my answers</button>
+  <span class="copied" id="copied" role="status"></span>
+  <textarea id="outBox" readonly hidden style="min-height:180px" aria-label="Your answers, to copy by hand"></textarea>
+</div></section>
+</main>
+</div>
+<script>
+(function(){
+  var ids=["entry","close","owner","confirm","after","public","emails","review","asks"];
+  function show(id){
+    if(ids.indexOf(id)<0) id=ids[0];
+    ids.forEach(function(k){
+      var p=document.getElementById('p-'+k), t=document.getElementById('t-'+k);
+      if(p) p.hidden=(k!==id);
+      if(t) t.setAttribute('aria-selected', k===id?'true':'false');
+    });
+    var vt=document.getElementById('viewTool'); if(vt) vt.hidden=(id!=='close');
+    try{ history.replaceState(null,'','#'+id); }catch(e){ try{ location.hash=id; }catch(e2){} }
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(b){ b.addEventListener('click',function(){ show(b.getAttribute('data-tab')); }); });
+  window.addEventListener('hashchange',function(){ show((location.hash||'').slice(1)); });
+  document.getElementById('showNew').addEventListener('change',function(e){ document.body.classList.toggle('showNew', e.target.checked); });
+  document.querySelectorAll('[data-view]').forEach(function(b){
+    if(b.tagName!=='BUTTON') return;
+    b.addEventListener('click',function(){
+      var v=b.getAttribute('data-view');
+      document.querySelectorAll('.vs button').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+      var p=document.getElementById('p-close'); if(p) p.setAttribute('data-view', v);
+    });
+  });
+  show((location.hash||'').slice(1));
+})();
+</script>
+<script>
+(function(){
+  function answered(){ return document.querySelectorAll('.q[data-id] input:checked').length; }
+  function total(){ return document.querySelectorAll('.q[data-id]').length; }
+  function refresh(){ var c=document.getElementById('counter'); if(c) c.textContent=answered()+' of '+total()+' asks answered'; }
+  document.querySelectorAll('.q[data-id] input').forEach(function(i){ i.addEventListener('change',refresh); });
+  refresh();
+  function build(){
+    var lines=['Close my account: my answers on the drawing brief',''];
+    document.querySelectorAll('.q[data-id]').forEach(function(q){
+      var id=q.getAttribute('data-id'), t=q.getAttribute('data-title');
+      var chosen=q.querySelector('input:checked'), note=q.querySelector('textarea').value.trim();
+      var ans='(not answered)';
+      if(chosen){ var lab=chosen.closest('label'); ans=lab.textContent.replace('recommended','').trim(); if(chosen.value==='0') ans=ans+' [recommended]'; }
+      lines.push((id.charAt(0)==='D'?id:'Ask '+id)+' - '+t);
+      lines.push('  Answer: '+ans);
+      if(note) lines.push('  Note: '+note);
+    });
+    var g=document.getElementById('general').value.trim();
+    lines.push(''); lines.push('Notes on frames: '+(g||'(none)'));
+    return lines.join(String.fromCharCode(10));
+  }
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    var text=build(), msg=document.getElementById('copied'), box=document.getElementById('outBox');
+    function manual(){ box.value=text; box.hidden=false; box.focus(); box.select(); msg.textContent='Copy was blocked here. The text is selected below: copy it by hand.'; }
+    try{
+      navigator.clipboard.writeText(text).then(function(){ msg.textContent='Copied. Paste it into the chat.'; box.hidden=true; }, manual);
+    }catch(e){ manual(); }
+  });
+})();
+</script>
+</body>
+</html>

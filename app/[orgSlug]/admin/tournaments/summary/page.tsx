@@ -172,7 +172,7 @@ export default function TournamentSummaryPage() {
           : <PlanLockLine href={planHref} plan={AFTER_EVENT_LOCK_PLAN}>{SUMMARY_WORDS.title}</PlanLockLine>}
       </NextYear>
 
-      <p className={styles.closing}>
+      <p className={styles.closing} data-store-hidden="">
         {SUMMARY_WORDS.closingLine}{' '}
         <a href="/pricing" target="_blank" rel="noopener noreferrer" className={styles.closingLink}>{SUMMARY_WORDS.closingLink}</a>
       </p>
