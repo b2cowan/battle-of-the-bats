@@ -480,7 +480,7 @@ export default function HelpPageLayout({
 
                   <div className={styles.helpTocChildren}>
                     {visible.map(({ subgroup, items }) => (
-                    <div key={subgroup ?? '__flat'}>
+                    <div key={subgroup ?? '__flat'} data-store-hidden={items.every(it => it.section.hideInApp) ? '' : undefined}>
                     {subgroup && <p className={styles.helpTocSubLabel}>{subgroup}</p>}
                     {items.map(({ section, id }) => {
                       const answers = answersOfSection(id);
@@ -744,7 +744,7 @@ export default function HelpPageLayout({
                       scroll — a keyboard reader lands where they aimed. */}
                   <h2 id={groupSlug(group)} tabIndex={-1} className={styles.helpGroupHeading}>{group}</h2>
                   {subgroups.map(({ subgroup, items }) => (
-                    <div key={subgroup ?? '__flat'}>
+                    <div key={subgroup ?? '__flat'} data-store-hidden={items.every(it => it.section.hideInApp) ? '' : undefined}>
                       {subgroup && (
                         <h3 id={groupSlug(group, subgroup)} tabIndex={-1} className={styles.helpSubGroupHeading}>
                           {subgroup}
@@ -790,7 +790,7 @@ export default function HelpPageLayout({
                   {faqs.map((faq, i) => {
                     const id = resolvePageFaqId(faq, i);
                     return (
-                      <HelpAccordionItem key={id} id={id} title={faq.question} bodyClassName={styles.helpFaqAnswer}>
+                      <HelpAccordionItem key={id} id={id} title={faq.question} bodyClassName={styles.helpFaqAnswer} hideInApp={faq.hideInApp}>
                         {faq.answer}
                       </HelpAccordionItem>
                     );

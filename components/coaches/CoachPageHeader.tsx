@@ -322,7 +322,7 @@ export default function CoachPageHeader({
           (owner 2026-11-12, navigation Phase 4b), so this copy hides at every width. Unhosted, it is the row's, last. Off a team's
           pages (Phase 6b, T6·1) the strip draws it above 900 and this copy is the phone's. One "?" per width. */}
       {helpOnRow && (
-        <span className={`${styles.pageHeaderHelp}${helpPhoneOnly ? ` ${styles.pageHeaderHelpPhone}` : ''}`}>
+        <span className={`${styles.pageHeaderHelp}${helpPhoneOnly ? ` ${styles.pageHeaderHelpPhone}` : ''}`} data-store-hidden={help.hideInApp ? '' : undefined}>
           <HelpButton iconOnly label={helpLabel} help={help} />
         </span>
       )}

@@ -19,16 +19,19 @@ export function HelpAccordionItem({
   title,
   bodyClassName,
   defaultOpen = false,
+  hideInApp = false,
   children,
 }: {
   id: string;
   title: ReactNode;
   bodyClassName: string;
   defaultOpen?: boolean;
+  /** Drawn with `data-store-hidden`, so a question the store app hides is gone before first paint (One app A2). */
+  hideInApp?: boolean;
   children: ReactNode;
 }) {
   return (
-    <details id={id} className={styles.helpFaqItem} open={defaultOpen ? true : undefined}>
+    <details id={id} className={styles.helpFaqItem} open={defaultOpen ? true : undefined} data-store-hidden={hideInApp ? '' : undefined}>
       <summary><span>{title}</span></summary>
       <div className={bodyClassName}>{children}</div>
     </details>
