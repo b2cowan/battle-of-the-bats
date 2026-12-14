@@ -918,7 +918,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_withdraw_requests_open_uniq, club_event_withdraw_requests_org_idx, club_event_withdraw_requests_refund_idx, club_event_withdraw_requests_signup_idx
 
 ### club_events
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at, hold_manual (boolean)
 - Indexes: club_events_org_days_idx, club_events_venue_idx
 
 ### club_form_answer_clears
@@ -966,7 +966,7 @@ send_id (uuid) → club_group_email_sends.id NOT NULL, org_id (uuid) → organiz
 - Indexes: club_group_email_bodies_org_idx
 
 ### club_group_email_recipients
-id (uuid), send_id (uuid) → club_group_email_sends.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, user_id (uuid), league_coach_id (uuid), name, line, basis NOT NULL, board_role, rep (boolean), house_league (boolean), status, updated_at
+id (uuid), send_id (uuid) → club_group_email_sends.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, user_id (uuid), league_coach_id (uuid), name, line, basis NOT NULL, board_role, rep (boolean), house_league (boolean), status, updated_at, helper_id (uuid)
 - Indexes: club_group_email_recipients_org_idx, club_group_email_recipients_send_idx, club_group_email_recipients_user_idx
 
 ### club_group_email_sends
@@ -985,6 +985,10 @@ path NOT NULL, org_id (uuid) NOT NULL, created_at
 id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_a_id (uuid) → club_helpers.id NOT NULL, helper_b_id (uuid) → club_helpers.id NOT NULL, rejected_by (uuid), rejected_at
 - Indexes: club_helper_match_rejections_b_idx, club_helper_match_rejections_pair_key
 
+### club_helper_reminders
+id (uuid), org_id (uuid) → organizations.id NOT NULL, document_id (uuid) → club_helper_documents.id NOT NULL, milestone NOT NULL, sent_at
+- Indexes: club_helper_reminders_once, club_helper_reminders_org_idx
+
 ### club_helper_role_names
 id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, created_by (uuid), created_at
 - Indexes: club_helper_role_names_org_name_key
@@ -994,7 +998,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_id (uuid) → clu
 - Indexes: club_helper_roles_helper_idx, club_helper_roles_org_id_idx, club_helper_roles_role_name_idx, club_helper_roles_source_key
 
 ### club_helpers
-id (uuid), org_id (uuid) → organizations.id NOT NULL, user_id (uuid), email NOT NULL, first_name, last_name, joined_into (uuid) → club_helpers.id, joined_by (uuid), joined_at, reminders_on (boolean), created_by (uuid), added_by_name, created_at, updated_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, user_id (uuid), email NOT NULL, first_name, last_name, joined_into (uuid) → club_helpers.id, joined_by (uuid), joined_at, reminders_on (boolean), created_by (uuid), added_by_name, created_at, updated_at, first_mail_at
 - Indexes: club_helpers_joined_into_idx, club_helpers_org_email_key, club_helpers_org_user_key, club_helpers_user_idx
 
 ### club_people_settings
@@ -1488,7 +1492,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **369 tables** across 10 modules.
+Total: **370 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1499,4 +1503,4 @@ Total: **369 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 182 tables
+- Other: 183 tables

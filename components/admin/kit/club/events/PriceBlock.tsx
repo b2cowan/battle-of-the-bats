@@ -191,11 +191,15 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
               <label className={ck.label} htmlFor="ev-hold">{PW.window.holdFor}</label>
               <span className={css.holdRow}>
                 <input id="ev-hold" className={`${ck.input} ${css.holdInput}`} inputMode="numeric" maxLength={String(HOLD_DAYS_MAX).length}
-                  value={draft.holdDays} aria-describedby="ev-hold-hint" {...aria('holdDays')}
+                  value={draft.holdDays} aria-describedby="ev-hold-hint" {...aria('holdDays')} disabled={draft.holdManual === true}
                   onChange={e => onChange({ holdDays: e.target.value.replace(/[^\d]/g, '') })} />
                 <span>{PW.window.days(Number(draft.holdDays) || 0)}</span>
               </span>
-              <p className={ck.hint} id="ev-hold-hint">{PW.window.holdHint}</p>
+              <label className={`${css.tick} ${css.tickWithHint}`}>
+                <input type="checkbox" checked={draft.holdManual === true} aria-describedby="ev-hold-hint" onChange={e => onChange({ holdManual: e.target.checked })} />
+                <span><span className={css.choiceName}>{PW.window.holdManual}</span></span>
+              </label>
+              <p className={ck.hint} id="ev-hold-hint">{draft.holdManual === true ? PW.window.holdManualHint : `${PW.window.holdHint} ${PW.window.holdSafety}`}</p>
               {errLine('holdDays')}
             </div>
             )}
@@ -215,8 +219,8 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
             <p className={ck.hint}>
               {PW.online.window.setUpHint}{' '}
               {/* A new tab, so the event being written here is not lost (the set-up window's terms link does the same). */}
-              <Link href={setup.way.setUpHref} target="_blank" rel="noopener noreferrer">
-                {PW.online.window.setUpLink}<span className="sr-only"> (opens in a new tab)</span>
+              <Link href={setup.way.setUpHref} target="_blank" rel="noopener noreferrer" className={ck.link}>
+                {PW.online.window.setUpLink} →<span className="sr-only"> (opens in a new tab)</span>
               </Link>
             </p>
           )}

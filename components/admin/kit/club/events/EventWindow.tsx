@@ -425,7 +425,7 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
               change(e.target.checked ? { signupsOn: true, ...(staffEvent ? { signupWho: 'team' } : {}) } : {
                 signupsOn: false, signupSpots: kept.signupSpots, signupClosesOn: kept.signupClosesOn,
                 priceKind: kept.priceKind, price: kept.price, priceAdult: kept.priceAdult, priceChild: kept.priceChild,
-                taxClass: kept.taxClass, holdDays: kept.holdDays, howToPay: kept.howToPay,
+                taxClass: kept.taxClass, holdDays: kept.holdDays, holdManual: kept.holdManual, howToPay: kept.howToPay,
               });
             }} />
             <span>

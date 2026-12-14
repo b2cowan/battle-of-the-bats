@@ -6417,6 +6417,15 @@
     "ordinal_position": 37
   },
   {
+    "table_name": "club_events",
+    "column_name": "hold_manual",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 38
+  },
+  {
     "table_name": "club_form_answer_clears",
     "column_name": "id",
     "data_type": "uuid",
@@ -7587,6 +7596,15 @@
     "ordinal_position": 13
   },
   {
+    "table_name": "club_group_email_recipients",
+    "column_name": "helper_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 14
+  },
+  {
     "table_name": "club_group_email_sends",
     "column_name": "id",
     "data_type": "uuid",
@@ -8019,6 +8037,51 @@
     "ordinal_position": 6
   },
   {
+    "table_name": "club_helper_reminders",
+    "column_name": "id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": "gen_random_uuid()",
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "column_name": "org_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "column_name": "document_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 3
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "column_name": "milestone",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 4
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "column_name": "sent_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 5
+  },
+  {
     "table_name": "club_helper_role_names",
     "column_name": "id",
     "data_type": "uuid",
@@ -8395,6 +8458,15 @@
     "is_nullable": "NO",
     "column_default": "now()",
     "ordinal_position": 14
+  },
+  {
+    "table_name": "club_helpers",
+    "column_name": "first_mail_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 15
   },
   {
     "table_name": "club_people_settings",

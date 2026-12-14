@@ -347,8 +347,8 @@ function CheckStep({ check, clubName, note, wordsNote, busy, top, onBack, onGo }
       </section>
       {!check.free && !pay && (
         <section className={`${kit.card} ${css.person}`}>
-          <p className={css.personName}>{C.heldUntil(check.people.length, formatShortWeekdayDate(check.heldUntilDay))}</p>
-          <p className={css.small}>{C.payBy(clubName)}</p>
+          <p className={css.personName}>{C.heldUntil(check.people.length, check.heldUntilDay === null ? null : formatShortWeekdayDate(check.heldUntilDay))}</p>
+          <p className={css.small}>{C.payBy(clubName, check.heldUntilDay)}</p>
         </section>
       )}
       {!check.free && (

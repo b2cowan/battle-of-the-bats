@@ -3070,6 +3070,56 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_helper_reminders",
+    "constraint_name": "club_helper_reminders_document_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "document_id",
+    "foreign_table": "club_helper_documents",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "constraint_name": "club_helper_reminders_once",
+    "constraint_type": "UNIQUE",
+    "column_name": "document_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "constraint_name": "club_helper_reminders_once",
+    "constraint_type": "UNIQUE",
+    "column_name": "milestone",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "constraint_name": "club_helper_reminders_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_helper_reminders",
+    "constraint_name": "club_helper_reminders_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "club_helper_role_names",
     "constraint_name": "club_helper_role_names_created_by_fkey",
     "constraint_type": "FOREIGN KEY",

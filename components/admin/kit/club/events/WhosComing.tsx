@@ -58,7 +58,7 @@ import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { DayField, FormError } from '../money/MoneyKit';
 import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
-import { heldUntilDay, money } from '@/lib/club-event-price';
+import { heldUntilDay, holdDay, money } from '@/lib/club-event-price';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import DisputeBlock, { disputeSaysLoss, disputeShows } from '../DisputeBlock';
 import { disputeChip, isInquiry, type DisputeChip, type DisputeRecord } from '@/lib/online-payment-dispute';
@@ -715,7 +715,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
           </>
         )}>
         <p className={css.askMeta}>{s.contactName}</p>
-        <p className={css.askBody}>{ended ? PW.receive.undoBodyEnded : PW.receive.undoBody(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))}</p>
+        <p className={css.askBody}>{ended ? PW.receive.undoBodyEnded : PW.receive.undoBody(((d) => (d === null ? null : formatShortWeekdayDate(d)))(holdDay(m.heldUntil)))}</p>
         {error && <p className={css.fieldError} role="alert">{error}</p>}
       </KitDialog>
     );
@@ -973,8 +973,8 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
   if (m.state === 'paid') return <span className={`${repKit.chip} ${repKit.chipGood}`}>{PW.whosComing.paidPill}</span>;
   if (m.state === 'clearing') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{PW.whosComing.clearingPill}</span>;
   if (m.state === 'held') {
-    const d = heldUntilDay(m.heldUntil);
-    return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{long ? PW.whosComing.window.heldUntil(formatShortWeekdayDate(d)) : PW.whosComing.heldUntilPill(day(d))}</span>;
+    const d = holdDay(m.heldUntil);
+    return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{long ? PW.whosComing.window.heldUntil(d === null ? null : formatShortWeekdayDate(d)) : PW.whosComing.heldUntilPill(d === null ? null : day(d))}</span>;
   }
   return <span className={repKit.chip}>{PW.whosComing.releasedPill}</span>;
 }
@@ -1074,7 +1074,7 @@ function phoneCaption(s: ClubSignup): string {
   if (refund) return W.phoneSub(n, refund.label.toLowerCase());
   if (s.dispute && disputeChip(s.dispute)) return W.phoneSub(n, (isInquiry(s.dispute.status) ? DISPUTE_WORDS.chip.inquiry : DISPUTE_WORDS.chip.disputed).toLowerCase());
   if (s.money?.request?.state === 'open') return W.phoneSub(n, WD.club.chip.toLowerCase());
-  if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
+  if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, ((d) => (d === null ? null : day(d)))(holdDay(s.money.heldUntil)));
   if (s.money?.state === 'clearing') return PW.whosComing.phoneClearing(n);
   if (s.money?.state === 'paid') return PW.whosComing.phonePaid(n);
   return W.phoneSub(n, day(s.createdAt));

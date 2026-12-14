@@ -115,6 +115,8 @@ export type ClubEventDraft = {
   priceChild: string;
   taxClass: string;
   holdDays: string;
+  /** Release spots by hand (mig 644): true = a hold never runs out. A missing one is false. */
+  holdManual?: boolean;
   howToPay: string;
   /** Part 5 part 2a (ask 72): "Teams pay by" as typed (YYYY-MM-DD); blank = the Sign up by day. A missing one is blank. */
   teamsPayBy?: string;
@@ -131,10 +133,10 @@ export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAdd
 };
 
 /** The draft's price fields for a stored event's settings (and a new event's: Free, taxable, 7 days). */
-export function priceDraftOf(p: EventPaidSettings): Pick<ClubEventDraft, 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'taxClass' | 'holdDays' | 'howToPay' | 'teamsPayBy'> {
+export function priceDraftOf(p: EventPaidSettings): Pick<ClubEventDraft, 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'taxClass' | 'holdDays' | 'holdManual' | 'howToPay' | 'teamsPayBy'> {
   return {
     priceKind: p.kind, price: moneyField(p.cents), priceAdult: moneyField(p.adultCents), priceChild: moneyField(p.childCents),
-    taxClass: p.taxClass, holdDays: String(p.holdDays), howToPay: p.howToPay ?? '', teamsPayBy: p.teamsPayBy ?? '',
+    taxClass: p.taxClass, holdDays: String(p.holdDays), holdManual: p.holdManual, howToPay: p.howToPay ?? '', teamsPayBy: p.teamsPayBy ?? '',
   };
 }
 export const FREE_PRICE_DRAFT = priceDraftOf(FREE_EVENT);
@@ -259,13 +261,15 @@ function checkPriceDraft(draft: ClubEventDraft, errors: EventFieldErrors): Event
   const holdText = str(draft.holdDays).trim();
   const hold = /^\d{1,3}$/.test(holdText) ? Number(holdText) : NaN;
   const holdOk = hold >= HOLD_DAYS_MIN && hold <= HOLD_DAYS_MAX;
-  if (asking && !holdOk) errors.holdDays = PW.check.holdDays;
+  const holdManual = draft.holdManual === true;
+  if (asking && !holdOk && !holdManual) errors.holdDays = PW.check.holdDays;
   const howToPay = str(draft.howToPay).trim();
   if (asking && howToPay.length > HOW_TO_PAY_MAX) errors.howToPay = PW.check.howToPayLong;
   return {
     kind, cents: one, adultCents: adult, childCents: child,
     taxClass: draft.taxClass === 'exempt' ? 'exempt' : 'taxable',
     holdDays: holdOk ? hold : FREE_EVENT.holdDays,
+    holdManual,
     howToPay: howToPay ? howToPay.slice(0, HOW_TO_PAY_MAX) : null,
     // Checked against Sign up by by the caller (checkEventDraft), which has the days.
     teamsPayBy: null,

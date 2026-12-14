@@ -89,7 +89,7 @@ describe('a hold already running at a Move (gap 2)', () => {
   it('the move says which holds it cut, and the family\'s email says so instead of "stays as it is"', () => {
     assert.match(MOVE_FN, /'cutTo', case when m\.id = any\(v_cut\) then m\.held_until end/);
     const s = code('lib/club-event-move-server.ts');
-    assert.match(s, /const cut = t\.kind === 'held' && t\.cutTo \? dayAndClockWords\(t\.cutTo\) : null;/);
+    assert.match(s, /const cut = t\.kind === 'held' && t\.cutTo && !isManualHold\(t\.cutTo\) \? dayAndClockWords\(t\.cutTo\) : null;/);
     assert.match(s, /cut \? \[escapeHtml\(E\.heldShorter\(cut, after\.name\)\)\] : t\.kind === 'taken_back' \? \[\] : \[escapeHtml\(E\.stays\)\]/);
     assert.equal(MV.email.heldShorter('Sat, Jun 26, 6:00 p.m.', 'Year-end banquet'), 'Your spots are now held until Sat, Jun 26, 6:00 p.m., when sign-ups for Year-end banquet close.');
     assert.doesNotMatch(MV.email.heldShorter('x', 'y'), /Kemi|stays/);

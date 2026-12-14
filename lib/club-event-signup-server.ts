@@ -40,7 +40,7 @@ import { paidEventsOpen } from './paid-events-open';
 import { refundSourceShows } from './refund-words';
 import { readRefundWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
-import { heldUntilDay, isPriced, taxInside } from './club-event-price';
+import { heldUntilDay, holdDay, isPriced, taxInside } from './club-event-price';
 import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
 import { EVENT_LINK_WORDS, MOVE_WORDS } from './club-event-move-words';
 import { questionsLine } from './club-event-refund-words';
@@ -120,7 +120,8 @@ export type CheckView = {
   taxName: 'GST' | 'HST' | null;
   /** A $0.00 total is free (ruling 6): no hold, no policy, the button reads "Sign up". */
   free: boolean;
-  heldUntilDay: string;
+  /** Null when the club releases spots by hand (mig 644). */
+  heldUntilDay: string | null;
   policy: string;
   /** Session 3: a club that takes cards — one button per way to pay, each with its own figures (ruling 3). Null: Hold my spots. */
   pay: null | { card: EventCharge; bank: EventCharge | null };
@@ -129,7 +130,7 @@ export type CheckView = {
 };
 
 /** After "Hold my spots" (drawing tab 3's last screen). */
-export type HeldView = { people: number; totalCents: number; heldUntilDay: string; howToPay: string };
+export type HeldView = { people: number; totalCents: number; heldUntilDay: string | null; howToPay: string };
 
 type AnswerRow = { question_id: string; subject_id: string | null; value_text: string | null; value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null };
 
@@ -290,7 +291,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
     console.error('[event-signup] the confirmation did not send:', e instanceof Error ? e.message : String(e));
   }
   const held: HeldView | null = money ? {
-    people: money.adults + money.children, totalCents: money.totalCents, heldUntilDay: heldUntilDay(money.heldUntil), howToPay: money.howToPay,
+    people: money.adults + money.children, totalCents: money.totalCents, heldUntilDay: holdDay(money.heldUntil), howToPay: money.howToPay,
   } : null;
   return { ok: true, ref, firstNames: people.people.map(p => p.firstName), email: people.contact.email, token, emailSent, held };
 }
@@ -339,7 +340,7 @@ async function sendHeldEmail(org: Org, event: ClubEvent, m: SignupMoney, to: { t
     // "Year-end banquet, Sat, Jun 26, 2027 at 6:00 p.m., Riverdale Legion Hall, 120 King St." (drawing tab 9).
     warmEmailParagraph(escapeHtml(endSentence(`${event.name}, ${emailWhen(event)}${where ? `, ${where}` : ''}`))),
     warmEmailParagraph([...lines.map(escapeHtml), `<strong>${escapeHtml(HE.total(m.totalCents, m.taxCents, m.taxName))}</strong>`].join('<br>')),
-    warmEmailParagraph(`<strong>${escapeHtml(HE.heldUntil(m.adults + m.children, formatShortWeekdayDate(heldUntilDay(m.heldUntil))))}</strong> ${escapeHtml(HE.howToPay(m.howToPay))}`),
+    warmEmailParagraph(`<strong>${escapeHtml(HE.heldUntil(m.adults + m.children, ((d) => (d === null ? null : formatShortWeekdayDate(d)))(holdDay(m.heldUntil))))}</strong> ${escapeHtml(HE.howToPay(m.howToPay))}`),
     // The words and the fixed line as this sign-up kept them (mig 580); one held before it reads the line as it is built.
     warmEmailParagraph(`<strong>${escapeHtml(HE.policy)}</strong> ${escapeHtml(m.refundPolicy)} ${escapeHtml(m.refundFixedLine ?? fixedRefundLine(m.sellerName))}`),
     warmEmailButton(SW.email.button, href),

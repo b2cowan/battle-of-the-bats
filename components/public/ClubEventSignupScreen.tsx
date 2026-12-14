@@ -35,7 +35,7 @@ export default function ClubEventSignupScreen(p: {
   // Part 4 (drawing tab 3's last screen): spots held, what is owed, how to pay the club, and when they go back.
   if (done?.held) {
     const h = done.held;
-    const day = formatShortWeekdayDate(h.heldUntilDay);
+    const day = h.heldUntilDay === null ? null : formatShortWeekdayDate(h.heldUntilDay);
     return (
       <>
         <div className={`${kit.card} ${css.done}`} role="status">

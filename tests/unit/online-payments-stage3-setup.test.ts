@@ -128,7 +128,7 @@ describe('U4 — the terms words are true for a club whose priced event sign-ups
 
 describe('Stage 3 kept sentences (copied verbatim from the plan)', () => {
   it('U2, U7, U6, U8', () => {
-    assert.equal(PAID_WORDS.online.window.setUpHint, 'Set up payouts and families can pay by card or bank debit when they sign up, instead of holding their spots.');
+    assert.equal(PAID_WORDS.online.window.setUpHint, 'Families can pay by card or bank debit when they sign up, instead of holding their spots, once your club connects payouts.');
     assert.equal(PAID_WORDS.online.window.noHold, 'While payouts are connected, families can’t use Hold my spots and pay you later.');
     assert.equal(PAYOUTS_WORDS.disconnect.pricedEvents, 'Priced events go back to Hold my spots: families sign up and pay the club directly.');
     assert.equal(payoutsWords('club').whoDoes.rows.length, 4);

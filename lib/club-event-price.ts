@@ -26,6 +26,8 @@ export type EventPaidSettings = {
   taxClass: EventTaxClass;
   /** "Hold spots for", in days. */
   holdDays: number;
+  /** "Release spots by hand" (mig 644): a family's by-hand hold never runs out; the club marks it received or takes it off. holdDays is kept, not used. */
+  holdManual: boolean;
   /** "How families pay": what a family reads after it signs up. */
   howToPay: string | null;
   /** "Teams pay by" (mig 628/629, ask 72): the day a team's bill is due, never after Sign up by; null = the Sign up by day, else
@@ -33,7 +35,7 @@ export type EventPaidSettings = {
   teamsPayBy: string | null;
 };
 
-export const FREE_EVENT: EventPaidSettings = { kind: 'free', cents: null, adultCents: null, childCents: null, taxClass: 'taxable', holdDays: 7, howToPay: null, teamsPayBy: null };
+export const FREE_EVENT: EventPaidSettings = { kind: 'free', cents: null, adultCents: null, childCents: null, taxClass: 'taxable', holdDays: 7, holdManual: false, howToPay: null, teamsPayBy: null };
 
 /** The limits mig 578 checks. */
 export const PRICE_MAX_CENTS = 1_000_000;
@@ -105,6 +107,13 @@ export function holdEndsAt(today: string, holdDays: number, closesAt: string): s
   return Date.parse(end) < Date.parse(closesAt) ? end : closesAt;
 }
 
+/** The far end of time a hand-released hold is held until (mig 644, as a team's bill is: mig 628). Never shown as a date. */
+export const MANUAL_HOLD_END = '2999-12-31T00:00:00.000Z';
+export const isManualHold = (heldUntil: string | null | undefined): boolean => !!heldUntil && Date.parse(heldUntil) >= Date.parse(MANUAL_HOLD_END);
+
 /** The last day a hold covers, as the family reads it ("held until Mon, Apr 19"): the club's day of the moment just before it
  *  ends — the day itself for a hold that ends at midnight, the event's own day for one that ends at its start. */
 export const heldUntilDay = (heldUntil: string): string => orgDayKey(new Date(Date.parse(heldUntil) - 1).toISOString());
+
+/** The same day, or null for a hand-released hold (mig 644): the words print "held until the club confirms" for null, never a date. */
+export const holdDay = (heldUntil: string): string | null => (isManualHold(heldUntil) ? null : heldUntilDay(heldUntil));

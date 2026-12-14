@@ -14,6 +14,7 @@ import { notify } from './notify';
 import { isUuid } from './utils';
 import { formatShortWeekdayDate, orgDayKey, tournamentNow, tournamentToday } from './timezone';
 import { dayAndClockWords } from './calendar-recipe';
+import { isManualHold } from './club-event-price';
 import type { ClubEvent, EventFieldErrors } from './club-events';
 import { readClubEvent, readUpcomingEventsAtVenue } from './club-events-server';
 import { sendEventNotices } from './club-event-signup-server';
@@ -98,7 +99,7 @@ async function tellMoved(org: MailOrg, before: ClubEvent, after: ClubEvent, told
           : E.held;
     // A payment taken back does not stay as it is: the club decides (the wording says so), so it carries no "stays" line. Nor does a
     // hold the move shortened: it says when the spots are now held until, in place of "stays as it is, with the same spots".
-    const cut = t.kind === 'held' && t.cutTo ? dayAndClockWords(t.cutTo) : null;   // "Sat, Jun 26, 6:00 p.m."
+    const cut = t.kind === 'held' && t.cutTo && !isManualHold(t.cutTo) ? dayAndClockWords(t.cutTo) : null;   // "Sat, Jun 26, 6:00 p.m."; a hold the club releases by hand is never shortened (mig 644)
     const lines = [`${escapeHtml(nowLine)}<br>${escapeHtml(beforeLine)}`,
       ...(cut ? [escapeHtml(E.heldShorter(cut, after.name))] : t.kind === 'taken_back' ? [] : [escapeHtml(E.stays)]), escapeHtml(own)];
     // A payment taken back already says whom to write to; every other wording ends with the questions line (tab 6).

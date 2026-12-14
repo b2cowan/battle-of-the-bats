@@ -2,18 +2,18 @@
 
 **Generated:** 2026-12-14 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 429 divergence(s)** across dev/prod.
+**⚠️ 450 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 13 | 0 | — |
-| Columns | 200 | 0 | 1 |
-| Indexes | 49 | 0 | 2 |
-| Constraints | 77 | 0 | — |
-| RLS / CHECK | 77 | 0 | 0 (RLS state) |
+| Tables | 14 | 0 | — |
+| Columns | 208 | 0 | 1 |
+| Indexes | 52 | 0 | 2 |
+| Constraints | 81 | 0 | — |
+| RLS / CHECK | 78 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (13)
+### Only in DEV (14)
 - `club_document_types`
 - `club_event_team_bill_pays`
 - `club_event_team_bill_versions`
@@ -22,6 +22,7 @@
 - `club_helper_documents`
 - `club_helper_file_removals`
 - `club_helper_match_rejections`
+- `club_helper_reminders`
 - `club_helper_role_names`
 - `club_helper_roles`
 - `club_helpers`
@@ -32,7 +33,7 @@
 _none_
 
 ## Columns
-### Only in DEV (200)
+### Only in DEV (208)
 - `club_document_types.created_at`
 - `club_document_types.created_by`
 - `club_document_types.id`
@@ -145,12 +146,14 @@ _none_
 - `club_event_team_requests.state`
 - `club_event_team_requests.told_at`
 - `club_event_team_requests.whole`
+- `club_events.hold_manual`
 - `club_events.moved_from_all_day`
 - `club_events.moved_from_start_time`
 - `club_events.moved_from_starts_on`
 - `club_events.moved_on_at`
 - `club_events.teams_pay_by`
 - `club_events.who_signs_up`
+- `club_group_email_recipients.helper_id`
 - `club_helper_documents.created_at`
 - `club_helper_documents.expires_on`
 - `club_helper_documents.file_name`
@@ -176,6 +179,11 @@ _none_
 - `club_helper_match_rejections.org_id`
 - `club_helper_match_rejections.rejected_at`
 - `club_helper_match_rejections.rejected_by`
+- `club_helper_reminders.document_id`
+- `club_helper_reminders.id`
+- `club_helper_reminders.milestone`
+- `club_helper_reminders.org_id`
+- `club_helper_reminders.sent_at`
 - `club_helper_role_names.created_at`
 - `club_helper_role_names.created_by`
 - `club_helper_role_names.id`
@@ -208,6 +216,7 @@ _none_
 - `club_helpers.created_at`
 - `club_helpers.created_by`
 - `club_helpers.email`
+- `club_helpers.first_mail_at`
 - `club_helpers.first_name`
 - `club_helpers.id`
 - `club_helpers.joined_at`
@@ -241,7 +250,7 @@ _none_
 - `club_event_credit_notes.refund_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (49)
+### Only in DEV (52)
 - `club_document_types_name_key`
 - `club_document_types_org_idx`
 - `club_document_types_pkey`
@@ -276,6 +285,9 @@ _none_
 - `club_helper_match_rejections_b_idx`
 - `club_helper_match_rejections_pair_key`
 - `club_helper_match_rejections_pkey`
+- `club_helper_reminders_once`
+- `club_helper_reminders_org_idx`
+- `club_helper_reminders_pkey`
 - `club_helper_role_names_org_name_key`
 - `club_helper_role_names_pkey`
 - `club_helper_roles_helper_idx`
@@ -304,7 +316,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (77)
+### Only in DEV (81)
 - `club_document_types.club_document_types_created_by_fkey`
 - `club_document_types.club_document_types_org_id_fkey`
 - `club_document_types.club_document_types_pkey`
@@ -356,6 +368,10 @@ _none_
 - `club_helper_match_rejections.club_helper_match_rejections_org_id_fkey`
 - `club_helper_match_rejections.club_helper_match_rejections_pkey`
 - `club_helper_match_rejections.club_helper_match_rejections_rejected_by_fkey`
+- `club_helper_reminders.club_helper_reminders_document_id_fkey`
+- `club_helper_reminders.club_helper_reminders_once`
+- `club_helper_reminders.club_helper_reminders_org_id_fkey`
+- `club_helper_reminders.club_helper_reminders_pkey`
 - `club_helper_role_names.club_helper_role_names_created_by_fkey`
 - `club_helper_role_names.club_helper_role_names_org_id_fkey`
 - `club_helper_role_names.club_helper_role_names_pkey`
@@ -390,7 +406,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (77)
+### CHECK only in DEV (78)
 - `club_document_types.club_document_types_lasts_months_check`
 - `club_document_types.club_document_types_name_check`
 - `club_event_credit_notes.club_event_credit_notes_team_shape`
@@ -448,6 +464,7 @@ _none_
 - `club_helper_documents.club_helper_documents_not_its_own_renewal`
 - `club_helper_documents.club_helper_documents_recorded_by_name_check`
 - `club_helper_match_rejections.club_helper_match_rejections_ordered`
+- `club_helper_reminders.club_helper_reminders_milestone_check`
 - `club_helper_role_names.club_helper_role_names_name_check`
 - `club_helper_roles.club_helper_roles_added_by_name_check`
 - `club_helper_roles.club_helper_roles_ends_after_start`

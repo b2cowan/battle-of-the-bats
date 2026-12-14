@@ -49,6 +49,10 @@ export const PAID_WORDS = {
     days: (n: number) => (n === 1 ? 'day' : 'days'),
     // /legal 2026-11-30 SHOULD 7 (amends the drawn line, which read two ways): the hold never runs past Sign up by.
     holdHint: 'How long a family has to pay you. Spots go back if you haven’t marked them paid by then. A hold never runs past Sign up by.',
+    // Mig 644 (owner 2026-12-14): the club that logs payments late can keep a hold from ever running out.
+    holdSafety: 'If a hold runs out before you’ve marked a payment received, Mark received puts the family back on the list, as long as there is still room.',
+    holdManual: 'I’ll release spots myself',
+    holdManualHint: 'Spots stay held until you mark them paid or take the family off the list. Nothing is released automatically, even after Sign up by. Families are told you’ll confirm their payment.',
     howToPay: 'How families pay',
     howToPayPlaceholder: 'E-transfer to treasurer@yourclub.ca. Put your reference in the message.', // (not drawn) the drawing's example, made the club's own
     howToPayHint: 'Families read this after they sign up.',
@@ -123,8 +127,11 @@ export const PAID_WORDS = {
     total: 'Total',
     includesTax: (cents: number, name: string) => `Includes ${money(cents)} ${name}`,
     contact: 'Your contact',
-    heldUntil: (n: number, day: string) => `Your ${spots(n)} ${n === 1 ? 'is' : 'are'} held until ${day}`,
-    payBy: (club: string) => `Pay ${club} by then. You’ll see how on the next page and in your email.`,
+    // day null = the club releases spots by hand (mig 644): no date is ever shown.
+    heldUntil: (n: number, day: string | null) => `Your ${spots(n)} ${n === 1 ? 'is' : 'are'} held until ${day ?? 'the club confirms your payment'}`,
+    payBy: (club: string, day: string | null = '') => (day === null
+      ? `Pay ${club} as soon as you can. You’ll see how on the next page and in your email.`
+      : `Pay ${club} by then. You’ll see how on the next page and in your email.`),
     policy: 'Refund policy',
     hold: 'Hold my spots',
     holding: 'Holding your spots…', // (not drawn)
@@ -137,10 +144,14 @@ export const PAID_WORDS = {
   /** After "Hold my spots" (drawing tab 3's last screen). */
   held: {
     title: 'Your spots are held',
-    summary: (n: number, day: string, total: number) => `${spots(n)}, held until ${day}. To pay: ${money(total)}.`,
+    summary: (n: number, day: string | null, total: number) => (day === null ? `${spots(n)}, held. To pay: ${money(total)}.` : `${spots(n)}, held until ${day}. To pay: ${money(total)}.`),
     howTitle: (club: string) => `How to pay ${club}`,
-    ifNot: (club: string, day: string, email: string) => `If ${club} hasn’t marked it paid by ${day}, your spots go back. We sent all of this to ${email}.`,
-    ifNotNoEmail: (club: string, day: string) => `If ${club} hasn’t marked it paid by ${day}, your spots go back. Open your sign-up now and bookmark it.`, // (not drawn)
+    ifNot: (club: string, day: string | null, email: string) => (day === null
+      ? `Your spots stay held until ${club} marks your payment received. We sent all of this to ${email}.`
+      : `If ${club} hasn’t marked it paid by ${day}, your spots go back. We sent all of this to ${email}.`),
+    ifNotNoEmail: (club: string, day: string | null) => (day === null
+      ? `Your spots stay held until ${club} marks your payment received. Open your sign-up now and bookmark it.`
+      : `If ${club} hasn’t marked it paid by ${day}, your spots go back. Open your sign-up now and bookmark it.`), // (not drawn)
   },
   /** "Spots held: {event}" — the family's copy, standing alone (ruling 27, /legal 1; drawing tab 9). */
   heldEmail: {
@@ -149,7 +160,7 @@ export const PAID_WORDS = {
     line: (n: number, kind: 'adult' | 'child' | 'person', unit: number) =>
       `${count(n)} ${kind === 'adult' ? (n === 1 ? 'adult' : 'adults') : kind === 'child' ? (n === 1 ? 'child' : 'children') : (n === 1 ? 'person' : 'people')} at ${money(unit)}: ${money(n * unit)}`,
     total: (total: number, tax: number, name: string | null) => (tax > 0 && name ? `Total ${money(total)}, which includes ${money(tax)} ${name}.` : `Total ${money(total)}.`),
-    heldUntil: (n: number, day: string) => `Your ${spots(n)} ${n === 1 ? 'is' : 'are'} held until ${day}.`,
+    heldUntil: (n: number, day: string | null) => `Your ${spots(n)} ${n === 1 ? 'is' : 'are'} held until ${day ?? 'the club confirms your payment'}.`,
     howToPay: (how: string) => `How to pay: ${how}`,
     policy: 'Refund policy:',
     foot: (ref: string, club: string, address: string | null) =>
@@ -167,7 +178,7 @@ export const PAID_WORDS = {
   cancelHeld: (club: string, event: string, when: string) => `${club} has cancelled ${event} (${when}). Nothing is owed. If you have already paid, contact ${club}.`,
   /** Your sign-up (drawing tab 5). */
   mine: {
-    heldUntil: (day: string, owed: number) => `Held until ${day}. To pay: ${money(owed)}`,
+    heldUntil: (day: string | null, owed: number) => `Held until ${day ?? 'the club confirms your payment'}. To pay: ${money(owed)}`,
     paid: 'Paid',
     paidOn: (total: number, day: string) => `${money(total)}, received by the club on ${day}.`, // (not drawn) a club-recorded payment
     released: (club: string, day: string) => `Your spots went back on ${day} because ${club} hadn’t marked your payment received. Nothing is owed. If you’ve already paid, contact ${club}.`, // (not drawn)
@@ -181,7 +192,7 @@ export const PAID_WORDS = {
     paid: 'Paid',
     held: 'Held, unpaid',
     cols: { amount: 'Amount', payment: 'Payment', how: 'How' },
-    heldUntilPill: (shortDay: string) => `Held until ${shortDay}`,
+    heldUntilPill: (shortDay: string | null) => (shortDay === null ? 'Held' : `Held until ${shortDay}`),
     paidPill: 'Paid',
     releasedPill: 'Released', // (not drawn)
     how: PAID_HOW,
@@ -193,14 +204,14 @@ export const PAID_WORDS = {
     payingPill: 'Paying',
     noHow: '—',
     phonePaying: (n: number) => `${people(n)}, paying now`,
-    phoneHeld: (n: number, shortDay: string) => `${people(n)}, held until ${shortDay}`,
+    phoneHeld: (n: number, shortDay: string | null) => (shortDay === null ? `${people(n)}, held` : `${people(n)}, held until ${shortDay}`),
     phonePaid: (n: number) => `${people(n)}, paid`,
     phoneClearing: (n: number) => `${people(n)}, bank debit clearing`, // (not drawn)
     window: {
       amount: 'Amount',
       includesTax: (cents: number, name: string) => `Includes ${money(cents)} ${name}`,
       payment: 'Payment',
-      heldUntil: (day: string) => `Held until ${day}`,
+      heldUntil: (day: string | null) => (day === null ? 'Held until you mark it received' : `Held until ${day}`),
       paysDirect: 'Pays the club directly',
       releasedOn: (day: string) => `Released on ${day}, unpaid`, // (not drawn)
       paidOn: (day: string, how: string) => `Paid ${day} (${how.toLowerCase()})`, // (not drawn)
@@ -228,7 +239,7 @@ export const PAID_WORDS = {
       termsOther: 'the club owner agrees to the Payments Terms for event tickets on the Payouts card',
       paused: 'your Payouts card takes payments again', // (not drawn) Stripe paused the account's card payments
       /** Stage 3 Session B (U2, drawing tab 2 A and B; /marketing 2026-12-12). A: the owner, payouts not connected. B: connected. */
-      setUpHint: 'Set up payouts and families can pay by card or bank debit when they sign up, instead of holding their spots.',
+      setUpHint: 'Families can pay by card or bank debit when they sign up, instead of holding their spots, once your club connects payouts.',
       setUpLink: 'Set up payouts',
       noHold: 'While payouts are connected, families can’t use Hold my spots and pay you later.',
     },
@@ -365,7 +376,9 @@ export const PAID_WORDS = {
     putsBack: 'This sign-up’s spots were released. Marking it received puts it back on the list.', // (not drawn)
     cancel: 'Cancel',
     undoTitle: 'Undo Mark received?', // (not drawn)
-    undoBody: (day: string) => `Its book entries are voided and stay visible. The sign-up is held again until ${day}.`, // (not drawn)
+    undoBody: (day: string | null) => (day === null
+      ? 'Its book entries are voided and stay visible. The sign-up is held again, until you mark it received or take it off the list.'
+      : `Its book entries are voided and stay visible. The sign-up is held again until ${day}.`), // (not drawn)
     undoBodyEnded: 'Its book entries are voided and stay visible. Its hold has run out, so its spots are released and the family is emailed.', // (not drawn)
     undoGo: 'Undo it', // (not drawn)
     keep: 'Keep it', // (not drawn)

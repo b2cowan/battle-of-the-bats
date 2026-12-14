@@ -1340,6 +1340,21 @@
     "indexdef": "CREATE UNIQUE INDEX club_helper_match_rejections_pkey ON public.club_helper_match_rejections USING btree (id)"
   },
   {
+    "tablename": "club_helper_reminders",
+    "indexname": "club_helper_reminders_once",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_reminders_once ON public.club_helper_reminders USING btree (document_id, milestone)"
+  },
+  {
+    "tablename": "club_helper_reminders",
+    "indexname": "club_helper_reminders_org_idx",
+    "indexdef": "CREATE INDEX club_helper_reminders_org_idx ON public.club_helper_reminders USING btree (org_id)"
+  },
+  {
+    "tablename": "club_helper_reminders",
+    "indexname": "club_helper_reminders_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_reminders_pkey ON public.club_helper_reminders USING btree (id)"
+  },
+  {
     "tablename": "club_helper_role_names",
     "indexname": "club_helper_role_names_org_name_key",
     "indexdef": "CREATE UNIQUE INDEX club_helper_role_names_org_name_key ON public.club_helper_role_names USING btree (org_id, lower(name))"

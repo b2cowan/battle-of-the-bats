@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-14",
-  "total": 429,
+  "total": 450,
   "counts": {
-    "tables": 13,
-    "columns": 201,
-    "indexes": 51,
-    "constraints": 77,
-    "rls": 87
+    "tables": 14,
+    "columns": 209,
+    "indexes": 54,
+    "constraints": 81,
+    "rls": 92
   },
   "items": [
     {
@@ -44,6 +44,22 @@
     {
       "key": "check:changed:club_events.club_events_signups_everyone",
       "sig": "((NOT signups_on) OR (shown_to = 'everyone'::text) OR (who_signs_up = 'team'::text)) :: ((NOT signups_on) OR (shown_to = 'everyone'::text))"
+    },
+    {
+      "key": "check:changed:club_group_email_recipients.club_group_email_recipients_basis_check",
+      "sig": "(basis = ANY (ARRAY['rep_staff'::text, 'house_league'::text, 'picked'::text, 'board'::text, 'documents'::text])) :: (basis = ANY (ARRAY['rep_staff'::text, 'house_league'::text, 'picked'::text, 'board'::text]))"
+    },
+    {
+      "key": "check:changed:club_group_email_recipients.club_group_email_recipients_source",
+      "sig": "((user_id IS NOT NULL) OR (league_coach_id IS NOT NULL) OR (helper_id IS NOT NULL)) :: ((user_id IS NOT NULL) OR (league_coach_id IS NOT NULL))"
+    },
+    {
+      "key": "check:changed:club_group_email_sends.club_group_email_sends_kind_check",
+      "sig": "(kind = ANY (ARRAY['coaches'::text, 'board'::text, 'people'::text])) :: (kind = ANY (ARRAY['coaches'::text, 'board'::text]))"
+    },
+    {
+      "key": "check:changed:club_group_email_sends.club_group_email_sends_sender_role_check",
+      "sig": "((sender_role IS NULL) OR (sender_role = ANY (ARRAY['owner'::text, 'admin'::text, 'league_admin'::text, 'league_registrar'::text, 'treasurer'::text, 'staff'::text, 'official'::text]))) :: ((sender_role IS NULL) OR (sender_role = ANY (ARRAY['owner'::text, 'admin'::text, 'league_admin'::text, 'league_registrar'::text, 'treasurer'::text])))"
     },
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
@@ -275,6 +291,10 @@
     },
     {
       "key": "check:only-dev:club_helper_match_rejections.club_helper_match_rejections_ordered",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_helper_reminders.club_helper_reminders_milestone_check",
       "sig": ""
     },
     {
@@ -810,6 +830,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_events.hold_manual",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_events.moved_from_all_day",
       "sig": ""
     },
@@ -831,6 +855,10 @@
     },
     {
       "key": "column:only-dev:club_events.who_signs_up",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_group_email_recipients.helper_id",
       "sig": ""
     },
     {
@@ -931,6 +959,26 @@
     },
     {
       "key": "column:only-dev:club_helper_match_rejections.rejected_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_reminders.document_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_reminders.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_reminders.milestone",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_reminders.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helper_reminders.sent_at",
       "sig": ""
     },
     {
@@ -1059,6 +1107,10 @@
     },
     {
       "key": "column:only-dev:club_helpers.email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_helpers.first_mail_at",
       "sig": ""
     },
     {
@@ -1366,6 +1418,22 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_helper_reminders.club_helper_reminders_document_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_reminders.club_helper_reminders_once",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_reminders.club_helper_reminders_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_helper_reminders.club_helper_reminders_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_helper_role_names.club_helper_role_names_created_by_fkey",
       "sig": ""
     },
@@ -1614,6 +1682,18 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_helper_reminders_once",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_reminders_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_helper_reminders_pkey",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_helper_role_names_org_name_key",
       "sig": ""
     },
@@ -1703,6 +1783,10 @@
     },
     {
       "key": "table:only-dev:club_helper_match_rejections",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_helper_reminders",
       "sig": ""
     },
     {

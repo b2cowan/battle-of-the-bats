@@ -16,7 +16,7 @@ import { cache } from 'react';
 import { gstRegisteredOn, readClubGstHst, readClubRefundPolicy, readClubTaxRate, type ClubTaxRate } from './club-money-settings-server';
 import { PAID_WORDS as PW, type PaidHow, type PayMethod } from './club-event-paid-words';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
-import { heldUntilDay, holdEndsAt, isPriced, unitPrices } from './club-event-price';
+import { MANUAL_HOLD_END, holdDay, holdEndsAt, isPriced, unitPrices } from './club-event-price';
 import { signupClosesAt, type BoxPricing, type PublicPrice } from './club-event-signup';
 import { paidEventsOpen } from './paid-events-open';
 import { disputedPayments } from './refund-guard';
@@ -103,7 +103,7 @@ export type PublicPaidTerms = {
   policy: string;
   /** When a hold made now ends, and the day the family reads ("held until Mon, Apr 19"). */
   heldUntil: string;
-  heldUntilDay: string;
+  heldUntilDay: string | null;
   /** Session 3: a club whose payouts are connected takes the money at the press (ruling 3): who pays the fee, and whether
    *  bank debit is on. Null: the family holds its spots and pays the club directly. */
   pay: { feePayer: OnlineFeePayer; bank: boolean } | null;
@@ -126,10 +126,11 @@ export async function readPublicPaidTerms(orgId: string, event: ClubEvent, way: 
     if (!club.rate) return null;
     tax = { name: club.rate.name, bp: club.rate.bp };
   }
-  const heldUntil = holdEndsAt(today, event.paid.holdDays, signupClosesAt(event));
+  // Release by hand (mig 644): the hold never ends, so no day is told.
+  const heldUntil = event.paid.holdManual ? MANUAL_HOLD_END : holdEndsAt(today, event.paid.holdDays, signupClosesAt(event));
   return {
     price: { adult: units.adult, child: units.child, one: event.paid.kind === 'one', taxed: !!tax },
-    tax, policy: club.policy, heldUntil, heldUntilDay: heldUntilDay(heldUntil),
+    tax, policy: club.policy, heldUntil, heldUntilDay: holdDay(heldUntil),
     pay: way.kind === 'card' ? { feePayer: way.feePayer, bank: way.bank } : null,
   };
 }

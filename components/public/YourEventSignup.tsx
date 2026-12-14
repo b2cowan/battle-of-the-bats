@@ -22,7 +22,7 @@ import reg from '@/components/league/register.module.css';
 import {
   askedNames, everyoneTicked, partLines, tickedNames, toggleEveryone, toggleOne, withdrawDoorShows, withdrawTicks,
 } from '@/lib/club-event-withdraw-family';
-import { heldUntilDay } from '@/lib/club-event-price';
+import { heldUntilDay, holdDay } from '@/lib/club-event-price';
 import { formatRecordDay, formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 
 /**
@@ -101,6 +101,8 @@ export default function YourEventSignup(p: {
   const paid = m.money?.state === 'paid' || m.money?.state === 'clearing';
   const canEnd = p.canEnd && !paid;
   const heldDay = m.money ? formatShortWeekdayDate(heldUntilDay(m.money.heldUntil)) : '';
+  // A hold the club releases by hand has no day (mig 644).
+  const heldDayOrNull = m.money && holdDay(m.money.heldUntil) === null ? null : heldDay;
   const online = m.money?.rail ?? null;
   // Session 4A: a payment taken back (and not paid again), and the club's refund of the whole payment, as the family reads them.
   const takenBack = coming && m.money?.state === 'paid' && !!m.money.reversedAt && !m.money.receivedAgainAt;
@@ -189,7 +191,7 @@ export default function YourEventSignup(p: {
         : !coming && m.state !== 'ended' && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
       {coming && m.money?.state === 'held' && !online && (
         <div className={`${kit.card} ${css.person}`}>
-          <p className={css.personName}>{PW.mine.heldUntil(heldDay, m.money.totalCents)}</p>
+          <p className={css.personName}>{PW.mine.heldUntil(heldDayOrNull, m.money.totalCents)}</p>
           <p className={css.small}>{m.money.howToPay}</p>
         </div>
       )}
