@@ -33,6 +33,8 @@ const FRESH_CODE_DOORS: Record<string, string[]> = {
   'app/api/admin/members/invite/route.ts': ['findAuthUserByEmail(email)'],
   'app/api/admin/members/[memberId]/route.ts': ['.update(update)', "'rep_group_scope_changed'"],
   'app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts': [".update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })"],
+  // Close my account Stage 3 A (ruling 1): an owner makes an active admin a co-owner.
+  'app/api/admin/members/[memberId]/co-owner/route.ts': [".update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })"],
   'app/api/platform-admin/company-users/route.ts': ['auth.admin.createUser('],
   'app/api/platform-admin/company-users/[id]/route.ts': ['updatePlatformUser(id'],
   'app/api/auth/two-step/backup-codes/route.ts': ['createBackupCodes('],

@@ -14,7 +14,7 @@ import { TWO_STEP_FRESH_CODE } from './code-again';
  *   - A person with two-step OFF is never asked: there is no code to type (two-step is offered, not required, ask 1).
  *   - A code typed in the app, or one of our backup codes, both count (lib/two-step-session.ts `provedAt`).
  *
- * `tests/unit/two-step-fresh-code-guard.test.ts` holds WHERE it is called (the six actions).
+ * `tests/unit/two-step-part2.test.ts` (`FRESH_CODE_DOORS`) holds WHERE it is called, and the first write each must precede.
  */
 export function freshCodeRefusal(): NextResponse {
   return NextResponse.json(

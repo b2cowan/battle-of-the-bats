@@ -191,6 +191,9 @@ const SEAT_STARTS: Record<string, RegExp> = {
   'app/api/auth/invitations/[memberId]/route.ts': /startTwoStepGrace\(user\.id, member\.organization_id, offeredRole\)/,
   'app/api/admin/members/[memberId]/route.ts': /startTwoStepGrace\(target\.user_id, org\.id, resultingRole\)/,
   'app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts': /startTwoStepGrace\(newOwnerUserId, id, 'owner'\)/,
+  // Close my account Stage 3 A: an owner makes an admin a co-owner. Admin and owner share the board's switch, so today it
+  // starts nothing; the rule decides, never the route.
+  'app/api/admin/members/[memberId]/co-owner/route.ts': /if \(roleChangeStartsGrace\(target!\.role, 'owner'\)\) \{\s*await startTwoStepGrace\(userId, org\.id, 'owner'\)/,
   'lib/assistant-invites.ts': /startTwoStepGrace\(userId, row\.org_id, 'coach'\)/,
   'lib/team-ownership-transfer.ts': /startTwoStepGrace\(uid, club\.id, 'coach'\)/,
 };

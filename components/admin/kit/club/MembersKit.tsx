@@ -46,6 +46,7 @@ import {
 import InviteMemberDialog from './InviteMemberDialog';
 import PageNotice, { useNotice } from './PageNotice';
 import ManageMemberDialog from './ManageMemberDialog';
+import MakeCoOwnerDialog, { coOwnerCandidates } from './MakeCoOwnerDialog';
 import RoleGuide from './RoleGuide';
 import ck from './ClubKit.module.css';
 import styles from './Members.module.css';
@@ -96,6 +97,8 @@ export default function MembersKit() {
   /** The role the invite opens on — the volunteer role when the Staff kit's door sent them (Stage 6, A26). */
   const [inviteRole, setInviteRole] = useState<'official' | null>(null);
   const [manageId, setManageId] = useState<string | null>(null);
+  /** The co-owner window (Close my account S3 A, drawing 6c), opened from a person's Manage window with them chosen. */
+  const [coOwnerFor, setCoOwnerFor] = useState<string | null>(null);
   const [notice, setNotice] = useNotice();
 
   // A door that lands here with the invite open — once per visit (ref-guarded, as the schedule reads `?tool=`):
@@ -507,10 +510,28 @@ export default function MembersKit() {
           tournaments={tournaments}
           repGroups={repGroups}
           billingHref={isOwner ? billingHref : null}
+          onMakeCoOwner={isOwner && !isTeamWorkspaceOrg(currentOrg) ? () => setCoOwnerFor(manageTarget.id) : undefined}
           onClose={() => setManageId(null)}
           onChanged={async (text, closeDialog) => {
             if (closeDialog) setManageId(null);
             if (text) setNotice({ tone: 'good', text });
+            await loadMembers();
+          }}
+        />
+      )}
+
+      {coOwnerFor && (
+        <MakeCoOwnerDialog
+          orgName={currentOrg.name}
+          orgQuery={orgQuery}
+          admins={coOwnerCandidates(members, user?.id)}
+          initialMemberId={coOwnerFor}
+          raised={!!manageTarget}
+          onClose={() => setCoOwnerFor(null)}
+          onDone={async text => {
+            setCoOwnerFor(null);
+            setManageId(null);
+            setNotice({ tone: 'good', text });
             await loadMembers();
           }}
         />

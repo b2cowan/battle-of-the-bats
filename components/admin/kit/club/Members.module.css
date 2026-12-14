@@ -112,6 +112,21 @@
 .choiceRow input { margin-top: 0.2rem; }
 .choiceRow > span { display: flex; flex-direction: column; gap: 0.1rem; }
 .rowNote { display: block; font-weight: 400; }
+/* Make an admin a co-owner (Close my account Stage 3 A, drawing 6c): one card per admin at its natural height, the chosen one
+   olive. A real radio inside, so the keyboard and a screen reader get a radio group. */
+.pickList { margin: 0.75rem 0 0.5rem; padding: 0; border: 0; display: grid; gap: 0.5rem; }
+.pickRow { display: flex; align-items: center; gap: 0.75rem; min-height: var(--tap-min, 44px); padding: 0.75rem 0.9rem; border: 1px solid var(--home-line-strong); border-radius: var(--home-radius-sm); background: var(--card-bg); font-weight: 600; color: var(--text-primary); cursor: pointer; }
+.pickRow input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--home-olive); }
+.pickRow:has(input:checked) { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.pickRow:has(input:focus-visible) { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.pickRow > span { display: flex; flex-direction: column; gap: 0.1rem; }
+.pickSub { font-weight: 500; font-size: var(--type-support); color: var(--text-secondary); }
+.pickFine { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+/* Touch widths (the tap floor): the radio's own box is 44px tall with the dot centred, its margins giving the height back to
+   the card (the schedule's game window does the same). */
+@media (max-width: 768px) {
+  .pickRow input { height: var(--tap-min, 44px); margin-block: -0.75rem; }
+}
 /* The member's rare doors end the body (owner, 2026-10-19), as a record's Archive and Delete do. */
 .recordEnd { margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 @media (max-width: 768px) {

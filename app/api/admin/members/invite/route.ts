@@ -96,7 +96,9 @@ export const POST = withObservability(async (req: Request) => {
   }
 
   // Adding an admin is one of the actions that ask for a code (Board Ready two-step, Part 2): after the checks above,
-  // before anything is written or sent. (No club can hand out "owner"; only support's ownership transfer can.)
+  // before anything is written or sent. (An invitation never creates an owner, and an admin never promotes anyone. Since
+  // Close my account Stage 3 (ruling 1, 2026-12-14) an OWNER may make an existing active admin a co-owner, through its one
+  // action, app/api/admin/members/[memberId]/co-owner; support's ownership transfer is the other way an owner is made.)
   if (role === 'admin') {
     const stale = await requireFreshCode();
     if (stale) return stale;

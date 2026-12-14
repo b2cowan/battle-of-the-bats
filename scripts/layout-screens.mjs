@@ -178,6 +178,23 @@ async function openKitInvite(page) {
 async function openKitManage(page) {
   await openKitDialogBy(page, page.locator('button[aria-label^="Manage "]:visible, table button:visible:has-text("Manage")'));
 }
+/** Members › an active admin's Manage › Make co-owner… (Close my account Stage 3 A, drawing 6c): the co-owner window rising
+ *  over the Manage form is what we measure. Nothing inside it is pressed. Tolerant of a club with no active admin (then the
+ *  Manage window, or the list, is measured). */
+async function openKitCoOwner(page) {
+  // The table holds the facts at every width (hidden on a phone, where the row itself is the Manage button): the first active
+  // admin's name, then whichever of its two doors is showing.
+  const adminRow = page.locator('tr').filter({ has: page.locator('td:text-is("Admin")') }).filter({ has: page.locator('td:text-is("Active")') }).first();
+  if (await adminRow.count() === 0) return;
+  const name = ((await adminRow.locator('[class*="cellTitle"]').first().textContent()) ?? '').trim();
+  if (!name) return;
+  await openKitDialogBy(page, page.locator(`button[aria-label="Manage ${name}"]:visible`).or(adminRow.locator('button:visible:has-text("Manage")')));
+  const door = page.locator('[data-kit-dialog] button:has-text("Make co-owner")').first();
+  if (await door.count() === 0) return;
+  await door.click();
+  await page.locator('[data-kit-dialog][data-raised]').first().waitFor({ state: 'attached', timeout: 15_000 });
+  await page.waitForTimeout(300);
+}
 /** Public site › Visibility — pressing the ON switch asks first; the question is what we measure. The switch moved here from
  *  Settings with the Public site builder (2026-10-21); its row is closed on arrival, so open it first. */
 async function openKitTakeOffline(page) {
@@ -1624,6 +1641,8 @@ export const SCREENS = [
     interact: openKitInvite, scope: '[data-kit-dialog]' },
   { id: 'admin-org-members-manage',    area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
     interact: openKitManage, scope: '[data-kit-dialog]' },
+  { id: 'admin-org-members-co-owner',  area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members`,
+    interact: openKitCoOwner, scope: '[data-kit-dialog][data-raised]' },
   { id: 'admin-org-settings-offline',  area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site`,
     interact: openKitTakeOffline, scope: '[data-kit-dialog]' },
   { id: 'admin-org-settings-pdf',      area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings/pdf` },
@@ -1795,6 +1814,10 @@ export const SCREENS = [
     note: 'A team\'s bill opens IN PLACE inside the allocation\'s window (Ask 4) — no address of its own to land on without a split id, so the window\'s first team row opens it.' },
   { id: 'admin-accounting-allocation-new', area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/allocations?new=1` },
   { id: 'admin-accounting-payment-requests', area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/payment-requests` },
+  // Online payments Stage 4 Session B: the tab (route id `payouts`, kept) opens on Payments; Payouts is its second view.
+  // It opens only for a club with a payments account (uat-rep-club has one on dev).
+  { id: 'admin-accounting-online-payments', area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/payouts` },
+  { id: 'admin-accounting-payouts-view',    area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/payouts?view=payouts` },
   { id: 'admin-accounting-teams',      area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/teams` },
   { id: 'admin-accounting-team',       area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting/teams/${c.clubTeamId}` },
   // The Team pill open over a team's account: its grouped list must stay inside the screen and scroll inside itself.

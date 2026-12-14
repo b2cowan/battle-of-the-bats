@@ -1943,6 +1943,31 @@ export function memberAccessChangedHtml(p: {
   `);
 }
 
+/**
+ * org_co_owner_made — email 13c (Close my account, Stage 3 A): an owner made this admin a co-owner. Names who did it and
+ * what it means. ⚠ The drawing's "we will ask you to set up two-step within 14 days" is NOT said: admin and owner sit under
+ * the same board switch, so the promotion starts no new 14 days. The two-step line is said only when the club asks its
+ * board for a code, and then as what already applies. "Didn’t expect this" is a security report, so it goes to support (/legal
+ * 2026-12-14), not the privacy address the drawing named.
+ */
+export function coOwnerMadeHtml(p: {
+  orgName: string;
+  /** The promoting owner's name in this club; null when the club holds none. */
+  byName: string | null;
+  twoStepAsked: boolean;
+  openUrl: string;
+}) {
+  const org = escapeEmailHtml(p.orgName);
+  const by = p.byName ? `${escapeEmailHtml(p.byName)}, an owner of the club,` : 'An owner of the club';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You are now an owner of ${org}</h2>
+    <p>${by} made you a co-owner. You can now do everything an owner can.</p>
+    ${p.twoStepAsked ? `<p>${org} asks its owners and admins to sign in with a two-step code, as before.</p>` : ''}
+    ${warmEmailButton(`Open ${org}`, p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
 export function memberRemovedHtml(p: {
   orgName: string;
 }) {

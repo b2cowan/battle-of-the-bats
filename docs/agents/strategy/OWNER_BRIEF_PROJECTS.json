@@ -492,11 +492,11 @@
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in", "Walk A2, plans out of the app, on the Pixel 9 loading staging (50 boxes and 3 calls, ledger §674)", "Walk A2, help in the app, after the push (12 boxes and 3 calls, ledger §676)"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
-      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md"], "ledger": [],
+      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 66, "phase": "Building",
-      "stage": "Now: Stage 2 built on dev 12-14 (the close engine: close, undo, the day-14 wipe; removed people keep their name, never an email; no email goes to a closed account) → Next: Stage 3, the sole-owner handover",
-      "next": "Rule S2-1 to S2-4 (plan §16), then write and run the Stage 3 prompt: the sole-owner handover. Before the first Google Play closed test.",
-      "remains": "Build: the sole-owner handover, the in-app screens, the public request page, the nightly wipe, then words, help and the walk. The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
+      "stage": "Now: Stage 3 A built on dev 12-14 (an owner makes an active admin a co-owner from Members, with a code; the new owner is emailed; closing names both ways out) → Next: build the paid-team handover (B), the head coach stepping in (C) and the other owners' notice, on S3-1 to S3-5 (ruled 12-14)",
+      "next": "Build Stage 3 B and C (plan §16 S3-1 to S3-5, ruled: the plan follows the payer). Rule S2-1 to S2-4. Before the first Google Play closed test.",
+      "remains": "Build: the paid-team handover and the head coach stepping in, the in-app screens, the public request page, the nightly wipe, then words, help and the walk. The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": ["Rule S2-1 to S2-4 (plan §16, 14 Dec): who deletes a paid team when its only coach closes, people removed before today staying 'a coach', a support ban also stopping a paying owner's email, and support unable to stop an undo"] }
   ]

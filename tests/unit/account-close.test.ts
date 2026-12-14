@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type Stripe from 'stripe';
 import {
-  UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, undoClose, undoRefusal, wipeClosure,
+  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, undoClose, undoRefusal, wipeClosure,
   type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type SnapshotRow,
 } from '../../lib/account-close.ts';
 import { END_STATE_LINKS, STATUS_AT_CLOSE, type AccountClosureSnapshot, type SuspendedTable } from '../../lib/account-close-plan.ts';
@@ -248,6 +248,29 @@ describe('the sole-owner check comes first and changes nothing on a refusal (§6
     ]), [{ orgId: 'a', orgName: 'Riverside' }, { orgId: 'b', orgName: 'Lakeside' }]);
   });
 
+  it('test 7: the last owner\'s refusal names both ways out, make an admin a co-owner or ask us to delete the club', async () => {
+    const w = world({ rows: ROWS, ownerships: [club({})] });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.deepEqual(r, { outcome: 'refused', reason: 'sole_owner', clubs: [{ orgId: 'org-a', orgName: 'Riverside' }], waysOut: SOLE_OWNER_WAYS_OUT });
+    assert.deepEqual([...SOLE_OWNER_WAYS_OUT], ['make_co_owner', 'ask_to_delete_club']);
+  });
+
+  it('Stage 3: a co-owner made, then removed while the close runs, is caught by the re-count, and the close is put back', async () => {
+    // The owner made an admin a co-owner (two active owners at the check), and the co-owner was removed or demoted between
+    // the check and the close's own seat going: the re-count finds nobody, and the club is never left without an owner.
+    const madeCoOwner = club({ activeOwners: 2 });
+    const w = world({ rows: ROWS, ownerships: [madeCoOwner], ownersAfter: { 'org-a': 0 } });
+    const before = statuses(w);
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'refused');
+    assert.deepEqual(statuses(w), before, 'every row put back');
+    assert.equal(w.state.banned, false);
+    assert.deepEqual(w.state.emailsSent, []);
+    // the co-owner still there: the close goes through, and nothing about the club is touched by it
+    const kept = world({ rows: ROWS, ownerships: [madeCoOwner], ownersAfter: { 'org-a': 1 } });
+    assert.equal((await closeAccount(USER, 'app', kept.deps)).outcome, 'closed');
+  });
+
   it('a refused close writes no row, bans no one and sends nothing', async () => {
     const w = world({ rows: ROWS, ownerships: [club({})] });
     const before = statuses(w);
@@ -350,7 +373,7 @@ describe('close: record, then act, then the awaited email (§8)', () => {
     const w = world({ rows: ROWS, ownerships: [club], ownersAfter: { 'org-a': 0 } });
     const before = statuses(w);
     const r = await closeAccount(USER, 'app', w.deps);
-    assert.deepEqual(r, { outcome: 'refused', reason: 'sole_owner', clubs: [{ orgId: 'org-a', orgName: 'Riverside' }] });
+    assert.deepEqual(r, { outcome: 'refused', reason: 'sole_owner', clubs: [{ orgId: 'org-a', orgName: 'Riverside' }], waysOut: SOLE_OWNER_WAYS_OUT });
     assert.deepEqual(statuses(w), before, 'put back');
     assert.equal(w.state.banned, false);
     assert.ok(w.calls.indexOf('act:recountOwners') < w.calls.indexOf('closure:abandon'));

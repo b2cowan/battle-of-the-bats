@@ -330,6 +330,8 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       if (p.pendingInvite === true) return p.lapsed === true ? 'Invitation removed after it ran out' : 'Invitation cancelled';
       return 'Removed';
     case 'role_changed':
+      // An owner made an admin a co-owner (Close my account, Stage 3 A): nobody was demoted, so it says what was done.
+      if (p.coOwner === true) return 'Made a co-owner';
       return typeof p.before === 'string' && typeof p.after === 'string'
         ? `Role changed: ${roleLabel(p.before)} → ${roleLabel(p.after)}`
         : 'Role changed';

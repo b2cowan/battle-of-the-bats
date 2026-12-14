@@ -38,12 +38,16 @@ function ownerRowRefusal() {
   );
 }
 
+/** ACTIVE owners only (Close my account Stage 3 review, 2026-12-14): an owner whose account is closing keeps role owner with
+ *  status suspended for 14 days and cannot act. Counted as an owner, they let the last ACTIVE owner demote or remove
+ *  themselves and leave the club with nobody who can sign in and run it (co-owners made this common). */
 async function ownerCount(orgId: string): Promise<number> {
   const { count } = await supabaseAdmin
     .from('organization_members')
     .select('id', { count: 'exact', head: true })
     .eq('organization_id', orgId)
-    .eq('role', 'owner');
+    .eq('role', 'owner')
+    .eq('status', 'active');
   return count ?? 0;
 }
 
@@ -654,8 +658,10 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   //   3. the levels;
   //   4. "limited" turned OFF (All levels) — after the levels are gone, so a failure in between leaves NO levels, not all;
   //   5. the Run choice when it is turned ON — last.
+  // Every write is conditional on the role read above (Close my account Stage 3 review): an owner may have made this admin a
+  // co-owner since, and a save from a window opened before must never suspend or re-role the new owner.
   const writeMember = async (cols: Record<string, boolean>) => (await supabaseAdmin.from('organization_members')
-    .update(cols).eq('id', memberId).eq('organization_id', org.id)).error;
+    .update(cols).eq('id', memberId).eq('organization_id', org.id).eq('role', target.role)).error;
   const writeRuns = (on: boolean) => writeMember({ runs_rep_groups: on });
   if (factAfter && !factBefore && !factWithRole) {
     const factErr = await writeMember({ limited_to_levels: true });
@@ -667,13 +673,18 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   }
 
   if (Object.keys(update).length > 0) {
-    const { error } = await supabaseAdmin
+    const { data: written, error } = await supabaseAdmin
       .from('organization_members')
       .update(update)
       .eq('id', memberId)
-      .eq('organization_id', org.id);
+      .eq('organization_id', org.id)
+      .eq('role', target.role)
+      .select('id');
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    if (!written || written.length === 0) {
+      return NextResponse.json({ error: 'Their role changed while this was open, so nothing was saved. Close this and open them again.', code: 'role_changed' }, { status: 409 });
     }
   }
 

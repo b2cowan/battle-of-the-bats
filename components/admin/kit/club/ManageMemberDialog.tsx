@@ -22,7 +22,7 @@
  * It writes only a volunteer's two job keys (`withVolunteerJob`); a volunteer always keeps one job.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronRight, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
+import { ChevronRight, Crown, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
 import {
   whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
   ADMIN_LIMIT_TURN_OFF_CAPS, limitTurnOffCaps,
@@ -32,6 +32,7 @@ import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
 import type { Organization, OrgRole } from '@/lib/types';
 import { formatInOrgZone, formatStoredDate } from '@/lib/timezone';
 import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
+import { CO_OWNER_WORDS } from '@/lib/co-owner';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import KitDialog from './KitDialog';
 import PageNotice, { refusalNotice } from './PageNotice';
@@ -111,6 +112,7 @@ export default function ManageMemberDialog({
   tournaments,
   repGroups,
   billingHref,
+  onMakeCoOwner,
   onClose,
   onChanged,
 }: {
@@ -125,6 +127,8 @@ export default function ManageMemberDialog({
   tournaments: TournamentOption[];
   repGroups: RepGroupOption[];
   billingHref: string | null;
+  /** An owner viewing an active admin: opens the co-owner window (drawing 6c) with this person chosen (Close my account S3 A). */
+  onMakeCoOwner?: () => void;
   onClose: () => void;
   /** Reload the list; `notice` for the page; `close` when the form's work is done. */
   onChanged: (notice: string | null, close: boolean) => Promise<void> | void;
@@ -476,8 +480,15 @@ export default function ManageMemberDialog({
   const removeDoor = canManage && !targetIsOwner && !isSelf;
   // A reset can be redone by setting it up again, so it is RecordAction's ink (tab 6); the rule is the server's.
   const resetTwoStepDoor = twoStep?.door === 'club';
-  const doors = (suspendDoor || reinstateDoor || resendDoor || resetTwoStepDoor || removeDoor) && (
+  // Only an owner, only for an active admin (the route's rule, lib/co-owner.ts): ruling 1 of Close my account.
+  const coOwnerDoor = !!onMakeCoOwner && viewerIsOwner && member.role === 'admin' && member.status === 'active' && !isSelf;
+  const doors = (coOwnerDoor || suspendDoor || reinstateDoor || resendDoor || resetTwoStepDoor || removeDoor) && (
     <div className={styles.recordEnd}>
+      {coOwnerDoor && (
+        <RecordAction icon={<Crown size={13} aria-hidden />} onClick={() => onMakeCoOwner?.()} disabled={saving || acting}>
+          {CO_OWNER_WORDS.door}
+        </RecordAction>
+      )}
       {suspendDoor && (
         <RecordAction icon={<PauseCircle size={13} aria-hidden />} onClick={() => setAsk('suspend')} disabled={saving || acting}>
           Suspend…

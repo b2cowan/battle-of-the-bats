@@ -90,6 +90,12 @@ export function clubsNeedingHandover(ownerships: Ownership[]): Array<{ orgId: st
     .map(o => ({ orgId: o.orgId, orgName: o.orgName }));
 }
 
+/** The two ways out a club's only owner is offered (§6.1, ruling 1), named by the refusal itself so the close screen (Stage 4)
+ *  never offers one the engine does not know: make an existing active admin a co-owner (app/api/admin/members/[memberId]/
+ *  co-owner, Stage 3 A), or ask us to delete the club (the existing deletion request, which also lets the close go on: Ask 5). */
+export const SOLE_OWNER_WAYS_OUT = ['make_co_owner', 'ask_to_delete_club'] as const;
+export type SoleOwnerWayOut = typeof SOLE_OWNER_WAYS_OUT[number];
+
 // ── The plans closing may end (§6.2 item 3) ──────────────────────────────────────────────────────
 
 /** A coach team's organization this person is an active owner of, with its workspace's billing facts. */
@@ -279,7 +285,7 @@ export interface CloseDeps {
 export type CloseResult =
   | { outcome: 'closed'; closureId: string; purgeAfter: string; plans: PlanEndOutcome[]; sessionsEnded: boolean }
   | { outcome: 'already_closed'; closureId: string; purgeAfter: string }
-  | { outcome: 'refused'; reason: 'sole_owner'; clubs: Array<{ orgId: string; orgName: string }> };
+  | { outcome: 'refused'; reason: 'sole_owner'; clubs: Array<{ orgId: string; orgName: string }>; waysOut: readonly SoleOwnerWayOut[] };
 
 export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDeps): Promise<CloseResult> {
   // CHECKS — nothing changes on a refusal.
@@ -287,7 +293,7 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
   if (open) return { outcome: 'already_closed', closureId: open.id, purgeAfter: open.purgeAfter };
   const ownerships = await deps.readOwnerships(userId);
   const clubs = clubsNeedingHandover(ownerships);
-  if (clubs.length > 0) return { outcome: 'refused', reason: 'sole_owner', clubs };
+  if (clubs.length > 0) return { outcome: 'refused', reason: 'sole_owner', clubs, waysOut: SOLE_OWNER_WAYS_OUT };
 
   // RECORD — the whole snapshot before anything changes.
   const now = deps.now();
@@ -340,7 +346,7 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
       // Both failed: say so loudly. The row stays `closed` (the wipe would finish it); support must reopen it by hand.
       console.error('[account-close] a failed close could not be rolled back; reopen it by hand:', inserted.id, rollBackError);
     }
-    if (error instanceof ClubLeftWithoutOwner) return { outcome: 'refused', reason: 'sole_owner', clubs: error.clubs };
+    if (error instanceof ClubLeftWithoutOwner) return { outcome: 'refused', reason: 'sole_owner', clubs: error.clubs, waysOut: SOLE_OWNER_WAYS_OUT };
     throw error;
   }
 }

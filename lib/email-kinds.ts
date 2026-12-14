@@ -40,6 +40,8 @@ export const EMAIL_KINDS = {
   org_member_removed:                   { klass: 'account', label: 'Access removed' },
   org_member_suspended:                 { klass: 'account', label: 'Access suspended' },
   org_member_access_changed:            { klass: 'account', label: 'Access changed' },
+  // Close my account, Stage 3 A (email 13c): an owner made this admin a co-owner.
+  org_co_owner_made:                    { klass: 'account', label: 'Made a co-owner' },
   // ── account: two-step sign-in (Board Ready, Part 3) ─────────────────────────
   two_step_reset:                       { klass: 'account', label: 'Two-step sign-in reset' },
   two_step_requirement_off:             { klass: 'account', label: 'Two-step requirement turned off' },

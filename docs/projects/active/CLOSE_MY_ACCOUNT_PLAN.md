@@ -160,8 +160,8 @@ each one action:
 
 1. **Make an admin a co-owner, then close.** A new owner-only action on the Members screen and offered from the close screen:
    pick one of the club's existing **active admins**; confirm with a two-step code (`requireFreshCode`,
-   `lib/two-step-fresh.ts:34`; add it to the guarded list in `tests/unit/two-step-fresh-code-guard.test.ts`, which holds
-   "the six actions", so a seventh); the person becomes `owner`. It copies what staff's transfer already gets right:
+   `lib/two-step-fresh.ts:34`; it joins `FRESH_CODE_DOORS` in `tests/unit/two-step-part2.test.ts`, the real list: the plan first
+   named a `two-step-fresh-code-guard.test.ts` that never existed, corrected at Stage 3); the person becomes `owner`. It copies what staff's transfer already gets right:
    promote first so the club is never ownerless, clear a waiting board role and any level limit
    (`WAITING_ROLE_CLEARED`, `LEVEL_LIMIT_CLEARED`, migration 605's check), start the new owner's two-step grace
    (`roleChangeStartsGrace` / `startTwoStepGrace`), write a club audit line. **Unlike staff's transfer it does not demote the
@@ -608,8 +608,23 @@ the next free number when it is written.
     row the way removing a coach does. (3) Kept names live in `app_metadata`, not `user_metadata` as §6.4 said (§6.4).
     (4) The review's fixes and what it carried: §16 "Stage 2 review" and "Carried from the review".
 - **Stage 3 — The sole-owner handover.** The owner-only "make co-owner" route and its second line of defence in the close
-  engine; the invite-route comment updated; `tests/unit/two-step-fresh-code-guard.test.ts` extended; Premium handover built
+  engine; the invite-route comment updated; `tests/unit/two-step-part2.test.ts` (`FRESH_CODE_DOORS`) extended; Premium handover built
   **only after Ask 1 is ruled**; test 7.
+  - [x] **A · make an admin a co-owner** (built on dev 2026-12-14): `POST /api/admin/members/[memberId]/co-owner` (rule and
+    words `lib/co-owner.ts`), window `components/admin/kit/club/MakeCoOwnerDialog.tsx` (drawing 6c) opened from a person's
+    Manage window on Members (the "Make co-owner…" door, owner viewing an active admin), email 13c (`coOwnerMadeHtml`, kind
+    `org_co_owner_made`), club audit line "Made a co-owner", invite-route comment updated. Layout screen
+    `admin-org-members-co-owner` added; `check:layout` clean at 361/768/1440.
+    ⚠ **The drawing's two-step words were untrue and were changed:** 6c's "Making someone an owner starts their own two-step
+    set-up" and 13c's "We will ask you to set it up within 14 days". Admin and owner sit under the same board switch
+    (`roleChangeStartsGrace('admin','owner')` is false), so the promotion starts no new 14 days. 6c drops the sentence; 13c
+    says "{club} asks its owners and admins to sign in with a two-step code, as before" only when the club requires it.
+  - [x] **D · the engine** (2026-12-14): the sole-owner refusal now carries `waysOut` (`SOLE_OWNER_WAYS_OUT`: make a co-owner,
+    ask to delete the club) so Stage 4's screen offers only what the engine knows; the re-count case "a co-owner made, then
+    removed while the close runs" added. Test 7: `tests/unit/co-owner.test.ts` + `account-close.test.ts`;
+    `two-step-part2.test.ts` (`FRESH_CODE_DOORS`) and `two-step-part3.test.ts` (`SEAT_STARTS`) list the route.
+  - [ ] **B · hand a paid coach team to a coach**, **C · the head coach acts as owner** and S3-5's notice to the other owners:
+    the asks below are RULED (2026-12-14); next build session.
 - **Stage 4 — The in-app screens.** The Close account card on Sign-in & security, the close screens per case, the re-confirm window, "closed" screen;
   no plan words in the app (test 10); `/design` pass; the owner's phone walk.
 - **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, undo landing, the three
@@ -733,6 +748,62 @@ the draft policy §9; two defects carried below.
   "this link doesn't work" rather than "expired" (its token is cleared at the wipe); a close of an account support had
   already banned would lift that ban on undo (a banned person cannot sign in to close; Stage 5's public request page must not
   close a banned account); the wipe ignores a sign-out that fails (the account is banned for good first).
+
+**Stage 3 asks — ALL RULED 2026-12-14 as recommended** (owner, in the Stage 3 session: S3-1 "Plan follows the payer", S3-2 to S3-4 "Take all three", S3-5 "Email the other owners"). B and C are built on these. Found before building B, argued from
+the code (`/accounting` review: `docs/agents/accounting/CLOSE_MY_ACCOUNT_STAGE3_HANDOVER_BILLING_REVIEW.md`):
+the Stripe customer of a paid coach team is the **buyer's own** (`lib/team-checkout-customer.ts`: found by
+`billing_owner_user_id`, then `metadata.ownerUserId`), it holds their name, address, tax ID, card and invoices, and the card is
+the subscription's default method. "Keep my plan" only clears the cancel. So a handover that moves the owner role leaves the
+old owner's card charged at every renewal, and the in-app "Payment method & invoices" door (`/api/billing/portal`, gated on
+the owner ROLE) would open the old owner's billing record to the new owner. The prompt's option ("the new owner adds their own
+card") is therefore rejected: it would put the new owner inside the old owner's personal billing record.
+- **S3-1, who pays after a handover (B) or when the head coach steps in (C).** **RULED: the plan follows the person who
+  paid.** The team's owner moves at once (the workspace organization's `owner` role and `primary_owner_user_id`); the plan
+  is set not to renew (the cancel rule: paid through its date, no refund; C's close already does this); the old card is never
+  charged again; "Keep my plan" on a plan ended by a handover or a close is refused to everyone but the payer (the close's
+  undo); the new owner keeps the paid features to the date, then picks the plan up with their own card (their own billing
+  record and invoices). `billing_owner_user_id` is NOT moved at handover: it moves when the new owner pays (the checkout
+  already writes it), because moving it would hand the new owner's next checkout the old owner's billing record and file the
+  old invoices under the new owner on the tax record. `/accounting` must-fixes that come with it: the "Payment method &
+  invoices" door and the plan page's card and invoice panels open only for the billing owner; the new owner's purchase never
+  starts a second live plan while the old one runs; at the old owner's wipe, a handed-over team's old billing record has its
+  email blanked rather than moved to the new owner. *Later improvement, flexible:* the new owner starts their own plan before
+  the date, beginning on the paid-through date, so there is no gap (a `/billing` + `/accounting` piece of its own).
+  *Alternative:* the old owner may choose to keep paying for the new owner (needs them to keep billing access; recommended no
+  for now).
+- **S3-2, undo after the head coach was made owner (C).** **RULED:** the head coach stays an owner (two owners); the team's
+  owner column goes back to the returning person, and Keep my plan renews on their own card, as ruled. *Alternative:* undo
+  takes the head coach's ownership back.
+- **S3-3, a team with several head coaches (C).** The code allows several (only "never the last one" is guarded). **RULED:**
+  the longest-serving active head coach (earliest seat) becomes owner. *Alternative:* every active head coach becomes owner.
+- **S3-4, the old owner after handing over (B).** **RULED:** they stay on the team's staff with their coaching role
+  unchanged, and stop being an owner (no plan & billing). *Alternative:* they stay a co-owner too (then closing must end a plan
+  they pay for even with two owners, a change to the close engine's "alone owns" rule).
+- **S3-5, tell the club's other owners (`/legal` recommended).** Only the new owner is emailed today; the other owners see an
+  audit line. An owner can therefore quietly add someone who can ask for the club's deletion. A short notice to
+  every other active owner ("{owner} made {admin} a co-owner"), a new logged email kind. **RULED: email the other owners**
+  (built with B). *Alternative (not taken):* the audit line only.
+
+**Stage 3 A review (2026-12-14): `/review` high-risk (four finders), `/legal`.** Fixed: the Members route's last-owner guards
+counted an owner whose account is closing (status suspended for 14 days) as an owner, so the last ACTIVE owner could demote or
+remove themselves; they now count active owners only. The Members save (role, status, level facts) is now conditional on the
+role it read, so a Manage window opened before a promotion can never suspend or re-role the new owner (409 "their role changed
+while this was open"). The co-owner action says "already an owner" when another owner got there first; a database error says
+"it didn't go through", never "no longer an admin"; a preview club's unsent email is not reported as sent; the audit line is
+written before the two-step step. `/legal`: no must-fix, no new Terms acceptance; CASL service message; applied "You stay an
+owner too" (the new owner can demote you, so "until you close your account" over-promised) and support@ for "didn't expect
+this" (a security report). The help guide's "ownership can't be transferred through the admin panel" was untrue and is
+corrected. **Carried, low:** two owners demoting or removing each other in the same instant can still both pass the count
+(pre-existing); an owner promoting an admin while BOTH close in the same instant can leave the club with no active owner (the
+re-count watches only clubs the closer owned when the close began); an owner whose own close lands mid-request can still
+promote; the support audit view and the platform story print "Admin → Owner" rather than "Made a co-owner"; a co-owner keeps
+the admin row's capability overrides (inert for an owner, as with staff's transfer and a role change). `/legal` for a lawyer's
+eye when the owner chooses: whether one owner may alone appoint another with the power to delete the club's records.
+
+- **Found, not asked:** a coach who already owns a paid team is refused as the new owner (one paid team per person,
+  `lib/team-workspace-owned.ts`, checked on the recipient by nothing today; the refusal will say so). A team's staff are
+  already members of its organization (role `coach`, `lib/assistant-invites.ts`), so a handover changes a role, never adds a
+  membership. Stripe's customer email does not follow a handover (it is the payer's).
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).
