@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   STEP_IDS, parseWaivers, runSteps, summarize, renderTable, scanLine, scanAddedLines, evaluateAudit, readAccepted,
-  evaluateSweep, elementKey, parseAudit, buildIdFromHtml,
+  evaluateSweep, elementKey, parseAudit, buildIdFromHtml, sweptJob, sweepCarries,
 } from '../../scripts/lib/release-gate-core.mjs';
 
 /**
@@ -345,5 +345,37 @@ describe('THE GUARD: the build skips its own type check, so the gate must run on
     assert.equal(pkg.scripts['release:gate'], 'node scripts/release-gate.mjs');
     assert.match(pkg.scripts['verify:changed'], /node scripts\/check-secrets\.mjs --working/);
     assert.doesNotMatch(pkg.scripts['verify:changed'], /pnpm audit/, 'the audit needs the network: it is the gate\'s, not verify:changed\'s');
+  });
+});
+
+/** A sweep of an earlier build carries across records-only commits (owner 2026-12-09, "yes to the process changes"). */
+describe('the sweep carries across commits that touch no screen', () => {
+  const at = (iso: string) => Date.parse(iso) / 1000;
+  const jobs = [
+    { jobId: '453', commitId: 'ccc', status: 'SUCCEED', endTime: at('2026-12-10T03:11:00Z') },
+    { jobId: '452', commitId: 'bbb', status: 'SUCCEED', endTime: at('2026-12-10T00:42:00Z') },
+    { jobId: '451', commitId: 'aaa', status: 'SUCCEED', endTime: at('2026-12-09T21:05:00Z') },
+  ];
+  it('names the build that served for the whole run: the newest that ended before it began', () => {
+    const job = sweptJob({ jobs, sweepEndMs: Date.parse('2026-12-10T01:08:32Z'), wallMs: 26 * 60_000 });
+    assert.equal(job?.jobId, '452');
+  });
+  it('cannot tell when a build finished while the sweep ran', () => {
+    assert.equal(sweptJob({ jobs, sweepEndMs: Date.parse('2026-12-10T00:50:00Z'), wallMs: 26 * 60_000 }), null);
+  });
+  it('a failed build never counts as the one measured', () => {
+    const withFail = [{ jobId: '454', commitId: 'ddd', status: 'FAILED', endTime: at('2026-12-10T00:55:00Z') }, ...jobs];
+    assert.equal(sweptJob({ jobs: withFail, sweepEndMs: Date.parse('2026-12-10T01:30:00Z'), wallMs: 20 * 60_000 })?.jobId, '452');
+  });
+  it('carries over records, docs and the accepted lists', () => {
+    assert.deepEqual(sweepCarries([
+      'supabase/migrations/MANUAL_PROD_STEPS.json', 'scripts/release-audit-accepted.json', 'scripts/.schema-parity-baseline.json',
+      'scripts/.layout-baseline.json', 'docs/agents/db/schema-snapshots/schema_dumps.json', 'TODO.md', 'AGENCY_RULES.md',
+    ]), { carries: true, screens: [] });
+  });
+  it('does not carry over anything that can change a screen', () => {
+    const r = sweepCarries(['docs/x.md', 'components/shared/FormTable.module.css', 'lib/release-notes.ts', 'supabase/migrations/630_x.sql']);
+    assert.equal(r.carries, false);
+    assert.deepEqual(r.screens, ['components/shared/FormTable.module.css', 'lib/release-notes.ts', 'supabase/migrations/630_x.sql']);
   });
 });

@@ -38,7 +38,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  buildIdFromHtml, evaluateAudit, evaluateSweep, parseAudit, parseWaivers, renderTable, runSteps, STEP_IDS, summarize,
+  buildIdFromHtml, evaluateAudit, evaluateSweep, parseAudit, parseWaivers, renderTable, runSteps, STEP_IDS, summarize, sweepCarries,
+  sweptJob,
 } from './lib/release-gate-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,7 +82,7 @@ const verdictLine = (out, ok) => {
   return (pick ?? lines.pop() ?? '').slice(0, 170);
 };
 
-const ctx = { sha: null, builtAt: null, tree: null };
+const ctx = { sha: null, builtAt: null, tree: null, jobs: null };
 const TREE = path.join(os.tmpdir(), 'flhq-release-gate');
 
 /** Remove the clean copy. The junction goes FIRST, on its own: a recursive delete must never follow it into node_modules. */
@@ -134,6 +135,7 @@ const steps = [
     if (r.code !== 0) return { ok: false, detail: `cannot verify: the AWS CLI said: ${lastLine(r.out)}` };
     let jobs;
     try { jobs = JSON.parse(r.out).jobSummaries ?? []; } catch { return { ok: false, detail: 'cannot verify: unreadable AWS answer' }; }
+    ctx.jobs = jobs;
     const mine = jobs.filter((j) => j.commitId === ctx.sha);
     if (!mine.length) return { ok: false, detail: `no staging build found for ${ctx.sha.slice(0, 9)} in the last ${jobs.length} jobs` };
     const ok = mine.find((j) => j.status === 'SUCCEED');
@@ -197,7 +199,26 @@ const steps = [
     const darkBaseline = read(path.join(tree, 'scripts/.layout-baseline-dark.json'))?.entries ?? {};
     // Which build staging serves right now; unreadable stays null, and the verdict then says "sweep owed".
     const stagingBuild = await fetch(STAGING_URL, { signal: AbortSignal.timeout(20_000) }).then((r) => r.text()).then(buildIdFromHtml).catch(() => null);
-    const v = evaluateSweep({ warm, dark, baseline, darkBaseline, builtAt: ctx.builtAt, stagingBuild });
+    let v = evaluateSweep({ warm, dark, baseline, darkBaseline, builtAt: ctx.builtAt, stagingBuild });
+    // A sweep of an EARLIER staging build carries to this commit when every commit since touches no screen (records, docs,
+    // the checks' accepted lists: NO_SCREEN_PATHS). The swept build is told from the staging jobs' end times; a build that
+    // finished while the sweep ran makes it untellable, and then the sweep is owed as before (owner 2026-12-09).
+    if (!v.ok && warm && ctx.jobs && ctx.sha) {
+      const job = sweptJob({ jobs: ctx.jobs, sweepEndMs: Date.parse(warm.generated), wallMs: warm.timing?.wallMs });
+      if (job && job.commitId !== ctx.sha) {
+        const diff = run(`git diff --name-only ${job.commitId}..${ctx.sha}`);
+        if (diff.code === 0) {
+          const { carries, screens } = sweepCarries(diff.out.split('\n').map((l) => l.trim()).filter(Boolean));
+          if (carries) {
+            const end = typeof job.endTime === 'number' ? job.endTime * 1000 : Date.parse(job.endTime);
+            const c = evaluateSweep({ warm, dark, baseline, darkBaseline, builtAt: end, stagingBuild: String(warm.commit ?? '').replace(/^build /, '') });
+            if (c.ok) v = { ok: true, detail: `carried from staging job ${job.jobId} (${job.commitId.slice(0, 9)}): every commit since touches no screen · ${c.detail}` };
+          } else {
+            v = { ok: false, detail: `${v.detail} · not carried: ${screens.length} file(s) since the swept build can change a screen (${screens.slice(0, 3).join(', ')}${screens.length > 3 ? ', …' : ''})` };
+          }
+        }
+      }
+    }
     return { ok: v.ok, detail: `${v.detail}${file ? ` [${path.relative(ROOT, file)}]` : ''}` };
   } },
 ];

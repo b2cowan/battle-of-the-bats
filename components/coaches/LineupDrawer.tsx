@@ -12,7 +12,7 @@ import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
  * the two widths cannot call one drawer two things.
  */
 export default function LineupDrawer({
-  label, onClose, opener, form, full, busy, id, ref, popover, bodyClassName, children,
+  label, onClose, opener, form, full, busy, windowOver, id, ref, popover, bodyClassName, children,
 }: {
   label: string;
   onClose: () => void;
@@ -23,6 +23,8 @@ export default function LineupDrawer({
   /** The whole screen above the bar on a phone (Copy from). */
   full?: boolean;
   busy?: boolean;
+  /** A window or question is open over the sheet (SheetFrame's `windowOver`): a tap on it is not a tap off the sheet. */
+  windowOver?: boolean;
   id?: string;
   /** The drawer's own element at either width — the sheet, or the popover. */
   ref?: Ref<HTMLDivElement>;
@@ -35,7 +37,7 @@ export default function LineupDrawer({
   const isPhoneNav = useIsPhoneNav();
   if (isPhoneNav) {
     return (
-      <SheetFrame ref={ref} form={form} full={full} busy={busy} id={id} role="dialog" aria-label={label} onClose={onClose} opener={opener}>
+      <SheetFrame ref={ref} form={form} full={full} busy={busy} windowOver={windowOver} id={id} role="dialog" aria-label={label} onClose={onClose} opener={opener}>
         <div className={bodyClassName ? `${shared.lineupSheetBody} ${bodyClassName}` : shared.lineupSheetBody}>{children}</div>
       </SheetFrame>
     );

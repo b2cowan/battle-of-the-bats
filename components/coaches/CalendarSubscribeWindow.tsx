@@ -48,7 +48,7 @@ export interface CalendarSubscribeLines {
 }
 
 export default function CalendarSubscribeWindow({
-  phone, opener, context, title, lead, link, loadError, lines, onReset, resetting = false, newLinkKey = 0, onClose,
+  phone, opener, context, title, lead, link, loadError, lines, onReset, resetting = false, asking = false, newLinkKey = 0, onClose,
 }: {
   phone: boolean;
   /** What opened it — focus goes home there however it closes. */
@@ -64,6 +64,8 @@ export default function CalendarSubscribeWindow({
   /** Reset the link — the caller asks first and makes the request. Absent: no Reset (a feed with no secret). */
   onReset?: () => void;
   resetting?: boolean;
+  /** The caller's Reset question is on screen over the sheet: a tap on it is not a tap off the sheet (SheetFrame's `windowOver`). */
+  asking?: boolean;
   /** Bumped by the caller each time a new link is made — shows "New link made" once per bump. */
   newLinkKey?: number;
   onClose: () => void;
@@ -132,7 +134,7 @@ export default function CalendarSubscribeWindow({
 
   if (phone) {
     return (
-      <SheetFrame onClose={onClose} opener={opener} busy={resetting} role="dialog" aria-labelledby={titleId}>
+      <SheetFrame onClose={onClose} opener={opener} busy={resetting} windowOver={asking} role="dialog" aria-labelledby={titleId}>
         <div className={styles.sheetBody}>
           <div className={styles.sheetHead}>
             <div className={styles.headWords}>

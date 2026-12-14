@@ -80,7 +80,7 @@ import styles from './SheetFrame.module.css';
  */
 export default function SheetFrame({
   label, onClose, opener, form = false, busy = false, overWindow = false, grabCloses = false, full = false,
-  holdDim = false, keypad = false, ref, children, ...sheet
+  holdDim = false, keypad = false, windowOver = false, ref, children, ...sheet
 }: Omit<HTMLAttributes<HTMLDivElement>, 'aria-modal' | 'className' | 'style' | 'children'> & {
   /** The menu label (D2): small capitals at the head, because the dim hides the row that opened it. */
   label?: string;
@@ -112,6 +112,9 @@ export default function SheetFrame({
    * every form onto the visual viewport is its own change, with its own walk.
    */
   keypad?: boolean;
+  /** A window is open over this sheet (mounted beside it): a tap off the sheet lands on that window, so the menu
+   *  layer's "tap outside closes" stands down. The window owns its own way out. */
+  windowOver?: boolean;
   ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
@@ -133,7 +136,7 @@ export default function SheetFrame({
   const close = () => { if (!busy) onClose(); };
   // A form's dim covers the bar, so only a menu can be tapped past. The pointer half of `useDismissable`: the
   // floor owns Escape.
-  usePointerOutside(!form, [panelRef, dimRef, opener], close);
+  usePointerOutside(!form && !windowOver, [panelRef, dimRef, opener], close);
   const layer = `${form ? ` ${styles.form}` : ''}${overWindow ? ` ${styles.overWindow}` : ''}`;
   return (
     <>

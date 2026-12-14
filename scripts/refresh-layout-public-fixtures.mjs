@@ -15,7 +15,11 @@
  *
  * It runs the two fixture scripts the screen list names (scripts/layout-screens.mjs):
  *   1. seed-public-stage3-fixtures.mjs prepare: re-dates the Lakeshore fixture in place (its own backup is kept);
- *   2. seed-public-stage4-fixtures.mjs undo, then prepare: rebuilds the five marked Metro clones from today.
+ *   2. seed-public-stage4-fixtures.mjs undo, then prepare: rebuilds the five marked Metro clones from today;
+ *   3. puts UAT Rep Club's house league walk game (the Stage 6 one, found by its seed note) on TODAY, 8:00 to 9:30 p.m.
+ *      Toronto. The admin-hl-schedule-game-times screen opens a game from the schedule, and on a phone the schedule shows
+ *      only today: with the game on any other day the screen "did not render" at 361 (release sweep 2026-12-09, re-dated
+ *      by hand). It moves that one game's time and nothing else.
  * Neither touches a sign-in, so it is safe beside saved UAT sessions. ⚠ It is NOT safe DURING a sweep: step 2 deletes
  * and re-creates tournaments a running sweep may be measuring. Run it, then start the sweep.
  *
@@ -24,6 +28,8 @@
  * tells you when it is needed.
  */
 import { execFileSync } from 'node:child_process';
+import { createClient } from '@supabase/supabase-js';
+import { config } from 'dotenv';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +43,27 @@ const run = (script, mode) => {
 run('seed-public-stage3-fixtures.mjs', 'prepare');
 if (existsSync(path.join(ROOT, '.probe/stage4-fixtures.json'))) run('seed-public-stage4-fixtures.mjs', 'undo');
 run('seed-public-stage4-fixtures.mjs', 'prepare');
+
+// 3. The house league walk game, on today (see the header).
+config({ path: path.join(ROOT, '.env.local') });
+const SUPA = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (!SUPA || !process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local');
+if (SUPA.includes('qcttcboqysynwcdyghil')) throw new Error('Refusing to run: .env.local points at PRODUCTION.');
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date());
+/** A Toronto wall-clock time today, as an instant. */
+const toronto = (hhmm) => {
+  const guess = new Date(`${today}T${hhmm}:00Z`);
+  const wall = (tz) => new Date(guess.toLocaleString('en-US', { timeZone: tz })).getTime();
+  return new Date(guess.getTime() + (wall('UTC') - wall('America/Toronto'))).toISOString();
+};
+const db = createClient(SUPA, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const { data: moved, error } = await db.from('league_games')
+  .update({ scheduled_at: toronto('20:00'), ends_at: toronto('21:30') })
+  .like('notes', 'Seeded for the Stage 6 walks%').eq('status', 'scheduled').select('id');
+if (error) throw new Error(`house league walk game: ${error.message}`);
+console.log(moved?.length
+  ? `\n✓ House league walk game on ${today}, 8:00 to 9:30 p.m. (Toronto).`
+  : '\n⚠ No house league walk game found: run node --env-file=.env.local scripts/seed-club-fixture.mjs --club-venues, then this again.');
 
 const until = new Date(Date.now() + 110 * 60_000);
 // en-CA writes the house clock ("8:00 a.m.").

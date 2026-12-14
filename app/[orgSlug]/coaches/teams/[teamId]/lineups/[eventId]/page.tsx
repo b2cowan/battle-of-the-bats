@@ -123,6 +123,8 @@ export default function CoachLineupBuilderPage({
   const [lineupNotes, setLineupNotes] = useState('');
   const [lineupRows, setLineupRows] = useState<LineupPlayerRow[]>([]);
   const [lineupPdfOpen, setLineupPdfOpen] = useState(false);
+  // The "Print with open roles?" question is up over the Print drawer: a tap on it is not a tap off the drawer.
+  const [printAsking, setPrintAsking] = useState(false);
   const [pdfIncludeNotes, setPdfIncludeNotes] = useState(false);
   const [posterOrientation, setPosterOrientation] = useState<LineupPosterOrientation>('portrait');
   // Read after mount — storage is a per-viewer convenience the server cannot see, so the first
@@ -360,7 +362,7 @@ export default function CoachLineupBuilderPage({
      one: the bar shows to 900, and so do the sheets. */
   const isPhoneNav = useIsPhoneNav();
   const toolPanelOpen = (copyOpen || saveTemplateOpen || lineupPdfOpen) && !isPhoneNav;
-  useDismissable(toolPanelOpen, toolsRef, closeToolPanels, escapeToolPanels);
+  useDismissable(toolPanelOpen && !printAsking, toolsRef, closeToolPanels, escapeToolPanels);
   useBackStep(copyOpen && !isPhoneNav, () => setCopyOpen(false));
   useBackStep(saveTemplateOpen && !isPhoneNav, () => setSaveTemplateOpen(false));
   useBackStep(lineupPdfOpen && !isPhoneNav, () => setLineupPdfOpen(false));
@@ -818,7 +820,10 @@ export default function CoachLineupBuilderPage({
   async function handleLineupPoster() {
     const opts = buildPosterOptions();
     if (!opts || !event) return;
-    if (!(await confirmPrintIfOpen())) return;
+    setPrintAsking(true);
+    let go: boolean;
+    try { go = await confirmPrintIfOpen(); } finally { setPrintAsking(false); }
+    if (!go) return;
     setLineupPdfOpen(false);
     await downloadLineupPoster(buildFilename({ org: currentOrg?.slug ?? orgSlug, dataset: 'lineup', scope: event.name || opts.teamName }, 'pdf'), opts);
   }
@@ -1007,7 +1012,7 @@ export default function CoachLineupBuilderPage({
       )}
       {/* Print: on a phone the frame's MENU layer (step 5) — the bar stays live; above 900 a popover. */}
       {lineupPdfOpen && (
-        <LineupDrawer label="Print" ref={printRef} onClose={() => setLineupPdfOpen(false)} opener={toolsTriggerRef}>{printBody}</LineupDrawer>
+        <LineupDrawer label="Print" ref={printRef} windowOver={printAsking} onClose={() => setLineupPdfOpen(false)} opener={toolsTriggerRef}>{printBody}</LineupDrawer>
       )}
       {saveTemplateOpen && (
         /* A FORM — a name and a Save — so on a phone it covers the bottom nav (owner ruling 2026-09-23; the

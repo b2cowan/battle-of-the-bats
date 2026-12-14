@@ -193,7 +193,7 @@ describe('D1 — the Setup row and its panel', () => {
     // that drawer IS the portal's sheet frame wherever the bar shows; its geometry is pinned in sheet-frame-guard.
     // ONE shell decides the width for all five (/simplify 2026-10-06): the frame wherever the bar shows, the
     // builder's popover above it — and the drawer's name is written once, so the two widths cannot call it two things.
-    assert.match(drawer, /const isPhoneNav = useIsPhoneNav\(\);\s*if \(isPhoneNav\) \{\s*return \(\s*<SheetFrame ref=\{ref\} form=\{form\} full=\{full\} busy=\{busy\} id=\{id\} role="dialog" aria-label=\{label\}/,
+    assert.match(drawer, /const isPhoneNav = useIsPhoneNav\(\);\s*if \(isPhoneNav\) \{\s*return \(\s*<SheetFrame ref=\{ref\} form=\{form\} full=\{full\} busy=\{busy\} windowOver=\{windowOver\} id=\{id\} role="dialog" aria-label=\{label\}/,
       'the frame wherever the bar shows (the bar’s breakpoint, 900)');
     assert.ok(drawer.includes('<div className={bodyClassName ? `${shared.lineupSheetBody} ${bodyClassName}` : shared.lineupSheetBody}>{children}</div>'), 'the body that keeps every line in place');
     assert.ok(drawer.includes('className={className ? `${shared.lineupAutoMenu} ${className}` : shared.lineupAutoMenu} role="dialog" aria-label={label}>'), 'above 900: the popover');
@@ -229,7 +229,7 @@ describe('D1 — the Setup row and its panel', () => {
       assert.ok(at > toolsAt, `${name}: inside the Tools wrap`);
     }
     // Escape closes and hands focus back to Tools, the button that opened all three (Sheet Frame step 2).
-    assert.match(builder, /useDismissable\(toolPanelOpen, toolsRef, closeToolPanels, escapeToolPanels\);/);
+    assert.match(builder, /useDismissable\(toolPanelOpen && !printAsking, toolsRef, closeToolPanels, escapeToolPanels\);/);
   });
   it('D12 · ONE dim for every drawer — the frame’s, in both themes', () => {
     // The builder's own dim (`LineupSheetScrim`, one component for five call sites, the warm remap beside its dark value)
@@ -682,7 +682,7 @@ describe('D2 — the tool row', () => {
     assert.ok(copyFrom.includes('popover={{ className: styles.panel, tabIndex: -1 }}'), 'the popover above 900');
   });
   it('Print keeps its preflight', () => {
-    assert.match(builder, /if \(!\(await confirmPrintIfOpen\(\)\)\) return;/);
+    assert.match(builder, /try \{ go = await confirmPrintIfOpen\(\); \} finally \{ setPrintAsking\(false\); \}\s*if \(!go\) return;/);
   });
   it('the controls are one column at ≤640 and the full-width rule does not catch the squares', () => {
     assert.match(phoneCss, /\.lineupControls \{\s*display: flex;\s*flex-direction: column;/);
