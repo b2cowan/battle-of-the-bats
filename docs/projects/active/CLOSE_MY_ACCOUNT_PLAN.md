@@ -187,13 +187,13 @@ idea: **hand over in the product**, but for a coach team it is **optional** (rul
   rows (Plan · won't renew; Paid through · the date), with **no price, no plan name, no link and nothing to do on the web**
   (A2's rule).
   - *Other staff on the team:* they keep using it through the paid date; after that it becomes a free team, and any of them
-    can take the plan up again on the web. Ownerless meanwhile: Stage 1 decides who may act as owner of a team with no owner
-    (recommended: the head coach, if there is one; otherwise support), and records it here.
+    can take the plan up again on the web. Ownerless meanwhile: **RULED 2026-12-14 (owner: "I agree with your recommendations"): the head coach
+    acts as owner if there is one; otherwise support does.** Stage 1 builds it.
   - *No other staff:* the team is deleted with the account at day 14, like a free solo team (its players, events, fees and
     announcements), and the screen says so before the button, with "The time already paid isn't refunded."
   - *Undo:* reopening inside the 14 days runs "Keep my plan" (it renews again). If the renewal date falls inside the 14 days,
     the plan has already ended; reopening restores the account and the team (if it was kept) but not the plan, and the undo
-    page says so.
+    page says so. **RULED 2026-12-14** (same answer).
   - *Words that carry it:* the close screen (6b), the closed screen (8), the undo page (9), the confirmation email (13a).
   - *A free solo team* is deleted at day 14 with its players, events, fees and announcements, and the screen says so before
     the button.
