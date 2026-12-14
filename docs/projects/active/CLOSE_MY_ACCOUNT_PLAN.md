@@ -423,10 +423,10 @@ Run each phone frame through `/design` (Portal-as-benchmark, drawn from the ship
 **Drawn 2026-12-14:** [Close my account · drawing brief](https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr) (source
 `CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html` beside this plan), through `/design`. It carries §16's eight asks plus five drawing calls
 (D1 to D5). Found while drawing; fold the owner's answers back into this table before Stage 1:
-- **Row 8 vs §4/§8:** every session ends at close, so "Sign out of this device" ends nothing; drawn as "Back to sign in" (D4).
+- **Row 8 vs §4/§8:** every session ends at close, so "Sign out of this device" ends nothing; "Back to sign in" (D4, ruled).
 - **Rows 2 to 7 name `PageNotice`:** it is the admin kit's notice and reads kit tokens the consumer Account shell does not set.
   Drawn with the Account shell's own callout (`SecurityClient` `styles.callout`); build with that.
-- **`CodeAgainWindow` always draws its confirm in lime:** closing needs a red-tint option, one prop (D5).
+- **`CodeAgainWindow` always draws its confirm in lime:** closing gets a red-tint option, one prop (D5, ruled).
 - **§9.4 item 7** (the public confirm page refusing a sole club owner) had no row here; drawn as 12c.
 - **§9.2, a person with no password** (link sign-in) needs a third re-confirm, an emailed code; drawn as two, flagged.
 - **§6.1:** the co-owner window is drawn once (6c) and serves the Members screen's door too.
@@ -439,7 +439,7 @@ build time; §3, §7 and §13 say 642 only as the number free when this was writ
 ## 13. Stage ladder (build stages; each ends with `npm run verify:changed`, `npm run typecheck` for shared modules, and `npm run check:layout -- --changed` for screens)
 
 - **Stage 0 — Drawing and words (owner).** §12 drawn and approved; Asks 1 to 8 answered; `/marketing` and `/legal` settle the
-  words once, before the walk. **No code before this.** `[ ]`
+  words once, before the walk. **No code before this.** `[x]` drawing approved and every ask ruled 2026-12-14; the words still go to `/marketing` and `/legal` once, before the walk
 - **Stage 1 — The classification and the table (first code).**
   - [ ] Migration `642_account_closures.sql`, dev only (§7).
   - [ ] Update `docs/agents/db/DATA_DICTIONARY.md` + `npm run refresh:snapshots` (dev + prod) in the same change.
@@ -490,24 +490,36 @@ Release timing is the owner's; none is stated here.
 
 ## 16. Owner asks (flexible option recommended in each; the four rulings of §2 are not asked again)
 
+**ALL RULED 2026-12-14, as recommended** (owner: "I agree with your recommendations on the 10 asks in the drawing"): asks 2
+to 8 below take their recommended option, and so do the drawing's own calls D1, D4 and D5 (listed after ask 8). Ask 1 and
+D2 were ruled earlier the same day; D3 is moot. **Stage 0 is approved: the drawing is the spec, and Stage 1 may start.**
+
 1. **Premium coach team: the exact shape of the handover** — **RULED 2026-12-14 (§2 ruling 6):** handing over is optional
    (an existing active team staff member becomes owner and billing owner, two-step confirmed); closing without it is always
    allowed and ends the team's plan at renewal, no refund, undone by reopening inside the 14 days. Never a block, never the
    web. Detail in §6.2.
-2. **Which end state:** the hybrid (**C**, recommended) vs always delete (A) vs always keep a placeholder (B). §6.4.
-3. **The kept name:** *Recommended:* the display name exactly as the record already shows it (the 2026-11-30 rule). *Narrower:*
+2. **Which end state:** **RULED: C, the hybrid.** Options were the hybrid (**C**, recommended) vs always delete (A) vs always keep a placeholder (B). §6.4.
+3. **The kept name:** **RULED: as recommended.** *Recommended:* the display name exactly as the record already shows it (the 2026-11-30 rule). *Narrower:*
    first name and last initial. (`/legal` may narrow it.)
-4. **A person with other staff on a live-season team:** *Recommended:* warn, then close; the team carries on. (Already the
+4. **A person with other staff on a live-season team:** **RULED: as recommended.** *Recommended:* warn, then close; the team carries on. (Already the
    warn-never-block reading of ruling 3; asked only to confirm it covers a coach's live season.)
-5. **A club owner with a deletion request open:** *Recommended:* allow the close; the staff reply to the club goes out before
+5. **A club owner with a deletion request open:** **RULED: as recommended (allow the close).** *Recommended:* allow the close; the staff reply to the club goes out before
    day 14 and the requester's email on that request is the one exception to the wipe, held until the request is answered.
    *Alternative:* block the close until the request is answered.
-6. **Public page, two-step accounts:** *Recommended:* ask for a code or backup code; "I've lost them" points to support's
+6. **Public page, two-step accounts:** **RULED: as recommended (ask for a code).** *Recommended:* ask for a code or backup code; "I've lost them" points to support's
    24-hour reset. *Flexible alternative:* the emailed link alone suffices, relying on the 14-day undo and the notice to the
    address.
-7. **The day-14 "now final" email:** *Recommended:* yes, one short service message before the address is wiped.
+7. **The day-14 "now final" email:** **RULED: yes.** *Recommended:* yes, one short service message before the address is wiped.
    *Alternative:* none.
-8. **The emailed link's life:** *Recommended:* 1 hour. (A small call; the undo link is 14 days, ruled.)
+8. **The emailed link's life:** **RULED: 1 hour.** (A small call; the undo link is 14 days, ruled.)
+
+The drawing's own calls (Asks tab of the drawing), all **RULED 2026-12-14 as recommended**:
+- **D1, the lime on the close screens:** Keep my account is the lime; Close my account is the white button (screens 2 to 5, 12).
+- **D2, the door:** one door, the last card on Sign-in & security (§2 ruling 5).
+- **D3:** moot (no Account-page row).
+- **D4, the one button on the "closed" screen:** "Back to sign in" (every session has already ended).
+- **D5, the confirm button in the re-confirm windows:** the red tint the deletion window uses (a one-prop option on the code
+  window).
 
 ## 17. Open questions (answered at build, recorded here)
 - [ ] Where a record resolves its "who" name; whether deleting the membership blanks it (Stage 1, §6.4).
