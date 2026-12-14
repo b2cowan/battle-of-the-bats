@@ -159,11 +159,12 @@ comment quotes the ask; no saved copy), Practice Plans on a Phone, the older 8aC
 (2026-12-12, refilled: 16 oldest remaining, 2026-09-23 to 2026-10-02, from the account listing.)
 (2026-12-13, refilled: 20 oldest remaining, 2026-10-02 to 2026-10-12, from a full walk of the account listing.)
 (2026-12-13, hosting dropped-sends walk §672: five deleted on the owner's yes — Budget vs. Actual Tiles Walk (§256 passed; ruling in `memory/decision_bva_band_collected_spent_cash.md`; saved copy `COACH_BVA_SUMMARY_TILES_WALK.html`), Which Game an Award Is For (§257 passed; plan's As built; saved copy `COACH_AWARD_OCCASION_HUB.html`), Copy From a Game (§259 passed; D1–D15 in its plan; saved copy `COACH_LINEUP_COPY_FROM_GAME_HUB.html`), Ledger Parity (§258 passed; D1–D10 in its plan; saved copy `LEDGER_PARITY_HUB.html`; its links in the plan, PM brief, two finished build prompts, a CSS comment, the seed script, a guard test and BUSINESS_DECISIONS are now dead), Practice Save-Over (§260 passed; D1–D12 in its plan; saved copy `COACH_PRACTICE_SAVE_OVER_HUB.html`).)
-- 2026-10-03 [One Control Height](https://claude.ai/artifact/GFfHZkFRiXAxxybnAiGrWd)
-- 2026-10-05 [Ledger Phone Filter](https://claude.ai/artifact/9MkS5tTMA7RvytnUXCsVdx)
-- 2026-10-05 [Filter Counts](https://claude.ai/artifact/EFWMUeiC3sLkn4CQaBqzrw)
-- 2026-10-05 [Undo Note Placement](https://claude.ai/artifact/UH3XitdqBKmBPRX7PN61mB)
-- 2026-10-06 [Notifications Open in Place](https://claude.ai/artifact/X78EK19TCyba8wTLAfCfyZ)
+(2026-12-14, One App A2: the owner said yes to deleting One Control Height (§262 passed; ruling in the design decisions log;
+saved copy `ADMIN_CONTROL_HEIGHT_HUB.html`), Ledger Phone Filter (§261 passed; D1–D7 in its plan; saved copy
+`LEDGER_PHONE_FILTER_HUB.html`), Filter Counts (§263 passed; D1–D6 in the design decisions log; saved copy
+`FILTER_COUNTS_HUB.html`), Undo Note Placement (§265 passed; Q1–Q3 in its archived plan; no saved copy) and Notifications
+Open in Place (§265/§267/§272 passed; D1–D9 in the design decisions log; saved copy in the archive). All five were already
+gone from the account when the delete ran (not found; a known-live entry looked up fine), so nothing was deleted here.)
 - 2026-10-06 [Game-Day Board Flags](https://claude.ai/artifact/WaY9Wi25z4gefJk4ET2msz)
 - 2026-10-07 [Sheet Frame](https://claude.ai/artifact/GDVi8DXFYsxrbq1rLarstc)
 - 2026-10-07 [Lineup Close × Walk](https://claude.ai/artifact/UM1MuMTcFqYgQPx97ap9LM)

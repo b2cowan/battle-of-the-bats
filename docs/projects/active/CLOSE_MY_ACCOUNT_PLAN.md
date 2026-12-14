@@ -384,7 +384,7 @@ row), so one extra frame per page is enough.
 
 | # | Screen | Draw from (shipped) | Shows |
 |---|---|---|---|
-| 1 | **The Profile page, with the new "Close account" row** | `app/(consumer)/account/page.tsx` rows: `styles.row` / `rowIcon` / `rowLabel` / `rowSub` / `rowChevron` (as "Sign-in & security", `Notification settings`), `AccountSignOutButton`, `legalRows`; `account.module.css` | Where the row sits: recommended **below the Terms/Privacy rows and above Sign out**, no accent colour, a quiet icon, second line "Ends your sign-in; you can undo for 14 days". Also the same row on the **Sign-in & security** page as a last card (`SecurityClient.tsx` `styles.card`), so a person looking there finds it. |
+| 1 | **The Profile page, with the new "Close account" row** | `app/(consumer)/account/page.tsx` rows: `styles.row` / `rowIcon` / `rowLabel` / `rowSub` / `rowChevron` (as "Sign-in & security", `Notification settings`), `AccountSignOutButton`, `legalRows`; `account.module.css` | Where the row sits: recommended **below the Terms/Privacy rows and above Sign out**, no accent colour, a quiet icon, second line "Ends your sign-in; you can undo for 14 days". **One door only** (owner 2026-12-14, ask D2: a second door on Sign-in & security was redundant); the drawing's frame 1b is dropped. |
 | 2 | **The close screen, ordinary person** (family, follower or free coach, nothing owed) | a full page in the Account shell (`app/(consumer)/account/` layout); list rows as the Profile; `PageNotice` tones; the primary/ghost buttons the Profile uses (`ctaPrimary`/`ctaGhost`) | "What ends" list, "What stays and why" (two lines), the 14-day line, **Close my account** and **Keep my account**. |
 | 3 | **Person with records** (club staff, treasurer, coach who touched money or documents) | same | "What stays": the kinds of records as **counts** ("12 money entries, 3 documents"), never rows; "a bare name on them, nothing else". |
 | 4 | **Coach with a live season / only staff on a team** | same, with `PageNotice` | The warning band: "Your team carries on with its other staff", or "You are the only coach: here is what happens to the team", per §6.2, §6.3; no gate. |
@@ -410,7 +410,7 @@ Run each phone frame through `/design` (Portal-as-benchmark, drawn from the ship
 - **§9.4 item 7** (the public confirm page refusing a sole club owner) had no row here; drawn as 12c.
 - **§9.2, a person with no password** (link sign-in) needs a third re-confirm, an emailed code; drawn as two, flagged.
 - **§6.1:** the co-owner window is drawn once (6c) and serves the Members screen's door too.
-- **Row 1's second door** on Sign-in & security is D2 (one door or two).
+- **Row 1's second door** on Sign-in & security (D2): **RULED 2026-12-14, one door, on Profile.** The owner: two doors to the same screen is redundant. Frame 1b is dropped.
 - **Row 11** is drawn from the forgot-password sent state, not `SystemScreen`, to match its sibling page.
 
 **Migration number:** 642 and 643 were taken by other work on 2026-12-14 (People reminders). Take the next free number at
@@ -458,7 +458,7 @@ Release timing is the owner's; none is stated here.
 
 ## 15. Words for /marketing
 > Settled in ONE `/marketing` pass before the walk (not per sentence). Prices, plan names and offers are not held here.
-- [ ] The Profile row and its second line — Profile and Sign-in & security — every signed-in person.
+- [ ] The Profile row and its second line, on Profile only (D2) — every signed-in person.
 - [ ] The close screens: what ends, what stays and why (per kind), the 14-day line, the warning bands (live season, money,
   plan not cancelled), the buttons — signed-in person.
 - [ ] The sole-owner screen and the Premium-owner screen — owners.
