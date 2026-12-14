@@ -154,11 +154,11 @@ const exportsHelp: HelpPageContent = {
           <p>
             Exports are available on every major data table in FieldLogicHQ. If a page shows a
             list of records — registrations, teams, games, rosters, ledger entries, standings — it
-            has an Export button. The table below lists each surface, the formats available, the plan
-            it needs, and whether you can edit the file and bring it back in.
+            has an Export button. The table below lists each surface, the formats available<span data-store-hidden="">, the plan
+            it needs</span>, and whether you can edit the file and bring it back in.
           </p>
           <ExportAvailabilityTable />
-          <p>
+          <p data-store-hidden="">
             On the free Tournament plan the Teams export is a single locked row, <strong>Export the
             team list</strong>, with Tournament Plus beside it. A Premium Coaches Portal&apos;s hosted
             event keeps the PDF report and locks Excel and CSV.
@@ -410,8 +410,10 @@ const exportsHelp: HelpPageContent = {
               PDF exports are available on Tournament Plus, League Plus, Club, and the Premium
               Coaches Portal. If the PDF option is disabled, your organization is on the free
               Tournament plan (or the team is on the Basic Coaches Portal).{' '}
-              <strong>Upgrade to Tournament Plus</strong> — or to the Premium portal for a
-              standalone team — for PDF exports and document customization.
+              <span data-store-hidden="">
+                <strong>Upgrade to Tournament Plus</strong> — or to the Premium portal for a
+                standalone team — for PDF exports and document customization.
+              </span>
             </p>
           ),
           answerText:
