@@ -2,6 +2,114 @@
   "dev": {
     "columns": [
       {
+        "table_name": "account_closures",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 2,
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 3,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'closed'::text"
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 4,
+        "column_name": "closed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 5,
+        "column_name": "closed_via",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 6,
+        "column_name": "purge_after",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 7,
+        "column_name": "undo_token_hash",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 8,
+        "column_name": "snapshot",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 9,
+        "column_name": "reopened_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 10,
+        "column_name": "final_email_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 11,
+        "column_name": "wiped_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "account_closures",
+        "pos": 12,
+        "column_name": "end_state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "accounting_entries",
         "pos": 1,
         "column_name": "id",
@@ -51833,6 +51941,31 @@
     ],
     "indexes": [
       {
+        "tablename": "account_closures",
+        "indexname": "account_closures_due_idx",
+        "indexdef": "CREATE INDEX account_closures_due_idx ON public.account_closures USING btree (purge_after) WHERE (state = 'closed'::text)"
+      },
+      {
+        "tablename": "account_closures",
+        "indexname": "account_closures_one_open",
+        "indexdef": "CREATE UNIQUE INDEX account_closures_one_open ON public.account_closures USING btree (user_id) WHERE (state = 'closed'::text)"
+      },
+      {
+        "tablename": "account_closures",
+        "indexname": "account_closures_pkey",
+        "indexdef": "CREATE UNIQUE INDEX account_closures_pkey ON public.account_closures USING btree (id)"
+      },
+      {
+        "tablename": "account_closures",
+        "indexname": "account_closures_undo_token",
+        "indexdef": "CREATE UNIQUE INDEX account_closures_undo_token ON public.account_closures USING btree (undo_token_hash) WHERE (undo_token_hash IS NOT NULL)"
+      },
+      {
+        "tablename": "account_closures",
+        "indexname": "account_closures_user_idx",
+        "indexdef": "CREATE INDEX account_closures_user_idx ON public.account_closures USING btree (user_id, closed_at DESC)"
+      },
+      {
         "tablename": "accounting_entries",
         "indexname": "accounting_entries_budget_category_id_idx",
         "indexdef": "CREATE INDEX accounting_entries_budget_category_id_idx ON public.accounting_entries USING btree (budget_category_id) WHERE (budget_category_id IS NOT NULL)"
@@ -60004,6 +60137,48 @@
       }
     ],
     "rls": [
+      {
+        "kind": "CHECK",
+        "table_name": "account_closures",
+        "detail": "account_closures_closed_via_check",
+        "check_clause": "(closed_via = ANY (ARRAY['app'::text, 'web_request'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "account_closures",
+        "detail": "account_closures_end_state_check",
+        "check_clause": "(end_state = ANY (ARRAY['deleted'::text, 'kept_as_who'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "account_closures",
+        "detail": "account_closures_purge_after_close",
+        "check_clause": "(purge_after > closed_at)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "account_closures",
+        "detail": "account_closures_snapshot_shape",
+        "check_clause": "((snapshot IS NULL) OR ((jsonb_typeof(snapshot) = 'object'::text) AND (COALESCE(jsonb_typeof((snapshot -> 'rows'::text)), ''::text) = 'array'::text) AND (COALESCE(jsonb_typeof((snapshot -> 'plansSetNotToRenew'::text)), ''::text) = 'array'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "account_closures",
+        "detail": "account_closures_state_check",
+        "check_clause": "(state = ANY (ARRAY['closed'::text, 'reopened'::text, 'wiped'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "account_closures",
+        "detail": "account_closures_state_shape",
+        "check_clause": "(((state = 'closed'::text) AND (snapshot IS NOT NULL) AND (undo_token_hash IS NOT NULL) AND (reopened_at IS NULL) AND (wiped_at IS NULL) AND (end_state IS NULL)) OR ((state = 'reopened'::text) AND (reopened_at IS NOT NULL) AND (final_email_at IS NULL) AND (wiped_at IS NULL) AND (end_state IS NULL)) OR ((state = 'wiped'::text) AND (wiped_at IS NOT NULL) AND (end_state IS NOT NULL) AND (snapshot IS NULL) AND (undo_token_hash IS NULL)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "account_closures",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
       {
         "kind": "CHECK",
         "table_name": "accounting_entries",

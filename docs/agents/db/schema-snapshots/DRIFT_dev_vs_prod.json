@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-14",
-  "total": 450,
+  "total": 475,
   "counts": {
-    "tables": 14,
-    "columns": 209,
-    "indexes": 54,
-    "constraints": 81,
-    "rls": 92
+    "tables": 15,
+    "columns": 221,
+    "indexes": 59,
+    "constraints": 82,
+    "rls": 98
   },
   "items": [
     {
@@ -64,6 +64,30 @@
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
       "sig": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text, 'module_people'::text])) :: (module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text]))"
+    },
+    {
+      "key": "check:only-dev:account_closures.account_closures_closed_via_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:account_closures.account_closures_end_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:account_closures.account_closures_purge_after_close",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:account_closures.account_closures_snapshot_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:account_closures.account_closures_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:account_closures.account_closures_state_shape",
+      "sig": ""
     },
     {
       "key": "check:only-dev:club_document_types.club_document_types_lasts_months_check",
@@ -380,6 +404,54 @@
     {
       "key": "column:changed:club_event_credit_notes.refund_id",
       "sig": "uuid|uuid|YES| :: uuid|uuid|NO|"
+    },
+    {
+      "key": "column:only-dev:account_closures.closed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.closed_via",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.end_state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.final_email_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.purge_after",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.reopened_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.snapshot",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.undo_token_hash",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.user_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:account_closures.wiped_at",
+      "sig": ""
     },
     {
       "key": "column:only-dev:club_document_types.created_at",
@@ -1214,6 +1286,10 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:account_closures.account_closures_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_document_types.club_document_types_created_by_fkey",
       "sig": ""
     },
@@ -1546,6 +1622,26 @@
       "sig": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text]))) :: CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
     },
     {
+      "key": "index:only-dev:account_closures_due_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:account_closures_one_open",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:account_closures_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:account_closures_undo_token",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:account_closures_user_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_document_types_name_key",
       "sig": ""
     },
@@ -1751,6 +1847,10 @@
     },
     {
       "key": "index:only-dev:club_trophy_line_dismissals_pkey",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:account_closures",
       "sig": ""
     },
     {

@@ -442,6 +442,7 @@ const SPECIAL: Record<string, [Klass, string]> = {
   'lib/chat-resolvers.ts': ['harmless-read', 'uses the workspace id and rep team only to reach the team\'s staff and claimed tournaments'],
   'lib/coach-registration-access.ts': ['harmless-read', 'maps a registration to its rep team and shadow; access is the coaching assignment, not the portal'],
   'lib/coach-upgrade-migration.ts': ['harmless-read', 'writes migration_summary on the workspace id its caller passes; the read is in retryCoachUpgradeMigration, whose only caller is the retry route below, which skips workspace_state org_owned'],
+  'lib/account-close-plan.ts': ['definition', "Close my account's per-table classification: names the workspace's two owner links as data and reads no row (pure, no database)"],
   'lib/staff-own-club.ts': ['harmless-read', 'billing_owner_org_id is the club itself after the flip, so it only confirms "this is your own club" (it narrows, never widens)'],
   // Found as gaps by this census and fixed in Part 4 (owner yes 2026-10-31): the flip keeps migration_summary on the tombstone, so
   // without the filter an unacknowledged "Welcome to Premium" banner, and its retry, carried on into the club's team page.

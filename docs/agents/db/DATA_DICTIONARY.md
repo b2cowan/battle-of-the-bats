@@ -1016,6 +1016,48 @@ Publish and a club team's rep Send invitation refuse until the club has both thi
 
 ---
 
+## `account_closures`
+<!-- dict:table:account_closures -->
+
+**Purpose:** **one row per "close my account"** (**mig 645**, Close my account Stage 1; plan `docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md` §7). The close engine (Stage 2, `lib/account-close.ts`) writes it **before** it changes anything, so a close that fails part-way leaves a row the nightly wipe can finish or the person can undo. Nothing reads or writes it until Stage 2. What closing does to every other link from an account is decided in `lib/account-close-plan.ts` (held equal to these snapshots by `tests/unit/account-close-plan.test.ts`).
+
+**Gotchas (read first):**
+1. **No foreign key on `user_id`, on purpose:** the row is the dated record ("closed on, wiped on") that outlives a deleted account. Never add one.
+2. **No email, name or contact detail ever sits here.** The undo link's token is stored only as a SHA-256 hash; the snapshot holds row ids and statuses. `tests/unit/account-close-plan.test.ts` fails on a text column named like an email, name or phone.
+3. **One open close per person:** partial unique index `account_closures_one_open` on `user_id WHERE state = 'closed'`. A person may close, reopen and close again (several rows, one open).
+4. **The shape follows the state** (CHECK `account_closures_state_shape`): `closed` = snapshot AND token hash set, no reopen/wipe dates; `reopened` = `reopened_at` set, the token hash KEPT (so a second press of the link can say "already used"); `wiped` = `wiped_at` + `end_state` set, snapshot and token cleared. **A CHECK sees one row, not a move:** the engine makes every state change a conditional update (`… WHERE id = $1 AND state = 'closed'`), so undo and the wipe cannot both win.
+5. **Service role only** (rule 7): RLS on, no policy, `REVOKE ALL … FROM anon, authenticated`.
+
+**Fields:**
+
+<!-- dict:col:account_closures.id -->
+<!-- dict:col:account_closures.user_id -->
+**`id`** (uuid PK) / **`user_id`** (uuid, NOT NULL, **no FK**, gotcha 1) — the closed account. Index `account_closures_user_idx (user_id, closed_at DESC)` for the support console's person page.
+
+<!-- dict:col:account_closures.state -->
+**`state`** (text, NOT NULL, default `'closed'`; CHECK `closed | reopened | wiped`) — `closed` = the 14 days, reversible; `reopened` = undone by the emailed link; `wiped` = day 14, for good.
+
+<!-- dict:col:account_closures.closed_at -->
+<!-- dict:col:account_closures.closed_via -->
+<!-- dict:col:account_closures.purge_after -->
+**`closed_at`** (timestamptz, NOT NULL, default now()) / **`closed_via`** (text, NOT NULL; CHECK `app | web_request`: the signed-in Close account screen, web or store app, or the public request page's emailed link) / **`purge_after`** (timestamptz, NOT NULL; CHECK `> closed_at`) — `closed_at` + 14 days: the undo link's last moment and the nightly wipe's first. Partial index `account_closures_due_idx (purge_after) WHERE state = 'closed'` serves the wipe.
+
+<!-- dict:col:account_closures.undo_token_hash -->
+**`undo_token_hash`** (text, nullable; partial UNIQUE `account_closures_undo_token` where set) — SHA-256 of the undo link's token, never the token. Required while `closed`; kept when used (`reopened`); cleared at wipe.
+
+<!-- dict:col:account_closures.snapshot -->
+**`snapshot`** (jsonb, nullable, no default; CHECK `account_closures_snapshot_shape`: an object with `rows` and `plansSetNotToRenew` arrays, so an empty snapshot cannot pass for a close) — shape `AccountClosureSnapshot` in `lib/account-close-plan.ts`: `rows` (every membership, staff seat, free-team membership, family connection and chat membership the close flipped, with its previous status) and `plansSetNotToRenew` (every paid coach team whose plan the close set not to renew, plan §2 ruling 6, so undo runs "Keep my plan"). Undo restores exactly this; cleared at wipe.
+
+<!-- dict:col:account_closures.final_email_at -->
+**`final_email_at`** (timestamptz, nullable; set while `closed` or at `wiped`, never on `reopened`) — when the day-14 "closed for good" email went, before the address was wiped: a wipe that stops after it and resumes never sends it twice.
+
+<!-- dict:col:account_closures.reopened_at -->
+<!-- dict:col:account_closures.wiped_at -->
+<!-- dict:col:account_closures.end_state -->
+**`reopened_at`** / **`wiped_at`** (timestamptz, nullable) — set only with `reopened` / `wiped`. **`end_state`** (text, nullable; CHECK `deleted | kept_as_who`) — at wipe: `deleted` = no record named the person, the account was deleted; `kept_as_who` = a record names them (`accountHasRecords`), the account stays as a banned placeholder with a display name only (plan §6.4, ruled C).
+
+---
+
 *End of Org / Platform core domain. `organizations` carries the Stripe/billing **columns** documented here; the Stripe/Billing phase adds the `stripe_prices` table + the billing-flow narrative. `platform_audit_log` (where override + internal-note mutations are logged) and the `platform_*`/`plan_*` control plane are the Platform-admin phase. `rep_team_groups` (FK target of `org_member_rep_group_scopes.group_id`) is the Rep domain.*
 
 ---

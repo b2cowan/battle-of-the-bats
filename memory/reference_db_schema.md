@@ -774,6 +774,10 @@ id (uuid), email_key NOT NULL, subject NOT NULL, recipient_org_id (uuid) → org
 
 ## Module: Other
 
+### account_closures
+id (uuid), user_id (uuid) NOT NULL, state, closed_at, closed_via NOT NULL, purge_after NOT NULL, undo_token_hash, snapshot (jsonb), reopened_at, final_email_at, wiped_at, end_state
+- Indexes: account_closures_due_idx, account_closures_one_open, account_closures_undo_token, account_closures_user_idx
+
 ### assistant_invite_tokens
 id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, program_year_id (uuid) → rep_program_years.id, invited_by_user_id (uuid) NOT NULL, invited_email NOT NULL, token_hash NOT NULL, status, initial_capabilities (jsonb), invited_by_name, team_name, expires_at, accepted_at, created_at, staff_kind, coach_role, sent_by
 - Indexes: assistant_invite_tokens_email_idx, assistant_invite_tokens_org_id_idx, assistant_invite_tokens_program_year_id_idx, assistant_invite_tokens_team_idx, assistant_invite_tokens_token_hash_uq
@@ -1492,7 +1496,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **370 tables** across 10 modules.
+Total: **371 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1503,4 +1507,4 @@ Total: **370 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 183 tables
+- Other: 184 tables

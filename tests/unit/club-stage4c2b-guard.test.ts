@@ -21,6 +21,8 @@ const ORG = 'app/[orgSlug]';
 const TRYOUT_PAGE = `${ORG}/teams/[teamSlug]/tryouts/page.tsx`;
 const TEAM_PAGE = `${ORG}/teams/[teamSlug]/page.tsx`;
 const READER = 'lib/coach-tryout-contact.ts';
+/** Close my account's per-table classification (pure, no database): it names every table that points at an account. */
+const CLOSE_PLAN = 'lib/account-close-plan.ts';
 
 /** Every source file that may name the coach's address store or its public reader — and nothing else. */
 const ALLOWED = new Set([
@@ -30,6 +32,7 @@ const ALLOWED = new Set([
   TRYOUT_PAGE,                                                          // the ONE public surface
   'app/api/coaches/[orgSlug]/teams/[teamId]/tryout-contact/route.ts',   // the head coach's row
   'app/api/admin/rep-teams/teams/[teamId]/tryout-contact/route.ts',     // the club's line and reset
+  CLOSE_PLAN,                                                           // names the table in the close classification; reads nothing
 ]);
 
 const SOURCES = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')];
@@ -43,7 +46,7 @@ describe('1 · the coach\'s tryout address has one public surface', () => {
     assert.deepEqual(offenders, [], 'the coach\'s address reached a surface it must never reach');
   });
   it('the table is read and written by its module and the clear alone', () => {
-    const offenders = SOURCES.filter(f => f !== READER && f !== 'lib/coach-tryout-contact-clear.ts' && /rep_team_tryout_contacts/.test(readCode(f)));
+    const offenders = SOURCES.filter(f => f !== READER && f !== 'lib/coach-tryout-contact-clear.ts' && f !== CLOSE_PLAN && /rep_team_tryout_contacts/.test(readCode(f)));
     assert.deepEqual(offenders, []);
   });
   it('the tryout page reads it only while open or not open yet, and hands it to the view alone', () => {

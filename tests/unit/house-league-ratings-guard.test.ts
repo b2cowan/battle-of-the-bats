@@ -20,6 +20,7 @@ export const RATING_READERS = [
   'app/api/admin/house-league/seasons/[seasonId]/ratings/route.ts',
   'app/api/admin/house-league/seasons/[seasonId]/teams-board/route.ts',
   'app/api/admin/house-league/seasons/[seasonId]/draft/route.ts',
+  'lib/account-close-plan.ts', // Close my account's classification: names the table's "rated by" link, reads nothing
 ] as const;
 
 const SOURCES = ['app', 'lib', 'components'].flatMap(dir => [...filesUnder(dir, '.ts'), ...filesUnder(dir, '.tsx')]);

@@ -13,7 +13,8 @@ const CODE = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...file
 describe('the score record has two readers', () => {
   it('only the server module names the table', () => {
     // The bare name, not a quoted one: an embedded select (`from('league_games').select('id, league_game_scores(...)')`) names it too.
-    const naming = CODE.filter(f => /league_game_scores/.test(readCode(f)));
+    // Close my account's classification names its "entered by" links and reads nothing (pure, no database).
+    const naming = CODE.filter(f => f !== 'lib/account-close-plan.ts' && /league_game_scores/.test(readCode(f)));
     assert.deepEqual(naming, ['lib/league-coach-scores-server.ts']);
   });
 

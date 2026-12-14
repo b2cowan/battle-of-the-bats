@@ -493,10 +493,10 @@
       "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in", "Walk A2, plans out of the app, on the Pixel 9 loading staging (50 boxes and 3 calls, ledger §674)"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
       "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md"], "ledger": [],
-      "goals": ["after"], "lane": "later", "order": 66, "phase": "Planning",
-      "stage": "Now: drawing approved and every ask ruled on 12-14 (one door on Sign-in & security; a paid team's plan stops renewing on close, never a block; the hybrid end state) → Next: Stage 1, the rules and the table",
-      "next": "Start Stage 1 (the per-table rules, the closure table and its guard test), then the close engine. Must be done before the first Google Play closed-test upload.",
-      "remains": "Draw and approve the screens, then build: the rules and table, the close engine, the sole-owner handover, the in-app screens, the public request page, the nightly wipe. Must be done before the first Google Play closed-test upload.",
+      "goals": ["after"], "lane": "later", "order": 66, "phase": "Building",
+      "stage": "Now: Stage 1 built on dev 12-14 (what closing does to every kind of record, decided and guarded; the closure table on dev) → Next: Stage 2, the close engine",
+      "next": "Stage 2: the close engine (close, undo, the day-14 wipe). It keeps each club's name for a kept account and never ends a club-paid team's plan. Before the first Google Play closed test.",
+      "remains": "Build: the close engine, the sole-owner handover, the in-app screens, the public request page, the nightly wipe, then words, help and the walk. The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
   ]

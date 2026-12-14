@@ -1,5 +1,30 @@
 [
   {
+    "tablename": "account_closures",
+    "indexname": "account_closures_due_idx",
+    "indexdef": "CREATE INDEX account_closures_due_idx ON public.account_closures USING btree (purge_after) WHERE (state = 'closed'::text)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_one_open",
+    "indexdef": "CREATE UNIQUE INDEX account_closures_one_open ON public.account_closures USING btree (user_id) WHERE (state = 'closed'::text)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_pkey",
+    "indexdef": "CREATE UNIQUE INDEX account_closures_pkey ON public.account_closures USING btree (id)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_undo_token",
+    "indexdef": "CREATE UNIQUE INDEX account_closures_undo_token ON public.account_closures USING btree (undo_token_hash) WHERE (undo_token_hash IS NOT NULL)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_user_idx",
+    "indexdef": "CREATE INDEX account_closures_user_idx ON public.account_closures USING btree (user_id, closed_at DESC)"
+  },
+  {
     "tablename": "accounting_entries",
     "indexname": "accounting_entries_budget_category_id_idx",
     "indexdef": "CREATE INDEX accounting_entries_budget_category_id_idx ON public.accounting_entries USING btree (budget_category_id) WHERE (budget_category_id IS NOT NULL)"

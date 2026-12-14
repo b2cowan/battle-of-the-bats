@@ -2,18 +2,19 @@
 
 **Generated:** 2026-12-14 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 450 divergence(s)** across dev/prod.
+**⚠️ 475 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 14 | 0 | — |
-| Columns | 208 | 0 | 1 |
-| Indexes | 52 | 0 | 2 |
-| Constraints | 81 | 0 | — |
-| RLS / CHECK | 78 | 0 | 0 (RLS state) |
+| Tables | 15 | 0 | — |
+| Columns | 220 | 0 | 1 |
+| Indexes | 57 | 0 | 2 |
+| Constraints | 82 | 0 | — |
+| RLS / CHECK | 84 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (14)
+### Only in DEV (15)
+- `account_closures`
 - `club_document_types`
 - `club_event_team_bill_pays`
 - `club_event_team_bill_versions`
@@ -33,7 +34,19 @@
 _none_
 
 ## Columns
-### Only in DEV (208)
+### Only in DEV (220)
+- `account_closures.closed_at`
+- `account_closures.closed_via`
+- `account_closures.end_state`
+- `account_closures.final_email_at`
+- `account_closures.id`
+- `account_closures.purge_after`
+- `account_closures.reopened_at`
+- `account_closures.snapshot`
+- `account_closures.state`
+- `account_closures.undo_token_hash`
+- `account_closures.user_id`
+- `account_closures.wiped_at`
 - `club_document_types.created_at`
 - `club_document_types.created_by`
 - `club_document_types.id`
@@ -250,7 +263,12 @@ _none_
 - `club_event_credit_notes.refund_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (52)
+### Only in DEV (57)
+- `account_closures_due_idx`
+- `account_closures_one_open`
+- `account_closures_pkey`
+- `account_closures_undo_token`
+- `account_closures_user_idx`
 - `club_document_types_name_key`
 - `club_document_types_org_idx`
 - `club_document_types_pkey`
@@ -316,7 +334,8 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (81)
+### Only in DEV (82)
+- `account_closures.account_closures_pkey`
 - `club_document_types.club_document_types_created_by_fkey`
 - `club_document_types.club_document_types_org_id_fkey`
 - `club_document_types.club_document_types_pkey`
@@ -406,7 +425,13 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (78)
+### CHECK only in DEV (84)
+- `account_closures.account_closures_closed_via_check`
+- `account_closures.account_closures_end_state_check`
+- `account_closures.account_closures_purge_after_close`
+- `account_closures.account_closures_snapshot_shape`
+- `account_closures.account_closures_state_check`
+- `account_closures.account_closures_state_shape`
 - `club_document_types.club_document_types_lasts_months_check`
 - `club_document_types.club_document_types_name_check`
 - `club_event_credit_notes.club_event_credit_notes_team_shape`

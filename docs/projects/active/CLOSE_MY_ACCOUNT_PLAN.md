@@ -1,7 +1,7 @@
 # Close my account — Implementation Plan
 
-> **Status:** Planning. The owner ruled four calls on 2026-12-14 (§2). **No code until he has drawn and approved the
-> screens (§12).**
+> **Status:** on the board (`close-my-account`). The drawing was approved and every ask ruled 2026-12-14 (§2, §16); the
+> stage list is §13.
 > **Created:** 2026-12-14 · **Branch:** dev · **Board:** `close-my-account` · **PM brief:** [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md)
 > **Spawned by:** the One app plan ([ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, §10) and the A2 prompt
 > ([ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md](ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md), Part A). The go is the owner's ruling of
@@ -55,8 +55,12 @@ was opened in the file cited.
   account (CASCADE), exactly 14 block it (NO ACTION), 210 blank themselves (SET NULL).** The 14 are `ACCOUNT_RECORD_LINKS`
   (`lib/member-account-keep.ts:43-58`); 4 of the 210 are `ACCOUNT_GUARDED_LINKS` (`:66-71`), blanked only if a database
   guard allows it, and it refuses.
-- **No family, follower, scorekeeper or volunteer account ever holds a row in the 14 + 4** (family upload on
-  `rep_player_documents.uploaded_by` was not verified; treat it as possible until Stage 1 settles it). Club staff and coaches
+- **No family, follower, scorekeeper or volunteer account ever holds a row in the 14 + 4.** Settled at Stage 1: the only
+  writer of `rep_player_documents` is `createRepPlayerDocument` (`lib/db.ts:10939`), called only by the coach route
+  (`app/api/coaches/[orgSlug]/teams/[teamId]/roster/[playerId]/documents/route.ts`) and the club-admin route
+  (`app/api/admin/rep-teams/teams/[teamId]/players/[playerId]/documents/route.ts`), both with the staff member's id; no SQL
+  function inserts there. A family's file goes to `club_form_files` (`lib/club-form-family.ts:80-97`), which has no uploader
+  column. Club staff and coaches
   who touched money, documents or league email do: on dev `accounting_entries.created_by` 1,499 rows across 17 people,
   `rep_team_expenses` 99 across 7, `rep_dues_credits` 111 across 4.
 - **Rows that carry a copy of contact details** survive an account delete (the key blanks, the copy stays): `club_helpers`
@@ -78,7 +82,10 @@ was opened in the file cited.
   receipt since 502) is called by `cron.schedule(...)` in migrations 395, 408, 422, 470 (hourly) and 504 (nightly). The model
   to copy is **migration 504 + `app/api/platform-admin/invitation-sweep-nightly/route.ts`** (`scheduledCall`, then the sweep
   in `lib/invitation-sweep.ts`, then a platform audit line; the route also accepts a person with `run_jobs` by hand, which is
-  how the walk runs it on dev). Next migration number at the time of writing: **642**; take the next free one at build time.
+  how the walk runs it on dev). The closures table took **645** at build (642 to 644 had gone to other work).
+- **The 261 split (Stage 1):** 251 keys in `public` (in the snapshots) + 10 in the sign-in service's own `auth` schema
+  (identities, sessions, MFA factors and recovery codes, one-time tokens, OAuth, webauthn; `scim_users` is the one SET NULL),
+  read live on dev 2026-12-14. Every off-schema key in `public` points at `auth.users` (251 of 251).
 
 ## 4. What "close" does, in two moments
 
@@ -124,19 +131,25 @@ as one line, because closing ends the account, not one role.
 
 ## 5. The per-table classification (the heart of the guard test, §10)
 
-Every one of the 261 foreign keys to `auth.users` gets exactly one verdict in a new file, `lib/account-close-plan.ts`
-(sibling of `lib/member-account-keep.ts`; pure, no database), beside the other classes the columns without a key. A new key
-that nobody classified fails the build.
+Every one of the 261 foreign keys to `auth.users` has exactly one verdict in `lib/account-close-plan.ts` (sibling of
+`lib/member-account-keep.ts`; pure, no database), beside the columns without a key. **Built at Stage 1** with
+`tests/unit/account-close-plan.test.ts`: a new key nobody classified fails the build, as does a verdict for a key that is
+gone, a verdict that disagrees with the key's ON DELETE rule, and an unkeyed person-shaped uuid column not listed.
 
-| Verdict | Meaning | Which of the 261 (by group; the file holds the exact columns) |
+| Verdict | Meaning | Count (of 251 in `public`) and which |
 |---|---|---|
-| `sign-in` | Wiped at day 14 with the sign-in itself | `auth.*` (identities, MFA factors, recovery and backup codes, sessions, one-time tokens, webauthn, oauth) and the two-step tables (`two_step_backup_codes`, `two_step_code_uses`, `two_step_grace`, `two_step_owner_resets`). |
-| `suspend-then-delete` | Status flips at once, row deleted day 14 | `organization_members`, `rep_team_staff_memberships`, `rep_team_coaches`, `basic_coach_team_users`, `family_links` (own side), `chat_room_members`. |
-| `delete-at-close` | Cheap to recreate or personal and reversible by re-use | `push_subscriptions`, `family_calendar_feeds`, `notifications`, `notification_preferences`, `user_notification_settings`, `tournament_notification_preferences`, `user_preferences`, `fan_follows`, `fan_alert_prefs`, `user_hidden_workspaces`, `user_marketing_opt_outs`, `billing_locations`, `bank_check_drafts`, `policy_notice_sends`, `platform_user_notes` (our own staff notes about them: counted, flagged to `/legal`, see §11), `assistant_invite_tokens`. Day 14 for the ones whose loss undo should not cost the person (they are in the closure snapshot); the rest at once. The Stage 1 test decides each. |
-| `scrub` | The key may blank, but a copy of contact details sits in the row, and the copy goes | `family_links.invited_email` / `claimed_email`, `family_consents`, `family_invitations`, `photo_send_refusals`, the person's own `club_helpers` row where it is their own record (and see §11 Q: whose record it is). |
-| `keep-as-who` | A record names the person; the **key stays**, the account becomes a placeholder with a display name | The 14 `ACCOUNT_RECORD_LINKS`, the 4 `ACCOUNT_GUARDED_LINKS`, and the append-only `legal_acceptances` / `preview_claim_records` (their `user_email` copy is kept by law, §9 of Privacy). |
-| `blank` | The key blanks and nothing else is wanted; this is the existing behaviour of staff "Delete this person" | The remaining SET NULL "who did it" columns on non-financial records (news posts, schedule slots, event attendance, chat messages, trophies, photo placements and the like). Only reached when the account is **deleted** (§6.4), never when kept. |
-| `no-key` | A plain uuid with no foreign key; nothing blanks it | The dangling columns in §3. Verdict per column: `keep-as-who` where it names who did a record, `delete` where it is a preference or a feed. A test lists them so the next one is seen. |
+| `sign-in` | The sign-in itself: sessions end at close, the rest goes at wipe | **4** two-step tables (`two_step_backup_codes`, `two_step_code_uses`, `two_step_grace`, `two_step_owner_resets`), plus the **10** `auth.*` keys (`AUTH_SCHEMA_LINKS`; outside the snapshots, so held as a list). |
+| `suspend-then-delete` | Status flips at close (in the snapshot, so undo restores it); row deleted at wipe in both end states | **5**: `organization_members` → `suspended`, `rep_team_staff_memberships` → `revoked`, `basic_coach_team_users` → `removed`, `family_links` (own side) → `revoked`, `chat_room_members` → `removed`. `family_links.user_id` is SET NULL in the database, so the engine deletes it rather than letting it blank (the stranded-parent bug). |
+| `delete-at-close` | Gone at close, not restored by undo: things that would keep reaching or acting for a closed person | **3**: `push_subscriptions` (ruled), `family_calendar_feeds` (a live feed of a child's schedule must stop serving), `assistant_invite_tokens` (a closed person's outstanding invitations stop working). |
+| `delete-at-wipe` | Kept through the 14 days so undo costs nothing (senders skip a closed account meanwhile, Stage 2); deleted at wipe in both end states | **15**: notifications and all four notification/alert setting tables, `user_preferences`, `user_hidden_workspaces`, `user_marketing_opt_outs` (§11 k), `fan_follows`, `fan_alert_prefs`, `billing_locations`, `bank_check_drafts`, `policy_notice_sends`, `platform_user_notes` (our staff's notes: `/legal` §11 d), and their own chat reactions and poll votes. |
+| `scrub` | The row keeps a copy of their own contact details; the copy is cleared at wipe | **3** keys: `family_invitations.used_by_user_id` (email), `club_helpers.user_id` (email, names; only a row the person made themselves, §11 a), `games.score_submitted_by_user_id` (the scorekeeper's copied address). Plus `family_links`' two address copies and `feedback_submissions` (`SCRUB_COPIES`). ⚠ Corrected at Stage 1: `photo_send_refusals` holds no contact copy (`blank`); `family_consents` is the consent ledger, CASL proof with a required address (`legal-record`); `error_events` deletes itself at 30 days. |
+| `keep-as-who` | A record names them and the database refuses to lose it | **18** = the 14 `ACCOUNT_RECORD_LINKS` + the 4 `ACCOUNT_GUARDED_LINKS`, **imported** from `lib/member-account-keep.ts`, not restated (§6.4). |
+| `keeps-account` | A money record, or the season's record of who coached, names them; the database would let it go, but ruling C counts it as naming them (review 2026-12-14) | **40**: dues payments and payouts, money in, payables, allocation credits and installments sent, refund adjustments, sponsor invoices and payments, event payments and refunds, team bill payments, family payment hand-offs, online-payment decisions and refunds, fiscal-year reopenings, payment-account connections, bank checks and books, tournament team payments, fee and price changes, and `rep_team_coaches`. With keep-as-who these are `END_STATE_LINKS` (58), which decide the end state at wipe. Close only: Remove member still decides by keep-as-who. |
+| `legal-record` | A record kept by law with its email copy; key blanks only if the account is deleted | **5**: `legal_acceptances`, `preview_claim_records`, `family_consents`, `club_form_ticks` (a waiver tick), `org_payment_accounts.terms_agreed_by` (payment terms). |
+| `owner-seat` | A paying coach team's owner / billing owner: blanked at wipe in **both** end states, so no team answers to a placeholder | **2**: `team_workspaces.primary_owner_user_id`, `billing_owner_user_id` (ruling 6; §6.2 says what actually gates a team's owner). |
+| `goes-with-account` | Deleted with a deleted account and kept on a kept one; nothing at close | **1**: `chat_message_reports.reporter_user_id` (an abuse report stays for the organizers on a kept account). |
+| `blank` | A "who did it" on a non-financial record: blanks on delete (staff "Delete this person"'s behaviour); on a kept account it stays and shows the kept name | **155**: news, schedules, events, sponsors' offers, trophies, photos, chat, scores, player notes and the like. |
+| no key | A plain uuid nothing blanks (`NO_KEY_PERSON_COLUMNS`) | **35**: 32 `keep` (who did, sent or received a record: the dangling columns of §3, `org_audit_log` actor/target, the platform staff-action logs, `org_deletion_requests.requested_by`, two uuid[] "sent to" lists, and the closures table's own `user_id`) and 3 `legal-record` (`payments_terms_agreements`, both platform tax-record tables). None is a preference or a feed. |
 
 ## 6. The three hard cases
 
@@ -166,9 +179,18 @@ every club is resolved.
 
 **Billing.** The Stripe customer is the **organization** (`organizations.stripe_customer_id`) or the **workspace**
 (`team_workspaces.stripe_customer_id`, `billing_owner_user_id`), never the person, so **closing an account never cancels a
-club's plan** (a Premium coach team's plan is the exception: ruling 6, §6.2). The sole-owner rule therefore also moves who the plan answers to. Stage 1 checks whether anything mails the **closing
-person's address** as the plan's contact (receipts, renewal reminders, the billing emails) and, if so, moves that to the new
-owner in the same handover. If the Stripe customer's email field is that address, it is updated with the handover.
+club's plan** (a Premium coach team's plan is the exception: ruling 6, §6.2). The sole-owner rule therefore also moves who the plan answers to.
+
+**Settled at Stage 1 — who the plan's email goes to.** Every plan and billing email (purchase/receipt, yearly renewal
+reminder, trial ending, plan ending, welcome back, retention notice, online-payments notices) goes to **every active owner**
+of the organization: `orgOwnerEmails` / `orgOwnerUserIds` (`lib/notify-recipients.ts:18-40`, `organization_members` `status =
+'active'`, `role = 'owner'`, the auth email). Nothing mails `billing_owner_user_id` or the Stripe customer's email field. So:
+**the handover needs no separate billing-contact move** (a promoted co-owner is an active owner and gets the mail), and the
+closing owner stops getting it the moment their membership is suspended. The Stripe customer's `email` is set once at checkout
+to the buyer's address (`app/api/billing/create-team-checkout/route.ts:240`, `lib/billing-setup.ts:59`,
+`lib/team-org-billing.ts:798`) and never updated; it matters only for mail Stripe itself sends. **Stage 2 decision, recommended:**
+leave it at close; at wipe, a customer whose email is the wiped address gets an active owner's address instead (a
+`customers.update`), or none when no owner is left, so the closed person's address does not live on at Stripe.
 
 ### 6.2 A Premium coach team's owner (RULED 2026-12-14, §2 ruling 6)
 
@@ -188,8 +210,51 @@ idea: **hand over in the product**, but for a coach team it is **optional** (rul
   (A2's rule).
   - *Other staff on the team:* they keep using it through the paid date; after that it becomes a free team, and any of them
     can take the plan up again on the web. Ownerless meanwhile: **RULED 2026-12-14 (owner: "I agree with your recommendations"): the head coach
-    acts as owner if there is one; otherwise support does.** Stage 1 finds every place that checks a team's owner and
-    records it here; Stage 3 builds it with the handover.
+    acts as owner if there is one; otherwise support does.** Stage 3 builds it with the handover, on what Stage 1 found:
+
+**Settled at Stage 1 — where a coach team's owner is checked.** ⚠ **The gate that matters is not the owner column.** A paid
+coach team is its own organization (`team_workspace`), provisioned with its coach as that organization's
+`organization_members` **owner** (`lib/team-workspace-provisioning.ts:335`). Every billing route (cancel, keep, checkout,
+plan page) gates on `ctx.role === 'owner'` from that membership (`app/api/billing/cancel/confirm/route.ts:27`,
+`app/api/billing/cancel/keep/route.ts:20`), and every billing email goes to that organization's active owners (§6.1). No RLS
+policy or SQL function reads either column. The two columns are read in these places:
+- **`primary_owner_user_id`, as a gate:** the "Keep Premium" offer on free time (`app/api/admin/org/free-time/route.ts:45`),
+  Keep Premium's checkout finding the portal (`lib/portal-keep-premium.ts:51`), one paid portal per person
+  (`lib/team-workspace-owned.ts:21`), staff "give free time" finding a coach's portals (`lib/portal-free-time-give.ts:94`),
+  staff conflict check (`lib/staff-own-club.ts:76`, with the billing owner), a club's "Send request" finding the coach
+  (`lib/team-org-links.ts:427`, falls back to the head coach). All fail quietly on null (nobody matches).
+- **As a mail recipient:** the free-time-ending reminder (`lib/portal-free-time-reminders.ts:36-55`, skipped on null).
+- **For display:** the host screen's head coach (`lib/host-own-team.ts:68, 87`), the free-team shadow
+  (`lib/basic-coach-teams.ts:1426`), club link rows (`lib/team-org-links.ts:277-284`), `lib/team-org-billing.ts:634`, and
+  platform-admin views (customer users, find, the money console, billing addresses: `lib/billing-location-server.ts:136,
+  425-450, 532`; on a null billing owner `buyerOfStripeCustomer` falls back to Stripe's `metadata.ownerUserId`, which can
+  name a deleted account).
+- **Written:** provisioning (`lib/team-workspace-provisioning.ts:380, 388`), reactivate and Keep Premium checkouts set the
+  billing owner (`lib/team-checkout.ts:458`, `lib/portal-keep-premium.ts:132`), and a club taking a team over nulls both.
+
+**What this changes for later stages:**
+1. **Stage 2: the sole-owner rule (§6.1) must skip a `team_workspace` organization.** Its coach is always its only owner,
+   so §6.1 as written would block every paid coach from closing, against ruling 6 ("closing never blocks"). §6.1 applies to
+   clubs; a coach team follows §6.2.
+2. **Stage 3: "the head coach acts as owner" means giving the head coach the workspace organization's `owner` role** (the
+   billing gates and billing mail follow that role), and setting `primary_owner_user_id` / `billing_owner_user_id` to them
+   so the six column-gates above find the team. The optional handover is the same action, chosen by the owner instead of
+   done at close. With no head coach, nothing is promoted and support acts (today's platform-admin doors).
+3. **Stage 2: which plans closing may end.** Only a coach-paid plan: a club-paid portal (`billing_mode` `org_team_addon` /
+   `org_owned`) keeps the **club's** add-on subscription id on the workspace (`lib/team-org-billing.ts:605`), and
+   `readEndingAccount` falls back to it (`lib/plan-ending-server.ts:66`), so ending it would cancel the club's add-on. A
+   portal on staff-given free time has nothing to end (the cancel route refuses it, `cancel/confirm/route.ts:31-38`).
+
+**Settled at Stage 1 — how close and undo reach the plan page's own path (the 2026-10-31 rule).** The routes are thin:
+`POST /api/billing/cancel/confirm` calls `scheduleEnding(account, actor, { reason, notifyOwner }, endingDeps)`
+(`lib/plan-ending.ts:644`) and `POST /api/billing/cancel/keep` calls `keepEnding(account, actor, endingDeps)`
+(`lib/plan-ending.ts:782`), with `account = readEndingAccount(orgId)` (`lib/plan-ending-server.ts:42`) and the Stripe
+calls in `endingDeps` (`cancel_at_period_end` true / false, `lib/plan-ending-server.ts:250`). The core already takes an
+organization id and an actor whose door may be `'system'` (`EndingDoor`, `lib/plan-ending.ts:45`); platform admin calls it
+with `'operator'` (`app/api/platform-admin/orgs/[id]/cancel-subscription/route.ts`). **Stage 2 calls these two functions
+with the workspace organization's id and `door: 'system'`, never a second path**, and repeats only what the route does
+around them: the free-time refusal, `writeOrgBillingAudit`, and the immediate end when the outcome is `ended`. The snapshot
+records the organization id (`plansSetNotToRenew`) so undo can call `keepEnding`.
   - *No other staff:* the team is deleted with the account at day 14, like a free solo team (its players, events, fees and
     announcements), and the screen says so before the button, with "The time already paid isn't refunded."
   - *Undo:* reopening inside the 14 days runs "Keep my plan" (it renews again). If the renewal date falls inside the 14 days,
@@ -223,7 +288,7 @@ Options weighed:
 | **C. Hybrid (recommended)** | The existing "does any record name them" question (`accountHasRecords`, `lib/member-account-keep-server.ts`) already decides this for staff removal; reuse it. | Two end states to test. |
 
 **Recommendation C.** At day 14:
-- **No record in the 14 + 4 names them → the account is deleted outright.** The 37 cascades fire, the SET NULL "who" columns
+- **No record names them (the 14 + 4, plus the 40 money and coaching links of §5 `keeps-account`: `END_STATE_LINKS`) → the account is deleted outright.** The 37 cascades fire, the SET NULL "who" columns
   blank (the behaviour staff "Delete this person" already has), and scrub rows are cleaned first. Nothing remains but the
   closure row's dated line.
 - **A record names them → the account is kept as a "closed account" placeholder**: email replaced by an unusable address
@@ -231,15 +296,50 @@ Options weighed:
   deleted, and **only a display name** (the name the record already shows, kept under the owner's 2026-11-30 rule, see
   `lib/member-account-keep.ts` header, reason 5). The person can sign up again with the same address as a fresh account.
 
-Two things Stage 1 must establish **in the code** before the screen's words are final (not assumed here): **(1)** where a
-record resolves its "who" name today (the member's `display_name` on `organization_members`, `DATA_DICTIONARY.md:325`, or
-the sign-in's own name): if it is the membership row, deleting that row at day 14 would blank the name, so the display name
-must be copied onto the placeholder first. **(2)** whether the sign-in service's admin interface can remove identities and
-factors on a kept account; the fallback (a restricted-schema edit) is a `/dba` question, not a guess.
+**Settled at Stage 1 — (1) where a record's "who" name comes from.** ⚠ **Worse than "it would blank": it would show the
+placeholder address.** The money and email records (`accounting_entries` created/voided, `rep_team_payment_requests`
+reviewed, `league_email_log`, `org_fiscal_years` closed, and the team money reads) name their person through
+`resolvePersonNamer` → `resolveCoachUserIdentities` (`lib/db.ts:3842-3890`): the club's `display_name` on the person's
+`organization_members` row first; the sign-in's own name (user_metadata) **only while that membership row exists** (a gate,
+`:3881-3888`); **otherwise the sign-in's email**. `getOrgMemberDisplayNames` (`lib/db.ts:10365`) has the same gate and no
+email fallback (the caller's own words, "a coach"). So once day 14 deletes the membership, those records would print
+`closed-<id>@closed.invalid`. (Today, after staff remove a member, the same records print the removed person's real email.)
+`tournament_archives.sealed_by` and `games.score_submitted_by_user_id` are returned as bare ids and drawn as no name.
+**Stage 2 must:** (a) at wipe, copy each club's display name for the person (the name each club's records already show,
+Ask 3) onto the placeholder before the memberships go, keyed by organization in its `user_metadata`; (b) teach
+`resolveCoachUserIdentities` and `getOrgMemberDisplayNames` that a closed placeholder (its `@closed.invalid` address) shows
+that kept name and **never** the email; (c) a test that no resolver prints a placeholder address.
+**⚖ RULED 2026-12-14 (owner, "go with your recommendations"): the same fix covers a removed member.** Today, after a club
+removes someone, their records print that person's real email address in place of a name. Stage 2 makes those records show
+the last name the club knew them by (kept at removal the same way), never the address, for a closed account and a removed
+member alike.
+
+**(2) The sign-in service's admin reach** (auth-js 2.104.1, read in its type definitions):
+- **Ban:** yes, `updateUserById({ ban_duration })`, already used by `app/api/platform-admin/users/[id]/ban/route.ts:20`
+  (`'87600h'`). A ban stops new sign-ins; tokens already issued live until they expire, so close also ends sessions:
+- **End every session:** not through the SDK (`admin.signOut` takes the person's token, and the service's
+  `DELETE /users/{id}/sessions` answers 404). The repo already has the path: `public.sign_out_everywhere(user_id)`
+  (migration 474, deletes `auth.sessions`, refresh tokens with them, service role only), called by `signOutEverywhere`
+  (`lib/two-step-reset.ts:77`). Close reuses it.
+- **Two-step factors:** yes, `admin.mfa.listFactors` / `deleteFactor`. Two-step is the service's TOTP plus our own
+  `two_step_*` tables (migration 463); a kept placeholder loses both.
+- **Email, password, name:** yes, `updateUserById({ email, email_confirm: true, password, user_metadata })`.
+- **Identities:** **no admin method** removes one (`unlinkIdentity` is signed-in only). It matters less than feared: the
+  product has no OAuth (below, §9.2), so an identity is the `email` one, whose stored address is replaced with the email
+  change. If an exact wipe of `auth.identities` is wanted, it is a small service-role function like 474's: a `/dba` call in
+  Stage 2, not a guess.
+- **Soft delete:** `deleteUser(id, true)` exists (irreversible, keeps the row identifiable only by a hashed id). Not used:
+  the hybrid's placeholder is a normal account the records can still join to by id, which a soft delete is not designed for.
 
 ## 7. Data model (migrations named first)
 
-**Migration 1 (first task of Stage 1), dev only until the release step:** `642_account_closures.sql` (number taken at build time).
+**Migration 1 (first task of Stage 1), dev only until the release step:** `645_a_person_can_close_their_account.sql`, applied
+to dev 2026-12-14 (production at the release step). Built as below plus two columns, `reopened_at` (the dated line "closed on,
+reopened on" needs the second date) and `final_email_at` (a resumed wipe never sends the last email twice), a CHECK that the
+row's shape follows its state (an open close needs its token hash and a whole snapshot; a reopened row keeps its hash so the
+link can say "already used"), a unique index on the token hash, and a `(user_id, closed_at)` index for the support console.
+State changes are conditional updates in the engine (Stage 2): a CHECK cannot see a move. The snapshot's shape is `AccountClosureSnapshot` in
+`lib/account-close-plan.ts` (`rows` with previous statuses; `plansSetNotToRenew` with the workspace organization id).
 
 - `account_closures`: `id`, `user_id` (uuid, **no foreign key** — the row must outlive the account), `state`
   (`closed` | `reopened` | `wiped`), `closed_at`, `closed_via` (`app` | `web_request`), `purge_after` (= `closed_at` + 14 days),
@@ -251,7 +351,7 @@ factors on a kept account; the fallback (a restricted-schema edit) is a `/dba` q
 - Index on `(state, purge_after)` for the nightly job.
 
 **Migration 2 (its own commit, the owner's go required, AGENCY_RULES 2026-09-26 "shared agent automation"):**
-`643_the_account_wipe_is_run_nightly.sql`, the `cron.schedule` for `account-closures-nightly` (§8), modelled line for line on
+the next free number at the time (`<n>_the_account_wipe_is_run_nightly.sql`; 643 went to other work), the `cron.schedule` for `account-closures-nightly` (§8), modelled line for line on
 migration 504. It adds no table, so **the drift gate cannot see prod missing it**: it goes in `MANUAL_PROD_STEPS.json`, and
 on production it is applied **only after the code serving the route is live** (504's stated order).
 
@@ -298,7 +398,25 @@ Closing is one of the "actions that ask for a code" (`lib/two-step-fresh.ts`): a
 backup code); a person with it off is **re-confirmed by their password** on a window borrowed from the existing "Change
 password" window (`SecurityClient.tsx` `ChangePasswordWindow`, `PasswordInput`). Either way the person re-proves who they
 are in the last few minutes. A session that arrived by a link without a password (a magic-style sign-in) uses the emailed
-code path instead; Stage 1 names which sign-ins exist.
+code path instead.
+
+**Settled at Stage 1 — which sign-ins exist.** Signing in is **email and password only** (`lib/auth.ts:50`); everything
+else is a link that lands on `/auth/callback` (signup confirmations, magic links, invitations, password resets). There is
+no OAuth, no one-time-code sign-in and no passkey. **An account can have no password** two ways: an invited person who opened
+the link and left before the password step (`app/(consumer)/auth/accept-invite/AcceptInviteForm.tsx:198`), and a platform
+company user before their first reset link (`app/api/platform-admin/company-users/route.ts:34-37`). Family accounts and
+every signup always set one.
+- ⚠ **Nothing can tell today whether an account has a password.** The security page assumes it
+  (`hasPassword: Boolean(user.email)`, `app/(consumer)/account/security/page.tsx:79`), true for the passwordless people
+  above. Stage 4 needs a real answer: a service-role function reading whether `auth.users.encrypted_password` is set (a
+  `/dba` call, like 474's function).
+- ⚠ **No "email me a code" exists.** Two-step is an authenticator app plus backup codes (`lib/two-step-codes.ts`,
+  `components/shared/CodeAgainWindow.tsx`). The third re-confirm variant (a six-digit code emailed to the account's address)
+  is new work for Stage 4, for the small passwordless group only. A simpler equal-strength option for that group:
+  "Set a password first" (the accept-invite page already sends them to the reset flow, `:226-228`), then close with it.
+  **⚖ RULED 2026-12-14 (owner, "go with your recommendations"): the set-a-password route.** A person with no password is
+  asked to set one first (the shipped reset flow), then closes with the password window; no emailed code is built. This
+  replaces the drawing's third re-confirm variant.
 
 ### 9.3 Alert addresses
 - **Today (web push):** every `push_subscriptions` row of the person goes at close (`lib/auth.ts:90-115` removes only this
@@ -387,6 +505,9 @@ promises; run it in Stage 7 and apply or record each result.
   exposure begins at the first open release, not closed testing; (i) ruling 6: closing ends a paid coach team's plan at
   renewal with no refund of the time left, stated on the screen before the button (the 2026-10-31 no-refund rule, now reached
   by closing an account).
+  (j) the closure row keeps a bare account id after the wipe, with no contact detail, and nothing purges old rows (review
+  2026-12-14); (k) `user_marketing_opt_outs` is keyed by account and goes at wipe: an address that signs up again starts
+  fresh (the address-level stop, `email_address_stops`, is separate).
 - **`/marketing`:** every word on the screens, both emails and the public page (§12); **no prices or plan names** in any of
   them.
 - **`/accounting`:** closing does not touch our own tax; it touches Stripe in one place, ruling 6: closing ends a Premium coach
@@ -434,21 +555,26 @@ Run each phone frame through `/design` (Portal-as-benchmark, drawn from the ship
 - **Where the door goes (D2): RULED 2026-12-14, one door, the last card on Sign-in & security** (frame 1b); no row on the Account page (frame 1a dropped). The owner: two doors is redundant, and Sign-in & security is a place that makes sense without putting closing in front of everyone each time they open Account. Every signed-in person sees that row (first on Account); the store forms give the path Account › Sign-in & security › Close account.
 - **Row 11** is drawn from the forgot-password sent state, not `SystemScreen`, to match its sibling page.
 
-**Migration number:** 642 and 643 were taken by other work on 2026-12-14 (People reminders). Take the next free number at
-build time; §3, §7 and §13 say 642 only as the number free when this was written.
+**Migration number:** the closures table is **645** (642 to 644 went to other work). Stage 6's scheduling migration takes
+the next free number when it is written.
 
 ## 13. Stage ladder (build stages; each ends with `npm run verify:changed`, `npm run typecheck` for shared modules, and `npm run check:layout -- --changed` for screens)
 
 - **Stage 0 — Drawing and words (owner).** §12 drawn and approved; Asks 1 to 8 answered; `/marketing` and `/legal` settle the
   words once, before the walk. **No code before this.** `[x]` drawing approved and every ask ruled 2026-12-14; the words still go to `/marketing` and `/legal` once, before the walk
 - **Stage 1 — The classification and the table (first code).**
-  - [ ] Migration `642_account_closures.sql`, dev only (§7).
-  - [ ] Update `docs/agents/db/DATA_DICTIONARY.md` + `npm run refresh:snapshots` (dev + prod) in the same change.
-  - [ ] `lib/account-close-plan.ts` and `tests/unit/account-close-plan.test.ts` (tests 1, 2): all 261 keys and the no-key columns.
-  - [ ] Settle the two open code facts of §6.4 (where a "who" name comes from; the sign-in service's admin reach) and write the answers in this plan.
-  - [ ] Settle whether any family-side upload sits in `rep_player_documents.uploaded_by`; settle which sign-ins have a password.
-  - [ ] Settle where a team's owner and billing owner are checked (for ruling 6's "head coach acts as owner", built in Stage 3)
-    and how the plan page's cancel-at-renewal and "Keep my plan" are called (for Stage 2's close and undo).
+  - [x] Migration `645_a_person_can_close_their_account.sql`, applied to dev 2026-12-14 (§7). Production at the release step.
+  - [x] `docs/agents/db/DATA_DICTIONARY.md` (`account_closures`) + `npm run refresh:snapshots` (dev + prod) in the same change; `check:dictionary` passes.
+  - [x] `lib/account-close-plan.ts` and `tests/unit/account-close-plan.test.ts` (tests 1, 2): 251 `public` keys + 10 `auth` keys and 35 no-key columns (§5); review 2026-12-14 applied (money records keep the account, legal records corrected, table tightened).
+  - [x] The two open code facts of §6.4 (where a "who" name comes from; the sign-in service's admin reach), written in §6.4.
+  - [x] No family-side upload sits in `rep_player_documents.uploaded_by` (§3); which sign-ins have a password (§9.2).
+  - [x] Where a team's owner and billing owner are checked, and how the plan page's cancel-at-renewal and "Keep my plan" are
+    called (§6.2), and who the plan's email goes to (§6.1).
+  - **Found at Stage 1, carried into later stages:** Stage 2 keeps each club's name for a kept placeholder and teaches the
+    two name resolvers never to print its address (§6.4); Stage 2's sole-owner check skips a coach team's own organization,
+    and closing ends only a coach-paid plan, never a club-paid portal's (§6.2); Stage 3's "head coach acts as owner" gives the
+    head coach the workspace's `owner` role and both owner columns (§6.2); Stage 4 needs a real "has a password" answer and
+    picks the passwordless re-confirm (§9.2).
 - **Stage 2 — The close engine (server).** `lib/account-close.ts`: close, undo, wipe; the suspend/restore of §4; the census of
   every recipient resolver that must skip a closed account (test 11); `removeAccountAlertAddresses` (§9.3); the
   hybrid end state (§6.4); tests 3, 4, 5, 9.
@@ -525,12 +651,12 @@ The drawing's own calls (Asks tab of the drawing), all **RULED 2026-12-14 as rec
   window).
 
 ## 17. Open questions (answered at build, recorded here)
-- [ ] Where a record resolves its "who" name; whether deleting the membership blanks it (Stage 1, §6.4).
-- [ ] What the sign-in service's admin interface can remove on a kept account (`/dba`, Stage 1).
-- [ ] Whether the plan's billing contact or the Stripe customer email is the closing person's address (Stage 1, §6.1).
-- [ ] Which sign-ins have a password (Stage 1, §9.2).
+- [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).
+- [x] What the sign-in service's admin interface can remove on a kept account (§6.4; identities have no admin method, a `/dba` call in Stage 2 if wanted).
+- [x] Billing mail goes to every active owner; the Stripe customer email is set at checkout and never updated (§6.1).
+- [x] Which sign-ins have a password: email + password only, two small groups can have none, and nothing can tell yet (§9.2).
 - [ ] Every recipient resolver that must skip a closed account (Stage 2 census; test 11).
-- [ ] Whether the family document upload ever writes `rep_player_documents.uploaded_by` (Stage 1).
+- [x] The family document upload never writes `rep_player_documents.uploaded_by` (§3).
 
 ## 18. Records and gates
 - **One app** waits on this before the first closed-test upload (board line `one-app`, `remains`).
