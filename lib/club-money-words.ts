@@ -122,6 +122,10 @@ const CATEGORY_WORD: Record<string, string> = {
   // Board Ready Stage 5 Part 4 (mig 578, ruling 30): a paid event sign-up marked received, written by Who's coming.
   event_tickets: 'Event tickets',
   gst_hst_collected: 'GST/HST collected',
+  // Online payments Stage 4 (mig 646): a tournament's refund and bank-return lines, marked so the figures net them. The words are
+  // the items those lines are filed under, for the rare line written with no item.
+  tournament_refund: 'Refunds',
+  tournament_returned: 'Returned by the bank',
 };
 
 /** A line's category, in words. A club's own free-text category reads as typed. */

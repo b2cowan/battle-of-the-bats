@@ -14,7 +14,9 @@ import 'server-only';
  *
  *   · only what Stripe says (M7): never a figure of ours. The one 0 is a payment that took no fee of ours, and only when our own fee
  *     record agrees (a record with a fee and a column saying 0 is refused: a developer looks);
- *   · a PART return is refused (the credit is one per refund and cannot be topped up later, S-B); Stripe showing none, or unreadable, too;
+ *   · a PART return is refused (the credit is one per refund and cannot be topped up later, S-B); so is an unreadable answer;
+ *   · Stripe showing NONE of our fee returned is recorded as 0, kept (S0-6; Stage 4 A4, 2026-12-14): the ruled outcome, so the row
+ *     leaves the list and the return export opens, instead of a refusal the owner could never clear;
  *   · idempotent: the update stays `.is('fee_returned_cents', null)`, so a second press, or one racing the automatic path, writes nothing;
  *   · the change-log row is written FIRST (a money record), with the typed reason, counts and ids only, no person;
  *   · after the write it looks for the credit row and says so plainly when the trigger wrote none (a payment with no fee record).
@@ -43,7 +45,7 @@ export type FeeReturnAnswer =
 type Looked =
   | { ok: false; status: 400; error: string }
   | { ok: true; refusal: Exclude<FeeReturnKind, Wrote | 'changed'> }
-  | { ok: true; refusal: null; refundId: string; orgId: string; paymentId: string; read: FeeReturnRead & { cents: number }; feeCents: number };
+  | { ok: true; refusal: null; refundId: string; orgId: string; paymentId: string; read: FeeReturnRead & { cents: number }; feeCents: number; kept: boolean };
 
 async function look(refundIdRaw: unknown): Promise<Looked> {
   const refundId = typeof refundIdRaw === 'string' && UUID.test(refundIdRaw) ? refundIdRaw : null;
@@ -65,9 +67,16 @@ async function look(refundIdRaw: unknown): Promise<Looked> {
 
   // What Stripe says, read once (the owner returned the fee already, so no waiting for it to show).
   const read = await readFeeReturn(op, { wait: false });
+  if (read.cents == null && read.why === 'none_returned') {
+    // ⚖ OUR FEE IS KEPT (owner ruling S0-6, 2026-12-11; Online payments Stage 4 A4): Stripe shows the charge carried our fee and none
+    // of it came back. That is the ruled outcome, not a gap, so it is recorded as 0 kept, exactly as the automatic path records it
+    // (`settleFromStripe`), and the refund leaves the owner's list. A fee of ours that our own column says is 0 disagrees: a developer looks.
+    if (feeCents <= 0) return { ok: true, refusal: 'fee_unclear' };
+    return { ok: true, refusal: null, refundId, orgId: refund.org_id as string, paymentId, read: { ...read, cents: 0, note: null }, feeCents, kept: true };
+  }
   if (read.cents == null) {
     // Only a read that FAILED is worth trying again; a charge that is missing or carries no fee at Stripe will not change on a retry.
-    return { ok: true, refusal: read.why === 'none_returned' ? 'nothing_returned' : read.why === 'unreadable' ? 'unread' : 'fee_unclear' };
+    return { ok: true, refusal: read.why === 'unreadable' ? 'unread' : 'fee_unclear' };
   }
 
   if (read.cents === 0) {
@@ -84,7 +93,7 @@ async function look(refundIdRaw: unknown): Promise<Looked> {
     // Part of the fee came back (or Stripe shows more than we took): the credit is one per refund and cannot be topped up, so wait.
     return { ok: true, refusal: read.cents < feeCents ? 'partial_return' : 'fee_unclear' };
   }
-  return { ok: true, refusal: null, refundId, orgId: refund.org_id as string, paymentId, read: { ...read, cents: read.cents }, feeCents };
+  return { ok: true, refusal: null, refundId, orgId: refund.org_id as string, paymentId, read: { ...read, cents: read.cents }, feeCents, kept: false };
 }
 
 /** Step one: read Stripe and say what recording would write. Changes nothing. */
@@ -124,8 +133,9 @@ export async function recordFeeReturnedByHand(args: { refundId: unknown; reason:
   if (error) { await failed(error).catch(() => undefined); throw new Error('The fee return could not be recorded'); }
   if (!wrote?.length) { await failed(new Error('already recorded by another write')).catch(() => undefined); return { ok: true, kind: 'already', cents: null }; }
 
-  // Nothing returned (the payment took no fee of ours): recorded as 0, no credit is made, the row leaves the list.
-  if (read.cents === 0) return { ok: true, kind: 'recorded_no_fee', cents: 0 };
+  // Nothing returned: recorded as 0, no credit is made (mig 604's trigger fires only above 0), the row leaves the list. Either our fee
+  // was kept (S0-6) or the payment took none.
+  if (read.cents === 0) return { ok: true, kind: l.kept ? 'recorded_kept' : 'recorded_no_fee', cents: 0 };
 
   // The figure is written; only the CHECK for its credit can fail here, and a failed check is not "no credit".
   const { data: credit, error: creditError } = await supabaseAdmin.from('online_payment_fee_credit_records').select('id').eq('source_refund_id', refundId).maybeSingle();

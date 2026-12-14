@@ -63,8 +63,16 @@ describe('2 + 3 · only what Stripe says, shown first, once, with a change-log r
     assert.doesNotMatch(update, /feeCents|application_fee_amount/);
   });
 
-  it('writes nothing when Stripe shows none, cannot be read, or the refund is not a finished live late payment', () => {
-    assert.match(look, /if \(read\.cents == null\) \{[^}]*read\.why === 'none_returned' \? 'nothing_returned'/);
+  it('Stripe showing none of a fee we took is recorded as 0 kept (S0-6; Stage 4 A4), never refused', () => {
+    assert.match(look, /if \(read\.cents == null && read\.why === 'none_returned'\) \{/);
+    assert.match(look, /if \(feeCents <= 0\) return \{ ok: true, refusal: 'fee_unclear' \}/);
+    assert.match(look, /read: \{ \.\.\.read, cents: 0, note: null \}, feeCents, kept: true/);
+    assert.match(src, /kind: l\.kept \? 'recorded_kept' : 'recorded_no_fee', cents: 0/);
+    assert.doesNotMatch(src, /'nothing_returned'/, 'the old refusal is gone');
+  });
+
+  it('writes nothing when Stripe cannot be read, or the refund is not a finished live late payment', () => {
+    assert.match(look, /read\.why === 'unreadable' \? 'unread' : 'fee_unclear'/);
     assert.match(look, /refund\.reason !== 'late_payment' \|\| refund\.status !== 'succeeded' \|\| refund\.livemode !== true/);
     assert.doesNotMatch(look + lookAt, /\.update\(|\.insert\(|\.delete\(|\.rpc\(|writeAuditBeforeChange/, 'step one writes nothing');
   });
@@ -140,7 +148,7 @@ describe('4 · one door', () => {
 });
 
 describe('5 · the words', () => {
-  const kinds: FeeReturnKind[] = ['recorded', 'recorded_no_fee', 'recorded_no_credit', 'already', 'nothing_returned', 'partial_return', 'fee_unclear', 'changed', 'unread', 'not_eligible'];
+  const kinds: FeeReturnKind[] = ['recorded', 'recorded_no_fee', 'recorded_kept', 'recorded_no_credit', 'already', 'partial_return', 'fee_unclear', 'changed', 'unread', 'not_eligible'];
 
   it('every answer has a title and a sentence, and no two repeat', () => {
     const seen = new Set<string>();
@@ -158,8 +166,10 @@ describe('5 · the words', () => {
   });
 
   it('every refusal says nothing was changed, and the one that wrote a record without a credit says to stop', () => {
-    for (const k of ['already', 'nothing_returned', 'partial_return', 'fee_unclear', 'changed', 'unread', 'not_eligible'] as const) assert.match(feeReturnWords(k).sentence, /Nothing was changed/, k);
-    assert.match(feeReturnWords('nothing_returned').sentence, /Stripe\'s dashboard/);
+    for (const k of ['already', 'partial_return', 'fee_unclear', 'changed', 'unread', 'not_eligible'] as const) assert.match(feeReturnWords(k).sentence, /Nothing was changed/, k);
+    assert.match(feeReturnWords('recorded_kept').sentence, /kept/);
+    assert.match(FEE_HAND.sentence(0, 178), /none of our \$1\.78 fee returned, so we kept it/);
+    assert.match(FEE_HAND.sentence(0, 0), /took no fee of ours/);
     assert.match(feeReturnWords('partial_return').sentence, /cannot be topped up/);
     assert.match(feeReturnWords('recorded_no_credit', 100).sentence, /do not press again/);
   });

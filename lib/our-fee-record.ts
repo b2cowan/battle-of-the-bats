@@ -274,11 +274,11 @@ export const FEE_WORDS = {
 } as const;
 
 // ─── Record a fee returned by hand (Board Ready Stage 5 Part 4 Session 6; owner 2026-12-06) ─────────────────────────
-// A late refund returns our fee with it; when Stripe showed none at the time, the owner returns it in Stripe's dashboard and this
-// door records what STRIPE then shows (/accounting M7: never a figure Stripe did not show). Super admin only (`fee_record`).
+// Before S0-6 (2026-12-11) a late refund asked for our fee back; when Stripe showed none at the time, this door records what STRIPE
+// then shows (/accounting M7: never a figure Stripe did not show): a return, or none — our fee kept (Stage 4 A4). Super admin only.
 
 export type FeeReturnKind =
-  | 'recorded' | 'recorded_no_fee' | 'recorded_no_credit' | 'recorded_unchecked' | 'already' | 'nothing_returned' | 'partial_return' | 'fee_unclear' | 'changed' | 'unread' | 'not_eligible';
+  | 'recorded' | 'recorded_no_fee' | 'recorded_kept' | 'recorded_no_credit' | 'recorded_unchecked' | 'already' | 'partial_return' | 'fee_unclear' | 'changed' | 'unread' | 'not_eligible';
 
 export const FEE_HAND_REASON_MAX = 1000;
 
@@ -289,9 +289,12 @@ export const FEE_HAND = {
   title: 'Record the fee Stripe returned',
   opening: 'Reading Stripe…',
   // `day` is the day Stripe says it came back, already worded by the caller; the credit record carries that day (mig 608).
+  // Three cases: some returned (a credit record), none returned of a fee we took (kept, S0-6: Stage 4 A4), no fee taken at all.
   sentence: (cents: number, feeCents: number, day?: string | null) => cents > 0
     ? `Stripe shows ${centsText(cents)} of our ${centsText(feeCents)} fee returned${day ? ` on ${day}` : ''}. Recording it writes the credit record, dated ${day ? 'that day' : 'today, because Stripe gave no day'}, and it cannot be changed afterwards.`
-    : 'This payment took no fee of ours, so there is nothing to return. Recording it takes the refund off this list.',
+    : feeCents > 0
+      ? `Stripe shows none of our ${centsText(feeCents)} fee returned, so we kept it. Recording it marks the fee as kept, writes no credit record and takes the refund off this list. It cannot be changed afterwards.`
+      : 'This payment took no fee of ours, so there is nothing to return. Recording it takes the refund off this list.',
   facts: { payment: 'Payment', refunded: 'Refunded', note: 'Note on the refund' },
   whyPlaceholder: 'Why are you recording this? For example: returned from Stripe\'s dashboard on the date.',
   confirm: 'Record from Stripe',
@@ -315,8 +318,8 @@ export function feeReturnWords(kind: FeeReturnKind, cents?: number | null): { ti
       return { title: 'Recorded', sentence: `Stripe shows ${amount} of our fee returned, and it is recorded. We could not check just now that its credit was written: read the list. If this row is gone, all is well; if it says a developer is needed, tell one.` };
     case 'already':
       return { title: 'Already recorded', sentence: 'This refund\'s fee return is already recorded. Nothing was changed.' };
-    case 'nothing_returned':
-      return { title: 'Nothing recorded', sentence: 'Stripe shows none of our fee returned on this refund. Nothing was changed. If it was meant to go back, return it in Stripe\'s dashboard, then press this again. If it was not, nothing is owed.' };
+    case 'recorded_kept':
+      return { title: 'Recorded', sentence: 'Our fee is recorded as kept, with nothing returned. The refund leaves the list.' };
     case 'partial_return':
       return { title: 'Only part of our fee is back', sentence: 'Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. If the rest was meant to go back, return it in Stripe\'s dashboard, then press this again.' };
     case 'fee_unclear':

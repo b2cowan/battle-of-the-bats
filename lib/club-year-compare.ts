@@ -80,7 +80,7 @@ function fileYear(
   for (const l of lines) {
     if (l.entryDate < span.from || l.entryDate > span.to || !countsAsActual(l)) continue;
     const { filing, source } = fileClubLine(l, loop);
-    // The one actual-movement rule, as on the Statement (a house-league refund nets its season's fees, 9b-2).
+    // The one actual-movement rule, as on the Statement (a refund nets the income it returns, `isFeeRefund`).
     const { side: dir, amount } = clubActualMovement(l)!;
     let itemId = filing.itemId, itemName = filing.itemName ?? filing.categoryName;
     if (source?.kind === 'allocation') {

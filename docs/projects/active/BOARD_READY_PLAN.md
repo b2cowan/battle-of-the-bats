@@ -2865,6 +2865,13 @@ the club's cancel figure now counts money families paid directly too ("Cancel an
 dated Privacy version and Data Terms §11 team-bill sentence (part 3's, still unwritten) widened with "cancelled" (`/legal` M1).
 **`/simplify` follow-ups (not done):** merge the move/cancel team notices with part 3's answer notice; the three facts boxes into
 one; a shared reminder claim loop; cancel band figures from the server; a refund reason column.
+**Handed in by Online payments Stage 4 (2026-12-14, its Ask 7 ruled A; deep-dive finding B18), not built:** the Overview's
+**Owed to the club** adds the teams' event-ticket bills, as Coming due already lists them. Today the figure reads installments
+only (`lib/club-band-view.ts` `owedToTheClub` and `lib/club-budget-report.ts`'s owed-by-teams sum), while
+`app/api/admin/accounting/coming-due/route.ts` adds team bills, so the two screens disagree once a team owes for tickets. The
+agreed figure is drawing tab 8 of https://claude.ai/artifact/8edP3LVSSPr9rkv35Nuiwg (saved copy
+`ONLINE_PAYMENTS_STAGE4_DRAWING.html`): the same caption words, the teams half grows by the unpaid bills. Plan of record for the
+finding: `ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md` §3.1 B18.
 
 ### Stage 6 — Sponsorships (item 7)
 

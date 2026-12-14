@@ -10,7 +10,7 @@ import { howItCame, installmentLineWords, requestLineWords } from './club-money-
 import { paymentMethodWord } from './house-league-money-words';
 import {
   NOT_FILED_ID, SOURCE_MODULE, findLoopRecord, isSourcedLine, isTransfer, ledgerCategory, ledgerFiling,
-  lineType, type ExportableLine, type Filing, type FilingFacts, type LedgerFiling, type LedgerKind, type LineStatus, type LineType,
+  lineCategoryWord, lineType, type ExportableLine, type Filing, type FilingFacts, type LedgerFiling, type LedgerKind, type LineStatus, type LineType,
 } from './club-ledger';
 
 /**
@@ -357,8 +357,11 @@ function shapeLine(
 
   return {
     id: l.id, date: l.entryDate, what, detail, category: filed.category, item: filed.item, filedUnder,
-    legacyCategory: filed.filing?.categoryId === NOT_FILED_ID && !isTransfer(l) ? l.category : null,
-    type,
+    // In words: a system key (a tournament refund's marker, mig 646, on the rare line written with no item) never shows raw.
+    legacyCategory: filed.filing?.categoryId === NOT_FILED_ID && !isTransfer(l) ? lineCategoryWord(l) : null,
+    // The Type filter's answer knows the book (Stage 4 D26: a tournament's or a season's online money takes its program's type);
+    // `type` above only picks how the line is worded, by its source.
+    type: lineType(l, book.kind),
     moneyOut: moneyIn ? null : l.amount, moneyIn: moneyIn ? l.amount : null,
     balance, status: l.status, source, can,
     locked, clears: locked && l.status === 'pending' && !isSourcedLine(l, !!inst || !!req), writtenOn: l.writtenOn,

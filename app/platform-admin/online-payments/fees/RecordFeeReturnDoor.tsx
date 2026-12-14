@@ -20,7 +20,7 @@ type Stage =
   | { kind: 'answer'; result: FeeReturnKind | 'refused'; title: string; sentence: string };
 
 // What this press wrote (a change-log line was added), and what leaves the row's state different from the page's (read the list again).
-const WROTE: FeeReturnKind[] = ['recorded', 'recorded_no_fee', 'recorded_no_credit', 'recorded_unchecked'];
+const WROTE: FeeReturnKind[] = ['recorded', 'recorded_no_fee', 'recorded_kept', 'recorded_no_credit', 'recorded_unchecked'];
 const CHANGED: FeeReturnKind[] = [...WROTE, 'already'];
 const URL_BASE = '/api/platform-admin/online-payments/fees/record-return';
 

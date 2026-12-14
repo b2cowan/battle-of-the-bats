@@ -642,16 +642,34 @@ export function isClubBook(kind: string): boolean {
 }
 
 /**
- * A HOUSE-LEAGUE REFUND (Club Tier 9b-2, owner Q6/Q10): its own line out, beside the fee it returns — and on the club's
- * books it NETS the fees row ("Actual is net of the refund"), never spending. One predicate, read by the band
- * (`bandCollected`, `spent`), the Statement and Months (lib/club-budget-report.ts) and Against last year, so the four can
- * never file a refund two ways.
+ * ⚖ EVERY REFUND LOWERS COLLECTED (Online payments Stage 4 A4, ruled 2026-12-14; first the house league, Club Tier 9b-2,
+ * owner Q6/Q10). A refund is its own line out, beside the income it returns — and on the club's books it NETS that income
+ * ("Actual is net of the refund"), never spending. One predicate, read by the band (`bandCollected`, `spent`), the Statement
+ * and Months (lib/club-budget-report.ts), Against last year, the Overview's year table and the board export, so none of them
+ * can file a refund two ways. Cash on hand reads movements, not this, and the year's net cannot move.
+ *
+ * /accounting's one principle (ONLINE_PAYMENTS_STAGE4_SESSION_A_REVIEW.md): **a refund line nets only the income that was
+ * booked.** So these net:
+ *   · house league — every `league_registration` line out (a refund, a bank reversal);
+ *   · a sponsor — a `sponsorship_deal` line out filed Club sponsorship (Board Ready Stage 6 Part 3b, mig 530);
+ *   · a club event — a `club_event` line out filed Event tickets: tickets back, a taxed fee given back that was booked as
+ *     income, a team bill's refund on the club's book, a reversal;
+ *   · a tournament — a line out marked `tournament_refund` (full, part, "refunded another way") or `tournament_returned`
+ *     (a lost dispute, a reversed debit), stamped as it is written (mig 646).
+ * And these stay spending: every "Payment processing" line, and a processing fee given back to a family who paid it on a
+ * tournament or a house-league payment (never income on the book, so giving it back is the club's cost under S0-6). GST/HST
+ * back counts nowhere (`countsAsActual`).
  */
+export const TOURNAMENT_REFUND_KEYS: readonly string[] = ['tournament_refund', 'tournament_returned'];
 export function isFeeRefund(l: { entryType: string; sourceModule?: string | null; category?: string | null }): boolean {
   if (l.entryType !== 'expense') return false;
-  // A sponsor's card refund (Board Ready Stage 6 Part 3b, mig 530) nets Club sponsorship the same way: its sponsorship line out
-  // is less sponsorship, never spending. (Its tax line is GST/HST collected, which no figure counts; its fee line never moves.)
-  return l.sourceModule === 'league_registration' || (l.sourceModule === 'sponsorship_deal' && l.category === 'club_sponsorship');
+  switch (l.sourceModule) {
+    case 'league_registration': return true;
+    case 'sponsorship_deal': return l.category === 'club_sponsorship';
+    case 'club_event': return l.category === 'event_tickets';
+    case 'online_payment': return l.category != null && TOURNAMENT_REFUND_KEYS.includes(l.category);
+    default: return false;
+  }
 }
 
 // ── The year rule (Club Tier Stage 3c: the FISCAL year — lib/club-fiscal-year.ts) ───────────────
@@ -819,7 +837,7 @@ type ActualLine = ClubBookMovementFacts & { bookKind: string; sourceModule?: str
 
 /**
  * A line's ACTUAL movement — the side of the year's figures it counts on, and its signed amount; null when it counts
- * nowhere (`countsAsActual`). THE one place a house-league refund nets its fees (9b-2, `isFeeRefund`): money IN, negative.
+ * nowhere (`countsAsActual`). THE one place a refund nets the income it returns (Stage 4 A4, `isFeeRefund`): money IN, negative.
  * The band (`spent`, `bandCollected`), the Statement and Months (lib/club-budget-report.ts) and Against last year read it,
  * so none of them special-cases a refund.
  */
@@ -832,7 +850,7 @@ export function clubActualMovement(l: ActualLine): { side: 'in' | 'out'; amount:
 /**
  * SPENT. The Actual of Total expenses: every posted money-out line in the year on the club's Club
  * books, on the plan or off it, money paid to teams on request included. A transfer between the
- * club's own books is not spending; nor is a house-league refund (it nets the fees, `clubActualMovement`).
+ * club's own books is not spending; nor is a refund (it nets the income it returns, `clubActualMovement`).
  */
 export function spent(lines: readonly ActualLine[]): number {
   let c = 0;
@@ -842,7 +860,7 @@ export function spent(lines: readonly ActualLine[]): number {
 
 /**
  * COLLECTED — the BAND's scope (Budget vs. Actual). The Actual of Total revenue: every money-in line
- * posted in the year on the club's Club books, received allocations included, net of house-league refunds. (The LOOP's
+ * posted in the year on the club's Club books, received allocations included, net of refunds. (The LOOP's
  * Collected — what the club has received against allocations — is `clubBillFigures(...).collected`; two scopes,
  * two functions, by Ask 2.)
  */

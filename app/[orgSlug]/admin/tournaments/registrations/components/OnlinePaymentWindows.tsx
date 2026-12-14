@@ -362,6 +362,9 @@ export function UnrecordedRefundWindow({ u, teamName, postsToBook, gone = null, 
   const bank = p.rail === 'bank_debit';
   const amount = dollars(p.totalCents);
   const feeBack = p.feePaidByPayer && p.feeCents > 0 ? dollars(p.feeCents) : null;
+  // S1 (Stage 4 A1, mig 646): the club paid the fee and it is never returned, so the book takes it as one line. `postsToBook`
+  // (`tournament_fee_book_on`) is the database's own answer for a payment that never landed (`online_payment_in_tournament_book`).
+  const clubFee = !p.feePaidByPayer && p.feeCents > 0 ? dollars(p.feeCents) : null;
   const day = p.paidAt ? formatRecordDay(p.paidAt) : u.paidOn ? formatRecordDay(u.paidOn) : '';
 
   async function go() {
@@ -380,7 +383,7 @@ export function UnrecordedRefundWindow({ u, teamName, postsToBook, gone = null, 
       )}>
       <p>{U.opening({ amount, day, bank, card: cardLabel(p.brand, p.last4), bankLast4: p.bankLast4, gone })}</p>
       {feeBack && <p>{U.fee(feeBack)}</p>}
-      {postsToBook && <p>{feeBack ? U.book : U.bookNoFee}</p>}
+      {postsToBook && <p>{feeBack ? U.book : clubFee ? U.bookClubFee(clubFee) : U.bookNoFee}</p>}
       <p>{u.teamGone || gone ? U.emailGone : p.payerEmail ? U.emailed(p.payerEmail) : U.emailNone}</p>
       {error && <p className={`${ck.notice} ${ck.noticeBad}`} role="alert">{error}</p>}
     </KitDialog>

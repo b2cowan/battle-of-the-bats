@@ -1066,6 +1066,9 @@ export const UNRECORDED_WORDS = {
   fee: (fee: string) => `The ${fee} processing fee the team paid goes back too, because this payment couldn’t be recorded.`,
   book: 'In the tournament’s book, the fee goes back as one “Processing fee refunded” line. Nothing else in the book changes.',
   bookNoFee: 'Nothing changes in the tournament’s book.',
+  /** /accounting S1, ruled (a) 2026-12-12 (Stage 4 A1, mig 646): the club paid the fee on a payment that was never recorded, so
+   *  its balance carries the fee and gets none of it back; the book takes that as one "Payment processing" line. */
+  bookClubFee: (fee: string) => `The ${fee} processing fee came out of your balance and none of it comes back. In the tournament’s book, it goes in as one “Payment processing” expense line.`,
   emailed: (email: string) => `We email ${email} that it was refunded.`,
   emailNone: 'No email address on file. Tell the team yourself.',
   emailGone: 'No email goes out, because the team has been removed. Tell the coach yourself.',

@@ -471,7 +471,7 @@ Identifiers never change. "P" = a payer reads it, "S" = staff only.
 | D21 P | new `REFUND_STANDS_WORDS.refunded(amount, day, stands)` in `online-payment-words.ts`; `WITHDRAW_WORDS.mine.refunded` wraps it; `PayBlock.tsx:108`-`:118` imports it (no import cycle) | Refunded $X on {day}. Still paid after this refund: $Y. | the same sentence, moved. Whole-refund title "Refunded to card, {day}" reads the same way: left |
 | Fee return S | `our-fee-record.ts:262` `creditsNoRecord` | A late refund returned our fee but has no credit record | A late event refund has no fee-return figure |
 | Fee return S | `:263` `creditsNoRecordWhy` | … | We keep our fee on a late event refund now, so this is a refund made before that change, or one where Stripe could not be read when it settled. If our fee came back at Stripe, press Record from Stripe to write its credit. |
-| Fee return S | `feeReturnWords('nothing_returned')` (~`:318`) | … | Stripe shows none of our fee returned on this refund. Nothing was changed. If it was meant to go back, return it in Stripe’s dashboard, then press this again. If it was not, nothing is owed. |
+| Fee return S | `feeReturnWords('nothing_returned')` (~`:318`; **retired by Stage 4 A4, 2026-12-14**: none returned is now recorded as kept, `recorded_kept`) | … | Stripe shows none of our fee returned on this refund. Nothing was changed. If it was meant to go back, return it in Stripe’s dashboard, then press this again. If it was not, nothing is owed. |
 | Fee return S | `feeReturnWords('partial_return')` | … | Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. If the rest was meant to go back, return it in Stripe’s dashboard, then press this again. |
 
 - **Session B built on dev 2026-12-12** (its commit names "Stage 2 Session B"): every row of the table above except D17 (narrowed,
@@ -796,10 +796,10 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
 Books and one new screen. A drawing round first. Build prompt:
 [ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md).
 
-- [ ] B10 with A4 and D25: every refund lowers Collected.
-- [ ] B18: the Overview's "owed by teams" and Coming due agree. Hand to the session building team bills if it is still
-      open.
-- [ ] D26: in the ledger's Type filter a refund sits with its receipt, and events get their own type.
+- [x] B10 with A4 and D25: every refund lowers Collected (Session A).
+- [x] B18: the Overview's "owed by teams" and Coming due agree. Hand to the session building team bills if it is still
+      open (handed to the Board Ready team sign-ups section, Session A).
+- [x] D26: in the ledger's Type filter a refund sits with its receipt, and events get their own type (Session A).
 - [ ] D27: one behaviour for a hand refund dated in a closed year, and it says what it did.
 - [ ] The missing list of online payments across the paths, with the payer, what it was for, the fee, and any refund or
       dispute; totals of fees and refunds; an export.
@@ -870,6 +870,51 @@ Books and one new screen. A drawing round first. Build prompt:
     hand to the team sign-ups session (Board Ready, still open) with tab 8 as the agreed figure · B build it here.
   - **Owed before the build:** `/accounting` confirms A4's reading (§4 Fact 3) and reads the S1 and L5
     migrations; `/marketing` the new words; `/docs` the help after.
+  - **Session A built 2026-12-14 (the books; mig 646 applied to dev).** `/accounting`
+    first (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE4_SESSION_A_REVIEW.md`, no MUST): **a refund line nets only the
+    income that was booked.** So (A2) `isFeeRefund` now nets an event's `club_event` lines out filed Event tickets and a
+    tournament's refund and bank-return lines, beside house league and sponsors; a processing fee given back to a family on a
+    tournament or house league payment stays spending (it was never income). Cash on hand and the year's net do not move
+    (test over a fixture year). A tournament refund is recognised by a category **stamped as it is written** (mig 646:
+    `tournament_refund`, `tournament_returned`), not by its item's name; production held no such line, dev's open-year ones
+    were backfilled. **A premise of the build prompt was wrong and is corrected:** "637's test" for L5 (receipt OR book on
+    now) still lets a payment taken while the book was off post once Accounting is added — L5 itself. Mig 646 adds one test,
+    `online_payment_in_tournament_book`: landed → only when its receipt line is in the book; never landed → the book as kept
+    now. It is used by `online_payment_cost_out` (L5), 637's fee-back line, and **S1** (a never-recorded payment whose fee
+    the club paid books one "Payment processing" line at the refund, where the book is kept; the refund window says so).
+    (A3) `lineType` gives a program's type to everything its money writes: `club_event` → **Event tickets**,
+    `sponsorship_deal` → **Sponsorships**, an `online_payment` line by its book (tournament → Tournament fees, season →
+    House league fees); filing and the line's wording still read the source, so no line is refiled. The census found one
+    kind of line that cannot tell its program from its own columns (`online_payment`: category NULL, the same module on
+    both programs); its book says it, a fact of the row's ledger. The Ledger export's Type column follows. C1's filter part
+    is done here (the two types list only with lines in the dates on screen); its balance rule needed no change. (A4) the
+    late event fee-return door records **0, kept** when Stripe shows none of our fee returned (no credit, the row leaves the
+    list), no migration. **B18** handed to `BOARD_READY_PLAN.md` (Part 5's section, tab 8 as the agreed figure).
+    **Checks:** `scripts/online-payments-stage4-books-check.sql` on dev (failed at T1 before 646, passes after; the Stage 0
+    and Stage 1 O04 checks still pass); `tests/unit/online-payments-stage4-books.test.ts` 17/17; the related guards 214/214;
+    the whole unit suite 23,230 of 23,244 with 8 failures in other sessions' files (accounts, invites, sign-up, schedules,
+    terms; the one online-payments one is an older guard tripping over mig 634); `check:club-money-arithmetic` (widened to the
+    same rule, /accounting S-A2) passes; focused lint 0 errors; `check:spelling` clean; dictionary and snapshots refreshed;
+    `MANUAL_PROD_STEPS.json` 646 (after 631, 632, 634, 635, 637, 640). Owed to Session D's help: a club that planned
+    "Refunds" as spending sees that budget line read $0 (/accounting S-A1).
+    **`/review` (high-risk, four lenses, no Critical/High):** fixed — the one test answers false for a missing payment and
+    counts a payment as landed by its landing time or its team-payment row (a removed team can no longer make a landed payment
+    read as never landed and book its fee twice); the fixture gained T6 (a landed club-paid payment refunded books no second fee
+    line) and T7 (a never-landed payment's Stripe cost still books on a kept book), 7/7 on dev after re-applying 646; the
+    Ledger's "was:" hint shows a category in words, never a raw key; the arithmetic check now carries event, tournament and
+    sponsor refund lines (it had none, so its new branches were untested). Kept as ruled and noted: a closed year re-reads its
+    event refunds into Collected (net and closing unchanged; a board pack reprinted from a closed year reads differently); a
+    tournament refund shows as its own negative "Refunds" row on the revenue side, not inside "Entry fees" (S-A1); Expenses
+    and Income no longer list event or sponsor lines (D26 as ruled); the tournament card's "In the club's book: $X in" is now
+    net of refunds. Lead, not investigated: the arithmetic walk has never modelled GST/HST passed on (an event tax line made
+    Months' "other books" row disagree), so it carries no tax line.
+  - **Stage 4 kept sentences** (`/marketing` 2026-12-14, copied verbatim):
+    - Ledger types: "Event tickets" · "Sponsorships"
+    - Tournament refund window, a never-recorded payment whose fee the club paid: "The {fee} processing fee came out of your
+      balance and none of it comes back. In the tournament’s book, it goes in as one “Payment processing” expense line."
+    - Platform admin, the fee-return door: "Stripe shows none of our {fee} fee returned, so we kept it. Recording it marks the
+      fee as kept, writes no credit record and takes the refund off this list. It cannot be changed afterwards." · answer
+      "Recorded" / "Our fee is recorded as kept, with nothing returned. The refund leaves the list."
 
 ### Stage 5 — Shared pieces and the parity test
 

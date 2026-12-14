@@ -336,6 +336,15 @@ const bookLines = [
   BL({ date: '2026-04-10', amount: 800, type: 'income', src: 'league_registration', book: 'league', kind: 'league_season' }),
   // 9b-2: a house-league refund — its own line out, netting the fees (never spending).
   BL({ date: '2026-05-02', amount: 150, type: 'expense', src: 'league_registration', book: 'league', kind: 'league_season' }),
+  // Online payments Stage 4 A4: every refund nets the income it returns. A tournament's online refund (marked by mig 646) and
+  // its processing line (spending); an event's ticket refund (nets) and its processing (spending); a sponsor's refund (nets).
+  BL({ date: '2026-09-16', amount: 75, type: 'expense', src: 'online_payment', cat: 'tournament_refund', book: 'harvest', kind: 'tournament' }),
+  BL({ date: '2026-09-16', amount: 12, type: 'expense', src: 'online_payment', book: 'harvest', kind: 'tournament' }),
+  BL({ date: '2026-06-02', amount: 400, type: 'income', src: 'club_event', cat: 'event_tickets' }),
+  BL({ date: '2026-06-09', amount: 80, type: 'expense', src: 'club_event', cat: 'event_tickets' }),
+  BL({ date: '2026-06-02', amount: 14, type: 'expense', src: 'club_event' }),
+  BL({ date: '2026-07-01', amount: 1000, type: 'income', src: 'sponsorship_deal', cat: 'club_sponsorship' }),
+  BL({ date: '2026-07-20', amount: 200, type: 'expense', src: 'sponsorship_deal', cat: 'club_sponsorship' }),
 ];
 const openingByBook = { general: 21000, harvest: 762, league: 0, sponsorships: 0 };
 const kindOf = { general: 'org', sponsorships: 'org', harvest: 'tournament', league: 'league_season' };
@@ -421,8 +430,12 @@ for (const l of planLines.filter(x => x.periods.length)) check(`plan ${l.id} per
 
 // 7. Budget vs. Actual. The naive filing: the loop by source; a typed line by its word; else Not filed.
 const own = new Set(['org', 'tournament', 'league_season']);
-// 9b-2: a house-league refund nets money in (the fees it returns), never money out.
-const isFeeRefundN = l => l.sourceModule === 'league_registration' && l.entryType === 'expense';
+// Every refund nets money in (the income it returns), never money out (9b-2 house league; Board Ready 6-3b sponsors; Online
+// payments Stage 4 A4 events and tournaments). Written out independently of lib/club-money-figures.ts isFeeRefund.
+const isFeeRefundN = l => l.entryType === 'expense' && (l.sourceModule === 'league_registration'
+  || (l.sourceModule === 'sponsorship_deal' && l.category === 'club_sponsorship')
+  || (l.sourceModule === 'club_event' && l.category === 'event_tickets')
+  || (l.sourceModule === 'online_payment' && (l.category === 'tournament_refund' || l.category === 'tournament_returned')));
 const counted = bookLines.filter(l => l.status === 'posted' && CLUB_BOOKS.includes(l.bookKind)
   && !((l.entryType === 'transfer_in' || l.entryType === 'transfer_out') && own.has(l.partnerKind)));
 const isIn = l => l.entryType === 'income' || l.entryType === 'transfer_in';

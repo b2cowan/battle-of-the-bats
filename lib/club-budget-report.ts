@@ -675,7 +675,7 @@ export function buildClubReport(input: ClubReportInput): ClubReport {
       ? { ...filed.filing, itemId: `${EARLIER_BILLS_PREFIX}${earlier.key}`, itemName: lastYearsBillsWord(earlier.name) }
       : filed.filing;
     if (earlier) plannedInByItem.set(f.itemId!, earlier.name);
-    // The one actual-movement rule (a house-league refund nets its season's fees row, 9b-2) — the band's too.
+    // The one actual-movement rule (a refund nets the income it returns, `isFeeRefund`) — the band's too.
     const { side: direction, amount } = clubActualMovement(l)!;
     if (source) lineSources[l.id] = source;
     lineBooks[l.id] = { ledgerId: l.ledgerId, bookName: l.bookName };

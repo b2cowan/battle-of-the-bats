@@ -41,7 +41,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useTournament } from '@/lib/tournament-context';
 import { tournamentToday, addCalendarDays } from '@/lib/timezone';
 import { resolveDateRangePreset, type DateRangeSelection } from '@/lib/coach-date-range';
-import { LINE_TYPE_WORD, ledgerOpensAllTime, ledgerOptionCounts, type LineType } from '@/lib/club-ledger';
+import { LINE_TYPE_WORD, PROGRAM_LINE_TYPES, ledgerOpensAllTime, ledgerOptionCounts, type LineType } from '@/lib/club-ledger';
 import { downloadCSVBlob, downloadXLSX, generateCSV, buildFilename } from '@/lib/export';
 import { formulaSafe } from '@/lib/export/formula-safe';
 import ExportMenu from '@/components/admin/ExportMenu';
@@ -74,7 +74,7 @@ const STATUS_ORDER: LineStatus[] = ['posted', 'pending', 'void'];
 /** "All" on Status — every line, voided ones included (Filter Counts D5, 2026-10-05). */
 const STATUS_ALL: ReadonlySet<string> = new Set(STATUS_ORDER);
 const STATUS_WORD: Record<LineStatus, string> = { posted: 'Posted', pending: 'Pending', void: 'Void' };
-const TYPE_ORDER: LineType[] = ['expense', 'income', 'team_allocations', 'team_support', 'transfer', 'house_league_fees', 'tournament_fees'];
+const TYPE_ORDER: LineType[] = ['expense', 'income', 'team_allocations', 'team_support', 'transfer', 'house_league_fees', 'tournament_fees', 'event_tickets', 'sponsorships'];
 /** The club's book is not one season deep: its "Whole season" preset reads "All time". */
 const DATE_LABELS = { season: 'All time' } as const;
 
@@ -277,7 +277,8 @@ export default function LedgerTab() {
   /* The window's census decides which Types are OFFERED; the number beside each choice is what ticking it would
      list (Filter Counts D1 + D5): at the row's end, never in the name. */
   const typeOptions = TYPE_ORDER
-    .filter(t => (t !== 'house_league_fees' && t !== 'tournament_fees') || (view.typeCensus[t] ?? 0) > 0)
+    // A program's type (Stage 4 D26: Event tickets and Sponsorships join the two fee types) lists only with lines in the dates.
+    .filter(t => !PROGRAM_LINE_TYPES.includes(t) || (view.typeCensus[t] ?? 0) > 0)
     .map(t => ({ id: t, label: LINE_TYPE_WORD[t], count: optionCounts.type[t] ?? 0 }));
   /* A picked item leaves with the book it was picked on — an item is a book's own word (an allocation's name, a
      tournament's line), and kept it would narrow the next book to nothing. Category stays: the club's categories

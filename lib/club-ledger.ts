@@ -55,7 +55,9 @@ export function bookLedgerHref(accountingBase: string, ledgerId: string, kind: s
   return `${accountingBase}/ledger?book=${ledgerId}${event ? `&${LEDGER_ALL_TIME}` : ''}`;
 }
 
-export type LineType = 'expense' | 'income' | 'team_allocations' | 'team_support' | 'transfer' | 'house_league_fees' | 'tournament_fees';
+export type LineType =
+  | 'expense' | 'income' | 'team_allocations' | 'team_support' | 'transfer' | 'house_league_fees' | 'tournament_fees'
+  | 'event_tickets' | 'sponsorships';
 
 /** A line's status on the book. Void is off the book until a Status filter asks for it. */
 export type LineStatus = 'posted' | 'pending' | 'void';
@@ -68,7 +70,12 @@ export const LINE_TYPE_WORD: Record<LineType, string> = {
   transfer: 'Transfers',
   house_league_fees: 'House league fees',
   tournament_fees: 'Tournament fees',
+  event_tickets: 'Event tickets',
+  sponsorships: 'Sponsorships',
 };
+
+/** The program types, offered by the Ledger's Type filter only when the dates on screen hold one of their lines. */
+export const PROGRAM_LINE_TYPES: readonly LineType[] = ['house_league_fees', 'tournament_fees', 'event_tickets', 'sponsorships'];
 
 /** Where a line came from (`accounting_entries.source_module`). The loop's two from mig 315 on. */
 export const SOURCE_MODULE = {
@@ -82,6 +89,8 @@ export const SOURCE_MODULE = {
   clubEvent: 'club_event',
   /** Board Ready Stage 5 Part 5 (mig 629): a team's bill for event tickets confirmed received — the ONE line in the team's book. */
   clubEventTeamBill: 'club_event_team_bill',
+  /** A tournament's or a house-league season's online money out (processing, refunds, Stripe's extras; migs 358, 374, 382). */
+  onlinePayment: 'online_payment',
 } as const;
 
 /**
@@ -100,14 +109,36 @@ export interface LineFacts {
 
 export const isTransfer = (l: Pick<LineFacts, 'entryType'>) => l.entryType === 'transfer_in' || l.entryType === 'transfer_out';
 
-/** Which Type a line belongs to (the Type filter, and the line's door). By source, else by the loop's key. */
-export function lineType(l: LineFacts): LineType {
+/**
+ * Which Type a line belongs to — the Ledger's Type filter and its export's Type column, nothing else. By source, else by the
+ * loop's key. (What a line is FILED under, and which record it opens, read its source directly: `fileLine`, the Ledger's
+ * line read. A Type is a grouping, so widening one never refiles a line.)
+ *
+ * ⚖ A PROGRAM'S TYPE HOLDS EVERYTHING ITS MONEY WRITES (Online payments Stage 4, Ask 3 A, D26, ruled 2026-12-14): the
+ * receipt, the refund, the processing fee, a fee given back, Stripe's extras, a reversal, an event's or a sponsor's GST/HST
+ * line — so a refund sits with its receipt. Expenses and Income mean the club's own typed money. Each line's program, from
+ * the writers (the Session A census):
+ *   · `league_registration` → House league fees; `tournament_fee_receipt` → Tournament fees;
+ *   · `club_event` → Event tickets (on the club's book; a team bill's one line in a TEAM's book, `club_event_team_bill`, is
+ *     the team's own money and stays Income or Expenses);
+ *   · `sponsorship_deal` → Sponsorships;
+ *   · `online_payment` carries no program of its own (category NULL but for a tournament refund's marker): the BOOK it sits on
+ *     says it — a tournament's book → Tournament fees, a house-league season's → House league fees. That is a fact of the
+ *     row's ledger, not a guess; a caller without the book gets the old answer (Expenses).
+ */
+export function lineType(l: LineFacts, bookKind?: string | null): LineType {
   if (l.sourceModule === SOURCE_MODULE.installment || l.category === CLUB_LOOP_CATEGORY.allocation) return 'team_allocations';
   if (l.sourceModule === SOURCE_MODULE.request || l.category === CLUB_LOOP_CATEGORY.toClub || l.category === CLUB_LOOP_CATEGORY.fromClub) {
     return 'team_support';
   }
   if (l.sourceModule === SOURCE_MODULE.leagueFee) return 'house_league_fees';
   if (l.sourceModule === SOURCE_MODULE.tournamentFee) return 'tournament_fees';
+  if (l.sourceModule === SOURCE_MODULE.clubEvent) return 'event_tickets';
+  if (l.sourceModule === SOURCE_MODULE.sponsorshipDeal) return 'sponsorships';
+  if (l.sourceModule === SOURCE_MODULE.onlinePayment) {
+    if (bookKind === 'tournament') return 'tournament_fees';
+    if (bookKind === 'league_season') return 'house_league_fees';
+  }
   if (isTransfer(l)) return 'transfer';
   return l.entryType === 'income' ? 'income' : 'expense';
 }
