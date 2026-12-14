@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, forbidden, unauthorized } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { memberDisplayName } from '@/lib/member-names';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { withObservability } from '@/lib/observability';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
@@ -92,11 +93,10 @@ async function audit(orgId: string, actorId: string, action: string, payload: Re
   await writeOrgAudit(orgId, actorId, null, action, payload);
 }
 
-async function nameOf(userId: string | null): Promise<string | null> {
-  if (!userId) return null;
-  const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
-  const u = data?.user;
-  return (u?.user_metadata?.full_name as string | undefined) ?? u?.email ?? null;
+/** Who connected or agreed: the club's name for them; someone no longer in the club keeps the name it last knew, never
+ *  their address (Close my account §6.4, lib/kept-names.ts). */
+async function nameOf(orgId: string, userId: string | null): Promise<string | null> {
+  return userId ? memberDisplayName(orgId, userId) : null;
 }
 
 export const GET = withObservability(async (req: Request) => {
@@ -148,7 +148,7 @@ export const GET = withObservability(async (req: Request) => {
     pausedForPolicy: pausedForRefundPolicy(facts),
     connectedAt: row?.connected_at ?? null,
     disconnectedAt: row?.disconnected_at ?? null,
-    disconnectedBy: row?.disconnected_at ? await nameOf(row.disconnected_by) : null,
+    disconnectedBy: row?.disconnected_at ? await nameOf(ctx.org.id, row.disconnected_by) : null,
     teamsStillOwing: out?.teamsOwing ?? null,
     debitsClearing: out?.debitsClearing ?? null,
     familiesOwing: out?.familiesOwing ?? null,
@@ -161,7 +161,7 @@ export const GET = withObservability(async (req: Request) => {
     // keeps their name: the stored email stands in once the user is gone.
     terms: isOwner && row?.terms_agreed_at ? {
       standing: termsStanding(row.terms_version),
-      agreedBy: (await nameOf(row.terms_agreed_by)) ?? row.terms_agreed_by_email ?? '',
+      agreedBy: (await nameOf(ctx.org.id, row.terms_agreed_by)) ?? row.terms_agreed_by_email ?? '',
       agreedAt: row.terms_agreed_at,
       agreedVersionDate: termsVersionDate(row.terms_version),
       currentVersionDate: termsVersionDate(PAYMENTS_TERMS_VERSION),

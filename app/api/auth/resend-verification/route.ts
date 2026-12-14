@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { accountIsReachable } from '@/lib/account-reachable';
 import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import { withObservability, captureError } from '@/lib/observability';
 import { FixedWindowRateLimiter, clientIpFrom } from '@/lib/rate-limit';
@@ -50,7 +51,8 @@ async function resend(req: NextRequest): Promise<NextResponse> {
   if (!shouldRequireEmailVerification() || await isPlatformAdminEmail(email)) return NextResponse.json(SENT);
 
   const user = await findAuthUserByEmail(email);
-  if (!user || user.email_confirmed_at) return NextResponse.json(SENT);
+  // A closed (banned) account is sent nothing (Close my account, test 11); the answer is the same — no-tell.
+  if (!user || user.email_confirmed_at || !accountIsReachable(user)) return NextResponse.json(SENT);
 
   const origin = resolveTrustedAppOrigin(req);
   const door = readStartDoor(user.user_metadata)?.door;

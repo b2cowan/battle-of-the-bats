@@ -121,7 +121,8 @@ describe('5. cancelling a pending invitation', () => {
   const del = route.slice(route.indexOf('export const DELETE'), route.indexOf('export const PATCH'));
   it('sends no "access removed" email', () => {
     assert.match(del, /const pendingInvite = target\.status === 'invited';/);
-    assert.match(del, /if \(targetEmail && !pendingInvite\) \{[\s\S]{0,200}memberRemovedHtml/);
+    // noticeTo = the address only when the account can be sent anything (Close my account, test 11).
+    assert.match(del, /if \(noticeTo && !pendingInvite\) \{[\s\S]{0,200}memberRemovedHtml/);
   });
   it('the keep-the-account answer counts an invitation to the person\'s own account', () => {
     const helper = readCode('lib/member-account-keep-server.ts');

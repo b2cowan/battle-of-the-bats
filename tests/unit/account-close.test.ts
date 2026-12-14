@@ -1,0 +1,664 @@
+/**
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ * THE CLOSE ENGINE — Close my account, Stage 2 (CLOSE_MY_ACCOUNT_PLAN.md §4, §6, §8; §10 tests 3, 4, 5 and the close/undo
+ * half of 10). lib/account-close.ts is the logic only; here every database, sign-in, Stripe and email step is an in-memory
+ * world that logs each call in order, so a test can say what a close touched and in what order, what undo put back, and
+ * what a wipe that stops and resumes leaves. The plan endings run through lib/plan-ending.ts itself, against an in-memory
+ * Stripe subscription.
+ * ══════════════════════════════════════════════════════════════════════════════════════════════
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import type Stripe from 'stripe';
+import {
+  UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, undoClose, undoRefusal, wipeClosure,
+  type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type SnapshotRow,
+} from '../../lib/account-close.ts';
+import { END_STATE_LINKS, STATUS_AT_CLOSE, type AccountClosureSnapshot, type SuspendedTable } from '../../lib/account-close-plan.ts';
+import type { EndingAccount, EndingDeps, EndingIntent } from '../../lib/plan-ending.ts';
+
+const DAY = 86_400_000;
+const NOW = new Date('2026-12-14T15:00:00.000Z');
+const RENEWAL = '2027-03-01T05:00:00.000Z';
+const USER = 'user-1';
+const unix = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
+
+type Row = { table: SuspendedTable; id: string; userId: string; status: string; revokedAt: string | null };
+
+function subscription(over: Record<string, unknown> = {}): Stripe.Subscription {
+  return {
+    id: 'sub_1', status: 'active', cancel_at_period_end: false, cancel_at: null, trial_end: null, created: unix('2026-03-01T00:00:00Z'),
+    ended_at: null, canceled_at: null, schedule: null, metadata: {}, items: { data: [{ current_period_end: unix(RENEWAL) }] }, ...over,
+  } as unknown as Stripe.Subscription;
+}
+
+/** An in-memory account: its rows, its closures, its sign-in, one coach team's Stripe subscription. Every call logged. */
+function world(opts: {
+  rows?: Row[]; ownerships?: Ownership[]; portals?: OwnedPortal[]; hasRecords?: boolean | 'fails';
+  freeTime?: boolean; subStatus?: string; accountEmail?: string | null; subscriptionId?: string | null;
+  /** Active owners each club has once this close's own seat is gone (the race re-count). Default: one left. */
+  ownersAfter?: Record<string, number>;
+} = {}) {
+  const calls: string[] = [];
+  const rows = new Map<string, Row>((opts.rows ?? []).map(r => [`${r.table}:${r.id}`, { ...r }]));
+  const closures = new Map<string, ClosureRow & { tokenHash: string | null; reopenedAt: string | null; endState: string | null }>();
+  const intents = new Map<string, EndingIntent>();
+  const state = {
+    now: NOW, banned: false, bannedForGood: false, sessionsEnded: 0, deleted: false, email: opts.accountEmail === undefined ? 'pat@example.com' : opts.accountEmail,
+    failAt: null as string | null, emailsSent: [] as string[], seq: 0, token: 'tok_0123456789abcdef0123456789abcdef',
+    sub: subscription({ status: opts.subStatus ?? 'active' }), restoreConflicts: new Set<string>(),
+  };
+  const step = (name: string) => {
+    calls.push(name);
+    if (state.failAt === name) { state.failAt = null; throw new Error(`crash at ${name}`); }
+  };
+  const portalAccount = (orgId: string): EndingAccount => ({
+    orgId, name: 'Riverside 12U', slug: 'riverside-12u', ownPlan: 'team', accountKind: 'team_workspace', enabledAddons: [],
+    isCoachesPortal: true, teamWorkspaceId: `ws-${orgId}`, subscriptionStatus: opts.subStatus ?? 'active',
+    subscriptionId: opts.subscriptionId === undefined ? 'sub_1' : opts.subscriptionId,
+  });
+  const unexpected = (name: string) => async () => { throw new Error(`unexpected ending call: ${name}`); };
+
+  const ending: EndingDeps = {
+    now: () => state.now,
+    retentionDays: () => 365,
+    async findPending(orgId) { return [...intents.values()].find(i => i.orgId === orgId && i.status === 'pending') ?? null; },
+    findAppliedFor: unexpected('findAppliedFor'),
+    async insertIntent(row) {
+      calls.push('plan:insert');
+      const intent: EndingIntent = { ...row, id: `intent-${++state.seq}`, appliedAt: null, endedEmailSentAt: null, endsOnEmailSentAt: null, reminderEmailSentAt: null, keptEmailSentAt: null, createdAt: state.now.toISOString() };
+      intents.set(intent.id, intent);
+      return intent;
+    },
+    async updateIntent(id, patch, onlyIf) {
+      calls.push(`plan:update:${patch.status ?? 'log'}`);
+      const cur = intents.get(id);
+      if (!cur || !onlyIf.includes(cur.status)) return null;
+      const { log, ...fields } = patch;
+      const next = { ...cur, ...fields, changeLog: [...cur.changeLog, ...(log ?? [])] };
+      intents.set(id, next);
+      return next;
+    },
+    preflight: unexpected('preflight'), recordedFor: unexpected('recordedFor'), supersedeOthers: unexpected('supersedeOthers'),
+    insertRecords: unexpected('insertRecords'), archive: unexpected('archive'), slotHolders: unexpected('slotHolders'),
+    setPlan: unexpected('setPlan'), closePayPagesIfPlanHasNone: unexpected('closePayPagesIfPlanHasNone'),
+    writeDowngradedEvent: unexpected('writeDowngradedEvent'),
+    async suspend() { calls.push('plan:SUSPEND'); }, // a close must never suspend a paying team: asserted absent
+    closePayPages: unexpected('closePayPages'), writeEndedEvent: unexpected('writeEndedEvent'), sendEndedEmail: unexpected('sendEndedEmail'),
+    async freePlanGrant() { return null; },
+    async claimEmail() { calls.push('plan:claimEmail'); return null; },
+    async releaseEmail() { /* nothing claimed */ },
+    async sendEndingEmail() { calls.push('plan:email'); return 'sent'; },
+    clearEndedSubscription: unexpected('clearEndedSubscription'),
+    async retrieveSubscription() { calls.push('stripe:retrieve'); return state.sub; },
+    async scheduleCancel() { calls.push('stripe:schedule'); state.sub = { ...state.sub, cancel_at_period_end: true } as Stripe.Subscription; return state.sub; },
+    async clearCancel() { calls.push('stripe:clear'); state.sub = { ...state.sub, cancel_at_period_end: false, cancel_at: null } as Stripe.Subscription; return state.sub; },
+    releaseSchedule: unexpected('releaseSchedule'),
+    async rescheduleMove() { return { ok: true as const }; },
+  };
+
+  const deps: CloseDeps = {
+    now: () => state.now,
+    newToken: () => state.token,
+    async readOwnerships() { calls.push('read:ownerships'); return opts.ownerships ?? []; },
+    async findOpenClosure(userId) {
+      const open = [...closures.values()].find(c => c.userId === userId && c.state === 'closed');
+      return open ?? null;
+    },
+    async readRowsToSuspend(userId) {
+      calls.push('read:rows');
+      return [...rows.values()].filter(r => r.userId === userId && r.status !== STATUS_AT_CLOSE[r.table])
+        .map(r => ({ table: r.table, id: r.id, status: r.status, revokedAt: r.revokedAt }));
+    },
+    async insertClosure(row) {
+      step('closure:insert');
+      if ([...closures.values()].some(c => c.userId === row.userId && c.state === 'closed')) return 'conflict';
+      const c = {
+        id: `closure-${++state.seq}`, userId: row.userId, state: 'closed' as const, closedAt: row.closedAt, purgeAfter: row.purgeAfter,
+        snapshot: row.snapshot, finalEmailAt: null, tokenHash: row.undoTokenHash, reopenedAt: null, endState: null,
+      };
+      closures.set(c.id, c);
+      return c;
+    },
+    async updateSnapshot(id, snapshot) {
+      calls.push('closure:snapshot');
+      const c = closures.get(id);
+      if (c && c.state === 'closed') c.snapshot = snapshot;
+    },
+    async suspendRows(list, at) {
+      step('act:suspend');
+      for (const r of list) {
+        const row = rows.get(`${r.table}:${r.id}`)!;
+        if (row.status !== r.status) continue;
+        row.status = STATUS_AT_CLOSE[r.table];
+        if (r.table === 'rep_team_staff_memberships' || r.table === 'family_links') row.revokedAt = at;
+      }
+    },
+    async countActiveOwners(orgIds) {
+      calls.push('act:recountOwners');
+      return new Map(orgIds.map(id => [id, opts.ownersAfter?.[id] ?? 1]));
+    },
+    async abandonClosure(id, at) {
+      calls.push('closure:abandon');
+      const c = closures.get(id);
+      if (c && c.state === 'closed') { c.state = 'reopened'; c.reopenedAt = at; }
+    },
+    async ban() { step('act:ban'); state.banned = true; },
+    async endSessions() { calls.push('act:sessions'); state.sessionsEnded += 1; return true; },
+    async removeAlertAddresses() { step('act:alerts'); },
+    async deleteAtClose() { step('act:deleteAtClose'); },
+    plans: {
+      async readOwnedPortals() { return opts.portals ?? []; },
+      async readEndingAccount(orgId) { return portalAccount(orgId); },
+      async onFreeTime() { return !!opts.freeTime; },
+      ending,
+      async stopSubscriptionNow() { calls.push('stripe:cancelNow'); },
+      async writeBillingAudit(_o, _u, action) { calls.push(`audit:${action}`); },
+    },
+    async sendClosedEmail() {
+      step('email:closed:start');
+      await new Promise(r => setTimeout(r, 5)); // a slow send: the close must wait for it
+      calls.push('email:closed:done');
+      state.emailsSent.push('closed');
+    },
+    async findClosureByTokenHash(hash) { return [...closures.values()].find(c => c.tokenHash === hash) ?? null; },
+    async reopenClosure(id, at) {
+      calls.push('closure:reopen');
+      const c = closures.get(id);
+      if (!c || c.state !== 'closed') return false;
+      c.state = 'reopened'; c.reopenedAt = at;
+      return true;
+    },
+    async restoreRow(r: SnapshotRow) {
+      calls.push(`restore:${r.id}`);
+      if (state.restoreConflicts.has(r.id)) return 'conflict';
+      const row = rows.get(`${r.table}:${r.id}`);
+      if (!row || row.status !== STATUS_AT_CLOSE[r.table]) return 'changed';
+      row.status = r.status;
+      if (r.table === 'rep_team_staff_memberships' || r.table === 'family_links') row.revokedAt = r.revokedAt ?? null;
+      return 'restored';
+    },
+    async unban() { step('unban'); state.banned = false; },
+    async revertReopen(id) {
+      calls.push('closure:revertReopen');
+      const c = closures.get(id);
+      if (c && c.state === 'reopened') { c.state = 'closed'; c.reopenedAt = null; }
+    },
+    async readClosure(id) { return closures.get(id) ?? null; },
+    async sendFinalEmail() { step('email:final'); state.emailsSent.push('final'); },
+    async markFinalEmailSent(id, at) {
+      calls.push('closure:finalEmail');
+      const c = closures.get(id)!;
+      if (c.finalEmailAt || c.state !== 'closed') return false;
+      c.finalEmailAt = at;
+      return true;
+    },
+    async countEndStateRecords(_u, links) {
+      calls.push(`count:${links.length}`);
+      if (opts.hasRecords === 'fails') throw new Error('record count unavailable');
+      return !!opts.hasRecords;
+    },
+    // As the real one: no account, or only the placeholder, reads as nothing to move.
+    async readAccountEmail() { return state.deleted || state.email?.endsWith('@closed.invalid') ? null : state.email; },
+    async moveStripeCustomerEmails() { step('wipe:stripeEmail'); },
+    async keepClubNames() { step('wipe:keepNames'); },
+    async deleteSoloFreeTeams() { step('wipe:soloTeams'); },
+    async deleteSuspendedRows(userId) { step('wipe:deleteRows'); for (const [k, r] of rows) if (r.userId === userId) rows.delete(k); },
+    async scrubCopies() { step('wipe:scrub'); },
+    async deleteAtWipe() { step('wipe:deleteAtWipe'); },
+    async clearOwnerSeats() { step('wipe:ownerSeats'); },
+    async scrubSignIn() { step('wipe:signIn'); state.email = `closed-${USER}@closed.invalid`; },
+    async banForGood() { step('wipe:banForGood'); state.bannedForGood = true; },
+    async deleteAccount() { step('wipe:deleteAccount'); state.deleted = true; },
+    async finishWipe(id, at, endState) {
+      calls.push('closure:wiped');
+      const c = closures.get(id);
+      if (!c || c.state !== 'closed') return false;
+      c.state = 'wiped'; c.snapshot = null; c.tokenHash = null; c.endState = endState; void at;
+      return true;
+    },
+  };
+  return { deps, calls, rows, closures, intents, state, only: () => [...closures.values()][0] };
+}
+
+const ROWS: Row[] = [
+  { table: 'organization_members', id: 'om-1', userId: USER, status: 'active', revokedAt: null },
+  { table: 'organization_members', id: 'om-2', userId: USER, status: 'invited', revokedAt: null },
+  { table: 'rep_team_staff_memberships', id: 'rtsm-1', userId: USER, status: 'active', revokedAt: null },
+  { table: 'basic_coach_team_users', id: 'bctu-1', userId: USER, status: 'active', revokedAt: null },
+  { table: 'family_links', id: 'fl-1', userId: USER, status: 'verified', revokedAt: null },
+  { table: 'chat_room_members', id: 'crm-1', userId: USER, status: 'muted', revokedAt: null },
+  { table: 'organization_members', id: 'om-other', userId: 'someone-else', status: 'active', revokedAt: null },
+];
+const PERMANENT = ['wipe:keepNames', 'wipe:soloTeams', 'wipe:deleteRows', 'wipe:scrub', 'wipe:deleteAtWipe', 'wipe:ownerSeats', 'wipe:signIn', 'wipe:banForGood', 'wipe:deleteAccount', 'wipe:stripeEmail'];
+const statuses = (w: ReturnType<typeof world>) => Object.fromEntries([...w.rows.values()].map(r => [r.id, r.status]));
+
+// ── Checks (§6.1) ────────────────────────────────────────────────────────────────────────────────
+
+describe('the sole-owner check comes first and changes nothing on a refusal (§6.1)', () => {
+  const club = (over: Partial<Ownership>): Ownership => ({ orgId: 'org-a', orgName: 'Riverside', isCoachTeam: false, activeOwners: 1, deletionRequestOpen: false, ...over });
+
+  it('a club\'s only owner is refused, every unresolved club listed; a coach team\'s own organization never blocks', () => {
+    assert.deepEqual(clubsNeedingHandover([
+      club({ orgId: 'a', orgName: 'Riverside' }),
+      club({ orgId: 'b', orgName: 'Lakeside' }),
+      club({ orgId: 'c', orgName: 'Two owners', activeOwners: 2 }),
+      club({ orgId: 'd', orgName: 'Asked to delete', deletionRequestOpen: true }), // Ask 5: the owner may close
+      club({ orgId: 'e', orgName: 'My coach team', isCoachTeam: true }), // ruling 6: closing never blocks
+    ]), [{ orgId: 'a', orgName: 'Riverside' }, { orgId: 'b', orgName: 'Lakeside' }]);
+  });
+
+  it('a refused close writes no row, bans no one and sends nothing', async () => {
+    const w = world({ rows: ROWS, ownerships: [club({})] });
+    const before = statuses(w);
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'refused');
+    assert.equal(w.closures.size, 0);
+    assert.deepEqual(statuses(w), before);
+    assert.equal(w.state.banned, false);
+    assert.deepEqual(w.state.emailsSent, []);
+    assert.deepEqual(w.calls, ['read:ownerships']);
+  });
+});
+
+// ── Close (§4 moment 1, §8) ──────────────────────────────────────────────────────────────────────
+
+describe('close: record, then act, then the awaited email (§8)', () => {
+  it('records the whole snapshot before anything changes, flips every row, bans, ends sessions, then emails last', async () => {
+    const w = world({ rows: ROWS });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    const order = w.calls.filter(c => !c.startsWith('read:'));
+    // The rows that cannot be put back (alert addresses, delete-at-close rows) go last, after everything that may fail.
+    assert.deepEqual(order, ['closure:insert', 'act:suspend', 'act:ban', 'act:sessions', 'closure:snapshot', 'act:alerts', 'act:deleteAtClose', 'email:closed:start', 'email:closed:done']);
+    assert.deepEqual(statuses(w), {
+      'om-1': 'suspended', 'om-2': 'suspended', 'rtsm-1': 'revoked', 'bctu-1': 'removed', 'fl-1': 'revoked', 'crm-1': 'removed', 'om-other': 'active',
+    });
+    const c = w.only();
+    assert.equal(c.snapshot!.rows.length, 6, 'every row of theirs, nobody else\'s');
+    assert.equal(new Date(c.purgeAfter).getTime() - new Date(c.closedAt).getTime(), UNDO_DAYS * DAY);
+    assert.equal(w.state.banned, true);
+  });
+
+  it('never deletes an account and never removes a row a record names (test 3): nothing permanent runs at close', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    assert.deepEqual(w.calls.filter(c => PERMANENT.includes(c)), []);
+    assert.equal(w.state.deleted, false);
+  });
+
+  it('stores only the SHA-256 of the undo token, never the token', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    const c = w.only();
+    assert.equal(c.tokenHash, hashUndoToken(w.state.token));
+    assert.notEqual(c.tokenHash, w.state.token);
+    assert.match(c.tokenHash!, /^[0-9a-f]{64}$/);
+  });
+
+  it('waits for the email (test 5): close does not answer before the send finishes, and the send is last', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    assert.equal(w.calls.at(-1), 'email:closed:done');
+    assert.deepEqual(w.state.emailsSent, ['closed']);
+  });
+
+  it('a second close returns the open one and changes nothing; a close that loses the race does too', async () => {
+    const w = world({ rows: ROWS });
+    const first = await closeAccount(USER, 'app', w.deps);
+    const calls = w.calls.length;
+    const second = await closeAccount(USER, 'web_request', w.deps);
+    assert.equal(second.outcome, 'already_closed');
+    assert.equal(first.outcome === 'closed' && second.outcome === 'already_closed' && second.closureId === first.closureId, true);
+    assert.equal(w.calls.length, calls, 'nothing read or written');
+
+    // The race: the open row lands between this close's check and its insert.
+    const raced = world({ rows: ROWS });
+    const realFind = raced.deps.findOpenClosure;
+    let first2 = true;
+    raced.deps.findOpenClosure = async u => (first2 ? ((first2 = false), null) : realFind(u));
+    await closeAccount(USER, 'app', raced.deps); // writes the row (the "other" close)
+    first2 = true;
+    const lost = await closeAccount(USER, 'app', raced.deps);
+    assert.equal(lost.outcome, 'already_closed');
+  });
+
+  it('ALL OR NOTHING: a failure part-way rolls everything back and throws; nobody is left closed with no undo link', async () => {
+    for (const failAt of ['act:suspend', 'act:ban', 'act:alerts', 'email:closed:start']) {
+      const w = world({ rows: ROWS });
+      const before = statuses(w);
+      w.state.failAt = failAt;
+      await assert.rejects(closeAccount(USER, 'app', w.deps), new RegExp(`crash at ${failAt}`));
+      assert.deepEqual(statuses(w), before, `${failAt}: every row put back`);
+      assert.equal(w.state.banned, false, `${failAt}: the ban is lifted`);
+      assert.equal(w.only().state, 'reopened', `${failAt}: the closure is not left open`);
+      assert.ok(w.calls.includes('closure:abandon'));
+      // and the person can close again straight away
+      assert.equal((await closeAccount(USER, 'app', w.deps)).outcome, 'closed', `${failAt}: a second try goes through`);
+    }
+  });
+
+  it('a failure before the ban never unbans: an account banned for another reason stays banned', async () => {
+    const w = world({ rows: ROWS });
+    w.state.failAt = 'act:suspend';
+    await assert.rejects(closeAccount(USER, 'app', w.deps));
+    assert.ok(!w.calls.includes('unban'));
+  });
+
+  it('two owners of one club closing at once: the re-count after our seat went finds nobody left, and this close loses', async () => {
+    const club: Ownership = { orgId: 'org-a', orgName: 'Riverside', isCoachTeam: false, activeOwners: 2, deletionRequestOpen: false };
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: { 'org-a': 0 } });
+    const before = statuses(w);
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.deepEqual(r, { outcome: 'refused', reason: 'sole_owner', clubs: [{ orgId: 'org-a', orgName: 'Riverside' }] });
+    assert.deepEqual(statuses(w), before, 'put back');
+    assert.equal(w.state.banned, false);
+    assert.ok(w.calls.indexOf('act:recountOwners') < w.calls.indexOf('closure:abandon'));
+    assert.ok(!w.calls.includes('act:ban'), 'refused before the ban');
+    assert.deepEqual(w.state.emailsSent, []);
+    // with the other owner still there, the same close goes through
+    const ok = world({ rows: ROWS, ownerships: [club], ownersAfter: { 'org-a': 1 } });
+    assert.equal((await closeAccount(USER, 'app', ok.deps)).outcome, 'closed');
+  });
+});
+
+// ── Undo (§8, test 4) ────────────────────────────────────────────────────────────────────────────
+
+describe('undo restores exactly the snapshot; expired, used and invalid tokens refuse (test 4)', () => {
+  it('puts back every row the close changed, exactly as it was, and unbans', async () => {
+    const w = world({ rows: ROWS });
+    const before = structuredClone([...w.rows.values()]);
+    await closeAccount(USER, 'app', w.deps);
+    const r = await undoClose(w.state.token, w.deps);
+    assert.equal(r.outcome, 'reopened');
+    assert.deepEqual([...w.rows.values()], before);
+    assert.equal(w.state.banned, false);
+    assert.equal(w.only().state, 'reopened');
+  });
+
+  it('leaves a row the club changed meanwhile, and a family link re-invited meanwhile, and says so', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    w.rows.get('organization_members:om-1')!.status = 'active'; // the club re-added them by hand? left as the club set it
+    w.state.restoreConflicts.add('fl-1'); // family_links_live_child_uniq: a re-invitation holds the live slot
+    const r = await undoClose(w.state.token, w.deps);
+    assert.equal(r.outcome, 'reopened');
+    if (r.outcome !== 'reopened') return;
+    assert.deepEqual(r.leftAsChanged.map(x => x.id), ['om-1']);
+    assert.deepEqual(r.leftForReinvite.map(x => x.id), ['fl-1']);
+    assert.equal(r.restored, 4);
+  });
+
+  it('an undo that fails part-way puts the closure back to closed, so pressing the link again finishes the job', async () => {
+    const w = world({ rows: ROWS });
+    const before = structuredClone([...w.rows.values()]);
+    await closeAccount(USER, 'app', w.deps);
+    w.state.failAt = 'unban';
+    await assert.rejects(undoClose(w.state.token, w.deps), /crash at unban/);
+    assert.equal(w.only().state, 'closed', 'the link is not spent');
+    assert.equal(w.state.banned, true);
+    const r = await undoClose(w.state.token, w.deps);
+    assert.equal(r.outcome, 'reopened');
+    assert.deepEqual([...w.rows.values()], before, 'everything back, the rows restored the first time read as already there');
+    assert.equal(w.state.banned, false);
+  });
+
+  it('a used link says "already used"; a second press after the race too', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    await undoClose(w.state.token, w.deps);
+    assert.deepEqual(await undoClose(w.state.token, w.deps), { outcome: 'used' });
+  });
+
+  it('an unknown or short token is invalid, and nothing is read for a short one', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    assert.deepEqual(await undoClose('tok_not_the_right_one_at_all_0000', w.deps), { outcome: 'invalid' });
+    assert.deepEqual(await undoClose('short', w.deps), { outcome: 'invalid' });
+  });
+
+  it('past purge_after (the injected clock) the link has expired; one moment before, it works', async () => {
+    const w = world({ rows: ROWS });
+    await closeAccount(USER, 'app', w.deps);
+    const purge = new Date(w.only().purgeAfter).getTime();
+    w.state.now = new Date(purge);
+    assert.deepEqual(await undoClose(w.state.token, w.deps), { outcome: 'expired' });
+    w.state.now = new Date(purge - 1);
+    assert.equal((await undoClose(w.state.token, w.deps)).outcome, 'reopened');
+  });
+
+  it('a wiped closure has expired (pure)', () => {
+    const row = { id: 'c', userId: USER, state: 'wiped' as const, closedAt: NOW.toISOString(), purgeAfter: new Date(NOW.getTime() + DAY).toISOString(), snapshot: null, finalEmailAt: null };
+    assert.equal(undoRefusal(row, NOW), 'expired');
+    assert.equal(undoRefusal(null, NOW), 'invalid');
+  });
+});
+
+// ── The plan closing ends (§6.2, the close/undo half of test 10) ─────────────────────────────────
+
+describe('a coach-paid plan ends at renewal through the plan page\'s own path; undo runs Keep my plan (test 10)', () => {
+  const coachPaid: OwnedPortal = { orgId: 'ws-org-1', billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1 };
+
+  it('only a coach-paid plan of a team the person alone owns is one closing ends', () => {
+    assert.equal(isCoachPaidPlanToEnd(coachPaid), true);
+    for (const billingMode of ['org_team_addon', 'club_included', 'platform_override', null, 'something_new']) {
+      assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, billingMode }), false, `${billingMode} is never ended`);
+    }
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, workspaceState: 'org_owned' }), false);
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, workspaceState: 'archived' }), false);
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, activeOwners: 2 }), false, 'another owner still answers for it');
+  });
+
+  it('close: Stripe is set to cancel at the period end, nothing is suspended, the snapshot holds the paid-through date', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    assert.ok(w.calls.includes('stripe:schedule'));
+    assert.ok(!w.calls.includes('plan:SUSPEND'), 'a paying team is never suspended at close');
+    assert.ok(w.calls.includes('audit:coaches_portal_cancellation_scheduled'));
+    assert.ok(!w.calls.includes('plan:email'), 'no "ends on" email: the closure email carries the plan line');
+    const snap = w.only().snapshot as AccountClosureSnapshot;
+    assert.deepEqual(snap.plansSetNotToRenew, [{ orgId: 'ws-org-1', paidThrough: RENEWAL }]);
+    assert.equal(w.state.sub.cancel_at_period_end, true);
+    // the plan line is ordered before the email
+    assert.ok(w.calls.indexOf('stripe:schedule') < w.calls.indexOf('email:closed:start'));
+  });
+
+  it('undo: Keep my plan clears the cancel at Stripe and withdraws the waiting row', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    await closeAccount(USER, 'app', w.deps);
+    const r = await undoClose(w.state.token, w.deps);
+    assert.equal(r.outcome, 'reopened');
+    if (r.outcome !== 'reopened') return;
+    assert.deepEqual(r.plans, [{ orgId: 'ws-org-1', outcome: 'kept', renewsOn: RENEWAL }]);
+    assert.ok(w.calls.includes('stripe:clear'));
+    assert.equal(w.state.sub.cancel_at_period_end, false);
+    assert.equal([...w.intents.values()][0].status, 'canceled');
+  });
+
+  it('a plan whose date passed inside the 14 days is not restored, and the result says so', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    await closeAccount(USER, 'app', w.deps);
+    // Renewal before purge_after in this test: move the clock past the renewal, still inside the 14 days.
+    w.only().purgeAfter = new Date(new Date(RENEWAL).getTime() + 3 * DAY).toISOString();
+    w.state.now = new Date(new Date(RENEWAL).getTime() + DAY);
+    const r = await undoClose(w.state.token, w.deps);
+    assert.equal(r.outcome, 'reopened');
+    if (r.outcome !== 'reopened') return;
+    assert.deepEqual(r.plans, [{ orgId: 'ws-org-1', outcome: 'not_restored', why: 'date_passed' }]);
+    assert.ok(!w.calls.includes('stripe:clear'));
+  });
+
+  it('a club-paid portal is never touched: no Stripe call, nothing in the snapshot', async () => {
+    const w = world({ rows: ROWS, portals: [{ ...coachPaid, billingMode: 'org_team_addon' }] });
+    await closeAccount(USER, 'app', w.deps);
+    assert.deepEqual(w.calls.filter(c => c.startsWith('stripe:')), []);
+    assert.deepEqual(w.only().snapshot!.plansSetNotToRenew, []);
+  });
+
+  it('a portal on staff-given free time has nothing to end (the cancel route\'s refusal), and closing still goes on', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid], freeTime: true });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    if (r.outcome !== 'closed') return;
+    assert.deepEqual(r.plans, [{ orgId: 'ws-org-1', outcome: 'nothing_to_end', why: 'free_time' }]);
+    assert.deepEqual(w.calls.filter(c => c.startsWith('stripe:')), []);
+  });
+
+  it('Stripe refusing the cancel stops the close and puts it all back: a plan never keeps charging an account nobody can open', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    const before = statuses(w);
+    w.deps.plans.ending.scheduleCancel = async () => { throw new Error('Stripe said no'); };
+    await assert.rejects(closeAccount(USER, 'app', w.deps), /a plan could not be set to end/);
+    assert.deepEqual(statuses(w), before);
+    assert.equal(w.state.banned, false);
+    assert.equal(w.only().state, 'reopened');
+    assert.deepEqual(w.state.emailsSent, []);
+  });
+
+  it('a failure after a plan was set to end runs Keep my plan for it in the roll-back', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    w.state.failAt = 'email:closed:start';
+    await assert.rejects(closeAccount(USER, 'app', w.deps));
+    assert.ok(w.calls.includes('stripe:schedule'));
+    assert.ok(w.calls.includes('stripe:clear'), 'the cancel is taken back');
+    assert.equal(w.state.sub.cancel_at_period_end, false);
+  });
+
+  it('a plan the coach had already set to end is left alone: undo never reverses a cancel the coach chose', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    w.intents.set('mine', {
+      id: 'mine', orgId: 'ws-org-1', intentType: 'cancellation', targetPlan: null, keepTournamentIds: [], status: 'pending',
+      effectiveAt: RENEWAL, retentionUntil: RENEWAL, reason: 'my own', fromPlan: 'team', createdBy: USER, createdByEmail: null,
+      stripeSubscriptionId: 'sub_1', heldMovePlan: null, notifyOwner: true, changeLog: [], appliedAt: null, endedEmailSentAt: null,
+      endsOnEmailSentAt: null, reminderEmailSentAt: null, keptEmailSentAt: null, createdAt: NOW.toISOString(),
+    } as unknown as EndingIntent);
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    if (r.outcome !== 'closed') return;
+    assert.deepEqual(r.plans, [{ orgId: 'ws-org-1', outcome: 'nothing_to_end', why: 'already_ending' }]);
+    assert.deepEqual(w.only().snapshot!.plansSetNotToRenew, []);
+    const u = await undoClose(w.state.token, w.deps);
+    assert.ok(u.outcome === 'reopened' && u.plans.length === 0);
+    assert.equal(w.intents.get('mine')!.status, 'pending', 'the coach\'s own cancel still waits');
+  });
+
+  it('a plan nothing bills (staff-comped, no subscription) is left running: ending it now could never be undone', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid], subscriptionId: null });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.ok(r.outcome === 'closed' && r.plans[0].outcome === 'nothing_to_end' && r.plans[0].why === 'not_billed');
+    assert.ok(!w.calls.includes('plan:SUSPEND'));
+    assert.deepEqual(w.calls.filter(c => c.startsWith('stripe:')), []);
+  });
+});
+
+// ── Wipe (§4 moment 2, §6.4) ─────────────────────────────────────────────────────────────────────
+
+async function closedWorld(o: Parameters<typeof world>[0] = {}) {
+  const w = world({ rows: ROWS, ...o });
+  await closeAccount(USER, 'app', w.deps);
+  w.state.now = new Date(new Date(w.only().purgeAfter).getTime() + WIPE_GRACE_MS + 1);
+  w.calls.length = 0;
+  return w;
+}
+
+describe('wipe: the end state is decided by the records, counted before anything permanent (test 3)', () => {
+  it('counts every END_STATE_LINKS link (58), after the last email and before anything permanent', async () => {
+    const w = await closedWorld({ hasRecords: true });
+    await wipeClosure(w.only().id, w.deps);
+    assert.equal(END_STATE_LINKS.length, 58);
+    const count = w.calls.indexOf(`count:${END_STATE_LINKS.length}`);
+    assert.ok(count > w.calls.indexOf('email:final'));
+    for (const p of PERMANENT) { const i = w.calls.indexOf(p); if (i >= 0) assert.ok(i > count, `${p} ran before the record count`); }
+  });
+
+  it('a count that fails throws, and NOTHING permanent runs: a doubt never deletes', async () => {
+    const w = await closedWorld({ hasRecords: 'fails' });
+    await assert.rejects(wipeClosure(w.only().id, w.deps), /record count/);
+    assert.deepEqual(w.calls.filter(c => PERMANENT.includes(c)), []);
+    assert.equal(w.only().state, 'closed', 'left for the next run');
+  });
+
+  it('a record names them → kept as who: names kept FIRST, rows deleted, sign-in scrubbed, banned for good, never deleted', async () => {
+    const w = await closedWorld({ hasRecords: true });
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(r, { outcome: 'wiped', endState: 'kept_as_who' });
+    assert.ok(!w.calls.includes('wipe:deleteAccount'));
+    assert.ok(w.calls.indexOf('wipe:keepNames') < w.calls.indexOf('wipe:deleteRows'), 'the clubs\' names are kept before the memberships go');
+    assert.ok(w.calls.indexOf('wipe:soloTeams') < w.calls.indexOf('wipe:deleteRows'), 'solo teams are found before their seats go');
+    assert.equal(w.state.bannedForGood, true);
+    assert.equal(w.state.deleted, false);
+    const c = w.only();
+    assert.equal(c.state, 'wiped');
+    assert.equal(c.snapshot, null);
+    assert.equal(c.tokenHash, null);
+  });
+
+  it('no record names them → deleted: copies cleared and family links deleted BEFORE the account goes', async () => {
+    const w = await closedWorld({ hasRecords: false });
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(r, { outcome: 'wiped', endState: 'deleted' });
+    const del = w.calls.indexOf('wipe:deleteAccount');
+    assert.ok(w.calls.indexOf('wipe:deleteRows') < del);
+    assert.ok(w.calls.indexOf('wipe:scrub') < del);
+    assert.ok(!w.calls.includes('wipe:keepNames'));
+  });
+
+  it('the day-14 email goes once: a wipe that stops after it and resumes never sends it twice', async () => {
+    const w = await closedWorld({ hasRecords: true });
+    w.state.failAt = 'wipe:deleteRows';
+    await assert.rejects(wipeClosure(w.only().id, w.deps));
+    assert.equal(w.only().state, 'closed');
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.equal(r.outcome, 'wiped');
+    assert.deepEqual(w.state.emailsSent.filter(e => e === 'final'), ['final']);
+  });
+
+  it('the day-14 email is claimed before it is sent (two runs never both send), and one that fails never holds up the wipe', async () => {
+    const w = await closedWorld({ hasRecords: true });
+    assert.ok(w.calls.length === 0);
+    w.state.failAt = 'email:final';
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.equal(r.outcome, 'wiped', 'a bounced address does not keep the account past its 14 days');
+    assert.ok(w.calls.indexOf('closure:finalEmail') < w.calls.indexOf('email:final'), 'claimed first');
+
+    const twice = await closedWorld({ hasRecords: true });
+    const row = twice.only();
+    // A second run that read the row before the first stamped it: the claim answers no, and it sends nothing.
+    const stale = { ...row };
+    twice.deps.readClosure = async () => stale;
+    await Promise.all([wipeClosure(row.id, twice.deps), wipeClosure(row.id, twice.deps)]);
+    assert.deepEqual(twice.state.emailsSent.filter(e => e === 'final'), ['final']);
+  });
+
+  it('only a closed row past purge_after AND the grace hour is wiped; a wiped or reopened one is never run again', async () => {
+    const early = world({ rows: ROWS });
+    await closeAccount(USER, 'app', early.deps);
+    assert.deepEqual(await wipeClosure(early.only().id, early.deps), { outcome: 'skipped', why: 'not_due' });
+    // Inside the grace hour after the undo window shut: an undo that read "open" a moment ago may still be finishing.
+    early.state.now = new Date(new Date(early.only().purgeAfter).getTime() + WIPE_GRACE_MS - 1);
+    assert.deepEqual(await wipeClosure(early.only().id, early.deps), { outcome: 'skipped', why: 'not_due' });
+
+    const w = await closedWorld({ hasRecords: true });
+    await wipeClosure(w.only().id, w.deps);
+    w.calls.length = 0;
+    assert.deepEqual(await wipeClosure(w.only().id, w.deps), { outcome: 'skipped', why: 'not_closed' });
+    assert.deepEqual(w.calls, []);
+
+    const reopened = world({ rows: ROWS });
+    await closeAccount(USER, 'app', reopened.deps);
+    await undoClose(reopened.state.token, reopened.deps);
+    reopened.state.now = new Date(NOW.getTime() + 30 * DAY);
+    assert.deepEqual(await wipeClosure(reopened.only().id, reopened.deps), { outcome: 'skipped', why: 'not_closed' });
+  });
+
+  it('Stripe\'s copy of the address is moved while the address is still known; a resumed wipe after the scrub skips it', async () => {
+    const w = await closedWorld({ hasRecords: true });
+    w.state.failAt = 'wipe:banForGood';
+    await assert.rejects(wipeClosure(w.only().id, w.deps));
+    assert.equal(w.calls.filter(c => c === 'wipe:stripeEmail').length, 1);
+    w.calls.length = 0;
+    await wipeClosure(w.only().id, w.deps);
+    assert.ok(!w.calls.includes('wipe:stripeEmail'), 'the placeholder is never looked up at Stripe');
+  });
+});

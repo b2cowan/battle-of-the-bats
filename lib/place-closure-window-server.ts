@@ -406,7 +406,7 @@ async function mailTeamsOf(orgId: string, closureIds: readonly string[], marks: 
   return teamIds.map(teamId => {
     const headPeople = (heads.get(teamId)?.people ?? []).filter(p => !!p.email).map(p => ({ name: p.name, email: p.email! }));
     const otherPeople = staff.filter(s => s.teamId === teamId && s.coachRole !== 'head_coach')
-      .map(s => ids.get(s.userId)).filter((x): x is { displayName: string | null; email: string } => !!x?.email)
+      .map(s => ids.get(s.userId)).filter((x): x is { displayName: string | null; email: string; isMember: boolean } => !!x?.email)
       .map(x => ({ name: x.displayName, email: x.email }));
     const reach: RepReach = headPeople.length ? 'head' : otherPeople.length ? 'others' : 'none';
     return {

@@ -3,6 +3,7 @@ import { getAuthContextWithRole } from '@/lib/api-auth';
 import { houseLeagueRefusal } from '@/lib/house-league-gate';
 import { getLeagueSeasonById } from '@/lib/db';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { memberDisplayName } from '@/lib/member-names';
 import { divisionInSeason } from '@/lib/league-season-scope';
 import { readDivisionBoard } from '@/lib/house-league-teams';
 import { sendPlacementEmails, unsentPlacementEmails } from '@/lib/house-league-placement-mail';
@@ -76,7 +77,8 @@ export const POST = withObservability(async (req: Request,
       return NextResponse.json({ error: 'This season is finished. Reopen it to change it.', finished: true }, { status: 423 });
     }
     if (result.refusal === 'already') {
-      const by = result.published_by ? await personName(result.published_by) : null;
+      // Never a former member's address (Close my account §6.4): the name the club knew them by.
+      const by = result.published_by ? await memberDisplayName(ctx!.org.id, result.published_by) : null;
       const at = result.published_at ? formatTime(utcToZonedInputs(result.published_at).time) : null;
       return NextResponse.json({ error: publishRefusal('already', { division, by, at }), code: 'already' }, { status: 409 });
     }
@@ -110,15 +112,3 @@ export const POST = withObservability(async (req: Request,
 
   return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/publish' });
-
-/** The name the "already published" refusal says ("{Sam Lee} published …"). */
-async function personName(userId: string): Promise<string | null> {
-  try {
-    const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
-    const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
-    return (typeof meta.full_name === 'string' && meta.full_name.trim()) || (typeof meta.name === 'string' && meta.name.trim())
-      || data?.user?.email || null;
-  } catch {
-    return null;
-  }
-}

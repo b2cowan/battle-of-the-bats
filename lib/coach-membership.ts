@@ -28,6 +28,7 @@ import { isTeamWorkspaceOrg, getActiveTeamEntitledRepTeamIds } from './team-work
 import { applyTournamentGrant } from './coach-tournament-grant';
 import { clearTryoutContactSetBy } from './coach-tryout-contact-clear';
 import { discardTeamWorkOf } from './bank-check-work-server';
+import { keepClubNameBeforeRemoval } from './kept-names-server';
 import type { Organization, RepProgramYear } from './types';
 
 /**
@@ -1002,6 +1003,9 @@ async function cleanupOrphanedGuestOrgMembership(orgId: string, userId: string):
   // account: `invited_email` stays empty), so Members, Home's card, Resend and Cancel go on working. It used to be
   // deleted with the rest, losing the invitation without a word to anyone.
   // The common case (nothing waiting) stays one statement: the delete skips a row with a role waiting.
+  // ⚖ Close my account §6.4 (owner 2026-12-14): the club's records keep the name the club knew this coach by, kept on the
+  // account before the row goes (never their address; never blocks the removal). Harmless for a row the delete then skips.
+  await keepClubNameBeforeRemoval(userId, orgId);
   const { data: deleted, error: deleteError } = await supabaseAdmin
     .from('organization_members')
     .delete()

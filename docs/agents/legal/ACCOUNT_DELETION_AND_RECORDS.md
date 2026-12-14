@@ -1,7 +1,7 @@
 # Closing an account that club records name
 
-**Last verified:** 2026-11-30
-**Re-verify by:** 2027-11-30, or a trigger — an account-closure build; the first deletion request from a person records
+**Last verified:** 2026-11-30 (law); 2026-12-14 (Close my account Stage 2 code read)
+**Re-verify by:** 2027-11-30, or a trigger — the policy's closing section is frozen; the day-14 wipe is built (Stage 6); the first deletion request from a person records
 name; the first Québec account (Law 25 not read here); Bill C-36 passes
 **Depends on facts:** `LEGAL_FACTS.md` § two privacy roles
 
@@ -48,6 +48,35 @@ delete their account?
    person**), and tell them what is still held and why (4.3.8). Do not tell them the account is deleted.
 4. **Next privacy version:** a §9 sentence, only once approved, e.g. "If a club's records name you as the person who did
    something (for example a money entry), those records keep showing it was you after you leave or close your account."
+
+## Close my account Stage 2, the engine (build review 2026-12-14, code read; the law read of 2026-11-30 stands)
+The trigger "an account-closure build" fired. Checked against `docs/agents/legal/drafts/PRIVACY_POLICY_STORE_APP.md` §9
+"Closing your account" (draft A6, not yet frozen) and the Stage 2 code.
+- **Fine, as drafted:** the kept-as-who placeholder (no reachable address, random password, banned for good, profile
+  emptied) with, per club, the name THAT club knew the person by is the draft's "a bare name … no email address, no phone
+  number and no sign-in behind it". A removed person is no longer shown by their address, nor by their own self-written
+  account name (only the club's name, else "a coach"): privacy-positive. The kept name lives in the sign-in account's
+  server-only metadata, keyed by club, read only for that club.
+- **Fine:** no email to a closed or banned account except the two closure emails (CASL never requires a send); a club
+  inviting a closed address gets the row written and no email, and is not told (discloses nothing about the closure).
+- **Defect against the draft (MUST before §9 publishes; route to `/plan`, Close my account Stage 6):** the draft promises
+  a bare name "with no email address" and "we can no longer tell whose account it was", but (a) the club's member history
+  log shows the address of people no longer in the club in its email column, and (b) addresses are saved INSIDE club history
+  rows (the "member removed" row's payload, and any other history payload that copies an address); the day-14 wipe clears
+  columns (SCRUB_COPIES) but no address inside a history row. Either the wipe clears the closing person's address from those
+  payloads, or the policy says those history rows keep it. Recommended: clear it (it matches the promise and the club keeps
+  the name).
+- **Defect against the draft (route to `/plan`):** club records stay "while the club's organization exists"; the kept name
+  for a club must go when that club's organization is deleted (nothing removes that club's key today), and a placeholder
+  left with no club name and no record naming it can then be deleted.
+- **Owner question, with S2-3:** a support ban now stops all email to that person. If they still own a paid plan, Terms §8
+  promises the owner notice before a price change (30 days' email notice); a ban that silences that mail breaks our own
+  promise. Either plan mail still reaches a banned owner, or a ban of a paying owner also ends or hands over the plan.
+- **Owner question (low):** the payouts page shows the stored address of whoever agreed to the Payments Terms after they
+  leave. The policy already says that record keeps the address (§9); SHOWING it to the club is a choice. Recommended: show the
+  kept club name, keep the address in the record.
+- **Wording at publish (A6 reconcile):** "your name … wiped for good" sits beside "keeps a bare name"; say plainly that the
+  name kept is the one each club knew you by, shown only on that club's records.
 
 ## Sources
 - [PIPEDA, Schedule 1](https://laws-lois.justice.gc.ca/eng/acts/P-8.6/page-7.html) (current to 2026-11-12) — accessed 2026-11-30

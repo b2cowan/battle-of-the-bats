@@ -81,7 +81,8 @@ describe('Send the link again', () => {
     assert.doesNotMatch(route, /type: 'signup'/);
   });
   it('only to an account still waiting, with the same answer either way', () => {
-    assert.match(route, /const user = await findAuthUserByEmail\(email\);\s*if \(!user \|\| user\.email_confirmed_at\) return NextResponse\.json\(SENT\);/);
+    // A closed (banned) account is sent nothing either, with the same answer (Close my account, test 11).
+    assert.match(route, /const user = await findAuthUserByEmail\(email\);\s*(\/\/[^\n]*\n\s*)?if \(!user \|\| user\.email_confirmed_at \|\| !accountIsReachable\(user\)\) return NextResponse\.json\(SENT\);/);
     assert.match(route, /if \(!shouldRequireEmailVerification\(\) \|\| await isPlatformAdminEmail\(email\)\) return NextResponse\.json\(SENT\);/);
     assert.match(route, /if \(!ipLimiter\.take\(ip\) \|\| !emailLimiter\.take\(email\) \|\| !globalLimiter\.take\('global'\)\)/);
   });

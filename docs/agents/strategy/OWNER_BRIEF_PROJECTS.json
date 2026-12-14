@@ -494,10 +494,10 @@
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
       "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 66, "phase": "Building",
-      "stage": "Now: Stage 1 built on dev 12-14 (what closing does to every kind of record, decided and guarded; the closure table on dev) → Next: Stage 2, the close engine",
-      "next": "Run the Stage 2 prompt: the close engine (close, undo, the day-14 wipe), the name fix and the sender census. Before the first Google Play closed test.",
-      "remains": "Build: the close engine, the sole-owner handover, the in-app screens, the public request page, the nightly wipe, then words, help and the walk. The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
+      "stage": "Now: Stage 2 built on dev 12-14 (the close engine: close, undo, the day-14 wipe; removed people keep their name, never an email; no email goes to a closed account) → Next: Stage 3, the sole-owner handover",
+      "next": "Rule S2-1 to S2-4 (plan §16), then write and run the Stage 3 prompt: the sole-owner handover. Before the first Google Play closed test.",
+      "remains": "Build: the sole-owner handover, the in-app screens, the public request page, the nightly wipe, then words, help and the walk. The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": [] }
+      "youOwe": ["Rule S2-1 to S2-4 (plan §16, 14 Dec): who deletes a paid team when its only coach closes, people removed before today staying 'a coach', a support ban also stopping a paying owner's email, and support unable to stop an undo"] }
   ]
 }

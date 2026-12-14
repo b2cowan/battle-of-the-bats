@@ -98,7 +98,7 @@ costs nothing to recreate.
 | Club memberships (`organization_members`) | `status` → `suspended` (a value the column already allows; every reader of a club filters `active`, `DATA_DICTIONARY.md:61, 278, 310`). |
 | Team staff seats (`rep_team_staff_memberships`) | `status` → `revoked`. Free coach teams (`basic_coach_team_users`) → `removed` (the column's "not-yet-wired soft-revoke lever", `DATA_DICTIONARY.md:3231`). |
 | Family connections (`family_links`) | `status` → `revoked` (their own side only; the child's other guardians are untouched). |
-| Everything that would still mail or buzz them | Notification and marketing settings turned off; every sender that builds a recipient list from an account must skip a closed one (Stage 2 census, §10 risk 1). |
+| Everything that would still mail or buzz them | Settings kept for the 14 days (undo costs nothing); every sender skips a closed account: most through the rows the close switches off, the rest through one check (§17, Stage 2 census). |
 | Alert addresses | **Removed at once, not held**: every web push subscription row of theirs; later the native alert addresses and Firebase's installation record (§9). Undo costs the person one re-allow at next sign-in. |
 | What was changed | One row, `account_closures` (§7): state, when, undo-link hash, and a snapshot of every row's previous status, so undo restores exactly what was suspended; for a paid coach team it also records that closing set the plan not to renew (§6.2), so undo can run "Keep my plan". |
 
@@ -313,6 +313,18 @@ that kept name and **never** the email; (c) a test that no resolver prints a pla
 removes someone, their records print that person's real email address in place of a name. Stage 2 makes those records show
 the last name the club knew them by (kept at removal the same way), never the address, for a closed account and a removed
 member alike.
+**Built at Stage 2.** One rule, `recordPersonName` (`lib/kept-names.ts`): a member reads as the club's name, else their own;
+someone with no row reads as the kept name, else the caller's words: never an address, and never their own account name
+(self-written; the review of 2026-12-14). ⚠ The
+kept names live in **`app_metadata`** (`kept_names`, keyed by organization), not `user_metadata` as (a) said: a removed
+member still has an account, and `user_metadata` is theirs to rewrite from the browser, which would let them rename
+themselves on a club's records. Kept by both removals that delete a club row while keeping the account (Remove member;
+the coach clean-up after a coach leaves a team's staff) and by the wipe. The census of readers found six more than the two
+resolvers, each fixed to the rule: the members audit log's names (its email column never shows a placeholder),
+`memberDisplayName` (it had no membership gate: a removed person got their address), the payouts page's "who connected /
+agreed", a season's "already published by", a past season's coach list, and chat (never the placeholder). A person removed
+before this change has no kept name and still reads as the caller's words, as the 2026-09-22 "removal un-names you"
+choice has it (§16 S2-2).
 
 **(2) The sign-in service's admin reach** (auth-js 2.104.1, read in its type definitions):
 - **Ban:** yes, `updateUserById({ ban_duration })`, already used by `app/api/platform-admin/users/[id]/ban/route.ts:20`
@@ -578,6 +590,23 @@ the next free number when it is written.
 - **Stage 2 — The close engine (server).** `lib/account-close.ts`: close, undo, wipe; the suspend/restore of §4; the census of
   every recipient resolver that must skip a closed account (test 11); `removeAccountAlertAddresses` (§9.3); the
   hybrid end state (§6.4); tests 3, 4, 5, 9.
+  - [x] `lib/account-close.ts` (the logic, every step injected, like `lib/plan-ending.ts`) + `lib/account-close-server.ts` (the
+    real steps): close (checks → record → act → awaited email), undo (one conditional update, restore only rows still in the
+    close's status, unban, Keep my plan), wipe (resumable: last email once, records counted before anything permanent, kept
+    as who or deleted, `wiped` last). Plans end through `scheduleEnding` / `keepEnding` (door `system`), coach-paid only
+    (`team_direct` + `independent` + sole owner: an allowlist). `tests/unit/account-close.test.ts` (tests 3, 4, 5, the
+    close/undo half of 10).
+  - [x] The name fix (§6.4): `lib/kept-names.ts`, readers and both removals; `tests/unit/kept-names.test.ts`.
+  - [x] The sender census (§17): one check, `lib/account-reachable.ts`; `tests/unit/account-close-senders.test.ts` (test 11).
+  - [x] `removeAccountAlertAddresses` (web part) + `tests/unit/account-alert-addresses.test.ts` (test 9).
+  - [x] Staff "Delete this person" refuses an open closure; so does Remove member's account delete (found at build).
+  - **Found at Stage 2, carried:** (1) a paid coach team with no other staff, whose coach no record names, is **not** deleted
+    at day 14 yet (§6.2 "No other staff"): deleting a whole paid organization is its own step, Stage 6's, after the owner's
+    answer (§16, Stage 2 asks). (2) Close leaves the live season's coaching record (`rep_team_coaches`), which normal
+    "remove coach" deletes: the closed coach still shows in the team's current coach list, and the staff chat sync can seat
+    them in the team room again (no message reaches them: the new check). Stage 6 decides whether the wipe removes that live
+    row the way removing a coach does. (3) Kept names live in `app_metadata`, not `user_metadata` as §6.4 said (§6.4).
+    (4) The review's fixes and what it carried: §16 "Stage 2 review" and "Carried from the review".
 - **Stage 3 — The sole-owner handover.** The owner-only "make co-owner" route and its second line of defence in the close
   engine; the invite-route comment updated; `tests/unit/two-step-fresh-code-guard.test.ts` extended; Premium handover built
   **only after Ask 1 is ruled**; test 7.
@@ -650,12 +679,81 @@ The drawing's own calls (Asks tab of the drawing), all **RULED 2026-12-14 as rec
 - **D5, the confirm button in the re-confirm windows:** the red tint the deletion window uses (a one-prop option on the code
   window).
 
+**Stage 2 asks (2026-12-14, open; flexible option recommended):**
+- **S2-1, a paid coach team with no other staff, whose coach no record names** (§6.2 "No other staff"). As ruled it is
+  deleted at day 14. Stage 2 did not build that: deleting a whole paid organization from a nightly job is its own step, and
+  the case is narrow (a coach with any season's coaching record is kept as a name, and the team then stays). *Recommended:*
+  Stage 6 builds the deletion with the nightly route, through the same path staff use to delete a club. *Alternative:* the
+  team stays as a free team nobody owns (support can delete it), and Stage 4's words drop "deleted".
+- **S2-2, someone removed before this change** has no kept club name. *As built after the review (recommended):* their
+  records keep reading the caller's words ("a coach"), as the 2026-09-22 choice has it. The first build used their own
+  account name; the review showed the person can rewrite that name from their own browser, so a removed coach could choose
+  what their old club's records call them. From now on, a removal keeps the club's own name, so this applies only to people
+  removed before. *Alternative:* their account name (self-written) for them.
+- **S2-3, a support ban now stops mail too.** The one check reads the ban, so an account support banned is sent nothing
+  (the policy notices already left banned accounts out). ⚠ `/legal` 2026-12-14: if the banned person still owns a PAID plan,
+  Terms §8 promises the owner 30 days' email notice of a price change, and a ban that silences it breaks our own promise.
+  *Recommended:* keep the rule, and Stage 4 (or a support-console follow-up) has a ban of a paying owner say so and offer to
+  end the plan; until then support checks for a paid plan before banning. *Alternative:* plan mail still reaches a banned
+  owner.
+- **S2-4, support's Ban during an open closure** (found by the review). Ban and lift-ban now refuse while a closure is open:
+  the close already holds the ban and only the person's undo link lifts it, so the two would overwrite each other. The
+  consequence: support cannot stop a person from undoing their own close (for abuse found during the 14 days). *Recommended:*
+  keep, and if that case comes up, a later stage gives support a "stop this undo" action. *Alternative:* build that action now.
+
+**Stage 2 review (2026-12-14): `/review` high-risk (five finders), `/accounting`, `/legal`.** Fixed in Stage 2: a close
+that fails part-way (a database error, Stripe refusing a plan's end, the email itself) is now rolled back in full and throws,
+so nobody is left closed with no undo link (the token lives only in the email); an undo that fails part-way puts the closure
+back to `closed`, so the same link finishes the job; two owners of one club closing at once are caught by a re-count after
+the close's own seat goes (both may lose, neither orphans the club); a plan the coach had already set to end, or one nothing
+bills (staff-comped), is left alone (undo would have reversed the coach's own cancel; ending a comped plan now could never be
+undone); the rows that cannot be put back (alert addresses, calendar feeds, outstanding invitations) go last; only OUTSTANDING
+invitations go at close (an accepted one is the record of who invited a coach); the day-14 email is claimed before it is sent
+(two runs never both send) and a send that fails never holds up the wipe; the wipe runs an hour after the undo window shuts;
+suspending is batched (hundreds of chat rooms); the Stripe email move finds the address in any letter case, pages, and stops
+on a database error rather than blank an address a live owner needs; a free team that became a paid team's base is never
+deleted by the wipe; a removed person is no longer named by their own self-written account name (S2-2); support's Ban
+refuses during an open closure (S2-4); resending a pending invitation to a closed account sends nothing.
+`/accounting`: no must-fix (closing follows Terms §8's no part-period refund; moving or blanking the Stripe email changes no
+issued invoice; RECORDS_RETENTION_AND_LOCATION.md updated). `/legal` (ACCOUNT_DELETION_AND_RECORDS.md): the kept names match
+the draft policy §9; two defects carried below.
+
+**Carried from the review to later stages:**
+- **Stage 6, MUST before the policy's closing section is frozen (`/legal`):** the draft promises a bare name "with no email
+  address", but addresses are saved INSIDE club history rows (the "member removed" row, and any other history row that copies
+  an address), and the club's member history log shows the address of people no longer in the club. The wipe clears the
+  closing person's address from those rows (a census of history rows that copy an address first), or the policy says they
+  keep it. Recommended: clear it.
+- **Stage 6 (`/legal`):** a club's kept name must go when that club's organization is deleted, and a placeholder left with
+  no club name and no record naming it is then deleted.
+- **Stage 4 words:** a plan the coach had already set to end, a comped plan and a plan on free time are left as they are by a
+  close; the screen says so. A refused plan end (Stripe down) now stops the close: the screen says "try again".
+- **Low, recorded:** two removals of one person from two clubs at the same moment can lose one kept name (the names are
+  written as one set); a staff action racing a close in the same second can still delete the account; a wiped link reads
+  "this link doesn't work" rather than "expired" (its token is cleared at the wipe); a close of an account support had
+  already banned would lift that ban on undo (a banned person cannot sign in to close; Stage 5's public request page must not
+  close a banned account); the wipe ignores a sign-out that fails (the account is banned for good first).
+
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).
 - [x] What the sign-in service's admin interface can remove on a kept account (§6.4; identities have no admin method, a `/dba` call in Stage 2 if wanted).
 - [x] Billing mail goes to every active owner; the Stripe customer email is set at checkout and never updated (§6.1).
 - [x] Which sign-ins have a password: email + password only, two small groups can have none, and nothing can tell yet (§9.2).
-- [ ] Every recipient resolver that must skip a closed account (Stage 2 census; test 11).
+- [x] Every recipient resolver that must skip a closed account (Stage 2 census, 2026-12-14; test 11,
+  `tests/unit/account-close-senders.test.ts`). **Most senders already drop a closed person:** they reach people only through
+  a row the close switches off (an active membership: `notify()` with no list, every owner/board/desk/money/module helper in
+  `lib/notify-recipients.ts`, `lib/money-notice-people.ts`, `lib/club-money-notify.ts`, the online-payment and two-step board
+  emails; an active staff seat: practice plans, schedule sends, head-coach lists; an active free-team seat; a verified
+  family link: every family email and bell; an active chat seat). **Push needs nothing more:** every web push address goes at
+  close. **These reached a person by account and now ask one check** (`accountIsReachable` / `reachableEmail`,
+  `lib/account-reachable.ts`: banned or wiped = sent nothing, which also covers a support ban): `notify()` (both roads; its
+  explicit list is the main road by id, so the insights digest and every by-id bell is covered there), the portal
+  free-time reminder (owner column), the purchase receipt's fallback, the new-registration alert (contact member by row),
+  the support two-step reset and the club's two-step reset notices, Remove member's "access removed" email, forgot-password
+  and resend-verification (same no-tell answer), staff "send a reset link" (refuses, 409), and the existing-account
+  invitation (the row is still written, no email, so a club is never told the person closed). Reviewed and left: files that
+  read an account only for a name, or whose recipients come from the rows above (the list with reasons is in the test).
+  Address-typed mail (a contact address a club typed on its own record) is not an account's and is unchanged (§11 a).
 - [x] The family document upload never writes `rep_player_documents.uploaded_by` (§3).
 
 ## 18. Records and gates

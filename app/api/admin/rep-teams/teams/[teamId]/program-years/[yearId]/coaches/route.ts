@@ -3,7 +3,8 @@ import { getAuthContextWithRole, unauthorized, forbidden, repGroupScopeGuard } f
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { getRepTeam, getRepProgramYear, getRepTeamCoaches } from '@/lib/db';
+import { getRepTeam, getRepProgramYear, getRepTeamCoaches, getOrgMemberDisplayNames } from '@/lib/db';
+import { shownEmail } from '@/lib/kept-names';
 import { withObservability } from '@/lib/observability';
 import { peopleSignInFacts } from '@/lib/two-step-club-status';
 
@@ -66,12 +67,15 @@ export const GET = withObservability(async (_req: Request,
     return NextResponse.json({ error: 'We couldn’t read this season’s coaches just now. Try again.' }, { status: 503 });
   }
 
-  const memberMap = new Map(memberRows.map(m => [m.user_id, m.display_name]));
+  // ⚖ Close my account §6.4 (owner 2026-12-14): a past season's coach who has left the club reads as the name the club
+  // knew them by (or their own), NEVER their address; the email shows only for someone still in the club.
+  const memberIds = new Set(memberRows.map(m => m.user_id as string));
+  const names = await getOrgMemberDisplayNames(ctx!.org.id, userIds);
 
   const enriched = coaches.map(c => ({
     ...c,
-    displayName: memberMap.get(c.userId) ?? null,
-    email: people.get(c.userId)?.email ?? '',
+    displayName: names[c.userId] ?? null,
+    email: memberIds.has(c.userId) ? (shownEmail(people.get(c.userId)?.email) ?? '') : '',
   }));
 
   return NextResponse.json({ coaches: enriched });

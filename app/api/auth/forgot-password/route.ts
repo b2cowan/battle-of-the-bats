@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { accountIsReachable } from '@/lib/account-reachable';
 import { platformPasswordResetHtml } from '@/lib/email';
 import { sendTransactionalEmail } from '@/lib/platform-email-templates';
 import { withObservability } from '@/lib/observability';
@@ -60,6 +61,8 @@ async function sendReset(req: NextRequest, email: string, next: unknown): Promis
     console.error('[forgot-password] generateLink error:', error?.message);
     return; // the caller still answers 200 — no enumeration
   }
+  // A closed (banned) account is sent nothing (Close my account, test 11); the caller's answer is the same — no-tell.
+  if (!accountIsReachable(data.user)) return;
 
   // Wrap the Supabase action_link in our own confirm page so email scanners
   // can't consume the one-time token by pre-fetching anchor hrefs in the email.

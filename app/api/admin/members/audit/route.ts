@@ -4,7 +4,8 @@ import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth'
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { readEventNames } from '@/lib/club-events-server';
-import { getUserDisplayName } from '@/lib/user-display';
+import { getUserPersonName } from '@/lib/user-display';
+import { keptNameFor, recordPersonName, shownEmail } from '@/lib/kept-names';
 import { CLEAR_DETAILS_WORDS } from '@/lib/registration-words';
 import {
   auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isTournamentTeamAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
@@ -157,7 +158,8 @@ export const GET = withObservability(async (req: Request) => {
     uniqueIds.map(async (id) => {
       try {
         const { data: { user } } = await supabaseAdmin.auth.admin.getUserById(id);
-        emailMap[id] = user?.email ?? 'Deleted user';
+        // A wiped closed account's placeholder address is never shown (Close my account §6.4).
+        emailMap[id] = user ? (shownEmail(user.email) ?? 'Closed account') : 'Deleted user';
         if (user) userMap[id] = user;
       } catch {
         emailMap[id] = 'Deleted user';
@@ -168,6 +170,7 @@ export const GET = withObservability(async (req: Request) => {
   // The name each person goes by HERE: the org's display name first (one read for the page), then
   // the account's own name. An email stands in only when neither exists.
   const displayNames: Record<string, string> = {};
+  const memberIds = new Set<string>();
   if (membersOnly && uniqueIds.length > 0) {
     const { data: memberRows } = await supabaseAdmin
       .from('organization_members')
@@ -175,6 +178,7 @@ export const GET = withObservability(async (req: Request) => {
       .eq('organization_id', ctx.org.id)
       .in('user_id', uniqueIds);
     for (const m of memberRows ?? []) {
+      memberIds.add(m.user_id as string);
       const given = (m.display_name as string | null)?.trim();
       if (given) displayNames[m.user_id as string] = given;
     }
@@ -183,7 +187,12 @@ export const GET = withObservability(async (req: Request) => {
     if (!id) return null;
     if (displayNames[id]) return displayNames[id];
     const user = userMap[id];
-    return user ? (getUserDisplayName(user) || null) : null;
+    if (!user) return null;
+    // Someone no longer in the club: the name the club last knew them by, else their own, never the address (§6.4).
+    if (membersOnly && !memberIds.has(id)) {
+      return recordPersonName({ isMember: false, clubName: null, keptName: keptNameFor(user.app_metadata, ctx.org.id), accountName: getUserPersonName(user) });
+    }
+    return getUserPersonName(user) || shownEmail(user.email);
   };
 
   // P8c: a pay-link row's "To" is the team and its tournament. Names only (never `teams.email` / `coach_email`), and
@@ -216,7 +225,8 @@ export const GET = withObservability(async (req: Request) => {
       createdAt: r.created_at,
       ...(membersOnly ? {
         actorName: r.actor_id ? nameOf(r.actor_id) : null,
-        targetName: namedTarget ?? (r.action === 'member_removed' ? null : nameOf(r.target_id)),
+        // A removal row names the person by the club's own name for them, kept at the removal (§6.4), before any address.
+        targetName: namedTarget ?? nameOf(r.target_id),
         sentence: auditChangeSentence(r.action, payload),
       } : {}),
     };

@@ -2,6 +2,7 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { stripe } from './stripe';
 import { supabaseAdmin } from './supabase-admin';
+import { reachableEmail } from './account-reachable';
 import { stripeKeyIsLive } from './stripe-mode';
 import { captureError } from './observability/capture';
 import { SITE_URL } from './email';
@@ -58,7 +59,8 @@ async function personOf(userId: string): Promise<{ email: string | null; name: s
   const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
   const u = data?.user;
   const name = u ? getUserPersonName(u) : '';
-  return { email: u?.email?.trim() || null, name: name || null };
+  // A closed account is never sent the receipt by its id (Close my account, test 11); its owners still are.
+  return { email: reachableEmail(u)?.trim() || null, name: name || null };
 }
 
 /** Who is told: every active owner of the record's organization (a coach's Premium: the coach), else the person on the record. */

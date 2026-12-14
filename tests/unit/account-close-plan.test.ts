@@ -152,6 +152,23 @@ describe('the contact-detail copies a wipe clears', () => {
     const covered = new Set(SCRUB_COPIES.map(s => `${s.table}.${s.byColumn}`));
     assert.deepEqual(linksWithVerdict('scrub').filter(k => !covered.has(k)), []);
   });
+  // Stage 2: a NOT NULL copy cannot be cleared to null (the wipe would fail on it every night): `required` names exactly
+  // those columns, an email taking the account's placeholder address and a name ''.
+  it('`required` names exactly the NOT NULL copies, in dev and prod', () => {
+    for (const env of ['dev', 'prod'] as const) {
+      const envColumns = snapshot<Column & { is_nullable: string }>(`schema-dump-columns-${env}.json`);
+      const present = new Set(envColumns.map(c => `${c.table_name}.${c.column_name}`));
+      const notNull = new Set(envColumns.filter(c => c.is_nullable === 'NO').map(c => `${c.table_name}.${c.column_name}`));
+      for (const s of SCRUB_COPIES) {
+        for (const c of s.columns) {
+          const key = `${s.table}.${c}`;
+          if (!present.has(key)) continue; // a table not on this environment yet (a dev-only migration)
+          assert.equal(!!s.required?.[c], notNull.has(key), `${env}: ${key} ${notNull.has(key) ? 'is NOT NULL: add it to required' : 'is nullable: clear it to null'}`);
+          if (s.required?.[c] === 'placeholder') assert.match(c, /email/, `${key}: only an email takes the placeholder address`);
+        }
+      }
+    }
+  });
 });
 
 describe('the end state at wipe (§6.4, ruled C)', () => {

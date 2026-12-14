@@ -325,7 +325,8 @@ describe('Remove member keeps a parent\'s family sign-in (Stage 13 fix-now 2, F-
   it('GET (the window\'s wording) and DELETE (what happens) ask the one helper', () => {
     assert.equal((route.match(/readAccountKeepFacts\(target\.user_id, org\.id\)/g) ?? []).length, 2, 'GET and DELETE both call it');
     assert.match(route, /accountKept: keep\.reason !== null/, 'GET hands the window the answer, not the counts to re-decide');
-    assert.match(route, /if \(keep\.reason\) \{/, 'DELETE keeps the account on the same answer');
+    // Close my account §8: a person with an open closure keeps their account too (only the club's row goes).
+    assert.match(route, /if \(keep\.reason \|\| closing\) \{/, 'DELETE keeps the account on the same answer');
     assert.doesNotMatch(route, /countActiveBasicCoachTeamMembershipsForUser|\.neq\('organization_id', org\.id\)/,
       'no second, private copy of the keep-the-account counting in the route');
     assert.match(read('components/admin/kit/club/ManageMemberDialog.tsx'), /\{impact\.accountKept \? \(/);

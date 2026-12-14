@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, forbidden, unauthorized } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { memberDisplayName } from '@/lib/member-names';
 import { withObservability, captureError } from '@/lib/observability';
 import { onlinePaymentsOn, ONLINE_PAYMENTS_OFF_ERROR } from '@/lib/online-payments-switch';
 import { canConnectPayouts, canSeePayouts } from '@/lib/online-payment-access';
@@ -39,8 +40,8 @@ export const GET = withObservability(async (req: Request) => {
   const answererId = (acct.connected_by as string | null) ?? null;
   let answererName: string | null = null;
   if (answererId) {
-    const { data } = await supabaseAdmin.auth.admin.getUserById(answererId);
-    answererName = (data?.user?.user_metadata?.full_name as string | undefined) ?? data?.user?.email ?? null;
+    // Never a former member's address (Close my account §6.4): the name the club knew them by.
+    answererName = await memberDisplayName(ctx.org.id, answererId);
   }
 
   try {

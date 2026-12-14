@@ -9,6 +9,7 @@ import {
 import { withObservability } from '@/lib/observability';
 import { personAuditValue, personForAction, readReason, reasonRequired } from '@/lib/platform-person-action';
 import { accountHasRecords } from '@/lib/member-account-keep-server';
+import { hasOpenClosure } from '@/lib/account-close-server';
 
 /**
  * GET — free-coach deletion impact for the delete-confirmation window (informed consent). Unlike the
@@ -46,6 +47,22 @@ export const DELETE = withObservability(async (req: NextRequest,
   }
   const reason = readReason(body);
   if (!reason) return reasonRequired();
+
+  // A closed account is the nightly wipe's (Close my account §8): deleting it here would race the wipe and lose the undo the
+  // person was promised. Asked first, before anything permanent; a read that fails refuses.
+  let closing: boolean;
+  try {
+    closing = await hasOpenClosure(id);
+  } catch (e) {
+    console.error('[platform-admin] delete-user refused: the closure check failed', e);
+    return NextResponse.json({ error: 'We couldn’t check whether this account is being closed, so nothing was deleted. Try again.' }, { status: 503 });
+  }
+  if (closing) {
+    return NextResponse.json(
+      { error: 'This person has closed their account. It is wiped for good when its 14 days end. Nothing was deleted.' },
+      { status: 409 },
+    );
+  }
 
   // Records naming this person block the delete in the database. Asked BEFORE the team cleanup below: that cleanup is
   // permanent, and used to run and then leave the account standing when the delete failed.

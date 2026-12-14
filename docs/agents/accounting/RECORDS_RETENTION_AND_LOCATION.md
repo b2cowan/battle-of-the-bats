@@ -39,6 +39,11 @@
   year's export for six full years after that year ends.
 - **Added 2026-12-05 (our per-fee record, mig 604):** the yearly export also takes `online_payment_fee_records` and `online_payment_fee_credit_records` (the owner's page, Online payments › Our fee record, downloads the year; plain ids and copies, no personal information). Six years from the end of the calendar year of the charge; a credit's six years run from its own day. A live row cannot be deleted by the app.
 - Do not prune the app's billing event log or change log on a schedule shorter than six years without asking this agent.
+- **Added 2026-12-14 (Close my account Stage 2):** the day-14 wipe of a closed account deletes that person's
+  `billing_locations` row and moves or blanks the Stripe customer's email. Neither touches the six-year record: Stripe's
+  finalized invoices and credit notes keep their own copy of the buyer's name, email and address from the moment they were
+  finalized. It is one more road that deletes current location evidence, so the per-charge copy above must not be deleted
+  by the closure wipe either.
 - Ask the accountant one question: is a yearly in-Canada export enough, or should FieldLogicHQ ask CRA for written
   permission to keep records outside Canada (Stripe; the Bookkeeping store chosen 2026-10-23 is AWS us-east-2)?
 

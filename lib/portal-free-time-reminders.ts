@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
+import { reachableEmail } from './account-reachable';
 import { fetchAll } from './supabase-paging';
 import { sendEmail, escapeHtml } from './email';
 import { warmEmailButton, warmEmailDocument, warmEmailParagraph } from './email-envelope-warm';
@@ -51,7 +52,7 @@ export async function sendPortalFreeTimeReminders(now: Date = new Date()): Promi
       if (!wave || !ws.primary_owner_user_id) continue;
 
       const { data: u } = await supabaseAdmin.auth.admin.getUserById(ws.primary_owner_user_id);
-      const to = u?.user?.email;
+      const to = reachableEmail(u?.user); // by the owner column: a closed owner is skipped (Close my account, test 11)
       if (!to) { skipped += 1; continue; }
       const { data: org } = await supabaseAdmin.from('organizations').select('slug, name').eq('id', ws.workspace_org_id).maybeSingle();
       if (!org?.slug) continue;

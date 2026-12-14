@@ -57,7 +57,7 @@ describe('the current version is required (ask 6), and payments stay on', () => 
   });
   it('the read-out is the owner’s and keeps the name of an owner who has left (the stored email)', () => {
     assert.match(route, /terms: isOwner && row\?\.terms_agreed_at \? \{/);
-    assert.match(route, /agreedBy: \(await nameOf\(row\.terms_agreed_by\)\) \?\? row\.terms_agreed_by_email \?\? ''/);
+    assert.match(route, /agreedBy: \(await nameOf\(ctx\.org\.id, row\.terms_agreed_by\)\) \?\? row\.terms_agreed_by_email \?\? ''/);
   });
 });
 

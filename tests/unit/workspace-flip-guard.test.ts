@@ -433,6 +433,7 @@ const SPECIAL: Record<string, [Klass, string]> = {
   'lib/portal-in-force-server.ts': ['tombstone-aware', 'the in-force read itself: a workspace is in force only with an active, trialing or past_due entitlement'],
   'lib/team-workspace-owned.ts': ['tombstone-aware', 'finds the owner\'s workspaces, then keeps only those in force, so a flipped club owner does not "already own a portal"'],
   'lib/registrable-teams-server.ts': ['tombstone-aware', 'portalsInForce, and its standalone test excludes workspace_state org_owned'],
+  'lib/account-close-server.ts': ['tombstone-aware', 'Close my account: reads account_kind fresh (a flipped club is a club, so the sole-owner rule applies to it) and ends a plan only for billing_mode team_direct with workspace_state independent (the flip writes club_included / org_owned)'],
   'lib/portal-free-time-reminders.ts': ['tombstone-aware', 'selects and claims only billing_mode platform_override, so no free-time reminder reaches a flipped club (free_time_given_at survives)'],
   'lib/club-free-time-reminders.ts': ['tombstone-aware', 'skips a Coaches Portal by its account_kind, which the flip resets to organization: a flipped club is a club, and its own club free time is reminded like any club\'s'],
   'lib/portal-free-time-server.ts': ['tombstone-aware', 'every read requires billing_mode platform_override and an unrevoked grant; the flip revokes the grant'],

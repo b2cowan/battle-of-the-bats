@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase-server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { reachableEmail } from '@/lib/account-reachable';
 import { sendEmail, registrationConfirmationHtml, waitlistConfirmationHtml, adminNotificationHtml, ADMIN_EMAIL, coachEmailEnabled } from '@/lib/email';
 import { isPlatformTemplateCustomised, sendTransactionalEmail } from '@/lib/platform-email-templates';
 import { openRegistrationAccount } from '@/lib/registration-account';
@@ -139,7 +140,8 @@ async function getMemberEmail(memberId: string | null): Promise<string | null> {
     .single();
   if (!member?.user_id) return null;
   const { data } = await supabaseAdmin.auth.admin.getUserById(member.user_id);
-  return data?.user?.email ?? null;
+  // By member row, any status: a closed (banned) contact is skipped (Close my account, test 11).
+  return reachableEmail(data?.user);
 }
 
 async function ensureRegistrationFilesBucket() {

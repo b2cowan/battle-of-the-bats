@@ -1,6 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { getUserDisplayName, getUserPersonName } from './user-display';
+import { getUserPersonName } from './user-display';
+import { keptNameFor, recordPersonName, shownEmail } from './kept-names';
 import { BOARD_ROLES, type BoardPerson } from './board-people';
 import type { OrgRole } from './types';
 
@@ -12,6 +13,11 @@ import type { OrgRole } from './types';
  * your club's owner, Dana Whitfield, about the plan"), and the invitation names who sent it
  * (specimen 6, J10-010). Best-effort by design — a failed read returns null and the sentence
  * drops the name; it never fails the page it sits on.
+ *
+ * ⚖ Someone the organization no longer holds a row for (removed, or a closed account wiped at day 14) is named by the rule
+ * every record reader shares (lib/kept-names.ts, Close my account §6.4, owner 2026-12-14): the name the club last knew them
+ * by, else null — NEVER their email address, nor the account name they can rewrite themselves. Several callers name a record's "who" this way
+ * (who published, who decided, who sent the invitation), and that person may be long gone.
  */
 export async function memberDisplayName(orgId: string, userId: string): Promise<string | null> {
   try {
@@ -24,7 +30,11 @@ export async function memberDisplayName(orgId: string, userId: string): Promise<
     const given = member?.display_name?.trim();
     if (given) return given;
     const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
-    return data?.user ? (getUserDisplayName(data.user) || null) : null;
+    if (!data?.user) return null;
+    if (!member) {
+      return recordPersonName({ isMember: false, clubName: null, keptName: keptNameFor(data.user.app_metadata, orgId), accountName: getUserPersonName(data.user) });
+    }
+    return getUserPersonName(data.user) || shownEmail(data.user.email);
   } catch (error) {
     console.error('[member-names] display name read failed:', error);
     return null;

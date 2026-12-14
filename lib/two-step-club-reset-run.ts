@@ -3,6 +3,7 @@ import { resetTwoStep, twoStepFactsFor } from './two-step-reset';
 import { writeOrgAudit } from './org-audit';
 import { twoStepRequirementsFor } from './two-step-requirements';
 import { sendTwoStepEmail, twoStepResetEmail } from './two-step-emails';
+import { accountIsReachable } from './account-reachable';
 import { clubResetDoorFor, type OrgFacts } from './two-step-club-reset';
 
 /**
@@ -46,7 +47,8 @@ export async function clubResetTwoStep(args: {
 
   await writeOrgAudit(org.id, actor.userId, target.userId, 'two_step_reset', { role: target.role ?? null });
 
-  if (email) {
+  // The notice goes only to an account that can be sent anything: never a closed (banned) one (Close my account, test 11).
+  if (email && accountIsReachable(got?.user)) {
     let required = false;
     try { required = (await twoStepRequirementsFor({ id: target.userId, email })).requiredNow; } catch { required = false; }
     await sendTwoStepEmail(email, twoStepResetEmail({ orgName: org.name, byName: actor.name, required }), 'two_step_reset', {

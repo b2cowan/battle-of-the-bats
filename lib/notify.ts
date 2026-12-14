@@ -9,6 +9,7 @@
  */
 
 import { supabaseAdmin } from './supabase-admin';
+import { reachableEmail } from './account-reachable';
 import { effectiveOrgFactsForId } from './entitlement-grants';
 import { sendEmail, escapeHtml } from './email';
 import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph } from './email-envelope-warm';
@@ -155,9 +156,9 @@ export async function notify(opts: NotifyOptions): Promise<void> {
       const roleOf = new Map((memberRoles ?? []).map(m => [m.user_id as string, m.role as string]));
       for (const userId of opts.userIds) {
         const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
-        if (data?.user?.email) {
-          recipients.push({ userId, email: data.user.email, role: roleOf.get(userId) ?? 'member' });
-        }
+        // A list by account id reaches a closed (banned) account unless it asks (Close my account, test 11).
+        const email = reachableEmail(data?.user);
+        if (email) recipients.push({ userId, email, role: roleOf.get(userId) ?? 'member' });
       }
     } else {
       // All active org members
@@ -198,10 +199,11 @@ export async function notify(opts: NotifyOptions): Promise<void> {
         }
 
         const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(member.user_id);
-        if (authUser?.user?.email) {
+        const email = reachableEmail(authUser?.user);
+        if (email) {
           recipients.push({
             userId: member.user_id,
-            email:  authUser.user.email,
+            email,
             role:   member.role as string,
           });
         }

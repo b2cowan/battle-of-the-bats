@@ -188,7 +188,7 @@ export const POST = withObservability(async (req: Request) => {
       await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, ...(job ? { purpose: job } : {}) });
 
       await sendExistingAccountInvite({
-        email, orgId: org.id, orgName: org.name, role, capabilities, inviterName: await memberDisplayName(org.id, user.id), askedBy: user.id,
+        account: existingUser, email, orgId: org.id, orgName: org.name, role, capabilities, inviterName: await memberDisplayName(org.id, user.id), askedBy: user.id,
       });
 
       return NextResponse.json({ ok: true, added: false, existingAccount: true });
@@ -227,7 +227,7 @@ export const POST = withObservability(async (req: Request) => {
       await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, keepsCoaching: true, ...(job ? { purpose: job } : {}) });
 
       await sendExistingAccountInvite({
-        email, orgId: org.id, orgName: org.name, role, capabilities, inviterName: await memberDisplayName(org.id, user.id), askedBy: user.id, keepsCoaching: true,
+        account: existingUser, email, orgId: org.id, orgName: org.name, role, capabilities, inviterName: await memberDisplayName(org.id, user.id), askedBy: user.id, keepsCoaching: true,
       });
 
       return NextResponse.json({ ok: true, added: false, existingAccount: true });

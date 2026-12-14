@@ -2,6 +2,7 @@ import 'server-only';
 
 import { randomUUID } from 'node:crypto';
 import { supabaseAdmin } from './supabase-admin';
+import { shownEmail } from './kept-names';
 import { CHAT_PAUSED, CHAT_PAUSED_ERROR } from './chat-pause';
 import { notify } from './notify';
 import { isReactionEmoji, type MessageReactionsMap, type ReactionSummary } from './chat-reactions';
@@ -261,7 +262,8 @@ export async function hydrateUserDisplay(
     try {
       const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
       const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
-      const email = data?.user?.email ?? null;
+      // A wiped closed account's placeholder address is never shown, nor made into a name (Close my account §6.4).
+      const email = shownEmail(data?.user?.email);
       const name =
         (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
         (typeof meta.name === 'string' && meta.name.trim()) ||

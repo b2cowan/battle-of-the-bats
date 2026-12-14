@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { accountIsReachable } from '@/lib/account-reachable';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { platformPasswordResetHtml } from '@/lib/email';
 import { sendTransactionalEmail } from '@/lib/platform-email-templates';
@@ -46,6 +47,12 @@ export const POST = withObservability(async (req: NextRequest,
       { error: 'The reset link could not be sent.' },
       500,
     );
+  }
+
+  // A closed (or banned) account cannot sign in, so a reset link would only mail a person who asked to be sent nothing
+  // (Close my account, test 11). Said to the operator plainly; nothing is sent.
+  if (!accountIsReachable(data.user)) {
+    return NextResponse.json({ error: 'This account is closed or banned, so it can’t sign in. No reset link was sent.' }, { status: 409 });
   }
 
   // SECURITY: never return the recovery link to the operator. The action_link is a live,

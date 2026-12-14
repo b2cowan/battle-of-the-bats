@@ -34,6 +34,7 @@ import { maskOf, maskProp, sectionsOf, type FieldSections } from './field-parts'
 import { registrationOwes } from './league-price';
 import { checklistLeft, seasonChecklist } from './house-league-season';
 import { cleanSiteList } from './public-site-patch';
+import { keptNameFor, recordPersonName, shownEmail } from './kept-names';
 import { Tournament, TournamentStatus, Venue, VenueFacility, OrgVenue, OrgVenueFacility, FacilityType, Division, Pool, PoolSlot, Team, Game, Announcement, PlayoffConfig, RuleSection, Resource, Organization, OrganizationMember, OrgPlan, OrgRole, TournamentArchive, OrgPublicSiteContent, ClubNotice, AccountingLedger, AccountingEntry, LedgerSummary, AccountingEntryStatus, AccountingEntryType, LeagueSeason, LeagueDivision, LeagueTeam, LeagueRegistration, LeagueGame, LeagueSeasonSummary, LeagueRegistrationStatus, LeagueSeasonStatus, LeaguePractice, LeaguePracticeStatus, RepTeam, RepProgramYear, RepProgramYearStatus, RepTeamCoach, RepTryoutRegistration, RepTryoutRegistrationStatus, RepTryout, RepTryoutSession, RepTryoutRubric, RepTryoutRubricCategory, RepTryoutEvaluatorSession, RepTryoutScore, RepRosterPlayer, RepRosterStatus, RepTeamEvent, PracticePlanSendAudience, RepEventType, RepTeamEventAttendance, RepAttendanceStatus, RepLineupMode, RepTeamLineup, RepTeamLineupEntry, RepTeamCallUpAppearance, RepCallUpPoolEntry, RepTeamLineupTemplate, RepTeamLineupTemplateEntry, RepTeamTag, RepTagKind, RepTeamAwardType, RepPlayerAward, RepTeamMeasurableType, RepTeamDrill, RepTeamPlanTemplate, RepTeamCircuit, RepTeamPlace, RepPlayerMeasurable, RepPlayerDevelopmentGoal, RepDevelopmentGoalStatus, RepDevelopmentGoalOrigin, RepDevelopmentGoalReview, RepDevelopmentGoalReviewShown, RepPlayerObservation, RepPlayerNote, RepEvaluationNotAssessed, RepPlayerTryoutBaseline, RepTryoutBaselineSnapshot, RepTeamEvaluationSession, RepPlayerContinuityLink, RepContinuityStatus, RepDocumentTemplate, RepDocumentType, RepPlayerDocument, RepAllocationSplit, RepAllocationInstallment, RepPlayerDuesSchedule, RepPlayerDuesInstallment, RepTeamExpense, RepTeamMoneyIn, MoneyInKind, MoneyInSource, OrgPayee, TournamentRegistrationField, TournamentRegistrationFieldAnswer, TournamentRegistrationFieldType } from './types';
 import { parsePracticePlan, type PracticePlan, type PracticePlanBlock } from './rep-practice-plan';
 import { planToTemplateShape } from './rep-plan-templates';
@@ -3838,20 +3839,29 @@ export async function cleanupOrphanedCoachMembership(orgId: string, userId: stri
  * email address (`lib/practice-plan-staff.ts` falls back to it, and was reaching that fallback for
  * everyone the club had never named).
  */
-/** A person's name to print — the club's name for them, else their address — for many ids at once. */
+/**
+ * A person's name to print on a club record, for many ids at once (lib/kept-names.ts `recordPersonName`): the club's name
+ * for them; for someone no longer a member, the name the club last knew them by, else null (never the account name they can rewrite). A CURRENT
+ * member with no name at all still reads as their address (unchanged); a former member never does (⚖ owner 2026-12-14,
+ * Close my account §6.4) — null, so the caller's own words show.
+ */
 export async function resolvePersonNamer(
   orgId: string,
   userIds: Iterable<string | null | undefined>,
 ): Promise<(id: string | null | undefined) => string | null> {
   const ids = [...new Set([...userIds].filter((v): v is string => !!v))];
   const identities = await resolveCoachUserIdentities(orgId, ids);
-  return id => (id ? identities.get(id)?.displayName ?? identities.get(id)?.email ?? null : null);
+  return id => {
+    if (!id) return null;
+    const found = identities.get(id);
+    return found?.displayName ?? (found?.isMember ? shownEmail(found.email) : null);
+  };
 }
 
 export async function resolveCoachUserIdentities(
   orgId: string,
   userIds: string[],
-): Promise<Map<string, { displayName: string | null; email: string | null }>> {
+): Promise<Map<string, { displayName: string | null; email: string | null; isMember: boolean }>> {
   if (userIds.length === 0) return new Map();
 
   const [memberRows, accounts] = await Promise.all([
@@ -3867,9 +3877,10 @@ export async function resolveCoachUserIdentities(
         return [userId, {
           email: data.user?.email ?? null,
           name: nameFromAccountMetadata(data.user?.user_metadata),
+          kept: keptNameFor(data.user?.app_metadata, orgId),
         }] as const;
       } catch {
-        return [userId, { email: null, name: null }] as const; // best-effort — both are display-only
+        return [userId, { email: null, name: null, kept: null }] as const; // best-effort — all display-only
       }
     })),
   ]);
@@ -3881,12 +3892,18 @@ export async function resolveCoachUserIdentities(
   // ⚠ The SAME membership gate as `getOrgMemberDisplayNames`, for the same reason: only somebody
   // the org still holds a row for falls through to their own account name. `nameByUser` has a key
   // for every member row returned — including the blank-named ones — so its KEY answers "is this
-  // person still in the org?" while its VALUE answers "has the club named them?". Someone the org
-  // removed has no key at all and keeps the caller's fallback (here, their email).
-  return new Map(userIds.map(id => [id, {
-    displayName: nameByUser.get(id) || (nameByUser.has(id) ? accountByUser.get(id)?.name ?? null : null),
-    email: accountByUser.get(id)?.email ?? null,
-  }]));
+  // person still in the org?" while its VALUE answers "has the club named them?".
+  // ⚖ Close my account §6.4 (owner 2026-12-14): someone the org removed (or a wiped closed account) reads as the name the
+  // club last knew them by (kept on the account at removal), else null — NEVER their address, nor the account name they can rewrite. The email
+  // stays in the result for the callers that list CURRENT staff (a placeholder address is never handed back).
+  return new Map(userIds.map(id => {
+    const account = accountByUser.get(id);
+    return [id, {
+      displayName: recordPersonName({ isMember: nameByUser.has(id), clubName: nameByUser.get(id), keptName: account?.kept, accountName: account?.name }),
+      email: shownEmail(account?.email),
+      isMember: nameByUser.has(id),
+    }];
+  }));
 }
 
 export interface RepTeamStaffMember {
@@ -10399,9 +10416,20 @@ export async function getOrgMemberDisplayNames(orgId: string, userIds: string[])
    * is a seeded fixture). "Has a row, no name" is the bug. "Has no row" is a person the org let go,
    * and the caller's own "a coach" is the honest answer for them.
    */
-  const unnamed = ids.filter(id => isMember.has(id) && !out[id]);
-  if (unnamed.length > 0) {
-    for (const [id, name] of await getAccountDisplayNames(unnamed)) out[id] = name;
+  /**
+   * ⚖ **AMENDED BY CLOSE MY ACCOUNT §6.4 (owner ruling 2026-12-14): a removed person now reads as the name the CLUB last
+   * knew them by** — kept on the account (app_metadata, which the person cannot edit) at the moment the club removed them,
+   * or at a closed account's day-14 wipe. That is the club's own word, frozen at removal, so the self-asserted concern above
+   * does not reach it. A person removed before that change has no kept name and still reads as the caller's words ("a coach"):
+   * their own account name is self-asserted (review 2026-12-14), so the concern above still holds for it. One rule for every record reader:
+   * `recordPersonName` in lib/kept-names.ts.
+   */
+  const lookups = ids.filter(id => !out[id]);
+  if (lookups.length > 0) {
+    for (const [id, facts] of await getAccountDisplayNames(lookups, orgId)) {
+      const name = recordPersonName({ isMember: isMember.has(id), clubName: null, keptName: facts.kept, accountName: facts.name });
+      if (name) out[id] = name;
+    }
   }
   return out;
 }
@@ -10460,8 +10488,8 @@ export function nameFromAccountMetadata(metadata: unknown): string | null {
  */
 const ACCOUNT_NAME_LOOKUP_TIMEOUT_MS = 1500;
 
-async function getAccountDisplayNames(userIds: string[]): Promise<Map<string, string>> {
-  const found = new Map<string, string>();
+async function getAccountDisplayNames(userIds: string[], orgId: string): Promise<Map<string, { name: string | null; kept: string | null }>> {
+  const found = new Map<string, { name: string | null; kept: string | null }>();
   let missed = 0;
   const deadline = new Promise<null>(resolve => setTimeout(() => resolve(null), ACCOUNT_NAME_LOOKUP_TIMEOUT_MS).unref?.());
   await Promise.all(userIds.map(async userId => {
@@ -10469,7 +10497,8 @@ async function getAccountDisplayNames(userIds: string[]): Promise<Map<string, st
       const res = await Promise.race([supabaseAdmin.auth.admin.getUserById(userId), deadline]);
       if (!res) { missed++; return; } // past the deadline — leave the caller's fallback to name them
       const name = nameFromAccountMetadata(res.data.user?.user_metadata);
-      if (name) found.set(userId, name);
+      const kept = keptNameFor(res.data.user?.app_metadata, orgId);
+      if (name || kept) found.set(userId, { name, kept });
     } catch { missed++; /* display-only: an unreadable account is left for the caller's fallback */ }
   }));
   if (missed > 0) {

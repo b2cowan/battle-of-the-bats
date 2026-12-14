@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { withObservability } from '@/lib/observability';
 import { personActionContext, personAuditValue } from '@/lib/platform-person-action';
+import { hasOpenClosure } from '@/lib/account-close-server';
 
 /** Ban a person, or lift the ban (the person record's Account tab; through the one front door, Support console Stage 2). */
 export const POST = withObservability(async (req: NextRequest,
@@ -15,6 +16,22 @@ export const POST = withObservability(async (req: NextRequest,
   const action = body.action;
   if (action !== 'ban' && action !== 'unban') {
     return NextResponse.json({ error: 'action must be "ban" or "unban"' }, { status: 400 });
+  }
+
+  // A closed account already carries the close's ban, and its emailed undo link is what lifts it (Close my account §8). An
+  // unban here would let the person in while their memberships are still suspended; a ban here would be lifted by that link
+  // anyway. Either way the two would overwrite each other, so neither runs while a closure is open (review 2026-12-14).
+  let closing: boolean;
+  try {
+    closing = await hasOpenClosure(id);
+  } catch (e) {
+    console.error('[platform-admin] closure check failed:', e);
+    return NextResponse.json({ error: 'The account could not be checked, so nothing was changed. Try again.' }, { status: 503 });
+  }
+  if (closing) {
+    return NextResponse.json({
+      error: 'This person has closed their account. It is already banned, and only their own undo link opens it again. Nothing was changed.',
+    }, { status: 409 });
   }
 
   const { error } = await supabaseAdmin.auth.admin.updateUserById(id, { ban_duration: action === 'ban' ? '87600h' : 'none' });

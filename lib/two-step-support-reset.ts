@@ -1,4 +1,5 @@
 import { supabaseAdmin } from './supabase-admin';
+import { reachableEmail } from './account-reachable';
 import { generateNoLoginToken, hashNoLoginToken } from './no-login-token';
 import { writeAuditBeforeChange, writePlatformAuditLog, AuditFirstError } from './platform-audit';
 import { resetTwoStep } from './two-step-reset';
@@ -347,7 +348,7 @@ export async function runDueResets(actor: string, now: number = Date.now(), only
     report.done += 1;
 
     const { data: got } = await supabaseAdmin.auth.admin.getUserById(row.user_id);
-    const email = got?.user?.email;
+    const email = reachableEmail(got?.user); // a closed (banned) account is not mailed (Close my account, test 11)
     if (email) {
       let required = false;
       try { required = (await twoStepRequirementsFor({ id: row.user_id, email })).requiredNow; } catch { required = false; }

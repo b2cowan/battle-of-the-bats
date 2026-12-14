@@ -15,6 +15,9 @@ import type { OrgRole } from '@/lib/types';
 import { sendEmail, memberSuspendedHtml, memberRemovedHtml, memberAccessChangedHtml } from '@/lib/email';
 import { cleanupBasicCoachTeamsForUserDeletion } from '@/lib/basic-coach-teams';
 import { readAccountKeepFacts } from '@/lib/member-account-keep-server';
+import { hasOpenClosure } from '@/lib/account-close-server';
+import { keepClubNameBeforeRemoval } from '@/lib/kept-names-server';
+import { reachableEmail } from '@/lib/account-reachable';
 import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { discardClubWorkUnlessAllowed } from '@/lib/bank-check-work-server';
@@ -200,6 +203,8 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
   // Capture email before any deletion (the auth record is gone after deleteUser)
   const { data: { user: targetAuthUser } } = await supabaseAdmin.auth.admin.getUserById(target.user_id);
   const targetEmail = targetAuthUser?.email ?? null;
+  // The courtesy notice goes only to an account that can be sent anything: never a closed (banned) one (test 11).
+  const noticeTo = reachableEmail(targetAuthUser);
 
   // J4-036: does this user have any presence BEYOND this org? "Remove member" used to call
   // auth.admin.deleteUser unconditionally — destroying a person's entire account (their other clubs,
@@ -214,20 +219,26 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
   // delete. One helper decides, shared with GET's wording (lib/member-account-keep.ts).
   // A count that fails to come back refuses the removal — it never reads as zero and deletes.
   let keep: Awaited<ReturnType<typeof readAccountKeepFacts>>;
+  // A person who closed their account (Close my account §8) is the nightly wipe's: deleting the account here would race it
+  // and lose the undo they were promised. Only this club's row goes.
+  let closing: boolean;
   try {
-    keep = await readAccountKeepFacts(target.user_id, org.id);
+    [keep, closing] = await Promise.all([readAccountKeepFacts(target.user_id, org.id), hasOpenClosure(target.user_id)]);
   } catch (e) {
     console.error('[members] account-keep check failed:', e);
     return NextResponse.json({ error: 'We couldn’t check what removing this member changes. Try again.' }, { status: 500 });
   }
 
-  if (keep.reason) {
+  if (keep.reason || closing) {
     // Membership-only removal: drop this org's member row + its scope/assignment rows.
     // (These FK to organization_members.id; delete them explicitly since we're not cascading
     // via the auth user.) The account, other orgs, and the free Coaches Portal are all preserved —
     // this path runs neither cleanupBasicCoachTeamsForUserDeletion nor deleteUser.
     await supabaseAdmin.from('org_member_tournament_assignments').delete().eq('org_member_id', memberId);
     await supabaseAdmin.from('org_member_rep_group_scopes').delete().eq('member_id', memberId);
+    // ⚖ Close my account §6.4 (owner 2026-12-14): the club's records keep showing the name the club knew them by, never
+    // their address — kept on the account BEFORE the row that holds it goes (lib/kept-names.ts). Never blocks the removal.
+    if (!pendingInvite) await keepClubNameBeforeRemoval(target.user_id, org.id);
     // Note: tournaments.default_contact_member_id and divisions(age_groups).contact_member_id both
     // FK organization_members(id) ON DELETE SET NULL (mig 088), so deleting the member row below
     // auto-nulls any contact references — no explicit clearing needed on this path.
@@ -258,11 +269,11 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
     // the suspension notice). Best-effort — never block the removal on email delivery. Not for a withdrawn invitation
     // (Board Ready trust close-out 13): its reader never had access, and "removed" would say they did. AWAITED (Amplify
     // has no waitUntil: a detached send is frozen when the reply returns); one try/catch, so it never blocks the removal.
-    if (targetEmail && !pendingInvite) {
+    if (noticeTo && !pendingInvite) {
       await (async () => {
         try {
           await sendEmail(
-            targetEmail,
+            noticeTo,
             `Your access to ${org.name} was removed`,
             memberRemovedHtml({ orgName: org.name }),
             { kind: 'org_member_removed', orgId: org.id, askedBy: ctx.user.id },

@@ -403,13 +403,43 @@ export const NOT_A_PERSON: ReadonlyArray<LinkKey> = [];
  * The legal records (legal_acceptances, preview_claim_records, payments_terms_agreements, family_consents, club_form_ticks,
  * org_payment_accounts.terms_agreed_by_email) keep their email by law. error_events purges itself at 30 days.
  */
-export const SCRUB_COPIES: ReadonlyArray<{ table: string; columns: readonly string[]; byColumn: string; note: string }> = [
-  { table: 'family_links', columns: ['invited_email', 'claimed_email'], byColumn: 'user_id', note: 'the row itself is deleted at wipe (suspend-then-delete)' },
-  { table: 'family_invitations', columns: ['email'], byColumn: 'used_by_user_id', note: 'an invitation they claimed' },
-  { table: 'club_helpers', columns: ['email', 'first_name', 'last_name'], byColumn: 'user_id', note: 'only a row the person made themselves (created_by null); a club-typed row is the club\'s' },
+/**
+ * How a copy is cleared (Stage 2): null, unless the column is NOT NULL — then a required email takes the account's own
+ * placeholder address (`closed-<id>@closed.invalid`: lower-case, non-empty and unique per person, so the address CHECKs and
+ * `(org_id, email)` unique indexes hold) and a required name takes ''. The guard test holds `required` equal to the
+ * snapshot's NOT NULL columns. `onlyWhereNull`: the row is scrubbed only when that column is null (the person's own row).
+ */
+export type ScrubCopy = {
+  table: string; columns: readonly string[]; byColumn: string; note: string;
+  required?: Readonly<Record<string, 'placeholder' | 'empty'>>;
+  onlyWhereNull?: string;
+};
+
+export const SCRUB_COPIES: ReadonlyArray<ScrubCopy> = [
+  { table: 'family_links', columns: ['invited_email', 'claimed_email'], byColumn: 'user_id', note: 'the row itself is deleted at wipe (suspend-then-delete)', required: { invited_email: 'placeholder' } },
+  { table: 'family_invitations', columns: ['email'], byColumn: 'used_by_user_id', note: 'an invitation they claimed', required: { email: 'placeholder' } },
+  { table: 'club_helpers', columns: ['email', 'first_name', 'last_name'], byColumn: 'user_id', note: 'only a row the person made themselves (created_by null); a club-typed row is the club\'s', required: { email: 'placeholder', first_name: 'empty', last_name: 'empty' }, onlyWhereNull: 'created_by' },
   { table: 'feedback_submissions', columns: ['user_email', 'submitter_name'], byColumn: 'user_id', note: 'their feedback to us keeps its words, not who sent it' },
   { table: 'games', columns: ['score_submitted_by_email'], byColumn: 'score_submitted_by_user_id', note: 'the scorekeeper\'s address copied onto the game' },
 ];
+
+// ── Alert addresses (§9.3) ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Every table holding an address that alerts reach a person's device through, keyed by the account: ALL of a person's rows
+ * go at close (removeAccountAlertAddresses, lib/account-alert-addresses.ts), and at sign-out only this device's.
+ * ⚠ One App session 2 adds the native ones here (an FCM token, a Firebase installation id) together with Firebase's
+ * server-side installation delete; tests/unit/account-alert-addresses.test.ts fails the build on a table with an
+ * alert-address-shaped column (endpoint, device, installation, fcm, apns, a raw token) that is not named here or below.
+ */
+export const ACCOUNT_ALERT_ADDRESS_TABLES: ReadonlyArray<{ table: string; byColumn: string }> = [
+  { table: 'push_subscriptions', byColumn: 'user_id' }, // web push, signed-in people (mig 474's sign-out removes this device's)
+];
+
+/** Tables with an alert-address-shaped column that is NOT an account's alert address, each with its reason. */
+export const NOT_ACCOUNT_ALERT_ADDRESSES: Readonly<Record<string, string>> = {
+  fan_push_subscriptions: 'a follower with no account: the address lives on the phone, no account column (§4.1)',
+};
 
 // ── The snapshot the closure row holds (account_closures.snapshot, mig 645) ────────────────────────────────────────────
 

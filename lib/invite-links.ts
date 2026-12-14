@@ -1,4 +1,5 @@
 import { supabaseAdmin } from './supabase-admin';
+import { accountIsReachable, type ReachableUser } from './account-reachable';
 import { sendEmail, orgInviteHtml } from './email';
 import { memberOpensSentence, roleEmailLabel } from './member-access';
 import { invitationSender } from './member-names';
@@ -46,7 +47,11 @@ export async function sendExistingAccountInvite(p: {
   inviterName: string | null;
   askedBy?: string;
   keepsCoaching?: boolean;
+  /** The account the address belongs to. A closed (banned) one is not mailed (Close my account, test 11); the invitation
+   *  row still stands, so the club is never told the person closed their account. */
+  account: ReachableUser;
 }): Promise<void> {
+  if (!accountIsReachable(p.account)) return;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
   const job = p.role === 'official' ? volunteerJobOf(p.capabilities) : null;
   await sendEmail(
@@ -141,6 +146,7 @@ export async function sendPendingInviteLink(params: {
     if (refreshError) return { ok: false, error: 'We couldn’t send the invitation again. Try again.' };
     if (!stamped?.length) return { ok: false, error: 'That invitation was already answered. Reload the page.', changed: true };
     await sendExistingAccountInvite({
+      account: authUser,
       email, orgId: memberRow.organization_id, orgName, role: waiting, capabilities: memberRow.pending_capabilities,
       inviterName: sender?.name ?? null, askedBy, keepsCoaching: true,
     });
@@ -156,10 +162,14 @@ export async function sendPendingInviteLink(params: {
     const stampError = await restampPendingRow(memberId, {});
     if (stampError) return stampError;
     await sendExistingAccountInvite({
+      account: authUser,
       email, orgId: memberRow.organization_id, orgName, role, capabilities: memberRow.capabilities, inviterName: sender?.name ?? null, askedBy,
     });
     return { ok: true, existingAccount: true };
   }
+  // A closed or banned account gets no sign-in link and no email (Close my account sender census, review 2026-12-14), the
+  // same quiet answer as sendExistingAccountInvite: the club is not told the person closed their account.
+  if (!accountIsReachable(authUser)) return { ok: true, existingAccount: true };
   const job = role === 'official' ? volunteerJobOf(memberRow?.capabilities) : null;
   const opens = memberOpensSentence(role, memberRow?.capabilities);
   const next = encodeURIComponent(acceptInvitePath({ orgSlug, role, inviterName: sender?.name }));
