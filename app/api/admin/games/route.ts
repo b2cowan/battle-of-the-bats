@@ -189,10 +189,10 @@ async function announceScheduleChanges(
     const { affectedTeamIds } = await recordGameScheduleChanges({ orgId: org.id, tournamentId, changes });
     if (affectedTeamIds.length === 0) return;
 
-    // ◆S1 — fire-and-forget, matching the bulk path. This makes per-team Resend round trips
-    // with no client-side timeout; awaiting it would hang an ordinary "Save game" on a third
-    // party's response time. The queue write above IS awaited, because that is the feature.
-    void syncGameDayRemindersAfterReschedule({
+    // ◆S1 — AWAITED, Amplify has no waitUntil: the earlier fire-and-forget was frozen when the reply went, so the
+    // reminder never moved (2026-12-12). Its per-team mail-service calls now run several teams at once, so a save waits
+    // about one round trip, and a failure is caught here and never fails the save.
+    await syncGameDayRemindersAfterReschedule({
       orgId: org.id,
       orgContactEmail: org.contactEmail ?? null,
       tournamentId,
@@ -1150,7 +1150,7 @@ export const PATCH = withObservability(async (req: Request) => {
       const cancelled = typeof rpcResult?.cancelled === 'number' ? rpcResult.cancelled : plan.cancelIds.length;
 
       // Bring game-day reminder emails in line with the new times (owner decision: recompute &
-      // reschedule, not just warn). Fire-and-forget + isolated — a reminder hiccup must never
+      // reschedule, not just warn). AWAITED (Amplify has no waitUntil) and isolated — a reminder hiccup must never
       // affect the shift that already succeeded. Scoped to the teams whose games moved/cancelled.
       const changedGameIds = new Set<string>([...plan.shifts.map((s) => s.id), ...plan.cancelIds]);
       const affectedTeamIds = Array.from(new Set(
@@ -1159,13 +1159,7 @@ export const PATCH = withObservability(async (req: Request) => {
           .flatMap((g) => [g.homeTeamId, g.awayTeamId])
           .filter((tid): tid is string => typeof tid === 'string' && tid.length > 0),
       ));
-      void syncGameDayRemindersAfterReschedule({
-        orgId: ctx.org.id,
-        orgContactEmail: ctx.org.contactEmail ?? null,
-        tournamentId: bulkTournamentId,
-        affectedTeamIds,
-        org: ctx.org,
-      }).catch((e) => console.error('[games] game-day reminder re-sync failed (non-fatal):', e));
+      // (The re-sync itself runs after the schedule-change notices below are queued: those are the shift's real news.)
 
       // B2.3 — queue the same per-team schedule-change notices the single-game path raises, so a
       // shift the organizer never announces still reaches the teams. The ids go back to the
@@ -1220,6 +1214,16 @@ export const PATCH = withObservability(async (req: Request) => {
             }];
           }),
       });
+
+      // Game-day reminders follow the new times, AFTER the notices above are queued: a slow mail service (a rain delay can
+      // touch most teams) must never cost the teams their schedule-change notice. Awaited (Amplify has no waitUntil).
+      await syncGameDayRemindersAfterReschedule({
+        orgId: ctx.org.id,
+        orgContactEmail: ctx.org.contactEmail ?? null,
+        tournamentId: bulkTournamentId,
+        affectedTeamIds,
+        org: ctx.org,
+      }).catch((e) => console.error('[games] game-day reminder re-sync failed (non-fatal):', e));
 
       // The shift runs in the database (`bulk_reschedule_games`), so the cross-program check runs after it, on
       // the games it actually moved (Club Tier Stage 6a): its summary can count what landed on a club booking.
@@ -1503,8 +1507,8 @@ export const PATCH = withObservability(async (req: Request) => {
           orgRequireScoreFinalization: ctx.org.requireScoreFinalization,
         },
       });
-      // Tell the people who can open Results (fire-and-forget; one wording, lib/score-notice.ts).
-      sendScoreNotice({
+      // Tell the people who can open Results (one wording, lib/score-notice.ts). AWAITED, Amplify has no waitUntil: never fails the save.
+      await sendScoreNotice({
         org: ctx.org, actor: ctx.user, gameId: id, tournamentId: gameRow.tournamentId, before,
         result: { kind: 'forfeit', winner: winningSide }, held: pending,
       }).catch(console.error);
@@ -1537,8 +1541,8 @@ export const PATCH = withObservability(async (req: Request) => {
           ? (body.playedNextIds as unknown[]).filter((v): v is string => typeof v === 'string').slice(0, 64)
           : undefined,
       });
-      // Tell the people who can open Results (fire-and-forget; one wording, lib/score-notice.ts).
-      sendScoreNotice({
+      // Tell the people who can open Results (one wording, lib/score-notice.ts). AWAITED, Amplify has no waitUntil: never fails the save.
+      await sendScoreNotice({
         org: ctx.org, actor: ctx.user, gameId: id, tournamentId: gameRow.tournamentId, before,
         result: { kind: 'score', homeScore: body.homeScore as number, awayScore: body.awayScore as number },
         held: status === 'submitted',

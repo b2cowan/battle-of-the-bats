@@ -76,7 +76,7 @@ export const POST = withObservability(async (req: Request) => {
     // Fire-and-forget, like Add Team: the host's team joined; the chat rooms learn it now rather
     // than when someone next opens the admin chat screen.
     refreshTournamentChatMembership(tournamentId).catch(console.error);
-    notify({
+    await notify({
       orgId: ctx.org.id,
       tournamentId,
       eventType: 'registration_new',

@@ -68,8 +68,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       allowFinalizedEdit: false,
     });
 
-    // Tell the people who can open Results (fire-and-forget; one wording, lib/score-notice.ts).
-    sendScoreNotice({
+    // Tell the people who can open Results (one wording, lib/score-notice.ts). AWAITED, Amplify has no waitUntil: never fails the save.
+    await sendScoreNotice({
       org: ctx.org, actor: ctx.user, gameId: body.id, tournamentId: gameRow.tournamentId, before,
       result: { kind: 'score', homeScore: body.homeScore as number, awayScore: body.awayScore as number },
       held: result.status === 'submitted',

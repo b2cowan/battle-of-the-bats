@@ -11,8 +11,10 @@
  *    at Slice 3 — existing rows keep receiving until they expire naturally.
  *
  * Parallel to lib/notify.ts (staff/org-scoped). Gated to Tournament Plus+ via the
- * `fan_score_alerts` plan feature. Fire-and-forget: never throws, so it can't
- * break score submission.
+ * `fan_score_alerts` plan feature. Never throws, so it can't break score
+ * submission; callers AWAIT it (Amplify has no waitUntil — an un-awaited send is
+ * frozen when the reply returns), and `sendToTargets` sends to several devices at
+ * once (lib/fan-push-dispatch.ts) so waiting stays quick.
  *
  * Triggered from lib/tournament-scoring-service.ts::submitTournamentScore() so it
  * covers the scorekeeper, official, and admin score paths in one place.
@@ -21,6 +23,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { isDivisionPublishedById } from './public-games';
 import { effectiveOrgFactsForId } from './entitlement-grants';
 import { sendWebPush } from './web-push';
+import { dispatchFanPush } from './fan-push-dispatch';
 import { hasPlanFeature } from './plan-features';
 import { filterUsersWithCategoryOn } from './fan-alert-prefs';
 import { filterUnpausedUsers } from './notification-pause';
@@ -168,57 +171,45 @@ async function mergedTargets(
 }
 
 /**
- * Send one payload to a merged target list: dedupe by endpoint (a device can hold
- * BOTH a legacy anonymous row and an account registration — account wins by list
- * order), refresh last_used_at on success, delete dead endpoints (410/404) from
- * their own table. Returns { sent, failed } — failed counts unexpected errors
- * only, never routine dead-endpoint cleanup.
+ * Send one payload to a merged target list (lib/fan-push-dispatch.ts): dedupe by endpoint (account wins by list
+ * order), FAN_PUSH_CONCURRENCY devices at once, refresh last_used_at on success, delete dead endpoints (410/404) from
+ * their own table. Never throws. Returns { sent, failed } — failed counts unexpected errors only, never routine
+ * dead-endpoint cleanup.
  */
-async function sendToTargets(
+function sendToTargets(
   targets: FanPushTarget[],
   payload: FanPushPayload,
   label: string,
 ): Promise<{ sent: number; failed: number }> {
-  let sent = 0;
-  let failed = 0;
-  const seen = new Set<string>();
-  for (const sub of targets) {
-    if (seen.has(sub.endpoint)) continue;
-    seen.add(sub.endpoint);
-    try {
-      await sendWebPush(
-        { endpoint: sub.endpoint, keys: { p256dh: sub.keys_p256dh, auth: sub.keys_auth } },
-        payload,
-      );
-      sent++;
+  return dispatchFanPush(targets, {
+    send: sub => sendWebPush(
+      { endpoint: sub.endpoint, keys: { p256dh: sub.keys_p256dh, auth: sub.keys_auth } },
+      payload,
+    ),
+    markUsed: async sub => {
       await supabaseAdmin
         .from(sub.table)
         .update({ last_used_at: new Date().toISOString() })
         .eq('id', sub.id);
-    } catch (err: unknown) {
-      const code = (err as { statusCode?: number })?.statusCode;
-      if (code === 410 || code === 404) {
-        // Expired/revoked subscription — dead for every message; routine cleanup,
-        // not a failure. push_subscriptions is shared with staff notifications,
-        // but a dead endpoint is dead for that pipeline too.
-        await supabaseAdmin.from(sub.table).delete().eq('endpoint', sub.endpoint);
-      } else {
-        failed++;
-        // Log AND record to observability — fan push is best-effort so we never
-        // rethrow, but a persistent failure (e.g. a VAPID mismatch) must be
-        // visible on the error dashboard, same as the staff pipeline (lib/notify).
-        console.error(`[fan-notify] ${label} push send failed for`, sub.endpoint, err);
-        await captureError(err, {
-          route: 'lib/fan-notify (push dispatch)',
-          severity: 'warning',
-          title: 'Fan web push send failed',
-          statusCode: code,
-          requestContext: { dispatcher: label, table: sub.table },
-        });
-      }
-    }
-  }
-  return { sent, failed };
+    },
+    // Expired/revoked subscription — dead for every message; routine cleanup, not a failure. push_subscriptions is
+    // shared with staff notifications, but a dead endpoint is dead for that pipeline too.
+    removeDead: async sub => {
+      await supabaseAdmin.from(sub.table).delete().eq('endpoint', sub.endpoint);
+    },
+    // Log AND record to observability — fan push is best-effort so we never rethrow, but a persistent failure (e.g. a
+    // VAPID mismatch) must be visible on the error dashboard, same as the staff pipeline (lib/notify).
+    reportFailure: async (sub, err, code) => {
+      console.error(`[fan-notify] ${label} push send failed for`, sub.endpoint, err);
+      await captureError(err, {
+        route: 'lib/fan-notify (push dispatch)',
+        severity: 'warning',
+        title: 'Fan web push send failed',
+        statusCode: code,
+        requestContext: { dispatcher: label, table: sub.table },
+      });
+    },
+  });
 }
 
 /** Tournament + org context shared by every dispatcher; null on any gate miss. */

@@ -394,11 +394,11 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
     });
   }
 
-  // Notify org admins of bulk status / payment changes (fire-and-forget, one notification per operation)
+  // Notify org admins of bulk status / payment changes (AWAITED, Amplify has no waitUntil; one notification per operation)
   const count = selectedTeams.length;
   const registrationsLink = `/${ctx.org.slug}/admin/tournaments/registrations?tournamentId=${tournamentId}`;
   if (bulkAction === 'accept') {
-    notify({
+    await notify({
       orgId: ctx.org.id, tournamentId,
       eventType: 'registration_status_changed',
       title: `${count} registration${count === 1 ? '' : 's'} accepted`,
@@ -407,7 +407,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
       excludeUserIds: [ctx.user.id],
     }).catch(console.error);
   } else if (bulkAction === 'reject') {
-    notify({
+    await notify({
       orgId: ctx.org.id, tournamentId,
       eventType: 'registration_status_changed',
       title: `${count} registration${count === 1 ? '' : 's'} declined`,
@@ -416,7 +416,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
       excludeUserIds: [ctx.user.id],
     }).catch(console.error);
   } else if (bulkAction === 'waitlist') {
-    notify({
+    await notify({
       orgId: ctx.org.id, tournamentId,
       eventType: 'registration_status_changed',
       title: `${count} registration${count === 1 ? '' : 's'} moved to waitlist`,
@@ -425,7 +425,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
       excludeUserIds: [ctx.user.id],
     }).catch(console.error);
   } else if (bulkAction === 'mark_paid') {
-    notify({
+    await notify({
       orgId: ctx.org.id, tournamentId,
       eventType: 'payment_received',
       title: `${count} payment${count === 1 ? '' : 's'} recorded`,

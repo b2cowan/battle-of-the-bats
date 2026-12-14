@@ -929,7 +929,7 @@ async function runPlanWork(event: Stripe.Event, customerId: string | null, opts:
       if (currentOrg) {
         const owners = await orgOwnerUserIds(currentOrg.id).catch(e => { console.error(e); return [] as string[]; });
         if (owners.length) {
-          say.notify({
+          await say.notify({
             orgId: currentOrg.id,
             eventType: 'payment_failed',
             title: 'Subscription payment failed',

@@ -87,11 +87,15 @@ export type TournamentScoringServiceDependencies = {
   ) => Promise<boolean>;
   now?: () => string;
   /**
-   * Side-effect hook fired after a score is persisted. The production singleton
-   * wires this to the anonymous fan push fan-out (lib/fan-notify). Optional so
-   * unit tests can construct the service without triggering real notifications.
+   * Side-effect hook run after a score is persisted. The production singleton wires it to the fan push fan-out
+   * (lib/fan-notify), "Champions crowned" and "Playoffs are set". Optional so unit tests can construct the service
+   * without triggering real notifications.
+   *
+   * AWAITED, never fire-and-forget: our host (Amplify) has no waitUntil, so work still running when the reply goes is
+   * frozen and lost (proven on staging 2026-12-12: a score save sent no alert at all). `afterScore` waits for it and
+   * swallows a failure, so a send can never fail a save.
    */
-  onScored?: (gameId: string, status: GameStatus) => void;
+  onScored?: (gameId: string, status: GameStatus) => Promise<void> | void;
   /** The played games a result (these scores, this status) would re-point (A1). Optional so tests can leave it out. */
   findPlayedNext?: (gameId: string, result: { homeScore: number; awayScore: number; status: GameStatus }) => Promise<PlayedNextGame[]>;
 };
@@ -143,6 +147,20 @@ async function findPlayedNextInDb(
     current: c.current,
     expected: c.expected,
   }));
+}
+
+/** Run the after-score sends to the end, never letting one fail the save that triggered it. */
+async function afterScore(
+  onScored: TournamentScoringServiceDependencies['onScored'],
+  gameId: string,
+  status: GameStatus,
+) {
+  if (!onScored) return;
+  try {
+    await onScored(gameId, status);
+  } catch (err) {
+    console.error('[tournament-scoring] after-score sends failed (the save stands):', err);
+  }
 }
 
 function toGameStatus(value: unknown): GameStatus {
@@ -232,8 +250,8 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
       scoreSubmissionSource: input.source,
     }, playedNext ? { admin: true, playedNext } : { admin: true });
 
-    // Fan score-alert fan-out (fire-and-forget; covers scorekeeper/official/admin).
-    deps.onScored?.(input.gameId, status);
+    // Fan score alerts, champions, playoffs set (covers scorekeeper/official/admin). Awaited: see `onScored`.
+    await afterScore(deps.onScored, input.gameId, status);
 
     return { status };
   }
@@ -275,7 +293,7 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
       scoreSubmissionSource: 'forfeit',
     }, { admin: true });
 
-    deps.onScored?.(input.gameId, status);
+    await afterScore(deps.onScored, input.gameId, status);
 
     return { status, pending };
   }
@@ -293,7 +311,7 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
       // mid-game "Score update:" push (from the submit step) and the "Final:" title
       // was dead code. notifyFansForGame ignores 'forfeit' (no meaningful scoreline),
       // so a promoted forfeit advances the bracket without a misleading score push.
-      deps.onScored?.(gameId, nextStatus);
+      await afterScore(deps.onScored, gameId, nextStatus);
       return { status: nextStatus };
     }
     return { status: scoreGame.status };
@@ -327,14 +345,17 @@ const tournamentScoringService = createTournamentScoringService({
   updateGame: updateGameRecord,
   getEffectiveScoreFinalization,
   findPlayedNext: findPlayedNextInDb,
-  onScored: (gameId, status) => {
-    void notifyFansForGame(gameId, status);
-    // If this terminal score completed the whole tournament's playoffs, fire the
-    // one-time "Champions crowned" moment (guarded + fire-and-forget inside).
-    void announceChampionsIfComplete(gameId);
-    // The score that ends a division's round robin fills its playoff teams (advancePlayoffs, inside the update): if
-    // the division is published, that is the moment "Playoffs are set" is true (A69 / P4, once per division).
-    if (status === 'completed' || status === 'forfeit') void announcePlayoffsSetForGame(gameId);
+  // All three run at once and are waited for (see `onScored`); each never throws, and allSettled keeps one failure from
+  // cutting the others short.
+  onScored: async (gameId, status) => {
+    await Promise.allSettled([
+      notifyFansForGame(gameId, status),
+      // If this terminal score completed the whole tournament's playoffs, the one-time "Champions crowned" moment.
+      announceChampionsIfComplete(gameId),
+      // The score that ends a division's round robin fills its playoff teams (advancePlayoffs, inside the update): if
+      // the division is published, that is the moment "Playoffs are set" is true (A69 / P4, once per division).
+      ...(status === 'completed' || status === 'forfeit' ? [announcePlayoffsSetForGame(gameId)] : []),
+    ]);
   },
 });
 

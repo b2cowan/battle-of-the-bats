@@ -48,6 +48,7 @@ import { clearingRefusal, paymentErrorResponse, payTeamDue } from '@/lib/team-pa
 import { announceTeamPaid } from '@/lib/team-payment-notices';
 import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { notify } from '@/lib/notify';
+import { inBatches, STAFF_NOTICE_BATCH } from '@/lib/in-batches';
 import {
   duplicateTournamentTeamMessage,
   findDuplicateTournamentTeam,
@@ -423,8 +424,8 @@ export const POST = withObservability(async (req: Request) => {
         }
       }
 
-      // Notify org admins of manually-added registration (fire-and-forget)
-      notify({
+      // Notify org admins of manually-added registration (AWAITED, Amplify has no waitUntil; notify never throws)
+      await notify({
         orgId: ctx.org.id,
         tournamentId: team.tournamentId,
         eventType: 'registration_new',
@@ -661,6 +662,8 @@ export const POST = withObservability(async (req: Request) => {
     let bulkFace: ReturnType<typeof tournamentMailFaceFor> | undefined;
     const teamFace = () => (bulkFace ??= bulkTournamentId ? tournamentMailFaceFor(bulkTournamentId, ctx.org) : Promise.resolve(null));
     const ourTeams = await ourTeamIdsAmong(ids);
+    // The staff's one-per-team status notices, sent after the loop a batch at a time (a bulk change can carry dozens).
+    const staffNotices: Array<() => Promise<void>> = [];
     for (const item of items) {
       const current = currents.find((c: any) => c.id === item.id);
       if (!current) continue;
@@ -701,8 +704,8 @@ export const POST = withObservability(async (req: Request) => {
           // Board Ready leftover 6: an email that carried the link stamps "Pay link sent" on the record's line.
           if (pay?.url && accepted.status === 'sent') await stampTeamPayLinkSent(current.id, pay.version);
         }
-        // Notify other org admins of the status change (fire-and-forget)
-        notify({
+        // Notify other org admins of the status change (sent after the loop; notify never throws)
+        staffNotices.push(() => notify({
           orgId: ctx.org.id,
           tournamentId: current.tournament_id,
           eventType: 'registration_status_changed',
@@ -710,7 +713,7 @@ export const POST = withObservability(async (req: Request) => {
           body: 'Team status changed to accepted',
           link: `/${ctx.org.slug}/admin/tournaments/registrations?tournamentId=${current.tournament_id}`,
           excludeUserIds: [ctx.user.id],
-        }).catch(console.error);
+        }));
       }
       if (updates.status === 'rejected' && current.status !== 'rejected') {
         bellDeclined.push(current.id);
@@ -720,8 +723,8 @@ export const POST = withObservability(async (req: Request) => {
         }
         // 5m: a rejected team is no longer playing — cancel any scheduled game-day reminder.
         if (recipient) await cancelScheduledEmailForRecipient(ctx.org.id, COACH_GAME_DAY_REMINDER_EMAIL_KEY, recipient);
-        // Notify other org admins of the status change (fire-and-forget)
-        notify({
+        // Notify other org admins of the status change (sent after the loop; notify never throws)
+        staffNotices.push(() => notify({
           orgId: ctx.org.id,
           tournamentId: current.tournament_id,
           eventType: 'registration_status_changed',
@@ -729,10 +732,10 @@ export const POST = withObservability(async (req: Request) => {
           body: 'Team status changed to rejected',
           link: `/${ctx.org.slug}/admin/tournaments/registrations?tournamentId=${current.tournament_id}`,
           excludeUserIds: [ctx.user.id],
-        }).catch(console.error);
+        }));
       }
       if (updates.status === 'waitlist' && current.status !== 'waitlist') {
-        notify({
+        staffNotices.push(() => notify({
           orgId: ctx.org.id,
           tournamentId: current.tournament_id,
           eventType: 'registration_status_changed',
@@ -740,7 +743,7 @@ export const POST = withObservability(async (req: Request) => {
           body: 'Team status changed to waitlist',
           link: `/${ctx.org.slug}/admin/tournaments/registrations?tournamentId=${current.tournament_id}`,
           excludeUserIds: [ctx.user.id],
-        }).catch(console.error);
+        }));
       }
       // The payment that completes a team's fee (a recorded payment) or a status-only "paid" for a team with no fee schedule:
       // the coach's email, the host's bell and the coach's bell, in one place (lib/team-payment-notices.ts).
@@ -749,6 +752,9 @@ export const POST = withObservability(async (req: Request) => {
         await announceTeamPaid(ctx, current.id, paidNow.get(current.id) ?? null, bulkTournamentId ? await teamFace() : undefined);
       }
     }
+
+    // AWAITED (Amplify has no waitUntil), a batch at a time, never one by one; notify never throws.
+    await inBatches(staffNotices, STAFF_NOTICE_BATCH, send => send());
 
     // Awaited together, never thrown: a notice can't fail the organizer's change (lib/team-coach-notices).
     await Promise.all([

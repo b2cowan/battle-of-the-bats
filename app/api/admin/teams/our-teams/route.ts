@@ -8,6 +8,7 @@ import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { isUuid } from '@/lib/utils';
 import { withObservability } from '@/lib/observability';
 import { notify } from '@/lib/notify';
+import { inBatches, STAFF_NOTICE_BATCH } from '@/lib/in-batches';
 import { tournamentTeamAdderUserIds } from '@/lib/notify-recipients';
 import { refreshTournamentChatMembership } from '@/lib/chat-service';
 import {
@@ -112,8 +113,9 @@ export const POST = withObservability(async (req: Request) => {
     // Only the people who may add teams hear of it; an empty list must never reach notify() (it falls back to everyone).
     const recipients = (await tournamentTeamAdderUserIds(ctx.org.id, tournamentId).catch(() => [] as string[]))
       .filter(id => id !== ctx.user.id);
+    // One notice per team (up to 100 at once), a batch at a time: awaited (Amplify has no waitUntil), never one by one.
     if (recipients.length) {
-      for (const team of entered) {
+      await inBatches(entered, STAFF_NOTICE_BATCH, team =>
         notify({
           orgId: ctx.org.id,
           tournamentId,
@@ -122,8 +124,7 @@ export const POST = withObservability(async (req: Request) => {
           body: 'Our team · Added by the club',
           link: `/${ctx.org.slug}/admin/tournaments/registrations?tournamentId=${tournamentId}`,
           userIds: recipients,
-        }).catch(console.error);
-      }
+        }));
     }
     return json({ success: true, entered }, 201);
   } catch (error) {

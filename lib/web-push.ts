@@ -61,6 +61,10 @@ export interface PushPayload {
 
 // ── sendWebPush ───────────────────────────────────────────────────────────────
 
+/** How long one push may sit unanswered before it counts as failed (a socket-idle limit, per device; staff devices go
+ *  one after another in lib/notify.ts, so keep it short: a healthy push service answers in well under a second). */
+export const PUSH_TIMEOUT_MS = 5_000;
+
 /**
  * Send a Web Push notification to a single subscription.
  *
@@ -89,6 +93,9 @@ export async function sendWebPush(
     JSON.stringify(payload),
     {
       TTL: 60 * 60 * 24, // 24 hours — message survives if device is offline
+      // Senders wait for this inside the request (Amplify has no waitUntil), so a push service that never answers must
+      // not hold a score save or a staff action open: give up after this long (thrown as an ordinary send failure).
+      timeout: PUSH_TIMEOUT_MS,
     }
   );
 }

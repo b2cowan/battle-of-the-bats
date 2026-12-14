@@ -97,8 +97,9 @@ describe('never on a save as such — every writer asks the rule after it writes
     const read = route.slice(route.indexOf('async function readReplaced('), route.indexOf('/**', route.indexOf('async function readReplaced(')));
     assert.match(read, /from\('game_change_notices'\)/);
   });
+  // Awaited since 2026-12-13 (Hosting dropped-sends Phase 1): the hook waits for its sends, so it is no longer `void`.
   test('the score that ends the round robin asks — a terminal score only', () => {
-    assert.match(src('lib/tournament-scoring-service.ts'), /if \(status === 'completed' \|\| status === 'forfeit'\) void announcePlayoffsSetForGame\(gameId\);/);
+    assert.match(src('lib/tournament-scoring-service.ts'), /\.\.\.\(status === 'completed' \|\| status === 'forfeit' \? \[announcePlayoffsSetForGame\(gameId\)\] : \[\]\)/);
   });
   test('publishing asks — for the divisions the write published, never an id merely named', () => {
     const div = src('app/api/admin/divisions/route.ts');

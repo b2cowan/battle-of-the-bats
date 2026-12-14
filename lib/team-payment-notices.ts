@@ -70,7 +70,7 @@ export async function announceTeamPaid(
 
   // The online landing already raised the host's "Payment received" for this payment (`tellPaymentReceived`).
   if (online) return;
-  notify({
+  await notify({
     orgId: ctx.org.id,
     tournamentId: team.tournament_id,
     eventType: 'payment_received',

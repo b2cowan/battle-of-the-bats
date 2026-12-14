@@ -18,6 +18,7 @@
  */
 
 import { supabaseAdmin, getOrgOwnerEmail } from './supabase-admin';
+import { inBatches } from './in-batches';
 import { resolveTournamentContactEmail } from './db';
 import { gameDayReminderHtml, resolveCoachRecipient, coachPortalUrl, coachEmailEnabled } from './email';
 import { sendMarketingEmail, cancelScheduledEmailForRecipient, COACH_GAME_DAY_REMINDER_EMAIL_KEY } from './email-sender';
@@ -41,6 +42,11 @@ interface SyncParams {
   /** The organization, when the caller holds it whole (saves the face a read); absent → read by the tournament's id. */
   org?: TournamentMailOrg | null;
 }
+
+/** Teams whose reminder is re-synced at once: each is a cancel and a schedule at the mail service, whose single sends
+ *  have no "too busy" retry (a refused schedule after a cancel loses the reminder), so two at a time — the two teams of
+ *  one game save in one round trip, and a long rain delay never bursts the provider's per-second limit. */
+const REMINDER_CONCURRENCY = 2;
 
 export async function syncGameDayRemindersAfterReschedule(params: SyncParams): Promise<{ rescheduled: number }> {
   const { orgId, tournamentId } = params;
@@ -94,20 +100,21 @@ export async function syncGameDayRemindersAfterReschedule(params: SyncParams): P
   const contactEmail = face?.contact ?? coachContact;
   const now = Date.now();
 
-  for (const team of teams) {
-    if (affected && !affected.has(team.id)) continue;
+  // The caller waits for this inside the request (Amplify has no waitUntil, so an un-awaited re-sync was frozen and
+  // lost), so teams go REMINDER_CONCURRENCY at a time, never one by one, and one team's failure never stops another.
+  const syncTeam = async (team: (typeof teams)[number]) => {
     const recipient = resolveCoachRecipient(team);
-    if (!recipient) continue;
+    if (!recipient) return;
 
     // Clear any previously scheduled reminder first — idempotent, and also correct for a team
     // whose only game was cancelled (no reschedule follows, so the reminder is simply removed).
     await cancelScheduledEmailForRecipient(orgId, COACH_GAME_DAY_REMINDER_EMAIL_KEY, recipient);
 
     const g = firstGameByTeam.get(team.id);
-    if (!g?.game_date || !gameDayEnabled) continue;
+    if (!g?.game_date || !gameDayEnabled) return;
 
     const reminderAtMs = new Date(`${g.game_date}T00:00:00Z`).getTime() - 60 * 60 * 1000;
-    if (Number.isNaN(reminderAtMs) || reminderAtMs <= now) continue; // already fired / past → nothing to send
+    if (Number.isNaN(reminderAtMs) || reminderAtMs <= now) return; // already fired / past → nothing to send
 
     const dateLabel = new Date(`${g.game_date}T00:00:00`).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
     const timeLabel = g.game_time
@@ -141,7 +148,9 @@ export async function syncGameDayRemindersAfterReschedule(params: SyncParams): P
       ...face?.sendOpts,
     });
     rescheduled++;
-  }
+  };
+  await inBatches(teams.filter(t => !affected || affected.has(t.id)), REMINDER_CONCURRENCY, team =>
+    syncTeam(team).catch(err => console.error('[game-day-reminders] re-sync failed for one team (others go on):', err)));
 
   return { rescheduled };
 }

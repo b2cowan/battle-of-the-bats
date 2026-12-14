@@ -215,7 +215,7 @@ export const POST = withObservability(async (req: Request) => {
       // list must never reach notify(), which would read it as every member.
       const runners = (await checkInUserIds(ctx.org.id, tournamentId).catch(() => [] as string[])).filter(id => id !== ctx.user.id);
       if (runners.length) {
-        void notify({
+        await notify({
           orgId: ctx.org.id,
           tournamentId,
           eventType: 'team_no_show',

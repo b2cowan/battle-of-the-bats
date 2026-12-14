@@ -770,9 +770,9 @@ export const POST = withObservability(async (req: NextRequest) => {
       }),
     ]);
 
-    // Notify org admins via bell / push / email per their preferences (fire-and-forget)
+    // Notify org admins via bell / push / email per their preferences (AWAITED, Amplify has no waitUntil; never throws)
     if (tournament.org_id && organization?.slug) {
-      notify({
+      await notify({
         orgId: tournament.org_id,
         tournamentId,
         eventType: 'registration_new',

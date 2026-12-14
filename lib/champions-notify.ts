@@ -6,7 +6,8 @@
  * whole tournament's playoffs. Atomically claims tournaments.champions_crowned_at
  * (NULL → now()) so it fires EXACTLY once — a later re-score / revert-and-re-complete never
  * re-blasts. On the winning claim it sends the staff bell/push (notify) + anonymous fan push
- * (notifyFansForChampions). Fire-and-forget: never throws, so it can't break score submission.
+ * (notifyFansForChampions). Never throws, so it can't break score submission. Both sends are AWAITED (Amplify has no
+ * waitUntil): the claim is stamped before they go, so a send cut off when the reply returns is lost for good.
  *
  * The bracket has already advanced by the time this runs (advancePlayoffs executes inside
  * updateGame, before onScored), so the double-elim if-necessary reset is already cancelled
@@ -106,18 +107,21 @@ export async function announceChampionsForTournament(tournamentId: string, exclu
 
     const notice = championsNotice(champs);
     const link = `/${org.slug}/${claimed.slug}/champions`;
-    notify({
-      orgId: claimed.org_id,
-      tournamentId,
-      eventType: 'champions_crowned',
-      title: '🏆 Champions crowned',
-      body: notice.body,
-      link,
-      ...(notice.facts ? { metadata: { facts: notice.facts } } : {}),
-      excludeUserIds: excludeUserId ? [excludeUserId] : [],
-    }).catch(console.error);
-    // Anonymous fans following any team in the tournament (Tournament Plus+, gated inside).
-    notifyFansForChampions(tournamentId, headline).catch(console.error);
+    // Both at once, both waited for; each never throws (the .catch is belt and braces).
+    await Promise.all([
+      notify({
+        orgId: claimed.org_id,
+        tournamentId,
+        eventType: 'champions_crowned',
+        title: '🏆 Champions crowned',
+        body: notice.body,
+        link,
+        ...(notice.facts ? { metadata: { facts: notice.facts } } : {}),
+        excludeUserIds: excludeUserId ? [excludeUserId] : [],
+      }).catch(console.error),
+      // Fans following any team in the tournament (Tournament Plus+, gated inside).
+      notifyFansForChampions(tournamentId, headline).catch(console.error),
+    ]);
   } catch (err) {
     console.error('[champions-notify] announceChampionsForTournament error:', err);
   }

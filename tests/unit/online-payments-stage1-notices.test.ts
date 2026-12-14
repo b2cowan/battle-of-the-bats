@@ -145,6 +145,6 @@ describe('B16 — an online payment that completes the fee tells the team', () =
   it('the address the receipt went to gets no second email, and the host bell is not doubled', () => {
     assert.match(NOTICES, /const receiptGotIt = !!online\?\.receiptTo && !!to && to\.trim\(\)\.toLowerCase\(\) === online\.receiptTo\.trim\(\)\.toLowerCase\(\);/);
     assert.match(NOTICES, /if \(!coachEmailBlock\(settings, 'payment', team\) && !receiptGotIt\) \{/);
-    assert.match(NOTICES, /if \(online\) return;\s*notify\(\{/);
+    assert.match(NOTICES, /if \(online\) return;\s*await notify\(\{/);
   });
 });

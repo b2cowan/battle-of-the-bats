@@ -157,7 +157,7 @@ describe('3 · the three notices name who can act', () => {
     const hook = readCode('lib/billing-webhook-handler.ts');
     assert.match(hook, /const owners = await orgOwnerUserIds\(currentOrg\.id\)/);
     // Through the customer-message gate (Stage 2 Part 5: a replay sends none; `say.notify` is `notify` on a live delivery).
-    assert.match(hook, /if \(owners\.length\) \{\s*say\.notify\(\{[\s\S]*?eventType: 'payment_failed'[\s\S]*?userIds: owners,/);
+    assert.match(hook, /if \(owners\.length\) \{\s*await say\.notify\(\{[\s\S]*?eventType: 'payment_failed'[\s\S]*?userIds: owners,/);
   });
   it('an assistant waiting for approval goes to Rep Teams holders for the team’s group', () => {
     const body = functionBody(readCode('lib/assistant-invites.ts'), 'notifyAdminOfPendingInvite');

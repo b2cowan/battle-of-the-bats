@@ -256,9 +256,10 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
 
     // The account survives, so a courtesy "your access was removed" notice is meaningful (mirrors
     // the suspension notice). Best-effort — never block the removal on email delivery. Not for a withdrawn invitation
-    // (Board Ready trust close-out 13): its reader never had access, and "removed" would say they did.
+    // (Board Ready trust close-out 13): its reader never had access, and "removed" would say they did. AWAITED (Amplify
+    // has no waitUntil: a detached send is frozen when the reply returns); one try/catch, so it never blocks the removal.
     if (targetEmail && !pendingInvite) {
-      void (async () => {
+      await (async () => {
         try {
           await sendEmail(
             targetEmail,
@@ -749,9 +750,10 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     );
 
     // J10-019: notify a newly-suspended member by email (transactional account-state notice) so the
-    // /auth/suspended wall they'll hit on next sign-in isn't their first signal. Best-effort.
+    // /auth/suspended wall they'll hit on next sign-in isn't their first signal. Best-effort,
+    // and AWAITED (Amplify has no waitUntil): never throws.
     if (update.status === 'suspended') {
-      void (async () => {
+      await (async () => {
         try {
           const { data: { user: suspendedUser } } = await supabaseAdmin.auth.admin.getUserById(target.user_id);
           if (suspendedUser?.email) {
@@ -789,7 +791,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       photosOn: clubPhotosOn(), limited: { before: limitedBeforeSave, after: limitedAfterSave },
     });
     if (changes.length > 0) {
-      void (async () => {
+      await (async () => {
         try {
           const { data: { user: changedUser } } = await supabaseAdmin.auth.admin.getUserById(target.user_id);
           if (changedUser?.email) {

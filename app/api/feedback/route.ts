@@ -139,7 +139,8 @@ export const POST = withObservability(async (req: NextRequest) => {
 
   // Notifications — must NEVER break or block the success response.
   // Admin notify is awaited in its own try/catch (sendEmail's fetch can reject on transport failure,
-  // and a detached promise can be dropped on serverless). Submitter confirmation is fire-and-forget.
+  // and a detached promise can be dropped on serverless). The submitter confirmation is awaited the same way (it was
+  // fire-and-forget, which our host cuts off when the reply returns); its .catch keeps a failure from failing it.
   try {
     await sendEmail(
       ADMIN_EMAIL,
@@ -159,7 +160,7 @@ export const POST = withObservability(async (req: NextRequest) => {
   }
 
   if (user?.email) {
-    void sendEmail(
+    await sendEmail(
       user.email,
       'We received your feedback',
       feedbackConfirmationHtml({ type, submitterName }),

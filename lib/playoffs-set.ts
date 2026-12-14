@@ -18,9 +18,8 @@
  *          division ("🏆 U13 Boys playoffs are set") — the actor who caused it is left out when known;
  *   fans   a push to followers of THAT DIVISION's teams only (P3: a U11 parent isn't told U13's bracket is set).
  *
- * Never throws, so it can never fail the write that triggered it. The routes AWAIT it (this host can drop work left
- * running after the response, and the claim would make that drop permanent); the score hook, which is synchronous,
- * fires it like the score's own alerts.
+ * Never throws, so it can never fail the write that triggered it. Every caller AWAITS it, the score hook included
+ * (this host drops work left running after the response, and the claim would make that drop permanent).
  */
 import { supabaseAdmin } from './supabase-admin';
 import { notify } from './notify';

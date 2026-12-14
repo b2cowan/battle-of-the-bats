@@ -59,14 +59,15 @@ async function fetchReg(regId: string, seasonId: string) {
   return (await withFamilyAppStatuses(data.org_id, await withSecondParentStops(data.org_id, [mapLeagueRegistration(data)])))[0];
 }
 
-/** The waitlist moved up (inside the same locked database step that freed the spot, mig 362): tell that family. */
+/** The waitlist moved up (inside the same locked database step that freed the spot, mig 362): tell that family.
+ *  Callers AWAIT it (Amplify has no waitUntil: a detached send is frozen when the reply returns); never throws. */
 function emailPromoted(
   org: Parameters<typeof systemMailFace>[0] & { slug: string; name: string },
   season: { name: string; slug: string; registrationFee: number | null; howToPay: string | null },
   seasonId: string,
   promotedId: string,
-): void {
-  void (async () => {
+): Promise<void> {
+  return (async () => {
     try {
       const next = await fetchReg(promotedId, seasonId);
       if (!next) return;
@@ -381,7 +382,8 @@ export const PATCH = withObservability(async (req: Request,
       });
       if (r.state === 'failed') return NextResponse.json({ error: r.message ?? 'The refund didn’t go through. Try again.', code: 'card_refund' }, { status: 409 });
       // 12c ruling 3/6: the family is told once Stripe accepted it (booked), in the club's name, with the refund block.
-      if (r.booked) void sendLeagueRefundEmail([r.refundId], { kind: 'door' });
+      // AWAITED (Amplify has no waitUntil; a dropped send also left the refund unstamped). Never throws.
+      if (r.booked) await sendLeagueRefundEmail([r.refundId], { kind: 'door' });
       const updated = await fetchReg(regId, seasonId);
       return NextResponse.json({ registration: updated, refundedCents: r.amountCents });
     } catch (e) {
@@ -429,7 +431,7 @@ export const PATCH = withObservability(async (req: Request,
   // ONE write, shared with the family record's Record a payment (Club Tier Stage 5c Part A; rebuilt 9b-2 — lib/league-fee-paid.ts):
   // received (a day and how), undo, a corrected price. The fiscal year's lock and the line live there. It stays open on a
   // finished season (Q16). An ending's money answer rides with its status (below); only a status-less body is a money press.
-  let priceRefundNotice: (() => void) | null = null;
+  let priceRefundNotice: (() => Promise<unknown>) | null = null;
   if ('money' in body && !('status' in body)) {
     if (!canMarkLeagueFeePaid(ctx!)) return forbidden();
     const move: LeagueMoneyMove | null = readMoneyMove(body.money);
@@ -469,7 +471,7 @@ export const PATCH = withObservability(async (req: Request,
         const { data: byPay } = await supabaseAdmin.from('online_payment_refunds').select('id, online_payment_id').in('id', tellIds);
         const groups = new Map<string, string[]>();
         for (const r of (byPay ?? []) as Array<{ id: string; online_payment_id: string }>) groups.set(r.online_payment_id, [...(groups.get(r.online_payment_id) ?? []), r.id]);
-        priceRefundNotice = () => { for (const ids of groups.values()) void sendLeagueRefundEmail(ids, priceWords); };
+        priceRefundNotice = () => Promise.all([...groups.values()].map(ids => sendLeagueRefundEmail(ids, priceWords)));
       }
     }
     const before = registrationOwes(reg, season);
@@ -479,11 +481,13 @@ export const PATCH = withObservability(async (req: Request,
     }
     if ('refused' in wrote) return moveRefused(wrote.refused);
     if ('refusal' in wrote) return moneyRefusal(wrote.refusal, reg, season);
-    priceRefundNotice?.();
     // 12d-1 (ask 12): marked received by hand, so the family's open pay pages close (they can't pay twice).
     // Any other money press (a corrected price, an undone or refunded line) changes what is owed, so it closes them too.
     // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
     const pagesClosed = move.kind === 'receive' ? await closeChildPayPages([regId], 'Mark received') : await owedChanged({ registrationIds: [regId] }, 'a money change');
+    // The refund email after the pay pages close (a family must never pay the old price while it sends). AWAITED (Amplify
+    // has no waitUntil); each refund email never throws.
+    await priceRefundNotice?.();
     // A raised price while the club takes card payments: the family is emailed a pay link for the difference (b6).
     if (cardPrice && move.kind === 'price' && before != null && move.price > before) {
       await sendLeaguePayLink(regId, {
@@ -614,7 +618,7 @@ export const PATCH = withObservability(async (req: Request,
         return NextResponse.json({ error: words, code: placed.refusal }, { status: 409 });
       }
     }
-    if (promotedId) emailPromoted(ctx!.org, season, seasonId, promotedId);
+    if (promotedId) await emailPromoted(ctx!.org, season, seasonId, promotedId);
     const updated = await fetchReg(regId, seasonId);
     const promoted = promotedId ? await fetchReg(promotedId, seasonId) : null;
     return NextResponse.json({ registration: updated, ...(promoted ? { promoted } : {}), ...(keptPrice ? { keptPrice } : {}) });
@@ -686,10 +690,12 @@ export const PATCH = withObservability(async (req: Request,
     const changed = result.moved.changed;
     // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
     if (changed) await owedChanged({ registrationIds: [regId] }, 'a status change');
-    if (result.moved.promotedId) emailPromoted(ctx!.org, season, seasonId, result.moved.promotedId);
+    if (result.moved.promotedId) await emailPromoted(ctx!.org, season, seasonId, result.moved.promotedId);
 
+    // The family emails below are AWAITED (Amplify has no waitUntil: a detached send is frozen when the reply returns);
+    // each block is one try/catch, so a failed email never fails the change.
     if (changed && newStatus === 'active') {
-      void (async () => {
+      await (async () => {
         try {
           // The "Your sign-up" button only while money is owed (Stage 1 ask 3); 12b's card words while the club takes cards.
           const [face, link] = await Promise.all([faceOnce(), leagueMailLink(regId)]);
@@ -719,7 +725,7 @@ export const PATCH = withObservability(async (req: Request,
 
     if (changed && newStatus === 'waitlisted') {
       const newPos = result.moved.waitlistPosition!;
-      void (async () => {
+      await (async () => {
         try {
           const face = await faceOnce();
           await sendTransactionalToBothParents(reg, {
@@ -847,8 +853,9 @@ export const PATCH = withObservability(async (req: Request,
     }
 
     // Decline and Release always tell the family; a Withdraw only when money moved (owner 2026-10-25, plan §0e).
+    // AWAITED, like the emails above (Amplify has no waitUntil); one try/catch, so it never fails the change.
     if (newStatus === 'declined' || released || mailMoney) {
-      void (async () => {
+      await (async () => {
         try {
           const face = await faceOnce();
           const mail: { key: Extract<EmailKind, 'league_spot_released' | 'league_registration_declined' | 'league_registration_withdrawn'>; subject: string; html: string } = released
@@ -896,7 +903,7 @@ export const PATCH = withObservability(async (req: Request,
     }
 
     const updated = await fetchReg(regId, seasonId);
-    if (ended.promotedId) emailPromoted(ctx!.org, season, seasonId, ended.promotedId);
+    if (ended.promotedId) await emailPromoted(ctx!.org, season, seasonId, ended.promotedId);
     const promoted = ended.promotedId ? await fetchReg(ended.promotedId, seasonId) : null;
     return NextResponse.json(promoted ? { registration: updated, promoted } : { registration: updated });
   }

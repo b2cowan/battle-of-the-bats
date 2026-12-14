@@ -209,10 +209,10 @@ export const POST = withObservability(async (req: Request,
   const registration = mapLeagueRegistration(row);
 
   // The house-league desk, but not the person who typed it (owner Q2, 2026-11-15), in the sign-up's one wording (ruling 5).
-  // Fire-and-forget: a failed notice never fails the registration.
+  // AWAITED (Amplify has no waitUntil); the .catch keeps a failed notice from ever failing the registration.
   const notice = signupNotice([{ firstName: playerFirstName, lastName: playerLastName, status: registration.status }],
     `${guardianFirstName} ${guardianLastName}`, season.name, 'entered');
-  houseLeagueDeskUserIds(ctx!.org)
+  await houseLeagueDeskUserIds(ctx!.org)
     .then(ids => ids.filter(id => id !== ctx!.user.id))
     .then(userIds => (userIds.length ? notify({
       orgId: ctx!.org.id,

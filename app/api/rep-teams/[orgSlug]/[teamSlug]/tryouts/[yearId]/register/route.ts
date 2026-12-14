@@ -140,7 +140,7 @@ export const POST = withObservability(async (req: Request,
     }]);
   }
 
-  void (async () => {
+  await (async () => {
     try {
       // The club's face (The public face, warm: S3b); a face that cannot be read is a plainer email, never a missed one.
       const face = await systemMailFace(org);

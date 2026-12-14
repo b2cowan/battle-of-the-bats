@@ -431,7 +431,7 @@ describe('the six few-facts notices (Stage 4): one wording per kind, rows from t
     const signup = readCode('app/api/league/[orgSlug]/[seasonSlug]/register/route.ts');
     assert.match(signup, /const n = signupNotice\(children,[\s\S]*?const userIds = await houseLeagueDeskUserIds\(org\);[\s\S]*?metadata: \{ facts: n\.facts \},\s*userIds,/);
     const admin = readCode('app/api/admin/house-league/seasons/[seasonId]/registrations/route.ts');
-    assert.match(admin, /const notice = signupNotice\(\[[\s\S]*?'entered'\);\s*houseLeagueDeskUserIds\(ctx!\.org\)\s*\.then\(ids => ids\.filter\(id => id !== ctx!\.user\.id\)\)[\s\S]*?metadata: \{ facts: notice\.facts \},\s*userIds,/);
+    assert.match(admin, /const notice = signupNotice\(\[[\s\S]*?'entered'\);\s*await houseLeagueDeskUserIds\(ctx!\.org\)\s*\.then\(ids => ids\.filter\(id => id !== ctx!\.user\.id\)\)[\s\S]*?metadata: \{ facts: notice\.facts \},\s*userIds,/);
     for (const src of [signup, admin]) assert.equal((src.match(/eventType: 'house_league_registration_new'/g) ?? []).length, 1);
     assert.match(readCode('app/api/league/[orgSlug]/[seasonSlug]/withdraw-request/route.ts'),
       /const notice = ASK_WORDS\.notice\([\s\S]*?body: notice\.body,[\s\S]*?metadata: \{ registrationId: reg\.id, seasonId: season\.id, facts: notice\.facts \}/);

@@ -202,7 +202,9 @@ describe('L2 — a house league price correction spreads across the child\'s onl
   it('the family is told once per payment refunded, including a refund an earlier stopped run booked', () => {
     const price = between(src, "refundChildToCard(regId, ctx!.user.id, 'price_corrected'", 'const before = registrationOwes');
     assert.match(price, /\.eq\('reason', 'price_corrected'\)\.not\('booked_at', 'is', null\)\.is\('family_emailed_at', null\)/);
-    assert.match(price, /for \(const ids of groups\.values\(\)\) void sendLeagueRefundEmail\(ids, priceWords\);/);
+    assert.match(price, /Promise\.all\(\[\.\.\.groups\.values\(\)\]\.map\(ids => sendLeagueRefundEmail\(ids, priceWords\)\)\)/);
+    // …and waited for (Amplify has no waitUntil), after the pay pages close (Hosting dropped-sends, 2026-12-13).
+    assert.match(src, /await owedChanged\(\{ registrationIds: \[regId\] \}, 'a money change'\);[\s\S]{0,400}await priceRefundNotice\?\.\(\);/);
   });
 });
 
