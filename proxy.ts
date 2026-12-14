@@ -56,6 +56,18 @@ export async function proxy(request: NextRequest) {
     return appRes;
   }
 
+  // ── The store app's front door is a forward, never a page (found on the Pixel 9, 2026-12-13) ─────────────────────────
+  // Every `/` the app asks for (its launch, the "Built on FieldLogicHQ" credit, a logo, the redirect just above) is
+  // answered by app/api/app/front-door/route.ts with a redirect to the workspace or the directory. Left to app/page.tsx,
+  // an in-app tap drew the front door's empty frame (header, blank, footer) for a moment, because a page's redirect
+  // reaches the router after it has drawn that page. Browsers never reach here: the matcher admits `/` for the app only.
+  if (pathname === '/' && isAppShellUserAgent(request.headers.get('user-agent'))) {
+    const doorRes = NextResponse.rewrite(new URL('/api/app/front-door', request.url));
+    doorRes.headers.set('Cache-Control', 'private, no-store');
+    doorRes.headers.set('Vary', 'User-Agent');
+    return doorRes;
+  }
+
   // Build augmented request headers that include x-pathname and x-org-slug
   // so Server Components can read them via headers() without re-parsing the URL.
   const requestHeaders = new Headers(request.headers);
@@ -334,6 +346,9 @@ export const config = {
     // the app's marker (lib/app-shell.ts APP_SHELL_UA_TOKEN, as a literal: a matcher cannot read a variable), which is sent
     // to its front door; every browser visit skips the proxy as before. Paths are STORE_HIDDEN_PATHS, pinned to this list
     // by tests/unit/app-store-no-plans-guard.test.ts. `/coaches/start` is covered by `/coaches/:path*`.
+    // `/` is here too, for the app only: its front door is a forward (see the proxy above), and the marketing home keeps
+    // skipping the proxy for every browser.
+    { source: '/', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
     { source: '/pricing', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
     { source: '/pricing/:path*', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },
     { source: '/start', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] },

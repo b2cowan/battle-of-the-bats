@@ -228,9 +228,9 @@ const EXEMPT_SUBTREES: Record<string, string> = {
   'app/platform-admin/': 'staff only — staff are exempt (R4), and the console is not a customer’s agreement',
 };
 /** One file that reads the user and does not mount it. */
-const EXEMPT_FILES: Record<string, string> = {
-  'app/page.tsx': 'a signed-in person is redirected to their workspace, which mounts the screen',
-};
+// None today. app/page.tsx was one until 2026-12-13: its signed-in read moved into lib/app-front-door.ts (shared with the
+// store app's front-door route), and it still only REDIRECTS a signed-in person to their workspace, which mounts the screen.
+const EXEMPT_FILES: Record<string, string> = {};
 const RESOLVES_USER = /getAuthUserCached|getAuthContextWithRole|getCoachPortalAuth|getPlatformAdminContext|getAuthenticatedUser|getSignedInUser|\.getUser\(/;
 
 describe('the shell census (B3): every signed-in layout and page is under the screen, or exempt with its reason', () => {

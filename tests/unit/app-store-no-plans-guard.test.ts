@@ -73,8 +73,8 @@ const ALLOWLIST: Entry[] = [
   { path: 'app/dev/', kind: 'ok', why: 'dev-only previews' },
 
   // ── ok · gated: reads the marker, proved by the regex ──
-  { path: 'app/page.tsx', kind: 'ok', why: 'the marketing home renders only after the app has been sent to its front door, and a workspace destination that is itself a plan page goes to the directory',
-    proof: /const inStoreApp = isAppShellUserAgent\(\(await headers\(\)\)\.get\('user-agent'\)\);\s*if \(source === 'pwa' \|\| source === 'app' \|\| inStoreApp\) \{[\s\S]*?redirect\(inStoreApp && isStoreHiddenPath\(destination\.split\([^)]*\)\[0\]\) \? '\/discover' : destination\);[\s\S]*?redirect\('\/discover'\);/ },
+  { path: 'app/page.tsx', kind: 'ok', why: 'the marketing home renders only after the app has been sent to its front door (lib/app-front-door.ts, pinned below), and a workspace destination that is itself a plan page goes to the directory',
+    proof: /const inStoreApp = isAppShellUserAgent\(\(await headers\(\)\)\.get\('user-agent'\)\);\s*if \(source === 'pwa' \|\| source === 'app' \|\| inStoreApp\) \{\s*redirect\(await appFrontDoorDestination\(\{ inStoreApp \}\)\);\s*\}/ },
   { path: 'app/(consumer)/auth/login/page.tsx', kind: 'ok', why: '"Get started" is swapped for "Create an account" in the app',
     proof: /New here\?\{' '\}\s*<Link href=\{getStartedHref\}[^>]*data-store-hidden="">Get started<\/Link>\s*<Link href=\{accountSignupHref\}[^>]*data-store-only="">Create an account<\/Link>/ },
   { path: 'components/Footer.tsx', kind: 'ok', why: 'its link arrays render through hiddenInStoreApp',
@@ -249,6 +249,17 @@ describe('the hidden routes are held by the proxy and the page swap by one pair 
     assert.match(proxy, /if \(isStoreHiddenPath\(pathname\) && isAppShellUserAgent\(request\.headers\.get\('user-agent'\)\)\) \{/);
     assert.match(proxy, /url\.pathname = '\/';\s*url\.search = '\?source=app';/);
     assert.match(proxy, /appRes\.headers\.set\('Cache-Control', 'private, no-store'\);\s*appRes\.headers\.set\('Vary', 'User-Agent'\);/);
+  });
+
+  it('the app\'s front door is a forward, never a page: `/` goes to the front-door route, which sends plan pages to the directory', () => {
+    // Left to app/page.tsx, an in-app tap drew the front door's empty frame before moving on (Pixel 9, 2026-12-13).
+    assert.ok(matcher.includes(`{ source: '/', has: [{ type: 'header', key: 'user-agent', value: '.*FieldLogicHQApp/.*' }] }`),
+      'proxy matcher must admit `/` for the app');
+    assert.match(proxy, /if \(pathname === '\/' && isAppShellUserAgent\(request\.headers\.get\('user-agent'\)\)\) \{\s*const doorRes = NextResponse\.rewrite\(new URL\('\/api\/app\/front-door', request\.url\)\);/);
+    assert.match(readCode('app/api/app/front-door/route.ts'), /appFrontDoorDestination\(\{ inStoreApp: true \}\)[\s\S]*'Cache-Control', 'private, no-store'/);
+    const rule = readCode('lib/app-front-door.ts');
+    assert.match(rule, /if \(!user\?\.email\) return '\/discover';/);
+    assert.match(rule, /return inStoreApp && isStoreHiddenPath\(destination\.split\(\/\[\?#\]\/\)\[0\]\) \? '\/discover' : destination;/);
   });
 
   it('data-store-hidden and data-store-only are decided by the no-flash attribute', () => {
