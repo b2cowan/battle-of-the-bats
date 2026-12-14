@@ -30685,3 +30685,14 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (last card):** (1) a team the rules keep off every slot stays short of its whole share; (2) "Not billed" or "Not billed yet" on a draft. Kestrel Bay is reset again after the walk (owner yes, before and after).
 <!-- /§671 -->
+
+## §672 · Alerts and emails that never leave · the staging proof — **A score saved on the computer reaches a closed phone, the other staff member gets the bell, undoing a playoff score takes the winner back out of the final, and the feedback receipt arrives** — owed
+<!-- §672 -->
+**Walk:** [HOSTING_DROPPED_SENDS_WALK.html](HOSTING_DROPPED_SENDS_WALK.html), artifact https://claude.ai/artifact/W6qVQqKQUFYJEHhPRoWut7. Plan: `HOSTING_DROPPED_SENDS_FIX_PLAN.md` Phase 3. **Staging** (`https://dev.fieldlogichq.ca`), after the push that carries `49dea2124` builds. Logins: organizer `uat-owner@uat-test-org.local`, second staff member `uat-admin@uat-test-org.local` (private window), both `UATPassword2026!`; the owner's own `+hladmin` account in the app on the Pixel 9 (follows Guelph Royals on A2 Walk Classic 2026).
+
+**Walks:** A a score reaches a phone with the app closed (9) · B the other staff member gets the bell (5) · C the final gets its winner, and the undo takes it back (5) · D the feedback receipt arrives (7). 26 boxes.
+
+**Claude proved before writing it:** the fixture on dev 2026-12-13 (U13 Semifinal 1 Georgetown Jays at Guelph Royals, no score; the Championship with no teams); every quoted word traced to its render branch (Save score, Revert score and its window, Needs a score, the bell's label, "Score submitted", "Semifinal 1 winner", the alert's title and line, the feedback window); the bell goes to everyone who can score except the person who saved, so walk B uses uat-admin; the page renders at 390 and 1280, light and dark, with no sideways scroll; `/design` read it (one-action splits applied). `/legal` light read the same day: `docs/agents/legal/HOSTING_DROPPED_SENDS_LIGHT_READ.md` (no contract term broken; on-screen and help promises now kept; CASL and privacy unchanged; one Privacy sentence on signed-in fans' follows carried to the next version).
+
+**After the walk, Claude checks from the records:** the follower's alert address was used, the bell rows exist, the final's slot is empty; and the groups with no screen to watch (a no-show at check-in, a team added). **No owner calls.**
+<!-- /§672 -->

@@ -125,7 +125,7 @@ sending a fraction of a second: **no outbox is needed** (the conditional decisio
       `score_submitted` bell rows appear. Undo the score afterwards.
 - [ ] One check per other group: a check-in notice, a team added, the feedback confirmation email.
 - [ ] Time a score save on the biggest dev fan-out before and after.
-- [ ] A checkable walk for the owner (20–50 boxes, exact logins, Copy-summary, through `/design`).
+- [x] A checkable walk for the owner (20–50 boxes, exact logins, Copy-summary, through `/design`). *(2026-12-13: ledger §672, `HOSTING_DROPPED_SENDS_WALK.html`, artifact https://claude.ai/artifact/W6qVQqKQUFYJEHhPRoWut7; 26 boxes; `/legal` light read `docs/agents/legal/HOSTING_DROPPED_SENDS_LIGHT_READ.md`)*
 
 ### Phase 4 — Undoing a playoff score clears the next game's slot (second defect)
 - [x] *(ruled 2026-12-13: **A** — a played next game keeps the teams who took the field; built: `undoWrites` in `lib/playoff-feeds.ts`, `undoGameResult` in `lib/db.ts`. After /review: the slots are emptied BEFORE the score is reset (a failed undo is finished by pressing Undo again), each only while it still holds that team unplayed (a racing re-score is never wiped), from a strict read; a called-off second Grand Final is NOT reinstated (re-scoring the Grand Final decides it again, and reinstating would skip the schedule's reinstate check))* Seen 2026-12-12: undoing (`revert-score`) the A2 Walk Classic U13 semifinal left the winner as the final's away
