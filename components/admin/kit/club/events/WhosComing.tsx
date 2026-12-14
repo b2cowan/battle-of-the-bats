@@ -869,7 +869,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
       {/* Stage 3 Session B3 (Ask 1): the card dispute, the block tournament teams and house league show, in the event's words. */}
       {disputeShows(s.dispute) && <DisputeBlock d={s.dispute} orgSlug={slug} team={false} isPhone={isPhone} paidAgain={!!m?.reversedAt && !!m.receivedAgainAt} />}
       {/* Off the list, its names are on the same clock as everyone's (rulings 3 and 7 of 2026-12-02). */}
-      {s.state !== 'coming' && <p className={wc.note}>{cleanUpLine}</p>}
+      {s.state !== 'coming' && <p className={`${wc.note} ${wc.windowNote}`}>{cleanUpLine}</p>}
       {s.state === 'coming' && (per.length > 0 || once.length > 0) && (
         <dl className={`${css.facts} ${wc.answers}`}>
           {[...comingPeople(s).flatMap(p => per.map(q => ({ q, person: p.position as number | null, who: p.firstName }))),
@@ -1320,11 +1320,12 @@ function ReceiptLinks({ slug, eventId, signupId, email }: { slug: string; eventI
     <>
       {versions.map(v => (
         <span key={v.version} className={css.factLine}>
-          <a href={`${base}&version=${v.version}`} target="_blank" rel="noopener noreferrer">{R.receiptVersion(v.version, formatShortWeekdayDate(v.issuedOn))}</a>
+          <a className={css.receiptLink} href={`${base}&version=${v.version}`} target="_blank" rel="noopener noreferrer">{R.receiptVersion(v.version, formatShortWeekdayDate(v.issuedOn))}</a>
         </span>
       ))}
-      <span className={css.factLine}>
-        <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} disabled={busy} onClick={() => void emailIt()}>{R.receiptEmail}</button>
+      {/* An action, not a document: a small outlined button set apart from the list of versions above it. */}
+      <span className={css.receiptAction}>
+        <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => void emailIt()}>{R.receiptEmail}</button>
       </span>
       {said && <span className={css.factSub} role="status">{said}</span>}
     </>

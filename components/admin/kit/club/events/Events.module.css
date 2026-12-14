@@ -109,6 +109,13 @@
 .factLine + .factLine { margin-top: 0.35rem; }
 /* A link on its own line in a window is a tap target: the 44px floor on a phone (the receipt versions). */
 @media (max-width: 640px) { .factLine > a { display: inline-flex; align-items: center; min-height: 44px; } }
+/* The receipt's versions and its Email door read as links (olive and underlined, like the dispute block's doors): plain dark text
+   gave no sign they open or send anything. */
+.receiptLink { color: var(--home-olive); text-decoration: underline; text-underline-offset: 3px; }
+.receiptLink:hover { text-decoration-thickness: 2px; }
+.receiptLink:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 3px; }
+/* The Email button sits apart from the versions: a different kind of thing (it sends, they open). */
+.receiptAction { display: block; margin-top: 1rem; }
 /* The list's cancelled row: its name struck (the row's dimming is the kit's `muted`). */
 .struck { text-decoration: line-through; }
 /* Part 2 Session 3 (drawing tab 5, ruling 13): Also on these schedules — one column of tick rows, each a tick and a name with

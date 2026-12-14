@@ -35,6 +35,10 @@
 
 .note { margin: 0.85rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 
+/* The sign-up window's clean-up sentence sits well clear of the receipt links above it, not on their lower edge. */
+/* Doubled class on purpose: the dialog body's own `p { margin: 0 0 .75rem }` outranks a single class and flattened this margin. */
+.note.windowNote { margin-top: 1.5rem; }
+
 /* The window's answers, under the people and the contact: the same facts list, each question and whose it is. */
 .answers { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
 .pair { display: contents; }
