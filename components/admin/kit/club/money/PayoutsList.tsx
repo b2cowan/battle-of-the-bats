@@ -182,7 +182,7 @@ export default function PayoutsList({ orgSlug }: { orgSlug: string }) {
 /** The status: a chip, the quiet count beside Paid, and a payout that didn't arrive (words §3.2). */
 function StatusCell({ p, read, orgSlug }: { p: PayoutRow; read: Read; orgSlug: string }) {
   const [opening, setOpening] = useState(false);
-  // Back from Stripe: the page returns from the browser's cache with the pill still "Opening Stripe…".
+  // Only the pop-up-blocked fallback leaves this page; coming Back, the cached page still shows "Opening Stripe…".
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => { if (event.persisted) setOpening(false); };
     window.addEventListener('pageshow', restore);
@@ -202,13 +202,30 @@ function StatusCell({ p, read, orgSlug }: { p: PayoutRow; read: Read; orgSlug: s
   async function openStripe(e: React.MouseEvent) {
     e.stopPropagation();
     setOpening(true);
+    // Stripe opens in its own tab so the owner keeps the payout list (owner 2026-12-14). The tab is reserved during the click,
+    // before any await, or Safari and phone pop-up blockers refuse it; if one refuses anyway, fall back to this tab.
+    const stripeTab = window.open('about:blank', '_blank');
+    if (stripeTab) stripeTab.opener = null;
     // org-slug-ok: sent in the body
     const res = await fetch('/api/admin/payouts', {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orgSlug, action: 'dashboard' }),
     }).catch(() => null);
     const data = res?.ok ? await res.json().catch(() => null) : null;
-    if (data?.url) window.location.assign(data.url as string);
-    else setOpening(false);
+    const url = typeof data?.url === 'string' ? data.url : null;
+    if (!url) { stripeTab?.close(); setOpening(false); return; }
+    if (stripeTab) {
+      if (!stripeTab.closed) {
+        // Navigate the reserved tab without a Referer or any access back to this one.
+        const link = stripeTab.document.createElement('a');
+        link.href = url;
+        link.target = '_self';
+        link.rel = 'noopener noreferrer';
+        link.referrerPolicy = 'no-referrer';
+        stripeTab.document.body.appendChild(link);
+        link.click();
+      }
+      setOpening(false);
+    } else window.location.assign(url);
   }
   return (
     <button type="button" className={s.failPill} aria-label={W.fail.ownerAria} title={W.fail.tip} onClick={e => void openStripe(e)} disabled={opening}>

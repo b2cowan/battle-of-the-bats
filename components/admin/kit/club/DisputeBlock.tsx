@@ -82,7 +82,7 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAg
   const pastDue = isPastDue(d);
   const amber = d.youAnswer;
 
-  // Back from Stripe: the page returns from the browser's cache with the button still "Opening Stripe…".
+  // Only the pop-up-blocked fallback leaves this page; coming Back, the cached page still shows "Opening Stripe…".
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => { if (event.persisted) setOpening(false); };
     window.addEventListener('pageshow', restore);
@@ -92,6 +92,10 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAg
   async function answer() {
     setOpening(true);
     setOpenFailed(false);
+    // Stripe opens in its own tab so the answerer never leaves the record (owner 2026-12-14). The tab is reserved during the
+    // click, before any await, or Safari and phone pop-up blockers refuse it. If a blocker refuses anyway, fall back to this tab.
+    const stripeTab = window.open('about:blank', '_blank');
+    if (stripeTab) stripeTab.opener = null;
     try {
       // org-slug-ok: sent in the body
       const res = await fetch('/api/admin/payouts', {
@@ -99,8 +103,22 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAg
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || typeof json.url !== 'string') throw new Error('not opened');
-      window.location.assign(json.url);
+      if (stripeTab && !stripeTab.closed) {
+        // Navigate the reserved tab without a Referer or any access back to this one.
+        const link = stripeTab.document.createElement('a');
+        link.href = json.url;
+        link.target = '_self';
+        link.rel = 'noopener noreferrer';
+        link.referrerPolicy = 'no-referrer';
+        stripeTab.document.body.appendChild(link);
+        link.click();
+      } else if (!stripeTab) {
+        window.location.assign(json.url);
+        return; // leaving this page; the button stays "Opening Stripe…"
+      }
+      setOpening(false);
     } catch {
+      stripeTab?.close();
       setOpening(false);
       setOpenFailed(true);
     }
