@@ -205,8 +205,8 @@ Words through `/marketing`, emails through `/legal`. No drawing.
       not be recorded (the staff notice already says to refund it there).
 - [x] From Stage 0's `/legal` review (SHOULD): Payments Terms §6 says a refund waits while payments are switched off
       (Session A); the payer's "still being recorded" line for a team payment that will never be recorded (S0-3; P1, Session C).
-- [ ] From the same review: a staff way to clear a contact on a team that can no longer be deleted (P2: ruled a staff
-      action, drawn first; the drawing waits for its asks).
+- [x] From the same review: a staff way to clear a contact on a team that can no longer be deleted (P2: ruled a staff
+      action, drawn first; built in Stage 3 Session B2 as Clear personal details, walked §670 G 2026-12-14).
 
 **Prepared 2026-12-11 (part 1, nothing built).** Research, `/legal`'s draft and the O0-4 drawing; the build is
 [ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md)
@@ -786,7 +786,10 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
     (1) Stage 2's part-refund email and the price correction across payments are proven by the tests, not walked (no club on dev
     takes house league payments online; the refundable team has no address); (2) the Set up payouts link's new tab; (3) B3's
     three wording choices.
-  - **Stage 3 closes** on the owner's word after the walk.
+  - **Walked 2026-12-14: 45 of 45, all seven walks pass** (the walk as published counted 45). E3 skipped: no Refund walk
+    banquet event carried a Refund by hand card, so that card's top line is proven by the tests only. **Calls, all A:** (1) accept
+    the tests and the accounting review; (2) keep the new tab; (3) B3's wording as built.
+  - **Stage 3 CLOSED 2026-12-14** on the owner's word.
 
 ### Stage 4 — The treasurer's view
 
