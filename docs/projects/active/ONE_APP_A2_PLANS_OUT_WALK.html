@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>One app A2 · plans out walk</title>
+<title>One app A2 · plans out walk (staging)</title>
 <meta name="claude:search" content="A checkable walk for a sports club product: on the owner’s phone, inside the store app, plans and prices are gone (a plan is shown only as a fact), then the same screens in a desktop browser still show prices, plan chips, Upgrade and Premium. Each step has a box to tick, with a copy-the-summary button.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,15 +88,15 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   <header class="card" style="gap:8px">
     <span class="eyebrow">Walk · One app · Stage A2 · plans and prices out of the app · 2026-12-14</span>
     <h1>One app · A2 · plans and prices out of the app</h1>
-    <p class="lead">One purpose: confirm on your own hand that inside the store app nothing shows a price, a plan to buy, an upgrade or a link to buy, and that a browser still sees all of it. Ruling 2026-12-14: “plan as a fact, no link”. Do walks A to F on the phone, then walk H in Chrome. A short note at the foot says what to repeat after the push.</p>
+    <p class="lead">One purpose: confirm on your own hand that inside the store app nothing shows a price, a plan to buy, an upgrade or a link to buy, and that a browser still sees all of it. Ruling 2026-12-14: “plan as a fact, no link”. This walk runs on staging, the site every store-app user will actually reach. Do walks A to G on the phone, then walk H in Chrome. Walk G checks that the site’s offline helper cannot bring the plan pages back.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
   <section class="card" aria-labelledby="proved-h">
     <h2 id="proved-h">What Claude already checked</h2>
-    <p class="lead">From the code and the dev database, not on the phone. You do not need to re-check these.</p>
+    <p class="lead">From the code and the shared dev database (staging reads the same one), not on the phone. You do not need to re-check these.</p>
     <ul class="plain">
-      <li>Every login below signs in on dev with the password given (tried just now), and each fixture’s plan, status and date was read from the dev database.</li>
+      <li>Every login below signs in with the password given (tried on dev, which staging shares), and each fixture’s plan, status and date was read from the dev database.</li>
       <li>Every word a step expects was traced to the screen branch that renders it for that login’s plan and state.</li>
       <li>The app’s shell was not rebuilt or changed. This stage is the website’s own pages, read through the same app as Android session 1.</li>
     </ul>
@@ -105,8 +105,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   <section class="card signin" aria-labelledby="signin-h">
     <h2 id="signin-h">Phone, app and logins</h2>
     <dl class="kv">
-      <dt>Phone</dt><dd>The <b>Pixel 9</b>, linked to this computer, exactly as for Android session 1 (the same app, <b>FLHQ Dev · WebView</b>, pointed at this computer’s dev server).</dd>
-      <dt>Computer</dt><dd>Chrome at <code>localhost:3000</code>, the dev server running.</dd>
+      <dt>Phone</dt><dd>The <b>Pixel 9</b> with the test app <b>FLHQ Dev · WebView</b>, loading staging at <code>https://dev.fieldlogichq.ca</code>. No cable and no dev server are needed.</dd>
+      <dt>Computer</dt><dd>Chrome at <code>https://dev.fieldlogichq.ca</code>.</dd>
       <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below except the League Plus owner (<code>devpass123</code>).</dd>
       <dt>Club owner, Club plan</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · club <b>UAT Rep Club</b> · walk A</dd>
       <dt>Club on a trial</dt><dd><code>uat-rep-only-owner@uat-rep-club.local</code> · club <b>UAT Lakeshore Lynx</b> · walk B</dd>
@@ -122,8 +122,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <h2 id="before-h">Before you start</h2>
     <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
     <ul class="plain">
-      <li><b>Link check, before the first step and any time the app shows “no connection”:</b> in a terminal run <code>bash C:/flhq-app/phone-link.sh</code>. It must end with <b>ALL LINKED</b>; if a line says FIX, do what it says and run it again. Then reopen the app. The phone and this computer stay on the same Wi-Fi, the computer awake, the dev server showing Ready.</li>
-      <li><b>Order:</b> A to F on the phone, then H in Chrome. Each walk starts by switching account, so run them in the order listed.</li>
+      <li><b>Which address the app loads (read from the app’s saved settings on this computer; I could not see your phone):</b> the settings in the app’s folder point at <code>https://dev.fieldlogichq.ca</code>. An earlier cable walk may have installed the other build, which loads this computer instead. <b>Check:</b> open the app with the cable unplugged and this computer’s dev server stopped or off. It should show the sign-in page. If it shows “no connection” or an offline page, it is the cable build: stop and tell me, and I will say how to put the staging build on (a reinstall of the existing app file, no shell rebuild unless you want one).</li>
+      <li><b>Staging must be on this change:</b> the staging build has to have finished for the push of 2026-12-14 (the last commit message starts “One app A2 cleanup and review fixes”). If a step below does not match, check this first.</li>
+      <li><b>Order:</b> A to G on the phone, then H in Chrome. Each walk starts by switching account, so run them in the order listed.</li>
       <li><b>If a door is not where a step says,</b> do not tick it: write the step number and what you found in that walk’s notes.</li>
       <li><b>Not part of this walk:</b> anything in Android session 1’s walk (the opening screen, Back, the status strip).</li>
     </ul>
@@ -146,9 +147,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   </section>
 
   <section class="card" aria-labelledby="clean-h">
-    <h2 id="clean-h">After the push (not boxes for today)</h2>
-    <p>On the staging site the site’s offline helper is switched on, and it sits in front of every page. If it ever loses the app’s marker, the plan pages open in the app again (plan section 9, item 5). After the push, with the app pointed at staging, repeat three checks on the phone: <b>Plan &amp; billing</b> still shows only the fact card, <b>one lock line</b> (Branding on UAT Plus Org) still says “Not included in your current plan”, and <b>Explore</b> still has no Premium block. Claude rebuilds the app for staging first, and will ask you for that session.</p>
-    <p>When you are done today, copy the summary below and paste it to Claude.</p>
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude.</p>
   </section>
 
   <section class="card" aria-labelledby="sum-h">
@@ -165,17 +165,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 <script>
 (function () {
   "use strict";
-  var KEY = "one-app-a2-plans-out-walk-v1";
-  var PAGE = "One app · A2 plans out walk · 2026-12-14";
+  var KEY = "one-app-a2-plans-out-walk-staging-v2";
+  var PAGE = "One app · A2 plans out walk (staging) · 2026-12-14";
   var WALKS = [
  {
   "id": "A",
   "title": "A club owner on Club: Plan & billing is a fact, and Help drops the plan column",
-  "job": "Pixel 9 · UAT Rep Club owner · Plan & billing, then Help",
+  "job": "Pixel 9 on staging · UAT Rep Club owner · Plan & billing, then Help",
   "forText": "Inside the app the owner of a Club still finds Plan & billing, but it only says which plan the club has. No price, no plan to move to, no button.",
   "passes": "One card with the plan’s name and status and the line that plans are managed on the web, and nothing under it. Help’s export table has no “Plan required” column.",
   "who": "uat-club-owner@uat-rep-club.local (club UAT Rep Club, plan Club, no paid-through date on file)",
-  "where": "FLHQ Dev · WebView on the Pixel 9. If the app opens another club, switch to UAT Rep Club from the name at the top.",
+  "where": "FLHQ Dev · WebView on the Pixel 9 (staging). If the app opens another club, switch to UAT Rep Club from the name at the top.",
   "steps": [
    {
     "who": "Phone",
@@ -211,7 +211,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "forText": "The same card for a club still in its free trial: the status says Trial and the date line says when it ends.",
   "passes": "Chip “Trial”, plan “Club”, “Trial ends January 23, 2027”, then the web line.",
   "who": "uat-rep-only-owner@uat-rep-club.local (club UAT Lakeshore Lynx, plan Club, on a trial)",
-  "where": "FLHQ Dev · WebView.",
+  "where": "FLHQ Dev · WebView (staging).",
   "steps": [
    {
     "who": "Phone",
@@ -232,7 +232,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "forText": "A League Plus club used to be shown what Club adds, with a link to the plans. In the app that block is gone, and Plan & billing is the fact card.",
   "passes": "No “In League Plus and Club” block anywhere on the home page; the card reads League Plus.",
   "who": "league-owner@dev.local (club Dev League Org, plan League Plus). ⚠ This older dev login’s password is <code>devpass123</code>, not the standard one: no League Plus fixture with the standard password exists. Call it out if you would rather have one.",
-  "where": "FLHQ Dev · WebView.",
+  "where": "FLHQ Dev · WebView (staging).",
   "steps": [
    {
     "who": "Phone",
@@ -257,8 +257,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "job": "Pixel 9 · UAT Plus Org owner · Plan & billing, PDF settings, Branding, Schedule Tools, Teams",
   "forText": "On the free Tournament plan the product shows padlocks that say which plan unlocks something. In the app they say what is not included, and tapping does nothing.",
   "passes": "No “Tournament Plus”, “Upgrade” or plan chip anywhere on these screens; every lock reads “Not included in your current plan” and does nothing when tapped.",
-  "who": "uat-owner@uat-test-org.local (owner of UAT Plus Org and also of UAT Test Org). ⚠ Use <b>UAT Plus Org</b>: on dev today it is the free “Tournament” plan, and UAT Test Org is Tournament Plus (the two look swapped from the old setup notes). Step 2 shows which one you are in.",
-  "where": "FLHQ Dev · WebView. Use the event <b>UAT Phase 2C Plus Championship 2026</b> (22 teams, 11 games). Doors are named from the code: if one is not where a step says, tick nothing and tell me the step.",
+  "who": "uat-owner@uat-test-org.local (owner of UAT Plus Org and also of UAT Test Org). ⚠ Use <b>UAT Plus Org</b>: on staging’s data today it is the free “Tournament” plan, and UAT Test Org is Tournament Plus (the two look swapped from the old setup notes). Step 2 shows which one you are in.",
+  "where": "FLHQ Dev · WebView (staging). Use the event <b>UAT Phase 2C Plus Championship 2026</b> (22 teams, 11 games). Doors are named from the code: if one is not where a step says, tick nothing and tell me the step.",
   "steps": [
    {
     "who": "Phone",
@@ -328,8 +328,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "job": "Pixel 9 · UAT Paying Team · Plan & billing",
   "forText": "A coach who pays for Premium still finds Plan & billing, with the plan and the date it is paid through, and no way to change or cancel it from the phone.",
   "passes": "Chip “Active”, “Premium Coaches Portal”, a paid-through date, the web line, nothing else.",
-  "who": "uat-paying-coach@uat-free-coach.local (workspace UAT Paying Team Coaches Portal, Premium, active, paid through December 20, 2026 on dev today)",
-  "where": "FLHQ Dev · WebView.",
+  "who": "uat-paying-coach@uat-free-coach.local (workspace UAT Paying Team Coaches Portal, Premium, active, paid through December 20, 2026 on staging’s data today)",
+  "where": "FLHQ Dev · WebView (staging).",
   "steps": [
    {
     "who": "Phone",
@@ -338,13 +338,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    },
    {
     "who": "Phone",
-    "d": "<b>Tap More, then Plan &amp; billing.</b>",
-    "s": "The card: chip <b>“Active”</b>, the name <b>“Premium Coaches Portal”</b>, a line <b>“Paid through …”</b> with a date (<b>December 20, 2026</b> today; the pass condition is that it equals the renewal date the browser shows in H16), then <b>“Your plan and billing are managed on the web.”</b>"
-   },
-   {
-    "who": "Phone",
-    "d": "<b>Scroll to the bottom of the page.</b>",
-    "s": "Nothing under the card: no price, no cancel, no payment method, no button."
+    "d": "<b>Tap More, then Plan &amp; billing, and scroll to the bottom.</b>",
+    "s": "Nothing under the card: no price, no cancel, no payment method, no button. The card: chip <b>“Active”</b>, the name <b>“Premium Coaches Portal”</b>, a line <b>“Paid through …”</b> with a date (<b>December 20, 2026</b> today; the pass condition is that it equals the renewal date the browser shows in the last step of walk H), then <b>“Your plan and billing are managed on the web.”</b>"
    }
   ]
  },
@@ -355,7 +350,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "forText": "The free Coaches Portal’s Explore page used to push Premium and our club plans. In the app it only shows the free tools, and the Premium footer under the team pages is gone.",
   "passes": "No Premium block, no “Running a whole club or league?” line, no Premium footer.",
   "who": "uat-free-coach@uat-free-coach.local (team UAT Free Team, the free Coaches Portal)",
-  "where": "FLHQ Dev · WebView.",
+  "where": "FLHQ Dev · WebView (staging).",
   "steps": [
    {
     "who": "Phone",
@@ -380,47 +375,93 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   ]
  },
  {
+  "id": "G",
+  "title": "The offline helper cannot bring the plan pages back",
+  "job": "Pixel 9 on staging · close the app, go offline, come back online · Explore, Plan & billing, a lock line",
+  "forText": "Staging’s offline helper sits in front of every page and can answer without the app’s marker. The app decides what to show from its own user agent, so the plan pages must stay shut after the helper has been in the loop. The helper has already seen the pages from walks D and F.",
+  "passes": "After a full close, offline and then online again, Explore has no Premium block, Plan & billing is only the fact card, and the lock line still says “Not included in your current plan” and opens nothing.",
+  "who": "Start signed in as the free coach from walk F (uat-free-coach@uat-free-coach.local), then switch to uat-owner@uat-test-org.local (UAT Plus Org), password UATPassword2026!",
+  "where": "FLHQ Dev · WebView (staging).",
+  "steps": [
+   {
+    "who": "Phone",
+    "d": "<b>Close the app fully:</b> open the recent-apps view and swipe FLHQ Dev · WebView away.",
+    "s": "The app is gone from the list."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Turn Wi-Fi and mobile data off</b> (airplane mode is fine), <b>then open the app.</b>",
+    "s": "Either the app’s “no connection” screen, or the last page it had. Never a price, a plan to buy or an Upgrade button. If it shows a page, write in the notes which one."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Turn the connection back on, close the app fully again, and open it.</b>",
+    "s": "The app opens signed in as the free coach, on UAT Free Team."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Explore.</b>",
+    "s": "The free tools. <b>No block</b> headed “Ready for the full toolkit?” and no line “Running a whole club or league?”."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Switch account:</b> More, Sign out, then sign in as <code>uat-owner@uat-test-org.local</code> (switch to <b>UAT Plus Org</b> if it opens UAT Test Org).",
+    "s": "The <b>UAT Plus Org</b> admin."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap More, then Plan &amp; billing.</b>",
+    "s": "The one card: chip “Active”, the name “Tournament”, “Your plan and billing are managed on the web.” Nothing under it: no price, no plan list, no button."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Open the event’s Branding and scroll to the foot of Pages.</b>",
+    "s": "The padlock line “Your logo, colours and type on this site” with <b>“Not included in your current plan”</b> at its right. No “Tournament Plus” chip."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap that line.</b>",
+    "s": "Nothing happens: no panel, no new page."
+   }
+  ]
+ },
+ {
   "id": "H",
   "title": "Browsers are unchanged",
-  "job": "The computer’s Chrome at localhost:3000 · the same logins · the same screens",
+  "job": "The computer’s Chrome at dev.fieldlogichq.ca · the same logins · the same screens",
   "forText": "Everything above is the app only. A browser still sees prices, the plan chips, Upgrade and Premium exactly as before. Use a private window if Chrome keeps your own sign-in.",
   "passes": "Every screen below shows what the app hid.",
   "who": "The same six logins as walks A to F, in Chrome. Passwords as above (league owner devpass123).",
-  "where": "Chrome on this computer at localhost:3000 (the dev server must be running).",
+  "where": "Chrome on this computer at https://dev.fieldlogichq.ca.",
   "steps": [
    {
     "who": "Chrome · club owner",
-    "d": "<b>Open</b> <code>localhost:3000/auth/login</code> <b>and sign in as</b> <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "<b>Open</b> <code>dev.fieldlogichq.ca/auth/login</code> <b>and sign in as</b> <code>uat-club-owner@uat-rep-club.local</code>",
     "s": "The signed-in home."
    },
    {
     "who": "Chrome · club owner",
-    "d": "<b>Open</b> <code>localhost:3000/uat-rep-club/admin/org/billing</code>",
+    "d": "<b>Open</b> <code>dev.fieldlogichq.ca/uat-rep-club/admin/org/billing</code>",
     "s": "Plan &amp; billing in full: <b>“Your plan”</b> with the price, then <b>“Change plan”</b> with the plans and their prices, as always."
    },
    {
     "who": "Chrome · club owner",
-    "d": "<b>Open</b> <code>localhost:3000/uat-rep-club/admin/help/exports</code> <b>and the section “Where exports are available”.</b>",
+    "d": "<b>Open</b> <code>dev.fieldlogichq.ca/uat-rep-club/admin/help/exports</code> <b>and the section “Where exports are available”.</b>",
     "s": "The table <b>has the “Plan required” column</b>, with a plan name or “Any plan” in each row."
    },
    {
     "who": "Chrome · league owner",
-    "d": "<b>Sign out, then sign in as</b> <code>league-owner@dev.local</code> (devpass123) <b>and open</b> <code>localhost:3000/dev-league-org/admin</code>",
-    "s": "The admin home."
-   },
-   {
-    "who": "Chrome · league owner",
-    "d": "<b>Scroll the home page to the bottom.</b>",
+    "d": "<b>Sign out, sign in as</b> <code>league-owner@dev.local</code> (devpass123), <b>open</b> <code>dev.fieldlogichq.ca/dev-league-org/admin</code> <b>and scroll to the bottom.</b>",
     "s": "The block <b>“In League Plus and Club”</b> with the link <b>“View billing and upgrade options”</b>. (If it is missing here, the fixture is wrong, not the app: tell me.)"
    },
    {
     "who": "Chrome · tournament owner",
-    "d": "<b>Sign out, then sign in as</b> <code>uat-owner@uat-test-org.local</code> <b>and open</b> <code>localhost:3000/uat-plus-org/admin/tournaments/settings/subscription</code>",
+    "d": "<b>Sign out, then sign in as</b> <code>uat-owner@uat-test-org.local</code> <b>and open</b> <code>dev.fieldlogichq.ca/uat-plus-org/admin/tournaments/settings/subscription</code>",
     "s": "Plan &amp; billing for the <b>Tournament</b> plan, with prices and the plans to change to."
    },
    {
     "who": "Chrome · tournament owner",
-    "d": "<b>Open</b> <code>localhost:3000/uat-plus-org/admin/tournaments/branding</code> <b>and look at the foot of Pages</b> (pick the event <b>UAT Phase 2C Plus Championship 2026</b> if asked).",
+    "d": "<b>Open</b> <code>dev.fieldlogichq.ca/uat-plus-org/admin/tournaments/branding</code> <b>and look at the foot of Pages</b> (pick the event <b>UAT Phase 2C Plus Championship 2026</b> if asked).",
     "s": "The padlock line <b>“Your logo, colours and type on this site”</b> with a <b>“Tournament Plus”</b> chip at its right."
    },
    {
@@ -430,7 +471,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    },
    {
     "who": "Chrome · tournament owner",
-    "d": "<b>Open</b> <code>localhost:3000/uat-plus-org/admin/tournaments/settings/pdf</code>",
+    "d": "<b>Open</b> <code>dev.fieldlogichq.ca/uat-plus-org/admin/tournaments/settings/pdf</code>",
     "s": "The box <b>“Limited customization on free plan”</b> above the form, and under the branding switch <b>“FieldLogicHQ branding always shown on the free Tournament plan. Upgrade to suppress it.”</b>"
    },
    {
@@ -445,28 +486,23 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    },
    {
     "who": "Chrome · free coach",
-    "d": "<b>Sign out, then sign in as</b> <code>uat-free-coach@uat-free-coach.local</code> <b>and open</b> <code>localhost:3000/coaches/team/d9d23b10-4f8f-4b58-a928-6f1c48422894/explore</code>",
-    "s": "Explore with a Premium block headed <b>“Ready for the full toolkit?”</b> under the free tools."
+    "d": "<b>Sign out, then sign in as</b> <code>uat-free-coach@uat-free-coach.local</code> <b>and open</b> <code>dev.fieldlogichq.ca/coaches/team/d9d23b10-4f8f-4b58-a928-6f1c48422894/explore</code>",
+    "s": "Explore with a Premium block headed <b>“Ready for the full toolkit?”</b> under the free tools, and at the bottom the line <b>“Running a whole club or league?”</b> with an arrow."
    },
    {
     "who": "Chrome · free coach",
-    "d": "<b>Scroll Explore to the bottom.</b>",
-    "s": "The line <b>“Running a whole club or league?”</b> with an arrow."
-   },
-   {
-    "who": "Chrome · free coach",
-    "d": "<b>Open the team’s Overview and scroll to the bottom.</b>",
+    "d": "<b>Open the team’s Overview and scroll to the bottom</b> (Explore’s bottom line is covered by the step before).",
     "s": "The Premium footer: <b>“Premium Coaches Portal”</b> and a link <b>“Upgrade to Premium →”</b> or <b>“See everything it includes →”</b>."
    },
    {
     "who": "Chrome · Premium coach",
-    "d": "<b>Sign out, then sign in as</b> <code>uat-paying-coach@uat-free-coach.local</code> <b>and open</b> <code>localhost:3000/uat-paying-team-coaches-portal/coaches/billing</code>",
+    "d": "<b>Sign out, then sign in as</b> <code>uat-paying-coach@uat-free-coach.local</code> <b>and open</b> <code>dev.fieldlogichq.ca/uat-paying-team-coaches-portal/coaches/billing</code>",
     "s": "Plan &amp; billing for the Premium Coaches Portal, with its price and its management buttons."
    },
    {
     "who": "Chrome · Premium coach",
     "d": "<b>Find the renewal or paid-through date on that page.</b>",
-    "s": "The <b>same date</b> the phone card showed in E2 (December 20, 2026 on dev today). If it differs, tell me both dates."
+    "s": "The <b>same date</b> the phone card showed in E2 (December 20, 2026 on staging’s data today). If it differs, tell me both dates."
    }
   ]
  }
