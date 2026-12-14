@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The treasurer's view · drawing (Online payments Stage 4)</title>
+<meta name="claude:search" content="A design review page for Online payments Stage 4, the treasurer's view: one list of every online payment across tournaments, house league, events and sponsorships with totals of fees and refunds and an export, a payment window that opens its payouts and book lines, refunds lowering Collected on every path, the Ledger's Type filter, a hand refund dated in a closed fiscal year, and a line against typing income twice. Specimens are true size in the warm admin style; numbered circles open explanations; the last tab holds the owner's asks.">
+<style>
+:root{--bg:#E6E9EE;--panel:#F4F5F8;--ink:#161A22;--ink2:#3A414E;--dim:#5A6270;--line:#CBD0D9;--acc:#4B3FD0;--accsoft:rgba(75,63,208,.12);--new:#1E7A45;--newbg:rgba(30,122,69,.1);--same:#5A6270;--samebg:rgba(90,98,112,.1);--chg:#8A4B00;--chgbg:rgba(138,75,0,.1);--font:system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);--chg:#F2B562;--chgbg:rgba(242,181,98,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171D;--panel:#1C2028;--ink:#E9ECF2;--ink2:#C5CBD6;--dim:#97A0AF;--line:#323845;--acc:#A29BFF;--accsoft:rgba(162,155,255,.16);--new:#6FD3A0;--newbg:rgba(111,211,160,.12);--same:#97A0AF;--samebg:rgba(151,160,175,.12);--chg:#F2B562;--chgbg:rgba(242,181,98,.12);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+section.pane[hidden],[hidden]{display:none !important}
+.top{padding:20px 20px 0;max-width:1240px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--ink2);max-width:80ch}
+.tabs{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 0}
+.tabs-in{max-width:1240px;margin:0 auto;display:flex;gap:2px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--dim);padding:9px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab:focus-visible,.mk:focus-visible,.tg:focus-visible,.mclose:focus-visible,.vs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.viewrow{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 0 10px;font-size:13px;color:var(--dim)}
+.vs{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px}
+.vs button{appearance:none;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--dim);padding:4px 12px;border-radius:999px;cursor:pointer}
+.vs button[aria-pressed="true"]{background:rgba(87,101,30,.14);color:#2F3A0C}
+body.diff .same{opacity:.28}
+main{max-width:1240px;margin:0 auto;padding:20px}
+h2{font-size:20px;margin:4px 0 6px;text-wrap:balance}
+.h3{font-size:15px;margin:26px 0 8px}
+.lead{margin:0 0 16px;color:var(--ink2);max-width:80ch}
+.small{font-size:13px;color:var(--dim);max-width:86ch;margin:8px 0 0}
+.tagline{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13px;color:var(--dim);margin:0 0 14px}
+.tg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 8px;border:1px solid;cursor:pointer;background:none}
+.tg-new{color:var(--new);background:var(--newbg);border-color:var(--new)}
+.tg-unchanged{color:var(--same);background:var(--samebg);border-color:var(--same)}
+.tg-chg{color:var(--chg);background:var(--chgbg);border-color:var(--chg)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 11px/1 var(--font);cursor:pointer;margin-left:6px;vertical-align:middle;padding:0;flex:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk{color:#14171D}}
+:root[data-theme="dark"] .mk{color:#14171D}
+.notes{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;max-width:88ch}
+.notes li{display:block;font-size:14px;color:var(--ink2)}
+.notes li .tg{margin-right:8px;vertical-align:1px}
+.frame{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cap{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.fb{overflow-x:auto;padding:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:8px 0}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.y{color:var(--new);font-weight:600}
+.tbl td.n{color:var(--same)}
+.verdict{border-left:4px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 16px;margin:0 0 16px;max-width:92ch}
+.verdict p{margin:0 0 6px;color:var(--ink2)}.verdict p:last-child{margin:0}
+.verdict b{color:var(--ink)}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.ask h3{font-size:15px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.an{font-family:var(--mono);font-size:12px;background:var(--accsoft);color:var(--acc);border-radius:6px;padding:1px 7px}
+.aw{margin:0 0 8px;color:var(--dim);font-size:13.5px;max-width:96ch}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opts li{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.opts li.rec{border-color:var(--new);background:var(--newbg)}
+.ob{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.opts li.rec .ob{color:var(--new)}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,18,.5)}
+.mbox{max-width:560px;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-height:80vh;overflow:auto}
+.mbox h4{margin:0 0 8px;font-size:15px}
+.mbox p{margin:0 0 14px;color:var(--ink2);font-size:14px;white-space:pre-line}
+.mclose{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+.copybtn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer;margin-top:10px}
+
+/* ===== PRODUCT SPECIMENS: the warm admin portal as shipped, fixed tokens, never themed by the page ===== */
+.fb{--paper:#F8F4ED;--card:#fff;--p-ink:#241E15;--p-ink2:#4A4235;--p-dim:#615A54;--p-line:rgba(70,55,30,.12);--p-lineS:rgba(70,55,30,.20);--olive:#57651E;--oliveS:rgba(87,101,30,.10);--live:#B03A22;--amber:#835006;--amberInk:#6B4105;--okInk:#2A5222;--blue:#134FD3;background:var(--paper)}
+.fb,.fb *{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.screen{width:960px;color:var(--p-ink);font-size:14px;line-height:1.5}
+.screen-w{width:1200px}
+.pg-eb{margin:0;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--p-dim)}
+.pg-t{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:.01em;color:var(--p-ink)}
+.pg-head{padding:0 0 12px;border-bottom:1px solid var(--p-line);margin-bottom:12px}
+.bar{display:flex;align-items:center;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--p-line);margin-bottom:12px;font-size:14px;color:var(--p-dim)}
+.bar b{color:var(--p-ink);font-size:18px}
+.quiet{margin:0 0 12px;font-size:13px;color:var(--p-dim);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.quiet a,.lnk{color:var(--olive);text-decoration:underline;font-weight:600}
+.quiet .path{color:var(--p-dim)}
+.quiet b{color:var(--p-ink2);font-weight:650}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.count{font-size:14px;color:var(--p-dim)}
+.btn-l{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:6px;background:var(--olive);color:#fff;font-size:14px;font-weight:650;white-space:nowrap;border:0}
+.btn-o{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:1px solid var(--p-lineS);border-radius:6px;background:var(--card);color:var(--p-ink2);font-size:14px;font-weight:650;white-space:nowrap}
+.btn-d{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:6px;background:var(--live);color:#fff;font-size:14px;font-weight:650;border:0}
+.band{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-dim);padding:10px 16px 6px;background:var(--paper);border-bottom:1px solid var(--p-line)}
+.rows{background:var(--card);border:1px solid var(--p-line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr) auto 28px;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--p-line)}
+.band+.row{border-top:0}
+.row .d{font-size:13px;color:var(--p-ink2);font-variant-numeric:tabular-nums}
+.row .n{font-weight:650}
+.row .c{display:block;font-size:12px;color:var(--p-dim);font-weight:400}
+.row .go{color:var(--p-dim);text-align:right}
+.chip{display:inline-flex;align-items:center;font-family:ui-monospace,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.14rem .5rem;border-radius:999px;border:1px solid var(--p-lineS);color:var(--p-ink2);background:var(--oliveS);line-height:1.4;white-space:nowrap}
+.chip.warn{color:var(--amberInk);background:rgba(131,80,6,.08);border-color:rgba(131,80,6,.3)}
+.chip.good{color:var(--okInk);background:rgba(52,102,42,.08);border-color:rgba(52,102,42,.28)}
+.chip.info{color:var(--blue);background:rgba(19,79,211,.07);border-color:rgba(19,79,211,.28)}
+.card{background:var(--card);border:1px solid var(--p-line);border-radius:8px;padding:1.1rem 1.25rem;color:var(--p-ink)}
+.card+.card{margin-top:12px}
+.c-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.c-eb{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--p-dim)}
+.c-t{margin:4px 0 6px;font-size:16px;font-weight:700}
+.c-body{margin:0 0 10px;color:var(--p-ink2)}
+.rec{margin:8px 0 0;padding:0;border-top:1px solid var(--p-line)}
+.rec>div{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--p-line)}
+.rec dt{margin:0;color:var(--p-dim);font-size:13px;font-weight:600}
+.rec dd{margin:0;color:var(--p-ink)}
+.rec dd .h{display:block;font-size:12px;color:var(--p-dim)}
+.hint{margin:4px 0 0;font-size:12px;color:var(--p-dim)}
+.label{display:block;font-size:13px;font-weight:650;color:var(--p-ink2);margin:0 0 4px}
+.field{margin:0 0 14px}
+.input,.ta,.sel{display:block;width:100%;border:1px solid var(--p-lineS);border-radius:6px;background:#fff;padding:8px 10px;font-size:14px;color:var(--p-ink)}
+.ta{min-height:58px;color:var(--p-dim)}
+.sel{display:flex;justify-content:space-between}
+.twoc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.radios{display:flex;gap:18px;font-size:14px;margin:2px 0 0}
+.radios span::before{content:'';display:inline-block;width:13px;height:13px;border:1.5px solid var(--p-lineS);border-radius:50%;margin-right:6px;vertical-align:-2px}
+.radios span.on::before{border:4px solid var(--olive)}
+.notice{border:1px solid rgba(131,80,6,.35);background:rgba(131,80,6,.08);border-radius:8px;padding:10px 12px;margin:0 0 10px;color:var(--p-ink2);font-size:13px}
+.notice b{color:var(--amberInk)}
+.end{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:12px;padding-top:10px;border-top:1px solid var(--p-line)}
+.door{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:14px;color:var(--p-ink)}
+.disc{border-top:1px solid var(--p-line);margin-top:10px}
+.disc-h{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-weight:650;font-size:14px}
+.disc-h .cv{color:var(--p-dim);font-size:13px;font-weight:400}
+.win{background:var(--card);border:1px solid rgba(87,101,30,.3);border-radius:12px;color:var(--p-ink);text-align:left}
+.scrim{background:linear-gradient(rgba(36,30,21,.42),rgba(36,30,21,.42)),#F8F4ED;padding:24px;border-radius:8px;display:flex;justify-content:center;width:max-content;min-width:100%}
+.whead{display:flex;gap:8px;align-items:flex-start;padding:18px 24px 8px}
+.wtb{flex:1}
+.weyebrow{margin:0 0 2px;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--p-dim)}
+.wtitle{margin:0;font-size:16px;font-weight:700}
+.wx{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--p-dim);font-size:18px}
+.wbody{padding:6px 24px 16px;font-size:14px;color:var(--p-ink2)}
+.wsec{padding:12px 0;border-top:1px solid var(--p-line)}
+.wsec:first-child{border-top:0;padding-top:2px}
+.wsec h4{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--p-ink)}
+.wsec p{margin:0 0 6px}
+.wfoot{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 24px;border-top:1px solid var(--p-line)}
+.foot-note{margin-right:auto;font-size:12px;color:var(--p-dim)}
+.facts{margin:0;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 14px}
+.facts dt{margin:0;padding:7px 0;font-size:13px;font-weight:600;color:var(--p-dim);border-top:1px solid var(--p-line)}
+.facts dd{margin:0;padding:7px 0;color:var(--p-ink);border-top:1px solid var(--p-line)}
+.facts dt:first-of-type,.facts dt:first-of-type+dd{border-top:0}
+.fsub{display:block;font-size:12px;color:var(--p-dim)}
+.dblock{margin:12px 0 0;padding:12px 0 0 12px;border-top:1px solid var(--p-line);border-left:3px solid var(--amber)}
+.dblock h4{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;font-weight:650;color:var(--p-ink)}
+.dblock .lead2{margin:8px 0 0;font-size:12px;color:var(--p-dim)}
+.dbtns{display:flex;gap:8px;margin:10px 0 8px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.uline{color:var(--olive);text-decoration:underline;font-size:12px;margin-left:8px}
+.tbl2{width:100%;border-collapse:collapse;background:var(--card)}
+.tbl2 th{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--p-ink2);padding:9px 14px;border-bottom:1px solid var(--p-lineS)}
+.tbl2 td{padding:10px 14px;border-bottom:1px solid var(--p-line);font-size:14px;color:var(--p-ink)}
+.tbl2 .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl2 .dim{color:var(--p-dim)}
+.sect-t{display:flex;align-items:baseline;gap:10px;margin:0 0 2px;font-size:16px;font-weight:700}
+.sect-meta{font-size:13px;font-weight:400;color:var(--p-dim)}
+.sect-line{margin:0 0 10px;font-size:13px;color:var(--p-dim)}
+.figs{display:flex;gap:28px;padding:4px 0 12px;border-bottom:1px solid var(--p-line);margin-bottom:12px}
+.figs div{display:flex;flex-direction:column}
+.figs .k{font-size:12px;color:var(--p-dim)}
+.figs .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.payhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rowact{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border:1px solid var(--p-lineS);border-radius:6px;background:#fff;font-size:13px;font-weight:650;color:var(--p-ink2)}
+.prow{display:grid;grid-template-columns:4rem minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--p-line);font-size:14px}
+.psub{margin:12px 0 4px;font-size:12px;font-weight:650;color:var(--p-ink2)}
+.plain{background:none;border:0;color:var(--olive);text-decoration:underline;font-size:13px;font-weight:600;padding:0}
+.owes{color:var(--live)}
+.hl{outline:2px dashed var(--olive);outline-offset:3px;border-radius:4px}
+/* ===== Stage 4 additions, copied from the shipped money kit ===== */
+.mband{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--p-line);border-radius:8px;margin:0 0 12px}
+.mband>div{padding:12px 16px;border-left:1px solid var(--p-line)}
+.mband>div:first-child{border-left:0}
+.mband .k{display:block;font-size:12px;font-weight:650;color:var(--p-dim)}
+.mband .v{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--p-ink);margin:2px 0 0}
+.mband .v.warn{color:var(--amberInk)}
+.mband .c{display:block;font-size:12px;color:var(--p-dim)}
+.mband.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.mband.two>div:nth-child(odd){border-left:0}
+.mband.two>div:nth-child(n+3){border-top:1px solid var(--p-line)}
+.mband.two .v{font-size:18px}
+.htabs{display:flex;gap:20px;border-bottom:1px solid var(--p-line);margin:0 0 14px;font-size:14px;overflow:hidden}
+.htabs span{padding:8px 0;color:var(--p-dim);font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.htabs .on{color:var(--p-ink);border-bottom-color:var(--olive)}
+.tb{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.tb .sp{flex:1}
+.vpill{display:inline-flex;background:var(--card);border:1px solid var(--p-lineS);border-radius:999px;padding:2px}
+.vpill span{padding:4px 12px;border-radius:999px;font-size:13px;font-weight:650;color:var(--p-dim);white-space:nowrap}
+.vpill .on{background:var(--oliveS);color:#2F3A0C}
+.srch{display:inline-flex;align-items:center;min-height:34px;border:1px solid var(--p-lineS);border-radius:999px;padding:0 14px;min-width:210px;color:var(--p-dim);background:var(--card);font-size:13px}
+.fp{display:inline-flex;align-items:center;gap:6px;min-height:34px;border:1px solid var(--p-lineS);border-radius:6px;padding:0 10px;font-size:13px;font-weight:600;background:var(--card);color:var(--p-ink2);white-space:nowrap}
+.fp.on{background:var(--oliveS);border-color:rgba(87,101,30,.4);color:#2F3A0C}
+.fp::after{content:'▾';font-size:10px;color:var(--p-dim)}
+.fp.noar::after{content:none}
+.tframe{background:var(--card);border:1px solid var(--p-line);border-radius:8px;overflow:hidden}
+.tbl2 th.num{text-align:right}
+.tbl2 td .cp{display:block;font-size:12px;color:var(--p-dim)}
+.tbl2 td.go,.tbl2 th.go{width:28px;color:var(--p-dim);text-align:right;padding-left:0}
+.tbl2 td.nm{font-weight:650}
+.tbl2 tr:last-child td{border-bottom:0}
+.tbl2 tr.newrow td{background:rgba(30,122,69,.06)}
+.chip.bad{color:var(--live);background:rgba(176,58,34,.07);border-color:rgba(176,58,34,.3)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:8px 0 0;font-size:13px;color:var(--p-dim)}
+.menu{background:var(--card);border:1px solid var(--p-lineS);border-radius:8px;box-shadow:0 6px 18px rgba(36,30,21,.14);padding:4px;width:230px}
+.menu .mi{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:14px;border-radius:6px;color:var(--p-ink)}
+.menu .mi::before{content:'';width:14px;height:14px;border:1.5px solid var(--p-lineS);border-radius:3px;flex:none}
+.menu .mi.on::before{background:var(--olive);border-color:var(--olive)}
+.menu .mi.nw{background:rgba(30,122,69,.08)}
+.menu .mh{font-size:11px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--p-dim);padding:6px 10px 2px}
+.pop{position:relative;display:inline-block}
+.pop .menu{position:absolute;top:40px;left:0;z-index:2}
+.phone{width:390px;background:var(--paper);border:1px solid var(--p-lineS);border-radius:20px;padding:14px;color:var(--p-ink);font-size:14px;line-height:1.45}
+.plist{background:var(--card);border:1px solid var(--p-line);border-radius:8px;overflow:hidden}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;padding:10px 12px;border-top:1px solid var(--p-line);align-items:center;min-height:44px}
+.pr:first-child{border-top:0}
+.pr .t{font-weight:650}
+.pr .cp{display:block;font-size:12px;color:var(--p-dim);font-weight:400}
+.pr .am{text-align:right;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pr .go{color:var(--p-dim)}
+.ptb{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.ptb .srch{min-width:0;flex:1}
+.ftline{margin:6px 0 0;padding:8px 10px;border-left:3px solid var(--olive);background:var(--card);font-size:13px;color:var(--p-ink2);border-radius:0 6px 6px 0}
+.ftline.warn{border-left-color:var(--amber)}
+.ftline b{color:var(--p-ink)}
+.sbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;align-items:start}
+.kv{font-size:13px;color:var(--p-dim);margin:0 0 6px}
+.toast{display:inline-flex;gap:10px;align-items:center;background:#241E15;color:#F8F4ED;border-radius:8px;padding:10px 14px;font-size:14px}
+.subh{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--p-ink)}
+.picked{outline:2px solid var(--acc);outline-offset:-2px}
+.opts li{cursor:pointer}
+.opts li.pick{box-shadow:inset 0 0 0 2px var(--acc)}
+.opts li.pick .ob::after{content:' · your pick';color:var(--acc)}
+.cnt{font-size:13px;color:var(--p-dim);margin:6px 0 0}
+/* the 1200 specimens need the wider page */
+.top,.tabs-in,.viewrow,main{max-width:1290px}
+.fp b{font-weight:650;color:#2F3A0C}
+.nowrap td,.win .tbl2 td{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top">
+  <p class="eyebrow">Online payments, one standard · Stage 4 · drawing round</p>
+  <h1>The treasurer's view</h1>
+  <p class="sub">Stage 4 draws what a treasurer reads: one list of every online payment with its fee, refund and dispute, totals and an export; a payment that opens its payouts and its book lines; refunds counted the same way on every path; the Ledger's Type filter; one behaviour for a hand refund dated in a closed fiscal year; and a line against typing a payment in twice. Specimens are true size, drawn from the shipped Accounting screens in the warm admin style, with sample figures for a made-up club. New words are drafts for <b>/marketing</b>, and the books changes go through <b>/accounting</b> before anything is built. Nothing here is built.</p>
+</div>
+<div class="tabs"><div class="tabs-in" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-pane="summary" aria-selected="true" id="t-summary">1 · What changes</button>
+  <button class="tab" role="tab" data-pane="list" aria-selected="false" id="t-list">2 · Online payments</button>
+  <button class="tab" role="tab" data-pane="payment" aria-selected="false" id="t-payment">3 · One payment</button>
+  <button class="tab" role="tab" data-pane="collected" aria-selected="false" id="t-collected">4 · Refunds and Collected</button>
+  <button class="tab" role="tab" data-pane="types" aria-selected="false" id="t-types">5 · Ledger types</button>
+  <button class="tab" role="tab" data-pane="refunds" aria-selected="false" id="t-refunds">6 · Hand refunds</button>
+  <button class="tab" role="tab" data-pane="twice" aria-selected="false" id="t-twice">7 · Typed in twice</button>
+  <button class="tab" role="tab" data-pane="owed" aria-selected="false" id="t-owed">8 · Owed to the club</button>
+  <button class="tab" role="tab" data-pane="asks" aria-selected="false" id="t-asks">9 · Asks</button>
+</div>
+<div class="viewrow"><span>View</span><span class="vs" role="group" aria-label="View"><button type="button" data-view="all" aria-pressed="true">Everything</button><button type="button" data-view="diff" aria-pressed="false">Show only what differs</button></span></div>
+</div>
+<main>
+
+<!-- ============ 1 · WHAT CHANGES ============ -->
+<section class="pane" id="summary" role="tabpanel" aria-labelledby="t-summary">
+<h2>A treasurer gets one list of every online payment, and a refund counts the same way everywhere</h2>
+<div class="verdict">
+  <p><b>What the code does, as opposed to what the plan says.</b> The plan places two things that aren't where it says.</p>
+  <p><b>1. Collected, Spent and Off-plan are on Budget vs. Actual, not the Overview.</b> The Overview's band reads Cash on hand · Owed to the club · Waiting on you. So the refund rule (A4) moves the Budget vs. Actual band and the Overview's "against the budget" table. The Overview's band only changes for the event-ticket bills (tab 8).</p>
+  <p><b>2. A tournament has no book page of its own.</b> "Revenue less refunds less payment processing" is a sentence in the help. A tournament's book is the Ledger with that tournament picked. So the plan's open point (§1.1, point 8) needs no screen decision: the book lines stay as they are, and two help sentences change.</p>
+</div>
+<div class="tbl"><table>
+  <thead><tr><th>What</th><th>Today</th><th>After Stage 4</th><th>Tab</th></tr></thead>
+  <tbody>
+    <tr><td>A list of online payments</td><td>None. Accounting › Payouts reads Stripe one payout at a time, with no fee, refund or dispute per payment</td><td class="y">One list across tournaments, house league, events and sponsorships, with totals of fees and refunds and an export</td><td>2</td></tr>
+    <tr><td>The tie between a payment, a payout and the books</td><td>A book line has no receipt number, and a payout's line opens nothing. Only the bank check knows the tie</td><td class="y">A payment opens its payouts and its book lines. A payout's line and an automatic book line open the payment</td><td>3</td></tr>
+    <tr><td>A refund in the figures (A4)</td><td>House league and sponsor refunds lower Collected. A tournament or event refund counts as Spent, and as Off-plan when nobody budgeted refunds</td><td class="y">Every refund lowers Collected. Cash on hand and the year's net don't move</td><td>4</td></tr>
+    <tr><td>The Ledger's Type filter (D26)</td><td>A tournament refund sits under Expenses. Event sales and refunds sit under plain Income and Expenses</td><td class="y">Each program's money sits under its own type. Events get one</td><td>5</td></tr>
+    <tr><td>A hand refund dated in a closed year (D27)</td><td>House league refuses. Events move the book line to today without saying. Tournaments have no hand refund</td><td class="y">One behaviour, said under the date before saving. Tournaments get a hand refund</td><td>6</td></tr>
+    <tr><td>Income typed in by hand beside the automatic line (L6)</td><td>Nothing says the payment is already in the book</td><td class="y">One line in Add an entry, when it could be a second copy</td><td>7</td></tr>
+    <tr><td>Owed to the club (B18)</td><td>Leaves out what teams owe for event tickets, which Coming due lists</td><td class="y">Counts it. Recommended: built by the team sign-ups session</td><td>8</td></tr>
+  </tbody></table></div>
+
+<h3 class="h3">Fixed underneath, nothing to draw</h3>
+<ul class="notes">
+  <li><button type="button" class="tg tg-chg" data-title="L5 · stray Stripe costs" data-note="Checked in the code: when a club adds Accounting later, a Stripe extra, a dispute fee or a returned-debit fee on an older payment lands in the book as a cost with no income beside it. The check reads whether the book is on today, not whether this payment's income was ever booked. That breaks the rule written when the costs were built: never a Stripe cost in a book that holds none of its payments. The fix is the test the last refund change already uses: book the cost only when the payment's income is in the book, or the book is on. A migration, no screen.">BOOKS</button> <b>L5 is true:</b> a club that adds Accounting later can get Stripe costs for payments whose income was never booked. The fix is a migration with no screen.</li>
+  <li><button type="button" class="tg tg-chg" data-title="S1 · ruled 12-12, built here" data-note="You ruled this on 12-12 (option a): when a payment could not be recorded and the club pays the processing fee, the refund books one Payment processing line for the fee. Today that money leaves the club's Stripe balance and is in no book. The refund window's confirm line changes to: “The {fee} processing fee comes out of your balance and goes in the book as one line.” A migration, then /accounting reads it.">RULED</button> <b>/accounting S1</b> (ruled 12-12): the fee the club loses on a payment that couldn't be recorded goes in the book as one line, and the refund window says so.</li>
+  <li><button type="button" class="tg tg-chg" data-title="Our fee return can record kept" data-note="On our own platform-admin list of late event payments: when Stripe shows none of our fee came back, the door refuses and writes nothing, so the row stays on the list for good. Under your ruling (S0-6, the club carries the fee and we keep our part), the answer is “0, kept”. A code change on our side only; no club sees it.">OURS</button> The late event fee-return can record "kept" on our platform-admin list.</li>
+  <li><button type="button" class="tg tg-unchanged" data-title="Before the build" data-note="The plan's §4 Fact 3: the refund rule changes the figures, not the book lines, on the house league pattern. /accounting has not confirmed that reading yet. It reads it, and the S1 and L5 migrations, before Stage 4 builds. Not an owner ask.">PROCESS</button> <b>/accounting</b> confirms the refund rule and reads the two migrations before the build. <b>/docs</b> changes three help sentences that state the old figure.</li>
+</ul>
+</section>
+
+<!-- ============ 2 · ONLINE PAYMENTS ============ -->
+<section class="pane" id="list" role="tabpanel" aria-labelledby="t-list" hidden>
+<h2>Every online payment on one list, with its fee, any refund, and totals you can export</h2>
+<div class="verdict">
+  <p><b>Where it lives.</b> Accounting's last tab, Payouts, already holds the closest thing, a list of the money Stripe sent to the bank. The proposal renames that tab <b>Online payments</b> and gives it two views: <b>Payments</b>, the new list, first, and <b>Payouts</b>, today's list unchanged. It shows for the same clubs as today's tab (any club that has connected payouts) and the same people (owner, admin, treasurer). Ask 1 has the other two homes.</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes.">NEW</button><span>the Payments view, its band, columns and export</span><button type="button" class="tg tg-chg" data-title="CHANGED" data-note="A shipped element this drawing changes.">CHANGED</button><span>the tab's name</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="Drawn from the shipped screen and left as it is.">UNCHANGED</button><span>the page frame, the other tabs, the Payouts view</span></div>
+<figure class="frame"><figcaption class="cap">Accounting › Online payments · Payments · desktop 1200 · treasurer · this month is December 2026</figcaption><div class="fb"><div class="screen screen-w">
+  <div class="pg-head same"><p class="pg-eb">Club</p><p class="pg-t">Accounting</p></div>
+  <div class="htabs"><span class="same">Overview</span><span class="same">Budget</span><span class="same">Teams</span><span class="same">Ledger</span><span class="same">Bank</span><span class="same">Allocations</span><span class="same">Payment requests</span><span class="same">Budget vs. Actual</span><span class="on">Online payments<button type="button" class="mk" data-title="Payouts becomes Online payments" data-note="The tab holds payments and payouts, so it takes the wider name. The Payouts card in Settings keeps its name: that's where the owner sets payouts up. The help lines that say “Accounting › Payouts” change with it, and the bank check's “Stripe fee · not in your books” link opens the Payouts view." aria-label="Explain marker 1">1</button></span></div>
+  <div class="mband"><div><span class="k">Received</span><span class="v">$12,940.00</span><span class="c">86 payments</span></div><div><span class="k">Refunded</span><span class="v">$1,135.00</span><span class="c">4 refunds</span></div><div><span class="k">Processing fees</span><span class="v">$318.42</span><span class="c">the club’s share; families paid $204.10 on top</span></div><div><span class="k">Net to the club</span><span class="v">$11,486.58</span><span class="c">received, less refunds and the club’s fees<button type="button" class="mk" data-title="The band follows the dates and the program" data-note="One joined band, as every money tab. It adds up the payments the Date and Program pills let through, so a treasurer can read “December, tournaments only”. Search and Status don't move it: a band that shrinks to one payment as you type is no total. Processing fees counts only the fees the club carried. Where families pay the fee, it was never the club's cost, so the caption says how much they paid on top. Net to the club = Received − Refunded − the club's fees. It isn't Cash on hand: that is the books' figure, on the Overview." aria-label="Explain marker 2">2</button></span></div></div>
+  <div class="tb"><span class="vpill"><span class="on">Payments</span><span>Payouts</span></span><button type="button" class="mk" data-title="One tab, two lists" data-note="The olive view pill picks which list, as on Coming due (By allocation · Coming due). Payouts is today's list, word for word. A payment line inside an opened payout gains a chevron and opens the payment (tab 3)." aria-label="Explain marker 3">3</button><span class="sp"></span><span class="srch">Search payments…</span><span class="fp">Program</span><span class="fp">Status</span><span class="fp on">This month</span><span class="btn-o">Export</span><button type="button" class="mk" data-title="The toolbar, by the standard" data-note="Left picks the list; right finds and narrows: the one rounded Search, then square pills, quiet until they narrow; Export at the far right (Excel first, CSV). Search looks for a payer, an item, a receipt number or an amount. Program: Tournaments · House league · Events · Sponsorships, listing only programs with payments in the dates on screen. Status: the words of the Status column. The date pill copies the Ledger's (opens on This month, has All time)." aria-label="Explain marker 4">4</button></div>
+  <div class="tframe"><table class="tbl2">
+    <thead><tr><th>Paid on</th><th>Payer</th><th>For</th><th class="num">Amount</th><th class="num">Refunded</th><th class="num">Fee</th><th>Status</th><th>Receipt</th><th class="go"></th></tr></thead>
+    <tbody>
+      <tr><td class="dim">Dec 12, 2026</td><td class="nm">Milton Thunder U13</td><td>Winter Classic 2027<span class="cp">Tournaments</span></td><td class="num">$475.00</td><td class="num"></td><td class="num">$14.08</td><td><span class="chip good">Paid</span></td><td class="dim">1048</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 11, 2026</td><td class="nm">Ava and Leo Moreau</td><td>Spring house league 2027<span class="cp">House league</span></td><td class="num">$340.00</td><td class="num"></td><td class="num">$3.40</td><td><span class="chip info">Clearing</span></td><td class="dim">1047</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 10, 2026</td><td class="nm">Sign-up, 2 people<button type="button" class="mk" data-title="An event never names a person" data-note="/legal's rule for event money, already on the Payouts list's Who column: an event payment is “Sign-up” with a count in the price's units, never a name. Events staff open the sign-up from the payment window and see who it is there. Tournaments name the team, house league the children, sponsorships the sponsor, each as the Payouts list does today." aria-label="Explain marker 5">5</button></td><td>Year-end banquet<span class="cp">Events</span></td><td class="num">$90.00</td><td class="num"></td><td class="num">$2.91</td><td><span class="chip good">Paid</span></td><td class="dim">1046</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 9, 2026</td><td class="nm">Oakville Owls U15</td><td>Winter Classic 2027<span class="cp">Tournaments</span></td><td class="num">$475.00</td><td class="num">$125.00</td><td class="num">$14.08</td><td><span class="chip warn">Part refunded</span></td><td class="dim">1045</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 8, 2026</td><td class="nm">Sign-up, 1 person</td><td>Winter skills clinic<span class="cp">Events</span></td><td class="num">$45.00</td><td class="num"></td><td class="num">$1.61</td><td><span class="chip warn">Disputed</span></td><td class="dim">1044</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 6, 2026</td><td class="nm">Harbour Dental</td><td>Outfield sign, 2027 season<span class="cp">Sponsorships</span></td><td class="num">$1,500.00</td><td class="num"></td><td class="num">$43.80</td><td><span class="chip good">Paid</span></td><td class="dim">1043</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 5, 2026</td><td class="nm">Noah Singh</td><td>Spring house league 2027<span class="cp">House league</span></td><td class="num">$340.00</td><td class="num">$340.00</td><td class="num">$10.16</td><td><span class="chip">Refunded</span></td><td class="dim">1042</td><td class="go">›</td></tr>
+      <tr><td class="dim">Dec 3, 2026</td><td class="nm">Burlington Blaze U11</td><td>Winter Classic 2027<span class="cp">Tournaments</span></td><td class="num">$475.00</td><td class="num"></td><td class="num">$14.08</td><td><span class="chip bad">Couldn’t be recorded</span><button type="button" class="mk" data-title="Status: the words staff already read" data-note="One chip per row, from the Stage 2 vocabulary: Paid · Clearing · Part refunded · Refunded · Refund on its way · Disputed · Returned by the bank · Taken back by the bank · Couldn’t be recorded. A status is said once: no Paid pill beside a Disputed one. The chip doesn't open anything; the row does." aria-label="Explain marker 6">6</button></td><td class="dim">1041</td><td class="go">›</td></tr>
+    </tbody></table></div>
+  <div class="pager"><span>8 of 86 shown</span><span class="btn-o">Show more</span></div>
+</div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-new" data-title="Columns, one fact each" data-note="Paid on (the day, with the year: a record carries the year) · Payer · For (the item, with its program as a quiet caption) · Amount · Refunded (blank when nothing went back: the empty side of a money pair is blank) · Fee (the processing fee, whoever paid it; the window says who) · Status · Receipt (the number on the payer's receipt and on the Payouts list) · one chevron. Amounts show cents: these are records of money (W4).">NEW</button> Nine columns, one fact each. The whole row opens the payment (tab 3).</li>
+  <li><button type="button" class="tg tg-new" data-title="The export" data-note="Excel first, then CSV, named in one line. One row per payment for the dates and pills on screen: Paid on, Payer, Program, For, How (Online, card / Online, bank debit), Amount, Refunded, Fee, Who paid the fee, Status, Receipt, Payout sent, Payout arrives. The band's four totals sit under the rows. A payment that couldn't be recorded is in it with its status; nothing is left out.">NEW</button> <b>Export</b> holds every payment the pills let through, the two dates of its payout, and the band's totals.</li>
+</ul>
+
+<h3 class="h3">On a phone</h3>
+<figure class="frame"><figcaption class="cap">Accounting › Online payments · Payments · phone 390 · treasurer</figcaption><div class="fb"><div class="phone">
+  <p class="pg-t" style="margin:0 0 8px">Accounting</p>
+  <div class="mband two"><div><span class="k">Received</span><span class="v">$12,940.00</span><span class="c">86 payments</span></div><div><span class="k">Refunded</span><span class="v">$1,135.00</span><span class="c">4 refunds</span></div><div><span class="k">Processing fees</span><span class="v">$318.42</span><span class="c">the club’s share</span></div><div><span class="k">Net to the club</span><span class="v">$11,486.58</span></div></div>
+  <div class="ptb"><span class="vpill"><span class="on">Payments</span><span>Payouts</span></span><span class="fp noar">Filter</span></div>
+  <div class="ptb"><span class="srch">Search payments…</span></div>
+  <div class="plist">
+    <div class="pr"><span><span class="t">Milton Thunder U13</span><span class="cp">Winter Classic 2027 · Dec 12</span></span><span class="am">$475.00<span class="chip good">Paid</span></span><span class="go">›</span></div>
+    <div class="pr"><span><span class="t">Ava and Leo Moreau</span><span class="cp">Spring house league 2027 · Dec 11</span></span><span class="am">$340.00<span class="chip info">Clearing</span></span><span class="go">›</span></div>
+    <div class="pr"><span><span class="t">Oakville Owls U15</span><span class="cp">Winter Classic 2027 · Dec 9</span></span><span class="am">$475.00<span class="chip warn">Part refunded</span></span><span class="go">›</span></div>
+    <div class="pr"><span><span class="t">Sign-up, 1 person</span><span class="cp">Winter skills clinic · Dec 8</span></span><span class="am">$45.00<span class="chip warn">Disputed</span></span><span class="go">›</span></div>
+  </div>
+  <p class="cnt">Rows: what and when in the caption, the amount at the end, as Coming due. Filters behind one Filter button, as the Ledger. The band is two-up.</p>
+</div></div></figure>
+</section>
+
+<!-- ============ 3 · ONE PAYMENT ============ -->
+<section class="pane" id="payment" role="tabpanel" aria-labelledby="t-payment" hidden>
+<h2>A payment opens its payouts and its book lines, and they open it back</h2>
+<div class="verdict">
+  <p><b>The gap.</b> Today a book line carries no receipt number, and a payout's line opens nothing. The only place that knows which book lines a payout holds is the bank check, and it keeps that to itself. A treasurer asked “where is the Owls' $475?” reads three screens and matches amounts by eye.</p>
+  <p><b>The proposal.</b> The payment window lists the payouts it went out in and the book lines it wrote, each one a door. The other way round: a payout's lines and an automatic book line each open the payment. Ask 2.</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes.">NEW</button><span>the payment window; the doors into it</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="Drawn from the shipped component and left as it is.">UNCHANGED</button><span>the window frame (the kit's dialog), the Ledger line window's other rows</span></div>
+<figure class="frame"><figcaption class="cap">The payment window · opened from row 1045 · treasurer</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:740px">
+  <div class="whead"><div class="wtb"><p class="weyebrow">Online payment · receipt 1045</p><p class="wtitle">Oakville Owls U15</p></div><span class="wx">×</span></div>
+  <div class="wbody">
+    <dl class="facts">
+      <dt>For</dt><dd>Winter Classic 2027<span class="fsub">Tournaments · <a class="lnk" href="#" tabindex="-1">Open the team</a></span></dd>
+      <dt>Paid on</dt><dd>Dec 9, 2026, 7:42 p.m.</dd>
+      <dt>How</dt><dd>Online, card</dd>
+      <dt>Amount</dt><dd>$475.00</dd>
+      <dt>Processing fee</dt><dd>$14.08<span class="fsub">Paid by the club</span></dd>
+      <dt>Refunded</dt><dd>$125.00 on Dec 11, 2026<span class="fsub">By Jordan Lee, to the card</span></dd>
+      <dt>Status</dt><dd><span class="chip warn">Part refunded</span></dd>
+    </dl>
+    <p class="subh">In payouts<button type="button" class="mk" data-title="Which payouts" data-note="Each line Stripe sent to the bank that this payment is part of: the payment itself (less its fee), and later the refund coming out. A payout not sent yet reads “Not paid out yet”. Each row opens that payout in the Payouts view." aria-label="Explain marker 1">1</button></p>
+    <div class="tframe"><table class="tbl2">
+      <thead><tr><th>Sent</th><th>Arrives</th><th>What</th><th class="num">Amount</th><th class="go"></th></tr></thead>
+      <tbody>
+        <tr><td>Dec 10, 2026</td><td>Dec 12, 2026</td><td>The payment, less its fee</td><td class="num">$460.92</td><td class="go">›</td></tr>
+        <tr><td>Dec 12, 2026</td><td>Dec 14, 2026</td><td>The refund</td><td class="num">−$125.00</td><td class="go">›</td></tr>
+      </tbody></table></div>
+    <p class="subh">In the books<button type="button" class="mk" data-title="The lines it wrote" data-note="Every line this payment put in the club's books, in the book it went to: the receipt, the processing fee, the refund. Each opens the Ledger at that line. A club without Accounting's books on for this program reads “Not in a book: this tournament's book is off”, the honest version of nothing." aria-label="Explain marker 2">2</button></p>
+    <div class="tframe"><table class="tbl2">
+      <thead><tr><th>Date</th><th>Line</th><th>Book</th><th class="num">Money out</th><th class="num">Money in</th><th class="go"></th></tr></thead>
+      <tbody>
+        <tr><td>Dec 9, 2026</td><td>Entry fees</td><td>Winter Classic 2027</td><td class="num"></td><td class="num">$475.00</td><td class="go">›</td></tr>
+        <tr><td>Dec 9, 2026</td><td>Payment processing</td><td>Winter Classic 2027</td><td class="num">$14.08</td><td class="num"></td><td class="go">›</td></tr>
+        <tr><td>Dec 11, 2026</td><td>Refunds</td><td>Winter Classic 2027</td><td class="num">$125.00</td><td class="num"></td><td class="go">›</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="wfoot"><span class="foot-note">Refunds are made from the team’s record by tournament staff.</span><span class="btn-o">Close</span></div>
+</div></div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-unchanged" data-title="Read only, as you ruled" data-note="The treasurer never refunds (owner ruling; who can refund follows the module). The window has no Refund button for anyone. It says where refunds are made, and “Open the team” shows only to people who can open that record. A disputed payment carries the shared dispute block read-only, with Answer in Stripe only for the person who set up payouts.">UNCHANGED</button> No refund door here, for anyone. The window points to the record where refunds are made.</li>
+</ul>
+
+<h3 class="h3">The doors back into it</h3>
+<div class="sbs">
+<figure class="frame"><figcaption class="cap">Ledger · a line another screen wrote · its read window</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:480px">
+  <div class="whead"><div class="wtb"><p class="weyebrow">Winter Classic 2027</p><p class="wtitle">Entry fees</p></div><span class="wx">×</span></div>
+  <div class="wbody"><dl class="facts">
+    <dt class="same">Date</dt><dd class="same">Dec 9, 2026</dd>
+    <dt class="same">Amount</dt><dd class="same">$475.00 in</dd>
+    <dt class="same">How it was paid</dt><dd class="same">Online, card</dd>
+    <dt>Online payment</dt><dd>Receipt 1045<span class="fsub"><a class="lnk" href="#" tabindex="-1">Open the payment</a></span><button type="button" class="mk" data-title="The receipt number on the book line" data-note="Today the book line knows it was paid online and nothing else. It gains the receipt number and a door to the payment, on every line an online payment writes: receipt, fee, refund, dispute, Stripe extras. The Ledger's search finds a receipt number too." aria-label="Explain marker 3">3</button></dd>
+  </dl></div>
+</div></div></div></figure>
+<figure class="frame"><figcaption class="cap">Online payments › Payouts · an opened payout's lines</figcaption><div class="fb"><div style="width:600px" class="nowrap">
+  <div class="tframe"><table class="tbl2">
+    <thead><tr><th>Date</th><th>Who</th><th>What</th><th>Receipt</th><th class="num">Amount</th><th class="go"></th></tr></thead>
+    <tbody>
+      <tr><td>Dec 9</td><td>Oakville Owls U15</td><td>Winter Classic 2027</td><td>1045</td><td class="num">$460.92</td><td class="go">›<button type="button" class="mk" data-title="A chevron on each line" data-note="Today's payout lines are plain text. Each gains one chevron and opens the payment window. The columns stay as they are." aria-label="Explain marker 4">4</button></td></tr>
+      <tr><td>Dec 9</td><td>Milton Thunder U13</td><td>Winter Classic 2027</td><td>1039</td><td class="num">$460.92</td><td class="go">›</td></tr>
+      <tr><td>Dec 8</td><td>Sign-up</td><td>Winter skills clinic</td><td>1044</td><td class="num">$43.39</td><td class="go">›</td></tr>
+    </tbody></table></div>
+</div></div></figure>
+</div>
+</section>
+
+<!-- ============ 4 · REFUNDS AND COLLECTED ============ -->
+<section class="pane" id="collected" role="tabpanel" aria-labelledby="t-collected" hidden>
+<h2>Every refund lowers Collected, as house league already does (A4, ruled)</h2>
+<div class="verdict">
+  <p><b>Today.</b> Only house league and sponsor refunds net against the money that came in. A tournament's “Refunded to card” and an event's “Refunded” line count as <b>Spent</b>, and as <b>Off-plan</b> when nobody budgeted refunds. So a club that gave $1,260 back reads it twice: as income it kept, and as spending nobody planned.</p>
+  <p><b>After.</b> The refund lines stay in the books exactly as they are. Only the figures read them differently. The processing fee stays spending (it's a cost, not money back), and a GST/HST line on an event refund is counted nowhere, as today. <b>Cash on hand and the year's net don't move:</b> the money left once.</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-chg" data-title="CHANGED" data-note="The same band and table; the figures they show change.">CHANGED</button><span>three figures and one row</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="The band's labels, captions and order, as shipped.">UNCHANGED</button><span>the band's words, Cash on hand, the net</span></div>
+<figure class="frame"><figcaption class="cap">Accounting › Budget vs. Actual · the band · fiscal year 2026–27 · sample: $950 of tournament refunds, $310 of event refunds</figcaption><div class="fb"><div class="screen screen-w">
+  <p class="kv">Today</p>
+  <div class="mband"><div><span class="k">Collected</span><span class="v">$48,210.00</span><span class="c">of $52,000.00 planned</span></div><div><span class="k">Spent</span><span class="v">$31,940.00</span><span class="c">of $36,500.00 planned</span></div><div><span class="k">Off-plan</span><span class="v warn">$1,260.00</span><span class="c">nobody budgeted this</span></div><div><span class="k">Cash on hand</span><span class="v">$27,384.55</span><span class="c">the club’s books · as of today</span></div></div>
+  <p class="kv">After Stage 4</p>
+  <div class="mband"><div class="picked"><span class="k">Collected</span><span class="v">$46,950.00</span><span class="c">of $52,000.00 planned</span></div><div class="picked"><span class="k">Spent</span><span class="v">$30,680.00</span><span class="c">of $36,500.00 planned</span></div><div class="same"><span class="k">Cash on hand</span><span class="v">$27,384.55</span><span class="c">the club’s books · as of today<button type="button" class="mk" data-title="Off-plan goes away here" data-note="In this sample all of Off-plan was refunds, so the tile hides, as it does at zero today. A club with other unplanned spending keeps the tile, $1,260 lower." aria-label="Explain marker 1">1</button></span></div></div>
+</div></div></figure>
+
+<figure class="frame"><figcaption class="cap">Accounting › Overview · “2026–27 against the budget” · the same sample</figcaption><div class="fb"><div class="screen">
+  <div class="sbs" style="grid-template-columns:1fr 1fr">
+  <div><p class="kv">Today</p><div class="tframe"><table class="tbl2">
+    <thead><tr><th>Line</th><th class="num">Planned</th><th class="num">So far</th></tr></thead>
+    <tbody><tr><td>Revenue</td><td class="num">$52,000</td><td class="num">$48,210</td></tr><tr><td>Expenses</td><td class="num">$36,500</td><td class="num">$31,940</td></tr><tr><td>Off-plan</td><td class="num"></td><td class="num">$1,260</td></tr><tr><td><b>Net for the year</b></td><td class="num">$15,500</td><td class="num"><b>$16,270</b></td></tr></tbody></table></div></div>
+  <div><p class="kv">After Stage 4</p><div class="tframe"><table class="tbl2">
+    <thead><tr><th>Line</th><th class="num">Planned</th><th class="num">So far</th></tr></thead>
+    <tbody><tr class="newrow"><td>Revenue</td><td class="num">$52,000</td><td class="num">$46,950</td></tr><tr class="newrow"><td>Expenses</td><td class="num">$36,500</td><td class="num">$30,680</td></tr><tr><td><b>Net for the year</b></td><td class="num">$15,500</td><td class="num"><b>$16,270</b></td></tr></tbody></table></div></div>
+  </div>
+  <p class="cnt">The other rows (from the teams, paid to teams on request) are left out of this specimen; they don't change.</p>
+</div></div></figure>
+<ul class="notes">
+  <li><button type="button" class="tg tg-chg" data-title="Where else the rule reaches" data-note="The same one rule feeds the band, the Statement, Months and Against last year, so none can file a refund two ways. The Budget tab's Collected column and the board export's team columns read it too. A tournament refund nets the tournament's Entry fees line; an event refund nets the event's ticket line; a sponsor refund nets Club sponsorship, as today.">CHANGED</button> One rule feeds every figure that says Collected or Spent, so they move together.</li>
+  <li><button type="button" class="tg tg-chg" data-title="Help, for /docs" data-note="Three sentences state the old figure: the tournaments help's “the net is its revenue less refunds less payment processing”, its “adds the refund as its own money-out line, Refunds”, and the accounting help's “a refund to a card as Refunds”. The second and third stay true for the book lines; they gain “and it lowers Collected”.">HELP</button> Three help sentences change, through <b>/docs</b>.</li>
+</ul>
+</section>
+
+<!-- ============ 5 · LEDGER TYPES ============ -->
+<section class="pane" id="types" role="tabpanel" aria-labelledby="t-types" hidden>
+<h2>In the Ledger, each program's money sits under its own type (D26)</h2>
+<div class="verdict">
+  <p><b>Today.</b> A tournament's receipt sits under Tournament fees and its refund under Expenses. Every processing fee sits under Expenses. Events have no type: a ticket sale is plain Income and its refund plain Expenses. A treasurer narrowing to “Tournament fees” sees the money come in and never sees it go back.</p>
+  <p><b>Proposed.</b> Everything a program's online money writes sits under that program's type. Events and sponsorships each get one. <b>Expenses</b> then means the club's own spending. The plan's minimum (refunds only, events only) is option B of Ask 3.</p>
+</div>
+<div class="tbl"><table>
+  <thead><tr><th>A line</th><th>Today's type</th><th>Proposed type</th></tr></thead>
+  <tbody>
+    <tr><td>A tournament fee received, by hand or online</td><td>Tournament fees</td><td class="n">Tournament fees</td></tr>
+    <tr><td>A tournament refund; its processing fee; a fee given back; Stripe extras</td><td>Expenses</td><td class="y">Tournament fees</td></tr>
+    <tr><td>A house league fee and its refund</td><td>House league fees</td><td class="n">House league fees</td></tr>
+    <tr><td>A house league processing fee; Stripe extras</td><td>Expenses</td><td class="y">House league fees</td></tr>
+    <tr><td>An event ticket sale</td><td>Income</td><td class="y">Event tickets</td></tr>
+    <tr><td>An event refund; its fee and GST/HST back; processing</td><td>Expenses</td><td class="y">Event tickets</td></tr>
+    <tr><td>A sponsor's card payment and its refund</td><td>Income, Expenses</td><td class="y">Sponsorships</td></tr>
+  </tbody></table></div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes.">NEW</button><span>two types</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="The Ledger's strip, pills, columns and rules, as shipped.">UNCHANGED</button><span>the strip, the columns, the balance rule</span></div>
+<figure class="frame"><figcaption class="cap">Accounting › Ledger · the Type pill, open</figcaption><div class="fb"><div style="display:flex;gap:24px;align-items:flex-start"><span class="fp on">Type <b>Tournament fees</b></span><div class="menu"><div class="mi">Every type</div><div class="mi">Expenses</div><div class="mi">Income</div><div class="mi">Team allocations</div><div class="mi">Team support</div><div class="mi">Transfers</div><div class="mi">House league fees</div><div class="mi on">Tournament fees</div><div class="mi nw">Event tickets</div><div class="mi nw">Sponsorships</div></div></div></div></figure>
+<figure class="frame"><figcaption class="cap">Accounting › Ledger · Winter Classic 2027's book · narrowed to Tournament fees · desktop 1200</figcaption><div class="fb"><div class="screen screen-w">
+  <div class="tb same"><span class="fp">Winter Classic 2027</span><span class="sp"></span><span class="btn-o">Export</span><span class="btn-o">Tools</span><span class="btn-l">Add entry</span></div>
+  <div class="tb"><span class="fp on">Type <b>Tournament fees</b></span>
+    <span class="fp same">Status</span><span class="fp same">Category</span><span class="fp same">Item</span><span class="fp same">All time</span><span class="srch same">Search the book…</span><button type="button" class="mk" data-title="As the strip works today" data-note="A program's type is listed only when it has lines in the dates on screen, as House league fees and Tournament fees are today. A narrowed Type takes the Balance away, as it does today: a balance over some of the entries belongs to nothing. The name “Event tickets” is a draft for /marketing (events avoid “receipt”; the lines are ticket sales)." aria-label="Explain marker 1">1</button></div>
+  <div class="tframe"><table class="tbl2">
+    <thead><tr><th>Date</th><th>What</th><th>Category</th><th>Item</th><th class="num">Money out</th><th class="num">Money in</th><th class="go"></th></tr></thead>
+    <tbody>
+      <tr><td>Dec 3</td><td>Burlington Blaze U11<span class="cp">Online, card · receipt 1041</span></td><td>Winter Classic 2027</td><td>Entry fees</td><td class="num"></td><td class="num">$475.00</td><td class="go">›</td></tr>
+      <tr class="newrow"><td>Dec 3</td><td>Payment processing<span class="cp">Burlington Blaze U11</span></td><td>Winter Classic 2027</td><td>Payment processing</td><td class="num">$14.08</td><td class="num"></td><td class="go">›</td></tr>
+      <tr><td>Dec 9</td><td>Oakville Owls U15<span class="cp">Online, card · receipt 1045</span></td><td>Winter Classic 2027</td><td>Entry fees</td><td class="num"></td><td class="num">$475.00</td><td class="go">›</td></tr>
+      <tr class="newrow"><td>Dec 9</td><td>Payment processing<span class="cp">Oakville Owls U15</span></td><td>Winter Classic 2027</td><td>Payment processing</td><td class="num">$14.08</td><td class="num"></td><td class="go">›</td></tr>
+      <tr class="newrow"><td>Dec 11</td><td>Refunded to card<span class="cp">Oakville Owls U15</span></td><td>Winter Classic 2027</td><td>Refunds</td><td class="num">$125.00</td><td class="num"></td><td class="go">›</td></tr>
+    </tbody></table></div>
+  <p class="cnt">Shaded rows are the lines that today sit under Expenses and drop out of this view. The receipt number in the caption is tab 3's tie.</p>
+</div></div></figure>
+</section>
+
+<!-- ============ 6 · HAND REFUNDS ============ -->
+<section class="pane" id="refunds" role="tabpanel" aria-labelledby="t-refunds" hidden>
+<h2>A hand refund dated in a closed fiscal year: one behaviour on every path, said before you save (D27)</h2>
+<div class="verdict">
+  <p><b>Today, three behaviours.</b> House league refuses the date. Events take it, and the book quietly puts the line on today. Tournaments have no hand refund at all: a hand payment can only be Removed, which a closed year refuses. Online payments, refunds and Stripe's costs already land like events, on today, without a word.</p>
+  <p><b>The proposed rule.</b> Where a separate record holds the day (a sign-up's refund, a child's registration, a team's payment), the record keeps the real day and the book line goes on today, said under the date before saving. Where the book line is the only record (the Ledger's own Add an entry), a closed day stays refused, as it is today. That keeps the closed year shut and the record true. Ask 4.</p>
+</div>
+<div class="tbl"><table>
+  <thead><tr><th>Path</th><th>Today</th><th>Proposed</th></tr></thead>
+  <tbody>
+    <tr><td>House league, a refund on a child</td><td>Refused</td><td class="y">Recorded on its day; book line on today; said first</td></tr>
+    <tr><td>Events, Refund by hand</td><td>Book line moved to today, nothing said</td><td class="y">The same, said first</td></tr>
+    <tr><td>Tournaments, a hand payment</td><td>No hand refund (only Remove)</td><td class="y">A hand refund (Ask 5), the same rule</td></tr>
+    <tr><td>The Ledger's Add an entry</td><td>Refused</td><td class="n">Refused, as today</td></tr>
+  </tbody></table></div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes.">NEW</button><span>the line under the date; the tournament refund</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="The shipped windows as they are.">UNCHANGED</button><span>the windows' other fields and buttons</span></div>
+<div class="sbs">
+<figure class="frame"><figcaption class="cap">Events › Who’s coming · Refund by hand · date in a closed year</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:480px">
+  <div class="whead"><div class="wtb"><p class="weyebrow">Year-end banquet</p><p class="wtitle">Refund by hand</p></div><span class="wx">×</span></div>
+  <div class="wbody">
+    <div class="field same"><span class="label">Amount</span><div class="input">$90.00</div></div>
+    <div class="field"><span class="label">Sent on</span><div class="input">Aug 28, 2026</div>
+      <p class="ftline"><b>The 2025–26 fiscal year is closed.</b> This sign-up keeps Aug 28, 2026 as the day it was sent. The refund goes in the book on today’s date, Dec 14, 2026.<button type="button" class="mk" data-title="Said before, not after" data-note="The line shows as soon as the date falls in a closed year, before anything is saved, and the button doesn't change. The same sentence on every path, with the record's own word (this sign-up, this registration, this team's payment). After saving, the record's row shows the real day; the book line's caption reads “Sent Aug 28, 2026”, so a treasurer sees both." aria-label="Explain marker 1">1</button></p></div>
+    <div class="field same"><span class="label">How</span><div class="sel">E-transfer <span>▾</span></div></div>
+  </div>
+  <div class="wfoot same"><span class="btn-o">Cancel</span><span class="btn-l">Mark refunded</span></div>
+</div></div></div></figure>
+<figure class="frame"><figcaption class="cap">Tournaments › a team › Payment · a hand payment's edit form · Refund (NEW)</figcaption><div class="fb"><div class="card" style="width:520px">
+  <p class="c-t">Payment</p>
+  <div class="prow same"><span class="d">Oct 3</span><span>E-transfer</span><span>$475.00</span><span>✎</span></div>
+  <dl class="rec" style="border-top:0;margin-top:6px">
+    <div class="same"><dt>Amount</dt><dd>$475.00</dd></div>
+    <div class="same"><dt>Date received</dt><dd>Oct 3, 2026</dd></div>
+    <div class="same"><dt>How</dt><dd>E-transfer</dd></div>
+  </dl>
+  <div class="dbtns"><span class="btn-l same">Save</span><span class="btn-o same">Cancel</span><span class="sp" style="flex:1"></span><span class="btn-o">Refund…</span><button type="button" class="mk" data-title="A refund for a hand payment" data-note="House league and events can record money given back by hand; tournaments can only Remove the payment, which wipes it as if it never came. Refund… opens the same three fields as Refund by hand (Amount up to what was paid, Sent on, How) and writes a Refunds line in the tournament's book, under Tournament fees. What the team still owes is worked out from its fee and what it kept, as today. Remove stays, for a payment typed in by mistake." aria-label="Explain marker 2">2</button><span class="plain same">Remove</span></div>
+</div></div></figure>
+</div>
+</section>
+
+<!-- ============ 7 · TYPED IN TWICE ============ -->
+<section class="pane" id="twice" role="tabpanel" aria-labelledby="t-twice" hidden>
+<h2>One line when income typed by hand could be a second copy (L6)</h2>
+<div class="verdict">
+  <p><b>Checked in the code.</b> A treasurer can open a tournament's or a season's book and add income under Entry fees by hand, beside the line the Teams page or an online payment already wrote. Nothing checks the two. The book then reads the team's $475 twice.</p>
+  <p><b>Proposed, the flexible way.</b> No refusal: a club may well take cash at the gate and type it in. The window says once, under the item, that payments recorded on the program's screens get there by themselves. Ask 6.</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-new" data-title="NEW" data-note="A new element this drawing proposes.">NEW</button><span>the line under Filed under</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="Add an entry as shipped.">UNCHANGED</button><span>every field</span></div>
+<figure class="frame"><figcaption class="cap">Accounting › Ledger · Winter Classic 2027 · Add an entry · Money in, filed under Entry fees</figcaption><div class="fb"><div class="scrim"><div class="win" style="width:560px">
+  <div class="whead"><div class="wtb"><p class="weyebrow">Winter Classic 2027</p><p class="wtitle">Add an entry</p></div><span class="wx">×</span></div>
+  <div class="wbody">
+    <div class="twoc same"><div class="field"><span class="label">Money</span><div class="radios"><span>Out</span><span class="on">In</span></div></div><div class="field"><span class="label">Date</span><div class="input">Dec 14, 2026</div></div></div>
+    <div class="field same"><span class="label">What</span><div class="input">Gate payment, Burlington Blaze U11</div></div>
+    <div class="field same"><span class="label">Amount</span><div class="input">$475.00</div></div>
+    <div class="field"><span class="label">Filed under</span><div class="sel">Winter Classic 2027 › Entry fees <span>▾</span></div>
+      <p class="ftline warn">Payments recorded on this tournament’s Teams page, and online payments, are already in this book. Add one here only if it isn’t on Teams.<button type="button" class="mk" data-title="When it shows" data-note="Only for Money in, on a tournament's or a season's book, filed under the item the program writes by itself (Entry fees; a season's fees item). The house league version names the season's Registrations. It doesn't block, ask to confirm, or look for a matching amount: that would be a guess, and a wrong guess is worse than the line." aria-label="Explain marker 1">1</button></p></div>
+    <div class="twoc same"><div class="field"><span class="label">How it was paid</span><div class="sel">Cash <span>▾</span></div></div><div class="field"><span class="label">Reference</span><div class="input" style="color:var(--p-dim)">Cheque or e-transfer number</div></div></div>
+  </div>
+  <div class="wfoot same"><span class="btn-o">Cancel</span><span class="btn-l">Add entry</span></div>
+</div></div></div></figure>
+</section>
+
+<!-- ============ 8 · OWED TO THE CLUB ============ -->
+<section class="pane" id="owed" role="tabpanel" aria-labelledby="t-owed" hidden>
+<h2>Owed to the club counts what teams owe for event tickets (B18)</h2>
+<div class="verdict">
+  <p><b>Today.</b> Coming due lists two kinds of bill to teams: allocation installments and event-ticket bills. The Overview's Owed to the club adds only the installments (and house league's Still owing), so the two screens disagree by every event-ticket bill.</p>
+  <p><b>Who builds it.</b> Event-ticket bills belong to team sign-ups, which the Board Ready project is still building (move and cancel are next). The plan says to hand it to that session if it is still open. It is, so the recommendation is to hand it over with this drawing as the agreed figure. Ask 7.</p>
+</div>
+<div class="tagline"><button type="button" class="tg tg-chg" data-title="CHANGED" data-note="The same tile; its figure and the teams half of its caption change.">CHANGED</button><span>one figure</span><button type="button" class="tg tg-unchanged" data-title="UNCHANGED" data-note="The band as shipped.">UNCHANGED</button><span>the words</span></div>
+<figure class="frame"><figcaption class="cap">Accounting › Overview · Where the club stands · today · sample: $480 of event-ticket bills to two teams</figcaption><div class="fb"><div class="screen screen-w">
+  <p class="kv">Today</p>
+  <div class="mband"><div><span class="k">Cash on hand</span><span class="v">$27,384.55</span><span class="c">in the club’s 4 books</span></div><div><span class="k">Owed to the club</span><span class="v">$4,350.00</span><span class="c">teams $3,600.00 ($400.00 overdue) · house league $750.00 (12 players)</span></div><div><span class="k">Waiting on you</span><span class="v">$0.00</span></div></div>
+  <p class="kv">After</p>
+  <div class="mband"><div class="same"><span class="k">Cash on hand</span><span class="v">$27,384.55</span><span class="c">in the club’s 4 books</span></div><div class="picked"><span class="k">Owed to the club</span><span class="v">$4,830.00</span><span class="c">teams $4,080.00 ($400.00 overdue) · house league $750.00 (12 players)<button type="button" class="mk" data-title="Same words, the teams half grows" data-note="The teams half becomes everything Coming due lists for teams: installments and event-ticket bills. The coaches' side of the same bill and the team's own book are untouched. The caption keeps its shipped words." aria-label="Explain marker 1">1</button></span></div><div class="same"><span class="k">Waiting on you</span><span class="v">$0.00</span></div></div>
+</div></div></figure>
+</section>
+
+<!-- ============ 9 · ASKS ============ -->
+<section class="pane" id="asks" role="tabpanel" aria-labelledby="t-asks" hidden>
+<h2>Seven asks, recommendation first</h2>
+<p class="lead">Each recommendation is drawn on its tab. Click an option to change your pick; the summary copies what is picked. New words are drafts for /marketing; the books changes go to /accounting before the build.</p>
+
+<div class="ask"><h3><span class="an">Ask 1</span> Where the list of online payments lives</h3><p class="aw">Tab 2. Accounting already has a Payouts tab, the list of money sent to the bank.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Rename Accounting’s Payouts tab “Online payments”, with two views: Payments (new, first) and Payouts (today’s list). One home for online money; no tenth tab.</span></li>
+<li><span class="ob">B</span><span>A new tab, “Online payments”, beside Payouts. Nothing renamed; one more tab.</span></li>
+<li><span class="ob">C</span><span>Keep the tab name “Payouts” and add the Payments view to it.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 2</span> The tie between a payment, its payouts and its book lines</h3><p class="aw">Tab 3. Today only the bank check knows it.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Both ways: the payment window lists its payouts and book lines as doors, and a payout’s lines and an automatic book line (with its receipt number) open the payment.</span></li>
+<li><span class="ob">B</span><span>The payment window only. The Ledger and the Payouts view stay as they are.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 3</span> What a program’s type holds in the Ledger</h3><p class="aw">Tab 5. The plan asks for refunds beside their receipts and a type for events.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Every line a program’s online money writes (receipt, refund, processing fee, Stripe extras) under that program’s type. Events get “Event tickets” and sponsorships get “Sponsorships”. Expenses means the club’s own spending.</span></li>
+<li><span class="ob">B</span><span>The plan’s minimum: refunds join their receipts and events get a type. Fees stay under Expenses; sponsorships stay Income and Expenses.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 4</span> A hand refund dated in a closed fiscal year</h3><p class="aw">Tab 6. Three behaviours today.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>The record keeps the real day; the book line goes on today; a line under the date says so before saving. The Ledger’s own Add an entry still refuses a closed day.</span></li>
+<li><span class="ob">B</span><span>Refuse a closed-year day on every path, as house league does: staff pick a day in the open year or reopen the year.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 5</span> A hand refund for a tournament payment</h3><p class="aw">Tab 6. House league and events have one; tournaments only Remove.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Build it in Stage 4: Refund… in a hand payment’s edit form, the same three fields as Refund by hand, a Refunds line in the book. Remove stays for a payment typed in by mistake.</span></li>
+<li><span class="ob">B</span><span>Leave it. Remove stays the only way.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 6</span> Income typed in by hand beside the automatic line</h3><p class="aw">Tab 7. L6, checked: nothing says the payment is already there.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>One line in Add an entry, only when the entry could be a second copy. No refusal.</span></li>
+<li><span class="ob">B</span><span>Refuse hand income under the item the program writes by itself.</span></li>
+<li><span class="ob">C</span><span>Leave it.</span></li></ul></div>
+
+<div class="ask"><h3><span class="an">Ask 7</span> Event-ticket bills in Owed to the club</h3><p class="aw">Tab 8. The plan says to hand it to the team sign-ups session if it is still open. It is.</p>
+<ul class="opts"><li class="rec"><span class="ob">A · recommended</span><span>Hand it to the team sign-ups session (Board Ready), with tab 8 as the agreed figure.</span></li>
+<li><span class="ob">B</span><span>Build it in Stage 4.</span></li></ul></div>
+
+<h3 class="h3">The /design pass on this drawing</h3>
+<ul class="notes">
+  <li>Checked against the table and list standard and the portal checklist: no dotted cells (captions hold two facts at most), figures right and tabular, one chevron per row, a status said once, the money band above the toolbar and two-up on a phone, Search then square pills then Export.</li>
+  <li>Changed before you saw it: the Ledger’s Type pill reads “Type <i>Tournament fees</i>” as the shipped pill does (no dot); the date pill reads “This month” as the Ledger’s; the payment window widened so no date or book name wraps.</li>
+  <li>Left for you, not changed: the tab’s new name (Ask 1) moves help lines and the bank check’s link text; /docs follows the ruling.</li>
+</ul>
+
+<h3 class="h3">Not asks: what I found that narrows the work</h3>
+<ul class="notes">
+  <li><b>No tournament book page exists</b>, so the plan's open point about it needs no screen decision (tab 1).</li>
+  <li><b>The Overview's band doesn't carry Collected</b>; the refund rule moves Budget vs. Actual and the Overview's year table (tab 4).</li>
+  <li><b>Ruled already, built here:</b> /accounting S1 (the fee the club loses goes in the book); L5's fix; the late event fee-return can record "kept" (tab 1).</li>
+  <li><b>An event payment never names a person</b> on the new list: /legal's rule, as on Payouts (tab 2).</li>
+</ul>
+<button type="button" class="copybtn" id="copysum">Copy summary</button>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mbox"><h4 id="mtitle"></h4><p id="mbody"></p><button type="button" class="mclose" id="mclose">Close</button></div></div>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('section.pane'));
+  function show(id) {
+    if (!document.getElementById(id)) id = panes[0].id;
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-pane') === id ? 'true' : 'false'); });
+    panes.forEach(function (p) { p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-pane')); }); });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || panes[0].id);
+
+  Array.prototype.slice.call(document.querySelectorAll('.vs button')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var diff = b.getAttribute('data-view') === 'diff';
+      document.body.classList.toggle('diff', diff);
+      Array.prototype.slice.call(document.querySelectorAll('.vs button')).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  var modal = document.getElementById('modal');
+  var mt = document.getElementById('mtitle');
+  var mb = document.getElementById('mbody');
+  var last = null;
+  function open(el) {
+    last = el;
+    mt.textContent = el.getAttribute('data-title') || '';
+    mb.textContent = el.getAttribute('data-note') || '';
+    modal.hidden = false;
+    document.getElementById('mclose').focus();
+  }
+  function close() { modal.hidden = true; if (last) last.focus(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-note]');
+    if (t && !modal.contains(t)) { e.preventDefault(); open(t); return; }
+    if (e.target === modal || e.target.id === 'mclose') { close(); return; }
+    var li = e.target.closest('.opts li');
+    if (li) {
+      Array.prototype.slice.call(li.parentNode.children).forEach(function (x) { x.classList.toggle('pick', x === li && !x.classList.contains('rec')); });
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  var sum = document.getElementById('copysum');
+  sum.addEventListener('click', function () {
+    var lines = ['Online payments Stage 4 drawing (the treasurer’s view): my answers'];
+    Array.prototype.slice.call(document.querySelectorAll('.ask')).forEach(function (a) {
+      var h = a.querySelector('h3').textContent.replace(/\s+/g, ' ').trim();
+      var li = a.querySelector('.opts li.pick') || a.querySelector('.opts li.rec');
+      var label = li.querySelector('.ob').textContent.replace(' · recommended', '').trim();
+      var text = li.querySelectorAll('span')[1].textContent.trim();
+      lines.push(h + ': ' + label + (li.classList.contains('rec') ? ' (recommended)' : '') + '. ' + text);
+    });
+    var text = lines.join('\n');
+    var done = function () { sum.textContent = 'Copied'; setTimeout(function () { sum.textContent = 'Copy summary'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { fallback(text); });
+    else fallback(text);
+  });
+  function fallback(text) {
+    mt.textContent = 'Copy this';
+    mb.textContent = text;
+    modal.hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

@@ -793,7 +793,8 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
 
 ### Stage 4 — The treasurer's view
 
-Books and one new screen. A drawing round first.
+Books and one new screen. A drawing round first. Build prompt:
+[ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md).
 
 - [ ] B10 with A4 and D25: every refund lowers Collected.
 - [ ] B18: the Overview's "owed by teams" and Coming due agree. Hand to the session building team bills if it is still
@@ -802,6 +803,73 @@ Books and one new screen. A drawing round first.
 - [ ] D27: one behaviour for a hand refund dated in a closed year, and it says what it did.
 - [ ] The missing list of online payments across the paths, with the payer, what it was for, the fee, and any refund or
       dispute; totals of fees and refunds; an export.
+- [ ] Carried in: `/accounting` S1 (ruled (a) 2026-12-12: a never-recorded payment's club-paid fee goes in the book as one
+      "Payment processing" line, and the refund window says so; a migration); L5 (checked true below); L6 (checked true
+      below); the late event fee-return door can record "kept" (platform admin only).
+
+- **Drawing round, 2026-12-14 (no code):** https://claude.ai/artifact/8edP3LVSSPr9rkv35Nuiwg, saved copy
+  [ONLINE_PAYMENTS_STAGE4_DRAWING.html](ONLINE_PAYMENTS_STAGE4_DRAWING.html). Nine tabs; `/design` pass applied (the Type
+  pill's shipped label, the date pill's "This month", a wider payment window). New words are drafts for `/marketing`; the
+  books changes go through `/accounting` before the build.
+  - **Two premises corrected from the code.** (1) Collected · Spent · Off-plan · Cash on hand is the **Budget vs.
+    Actual** band; the Overview's band is Cash on hand · Owed to the club · Waiting on you. A4 therefore moves the BvA band,
+    the Overview's "against the budget" table (Revenue and Expenses lower, the Off-plan row shrinks) and every other reader
+    of `isFeeRefund` (`lib/club-money-figures.ts:650`); Cash on hand and the year's net do not move. (2) **No tournament
+    book page exists**: "revenue less refunds less payment processing" is help text (`lib/help-content/tournaments.tsx:1182`);
+    a tournament's book is the Ledger with that tournament picked. §1.1 point 8 needs no screen decision: book lines stay,
+    three help sentences change (`tournaments.tsx:1182`, `:1341`; `accounting.tsx:112`).
+  - **Leads checked (2026-12-14).** **L5 true:** `online_payment_cost_out` tests `tournament_fee_book_on()` as it is now,
+    not whether this payment's income was booked (mig 581:336, first 501:193); fix = 637's test (`v_receipt IS NOT NULL
+    OR tournament_fee_book_on(...)`). **L6 true:** the ledger entries route refuses only team books
+    (`app/api/admin/accounting/ledgers/[ledgerId]/entries/route.ts:74`); nothing cross-checks hand income against the
+    automatic line. **D27 today:** house league refuses (`lib/league-fee-paid.ts:107-112`); events book on today silently
+    through `club_sponsor_book_day` (mig 530:258-265), so the route's `year_closed` branch never fires; tournaments have no
+    hand refund; the Ledger's own Add an entry refuses a closed day (`ClosedDayField`).
+  - **What the drawing proposes, in words:**
+    - *Online payments list (tab 2):* Accounting's Payouts tab renamed **Online payments**, with a view pill **Payments**
+      (new, first) · **Payouts** (today's list). Same clubs (ever connected) and people (owner, admin, treasurer). Joined
+      band above the toolbar: Received (n payments) · Refunded (n refunds) · Processing fees (the club's share; families'
+      share in the caption) · Net to the club (received − refunded − club fees); it follows Date and Program, not Search or
+      Status. Toolbar: Search payments… · Program · Status · Date (This month) · Export (Excel, CSV). Columns: Paid on ·
+      Payer · For (program as caption) · Amount · Refunded · Fee · Status (one chip, Stage 2 words) · Receipt · chevron.
+      Payer reads as the Payouts list's Who: the team, the children, the sponsor, and for an event "Sign-up, N people",
+      never a name (`/legal`). Phone: two-up band, view pill + Filter, rows with what and when in the caption and the
+      amount and chip at the end. Export: one row per payment with Program, How, Who paid the fee and both payout dates.
+    - *The payment window (tab 3):* facts (For with a door to the record for people who can open it, Paid on, How, Amount,
+      Processing fee and who paid it, Refunded with date and who, Status), then **In payouts** (each payout the payment and
+      its refund went out in, a door to it) and **In the books** (each line it wrote, a door to the Ledger line). No refund
+      door for anyone; a disputed payment carries the dispute block read-only. Doors back: an automatic Ledger line's read
+      window gains "Online payment: Receipt N, Open the payment", and the Ledger's search finds a receipt number; an opened
+      payout's lines gain a chevron that opens the payment.
+    - *Refunds and Collected (tab 4):* as A4 above; drawn with a sample where the whole Off-plan was refunds, so the tile hides.
+    - *Ledger types (tab 5):* everything a program's online money writes (receipt, refund, processing fee, fee given back,
+      Stripe extras, an event's GST/HST back) under that program's type; new types **Event tickets** and **Sponsorships**;
+      Expenses means the club's own spending. A narrowed type drops Balance, as today.
+    - *Hand refunds (tab 6):* where a separate record holds the day (a sign-up's refund, a child's registration, a team's
+      payment) the record keeps the real day and the book line goes on today, said under the date before saving: "The
+      2025–26 fiscal year is closed. This sign-up keeps Aug 28, 2026 as the day it was sent. The refund goes in the book on
+      today's date, Dec 14, 2026." The book line's caption reads "Sent {day}". The Ledger's Add an entry keeps refusing. A
+      tournament hand payment's edit form gains **Refund…** (Amount up to what was paid, Sent on, How; a Refunds line in the
+      book); Remove stays for a payment typed in by mistake.
+    - *Typed in twice (tab 7):* in Add an entry, Money in on a tournament's or season's book filed under the item the program
+      writes by itself, one line under Filed under: "Payments recorded on this tournament's Teams page, and online payments,
+      are already in this book. Add one here only if it isn't on Teams." No refusal, no confirm, no amount matching.
+    - *Owed to the club (tab 8):* the teams half counts event-ticket bills as Coming due does; caption words unchanged.
+  - **RULED 2026-12-14 (owner): all seven as recommended (A)** — *"i agree with all of your recommendations in the stage 4
+    drawing"*. So: the tab is renamed Online payments with Payments · Payouts views; the tie runs both ways; a program's
+    type holds every line its online money writes, with Event tickets and Sponsorships added; a closed-year hand refund keeps
+    its day on the record and books on today, said first; tournaments get a hand refund in Stage 4; hand income gets one
+    line, no refusal; B18 goes to the team sign-ups session with tab 8 as the agreed figure. The words drawn are still
+    drafts for `/marketing`.
+  - **The seven asks as drawn (recommended first):** (1) where the list lives — A rename Payouts to Online payments with two views · B a
+    new tab beside Payouts · C keep the name Payouts and add the view; (2) the tie — A both ways · B the payment window
+    only; (3) what a program's type holds — A every line its online money writes, plus Event tickets and Sponsorships · B
+    the plan's minimum (refunds with receipts, events get a type); (4) closed-year hand refund — A the record keeps the day,
+    book line on today, said first · B refuse on every path; (5) tournament hand refund — A build it in Stage 4 · B leave
+    Remove only; (6) hand income beside the automatic line — A one line in the window · B refuse it · C leave; (7) B18 — A
+    hand to the team sign-ups session (Board Ready, still open) with tab 8 as the agreed figure · B build it here.
+  - **Owed before the build:** `/accounting` confirms A4's reading (§4 Fact 3) and reads the S1 and L5
+    migrations; `/marketing` the new words; `/docs` the help after.
 
 ### Stage 5 — Shared pieces and the parity test
 

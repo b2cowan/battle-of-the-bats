@@ -49,6 +49,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-14, Online payments Stage 4 drawing: five deleted on the owner’s yes — Permit Use: Outside It, Permit Window Cost, Weekly Series Dates, Schedule Conflicts, Every View, Schedule Filter on a Phone. Each walk passed (§296, §299, §301, §302); the rulings are written out in the design decisions log and their plans; saved copies in docs/projects.)
+
 (2026-12-14, Board Ready Stage 3 Session 3 walk: four deleted on the owner’s yes — Game-Day Board Flags, Sheet Frame, Lineup Close × Walk, Edit a Repeating Practice (each ruling written out in the design decisions log, each walk passed; saved copies in docs/projects). Schedule Deep Dive moved to Kept.)
 
 (2026-12-13, Board Ready Stage 5 Part 5 part 4 drawing: two deleted on the owner's yes, reversing that morning's keep from another session — Coaching From a Phone (the phone programme closed 09-25; saved copy `docs/projects/archive/COACH_MOBILE_EXPERIENCE_HUB.html`; the two design prompts that matched its look now point there) and Practice Plans on a Phone (every stage walked and passed; saved copy `COACH_PRACTICE_PLANS_PHONE_HUB.html` carries the walk tab; its plan, PM brief and two stage prompts now point there). Tryouts From a Phone, Five Schedule Changes and Your Team, in Your Own Tournament stay Kept.)
@@ -168,10 +170,5 @@ saved copy `ADMIN_CONTROL_HEIGHT_HUB.html`), Ledger Phone Filter (§261 passed; 
 `FILTER_COUNTS_HUB.html`), Undo Note Placement (§265 passed; Q1–Q3 in its archived plan; no saved copy) and Notifications
 Open in Place (§265/§267/§272 passed; D1–D9 in the design decisions log; saved copy in the archive). All five were already
 gone from the account when the delete ran (not found; a known-live entry looked up fine), so nothing was deleted here.)
-- 2026-10-11 [Permit Use: Outside It](https://claude.ai/artifact/MaSwbkNjaL2pPT6SEeVPX7)
-- 2026-10-11 [Permit Window Cost](https://claude.ai/artifact/VA6EkqanHhEadNuDYeN3x5)
-- 2026-10-11 [Weekly Series Dates](https://claude.ai/artifact/NKSa5J2q25Rm13aEXFwk2G)
-- 2026-10-12 [Schedule Conflicts, Every View](https://claude.ai/artifact/Nn96wzMshrPXKrhUyQDNrb)
-- 2026-10-12 [Schedule Filter on a Phone](https://claude.ai/artifact/WF8mV6oM2iFqmXETnrnNAW)
 - 2026-10-12 [New Tournament Divisions Step](https://claude.ai/artifact/L7ddaLNLxucvkZN1vgCLBz)
 - 2026-10-12 [Playoff Generator Redraw](https://claude.ai/artifact/WKa3jbJUWC1ACSbpGFMwsU)
