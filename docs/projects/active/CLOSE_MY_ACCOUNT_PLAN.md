@@ -188,7 +188,8 @@ idea: **hand over in the product**, but for a coach team it is **optional** (rul
   (A2's rule).
   - *Other staff on the team:* they keep using it through the paid date; after that it becomes a free team, and any of them
     can take the plan up again on the web. Ownerless meanwhile: **RULED 2026-12-14 (owner: "I agree with your recommendations"): the head coach
-    acts as owner if there is one; otherwise support does.** Stage 1 builds it.
+    acts as owner if there is one; otherwise support does.** Stage 1 finds every place that checks a team's owner and
+    records it here; Stage 3 builds it with the handover.
   - *No other staff:* the team is deleted with the account at day 14, like a free solo team (its players, events, fees and
     announcements), and the screen says so before the button, with "The time already paid isn't refunded."
   - *Undo:* reopening inside the 14 days runs "Keep my plan" (it renews again). If the renewal date falls inside the 14 days,
@@ -446,6 +447,8 @@ build time; §3, §7 and §13 say 642 only as the number free when this was writ
   - [ ] `lib/account-close-plan.ts` and `tests/unit/account-close-plan.test.ts` (tests 1, 2): all 261 keys and the no-key columns.
   - [ ] Settle the two open code facts of §6.4 (where a "who" name comes from; the sign-in service's admin reach) and write the answers in this plan.
   - [ ] Settle whether any family-side upload sits in `rep_player_documents.uploaded_by`; settle which sign-ins have a password.
+  - [ ] Settle where a team's owner and billing owner are checked (for ruling 6's "head coach acts as owner", built in Stage 3)
+    and how the plan page's cancel-at-renewal and "Keep my plan" are called (for Stage 2's close and undo).
 - **Stage 2 — The close engine (server).** `lib/account-close.ts`: close, undo, wipe; the suspend/restore of §4; the census of
   every recipient resolver that must skip a closed account (test 11); `removeAccountAlertAddresses` (§9.3); the
   hybrid end state (§6.4); tests 3, 4, 5, 9.
