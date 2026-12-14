@@ -96,7 +96,8 @@ describe('the shared payment code never takes an event payment for a team or a c
     assert.match(mig, /OR \(NEW\.flow = 'event' AND NEW\.club_event_payment_id IS NULL\) THEN\s+-- ▶ 581/);
   });
   it('the payout lines and the platform admin list name it a club event', () => {
-    assert.match(code('lib/online-payouts.ts'), /\} else if \(r\.flow === 'event'\) \{/);
+    // Stage 4 Session B: the payout lines name through the one "who" rule, in its own module.
+    assert.match(code('lib/online-payment-names.ts'), /\} else if \(r\.flow === 'event'\) \{/);
     assert.match(code('lib/platform-online-payments.ts'), /p\?\.flow === 'event' \? 'a club event'/);
   });
 });

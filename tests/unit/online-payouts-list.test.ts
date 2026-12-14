@@ -162,7 +162,7 @@ describe('the /review of 12d-2 (the payouts read)', () => {
     assert.match(lib, /last4: last4Of\(p\.destination\),/);
   });
   it('a receipt is found whole', () => {
-    const p = { amount: 1, lines: [{ id: 'x', kind: 'payment' as const, at: '', who: 'A', what: '', receiptNo: 1084, amount: 1 }] };
+    const p = { amount: 1, lines: [{ id: 'x', kind: 'payment' as const, at: '', who: 'A', what: '', receiptNo: 1084, amount: 1, paymentId: null }] };
     assert.equal(payoutMatches(p, '1084'), true);
     assert.equal(payoutMatches(p, '108'), false);
   });
@@ -200,9 +200,11 @@ describe('Board Ready Stage 6 Part 3b: a sponsor’s card payment is read as a s
   const code = readCode('lib/online-payouts.ts');
   it('the read names a sponsorship from its deal and never falls into the league branch', () => {
     assert.match(code, /flow: 'tournament_team' \| 'league_signup' \| 'sponsorship'/);
-    assert.match(code, /else if \(r\.flow === 'sponsorship'\) \{/);
-    assert.match(code, /what = PAYOUT_LINE_WORDS\.sponsorship;/);
-    assert.match(code, /from\('club_sponsor_deals'\)\.select\('id, business_name, club_sponsors\(name\)'\)\.eq\('org_id', orgId\)/);
+    // Stage 4 Session B: the one "who" rule (`namePayments`, its own module) also reads the package, the Payments list's For.
+    const names = readCode('lib/online-payment-names.ts');
+    assert.match(names, /else if \(r\.flow === 'sponsorship'\) \{/);
+    assert.match(names, /what = PAYOUT_LINE_WORDS\.sponsorship;/);
+    assert.match(names, /from\('club_sponsor_deals'\)\.select\('id, business_name, package_name, club_sponsors\(name\)'\)\.eq\('org_id', orgId\)/);
   });
   it('the refund map and the bank check’s index both read the sponsor’s own tables, inside the club', () => {
     assert.match(code, /from\('club_sponsor_deal_refunds'\)\.select\('stripe_refund_id, online_payment_id'\)\.eq\('org_id', orgId\)/);

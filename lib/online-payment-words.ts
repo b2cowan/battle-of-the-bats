@@ -1714,3 +1714,109 @@ export const PA_WORDS = {
     feeRecord: 'Our fee record: the fee we keep on each payment, with its tax',
   },
 } as const;
+
+/**
+ * ACCOUNTING › ONLINE PAYMENTS, the Payments view and the payment window (Online payments, one standard, Stage 4 Session B;
+ * drawing tabs 2 and 3, ruled 2026-12-14; `/marketing` 2026-12-14, kept in the plan's "Stage 4 kept sentences"). Staff read
+ * these; no payer does. The status chips are the Stage 2 words, said once (`paymentStatusKey` in lib/online-payments-list-shape.ts
+ * picks one); an event's payer is its sign-up's count, never a person (/legal).
+ */
+export const ONLINE_PAYMENTS_WORDS = {
+  tab: 'Online payments',
+  views: { label: 'Show payments or payouts', payments: 'Payments', payouts: 'Payouts' },
+  band: {
+    label: 'Totals for the dates and program shown',
+    received: 'Received',
+    payments: (n: number) => (n === 1 ? '1 payment' : `${n} payments`),
+    refunded: 'Refunded',
+    refunds: (n: number) => (n === 0 ? 'No refunds' : n === 1 ? '1 refund' : `${n} refunds`),
+    fees: 'Processing fees',
+    feesCaption: (payersPaid: string | null) => (payersPaid ? `the club’s share; payers paid ${payersPaid} on top` : 'the club paid all of it'),
+    feesPhone: 'the club’s share',
+    net: 'Net to the club',
+    netCaption: 'received, less refunds and the club’s fees',
+    netPhone: 'after refunds and fees',
+  },
+  search: 'Search payments…',
+  program: { label: 'Program', tournaments: 'Tournaments', house_league: 'House league', events: 'Events', sponsorships: 'Sponsorships' },
+  statusLabel: 'Status',
+  // The pills' "every" word, as the Ledger's ("Every type", "Every category").
+  programAll: 'Every program',
+  statusAll: 'Every status',
+  col: { paidOn: 'Paid on', payer: 'Payer', for: 'For', amount: 'Amount', refunded: 'Refunded', fee: 'Fee', status: 'Status', receipt: 'Receipt' },
+  status: {
+    paid: 'Paid',
+    clearing: TEAM_ROW_WORDS.clearing,
+    partly_refunded: 'Partly refunded',
+    refunded: 'Refunded',
+    refund_on_its_way: 'Refund on its way',
+    disputed: DISPUTE_WORDS.chip.disputed,
+    bank_asking: DISPUTE_WORDS.chip.inquiry,
+    returned_by_bank: 'Returned by the bank',
+    taken_back: 'Taken back by the bank',
+    refund_failed_card: TEAM_ROW_WORDS.refundFailed(false),
+    refund_failed_bank: TEAM_ROW_WORDS.refundFailed(true),
+    not_recorded: 'Couldn’t be recorded',
+  },
+  /** An event's payer: its sign-up and the count in the price's units ("Sign-up (2 adults, 1 child)"), never a name. */
+  eventPayer: (people: string | null) => (people ? `Sign-up (${people})` : 'Sign-up'),
+  how: { card: 'Online, card', bank_debit: 'Online, bank debit' } as Record<'card' | 'bank_debit', string>,
+  pager: (n: number, m: number) => `${n} of ${m} shown`,
+  more: 'Show more',
+  openPayment: 'Open the payment',
+  empty: 'No online payments yet. Each one shows here, with its fee and any refund, as soon as it’s paid.',
+  emptyDates: 'No online payments in these dates.',
+  emptyMatch: 'No payments match.',
+  loading: 'Loading payments…',
+  error: 'The payments didn’t load. Try again.',
+  export: {
+    cols: ['Paid on', 'Payer', 'Program', 'For', 'How', 'Who paid the fee', 'Amount', 'Refunded', 'Fee', 'Status', 'Receipt', 'Payout sent', 'Payout arrives'],
+    feeBy: { club: 'The club', payer: 'The payer' },
+    notPaidOut: 'Not paid out yet',
+    totals: 'Totals',
+    stripeFailed: 'Stripe didn’t answer, so the export didn’t finish. Try again.',
+    failed: 'The export didn’t finish. Try again.',
+  },
+  window: {
+    // dot-join-ok: an eyebrow, two items (the drawing's tab 3, ruled 2026-12-14)
+    eyebrow: (receiptNo: number | null) => (receiptNo != null ? `Online payment · receipt ${receiptNo}` : 'Online payment · clearing'),
+    facts: { for: 'For', paidOn: 'Paid on', startedOn: 'Started on', how: 'How', amount: 'Amount', fee: 'Processing fee', refunded: 'Refunded', status: 'Status' },
+    door: { team: 'Open the team', registration: 'Open the registration', firstRegistration: 'Open the first registration', signup: 'Open the sign-up', deal: 'Open the deal' },
+    clearingCaption: 'Up to 5 business days to clear',
+    feeBy: { club: 'Paid by the club', family: 'Paid by the family', team: 'Paid by the team', sponsor: 'Paid by the sponsor' },
+    refundLine: (amount: string, day: string) => `${amount} on ${day}`,
+    refundBy: (name: string | null, bank: boolean, onItsWay: boolean) => {
+      const to = bank ? 'the bank account' : 'the card';
+      const who = name ? `By ${name}` : 'Made in Stripe';
+      return onItsWay ? `${who}. On its way to ${to}.` : `${who}, to ${to}`;
+    },
+    refundFailed: (bank: boolean) => TEAM_ROW_WORDS.refundFailed(bank),
+    // A late event payment FieldLogicHQ gave back by itself: nobody pressed it and it wasn't made in Stripe. The shipped
+    // house-league words ("To the card", `money.toTargetPending`'s head).
+    refundTo: (bank: boolean) => (bank ? 'To the bank account' : 'To the card'),
+    payouts: {
+      heading: 'In payouts',
+      col: { sent: 'Sent', arrives: 'Arrives', what: 'What', amount: 'Amount' },
+      payment: 'The payment, less its fee',
+      refund: 'The refund',
+      none: 'Not paid out yet. Stripe sends it in its next payout.',
+      clearing: 'Not in a payout yet. A bank debit joins one after it clears.',
+      error: 'Stripe didn’t answer. Try again.',
+    },
+    books: {
+      heading: 'In the books',
+      col: { date: 'Date', line: 'Line', book: 'Book', out: 'Money out', in: 'Money in' },
+      noTournamentBook: 'Not in a book. This tournament doesn’t keep one.',
+      noLines: 'Not in a book. No lines were written for this payment.',
+      notRecorded: 'Not in a book. Stripe took this payment, but it couldn’t be recorded, so no lines were written yet.',
+      clearing: 'Not in a book yet. A bank debit goes in the book when it clears.',
+    },
+    footnote: {
+      tournaments: 'Refunds are made from the team’s record by tournament staff.',
+      house_league: 'Refunds are made from the child’s registration by the registration desk.',
+      events: 'Refunds are made from the sign-up by whoever has Events.',
+      sponsorships: 'Refunds are made from the deal by whoever has Sponsorships.',
+    },
+    close: 'Close',
+  },
+} as const;

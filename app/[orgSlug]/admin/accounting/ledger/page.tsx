@@ -41,7 +41,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useTournament } from '@/lib/tournament-context';
 import { tournamentToday, addCalendarDays } from '@/lib/timezone';
 import { resolveDateRangePreset, type DateRangeSelection } from '@/lib/coach-date-range';
-import { LINE_TYPE_WORD, PROGRAM_LINE_TYPES, ledgerOpensAllTime, ledgerOptionCounts, type LineType } from '@/lib/club-ledger';
+import { LINE_TYPE_WORD, PROGRAM_LINE_TYPES, ledgerAskedLine, ledgerOpensAllTime, ledgerOptionCounts, type LineType } from '@/lib/club-ledger';
 import { downloadCSVBlob, downloadXLSX, generateCSV, buildFilename } from '@/lib/export';
 import { formulaSafe } from '@/lib/export/formula-safe';
 import ExportMenu from '@/components/admin/ExportMenu';
@@ -202,6 +202,24 @@ export default function LedgerTab() {
     setShownCount(PAGE);
   }, [bookId, slug, window_.from, window_.to, beginRead]);
   useDeferredLoad(!!bookId, loadBook);
+
+  /* ⚖ A DOOR CAN OPEN ONE LINE (Online payments Stage 4 Session B, B4): the payment window's "In the books" sends
+     `?book=&from=&to=&line=` — the book and the line's day on screen, its window opened once the lines arrive. Read once,
+     then dropped from the address (the Budget tab's `?line=`), so Back and a refresh don't open it again. A line that is
+     not in the read (voided since, or another book) opens nothing; the book still shows its day. */
+  const askedLine = ledgerAskedLine(search);
+  const [seenLine, setSeenLine] = useState<string | null>(null);
+  if (askedLine && read && askedLine !== seenLine) {
+    setSeenLine(askedLine);
+    const asked = read.rows.find(r => r.id === askedLine);
+    if (asked) setOpen(asked);
+  }
+  useEffect(() => {
+    if (!askedLine || seenLine !== askedLine) return;
+    const params = new URLSearchParams(search.toString());
+    params.delete('line');
+    router.replace(`${base}/ledger?${params.toString()}`, { scroll: false });
+  }, [askedLine, seenLine, search, router, base]);
 
   /* The window, as the strip narrows it — and everything the strip offers, worked out from the same lines. */
   const view = useMemo(() => {

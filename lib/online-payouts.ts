@@ -2,12 +2,12 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { supabaseAdmin } from './supabase-admin';
 import { listPayoutLinesPage, listPayoutsPage } from './stripe-connect';
-import { SCOPE_WORDS } from './online-payment-words';
+import { NAMEABLE_COLS, namePayments, type NameableRow } from './online-payment-names';
 import { onlinePaymentsOn } from './online-payments-switch';
 import { toCents } from './coach-register';
 import { fetchAllIn } from './supabase-paging';
 import {
-  PAYOUT_LINE_WORDS, childrenWho, mapPayoutLines, payoutContents, payoutCounts, payoutFailReason, payoutStatus,
+  mapPayoutLines, payoutContents, payoutCounts, payoutFailReason, payoutStatus,
   type BtIn, type DisputeFacts, type OurIndex, type OurPayment, type PayoutEntryIndex, type PayoutContents, type PayoutFailReason, type PayoutLine, type PayoutStatus,
 } from './online-payouts-map';
 
@@ -251,12 +251,9 @@ async function ourIndex(orgId: string, bts: readonly BtIn[], withEntries = false
   for (const d of disputes) disputeMap[d.stripe_dispute_id] = d.online_payment_id;
 
   const byIdWanted = [...new Set([...Object.values(refundMap), ...Object.values(disputeMap)])];
-  const cols = 'id, flow, rail, scope, receipt_no, stripe_charge_id, stripe_payment_intent_id, stripe_dispute_id, tournament_id, team_id, sponsor_deal_id, description, status, processing_cost_entry_id, stripe_extra_entry_id, dispute_fee_entry_id, reversal_fee_entry_id';
-  type Row = {
-    id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship' | 'event'; rail: 'card' | 'bank_debit'; scope: 'deposit' | 'balance' | 'full' | null;
+  const cols = `id, rail, receipt_no, stripe_charge_id, stripe_payment_intent_id, stripe_dispute_id, status, ${NAMEABLE_COLS}, ${ENTRY_COLS}`;
+  type Row = NameableRow & PaymentRowForEntries & {
     receipt_no: number | null; stripe_charge_id: string | null; stripe_payment_intent_id: string | null; stripe_dispute_id: string | null;
-    tournament_id: string | null; team_id: string | null; sponsor_deal_id: string | null; description: string; status: string; processing_cost_entry_id: string | null;
-    stripe_extra_entry_id: string | null; dispute_fee_entry_id: string | null; reversal_fee_entry_id: string | null;
   };
   const rows = new Map<string, Row>();
   const reads = await Promise.all([
@@ -266,53 +263,46 @@ async function ourIndex(orgId: string, bts: readonly BtIn[], withEntries = false
   ]);
   for (const r of reads.flat()) rows.set(r.id, r);
   const list = [...rows.values()];
-
-  const teamIds = [...new Set(list.map(r => r.team_id).filter((x): x is string => !!x))];
-  const tourIds = [...new Set(list.map(r => r.tournament_id).filter((x): x is string => !!x))];
-  const leagueIds = list.filter(r => r.flow === 'league_signup').map(r => r.id);
-  const dealIds = [...new Set(list.filter(r => r.flow === 'sponsorship').map(r => r.sponsor_deal_id).filter((x): x is string => !!x))];
-  const [teams, tours, itemRows, deals] = await Promise.all([
-    rowsWhereIn<{ id: string; name: string }>(teamIds, c => supabaseAdmin.from('teams').select('id, name').in('id', c)),
-    rowsWhereIn<{ id: string; name: string }>(tourIds, c => supabaseAdmin.from('tournaments').select('id, name').in('id', c)),
-    rowsWhereIn<{ online_payment_id: string; registration_id: string | null; description: string }>(leagueIds, c =>
-      supabaseAdmin.from('online_payment_items').select('online_payment_id, registration_id, description').in('online_payment_id', c)),
-    rowsWhereIn<{ id: string; business_name: string | null; club_sponsors: { name: string } | { name: string }[] | null }>(dealIds, c =>
-      supabaseAdmin.from('club_sponsor_deals').select('id, business_name, club_sponsors(name)').eq('org_id', orgId).in('id', c)),
-  ]);
-  const dealName = new Map(deals.map(d => {
-    const s = Array.isArray(d.club_sponsors) ? d.club_sponsors[0] : d.club_sponsors;
-    return [d.id, d.business_name ?? s?.name ?? ''] as const;
-  }));
-  const teamName = new Map(teams.map(t => [t.id, t.name]));
-  const tourName = new Map(tours.map(t => [t.id, t.name]));
-  const regIds = [...new Set(itemRows.map(i => i.registration_id).filter((x): x is string => !!x))];
-  const regs = await rowsWhereIn<{ id: string; player_first_name: string | null; player_last_name: string | null }>(regIds, c =>
-    supabaseAdmin.from('league_registrations').select('id, player_first_name, player_last_name').in('id', c));
-  const regName = new Map(regs.map(r => [r.id, { first: r.player_first_name ?? '', last: r.player_last_name ?? '' }]));
+  const names = await namePayments(orgId, list);
 
   const payments: OurPayment[] = list.map(r => {
-    let who = r.description;
-    let what = 'House league';
-    if (r.flow === 'tournament_team') {
-      who = (r.team_id && teamName.get(r.team_id)) || r.description;
-      const tour = (r.tournament_id && tourName.get(r.tournament_id)) || '';
-      what = `${tour}${tour ? ' ' : ''}${SCOPE_WORDS.noun[r.scope ?? 'full']}`.trim();
-    } else if (r.flow === 'sponsorship') {
-      who = (r.sponsor_deal_id && dealName.get(r.sponsor_deal_id)) || r.description;
-      what = PAYOUT_LINE_WORDS.sponsorship;
-    } else if (r.flow === 'event') {
-      // Part 4 Session 3: the payment's own line is the event and its counts, never a person (/legal must-have 5).
-      who = r.description;
-      what = PAYOUT_LINE_WORDS.event;
-    } else {
-      const kids = itemRows.filter(i => i.online_payment_id === r.id).map(i => (i.registration_id && regName.get(i.registration_id)) || null)
-        .filter((k): k is { first: string; last: string } => !!k && !!(k.first || k.last));
-      if (kids.length) who = childrenWho(kids);
-    }
-    return { id: r.id, chargeId: r.stripe_charge_id, paymentIntentId: r.stripe_payment_intent_id, disputeId: r.stripe_dispute_id, receiptNo: r.receipt_no, rail: r.rail, who, what };
+    const n = names.get(r.id)!;
+    return { id: r.id, chargeId: r.stripe_charge_id, paymentIntentId: r.stripe_payment_intent_id, disputeId: r.stripe_dispute_id, receiptNo: r.receipt_no, rail: r.rail, who: n.who, what: n.what };
   });
   const entries = withEntries ? await entryIndex(orgId, list, refundIds, disputeIds, standaloneTxnIds) : undefined;
   return { payments, refunds: refundMap, disputes: disputeMap, ...(entries ? { entries } : {}) };
+}
+
+/** The columns `entryIndex` reads off an `online_payments` row. */
+const ENTRY_COLS = 'processing_cost_entry_id, stripe_extra_entry_id, dispute_fee_entry_id, reversal_fee_entry_id';
+
+/**
+ * THE BOOK LINES ONE PAYMENT WROTE (Online payments Stage 4, B4: the payment window's "In the books"). The bank check's index
+ * (`entryIndex`, `PayoutEntryIndex` says where each line lives) asked by payment rather than by payout: the payment's own
+ * lines, every refund's, a reversal's and a dispute's. One index, two askers, so the window and the bank check can never
+ * disagree on which lines a payment holds. Ids only, in no order; a line voided since is still named here (the reader drops it).
+ */
+export async function paymentEntryIds(orgId: string, paymentId: string): Promise<string[]> {
+  const { data: row, error } = await supabaseAdmin.from('online_payments')
+    .select(`id, flow, rail, status, stripe_dispute_id, ${ENTRY_COLS}`).eq('org_id', orgId).eq('id', paymentId).maybeSingle();
+  if (error) throw error;
+  if (!row) return [];
+  const p = row as PaymentRowForEntries & { stripe_dispute_id: string | null };
+  const [refunds, sponsorRefunds, eventRefunds, disputes] = await Promise.all([
+    supabaseAdmin.from('online_payment_refunds').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
+    supabaseAdmin.from('club_sponsor_deal_refunds').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
+    supabaseAdmin.from('club_event_refunds').select('stripe_refund_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
+    supabaseAdmin.from('online_payment_disputes').select('stripe_dispute_id').eq('org_id', orgId).eq('online_payment_id', paymentId),
+  ]);
+  for (const r of [refunds, sponsorRefunds, eventRefunds, disputes]) if (r.error) throw r.error;
+  const refundIds = [...refunds.data ?? [], ...sponsorRefunds.data ?? [], ...eventRefunds.data ?? []]
+    .map(r => r.stripe_refund_id as string | null).filter((x): x is string => !!x);
+  const disputeIds = [...new Set([...(disputes.data ?? []).map(d => d.stripe_dispute_id as string), ...(p.stripe_dispute_id ? [p.stripe_dispute_id] : [])])];
+  const ix = await entryIndex(orgId, [p], refundIds, disputeIds, []);
+  const ids = new Set<string>([...ix.payments[p.id] ?? [], ...ix.reversals[p.id] ?? [], ...ix.fees?.[p.id] ?? []]);
+  for (const id of refundIds) for (const e of ix.refunds[id] ?? []) ids.add(e);
+  for (const id of disputeIds) { const d = ix.disputes[id]; if (d) for (const e of [...d.lostEntryIds, ...d.wonEntryIds]) ids.add(e); }
+  return [...ids];
 }
 
 /** Read a club's payouts that arrive between two club days (inclusive). Throws when Stripe doesn't answer. `withEntries`

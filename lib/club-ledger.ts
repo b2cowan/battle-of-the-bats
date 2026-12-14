@@ -42,6 +42,13 @@ export const LEDGER_KIND_WORD: Record<LedgerKind, string> = {
  * from its Book pill.
  */
 const LEDGER_ALL_TIME = 'date=all';
+/** The door to one line (Online payments Stage 4, B4: the payment window's "In the books"): its book, on its own day, the
+ *  line opened. The Ledger reads it with `ledgerAskedLine`, once, on arrival. */
+export function ledgerLineHref(accountingBase: string, ledgerId: string, date: string, lineId: string): string {
+  return `${accountingBase}/ledger?book=${ledgerId}&from=${date}&to=${date}&line=${lineId}`;
+}
+export const ledgerAskedLine = (search: { get(name: string): string | null }) => search.get('line');
+
 /** Did a door ask for All time? (The Ledger reads it once, on arrival.) */
 export const ledgerOpensAllTime = (search: { get(name: string): string | null }) => search.get('date') === 'all';
 

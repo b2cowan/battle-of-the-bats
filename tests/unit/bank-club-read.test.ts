@@ -258,9 +258,9 @@ describe('the Payouts mapping carries the book lines (bank check only)', () => {
 
 describe('Stage 3 (ruling (d)): a Stripe fee to record by hand', () => {
   const fee = (id: string, cents: number, unbooked?: string) =>
-    ({ id, kind: 'stripe_fee', at: '2026-11-18T12:00:00Z', who: null, what: 'Stripe fee', receiptNo: null, amount: -cents / 100, entryIds: [], ...(unbooked ? { unbooked } : {}) }) as PayoutRowLike['lines'][number];
+    ({ id, kind: 'stripe_fee', at: '2026-11-18T12:00:00Z', who: null, what: 'Stripe fee', receiptNo: null, amount: -cents / 100, entryIds: [], paymentId: null, ...(unbooked ? { unbooked } : {}) }) as PayoutRowLike['lines'][number];
   const pay = (id: string, entryIds: string[]) =>
-    ({ id, kind: 'payment', at: '2026-11-18T12:00:00Z', who: 'A', what: 'x', receiptNo: 1, amount: 10, entryIds }) as PayoutRowLike['lines'][number];
+    ({ id, kind: 'payment', at: '2026-11-18T12:00:00Z', who: 'A', what: 'x', receiptNo: 1, amount: 10, entryIds, paymentId: null }) as PayoutRowLike['lines'][number];
   const payout = (id: string, arrives: string, lines: PayoutRowLike['lines'], status = 'paid'): PayoutRowLike =>
     ({ id, arrives, status, contents: 'listed', lines }) as PayoutRowLike;
   const D = '2026-11-20';

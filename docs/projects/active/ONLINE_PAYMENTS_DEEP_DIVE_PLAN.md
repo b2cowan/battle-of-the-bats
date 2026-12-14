@@ -908,6 +908,46 @@ Books and one new screen. A drawing round first. Build prompt:
     and Income no longer list event or sponsor lines (D26 as ruled); the tournament card's "In the club's book: $X in" is now
     net of refunds. Lead, not investigated: the arithmetic walk has never modelled GST/HST passed on (an event tax line made
     Months' "other books" row disagree), so it carries no tax line.
+  - **Session B built 2026-12-14 (the Online payments list and the payment window; no migration).** `/marketing` first (kept
+    below). (B1) Accounting's Payouts tab reads **Online payments**, its id and address still `payouts`; the olive view pill
+    (`ViewPills`, as the drawing: Coming due actually uses a View dropdown, so the prompt's "as Coming due uses it" was
+    inaccurate) picks **Payments** (first) or **Payouts** (today's list, its lines gaining a chevron, B5); `?view=payouts`
+    opens Payouts (the bank check's two links now say so), `&from=&to=&payout=` opens one payout. (B2) One read
+    (`lib/online-payments-list.ts`) over `online_payments` in the listed states (clearing, paid, partly refunded, refunded,
+    reversed: a debit the bank refused before it cleared took nothing and is not listed), all four programs, behind one gate
+    (`lib/online-payments-route.ts`: Accounting, a club that connected payouts, the switch). **One "who" rule:** the payout
+    read's naming was lifted into `namePayments` (its own module, lib/online-payment-names.ts, so the list never reaches the
+    Stripe read), which both lists call; an event's payer is
+    "Sign-up (2 adults, 1 child)", never a person, and the read selects no contact or email. Statuses: one pure rule
+    (`paymentStatusKey`, lib/online-payments-list-shape.ts) over the Stage 2 words, plus the two existing words the drawing
+    left out (**Bank asking**, **Refund didn’t reach the card / bank account**, or those payments would read Paid).
+    **The band's figures, as built:** Received = the payment's own amount (`base_amount`) over paid, partly refunded and
+    refunded payments; Refunded = the payment's own money given back (a fee given back excluded: tournament and house league
+    `amount − fee_refunded`, events `amount − fee_back`, sponsors `amount − fee_part + fee_tax_part`, checked on dev's
+    refunds: every refunded payment matches except one sponsor refund that kept the payer's fee, which honestly reads short);
+    Processing fees = club-paid fees over received and taken-back payments, **plus a payer's fee the club gave back with a
+    refund** (Stripe kept it, so it is the club's from then on, as the books post it: /review's money lens found Net would
+    otherwise overstate by every fee given back), the payers' remaining share in the caption; Net = Received − Refunded − the
+    club's fees. An event refund's own states read as the others' (waiting = on its way, put back = called off, by hand =
+    didn't reach the card); a late event payment reads as FieldLogicHQ's refund, never "Couldn't be recorded". (B3) The list to the drawing; Export (Excel, CSV) reads each payment's payout dates from
+    Stripe at the press and refuses with a sentence when Stripe doesn't answer. (B4) The window: facts, refunds with who made
+    each ("Made in Stripe", or "To the card" for our own late-event refund), the dispute block read only, "Open the …" only
+    for someone who can open that record, **In payouts** (its own read from Stripe through `readPayouts`; each payout line now
+    carries its `paymentId`), **In the books** (the bank check's index lifted into `paymentEntryIds`, asked by payment; each
+    line opens the Ledger at that line through a new `?line=` the Ledger reads once). No refund door for anyone.
+    **Checks:** the guard test (tests/unit/online-payments-stage4-list.test.ts, 30 tests: the gate, an event never named, the
+    band ignoring Search and Status, every flow, the late status, the fee given back) and the related suites 174/174; full
+    raised-heap `tsc` clean; focused lint clean; `check:layout` on both views (two new screen entries) clean at 361, 768 and
+    1440 (the payout chevrons now meet the tap floor on a tablet). `verify:changed`: `npm test` carries 4 failures in other
+    sessions' files, one of them this project's own from Stage 1 (board-ready-stage5-p4-s5-a2 says no migration after 598 may
+    re-create `online_payment_reverse`, and 634 does; the test needs 634 named as keeping 597's body); its later steps fail
+    only on other sessions' files. `/simplify` (the naming moved to its own module; overlapping Stripe windows read once; the
+    window's payouts and the export read only dates) and `/review` (high-risk, four lenses) fixed: a disputed payment's
+    window carrying the payer's contact details to the payouts owner; export cells as live formulas; the team door's gate
+    (now the tournaments area's own); malformed ids; the event refund states; the late status; Net missing fees given back;
+    the window staying open over the payout it opened; the child-name order. Left for the owner: the bare tab address now
+    opens Payments (bookmarks; by the ruling); the export's totals are the band's (Date and Program) while its rows follow
+    Search and Status; the in-app help still says the Payouts tab (Session D).
   - **Stage 4 kept sentences** (`/marketing` 2026-12-14, copied verbatim):
     - Ledger types: "Event tickets" · "Sponsorships"
     - Tournament refund window, a never-recorded payment whose fee the club paid: "The {fee} processing fee came out of your
@@ -915,6 +955,36 @@ Books and one new screen. A drawing round first. Build prompt:
     - Platform admin, the fee-return door: "Stripe shows none of our {fee} fee returned, so we kept it. Recording it marks the
       fee as kept, writes no credit record and takes the refund off this list. It cannot be changed afterwards." · answer
       "Recorded" / "Our fee is recorded as kept, with nothing returned. The refund leaves the list."
+    - **Session B** (`/marketing` 2026-12-14; in code `ONLINE_PAYMENTS_WORDS`, lib/online-payment-words.ts). Changes from the
+      drawing's drafts: **"Partly refunded"** (the club side's shipped chip, never "Part refunded"); the sponsorship door is
+      **"Open the deal"** (the product's noun); two existing chips added. Tab "Online payments"; views "Payments" · "Payouts",
+      group label "Show payments or payouts". Band "Received" ("{n} payments" / "1 payment") · "Refunded" ("{n} refunds" /
+      "1 refund" / "No refunds") · "Processing fees" ("the club’s share; payers paid {x} on top" / "the club paid all of it";
+      phone "the club’s share") · "Net to the club" ("received, less refunds and the club’s fees"; phone "after refunds and
+      fees"); band label "Totals for the dates and program shown". "Search payments…" · "Program" (Tournaments · House league
+      · Events · Sponsorships) · "Status". Columns Paid on · Payer · For · Amount · Refunded · Fee · Status · Receipt. Chips:
+      Paid · Clearing · Partly refunded · Refunded · Refund on its way · Disputed · Bank asking · Returned by the bank · Taken
+      back by the bank · Refund didn’t reach the card / the bank account · Couldn’t be recorded. Event payer "Sign-up
+      ({people})". "{n} of {m} shown" · "Show more". Empty: "No online payments yet. Each one shows here, with its fee and any
+      refund, as soon as it’s paid." · "No online payments in these dates." · "No payments match." Loading "Loading
+      payments…"; failed "The payments didn’t load. Try again." Export columns Paid on, Payer, Program, For, How, Who paid the
+      fee, Amount, Refunded, Fee, Status, Receipt, Payout sent, Payout arrives; "The club" / "The payer"; "Not paid out yet";
+      "Totals"; "Stripe didn’t answer, so the export didn’t finish. Try again." Window: "Online payment · receipt {n}" /
+      "Online payment · clearing"; facts For · Paid on (a clearing debit "Started on", caption "Up to 5 business days to
+      clear") · How · Amount · Processing fee ("Paid by the club" / "Paid by the family" / "…the team" / "…the sponsor") ·
+      Refunded ("{amount} on {day}", caption "By {name}, to the card" / "Made in Stripe, to the card" / "By {name}. On its way
+      to the card.", bank-account forms alike) · Status; doors "Open the team" · "Open the registration" / "Open the first
+      registration" · "Open the sign-up" · "Open the deal". "In payouts" (Sent · Arrives · What · Amount; "The payment, less its
+      fee" · "The refund"; "Not paid out yet. Stripe sends it in its next payout."; "Not in a payout yet. A bank debit joins one
+      after it clears."; "Stripe didn’t answer. Try again."). "In the books" (Date · Line · Book · Money out · Money in; "Not in
+      a book. This tournament doesn’t keep one." · "Not in a book. No lines were written for this payment." · "Not in a book.
+      Stripe took this payment, but it couldn’t be recorded, so no lines were written yet." · "Not in a book yet. A bank debit
+      goes in the book when it clears."). Footnotes: "Refunds are made from the team’s record by tournament staff." · "…from
+      the child’s registration by the registration desk." · "…from the sign-up by whoever has Events." · "…from the deal by
+      whoever has Sponsorships." "Open the payment". **Derived in the build, owed to `/marketing` at Session D:** the pills'
+      "Every program" / "Every status" (the Ledger's "Every type" pattern) and "To the card" / "To the bank account" for our
+      own late-event refund (the shipped house-league words); "Not in a book. This season doesn’t keep one." was kept but is
+      unused (a season's online money always books).
 
 ### Stage 5 — Shared pieces and the parity test
 

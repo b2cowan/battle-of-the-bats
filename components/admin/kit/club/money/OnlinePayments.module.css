@@ -1,0 +1,35 @@
+/* ACCOUNTING › ONLINE PAYMENTS (Online payments Stage 4 Session B; drawing tabs 2 and 3). The table, chips, band and window are
+   the kit's, and the chevron and phone list are the Payouts list's (PayoutsList.module.css); these are the Payments view's own
+   bits: the band's gap above the toolbar, a row that opens, the quiet program
+   caption under For, the pager, the phone rows, and the window's fact captions and section heads. */
+
+.band { margin: 0 0 1rem; }
+
+.row { cursor: pointer; }
+.row:hover > td { background: var(--surface-2); }
+.payer { font-weight: 600; }
+.dim { color: var(--text-tertiary); white-space: nowrap; }
+.cap { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
+
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.75rem 0 0; font-size: var(--type-support); color: var(--text-secondary); }
+
+.phoneRow {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 44px; padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface);
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.phoneWhat { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.1rem; }
+.phoneEnd { display: grid; justify-items: end; gap: 0.2rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.phoneGo { color: var(--text-tertiary); flex: none; }
+
+/* The window: a fact's quiet second line, the section heads, a section's sentence. */
+.sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
+.sub a { color: var(--home-olive); }
+.section { margin: 1.25rem 0 0.5rem; font-weight: 600; }
+.say { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+.windowTable { font-size: var(--type-support); }
+.goLink { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 1.75rem; color: var(--text-tertiary); border-radius: var(--radius-sm); }
+.goLink:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+@media (max-width: 768px) { .goLink { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); } }
+.refundLines { display: grid; gap: 0.35rem; }
+.dispute { margin-top: 1rem; }

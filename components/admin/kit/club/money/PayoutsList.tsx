@@ -13,7 +13,7 @@
  * A payout that didn't arrive is info for everyone but the person who set up payouts (the fix is theirs, words §3.2); for
  * them it is an amber pill that opens Stripe. A manual payout says Stripe lists automatic ones only.
  */
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import DateRangeDropdown from '@/components/coaches/DateRangeDropdown';
@@ -21,12 +21,12 @@ import SearchField from '@/components/shared/SearchField';
 import ExportMenu from '@/components/admin/ExportMenu';
 import LoadingState from '@/components/shared/LoadingState';
 import { LoadFailed, RepChip, repKit, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
-import { day, money } from '@/components/admin/kit/club/money/MoneyKit';
+import { day, money, signed } from '@/components/admin/kit/club/money/MoneyKit';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
-import { addCalendarDays, tournamentToday } from '@/lib/timezone';
+import { addCalendarDays, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { resolveDateRangePreset, type DateRangeSelection } from '@/lib/coach-date-range';
 import { buildFilename, downloadCSVBlob, downloadXLSX, generateCSV } from '@/lib/export';
-import { PAYOUTS_LIST_WORDS as W, PAYOUTS_WORDS } from '@/lib/online-payment-words';
+import { ONLINE_PAYMENTS_WORDS, PAYOUTS_LIST_WORDS as W, PAYOUTS_WORDS } from '@/lib/online-payment-words';
 import { payoutMatches, type PayoutLine } from '@/lib/online-payouts-map';
 import type { PayoutRow, PayoutsRead } from '@/lib/online-payouts';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
@@ -48,15 +48,24 @@ export function payoutsUrl(orgSlug: string, from: string, to: string): string {
   return `/api/admin/payouts/list?orgSlug=${encodeURIComponent(orgSlug)}&from=${from}&to=${to}`;
 }
 
-export default function PayoutsList({ orgSlug }: { orgSlug: string }) {
+export default function PayoutsList({ orgSlug, lead, opening, onOpenPayment }: {
+  orgSlug: string;
+  /** Accounting › Online payments (Stage 4, B1): the view pill, leading the toolbar. The owner's card passes none. */
+  lead?: ReactNode;
+  /** A door from the payment window (Stage 4, B4): these days on screen, this payout opened. */
+  opening?: { from: string; to: string; payout: string | null } | null;
+  /** Stage 4, B5: a line that is one of our payments opens the payment window. */
+  onOpenPayment?: (paymentId: string) => void;
+}) {
   const isPhone = useIsPhone();
   const today = tournamentToday();
   const bounds = useMemo(() => ({ from: '2020-01-01', to: addCalendarDays(today, 1) }), [today]);
-  const [range, setRange] = useState<Range>(() => defaultRange(today));
+  const [range, setRange] = useState<Range>(() => (opening && isCalendarDate(opening.from) && isCalendarDate(opening.to) && opening.from <= opening.to
+    ? { selection: 'custom', from: opening.from, to: opening.to } : defaultRange(today)));
   const [read, setRead] = useState<Read | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [open, setOpen] = useState<Set<string>>(() => new Set(opening?.payout ? [opening.payout] : []));
   const [exportFailed, setExportFailed] = useState(false);
 
   const beginRead = useLatestRead();
@@ -94,6 +103,7 @@ export default function PayoutsList({ orgSlug }: { orgSlug: string }) {
         onExportXLSX={() => exportAs('xlsx')} onExportCSV={() => exportAs('csv')} />}
       filters={<SearchField value={query} onChange={setQuery} label={W.find} />}
     >
+      {lead}
       <DateRangeDropdown
         selection={range.selection}
         from={range.from} to={range.to}
@@ -135,7 +145,7 @@ export default function PayoutsList({ orgSlug }: { orgSlug: string }) {
                 </span>
                 <StatusCell p={p} read={read} orgSlug={orgSlug} />
               </button>
-              {open.has(p.id) && <Contents p={p} read={read} phone />}
+              {open.has(p.id) && <Contents p={p} read={read} phone onOpenPayment={onOpenPayment} />}
             </li>
           ))}
         </ul>
@@ -167,7 +177,7 @@ export default function PayoutsList({ orgSlug }: { orgSlug: string }) {
                     </td>
                   </tr>
                   {open.has(p.id) && (
-                    <tr className={s.openRow}><td colSpan={5}><Contents p={p} read={read} /></td></tr>
+                    <tr className={s.openRow}><td colSpan={5}><Contents p={p} read={read} onOpenPayment={onOpenPayment} /></td></tr>
                   )}
                 </Fragment>
               ))}
@@ -235,18 +245,27 @@ function StatusCell({ p, read, orgSlug }: { p: PayoutRow; read: Read; orgSlug: s
 }
 
 /** An opened payout: its lines, the closing total and the note — or why Stripe lists nothing. */
-function Contents({ p, read, phone = false }: { p: PayoutRow; read: Read; phone?: boolean }) {
+function Contents({ p, read, phone = false, onOpenPayment }: { p: PayoutRow; read: Read; phone?: boolean; onOpenPayment?: (paymentId: string) => void }) {
   if (p.contents === 'manual') return <p className={`${ck.hint} ${s.contentsNote}`}>{W.noManual}</p>;
   if (p.contents === 'matching') return <p className={`${ck.hint} ${s.contentsNote}`}>{W.matching}</p>;
   if (p.contents === 'none') return <p className={`${ck.hint} ${s.contentsNote}`}>{W.failedNone}</p>;
   const total = W.total(p.last4 ?? read.last4, day(p.arrives ?? p.sent));
+  // Stage 4, B5: a line that is one of our payments opens it, where the host offers the payment window.
+  const opens = (l: PayoutLine) => (onOpenPayment && l.paymentId ? () => onOpenPayment(l.paymentId!) : undefined);
   if (phone) {
     return (
       <div className={s.phoneContents}>
         <ul className={s.phoneLines}>
-          {p.lines.map(l => (
-            <li key={l.id}><span className={s.dim}>{day(l.at)}</span> {phoneLine(l)}</li>
-          ))}
+          {p.lines.map(l => { const open = opens(l); return (
+            <li key={l.id}>
+              {open ? (
+                <button type="button" className={s.lineOpen} onClick={open} aria-label={`${ONLINE_PAYMENTS_WORDS.openPayment}: ${phoneLine(l)}`}>
+                  <span><span className={s.dim}>{day(l.at)}</span> {phoneLine(l)}</span>
+                  <ChevronRight size={16} aria-hidden className={s.dim} />
+                </button>
+              ) : <><span className={s.dim}>{day(l.at)}</span> {phoneLine(l)}</>}
+            </li>
+          ); })}
         </ul>
         <p className={s.total}><span>{total}</span><b>{money(p.amount)}</b></p>
         <p className={ck.hint}>{W.note}</p>
@@ -263,34 +282,41 @@ function Contents({ p, read, phone = false }: { p: PayoutRow; read: Read; phone?
             <th scope="col">{W.col.what}</th>
             <th scope="col">{W.col.receipt}</th>
             <th scope="col" className={repKit.num}>{W.col.amount}</th>
+            {onOpenPayment && <th scope="col" className={repKit.go}><span className="sr-only">{ONLINE_PAYMENTS_WORDS.openPayment}</span></th>}
           </tr>
         </thead>
         <tbody>
-          {p.lines.map(l => (
-            <tr key={l.id}>
+          {p.lines.map(l => { const open = opens(l); return (
+            <tr key={l.id} className={open ? s.row : undefined} onClick={open}>
               <td>{day(l.at)}</td>
               <td>{l.who ?? ''}</td>
               <td>{l.what}</td>
               <td>{l.receiptNo ?? ''}</td>
               <td className={repKit.num}>{signed(l.amount)}</td>
+              {/* Stage 4, B5: one chevron on a line that is one of our payments; the columns stay as they were. */}
+              {onOpenPayment && (
+                <td className={repKit.go}>
+                  {open && (
+                    <button type="button" className={s.opener} aria-label={ONLINE_PAYMENTS_WORDS.openPayment} onClick={e => { e.stopPropagation(); open(); }}>
+                      <ChevronRight size={16} aria-hidden />
+                    </button>
+                  )}
+                </td>
+              )}
             </tr>
-          ))}
+          ); })}
         </tbody>
         <tfoot>
           <tr className={s.totalRow}>
             <td colSpan={4}>{total}</td>
             <td className={repKit.num}>{money(p.amount)}</td>
+            {onOpenPayment && <td />}
           </tr>
         </tfoot>
       </table>
       <p className={ck.hint}>{W.note}</p>
     </div>
   );
-}
-
-/** "−$150.00": a minus sign, never a hyphen (the drawn rows). */
-function signed(n: number): string {
-  return n < 0 ? `−${money(-n)}` : money(n);
 }
 
 /** Phone (words §3.1): "{who} · {receiptNo} · {amount}"; a line with no receipt names what it is. */

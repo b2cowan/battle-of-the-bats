@@ -110,6 +110,9 @@ export interface PayoutLine {
   who: string | null;
   what: string;
   receiptNo: number | null;
+  /** Our payment this line belongs to (Online payments Stage 4, B5: an opened payout's line opens its payment); null when
+   *  the line is no payment of ours (a Stripe fee of the club's own, a payout carried back, "Not from FieldLogicHQ"). */
+  paymentId: string | null;
   amount: number;
   /** Bank check only (`OurIndex.entries` given): the club-book lines this Stripe line booked. */
   entryIds?: string[];
@@ -208,7 +211,7 @@ export function mapPayoutLines(bts: readonly BtIn[], ours: OurIndex): PayoutLine
     if (b.type === 'payout') continue;
     const at = new Date(b.created * 1000).toISOString();
     const line = (kind: PayoutLineKind, p: OurPayment | null, what: string): PayoutLine =>
-      ({ id: b.id, kind, at, who: p?.who ?? null, what, receiptNo: p?.receiptNo ?? null, amount: cents(b.net), ...booked(kind, b, p) });
+      ({ id: b.id, kind, at, who: p?.who ?? null, what, receiptNo: p?.receiptNo ?? null, paymentId: p?.id ?? null, amount: cents(b.net), ...booked(kind, b, p) });
     const notOurs = () => line('not_ours', null, PAYOUT_LINE_WORDS.notOurs);
 
     switch (b.type) {

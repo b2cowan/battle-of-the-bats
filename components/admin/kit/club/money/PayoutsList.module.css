@@ -9,6 +9,8 @@
   border: 0; background: none; color: var(--text-tertiary); cursor: pointer; border-radius: var(--radius-sm);
 }
 .opener:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+/* A finger needs the tap floor on a tablet (the 768 sweep, Stage 4 Session B): the payout's and the payment's chevrons. */
+@media (max-width: 768px) { .opener { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); } }
 
 .paid { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
 .failInfo { color: var(--info-light); }
@@ -42,3 +44,9 @@
 .disclosureHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; min-height: 44px; cursor: pointer; list-style-position: inside; }
 .disclosureTitle { font-weight: 600; }
 .disclosureBody { padding-top: 0.75rem; }
+
+/* Online payments Stage 4, B5: a phone payout line that is one of our payments opens it. */
+.lineOpen {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px;
+  padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}

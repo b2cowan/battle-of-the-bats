@@ -30,6 +30,9 @@ export { styles as moneyKit };
 /** "$1,350.00" — every money figure carries its dollar sign (standard §3.7). Null → blank. */
 export const money = (n: number | null | undefined): string => (n == null ? '' : fmt(n));
 
+/** "−$150.00": a minus sign, never a hyphen (the payout and payment rows). */
+export const signed = (n: number): string => (n < 0 ? `−${money(-n)}` : money(n));
+
 /** "Sep 28" — a day this year in the club's words (`formatStoredDate`, never a hand-roll). */
 export const day = (d: string | null | undefined): string => formatStoredDate(d, { withYear: false });
 

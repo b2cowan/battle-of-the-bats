@@ -802,7 +802,9 @@ export function accountingTabs(base: string, opts: AccountingTabOpts): Accountin
     { id: 'budget-vs-actual' as const, label: 'Budget vs. Actual', href: `${a}/budget-vs-actual` },
     // ⚖ LAST in the row, for everyone who reads Accounting (12d-2, ask 5): the treasurer matches a Stripe payout to the
     // bank statement here, needing neither Stripe nor the owner.
-    ...(opts.hasPayouts ? [{ id: 'payouts' as const, label: 'Payouts', href: `${a}/payouts` }] : []),
+    // Online payments Stage 4 (Ask 1 A, 2026-12-14): the tab holds payments and payouts, so it takes the wider name; its id and
+    // address stay `payouts` (bookmarks, the bank check's link).
+    ...(opts.hasPayouts ? [{ id: 'payouts' as const, label: 'Online payments', href: `${a}/payouts` }] : []),
   ];
 }
 
