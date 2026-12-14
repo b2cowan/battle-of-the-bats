@@ -119,7 +119,7 @@ sending a fraction of a second: **no outbox is needed** (the conditional decisio
       check its added time stays well inside Stripe's timeout.
 
 ### Phase 3 — Prove it on staging (after a push to `dev`; respect a release freeze)
-- [ ] Score a game from the computer as a second device (the A1 probe `C:\flhq-app\score-game.mjs`, dev-only guard; or
+- [ ] *(walked 2026-12-14, ledger §672: staff bell, the undo and the feedback receipt passed; the closed-phone lock-screen alert was NOT tested — it waits on the phone-alert functionality; records check on dev 2026-12-14: bell rows written, member push `last_used_at` moved at the second score, final's slot empty after the undo)* Score a game from the computer as a second device (the A1 probe `C:\flhq-app\score-game.mjs`, dev-only guard; or
       the admin Results screen) on a Tournament Plus event with a follower whose phone has alerts on; check
       `push_subscriptions.last_used_at` moves and the alert arrives with the app or browser closed; check the staff
       `score_submitted` bell rows appear. Undo the score afterwards.
