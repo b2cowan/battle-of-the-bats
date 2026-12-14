@@ -101,7 +101,10 @@ describe('amber and the Stripe door are the answerer’s; no refund door while o
 
   it('the team row offers no refund while a dispute is open, and a card loss reads its own words', () => {
     assert.match(TEAM, /p\.online\.refund !== 'pending'\s*&& !blocksRefund\(p\.online\.dispute\?\.status \?\? ''\)/);
-    assert.match(TEAM, /p\.online\.rail === 'card' && p\.online\.dispute\?\.lostBookedAt\s*\? <span className=\{styles\.payTag\}>\{DPW\.teamRowLost/);
+    // The loss is said in "View the payment" (Status), not as small print on the row — the row stays one line.
+    const VIEW = readCode('app/[orgSlug]/admin/tournaments/registrations/components/OnlinePaymentWindows.tsx');
+    assert.match(VIEW, /p\.rail === 'card' && p\.dispute\?\.lostBookedAt \? \[\[V\.status, DISPUTE_WORDS\.teamRowLost/);
+    assert.doesNotMatch(TEAM, /DPW\.teamRowLost/);
   });
 
   it('house league: the row’s refund door waits while open; "Email families who owe" leaves out a lost dispute', () => {

@@ -605,12 +605,10 @@ export default function TeamPayments(props: Props) {
                     ? <span className={styles.payHow}> · {p.online.rail === 'bank_debit' ? OW.methodBank(receiptLabel(p.online.receiptNo ?? '')) : OW.method(receiptLabel(p.online.receiptNo ?? ''))}</span>
                     : p.method && <span className={styles.payHow}> · {W.methods[p.method]}</span>}
                   {p.inLedger && p.status !== 'refunded' && p.status !== 'reversed' && <span className={styles.payChip}><RepChip tone="good">{W.inLedger}</RepChip></span>}
-                  {p.status === 'reversed' && p.online && (p.online.rail === 'card' && p.online.dispute?.lostBookedAt
-                    ? <span className={styles.payTag}>{DPW.teamRowLost(day(p.online.dispute.lostBookedAt))}</span>
-                    : <span className={styles.payTag}>{OW.debitReversed(day(p.online.reversedAt ?? null))}</span>)}
+                  {/* A payment the bank took back, and a test payment, say so in "View the payment" (Status, Mode), not here:
+                      the row is struck through and the dispute block below says why. */}
                   {/* 12d-1 Part 3 (words §1.1): a won dispute joins the method line, last and lowercase. */}
                   {p.online?.dispute?.status === 'won' && <span className={styles.payHow}> · {DPW.wonSub(day(p.online.dispute.wonBackAt ?? p.online.dispute.closedAt))}</span>}
-                  {p.online?.test && <span className={styles.payTag}>{OW.test}</span>}
                   {p.online && p.status === 'refunded' && (p.online.refundedOn || p.online.refunds[0]) && (
                     <span className={styles.payTag}>{OW.refunded(formatRecordDay(p.online.refundedOn ?? p.online.refunds[0].succeededAt ?? p.online.refunds[0].createdAt, clubToday), p.online.rail === 'bank_debit')}</span>
                   )}
@@ -681,7 +679,6 @@ export default function TeamPayments(props: Props) {
                   <span>
                     {DEBIT_LABEL[o.scope]}
                     <span className={styles.payHow}> · {bank ? OW.methodBank(receiptLabel(o.receiptNo ?? '')) : OW.method(receiptLabel(o.receiptNo ?? ''))}</span>
-                    {o.test && <span className={styles.payTag}>{OW.test}</span>}
                     {refundedNow ? (
                       <>
                         {backDay && <span className={styles.payTag}>{OW.refunded(formatRecordDay(backDay, clubToday), bank)}</span>}

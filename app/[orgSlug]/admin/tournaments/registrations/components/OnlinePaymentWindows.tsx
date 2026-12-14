@@ -27,7 +27,7 @@ import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import { RepChip } from '@/components/admin/kit/club/RepKit';
 import { formatRecordDay } from '@/lib/timezone';
 import {
-  DISPUTE_WORDS, OVER_WORDS as O, PAY_LINK_LINE_WORDS as PL, PAY_VIEW_WORDS as V, REFUND_WORDS as R, SCOPE_WORDS, UNRECORDED_WORDS as U, cardLabel, money, paidAtLabel, receiptLabel,
+  DISPUTE_WORDS, OVER_WORDS as O, PAY_LINK_LINE_WORDS as PL, PAY_VIEW_WORDS as V, REFUND_WORDS as R, SCOPE_WORDS, TEAM_ROW_WORDS, UNRECORDED_WORDS as U, cardLabel, money, paidAtLabel, receiptLabel,
 } from '@/lib/online-payment-words';
 import type { PayLinkCause } from '@/lib/team-pay-refusal';
 import { CARD_REFUND_WORDS } from '@/lib/house-league-money-words';
@@ -119,6 +119,10 @@ export function PaymentViewWindow({ p, onClose, entryNow = null, canDesk = false
     [p.feePaidByPayer ? V.feeTeam : V.feeClub, dollars(p.feeCents)],
     [V.total, dollars(p.totalCents)],
     ...(p.payerEmail ? [[V.from, p.payerEmail] as [string, string]] : []),
+    // What the row used to carry as small print: the bank took it back (a lost card dispute, or a returned debit), and test mode.
+    ...(p.rail === 'card' && p.dispute?.lostBookedAt ? [[V.status, DISPUTE_WORDS.teamRowLost(day(p.dispute.lostBookedAt))] as [string, string]]
+      : p.rail === 'bank_debit' && p.reversedAt ? [[V.status, TEAM_ROW_WORDS.debitReversed(day(p.reversedAt))] as [string, string]] : []),
+    ...(p.test ? [[V.mode, TEAM_ROW_WORDS.test] as [string, string]] : []),
   ];
   return (
     <KitDialog kind="form" raised title={V.title(receiptLabel(p.receiptNo ?? ''))} onClose={onClose}

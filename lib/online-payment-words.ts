@@ -1089,6 +1089,9 @@ export const PAY_VIEW_WORDS = {
   feeClub: 'Processing fee, paid by the club',
   total: 'Total',
   from: 'From',
+  // Moved off the payment's row so the row stays one line: what a test payment is, and a payment the bank took back.
+  status: 'Status',
+  mode: 'Mode',
   close: 'Close',
   // 12c Part 6, words §3.7 `payView.bank`.
   bank: 'Bank account',
