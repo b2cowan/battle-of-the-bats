@@ -56,9 +56,9 @@ for (const line of git(`status --porcelain -- ${ACTIVE} ${ROADMAP}`).split(/\r?\
   uncommitted.set(base(file), line.startsWith('??') ? 'new' : 'changed');
 }
 
-function fileFacts(b) {
+function fileFacts(b, committedOnly = false) {
   const dates = touched.get(b) || [];
-  const state = uncommitted.get(b) || null;
+  const state = committedOnly ? null : (uncommitted.get(b) || null);
   let last = dates[0] || null;
   let started = (added.get(b) || []).slice(-1)[0] || null;
   if (state) {
@@ -159,8 +159,13 @@ function readProjects(walks) {
     const name = b.replace(/_PLAN\.md$/, '').toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
     projects.push({ id: b.replace(/_PLAN\.md$/, '').toLowerCase(), name, track: 'product', files: [b], ledger: [], state: 'open', auto: true });
   }
+  // A closed project's date is when ITS work last changed. A plan it shares with a project still open, or
+  // an unsaved edit to one of its own files, is that other project's activity, not this one's.
+  const heldByOpen = new Set(registry.filter((r) => r.state !== 'closed').flatMap((r) => r.files));
   const out = projects.map((p) => {
-    const facts = p.files.map(fileFacts);
+    const closed = p.state === 'closed';
+    const own = closed ? p.files.filter((b) => !heldByOpen.has(b)) : p.files;
+    const facts = (own.length ? own : p.files).map((b) => fileFacts(b, closed));
     const lasts = facts.map((f) => f.last).filter(Boolean).sort();
     const starts = facts.map((f) => f.started).filter(Boolean).sort();
     const last = lasts[lasts.length - 1] || null;

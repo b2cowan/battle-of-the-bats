@@ -151,6 +151,24 @@ td.i { font-weight: 600; }
 a.act.open { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .act.done { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
 .prompt-text { font: inherit; font-size: 0.82rem; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+/* the Projects table: filter bar and sortable headings */
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.ctl input[type="search"], .ctl select { font: inherit; font-size: 0.85rem; padding: 6px 10px; min-height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.ctl input[type="search"] { min-width: 180px; flex: 1 1 180px; max-width: 280px; }
+.ctl .chk { font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 0 4px; }
+.ctl .count { margin-left: auto; }
+.ctl :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the table is allowed to be wider than the text column so nothing is cut off, centred on the page, and only scrolls sideways on a narrow screen */
+.bleed { position: relative; left: 50%; transform: translateX(-50%); width: min(1360px, calc(100vw - 48px)); max-width: none; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 1100px) { .bleed { left: auto; transform: none; width: 100%; } }
+table.sortable { min-width: 940px; }
+table.sortable th, table.sortable td { padding: 9px 10px; }
+table.sortable td:nth-child(4) { min-width: 15rem; }
+table.sortable td:nth-child(5) { min-width: 8rem; }
+th button.sort { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; font-weight: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+th button.sort:hover { color: var(--ink); }
+th button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--ink); }
 </style>
 
 <div class="wrap">
@@ -431,31 +449,117 @@ a.act.open { background: var(--accent); border-color: var(--accent); color: var(
     return v;
   }
 
+  // ---- the Projects table: sort and filter ----
+  // Priority is the order of the owner's own lane lists (Now, then Next, Later, After launch), so sorting on it is "most important first".
+  var PT = { sort: "rank", dir: 1, q: "", lane: "", phase: "", status: "", needs: false };
+  var PHASE_ORDER = ["Planning", "Drawing", "Asks to rule", "Building", "Walk owed", "Test owed", "Ready to release", "Live", "Parked"];
+  var COLS = [["name", "Project"], ["phase", "Phase"], ["rank", "Priority"], ["next", "Next step"], ["deps", "Depends on"], ["walks", "Walks owed"], ["owe", "Your steps"], ["last", "Last change"]];
+  var FIRST_DESC = { walks: 1, owe: 1, last: 1 };   // a count or a date is most useful biggest / newest first
+  function rankOf(id) { var L = board().lanes || {}, n = 0; for (var k in LANE) { var l = L[k] || []; var i = l.indexOf(id); if (i >= 0) return n + i; n += l.length; } return null; }
+  function oweOf(p) { return (p.youOwe || []).length; }
+  function walksOf(p) { return (p.walksOwed || []).length; }
+  function depsOf(p) { return openDeps((p.waitsOn || []).concat(p.finishesAfter || [])); }
+  function keyOf(p, k) {
+    if (k === "name") return (p.name || "").toLowerCase();
+    if (k === "phase") { var i = PHASE_ORDER.indexOf(p.phase); return i < 0 ? null : i; }
+    if (k === "rank") return rankOf(p.id);
+    if (k === "next") return (p.next || p.remains || "").toLowerCase() || null;
+    if (k === "deps") return depsOf(p).length;
+    if (k === "walks") return walksOf(p);
+    if (k === "owe") return oweOf(p);
+    if (k === "last") return p.last || null;
+    return null;
+  }
+  function sortedFiltered(list) {
+    var q = PT.q.trim().toLowerCase();
+    var out = list.filter(function (p) {
+      if (PT.lane) { var L = laneOf(p.id); if ((PT.lane === "none" ? L : L !== PT.lane)) return false; }
+      if (PT.phase && p.phase !== PT.phase) return false;
+      if (PT.status && p.status !== PT.status) return false;
+      if (PT.needs && !(oweOf(p) || walksOf(p))) return false;
+      if (q) { var hay = ((p.name || "") + " " + (p.next || "") + " " + (p.remains || "") + " " + depsOf(p).map(nameOf).join(" ")).toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      return true;
+    });
+    out.sort(function (a, c) {
+      var x = keyOf(a, PT.sort), y = keyOf(c, PT.sort);
+      if (x === null && y !== null) return 1;       // a blank always sinks, whichever way the sort runs
+      if (y === null && x !== null) return -1;
+      if (x !== y && x !== null) return (x < y ? -1 : 1) * PT.dir;
+      var rx = rankOf(a.id), ry = rankOf(c.id);     // ties fall back to priority, then name
+      rx = rx === null ? 9999 : rx; ry = ry === null ? 9999 : ry;
+      if (rx !== ry) return rx - ry;
+      return (a.name || "") < (c.name || "") ? -1 : 1;
+    });
+    return out;
+  }
+  function projectRow(p) {
+    var row = h("tr"), L = laneOf(p.id), rk = rankOf(p.id);
+    var nameCell = add(h("td", "i"), h("div", "", p.name));
+    if (p.auto) add(nameCell, tag("stop", "Not on the board"));
+    if (p.status === "parked" || p.status === "closed") add(nameCell, tag("idle", STATUS[p.status][1]));
+    var walks = h("td", "n");
+    if (!walksOf(p)) walks.textContent = "–";
+    else p.walksOwed.forEach(function (s, k) { if (k) walks.appendChild(document.createTextNode(" ")); add(walks, link(walkLink(s), "§" + s) || h("span", "", "§" + s)); });
+    var owe = h("td", "n", oweOf(p) ? oweOf(p) : "–");
+    return add(row, nameCell, add(h("td"), p.auto ? null : phaseTag(p)),
+      h("td", "n", L ? "#" + (rk + 1) + " " + LANE[L] : "–"),
+      h("td", "", p.next || p.remains || ""),
+      h("td", "", depsOf(p).map(nameOf).join(", ") || "–"),
+      walks, owe,
+      h("td", "n", p.last ? day(p.last) + (p.quietDays ? " · " + p.quietDays + "d" : "") : "–"));
+  }
   function projectTable(title, list) {
     var b = section(title);
-    var sc = h("div", "scroll"), tb = h("table"), th = h("thead"), tr = h("tr"), body = h("tbody");
-    ["Project", "Phase", "Lane", "Next step", "Depends on", "Walks owed", "Last change"].forEach(function (c) { add(tr, h("th", "", c)); });
-    list.forEach(function (p) {
-      var row = h("tr"), L = laneOf(p.id);
-      var nameCell = add(h("td", "i"), h("div", "", p.name));
-      if (p.auto) add(nameCell, tag("stop", "Not on the board"));
-      if (p.status === "parked" || p.status === "closed") add(nameCell, tag("idle", STATUS[p.status][1]));
-      add(row, nameCell, add(h("td"), p.auto ? null : phaseTag(p)), h("td", "n", L ? LANE[L] : "–"),
-        h("td", "", p.next || p.remains || ""),
-        h("td", "", openDeps((p.waitsOn || []).concat(p.finishesAfter || [])).map(nameOf).join(", ") || "–"),
-        (function () {
-          var td = h("td", "n"); if (!p.walksOwed || !p.walksOwed.length) { td.textContent = "–"; return td; }
-          p.walksOwed.forEach(function (s, k) { if (k) td.appendChild(document.createTextNode(" ")); add(td, link(walkLink(s), "§" + s) || h("span", "", "§" + s)); });
-          return td;
-        })(),
-        h("td", "n", p.last ? day(p.last) + (p.quietDays ? " · " + p.quietDays + "d" : "") : "–"));
-      add(body, row);
+    var bar = h("div", "ctl"), count = h("span", "muted small count");
+    var sc = h("div", "scroll"), tb = h("table", "sortable"), th = h("thead"), tr = h("tr"), body = h("tbody");
+    var heads = {};
+    function pick(label, key, opts) {
+      var s = h("select"); s.setAttribute("aria-label", label);
+      opts.forEach(function (o) { var e = h("option", "", o[1]); e.value = o[0]; add(s, e); });
+      s.value = PT[key];
+      s.addEventListener("change", function () { PT[key] = s.value; draw(); });
+      return s;
+    }
+    var search = h("input"); search.type = "search"; search.placeholder = "Search projects"; search.value = PT.q; search.setAttribute("aria-label", "Search projects");
+    search.addEventListener("input", function () { PT.q = search.value; draw(); });
+    var needs = h("label", "chk"), box = h("input"); box.type = "checkbox"; box.checked = PT.needs;
+    box.addEventListener("change", function () { PT.needs = box.checked; draw(); });
+    add(needs, box, document.createTextNode(" Needs you"));
+    var laneSel = pick("Priority lane", "lane", [["", "Any lane"], ["now", "Now"], ["next", "Next"], ["later", "Later"], ["after", "After launch"], ["none", "Not on the board"]]);
+    var phaseSel = pick("Phase", "phase", [["", "Any phase"]].concat(PHASE_ORDER.map(function (x) { return [x, x]; })));
+    var statSel = pick("Activity", "status", [["", "Any activity"], ["moving", "Moving"], ["waiting", "Waiting on you"], ["quiet", "Gone quiet"], ["parked", "Parked"], ["closed", "Closed"]]);
+    var reset = h("button", "act", "Reset"); reset.type = "button";
+    reset.addEventListener("click", function () {
+      PT = { sort: "rank", dir: 1, q: "", lane: "", phase: "", status: "", needs: false };
+      search.value = ""; box.checked = false; laneSel.value = ""; phaseSel.value = ""; statSel.value = ""; draw();
     });
-    return add(b, add(sc, add(tb, add(th, tr), body)));
+    add(bar, search, laneSel, phaseSel, statSel, needs, reset, count);
+    COLS.forEach(function (c) {
+      var t = h("th"), btn = h("button", "sort"); btn.type = "button"; add(btn, h("span", "", c[1]), h("span", "arrow"));
+      btn.addEventListener("click", function () {
+        if (PT.sort === c[0]) PT.dir = -PT.dir; else { PT.sort = c[0]; PT.dir = FIRST_DESC[c[0]] ? -1 : 1; }
+        draw();
+      });
+      heads[c[0]] = t; add(t, btn); add(tr, t);
+    });
+    function draw() {
+      COLS.forEach(function (c) {
+        var on = PT.sort === c[0], t = heads[c[0]];
+        t.setAttribute("aria-sort", on ? (PT.dir === 1 ? "ascending" : "descending") : "none");
+        t.querySelector(".arrow").textContent = on ? (PT.dir === 1 ? " \u25B2" : " \u25BC") : "";
+      });
+      var rows = sortedFiltered(list);
+      body.textContent = "";
+      rows.forEach(function (p) { add(body, projectRow(p)); });
+      if (!rows.length) { var e = h("tr"), td = h("td", "", "No projects match these filters."); td.colSpan = COLS.length; add(body, add(e, td)); }
+      count.textContent = "Showing " + rows.length + " of " + list.length;
+    }
+    draw();
+    return add(b, add(h("div", "bleed"), bar, add(sc, add(tb, add(th, tr), body))));
   }
   function viewProjects() {
     var v = h("div", "view"), all = items("projects");
-    add(v, h("p", "muted", "Every open project. Phase, lane and next step are the board; last change and walks owed are worked out from the record."));
+    add(v, h("p", "muted", "Every project, open and closed. Click a heading to sort (again to reverse) and use the filters to narrow. Priority is the order of your lanes: Now first, then Next, Later and After launch. Phase, lane and next step are the board; last change, walks owed and your steps are worked out from the record."));
     return add(v, projectTable("All projects (" + all.length + ")", all), momentum());
   }
 

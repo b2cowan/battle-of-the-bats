@@ -104,7 +104,7 @@ describe('the Documents tab (ruling 8)', () => {
 
 describe('delete a person (ruling 9; /legal)', () => {
   it('the confirm is /legal\'s sentence, word for word', () => {
-    assert.equal(W.person.deleteBody('Dana Lee'), 'Deletes Dana Lee’s record and files. Files are in no backup, so this can’t be undone.');
+    assert.equal(W.person.deleteBody('Dana Lee'), 'Deletes Dana Lee’s record and files for good. We keep no backup copy of the files, so this can’t be undone.');
   });
   it('a live role refuses, naming where each one ends', () => {
     assert.equal(W.person.deleteBlocked('Dana', ['Head coach (ends in Rep teams)']), 'Dana still holds a role: Head coach (ends in Rep teams). End it first, then delete the person.');

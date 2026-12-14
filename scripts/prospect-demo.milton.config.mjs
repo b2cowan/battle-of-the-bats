@@ -283,13 +283,13 @@ export default {
     ],
   },
 
-  /** Public-site extras (Demo 5): filled only when empty, like the contact details. The notice is re-posted every rebuild. */
+  /** Public-site extras (Demo 5): filled only when empty, like the contact details. No home-page notice banner (owner 2026-12-10):
+   *  the rebuild posts none, and `seed-milton-trophies.mjs` takes down one that is already up. Give `notice: { text, detail }` to post one. */
   siteExtras: {
     sponsors: [
       { name: 'Main Street Physio & Sport', link: null },
       { name: 'Escarpment Indoor Dome', link: null },
       { name: 'Halton Hardware & Supply', link: null },
     ],
-    notice: { text: 'Winter dome practices run every Sunday until the holiday break.', detail: 'Rep teams: your Sunday practices are on your team schedule. House league registration for 2027 is open now.' },
   },
 };

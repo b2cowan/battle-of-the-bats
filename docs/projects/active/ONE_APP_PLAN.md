@@ -637,6 +637,18 @@ differs from the legal name [V]; whether the legal name also shows on the listin
 No plan configuration value moved: neither gate is a plan key today, so `/billing` changes the checks when each is built.
 **A ruling is not a go to build:** no stage has started, and the owner sets when A0 begins.
 
+**A0's legal and accounting reads, ruled 2026-12-14** (owner: "I agree with your recommendations"; logged by `/strategy` as
+one entry in `BUSINESS_DECISIONS.md`; the reads: [APP_STORE_DUTIES_STAGE_A0.md](../../agents/legal/APP_STORE_DUTIES_STAGE_A0.md),
+[APP_STORE_ACCOUNTS_AND_FEES.md](../../agents/accounting/APP_STORE_ACCOUNTS_AND_FEES.md)):
+the owner's legal name may show on both stores for Android closed testing (revisit before a public iPhone listing);
+a minimal "close my account" is built **before the first Google Play closed-test upload**; "not offered in Québec" at the
+first open release, no French build then; teenage followers accepted with 18+ as the only gate (no age check, no Kids
+Category or Families); payment information declared conservatively and the forms cover everything a signed-in person
+reaches, not only the shell; Ask 11 stays A and the A2 guard also covers a single coach's plan on the iPhone (Apple
+3.1.3(c) and (f)). **Open, not ruled:** alerts that name a child (R2; the standing rule is at `BUSINESS_DECISIONS.md:4544`);
+moving the Apple account to an organization account at incorporation; who reads each store fee's billing entity once
+the first receipts arrive. **Shell fixes built 2026-12-14** (version 5, not yet installed on the Pixel 9): see the recipe.
+
 | # | Ask | Options | Recommendation and reason |
 |---|---|---|---|
 | 1 | How the app is built | **A** today's product in a native shell, both stores, one codebase · **B** stay an installed web app, no store · **C** rewrite the family screens natively | **A.** It reaches the stores and fixes iPhone alerts without creating a second product. Replaces the 2026-07-28 entry and the store-wrap triggers |

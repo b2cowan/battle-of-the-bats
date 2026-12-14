@@ -48,6 +48,12 @@ Two throwaway Android apps that open **staging** (`https://dev.fieldlogichq.ca`)
   `checkout.stripe.com` and set the user-agent marker to `FieldLogicHQApp/0.3 (Android; captest)`. v3 to v4 (session 1)
   moved back to `/?source=app` (the product now routes it), set the marker to `FieldLogicHQApp/0.4 (Android; captest)`,
   and added the shell's own Back, cookie flush, status-bar colour and the local-server permission (below).
+- **v5 (2026-12-14, built, `out\captest-v5-signed.apk`, NOT installed on the Pixel 9 until the overnight sign-in test
+  on v4's dev-site build is read):** the review's shell defects: Back claimed only while the page can go back; the
+  offline page is not a Back step and has a Try again that replaces it; a server error shows the product's page, only a
+  failed connection shows the offline page; a relaunch from recents does not replay the first link; the bar colour reads
+  any CSS colour format, ignores a transparent one and follows a dark-mode `theme-color`. Marker `FieldLogicHQApp/0.5`.
+  Not fixed: the payment pages still get the full shell bridge (`allowNavigation` for `checkout.stripe.com`).
 
 ## One-time setup (Windows 11, Git Bash)
 

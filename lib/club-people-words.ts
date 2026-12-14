@@ -250,8 +250,8 @@ export const PEOPLE_WORDS = {
     heldHint: 'A page to print or save as a PDF. It lists the record and the documents, never the files themselves.',
     deleteDoor: 'Delete this person',
     deleteTitle: (name: string) => `Delete ${name}?`,
-    // /legal: "Deletes {Name}'s record and files. Files are in no backup, so this can't be undone."
-    deleteBody: (name: string) => `Deletes ${possessive(name)} record and files. Files are in no backup, so this can’t be undone.`,
+    // /legal reviewed the promise (the files have no backup, so it is permanent); owner reworded it 2026-12-14 to read naturally.
+    deleteBody: (name: string) => `Deletes ${possessive(name)} record and files for good. We keep no backup copy of the files, so this can’t be undone.`,
     deleteButton: 'Delete',
     done: 'Done',
     deleted: (name: string) => `${name} deleted.`,

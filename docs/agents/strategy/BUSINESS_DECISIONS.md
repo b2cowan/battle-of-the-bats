@@ -8,6 +8,59 @@
 
 ---
 
+### 2026-12-14 — Store app, Stage A0 reads ruled: legal name on the stores for Android testing, a minimal "close my account" before the first upload, "not offered in Québec", 18+ with no age check, payment information declared conservatively, and the "plans not sold here" guard covers a single coach (Decided; One app, A0 legal and accounting reads)
+**Status:** **Decided** (owner, 2026-12-14: *"I agree with your recommendations"*, then *"go ahead with 1"*, which was
+recording them) for items 1 to 6. Items 7 to 9 are **open owner questions, not ruled.** Nothing is built: the
+"close my account" build has no plan or drawing yet.
+**Decision:**
+1. **The owner's legal name may show on both stores for Android closed testing** (Google shows the legal name, country
+   and developer email; Apple shows the legal name as the seller). Extends Ask 9, ruled B on 2026-12-11. **Revisit
+   before a public iPhone listing.** Use the support address as the developer email; file the trademark before any
+   public listing.
+2. **A minimal "close my account" is built before the first Google Play closed-test upload.** Both stores require a
+   person to delete their account from inside the app (Apple: in the app, not email-only; Google: in the app plus a
+   public web page that takes the request), and Privacy §11 already promises it while the product cannot do it for
+   anyone but an organization (a club's deletion request). A club owner closing their own account must not silently
+   close the club: that screen needs its own rule, drawn with the owner.
+3. **The app is "not offered in Québec" at the first open release,** said in the listing; French is not built for it.
+   Closed testing is invitation-only and carries no exposure.
+4. **Teenage followers are accepted; the target audience is stated as 18 and over and is the only gate.** No age check,
+   and the app stays out of Apple's Kids Category and Google's Families programme.
+5. **The store privacy forms declare payment information conservatively,** and cover everything a signed-in person
+   reaches in the product (names, emails, children's dates of birth, medical notes, waivers, photos, payments, error
+   logs), not only what the shell collects. Not shared, no tracking, encrypted in transit.
+6. **Ask 11 stays A (plans are sold on the web only; the app sells nothing), and the A2 "plans not sold here" guard also
+   covers a single coach's plan on the iPhone** (Apple 3.1.3(c): clubs and organizations are protected; a single-user
+   sale is not, and rests on 3.1.3(f), a free companion to a paid web tool with no purchase and no call to action).
+   Apple's reading is settled only by a real review (a stage R1 submission) or a Developer Support answer.
+7. **Open, not ruled: alerts that name a child (R2).** The standing rule is that nothing that names a child leaves the
+   signed-in product (`BUSINESS_DECISIONS.md:4544`; the legal read cited `:4291` in error). A family alert naming a
+   child would reach a lock screen and travel through Google or Apple. Needs its own ruling before R2.
+8. **Open, not ruled: move the Apple account to an organization account at incorporation (L14)?** Fees paid before then
+   stay the owner's own expense.
+9. **Open, not ruled: who looks up Apple's and Google's billing entities in CRA's registries once the first receipts
+   arrive** (to mark each "Normal" or "Simplified" for the GST/HST claim). Owner step before paying: put the GST/HST
+   number in each account's tax profile.
+**Rationale:** The two A0 reads (`docs/agents/legal/APP_STORE_DUTIES_STAGE_A0.md`,
+`docs/agents/accounting/APP_STORE_ACCOUNTS_AND_FEES.md`, both 2026-12-14). Account deletion is a store requirement and an
+existing policy promise, so it is the one A2 item with a long lead; the flexible default was taken on each call
+(accept teenage followers, no Québec build, no extra gates). Québec statutes could not be fetched during the legal read:
+its Québec findings are pointers, not verified.
+**Affects:** the app plan (Ask 9 and Ask 11 notes, A2 scope), the privacy policy and Terms (name the app and Firebase;
+native alerts are not "encrypted so only your device can read it"), the Data Terms (Firebase as a supplier), the
+store listings and forms, and the A2 guard test.
+**Handoff:**
+HANDOFF → /plan
+- Close my account: plan and PM brief, the club-owner rule, the public request page, a drawing session before any build
+- A2 plans-not-sold-here cleanup, including the single-coach case
+HANDOFF → /legal
+- Draft the privacy and Terms update (app, Firebase, native alerts row, subprocessor row) on the owner's word
+HANDOFF → /marketing
+- The listing says "not offered in Québec"; no promise of an app or family sign-in until the owner says so
+HANDOFF → /accounting
+- First receipts: read the billing entity and tax of each store fee; record Normal or Simplified
+**Supersedes:** nothing. Extends 2026-12-11 (asks 9 and 11) and 2026-12-12 (Android first).
+
 ### 2026-12-12 — The store app ships Android first, in full; the iPhone half waits behind it. The app's code lives in its own private repository (Decided; One app, sequencing)
 **Status:** **Decided** (owner, 2026-12-12) for items 1 and 2. Items 3 to 5 are **Proposed**, not ruled. Logged the same
 day on his "yes, log it". **Not yet built beyond the Android test:** the first Android build session has a prompt
