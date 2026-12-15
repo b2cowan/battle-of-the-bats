@@ -118,6 +118,12 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'sponsorships/report': org(['club-sponsorships'], 'Report', 'club-sponsorships-t-report'),
   'sponsorships/setup': org(['club-sponsorships'], 'Setup', 'club-sponsorships-t-setup'),
   // Events (Board Ready Stage 5, Part 1): one page and an event's own page, both covered by the one article.
+  // People (Board Ready Stage 3): one section, five sub-topics; a person's page is the add/roles/join answer.
+  'people/people': org(['club-people'], 'People', 'club-people-t-who'),
+  'people/documents': org(['club-people'], 'Documents', 'club-people-t-chasing'),
+  'people/document-types': org(['club-people'], 'Document types', 'club-people-t-documents'),
+  'people/duplicates': org(['club-people'], 'Duplicates', 'club-people-t-add'),
+  person: org(['club-people'], 'A person', 'club-people-t-add'),
   'events/events': org(['club-events'], 'Events', 'club-events-t-add'),
   event: org(['club-events'], 'Event', 'club-events-t-page'),
   calendar: org(['club-calendar'], 'Calendar'),

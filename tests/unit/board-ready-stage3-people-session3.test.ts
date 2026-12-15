@@ -308,4 +308,18 @@ describe('walk §675 owner calls 1, 4 and 5 (2026-12-15)', () => {
     assert.match(route, /canOpenFiles: gate\.files/);
     assert.match(read('components/admin/kit/club/people/PersonScreen.tsx'), /data\.canOpenFiles && \(\s*<div className=\{css\.rareDoor\}>/);
   });
+  it('call 5, widened 2026-12-15: deleting a saved file, or a document that holds one, needs Open saved files', () => {
+    const route = read('app/api/admin/people/documents/[documentId]/route.ts');
+    assert.match(route, /deleteDocumentFile\(await actorOf\(gate\.ctx\), documentId, gate\.files\)/);
+    assert.match(route, /deleteDocument\(await actorOf\(gate\.ctx\), documentId, gate\.files\)/);
+    const srv = read('lib/club-people-documents-server.ts');
+    const file = srv.slice(srv.indexOf('export async function deleteDocumentFile('), srv.indexOf('export async function deleteDocument('));
+    assert.ok(file.indexOf("no(403, 'no_files')") > 0 && file.indexOf("no(403, 'no_files')") < file.indexOf('.update('), 'refused before the file is cleared');
+    const doc = srv.slice(srv.indexOf('export async function deleteDocument('), srv.indexOf('export async function openDocumentFile('));
+    assert.match(doc, /if \(cur\.file_path && !canOpenFiles\) return no\(403, 'no_files'\)/, 'only a document that holds a file needs the switch');
+    assert.ok(doc.indexOf("'no_files'") < doc.indexOf('.delete()'), 'refused before the row goes');
+    const ui = read('components/admin/kit/club/people/PersonDocuments.tsx');
+    assert.match(ui, /doc\.hasFile && canOpenFiles && <button/, 'the Delete file button');
+    assert.match(ui, /\(!doc\.hasFile \|\| canOpenFiles\) && \(/, 'the Delete document door');
+  });
 });

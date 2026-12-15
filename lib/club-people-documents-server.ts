@@ -306,10 +306,12 @@ async function resetReminders(orgId: string, documentId: string, expires: string
 }
 
 /** Delete a document's saved file and keep its record ("You can delete it yourself at any time"). */
-export async function deleteDocumentFile(actor: Actor, documentId: string): Promise<Outcome<{ failed: number }>> {
+export async function deleteDocumentFile(actor: Actor, documentId: string, canOpenFiles: boolean): Promise<Outcome<{ failed: number }>> {
   const cur = await readDoc(actor.orgId, documentId);
   if (!cur) return no(404, 'doc_gone');
   if (!cur.file_path) return { ok: true, value: { failed: 0 } };
+  // A saved file is destroyed only by someone who may open saved files (walk §675 call 5, widened 2026-12-15).
+  if (!canOpenFiles) return no(403, 'no_files');
   const { error } = await supabaseAdmin.from('club_helper_documents')
     .update({ file_path: null, file_name: null, file_size: null, file_type: null, file_remove_after: null, updated_at: new Date().toISOString() })
     .eq('org_id', actor.orgId).eq('id', documentId);
@@ -319,9 +321,11 @@ export async function deleteDocumentFile(actor: Actor, documentId: string): Prom
 }
 
 /** Delete a document (and its file). An earlier copy it renewed becomes the current one again (the foreign key clears). */
-export async function deleteDocument(actor: Actor, documentId: string): Promise<Outcome<{ failed: number }>> {
+export async function deleteDocument(actor: Actor, documentId: string, canOpenFiles: boolean): Promise<Outcome<{ failed: number }>> {
   const cur = await readDoc(actor.orgId, documentId);
   if (!cur) return no(404, 'doc_gone');
+  // A document that holds a file takes the file with it, so it needs the same switch; one with no file is People's alone.
+  if (cur.file_path && !canOpenFiles) return no(403, 'no_files');
   // The copies this one renewed: they are current again once it goes, so the file clock the renewal put on them comes off too.
   const { data: renewed, error: renewedErr } = await supabaseAdmin.from('club_helper_documents').select('id')
     .eq('org_id', actor.orgId).eq('superseded_by', documentId);

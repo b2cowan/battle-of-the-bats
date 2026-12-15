@@ -147,7 +147,9 @@ export default function AuditLogKit() {
         suspensions, and two-step sign-in settings. It also lists each time a team’s pay link is emailed,
         replaced or stopped, each time a family’s file is opened, each export that carries health answers,
         each change to the club’s privacy policy link, and each time a document file for a person who
-        helps the club is opened, added or deleted, or a person is joined, deleted or exported.
+        helps the club is opened, added or deleted (by hand, or when its time runs out), when two people are
+        joined, split again or kept apart, when a person is deleted or exported, when their document reminders
+        are turned on or off, and when people are emailed about their documents.
         Other activity (schedule and score edits, payments and refunds, changes to family records, other
         exports, sign-ins) isn’t listed here.
       </p>

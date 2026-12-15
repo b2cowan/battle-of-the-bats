@@ -142,6 +142,8 @@ export const PEOPLE_WORDS = {
     deleteFileTitle: 'Delete the file?',
     deleteFileBody: 'The document’s dates stay. The file can’t be brought back, because there is no backup of it.',
     deleteDocument: 'Delete this document',
+    // Owner call 5 widened 2026-12-15: deleting a saved file, or a document that holds one, needs Open saved files.
+    deleteNeedsFiles: 'Deleting a saved file needs the Open saved files switch. Ask an owner or admin.',
     deleteDocumentTitle: (type: string) => `Delete ${type}?`,
     deleteDocumentBody: 'The document and its file are deleted. They can’t be brought back, because there is no backup of the file.',
     fileDeleted: 'File deleted.',

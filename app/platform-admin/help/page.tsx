@@ -137,6 +137,7 @@ export default function PlatformAdminHelpPage() {
         { label: 'Fix member access problems', href: '/platform-admin/help/org#recipe-fix-member-access' },
         { label: 'Turn on modules included in a plan', href: '/platform-admin/help/org#recipe-enable-modules' },
         { label: 'Explain Plan & billing, the billing address and taxes', href: '/platform-admin/help/org#club-plan-and-billing' },
+        { label: 'Explain People: who is listed, document reminders and the file clock', href: '/platform-admin/help/org#club-people' },
         { label: 'Explain exports and downloads', href: '/platform-admin/help/exports' },
       ],
     },

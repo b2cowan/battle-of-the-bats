@@ -53,6 +53,8 @@ export default function AdminHelpHubPage() {
   const canPublicSite   = !!currentOrg && hasModuleEntitlement(currentOrg, 'module_public_site');
   const canSponsorships = !!currentOrg && hasModuleEntitlement(currentOrg, 'module_sponsorships');
   const canEvents       = !!currentOrg && hasModuleEntitlement(currentOrg, 'module_events');
+  // People rides League Plus and both Club bands (Board Ready Stage 3, ruling 14). Like every guide here the card follows the plan; the place itself decides who opens it (lib/club-people-access.ts).
+  const canPeople       = !!currentOrg && hasModuleEntitlement(currentOrg, 'module_people');
   // Communications is a club-portal place: any plan that carries something beyond tournaments (the server's own rule).
   const canCommunications = !!currentOrg && !isTournamentOnlyWorkspace(currentOrg);
   const canOrgAdmin     = userRole === 'owner' || userRole === 'admin';
@@ -129,7 +131,7 @@ export default function AdminHelpHubPage() {
       desc:  'Configure your organization settings, manage members, plan & billing, and venues.',
       href:  `${helpBase}/org`,
       topicCount: 8,
-      keywords: ['members', 'roles', 'invite', 'plan & billing', 'subscription', 'billing', 'settings', 'venues', 'set up your club', 'plan ends on', 'keep plan', 'ending reminder', 'cancel', 'reactivate'],
+      keywords: ['members', 'roles', 'invite', 'plan & billing', 'subscription', 'billing', 'settings', 'venues', 'set up your club', 'plan ends on', 'keep plan', 'ending reminder', 'cancel', 'reactivate', ...(canPeople ? ['people', 'people and documents', 'documents', 'document types', 'document reminders', 'saved files', 'who helps run the club'] : [])],
     }] : []),
     {
       title: 'Exports & downloads',
@@ -154,6 +156,8 @@ export default function AdminHelpHubPage() {
         { label: 'Require two-step sign-in', href: `${helpBase}/org#two-step-sign-in` },
         { label: 'Turn on included modules', href: `${helpBase}/org#recipe-enable-modules` },
         ...(canCommunications ? [{ label: 'Email your families, coaches and board', href: `${helpBase}/communications#comms-new-email` }] : []),
+        // Board Ready Stage 3: the People place, where the plan carries it.
+        ...(canPeople ? [{ label: 'Keep the club’s people and their documents', href: `${helpBase}/org#club-people` }] : []),
         // Club Tier Stage 4c-1: the club runs its own site, where the plan carries it.
         // Board Ready Stage 6: the club's Sponsorships place, where the plan carries it.
         ...(canSponsorships ? [{ label: 'Sell sponsorships and show sponsors', href: `${helpBase}/org#club-sponsorships` }] : []),
@@ -206,6 +210,7 @@ export default function AdminHelpHubPage() {
           { label: 'Generate games and run the schedule', href: `${helpBase}/house-league#recipe-generate-house-league-schedule` },
           { label: 'Divide the club’s time and hand out practices', href: `${helpBase}/house-league#house-league-time` },
           { label: 'Record scores and update standings', href: `${helpBase}/house-league#recipe-record-house-league-scores` },
+          ...(canPeople ? [{ label: 'Keep your coaches’ documents in People', href: `${helpBase}/org#club-people` }] : []),
           roleGuideStep,
         ],
       },
@@ -218,6 +223,7 @@ export default function AdminHelpHubPage() {
           { label: 'Promote a waitlisted player', href: `${helpBase}/registrations#recipe-promote-waitlisted-player` },
           { label: 'Add a manual registration', href: `${helpBase}/registrations#recipe-add-manual-registration` },
           { label: 'Message or export a targeted group', href: `${helpBase}/registrations#recipe-message-and-export-registrants` },
+          ...(canPeople ? [{ label: 'Keep your coaches’ documents in People', href: `${helpBase}/org#club-people` }] : []),
           roleGuideStep,
         ],
       },

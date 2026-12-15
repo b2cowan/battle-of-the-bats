@@ -36,7 +36,7 @@ export function refuseCode(o: { status: number; code: string }) {
     type_gone: W.types.gone,
     // A person's documents (Session 2).
     bad_received: W.docs.badReceived, bad_expires: W.docs.badExpires, expires_before: W.docs.expiresBefore,
-    file_big: W.docs.fileOver, file_type: W.docs.fileType, doc_gone: W.docs.docGone,
+    no_files: W.docs.deleteNeedsFiles, file_big: W.docs.fileOver, file_type: W.docs.fileType, doc_gone: W.docs.docGone,
     // Settings, and deleting a person (Session 2).
     bad_setting: W.settings.saveFailed, unrecorded: W.person.deleteUnrecorded,
   };

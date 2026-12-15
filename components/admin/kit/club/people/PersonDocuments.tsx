@@ -236,16 +236,19 @@ function DocumentRecordWindow({ slug, person, line, canOpenFiles, onClose, onCha
                 {!doc.hasFile ? D.fileNone : canOpenFiles
                   ? <button type="button" className={css.nudgeUndo} disabled={busy} onClick={() => void open()}>{D.openFile}</button>
                   : D.fileKept}
-                {doc.hasFile && <button type="button" className={css.fileDelete} disabled={busy} onClick={() => setAsking('file')}>{D.deleteFile}</button>}
+                {doc.hasFile && canOpenFiles && <button type="button" className={css.fileDelete} disabled={busy} onClick={() => setAsking('file')}>{D.deleteFile}</button>}
               </span>
               {doc.hasFile && doc.fileRemoveAfter && <span className={`${css.email} ${css.quiet}`}>{D.earlierFile(doc.fileRemoveAfter)}</span>}
             </dd>
           </dl>
           <button type="button" className={`btn btn-outline ${css.startBtn}`} disabled={busy} onClick={() => onRenew(doc.typeId)}>{D.renewalAdd}</button>
           {error && <p className={css.error} role="alert">{error}</p>}
-          <div className={css.rareDoor}>
-            <RecordDelete onClick={() => setAsking('document')} disabled={busy}>{D.deleteDocument}</RecordDelete>
-          </div>
+          {/* A document that holds a file takes it along, so its door shows only to someone who may open saved files. */}
+          {(!doc.hasFile || canOpenFiles) && (
+            <div className={css.rareDoor}>
+              <RecordDelete onClick={() => setAsking('document')} disabled={busy}>{D.deleteDocument}</RecordDelete>
+            </div>
+          )}
         </>
       </KitDialog>
       {asking && (
