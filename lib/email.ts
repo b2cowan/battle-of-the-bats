@@ -24,7 +24,7 @@ import { accountNoticeFootnoteHtml } from '@/lib/family-mail-footer';
 import { isLoggedKind, type EmailKind, type LoggedEmailKind, type UnloggedEmailKind } from '@/lib/email-kinds';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import { isUndeliverableAddress } from '@/lib/email-undeliverable';
-import { CLOSED_EMAIL_WORDS, CLOSE_REQUEST_EMAIL_WORDS } from '@/lib/account-close-words';
+import { CLOSED_EMAIL_WORDS, CLOSED_FINAL_EMAIL_WORDS, CLOSE_REQUEST_EMAIL_WORDS } from '@/lib/account-close-words';
 
 const RESEND_API = 'https://api.resend.com/emails';
 const FROM = process.env.RESEND_FROM ?? 'FieldLogicHQ <onboarding@resend.dev>';
@@ -2067,6 +2067,24 @@ export function accountClosedHtml(p: { undoUrl: string; until: string; planLines
     ${warmEmailButton(W.button, p.undoUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.fine(p.until))}</p>
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.notYou(p.contact))}</p>
+  `);
+}
+
+/**
+ * account_closed_final — email 13b (Close my account, Stage 6, S6-1): the 14 days are over and the nightly wipe deletes the
+ * sign-in and contact details right after this goes. Same envelope as 13a with NO button: nothing is left to undo. A CASL
+ * service message: no promotion, no offer, no price. Words lib/account-close-words.ts.
+ */
+export function accountClosedFinalHtml(p: { contact: string }) {
+  const W = CLOSED_FINAL_EMAIL_WORDS;
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${W.heading}</h2>
+    <p>${W.lead}</p>
+    <p>${W.stays}</p>
+    <p>${W.invoices}</p>
+    <p>${W.again}</p>
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${W.last}</p>
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.contact(p.contact))}</p>
   `);
 }
 

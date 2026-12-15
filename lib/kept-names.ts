@@ -70,6 +70,16 @@ export function withKeptNames(appMetadata: unknown, names: Record<string, string
   return out;
 }
 
+/**
+ * The kept-names map with one club's name taken off: that club's organization was deleted (Stage 6, /legal carried item: a
+ * club's kept name goes with the club). The only way a kept name is ever removed.
+ */
+export function withoutKeptName(appMetadata: unknown, orgId: string): Record<string, string> {
+  const out = keptNamesOf(appMetadata);
+  delete out[orgId];
+  return out;
+}
+
 /** An address that may be shown: never a wiped account's placeholder. */
 export function shownEmail(email: string | null | undefined): string | null {
   return email && !isClosedPlaceholderEmail(email) ? email : null;

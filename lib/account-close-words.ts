@@ -243,6 +243,25 @@ export const CLOSED_EMAIL_WORDS = {
   notYou: (contact: string) => `If this wasn’t you, use the button now, then change your password. You can reach us at ${contact}.`,
 } as const;
 
+/**
+ * Email 13b (the day-14 email, Stage 6 S6-1, ruled 2026-12-15 as /marketing drafted it and /legal checked it). It goes BEFORE
+ * the wipe, so it says "deleting today", never "deleted", "for good" or "bare name" (/legal Stage 4 review). No button, no
+ * offer, no price: a CASL service message. What stays names the records kept by choice as well as by law (/legal SHOULD,
+ * ruled by the owner 2026-12-15): our security records and, for someone who had unsubscribed, the do-not-email list.
+ */
+export const CLOSED_FINAL_EMAIL_WORDS = {
+  subject: 'Your 14 days are over. We’re deleting your sign-in today.',
+  heading: 'Your 14 days are over',
+  lead: 'You closed your FieldLogicHQ account 14 days ago, and the undo link has ended. Today we’re deleting your sign-in and contact details.',
+  stays: 'Some records stay: what you agreed to and what you paid, our own security records, and, if you had unsubscribed from our promotional email, your address on our do-not-email list.',
+  /** /accounting 2026-12-15 (13a's reason): after the wipe nobody can find the person's invoices for them. */
+  invoices: 'Keep your invoice emails from Stripe. We can’t find them for you now.',
+  again: 'You can sign up again at any time with a new account. It starts empty.',
+  /** /legal: "about this account", not "to this address" (a club invite or a new signup may write to it later). */
+  last: 'This is the last email we’ll send you about this account.',
+  contact: (contact: string) => `Questions? You can reach us at ${contact}.`,
+} as const;
+
 /* ── Stage 5: the public page, its email and the emailed confirm page (frames 10, 11, 12a to 12c; S5-1 to S5-3) ───────── */
 
 /** The request email (S5-2, ruled 2026-12-15 as /marketing drafted it). */

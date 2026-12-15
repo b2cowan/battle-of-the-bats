@@ -158,6 +158,16 @@ async function deleteProjectionRow(programYearId: string, userId: string): Promi
   if (error) throw error;
 }
 
+/**
+ * Takes one person off a team's LIVE-season coach list — the projection step of `removeStaffMember`, alone. Close my account
+ * Stage 6 (S6-4, ruled 2026-12-15): the day-14 wipe does this for a closed coach, whose seat the close already revoked; past
+ * seasons keep their row (the season's record of who coached).
+ */
+export async function removeFromLiveSeasonCoachList(teamId: string, userId: string): Promise<void> {
+  const liveYearId = await getLiveRepProgramYearIdStrict(teamId);
+  if (liveYearId) await deleteProjectionRow(liveYearId, userId);
+}
+
 export async function getActiveTeamMembership(
   orgId: string,
   teamId: string,

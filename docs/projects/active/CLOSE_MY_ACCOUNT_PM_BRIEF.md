@@ -75,6 +75,23 @@ a person sees what closing does (the same lists as in the app, with a paid team'
 two-step types their code first; a club's only owner is sent to their account to hand the club over. An expired link says so
 and offers a new one. Checked in Stage 7's owner walk.
 
+**Ruled before Stage 6 (owner 2026-12-15).** When the 14 days end, a last short email goes out: "Your 14 days are over. We're
+deleting your sign-in today." It says what stays, to keep their Stripe invoice emails, that they can sign up again with a new
+account, and that it is the last email about this account. No button, nothing to sell. Then the nightly job deletes the
+sign-in and contact details, and also clears the person's address from their clubs' history (the history shows the club's name
+for them instead). A paid coach team whose only staff member closed is deleted then: its plan ends at once with no refund, as
+the close screen already says (if money is still moving, it waits a night and tries again). A closed coach leaves this season's
+coach list at the same moment; past seasons keep their name.
+
+**Built in Stage 6 (2026-12-15, on dev).** The nightly job that ends the 14 days: the last email goes once, then the
+sign-in and contact details are deleted (the account itself when nothing names the person), the address leaves the clubs'
+history, a closed coach leaves this season's coach list, an unsubscribe is kept at the address, and a paid team nobody else
+coaches is deleted with its plan ended. Support sees "closed on…, wiped after…" on the person's page, with no Ban or Delete
+while it is open. Proved on dev with a throwaway account; the nightly schedule runs on dev since 2026-12-15. Checked in Stage 7's walk.
+Ruled after the reviews (2026-12-15): the Terms promise a paid plan runs to its paid-through date, so the next Terms version gains
+a sentence that closing your account ends a team only you coach, with no refund, served before it happens on production; and the
+last email names every record we keep, including our security records and the do-not-email list.
+
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.
 

@@ -83,6 +83,7 @@ const ALLOWED: Record<string, [Klass, string]> = {
   'app/api/platform-admin/orgs/[id]/cancel-subscription/route.ts': ['writer', 'console cancel'],
   'app/api/platform-admin/orgs/[id]/finish-ending/route.ts': ['writer', 'console Finish this ending now: an overdue cancel, ended through the one ending once Stripe confirms'],
   'app/api/platform-admin/orgs/[id]/delete/route.ts': ['writer', 'console delete'],
+  'lib/org-delete-server.ts': ['writer', 'the one organization delete (Close my account Stage 6, S2-1): staff refuse a live subscription (stored status); the day-14 wipe ends a paid coach team\'s at once, reading the subscription the account HOLDS'],
   'app/api/platform-admin/orgs/[id]/plan/route.ts': ['writer', 'console plan change'],
   'app/api/platform-admin/orgs/[id]/record/route.ts': ['writer', 'console record edits (stored vs proposed)'],
   'lib/free-time-writes.ts': ['writer', 'gives, changes and ends free time; reads the stored plan, status and Stripe subscription to refuse'],

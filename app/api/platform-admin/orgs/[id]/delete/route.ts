@@ -1,21 +1,13 @@
-import { findDeletionRequestToMark, markDeletionRequestDeleted } from '@/lib/org-deletion-requests';
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePlatformPower } from '@/lib/platform-auth';
-import { supabaseAdmin, getOrgOwnerEmail } from '@/lib/supabase-admin';
-import { writePlatformAuditLog } from '@/lib/platform-audit';
-import { sendEmail, orgClosedHtml } from '@/lib/email';
-import { stripe } from '@/lib/stripe';
+import { supabaseAdmin } from '@/lib/supabase-admin';
+import { deleteOrganization } from '@/lib/org-delete-server';
 import { PLAN_CONFIG } from '@/lib/plan-config';
-import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import type { OrgPlan } from '@/lib/types';
-import { withObservability, captureError } from '@/lib/observability';
-import { stopClubDomain } from '@/lib/club-domain-service';
-import { clubDomainDeps } from '@/lib/club-domain-deps';
+import { withObservability } from '@/lib/observability';
 import { inFlightRefusal, moneyInFlight, readOutstanding } from '@/lib/online-payment-endings';
-import { closeClubPayPages } from '@/lib/online-pay-pages';
 import { countOrgFiles, type OrgFilesResult } from '@/lib/org-storage-purge';
 import { readOrgLegacyResourceKeys } from '@/lib/resource-file-server';
-import { purgeOrgFiles } from '@/lib/org-files-purge-server';
 
 /**
  * The delete now removes the club's stored files after its rows (Board Ready Stage 0a): six stores walked and emptied, which
@@ -141,193 +133,23 @@ export const DELETE = withObservability(async (req: NextRequest,
     );
   }
 
-  if (org.stripe_subscription_id && org.subscription_status !== 'canceled') {
+  // The delete itself is one lib function (Close my account Stage 6, S2-1): the nightly wipe deletes a paid coach team through
+  // the same path. Staff's refusals are unchanged: a live subscription, money in flight, a pay page still open.
+  const result = await deleteOrganization(id, { email: auth.user.email!, userId: auth.user.id, label: 'operator delete' }, {
+    reason, notifyOwner, deleteStripeCustomer,
+  });
+  if (!result.ok) {
     return NextResponse.json(
-      {
-        error:
-          'This organization has an active Stripe subscription. Cancel it first using ' +
-          'Cancel Subscription in the Billing & Access tab, then return here to delete.',
-      },
-      { status: 400 }
-    );
-  }
-
-  // 12d-2 (owner ruling 2, 2026-10-27): money in flight waits — an open card dispute, a bank debit clearing. (The Stripe fees
-  // FieldLogicHQ billed back, and their invoices, retired with Stripe-owned pricing Stage 4.) A count that can't be read refuses
-  // too: the money record of a club that still owes must never vanish silently.
-  const outstanding = await readOutstanding(id).catch(() => null);
-  if (!outstanding) {
-    return NextResponse.json({ error: 'Couldn’t read this club’s online payments. Try again.' }, { status: 503 });
-  }
-  const inFlight = moneyInFlight(outstanding);
-  if (inFlight.length) {
-    return NextResponse.json({ error: inFlightRefusal(inFlight), inFlight }, { status: 409 });
-  }
-  // Board Ready Stage 0a: the rules screen's files from before the folders carry no club id; only the club's rows name them,
-  // and the cascade takes the rows. Read them now, before anything is changed (pay pages included). A read that fails refuses
-  // the delete: going on would leave those files with nothing left naming them.
-  const legacyResourceKeys = await readOrgLegacyResourceKeys(id).catch(() => null);
-  if (!legacyResourceKeys) {
-    return NextResponse.json({ error: 'Couldn’t read this club’s rules files. Nothing was deleted. Try again.' }, { status: 503 });
-  }
-  // We disconnect before deleting (words §4.4): the club's open pay pages close first, so no family pays a club that is
-  // gone. The Stripe account itself stays the club's, with any money in it (ask 4).
-  if (outstanding.connected) {
-    await closeClubPayPages(id, 'operator delete');
-    // Counted AGAIN after the close (/review of Part 3): a page Stripe was slow to close, or one a family finished a
-    // moment ago (its payment not landed yet), is still open here — deleting now would leave that payment with no
-    // record. So would a dispute or a debit that arrived since the first count. Refuse, naming it; try again later.
-    const again = await readOutstanding(id).catch(() => null);
-    if (!again) return NextResponse.json({ error: 'Couldn’t read this club’s online payments. Try again.' }, { status: 503 });
-    if (again.openPages > 0) {
-      return NextResponse.json({ error: `${again.openPages === 1 ? 'A pay page is' : `${again.openPages} pay pages are`} still open or finishing. Try the delete again in a few minutes.` }, { status: 409 });
-    }
-    const late = moneyInFlight(again);
-    if (late.length) return NextResponse.json({ error: inFlightRefusal(late), inFlight: late }, { status: 409 });
-  }
-
-  // Notify the org owner before deletion so they get one last email while the
-  // org data (and owner lookup) still exists.
-  if (notifyOwner) {
-    const ownerEmail = await getOrgOwnerEmail(id);
-    if (ownerEmail) {
-      const planLabel = PLAN_CONFIG[org.plan_id as OrgPlan]?.label ?? org.plan_id;
-      await sendEmail(
-        ownerEmail,
-        `Your ${org.name} account has been closed`,
-        orgClosedHtml({ orgName: org.name, planLabel, contactEmail: FIELDLOGICHQ_CONTACT_EMAIL }),
-        { kind: 'org_closed', orgId: id, askedBy: auth.user.id },
-      );
-    }
-  }
-
-  // Write the audit record with org_id: null so it doesn't create a FK reference
-  // to the org row we're about to delete. The org details are preserved in new_value.
-  await writePlatformAuditLog(
-    auth.user.email!,
-    null,
-    'delete_organization',
-    'org_slug',
-    org.slug,
-    {
-      orgId: id,
-      orgName: org.name,
-      planId: org.plan_id,
-      subscriptionStatus: org.subscription_status,
-      stripeCustomerId: org.stripe_customer_id,
-      notifyOwner,
-      // Board Ready Stage 0a: the old flat rules files carry no club id and their rows go with the cascade, so their names
-      // are written here, BEFORE the change: a request cut off mid-purge still leaves a way to find them (the folders are
-      // found from orgId alone). Public rules-file names, never a family's document.
-      legacyResourceKeys,
-    },
-    { reason },
-  );
-
-  // Settings in both workspaces Session 1 (gate 2): the owner's latest deletion request, when it is open or answered, is
-  // found now (its org_id turns NULL with the organization, mig 514) and marked "deleted" only AFTER the organization row is
-  // gone — a delete that fails part-way leaves the request as it was. Best effort: never holds a deletion staff decided on.
-  const deletionRequest = await findDeletionRequestToMark(id).catch(() => null);
-
-  // Purge tables whose org_id FKs are NO ACTION (confirmed via schema check). The club's held time first (mig 322): its
-  // blocks name the facilities. Blocks, never permits — a permit carrying money in a closed year refuses a delete.
-  // The club's schedules too (Club Tier 11a, mig 326): their slots name the facilities (NO ACTION), and the schedule takes
-  // its slots, its blocks, its replies and its sends with it.
-  await supabaseAdmin.from('club_schedules').delete().eq('org_id', id);
-  await supabaseAdmin.from('org_time_blocks').delete().eq('org_id', id);
-  await supabaseAdmin.from('org_venue_facilities').delete().eq('org_id', id);
-
-  // Purge billing records before the org delete — FK on org_id may not cascade.
-  await supabaseAdmin.from('billing_retained_records').delete().eq('org_id', id);
-  await supabaseAdmin.from('billing_retention_intents').delete().eq('org_id', id);
-
-  // A club's own web address (Club Tier Stage 4e): let the host release the name BEFORE the row cascades away with the org, or
-  // the association would be left holding the domain (and a slot of our domain limit) with nothing in our database naming it.
-  // Best effort: a host that cannot be reached must not block closing an account; the cause is reported and the delete goes on.
-  try {
-    const stopped = await stopClubDomain(clubDomainDeps(), id);
-    if (!stopped.ok && stopped.reason === 'failed') {
-      await captureError(new Error(`org delete: the host did not release the club's own address for org ${id}`));
-    }
-  } catch (e) {
-    await captureError(e);
-  }
-
-  // Hard-delete. DB cascade handles members, tournaments, overrides, notes,
-  // org_audit_log entries (if FK is CASCADE — validated before prod use).
-  const { error: deleteError } = await supabaseAdmin
-    .from('organizations')
-    .delete()
-    .eq('id', id);
-
-  if (deleteError) {
-    console.error('[platform-admin] delete-org error:', deleteError);
-    return NextResponse.json(
-      { error: deleteError.message ?? 'Delete failed.' },
-      { status: 500 }
-    );
-  }
-
-  if (deletionRequest) {
-    await markDeletionRequestDeleted(deletionRequest, auth.user.email ?? 'platform-admin').catch(e => captureError(e));
-  }
-
-  // Optional GDPR: delete the Stripe customer object after the org row is gone.
-  // Run after the DB delete so a Stripe failure doesn't block an already-complete deletion.
-  let stripeCustomerWarning: string | null = null;
-  if (deleteStripeCustomer && org.stripe_customer_id) {
-    try {
-      await stripe.customers.del(org.stripe_customer_id);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error('[platform-admin] delete-org Stripe customer deletion failed:', message);
-      await writePlatformAuditLog(
-        auth.user.email!,
-        null,
-        'delete_organization_stripe_customer_failed',
-        'stripe_customer_id',
-        org.stripe_customer_id,
-        { error: message, orgId: id, orgSlug: org.slug },
-        { reason },
-      );
-      stripeCustomerWarning = message;
-    }
-  }
-
-  // Board Ready Stage 0a (privacy policy §9): the files the club uploaded go too. AFTER the row is gone, so a database delete
-  // that fails never leaves a club still there with its files already removed; the id still names its folders. Every file is
-  // under `{orgId}/`, and the legacy flat rules keys read above go too, unless another club's row still names one. A file that
-  // could not be removed does not undo the delete: the answer says so, and a `_files_failed` row names what is left, for a retry.
-  const files = await purgeOrgFiles(id, legacyResourceKeys);
-  if (files.failed.length) {
-    await writePlatformAuditLog(
-      auth.user.email!,
-      null,
-      'delete_organization_files_failed',
-      'org_id',
-      id,
-      { orgId: id, orgSlug: org.slug, removed: files.removed, byBucket: files.byBucket, legacyKept: files.legacyKept,
-        failed: files.failed.slice(0, 50), failedCount: files.failed.length },
-      { reason },
-    );
-    await captureError(new Error(`org delete: ${files.failed.length} stored-file removal(s) failed for org ${id}`));
-  } else {
-    await writePlatformAuditLog(
-      auth.user.email!,
-      null,
-      'delete_organization_files',
-      'org_id',
-      id,
-      { orgId: id, orgSlug: org.slug, removed: files.removed, byBucket: files.byBucket, legacyKept: files.legacyKept },
-      { reason },
+      { error: result.error, ...(result.inFlight !== undefined ? { inFlight: result.inFlight } : {}) },
+      { status: result.status },
     );
   }
 
   return NextResponse.json({
     ok: true,
-    deletedSlug: org.slug,
-    stripeCustomerWarning,
-    filesRemoved: files.removed,
-    filesFailed: files.failed.map(f => ({ bucket: f.bucket, keyOrPrefix: f.keyOrPrefix, message: f.message })),
+    deletedSlug: result.deletedSlug,
+    stripeCustomerWarning: result.stripeCustomerWarning,
+    filesRemoved: result.filesRemoved,
+    filesFailed: result.filesFailed,
   });
 }, { route: '/api/platform-admin/orgs/[id]/delete' });

@@ -186,7 +186,7 @@ describe('the record and the route', () => {
     assert.match(migration, /org_name\s+text NOT NULL/);
     assert.match(migration, /org_slug\s+text NOT NULL/);
     assert.match(migration, /REVOKE ALL ON public\.org_deletion_requests FROM anon, authenticated/);
-    const del = readCode('app/api/platform-admin/orgs/[id]/delete/route.ts');
+    const del = readCode('lib/org-delete-server.ts');
     const find = del.indexOf('await findDeletionRequestToMark(id)');
     const orgDelete = del.search(/from\('organizations'\)\s*\.delete\(\)/);
     const mark = del.indexOf('await markDeletionRequestDeleted(deletionRequest,');

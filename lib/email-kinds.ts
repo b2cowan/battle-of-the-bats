@@ -51,6 +51,8 @@ export const EMAIL_KINDS = {
   team_plan_renews_again:               { klass: 'account', label: 'A team plan renewing again on its payer’s card' },
   // Close my account, Stage 4 (email 13a): the closed email, the only carrier of the 14-day undo link.
   account_closed:                       { klass: 'account', label: 'Account closed (with the undo link)', story: true },
+  // Stage 6 (email 13b, S6-1): the day-14 email, sent once just before the nightly wipe. No button.
+  account_closed_final:                 { klass: 'account', label: 'Account closed: the last email before the wipe', story: true },
   // Stage 5 (S5-2, ruled 2026-12-15): the public page's emailed link to the confirm page. Sent only to a reachable account.
   account_close_request:                { klass: 'account', label: 'Close my account: the emailed link', story: true },
   // ── account: two-step sign-in (Board Ready, Part 3) ─────────────────────────

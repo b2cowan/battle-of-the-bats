@@ -7,6 +7,7 @@ import { recordOpened } from '@/lib/platform-record-opens';
 import { planLabel } from '@/lib/platform-labels';
 import { listSentEmails, recordingStartedAt } from '@/lib/sent-log';
 import { readCoachPortalTab } from '@/lib/portal-free-time-tab';
+import { readClosureLine } from '@/lib/account-close-server';
 import type { PersonEmails } from '../../sent-emails/SentParts';
 import PersonRecord, { type PersonRecordProps } from './PersonRecord';
 
@@ -50,11 +51,13 @@ export default async function PersonRecordPage({ params, searchParams }: {
   const sentLog = hasPlatformPower(auth.role, 'sent_log');
   // The Coaches Portal tab (Stage 4b): every role that opens a person reads it; only a giver is handed the door.
   const canGive = hasPlatformPower(auth.role, 'portal_free_time');
-  const [story, emails, coachesPortal] = await Promise.all([
+  const [story, emails, coachesPortal, closure] = await Promise.all([
     buildPersonStory({ id: person.id, email: person.email, createdAt: person.createdAt }, memberships, { emailsAs: sentLog ? auth.role : null }),
     sentLog ? readPersonEmails(auth.role, person.email) : Promise.resolve(null),
     // A failed read is said on the tab, never "no team" (and never the door: the give would decide from nothing).
     readCoachPortalTab(person.id, { id: auth.user.id, email: auth.user.email ?? '', role: auth.role }, canGive).catch(() => 'failed' as const),
+    // Close my account §8's plain line (Stage 6): a failed read is said, never "not closed".
+    readClosureLine(person.id).catch(() => 'failed' as const),
   ]);
 
   const clubs = memberships
@@ -82,6 +85,7 @@ export default async function PersonRecordPage({ params, searchParams }: {
     story,
     emails,
     coachesPortal,
+    closure,
     can: {
       support: hasPlatformPower(auth.role, 'person_support'),
       delete: hasPlatformPower(auth.role, 'delete_records'),

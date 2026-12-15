@@ -484,7 +484,7 @@ describe('the season roll carries a club schedule\'s upcoming practices (Ask 15)
 
 describe('what deletes a venue, a facility or a permit knows about schedules', () => {
   it('the org-wide deletes clear the club\'s schedules before its facilities (a slot names a facility)', () => {
-    for (const f of ['app/api/platform-admin/orgs/[id]/delete/route.ts', 'scripts/seed-club-fixture.mjs']) {
+    for (const f of ['lib/org-delete-server.ts', 'scripts/seed-club-fixture.mjs']) {
       const code = readCode(f);
       const schedules = code.indexOf("from('club_schedules').delete()"), facilities = code.indexOf("from('org_venue_facilities').delete()");
       assert.ok(schedules > 0 && schedules < facilities, f);

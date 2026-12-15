@@ -37,6 +37,7 @@ const NO_REASON_FILES: Record<string, string> = {
   'app/api/platform-admin/billing-drift-daily/route.ts': 'product job (scheduler sweep: Plans & pricing Stage 0 Part 11, the read-only daily comparison with Stripe)',
   'app/api/platform-admin/invitation-sweep-nightly/route.ts': 'product job (scheduler tick: Board Ready trust close-out 13 P2c, removes club invitations 30 days after they ran out; the tick row carries the report)',
   'app/api/platform-admin/two-step-resets-hourly/route.ts':'product job (scheduler tick: Board Ready two-step Part 3, the waiting support resets; each run row carries its request’s reason)',
+  'app/api/platform-admin/account-closures-nightly/route.ts': 'product job (scheduler tick: Close my account Stage 6, the day-14 wipe of closed accounts; the tick row carries the report)',
   'app/api/platform-admin/orgs/[id]/online-payments/player/route.ts': 'a logged READ, not a decision: opening a disputed payment’s child or team (Club Tier 12d-2, words §6.1 `pa.player.logged`); the opening is the record',
   'app/api/platform-admin/metrics/snapshot/route.ts': 'product job (a person presses run)',
   'app/api/platform-admin/observability/sweep/route.ts': 'product job (a person presses run)',

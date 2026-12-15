@@ -717,9 +717,39 @@ the next free number when it is written.
   replaces the account's previous one, and a stranger can spend an address's 3 links an hour (both as forgot-password today);
   the limiters count per server instance (the global one is the ceiling). **Known, small:** the code step keeps its sign-in
   wording ("Sign in"); a sole owner who forgot their password reaches the in-app close, which asks for it (reset it first).
-- **Stage 6 — The nightly wipe.** Route `account-closures-nightly`; email 13b; migration `651` (the next free number on
-  2026-12-15; check again when written) in **its own commit with the owner's go**;
-  `MANUAL_PROD_STEPS.json`; dev proof by a manual `run_jobs` run; production only after the code serves (504's order).
+- [x] **Stage 6 — The nightly wipe** (built 2026-12-15, the four asks of §16 "Stage 6 asks" ruled first). Build prompt:
+  [CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md).
+  - [x] The due list and batch (`lib/account-closures-nightly.ts`, `runNightlyWipeNow`): `closed` past `purge_after` + 1 hour,
+    oldest first, 25 a night, each in its own try; the report counts wiped kept / wiped deleted / waiting / not due / lost race /
+    skipped / failed (closure ids only).
+  - [x] The route `POST /api/platform-admin/account-closures-nightly` (scheduled call or `run_jobs`; one `account_closures_tick`
+    audit line; 207 on any failure); on the audit-reason guard's job list.
+  - [x] Email 13b (S6-1): words, HTML with no button, kind `account_closed_final` (logged, on the Story), sent once before the
+    address goes; a placeholder address is never mailed.
+  - [x] S2-1 / S6-3: staff's organization delete pulled into `lib/org-delete-server.ts` (the console route calls it, unchanged
+    for staff; eight guard tests now read the lib); the wipe deletes a coach-paid, independent team on the closer's card with no
+    other owner and no other coach FIRST (before names are kept and the end state is counted), ending its subscription at once
+    with no refund and only after the money checks. Money still moving: the person is wiped anyway, the account kept as a
+    placeholder, the team remembered on the closure (`snapshot.teamsWaiting`) and tried each night; the closure is marked
+    wiped only when the team is gone. A deleted organization's kept names go with it (`forgetClubKeptNames`), and a
+    placeholder left with no name and no record naming it is deleted (one whose wipe is still open is left to that wipe).
+  - [x] S6-2: `clearAddressFromOrgHistory` (`lib/org-audit.ts`) clears the address from `org_audit_log.payload` keys `email`,
+    `actor`, `actorEmail`, found by the address and matched exactly. **Corrected at build:** the three `*_staff_requests` tables'
+    `told_by_email` / `taken_off_by_email` / `put_back_by_email` record which of OUR staff acted (read only in our console), so
+    they sit with our own staff records, not a club's history, and are not cleared.
+  - [x] S6-4: the wipe takes the closed coach off each team's live-season coach list (`removeFromLiveSeasonCoachList`, the
+    projection step of "remove coach"), before their seats go. Stage 2's carried item 2 closed.
+  - [x] CASL note: an account with a marketing opt-out has its address copied to `email_address_stops` (source
+    `account_closed`, migration `652`) before the opt-out row goes.
+  - [x] Support's plain line (§8) on the person's Account tab: closed on, wiped after (or was wiped on); Ban, Lift the ban and
+    Delete absent while it is open.
+  - [x] Migrations `652` (the stop list's source; production BEFORE the code) and `653` (the schedule, 09:37 UTC; production
+    AFTER the code serves) written, in `MANUAL_PROD_STEPS.json`; 651 had gone to other work. Applied to dev 2026-12-15 on the
+    owner's go, committed `d2bc942d8` and `c7b91f255`; snapshots refreshed.
+  - [x] Dev proof 2026-12-15 by a manual `run_jobs` run (`.probe/close-stage6-wipe.mjs`, every check passed): a throwaway closed
+    through the app, its dates moved back, wiped to `deleted` with the day-14 email claimed and the token cleared; a second run
+    did nothing; the same address signed up again. Tests: `tests/unit/account-close-stage6.test.ts` and the Stage 6 describes in
+    `tests/unit/account-close.test.ts`.
 - **Stage 7 — Words, docs, review, walk.** The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
   (`memory/feedback_qa_walkthroughs_as_checkable_artifacts.md`); then it is "built before the first closed-test upload", the
@@ -743,6 +773,10 @@ the next free number when it is written.
   two-step person types the code first; a club's only owner is sent to their account's close screen; a paid team's owner sees
   the plan rows; after Close, the closed screen and the closed email with its undo link; an expired link says it can't be used;
   Keep my account leaves them signed in. On dev the close link is in the server log.
+  **And Stage 6** (built 2026-12-15): support's line on a closed person's Account tab (closed on, wiped after; no Ban or Delete),
+  then, after a manual run of the nightly job, "was wiped on" (a paid team still waiting: "still to be deleted"); a wiped
+  account's undo link says it can't be used; the 13b email
+  (on dev its send is skipped for a test address and said in the server log; its words are §16 S6-1's).
 
 Release timing is the owner's; none is stated here.
 
@@ -1074,6 +1108,79 @@ goes with the nightly wipe. *Alternatives not taken:* screens with the confirm n
   *Amended 2026-12-15 on /legal's word (told to the owner):* the lead ends "Nothing closes until you press Close there."
   (opening the link signs that browser in, so "changes" was loose).
 - **S5-3, the page address:** `/auth/close-account`, beside the other sign-in pages. Store listings link to it.
+
+**Stage 6 asks (2026-12-15) — ALL FOUR RULED as recommended by the owner 2026-12-15.** Found before building, argued from the
+code: the dev census counted 51 club history rows (`org_audit_log.payload`: `member_invited`/`member_removed` key `email`,
+`plan_move*` key `actor`, `team_moved_into_club` and `team_org_ownership_transfer_completed` key `actorEmail`) and 8 staff-request
+rows (`club_site_staff_requests`, `photo_staff_requests`, `news_instagram_staff_requests`: `told_by_email`, `taken_off_by_email`,
+`put_back_by_email`, no user id) holding an address, none scrubbed by `SCRUB_COPIES`; the live-season `rep_team_coaches` row
+(Stage 2's carried item 2) was not in the build prompt.
+- **S6-1, email 13b's words** (`/marketing` draft, `/legal` checked 2026-12-15): subject "Your 14 days are over. We’re deleting
+  your sign-in today."; heading "Your 14 days are over"; lead "You closed your FieldLogicHQ account 14 days ago, and the undo
+  link has ended. Today we’re deleting your sign-in and contact details."; what stays (*amended after the `/legal` review, owner
+  2026-12-15*, replacing 13a's sentence): "Some records stay: what you agreed to and what you paid, our own security records, and,
+  if you had unsubscribed from our promotional email, your address on our do-not-email list."; "Keep your invoice emails from Stripe. We can’t find them for you now."; "You can sign up again at any time with a
+  new account. It starts empty."; "This is the last email we’ll send you about this account."; "Questions? You can reach us at
+  {contact}." No button, no offer, no price. A new logged kind on the person's Story (`account_closed_final`). `/legal`: never
+  "deleted", "for good" or "bare name" (it goes before the wipe); "about this account", not "to this address"; signing up again
+  with the same address is proved on dev (the wipe moves the sign-in to a placeholder or deletes it). *Alternatives not
+  taken:* drop the invoice line; subject "Last email: …".
+- **S6-2, addresses inside club history rows** (the `/legal` MUST carried from Stage 2): **the wipe clears this person's address**
+  from the club history rows that copy it (found by the address itself, read before the sign-in is replaced, and matched
+  exactly); the club's member history then shows the kept name. *Corrected at build (told to the owner):* the three
+  staff-request tables record which of OUR staff acted, read only in our console, so they are our staff records and stay. FieldLogicHQ's own staff and
+  security logs (`platform_audit_log`, `platform_events`, `platform_admin_visits`, `platform_record_opens`) keep addresses as our
+  security records, and the policy says so (`/legal` checks A6's words). *Alternative not taken:* the policy says club history
+  keeps the address.
+- **S6-3, a paid coach team at day 14 with no other staff** (S2-1): the wipe **ends the subscription at once, no refund, and
+  deletes the team** through staff's organization deletion, pulled into one lib function. Money still in flight (an open
+  dispute, a bank debit clearing) keeps the team and the job retries it each night; the person's own details are wiped on day 14
+  regardless. The Stripe customer and its invoices are kept (our records). The deleted organization's kept names go with it, and
+  a placeholder account left with no club name and no record naming it is then deleted. A paid team with other staff stays.
+  *Alternative not taken:* keep the team until its paid-through date (the close screen's words change).
+- **S6-4, the closed coach on this season's coach list** (Stage 2 carried item 2): **the wipe removes the live-season coaching
+  row** the way "remove coach" does (`deleteProjectionRow`); past seasons keep the name. During the 14 days they still show, so
+  undo restores nothing extra. *Alternatives not taken:* remove at close (undo must put it back); leave them listed.
+- **CASL NOTE (Stage 4 review), not an ask:** an address-level list exists (`email_address_stops`, mig 547: "no more promotional
+  email" for an address). At the wipe, a person with a `user_marketing_opt_outs` row has their address copied to it (source
+  `account_closed`) before that row is deleted, so the unsubscribe outlives the account.
+
+**Stage 6 reviews (2026-12-15): `/review` high-risk, `/legal`, `/accounting`.** No critical finding. Fixed at build:
+- **Waiting teams can't starve a new closure** (`/review` high): the batch reads fresh closures and waiting ones separately, and
+  waiting ones get a slice of their own (`WAITING_SLICE`, 5).
+- **The coach list comes off before the count** (`/review` medium), so a list row never keeps an account as a placeholder.
+- **A remembered team is checked again each night**, not trusted from the snapshot; a team with no team record is never deleted (its
+  other coaches can't be counted). A refusal other than money still moving is reported as an error (`captureError`).
+- **History addresses are found by the person too** (`/legal`): a row about them loses `email`, a row by them `actor`/`actorEmail`;
+  every match is gathered before anything changes (no paging miss).
+- **Support's line** says when the 14 days are over and the wipe is next, and when a paid team is still waiting; it never says
+  "only they can reopen" after the undo has ended (`/review` low).
+- **The deletion record keeps the ended plan's facts** (`/accounting`): subscription id, status, paid-through date and an unpaid
+  invoice's id, in the `delete_organization` audit line. An unpaid invoice is recorded, never voided here.
+
+**Owner asks from the reviews — BOTH RULED as recommended by the owner 2026-12-15:**
+- **Terms gap (`/accounting` MUST, `/legal` agrees):** Terms 2026-12-11 §8 says a plan "stays fully active until the end of the
+  period you have already paid for", and the no-refund rule rests on that; S6-3 ends it at day 14. **Ruled: a sentence in the
+  next Terms (and Data Terms) version**, modelled on the club-move carve-out (closing your account ends a paid team only you
+  coach, with no refund), served before the first production close of a paid team. The code stays as built. **Owed:** `/legal`
+  drafts the sentence with Stage 7's policy words (A6); it is a release condition with them. *Alternatives not taken:* refund the
+  unused time by credit note; keep the team to its paid-through date.
+- **13b's "what stays" sentence (`/legal` SHOULD):** **ruled and built**: "Some records stay: what you agreed to and what you
+  paid, our own security records, and, if you had unsubscribed from our promotional email, your address on our do-not-email
+  list." *Alternative not taken:* keep 13a's sentence.
+
+**Carried:**
+- **Stage 7 policy MUSTs** (`drafts/PRIVACY_POLICY_STORE_APP.md` §9, `/legal`): drop "wiped for good / can no longer tell whose
+  account"; name the kept records (staff logs, the 90-day sent-email log, the closure record, the do-not-email list, Stripe);
+  say two emails "if we can"; fill the paid-team placeholder with S6-3 and add an exception to the 365-day bullet; "except the
+  records named below"; a do-not-email list sentence.
+- **Staff-request tables keep the address** (S6-2 correction): a deliberate deviation for A6's words to state.
+- **`/legal` SHOULDs:** a failed kept-names removal on a club delete is an audit line with no automatic retry; a way to clear
+  the do-not-email entry when the person signs up again and opts in. A club's own typed entries stay.
+- **`/accounting` SHOULDs:** a webhook (`customer.subscription.deleted`) racing the delete can make it fail; the next night retries.
+  An incomplete first invoice could be voided; a past-due one never.
+- **Timing (low):** `forgetClubKeptNames` reads every account, 1,000 a page; fine at today's size.
+- **Owed:** a `LEGAL_INDEX.md` row for the Stage 6 review.
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

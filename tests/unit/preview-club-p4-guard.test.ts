@@ -119,8 +119,8 @@ describe('2. the removal can only remove a preview still unclaimed and past its 
   });
 
   it('deletes exactly the tables platform admin’s Delete deletes before the club, in its order', () => {
-    const route = code('app/api/platform-admin/orgs/[id]/delete/route.ts');
-    const del = route.slice(route.indexOf('export const DELETE'));
+    const route = code('lib/org-delete-server.ts');
+    const del = route.slice(route.indexOf('export async function deleteOrganization'));
     const before = del.slice(0, del.indexOf(".from('organizations')\n    .delete()"));
     const routeTables = [...before.matchAll(/\.from\('([a-z_]+)'\)\.delete\(\)\.eq\('org_id', id\)/g)].map(m => m[1]);
     const fnTables = [...fn.matchAll(/DELETE FROM public\.([a-z_]+) WHERE org_id = p_org_id;/g)].map(m => m[1]);
@@ -131,7 +131,7 @@ describe('2. the removal can only remove a preview still unclaimed and past its 
 
   it('removes the files with Delete’s own file step, after the rows, and emails nobody', () => {
     const server = code('lib/preview-removal-server.ts');
-    const route = code('app/api/platform-admin/orgs/[id]/delete/route.ts');
+    const route = code('lib/org-delete-server.ts');
     for (const src of [route, server]) assert.match(src, /import \{ purgeOrgFiles \} from '[^']*org-files-purge-server';/);
     assert.ok(server.indexOf("rpc('remove_due_preview'") < server.indexOf('await purgeOrgFiles(p.org_id, legacy)'), 'rows first, then files');
     assert.doesNotMatch(server, /sendEmail|sendMarketingEmail|from '\.\/email'/, 'nothing emails the club (T11)');

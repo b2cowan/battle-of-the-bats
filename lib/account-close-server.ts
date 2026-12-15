@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { supabaseAdmin } from './supabase-admin';
+import { captureError } from './observability';
 import { getStripe } from './stripe';
 import { signOutEverywhere } from './two-step-reset';
 import { writeOrgBillingAudit } from './billing-retention';
@@ -8,17 +9,19 @@ import { endingDeps, readEndingAccount } from './plan-ending-server';
 import { endedPortalFreeTime, runningPortalFreeTime } from './portal-free-time-server';
 import { orgOwnerEmails } from './notify-recipients';
 import { removeAccountAlertAddresses } from './account-alert-addresses';
-import { keepClubNames } from './kept-names-server';
+import { countRecordsNaming, keepClubNames } from './kept-names-server';
 import { closedPlaceholderEmail, isClosedPlaceholderEmail } from './kept-names';
 import { accountIsReachable, reachableEmail } from './account-reachable';
 import { getOrgMemberDisplayNames } from './db';
-import { writeOrgAudit } from './org-audit';
+import { clearAddressFromOrgHistory, writeOrgAudit } from './org-audit';
 import { sendEmail, teamOwnerSteppedInHtml, type HandoverPlanLine } from './email';
 import { formatStoredDate } from './timezone';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
 import { LEVEL_LIMIT_CLEARED } from './member-access';
 import { roleChangeStartsGrace, startTwoStepGrace } from './two-step-grace';
-import { listActiveHeadCoachesForTeams } from './coach-membership';
+import { listActiveHeadCoachesForTeams, listActiveStaffForTeams, removeFromLiveSeasonCoachList } from './coach-membership';
+import { deleteOrganization } from './org-delete-server';
+import { runNightlyWipe } from './account-closures-nightly';
 import { getActiveOwnedTeamWorkspace } from './team-workspace-owned';
 import { payerAccessFor, tellOwnersPayerResumed, tellOwnersPayerStopped } from './team-payer-server';
 import {
@@ -26,7 +29,7 @@ import {
   type AccountClosureSnapshot, type LinkKey, type SuspendedTable,
 } from './account-close-plan';
 import {
-  closeAccount, hashUndoToken, newUndoToken, undoClose, undoRefusal, wipeClosure,
+  WIPE_GRACE_MS, closeAccount, hashUndoToken, newUndoToken, undoClose, undoRefusal, wipeClosure,
   type CloseDeps, type ClosedVia, type ClosureRow, type Ownership, type OwnedPortal, type PlanDeps, type PlanEndOutcome,
   type RestoreOutcome, type SnapshotRow, type StepInTeam,
 } from './account-close';
@@ -40,6 +43,12 @@ import {
 /** The ban the support console's Ban uses (`users/[id]/ban`): ten years. A wiped placeholder gets a hundred. */
 const CLOSE_BAN = '87600h';
 const FOREVER_BAN = '876000h';
+
+/** Who the platform audit lines of a wipe's team deletion name (no staff member pressed anything). */
+const WIPE_ACTOR = 'account-closures-nightly';
+
+/** Of each night's batch, at least this many go to closures whose paid team is waiting (they never starve the fresh ones). */
+const WAITING_SLICE = 5;
 
 /** Statuses a close leaves alone: already ended (a family link) or already in its close status. */
 const ENDED_STATUSES: Partial<Record<SuspendedTable, string[]>> = { family_links: ['declined', 'revoked'] };
@@ -443,17 +452,7 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       return (data ?? []).length === 1;
     },
 
-    async countEndStateRecords(userId, links) {
-      // The way accountHasRecords counts (lib/member-account-keep-server.ts): a failed or empty count throws.
-      const found = await Promise.all(links.map(async link => {
-        const [table, column] = splitKey(link);
-        const { count, error } = await supabaseAdmin.from(table).select(column, { count: 'exact', head: true }).eq(column, userId);
-        if (error) throw new Error(`record count failed: ${link}: ${error.message}`);
-        if (count == null) throw new Error(`record count unavailable: ${link}`);
-        return count > 0;
-      }));
-      return found.includes(true);
-    },
+    countEndStateRecords: (userId, links) => countRecordsNaming(userId, links),
 
     async readAccountEmail(userId) {
       const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
@@ -549,6 +548,76 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       }
     },
 
+    async readPaidSoloTeams(userId, waiting) {
+      // The same allowlist the close screen promised deletion by (isCoachPaidPlanToEnd + no other coach): a coach-paid,
+      // independent team on this person's card. Their own owner seat is suspended by now, so "alone" = no OTHER active owner.
+      // A remembered (waiting) team is re-checked the same way each night; its payer column may already be cleared by the
+      // first run (clearOwnerSeats), so for it an empty payer also passes (/review 2026-12-15).
+      const { data: seats, error } = await supabaseAdmin.from('organization_members').select('organization_id')
+        .eq('user_id', userId).eq('role', 'owner');
+      fail('Couldn’t read the teams this person owned', error);
+      const remembered = new Set(waiting);
+      const orgIds = [...new Set([...(seats ?? []).map(s => s.organization_id as string), ...waiting])];
+      if (orgIds.length === 0) return [];
+      const { data: ws, error: wsError } = await supabaseAdmin.from('team_workspaces')
+        .select('workspace_org_id, rep_team_id, billing_mode, workspace_state, billing_owner_user_id').in('workspace_org_id', orgIds);
+      fail('Couldn’t read the coach teams', wsError);
+      // A team with no team record cannot be shown to have no other coach, so it is never deleted here (/review).
+      const paid = (ws ?? []).filter(w => w.billing_mode === 'team_direct' && w.workspace_state === 'independent' && !!w.rep_team_id
+        && (w.billing_owner_user_id === userId || (remembered.has(w.workspace_org_id as string) && w.billing_owner_user_id == null)));
+      if (paid.length === 0) return [];
+      const paidOrgIds = paid.map(w => w.workspace_org_id as string);
+      const teamIds = paid.map(w => w.rep_team_id as string);
+      // The team's coaches through the one membership module (its active seats; the closer's own is revoked by now).
+      const [owners, staff] = await Promise.all([
+        supabaseAdmin.from('organization_members').select('organization_id').in('organization_id', paidOrgIds)
+          .eq('role', 'owner').eq('status', 'active').neq('user_id', userId),
+        listActiveStaffForTeams(teamIds),
+      ]);
+      fail('Couldn’t count the teams’ other owners', owners.error);
+      const ownedByOthers = new Set((owners.data ?? []).map(o => o.organization_id as string));
+      const coachedByOthers = new Set(staff.filter(m => m.userId !== userId).map(m => m.teamId));
+      return paid.filter(w => !ownedByOthers.has(w.workspace_org_id as string) && !coachedByOthers.has(w.rep_team_id as string))
+        .map(w => w.workspace_org_id as string);
+    },
+
+    async deletePaidTeam(orgId) {
+      const r = await deleteOrganization(orgId, { email: WIPE_ACTOR, userId: null, label: 'account close wipe' }, {
+        reason: 'Close my account: the 14 days ended and no other staff carries this paid coach team on (S6-3).',
+        notifyOwner: false, deleteStripeCustomer: false, endSubscriptionNow: true,
+      });
+      if (r.ok || r.refusal === 'not_found') return 'deleted';
+      // Nothing changed. The team waits and the next night tries again; the person's own details are wiped regardless, and
+      // the nightly report counts it. Money still moving is expected to clear by itself; any other refusal (a read or the
+      // delete itself failing) may not, so it is reported as an error for someone to look at (/review 2026-12-15).
+      console.error('[account-close] a paid team waits for its deletion:', orgId, r.refusal, r.error);
+      if (r.refusal !== 'money_in_flight' && r.refusal !== 'pages_open') {
+        await captureError(new Error(`account close wipe: a paid team could not be deleted (${r.refusal}) for org ${orgId}`));
+      }
+      return 'waiting';
+    },
+
+    async removeFromLiveCoachLists(userId) {
+      const { data, error } = await supabaseAdmin.from('rep_team_coaches').select('team_id').eq('user_id', userId);
+      fail('Couldn’t read the coach lists', error);
+      for (const teamId of new Set((data ?? []).map(r => r.team_id as string))) {
+        await removeFromLiveSeasonCoachList(teamId, userId);
+      }
+    },
+
+    async scrubHistoryAddresses(userId, email) {
+      await clearAddressFromOrgHistory(email, userId);
+    },
+
+    async keepMarketingStop(userId, email) {
+      const { data, error } = await supabaseAdmin.from('user_marketing_opt_outs').select('user_id').eq('user_id', userId).maybeSingle();
+      fail('Couldn’t read the person’s unsubscribe', error);
+      if (!data) return;
+      const { error: stopError } = await supabaseAdmin.from('email_address_stops')
+        .upsert({ email: email.trim().toLowerCase(), source: 'account_closed' }, { onConflict: 'email', ignoreDuplicates: true });
+      fail('Couldn’t keep the unsubscribe at the address', stopError);
+    },
+
     async deleteAtWipe(userId) {
       await deleteLinks(userId, linksWithVerdict('delete-at-wipe'), 'Couldn’t remove a delete-at-wipe row');
     },
@@ -628,6 +697,50 @@ export async function readClosureForUndo(token: string): Promise<
 /** One closure's day-14 wipe (Stage 6's nightly route). */
 export function wipeClosureNow(closureId: string, emails: Pick<CloseDeps, 'sendClosedEmail' | 'sendFinalEmail'>) {
   return wipeClosure(closureId, accountCloseDeps(emails));
+}
+
+/**
+ * The nightly wipe (Stage 6): every closure still `closed` whose 14 days and the grace hour are past, oldest first, wiped one
+ * by one (lib/account-closures-nightly.ts). The `(state, purge_after)` index (mig 645) serves the list.
+ */
+export function runNightlyWipeNow(emails: Pick<CloseDeps, 'sendClosedEmail' | 'sendFinalEmail'>) {
+  return runNightlyWipe({
+    async listDue(limit) {
+      // Fresh closures first; then those whose paid team is waiting (already wiped but for the team), with at least a small
+      // slice of their own, so a pile of waiting teams can never keep a new closure from its wipe (/review 2026-12-15).
+      const cutoff = new Date(Date.now() - WIPE_GRACE_MS).toISOString();
+      const due = () => supabaseAdmin.from('account_closures').select('id')
+        .eq('state', 'closed').lt('purge_after', cutoff).order('purge_after', { ascending: true });
+      const [fresh, waiting] = await Promise.all([
+        due().is('snapshot->teamsWaiting', null).limit(limit),
+        due().not('snapshot->teamsWaiting', 'is', null).limit(limit),
+      ]);
+      fail('Couldn’t list the closures due for their wipe', fresh.error ?? waiting.error);
+      const f = (fresh.data ?? []).map(r => r.id as string);
+      const w = (waiting.data ?? []).map(r => r.id as string).slice(0, Math.max(WAITING_SLICE, limit - f.length));
+      return [...f.slice(0, Math.max(0, limit - w.length)), ...w];
+    },
+    wipe: closureId => wipeClosureNow(closureId, emails),
+  });
+}
+
+/** What support's person page says about a closure (§8's plain line): the latest one, or none. Staff cannot act on it. */
+export async function readClosureLine(userId: string): Promise<
+  | { state: 'closed'; closedAt: string; wipeOn: string; due: boolean }
+  | { state: 'team_waiting'; closedAt: string; teams: number }
+  | { state: 'wiped'; closedAt: string; wipedAt: string }
+  | null
+> {
+  const { data, error } = await supabaseAdmin.from('account_closures').select('state, closed_at, purge_after, wiped_at, snapshot')
+    .eq('user_id', userId).in('state', ['closed', 'wiped']).order('closed_at', { ascending: false }).limit(1)
+    .maybeSingle<{ state: 'closed' | 'wiped'; closed_at: string; purge_after: string; wiped_at: string | null; snapshot: AccountClosureSnapshot | null }>();
+  fail('Couldn’t read the account’s closure', error);
+  if (!data) return null;
+  if (data.state === 'wiped') return { state: 'wiped', closedAt: data.closed_at, wipedAt: data.wiped_at ?? data.purge_after };
+  // Wiped but for a paid team whose money is still moving (S6-3): the undo is long gone; the job retries the team nightly.
+  const waiting = data.snapshot?.teamsWaiting?.length ?? 0;
+  if (waiting > 0) return { state: 'team_waiting', closedAt: data.closed_at, teams: waiting };
+  return { state: 'closed', closedAt: data.closed_at, wipeOn: data.purge_after, due: Date.parse(data.purge_after) <= Date.now() };
 }
 
 /** Does this account have an open closure? Staff "Delete this person" refuses while it does (plan §8). */

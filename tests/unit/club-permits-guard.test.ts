@@ -174,7 +174,7 @@ describe('a venue a permit holds, and the club\'s own removal (/review 10a)', ()
     assert.match(sql, /facility_id\s+uuid not null references public\.org_venue_facilities\(id\),/);
   });
   it('a delete that clears the club\'s facilities first clears its held time before them', () => {
-    for (const f of ['app/api/platform-admin/orgs/[id]/delete/route.ts', 'scripts/seed-club-fixture.mjs']) {
+    for (const f of ['lib/org-delete-server.ts', 'scripts/seed-club-fixture.mjs']) {
       const code = readCode(f);
       const blocks = code.indexOf("from('org_time_blocks').delete()");
       const facilities = code.indexOf("from('org_venue_facilities').delete()");

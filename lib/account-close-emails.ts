@@ -1,16 +1,17 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { accountClosedHtml, sendEmail } from './email';
+import { accountClosedFinalHtml, accountClosedHtml, sendEmail } from './email';
 import { formatStoredDate } from './timezone';
 import { PRIVACY_EMAIL } from './org-deletion-words';
-import { CLOSED_EMAIL_WORDS } from './account-close-words';
+import { CLOSED_EMAIL_WORDS, CLOSED_FINAL_EMAIL_WORDS } from './account-close-words';
+import { isClosedPlaceholderEmail } from './kept-names';
 import type { CloseDeps, PlanEndOutcome } from './account-close';
 
 /**
  * THE CLOSE ENGINE'S EMAILS (Close my account, Stage 4; pulled forward from Stage 5 by the owner 2026-12-15, plan §16 "Stage 4
  * scope"). `closeAccountNow(userId, via, CLOSE_EMAILS)`: the engine awaits `sendClosedEmail` last, and a send that does not go
  * ROLLS THE CLOSE BACK (the undo token lives only in this email). The day-14 email (13b) is built with the nightly wipe
- * (Stage 6); until then its sender refuses, which the wipe treats as best effort.
+ * (Stage 6): the engine claims it once and never lets it hold the wipe.
  */
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
@@ -85,7 +86,24 @@ export const CLOSE_EMAILS: Pick<CloseDeps, 'sendClosedEmail' | 'sendFinalEmail'>
     throw new Error(`The closed email did not go (${result.status})`);
   },
 
-  async sendFinalEmail() {
-    throw new Error('The day-14 email is built with the nightly wipe (Stage 6).');
+  async sendFinalEmail({ userId, closureId }) {
+    // Read raw, as 13a does: the account is banned, so the reachable-address check would answer nothing. A wipe that resumes
+    // after the sign-in was replaced finds the placeholder and sends nothing (the engine claims the send once anyway).
+    const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
+    if (error) throw new Error(`Couldn’t read the account’s address: ${error.message}`);
+    const to = data.user?.email;
+    if (!to || isClosedPlaceholderEmail(to)) throw new Error('The account has no address left to send the day-14 email to');
+    const result = await sendEmail(
+      to,
+      CLOSED_FINAL_EMAIL_WORDS.subject,
+      accountClosedFinalHtml({ contact: PRIVACY_EMAIL }),
+      { kind: 'account_closed_final', orgId: null, askedBy: userId, idempotencyKey: `account-closed-final-${closureId}` },
+    );
+    // A test login's address never reaches the mail service: on dev the send is skipped and said in the server log, so a walk
+    // knows what would have gone. Never in a production build.
+    if (process.env.NODE_ENV !== 'production') console.info(`[account-close] dev only — the day-14 email for ${closureId}: ${result.status}`);
+    if (result.status === 'sent') return;
+    if (result.status === 'skipped' && process.env.NODE_ENV !== 'production') return;
+    throw new Error(`The day-14 email did not go (${result.status})`);
   },
 };

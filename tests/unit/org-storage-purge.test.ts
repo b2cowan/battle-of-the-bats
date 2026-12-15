@@ -251,7 +251,9 @@ describe('every bucket the app writes to is purged with the club, or said not to
 
 describe('the delete route removes the files after the club, and records it', () => {
   const code = readCode('app/api/platform-admin/orgs/[id]/delete/route.ts');
-  const del = code.slice(code.search(/export const DELETE\b/));
+  // The delete is one lib function since Close my account Stage 6 (S2-1): the route calls it, the wipe too.
+  const lib = readCode('lib/org-delete-server.ts');
+  const del = lib.slice(lib.search(/export async function deleteOrganization\b/));
   const at = (re: RegExp) => { const i = del.search(re); assert.ok(i >= 0, `${re} is in the delete`); return i; };
 
   it('reads the legacy keys before anything changes, and refuses when it cannot', () => {
@@ -259,7 +261,7 @@ describe('the delete route removes the files after the club, and records it', ()
     assert.ok(read < at(/closeClubPayPages\(/), 'before the pay pages close');
     assert.ok(read < at(/sendEmail\(/), 'before the owner is emailed');
     assert.ok(read < at(/'delete_organization',/), 'before the audit row');
-    assert.match(del, /if \(!legacyResourceKeys\) \{\s*return NextResponse\.json\(\{ error: [^}]*\}, \{ status: 503 \}\)/);
+    assert.match(del, /if \(!legacyResourceKeys\) return refuse\('files_unread', 503, /);
   });
 
   it('purges AFTER the organization row is gone, and a failed database delete returns before it', () => {
@@ -278,7 +280,7 @@ describe('the delete route removes the files after the club, and records it', ()
 
   it('the purge checks no other row still names a legacy key before removing it, and reports a lookup that failed', () => {
     // The step lives in one file, shared with the preview removal (Club Website Track P, Session P4).
-    assert.match(code, /import \{ purgeOrgFiles \} from '@\/lib\/org-files-purge-server'/);
+    assert.match(lib, /import \{ purgeOrgFiles \} from '\.\/org-files-purge-server'/);
     const step = readCode('lib/org-files-purge-server.ts');
     assert.match(step, /legacyKeysNoRowNames\(legacyResourceKeys, orgId\)/);
     assert.match(step, /legacyResourceKeys: free/);
@@ -292,7 +294,7 @@ describe('the delete route removes the files after the club, and records it', ()
   });
 
   it('the delete route no longer carries the retired public demos\' refusal (owner 2026-11-26)', () => {
-    assert.doesNotMatch(code, /isDemoOrgSlug|DEMO_DELETE_REFUSAL|demoRefusal/);
+    for (const src of [code, lib]) assert.doesNotMatch(src, /isDemoOrgSlug|DEMO_DELETE_REFUSAL|demoRefusal/);
     assert.ok(at(/readOutstanding\(id\)/) > 0 && at(/readOrgLegacyResourceKeys\(id\)/) > 0, 'the reads that guard the delete are still there');
   });
 

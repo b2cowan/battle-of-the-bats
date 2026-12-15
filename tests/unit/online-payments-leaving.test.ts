@@ -60,15 +60,17 @@ describe('every ending closes the open pages (ask 11)', () => {
 });
 
 describe('the operator’s Delete refuses money in flight (owner ruling 2)', () => {
-  const src = readCode('app/api/platform-admin/orgs/[id]/delete/route.ts');
+  // The delete is one lib function since Close my account Stage 6 (S2-1); the route passes its label.
+  const src = readCode('lib/org-delete-server.ts');
   it('refuses while a dispute is open, or a debit clears, and when it can’t count', () => {
-    assert.match(src, /const outstanding = await readOutstanding\(id\)\.catch\(\(\) => null\);\s*if \(!outstanding\) \{/);
-    assert.match(src, /if \(inFlight\.length\) \{\s*return NextResponse\.json\(\{ error: inFlightRefusal\(inFlight\), inFlight \}, \{ status: 409 \}\);/);
+    assert.match(src, /const outstanding = await readOutstanding\(id\)\.catch\(\(\) => null\);\s*if \(!outstanding\) return refuse\(/);
+    assert.match(src, /if \(inFlight\.length\) return refuse\('money_in_flight', 409, inFlightRefusal\(inFlight\), inFlight\);/);
     const ends = readCode(ENDINGS);
     for (const k of ['disputes', 'clearing']) assert.ok(ends.includes(`kind: '${k}'`), k);
   });
   it('closes the club’s open pages before the delete', () => {
-    const close = src.indexOf("closeClubPayPages(id, 'operator delete')");
+    assert.match(readCode('app/api/platform-admin/orgs/[id]/delete/route.ts'), /label: 'operator delete'/);
+    const close = src.indexOf('closeClubPayPages(id, actor.label)');
     assert.ok(close > 0 && close < src.indexOf(".delete().eq('org_id', id)"), 'the pages close before the first delete');
   });
 });
@@ -99,7 +101,7 @@ describe('every ending, against each kind of money in flight', () => {
     ['the operator’s cancel', 'lib/plan-ending.ts', /if \(door === 'operator'\) return 'operator cancel';/],
     ['a suspension by Stripe', 'lib/plan-ending.ts', /return 'stripe suspension';/],
     ['every cancel, whichever door', 'lib/plan-ending-server.ts', /closePagesIfPaymentsEnded\(orgId, where, \{ ended: true \}\)/],
-    ['the operator’s delete', 'app/api/platform-admin/orgs/[id]/delete/route.ts', /closeClubPayPages\(id, 'operator delete'\)/],
+    ['the operator’s delete', 'lib/org-delete-server.ts', /closeClubPayPages\(id, actor\.label\)/],
   ];
   for (const [name, file, pattern] of ENDS) {
     it(`an open page: ${name} closes it`, () => assert.match(readCode(file), pattern));
@@ -157,7 +159,7 @@ describe('the wind-down (ask 4): Pay now stops, nothing else', () => {
 
 describe('the /review of Part 3', () => {
   it('Delete counts again after closing, and refuses while a page is still open or finishing', () => {
-    const src = readCode('app/api/platform-admin/orgs/[id]/delete/route.ts');
+    const src = readCode('lib/org-delete-server.ts');
     assert.match(src, /const again = await readOutstanding\(id\)\.catch\(\(\) => null\);/);
     assert.match(src, /if \(again\.openPages > 0\) \{/);
     assert.ok(src.indexOf('const again') < src.indexOf(".delete().eq('org_id', id)"));

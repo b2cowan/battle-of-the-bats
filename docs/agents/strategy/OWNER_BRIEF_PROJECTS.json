@@ -492,11 +492,11 @@
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": ["Walk Android session 2 on the Pixel 9 (39 boxes, link in the plan §9)", "Tell Claude on 12-16 whether the WebView test app is still signed in the next morning (last box of §669)"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
-      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3BC_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE4_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md"], "ledger": [],
+      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3BC_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE4_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 66, "phase": "Building",
-      "stage": "Now: Stage 5 built on dev 12-15 (the website page, its email with a 1-hour link, and the confirm page, with the two-step code first; a club's only owner is sent to the app) → Next: Stage 6, the nightly wipe",
-      "next": "Stage 6, the nightly wipe and the day-14 email (migration 651, its own commit). Stages 3 to 5 are checked in Stage 7’s walk; migration 650 goes to production with the release.",
-      "remains": "Build: the nightly wipe, then words, help and the walk. Stages 4 and 5 go to production only with or after the wipe (their words say what it deletes). The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
+      "stage": "Now: Stage 6 built on dev 12-15 (the nightly wipe, the day-14 email, a paid team nobody else coaches deleted, addresses cleared from club history, support's line) → Next: Stage 7, words, help and the walk",
+      "next": "Stage 7: the privacy policy's closing section and the new Terms sentence (a paid team ends early on close), help, and the walk covering Stages 3 to 6.",
+      "remains": "Build: Stage 7 (the privacy policy's closing section, help, the walk). Stages 4, 5 and 6 go to production together, with the policy's closing section and the new Terms sentence; migrations 650 and 652 before the code, 653 after it serves. Must be done before the first Google Play closed-test upload.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
   ]

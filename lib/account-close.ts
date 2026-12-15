@@ -366,6 +366,21 @@ export interface CloseDeps {
   deleteSuspendedRows(userId: string): Promise<void>;
   /** Clears each SCRUB_COPIES copy. */
   scrubCopies(userId: string, copies: typeof SCRUB_COPIES): Promise<void>;
+  // Stage 6 (rulings S6-2 to S6-4 and the CASL note, 2026-12-15)
+  /** The paid coach teams this person alone owned and paid for that no other staff carries on (S6-3, §6.2 "No other
+   *  staff"): the organization ids. Found through the person's (suspended) owner seats, plus `waiting` (the closure's
+   *  remembered teams, whose seats a first run already deleted), and EVERY candidate re-checked against the rule each run,
+   *  so a team that changed hands meanwhile is never deleted (/review 2026-12-15). */
+  readPaidSoloTeams(userId: string, waiting: string[]): Promise<string[]>;
+  /** Deletes one such team through staff's organization deletion, its plan ended at once with no refund. 'waiting' = money
+   *  is still moving (an open dispute, a debit clearing, a pay page finishing): nothing changed, tried again the next night. */
+  deletePaidTeam(orgId: string): Promise<'deleted' | 'waiting'>;
+  /** Takes the person off each team's LIVE-season coach list, the way "remove coach" does (S6-4); past seasons keep them. */
+  removeFromLiveCoachLists(userId: string): Promise<void>;
+  /** Clears the person's address from the club history rows that copy it (S6-2, the /legal MUST); the kept name stays. */
+  scrubHistoryAddresses(userId: string, email: string): Promise<void>;
+  /** CASL (Stage 4 review): a person who unsubscribed keeps it at the address level before their own opt-out row goes. */
+  keepMarketingStop(userId: string, email: string): Promise<void>;
   // kept as who
   deleteAtWipe(userId: string): Promise<void>;
   /** Blanks `team_workspaces.primary_owner_user_id` / `billing_owner_user_id` (the two owner-seat columns). */
@@ -627,6 +642,9 @@ export function restoreStep(row: SnapshotRow): { table: SuspendedTable; id: stri
 
 export type WipeResult =
   | { outcome: 'wiped'; endState: WipeEndState }
+  /** The person's details are wiped, but a paid team waits on money in flight (S6-3): the closure stays open, so the next
+   *  night's run finds it again, tries the team and only then marks it wiped. */
+  | { outcome: 'waiting'; endState: WipeEndState; teamsWaiting: number }
   | { outcome: 'skipped'; why: 'not_found' | 'not_closed' | 'not_due' | 'lost_race' };
 
 export async function wipeClosure(closureId: string, deps: CloseDeps): Promise<WipeResult> {
@@ -647,16 +665,41 @@ export async function wipeClosure(closureId: string, deps: CloseDeps): Promise<W
     }
   }
 
-  // 2 · the end state. Counted BEFORE anything permanent; a count that fails throws here and nothing below runs.
-  const endState = wipeEndState(await deps.countEndStateRecords(userId, END_STATE_LINKS));
+  // 2 · a paid coach team no other staff carries on (S6-3): deleted with its plan ended now, no refund, as the close screen
+  // said. FIRST, so no club name is kept for a team about to go and the end state below counts only what is left. A team
+  // waiting on money in flight is remembered on the closure (the person's seats, which found it, are deleted below).
+  const teams = await deps.readPaidSoloTeams(userId, row.snapshot?.teamsWaiting ?? []);
+  const teamsWaiting: string[] = [];
+  for (const orgId of teams) {
+    if ((await deps.deletePaidTeam(orgId)) === 'waiting') teamsWaiting.push(orgId);
+  }
+  if (row.snapshot && (teamsWaiting.length > 0 || (row.snapshot.teamsWaiting?.length ?? 0) > 0)) {
+    await deps.updateSnapshot(closureId, { ...row.snapshot, teamsWaiting });
+  }
+
+  // The closed coach leaves each team's LIVE-season coach list (S6-4) BEFORE the count: a coach whose only record was that
+  // row is then nobody's record, and is deleted rather than kept as a placeholder nothing names (/review 2026-12-15).
+  // Idempotent; past seasons keep their rows.
+  await deps.removeFromLiveCoachLists(userId);
+
+  // 3 · the end state. Counted BEFORE anything else permanent; a count that fails throws here and nothing below runs. A team
+  // still waiting keeps the account as a placeholder: deleting the account now would lose the seats that name the team, and
+  // the shared deletion removes a placeholder nobody names once the team goes.
+  const counted = wipeEndState(await deps.countEndStateRecords(userId, END_STATE_LINKS));
+  const endState: WipeEndState = teamsWaiting.length > 0 ? 'kept_as_who' : counted;
 
   // Stripe's copy of the address (§6.1), while we still know it: a resumed wipe that already replaced it finds the
-  // placeholder (or no account) and has nothing to move.
+  // placeholder (or no account) and has nothing to move. The same address finds the history rows and the unsubscribe.
   const email = await deps.readAccountEmail(userId);
-  if (email) await deps.moveStripeCustomerEmails(email);
+  if (email) {
+    await deps.moveStripeCustomerEmails(email);
+    // Before the opt-out row goes (delete-at-wipe), and before the sign-in that holds the address is replaced.
+    await deps.keepMarketingStop(userId, email);
+    await deps.scrubHistoryAddresses(userId, email);
+  }
 
   if (endState === 'kept_as_who') {
-    // 3 · kept as who: the clubs' names FIRST, then the rows that held them.
+    // 4 · kept as who: the clubs' names FIRST, then the rows that held them.
     await deps.keepClubNames(userId);
     await deps.deleteSoloFreeTeams(userId, row.snapshot);
     await deps.deleteSuspendedRows(userId);
@@ -667,12 +710,15 @@ export async function wipeClosure(closureId: string, deps: CloseDeps): Promise<W
     await deps.banForGood(userId);
     await deps.endSessions(userId);
   } else {
-    // 4 · deleted: copies cleared and family links deleted (never blanked: a null strands the link) before the key goes.
+    // 5 · deleted: copies cleared and family links deleted (never blanked: a null strands the link) before the key goes.
     await deps.deleteSoloFreeTeams(userId, row.snapshot);
     await deps.deleteSuspendedRows(userId);
     await deps.scrubCopies(userId, SCRUB_COPIES);
     await deps.deleteAccount(userId);
   }
+
+  // A team still waiting: the closure stays open for the next night (the undo link is already past its date).
+  if (teamsWaiting.length > 0) return { outcome: 'waiting', endState, teamsWaiting: teamsWaiting.length };
 
   // 6 · the dated line; snapshot and token cleared.
   if (!(await deps.finishWipe(closureId, now.toISOString(), endState))) return { outcome: 'skipped', why: 'lost_race' };

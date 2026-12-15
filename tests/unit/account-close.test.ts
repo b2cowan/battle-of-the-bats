@@ -45,6 +45,10 @@ function world(opts: {
   payer?: string | null;
   /** Stage 4 ask: the coach teams whose plan bills this person's card, owned or not. */
   paidFor?: PaidForPortal[];
+  /** Stage 6 (S6-3): the paid coach teams this person alone owned and paid for that no other staff carries on. */
+  paidSoloTeams?: string[];
+  /** Stage 6: a paid team whose money is still moving (an open dispute, a debit clearing): its delete waits. */
+  moneyMoving?: string[];
 } = {}) {
   const calls: string[] = [];
   const rows = new Map<string, Row>((opts.rows ?? []).map(r => [`${r.table}:${r.id}`, { ...r }]));
@@ -58,6 +62,8 @@ function world(opts: {
     teams: new Map((opts.stepInTeams ?? []).map(t => [t.orgId, { roles: new Map(t.headCoaches.map(c => [c.userId, c.membershipRole ?? 'coach'])), primary: t.primaryOwnerUserId }])),
     /** A membership that moved after RECORD: its promotion finds nothing to change. */
     stepInMoved: new Set<string>(),
+    /** Stage 6: the paid teams deleted, a team's money still moving, the addresses cleared from club history. */
+    teamsDeleted: [] as string[], moneyMoving: new Set(opts.moneyMoving ?? []), historyScrubbed: [] as string[],
   };
   const step = (name: string) => {
     calls.push(name);
@@ -241,6 +247,22 @@ function world(opts: {
     async deleteSoloFreeTeams() { step('wipe:soloTeams'); },
     async deleteSuspendedRows(userId) { step('wipe:deleteRows'); for (const [k, r] of rows) if (r.userId === userId) rows.delete(k); },
     async scrubCopies() { step('wipe:scrub'); },
+    // Stage 6. The paid teams are found through the person's (suspended) seats, as the real read does; once the seats are
+    // deleted, only the remembered (waiting) list finds a team again.
+    async readPaidSoloTeams(userId, waiting) {
+      calls.push('read:paidSoloTeams');
+      const bySeat = [...rows.values()].some(r => r.userId === userId) ? (opts.paidSoloTeams ?? []) : [];
+      return [...new Set([...bySeat, ...waiting])].filter(t => !state.teamsDeleted.includes(t));
+    },
+    async deletePaidTeam(orgId) {
+      step(`wipe:paidTeam:${orgId}`);
+      if (state.moneyMoving.has(orgId)) return 'waiting';
+      if (!state.teamsDeleted.includes(orgId)) state.teamsDeleted.push(orgId);
+      return 'deleted';
+    },
+    async removeFromLiveCoachLists() { step('wipe:liveCoachLists'); },
+    async scrubHistoryAddresses(_u, email) { step('wipe:historyAddresses'); state.historyScrubbed.push(email); },
+    async keepMarketingStop() { step('wipe:marketingStop'); },
     async deleteAtWipe() { step('wipe:deleteAtWipe'); },
     async clearOwnerSeats() { step('wipe:ownerSeats'); },
     async scrubSignIn() { step('wipe:signIn'); state.email = `closed-${USER}@closed.invalid`; },
@@ -984,5 +1006,85 @@ describe('wipe: the end state is decided by the records, counted before anything
     w.calls.length = 0;
     await wipeClosure(w.only().id, w.deps);
     assert.ok(!w.calls.includes('wipe:stripeEmail'), 'the placeholder is never looked up at Stripe');
+  });
+});
+
+// ── Stage 6: the paid team, the history addresses, the coach list, the unsubscribe (§16 S6-2 to S6-4) ──────────────
+
+describe('wipe, Stage 6: a paid coach team no other staff carries on (S6-3)', () => {
+  it('is deleted FIRST (before any club name is kept for it), then the person is wiped and the closure finished', async () => {
+    const w = await closedWorld({ hasRecords: true, paidSoloTeams: ['team-org-1'] });
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(r, { outcome: 'wiped', endState: 'kept_as_who' });
+    assert.deepEqual(w.state.teamsDeleted, ['team-org-1']);
+    const del = w.calls.indexOf('wipe:paidTeam:team-org-1');
+    assert.ok(del > w.calls.indexOf('email:final'), 'after the day-14 email');
+    assert.ok(del < w.calls.indexOf(`count:${END_STATE_LINKS.length}`), 'the end state counts only what is left');
+    assert.ok(del < w.calls.indexOf('wipe:keepNames'), 'no club name is kept for a team about to go');
+    assert.equal(w.only().state, 'wiped');
+  });
+
+  it('a team with other staff is never found (the read leaves it out), so nothing is deleted', async () => {
+    const w = await closedWorld({ hasRecords: true, paidSoloTeams: [] });
+    await wipeClosure(w.only().id, w.deps);
+    assert.ok(!w.calls.some(c => c.startsWith('wipe:paidTeam:')));
+  });
+
+  it('money still moving: the person is wiped on day 14 anyway, the team waits, the closure stays open; the next night finishes it', async () => {
+    const w = await closedWorld({ hasRecords: false, paidSoloTeams: ['team-org-1'], moneyMoving: ['team-org-1'] });
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(r, { outcome: 'waiting', endState: 'kept_as_who', teamsWaiting: 1 },
+      'kept as a placeholder, not deleted: deleting the account would lose the seats that name the team');
+    assert.ok(w.calls.includes('wipe:signIn') && w.calls.includes('wipe:banForGood'), 'the sign-in and contact details went on day 14');
+    assert.ok(!w.calls.includes('wipe:deleteAccount'));
+    assert.equal(w.only().state, 'closed', 'still open for the next night');
+    assert.deepEqual(w.only().snapshot?.teamsWaiting, ['team-org-1'], 'remembered: the seats that found it are gone');
+    assert.deepEqual(w.state.emailsSent.filter(e => e === 'final'), ['final']);
+
+    // The next night: the money landed. Found from the closure (the seats are gone), deleted, and only now the dated line.
+    w.state.moneyMoving.clear();
+    w.calls.length = 0;
+    const next = await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(next, { outcome: 'wiped', endState: 'deleted' }, 'nothing names them any more: the account is deleted');
+    assert.deepEqual(w.state.teamsDeleted, ['team-org-1']);
+    assert.deepEqual(w.only().snapshot, null);
+    assert.equal(w.only().state, 'wiped');
+    assert.ok(!w.calls.includes('email:final'), 'the day-14 email is never sent twice');
+    assert.ok(!w.calls.includes('wipe:historyAddresses'), 'the address was already gone: nothing to look up');
+  });
+});
+
+describe('wipe, Stage 6: addresses, the coach list and the unsubscribe (S6-2, S6-4, CASL note)', () => {
+  it('clears the address from club history and keeps the unsubscribe at the address, while the address is known, before the opt-out row and the sign-in go', async () => {
+    const w = await closedWorld({ hasRecords: true });
+    await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(w.state.historyScrubbed, ['pat@example.com']);
+    const stop = w.calls.indexOf('wipe:marketingStop');
+    const history = w.calls.indexOf('wipe:historyAddresses');
+    assert.ok(stop >= 0 && stop < w.calls.indexOf('wipe:deleteAtWipe'), 'before user_marketing_opt_outs (delete-at-wipe) goes');
+    assert.ok(history >= 0 && history < w.calls.indexOf('wipe:signIn'), 'before the sign-in that holds the address is replaced');
+    assert.ok(stop > w.calls.indexOf(`count:${END_STATE_LINKS.length}`), 'after the count: a doubt still changes nothing');
+  });
+
+  it('the deleted end state clears the history addresses too (the account goes, the club rows stay)', async () => {
+    const w = await closedWorld({ hasRecords: false });
+    await wipeClosure(w.only().id, w.deps);
+    assert.ok(w.calls.indexOf('wipe:historyAddresses') < w.calls.indexOf('wipe:deleteAccount'));
+    assert.ok(w.calls.indexOf('wipe:marketingStop') < w.calls.indexOf('wipe:deleteAccount'));
+  });
+
+  it('takes the closed coach off this season\'s coach list BEFORE the count, on both end states (/review 2026-12-15)', async () => {
+    for (const hasRecords of [true, false]) {
+      const w = await closedWorld({ hasRecords });
+      await wipeClosure(w.only().id, w.deps);
+      const lists = w.calls.indexOf('wipe:liveCoachLists');
+      assert.ok(lists >= 0 && lists < w.calls.indexOf(`count:${END_STATE_LINKS.length}`), 'a list row is not a record that keeps the account');
+    }
+  });
+
+  it('a count that fails changes nothing past the paid team and the coach list: no address cleared, no seat touched', async () => {
+    const w = await closedWorld({ hasRecords: 'fails' });
+    await assert.rejects(wipeClosure(w.only().id, w.deps), /record count/);
+    for (const c of ['wipe:historyAddresses', 'wipe:marketingStop', 'wipe:keepNames', 'wipe:signIn']) assert.ok(!w.calls.includes(c), c);
   });
 });

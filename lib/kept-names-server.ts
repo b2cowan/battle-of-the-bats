@@ -1,7 +1,8 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { nameFromAccountMetadata } from './db';
-import { KEPT_NAMES_KEY, cleanKeptName, keptNamesOf, withKeptNames } from './kept-names';
+import { KEPT_NAMES_KEY, cleanKeptName, isClosedPlaceholderEmail, keptNamesOf, withKeptNames, withoutKeptName } from './kept-names';
+import { END_STATE_LINKS, type LinkKey } from './account-close-plan';
 
 /**
  * KEEP THE CLUB'S NAME FOR A PERSON BEFORE THEIR MEMBERSHIP ROW GOES (Close my account §6.4, ⚖ owner 2026-12-14; the rule
@@ -38,6 +39,71 @@ export async function keepClubNames(userId: string, orgIds: string[] | null = nu
   // app_metadata merges at its top level, so only this one key is written.
   const { error: writeError } = await supabaseAdmin.auth.admin.updateUserById(userId, { app_metadata: { [KEPT_NAMES_KEY]: after } });
   if (writeError) throw new Error(`Couldn't keep the club names: ${writeError.message}`);
+}
+
+/**
+ * Does a row in any of these links name the person? The way accountHasRecords counts (lib/member-account-keep-server.ts): a
+ * failed or empty count THROWS, so a doubt never deletes an account. The wipe's end state and a deleted club's leftover
+ * placeholder both ask it (Close my account §6.4, Stage 6).
+ */
+export async function countRecordsNaming(userId: string, links: ReadonlyArray<LinkKey>): Promise<boolean> {
+  const found = await Promise.all(links.map(async link => {
+    const dot = link.indexOf('.');
+    const table = link.slice(0, dot);
+    const column = link.slice(dot + 1);
+    const { count, error } = await supabaseAdmin.from(table).select(column, { count: 'exact', head: true }).eq(column, userId);
+    if (error) throw new Error(`record count failed: ${link}: ${error.message}`);
+    if (count == null) throw new Error(`record count unavailable: ${link}`);
+    return count > 0;
+  }));
+  return found.includes(true);
+}
+
+export type ForgetKeptNamesResult = { namesRemoved: number; placeholdersDeleted: number };
+
+/**
+ * A CLUB'S KEPT NAMES GO WITH THE CLUB (Close my account Stage 6, /legal carried item; plan §16 S6-3). Called right after an
+ * organization row is deleted (staff's delete and the wipe's paid-team delete share lib/org-delete-server.ts): every account
+ * keeping a name for it loses that name, and a wiped placeholder (a closed account's `@closed.invalid` sign-in) left with no
+ * club name and no record naming it is deleted, as the wipe would have deleted it had nothing named it on day 14. A
+ * placeholder whose closure is still open (a wipe waiting on a team) is left to that wipe, which recounts on its next run.
+ *
+ * The sign-in service has no metadata filter, so every account is read a page at a time: fine for a rare action and today's
+ * numbers; a service-role SQL function (a /dba call) is the step up if the account count grows large.
+ */
+export async function forgetClubKeptNames(orgId: string): Promise<ForgetKeptNamesResult> {
+  let namesRemoved = 0;
+  let placeholdersDeleted = 0;
+  const perPage = 1000;
+  const touched: Array<{ id: string; email: string | null; left: number }> = [];
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+    if (error) throw new Error(`Couldn't read the accounts to forget a club's names: ${error.message}`);
+    const users = data?.users ?? [];
+    for (const u of users) {
+      if (!(orgId in keptNamesOf(u.app_metadata))) continue;
+      const after = withoutKeptName(u.app_metadata, orgId);
+      const { error: writeError } = await supabaseAdmin.auth.admin.updateUserById(u.id, { app_metadata: { [KEPT_NAMES_KEY]: after } });
+      if (writeError) throw new Error(`Couldn't forget a club's kept name: ${writeError.message}`);
+      namesRemoved += 1;
+      touched.push({ id: u.id, email: u.email ?? null, left: Object.keys(after).length });
+    }
+    if (users.length < perPage) break;
+  }
+  for (const t of touched) {
+    if (!isClosedPlaceholderEmail(t.email) || t.left > 0) continue;
+    const { count, error } = await supabaseAdmin.from('account_closures').select('id', { count: 'exact', head: true })
+      .eq('user_id', t.id).eq('state', 'closed');
+    if (error || count == null) throw new Error(`Couldn't read the placeholder's closure: ${error?.message ?? 'no count'}`);
+    if (count > 0) continue;
+    if (await countRecordsNaming(t.id, END_STATE_LINKS)) continue;
+    const { error: delError } = await supabaseAdmin.auth.admin.deleteUser(t.id);
+    if (delError && !(delError.status === 404 || /not.?found/i.test(delError.message))) {
+      throw new Error(`Couldn't delete a placeholder no record names: ${delError.message}`);
+    }
+    placeholdersDeleted += 1;
+  }
+  return { namesRemoved, placeholdersDeleted };
 }
 
 /** For a removal: keep this club's name, never failing the removal itself. */

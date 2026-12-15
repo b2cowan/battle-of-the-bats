@@ -41,8 +41,15 @@ export type PersonRecordProps = {
   emails: PersonEmails | null;
   /** The Coaches Portal tab (Stage 4b): their free teams and Premium portals; 'failed' when it could not be read. */
   coachesPortal: CoachPortalTab | null | 'failed';
+  /** Close my account §8 (Stage 6): the person's latest closure, said as a plain line; 'failed' when it could not be read. */
+  closure: ClosureLine | null | 'failed';
   can: { support: boolean; delete: boolean };
 };
+
+type ClosureLine =
+  | { state: 'closed'; closedAt: string; wipeOn: string; due: boolean }
+  | { state: 'team_waiting'; closedAt: string; teams: number }
+  | { state: 'wiped'; closedAt: string; wipedAt: string };
 
 type Tab = 'story' | 'clubs' | 'portal' | 'account' | 'emails';
 type Window = 'save' | 'discard' | 'reset' | 'note' | 'confirm' | 'signOut' | 'ban' | 'unban' | 'delete' | 'give'
@@ -68,7 +75,7 @@ async function post(url: string, method: string, body: unknown): Promise<string 
   return ok ? null : errorOf(data, 'That did not go through. Try again in a moment.');
 }
 
-export default function PersonRecord({ person, clubs, story, emails, coachesPortal, can }: PersonRecordProps) {
+export default function PersonRecord({ person, clubs, story, emails, coachesPortal, closure, can }: PersonRecordProps) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('story');
   const [editing, setEditing] = useState(false);
@@ -115,6 +122,7 @@ export default function PersonRecord({ person, clubs, story, emails, coachesPort
   const stopEditing = () => { setEditing(false); requestAnimationFrame(() => pencilRef.current?.focus()); };
 
   const owned = clubs.find(c => c.role === 'owner');
+  const closureOpen = closure === 'failed' || closure?.state === 'closed' || closure?.state === 'team_waiting';
   const portalTab = coachesPortal && coachesPortal !== 'failed' ? coachesPortal : null;
   // The People list's own colours (one rule, `personStatusChip`), in the record's words.
   const chipWord = person.status === 'banned' ? 'Banned' : person.emailConfirmed ? 'Email confirmed' : 'Email not confirmed';
@@ -248,6 +256,7 @@ export default function PersonRecord({ person, clubs, story, emails, coachesPort
 
           {tab === 'account' && (
             <div className={kit.page}>
+              {closure && <ClosureCallout closure={closure} />}
               <div className={`${kit.card} ${kit.cardPad}`}>
                 <div className={styles.facts}>
                   <div className={styles.fact}><span className={kit.bandLabel}>Email</span><span className={styles.factValue}>{person.email}</span></div>
@@ -311,10 +320,11 @@ export default function PersonRecord({ person, clubs, story, emails, coachesPort
                 <div className={styles.rareDoors}>
                   {can.support && <button type="button" className={kit.door} onClick={() => setWin('signOut')}>Sign out everywhere</button>}
                   {can.support && ts?.on && !ts.waiting && <button type="button" className={kit.door} onClick={() => setWin('twoStepReset')}>Reset two-step sign-in</button>}
-                  {can.support && (person.status === 'banned'
+                  {/* An open closure: Ban, Lift the ban and Delete are all refused while it is open (S2-4, §8), so they are absent. */}
+                  {can.support && !closureOpen && (person.status === 'banned'
                     ? <button type="button" className={kit.door} onClick={() => setWin('unban')}>Lift the ban</button>
                     : <button type="button" className={styles.redDoor} onClick={() => setWin('ban')}>Ban this person</button>)}
-                  {can.delete && <button type="button" className={styles.redDoor} onClick={() => setWin('delete')}>Delete this person</button>}
+                  {can.delete && !closureOpen && <button type="button" className={styles.redDoor} onClick={() => setWin('delete')}>Delete this person</button>}
                 </div>
               )}
             </div>
@@ -593,5 +603,35 @@ function PersonDelete({ api, email, onDone, onClose }: { api: string; email: str
         <input className={kit.field} value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" />
       </label>
     </RecordWindow>
+  );
+}
+/**
+ * Close my account §8's plain line (Stage 6): the account is closed, when, and the day it is wiped, or that it was wiped.
+ * Staff cannot reopen it (only the person's emailed link does) or delete it from here while it is open.
+ */
+function ClosureCallout({ closure }: { closure: ClosureLine | 'failed' }) {
+  if (closure === 'failed') {
+    return <div className={`${kit.notice} ${kit.noticeBad}`}>Whether this person closed their account could not be read. Reload the page to try again.</div>;
+  }
+  if (closure.state === 'wiped') {
+    return (
+      <div className={kit.callout}>
+        <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}. Its sign-in and contact details were wiped on {consoleDate(closure.wipedAt)}.</span>
+      </div>
+    );
+  }
+  if (closure.state === 'team_waiting') {
+    return (
+      <div className={`${kit.callout} ${kit.calloutWarn}`}>
+        <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}, and its sign-in and contact details are wiped. {closure.teams === 1 ? 'A paid team they coached alone is' : `${closure.teams} paid teams they coached alone are`} still to be deleted: money on {closure.teams === 1 ? 'it' : 'them'} is still moving, and the nightly job tries again each night.</span>
+      </div>
+    );
+  }
+  return (
+    <div className={`${kit.callout} ${kit.calloutWarn}`}>
+      {closure.due
+        ? <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}. The 14 days ended on {consoleDate(closure.wipeOn)}; the nightly job wipes its sign-in and contact details next. It can’t be banned or deleted here.</span>
+        : <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}. Its sign-in and contact details are wiped after {consoleDate(closure.wipeOn)}. Only they can reopen it, with the link in their email; it can’t be banned or deleted here until then.</span>}
+    </div>
   );
 }

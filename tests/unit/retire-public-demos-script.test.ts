@@ -11,7 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readCode, functionBody } from './_source-code.ts';
 
-const ROUTE = 'app/api/platform-admin/orgs/[id]/delete/route.ts';
+// The console delete's steps are one lib function since Close my account Stage 6 (S2-1).
+const ROUTE = 'lib/org-delete-server.ts';
 const SCRIPT = 'scripts/retire-public-demos.mjs';
 
 describe('retire-public-demos.mjs runs the console delete\'s purge', () => {
@@ -19,7 +20,7 @@ describe('retire-public-demos.mjs runs the console delete\'s purge', () => {
   const script = readCode(SCRIPT);
 
   it('clears the same tables before the organization row, in the same order', () => {
-    const del = route.slice(route.indexOf('export const DELETE'));
+    const del = route.slice(route.indexOf('export async function deleteOrganization'));
     const orgRow = del.search(/from\('organizations'\)\s*\.delete\(\)/);
     assert.ok(orgRow > 0, 'the route deletes the organization row');
     const routeTables = [...del.slice(0, orgRow).matchAll(/from\('([a-z_]+)'\)\.delete\(\)\.eq\('org_id', id\)/g)].map(m => m[1]);

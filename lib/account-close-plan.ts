@@ -475,6 +475,12 @@ export interface AccountClosureSnapshot {
    * and leaves the head coach an owner (S3-2). Absent on a closure recorded before Stage 3.
    */
   ownersStepIn?: StepIn[];
+  /**
+   * Close my account Stage 6 (S6-3): the paid coach teams the wipe could not delete yet because money was still moving (an
+   * open dispute, a debit clearing). The person's seats that found them are gone after the first run, so the closure keeps
+   * them and stays open; each night's run tries them again. Absent = none waiting.
+   */
+  teamsWaiting?: string[];
 }
 
 /** One head coach made a coach team's owner by a close (Stage 3 C). */
