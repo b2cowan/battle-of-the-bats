@@ -28,6 +28,7 @@ const ASKS = /\b(accountIsReachable|reachableEmail)\b/;
 
 /** Files that send and look an account up but need no check, each with why (read 2026-12-14, Stage 2 census). */
 const REVIEWED: Readonly<Record<string, string>> = {
+  'lib/account-close-emails.ts': 'the closed email (13a) goes to the CLOSING person on purpose, after the ban: it carries the only undo link (Stage 4, plan §8). It reads the raw address because the reachable check would answer nothing for a banned account',
   'app/api/admin/members/invite/route.ts': 'an existing account goes to sendExistingAccountInvite, which asks (its `account` argument); a new address has no account yet',
   'lib/chat-service.ts': 'the account read names a sender; recipients are active chat seats (chat_room_members active), which the close flips to removed',
   'lib/club-domain-tick-deps.ts': 'the owner comes from orgOwnerUserIds (active owners only)',

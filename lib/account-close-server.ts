@@ -20,12 +20,13 @@ import { LEVEL_LIMIT_CLEARED } from './member-access';
 import { roleChangeStartsGrace, startTwoStepGrace } from './two-step-grace';
 import { listActiveHeadCoachesForTeams } from './coach-membership';
 import { getActiveOwnedTeamWorkspace } from './team-workspace-owned';
+import { payerAccessFor, tellOwnersPayerStopped } from './team-payer-server';
 import {
   ACCOUNT_ALERT_ADDRESS_TABLES, STATUS_AT_CLOSE, SUSPENDED_TABLES, linksWithVerdict,
   type AccountClosureSnapshot, type LinkKey, type SuspendedTable,
 } from './account-close-plan';
 import {
-  closeAccount, newUndoToken, undoClose, wipeClosure,
+  closeAccount, hashUndoToken, newUndoToken, undoClose, undoRefusal, wipeClosure,
   type CloseDeps, type ClosedVia, type ClosureRow, type Ownership, type OwnedPortal, type PlanDeps, type PlanEndOutcome,
   type RestoreOutcome, type SnapshotRow, type StepInTeam,
 } from './account-close';
@@ -105,6 +106,15 @@ export const planDeps: PlanDeps = {
     return (ws ?? []).map((w): OwnedPortal => ({
       orgId: w.workspace_org_id as string, billingMode: w.billing_mode as string | null,
       workspaceState: w.workspace_state as string | null, activeOwners: ownerCount(w.workspace_org_id as string),
+      billingOwnerUserId: (w.billing_owner_user_id as string | null) ?? null,
+    }));
+  },
+  async readPaidForPortals(userId) {
+    const { data, error } = await supabaseAdmin.from('team_workspaces').select('workspace_org_id, billing_mode, billing_owner_user_id')
+      .eq('billing_owner_user_id', userId).eq('billing_mode', 'team_direct');
+    fail('Couldn’t read the plans this person pays for', error);
+    return (data ?? []).map(w => ({
+      orgId: w.workspace_org_id as string, billingMode: w.billing_mode as string | null,
       billingOwnerUserId: (w.billing_owner_user_id as string | null) ?? null,
     }));
   },
@@ -374,6 +384,12 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       );
     },
 
+    async announcePayerStop(orgId, closerUserId, paidThrough) {
+      // The team's name as Plans you pay for shows it (the payer read still finds the team: the closer no longer owns it).
+      const access = await payerAccessFor(closerUserId, orgId).catch(() => null);
+      await tellOwnersPayerStopped({ orgId, payerUserId: closerUserId, teamName: access?.teamName ?? 'Your team', endsAt: paidThrough });
+    },
+
     sendClosedEmail: emails.sendClosedEmail,
 
     async findClosureByTokenHash(hash) {
@@ -586,6 +602,22 @@ export function closeAccountNow(userId: string, via: ClosedVia, emails: Pick<Clo
 /** The undo link's button (Stage 5). */
 export function undoCloseNow(token: string, emails: Pick<CloseDeps, 'sendClosedEmail' | 'sendFinalEmail'>) {
   return undoClose(token, accountCloseDeps(emails));
+}
+
+/**
+ * What the undo page shows before its button is pressed (frame 9): nothing is written. The token is the proof; a token that
+ * matches nothing, was used, or ran out reads the same ("this link can't be used").
+ */
+export async function readClosureForUndo(token: string): Promise<
+  { state: 'ask'; closedAt: string; purgeAfter: string; plans: number } | { state: 'spent' }
+> {
+  if (typeof token !== 'string' || token.length < 16) return { state: 'spent' };
+  const { data, error } = await supabaseAdmin.from('account_closures').select(CLOSURE_COLUMNS)
+    .eq('undo_token_hash', hashUndoToken(token)).maybeSingle<ClosureDbRow>();
+  fail('Couldn’t read the closure', error);
+  const row = data ? fromDb(data) : null;
+  if (undoRefusal(row, new Date()) || !row) return { state: 'spent' };
+  return { state: 'ask', closedAt: row.closedAt, purgeAfter: row.purgeAfter, plans: row.snapshot?.plansSetNotToRenew.length ?? 0 };
 }
 
 /** One closure's day-14 wipe (Stage 6's nightly route). */

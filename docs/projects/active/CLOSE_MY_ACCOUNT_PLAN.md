@@ -648,14 +648,37 @@ the next free number when it is written.
     an ending a hand-over or close wrote is refused to everyone but the payer, staff included; (4) no second live plan: the
     new owner taking the team up before the date is told "You can take the plan up on {date}", and afterwards it starts on
     their own Stripe customer. Recommendation 6: at the wipe a coach team's own Stripe customer has its email blanked.
-- **Stage 4 — The in-app screens.** The Close account card on Sign-in & security, the close screens per case, the re-confirm window, "closed" screen;
-  no plan words in the app (test 10); `/design` pass; the owner's phone walk.
-  ⚠ **6b's handover row words are WRONG and must not be built as drawn:** "…and billing owner" and "The plan carries on with
-  them". The billing owner does not move (S3-1): the plan runs to its paid-through date and is not renewed, and the new owner
-  takes it up with their own card. Say: "{name} becomes the team's owner. Your plan runs to {date} and won't renew; they can
-  take it up then with their own card." The close screen opens the hand-over window (Stage 3 B) with nobody chosen.
-- **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, undo landing, the three
-  limiters, no-tell (test 8); the three emails (§9.5).
+- [x] **Stage 4 — The in-app screens** (built 2026-12-15 on dev; the two §16 Stage 4 rulings). Frames 1b to 8 and 9:
+  - The Close account card ends Sign-in & security (1b); `/account/security/close` draws 2 to 7 from one server read
+    (`lib/account-close-screen-server.ts`), words in `lib/account-close-words.ts`; 6b uses the corrected hand-over sentence.
+  - The re-confirm window is `CodeAgainWindow` (a red confirm): the code when two-step is on, else the password, checked on
+    the server by `POST /api/account/close` (a FRESH_CODE_DOORS entry). Frame 8 is a closed screen whose one action is Back to sign in.
+  - A person with no password (an invited person who never set one) is told to set one first: migration **650**
+    `account_has_password` (dev; prod pending in `MANUAL_PROD_STEPS.json`), which also corrects the security page's own check.
+  - **Pulled forward from Stage 5** (§16 scope ruling): email 13a (`account_closed`, `lib/account-close-emails.ts`) and the
+    undo landing `/auth/reopen` with `POST /api/account/reopen` (frame 9: ask, done, spent; opening it writes nothing).
+  - **The §16 Stage 4 ask:** a plan the closer pays for on a team they don't own stops renewing (`payer_stopped`), the owners
+    are emailed (`tellOwnersPayerStopped`, shared with Stop renewing), and undo keeps it.
+  - Not built: the family "installments still owed" warning (no reader exists and the guardian tier is off; it waits for that
+    tier); the delete-club window opens with no paid line (`paid={null}`). Layout entries `account-close`, `auth-reopen-spent`.
+  - **/review (high-risk, 2026-12-15), fixed:** the closed email now goes BEFORE the steps that cannot be put back (alert
+    addresses, calendar feeds, invitations), which run after it best effort (a failed email used to roll back a close with
+    those already gone); a roll-back never stops on one plan Stripe won't put back (an unbanned account was left on a `closed`
+    row); a second press while a close runs is told "already being closed", never "closed"; a dropped answer says the email is
+    the sign; the screen says a non-paying owned plan ends NOW (`ends_now`); the reads that decide what the screen promises
+    are no longer quiet, and a paid team's staff is read even when its owner holds no staff seat.
+  - **/design (2026-12-15), drawn differences kept on purpose:** no "How one record reads afterwards" box (its sample shows
+    "(closed account)", which the kept-name rule does not print); a free team's band never says "Its season is live" (a free
+    team has no season); frame 8 waits for Back to sign in rather than moving on by itself (D4's one action).
+  - **/legal and /accounting (2026-12-15),** records `docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE4_REVIEW.md` and
+    `docs/agents/accounting/CLOSE_MY_ACCOUNT_STAGE4_REVIEW.md`; no accounting must-fix. Applied: the overpromising words
+    ("deleted for good", "comes back as it was", "a bare name"); undo promises renewal only before the paid-through date; an
+    ended-now plan is named afterwards; keep Stripe's invoice emails; an archived team the closer alone pays for is stopped too.
+    ⚠ **Release condition (/legal MUST): Stage 6's wipe ships with or before Stage 4**, because the screens say what the wipe
+    deletes; and the privacy policy's A6 draft publishes with it. **Owner ask (both reviews, SHOULD):** tell a team's owners
+    when an undo puts a payer-stopped plan back to renewing (a new short email; not built).
+- **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, the three limiters,
+  no-tell (test 8); emails 13b and the request email (§9.5). The undo landing and email 13a were built in Stage 4.
 - **Stage 6 — The nightly wipe.** Route `account-closures-nightly`; migration `643` in **its own commit with the owner's go**;
   `MANUAL_PROD_STEPS.json`; dev proof by a manual `run_jobs` run; production only after the code serves (504's order).
 - **Stage 7 — Words, docs, review, walk.** The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
@@ -670,6 +693,11 @@ the next free number when it is written.
   buttons and comes back to the page; a plan still renewing on their card offers Stop renewing, whose window tells the owners
   by email; the new owner's take-up checkout starts charging on day one, with no free trial; support's Make owner on a coach
   team shows what happens to the plan, refuses a person not on the staff, and leaves the old owners as coaches.
+  **And Stage 4** (built 2026-12-15): the Close account card on Sign-in & security; the close page for a parent, a club's only
+  owner (Close off until each club has a tick; make a co-owner, ask to delete), a paid team's owner (hand over, or close and
+  the plan runs to its date), a payer of a team they don't own (that plan won't renew); the re-confirm by code and by password;
+  a person with no password told to set one; the closed screen and its email; the email's button opens the reopen page, which
+  reopens once and then says the link can't be used; a plan the close stopped keeps going after the undo.
 
 Release timing is the owner's; none is stated here.
 
@@ -960,6 +988,26 @@ customer email is blanked even where the closing payer leaves a co-owner (/accou
 (the new owner needs their own billing address) and /legal's step-in email wording go to the one `/marketing` words pass; the
 close window (Stage 4) must say the head coach becomes owner and is emailed the closer's name (/legal). `/legal` for a lawyer's
 eye when the owner chooses: whether the automatic step-in is an automated decision under Québec Law 25.
+
+**Stage 4 ask (2026-12-15) — RULED as recommended by the owner 2026-12-15 ("Stop them renewing").** Found before building
+Stage 4, argued from the code: `isCoachPaidPlanToEnd` (`lib/account-close.ts:164`) ends a plan only when the closer pays for it
+**and** alone owns the team. Two kinds of plan therefore kept renewing on a closed account's card, with no way left for that
+person to stop them (at day 14 the wipe blanks them as payer, after which only support or Stripe can act): (a) a team they
+handed over (S3-6's "Plans you pay for"), and (b) a team they co-own while paying for it (for example after an undo, when the
+head coach who stepped in stays a second owner, S3-2). **Ruled:** closing stops each plan that renews on the closer's card on
+a team they do not alone own, exactly as **Stop renewing** does (reason `payer_stopped`, the team's owners emailed with
+`team_plan_stopped_by_payer`, paid through its date, no refund); the close screen lists each one as one line ("{team}'s plan
+won't renew on your card; paid through {date}"); undo puts them back to renewing through the engine's keep path, recorded in
+the closure snapshot like the owned plan. A refused stop (Stripe down) stops the close, as for the owned plan. *Alternative
+not taken:* leave them renewing and warn, pointing at Plans you pay for.
+
+**Stage 4 scope (2026-12-15) — RULED as recommended by the owner 2026-12-15 ("Pull both into Stage 4").** Found at the start
+of Stage 4: the Stage 4 prompt said the confirmation email already existed, but no sender did (`closeAccountNow` takes it from
+the caller, and nothing called it). The close is all or nothing and the email carries the only copy of the undo token, so a
+close from the app cannot run without it, and its undo button needs the landing page. **Stage 4 therefore also builds email
+13a (closed, with the undo link) and frame 9 (the undo landing page, three states, acting only on a press) with its route.**
+Stage 5 keeps the public request page, check-your-email, the emailed confirm page (frames 10 to 12); the day-14 email (13b)
+goes with the nightly wipe. *Alternatives not taken:* screens with the confirm not wired; Stage 5's part first.
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

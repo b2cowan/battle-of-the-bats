@@ -51,6 +51,18 @@ or plan buttons), and Stop renewing on a plan that would still charge them, whic
 no second free trial when they take the plan up. When our support team makes someone else the owner of a coach team, it works
 the way an owner's hand-over does: the plan stops renewing on the old owner's card and they stay on as a coach.
 
+**Ruled before Stage 4 (owner 2026-12-15).** Closing also stops every other coach team plan that still renews on the person's
+card, on a team they handed over or share with another owner, the same way Stop renewing does: the team's owners are emailed,
+the plan stays paid through its date, nothing is refunded. The close screen lists each one, and undoing the close puts them back
+to renewing. Nobody's card is charged after they close. **Also ruled:** the email that confirms the close, with its
+one-time "Reopen my account" button, and the page that button opens are built in Stage 4, not Stage 5, because a close from the
+app cannot happen without them.
+
+**Built in Stage 4 (2026-12-15, on dev).** A person opens Close account at the end of Sign-in & security and sees what ends,
+what the club keeps and anything that has to happen first (a club they alone own, a paid team they own). They confirm with
+their code, or their password when two-step is off; someone with no password is asked to set one first. Every session ends,
+the email arrives, and its button reopens the account once within the 14 days. Checked in Stage 7's owner walk.
+
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.
 

@@ -4,13 +4,9 @@ import { writeOrgBillingAudit } from '@/lib/billing-retention';
 import { captureAndJson, withObservability } from '@/lib/observability';
 import { hasRealSubscription, scheduleEnding } from '@/lib/plan-ending';
 import { endingDeps, readEndingAccount, readPendingEnding } from '@/lib/plan-ending-server';
-import { payerAccessFor } from '@/lib/team-payer-server';
+import { payerAccessFor, tellOwnersPayerStopped } from '@/lib/team-payer-server';
 import { PAYER_STOPPED_REASON, PLANS_YOU_PAY_FOR_WORDS as W } from '@/lib/team-payer';
-import { orgOwnerEmails } from '@/lib/notify-recipients';
-import { sendEmail, teamPlanStoppedByPayerHtml } from '@/lib/email';
-import { getOrgMemberDisplayNames } from '@/lib/db';
-import { formatStoredDate } from '@/lib/timezone';
-import { isUuid, possessive } from '@/lib/utils';
+import { isUuid } from '@/lib/utils';
 
 /**
  * POST /api/account/plans-you-pay-for/stop { orgId } — Stop renewing on Account › Plans you pay for (Close my account S3-6,
@@ -62,28 +58,7 @@ export const POST = withObservability(async (req: Request) => {
     });
 
     // The owners' email, AWAITED (Amplify drops an un-awaited send), best effort: the plan IS stopped either way.
-    try {
-      const [owners, names, team] = await Promise.all([
-        orgOwnerEmails(orgId),
-        getOrgMemberDisplayNames(orgId, [user.id]).catch(() => ({} as Record<string, string>)),
-        access.teamName,
-      ]);
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
-      const paidThrough = result.endsAt ? formatStoredDate(result.endsAt, { withYear: true, longMonth: true }) : null;
-      for (const owner of owners) {
-        await sendEmail(
-          owner.email,
-          `${possessive(team)} plan won’t renew`,
-          teamPlanStoppedByPayerHtml({
-            teamName: team, payerName: names[user.id] ?? null, paidThrough,
-            openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${account.slug}/coaches`)}`,
-          }),
-          { kind: 'team_plan_stopped_by_payer', orgId, askedBy: user.id },
-        ).catch(error => console.error('[plans you pay for] an owner email failed:', error));
-      }
-    } catch (error) {
-      console.error('[plans you pay for] the owners could not be emailed:', error);
-    }
+    await tellOwnersPayerStopped({ orgId, payerUserId: user.id, teamName: access.teamName, slug: account.slug, endsAt: result.endsAt });
 
     return NextResponse.json({ ok: true, endsAt: result.endsAt, recorded: result.recorded });
   } catch (error) {

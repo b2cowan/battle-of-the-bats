@@ -1,0 +1,164 @@
+/* ACCOUNT › SIGN-IN & SECURITY › CLOSE ACCOUNT (Close my account, Stage 4; drawing frames 2 to 6). The Account shell's own
+   vocabulary, as Sign-in & security draws it: white 14px cards with the soft shadow, the Profile rows' hairlines, the olive or
+   amber left-edge callout (never red: nobody did anything wrong), figure rows (label left, figure right) because a phone shows
+   figures as rows, and the two 52px buttons: the one lime is Keep my account, Close my account is white (D1). */
+
+.stack { display: grid; gap: 0.9rem; }
+
+.lead { margin: 0; color: var(--home-ink-soft, var(--home-ink)); font-size: 0.93rem; line-height: 1.45; }
+
+.card {
+  background: var(--home-card);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  box-shadow: var(--home-shadow-sm);
+  padding: 1.05rem 1.15rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.head {
+  margin: 0;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--home-ink);
+}
+
+.body { margin: 0; color: var(--home-ink); font-size: 0.93rem; line-height: 1.45; }
+/* What stays' own lines: soft ink, the figure rows' size (the drawing). */
+.stayLine { margin: 0; color: var(--home-ink-soft, var(--home-ink)); font-size: 0.9rem; line-height: 1.45; }
+.fine { margin: 0; color: var(--home-ink-soft, var(--home-ink)); font-size: 0.82rem; line-height: 1.4; }
+
+/* "What ends" and "Your clubs": one line each, hairlines between. */
+.rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--home-line);
+}
+.row:first-child { border-top: 0; padding-top: 0.1rem; }
+.rowText { display: grid; gap: 0.1rem; min-width: 0; flex: 1 1 auto; text-align: left; }
+.rowLabel { font-size: 0.95rem; font-weight: 600; color: var(--home-ink); overflow-wrap: anywhere; }
+.rowSub { font-size: 0.82rem; font-weight: 500; color: var(--home-ink-soft, var(--home-ink)); line-height: 1.4; }
+
+.rowIcon { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
+.tickOn { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
+.tickOff { color: var(--home-dim); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
+
+/* The ways out (6a) and the optional hand-over (6b): the Profile row's own card edge, an icon, a chevron. */
+.ways { display: grid; gap: 0.5rem; }
+.wayIcon { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; }
+.wayRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 0.9rem;
+  background: var(--home-card);
+  border: 1px solid var(--home-line-strong, var(--home-line));
+  border-radius: var(--home-radius-sm, 9px);
+  font: inherit;
+  color: var(--home-ink);
+  cursor: pointer;
+}
+.wayRow:hover { border-color: var(--home-olive); }
+.wayRow:disabled { opacity: 0.6; cursor: default; }
+.chevron { flex: 0 0 auto; color: var(--home-dim); }
+
+/* Figure rows: hairlines straight in the card (never a box in a box, /design 2026-12-15), label left, figure right. */
+.figures { margin: 0; display: grid; }
+.figure {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--home-line);
+  font-size: 0.9rem;
+}
+.figure:first-child { border-top: 0; }
+.figure dt { color: var(--home-ink-soft, var(--home-ink)); }
+.figure dd { margin: 0; font-weight: 700; color: var(--home-ink); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* The callouts: Sign-in & security's left-edge recipe with the drawing's 18px icon and bold first line. Amber warns, olive
+   says a plain fact (the 14 days, a team that carries on). */
+.calloutAmber,
+.calloutOlive {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 0.65rem;
+  row-gap: 0.35rem;
+  align-items: start;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--home-radius-sm, 8px);
+  color: var(--home-ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.calloutAmber {
+  border-left: 3px solid var(--home-notice-amber);
+  background: rgba(var(--warning-rgb, 201, 138, 18), 0.09);
+}
+.calloutIcon { display: inline-flex; margin-top: 0.1rem; }
+.calloutAmber .calloutIcon { color: var(--home-notice-amber); }
+.calloutOlive .calloutIcon { color: var(--home-olive); }
+.calloutBody { display: grid; gap: 0.2rem; min-width: 0; }
+.calloutBody strong { font-weight: 700; }
+.calloutText { color: var(--home-ink-soft, var(--home-ink)); }
+.calloutOlive {
+  border-left: 3px solid var(--home-olive);
+  background: var(--home-olive-soft, rgba(92, 107, 46, 0.12));
+}
+.inlineLink { color: var(--home-olive); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; width: max-content; }
+
+.noticeBad {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--home-radius-sm, 8px);
+  font-size: 0.88rem;
+  color: var(--home-ink);
+  background: rgba(var(--danger-rgb, 180, 35, 24), 0.08);
+  border-left: 3px solid var(--danger, #b42318); /* token-exempt: fallback for a token defined only inside the warm portal scopes, so no root token to use */
+}
+
+/* The two buttons, the Account page's 52px pair, full width. */
+.ctas { display: grid; gap: 0.6rem; margin-top: 0.3rem; }
+.ctaPrimary,
+.ctaGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+  border-radius: var(--home-radius);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ctaPrimary {
+  background: var(--home-lime);
+  color: var(--home-lime-ink);
+  border: 1px solid var(--home-lime);
+  font-weight: 700;
+}
+.ctaGhost {
+  background: var(--home-card);
+  color: var(--home-ink);
+  border: 1px solid var(--home-line-strong);
+  font-weight: 600;
+  box-shadow: var(--home-shadow-sm);
+}
+.ctaGhost:hover:not(:disabled) { border-color: var(--home-olive); }
+.ctaGhost:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+/* A computer: the pane's own width; the two buttons sit side by side at button size (frame 1c's recipe). */
+@media (min-width: 1024px) {
+  .ctas { grid-template-columns: max-content max-content; align-items: center; }
+  .ctaPrimary, .ctaGhost { width: auto; min-height: 44px; padding: 0.55rem 1.1rem; }
+  .ctas .fine { grid-column: 1 / -1; }
+}

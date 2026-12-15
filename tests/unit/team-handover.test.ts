@@ -135,6 +135,7 @@ function team(o: {
     },
     plans: {
       async readOwnedPortals() { return []; },
+      async readPaidForPortals() { return []; },
       async readEndingAccount() { return account(); },
       async onFreeTime() { return false; },
       ending,

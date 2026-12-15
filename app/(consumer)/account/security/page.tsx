@@ -6,6 +6,7 @@ import { backupCodesLeft } from '@/lib/two-step-codes';
 import { isReplacingAuthenticator } from '@/lib/two-step-session';
 import { formatStoredDate } from '@/lib/timezone';
 import { roleLabel } from '@/lib/member-access';
+import { accountHasPassword } from '@/lib/account-password';
 import SecurityClient, { type SecurityView } from './SecurityClient';
 import accountStyles from '../account.module.css';
 
@@ -51,9 +52,12 @@ export default async function AccountSecurityPage() {
   }
 
   const { user } = state;
-  const [requirements, left] = await Promise.all([
+  const [requirements, left, hasPassword] = await Promise.all([
     twoStepRequirementsFor(user),
     state.hasFactor ? backupCodesLeft(user.id).catch(() => 0) : Promise.resolve(0),
+    // The real answer (mig 650; Close my account §9.2), not "has an email": an invited person who left before the password
+    // step has none. A failed read answers yes, as before.
+    user.email ? accountHasPassword(user.id) : Promise.resolve(false),
   ]);
 
   const verified = (user.factors ?? []).filter(f => f.status === 'verified');
@@ -76,7 +80,7 @@ export default async function AccountSecurityPage() {
       : null,
     requiredNow: requirements.requiredNow,
     backupCodesLeft: left,
-    hasPassword: Boolean(user.email),
+    hasPassword,
   };
 
   return (

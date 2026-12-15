@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import PasswordInput from '@/components/auth/PasswordInput';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
+import { CLOSE_CARD_WORDS } from '@/lib/account-close-words';
 import styles from './security.module.css';
 
 export type SecurityView = {
@@ -144,6 +145,16 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
           </div>
         </section>
       )}
+
+      {/* Close my account (Stage 4; drawing frame 1b, D2): the ONE door, the last card. The white button the other cards
+          use, never lime and never red; it opens the close screen, which says what ends before anything happens. */}
+      <section className={styles.card} aria-labelledby="sec-close">
+        <h3 id="sec-close" className={styles.head}>{CLOSE_CARD_WORDS.title}</h3>
+        <p className={styles.body}>{CLOSE_CARD_WORDS.body}</p>
+        <div className={styles.acts}>
+          <Link href="/account/security/close" className={styles.btn}>{CLOSE_CARD_WORDS.button}</Link>
+        </div>
+      </section>
 
       {/* The windows wear the portal's warm palette: it hangs off this marker, and the account page's own shell only
           carries the --home-* tokens, so without it the window paints in the dark default (the Feedback window's fix). */}

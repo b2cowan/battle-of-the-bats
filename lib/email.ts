@@ -24,6 +24,7 @@ import { accountNoticeFootnoteHtml } from '@/lib/family-mail-footer';
 import { isLoggedKind, type EmailKind, type LoggedEmailKind, type UnloggedEmailKind } from '@/lib/email-kinds';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import { isUndeliverableAddress } from '@/lib/email-undeliverable';
+import { CLOSED_EMAIL_WORDS } from '@/lib/account-close-words';
 
 const RESEND_API = 'https://api.resend.com/emails';
 const FROM = process.env.RESEND_FROM ?? 'FieldLogicHQ <onboarding@resend.dev>';
@@ -2035,6 +2036,24 @@ export function teamPlanStoppedByPayerHtml(p: { teamName: string; payerName: str
 }
 
 /**
+ * account_closed — email 13a (Close my account, Stage 4): the person closed their account. The only email with the undo
+ * link, and its only copy of the token: the close is rolled back if it does not go. A CASL service message (§9.5, §11): no
+ * promotion, no "come back" pitch. The plan lines only for a plan the close set not to renew. Words lib/account-close-words.ts.
+ */
+export function accountClosedHtml(p: { undoUrl: string; until: string; planLines: string[]; contact: string }) {
+  const W = CLOSED_EMAIL_WORDS;
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${W.heading}</h2>
+    <p>${W.lead}</p>
+    ${p.planLines.map(line => `<p>${escapeEmailHtml(line)}</p>`).join('')}
+    <p>${W.changed}</p>
+    ${warmEmailButton(W.button, p.undoUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.fine(p.until))}</p>
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.notYou(p.contact))}</p>
+  `);
+}
+
+/**
  * team_owner_stepped_in — Close my account Stage 3 C: the team's owner closed their account without handing it over, and
  * this head coach (the longest-serving, S3-3) is its owner now. Sent best effort after the close's own email; never rolls a
  * close back.
@@ -2049,7 +2068,7 @@ export function teamOwnerSteppedInHtml(p: { teamName: string; closerName: string
       : '';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You now own ${team}</h2>
-    <p>${closer} closed their account, so you, as the team’s head coach, are its owner now, with Plan &amp; billing.</p>
+    <p>${closer} is no longer the team’s owner, so you, as the team’s head coach, are its owner now, with Plan &amp; billing.</p>
     ${planLine}
     ${warmEmailButton(`Open ${team}`, p.openUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">Questions? Write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>

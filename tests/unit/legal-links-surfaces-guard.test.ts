@@ -26,6 +26,8 @@ const FOOT_DOORS: Array<[string, number]> = [
   ['app/(consumer)/auth/reset-confirm/page.tsx', 1],
   ['app/(consumer)/auth/signup-confirm/page.tsx', 1],
   ['app/(consumer)/auth/reset-password/page.tsx', 1],
+  // The reopen page (Close my account Stage 4): the closed email's undo link lands here; its ask and spent frames.
+  ['app/(consumer)/auth/reopen/ReopenClient.tsx', 2],
   ['components/auth/VerifyEmailSent.tsx', 1],
   ['app/platform-admin/login/page.tsx', 1],
 ];

@@ -11,6 +11,9 @@ import { readPendingEnding } from './plan-ending-server';
 import { hasRealSubscription } from './plan-ending';
 import { formatStoredDate } from './timezone';
 import { PLAN_CONFIG } from './plan-config';
+import { orgOwnerEmails } from './notify-recipients';
+import { sendEmail, teamPlanStoppedByPayerHtml } from './email';
+import { possessive } from './utils';
 import type { OrgPlan } from './types';
 
 /**
@@ -243,6 +246,37 @@ export async function readPlansYouPayFor(userId: string): Promise<(PlanYouPayFor
   }));
   const order = (c: PlanYouPayFor) => (c.state === 'ended' ? 1 : 0);
   return [...cards.filter(c => order(c) === 0), ...cards.filter(c => order(c) === 1)];
+}
+
+/**
+ * The team's owners hear that the plan won't renew on the payer's card (team_plan_stopped_by_payer): the payer's own Stop
+ * renewing (S3-6) and a close that stops it (Close my account, Stage 4 ask). Each send AWAITED (Amplify drops an un-awaited
+ * send) and best effort: the plan IS stopped either way, so nothing here throws.
+ */
+export async function tellOwnersPayerStopped(p: { orgId: string; payerUserId: string; teamName: string; slug?: string | null; endsAt: string | null }): Promise<void> {
+  try {
+    const [owners, names, slug] = await Promise.all([
+      orgOwnerEmails(p.orgId),
+      getOrgMemberDisplayNames(p.orgId, [p.payerUserId]).catch(() => ({} as Record<string, string>)),
+      p.slug !== undefined ? Promise.resolve(p.slug)
+        : supabaseAdmin.from('organizations').select('slug').eq('id', p.orgId).maybeSingle<{ slug: string }>().then(r => r.data?.slug ?? null),
+    ]);
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
+    const paidThrough = p.endsAt ? formatStoredDate(p.endsAt, { withYear: true, longMonth: true }) : null;
+    for (const owner of owners) {
+      await sendEmail(
+        owner.email,
+        `${possessive(p.teamName)} plan won’t renew`,
+        teamPlanStoppedByPayerHtml({
+          teamName: p.teamName, payerName: names[p.payerUserId] ?? null, paidThrough,
+          openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${slug ?? ''}/coaches`)}`,
+        }),
+        { kind: 'team_plan_stopped_by_payer', orgId: p.orgId, askedBy: p.payerUserId },
+      ).catch(error => console.error('[plans you pay for] an owner email failed:', error));
+    }
+  } catch (error) {
+    console.error('[plans you pay for] the owners could not be emailed:', error);
+  }
 }
 
 /**

@@ -22,7 +22,7 @@ export type CodeAgainCheck = { ok: true } | { ok: false; refusal: CodeAgainRefus
  * lead sentence. While it checks, the window holds. Cancel, Escape or a tap outside means no.
  */
 export default function CodeAgainWindow({
-  title, lead, confirm, foot, identity, password = false, allowBackup = true, check, onDone,
+  title, lead, confirm, foot, identity, password = false, allowBackup = true, danger = false, check, onDone,
 }: {
   title: string;
   lead: ReactNode;
@@ -32,6 +32,8 @@ export default function CodeAgainWindow({
   /** Staff's dev account with no authenticator: the window asks for the password instead (no backup codes there). */
   password?: boolean;
   allowBackup?: boolean;
+  /** The confirm in the red tint the deletion window uses, for an act of the same kind (Close my account, drawing D5). */
+  danger?: boolean;
   check: (proof: CodeAgainProof) => Promise<CodeAgainCheck>;
   onDone: (accepted: boolean) => void;
 }) {
@@ -97,7 +99,7 @@ export default function CodeAgainWindow({
       footer={(
         <>
           <DialogCancel />
-          <button type="submit" form={id} className="btn btn-primary" disabled={busy}>{busy ? W.checking : confirm}</button>
+          <button type="submit" form={id} className={danger ? 'btn btn-danger' : 'btn btn-primary'} disabled={busy}>{busy ? W.checking : confirm}</button>
         </>
       )}
     >

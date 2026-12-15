@@ -215,8 +215,11 @@ describe('Account › Plans you pay for (S3-6, four asks ruled as recommended 20
     assert.ok(route.indexOf('payerAccessFor(user.id, orgId)') < route.indexOf('scheduleEnding('));
     assert.match(route, /account\.coachPayerUserId !== user\.id \|\| !hasRealSubscription\(account\) \|\| await readPendingEnding\(orgId\)/);
     assert.match(route, /\{ reason: PAYER_STOPPED_REASON, notifyOwner: false \}/);
-    assert.match(route, /kind: 'team_plan_stopped_by_payer'/);
-    assert.match(route, /await sendEmail\(/);
+    assert.match(route, /await tellOwnersPayerStopped\(/);
+    // The owners' email lives in one place, shared with a close that stops the plan (Close my account, Stage 4 ask).
+    const send = readCode('lib/team-payer-server.ts');
+    assert.match(send, /kind: 'team_plan_stopped_by_payer'/);
+    assert.match(send, /await sendEmail\(/);
   });
   it('the row and the rail entry show only to a payer (ask 4)', () => {
     assert.match(readCode('app/(consumer)/account/page.tsx'), /\{payerTeams\.length > 0 && \(/);

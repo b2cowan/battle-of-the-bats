@@ -2430,6 +2430,14 @@ export const SCREENS = [
   { id: 'account-plans', session: 'coach', path: () => '/account/plans', ready: 'h2:has-text("Plans you pay for")',
     route: 'app/(consumer)/account/plans/page' },
 
+  // ── ACCOUNT › CLOSE MY ACCOUNT (Stage 4, 2026-12-15). The coach fixture is a head coach on a paid team, so the page draws
+  // the paid-team block, What ends and What stays. Nothing is clicked: the Close button would close the fixture's account.
+  // The reopen page is measured in its spent state (no token); the ask and done states need a real closed email, walked by hand.
+  { id: 'account-close', session: 'coach', path: () => '/account/security/close', ready: 'h2:has-text("Close my account")',
+    route: 'app/(consumer)/account/security/close/page' },
+  { id: 'auth-reopen-spent', session: 'anon', path: () => '/auth/reopen', ready: 'h1', widths: ['320'],
+    route: 'app/(consumer)/auth/reopen/page' },
+
   // ── THE SUPPORT CONSOLE (platform admin) — Stage 1, 2026-10-24: the console took the house look, so its screens inherit the
   // house rules by being listed. The signed-in role is `platformAdmin` (tests/uat/.auth/platform-admin.json). The club record
   // (/platform-admin/orgs/<id>) is NOT listed: the fixture context carries no organization id for it; Stage 2 rebuilds it

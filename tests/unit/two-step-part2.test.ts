@@ -46,6 +46,9 @@ const FRESH_CODE_DOORS: Record<string, string[]> = {
   'app/api/auth/two-step/set-up/start/route.ts': ['auth.admin.updateUserById(', 'deleteFactor('],
   'app/api/auth/two-step/turn-off/route.ts': ['removeEveryAuthenticator(user.id)'],
   'app/api/auth/password/route.ts': ['auth.admin.updateUserById('],
+  // Close my account Stage 4 (§9.2): closing asks for a fresh code when two-step is on; off, the route checks the password
+  // on a client with no cookies (asserted below).
+  'app/api/account/close/route.ts': ['closeAccountNow('],
 };
 
 const FRESH_CALL = /requireFreshCode\(\)|hasFreshCode\(state\)/g;
@@ -219,6 +222,24 @@ describe('5 · change password', () => {
     assert.match(route, /signedBackIn/);
     // Others are only sent away from a session that exists: a failed sign-back-in must not run it.
     assert.match(route, /if \(signedBackIn\) \{[\s\S]*scope: 'others'/);
+  });
+});
+
+describe('5b · close my account (Stage 4, §9.2)', () => {
+  const route = readCode('app/api/account/close/route.ts');
+  it('two-step on: a fresh code; off: the password on a client that keeps no session; no password: refused, set one first', () => {
+    assert.match(route, /if \(state\.hasFactor\) \{\s*const stale = await requireFreshCode\(\);/);
+    assert.match(route, /persistSession: false/);
+    assert.match(route, /checker\.auth\.signInWithPassword\(/);
+    assert.doesNotMatch(route, /\(await createClient\(\)\)\.auth\.signInWithPassword/);
+    assert.match(route, /checker\.auth\.signOut\(\{ scope: 'local' \}\)/);
+    assert.match(route, /accountHasPassword\(user\.id\)\)\) return refuse\('no_password'/);
+    assert.ok(route.indexOf('checker.auth.signInWithPassword(') < route.indexOf('closeAccountNow('));
+  });
+  it('the code window draws the close in the deletion window’s red (D5), and only when asked', () => {
+    const win = readCode('components/shared/CodeAgainWindow.tsx');
+    assert.match(win, /danger = false/);
+    assert.match(win, /className=\{danger \? 'btn btn-danger' : 'btn btn-primary'\}/);
   });
 });
 

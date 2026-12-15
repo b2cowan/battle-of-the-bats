@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type Stripe from 'stripe';
 import {
-  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, pickStepIn, undoClose, undoRefusal, wipeClosure,
-  type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type SnapshotRow, type StepInCandidate, type StepInTeam,
+  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, undoClose, undoRefusal, wipeClosure,
+  type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type PaidForPortal, type SnapshotRow, type StepInCandidate, type StepInTeam,
 } from '../../lib/account-close.ts';
 import { keepEnding } from '../../lib/plan-ending.ts';
 import { END_STATE_LINKS, STATUS_AT_CLOSE, type AccountClosureSnapshot, type SuspendedTable } from '../../lib/account-close-plan.ts';
@@ -43,6 +43,8 @@ function world(opts: {
   stepInTeams?: StepInTeam[];
   /** A coach-paid team's payer (`billing_owner_user_id`): Keep my plan is theirs alone. Absent: no payer rule. */
   payer?: string | null;
+  /** Stage 4 ask: the coach teams whose plan bills this person's card, owned or not. */
+  paidFor?: PaidForPortal[];
 } = {}) {
   const calls: string[] = [];
   const rows = new Map<string, Row>((opts.rows ?? []).map(r => [`${r.table}:${r.id}`, { ...r }]));
@@ -159,6 +161,7 @@ function world(opts: {
     async deleteAtClose() { step('act:deleteAtClose'); },
     plans: {
       async readOwnedPortals() { return opts.portals ?? []; },
+      async readPaidForPortals() { return opts.paidFor ?? []; },
       async readEndingAccount(orgId) { return portalAccount(orgId); },
       async onFreeTime() { return !!opts.freeTime; },
       ending,
@@ -186,6 +189,7 @@ function world(opts: {
       if (t.primary === s.userId) t.primary = returningUserId;
     },
     async announceStepIn(s) { step('stepIn:announce'); state.emailsSent.push(`stepIn:${s.userId}`); },
+    async announcePayerStop(orgId) { step('payerStop:announce'); state.emailsSent.push(`payerStop:${orgId}`); },
     async sendClosedEmail() {
       step('email:closed:start');
       await new Promise(r => setTimeout(r, 5)); // a slow send: the close must wait for it
@@ -323,8 +327,9 @@ describe('close: record, then act, then the awaited email (§8)', () => {
     const r = await closeAccount(USER, 'app', w.deps);
     assert.equal(r.outcome, 'closed');
     const order = w.calls.filter(c => !c.startsWith('read:'));
-    // The rows that cannot be put back (alert addresses, delete-at-close rows) go last, after everything that may fail.
-    assert.deepEqual(order, ['closure:insert', 'act:suspend', 'act:ban', 'act:sessions', 'closure:snapshot', 'act:alerts', 'act:deleteAtClose', 'email:closed:start', 'email:closed:done']);
+    // The rows that cannot be put back (alert addresses, delete-at-close rows) go after the email, the last step that may
+    // roll the close back (/review 2026-12-15: before it, a failed email rolled back a close with those already gone).
+    assert.deepEqual(order, ['closure:insert', 'act:suspend', 'act:ban', 'act:sessions', 'closure:snapshot', 'email:closed:start', 'email:closed:done', 'act:alerts', 'act:deleteAtClose']);
     assert.deepEqual(statuses(w), {
       'om-1': 'suspended', 'om-2': 'suspended', 'rtsm-1': 'revoked', 'bctu-1': 'removed', 'fl-1': 'revoked', 'crm-1': 'removed', 'om-other': 'active',
     });
@@ -350,11 +355,23 @@ describe('close: record, then act, then the awaited email (§8)', () => {
     assert.match(c.tokenHash!, /^[0-9a-f]{64}$/);
   });
 
-  it('waits for the email (test 5): close does not answer before the send finishes, and the send is last', async () => {
+  it('waits for the email (test 5): close does not answer before the send finishes, and nothing that cannot be put back runs before it', async () => {
     const w = world({ rows: ROWS });
     await closeAccount(USER, 'app', w.deps);
-    assert.equal(w.calls.at(-1), 'email:closed:done');
+    assert.ok(w.calls.includes('email:closed:done'));
+    assert.ok(w.calls.indexOf('email:closed:done') < w.calls.indexOf('act:alerts'));
+    assert.ok(w.calls.indexOf('email:closed:done') < w.calls.indexOf('act:deleteAtClose'));
     assert.deepEqual(w.state.emailsSent, ['closed']);
+  });
+
+  it('/review 2026-12-15: removing alert addresses or delete-at-close rows failing AFTER the email never rolls the close back', async () => {
+    for (const failAt of ['act:alerts', 'act:deleteAtClose']) {
+      const w = world({ rows: ROWS });
+      w.state.failAt = failAt;
+      assert.equal((await closeAccount(USER, 'app', w.deps)).outcome, 'closed', failAt);
+      assert.equal(w.only().state, 'closed', `${failAt}: the undo link the email carries still works`);
+      assert.equal(w.state.banned, true);
+    }
   });
 
   it('a second close returns the open one and changes nothing; a close that loses the race does too', async () => {
@@ -378,7 +395,7 @@ describe('close: record, then act, then the awaited email (§8)', () => {
   });
 
   it('ALL OR NOTHING: a failure part-way rolls everything back and throws; nobody is left closed with no undo link', async () => {
-    for (const failAt of ['act:suspend', 'act:ban', 'act:alerts', 'email:closed:start']) {
+    for (const failAt of ['act:suspend', 'act:ban', 'email:closed:start']) {
       const w = world({ rows: ROWS });
       const before = statuses(w);
       w.state.failAt = failAt;
@@ -580,6 +597,15 @@ describe('a coach-paid plan ends at renewal through the plan page\'s own path; u
     assert.equal(w.state.sub.cancel_at_period_end, false);
   });
 
+  it('/review 2026-12-15: a plan Stripe will not put back never stops the roll-back (the close is still abandoned, never left to the wipe)', async () => {
+    const w = world({ rows: ROWS, portals: [coachPaid] });
+    w.state.failAt = 'email:closed:start';
+    w.deps.plans.ending.clearCancel = async () => { throw new Error('Stripe said no'); };
+    await assert.rejects(closeAccount(USER, 'app', w.deps), /crash at email:closed:start/);
+    assert.equal(w.state.banned, false);
+    assert.equal(w.only().state, 'reopened', 'an unbanned account is never left on a closed row');
+  });
+
   it('a plan the coach had already set to end is left alone: undo never reverses a cancel the coach chose', async () => {
     const w = world({ rows: ROWS, portals: [coachPaid] });
     w.intents.set('mine', {
@@ -604,6 +630,82 @@ describe('a coach-paid plan ends at renewal through the plan page\'s own path; u
     assert.ok(r.outcome === 'closed' && r.plans[0].outcome === 'nothing_to_end' && r.plans[0].why === 'not_billed');
     assert.ok(!w.calls.includes('plan:SUSPEND'));
     assert.deepEqual(w.calls.filter(c => c.startsWith('stripe:')), []);
+  });
+});
+
+// ── Stage 4 ask (owner 2026-12-15): a plan on the closer's card on a team they don't alone own stops renewing ──────────
+
+const handedOver: PaidForPortal = { orgId: 'ws-org-1', billingMode: 'team_direct', billingOwnerUserId: USER };
+
+describe('Stage 4 ask: closing stops every plan still renewing on the closer\'s card, owned or not', () => {
+  it('which plans: a team handed over and a co-owned team, never one the closer alone owns, never someone else\'s card', () => {
+    const coOwned: OwnedPortal = { orgId: 'ws-co', billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 2, billingOwnerUserId: USER };
+    const alone: OwnedPortal = { orgId: 'ws-alone', billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1, billingOwnerUserId: USER };
+    const paid: PaidForPortal[] = [
+      handedOver,
+      { orgId: 'ws-co', billingMode: 'team_direct', billingOwnerUserId: USER },
+      { orgId: 'ws-alone', billingMode: 'team_direct', billingOwnerUserId: USER },
+      { orgId: 'ws-theirs', billingMode: 'team_direct', billingOwnerUserId: 'someone-else' },
+      { orgId: 'ws-club', billingMode: 'org_team_addon', billingOwnerUserId: USER },
+    ];
+    assert.deepEqual(payerPlansToStop(paid, [coOwned, alone], USER).map(p => p.orgId), ['ws-org-1', 'ws-co']);
+  });
+
+  it('/accounting 2026-12-15: a team they alone own and pay for that closing does not END (archived) is stopped instead', () => {
+    const archived: OwnedPortal = { orgId: 'ws-arch', billingMode: 'team_direct', workspaceState: 'archived', activeOwners: 1, billingOwnerUserId: USER };
+    assert.equal(isCoachPaidPlanToEnd(archived, USER), false);
+    const paid: PaidForPortal[] = [{ orgId: 'ws-arch', billingMode: 'team_direct', billingOwnerUserId: USER }];
+    assert.deepEqual(payerPlansToStop(paid, [archived], USER).map(p => p.orgId), ['ws-arch'], 'never left charging a closed account');
+  });
+
+  it('close: Stripe set to cancel at the period end with Stop renewing\'s reason, in the snapshot, owners told after the closed email', async () => {
+    const w = world({ rows: ROWS, paidFor: [handedOver], payer: USER });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    if (r.outcome !== 'closed') return;
+    assert.deepEqual(r.plans, []);
+    assert.deepEqual(r.paidFor, [{ orgId: 'ws-org-1', outcome: 'scheduled', paidThrough: RENEWAL }]);
+    assert.equal([...w.intents.values()][0].reason, 'payer_stopped');
+    assert.deepEqual(w.only().snapshot!.plansSetNotToRenew, [{ orgId: 'ws-org-1', paidThrough: RENEWAL }]);
+    assert.ok(w.calls.indexOf('stripe:schedule') < w.calls.indexOf('email:closed:start'));
+    assert.ok(w.calls.indexOf('email:closed:done') < w.calls.indexOf('payerStop:announce'), 'the owners hear it after the close is done');
+    assert.deepEqual(w.state.emailsSent, ['closed', 'payerStop:ws-org-1']);
+  });
+
+  it('undo puts it back to renewing on the payer\'s card', async () => {
+    const w = world({ rows: ROWS, paidFor: [handedOver], payer: USER });
+    await closeAccount(USER, 'app', w.deps);
+    const u = await undoClose(w.state.token, w.deps);
+    assert.ok(u.outcome === 'reopened');
+    if (u.outcome !== 'reopened') return;
+    assert.deepEqual(u.plans, [{ orgId: 'ws-org-1', outcome: 'kept', renewsOn: RENEWAL }]);
+    assert.equal(w.state.sub.cancel_at_period_end, false);
+  });
+
+  it('a plan with no real subscription is never ended now on someone else\'s team (Stop renewing\'s rule)', async () => {
+    const w = world({ rows: ROWS, paidFor: [handedOver], subscriptionId: null });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.ok(r.outcome === 'closed' && r.paidFor[0].outcome === 'nothing_to_end' && r.paidFor[0].why === 'not_billed');
+    assert.deepEqual(w.calls.filter(c => c.startsWith('stripe:')), []);
+    assert.ok(!w.calls.includes('payerStop:announce'));
+  });
+
+  it('Stripe refusing the stop puts the close back, as for an owned plan', async () => {
+    const w = world({ rows: ROWS, paidFor: [handedOver], payer: USER });
+    const before = statuses(w);
+    w.deps.plans.ending.scheduleCancel = async () => { throw new Error('Stripe said no'); };
+    await assert.rejects(closeAccount(USER, 'app', w.deps), /a plan could not be set to end/);
+    assert.deepEqual(statuses(w), before);
+    assert.equal(w.state.banned, false);
+    assert.equal(w.only().state, 'reopened');
+  });
+
+  it('the owners\' email failing never rolls the close back', async () => {
+    const w = world({ rows: ROWS, paidFor: [handedOver], payer: USER });
+    w.state.failAt = 'payerStop:announce';
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    assert.equal(w.only().state, 'closed');
   });
 });
 
@@ -668,7 +770,7 @@ describe('Stage 3 C: the longest-serving head coach steps in when the owner clos
 
   it('ALL OR NOTHING: a close that fails after the promotion takes it back, AFTER the closer\'s own rows came back', async () => {
     const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
-    w.state.failAt = 'act:alerts';
+    w.state.failAt = 'email:closed:start';
     await assert.rejects(closeAccount(USER, 'app', w.deps));
     const t = w.state.teams.get(TEAM_ORG)!;
     assert.equal(t.roles.get('early'), 'coach');
@@ -679,9 +781,9 @@ describe('Stage 3 C: the longest-serving head coach steps in when the owner clos
 
   it('/review: a take-back that fails never keeps the closer out (rows back, the close abandoned, the error logged)', async () => {
     const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
-    w.state.failAt = 'act:alerts';
+    w.state.failAt = 'email:closed:start';
     w.deps.takeBackStepIn = async () => { throw new Error('take-back failed'); };
-    await assert.rejects(closeAccount(USER, 'app', w.deps), /crash at act:alerts/);
+    await assert.rejects(closeAccount(USER, 'app', w.deps), /crash at email:closed:start/);
     assert.ok(w.calls.includes('restore:om-1'));
     assert.equal(w.only().state, 'reopened', 'the rest of the rollback still ran');
   });
