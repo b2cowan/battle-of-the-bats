@@ -1088,6 +1088,34 @@ ahead of the owner's rulings.
   The drawn documents (not the table printer) were not tested for this; no literal minus was found in their words.
   **Carried forward:** 13f, 13g, 13h and drawing `CLUB_BILL_AMEND_AFTER_MADE_PLAN.md` → the board's "Club, after launch"; finding (b), F-XR-8,
   F-XR-9, and the earlier F-XR-5 / F-XR-7 → `docs/projects/IDEAS_BACKLOG.md`. These two plan files stay in `active/` (many live links).
+- 2026-12-15 — **Two asks added to 13h, raised by the owner** ("why is adding a coach in rep teams and house league so different? what is
+  the point of this dedicated Assistant coaches section?"). 13h was drawn with no asks; these are its first. Both are **open, not ruled**, and
+  13h stays after launch. Both widen 13h past wording: 13h-1 changes a form and 13h-2 moves a screen. That is why they are asks and not wording fixes.
+  - **13h-1 · One form shape for adding a coach.** **Today:** house league adds coaches as rows in the team window, and those rows take
+    first name, last name and email (`components/admin/kit/club/league/teams/TeamWindow.tsx`). Rep goes one level down to the team's Coaches
+    page, where "Invite a coach" takes email and role and **deliberately no name**: the name comes from the coach's own account on accept
+    (`components/admin/kit/club/CoachDialogs.tsx:8-9`, guarded by `club-stage2-screens-guard.test.ts`). So a rep team shows a bare email
+    until accept, while a house-league team shows the name from the start. **What the coach GETS stays different, and that is ruled:** 9c·1
+    gives a house-league coach a team page of their own and no portal; D10 / Ask 4 makes a rep coach a portal seat that lasts between seasons;
+    9c·10 sends the house-league invite at Publish. Only the admin's form is in question. **Recommended (A):** both forms ask for name and
+    email, and the role choice appears only where roles exist (rep). It reverses the Stage 2 "no name field" call, so it needs the owner's word.
+    (B) leave as is, with one line in the rep dialog saying the name arrives on accept. The document warning (ruling 11) is already on both
+    and is unaffected.
+  - **13h-2 · Retire the Assistant coaches tab** (closes F-O4-5, which already pointed here). **Today:** the tab
+    (`app/[orgSlug]/admin/rep-teams/assistant-coaches/page.tsx`) holds the only Approve / Decline for an invite waiting on "Require admin
+    approval", and the only control for that switch. Its list (every non-head staff member across teams, with Revoke and Remove) repeats what each
+    team's Coaches page already does, and the team page also covers head coaches and Resend. The tab is misnamed: it lists team managers,
+    treasurers and helpers, and leaves out head coaches. The switch is off by default (Ask 6), so for most clubs the tab is only that
+    repeated list. **Recommended (A):** move the switch to the club's coach settings; show a waiting approval on that team's Coaches page
+    with Approve / Decline; point the bell and Needs attention there; remove the tab, its nav entry, its help article and its Overview card link.
+    Ruling y (switch = owner and admin only) carries over. (B) keep the tab, renamed "Staff approvals" and showing only the approval queue
+    and the switch. **Smaller defects found on the way:** the tab's two queries don't leave out archived teams but the club brief's count does,
+    so the tab can show more waiting approvals than its badge says. Level runners can approve on the tab, but the brief count is owner and admin
+    only. Either is fixed by A, or by B if it reuses the brief's query.
+  - **Fixed now, outside 13h (owner's word):** the approval bell linked to the Teams tab, which cannot approve. It now opens the
+    Assistant coaches tab (`lib/assistant-invites.ts` `notifyAdminOfPendingInvite`, pinned in `needs-attention-clears-itself.test.ts`).
+    Only notices sent from now on carry the new link; ones already sent still open Teams. If 13h-2 = A, this link moves again, to the team's
+    Coaches page.
 
 ## 11. The external review, cross-checked (2026-11-07)
 

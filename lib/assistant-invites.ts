@@ -100,7 +100,8 @@ export async function notifyAdminOfPendingInvite(p: {
     eventType: 'assistant_coach_approval_requested',
     title: notice.title,
     body: notice.body,
-    link: `/${p.org.slug}/admin/rep-teams`,
+    // The approval screen itself — the only place Approve / Decline lives (the Teams tab can't answer it).
+    link: `/${p.org.slug}/admin/rep-teams/assistant-coaches`,
     userIds,
     metadata: { inviteId: p.inviteId, facts: notice.facts },
   }).catch(() => {});

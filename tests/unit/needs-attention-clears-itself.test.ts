@@ -164,6 +164,8 @@ describe('3 · the three notices name who can act', () => {
     assert.match(body, /clubModuleUserIds\(p\.org, groupId, 'module_rep_teams'\)/);
     assert.match(body, /if \(!userIds\.length\) return;/);
     assert.match(body, /userIds,\n/);
+    // It opens the screen that can approve it, never the Teams tab (which has no Approve / Decline).
+    assert.match(body, /link: `\/\$\{p\.org\.slug\}\/admin\/rep-teams\/assistant-coaches`,/);
   });
   it('a no-show goes to whoever runs check-in, and records its team', () => {
     const checkIn = readCode('app/api/admin/check-in/route.ts');
