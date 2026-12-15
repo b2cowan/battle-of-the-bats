@@ -591,14 +591,14 @@ write time on `card_on_file_last4` so a swap cannot clear the new card). _Read b
 ## `email_address_stops`
 <!-- dict:table:email_address_stops -->
 
-**Purpose:** "no more promotional email from FieldLogicHQ" for an **address** (mig 547, Track P Session P4; /legal finding 3; owner 2026-11-26: every FieldLogicHQ promotional send honours it). Written only by the unsubscribe in the one preview email (`/unsubscribe?address=…`, its own token family in `lib/unsubscribe-token.ts`, `app/api/unsubscribe/route.ts` → upsert, insert-only). Read by `isAddressStopped` (`lib/email-address-stops.ts`, **fail-closed**: a stop that cannot be read counts as stopped) in the preview email's send and in `sendMarketingEmail` (`lib/email-sender.ts`). Receipts, sign-in and account emails are not promotional and are not stopped here. RLS on, service role only.
+**Purpose:** "no more promotional email from FieldLogicHQ" for an **address** (mig 547, Track P Session P4; /legal finding 3; owner 2026-11-26: every FieldLogicHQ promotional send honours it). Written by the unsubscribe in the one preview email (`/unsubscribe?address=…`, its own token family in `lib/unsubscribe-token.ts`, `app/api/unsubscribe/route.ts` → upsert, insert-only), and by the day-14 wipe of a closed account (Close my account Stage 6, mig 652: a person whose account held a `user_marketing_opt_outs` row has their address copied here before that row is deleted, so the unsubscribe outlives the account; `keepMarketingStop` in `lib/account-close-server.ts`). Read by `isAddressStopped` (`lib/email-address-stops.ts`, **fail-closed**: a stop that cannot be read counts as stopped) in the preview email's send and in `sendMarketingEmail` (`lib/email-sender.ts`). Receipts, sign-in and account emails are not promotional and are not stopped here. RLS on, service role only.
 
 **Gotchas:** keyed to the address alone, on purpose: the preview it came from is deleted, and the email is meant to be forwarded (the confirm page shows the address masked). Kept as the address only, for as long as we send any promotional email.
 
 <!-- dict:col:email_address_stops.email -->
 <!-- dict:col:email_address_stops.source -->
 <!-- dict:col:email_address_stops.stopped_at -->
-**`email`** (text PK, lower-case and trimmed) · **`source`** (`preview_link`: the email it came from) · **`stopped_at`** (timestamptz, default now()).
+**`email`** (text PK, lower-case and trimmed) · **`source`** (where it came from: `preview_link`, the preview email's unsubscribe; `account_closed`, a closed account's own unsubscribe copied by the day-14 wipe, mig 652) · **`stopped_at`** (timestamptz, default now()).
 
 ---
 ## `billing_locations`
