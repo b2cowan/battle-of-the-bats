@@ -3,7 +3,7 @@
  * page and sets what this answers.
  *   · Sideways: it hangs from the pill's left edge; from the right edge when it would run past the box and fits leftward.
  *   · Up or down: below the pill when it fits there; otherwise on the side with more room, cut to that room (it scrolls
- *     inside itself), never shorter than `MIN_HEIGHT`.
+ *     inside itself), never shorter than `MIN_HEIGHT` (a caller whose panel cannot be scrolled into reach passes less).
  * The BOX is what can be seen around the pill: the screen, narrowed by every ancestor that clips (a window's scrolling body).
  */
 export type Edges = { left: number; top: number; right: number; bottom: number };
@@ -14,7 +14,7 @@ const GAP = 4;
 /** About four rows. In a box with less room than this on both sides, the panel overruns it rather than become a sliver. */
 const MIN_HEIGHT = 160;
 
-export function placePanel(pill: Edges, box: Edges, panel: { width: number; height: number }) {
+export function placePanel(pill: Edges, box: Edges, panel: { width: number; height: number }, minHeight = MIN_HEIGHT) {
   const end = pill.left + panel.width > box.right - EDGE && pill.right - panel.width >= box.left + EDGE;
   const below = box.bottom - pill.bottom - GAP - EDGE;
   const above = pill.top - box.top - GAP - EDGE;
@@ -22,7 +22,7 @@ export function placePanel(pill: Edges, box: Edges, panel: { width: number; heig
   if (!panel.height || panel.height <= below) return { end, up: false, maxHeight: null };
   const up = above > below;
   const room = up ? above : below;
-  return { end, up, maxHeight: panel.height <= room ? null : Math.max(Math.floor(room), MIN_HEIGHT) };
+  return { end, up, maxHeight: panel.height <= room ? null : Math.max(Math.floor(room), minHeight) };
 }
 
 /**

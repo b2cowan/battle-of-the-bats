@@ -37,6 +37,9 @@ describe('placePanel', () => {
   it('is never cut to a sliver', () => {
     assert.equal(placePanel(pill(100, 450), { ...BOX, top: 420, bottom: 520 }, PANEL).maxHeight, 160);
   });
+  it('a caller may lower the floor: a floating panel is cut to the room rather than past the screen', () => {
+    assert.equal(placePanel(pill(100, 450), { ...BOX, top: 420, bottom: 520 }, PANEL, 44).maxHeight, 44);
+  });
   it('a closed panel is only given its edge', () => {
     assert.deepEqual(placePanel(pill(690, 900), BOX, { width: 200, height: 0 }), { end: true, up: false, maxHeight: null });
   });

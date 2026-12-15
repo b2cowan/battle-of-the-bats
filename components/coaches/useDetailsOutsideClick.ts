@@ -2,6 +2,9 @@
 import { useEffect, useRef } from 'react';
 import { holdSideways, placePanel, type Edges, type Held } from '@/lib/panel-fit';
 
+/** A floating panel's floor: one row. It has no window body to scroll it into reach, so it is never cut past the screen. */
+const FLOAT_MIN_HEIGHT = 44;
+
 /**
  * Close a `<details>` disclosure when a click lands outside it — the ONE behaviour the native
  * element doesn't provide (it already closes itself on repeat click and handles the keyboard).
@@ -24,6 +27,13 @@ import { holdSideways, placePanel, type Edges, type Held } from '@/lib/panel-fit
  * ⚠ It measures against what can be SEEN: the screen, narrowed by every ancestor that clips. A host
  * that still anchors its own panels (the practice plan's docked library) names `[data-align]` so its
  * rules always win (/review 2026-10-01). A panel wider than either side keeps the default left anchor.
+ *
+ * ⚖ IN A WINDOW THE OPEN LIST FLOATS OVER IT (owner, 2026-12-14: "Add a role for …", whose Role list was cut off behind
+ * the buttons). A window's body scrolls, so a list held inside it has only the room between its field and the foot — in a
+ * short window, less than `placePanel`'s four-row floor. So inside `[data-kit-dialog]` the panel is `position: fixed`
+ * (`data-float`), fits the SCREEN (less a keyboard over its foot), and follows its pill: the body scrolls, and the window,
+ * centred, re-centres as its content changes height. A pill scrolled out of sight closes.
+ * ⚠ Nothing above a window may gain a `transform`/`filter`, or `fixed` re-anchors to it (SublinedChoice's own rule).
  */
 function visibleBox(el: HTMLElement): Edges {
   const root = document.documentElement;
@@ -47,8 +57,9 @@ function visibleBox(el: HTMLElement): Edges {
  * Ledgers' phone Filter sheet is not a `<details>`, so it opens no document listener and fits no panel.
  * ⚠ It must be false while the pill draws no `<details>` (a greyed pill), and turn true when it does: the
  * effects attach to the element that is there when they run.
+ * `floatInWindow` — false for a panel that lays itself out with its own anchors (the Close a place tick menu).
  */
-export default function useDetailsOutsideClick(enabled = true) {
+export default function useDetailsOutsideClick(enabled = true, floatInWindow = true) {
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -71,21 +82,40 @@ export default function useDetailsOutsideClick(enabled = true) {
     if (!details || !panel) return;
     // Where the open panel is being held sideways; nothing while it is closed.
     let held: Held | null = null;
+    // A pill in a window: its open panel floats over the window (the header).
+    const floating = floatInWindow && details.closest('[data-kit-dialog]') !== null;
     const fit = () => {
       // Measured at the stylesheet's own height, so the cap of the last fit is lifted first — and the list's scroll,
       // which lifting it can move, is put back.
       const scrolled = panel.scrollTop;
       panel.style.maxHeight = '';
       panel.style.translate = '';
-      const spot = placePanel(details.getBoundingClientRect(), visibleBox(details), {
+      const pill = details.getBoundingClientRect();
+      const screen = document.documentElement;
+      if (floating) {
+        panel.dataset.float = '';
+        panel.style.setProperty('--float-pill', `${pill.width}px`);
+      }
+      const vv = window.visualViewport;
+      const spot = placePanel(pill, floating
+        ? { left: 0, top: vv?.offsetTop ?? 0, right: screen.clientWidth,
+            bottom: vv ? Math.min(screen.clientHeight, vv.offsetTop + vv.height) : screen.clientHeight }
+        : visibleBox(details), {
         width: Math.max(panel.offsetWidth, parseFloat(getComputedStyle(panel).minWidth) || 0),
         height: details.open ? panel.offsetHeight : 0,
-      });
+      }, floating ? FLOAT_MIN_HEIGHT : undefined);
       if (spot.end) panel.dataset.align = 'end';
       else delete panel.dataset.align;
       if (spot.up) panel.dataset.side = 'up';
       else delete panel.dataset.side;
       if (spot.maxHeight !== null) panel.style.maxHeight = `${spot.maxHeight}px`;
+      if (floating) {
+        // The same four anchors as the stylesheet's, measured off the screen (4px is its own gap).
+        panel.style.left = spot.end ? 'auto' : `${pill.left}px`;
+        panel.style.right = spot.end ? `${screen.clientWidth - pill.right}px` : 'auto';
+        panel.style.top = spot.up ? 'auto' : `${pill.bottom + 4}px`;
+        panel.style.bottom = spot.up ? `${screen.clientHeight - pill.top + 4}px` : 'auto';
+      }
       panel.scrollTop = scrolled;
       if (!details.open) { held = null; return; }
       const hold = holdSideways(held, { left: panel.getBoundingClientRect().left, pillWidth: details.getBoundingClientRect().width });
@@ -101,11 +131,38 @@ export default function useDetailsOutsideClick(enabled = true) {
     // and for any pill added or changed inside it.
     let row: HTMLElement | null = details.parentElement;
     while (row && getComputedStyle(row).display === 'contents') row = row.parentElement;
+    // Nothing carries a floating panel with its pill, and no one event says the pill moved (a scroll, a taller body, a
+    // line in the foot). So while it is open, look where the pill is each frame and place it again when that changes.
+    let frame = 0;
+    let seen = '';
+    const where = () => {
+      const r = details.getBoundingClientRect();
+      return `${r.left} ${r.top} ${r.width} ${window.visualViewport?.height}`;
+    };
+    const follow = () => {
+      frame = 0;
+      if (!details.open) return;
+      const now = where();
+      if (now !== seen) {
+        seen = now;
+        const pill = details.getBoundingClientRect();
+        const box = visibleBox(details);
+        if (pill.bottom < box.top || pill.top > box.bottom) { details.open = false; return; }
+        fit();
+      }
+      frame = requestAnimationFrame(follow);
+    };
+    const startFollowing = () => {
+      if (!floating || frame || !details.open) return;
+      seen = where();
+      frame = requestAnimationFrame(follow);
+    };
     fit();
+    startFollowing();
     window.addEventListener('resize', refit);
     const ro = new ResizeObserver(fit);
     ro.observe(details);
-    const mo = new MutationObserver(fit);
+    const mo = new MutationObserver(() => { fit(); startFollowing(); });
     // ⚠ The open is watched on the ATTRIBUTE, never the `toggle` event: this runs before the browser draws the panel,
     // while `toggle` could arrive after, so a panel that opens upward flashed below first (owner, 2026-11-29).
     mo.observe(details, { attributeFilter: ['open'] });
@@ -115,10 +172,11 @@ export default function useDetailsOutsideClick(enabled = true) {
     }
     return () => {
       window.removeEventListener('resize', refit);
+      cancelAnimationFrame(frame);
       ro.disconnect();
       mo.disconnect();
     };
-  }, [enabled]);
+  }, [enabled, floatInWindow]);
 
   return ref;
 }

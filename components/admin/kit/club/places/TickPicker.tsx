@@ -51,7 +51,8 @@ export default function TickPicker({ title, face, faceLabel, bands, pinned, foot
 }) {
   const [q, setQ] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
-  const ref = useDetailsOutsideClick(!phone);
+  // Not floated over its window: this menu draws its own anchors and height (ClosePlace.module.css).
+  const ref = useDetailsOutsideClick(!phone, false);
   const opener = useRef<HTMLButtonElement>(null);
   const headId = useId();
 
