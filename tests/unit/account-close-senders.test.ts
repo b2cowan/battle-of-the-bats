@@ -49,6 +49,7 @@ const FIXED: Readonly<Record<string, string>> = {
   'lib/two-step-club-reset-run.ts': 'accountIsReachable(got?.user)',
   'app/api/admin/members/[memberId]/route.ts': 'reachableEmail(targetAuthUser)',
   'app/api/auth/forgot-password/route.ts': 'accountIsReachable(data.user)',
+  'app/api/account/close-request/route.ts': 'accountIsReachable(data.user)', // Stage 5: a banned account is sent no close link
   'app/api/auth/resend-verification/route.ts': 'accountIsReachable(user)',
   'app/api/platform-admin/users/[id]/reset/route.ts': 'accountIsReachable(data.user)',
   'lib/invite-links.ts': 'accountIsReachable(p.account)',

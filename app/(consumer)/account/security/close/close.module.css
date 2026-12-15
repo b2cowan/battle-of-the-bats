@@ -162,3 +162,9 @@
   .ctaPrimary, .ctaGhost { width: auto; min-height: 44px; padding: 0.55rem 1.1rem; }
   .ctas .fine { grid-column: 1 / -1; }
 }
+
+/* The public confirm page's narrow sign-in column (Stage 5, frame 12; /design 2026-12-15): D1's full-width 52px pair, Keep
+   above Close, at every width — the pane's side-by-side rule above is the in-app screen's. */
+.ctasStacked { grid-template-columns: 1fr; }
+.ctasStacked .ctaPrimary,
+.ctasStacked .ctaGhost { width: 100%; min-height: 52px; padding: 0.85rem 1rem; }

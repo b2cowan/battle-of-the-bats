@@ -64,6 +64,17 @@ their code, or their password when two-step is off; someone with no password is 
 the email arrives, and its button reopens the account once within the 14 days. If the close had stopped a plan on their card
 for a team they don't own, reopening puts it back to renewing and that team's owners get a short "renews again" email. Checked in Stage 7's owner walk.
 
+**Ruled before Stage 5 (owner 2026-12-15).** The website path works like a password reset. A person types their email at
+fieldlogichq.com/auth/close-account; the answer is the same whether or not there is an account. The emailed link (good for 1
+hour, once) signs them in for this purpose and opens a page showing what closing does; nothing closes until they press Close,
+and a person with two-step types their code there. Pressing Keep my account leaves them signed in, as a reset link does. A
+club's only owner is sent to their account's close screen to hand the club over first. A banned account is sent nothing.
+
+**Built in Stage 5 (2026-12-15, on dev).** The website page, its "check your email", the email, and the page the email opens:
+a person sees what closing does (the same lists as in the app, with a paid team's plan rows) and presses Close; someone with
+two-step types their code first; a club's only owner is sent to their account to hand the club over. An expired link says so
+and offers a new one. Checked in Stage 7's owner walk.
+
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.
 

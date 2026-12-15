@@ -16,6 +16,8 @@ import { SIGN_IN_REASON, expiredResetLinkHref } from '../../lib/auth-errors.ts';
 const confirm = readCode('app/(consumer)/auth/signup-confirm/page.tsx');
 const forgot = readCode('app/(consumer)/auth/forgot-password/page.tsx');
 const tap = readCode('app/(consumer)/auth/reset-confirm/page.tsx');
+// The link check moved to one shared file when Close my account's tap page needed it too (Stage 5, 2026-12-15).
+const linkCheck = readCode('lib/auth-action-link.ts');
 const reset = readCode('app/(consumer)/auth/reset-password/page.tsx');
 const PAGES = { confirm, forgot, tap, reset };
 
@@ -101,8 +103,9 @@ describe('the reset tap page (U4 screen 4)', () => {
     assert.doesNotMatch(tap, /Set New Password|Request a new/);
   });
   it('keeps the Supabase-origin check, the tap-only navigation and the return stamp, exactly', () => {
-    assert.match(tap, /if \(url\.origin !== provider\.origin\) return null;/);
-    assert.match(tap, /if \(url\.protocol !== 'https:' && !\(url\.protocol === 'http:' && local\)\) return null;/);
+    assert.match(linkCheck, /if \(url\.origin !== provider\.origin\) return null;/);
+    assert.match(linkCheck, /if \(url\.protocol !== 'https:' && !\(url\.protocol === 'http:' && local\)\) return null;/);
+    assert.match(tap, /import \{ authActionLink \} from '@\/lib\/auth-action-link';/);
     assert.match(tap, /const link = authActionLink\(searchParams\.get\('link'\)\);/);
     assert.match(tap, /if \(returnTo\) sessionStorage\.setItem\(RESET_RETURN_KEY, stampResetReturn\(returnTo\)\);\s*else sessionStorage\.removeItem\(RESET_RETURN_KEY\);/);
     assert.match(tap, /window\.location\.href = link;/);

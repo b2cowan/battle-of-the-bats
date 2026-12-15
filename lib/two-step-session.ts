@@ -40,6 +40,12 @@ export type SessionTwoStep = {
   viaBackupCode: boolean;
   /** The session is signed in as far as our server is concerned (see the rule above). */
   passed: boolean;
+  /**
+   * When an emailed link (a reset or sign-in link: the token's `amr` `otp` entry, proven on dev 2026-12-15 for both kinds)
+   * signed this session in, ms epoch; null = a password sign-in. Close my account Stage 5: the public page's confirm acts
+   * only for a session an emailed link opened in the last hour (lib/account-close-link.ts).
+   */
+  emailLinkAt?: number | null;
 };
 
 type TokenClaims = {
@@ -63,6 +69,13 @@ export function decodeAccessTokenClaims(accessToken: string | null | undefined):
   } catch {
     return null;
   }
+}
+
+/** When an emailed link signed this session in (the `amr` `otp` entry), ms epoch; null = never (see `emailLinkAt`). */
+export function emailLinkSignedInAt(claims: TokenClaims | null): number | null {
+  const entries = (claims?.amr ?? []).filter(e => e?.method === 'otp' && typeof e.timestamp === 'number');
+  if (entries.length === 0) return null;
+  return Math.max(...entries.map(e => e.timestamp as number)) * 1000;
 }
 
 /** When the authenticator code was last typed in this session (the `amr` `totp` entry), ms epoch; null = never. */
@@ -133,7 +146,7 @@ export async function readSessionTwoStep(supabase: SupabaseClient): Promise<Sess
   const passed = !hasFactor || codeCounts || backupAt !== null;
   const provedAt = typedAt === null ? backupAt : backupAt === null ? typedAt : Math.max(typedAt, backupAt);
   const viaBackupCode = backupAt !== null && (typedAt === null || backupAt > typedAt);
-  return { user, aal, sessionId, hasFactor, provedAt, viaBackupCode, passed };
+  return { user, aal, sessionId, hasFactor, provedAt, viaBackupCode, passed, emailLinkAt: emailLinkSignedInAt(claims) };
 }
 
 /**

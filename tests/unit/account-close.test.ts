@@ -340,6 +340,28 @@ describe('close: record, then act, then the awaited email (§8)', () => {
     assert.equal(w.state.banned, true);
   });
 
+  it('a close from the public page’s emailed link (Stage 5) records web_request and does exactly what the app close does', async () => {
+    const app = world({ rows: ROWS });
+    const web = world({ rows: ROWS });
+    let via: string | null = null;
+    const insert = web.deps.insertClosure;
+    web.deps.insertClosure = async row => { via = row.via; return insert(row); };
+    assert.equal((await closeAccount(USER, 'web_request', web.deps)).outcome, 'closed');
+    assert.equal((await closeAccount(USER, 'app', app.deps)).outcome, 'closed');
+    assert.equal(via, 'web_request');
+    assert.deepEqual(web.calls, app.calls);
+    assert.deepEqual(statuses(web), statuses(app));
+    assert.equal(web.state.banned, true);
+  });
+
+  it('a web close refuses a club’s only owner exactly as the app does (12c), and changes nothing', async () => {
+    const w = world({ rows: ROWS, ownerships: [{ orgId: 'org-a', orgName: 'Riverside', isCoachTeam: false, activeOwners: 1, deletionRequestOpen: false }] });
+    const r = await closeAccount(USER, 'web_request', w.deps);
+    assert.deepEqual(r, { outcome: 'refused', reason: 'sole_owner', clubs: [{ orgId: 'org-a', orgName: 'Riverside' }], waysOut: SOLE_OWNER_WAYS_OUT });
+    assert.equal(w.state.banned, false);
+    assert.equal(w.closures.size, 0);
+  });
+
   it('never deletes an account and never removes a row a record names (test 3): nothing permanent runs at close', async () => {
     const w = world({ rows: ROWS });
     await closeAccount(USER, 'app', w.deps);

@@ -24,7 +24,7 @@ import { accountNoticeFootnoteHtml } from '@/lib/family-mail-footer';
 import { isLoggedKind, type EmailKind, type LoggedEmailKind, type UnloggedEmailKind } from '@/lib/email-kinds';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
 import { isUndeliverableAddress } from '@/lib/email-undeliverable';
-import { CLOSED_EMAIL_WORDS } from '@/lib/account-close-words';
+import { CLOSED_EMAIL_WORDS, CLOSE_REQUEST_EMAIL_WORDS } from '@/lib/account-close-words';
 
 const RESEND_API = 'https://api.resend.com/emails';
 const FROM = process.env.RESEND_FROM ?? 'FieldLogicHQ <onboarding@resend.dev>';
@@ -2066,6 +2066,22 @@ export function accountClosedHtml(p: { undoUrl: string; until: string; planLines
     <p>${W.changed}</p>
     ${warmEmailButton(W.button, p.undoUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.fine(p.until))}</p>
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.notYou(p.contact))}</p>
+  `);
+}
+
+/**
+ * account_close_request — Close my account, Stage 5 (S5-2, ruled 2026-12-15): the public page's emailed link. Its button opens
+ * our own page (/auth/close-account/open), which follows the sign-in service's one-time link only on a press, so a mail
+ * scanner that opens links changes nothing. A CASL service message: no promotion, no marketing footer.
+ */
+export function accountCloseRequestHtml(p: { openUrl: string; contact: string }) {
+  const W = CLOSE_REQUEST_EMAIL_WORDS;
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${W.heading}</h2>
+    <p>${W.lead}</p>
+    ${warmEmailButton(W.button, p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${W.fine}</p>
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${escapeEmailHtml(W.notYou(p.contact))}</p>
   `);
 }

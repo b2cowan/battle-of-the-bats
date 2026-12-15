@@ -51,6 +51,8 @@ export const EMAIL_KINDS = {
   team_plan_renews_again:               { klass: 'account', label: 'A team plan renewing again on its payer’s card' },
   // Close my account, Stage 4 (email 13a): the closed email, the only carrier of the 14-day undo link.
   account_closed:                       { klass: 'account', label: 'Account closed (with the undo link)', story: true },
+  // Stage 5 (S5-2, ruled 2026-12-15): the public page's emailed link to the confirm page. Sent only to a reachable account.
+  account_close_request:                { klass: 'account', label: 'Close my account: the emailed link', story: true },
   // ── account: two-step sign-in (Board Ready, Part 3) ─────────────────────────
   two_step_reset:                       { klass: 'account', label: 'Two-step sign-in reset' },
   two_step_requirement_off:             { klass: 'account', label: 'Two-step requirement turned off' },

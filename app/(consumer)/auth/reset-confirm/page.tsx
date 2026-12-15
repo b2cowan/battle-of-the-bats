@@ -4,29 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { RESET_RETURN_KEY, registrationReturnPath, signInHrefFor, stampResetReturn } from '@/lib/consumer-routes';
 import { expiredResetLinkHref } from '@/lib/auth-errors';
+import { authActionLink } from '@/lib/auth-action-link';
 import { StartColumn, StartFoot, StartHead, accountForm } from '@/components/auth/AccountForm';
 import LoadingState from '@/components/shared/LoadingState';
-
-/**
- * The emailed `link` is followed only when it is the auth provider's own verify link — same origin as
- * the project's Supabase URL, over https (http only for a local project). This page navigates to it on
- * a branded "Reset my password" button, so an unchecked value let a crafted URL run `javascript:` on our
- * origin or send a coach to a look-alike page (/review 2026-10-14; the check was missing since the page
- * was written). Anything else reads as an invalid link.
- */
-function authActionLink(raw: string | null): string | null {
-  if (!raw) return null;
-  try {
-    const url = new URL(raw);
-    const provider = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '');
-    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-    if (url.origin !== provider.origin) return null;
-    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) return null;
-    return url.href;
-  } catch {
-    return null;
-  }
-}
 
 /** The one loading line while the URL is read, and while a broken link is on its way to the forgot screen. */
 const LOADING = <StartColumn><LoadingState label="Loading password reset…" /></StartColumn>;

@@ -2438,6 +2438,27 @@ export const SCREENS = [
   { id: 'auth-reopen-spent', session: 'anon', path: () => '/auth/reopen', ready: 'h1', widths: ['320'],
     route: 'app/(consumer)/auth/reopen/page' },
 
+  // ── THE PUBLIC CLOSE PAGE AND ITS EMAILED LINK (Close my account Stage 5, 2026-12-15; frames 10, 11, 12). The request page
+  // and its sent state (the route answered here: a real address would get an email), the tap page with a well-formed link,
+  // and the confirm page in the two states a fixture reaches: no session (spent) and a password session (sent to the app).
+  // 12a, 12b and 12c need a session an emailed link opened: walked by hand (Stage 7 walk list).
+  { id: 'auth-close-request', session: 'anon', path: () => '/auth/close-account', ready: 'text=Send me a link', widths: ['320'],
+    route: 'app/(consumer)/auth/close-account/page' },
+  { id: 'auth-close-request-sent', session: 'anon', path: () => '/auth/close-account', ready: 'text=Send me a link', widths: ['320'],
+    route: 'app/(consumer)/auth/close-account/page', note: 'Check your email, a long address in bold, the two ways out on one row',
+    interact: async (page) => {
+      await page.route('**/api/account/close-request', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
+      await page.locator('#close-email').fill('a.rather.long.address.for.the.layout.sweep@example-club-name.org');
+      await page.getByRole('button', { name: 'Send me a link' }).click();
+      await page.getByRole('heading', { name: 'Check your email' }).waitFor({ timeout: 15_000 });
+    } },
+  { id: 'auth-close-tap', session: 'anon', path: () => `/auth/close-account/open?link=${supabaseActionLink('recovery')}`, ready: 'text=Continue', widths: ['320'],
+    route: 'app/(consumer)/auth/close-account/open/page' },
+  { id: 'auth-close-confirm-spent', session: 'anon', path: () => '/auth/close-account/confirm', ready: 'h1', widths: ['320'],
+    route: 'app/(consumer)/auth/close-account/confirm/page' },
+  { id: 'auth-close-confirm-password', session: 'coach', path: () => '/auth/close-account/confirm', ready: 'text=Go to Close account', widths: ['320'],
+    route: 'app/(consumer)/auth/close-account/confirm/page', note: 'signed in by password: sent to the in-app close' },
+
   // ── THE SUPPORT CONSOLE (platform admin) — Stage 1, 2026-10-24: the console took the house look, so its screens inherit the
   // house rules by being listed. The signed-in role is `platformAdmin` (tests/uat/.auth/platform-admin.json). The club record
   // (/platform-admin/orgs/<id>) is NOT listed: the fixture context carries no organization id for it; Stage 2 rebuilds it

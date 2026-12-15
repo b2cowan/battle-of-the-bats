@@ -92,6 +92,7 @@ const EXEMPT: Record<string, string> = {
 /** Recovery and verification: an existing account, nothing agreed. */
 const NOT_A_DOOR: Record<string, string> = {
   'app/api/auth/forgot-password/route.ts': 'recovery link',
+  'app/api/account/close-request/route.ts': 'Close my account Stage 5: a recovery link to an existing account, to close it',
   'app/api/auth/resend-verification/route.ts': 'a fresh link for an account that already ticked when it was made',
   'app/api/platform-admin/users/[id]/reset/route.ts': 'staff-issued recovery link',
   'app/(consumer)/auth/reset-password/page.tsx': 'a new password for an existing account',

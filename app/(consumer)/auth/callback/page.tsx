@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { expiredLinkSignInHref } from '@/lib/auth-errors';
+import { CLOSE_CONFIRM_PATH } from '@/lib/account-close-link';
 
 function CallbackHandler() {
   const router = useRouter();
@@ -67,6 +68,12 @@ function CallbackHandler() {
       // has no password yet ("Set a password"; owner, 2b review). Sign-in's "send yourself a new one" would send a
       // confirmation email instead, or nothing. The path is lib/invite-links.ts acceptInvitePath's (server-only there).
       if (headed && headed.split('?')[0] === '/auth/accept-invite') {
+        router.replace(headed);
+        return;
+      }
+      // Close my account's emailed link (Stage 5) goes to its confirm page, whose "can't be used" state offers a new link
+      // from the public close page. Sign-in's "send yourself a new one" would send a sign-in email, not a close link.
+      if (headed && headed.split('?')[0] === CLOSE_CONFIRM_PATH) {
         router.replace(headed);
         return;
       }

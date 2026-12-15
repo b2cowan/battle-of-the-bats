@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bell, CheckCircle2, ChevronRight, Circle, Clock, FileText, ShieldCheck, TriangleAlert, UserRound, Users } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Circle, FileText, TriangleAlert, Users } from 'lucide-react';
 import CodeAgainWindow, { type CodeAgainCheck } from '@/components/shared/CodeAgainWindow';
-import SystemScreen, { SystemAction } from '@/components/shared/SystemScreen';
 import { CODE_AGAIN_ROUTE, type CodeAgainProof, type CodeAgainRefusal } from '@/lib/code-again';
 import { CODE_AGAIN_MANUAL_HEADER } from '@/components/shared/CodeAgainProvider';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
@@ -16,29 +15,13 @@ import { DeletionRequestWindow, useDeletionRequest } from '@/components/billing/
 import HandOverTeamDialog, { handOverCandidates } from '@/components/coaches/HandOverTeamDialog';
 import type { StaffMember } from '@/components/coaches/CoachStaffSheet';
 import {
-  CLOSE_CONFIRM_WORDS as C, CLOSE_REFUSALS, CLOSE_SCREEN_WORDS as W, CLOSED_WORDS as D, type CloseRefusal,
+  CLOSE_CONFIRM_WORDS as C, CLOSE_REFUSALS, CLOSE_SCREEN_WORDS as W, type CloseRefusal,
 } from '@/lib/account-close-words';
 import type { CloseScreenView, PaidTeam } from '@/lib/account-close-screen-server';
+import { Callout, CloseFacts, ClosedScreen, PaidTeamCard, type ClosedResult } from './CloseFacts';
 import styles from './close.module.css';
 
-/** The drawing's callout: an 18px icon, a bold first line, then the rest in soft ink (amber warns, olive tells). */
-function Callout({ tone, icon: Icon, lead, children, role }: {
-  tone: 'amber' | 'olive'; icon: typeof Clock; lead?: string; children?: ReactNode; role?: 'status';
-}) {
-  return (
-    <div className={tone === 'amber' ? styles.calloutAmber : styles.calloutOlive} role={role}>
-      <span className={styles.calloutIcon} aria-hidden><Icon size={18} /></span>
-      <div className={styles.calloutBody}>
-        {lead && <strong>{lead}</strong>}
-        {children && <span className={lead ? styles.calloutText : undefined}>{children}</span>}
-      </div>
-    </div>
-  );
-}
-
-const ROW_ICONS = { signIn: ShieldCheck, child: UserRound, seat: Users, alerts: Bell } as const;
-
-type Closed = { until: string; email: string | null; plans: { team: string; date: string | null }[]; paidFor: { team: string; date: string | null }[]; endedNow: string[] };
+type Closed = ClosedResult;
 type Window =
   | null
   | { kind: 'confirm' }
@@ -143,24 +126,7 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
   }
 
   // Frame 8 (D4): every session has ended, so the one action is Back to sign in.
-  if (closed) {
-    return (
-      <SystemScreen
-        icon="mail"
-        surface="inline"
-        title={D.title}
-        notes={[
-          ...(closed.email ? [D.emailed(closed.email)] : []),
-          ...closed.plans.map(p => D.plan(p.team, p.date)),
-          ...closed.paidFor.map(p => D.paidFor(p.team, p.date)),
-          ...closed.endedNow.map(team => D.endedNow(team)),
-        ]}
-        actions={<SystemAction kind="primary" href="/auth/login">{D.back}</SystemAction>}
-      >
-        {D.until(closed.until)}
-      </SystemScreen>
-    );
-  }
+  if (closed) return <ClosedScreen closed={closed} />;
 
   return (
     <div className={styles.stack}>
@@ -223,73 +189,11 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
               <ChevronRight size={18} aria-hidden className={styles.chevron} />
             </button>
           )}
-          <section className={styles.card} aria-label={t.teamName}>
-          {t.ends && (
-            <>
-              <h3 className={styles.head}>{t.otherCoaches.length > 0 ? W.withoutHandOver : W.planHeading}</h3>
-              <dl className={styles.figures}>
-                <div className={styles.figure}><dt>{W.planFacts.plan}</dt><dd>{W.planFacts.wontRenew}</dd></div>
-                <div className={styles.figure}><dt>{W.planFacts.paidThrough}</dt><dd>{t.ends.paidThrough ?? '—'}</dd></div>
-              </dl>
-              <p className={styles.fine}>{W.noRefund}</p>
-            </>
-          )}
-          {t.otherCoaches.length > 0 && (
-            <p className={styles.body}>{t.stepIn ? W.stepsIn(t.stepIn) : W.nobodyStepsIn(t.otherCoaches)}</p>
-          )}
-          </section>
+          <PaidTeamCard team={t} />
         </div>
       ))}
 
-      <section className={styles.card} aria-labelledby="close-ends">
-        <h3 id="close-ends" className={styles.head}>{W.endsHeading}</h3>
-        <ul className={styles.rows}>
-          {view.ends.map((r, i) => (
-            <li key={i} className={styles.row}>
-              {(() => { const Icon = ROW_ICONS[r.icon]; return <span className={styles.rowIcon} aria-hidden><Icon size={18} /></span>; })()}
-              <span className={styles.rowText}>
-                <span className={styles.rowLabel}>{r.label}</span>
-                <span className={styles.rowSub}>{r.sub}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Frames 4 and 5: warnings are lines, never gates (ruling 3). */}
-      {view.notices.map((n, i) => (
-        <Callout key={i} tone={n.tone} icon={n.tone === 'amber' ? TriangleAlert : Users} lead={n.lead} role="status">{n.text}</Callout>
-      ))}
-
-      {/* The Stage 4 ask (2026-12-15): plans on this person's card on teams they don't alone own stop renewing too. */}
-      {view.paidFor.length > 0 && (
-        <section className={styles.card} aria-labelledby="close-paid-for">
-          <h3 id="close-paid-for" className={styles.head}>{W.paidForHeading}</h3>
-          {view.paidFor.map((p, i) => <p key={i} className={styles.body}>{W.paidForLine(p.team, p.date)}</p>)}
-          <p className={styles.fine}>{W.paidForNote}</p>
-        </section>
-      )}
-      {view.plansLeft.map((line, i) => <p key={`left-${i}`} className={styles.fine}>{line}</p>)}
-
-      <section className={styles.card} aria-labelledby="close-stays">
-        <h3 id="close-stays" className={styles.head}>{W.staysHeading}</h3>
-        {view.childRecords.map((line, i) => <p key={i} className={styles.stayLine}>{line}</p>)}
-        {view.records && (
-          <>
-            <p className={styles.stayLine}>{view.records.lead}</p>
-            <dl className={styles.figures}>
-              {view.records.rows.map(r => (
-                <div key={r.label} className={styles.figure}><dt>{r.label}</dt><dd>{r.count}</dd></div>
-              ))}
-            </dl>
-          </>
-        )}
-        <p className={styles.stayLine}>{W.law}</p>
-      </section>
-
-      <Callout tone="olive" icon={Clock}>
-        {W.undo(view.plansThatRenewAgain).before}<strong>{view.email}</strong>{W.undo(view.plansThatRenewAgain).after}
-      </Callout>
+      <CloseFacts view={view} />
 
       {needsPassword && (
         <Callout tone="amber" icon={TriangleAlert} role="status">

@@ -33,7 +33,7 @@ async function tellProved(): Promise<void> {
   try { void fetch('/api/auth/two-step/proved', { method: 'POST', keepalive: true }).catch(() => {}); } catch { /* the sign-in goes on */ }
 }
 
-export default function TwoStepCodeStep({ email, next, onDone, onDifferentAccount, showDifferentAccount = true, offerNewPhone = true }: {
+export default function TwoStepCodeStep({ email, next, onDone, onDifferentAccount, showDifferentAccount = true, offerNewPhone = true, continueLabel = 'Continue to your new password' }: {
   email: string | null;
   /** Where the person was going; carried into "Set up my new phone" and new backup codes. */
   next: string | null;
@@ -45,6 +45,9 @@ export default function TwoStepCodeStep({ email, next, onDone, onDifferentAccoun
   /** "Set up my new phone" and "Get new backup codes" after a backup code. Off on the password reset: they would leave
    *  the reset before the new password is saved. */
   offerNewPhone?: boolean;
+  /** The one button after a backup code when `offerNewPhone` is off: the reset's words by default; Close my account's
+   *  confirm page passes its own (Stage 5, /review 2026-12-15). */
+  continueLabel?: string;
 }) {
   const [mode, setMode] = useState<Mode>('code');
   const [code, setCode] = useState('');
@@ -264,7 +267,7 @@ export default function TwoStepCodeStep({ email, next, onDone, onDifferentAccoun
             </>
           ) : (
             <button type="button" className={accountForm.primary} onClick={() => onDone()} id="two-step-continue">
-              Continue to your new password
+              {continueLabel}
             </button>
           )}
         </div>

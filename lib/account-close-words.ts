@@ -182,7 +182,8 @@ export const CLOSED_WORDS = {
 } as const;
 
 /** The close route's refusals: a code the screen reads, and the words it shows. */
-export type CloseRefusal = 'not_signed_in' | 'no_password' | 'wrong_password' | 'too_many_tries' | 'sole_owner' | 'in_progress' | 'failed' | 'no_answer';
+export type CloseRefusal = 'not_signed_in' | 'no_password' | 'wrong_password' | 'too_many_tries' | 'sole_owner' | 'in_progress' | 'failed' | 'no_answer'
+  | 'link_spent' | 'not_by_link' | 'banned';
 export const CLOSE_REFUSALS: Record<CloseRefusal, string> = {
   not_signed_in: 'Sign in again to close your account.',
   no_password: 'Set a password first, then close your account.',
@@ -195,6 +196,10 @@ export const CLOSE_REFUSALS: Record<CloseRefusal, string> = {
   failed: 'Your account wasn’t closed. Try again, signing in first if you’re asked to.',
   // The request went but no answer came back (a dropped connection): the email is the only sure sign.
   no_answer: 'We didn’t hear back. If an email says your account is closed, it is. If none comes, sign in and try again.',
+  // Stage 5, the emailed confirm page's route (S5-1).
+  link_spent: 'That link has expired or was already used. Ask for a new one.',
+  not_by_link: 'Close your account from Account › Sign-in & security. It asks for your password or code first.',
+  banned: 'This account can’t be closed here. Write to our support team.',
 };
 
 /** The undo landing page (frame 9): three states. */
@@ -236,4 +241,84 @@ export const CLOSED_EMAIL_WORDS = {
   fine: (until: string) =>
     `The link works until ${until}, and once. After that we delete your sign-in and contact details. Records the law makes us keep, such as what you agreed to and what you paid, stay. A club’s records that show who did something keep only a name.`,
   notYou: (contact: string) => `If this wasn’t you, use the button now, then change your password. You can reach us at ${contact}.`,
+} as const;
+
+/* ── Stage 5: the public page, its email and the emailed confirm page (frames 10, 11, 12a to 12c; S5-1 to S5-3) ───────── */
+
+/** The request email (S5-2, ruled 2026-12-15 as /marketing drafted it). */
+export const CLOSE_REQUEST_EMAIL_WORDS = {
+  subject: 'Close your FieldLogicHQ account?',
+  heading: 'Close your account?',
+  // /legal 2026-12-15 (S1): "closes", not "changes": opening the link signs that browser in and uses the link up.
+  lead: 'We got a request to close your FieldLogicHQ account. The button opens a page that shows what closing does. Nothing closes until you press Close there.',
+  button: 'Review and close my account',
+  fine: 'The link works for 1 hour, and once.',
+  notYou: (contact: string) =>
+    `If this wasn’t you, ignore this email. Nothing happens unless you press the button, and your account stays as it is. You can reach us at ${contact}.`,
+} as const;
+
+/** Frame 10 (the request page) and frame 11 (check your email). The sent words are forgot-password's no-tell sentence. */
+export const CLOSE_REQUEST_WORDS = {
+  title: 'Close your account',
+  // /legal 2026-12-15 (S2): Google asks the page to name the app.
+  sub: 'Can’t sign in to FieldLogicHQ, or would rather not open the app? Enter your email and we will send you a link.',
+  send: 'Send me a link',
+  sending: 'Sending…',
+  nextHeading: 'What happens next',
+  /** /marketing 2026-12-15: "if an account uses it" keeps the no-tell; the deletion words are the close screen's undo line. */
+  next: 'We email a link to that address if an account uses it. Opening it shows what closing does and asks you to confirm. Closing ends your sign-in at once. You have 14 days to change your mind, then we delete your sign-in and contact details.',
+  /** /legal 2026-12-15 (S2): Google asks the page to say any step needed first. */
+  firstStep: 'If you are the only owner of a club, hand it over or ask us to delete it first. A paid team plan won’t renew.',
+  /** /legal (f): what is kept, one line, then the Privacy link on its own line (a 44px tap target; /design 2026-12-15). */
+  // /legal 2026-12-15 (M3): what stays, as the closed email says it (a kept name is the club's own record).
+  kept: { text: 'Some records stay: what the law makes us keep, such as what you agreed to and what you paid, and a club’s records that show you did something, which keep only your name.', link: 'Read more in our Privacy Policy' },
+  /** The drawn foot, corrected to the real door (ruling 5, D2). */
+  signedIn: 'Signed in? Close it from ',
+  signedInPath: 'Account › Sign-in & security › Close account',
+  expiredLead: 'That link has expired or was already used.',
+  expiredText: 'Ask for a new one below.',
+  failedLead: 'We couldn’t send the link.',
+  failedText: 'Check your connection and try again.',
+  limitedLead: 'Too many tries.',
+  limitedText: 'Wait a while, then try again. Check your inbox and spam folder for a link you already asked for.',
+  sentTitle: 'Check your email',
+  sent: { before: 'If an account exists for ', after: ', a link is on its way. It works for 1 hour. Check your spam folder too.' },
+  /** /legal 2026-12-15 (S3): the same line for every address (no-tell), so nobody is left at a dead end. */
+  sentHelp: (contact: string) => `Nothing after a few minutes, or you closed your account in the last 14 days? Write to ${contact}.`,
+  differentEmail: 'Use a different email',
+  home: 'Back to home',
+} as const;
+
+/** The emailed link's own pages: the scanner-safe tap page, then the confirm page (frame 12) and its states. */
+export const CLOSE_LINK_WORDS = {
+  openTitle: 'Close your account?',
+  openSub: 'Next you will see what closing does. Nothing closes until you confirm.',
+  openButton: 'Continue',
+  loading: 'Loading…',
+
+  title: 'Close your account?',
+  sub: 'Check this is what you want. Nothing happens until you press the button.',
+  /** 12b: the code comes first, so nothing about the account shows to someone who has only the email. */
+  /** The shipped code step under it carries "Lost your phone?" (support's 24-hour reset), so no second lost-codes line. */
+  codeSub: 'Type your two-step code to see what closing does. Nothing closes yet.',
+  /** The code step's one button after a backup code (it would say "Continue to your new password", the reset's words). */
+  codeContinue: 'See what closing does',
+  closing: 'Closing…',
+
+  /** 12c: a club this person alone owns. Handing over needs the account's close screen. */
+  soleOwnerLead: (clubs: string[]) => `You are the only owner of ${nameList(clubs)}.`,
+  soleOwnerText: 'Hand each club over, or ask us to delete it, before you close your account. Both are on the close screen in your account.',
+  soleOwnerButton: 'Go to Close account',
+
+  /** The link has run out, or this browser holds no session it opened. */
+  spentTitle: 'This link can’t be used',
+  spentLead: 'That link has expired or was already used.',
+  spentText: 'Ask for a new one. It works for 1 hour.',
+  spentButton: 'Send me a new link',
+
+  /** Signed in with a password, not by the link: the in-app close asks for it again (S5-1). */
+  passwordTitle: 'You are already signed in',
+  /** The same sentence as CLOSE_REFUSALS.not_by_link. */
+  passwordText: 'Close your account from Account › Sign-in & security. It asks for your password or code first.',
+  passwordButton: 'Go to Close account',
 } as const;

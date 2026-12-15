@@ -678,9 +678,47 @@ the next free number when it is written.
     deletes; and the privacy policy's A6 draft publishes with it. **Built on the owner's yes (2026-12-15):** when an undo keeps a
     payer-stopped plan renewing, that team's owners get `team_plan_renews_again` (no reason given; the snapshot marks such
     plans `byPayer`). Best effort, after the plan is kept; it never fails an undo.
-- **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, the three limiters,
-  no-tell (test 8); emails 13b and the request email (§9.5). The undo landing and email 13a were built in Stage 4.
-- **Stage 6 — The nightly wipe.** Route `account-closures-nightly`; migration `643` in **its own commit with the owner's go**;
+- [x] **Stage 5 — The public page and the emailed link.** Build prompt:
+  [CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md); the three asks ruled 2026-12-15 (§16
+  "Stage 5 asks"). **Built 2026-12-15 on dev, no migration:** `/auth/close-account` (frames 10 and 11: one field, "What happens
+  next", the kept line with the Privacy link, the foot naming the real door); `POST /api/account/close-request` (no-tell, test 8:
+  forgot-password's three limiters and 2-second floor, one answer; the sign-in service's RECOVERY link, which refuses an unknown
+  address and never makes an account; a banned or closed account sent nothing; the send awaited; new logged Story kind
+  `account_close_request`); the tap page `/auth/close-account/open` (follows the link only on a press; the reset's link check now
+  shared, `lib/auth-action-link.ts`); the confirm page `/auth/close-account/confirm` (12b the shipped sign-in code step first,
+  then 12a the in-app screen's own lists and plan rows, now shared as `CloseFacts.tsx`, or 12c a club's only owner sent to the
+  account's close screen; a password session is sent to the in-app close; no session reads "can't be used" with a new link) and
+  `POST /api/account/close-by-link` (an emailed link opened the session within the hour, `amr` `otp`, with a 2-minute clock
+  allowance found on dev; a banned account refused; `requireFreshCode`; the engine with `web_request`). An expired close link
+  lands on the confirm page, not sign-in. Tests: `tests/unit/account-close-stage5.test.ts` and two engine cases with
+  `web_request`. Proven on dev by probe: found and unknown addresses answer alike (about 2.0 s); a link session reaches 12a and
+  12c; a password session and no session are refused.
+  **Stage 5 reviews (2026-12-15).** `/marketing` settled the screens' words (the "What happens next" text no longer implies
+  every address has an account). `/design` against frames 10 to 12: the confirm page's buttons stay D1's full-width pair on a
+  computer, the Privacy link sits on its own line, the foot's path wraps centred. **`/legal`**, applied: the page names
+  FieldLogicHQ and says a club's only owner hands it over first (Google's "steps needed first"); the kept line says what stays
+  as the closed email does; a fixed "write to privacy@" line on Check your email, the same for every address (a banned person
+  or a lost undo email is not a dead end; **who answers such a message is the owner's call**); the email's lead says "Nothing
+  closes until…" (S5-2 amended on /legal's word, told to the owner). **⚠ /legal MUST, the release order:** Stage 6's wipe AND
+  the Privacy Policy's closing section (A6) ship with or before Stages 4 and 5: the page's "Read more in our Privacy Policy"
+  overpromises until A6 is served. **For Part B2's privacy draft (Stage 7):** A6's "[address of the request page]" is
+  `/auth/close-account`; "Our emails to you" adds the one-hour close link (someone typing your address sends it to you, and
+  nothing changes unless you use it); deletion timing (sign-in ends at once, details at day 14, backups within 7 days, how long
+  the email log keeps the address); an address typed for no account is not stored (the per-address limit holds it in server
+  memory for up to an hour; request logging reads no bodies, checked); give A6 an anchor (`#closing-your-account`) and link the
+  page to it (Google asks for a prominent anchor); the Play Data safety form answers "offers account deletion" with this URL
+  only once Stage 6 is live.
+  **`/review` (high-risk, 4 lenses, 2026-12-15): no Critical or High.** Fixed: the close press must be JSON with `confirm: true`
+  (the cookie alone is not a press); a confirm page left open past the hour reads "can't be used", not "close from your
+  account"; the code step's after-backup button says "See what closing does" (it said the reset's "Continue to your new
+  password"); no stale error after a sole-owner refresh. **Accepted, with reasons:** any emailed-link session in its hour may
+  close without a password, not only one from this page (a reset-link session can already choose a new password and close in
+  the app, so the web path gives no more than the mailbox does; two-step still asks its code); a new close or reset link
+  replaces the account's previous one, and a stranger can spend an address's 3 links an hour (both as forgot-password today);
+  the limiters count per server instance (the global one is the ceiling). **Known, small:** the code step keeps its sign-in
+  wording ("Sign in"); a sole owner who forgot their password reaches the in-app close, which asks for it (reset it first).
+- **Stage 6 — The nightly wipe.** Route `account-closures-nightly`; email 13b; migration `651` (the next free number on
+  2026-12-15; check again when written) in **its own commit with the owner's go**;
   `MANUAL_PROD_STEPS.json`; dev proof by a manual `run_jobs` run; production only after the code serves (504's order).
 - **Stage 7 — Words, docs, review, walk.** The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
@@ -700,6 +738,11 @@ the next free number when it is written.
   a person with no password told to set one; the closed screen and its email; the email's button opens the reopen page, which
   reopens once and then says the link can't be used; a plan the close stopped keeps going after the undo, and the owners of a
   team whose plan was on the closer's card get the "renews again" email.
+  **And Stage 5** (built 2026-12-15): the public page at /auth/close-account (signed out), its "check your email" for a real
+  and an unknown address alike; the email's button opens the tap page, then the confirm page: a parent's lists and Close; a
+  two-step person types the code first; a club's only owner is sent to their account's close screen; a paid team's owner sees
+  the plan rows; after Close, the closed screen and the closed email with its undo link; an expired link says it can't be used;
+  Keep my account leaves them signed in. On dev the close link is in the server log.
 
 Release timing is the owner's; none is stated here.
 
@@ -1010,6 +1053,27 @@ close from the app cannot run without it, and its undo button needs the landing 
 13a (closed, with the undo link) and frame 9 (the undo landing page, three states, acting only on a press) with its route.**
 Stage 5 keeps the public request page, check-your-email, the emailed confirm page (frames 10 to 12); the day-14 email (13b)
 goes with the nightly wipe. *Alternatives not taken:* screens with the confirm not wired; Stage 5's part first.
+
+**Stage 5 asks (2026-12-15) — ALL THREE RULED as recommended by the owner 2026-12-15 ("go with your recommendations").**
+- **S5-1, how the emailed link proves it is them.** The link is the sign-in service's own one-time link (1 hour: the
+  project's email-link life, as the reset and verify emails already say), wrapped in our scanner-safe page so a mail scanner
+  that opens links changes nothing. Pressing it signs the person in for this purpose and lands on the confirm page; a person
+  with two-step types a code or a backup code there ("lost them" points to support's 24-hour reset); the close then runs with
+  `via = 'web_request'`. No new table. Consequences told to the owner and accepted: **Keep my account leaves them signed in**
+  on that browser (as a reset link does); the confirm page acts only for a session that **arrived by an emailed link in the
+  last hour** (a person signed in by password is sent to the in-app close, so the public page is no way around the app's
+  password re-check); a person with **no password** can close here (the link is the proof, as for a reset; in the app they
+  still set one first); frame 12c's button goes **into the account's close screen** (they are already signed in) instead of
+  a sign-in page. *Alternative not taken:* our own link and table with no session (an authenticator code cannot be checked
+  without one, contradicting ask 6).
+- **S5-2, the request email's words** (`/marketing` 2026-12-15): subject "Close your FieldLogicHQ account?"; heading "Close
+  your account?"; lead "We got a request to close your FieldLogicHQ account. The button opens a page that shows what closing
+  does. Nothing changes until you press Close there."; button "Review and close my account"; "The link works for 1 hour, and
+  once."; "If this wasn’t you, ignore this email. Nothing happens unless you press the button, and your account stays as it
+  is. You can reach us at {contact}." A service message, logged on the person's Story (kind `account_close_request`).
+  *Amended 2026-12-15 on /legal's word (told to the owner):* the lead ends "Nothing closes until you press Close there."
+  (opening the link signs that browser in, so "changes" was loose).
+- **S5-3, the page address:** `/auth/close-account`, beside the other sign-in pages. Store listings link to it.
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

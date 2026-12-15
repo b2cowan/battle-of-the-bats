@@ -49,6 +49,8 @@ const FRESH_CODE_DOORS: Record<string, string[]> = {
   // Close my account Stage 4 (§9.2): closing asks for a fresh code when two-step is on; off, the route checks the password
   // on a client with no cookies (asserted below).
   'app/api/account/close/route.ts': ['closeAccountNow('],
+  // Close my account Stage 5 (S5-1): the emailed link's close asks for a fresh code too when two-step is on.
+  'app/api/account/close-by-link/route.ts': ['closeAccountNow('],
 };
 
 const FRESH_CALL = /requireFreshCode\(\)|hasFreshCode\(state\)/g;

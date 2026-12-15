@@ -28,6 +28,11 @@ const FOOT_DOORS: Array<[string, number]> = [
   ['app/(consumer)/auth/reset-password/page.tsx', 1],
   // The reopen page (Close my account Stage 4): the closed email's undo link lands here; its ask and spent frames.
   ['app/(consumer)/auth/reopen/ReopenClient.tsx', 2],
+  // Close my account Stage 5: the public request page, the emailed link's tap page, and the confirm page's four frames
+  // (spent, signed in by password, 12c, 12a).
+  ['app/(consumer)/auth/close-account/CloseRequestClient.tsx', 1],
+  ['app/(consumer)/auth/close-account/open/page.tsx', 1],
+  ['app/(consumer)/auth/close-account/confirm/CloseConfirmClient.tsx', 4],
   ['components/auth/VerifyEmailSent.tsx', 1],
   ['app/platform-admin/login/page.tsx', 1],
 ];
