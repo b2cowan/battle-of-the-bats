@@ -64446,7 +64446,7 @@
         "kind": "CHECK",
         "table_name": "email_address_stops",
         "detail": "email_address_stops_source_check",
-        "check_clause": "(source = 'preview_link'::text)"
+        "check_clause": "(source = ANY (ARRAY['preview_link'::text, 'account_closed'::text]))"
       },
       {
         "kind": "RLS",

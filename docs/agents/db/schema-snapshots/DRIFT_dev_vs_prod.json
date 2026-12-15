@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-15",
-  "total": 525,
+  "total": 526,
   "counts": {
     "tables": 17,
     "columns": 246,
     "indexes": 67,
     "constraints": 93,
-    "rls": 102
+    "rls": 103
   },
   "items": [
     {
@@ -60,6 +60,10 @@
     {
       "key": "check:changed:club_group_email_sends.club_group_email_sends_sender_role_check",
       "sig": "((sender_role IS NULL) OR (sender_role = ANY (ARRAY['owner'::text, 'admin'::text, 'league_admin'::text, 'league_registrar'::text, 'treasurer'::text, 'staff'::text, 'official'::text]))) :: ((sender_role IS NULL) OR (sender_role = ANY (ARRAY['owner'::text, 'admin'::text, 'league_admin'::text, 'league_registrar'::text, 'treasurer'::text])))"
+    },
+    {
+      "key": "check:changed:email_address_stops.email_address_stops_source_check",
+      "sig": "(source = ANY (ARRAY['preview_link'::text, 'account_closed'::text])) :: (source = 'preview_link'::text)"
     },
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",

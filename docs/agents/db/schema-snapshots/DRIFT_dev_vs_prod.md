@@ -2,7 +2,7 @@
 
 **Generated:** 2026-12-15 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 525 divergence(s)** across dev/prod.
+**⚠️ 526 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
