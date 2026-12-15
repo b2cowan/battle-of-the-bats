@@ -1,4 +1,6 @@
 import { EXPORT_CATALOG, type ExportCatalogEntry } from '@/lib/export';
+import HelpTable from './HelpTable';
+import styles from './help.module.css';
 
 /**
  * WHAT YOU CAN EXPORT — generated from the registry, never typed out.
@@ -54,42 +56,43 @@ export default function ExportAvailabilityTable() {
   const has = (e: ExportCatalogEntry, f: string) => (e.formats as readonly string[]).includes(f) ? '✓' : '—';
 
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Module</th>
-          <th>Page</th>
-          <th>Excel</th>
-          <th>CSV</th>
-          <th>Calendar</th>
-          <th>PDF</th>
-          <th>Structured file</th>
-          {/* One app, Stage A2 (ruled 2026-12-14): which plan to buy for an export is not said in the store app. */}
-          <th data-store-hidden="">Plan required</th>
-          <th>Can you edit it and put it back?</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(e => (
-          <tr key={e.id}>
-            <td><strong>{e.moduleLabel}</strong></td>
-            <td>{e.page}</td>
-            <td>{has(e, 'xlsx')}</td>
-            <td>{has(e, 'csv')}</td>
-            <td>{has(e, 'ics')}</td>
-            <td>{has(e, 'pdf')}</td>
-            <td>{has(e, 'json')}</td>
-            <td data-store-hidden="">{e.minPlan ? PLAN_LABEL[e.minPlan] ?? e.minPlan : 'Any plan'}</td>
-            <td>
-              {e.roundTrip
-                ? 'Yes — import it back'
-                : e.roundTripCaveat
-                  ? 'Not designed for it'
-                  : 'No — one way'}
-            </td>
+    <HelpTable hint="Formats, and whether it imports back">
+      <table>
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Excel</th>
+            <th>CSV</th>
+            <th>Calendar</th>
+            <th>PDF</th>
+            <th>Structured file</th>
+            {/* One app, Stage A2 (ruled 2026-12-14): which plan to buy for an export is not said in the store app. */}
+            <th data-store-hidden="">Plan required</th>
+            <th>Can you edit it and put it back?</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(e => (
+            <tr key={e.id}>
+              {/* The page leads: it is the pinned column, so it names the row while the formats scroll past. */}
+              <td><strong>{e.page}</strong><span className={styles.helpTableNote}>{e.moduleLabel}</span></td>
+              <td>{has(e, 'xlsx')}</td>
+              <td>{has(e, 'csv')}</td>
+              <td>{has(e, 'ics')}</td>
+              <td>{has(e, 'pdf')}</td>
+              <td>{has(e, 'json')}</td>
+              <td data-store-hidden="">{e.minPlan ? PLAN_LABEL[e.minPlan] ?? e.minPlan : 'Any plan'}</td>
+              <td>
+                {e.roundTrip
+                  ? 'Yes — import it back'
+                  : e.roundTripCaveat
+                    ? 'Not designed for it'
+                    : 'No — one way'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </HelpTable>
   );
 }

@@ -2475,6 +2475,31 @@
   color: var(--text-tertiary);
 }
 
+/* ── A guide table on a narrow screen (HelpTable.tsx) ──────────────────────
+   The frame, the pin and the hint are CoachScrollX's. Only the column widths are set here: without them a phone squeezes
+   every cell to its longest word, and a pinned column can grow to fill the screen. The pinned column's lines are inset
+   shadows, not borders, which stay behind when the cell is stuck (table standard, K-06). */
+.helpTableNote {
+  display: block;
+  font-size: var(--type-support);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+.helpTable th:first-child,
+.helpTable td:first-child { box-shadow: inset -1px 0 0 var(--home-line, var(--border-2)), inset 0 -1px 0 var(--home-line, var(--border-2)); }
+/* Nine columns of phrases: at the usual cell padding they are wider than a desktop's text column, and the frame would
+   then clip a table that used to be readable whole. */
+.helpTableProse th,
+.helpTableProse td { padding-left: 0.4rem; padding-right: 0.4rem; }
+@media (max-width: 640px) {
+  .helpTable th:first-child,
+  .helpTable td:first-child { width: 8.5rem; min-width: 8.5rem; }
+  .helpTable th:not(:first-child),
+  .helpTable td:not(:first-child) { white-space: nowrap; }
+  .helpTableProse th:not(:first-child),
+  .helpTableProse td:not(:first-child) { min-width: 8rem; white-space: normal; }
+}
+
 /* ── Tap floor below a desk (layout sweep): help list rows, drawer shortcuts and section chips ── */
 @media (max-width: 768px) {
   .helpHubRolePathList li { margin-bottom: 0; }

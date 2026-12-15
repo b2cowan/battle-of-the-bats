@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 import type { HelpPageContent } from './index';
 import { HelpDefs, HelpDef, HelpSteps, HelpNote } from '@/components/help/HelpBlocks';
+import HelpTable from '@/components/help/HelpTable';
 import { BILLING_TAX_WORDS } from '@/lib/billing-tax';
 import { eventsOpen } from '@/lib/events-open';
 
@@ -100,34 +101,36 @@ const orgHelp: HelpPageContent = {
           title: 'What each role can open',
           content: (
             <>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Program</th>
-                    <th scope="col">Owner</th>
-                    <th scope="col">Admin</th>
-                    <th scope="col">Treasurer</th>
-                    <th scope="col">Staff</th>
-                    <th scope="col">League admin</th>
-                    <th scope="col">League registrar</th>
-                    <th scope="col">Volunteer</th>
-                    <th scope="col">Coach</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">Rep teams</th><td>✓</td><td>✓</td><td>team names only</td><td>if you turn it on</td><td>—</td><td>—</td><td>—</td><td>their team, in the portal</td></tr>
-                  <tr><th scope="row">Accounting</th><td>✓</td><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>their team&rsquo;s money</td></tr>
-                  <tr><th scope="row">Sponsorships</th><td>✓</td><td>✓</td><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td></tr>
-                  {eventsOpen() && <tr><th scope="row">Events</th><td>✓</td><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>✓</td><td>✓</td><td>if you turn it on</td><td>—</td></tr>}
-                  <tr><th scope="row">Public site</th><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                  <tr><th scope="row">House league · Tournaments</th><td>✓</td><td>✓</td><td>—</td><td>game day</td><td>the house league</td><td>registrations, fees &amp; Email families</td><td>scores &amp; gate</td><td>—</td></tr>
-                  <tr><th scope="row">Communications</th><td>✓</td><td>✓</td><td>the board</td><td>—</td><td>house-league coaches &amp; the board</td><td>house-league coaches &amp; the board</td><td>—</td><td>—</td></tr>
-                  <tr><th scope="row">Families</th><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td><td>—</td></tr>
-                  <tr><th scope="row">Members</th><td>✓</td><td>✓</td><td>view</td><td>—</td><td>view</td><td>—</td><td>—</td><td>—</td></tr>
-                  <tr><th scope="row">Plan &amp; billing (default access) · Audit log</th><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                  <tr><th scope="row">Settings</th><td>✓</td><td>Your privacy policy; the Two-step sign-in card, to read; on League Plus and Club, the Refund policy card, to read</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                </tbody>
-              </table>
+              <HelpTable prose hint="Every role, side by side">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Program</th>
+                      <th scope="col">Owner</th>
+                      <th scope="col">Admin</th>
+                      <th scope="col">Treasurer</th>
+                      <th scope="col">Staff</th>
+                      <th scope="col">League admin</th>
+                      <th scope="col">League registrar</th>
+                      <th scope="col">Volunteer</th>
+                      <th scope="col">Coach</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Rep teams</th><td>✓</td><td>✓</td><td>team names only</td><td>if you turn it on</td><td>—</td><td>—</td><td>—</td><td>their team, in the portal</td></tr>
+                    <tr><th scope="row">Accounting</th><td>✓</td><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>their team&rsquo;s money</td></tr>
+                    <tr><th scope="row">Sponsorships</th><td>✓</td><td>✓</td><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td></tr>
+                    {eventsOpen() && <tr><th scope="row">Events</th><td>✓</td><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>✓</td><td>✓</td><td>if you turn it on</td><td>—</td></tr>}
+                    <tr><th scope="row">Public site</th><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                    <tr><th scope="row">House league · Tournaments</th><td>✓</td><td>✓</td><td>—</td><td>game day</td><td>the house league</td><td>registrations, fees &amp; Email families</td><td>scores &amp; gate</td><td>—</td></tr>
+                    <tr><th scope="row">Communications</th><td>✓</td><td>✓</td><td>the board</td><td>—</td><td>house-league coaches &amp; the board</td><td>house-league coaches &amp; the board</td><td>—</td><td>—</td></tr>
+                    <tr><th scope="row">Families</th><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td><td>—</td></tr>
+                    <tr><th scope="row">Members</th><td>✓</td><td>✓</td><td>view</td><td>—</td><td>view</td><td>—</td><td>—</td><td>—</td></tr>
+                    <tr><th scope="row">Plan &amp; billing (default access) · Audit log</th><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                    <tr><th scope="row">Settings</th><td>✓</td><td>Your privacy policy; the Two-step sign-in card, to read; on League Plus and Club, the Refund policy card, to read</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                  </tbody>
+                </table>
+              </HelpTable>
               <p><strong>✓</strong> is full access; a shorter answer is the exact slice that role gets — &ldquo;view&rdquo; opens a program read-only, and &ldquo;if you turn it on&rdquo; means the owner has to grant it by hand (Sponsorships is on by default for the owner, admins and the treasurer, and a club can turn it on for anyone else, a registrar for example; Families is never on by default for anyone but the owner, and it can&rsquo;t be given to a member limited to some levels: a family&rsquo;s record spans every team its children play on; Sponsorships, Accounting and Members can&rsquo;t be either).{eventsOpen() && <> <strong>Events</strong> is on by default for the owner, admins, league admin and registrar; a club can turn it on for anyone else. A member limited to some teams can open it, and sees the names, contact emails and answers of the people signed up to an event; health answers open only for someone who also opens Registrations.</>} A row only appears on your own organization once your plan includes that program. <strong>Communications</strong> is on for every seat that has something to write to, unless the owner turns it off for a member (see the <a href="../help/communications">Communications guide</a>); it doesn&rsquo;t need Families access.</p>
               <p><strong>Admin</strong> opens every program the plan carries — the moment it&rsquo;s included, with no separate setup step. It opens <strong>Families</strong> only when the owner grants that access; emailing families from <strong>Communications</strong> doesn&rsquo;t need it. <strong>Plan &amp; billing</strong> and the audit log stay with the owner and can&rsquo;t be handed out. An admin opens <strong>Settings</strong> to set <strong>Your privacy policy</strong> and to read the <strong>Two-step sign-in</strong> card (and, on League Plus and Club, the <strong>Refund policy</strong> card), and nothing else there: every other Settings card is the owner&rsquo;s. The menu lists only what you can open. An admin can still change the club&rsquo;s logo, colours, type and banner in <strong>Public site</strong>; only the owner turns the site on or off.</p>
             </>
