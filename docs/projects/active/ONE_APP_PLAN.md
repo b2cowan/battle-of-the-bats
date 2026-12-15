@@ -578,8 +578,9 @@ away, and colours the status bar from the page.
    page. The build check's "not gated yet" list is empty and gone. **Help articles:** ruled and built 2026-12-14 ("hide
    the buying instructions, keep the plan facts"; ledger §676): one setting hides a section, a sub-topic or a question in the
    app, the "?" on Plan & billing and the help home's two plan quick links are gone there, a locked "I want to…" shortcut
-   says "Not included in your current plan", and a build check holds it. **Still open:** plan words in server error messages that
-   a screen shows as they come (owner calls in the walk); the item-5 test on staging.
+   says "Not included in your current plan", and a build check holds it. **Both walks passed 2026-12-14** (§674 50 of 50; §676
+   12 of 12). Ruled with them: plan words in server messages a screen shows are left; the search lines that read as an upgrade,
+   the topics hidden whole and the plan facts that say "upgrade" or "reactivate" stay as built. Item 5 below is answered.
 2. Windows and sheets with no Back handling (a census, none fixed here): "Unfollow team?", the account menu sheet, the
    Start, Workspaces and Flip pills, the schedule's month-day sheet, "Download app", the team setup chip and the portal
    tour, Help, the chat emoji picker, the admin bottom sheets (check-in board, registrations, move), and the small
@@ -589,7 +590,7 @@ away, and colours the status bar from the page.
    not the shell.
 4. Inside the app the follow alerts switch reads "not supported" (no browser alerts in a WebView): session 2.
 5. **The site's offline helper (service worker) is untested inside the app, and it decides whether the plan pages stay
-   shut on staging and live.** The dev server runs without it, so every check above ran without it. Live, it sits in front
+   shut on staging and live.** **Answered 2026-12-14 on staging (walk §674 G, 8 of 8): the helper does not reopen them.** The dev server runs without it, so every check above ran without it. Live, it sits in front
    of every page and re-asks the server itself; if the WebView sends that request without the app's marker, the plan
    pages open in the app again. Test on the phone against staging (or by switching it on by hand); if the marker is
    lost, the remedy is not to switch the helper on inside the app (the shell has its own offline page, and a WebView
