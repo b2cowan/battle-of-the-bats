@@ -182,7 +182,7 @@ export function portalCustomerFreeTime(
 export type PortalFreeTimeCopy = {
   /** The plan card's price line and the small line under it; null once ended. */
   card: { price: string; from: string } | null;
-  band: { tone: 'olive' | 'amber' | 'plain'; eyebrow: string; title: string; text: string; phoneText?: string };
+  band: { tone: 'olive' | 'amber' | 'plain'; eyebrow: string; title: string; text: string; phoneText?: string; storeText?: string };
   /** The Billing card's one sentence; null once ended. */
   billingCard: string | null;
 };
@@ -271,7 +271,7 @@ export function portalEndingOverviewBand(ft: PortalCustomerFreeTime | null, canK
   if (ft?.state !== 'ending') return null;
   const band = portalFreeTimeCopy(ft).band;
   const text = goBackLine(dayAfterWords(ft.lastDay));
-  return { ...band, text: canKeep ? text : `${text} ${ASK_OWNER_KEEP_LINE}` };
+  return canKeep ? { ...band, text } : { ...band, text: `${text} ${ASK_OWNER_KEEP_LINE}`, storeText: text };
 }
 
 /** Where the Keep Premium button would be, for a coach who is not the portal's owner: only the owner can buy it. */

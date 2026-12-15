@@ -488,7 +488,7 @@
       "goals": ["after"], "lane": "later", "order": 62, "phase": "Planning",
       "stage": "Now: Android session 1 built and checked on the Pixel 9; A2 walked on staging 12-14 (50 of 50, help 12 of 12): in the app nothing sells a plan or says how to buy one, and the plan shows as a fact → Next: session 2, alerts",
       "next": "Walk session 1 on the Pixel 9 (§669); then session 2, alerts. Open the Play account now.",
-      "remains": "Finish the Android shell (alerts, pay page, files, offline page), build \"close my account\" (its own project; before the first closed-test upload), then prove it on Google Play's closed test. Then the iPhone half, then seven releases.",
+      "remains": "Finish the Android shell (alerts, pay page, files, offline page), build \"close my account\" (its own project; before the first closed-test upload), widen the build check on plan names to the wording files, then prove it on Google Play's closed test. Then the iPhone half, then seven releases.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,

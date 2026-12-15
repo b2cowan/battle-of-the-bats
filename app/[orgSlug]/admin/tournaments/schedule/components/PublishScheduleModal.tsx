@@ -27,6 +27,8 @@ import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { Callout } from '@/components/admin/kit/club/RepKit';
 import { CheckChoice, RecordSection } from '@/components/admin/tournament/ScreenParts';
 import PlanLockLine, { useTournamentPlusHref } from '@/components/admin/tournament/PlanLockLine';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import ps from './PublishSchedule.module.css';
 
 export default function PublishScheduleModal({
@@ -58,6 +60,7 @@ export default function PublishScheduleModal({
   onPublished: (divisionIds: string[], emailed: number) => void;
 }) {
   const planHref = useTournamentPlusHref();
+  const inApp = useInStoreApp();
   const publishable = divisions.filter(g => !g.scheduleVisibility || g.scheduleVisibility === 'unpublished');
   const [selectedIds, setSelectedIds] = useState<string[]>(() => publishable.map(d => d.id));
   const [notify, setNotify] = useState(false);
@@ -125,7 +128,7 @@ export default function PublishScheduleModal({
       <RecordSection title={PW.whoSees}>
         <p className={ps.say}>{PW.seesPublic}</p>
         <p className={ps.say}>{PW.seesCoaches(tournament.name)}</p>
-        <p className={ps.say}>{PW.seesMoves(canAlertFollowers)}</p>
+        <p className={ps.say}>{inApp && !canAlertFollowers ? STORE_APP_WORDS.seesMoves : PW.seesMoves(canAlertFollowers)}</p>
       </RecordSection>
 
       <RecordSection title={PW.email}>

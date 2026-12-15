@@ -61,7 +61,8 @@ export default function FreeTimeBand({ band, action }: { band: FreeTimeCopy['ban
         <p className={styles.eyebrow}>{band.eyebrow}</p>
         <h2 className={styles.title}>{band.title}</h2>
         <p className={styles.copy}>
-          {band.phoneText ? <><span className={styles.desk}>{band.text}</span><span className={styles.phone}>{band.phoneText}</span></> : band.text}
+          {band.storeText ? <><span data-store-hidden="">{band.text}</span><span data-store-only="">{band.storeText}</span></>
+            : band.phoneText ? <><span className={styles.desk}>{band.text}</span><span className={styles.phone}>{band.phoneText}</span></> : band.text}
         </p>
       </div>
       {action && <Link href={action.href} className={`btn btn-outline btn-sm ${styles.action}`}>{action.label}</Link>}

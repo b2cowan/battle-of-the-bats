@@ -22,7 +22,7 @@ export type FreeTimeCopyInput = {
 export type FreeTimeCopy = {
   /** The plan card's price line, and the small line under it. Null when ended (the card is the plan's own). */
   card: { price: string; from: string } | null;
-  band: { tone: 'olive' | 'amber' | 'plain'; eyebrow: string; title: string; text: string; phoneText?: string };
+  band: { tone: 'olive' | 'amber' | 'plain'; eyebrow: string; title: string; text: string; phoneText?: string; storeText?: string };
   /** The tournament page's Billing card while free time runs; null to keep its own words. */
   billingCard: string | null;
 };

@@ -1,7 +1,8 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { isAppShell } from '@/lib/app-shell';
-import { planLockToast } from '@/lib/store-app-words';
+import { planLockToast, STORE_APP_WORDS } from '@/lib/store-app-words';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import { useSearchParams } from 'next/navigation';
 import { Plus, Pencil, X, Trophy, MapPin, Globe, Wrench } from 'lucide-react';
 import { bracketGameLabel, nextManualBracketCode } from '@/lib/playoff-bracket';
@@ -203,6 +204,7 @@ export default function AdminSchedulePage() {
   const canNotify = currentOrg ? hasPlanFeature(currentOrg.planId, 'schedule_notification') : false;
   // Bulk "shift the day" (Rain delay) is a Tournament Plus automation (2026-07-07 decision).
   const canRainDelay = currentOrg ? hasPlanFeature(currentOrg.planId, 'bulk_reschedule') : false;
+  const inApp = useInStoreApp();
   // B2.3: whether moving a published game actually reaches anyone's phone.
   const canAlertFollowers = currentOrg ? hasPlanFeature(currentOrg.planId, 'fan_score_alerts') : false;
   const scheduleToday = tournamentToday();
@@ -1458,10 +1460,10 @@ export default function AdminSchedulePage() {
 
   // No games yet: how to make them, by format and plan (/marketing 2026-10-09 — the tools by their names).
   const noGamesYet = !hasRoundRobinStage
-    ? (canAutoBracket ? W.noGamesYet.playoffsOnly : W.noGamesYet.playoffsOnlyLocked)
+    ? (canAutoBracket ? W.noGamesYet.playoffsOnly : inApp ? STORE_APP_WORDS.noGamesPlayoffsOnly : W.noGamesYet.playoffsOnlyLocked)
     : !hasPlayoffStage
-      ? (canAutoGenerateSchedule ? W.noGamesYet.noPlayoffs : W.noGamesYet.noPlayoffsLocked)
-      : canAutoGenerateSchedule ? W.noGamesYet.both : W.noGamesYet.bothLocked;
+      ? (canAutoGenerateSchedule ? W.noGamesYet.noPlayoffs : inApp ? STORE_APP_WORDS.noGamesNoPlayoffs : W.noGamesYet.noPlayoffsLocked)
+      : canAutoGenerateSchedule ? W.noGamesYet.both : inApp ? STORE_APP_WORDS.noGamesBoth : W.noGamesYet.bothLocked;
 
 
 
@@ -1840,7 +1842,7 @@ export default function AdminSchedulePage() {
                 getTeamName(moveAsk.game.homeTeamId ?? '') ?? (slotWords(moveAsk.game.homePlaceholder) || 'TBD'),
               )
               : !canAlertFollowers
-              ? GW.move.noAlertsBody
+              ? (inApp ? STORE_APP_WORDS.moveNoAlerts : GW.move.noAlertsBody)
               : (moveAsk.near ? GW.move.nearBody : GW.move.farBody)(
                 getTeamName(moveAsk.game.awayTeamId ?? '') ?? (slotWords(moveAsk.game.awayPlaceholder) || 'TBD'),
                 getTeamName(moveAsk.game.homeTeamId ?? '') ?? (slotWords(moveAsk.game.homePlaceholder) || 'TBD'),

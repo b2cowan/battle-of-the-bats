@@ -613,7 +613,10 @@ function useBillingRead<T>(url: string | null, revision: string): BillingRead<T>
  */
 function StorePlanFact({ org }: { org: Organization }) {
   const profile = PLAN_BILLING_PROFILES[org.planId];
-  const until = org.subscriptionStatus === 'canceled' ? null : org.currentPeriodEnd;
+  // The date only where it is true of the plan named above it: a failed renewal has already moved the period forward
+  // unpaid, and on free time over a smaller plan the date belongs to that plan, not to the one on this card.
+  const dated = (org.subscriptionStatus === 'active' || org.subscriptionStatus === 'trialing') && ownPlanOf(org) === org.planId;
+  const until = dated ? org.currentPeriodEnd : null;
   const tone = org.subscriptionStatus === 'canceled' ? 'danger' : org.subscriptionStatus === 'past_due' ? 'warn' : 'good';
   return <div className={styles.body} data-store-only="">
     <CoachCard className={styles.planCard}>

@@ -581,6 +581,8 @@ away, and colours the status bar from the page.
    says "Not included in your current plan", and a build check holds it. **Both walks passed 2026-12-14** (§674 50 of 50; §676
    12 of 12). Ruled with them: plan words in server messages a screen shows are left; the search lines that read as an upgrade,
    the topics hidden whole and the plan facts that say "upgrade" or "reactivate" stay as built. Item 5 below is answered.
+   **After the walks:** eight states the walk could not reach still pointed at a plan and were fixed for the app (ledger §674);
+   the build check does not read the word files under `lib/`, so widening it is owed before the closed test.
 2. Windows and sheets with no Back handling (a census, none fixed here): "Unfollow team?", the account menu sheet, the
    Start, Workspaces and Flip pills, the schedule's month-day sheet, "Download app", the team setup chip and the portal
    tour, Help, the chat emoji picker, the admin bottom sheets (check-in board, registrations, move), and the small

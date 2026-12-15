@@ -11,6 +11,8 @@ import { resolveTheme } from '@/lib/themes';
 import { PUBLIC_SITE_WORDS as W } from '@/lib/public-site-words';
 import type { OrgPlan } from '@/lib/types';
 import KitDialog from './KitDialog';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import ck from './ClubKit.module.css';
 import styles from './Settings.module.css';
 
@@ -21,6 +23,7 @@ export default function StockLogoWindow({ orgSlug, planId, theme, onClose, onPic
   onClose: () => void;
   onPicked: (logoUrl: string | null) => void;
 }) {
+  const inApp = useInStoreApp();
   const [selected, setSelected] = useState<string | null>(null);
   const [lockedPlan, setLockedPlan] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -107,7 +110,7 @@ export default function StockLogoWindow({ orgSlug, planId, theme, onClose, onPic
         );
       })}
       {lockedPlan && (
-        <p className={ck.hint}><Lock size={12} aria-hidden /> {W.stockLocked(lockedPlan.charAt(0).toUpperCase() + lockedPlan.slice(1))}</p>
+        <p className={ck.hint}><Lock size={12} aria-hidden /> {inApp ? `${STORE_APP_WORDS.notInPlan}.` : W.stockLocked(lockedPlan.charAt(0).toUpperCase() + lockedPlan.slice(1))}</p>
       )}
     </KitDialog>
   );

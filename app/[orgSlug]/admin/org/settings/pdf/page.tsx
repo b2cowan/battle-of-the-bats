@@ -288,7 +288,7 @@ export default function PdfSettingsPage() {
                 }
                 hint={canCustomize
                   ? 'FieldLogicHQ logo in the footer of every page'
-                  : inApp ? `FieldLogicHQ branding always shown. ${STORE_APP_WORDS.notInPlan}.` : 'FieldLogicHQ branding always shown on the free Tournament plan. Upgrade to suppress it.'}
+                  : inApp ? `FieldLogicHQ branding always shown. ${STORE_APP_WORDS.notInPlanTitle('Turning it off')}.` : 'FieldLogicHQ branding always shown on the free Tournament plan. Upgrade to suppress it.'}
                 disabled={!canCustomize}
               />
             </div>

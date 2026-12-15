@@ -1230,7 +1230,7 @@ export default function UnifiedTeamsPage() {
     if (!currentTournament || selectedRegistrationIds.size === 0) return;
 
     if (!currentOrg || !hasPlanFeature(currentOrg.planId, 'payment_readiness_tools')) {
-      setFeedback({ ...planLockToast(isAppShell(), 'Payment reminders', { title: 'Payment reminders are on Tournament Plus', message: requiresTournamentPlusCopy('payment_readiness_tools') }), type: 'warning' });
+      setFeedback({ ...planLockToast(isAppShell(), 'Sending payment reminders', { title: 'Payment reminders are on Tournament Plus', message: requiresTournamentPlusCopy('payment_readiness_tools') }), type: 'warning' });
       setShowReminderModal(false);
       return;
     }

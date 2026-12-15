@@ -50,6 +50,8 @@ import { GAME_WINDOW_WORDS as G, SCHEDULE_DAY_WORDS as W, slotWords } from '@/li
 import { scoreSubmissionSummary } from '@/lib/tournament-score-audit';
 import type { ClashLine } from '@/lib/venue-clash-words';
 import { formatShortWeekdayDate } from '@/lib/timezone';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
+import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
 import { formatTime } from '@/lib/utils';
 import { fieldNounFor } from '@/lib/sports';
 import { GameTeams, ScoreEditor, bandFor, feedNotesFor, type EditorActions } from '../../results/ResultsList';
@@ -131,6 +133,7 @@ export default function GameWindow({
    *  under Put it back. The page knows which press did it; the window only says it. */
   playoffTeamsPutIn?: boolean;
 }) {
+  const inApp = useInStoreApp();
   const creating = game === null;
   const noun = fieldNounFor(ctx.tournament?.sport);
   const venueOptions = useMemo(() => tournamentVenueOptions(ctx.venues), [ctx.venues]);
@@ -501,7 +504,7 @@ export default function GameWindow({
           {division?.scheduleVisibility !== 'published' ? G.whoSees.unpublished(divisionName)
             // A played game is never announced; a cancelled one only when it is put back on.
             : playedOrWaiting ? G.whoSees.played(divisionName)
-              : !ctx.canAlertFollowers ? G.whoSees.publishedNoAlerts(divisionName)
+              : !ctx.canAlertFollowers ? (inApp ? STORE_APP_WORDS.publishedNoAlerts : G.whoSees.publishedNoAlerts)(divisionName)
                 : game.status === 'cancelled' ? G.whoSees.cancelledAlerts(divisionName)
                   : G.whoSees.publishedAlerts(divisionName)}
         </p>
