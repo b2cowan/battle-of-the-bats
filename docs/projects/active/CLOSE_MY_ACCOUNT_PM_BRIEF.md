@@ -61,7 +61,8 @@ app cannot happen without them.
 **Built in Stage 4 (2026-12-15, on dev).** A person opens Close account at the end of Sign-in & security and sees what ends,
 what the club keeps and anything that has to happen first (a club they alone own, a paid team they own). They confirm with
 their code, or their password when two-step is off; someone with no password is asked to set one first. Every session ends,
-the email arrives, and its button reopens the account once within the 14 days. Checked in Stage 7's owner walk.
+the email arrives, and its button reopens the account once within the 14 days. If the close had stopped a plan on their card
+for a team they don't own, reopening puts it back to renewing and that team's owners get a short "renews again" email. Checked in Stage 7's owner walk.
 
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.

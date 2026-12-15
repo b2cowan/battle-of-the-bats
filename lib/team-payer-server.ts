@@ -12,7 +12,7 @@ import { hasRealSubscription } from './plan-ending';
 import { formatStoredDate } from './timezone';
 import { PLAN_CONFIG } from './plan-config';
 import { orgOwnerEmails } from './notify-recipients';
-import { sendEmail, teamPlanStoppedByPayerHtml } from './email';
+import { sendEmail, teamPlanRenewsAgainHtml, teamPlanStoppedByPayerHtml } from './email';
 import { possessive } from './utils';
 import type { OrgPlan } from './types';
 
@@ -276,6 +276,36 @@ export async function tellOwnersPayerStopped(p: { orgId: string; payerUserId: st
     }
   } catch (error) {
     console.error('[plans you pay for] the owners could not be emailed:', error);
+  }
+}
+
+/**
+ * Close my account Stage 4 (owner 2026-12-15): an undo kept a plan renewing again on the payer's card, after the close told the
+ * team's owners it won't renew (`tellOwnersPayerStopped`). The same owners hear it renews again. Awaited, one by one (Amplify
+ * drops an un-awaited send); best effort: an email that fails never fails the undo.
+ */
+export async function tellOwnersPayerResumed(p: { orgId: string; payerUserId: string; teamName: string; renewsOn: string | null }): Promise<void> {
+  try {
+    const [owners, names, org] = await Promise.all([
+      orgOwnerEmails(p.orgId),
+      getOrgMemberDisplayNames(p.orgId, [p.payerUserId]).catch(() => ({} as Record<string, string>)),
+      supabaseAdmin.from('organizations').select('slug').eq('id', p.orgId).maybeSingle<{ slug: string }>().then(r => r.data?.slug ?? null),
+    ]);
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
+    const renewsOn = p.renewsOn ? formatStoredDate(p.renewsOn, { withYear: true, longMonth: true }) : null;
+    for (const owner of owners) {
+      await sendEmail(
+        owner.email,
+        `${possessive(p.teamName)} plan renews again`,
+        teamPlanRenewsAgainHtml({
+          teamName: p.teamName, payerName: names[p.payerUserId] ?? null, renewsOn,
+          openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${org ?? ''}/coaches`)}`,
+        }),
+        { kind: 'team_plan_renews_again', orgId: p.orgId, askedBy: p.payerUserId },
+      ).catch(error => console.error('[account-close] an owner email failed:', error));
+    }
+  } catch (error) {
+    console.error('[account-close] the owners could not be told the plan renews again:', error);
   }
 }
 

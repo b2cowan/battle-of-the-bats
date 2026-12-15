@@ -20,7 +20,7 @@ import { LEVEL_LIMIT_CLEARED } from './member-access';
 import { roleChangeStartsGrace, startTwoStepGrace } from './two-step-grace';
 import { listActiveHeadCoachesForTeams } from './coach-membership';
 import { getActiveOwnedTeamWorkspace } from './team-workspace-owned';
-import { payerAccessFor, tellOwnersPayerStopped } from './team-payer-server';
+import { payerAccessFor, tellOwnersPayerResumed, tellOwnersPayerStopped } from './team-payer-server';
 import {
   ACCOUNT_ALERT_ADDRESS_TABLES, STATUS_AT_CLOSE, SUSPENDED_TABLES, linksWithVerdict,
   type AccountClosureSnapshot, type LinkKey, type SuspendedTable,
@@ -388,6 +388,11 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       // The team's name as Plans you pay for shows it (the payer read still finds the team: the closer no longer owns it).
       const access = await payerAccessFor(closerUserId, orgId).catch(() => null);
       await tellOwnersPayerStopped({ orgId, payerUserId: closerUserId, teamName: access?.teamName ?? 'Your team', endsAt: paidThrough });
+    },
+
+    async announcePayerKept(orgId, payerUserId, renewsOn) {
+      const access = await payerAccessFor(payerUserId, orgId).catch(() => null);
+      await tellOwnersPayerResumed({ orgId, payerUserId, teamName: access?.teamName ?? 'Your team', renewsOn });
     },
 
     sendClosedEmail: emails.sendClosedEmail,

@@ -2036,6 +2036,23 @@ export function teamPlanStoppedByPayerHtml(p: { teamName: string; payerName: str
 }
 
 /**
+ * team_plan_renews_again — Close my account Stage 4 (owner 2026-12-15, /legal + /accounting): the payer's close had stopped a
+ * coach team's plan renewing on their card (`team_plan_stopped_by_payer` told the owners), and their undo kept it renewing.
+ * To the same owners: it renews again on the same card, nothing to do. No reason given (/legal: never says the payer closed or
+ * reopened an account). Never a plan name, price or offer (CASL service message).
+ */
+export function teamPlanRenewsAgainHtml(p: { teamName: string; payerName: string | null; renewsOn: string | null; openUrl: string }) {
+  const team = escapeEmailHtml(p.teamName);
+  const card = p.payerName ? `${escapeEmailHtml(possessive(p.payerName))} card` : 'the same card';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${escapeEmailHtml(possessive(p.teamName))} plan renews again</h2>
+    <p>The team’s plan renews again on ${card}${p.renewsOn ? `, next on <strong>${escapeEmailHtml(p.renewsOn)}</strong>` : ''}, as it did before. You don’t need to do anything, and there is nothing to take up.</p>
+    ${warmEmailButton(`Open ${team}`, p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you have a question about this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
+/**
  * account_closed — email 13a (Close my account, Stage 4): the person closed their account. The only email with the undo
  * link, and its only copy of the token: the close is rolled back if it does not go. A CASL service message (§9.5, §11): no
  * promotion, no "come back" pitch. The plan lines only for a plan the close set not to renew. Words lib/account-close-words.ts.

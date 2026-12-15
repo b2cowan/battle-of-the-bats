@@ -328,6 +328,9 @@ export interface CloseDeps {
   /** After the close's own email: a plan on the closer's card on someone else's team stopped renewing (Stage 4 ask). The
    *  team's owners get Stop renewing's own email. Best effort; never rolls a close back. */
   announcePayerStop(orgId: string, closerUserId: string, paidThrough: string | null): Promise<void>;
+  /** After an undo kept such a plan renewing again (owner 2026-12-15, /legal + /accounting): the owners who were told it
+   *  won't renew are told it renews again, with no reason given. Best effort; never fails an undo. */
+  announcePayerKept(orgId: string, payerUserId: string, renewsOn: string | null): Promise<void>;
 
   // the email (Stage 4 writes the closed email; Stage 6 the day-14 one)
   sendClosedEmail(p: { userId: string; closureId: string; token: string; purgeAfter: string; plans: PlanEndOutcome[]; paidFor: PlanEndOutcome[] }): Promise<void>;
@@ -450,7 +453,10 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
       if (stopped.outcome === 'refused') throw new Error(`account close: a plan could not be set to end (${stopped.orgId}): ${stopped.error}`);
     }
     // The snapshot now names only the plans actually set not to renew, with their real dates.
-    const kept = [...plans, ...paidFor].flatMap(p => (p.outcome === 'scheduled' ? [{ orgId: p.orgId, paidThrough: p.paidThrough }] : []));
+    const kept = [
+      ...plans.flatMap(p => (p.outcome === 'scheduled' ? [{ orgId: p.orgId, paidThrough: p.paidThrough }] : [])),
+      ...paidFor.flatMap(p => (p.outcome === 'scheduled' ? [{ orgId: p.orgId, paidThrough: p.paidThrough, byPayer: true }] : [])),
+    ];
     await deps.updateSnapshot(inserted.id, { rows, plansSetNotToRenew: kept, ownersStepIn: done.steppedIn });
 
     // EMAIL — the last step that can roll the close back, awaited (Amplify drops an un-awaited send). It carries the only
@@ -592,6 +598,17 @@ export async function undoClose(token: string, deps: CloseDeps): Promise<UndoRes
   }
     const plans: PlanKeepOutcome[] = [];
     for (const p of snapshot.plansSetNotToRenew) plans.push(await keepCoachPlan(p, row!.userId, now, deps.plans));
+    // The owners of a team whose plan the close stopped on this person's card were told it won't renew: now it does.
+    for (const p of snapshot.plansSetNotToRenew) {
+      if (!p.byPayer) continue;
+      const k = plans.find(x => x.orgId === p.orgId);
+      if (k?.outcome !== 'kept') continue;
+      try {
+        await deps.announcePayerKept(p.orgId, row!.userId, k.renewsOn);
+      } catch (e) {
+        console.error('[account-close] a team\'s owners could not be told its plan renews again:', p.orgId, e);
+      }
+    }
     return { outcome: 'reopened', userId: row!.userId, restored, leftAsChanged, leftForReinvite, plans };
   } catch (error) {
     // The link is the person's only way back: a failure part-way puts the row back to `closed`, so pressing it again finishes

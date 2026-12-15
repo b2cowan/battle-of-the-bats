@@ -190,6 +190,7 @@ function world(opts: {
     },
     async announceStepIn(s) { step('stepIn:announce'); state.emailsSent.push(`stepIn:${s.userId}`); },
     async announcePayerStop(orgId) { step('payerStop:announce'); state.emailsSent.push(`payerStop:${orgId}`); },
+    async announcePayerKept(orgId) { step('payerKept:announce'); state.emailsSent.push(`payerKept:${orgId}`); },
     async sendClosedEmail() {
       step('email:closed:start');
       await new Promise(r => setTimeout(r, 5)); // a slow send: the close must wait for it
@@ -666,7 +667,7 @@ describe('Stage 4 ask: closing stops every plan still renewing on the closer\'s 
     assert.deepEqual(r.plans, []);
     assert.deepEqual(r.paidFor, [{ orgId: 'ws-org-1', outcome: 'scheduled', paidThrough: RENEWAL }]);
     assert.equal([...w.intents.values()][0].reason, 'payer_stopped');
-    assert.deepEqual(w.only().snapshot!.plansSetNotToRenew, [{ orgId: 'ws-org-1', paidThrough: RENEWAL }]);
+    assert.deepEqual(w.only().snapshot!.plansSetNotToRenew, [{ orgId: 'ws-org-1', paidThrough: RENEWAL, byPayer: true }]);
     assert.ok(w.calls.indexOf('stripe:schedule') < w.calls.indexOf('email:closed:start'));
     assert.ok(w.calls.indexOf('email:closed:done') < w.calls.indexOf('payerStop:announce'), 'the owners hear it after the close is done');
     assert.deepEqual(w.state.emailsSent, ['closed', 'payerStop:ws-org-1']);
@@ -680,6 +681,28 @@ describe('Stage 4 ask: closing stops every plan still renewing on the closer\'s 
     if (u.outcome !== 'reopened') return;
     assert.deepEqual(u.plans, [{ orgId: 'ws-org-1', outcome: 'kept', renewsOn: RENEWAL }]);
     assert.equal(w.state.sub.cancel_at_period_end, false);
+    // owner 2026-12-15: the owners told it won't renew are told it renews again, after the plan is kept.
+    assert.ok(w.calls.indexOf('stripe:clear') < w.calls.indexOf('payerKept:announce'));
+    assert.deepEqual(w.state.emailsSent, ['closed', 'payerStop:ws-org-1', 'payerKept:ws-org-1']);
+  });
+
+  it('owner 2026-12-15: an undo of a plan the closer alone owned tells nobody (nobody was told it would stop)', async () => {
+    const owned: OwnedPortal = { orgId: 'ws-org-1', billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1, billingOwnerUserId: USER };
+    const w = world({ rows: ROWS, portals: [owned] });
+    await closeAccount(USER, 'app', w.deps);
+    const u = await undoClose(w.state.token, w.deps);
+    assert.ok(u.outcome === 'reopened' && u.plans[0].outcome === 'kept');
+    assert.ok(!w.calls.includes('payerKept:announce'));
+  });
+
+  it('owner 2026-12-15: the owners\' renews-again email failing never fails the undo', async () => {
+    const w = world({ rows: ROWS, paidFor: [handedOver], payer: USER });
+    await closeAccount(USER, 'app', w.deps);
+    w.state.failAt = 'payerKept:announce';
+    const u = await undoClose(w.state.token, w.deps);
+    assert.equal(u.outcome, 'reopened');
+    assert.equal(w.only().state, 'reopened');
+    assert.equal(w.state.banned, false);
   });
 
   it('a plan with no real subscription is never ended now on someone else\'s team (Stop renewing\'s rule)', async () => {

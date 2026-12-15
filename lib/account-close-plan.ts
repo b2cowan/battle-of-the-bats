@@ -463,8 +463,10 @@ export interface AccountClosureSnapshot {
   /**
    * Every paid coach team whose plan the close set not to renew (§2 ruling 6, §6.2): undo runs "Keep my plan" on each
    * (the plan page's own path, `keepEnding` in lib/plan-ending.ts, by the team's workspace organization id).
+   * `byPayer` (Stage 4, owner 2026-12-15): a plan on the closer's card for a team they did not alone own; its owners were
+   * told it won't renew, so an undo that keeps it tells them it renews again. Absent = a plan the closer alone owned.
    */
-  plansSetNotToRenew: Array<{ orgId: string; paidThrough: string | null }>;
+  plansSetNotToRenew: Array<{ orgId: string; paidThrough: string | null; byPayer?: boolean }>;
   /**
    * Close my account Stage 3 C: each coach team the person alone owned whose longest-serving head coach was made its owner
    * (S3-3), with the owner column as it was. A close that rolls back takes the promotion back; undo puts only the column back

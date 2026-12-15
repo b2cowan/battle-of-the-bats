@@ -675,8 +675,9 @@ the next free number when it is written.
     ("deleted for good", "comes back as it was", "a bare name"); undo promises renewal only before the paid-through date; an
     ended-now plan is named afterwards; keep Stripe's invoice emails; an archived team the closer alone pays for is stopped too.
     ⚠ **Release condition (/legal MUST): Stage 6's wipe ships with or before Stage 4**, because the screens say what the wipe
-    deletes; and the privacy policy's A6 draft publishes with it. **Owner ask (both reviews, SHOULD):** tell a team's owners
-    when an undo puts a payer-stopped plan back to renewing (a new short email; not built).
+    deletes; and the privacy policy's A6 draft publishes with it. **Built on the owner's yes (2026-12-15):** when an undo keeps a
+    payer-stopped plan renewing, that team's owners get `team_plan_renews_again` (no reason given; the snapshot marks such
+    plans `byPayer`). Best effort, after the plan is kept; it never fails an undo.
 - **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, the three limiters,
   no-tell (test 8); emails 13b and the request email (§9.5). The undo landing and email 13a were built in Stage 4.
 - **Stage 6 — The nightly wipe.** Route `account-closures-nightly`; migration `643` in **its own commit with the owner's go**;
@@ -697,7 +698,8 @@ the next free number when it is written.
   owner (Close off until each club has a tick; make a co-owner, ask to delete), a paid team's owner (hand over, or close and
   the plan runs to its date), a payer of a team they don't own (that plan won't renew); the re-confirm by code and by password;
   a person with no password told to set one; the closed screen and its email; the email's button opens the reopen page, which
-  reopens once and then says the link can't be used; a plan the close stopped keeps going after the undo.
+  reopens once and then says the link can't be used; a plan the close stopped keeps going after the undo, and the owners of a
+  team whose plan was on the closer's card get the "renews again" email.
 
 Release timing is the owner's; none is stated here.
 
