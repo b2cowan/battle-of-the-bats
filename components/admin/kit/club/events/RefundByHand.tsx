@@ -98,6 +98,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
       )}
       {open && (open.status === 'by_hand'
         ? <MarkRefundedWindow slug={slug} eventId={eventId} eventName={eventName} refundId={open.refundId} name={open.name} amountCents={open.amountCents} taxable={open.taxable} part={open.part}
+          team={!!open.teamCancel || open.teamOff != null}
           onClose={() => setOpen(null)} onDone={text => { setOpen(null); onDone(text); }} />
         : (
           <KitDialog kind="form" record size="medium" eyebrow={eventName} title={open.name} onClose={() => setOpen(null)}
@@ -119,12 +120,14 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
  * was sent (not in the future) and how. No reference, no free text. The books' reversal and the credit note are written by the
  * route; a taxable sign-up is emailed its credit note and says so above the buttons (/legal M8), an untaxed one isn't.
  */
-export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, amountCents, taxable, part, onClose, onDone }: {
+export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, amountCents, taxable, part, team = false, onClose, onDone }: {
   slug: string; eventId: string; eventName: string; refundId: string; name: string; amountCents: number;
   /** A taxable sign-up: the family is emailed the credit note. */
   taxable: boolean;
   /** Only a part of what was paid (a withdrawal's refund). */
   part: boolean;
+  /** A team's money on a billed list, not a family's sign-up: the closed-year sentence says "This payment". */
+  team?: boolean;
   onClose: () => void; onDone: (text: string) => void;
 }) {
   const today = tournamentToday();
@@ -173,7 +176,7 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
           </select>
         </label>
       </div>
-      <ClosedYearRefundNote id="ev-refd-closed" day={on} fiscal={fiscal} record="signup" />
+      <ClosedYearRefundNote id="ev-refd-closed" day={on} fiscal={fiscal} record={team ? 'payment' : 'signup'} />
     </KitDialog>
   );
 }

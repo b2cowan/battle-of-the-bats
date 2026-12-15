@@ -30750,3 +30750,14 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (last card):** (1) the search lines that read as an upgrade and stay for browsers too (list in the walk): leave, or reword for everyone; (2) the topics hidden whole in the app; (3) plan facts that still say "upgrade" or "reactivate", kept.
 <!-- /§676 -->
+
+## §677 · Online payments, one standard · Stage 4 · The treasurer’s view — **Accounting’s Payouts tab is Online payments (every online payment with its fee and refunds, a payment window, and the payouts as before); a Ledger line opens its payment; every refund the product records lowers Collected; the Ledger’s Type filter gains Event tickets and Sponsorships; a hand refund dated in a closed fiscal year keeps its day and books today, saying so; a tournament payment typed in by hand gains Refund…; typing in money the program already writes gets one reminder line** — built on dev 2026-12-14 (migrations 646, 647 on dev); walk owed (50 boxes, 3 calls)
+<!-- §677 -->
+**Built 2026-12-14 (Sessions A to D).** Plan `ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md` §2 Stage 4; drawing ruled the same day, all seven asks as recommended. [Interactive walk](https://claude.ai/artifact/6KDt6LJMbABd7CkenXQ9Sr) · [repository HTML](ONLINE_PAYMENTS_STAGE4_WALK.html). Restart the dev server before walking. Logins: Dev Club Org `owner@dev.local` and `p3-treasurer@dev.local` (`devpass123`); UAT Rep Club `uat-club-owner@uat-rep-club.local` (`UATPassword2026!`).
+
+**Walks:** A the Online payments tab · B from a Ledger line to its payment · C on a phone · D a team’s refund dated in a closed year · E a hand tournament refund · F the typed-in-twice line · G the help. 50 boxes.
+
+**Owner calls (last card):** (1) a hand refund after a tournament is finished (today: no door); (2) the tournament closed-year refund is held by the database test only; (3) a team’s event refund accepts a sent date from before the team was charged.
+
+**Not walked, no fixture:** a house league or family event refund dated in a closed year (nobody on dev paid in that year, and both refuse a date before the payment); a tournament one; a never-recorded payment whose fee the club paid; the platform admin’s “recorded as kept”; the Bank tab’s “Open Payouts” link.
+<!-- /§677 -->

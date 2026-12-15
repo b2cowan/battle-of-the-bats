@@ -93,7 +93,7 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'accounting/allocations': acc(['allocations'], 'Allocations'),
   'accounting/payment-requests': acc(['payment-requests'], 'Payment requests'),
   'accounting/budget-vs-actual': acc(['budget-vs-actual'], 'Budget vs. Actual'),
-  'accounting/payouts': acc(['payouts-tab'], 'Payouts'),
+  'accounting/payouts': acc(['payouts-tab'], 'Online payments'),
   // ── Families (two tabs) and a child's page ──
   'families/families': fam(['families-worklist'], 'Families'),
   // A family's record: over Families (its address lights Families).

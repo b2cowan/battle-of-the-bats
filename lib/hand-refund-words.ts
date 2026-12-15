@@ -48,7 +48,7 @@ export const TOURNAMENT_REFUND_WORDS = {
   overError: (max: string) => `That’s more than can go back. The most is ${max}.`,
   dateMissing: 'Choose the date sent.',
   dateFuture: 'A refund can’t be sent after today.',
-  /** Derived in the build (the batch made How required and named no sentence); owed to /marketing at Session D. */
+  /** How is required. (`/marketing` 2026-12-14, Session D.) */
   howMissing: 'Choose how it was sent.',
   dateBeforePayment: (day: string) => `A refund can’t be sent before the payment was received on ${day}.`,
   /** The payment row's caption once refunded. */
@@ -58,9 +58,9 @@ export const TOURNAMENT_REFUND_WORDS = {
   saved: 'Refund saved.',
   /** Changing a refunded payment's amount below what went back (refused). */
   changeBelowRefunded: (refunded: string) => `${refunded} of this payment has been refunded, so its amount can’t go below that.`,
-  /** Changing a refunded payment's day to after a refund of it was sent (refused). Derived in the build, owed to /marketing
-   *  at Session D (/accounting M2a asked for the refusal; the batch did not name it). */
-  changeAfterRefund: (day: string) => `A refund of this payment was sent on ${day}, so it can’t have arrived after that.`,
+  /** Changing a refunded payment's day to after a refund of it was sent (refused; /accounting M2a). (`/marketing`
+   *  2026-12-14, Session D.) */
+  changeAfterRefund: (day: string) => `A refund of this payment was sent on ${day}, so the payment can’t be dated after that.`,
   /** Remove, on a payment with refunds. */
   removeWithRefunds: (refunded: string) =>
     `Its ${refunded} in refunds comes off too. Remove a payment only if it was typed in by mistake; to give money back, use Refund…`,
@@ -88,6 +88,9 @@ export function typedInTwiceLine(a: {
 
 export const LEDGER_ONLINE_WORDS = {
   factLabel: 'Online payment',
+  /** The read window's closing line for a line an online payment wrote: the source's own sentence ("marked received", "void
+   *  the payment on the deal") is for a payment typed in by hand and is wrong for this one. (Session D.) */
+  lineNote: 'This line was written by an online payment, so it isn’t changed here. Open the payment to see who can refund it.',
   receipt: (n: number | null) => (n != null ? `Receipt ${n}` : 'Clearing'),
   /** What the Ledger's search matches a line's payment by ("receipt 1041" and "1041" both find it). */
   searchText: (n: number | null) => (n != null ? `receipt ${n}` : ''),

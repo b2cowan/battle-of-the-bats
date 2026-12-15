@@ -118,7 +118,7 @@ export const BANK_WORDS = {
   childOut: (amount: string) => `${amount} out`,
   childFootPays: (date: string) => `These are expected on ${date}`,
   childFootNotYet: 'Stripe hasn’t put all of these in a payout yet',
-  payoutsTab: 'Payouts tab',
+  payoutsTab: 'Open Payouts',
   linesSinceMatch: (date: string, n: number) => `Lines since your last match (${date}): ${n}`,
   linesSinceStart: (date: string, n: number) => `Lines since checking started (${date}): ${n}`,
 

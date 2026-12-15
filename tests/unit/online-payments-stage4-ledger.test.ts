@@ -62,7 +62,6 @@ describe('C3 · every hand-refund window shows the sentence under its date', () 
   const windows: [string, string][] = [
     ['components/admin/kit/club/league/registrations/EndWindow.tsx', 'registration'],
     ['components/admin/kit/club/league/registrations/PriceWindow.tsx', 'registration'],
-    ['components/admin/kit/club/events/RefundByHand.tsx', 'signup'],
     ['app/[orgSlug]/admin/tournaments/registrations/components/HandRefundWindow.tsx', 'payment'],
   ];
   for (const [file, record] of windows) {
@@ -72,6 +71,13 @@ describe('C3 · every hand-refund window shows the sentence under its date', () 
       assert.match(code, new RegExp(`<ClosedYearRefundNote[^>]*record="${record}"`));
     });
   }
+
+  it('the events window says sign-up for a family and payment for a team’s billed list', () => {
+    const code = readCode('components/admin/kit/club/events/RefundByHand.tsx');
+    assert.match(code, /useClubFiscalYears\(/);
+    assert.match(code, /<ClosedYearRefundNote[^>]*record=\{team \? 'payment' : 'signup'\}/);
+    assert.match(code, /team=\{!!open\.teamCancel \|\| open\.teamOff != null\}/);
+  });
 
   it('the note reads the one sentence rule, not its own copy', () => {
     const code = readCode('components/admin/kit/club/money/ClosedYearRefundNote.tsx');

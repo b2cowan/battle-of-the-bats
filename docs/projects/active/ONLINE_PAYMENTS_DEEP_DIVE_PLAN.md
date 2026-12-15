@@ -801,11 +801,11 @@ Books and one new screen. A drawing round first. Build prompt:
       open (handed to the Board Ready team sign-ups section, Session A).
 - [x] D26: in the ledger's Type filter a refund sits with its receipt, and events get their own type (Session A).
 - [x] D27: one behaviour for a hand refund dated in a closed year, and it says what it did (Session C).
-- [ ] The missing list of online payments across the paths, with the payer, what it was for, the fee, and any refund or
-      dispute; totals of fees and refunds; an export.
-- [ ] Carried in: `/accounting` S1 (ruled (a) 2026-12-12: a never-recorded payment's club-paid fee goes in the book as one
+- [x] The missing list of online payments across the paths, with the payer, what it was for, the fee, and any refund or
+      dispute; totals of fees and refunds; an export (Session B).
+- [x] Carried in: `/accounting` S1 (ruled (a) 2026-12-12: a never-recorded payment's club-paid fee goes in the book as one
       "Payment processing" line, and the refund window says so; a migration); L5 (checked true below); L6 (checked true
-      below); the late event fee-return door can record "kept" (platform admin only).
+      below); the late event fee-return door can record "kept" (platform admin only). (Session A.)
 
 - **Drawing round, 2026-12-14 (no code):** https://claude.ai/artifact/8edP3LVSSPr9rkv35Nuiwg, saved copy
   [ONLINE_PAYMENTS_STAGE4_DRAWING.html](ONLINE_PAYMENTS_STAGE4_DRAWING.html). Nine tabs; `/design` pass applied (the Type
@@ -1043,6 +1043,28 @@ Books and one new screen. A drawing round first. Build prompt:
       Registrations." The Ledger line: "Online payment" · "Receipt {n}" · "Open the payment". **Derived in the build, owed to
       `/marketing` at Session D:** "Choose how it was sent." and "A refund of this payment was sent on {day}, so it can’t have
       arrived after that."
+
+  - **Session D built 2026-12-14 (help, checks, the walk; no migration).** Guides: the Online payments tab under its new
+    name everywhere, the Payments view and payment window, "a refund lowers Collected", Event tickets and Sponsorships on
+    the Ledger's Type filter, the Ledger line's door, the closed-year hand refund, the tournament Refund…, the typed-in-twice
+    line. `/marketing` settled the words the build had written itself: "Every program" / "Every status", "To the card" /
+    "To the bank account" and "Choose how it was sent." stay; a refunded payment's date refusal now reads "…, so the payment
+    can’t be dated after that."; the Bank tab's stale "Payouts tab" link reads **"Open Payouts"**. **Found and fixed:** a
+    team's event refund said "This sign-up keeps…" in a closed year (now "This payment keeps…"); two tests Session C had left
+    failing (the team move did not classify `tournament_team_payment_refunds`: it stays with the hosting org, as its payment
+    does; the account-close link count moved 58 → 60) and Stage 1's (634 re-creates the reversal, keeping 597's body). The
+    notes in Sessions B and C that only other sessions' tests were failing were wrong on those. An older help sentence told a
+    treasurer to reject a team and then refund it, which the record doesn't offer.
+    **Checks:** `/review` (help fact-check; nine findings, all applied); the three fixed test files and the Stage 4 guard
+    pass; spelling and focused lint clean. Left failing in other sessions' files: three unit tests, the admin and public
+    lettering checks, css selectors, dot joins, index coverage, and a typecheck error in the coach hand-over route (another
+    session's uncommitted work at the time). Schema parity lists `tournament_team_payment_refunds` as dev-only until 647
+    reaches production. `check:layout` NOT run: the test sign-ins had expired and renewing them signs everyone out.
+    **Walk** §677 (50 boxes, 3 calls): https://claude.ai/artifact/6KDt6LJMbABd7CkenXQ9Sr, saved copy
+    [ONLINE_PAYMENTS_STAGE4_WALK.html](ONLINE_PAYMENTS_STAGE4_WALK.html). Writing it turned up one more wrong sentence, fixed: an
+    online payment’s Ledger line said it was marked received (or to void it on the deal); it now says an online payment wrote it
+    and to open the payment. **Left, small:** the closed-year sentence also shows under a date that Save then refuses as earlier
+    than the payment (house league, events).
 
 ### Stage 5 — Shared pieces and the parity test
 

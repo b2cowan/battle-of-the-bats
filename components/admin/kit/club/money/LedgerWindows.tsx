@@ -749,6 +749,8 @@ function ReadLineWindow({ row, book, q, orgSlug, accountingBase, canMove, fiscal
             ? <span className={fy.lockedNote}><Lock size={13} aria-hidden className={fy.lockedNoteIcon} /><span>{lockedWords}{row.clears ? ` ${LEDGER_LOCK_WORDS.clearsNote}` : ''}</span></span>
             : book.kind === 'team'
             ? 'A team’s book is kept by its coaches and is read-only here. Money moves between the club and a team through allocations and payment requests.'
+            : row.onlinePayment
+              ? LEDGER_ONLINE_WORDS.lineNote
             : row.source.kind === 'allocation'
               ? 'This line was written when the payment was recorded. To change it, undo the payment on the allocation, and both books follow.'
               : row.source.kind === 'request'

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online payments, one standard · Stage 4 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product’s treasurer view of online payments: the Online payments list and payment window, payouts, finding a payment from a ledger line, the phone view, a refund sent in a closed fiscal year, a hand refund on a tournament payment, the typed-in-twice hint and the help. Each step has a box to tick and a verdict, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .as { font-size: 14px; }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §677</span>
+    <h1>The treasurer’s view</h1>
+    <p class="lead">One purpose: check that the people who keep the money can see every online payment, follow one into the payout and the books, and record a refund sent by hand.</p>
+    <p class="lead">Seven walks, 50 steps, <b>in order</b>. Walks D and E each record a refund, so do them once. Three owner calls sit below the walks and are not steps. Written Dec 14, 2026. It runs on this computer on the dev clubs.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer.</dd>
+      <dt>Dev Club Org (payouts connected, test mode)</dt><dd>Owner <code>owner@dev.local</code> · treasurer <code>p3-treasurer@dev.local</code> · password <code>devpass123</code>. Walks A, B, C and G.</dd>
+      <dt>UAT Rep Club</dt><dd>Owner <code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks D, E and F.</dd>
+    </dl>
+    <p class="lead">These three logins signed in on dev on Dec 14. Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Restart the dev server first</b> (stop it, delete the <code>.next</code> folder, start it again). The one that was running on Dec 14 was older than the new payments screen, and <b>Processing fees</b> and <b>Net to the club</b> can read wrong on it.</li>
+      <li>Computer width means 1440 pixels; a phone means 390 pixels in the browser’s device toolbar.</li>
+      <li>The Dev Club Org figures are December’s test payments as of Dec 14. A new test payment made since moves them.</li>
+      <li>Don’t run another money walk on UAT Rep Club between the first and last step of walk D.</li>
+      <li><b>No inbox is checked.</b> Nothing in this walk asks you to read an email.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Tick one box for each.</p>
+  </section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out (held by the tests, not walked)</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Walk D leaves one of the test event’s two team refunds marked. Walk E leaves <b>Milton Mustangs 15U</b> with a $50.00 refund, owing $50. Neither needs undoing on dev.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "op-stage4-677-walk-v1";
+  var PAGE = "Online payments, one standard · Stage 4 walk · §677";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The Online payments tab: list, one payment, payouts",
+  "job": "Owner · Dev Club Org · computer width (1440)",
+  "forText": "The treasurer can see every online payment with its fee and refunds, open one, follow it into the payout and into the books, and export the list.",
+  "passes": "The figures and rows read as below, the window tells the whole story of one payment, and each chevron lands where it says.",
+  "notIn": "The CSV export. A payment the bank is still clearing.",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "http://localhost:3000/dev-club-org/admin/accounting/payouts at 1440 px.",
+  "data": "December’s test payments: all from events. Receipt <b>1752</b> paid $55.00 on Dec 4 and was refunded in two parts. Receipt <b>2057</b> is disputed.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Sign in as <code>owner@dev.local</code>",
+    "d": "Open <code>http://localhost:3000/dev-club-org/admin/accounting/payouts</code>.",
+    "s": "The tab is named <b>Online payments</b>. The view reads <b>Payments</b> and the date reads <b>This month</b>."
+   },
+   {
+    "d": "Read the four figures.",
+    "s": "<b>Received</b> $4,515.00, 54 payments. <b>Refunded</b> $1,650.00, 27 refunds. <b>Processing fees</b> $128.55, “the club’s share; payers paid $110.74 on top”. <b>Net to the club</b> $2,736.45, “received, less refunds and the club’s fees”."
+   },
+   {
+    "d": "Look at the columns, the top row and the foot of the list.",
+    "s": "Columns <b>Paid on, Payer, For, Amount, Refunded, Fee, Status, Receipt</b>. Top row: receipt 2057, <b>Sign-up (1 person)</b>, Card walk small 1, $20.00, <b>Disputed</b>. No event row names a person. Foot: <b>50 of 72 shown</b>."
+   },
+   {
+    "d": "In the <b>Status</b> filter choose <b>Refunded</b>.",
+    "s": "18 rows, each reading Refunded. The four figures do not move."
+   },
+   {
+    "d": "Press <b>Export</b> and choose Excel.",
+    "s": "A file with the 18 payments, columns Paid on, Payer, Program, For, How, Who paid the fee, Amount, Refunded, Fee, Status, Receipt, Payout sent, Payout arrives, then <b>Totals</b> with the same four figures as the screen."
+   },
+   {
+    "d": "Type <code>1752</code> in <b>Search payments…</b>.",
+    "s": "One row: Sign-up (1 adult, 1 child), Refund walk banquet 8:30 a.m., $55.00, Refunded $55.00, Fee $3.43."
+   },
+   {
+    "d": "Press that row.",
+    "s": "A window, <b>Online payment · receipt 1752</b>. For: Refund walk banquet 8:30 a.m., with <b>Open the sign-up</b>. Paid on Dec 4, 2026, 8:47 a.m. · Online, card · $55.00 · fee $3.43 <b>Paid by the club</b> · Refunded $15.00 and $40.00 on Dec 4, each “By owner@dev.local, to the card” · Status Refunded. Foot: <b>Refunds are made from the sign-up by whoever has Events.</b>"
+   },
+   {
+    "d": "Scroll down the window.",
+    "s": "<b>In payouts</b>: three lines, sent Dec 9, arriving Dec 10: The payment, less its fee $51.13; The refund −$15.00; The refund −$40.00. <b>In the books</b>: eight lines, all in Dev Club Org — General: in $48.67 and $6.33; out $3.43, $13.27, $1.73, $4.60, $35.40 and $0.44."
+   },
+   {
+    "d": "Under <b>In the books</b>, press the chevron on the $48.67 line.",
+    "s": "The Ledger opens with that line’s window up: <b>Refund walk banquet 8:30 a.m., Jan 17, 2027</b>, $48.67 in."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/dev-club-org/admin/accounting/payouts?view=payouts</code>.",
+    "s": "<b>Paid out to the bank account ending 6789</b>, marked test mode. Seven payouts. The top one: sent Dec 9, arrives Dec 10, <b>Paid</b> (7 payments, 5 refunds), $249.02."
+   },
+   {
+    "d": "Press that top payout.",
+    "s": "12 lines (Date, Who, What, Receipt, Amount) and a total of $249.02. Receipt 1752 appears three times: $51.13, −$40.00 and −$15.00."
+   },
+   {
+    "d": "Press the chevron on the 1752 line for $51.13.",
+    "s": "The same payment window, receipt 1752."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "From a Ledger line to its payment",
+  "job": "Owner · Dev Club Org · computer width (1440)",
+  "forText": "Online money can be sorted by program in the Ledger, found by its receipt number, and opened back to the payment that wrote it.",
+  "passes": "The program types are there, a receipt number finds its lines, and the line opens the payment.",
+  "notIn": "The sentence at the foot of the line’s window (“Written when an event payment was marked received…”) is wrong for a card payment. It is reported already, so don’t fail the walk on it.",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "http://localhost:3000/dev-club-org/admin/accounting/ledger at 1440 px.",
+  "data": "Dev Club Org — General, this month: events, plus three sponsorship lines.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Signed in as <code>owner@dev.local</code>",
+    "d": "Open <code>http://localhost:3000/dev-club-org/admin/accounting/ledger</code>.",
+    "s": "The book is Dev Club Org — General, the date This month, and a <b>Balance</b> shows ($25,711.76 on Dec 14)."
+   },
+   {
+    "d": "Open the <b>Type</b> filter.",
+    "s": "The choices include <b>Event tickets</b> and <b>Sponsorships</b>."
+   },
+   {
+    "d": "Choose <b>Sponsorships</b>.",
+    "s": "Three lines, and the <b>Balance</b> is gone."
+   },
+   {
+    "d": "Set Type back to <b>Every type</b>.",
+    "s": "The full list and the Balance return."
+   },
+   {
+    "d": "Type <code>1752</code> in <b>Search entries</b>.",
+    "s": "Eight lines, all from that one payment."
+   },
+   {
+    "d": "Press <b>Refund walk banquet 8:30 a.m., Jan 17, 2027</b>, the line with $48.67 in.",
+    "s": "A read-only window. Among its facts: <b>Online payment</b> · Receipt 1752. At its foot: <b>This line was written by an online payment, so it isn’t changed here. Open the payment to see who can refund it.</b> and <b>Open the payment</b>."
+   },
+   {
+    "d": "Press <b>Open the payment</b>.",
+    "s": "The payment window for receipt 1752 opens over the Ledger."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The treasurer on a phone",
+  "job": "Treasurer · Dev Club Org · phone width (390)",
+  "forText": "A treasurer can read the figures and find one payment on a phone.",
+  "passes": "Nothing is cut off or scrolls sideways, and the filter sheet and window work by thumb.",
+  "notIn": "Export and Payouts on a phone.",
+  "who": "p3-treasurer@dev.local, password devpass123.",
+  "where": "http://localhost:3000/dev-club-org/admin/accounting/payouts at 390 px.",
+  "data": "The same December payments as walk A.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Treasurer",
+    "as": "Sign in as <code>p3-treasurer@dev.local</code>, then set the browser to 390 px",
+    "d": "Open <code>http://localhost:3000/dev-club-org/admin/accounting/payouts</code>.",
+    "s": "Four figures, two across: Received $4,515.00, Refunded $1,650.00, Processing fees $128.55 (“the club’s share”), Net to the club $2,736.45 (“after refunds and fees”). Then the view pill, <b>Filter</b>, a search box and the rows."
+   },
+   {
+    "d": "Tap <b>Filter</b>.",
+    "s": "A sheet holding <b>Program</b>, <b>Status</b> and the date."
+   },
+   {
+    "d": "Under <b>Status</b> choose <b>Disputed</b>.",
+    "s": "One payment behind the sheet: Sign-up (1 person), Card walk small 1 · Dec 14, $20.00, Disputed."
+   },
+   {
+    "d": "Close the sheet and tap that row.",
+    "s": "The window, <b>Online payment · receipt 2057</b>, titled Sign-up (1 person), with its facts and a block about the dispute. It reads top to bottom with no sideways scroll on the page."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A refund sent in a closed year",
+  "job": "Owner · UAT Rep Club · computer width (1440)",
+  "forText": "A refund dated in the closed 2025–26 year keeps its real day, goes in the book today, and lowers what was collected.",
+  "passes": "The window says it before you press, the Ledger shows Sent Aug 28, 2026, and the two figures drop by the amounts below.",
+  "notIn": "The grey hint under the amount says “Just this refund, not the whole payment” although the whole $180.00 goes back; it is reported.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000/uat-rep-club/admin/accounting/budget-vs-actual and the event link in step 2.",
+  "data": "Fiscal year 2025–26 (Sep 1, 2025 to Aug 31, 2026) is closed. A cancelled test event owes two teams $180.00 each. Aug 28 is earlier than the day the team was billed; only a team’s refund accepts that, and it is the one way to see a closed year on today’s records (call 3).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/accounting/budget-vs-actual</code> and write down <b>Collected</b>, <b>Spent</b> and <b>Cash on hand</b>.",
+    "s": "The year reads 2026–27 and the three figures show."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/events/3c3aaa7b-c631-4c6f-bc21-063be6a710fd</code>.",
+    "s": "A cancelled event with a test name. <b>Pending refunds</b>, “2 to do, $360.00”: rows <b>15U AAA</b> and <b>13U AAA</b>, $180.00 each, “Team list. You cancelled the event.”"
+   },
+   {
+    "d": "Press the <b>15U AAA</b> row.",
+    "s": "A window, <b>Mark 15U AAA’s $180.00 refunded</b>. Above the buttons: “15U AAA isn’t emailed.”"
+   },
+   {
+    "d": "Set <b>Date refunded</b> to Aug 28, 2026.",
+    "s": "“The 2025–26 fiscal year is closed. This payment keeps Aug 28, 2026 as the day it was sent. The refund goes in the book on today’s date”, followed by today’s date."
+   },
+   {
+    "d": "Set <b>How</b> to E-transfer.",
+    "s": "The closed-year sentence stays."
+   },
+   {
+    "d": "Press <b>Mark refunded</b>.",
+    "s": "“Marked refunded.” The card now reads “1 to do, $180.00”."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/accounting/ledger?book=5edef686-d96e-42bc-b6c8-c911e7ab4b82</code>.",
+    "s": "The book is UAT Rep Club — General."
+   },
+   {
+    "d": "Type <code>031501</code> in <b>Search entries</b>.",
+    "s": "Two new money-out lines dated today, both for 15U AAA: <b>Refunded · …</b> $159.29 and <b>HST back · …</b> $20.71. Each grey line ends <b>Sent Aug 28, 2026</b>."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/accounting/budget-vs-actual</code> again.",
+    "s": "<b>Collected</b> is $159.29 lower (the tax was never counted in it), <b>Cash on hand</b> is $180.00 lower, <b>Spent</b> is unchanged."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Refund a tournament payment typed in by hand",
+  "job": "Owner · UAT Rep Club · computer width (1440)",
+  "forText": "Money sent back on a payment recorded by hand has its own Refund…, instead of editing or removing the payment.",
+  "passes": "The team owes $50 after the refund, the book has one Refunds line, and the payment can’t be lowered below what went back.",
+  "notIn": "A tournament refund dated in a closed year (call 2).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=366fd333-e21e-42ac-a905-556362513665&team=e54cadda-f016-40c0-8709-df27fc1d9249",
+  "data": "UAT Rep Club Invitational 2026 (not finished). <b>Milton Mustangs 15U</b> (accepted) paid its $300 fee by e-transfer on Oct 21.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Signed in as <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=366fd333-e21e-42ac-a905-556362513665&team=e54cadda-f016-40c0-8709-df27fc1d9249</code>.",
+    "s": "Milton Mustangs 15U’s window. Under Payment: <b>Paid in full · $300</b>, and one row: Oct 21 · Payment · E-transfer · In ledger · $300.00."
+   },
+   {
+    "d": "Press the pencil on that row.",
+    "s": "<b>Change this payment</b>, with Save change, Cancel, <b>Refund…</b> and Remove this payment."
+   },
+   {
+    "d": "Press <b>Refund…</b>.",
+    "s": "<b>Refund this payment</b>: Amount 300 (“Up to $300.00”), Sent on today, How already E-transfer."
+   },
+   {
+    "d": "Change <b>Amount</b> to 50.",
+    "s": "Above the buttons: <b>After this refund, the team owes $50.00.</b>"
+   },
+   {
+    "d": "Press <b>Save refund</b>.",
+    "s": "“Refund saved.” The row reads <b>Refunded $50.00 on</b> today’s date, and the line above reads <b>Owes $50 · paid $250 of $300</b>."
+   },
+   {
+    "d": "Press the pencil on the $300.00 row again and type 40 as the amount.",
+    "s": "The amount field reads 40."
+   },
+   {
+    "d": "Press <b>Save change</b>.",
+    "s": "Refused: <b>$50.00 of this payment has been refunded, so its amount can’t go below that.</b>"
+   },
+   {
+    "d": "Press <b>Remove this payment</b>. Read it only.",
+    "s": "“Remove this $300.00 payment?”, then that its $50.00 in refunds comes off too and to use Refund… to give money back, and that its ledger line and refund lines are voided and stay in the book."
+   },
+   {
+    "d": "Press <b>Keep it</b>.",
+    "s": "The question closes. Nothing was removed."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/accounting/ledger?book=37949b14-a2d1-4362-9161-e9bdddbd4c41</code>.",
+    "s": "The tournament’s book has <b>Refunded · Milton Mustangs 15U</b>, $50.00 out, dated today."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "The typed-in-twice hint",
+  "job": "Owner · UAT Rep Club · computer width (1440)",
+  "forText": "Someone adding money by hand to a book that already fills itself is told so, and not stopped.",
+  "passes": "The sentence appears under Filed under in both books, and nothing is saved.",
+  "notIn": "Saving such an entry: the hint never refuses it.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000/uat-rep-club/admin/accounting/ledger?book=37949b14-a2d1-4362-9161-e9bdddbd4c41 and the house league link in step 4.",
+  "data": "The tournament writes its fees under <b>Entry fees</b> (UAT Invitational 2026). The house league season writes under <b>2026 Fall House League</b>.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Signed in as <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "On <code>http://localhost:3000/uat-rep-club/admin/accounting/ledger?book=37949b14-a2d1-4362-9161-e9bdddbd4c41</code>, press <b>Add entry</b>.",
+    "s": "<b>Add an entry</b>, headed UAT Rep Club Invitational 2026."
+   },
+   {
+    "d": "Set <b>Money</b> to “In — the club received”.",
+    "s": "The second choice box below is still empty and no hint shows."
+   },
+   {
+    "d": "In <b>Filed under</b> choose <b>Entry fees</b>, under UAT Invitational 2026.",
+    "s": "Under it: “Payments recorded on this tournament’s Teams page, and online payments, are already in this book. Add one here only if it isn’t on Teams.”"
+   },
+   {
+    "d": "Press <b>Cancel</b>, then open <code>http://localhost:3000/uat-rep-club/admin/accounting/ledger?book=1156a30c-edea-44ae-beff-e5fb0fb855c6</code> and press <b>Add entry</b>.",
+    "s": "<b>Add an entry</b>, headed 2026 Fall House League."
+   },
+   {
+    "d": "Set <b>Money</b> to “In — the club received” and choose <b>2026 Fall House League</b> under Filed under.",
+    "s": "“Payments marked received on this season’s Registrations page, and online payments, are already in this book. Add one here only if it isn’t on Registrations.”"
+   },
+   {
+    "d": "Press <b>Cancel</b>.",
+    "s": "The window closes. No line was added."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "The help for this tab",
+  "job": "Owner · Dev Club Org · computer width (1440)",
+  "forText": "The “?” on the tab answers how to use it.",
+  "passes": "It opens on this tab’s own topic.",
+  "notIn": "Reading every help question.",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "http://localhost:3000/dev-club-org/admin/accounting/payouts",
+  "data": "No records needed.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Sign in as <code>owner@dev.local</code> and open <code>http://localhost:3000/dev-club-org/admin/accounting/payouts</code>",
+    "d": "Press the <b>?</b> at the top right.",
+    "s": "Help opens at <b>Online payments and payouts</b>: two views, Payments and Payouts, both read only."
+   },
+   {
+    "d": "Open <b>Open one payment</b>.",
+    "s": "It says a payment can be opened from the list, from a line inside a payout, or from <b>Open the payment</b> on a Ledger line."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "Should a treasurer or organizer be able to record a hand refund after a tournament is finished (a rain-out refunded afterwards)?",
+  "why": "Today a finished tournament has no pencil on a hand payment, so there is no Refund…, change or Remove. A team that isn’t accepted is the same.",
+  "opts": [
+   [
+    "A",
+    "Yes: allow Refund… only on a finished tournament (recommended, the more flexible; a later build)"
+   ],
+   [
+    "B",
+    "Keep it locked: reopen the tournament, or note it in the Ledger"
+   ]
+  ]
+ },
+ {
+  "id": "2",
+  "q": "A tournament refund dated in a closed fiscal year has no record on dev to walk. Is the database test enough?",
+  "why": "No tournament payment on dev is old enough. The test records one and rolls it back.",
+  "opts": [
+   [
+    "A",
+    "Accept the database test (recommended)"
+   ],
+   [
+    "B",
+    "Build a record and walk it"
+   ]
+  ]
+ },
+ {
+  "id": "3",
+  "q": "A team’s event refund accepts a “sent” date from before the team was charged. Should it refuse, like the others?",
+  "why": "House league, family and tournament refunds refuse a date before the money came in; the team one does not check. Walk D leans on that to show a closed year.",
+  "opts": [
+   [
+    "A",
+    "Yes, refuse it like the others (recommended: a refund can’t go back before the money arrived)"
+   ],
+   [
+    "B",
+    "Leave it as built"
+   ]
+  ]
+ }
+];
+  var NOTIN = [
+ "A house league refund dated in a closed fiscal year, so there is no house league walk here. No child on dev paid in the closed year, and the screen refuses a refund dated before the payment.",
+ "A family’s event refund dated in a closed year, for the same reason.",
+ "A tournament refund dated in a closed year: database test only (call 2).",
+ "An online payment that was never recorded and whose fee the club paid.",
+ "The platform admin’s “recorded as kept”.",
+ "The Bank screen’s “Open Payouts” link, which appears only for some bank-check results."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.pick = got.pick || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        if (s.opts) { li.appendChild(el("span")); } else {
+          var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+          cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+          cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+          li.appendChild(cb);
+        }
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        if (s.as) body.appendChild(el("p", "as", s.as));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var og = el("div", "opts"), bx = [];
+          s.opts.forEach(function (t, k) {
+            var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.pick[id] === k; bx.push(r);
+            r.addEventListener("change", function () {
+              if (r.checked) { state.pick[id] = k; state.ticks[id] = true; } else { delete state.pick[id]; state.ticks[id] = false; }
+              bx.forEach(function (x, j) { x.checked = state.pick[id] === j; });
+              li.className = "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""); save(); refresh();
+            });
+            lb.appendChild(r); lb.appendChild(el("span", null, t)); og.appendChild(lb);
+          });
+          body.appendChild(og);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id)); card.appendChild(el("p", null, "<b>" + c.q + "</b>")); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts"), boxes = {};
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          c.opts.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[0] + ". " + op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      c.opts.forEach(function (op) { if (op[0] === a) label = op[0] + ". " + op[1]; });
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d) + (s.opts ? " — " + (state.pick[sid(w, i)] != null ? s.opts[state.pick[sid(w, i)]] : "NOT ANSWERED") : "")); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>
