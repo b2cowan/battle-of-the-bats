@@ -32,7 +32,13 @@ import { choosePeople, personKey, renderPeopleEmail, type PeopleGroup } from './
 import { PEOPLE_MAIL } from './club-people-reminder-words';
 import { PEOPLE_EMAILED_ACTION } from './member-audit';
 import { pickPrint } from './club-group-email-rules';
+import { canOpenModule } from './member-access';
 import type { DocLine } from './club-people-documents';
+
+/** Walk §675 call 1: the People email follows the Communications switch, as every other group email does. Asked first by all
+ *  four doors (the window's options, its count, its preview and the send), so a refused sender never reads a list. */
+export const commsOffFor = (ctx: AuthContextWithRole): Out | null =>
+  canOpenModule(ctx, ctx.org, 'module_communications') ? null : refuse(403, 'comms_off', PEOPLE_MAIL.commsOff);
 
 interface MailPerson { id: string; name: string; first: string; email: string; userId: string | null; remindersOn: boolean; lines: DocLine[] }
 
@@ -70,6 +76,8 @@ async function audienceOf(ctx: AuthContextWithRole, body: Record<string, unknown
 // ── Options (GET): the Who rows with their live counts, the pick list, the reply choice, Last sent ─────────────────────────
 
 export async function peopleMailOptions(ctx: AuthContextWithRole): Promise<Out> {
+  const off = commsOffFor(ctx);
+  if (off) return off;
   const [people, clubContact, name, last] = await Promise.all([
     world(ctx), clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user), lastPeopleSend(ctx.org.id),
   ]);
@@ -92,6 +100,8 @@ export async function peopleMailOptions(ctx: AuthContextWithRole): Promise<Out> 
 // ── "See who gets it" and the count the Send button carries (POST action 'count') ───────────────────────────────────────
 
 export async function peopleMailCount(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<Out> {
+  const off = commsOffFor(ctx);
+  if (off) return off;
   const a = await audienceOf(ctx, body);
   if (isOut(a)) return a;
   return okay({
@@ -103,6 +113,8 @@ export async function peopleMailCount(ctx: AuthContextWithRole, body: Record<str
 // ── "See the email" (POST action 'preview'): the first person's own email, or the shape of one ─────────────────────────────
 
 export async function peopleMailPreview(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<Out> {
+  const off = commsOffFor(ctx);
+  if (off) return off;
   const a = await audienceOf(ctx, body);
   if (isOut(a)) return a;
   const [clubContact, name] = await Promise.all([clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user)]);
@@ -119,6 +131,8 @@ export async function peopleMailPreview(ctx: AuthContextWithRole, body: Record<s
 // ── The send (POST action 'send') ────────────────────────────────────────────────────────────────────────────────────────
 
 export async function sendPeopleEmail(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<Out> {
+  const off = commsOffFor(ctx);
+  if (off) return off;
   const a = await audienceOf(ctx, body, 'synced');
   if (isOut(a)) return a;
   const [clubContact, senderName] = await Promise.all([clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user)]);

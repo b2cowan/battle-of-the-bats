@@ -5,8 +5,9 @@ import 'server-only';
  * contact: brings People up to date with the seats (the sync, so a role that ended today stops its reminder), then emails each
  * person helping now, with their own switch on, the milestone their CURRENT document of a type a live role needs reaches today.
  *
- *   · ONCE EACH: the (document, milestone) row is CLAIMED before the email goes (mig 642's unique pair); a send the mail
- *     service definitely refused (or that was throttled) gives it back, so tomorrow tries again. An answer that never came keeps
+ *   · ONE EMAIL PER PERSON PER DAY (walk §675, call 2): every document that reaches a milestone today is a line in it.
+ *   · ONCE EACH: the (document, milestone) rows are CLAIMED before the email goes (mig 642's unique pair); a send the mail
+ *     service definitely refused (or that was throttled) gives them back, so tomorrow tries again. An answer that never came keeps
  *     it: a second email is the worse failure ("nothing nags after", /legal finding 4).
  *   · NONE WITHOUT A CLUB CONTACT: Reply-To must reach a person, and the removal line says "reply to this email" (/legal L47).
  *     Settings and the Documents tab say so to the club.
@@ -14,6 +15,7 @@ import 'server-only';
  *     `created_by` set and `first_mail_at` still null; the email sets `first_mail_at`.
  *   · Counts only come back (the route writes them on the platform audit log): never an address, a name, a club or a document.
  */
+import { createHash } from 'node:crypto';
 import { supabaseAdmin } from './supabase-admin';
 import { sendEmail } from './email';
 import { fetchAll, inParallel } from './supabase-paging';
@@ -24,7 +26,7 @@ import { markFirstMailed, syncPeople, typedUnmailedAdders } from './club-people-
 import { readTypeRules } from './club-document-types-server';
 import { readPeopleSettings } from './club-people-documents-server';
 import { buildDocLines, DUE_SOON_CHOICES, heldFromRow, type HeldDoc } from './club-people-documents';
-import { milestoneDue, reasonKindsFor, renderReminder, type Milestone } from './club-people-reminders';
+import { milestoneDue, reasonKindsFor, renderReminder, type ReminderDoc } from './club-people-reminders';
 import { addCalendarDays, tournamentToday } from './timezone';
 
 export interface ReminderSweepResult {
@@ -80,7 +82,7 @@ async function remindClub(org: OrgRow, today: string, out: ReminderSweepResult):
     docsOf.set(root, list);
   }
 
-  // People five at a time; one person's reminders in order, so only their first email says who added the address.
+  // People five at a time; one person at a time, so only their first email says who added the address.
   await inParallel(people, 5, person => remindPerson(person).catch(err => {
     out.failed++;
     console.error('[people-reminders] one person’s reminders failed (the others go on):', err instanceof Error ? err.message : String(err));
@@ -90,6 +92,8 @@ async function remindClub(org: OrgRow, today: string, out: ReminderSweepResult):
     const held = docsOf.get(person.id);
     if (!held?.length) return;
     const { lines } = buildDocLines({ roles: person.roles, live: true, types, docs: held, today, dueSoonDays: settings.dueSoonDays });
+    // Everything that reached a milestone today, gathered first: ONE email per person per day lists it all (walk §675, call 2).
+    const due: DueItem[] = [];
     for (const line of lines) {
       if (!line.doc?.expiresOn || line.neededFor.length === 0) continue;
       const recordedOn = tournamentToday(new Date(line.doc.createdAt));
@@ -97,47 +101,69 @@ async function remindClub(org: OrgRow, today: string, out: ReminderSweepResult):
       if (!milestone) continue;
       const reasons = reasonKindsFor(person.roles, line.type.neededBy);
       if (reasons.size === 0) continue;
-      const sent = await remindOne(org, replyTo, person, adders.get(person.id) ?? null, line.doc.id, line.type.name, line.doc.expiresOn, milestone, reasons);
-      // Only the first email says who added the address.
-      if (sent === 'sent') { adders.delete(person.id); out.sent++; } else if (sent === 'failed') out.failed++;
+      due.push({ documentId: line.doc.id, doc: { docName: line.type.name, milestone, expiresOn: line.doc.expiresOn }, reasons });
     }
+    if (due.length === 0) return;
+    const sent = await remindOnce(org, replyTo, person, adders.get(person.id) ?? null, due);
+    // Only the first email says who added the address.
+    if (sent === 'sent') { adders.delete(person.id); out.sent++; } else if (sent === 'failed') out.failed++;
   }
 }
 
-async function remindOne(
-  org: OrgRow, contact: string, person: { id: string; first: string; email: string }, adder: string | null,
-  documentId: string, docName: string, expiresOn: string, milestone: Milestone, reasons: ReturnType<typeof reasonKindsFor>,
+/** Hand claims back so the next run can try. A failure to hand them back is said in the log: those milestones would not be retried. */
+async function giveBack(ids: string[]): Promise<void> {
+  const { error } = await supabaseAdmin.from('club_helper_reminders').delete().in('id', ids);
+  if (error) console.error('[people-reminders] claims could not be handed back (those milestones will not be retried):', error.message);
+}
+
+interface DueItem { documentId: string; doc: ReminderDoc; reasons: ReturnType<typeof reasonKindsFor> }
+
+/** One person's email for the day. Each (document, milestone) is CLAIMED first; only the ones this run claimed are listed, so a
+ *  milestone already sent (another run, a retry) is never said twice and one already claimed never blocks the others. */
+async function remindOnce(
+  org: OrgRow, contact: string, person: { id: string; first: string; email: string }, adder: string | null, due: DueItem[],
 ): Promise<'sent' | 'failed' | 'already'> {
-  // The claim: the unique pair refuses a second (another run, a retry) before any email is built.
-  const { data: claimed, error } = await supabaseAdmin.from('club_helper_reminders')
-    .upsert({ org_id: org.id, document_id: documentId, milestone }, { onConflict: 'document_id,milestone', ignoreDuplicates: true })
-    .select('id');
-  if (error) throw error;
-  const claimId = claimed?.[0]?.id as string | undefined;
-  if (!claimId) return 'already';
-  const mail = renderReminder({ club: org.name, first: person.first, docName, milestone, expiresOn, reasons, addedBy: adder });
+  const claims: { id: string; item: DueItem }[] = [];
+  for (const item of due) {
+    // The claim: the unique pair refuses a second (another run, a retry) before any email is built.
+    const { data: claimed, error } = await supabaseAdmin.from('club_helper_reminders')
+      .upsert({ org_id: org.id, document_id: item.documentId, milestone: item.doc.milestone }, { onConflict: 'document_id,milestone', ignoreDuplicates: true })
+      .select('id');
+    if (error) {
+      // Give back what this run already claimed: none of it was sent.
+      if (claims.length) await giveBack(claims.map(c => c.id));
+      throw error;
+    }
+    const claimId = claimed?.[0]?.id as string | undefined;
+    if (claimId) claims.push({ id: claimId, item });
+  }
+  if (claims.length === 0) return 'already';
+  const claimIds = claims.map(c => c.id);
+  const docs = claims.map(c => c.item.doc);
+  const reasons = new Set(claims.flatMap(c => [...c.item.reasons]));
   let r: Awaited<ReturnType<typeof sendEmail>> | null = null;
   try {
+    const mail = renderReminder({ club: org.name, first: person.first, docs, reasons, addedBy: adder });
     r = await sendEmail(person.email, mail.subject, mail.html, {
       kind: 'people_reminder', orgId: org.id, replyTo: contact, fromName: mail.fromName, text: mail.text,
-      // The claim's own id: a claim given back and taken again tomorrow is a new send, never the mail service's stored answer.
-      idempotencyKey: `people-reminder:${claimId}`, timeoutMs: 15_000,
+      // The claims' own ids: claims given back and taken again tomorrow are a new send, never the mail service's stored answer.
+      idempotencyKey: `people-reminder:${createHash('sha256').update([...claimIds].sort().join(',')).digest('hex').slice(0, 40)}`, timeoutMs: 15_000,
     });
   } catch (err) {
-    // A throw before the mail service was asked (a log write, the preview check; a timeout never throws here): nothing left,
-    // so the claim goes back and the next run tries again.
+    // A throw before the mail service was asked (building the email, a log write, the preview check; a timeout never throws here): nothing left,
+    // so the claims go back and the next run tries again.
     console.error('[people-reminders] a reminder could not be handed over:', err instanceof Error ? err.message : String(err));
   }
   if (!r || (r.status === 'provider_error' && (r.refused || r.throttled))) {
-    // Definitely not sent: give the claim back so the next run can try (the expiry day's only on its day).
-    await supabaseAdmin.from('club_helper_reminders').delete().eq('id', claimId);
+    // Definitely not sent: give the claims back so the next run can try (the expiry day's only on its day).
+    await giveBack(claimIds);
     return 'failed';
   }
   if (r.status === 'sent' || r.status === 'skipped') {
     if (adder) await markFirstMailed(person.id);
     return 'sent';
   }
-  // No answer, or an answer that doesn't say it was refused: it may have gone, so the claim stays (never twice).
+  // No answer, or an answer that doesn't say it was refused: it may have gone, so the claims stay (never twice).
   return 'failed';
 }
 

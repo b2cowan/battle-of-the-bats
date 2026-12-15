@@ -123,7 +123,7 @@ export const PEOPLE_WORDS = {
     notice: (name: string, clock: FileClock) =>
       `${name} should know the club keeps this file. Only people you give document access to, and ${name} when signed in, can open it, and each time it is opened FieldLogicHQ records who and when. ${
         clock === 'until_deleted' ? 'It stays until you delete it.'
-          : clock === 'when_stopped' ? `It is deleted when ${name} stops helping the club, unless you change that in Settings.`
+          : clock === 'when_stopped' ? `It is deleted 30 days after ${name} stops helping the club, unless you change that in Settings.`
           : `It is deleted ${clock === '12_months' ? '12' : '36'} months after ${name} stops helping the club, unless you change that in Settings.`
       } You can delete it yourself at any time.`,
     // A renewal.
@@ -172,8 +172,8 @@ export const PEOPLE_WORDS = {
     remindersLabel: 'Send reminders',
     remindersHint: 'Email each person when a document becomes Due soon and on the day it expires. Nothing is sent if the date has already passed when the document is recorded. You can turn reminders off for one person on their page.',
     clockLabel: 'Keep saved files',
-    clockHint: 'How long a saved file is kept once the person stops helping the club. You can delete a file yourself at any time.',
-    clock: { when_stopped: 'Until they stop helping', '12_months': '12 months after they stop', '36_months': '36 months after they stop', until_deleted: 'Until I delete the files' },
+    clockHint: 'How long a saved file is kept once the person has stopped helping the club. You can delete a file yourself at any time.',
+    clock: { when_stopped: '30 days after they stop helping', '12_months': '12 months after they stop', '36_months': '36 months after they stop', until_deleted: 'Until I delete the files' },
     ownerAdmin: 'The club’s owner and admins change these.',
     saved: 'Saved',
     saveFailed: 'That didn’t save. Try again.',
@@ -256,6 +256,8 @@ export const PEOPLE_WORDS = {
     done: 'Done',
     deleted: (name: string) => `${name} deleted.`,
     // Refused while a role is live: it names where each one ends.
+    // Owner call 5 of walk §675 (2026-12-15): deleting a person deletes their files, so it needs Open saved files too.
+    deleteNeedsFiles: 'Deleting a person also deletes their saved files, so it needs the Open saved files switch. Ask an owner or admin.',
     deleteBlocked: (name: string, ends: string[]) => `${name} still holds ${ends.length === 1 ? 'a role' : 'roles'}: ${ends.join('; ')}. End ${ends.length === 1 ? 'it' : 'them'} first, then delete the person.`,
     endsIn: (role: string, where: string) => `${role} (ends in ${where})`,
     endsHere: (role: string) => `${role} (end it on this page)`,
@@ -326,6 +328,8 @@ export const PEOPLE_WORDS = {
     undone: 'Undone. They are two people again.',
     none: 'Nothing to review. When two people have close names, they’re listed here.',
     changed: 'Someone answered this already. The list has been refreshed.',
+    // Owner call 4 of walk §675 (2026-12-15): two people who each sign in are never joined.
+    bothSignIn: 'These two each sign in with their own account, so they can’t be joined as one person. If they are two people, press “Not the same person”.',
     sameRow: (a: string, b: string) => `${a} and ${b}`,
     samePrompt: 'Same person?',
   },

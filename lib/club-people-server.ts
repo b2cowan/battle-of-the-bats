@@ -27,7 +27,7 @@ import { writeOrgAudit } from './org-audit';
 import { PEOPLE_REMINDERS_SET_ACTION } from './member-audit';
 import {
   buildPeople, looksLikeEmail, normEmail, pairKey, planSync, proposeDuplicates, rootOf, splitName,
-  type HelperRow, type PersonView, type RoleRow, type SourceSeat,
+  joinMixesAccounts, type HelperRow, type PersonView, type RoleRow, type SourceSeat,
 } from './club-people-model';
 import { isUuid } from './utils';
 import { checkImportRows, PEOPLE_IMPORT_MAX_ROWS, type CheckedImportRow, type ImportInputRow } from './club-people-import';
@@ -621,6 +621,15 @@ async function stillProposed(orgId: string, keepId: string, otherId: string) {
 export async function joinPeople(actor: Actor, keepId: string, otherId: string): Promise<Outcome<{ keepId: string; otherId: string }>> {
   const pair = await stillProposed(actor.orgId, keepId, otherId);
   if (!pair) return no(409, 'changed');
+  // Two people who each sign in with their own account are two people (walk §675, call 4): refuse, whichever rows hold the
+  // accounts (a person's joined rows count). Judged per SIDE, so a legacy two-account person is not locked out of every join.
+  const sideA = [pair.a.id, ...pair.a.joined.map(j => j.id)];
+  const sideB = [pair.b.id, ...pair.b.joined.map(j => j.id)];
+  const { data: accounts, error: accountsError } = await supabaseAdmin.from('club_helpers').select('id, user_id').eq('org_id', actor.orgId)
+    .in('id', [...sideA, ...sideB]).not('user_id', 'is', null);
+  if (accountsError) throw accountsError;
+  const accountsOf = (ids: string[]) => (accounts ?? []).filter(r => ids.includes(String(r.id))).map(r => String(r.user_id));
+  if (joinMixesAccounts(accountsOf(sideA), accountsOf(sideB))) return no(409, 'both_sign_in');
   const now = new Date().toISOString();
   const { data, error } = await supabaseAdmin.from('club_helpers')
     .update({ joined_into: keepId, joined_by: actor.userId, joined_at: now, updated_at: now })

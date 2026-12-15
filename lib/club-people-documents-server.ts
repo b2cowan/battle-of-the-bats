@@ -395,6 +395,8 @@ export interface DocumentsTabRead {
    *  says so), and the latest "Email everyone who needs a document" (when, by whom, how many: never its subject). */
   remindersOn: boolean;
   hasContact?: boolean;
+  /** Walk §675 call 1: whether THIS viewer's Communications switch is on; off, the "Email everyone" door gives way to a line. */
+  communicationsOn?: boolean;
   lastSent?: { at: string; by: string | null; reached: number } | null;
 }
 

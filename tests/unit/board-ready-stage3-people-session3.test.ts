@@ -6,6 +6,7 @@ import {
   choosePeople, milestoneDue, needLinesFor, personKey, reasonKindOf, reasonKindsFor, renderPeopleEmail, renderReminder,
 } from '../../lib/club-people-reminders.ts';
 import { PEOPLE_MAIL, REMINDER, WARN, reasonClause } from '../../lib/club-people-reminder-words.ts';
+import { joinMixesAccounts } from '../../lib/club-people-model.ts';
 import { hasShortfall, shortfallFor } from '../../lib/club-people-warning.ts';
 import type { DocLine, HeldDoc, TypeRule } from '../../lib/club-people-documents.ts';
 import type { NeedRole } from '../../lib/club-document-types.ts';
@@ -70,7 +71,7 @@ describe('the reason line is true for the roles that need THIS document (/legal 
 
 describe('the reminder email, /legal word for word (B5)', () => {
   const mail = (addedBy: string | null = null) => renderReminder({
-    club: CLUB, first: 'Jordan', docName: 'Vulnerable sector check', milestone: 'soon', expiresOn: '2027-06-01',
+    club: CLUB, first: 'Jordan', docs: [{ docName: 'Vulnerable sector check', milestone: 'soon', expiresOn: '2027-06-01' }],
     reasons: new Set(['board']), addedBy,
   });
   it('the subject never names the document', () => {
@@ -95,8 +96,33 @@ describe('the reminder email, /legal word for word (B5)', () => {
     assert.ok(mail('Sam Lee').text.includes(REMINDER.added('Sam Lee', CLUB)));
   });
   it('every word is escaped', () => {
-    const m = renderReminder({ club: CLUB, first: '<b>x</b>', docName: '<script>', milestone: 'expiry', expiresOn: '2027-06-01', reasons: new Set(['helper']), addedBy: null });
+    const m = renderReminder({ club: CLUB, first: '<b>x</b>', docs: [{ docName: '<script>', milestone: 'expiry', expiresOn: '2027-06-01' }], reasons: new Set(['helper']), addedBy: null });
     assert.ok(!m.html.includes('<script>') && !m.html.includes('<b>x'));
+  });
+  it('walk §675 call 2: several documents on one day are ONE email, every one a line, the lead and renew in the plural', () => {
+    const m = renderReminder({
+      club: CLUB, first: 'Jordan', reasons: new Set(['board']), addedBy: null,
+      docs: [{ docName: 'First aid', milestone: 'soon', expiresOn: '2027-05-20' }, { docName: 'Police check', milestone: 'expiry', expiresOn: '2027-06-01' }],
+    });
+    assert.ok(m.text.includes(REMINDER.leadMany(CLUB)) && m.text.includes(REMINDER.renewMany(CLUB)));
+    assert.ok(!m.text.includes(REMINDER.lead(CLUB)) && !m.text.includes(REMINDER.renew(CLUB)));
+    assert.ok(m.text.includes('First aid: ') && m.text.includes('Police check: '));
+    assert.ok(m.text.indexOf('Police check') < m.text.indexOf('First aid'), 'the expiry day’s first, though its date is later');
+    assert.equal(m.subject, REMINDER.subject(CLUB), 'the subject still names no document');
+    assert.ok(!/<a[\s>]/i.test(m.html), 'no link');
+  });
+  it('one document keeps /legal’s singular lines word for word', () => {
+    const m = mail();
+    assert.ok(!m.text.includes(REMINDER.leadMany(CLUB)) && !m.text.includes(REMINDER.renewMany(CLUB)));
+  });
+  it('the sweep sends one email per person: claims first, then a single send of the claimed set', () => {
+    const src = readFileSync('lib/club-people-reminders-server.ts', 'utf8');
+    assert.equal(src.split('await sendEmail(').length - 1, 1, 'one send site');
+    assert.match(src, /async function remindPerson[\s\S]*due\.push[\s\S]*await remindOnce\(/, 'gathers a person’s due items first');
+    const once = src.slice(src.indexOf('async function remindOnce('));
+    assert.ok(once.indexOf('.upsert(') > 0 && once.indexOf('.upsert(') < once.indexOf('await sendEmail('), 'every claim is taken before the send');
+    assert.match(once, /await giveBack\(claimIds\)/, 'a refused send gives every claim back');
+    assert.ok(once.indexOf('renderReminder(') > once.indexOf('try {'), 'building the email is inside the guarded block, so a throw gives the claims back');
   });
 });
 
@@ -229,7 +255,7 @@ describe('/review fixes (Session 3): what the review found, pinned', () => {
     const src = read('lib/club-people-reminders-server.ts');
     has(src, 'remindPerson(person).catch(');
     has(src, "if (!r || (r.status === 'provider_error' && (r.refused || r.throttled)))");
-    has(src, 'idempotencyKey: `people-reminder:${claimId}`', 'a claim taken again is a new send');
+    has(src, "idempotencyKey: `people-reminder:${createHash('sha256').update([...claimIds].sort().join(',')).digest('hex').slice(0, 40)}`", 'claims taken again are a new send');
     has(src, ".is('superseded_by', null).order('id')", 'paged on a unique order');
   });
   it('a pick is its own group, as Coaches’ picks are', () => {
@@ -238,5 +264,48 @@ describe('/review fixes (Session 3): what the review found, pinned', () => {
   it('the Documents tab offers the door only when a role needs what is missing', () => {
     has(read('components/admin/kit/club/people/PeopleDocumentsBoard.tsx'), "rows.some(r => r.needed && r.status !== 'ok')");
     has(read('lib/club-people-documents-server.ts'), 'needed: l.neededFor.length > 0');
+  });
+});
+
+describe('walk §675 call 4: which Joins mix two accounts', () => {
+  it('refuses when each side holds an account and they differ; allows every other case', () => {
+    assert.equal(joinMixesAccounts(['u1'], ['u2']), true, 'two people who each sign in');
+    assert.equal(joinMixesAccounts(['u1'], []), false, 'only one side signs in');
+    assert.equal(joinMixesAccounts([], ['u2']), false);
+    assert.equal(joinMixesAccounts([], []), false, 'nobody signs in');
+    assert.equal(joinMixesAccounts(['u1'], ['u1']), false, 'the same account on both sides');
+  });
+  it('a person already holding two accounts (joined before the rule) can still join someone who signs in nowhere, but not a third account', () => {
+    assert.equal(joinMixesAccounts(['u1', 'u2'], []), false);
+    assert.equal(joinMixesAccounts(['u1', 'u2'], ['u3']), true);
+  });
+});
+
+describe('walk §675 owner calls 1, 4 and 5 (2026-12-15)', () => {
+  const read = (p: string) => readFileSync(p, 'utf8');
+  it('call 1: every door of the People email asks the Communications switch first', () => {
+    const src = read('lib/club-people-email.ts');
+    assert.match(src, /canOpenModule\(ctx, ctx\.org, 'module_communications'\)/);
+    for (const fn of ['peopleMailOptions', 'peopleMailCount', 'peopleMailPreview', 'sendPeopleEmail']) {
+      const at = src.indexOf(`export async function ${fn}(`);
+      assert.ok(at > 0, fn);
+      assert.match(src.slice(at, at + 260), /commsOffFor\(ctx\)/, `${fn} asks the switch before it reads anything`);
+    }
+    assert.match(read('app/api/admin/people/documents/route.ts'), /communicationsOn: canOpenModule\(/, 'the tab learns it, so the door can give way to a line');
+  });
+  it('call 4: a Join of two people who each sign in is refused, before anything is written', () => {
+    const src = read('lib/club-people-server.ts');
+    const join = src.slice(src.indexOf('export async function joinPeople('), src.indexOf('export async function undoJoin('));
+    assert.ok(join.indexOf("no(409, 'both_sign_in')") > 0);
+    assert.ok(join.indexOf("no(409, 'both_sign_in')") < join.indexOf(".update({ joined_into: keepId"), 'refused before the update');
+    assert.match(read('lib/club-people-auth.ts'), /both_sign_in: W\.duplicates\.bothSignIn/);
+  });
+  it('call 5: deleting a person needs Open saved files, in the route and on the page', () => {
+    const route = read('app/api/admin/people/[personId]/route.ts');
+    const del = route.slice(route.indexOf('export const DELETE'));
+    assert.match(del, /if \(!gate\.files\)[^\n]*no_files/);
+    assert.ok(del.indexOf('gate.files') < del.indexOf('liveRoleEnds('), 'refused before anything is read');
+    assert.match(route, /canOpenFiles: gate\.files/);
+    assert.match(read('components/admin/kit/club/people/PersonScreen.tsx'), /data\.canOpenFiles && \(\s*<div className=\{css\.rareDoor\}>/);
   });
 });

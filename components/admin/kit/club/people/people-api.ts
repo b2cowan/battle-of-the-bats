@@ -32,7 +32,7 @@ export function whereChoices(where: readonly WhereOption[], kept?: { value: stri
     ...repOptions,
   ];
 }
-export interface PersonRead extends PeopleRead { person: PersonView }
+export interface PersonRead extends PeopleRead { person: PersonView; canOpenFiles?: boolean }
 
 export const peopleApi = (slug: string, path = '') => `/api/admin/people${path}?orgSlug=${encodeURIComponent(slug)}`;
 

@@ -160,9 +160,12 @@ export default function PersonScreen({ personId }: { personId: string }) {
         <a className={`btn btn-outline ${css.startBtn}`} href={peopleApi(slug, `/${encodeURIComponent(p.id)}/held`)} target="_blank" rel="noopener">
           <FileText size={14} aria-hidden /> {W.person.held(p.name)}
         </a>
-        <div className={css.rareDoor}>
-          <RecordDelete onClick={() => setDeleting({ busy: false, error: null, left: 0 })}>{W.person.deleteDoor}</RecordDelete>
-        </div>
+        {/* Deleting a person deletes their saved files, so the door shows only to someone who may open them (§675 call 5). */}
+        {data.canOpenFiles && (
+          <div className={css.rareDoor}>
+            <RecordDelete onClick={() => setDeleting({ busy: false, error: null, left: 0 })}>{W.person.deleteDoor}</RecordDelete>
+          </div>
+        )}
       </ClubSection>
       {deleting && (
         <KitDialog kind="question" raised busy={deleting.busy} onClose={() => (deleting.left > 0 ? router.push(`/${slug}/admin/people`) : setDeleting(null))}

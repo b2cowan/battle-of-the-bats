@@ -211,7 +211,7 @@ export default function PeopleDocumentsBoard() {
         )}
         actions={(
           <>
-            {needsAny && (
+            {needsAny && data.communicationsOn !== false && (
               <button type="button" className="btn btn-outline" onClick={() => setWriting(true)}>{PEOPLE_MAIL.door}</button>
             )}
             <ExportMenu formats={['xlsx', 'csv']} onExportXLSX={exportXLSX} onExportCSV={exportCSV} disabled={shown.length === 0} planId={currentOrg?.planId} />
@@ -228,6 +228,8 @@ export default function PeopleDocumentsBoard() {
       {last && (
         <p className={ck.hint}>{PEOPLE_MAIL.lastSent(formatStoredDate(last.at, { withYear: !inThisYear(last.at) }), last.by ?? PEOPLE_MAIL.noName, last.reached)}</p>
       )}
+      {/* Walk §675 call 1: with Communications off the door is gone and this line says why. */}
+      {needsAny && data.communicationsOn === false && <p className={ck.hint}>{PEOPLE_MAIL.commsOff}</p>}
       {said && <NoticePill message={said} onDone={() => setSaid(null)} />}
       {data.remindersOn && data.hasContact === false && <NoContactLine slug={slug} />}
       {allClear && <ClubSection even><p className={ck.hint}>{B.allClear}</p></ClubSection>}

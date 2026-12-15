@@ -124,6 +124,8 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 /** The two People settings that are a choice from a list: the one list the saved read, the save check and the Settings card all use. */
 export const DUE_SOON_CHOICES = [30, 60, 90] as const;
+// 'when_stopped' is stored as before and now MEANS "30 days after the last live role ended" (walk §675, call 3; no migration:
+// the value is the same). The retention sweep that acts on it is Session 4's and must read it that way.
 export const FILE_CLOCKS = ['when_stopped', '12_months', '36_months', 'until_deleted'] as const;
 export type DueSoonDays = (typeof DUE_SOON_CHOICES)[number];
 export type FileClock = (typeof FILE_CLOCKS)[number];

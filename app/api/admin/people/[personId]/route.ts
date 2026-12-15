@@ -8,7 +8,8 @@ import { deletePerson, liveRoleEnds } from '@/lib/club-people-documents-server';
 /**
  * ONE PERSON (Board Ready Stage 3, Session 1; drawing tabs 3 and 9). GET is their page (a joined row answers with the row it
  * was joined into); POST is "＋ Add a role" (ruling 16); DELETE removes the person and every file (ruling 9), refused while a
- * role is live (the answer names where each ends). Anyone who opens People.
+ * role is live (the answer names where each ends). DELETE needs People AND "Open saved files" (it deletes the files); the rest
+ * is anyone who opens People.
  */
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,8 @@ export const GET = withObservability(async (req: Request, { params }: Ctx) => {
   const { personId } = await params;
   const read = await readPerson(gate.ctx.org, personId);
   if (!read) return NextResponse.json({ error: W.person.notFound, code: 'gone' }, { status: 404 });
-  return NextResponse.json(read);
+  // `canOpenFiles` lets the page hide "Delete this person" from someone who may not (the DELETE below refuses them too).
+  return NextResponse.json({ ...read, canOpenFiles: gate.files });
 }, { route: '/api/admin/people/[personId]' });
 
 export const POST = withObservability(async (req: Request, { params }: Ctx) => {
@@ -51,6 +53,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Ctx) => 
 export const DELETE = withObservability(async (req: Request, { params }: Ctx) => {
   const gate = await requirePeople(req);
   if ('failure' in gate) return gate.failure;
+  // Deleting a person deletes their saved files, so it needs "Open saved files" as well as People (walk §675, call 5).
+  if (!gate.files) return NextResponse.json({ error: W.person.deleteNeedsFiles, code: 'no_files' }, { status: 403 });
   const { personId } = await params;
   const live = await liveRoleEnds(gate.ctx.org, personId);
   if (!live) return NextResponse.json({ error: W.say.gone, code: 'gone' }, { status: 404 });

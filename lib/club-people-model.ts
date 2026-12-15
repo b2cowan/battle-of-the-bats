@@ -385,6 +385,20 @@ export { pairKey }; // the one unordered pair key (Families' duplicates)
 export interface DuplicatePair { a: PersonView; b: PersonView; key: string }
 
 /**
+ * Walk §675 call 4: two people who EACH sign in with their own account are never joined. The test is the two SIDES: each side
+ * (a person and every row already joined into them) holds at least one account and the two sets differ. A person already holding
+ * two accounts (joined before this rule) is still joinable with someone who signs in nowhere, since that adds no account.
+ */
+export function joinMixesAccounts(sideA: Iterable<string>, sideB: Iterable<string>): boolean {
+  const a = new Set(sideA);
+  const b = new Set(sideB);
+  if (a.size === 0 || b.size === 0) return false;
+  for (const x of a) if (!b.has(x)) return true;
+  for (const x of b) if (!a.has(x)) return true;
+  return false;
+}
+
+/**
  * Two people whose last names are the same and whose first names agree, never already answered "Not the same person".
  * Each is a different row (a different account and a different email, or the sync would have made them one).
  */

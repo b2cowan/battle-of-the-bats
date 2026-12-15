@@ -52,24 +52,38 @@ const firstOf = (name: string | null | undefined) => (name ?? '').trim().split(/
 
 export interface RenderedMail { subject: string; html: string; text: string; fromName: string }
 
-/** One reminder, /legal's words exactly: the plain warm card, no band, no family footer, no unsubscribe, no link. */
+/** One document that reached a milestone today. */
+export interface ReminderDoc { docName: string; milestone: Milestone; expiresOn: string }
+
+/**
+ * One person's reminder for the day, /legal's words exactly: the plain warm card, no band, no family footer, no unsubscribe, no
+ * link. ONE EMAIL PER PERSON PER DAY (walk §675, call 2): every document that reached a milestone today is a line in it. With one
+ * document the email is /legal's text word for word; with several, the lead and the renew line read in the plural.
+ */
 export function renderReminder(i: {
-  club: string; first: string | null; docName: string; milestone: Milestone; expiresOn: string;
+  club: string; first: string | null; docs: readonly ReminderDoc[];
   reasons: ReadonlySet<ReasonKind>; addedBy: string | null;
 }): RenderedMail {
-  const tail = i.milestone === 'soon' ? REMINDER.soon(i.expiresOn) : REMINDER.expiry(i.expiresOn);
+  const many = i.docs.length > 1;
+  // The expiry day's first, then by date.
+  const ordered = [...i.docs].sort((x, y) => (x.milestone === y.milestone ? x.expiresOn.localeCompare(y.expiresOn) : x.milestone === 'expiry' ? -1 : 1));
+  const lines = ordered.map(d => ({ name: d.docName, tail: d.milestone === 'soon' ? REMINDER.soon(d.expiresOn) : REMINDER.expiry(d.expiresOn) }));
+  const lead = many ? REMINDER.leadMany(i.club) : REMINDER.lead(i.club);
+  const renew = many ? REMINDER.renewMany(i.club) : REMINDER.renew(i.club);
   const why = REMINDER.why(i.club, reasonClause(i.club, i.reasons));
   const added = i.addedBy ? REMINDER.added(i.addedBy, i.club) : null;
   const foot = MAIL.foot(i.club);
   const html = warmEmailDocument(
     p(esc(REMINDER.hello(firstOf(i.first))))
-    + p(esc(REMINDER.lead(i.club)))
-    + p(`<strong>${esc(i.docName)}:</strong> ${esc(tail)}`)
-    + p(esc(REMINDER.renew(i.club)))
+    + p(esc(lead))
+    + (many
+      ? p(lines.map(l => `<strong>${esc(l.name)}:</strong> ${esc(l.tail)}`).join('<br>'))
+      : lines.map(l => p(`<strong>${esc(l.name)}:</strong> ${esc(l.tail)}`)).join(''))
+    + p(esc(renew))
     + `<div style="margin-top:1.25rem;">${small(why)}${added ? small(added) : ''}${small(foot)}</div>`,
   );
   const text = [
-    REMINDER.hello(firstOf(i.first)), REMINDER.lead(i.club), `${i.docName}: ${tail}`, REMINDER.renew(i.club), why, ...(added ? [added] : []), foot,
+    REMINDER.hello(firstOf(i.first)), lead, lines.map(l => `${l.name}: ${l.tail}`).join('\n'), renew, why, ...(added ? [added] : []), foot,
   ].join('\n\n');
   return { subject: REMINDER.subject(i.club), html, text, fromName: familySenderName(i.club) };
 }

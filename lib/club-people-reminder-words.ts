@@ -40,6 +40,10 @@ export const REMINDER = {
   soon: (expiresOn: string) => `expires on ${long(expiresOn)}.`,
   expiry: (expiresOn: string) => `expired today, ${long(expiresOn)}.`,
   renew: (club: string) => `To renew it, get a new one and send it to ${club}: reply to this email.`,
+  /** Owner call 2 of walk §675 (2026-12-15): one email a day per person, listing every document that reached a milestone. The
+   *  singular lines above stay word for word when only one did; these are their plurals (/legal to confirm). */
+  leadMany: (club: string) => `${club} keeps a few documents for the people who help run it. Some of yours need attention.`,
+  renewMany: (club: string) => `To renew them, get new ones and send them to ${club}: reply to this email.`,
   why: (club: string, reason: string) =>
     `You got this because ${reason}. ${club} decides what to keep and for how long. To ask what it holds about you, to have something corrected or deleted, or to stop these reminders, reply to this email.`,
   /** Only on the first email ever to an address the club typed (Add a person, the import). */
@@ -71,6 +75,9 @@ export const PEOPLE_MAIL = {
   /** `when`: the date as the screen writes it ("Dec 14", with the year when it isn't this one). */
   lastSent: (when: string, by: string, n: number) => `Last sent ${when} by ${by}, to ${n} ${n === 1 ? 'person' : 'people'}.`,
   nobody: 'No one needs a document right now.',
+  /** Owner call 1 of walk §675 (2026-12-15): this email follows the Communications switch, like every other group email. */
+  // /legal recheck 2026-12-15: it is the MEMBER's Communications access, so it says "isn't open to you"; no promise about reminders.
+  commsOff: 'Group email isn’t open to you. Ask an owner or admin to turn on Communications for you.',
   /** What a person sees of a pick: their own documents, named (only the sender sees this, never a recipient). */
   needs: (n: number) => `${n} ${n === 1 ? 'document needs' : 'documents need'} attention`,
   // In the email, under the sender's words: that person's own documents, one line each.

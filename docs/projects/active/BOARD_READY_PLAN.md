@@ -1148,9 +1148,10 @@ counts as newly recorded), `/ux` at 390, probe 13/13 (`.probe/people-s3/`). Walk
   on Communications for those who can reach Communications, and a "Last sent" line on the Documents tab shows it to everyone
   in People; a person whose reminders are off is left out of it (the switch says so); the file clock's choice reads "Until I
   delete the files".
-- **Owner calls in walk §675:** the People email against the Communications switch; one reminder email per person per day;
-  a short wait before "Until they stop helping" deletes (with /legal's 36-month and "until they stop" notice wording);
-  refusing a Join of two people who each sign in; who may delete a file or a person.
+- **Walk §675 passed 37 of 37 on 2026-12-15; all five calls ruled as recommended and built on dev the same day (uncommitted; the file clock's 30 days is wording only until Session 4's retention sweep reads it):** the People email
+  follows the Communications switch; one reminder email per person per day; "Until they stop helping" waits 30 days
+  (with /legal's 36-month and "until they stop" notice wording to follow); refuse a Join of two people who each sign in;
+  deleting a person needs Open saved files as well as People.
 - **Carried to Session 4:** two simultaneous adds of one type; last-write-wins on People settings and Needed by; file-cleanup
   gaps and the removal queue of a deleted club; a long People send against the route's time limit (shared with Coaches
   emails); the sender's own words are not checked for links (as Coaches emails; /legal to look); deleting a person keeps

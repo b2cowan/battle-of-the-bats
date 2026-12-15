@@ -8961,7 +8961,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_people_settings.file_clock -->
 <!-- dict:col:club_people_settings.updated_by -->
 <!-- dict:col:club_people_settings.updated_at -->
-**`org_id`** (PK, FK → `organizations` CASCADE) / **`due_soon_days`** (integer 30 | 60 | 90, default 60: how early a document reads as due soon) / **`reminders_on`** (boolean, default true: renewal reminders for the whole club) / **`file_clock`** (text `when_stopped` | `12_months` | `36_months` | `until_deleted`, default `12_months`: how long a saved file is kept after the person stops helping) / **`updated_by`** (FK → auth.users SET NULL) / **`updated_at`**.
+**`org_id`** (PK, FK → `organizations` CASCADE) / **`due_soon_days`** (integer 30 | 60 | 90, default 60: how early a document reads as due soon) / **`reminders_on`** (boolean, default true: renewal reminders for the whole club) / **`file_clock`** (text `when_stopped` | `12_months` | `36_months` | `until_deleted`, default `12_months`: how long a saved file is kept after the person stops helping; `when_stopped` means 30 days after the last live role ended (walk §675 call 3, 2026-12-15; stored value unchanged, no migration; the retention sweep that acts on it is Session 4's)) / **`updated_by`** (FK → auth.users SET NULL) / **`updated_at`**.
 
 ## `club_document_types`
 <!-- dict:table:club_document_types -->

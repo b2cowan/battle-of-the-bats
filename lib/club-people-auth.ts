@@ -29,7 +29,7 @@ export const refused = (error: string, status = 400, code: string | null = null)
 export function refuseCode(o: { status: number; code: string }) {
   const say: Record<string, string> = {
     no_email: W.add.needEmail, bad_email: W.add.badEmail, no_name: W.add.needName, no_role: W.add.needRole,
-    role_taken: W.add.roleTaken, gone: W.say.gone, joined: W.say.gone, changed: W.duplicates.changed,
+    role_taken: W.add.roleTaken, gone: W.say.gone, joined: W.say.gone, changed: W.duplicates.changed, both_sign_in: W.duplicates.bothSignIn,
     no_place_choice: W.say.placeGone, not_changeable: W.say.roleEnded,
     // Document types (Session 2).
     type_no_name: W.types.needName, bad_lasts: W.types.badLasts, type_taken: W.types.taken, retired: W.types.isRetired,

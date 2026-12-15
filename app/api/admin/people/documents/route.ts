@@ -4,6 +4,7 @@ import { requirePeople } from '@/lib/club-people-auth';
 import { readDocumentsTab } from '@/lib/club-people-documents-server';
 import { lastPeopleSend } from '@/lib/club-group-email-read';
 import { clubPublicContact } from '@/lib/club-email-context';
+import { canOpenModule } from '@/lib/member-access';
 
 /**
  * PEOPLE › DOCUMENTS (Board Ready Stage 3, Session 2; ruling 8). The club's list: every person helping now who needs a
@@ -18,5 +19,5 @@ export const GET = withObservability(async (req: Request) => {
   if ('failure' in gate) return gate.failure;
   const org = gate.ctx.org;
   const [tab, lastSent, contact] = await Promise.all([readDocumentsTab(org), lastPeopleSend(org.id), clubPublicContact(org.id)]);
-  return NextResponse.json({ ...tab, lastSent, hasContact: !!contact });
+  return NextResponse.json({ ...tab, lastSent, hasContact: !!contact, communicationsOn: canOpenModule(gate.ctx, org, 'module_communications') });
 }, { route: '/api/admin/people/documents' });
