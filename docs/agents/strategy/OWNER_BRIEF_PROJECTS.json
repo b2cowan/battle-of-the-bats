@@ -492,7 +492,7 @@
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
-      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3BC_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md"], "ledger": [],
+      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3BC_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE4_BUILD_PROMPT.md"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 66, "phase": "Building",
       "stage": "Now: Stage 3 complete on dev 12-14 (hand-over, head coach steps in, the payer’s own Plans you pay for page in Account, no second trial, support’s Make owner ends the plan like a hand-over) → Next: Stage 4, the in-app close screens",
       "next": "Stage 4, the in-app close screens. Stage 3, with the payer’s page and support’s Make owner, is checked in Stage 7’s walk.",
