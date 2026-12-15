@@ -197,7 +197,11 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   // Owner ruling 2026-12-12 (/legal Session A review): §10 names a bank's question about a payment as an open dispute. Re-hashed.
   // Stage 2 Session A (owner rulings A8/W5 and Stage 1's carried /legal SHOULD 1, 2026-12-12): §6's sponsor refund says the
   // card company decides when it shows; §6 gains "A team payment we can't record". Re-hashed.
-  { version: '2026-12-11', sha256: '7396b9597c88e6d97319756e9dba80e44ad69a91db244a989f297b2e62704bcc' },
+  // Board Ready Stage 5 P5 Session 3 part 5, "A move is the club's choice" (owner ruling 2026-12-14; /legal M1 in
+  // docs/agents/legal/BOARD_READY_MOVE_IS_THE_CLUBS_CHOICE_REVIEW.md): §6's move bullet says the club chooses, when it moves,
+  // whether to refund anyone who asks; a refund is owed without a Say no only then or under the old "or moves" line. MINOR.
+  // Ships in the same promote as migration 648's code, never apart. Re-hashed.
+  { version: '2026-12-11', sha256: 'd2f115a9f9147d6edb4cd844232e42a9e7a4a8574bb3e8504f817be9741d7eb2' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

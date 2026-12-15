@@ -204,9 +204,13 @@ export type SignupMoney = {
   /** The people a request the club said no to named (their door stays closed, /legal 4B S2) — never a no given before the club
    *  moved the event (Session 2, mig 592: the door comes back, /legal 4B M2.3). */
   refusedPeople: string[];
-  /** Session 2 (mig 592): the club moved the event while this was paid or clearing. Its request is the after-move kind (no Say
-   *  no, the fee share fixed), and the family's page says the club refunds. Null: never moved since it was paid. */
+  /** Session 2 (mig 592): the club moved the event while this was paid or clearing (told of a move: the after-move request kind,
+   *  the reopened door, the reminder). Null: never moved since it was paid, or an undone Mark received cleared it. */
   movedAt: string | null;
+  /** Mig 648 ("A move is the club's choice"): a move promised this payment a full refund on request (the club ticked it, or the
+   *  payment's stored line was the old "cancels or moves" one). Then no Say no and the fee share fixed, and the family's page and
+   *  the club's window say the club refunds. Kept until the event starts, whatever a later move says (/legal M4). */
+  movePromisedAt: string | null;
   /** Online payments Stage 1 Session B (O0-1): a dispute that blocks refunds is open on its online payment. Cancel holds its refund. */
   disputed: boolean;
 };
@@ -243,9 +247,9 @@ type PaymentRow = {
   paid_on: string | null; paid_method: PaidHow | null; released_at: string | null;
   rail: 'card' | 'bank_debit' | null; fee_payer: 'family' | 'club' | null; fee_cents: number; created_at: string; reversed_at: string | null;
   refund_policy: string; refund_fixed_line: string | null; how_to_pay: string | null; seller_name: string; received_again_at: string | null;
-  moved_at: string | null; online_payment_id: string | null;
+  moved_at: string | null; move_promised_at: string | null; online_payment_id: string | null;
 };
-const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, tax_class, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at, received_again_at, moved_at, online_payment_id';
+const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, tax_class, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at, received_again_at, moved_at, move_promised_at, online_payment_id';
 
 type RefundRow = {
   id: string; payment_id: string; reason: SignupRefund['reason']; whole: boolean; status: SignupRefund['status'] | 'failed' | 'void';
@@ -340,7 +344,7 @@ const leftOf = (r: PaymentRow, taken: RecordRefunds['takenCents']): number =>
 const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number, refunds: RecordRefunds | null,
   requests: { latest: WithdrawRequest; refused: string[] } | null, disputed = false): SignupMoney => ({
   disputed,
-  request: requests?.latest ?? null, refusedPeople: requests?.refused ?? [], movedAt: r.moved_at,
+  request: requests?.latest ?? null, refusedPeople: requests?.refused ?? [], movedAt: r.moved_at, movePromisedAt: r.move_promised_at,
   feeCents: r.fee_cents, receivedAgainAt: r.received_again_at, refund: refunds?.ending ?? null,
   parts: refunds?.parts ?? [], inStripeCents: refunds?.inStripeCents ?? 0,
   leftCents: leftOf(r, refunds?.takenCents ?? { tickets: 0, fee: 0 }),
@@ -381,7 +385,7 @@ export async function readSignupMoney(orgId: string, signupIds: readonly string[
     return new Set<string>();
   });
   const disputed = new Set([...disputedOnline].map(id => onlineOf.get(id)!));
-  const [refunds, requests] = await Promise.all([readRefunds(paidIds, disputed), readRequests(paidIds, new Map(rows.map(r => [r.id, r.moved_at])))]);
+  const [refunds, requests] = await Promise.all([readRefunds(paidIds, disputed), readRequests(paidIds, new Map(rows.map(r => [r.id, r.moved_at ?? r.move_promised_at])))]);
   for (const r of rows) {
     if (r.signup_id) out.set(r.signup_id, toMoney(r, marksOf.get(r.id) ?? [], now, refunds.get(r.id) ?? null, requests.get(r.id) ?? null, disputed.has(r.id)));
   }

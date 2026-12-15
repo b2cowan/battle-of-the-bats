@@ -7,6 +7,7 @@
 import { checkEventDraft, draftOf, eventDayLine, type ClubEvent, type ClubEventDraft, type EventFieldErrors } from './club-events';
 import { MOVE_WORDS as MV } from './club-event-move-words';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
+import { linePromisesMoveRefund } from './club-event-paid-words';
 import { formatShortWeekdayDate } from './timezone';
 import { formatTime } from './utils';
 
@@ -89,3 +90,41 @@ export function moveNotice(before: ClubEvent, after: ClubEvent, notices: { sent:
 
 /** The four wordings a sign-up's move email takes (/legal M1), and $0.00 sign-ups (nothing to refund) read as held. */
 export type MoveKind = 'paid' | 'clearing' | 'taken_back' | 'held' | 'free';
+
+// ── A move is the club's choice (RULED 2026-12-14; mig 648) ─────────────────────────────────────────────────────────────────
+
+/** Where an event was, or went, at one press of Move this event (club_event_moves' from_* / to_*). */
+export type MovePlace = { day: string; allDay: boolean; startTime: string | null; venue: string | null };
+/** One press of Move this event: when, its full-refund tick, and the event before and after. */
+export type EventMove = { at: string; refundAll: boolean; from: MovePlace; to: MovePlace };
+
+/** The moves after a team sent its list, oldest first (club_event_team_after_move's rule: a team that sent after a move knew it). */
+export function movesAfterSend(moves: readonly EventMove[], sentAt: string | null): EventMove[] {
+  return sentAt ? moves.filter(m => Date.parse(m.at) > Date.parse(sentAt)) : [];
+}
+
+/**
+ * The team was promised a full refund at a move (mig 648's club_event_team_move_promised, word for word): a move after its list was
+ * sent that was ticked, or any such move when its bill keeps the old "cancels or moves" line. A free list (no bill) never is.
+ */
+export function teamMovePromised(moves: readonly EventMove[], sentAt: string | null, bill: { line: string | null } | null): boolean {
+  const after = movesAfterSend(moves, sentAt);
+  return after.length > 0 && (after.some(m => m.refundAll) || (!!bill && linePromisesMoveRefund(bill.line)));
+}
+
+/**
+ * The two ends of what moved, for a team's room (§673 call 4): the day when the day moved; else the start ("6:00 p.m.", or "All
+ * day"), so a start-time-only move never reads the same day twice; else the venue (a venue-only move has a box too). `from` is
+ * where the event stood before the first of the moves, `to` where it stands after the last.
+ */
+export function movedEnds(moves: readonly EventMove[], day: (d: string) => string): { from: string; to: string } | null {
+  if (!moves.length) return null;
+  const a = moves[0].from, b = moves[moves.length - 1].to;
+  if (a.day !== b.day) return { from: day(a.day), to: day(b.day) };
+  const time = (p: MovePlace) => (p.allDay || !p.startTime ? TEAM_BILL_WORDS.moved.allDay : formatTime(p.startTime));
+  if (a.allDay !== b.allDay || (a.startTime ?? '').slice(0, 5) !== (b.startTime ?? '').slice(0, 5)) {
+    return { from: `${day(a.day)}, ${time(a)}`, to: `${day(b.day)}, ${time(b)}` };
+  }
+  if ((a.venue ?? '') !== (b.venue ?? '')) return { from: a.venue ?? '', to: b.venue ?? '' };
+  return null; // moved and moved back: nothing to say
+}

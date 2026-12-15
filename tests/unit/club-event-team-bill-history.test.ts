@@ -32,7 +32,7 @@ const BASE: TeamBill = {
   creditedCents: 4000,
   notes: [{ id: 'n1', number: 'B24513CF-C1', issuedOn: '2026-12-13', amountCents: 4000, taxCents: 460, offAdults: 1, offChildren: 0, version: 2, leftCents: 15500, paidCents: 0, cancel: false }],
   pays: [], owedCents: 15500, paidCents: 0, waitingCents: 0, uncoveredCents: 15500, backOwedCents: 0, backGivenCents: 0,
-  sent: null, received: null, paidOff: false, cancelledOn: null, backGivenOn: null, movedFrom: null,
+  sent: null, received: null, paidOff: false, cancelledOn: null, backGivenOn: null, moved: null,
   request: { id: 'r1', state: 'yes', whole: false, askedAt: '2026-12-13', askedBy: 'Jordan Reyes', answeredAt: '2026-12-13', answeredBy: 'Club', names: ['Riley Assistant'], adults: 1, children: 0, loweredCents: 4000, creditNumber: 'B24513CF-C1' },
 };
 

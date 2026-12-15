@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { paidEventsOpen } from '../../lib/paid-events-open.ts';
 import { heldUntilDay, holdEndsAt, money, parseMoney, signupTotal, taxInside, unitPrices, FREE_EVENT } from '../../lib/club-event-price.ts';
-import { fixedRefundLine, PAID_WORDS } from '../../lib/club-event-paid-words.ts';
+import { fixedRefundLine, keptFixedRefundLine, linePromisesMoveRefund, oldFixedRefundLine, PAID_WORDS } from '../../lib/club-event-paid-words.ts';
 import { signupBox } from '../../lib/club-event-signup.ts';
 import { checkEventDraft, draftOf, NO_SIGNUP, type ClubEvent, type ClubEventDraft } from '../../lib/club-events.ts';
 
@@ -99,8 +99,14 @@ describe('the box (drawing tab 3; ruling 24)', () => {
 });
 
 describe('the words the rulings fixed', () => {
-  it('the fixed refund line is ruling 9’s', () => {
-    assert.equal(fixedRefundLine('Riverdale Minor Ball'), 'If Riverdale Minor Ball cancels or moves this event, it refunds what you paid.');
+  it('the fixed refund line is ruling 9’s, as "A move is the club’s choice" amended it (2026-12-14, with /legal S1’s sentence)', () => {
+    assert.equal(fixedRefundLine('Riverdale Minor Ball'), 'If Riverdale Minor Ball cancels this event, it refunds what you paid. If Riverdale Minor Ball moves it, Riverdale Minor Ball decides under the refund policy above.');
+    // A stored line that is empty reads as the old promise (never today's line), and the old line promises a refund on a move.
+    assert.equal(keptFixedRefundLine(null, 'Riverdale Minor Ball'), 'If Riverdale Minor Ball cancels or moves this event, it refunds what you paid.');
+    assert.equal(keptFixedRefundLine(fixedRefundLine('X'), 'X'), fixedRefundLine('X'));
+    assert.equal(linePromisesMoveRefund(null), true);
+    assert.equal(linePromisesMoveRefund(oldFixedRefundLine('X')), true);
+    assert.equal(linePromisesMoveRefund(fixedRefundLine('X')), false);
   });
   it('the non-owner policy line is ruling 4’s, and the released email offers no Sign up again', () => {
     assert.match(PAID_WORDS.window.noPolicyOther, /The club owner writes it, then this event’s sign-ups can open\./);

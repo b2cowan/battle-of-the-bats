@@ -30,7 +30,7 @@ import { stripeFeeCents } from './online-payment-stripe-fees';
 import { disputedPayments } from './refund-guard';
 import { eventCharge, eventTermsAgreed, lateBecauseCancelled, stripeLine, type PayRail } from './club-event-card';
 import { eventSignupPath, eventSignupToken } from './club-event-signup-link';
-import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
+import { PAID_WORDS as PW, keptFixedRefundLine } from './club-event-paid-words';
 import { readClubMailingAddress } from './club-event-money-server';
 import { readClubEvent } from './club-events-server';
 import { emailWhen } from './club-events';
@@ -90,8 +90,10 @@ type OnlineRecord = {
   online_payment_id: string | null; copy_emailed_at: string | null; cleared_emailed_at: string | null;
   /** Gap 3: when the hold began, when it first stood paid or clearing, and whether a Move ever marked it (null: none did). */
   created_at: string; paid_at: string | null; moved_at: string | null;
+  /** Mig 648: a Move promised it a full refund on request (ticked, or its stored line was the old one). */
+  move_promised_at: string | null;
 };
-const RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_rate_bp, tax_number, seller_name, refund_policy, refund_fixed_line, state, rail, fee_payer, fee_cents, fee_tax_cents, paid_on, online_payment_id, copy_emailed_at, cleared_emailed_at, created_at, paid_at, moved_at';
+const RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_rate_bp, tax_number, seller_name, refund_policy, refund_fixed_line, state, rail, fee_payer, fee_cents, fee_tax_cents, paid_on, online_payment_id, copy_emailed_at, cleared_emailed_at, created_at, paid_at, moved_at, move_promised_at';
 
 async function readRecord(id: string): Promise<OnlineRecord | null> {
   const { data, error } = await supabaseAdmin.from('club_event_payments').select(RECORD_COLUMNS).eq('id', id).maybeSingle();
@@ -308,7 +310,7 @@ export async function sendEventCopyOnce(paymentId: string, card?: { brand: strin
           warmEmailHeading(escapeHtml(clearing ? OW.bankEmail.heading : E.heading)),
           warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.keep)}</strong>`),
           warmEmailParagraph(escapeHtml(endSentence(`${event.name}, ${emailWhen(event)}${where ? `, ${where}` : ''}`))),
-          ...(was ? [warmEmailParagraph(escapeHtml(E.moved(m.seller_name, event.name, was, `${moveWhen(event)}, at ${event.location}`, clearing)))] : []),
+          ...(was ? [warmEmailParagraph(escapeHtml(E.moved(m.seller_name, event.name, was, `${moveWhen(event)}, at ${event.location}`, clearing, !!m.move_promised_at)))] : []),
           warmEmailParagraph([
             ...countLines(m).map(escapeHtml),
             ...(m.fee_payer === 'family' ? [escapeHtml(E.fee(m.fee_cents))] : []),
@@ -316,7 +318,7 @@ export async function sendEventCopyOnce(paymentId: string, card?: { brand: strin
             escapeHtml(OW.check.cad),
           ].join('<br>')),
           warmEmailParagraph(escapeHtml(payLine) + (m.contact_name ? `<br>${escapeHtml(E.signedUpBy(m.contact_name))}` : '')),
-          warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.policy)}</strong> ${escapeHtml(m.refund_policy)} ${escapeHtml(m.refund_fixed_line ?? fixedRefundLine(m.seller_name))}`),
+          warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.policy)}</strong> ${escapeHtml(m.refund_policy)} ${escapeHtml(keptFixedRefundLine(m.refund_fixed_line, m.seller_name))}`),
           ...(href ? [warmEmailButton('Your sign-up', href)] : []),
           warmEmailSmall(escapeHtml(E.linkNote)),
           warmEmailSmall(escapeHtml(PW.form.keepLine(m.seller_name))),

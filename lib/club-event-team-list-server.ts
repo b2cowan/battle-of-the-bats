@@ -39,7 +39,8 @@ import { paidEventsOpen } from './paid-events-open';
 import { refundSourceShows } from './refund-words';
 import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
 import type { EntitlementOrg } from './module-entitlements';
-import { readClubEvent, readClubEvents, readEventListings } from './club-events-server';
+import { readClubEvent, readClubEvents, readEventListings, readEventMoves } from './club-events-server';
+import { movesAfterSend, teamMovePromised, type EventMove } from './club-event-move';
 import { readClubTeams } from './club-schedule-server';
 import { readEventSignupForm } from './club-event-signup-server';
 import { familyActsUntil, signupByDay, signupClosesAt } from './club-event-signup';
@@ -262,6 +263,10 @@ export type CoachTeamListView = {
   /** Part 4: sign-ups closed, but the club moved the event after this list was sent, so people can only be taken off, until
    *  `until` ("Jun 18", the new day). Null otherwise. */
   takeOffOnly: { until: string } | null;
+  /** Part 5 (mig 648): a move after this list was sent promised a full refund (ticked, or the bill's old "cancels or moves" line),
+   *  so a take-off is the club's to carry out, not to decide, whether sign-ups are still open or not (the bill's own read, so the
+   *  coach, the room and the club's answer window agree). */
+  movePromised: boolean;
 };
 
 /** The send question's bill (drawing tab 3). The figures are worked on the page from the ticks and checked again in the lock. */
@@ -466,6 +471,7 @@ async function readList(p: ListInput): Promise<ListRead | null> {
     sendBill: units && canSend && !bill && !shut && p.withSendBill ? await readSendBill(p, event) : null,
     change,
     takeOffOnly: takeOffOnly ? { until: formatStoredDate(event.startsOn, { withYear: false }) } : null,
+    movePromised: !!bill?.moved?.promised,
   };
   return { view, contacts, stored: byKey };
 }
@@ -767,8 +773,11 @@ export type ClubTeamRequest = {
   /** Whether the person reading may answer it: false for a level-limited member whose levels don't include the team (ruling 54).
    *  Answering such a request is refused, so the screen draws no call for attention and no button for it. */
   canAnswer: boolean;
-  /** Part 4 (mig 641): when the club moved the event after this list was sent (ISO), so a yes is the only answer; else null. */
+  /** Part 4 (mig 641): when the club last moved the event after this list was sent (ISO); else null. */
   afterMove: string | null;
+  /** Part 5 (mig 648): a move promised a full refund (ticked, or the bill's old "cancels or moves" line), so a yes is the only
+   *  answer. After an unticked move the club answers yes or no, knowing the event moved. */
+  promised: boolean;
 };
 /** Part 2a, 2b, 3: what the club's Teams view and its windows need of a team's bill. Never a hold day. */
 export type ClubTeamBill = {
@@ -837,9 +846,9 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent, levels: 
   // Part 3: a name in the team's draft (not sent) never reaches the club.
   const people = peopleAll.filter(x => x.pending !== 'add');
   // A team's bill belongs to its team (the list may change hands, never the bill): by team, else by the name it was sent under.
-  const billOf = (teamId: string | null, name: string) => {
-    const b = bills.find(x => (teamId ? x.teamId === teamId : x.teamId === null && x.teamName === name));
-    if (!b) return null;
+  const teamBillOf = (teamId: string | null, name: string) =>
+    bills.find(x => (teamId ? x.teamId === teamId : x.teamId === null && x.teamName === name));
+  const clubBillOf = (b: NonNullable<ReturnType<typeof teamBillOf>>): ClubTeamBill => {
     const one = b.lines.find(l => l.kind === 'person');
     const bill: ClubTeamBill = {
       id: b.id, totalCents: b.totalCents, dueOn: b.dueOn, sent: !!b.sent, receivedOn: b.received?.on ?? null,
@@ -873,7 +882,8 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent, levels: 
       asked: !!openReqs.get(r.id) && x.request_id === openReqs.get(r.id)!.id && x.coming && !x.taken_off_at,
     })) : [],
     ...(() => {
-      const bill = billOf(teamId, (teamId && nameOf.get(teamId)) || r?.team_name || '');
+      const raw = teamBillOf(teamId, (teamId && nameOf.get(teamId)) || r?.team_name || '');
+      const bill = raw ? clubBillOf(raw) : null;
       const q = r ? openReqs.get(r.id) : undefined;
       if (!q || !bill || r?.state !== 'coming') return { bill, request: null };
       const on = people.filter(x => x.signup_id === r.id && x.request_id === q.id && x.coming && !x.taken_off_at)
@@ -882,6 +892,8 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent, levels: 
         id: q.id, askedAt: q.asked_at, askedBy: q.asked_by_name, whole: q.whole, people: on,
         loweredCents: Math.min(on.reduce((n, x) => n + x.cents, 0), bill.owedCents), canAnswer: true,
         afterMove: afterMove(moves, r.sent_at),
+        // The bill's own read (mig 648's rule, from its stored fixed line), so the answer window and the team's room agree.
+        promised: !!raw?.moved?.promised,
       } : null };
     })(),
   });
@@ -903,16 +915,23 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent, levels: 
   };
 }
 
-/** Part 4: the moments Move this event moved this event, oldest first (club_event_moves). */
-async function movesOf(eventId: string): Promise<string[]> {
-  const { data, error } = await supabaseAdmin.from('club_event_moves').select('moved_at').eq('event_id', eventId).order('moved_at');
+/** Part 4, part 5: the presses of Move this event, oldest first, each with its full-refund tick (club_event_moves). */
+async function movesOf(eventId: string): Promise<EventMove[]> {
+  return (await readEventMoves([eventId])).get(eventId) ?? [];
+}
+
+/** Mig 648's club_event_team_move_promised for one sent list: its bill's stored fixed line read here (a free list has none). */
+async function teamPromisedAt(signupId: string, sentAt: string | null, moves: readonly EventMove[]): Promise<boolean> {
+  if (!movesAfterSend(moves, sentAt).length) return false;
+  const { data, error } = await supabaseAdmin.from('club_event_payments').select('refund_fixed_line')
+    .eq('signup_id', signupId).not('team_name', 'is', null).maybeSingle();
   if (error) throw error;
-  return ((data ?? []) as { moved_at: string }[]).map(m => m.moved_at);
+  return teamMovePromised(moves, sentAt, data ? { line: (data as { refund_fixed_line: string | null }).refund_fixed_line } : null);
 }
 
 /** The latest move after a list was sent (club_event_team_after_move's rule): a team that sent after the move knew the new day. */
-const afterMove = (moves: readonly string[], sentAt: string | null): string | null =>
-  sentAt ? [...moves].reverse().find(m => Date.parse(m) > Date.parse(sentAt)) ?? null : null;
+const afterMove = (moves: readonly EventMove[], sentAt: string | null): string | null =>
+  movesAfterSend(moves, sentAt).pop()?.at ?? null;
 
 /** Part 4 (review): an event a team sent a list for cancels through the paid door even with no money on it (a free event, a $0
  *  list), so club_event_team_cancel ends each list and each team is told. */
@@ -1049,8 +1068,9 @@ async function tellClubOfRequest(org: Org, eventId: string, team: Team, actorUse
     // One notice per request: a later take-off joining the same request doesn't ring again.
     if (await hasRecentNotification(org.id, 'event_team_take_off_request', { requestId: open.id }, new Date(0).toISOString())) return;
     // Part 4 (drawing tab 2): on a list the club moved after it was sent, the notice says the club takes them off (no Say no).
+    // Part 5 (mig 648): only when the move promised it; after an unticked move the request is an ordinary one.
     let body = BW.notice.body(team.name, open.asked_by_name);
-    if (afterMove(moves, signup.sent_at)) {
+    if (await teamPromisedAt(signup.id, signup.sent_at, moves)) {
       const { count } = await supabaseAdmin.from('club_event_signup_people').select('id', { count: 'exact', head: true })
         .eq('request_id', open.id).eq('coming', true).is('taken_off_at', null);
       body = BW.notice.bodyMoved(team.name, open.asked_by_name, count ?? 0, formatShortWeekdayDate(orgDayKey(open.asked_at)));
@@ -1083,12 +1103,12 @@ export async function remindMovedTeamRequests(now = new Date()): Promise<{ remin
       const [{ data: org }, ev, { data: s }, { data: q }, { count }] = await Promise.all([
         supabaseAdmin.from('organizations').select('slug').eq('id', d.org_id).maybeSingle(),
         readClubEvent(d.org_id, d.event_id),
-        supabaseAdmin.from('club_event_signups').select('team_name, rep_team_id').eq('id', d.signup_id).eq('kind', 'team').maybeSingle(),
+        supabaseAdmin.from('club_event_signups').select('team_name, rep_team_id, sent_at').eq('id', d.signup_id).eq('kind', 'team').maybeSingle(),
         supabaseAdmin.from('club_event_team_requests').select('asked_at, asked_by_name').eq('id', d.request_id).maybeSingle(),
         supabaseAdmin.from('club_event_signup_people').select('id', { count: 'exact', head: true })
           .eq('request_id', d.request_id).eq('coming', true).is('taken_off_at', null),
       ]);
-      const sig = s as { team_name: string | null; rep_team_id: string | null } | null;
+      const sig = s as { team_name: string | null; rep_team_id: string | null; sent_at: string | null } | null;
       const req = q as { asked_at: string; asked_by_name: string | null } | null;
       if (!org || !ev || !sig || !req) { await giveBack(d.request_id); continue; }
       const { data: teamRow } = sig.rep_team_id
@@ -1096,12 +1116,14 @@ export async function remindMovedTeamRequests(now = new Date()): Promise<{ remin
         : { data: null };
       const userIds = await eventTeamMoneyPeople(d.org_id, (teamRow as { group_id: string | null } | null)?.group_id ?? null);
       if (!userIds.length) { await giveBack(d.request_id); continue; }
+      // /legal S2: every request after a move is reminded; "can't be refused" only when a move promised a refund (mig 648).
+      const promised = await teamPromisedAt(d.signup_id, sig.sent_at, await movesOf(ev.id));
       // The request's own kind of notice, so answering it clears this one too (Needs attention's resolver reads `requestId`).
       await notify({
         orgId: d.org_id, userIds, eventType: 'event_team_take_off_request',
         title: BW.notice.reminderTitle(ev.name),
         body: BW.notice.reminderBody(sig.team_name ?? '', (req.asked_by_name ?? '').trim() || 'A head coach', count ?? 0,
-          formatShortWeekdayDate(orgDayKey(req.asked_at)), emailWhen(ev), ev.allDay),
+          formatShortWeekdayDate(orgDayKey(req.asked_at)), emailWhen(ev), ev.allDay, promised),
         link: eventNoticeHref(org.slug as string, ev.id), metadata: { requestId: d.request_id, eventId: ev.id, teamId: sig.rep_team_id, reminder: true },
       });
       reminded += 1;

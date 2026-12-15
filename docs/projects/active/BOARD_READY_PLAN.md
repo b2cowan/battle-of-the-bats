@@ -2552,7 +2552,8 @@ words):
    held, those three fields in the event window read as plain values.
 2. **Ask to withdraw after a move:** the club still presses, in the same window, but with no Say no, and the family's share of the
    processing fee is included and can't be unticked. The request is open from the move until the event's new day. The page and the
-   email say the club refunds.
+   email say the club refunds. **⚖ Amended 2026-12-14** ("A move is the club's choice", below Part 4's rulings): no Say no only
+   when the club ticked the move's full-refund choice, or the payment read the old "or moves" line.
 3. **How much a request refunds:** yes or no for the people asked: a yes refunds their ticket prices (plus the fee share if ticked).
    A club that wants to give part back says no and arranges it itself.
 4. **Receipt and credit notes:** one document: the current receipt, net of refunds, with its version, and every credit note
@@ -2833,6 +2834,57 @@ https://claude.ai/artifact/VfmbmEkab4atCSYHXoJUoQ, source `BOARD_READY_STAGE5_P5
   confirmed this. Ask it to change anything."), C8 (every money press checks the figure the window showed), C9 (every document
   dates by the club's own day). Leave C2 (a team-billed event can't be deleted, by design), C6 (two coaches on one draft, to
   the ideas backlog), C10 (2b's carry-overs), C11 (part 3's two `/accounting` SHOULDs, notes for the accountant export).
+
+**⚖ A move is the club's choice — RULED 2026-12-14** (owner: "honestly I don't like this rule … that should ultimately be their
+choice … we give them the tool to go either way with their refund policies but we shouldn't force them"; recorded as recommended,
+"yes record it"). It **amends Part 4 Session 4B ruling 2, ruling 9's fixed line, and this Part 4 move ruling** (families and
+teams alike). Why: the forced refund rested on the product's own fixed line (our words, the club couldn't edit them) and an
+Ontario amendment rule `/legal` marked partly verified and untested for a non-profit selling to its members, which barely
+reaches a team's bill; it was ruled 2026-12-02, before the 2026-12-07 "lean flexible" ruling, and copied to teams 12-13 by
+analogy. A start-time-only move tripped it too.
+1. **The fixed line becomes "If {club} cancels this event, it refunds what you paid."** (families and team bills). A cancel still
+   refunds everything, unchanged: nothing was delivered, so it is money correctness, not refund policy.
+2. **A move falls under the club's own refund policy.** The Move window carries one choice, **unticked by default**: "Refund
+   anyone who asks, in full, until the new day." Ticked: today's moved behaviour for that move (no Say no, the fee share included
+   and fixed, the emails and the team's words say the club refunds). Unticked: a family or team may still ask to withdraw (or take
+   off) until the new day, and the club answers yes or no as any request; the emails say so.
+3. **A promise already made is kept.** A payment (or team bill) whose stored fixed line reads "or moves" keeps no Say no after a
+   move, whatever the tick. New ones read the new line.
+4. **`/legal` reviewed 2026-12-14** (`docs/agents/legal/BOARD_READY_MOVE_IS_THE_CLUBS_CHOICE_REVIEW.md`): sound, no MUST
+   against the ruling. Build rules: **M1** a new Payments Terms version (MINOR) rewrites the §7 move bullet, in the same promote
+   as the code; **M2** after-move words chosen per sign-up or team bill (ticked move, or a stored "or moves" line, = the refund
+   side); **M3** unticked, no word says the club will refund (drafted); **M4** a ticked move's promise holds until the event
+   starts, whatever a later move says. SHOULDs S1–S5 (a fixed "If {club} moves it, {club} decides under the refund policy above."
+   before payment; the 7-day reminder for every moved request; Move-window words for both sides; help). Built in the next Board
+   Ready session, not now.
+
+**Walk §673's calls RULED 2026-12-14** (owner: "yes, record them that way"; D to G passed the same day, A to C replaced by
+the move ruling's walk): (1) the Cancel button's figure keeps money paid to the club directly; (3) a bill sent again keeps
+taking today's tax facts; (4) **change:** a move of the start time alone says the old and new time in the team's room, not the
+same day twice; (5) **change:** the "Owed back" badge takes a calmer tone and the amount is marked as owed to the team, so it
+does not read as money the team must pay. (2) is answered by the move ruling above. Build: the move ruling with 4 and 5,
+`BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3 part 5.
+
+**Part 5 ("A move is the club's choice", with §673 calls 4 and 5) BUILT on dev 2026-12-15; migration 648 applied to dev**
+(`648_a_move_is_the_clubs_choice.sql`; production order in MANUAL_PROD_STEPS: after 641 and BEFORE the part 5 code, in the same
+promote as the reworded Payments Terms). What it does: the Move window's one tick, unticked by default; a family payment is
+promised a refund on a move when a ticked move tells it or its stored line is the old "cancels or moves" one (or empty), and the
+promise is never taken back (a later unticked move, an undone and redone Mark received); a team is promised when any move after
+its send was ticked or its bill keeps the old line; promised = no Say no and the fee share fixed, otherwise the club answers as
+any request and its window says "You moved this event on {day}." Every move made before 648 counts as ticked (until then every
+move refunded); production held none. The fixed line reads "If {club} cancels this event, it refunds what you paid. If {club}
+moves it, {club} decides under the refund policy above." (families and team bills; Settings → Refund policy's event hint asks
+the club to cover a move). Call 4: the team's room names what changed (the day; else the day and time; else the venue). Call 5:
+"Owed back" is a calm blue badge with "back to your team" under the amount. **M1:** the 2026-12-11 Payments Terms (never served)
+reworded in place and re-hashed, MINOR, with `/legal`'s new "What changed" sentence; it reaches production with the code, never
+apart. Reviews: `/accounting` (`docs/agents/accounting/BOARD_READY_STAGE5_P5_S3_5_REVIEW.md`; SHOULD 1, the backfill, applied),
+`/legal` build read (`docs/agents/legal/BOARD_READY_MOVE_IS_THE_CLUBS_CHOICE_BUILD_REVIEW.md`; "until the event starts" and
+the summary applied), `/marketing` (six voice changes), `/design` (the tick's hint outside its label, one line per audience; the
+caption on its own line), `/simplify`, `/review` high-risk (fixed: the backfill runs only on the first apply; a by-hand hold on the old line is promised at
+the move and keeps it when it pays; the club's answer window hides a line a ticked move contradicts). Tests: SQL fixture
+`tests/sql/club-event-move-choice-fixture.sql` 21/21; end-to-end probe `.probe/p5s3-5/flow.mjs` 27/27. Known limit (an owner call on the walk): after an unticked move, an
+undone and redone Mark received leaves a later request reading as an ordinary one. Walk: ledger §678
+(https://claude.ai/artifact/S95JL1NroTETx5esJvnjyb, `BOARD_READY_STAGE5_P5_S3P5_WALK.html`), replacing §673 walks A to C.
 
 **Part 4 BUILT on dev 2026-12-13; migration 641 applied to dev** (`641_a_team_hears_a_move_and_a_cancel.sql`; production order
 in MANUAL_PROD_STEPS: after 628, 629, 633, 638 and BEFORE the part 4 code, because the shared events reader selects the new

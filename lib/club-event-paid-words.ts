@@ -23,8 +23,24 @@ export type PaidHow = PayMethod | 'card' | 'bank_debit';
 const PAID_HOW: Record<PaidHow, string> = { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other', card: 'Card', bank_debit: 'Bank debit' };
 export type PayRail = 'card' | 'bank_debit';
 
-/** The ruled fixed line under every refund policy a family reads (ruling 9, amending 23). */
-export const fixedRefundLine = (club: string) => `If ${club} cancels or moves this event, it refunds what you paid.`;
+/**
+ * The ruled fixed line under every refund policy a family or a team reads (ruling 9, amending 23), as amended by "A move is the
+ * club's choice" (RULED 2026-12-14): a cancel refunds what was paid; a move falls under the club's policy (/legal S1's sentence).
+ * Stored per payment and per team bill (`refund_fixed_line`) exactly as read, both sentences together.
+ */
+export const fixedRefundLine = (club: string) =>
+  `If ${club} cancels this event, it refunds what you paid. If ${club} moves it, ${club} decides under the refund policy above.`;
+/** The line every payment and team bill read before 2026-12-14's ruling. A stored line that is empty is shown as this one. */
+export const oldFixedRefundLine = (club: string) => `If ${club} cancels or moves this event, it refunds what you paid.`;
+/** What a payment or team bill keeps: its stored line, or the old one when it stored none (never today's line). */
+export const keptFixedRefundLine = (stored: string | null | undefined, club: string) => stored?.trim() ? stored : oldFixedRefundLine(club);
+/** The stored line promised a refund on a move (the old "cancels or moves" line, or none stored): mig 648's
+ *  club_event_line_promises_move, word for word. */
+/** After a move: the club refunds (a promised sign-up) or decides under its policy (/legal M3). The move email and the paid-while-
+ *  moving copy both say it, so it lives once. */
+export const promisedOrPolicy = (club: string, promised: boolean): string =>
+  promised ? `${club} will refund what you paid.` : `${club} decides under its refund policy and emails you its answer.`;
+export const linePromisesMoveRefund = (stored: string | null | undefined) => !stored?.trim() || stored.includes('cancels or moves');
 
 export const PAID_WORDS = {
   /** The event window's Sign-up section (drawing tab 2). */
@@ -300,8 +316,8 @@ export const PAID_WORDS = {
       because: 'you signed up for this event',
       /** Part 4 Session 5, gap 3 (owner 2026-12-03; /legal + /accounting): only for a family that was on Stripe's page when the club
        *  moved the event, so the move email never reached it. Mirrors the move email's paid and clearing wordings (/legal 4B M1, M3). */
-      moved: (club: string, event: string, before: string, now: string, clearing: boolean) =>
-        `Before you paid, ${club} moved ${event}. It was ${before}. It is now ${now}. If that doesn’t work for you, open Your sign-up${clearing ? ' once your payment clears' : ''} and choose Ask to withdraw. ${club} will refund what you paid. You can ask until ${event} starts.`,
+      moved: (club: string, event: string, before: string, now: string, clearing: boolean, promised: boolean) =>
+        `Before you paid, ${club} moved ${event}. It was ${before}. It is now ${now}. If that doesn’t work for you, open Your sign-up${clearing ? ' once your payment clears' : ''} and choose Ask to withdraw. ${promisedOrPolicy(club, promised)} You can ask until ${event} starts.`,
     },
     /** The bank copy at the press, and the one line when it clears (owner ruling 2026-12-01 ask 2; /legal 2). */
     bankEmail: {

@@ -57,7 +57,7 @@ import type { WithdrawQuote } from '@/lib/club-event-refund-server';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { DayField, FormError } from '../money/MoneyKit';
-import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
+import { PAID_WORDS as PW, PAY_METHODS, keptFixedRefundLine, linePromisesMoveRefund, type PayMethod } from '@/lib/club-event-paid-words';
 import { heldUntilDay, holdDay, money } from '@/lib/club-event-price';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import DisputeBlock, { disputeSaysLoss, disputeShows } from '../DisputeBlock';
@@ -792,7 +792,8 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
       {request && (
         <Callout tone="warn" role="status" icon={<AlertTriangle size={16} aria-hidden />}>
           <b>{WD.club.title(s.contactName, requestNames, request.everyone)}</b>
-          <span className={repKit.calloutSub}>{WD.club.cardBody(formatShortWeekdayDate(orgDayKey(request.askedAt)), request.kind === 'moved', requestNames, request.everyone)}</span>
+          <span className={repKit.calloutSub}>{WD.club.cardBody(formatShortWeekdayDate(orgDayKey(request.askedAt)), request.kind === 'moved' && !!m?.movePromisedAt, requestNames, request.everyone,
+            request.kind === 'moved' && m?.movedAt ? formatShortWeekdayDate(orgDayKey(m.movedAt)) : null)}</span>
         </Callout>
       )}
       <dl className={css.facts}>
@@ -1175,8 +1176,12 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
   const people = s.people.filter(p => p.withdrawRequestId === q.id && p.coming);
   const names = people.map(p => p.firstName);
   const contact = s.contactName;
-  const moved = q.kind === 'moved';
-  // A moved request can't be refused, unless the payment was taken back since: nothing is left to refund, and the no is how it closes.
+  // Mig 648 ("A move is the club's choice"): a request after a move is refund-only (no Say no, the fee share fixed) when a move
+  // promised it (the club ticked it, or the payment read the old "cancels or moves" line). After an unticked move it is answered
+  // as any request, with the move as a fact (/legal S4).
+  const moved = q.kind === 'moved' && !!m.movePromisedAt;
+  const movedOn = q.kind === 'moved' && m.movedAt ? formatShortWeekdayDate(orgDayKey(m.movedAt)) : null;
+  // A promised request can't be refused, unless the payment was taken back since: nothing is left to refund, and the no is how it closes.
   const paymentGone = refundStanding(m) === 'taken_back';
   const everyone = q.everyone;
   const taxable = m.taxClass === 'taxable';
@@ -1190,7 +1195,7 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
   const price = (p: ClubSignupPerson) => (p.child && m.priceKind === 'adult_child' ? m.childCents : m.adultCents);
   const taxName = taxable ? m.taxName : null;
   const askedDay = formatShortWeekdayDate(orgDayKey(q.askedAt));
-  const askedLine = moved ? A.askedAfterMove(askedDay) : A.askedOn(askedDay);
+  const askedLine = moved ? A.askedAfterMove(askedDay) : movedOn ? A.askedAfterMovePolicy(askedDay, movedOn) : A.askedOn(askedDay);
 
   async function answer(yes: boolean) {
     if (busy || !q1) return;
@@ -1280,7 +1285,8 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
           <div className={ck.field}>
             <span className={ck.label}>{A.policy}</span>
             <p className={css.policyText}>{m.refundPolicy}</p>
-            {m.refundFixedLine && <p className={css.policyText}>{m.refundFixedLine}</p>}
+            {/* A ticked move promised this family more than today's line says; the notice above tells it, so the line would contradict it. */}
+            {(!moved || linePromisesMoveRefund(m.refundFixedLine)) && <p className={css.policyText}>{keptFixedRefundLine(m.refundFixedLine, m.sellerName)}</p>}
           </div>
           <p className={css.askBody}>
             {A.line({ amount, rail: online ? m.rail : null, names, contact, taxable, everyone, spots: people.length })}

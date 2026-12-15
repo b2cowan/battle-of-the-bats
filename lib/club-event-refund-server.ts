@@ -1003,16 +1003,18 @@ export async function askToWithdraw(org: Org, event: { id: string; name: string 
   const requestId = data as string;
   const [{ data: s }, { data: q }, userIds] = await Promise.all([
     // The payer on the record (ruling 1), never a read of the sign-up's contact (the taken-off readers guard).
-    supabaseAdmin.from('club_event_payments').select('contact_name').eq('org_id', org.id).eq('signup_id', signup.id).maybeSingle(),
+    supabaseAdmin.from('club_event_payments').select('contact_name, move_promised_at').eq('org_id', org.id).eq('signup_id', signup.id).maybeSingle(),
     supabaseAdmin.from('club_event_withdraw_requests').select('kind').eq('id', requestId).maybeSingle(),
     eventMoneyPeople(org.id),
   ]);
   if (userIds.length) {
     const contact = ((s?.contact_name as string | null) ?? '').trim() || 'The contact';
-    // Session 2 (/legal 4B M3): after a move the desk line says the club refunds, even once the event has started.
-    const body = (q?.kind as string | undefined) === 'moved'
-      ? MV.notice.movedBody(contact, peopleCount(ids.length), today())
-      : WD.notice.body(contact, ids.length, today());
+    // Session 2 (/legal 4B M3): after a move that promised a refund the desk line says the club refunds, even once the event has
+    // started. Mig 648: after an unticked move it says the event moved and the club decides (/legal S4).
+    const moved = (q?.kind as string | undefined) === 'moved';
+    const body = moved && s?.move_promised_at ? MV.notice.movedBody(contact, peopleCount(ids.length), today())
+      : moved ? MV.notice.movedBodyPolicy(contact, peopleCount(ids.length), today())
+        : WD.notice.body(contact, ids.length, today());
     // A notice that didn't go never fails the ask (house league's rule); the request shows on Who's coming either way.
     await notify({
       orgId: org.id, userIds, eventType: 'event_withdraw_request',

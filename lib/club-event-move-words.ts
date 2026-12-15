@@ -6,6 +6,7 @@
  */
 import { askLine, questionsLine } from './club-event-refund-words';
 import { joinWithAnd } from './utils';
+import { promisedOrPolicy } from './club-event-paid-words';
 
 type Rail = 'card' | 'bank_debit';
 
@@ -38,12 +39,21 @@ export const MOVE_WORDS = {
       : `Each of the ${n} family sign-ups gets one email with the new day, time and venue.`),
     /** Gap 3 (owner 2026-12-03; /accounting SHOULD 2): families on Stripe's page now are not emailed, and if they pay they can ask to
      *  withdraw like anyone else. Shown only when there are some; the fee sentence of `limit` then counts them too. */
+    // "A move is the club's choice" (RULED 2026-12-14): whether they are refunded is the tick's, so this says only that they can ask.
     paying: (n: number) => (n === 1
-      ? '1 sign-up is paying now. If it pays, it can ask to withdraw and you refund what it paid.'
-      : `${n} sign-ups are paying now. If they pay, they can ask to withdraw and you refund what they paid.`),
-    /** /legal M3: the limit is in the words the club reads before the press. */
+      ? '1 sign-up is paying now. If it pays, it can ask to withdraw too.'
+      : `${n} sign-ups are paying now. If they pay, they can ask to withdraw too.`),
+    /** The one choice (ruling item 2), unticked by default. Fixed once the move is saved: the emails go with it (/legal M4). */
+    refundAll: 'Refund anyone who asks, in full, until the new day',
+    /** Ticked (/legal S3: today's line). /legal M3: the limit is in the words the club reads before the press. */
     limit: (event: string, fee: boolean) =>
       `Anyone who paid can ask to withdraw until ${event} starts, and you refund what they paid${fee ? ', including the processing fee they paid. Stripe and FieldLogicHQ don’t return that fee to you, so refunding it comes out of your Stripe balance' : ''}.`,
+    /** Unticked (/legal S3): the call is the club's, and so is its duty as the seller. */
+    yourPolicy: 'Anyone can still ask to withdraw until the event starts, and you answer under your refund policy. If someone can’t come on the new day, the law may still expect a refund. That call is yours.',
+    /** Unticked, when some sign-ups were promised already: a later unticked move never takes a promise back (/legal M4). */
+    keptPromise: (n: number) => (n === 1
+      ? '1 sign-up was promised a full refund at an earlier move, or paid under a refund line that promised one. It keeps that promise whichever you choose.'
+      : `${n} sign-ups were promised a full refund at an earlier move, or paid under a refund line that promised one. They keep that promise whichever you choose.`),
     fieldTime: (day: string) => `The field time this event held on ${day} opens up.`,
     cancel: 'Cancel',
     go: 'Move it and tell them',
@@ -85,11 +95,13 @@ export const MOVE_WORDS = {
     now: (when: string, venue: string) => `Now: ${when}, at ${venue}.`,
     before: (when: string, venue: string) => `Before: ${when}, at ${venue}.`,
     stays: 'Your sign-up stays as it is, with the same spots and the same prices.',
-    paid: (club: string, event: string) =>
-      `If you can’t come on the new day or at the new place, open Your sign-up and choose Ask to withdraw. ${club} will refund what you paid. You can ask until ${event} starts.`,
+    /** /legal M2: the refund side (a ticked move, or a payment whose stored line promised it) reads "will refund"; the other side
+     *  reads the club's policy (/legal M3's drafted words). */
+    paid: (club: string, event: string, promised: boolean) =>
+      `If you can’t come on the new day or at the new place, open Your sign-up and choose Ask to withdraw. ${promisedOrPolicy(club, promised)} You can ask until ${event} starts.`,
     /** /legal M1's word order. */
-    clearing: (club: string, event: string) =>
-      `Your bank payment is still clearing. Once it clears, open Your sign-up and choose Ask to withdraw if you can’t come on the new day or at the new place. ${club} will refund what you paid. You can ask until ${event} starts.`,
+    clearing: (club: string, event: string, promised: boolean) =>
+      `Your bank payment is still clearing. Once it clears, open Your sign-up and choose Ask to withdraw if you can’t come on the new day or at the new place. ${promisedOrPolicy(club, promised)} You can ask until ${event} starts.`,
     takenBack: (club: string, rail: Rail | null, contact: string | null) =>
       `Your ${rail === 'card' ? 'card company' : 'bank'} took back your payment, so ${club} decides what happens to your sign-up. If you can’t come on the new day or at the new place, ${askLine(contact, club)}.`,
     held: 'If you can’t come, open Your sign-up and choose Can’t come anymore. Nothing is charged for it.',
@@ -106,15 +118,24 @@ export const MOVE_WORDS = {
     endTimeChanged: 'The end time changed.',
   },
 
-  /** The club's Needs attention (/legal M3's desk line, S7's reminder; the contact's name only, a count). */
+  /** The club's Needs attention (/legal M3's desk line, S7's reminder; the contact's name only, a count). The refund side only says
+   *  "you refund"; after an unticked move the request is answered under the club's policy (/legal M2, M3). */
   notice: {
     movedBody: (contact: string, people: string, day: string) =>
       `${contact} asked to withdraw ${people} on ${day}. You moved this event, so you refund what they paid. The request stays here to answer after the event starts.`, // (not drawn)
+    /** After an unticked move: a fact line, so the club decides knowing it (/legal S4). */
+    movedBodyPolicy: (contact: string, people: string, day: string) =>
+      `${contact} asked to withdraw ${people} on ${day}, after you moved this event. You decide under your refund policy.`, // (not drawn)
     reminderTitle: (event: string) => `A refund is still owed: ${event}`, // (not drawn)
     reminderBody: (contact: string, day: string) =>
       `${contact} asked to withdraw on ${day} and is waiting for your answer. You moved this event, so you refund what they paid.`, // (not drawn)
+    /** /legal S2: every request after a move is reminded, ticked or not. */
+    reminderTitlePolicy: (event: string) => `A request to withdraw is still open: ${event}`, // (not drawn)
+    reminderBodyPolicy: (contact: string, day: string) =>
+      `${contact} asked to withdraw on ${day}, after you moved this event, and is waiting for your answer.`, // (not drawn)
   },
 } as const;
+
 
 /**
  * EMAIL ME MY LINK on a club event (tab 5; ruling 6; /legal M9): the same answer whether or not the address has a sign-up.

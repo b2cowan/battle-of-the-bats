@@ -56,7 +56,7 @@ const BASE: TeamBill = {
     { ...V, version: 2, issuedOn: '2026-06-01', change: 'cancel', totalCents: 0 },
   ],
   creditedCents: 0, notes: [], pays: [], owedCents: 0, paidCents: 0, waitingCents: 0, uncoveredCents: 0, backOwedCents: 0, backGivenCents: 0,
-  sent: null, received: null, paidOff: false, cancelledOn: '2026-06-01', backGivenOn: null, movedFrom: null, request: null,
+  sent: null, received: null, paidOff: false, cancelledOn: '2026-06-01', backGivenOn: null, moved: null, request: null,
 };
 
 describe('a cancelled bill’s history says the club cancelled it', () => {
@@ -162,5 +162,26 @@ describe('the /review fixes (2026-12-13)', () => {
   });
   it('one team’s note that fails to read never silences the other teams', () => {
     assert.match(code('lib/club-event-team-notice-server.ts'), /teamNoteForEmail\(org\.id, bill\.id, t\.creditNote\)\.catch\(/);
+  });
+});
+
+describe('Part 5 (mig 648) walk-trace fixes: the room, the bell and the coach\'s question after a move', () => {
+  const W = TEAM_BILL_WORDS.moved;
+  it('a time-only move ends "p.m." with one period in the room', () => {
+    assert.equal(W.roomBody('Riverdale', 'Tue, Jan 5, 6:00 p.m.', 'Jan 5'),
+      'Riverdale moved this event from Tue, Jan 5, 6:00 p.m. If anyone can’t come, take them off in Our list until Jan 5. Riverdale takes them off and lowers your bill.');
+    assert.match(W.roomBodyPolicy('Riverdale', 'Generate Walk Park', 'Jan 15'), /from Generate Walk Park\. If anyone/);
+  });
+  it('the bell names what moved, as the room does (a venue-only or time-only move kept the day)', () => {
+    const n = readFileSync('lib/club-event-team-notice-server.ts', 'utf8');
+    assert.match(n, /movedEnds\(\[\{ at: '', refundAll: false, from: place\(before\), to: place\(after\) \}\], dayOf\)\?\.to \?\? dayOf\(after\.startsOn\)/);
+    assert.match(n, /bellTitle: W\.bellTitle\(after\.name, bellTo\)/);
+  });
+  it('the coach\'s take-off question follows the bill\'s promise whether sign-ups are open or not, with no "Who decides" row', () => {
+    assert.deepEqual(W.asks('Riverdale', '$15.00'), [['Until then', 'Stays on the list and the bill'], ['Next', 'Riverdale takes them off. Bill goes down $15.00']]);
+    const w = readFileSync('components/coaches/TeamListWindow.tsx', 'utf8');
+    assert.match(w, /const promised = v\.movePromised;/);
+    assert.match(w, /\(promised \? MW\.asks : CA\.asks\)\(v\.club/);
+    assert.match(readFileSync('lib/club-event-team-list-server.ts', 'utf8'), /movePromised: !!bill\?\.moved\?\.promised,/);
   });
 });

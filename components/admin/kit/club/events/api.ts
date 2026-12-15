@@ -56,7 +56,7 @@ export type EventRead = {
   /** Part 3 Session 3: the Sign-up card's question names (never an answer). */
   signupQuestions?: { label: string; asked: 'per_subject' | 'once'; health: boolean }[];
   /** Session 4B Session 2 (ruling 1): the sign-ups a move would tell (paid events open, a live Everyone event), or null. */
-  standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[] } | null;
+  standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[]; promised: number; teamsPromised: number } | null;
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */
@@ -122,12 +122,12 @@ export async function sendCancel(slug: string, eventId: string, cancelled: boole
 }
 
 /** Session 4B Session 2 (ruling 1): Move this event — the event as it now is and the page's notice, or the refusal (its field
- *  words when it names a field). */
-export async function sendMove(slug: string, eventId: string, draft: MoveDraft):
+ *  words when it names a field). `refundAll`: the window's full-refund tick (mig 648). */
+export async function sendMove(slug: string, eventId: string, draft: MoveDraft, refundAll: boolean):
   Promise<{ ok: true; event: ClubEvent; notice: { tone: 'good' | 'bad'; text: string } } | { ok: false; error: string; fieldErrors: EventFieldErrors }> {
   try {
     const r = await moneyFetch<{ event: ClubEvent; notice: { tone: 'good' | 'bad'; text: string }; fieldErrors?: EventFieldErrors }>(
-      eventsApi(slug, `/${eventId}/move`), jsonInit('POST', draft));
+      eventsApi(slug, `/${eventId}/move`), jsonInit('POST', { ...draft, refundAll }));
     return r.ok ? { ok: true, event: r.data.event, notice: r.data.notice } : { ok: false, error: refusalText(r.data, MV.window.refuse.failed), fieldErrors: r.data.fieldErrors ?? {} };
   } catch {
     return { ok: false, error: MV.window.refuse.failed, fieldErrors: {} };

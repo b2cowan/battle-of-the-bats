@@ -579,6 +579,73 @@ Session 3 below.
 the head coach's bill, a probe, a checkable Artifact walk (20–50 boxes, exact logins, `UATPassword2026!`). Record the commit
 and walk number in the plan, the prompts index row and the board line in the same commit, and write Session 4's prompt.
 
+### Session 3 part 5: a move is the club's choice (written 2026-12-14 from what part 4 shipped)
+
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3 part 5."* Model: Opus (refund rules,
+> live payment functions, a migration, a legal text). **Plan beats this prompt; the code beats the plan.** Where either happens,
+> say so. **UX summary and task list first** (plain language, `AGENCY_RULES.md`), then build. No drawing session: the ruling is
+> one tick in the shipped Move window with its words ruled and reviewed; `/design` over the tick and the badge before hand-off.
+
+**Read first, in this order**
+1. `BOARD_READY_PLAN.md`: "A move is the club's choice — RULED 2026-12-14" and "Walk §673's calls RULED 2026-12-14".
+2. `docs/agents/legal/BOARD_READY_MOVE_IS_THE_CLUBS_CHOICE_REVIEW.md`: M1 to M4 are build rules; its drafted words are the
+   starting words; build S1 to S5 too.
+3. `OWNER_QA_LEDGER.md` §673 (D to G passed; A to C are replaced by this session's walk).
+
+**What the club, a family and a team get**
+- The Move window carries **"Refund anyone who asks, in full, until the new day"**, unticked. Ticked: today's behaviour for that
+  move. Unticked: anyone may still ask to withdraw (or a head coach ask to take people off) until the new day, and the club
+  answers yes or no, as for any request.
+- The fixed line reads **"If {club} cancels this event, it refunds what you paid."**, followed by **"If {club} moves it, {club}
+  decides under the refund policy above."** Families and team bills. A cancel is unchanged.
+- A sign-up or bill whose stored line says "or moves" keeps no Say no, whatever the tick.
+- **Call 4:** a move of the start time alone names the old and new time in the team's room.
+- **Call 5:** "Owed back" on the team's Club tab (list row and bill window) takes a calmer badge, and the amount says it is
+  owed to the team. Change only that case: the same red class marks real overdue bills and installments.
+
+**What the code does today (checked 2026-12-14; check again)**
+- **One fact does two jobs, and it must become two.** "Told of a move" (`club_event_payments.moved_at` for families;
+  `club_event_team_after_move` for teams) today also means "promised a refund". After this session, being told of **any** move
+  still reopens asking (a pre-move "no" stops blocking), still picks after-move words and still feeds the 7-day reminder (S2).
+  "Promised a refund" (no Say no, the fee share fixed) is true only for a ticked move or a stored "or moves" line. An unticked
+  family request left `ordinary` would fall out of `club_event_withdraw_reminders_due`, which selects `kind = 'moved'`; the team
+  reminder and both reminders' words assume a refund too.
+- **Nothing records which move promised what.** `club_event_moves` holds one row per press with no tick; the told sign-ups and
+  teams are returned and never saved; a family stamp holds only the latest move and an undone Mark received clears it; a team's
+  is derived from `sent_at`. M4 (a ticked promise survives a later unticked move) needs the tick on the move and something that
+  keeps it per sign-up or bill. Test it: tick, move again unticked, undo and redo a Mark received, ask: no Say no. A team that
+  was not coming and sends again after the move has accepted the new day and the new line.
+- **A stored line can be empty** (`refund_fixed_line` is nullable; three readers fall back to the current helper, so an old
+  payment would show the new line). Treat empty as the old promise, show it as such, and count empty rows on production (counts
+  only, never a person's row).
+- **The no-Say-no rule lives in more than one place.** Families: `club_event_withdraw_ask`, `_move`, `_answer` (the live copy is
+  in mig **597**), `_quote`; the club's request window in `WhosComing.tsx`; `YourEventSignup.tsx`. Teams:
+  `club_event_team_request_answer` (ES074, mig 641) and `TeamLists.tsx`. Words: `club-event-move-words.ts`,
+  `club-event-refund-words.ts`, `club-event-team-bill-words.ts`, `club-event-paid-words.ts` (the fixed line and the "before you
+  paid" paragraph). Grep for every reader before changing one.
+- **Call 4's box has only the old day.** The team bill's `movedFrom` is a date; the old time sits in
+  `club_events.moved_from_start_time`. **Same box, found while writing this:** a venue-only move sets no `moved_from_*`, so the
+  room shows no move box at all (or an earlier move's day) while take-offs are open. Fix both.
+
+**Also in the build**
+- **M1:** a new Payments Terms version (MINOR) rewriting the §7 move bullet, in the same promote as the code. 2026-12-11 is
+  still the upcoming provisional text: follow the freeze rules for the next version; do not edit a frozen file.
+- Production holds paid family events. Keep the old move call working until the new code is live (one function, the new argument
+  defaulted to unticked); say in `MANUAL_PROD_STEPS.json` where the migration goes (after 641, before the code).
+- The refund policy setting gets S1's hint; the help articles (`/docs`) change with the build.
+
+**Start conditions:** `git status` first: `WhosComing.tsx`, `TeamLists.tsx` and `RefundByHand.tsx` carried other work's
+uncommitted edits on 2026-12-14. If a file you will touch is modified by someone else, stop and ask. Take the next free
+migration number when the build starts.
+
+**Closing part 5:** `/accounting` (a club may now keep money it had to return), `/legal` over the built words and the new Terms
+version, `/marketing` over the new words, `/simplify` then `/review` (high-risk), `check:register`, `check:layout --changed` (the
+sweep's club-owner sign-in had expired; repairing it signs every session out, so ask first), a SQL fixture, a probe, then a
+checkable Artifact walk (20 to 50 boxes, one action each, exact logins, `UATPassword2026!`, Copy summary) that replaces §673 A to
+C: a ticked move and an unticked one, a family and a team on each, the old-promise case (the banquet bills the part 4 fixture
+sent carry the "or moves" line: use them before rebuilding the fixture), a start-time-only move, a venue-only move, and the
+"Owed back" row. Record it in the plan, the ledger, the prompts index row and the board line in the same commit.
+
 ## Session 4: only people with the link (written 2026-12-13 from what Session 3 shipped)
 
 > *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 4."* Model: Opus (a public page, a shipped

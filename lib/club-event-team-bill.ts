@@ -9,6 +9,8 @@
  *   owed = total − credited · paid = received less given back · waiting = sent, not yet received · uncovered = left to send.
  */
 
+import type { EventMove } from './club-event-move';
+
 /** One line of a bill: "14 adults", $40.00 each, $560.00 (cents). */
 export type TeamBillLine = { kind: 'adult' | 'child' | 'person'; count: number; eachCents: number; amountCents: number };
 
@@ -93,8 +95,10 @@ export type TeamBill = {
   cancelledOn: string | null;
   /** Part 4: the last day the club gave money back by hand (YYYY-MM-DD), or null. */
   backGivenOn: string | null;
-  /** Part 4: the day (YYYY-MM-DD) the event moved from, when the club moved it after this bill was made and it still stands. */
-  movedFrom: string | null;
+  /** Part 4, part 5 (mig 648): the club moved the event after this list was sent and the bill still stands: those moves (oldest
+   *  first; the room says what moved from the first's start to the last's end, §673 call 4), and whether one promised a full refund
+   *  (a ticked move, or the bill keeps the old "cancels or moves" line). Null otherwise. */
+  moved: { moves: EventMove[]; promised: boolean } | null;
 };
 
 /**

@@ -450,13 +450,16 @@ export const WITHDRAW_WORDS = {
     withdrawnStatus: 'Withdrawn',
     /** The person's own line in the sign-up window's People list, while their request is open (owner 2026-12-04). */
     askedLine: (day: string) => `Asked to withdraw ${day}`,
-    /** The request card at the top of the sign-up's window while it waits (owner 2026-12-04). After a move the club refunds; otherwise its policy decides. */
-    cardBody: (day: string, moved: boolean, names: readonly string[], everyone: boolean) =>
-      `${moved ? `Asked on ${day}. You moved this event, so you refund what they paid.` : `Asked on ${day}. You decide under your refund policy.`}${everyone || !names.length ? '' : ` ${namesOrCount(names)} ${names.length === 1 ? 'stays' : 'stay'} on the list until you answer.`}`,
+    /** The request card at the top of the sign-up's window while it waits (owner 2026-12-04). A move that promised a refund (ticked,
+     *  or the payment's old "cancels or moves" line) refunds; otherwise the policy decides, with the move as a fact (/legal S4). */
+    cardBody: (day: string, promised: boolean, names: readonly string[], everyone: boolean, movedOn: string | null = null) =>
+      `${promised ? `Asked on ${day}. You moved this event, so you refund what they paid.` : `Asked on ${day}.${movedOn ? ` You moved this event on ${movedOn}.` : ''} You decide under your refund policy.`}${everyone || !names.length ? '' : ` ${namesOrCount(names)} ${names.length === 1 ? 'stays' : 'stay'} on the list until you answer.`}`,
     answer: 'Answer the request',
     title: (contact: string, names: readonly string[], everyone: boolean) => `${contact} asked to withdraw ${everyone ? 'everyone' : namesOrCount(names)}`,
     askedOn: (day: string) => `Asked on ${day}`,
     askedAfterMove: (day: string) => `Asked on ${day}. You moved this event, so you refund what they paid.`,
+    /** After an unticked move (/legal S4): the club answers as for any request, knowing the event moved. */
+    askedAfterMovePolicy: (day: string, movedOn: string) => `Asked on ${day}. You moved this event on ${movedOn}.`,
     person: (first: string, child: boolean) => `${first}, ${child ? 'child' : 'adult'}`,
     includesTax: (tax: number, taxName: string) => `Includes ${money(tax)} ${taxName}`,
     /** While the answer window reads its figures from the database. */
@@ -476,7 +479,8 @@ export const WITHDRAW_WORDS = {
       `${contact} paid a ${money(feeTotal)} processing fee. Refunding their share costs you ${money(share)}. Stripe and FieldLogicHQ don’t return that fee to you, so this comes out of your Stripe balance.`,
     policy: 'Refund policy on this sign-up',
     already: (amount: number) => `${money(amount)} already refunded in Stripe on this sign-up.`,
-    moved: 'You moved this event, and your refund policy promises a refund when you do. They get back what they paid.',
+    /** The refund side only: a ticked move, or a payment that read the old "cancels or moves" line. */
+    moved: 'You moved this event and chose to refund anyone who asks, or they paid under a refund line that promised it. They get back what they paid.',
     /** The line above the buttons: where the money goes, who comes off, and what the family is sent (by rail and tax class). */
     line: (o: { amount: number; rail: Rail | null; names: readonly string[]; contact: string; taxable: boolean; everyone: boolean; spots: number }) => {
       const where = o.amount <= 0 ? 'No money comes back for them, so no money moves.'

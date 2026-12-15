@@ -31,11 +31,14 @@ export type MoveResult =
   | { ok: true; event: ClubEvent; notice: { tone: 'good' | 'bad'; text: string } }
   | { ok: false; status: number; error: string; fieldErrors?: EventFieldErrors };
 
-/** `cutTo`: a by-hand hold the move shortened, and the moment it now ends (owner 2026-12-03, /legal call 2); null otherwise. */
-type Told = { signupId: string; paymentId: string | null; kind: MoveKind; cutTo?: string | null };
+/** `cutTo`: a by-hand hold the move shortened, and the moment it now ends (owner 2026-12-03, /legal call 2); null otherwise.
+ *  `promised` (mig 648): the payment was promised a full refund at a move (this one ticked, an earlier one, or its old line). */
+type Told = { signupId: string; paymentId: string | null; kind: MoveKind; cutTo?: string | null; promised?: boolean };
 
-/** Move it and tell them. `event` is the event as read before the press (the email's "Before"). */
-export async function moveClubEvent(org: MailOrg, event: ClubEvent, body: Partial<MoveDraft>, actor: { id: string | null; name: string }): Promise<MoveResult> {
+/** Move it and tell them. `event` is the event as read before the press (the email's "Before"). `refundAll` is the window's
+ *  "Refund anyone who asks, in full, until the new day" ("A move is the club's choice", RULED 2026-12-14; unticked by default). */
+export async function moveClubEvent(org: MailOrg, event: ClubEvent, body: Partial<MoveDraft>, actor: { id: string | null; name: string },
+  refundAll = false): Promise<MoveResult> {
   if (event.cancelledAt) return { ok: false, status: 409, error: MV.window.refuse.cancelled };
   const now = tournamentNow();
   const checked = checkMove(event, body, now.date, now.time);
@@ -45,6 +48,7 @@ export async function moveClubEvent(org: MailOrg, event: ClubEvent, body: Partia
   const { data, error } = await supabaseAdmin.rpc('club_event_move', {
     p_org: org.id, p_event: event.id, p_starts_on: m.startsOn, p_ends_on: m.endsOn, p_all_day: m.allDay,
     p_start_time: m.startTime, p_end_time: m.endTime, p_venue: m.venueId, p_actor: actor.id, p_actor_name: actor.name,
+    p_refund_all: refundAll,
   });
   if (error) {
     if (error.code === 'ES052') {
@@ -93,8 +97,9 @@ async function tellMoved(org: MailOrg, before: ClubEvent, after: ClubEvent, told
   const beforeLine = E.before(moveWhen(before), before.location);
   const bodies = new Map<string, { body: string; extraHtml?: string }>();
   for (const t of told) {
-    const own = t.kind === 'paid' ? E.paid(org.name, after.name)
-      : t.kind === 'clearing' ? E.clearing(org.name, after.name)
+    // /legal M2: each sign-up's own promise picks its words (one event can hold both after an unticked move).
+    const own = t.kind === 'paid' ? E.paid(org.name, after.name, !!t.promised)
+      : t.kind === 'clearing' ? E.clearing(org.name, after.name, !!t.promised)
         : t.kind === 'taken_back' ? E.takenBack(org.name, rails.get(t.paymentId ?? '') ?? null, contact)
           : E.held;
     // A payment taken back does not stay as it is: the club decides (the wording says so), so it carries no "stays" line. Nor does a
@@ -151,7 +156,7 @@ export async function remindMovedRequests(now = new Date()): Promise<{ reminded:
     const [{ data: org }, ev, { data: m }, { data: q }] = await Promise.all([
       supabaseAdmin.from('organizations').select('id, name, slug').eq('id', d.org_id).maybeSingle(),
       d.event_id ? readClubEvent(d.org_id, d.event_id) : Promise.resolve(null),
-      supabaseAdmin.from('club_event_payments').select('contact_name, signup_id').eq('id', d.payment_id).maybeSingle(),
+      supabaseAdmin.from('club_event_payments').select('contact_name, signup_id, move_promised_at').eq('id', d.payment_id).maybeSingle(),
       supabaseAdmin.from('club_event_withdraw_requests').select('asked_at').eq('id', d.request_id).maybeSingle(),
     ]);
     if (!org || !ev) { await giveBack(d.request_id); continue; }
@@ -159,10 +164,13 @@ export async function remindMovedRequests(now = new Date()): Promise<{ reminded:
     if (!userIds.length) { await giveBack(d.request_id); continue; }
     const contact = ((m?.contact_name as string | null) ?? '').trim() || 'The contact';
     const asked = q?.asked_at ? formatShortWeekdayDate(orgDayKey(q.asked_at as string)) : '';
+    // /legal S2: every request after a move is reminded; "a refund is still owed" only when the move promised one (mig 648).
+    const promised = !!m?.move_promised_at;
     // The request's own kind of notice, so answering it clears this one too (Needs attention's resolver reads `requestId`).
     await notify({
       orgId: d.org_id, userIds, eventType: 'event_withdraw_request',
-      title: MV.notice.reminderTitle(ev.name), body: MV.notice.reminderBody(contact, asked),
+      title: promised ? MV.notice.reminderTitle(ev.name) : MV.notice.reminderTitlePolicy(ev.name),
+      body: promised ? MV.notice.reminderBody(contact, asked) : MV.notice.reminderBodyPolicy(contact, asked),
       link: eventNoticeHref(org.slug as string, ev.id, (m?.signup_id as string | null) ?? null), metadata: { requestId: d.request_id, reminder: true },
     }).then(() => { reminded += 1; })
       .catch(async e => {

@@ -41,7 +41,7 @@ import { refundSourceShows } from './refund-words';
 import { readRefundWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
 import { heldUntilDay, holdDay, isPriced, taxInside } from './club-event-price';
-import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
+import { PAID_WORDS as PW, fixedRefundLine, keptFixedRefundLine, linePromisesMoveRefund } from './club-event-paid-words';
 import { EVENT_LINK_WORDS, MOVE_WORDS } from './club-event-move-words';
 import { questionsLine } from './club-event-refund-words';
 import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPayingNow, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
@@ -342,7 +342,7 @@ async function sendHeldEmail(org: Org, event: ClubEvent, m: SignupMoney, to: { t
     warmEmailParagraph([...lines.map(escapeHtml), `<strong>${escapeHtml(HE.total(m.totalCents, m.taxCents, m.taxName))}</strong>`].join('<br>')),
     warmEmailParagraph(`<strong>${escapeHtml(HE.heldUntil(m.adults + m.children, ((d) => (d === null ? null : formatShortWeekdayDate(d)))(holdDay(m.heldUntil))))}</strong> ${escapeHtml(HE.howToPay(m.howToPay))}`),
     // The words and the fixed line as this sign-up kept them (mig 580); one held before it reads the line as it is built.
-    warmEmailParagraph(`<strong>${escapeHtml(HE.policy)}</strong> ${escapeHtml(m.refundPolicy)} ${escapeHtml(m.refundFixedLine ?? fixedRefundLine(m.sellerName))}`),
+    warmEmailParagraph(`<strong>${escapeHtml(HE.policy)}</strong> ${escapeHtml(m.refundPolicy)} ${escapeHtml(keptFixedRefundLine(m.refundFixedLine, m.sellerName))}`),
     warmEmailButton(SW.email.button, href),
     warmEmailSmall(escapeHtml(PW.form.keepLine(m.sellerName))),
     warmEmailSmall(escapeHtml([HE.foot(to.ref, m.sellerName, address), m.taxNumber ? HE.gstNumber(formatGstNumber(m.taxNumber)) : ''].filter(Boolean).join(' '))),
@@ -417,7 +417,7 @@ export type MySignup = {
   people: MySignupPerson[];
   /** Part 4: a paid sign-up's money as the family reads it (its own record; no staff names), or null for a free one. A hold
    *  past its time reads released at once (ruling 7). */
-  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt' | 'refundPolicy' | 'refundFixedLine' | 'movedAt'> & {
+  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt' | 'refundPolicy' | 'refundFixedLine' | 'movedAt' | 'movePromisedAt'> & {
     /** Session 4A: the club's refund on it, without a staff name or Stripe's words (the page is a bearer link). */
     refund: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'whole' | 'refundedOn' | 'waitsForDispute'> | null;
     /** Session 4B: each part refund (a withdrawal, a part refund the club made in Stripe) and the latest request, with no staff
@@ -450,22 +450,31 @@ export type MoveStanding = {
   /** Part 4 (mig 641): team lists sent (each team told by email and bell), and offered teams that haven't sent one (their schedule
    *  shows the new day). Filled by the route from the team side (`readMoveTeams`); 0 and none until then. */
   teams: number; teamsNotAnswered: string[];
+  /** Mig 648 (/legal M4): family sign-ups a move would leave promised a full refund whatever the tick (an earlier ticked move, or
+   *  a payment under the old "cancels or moves" line). The window says they keep it. */
+  promised: number;
+  /** The same for team lists (club_event_team_move_promised): a sent list whose bill keeps the old line, or that an earlier ticked
+   *  move after its send promised. */
+  teamsPromised: number;
 };
 
 /** Move this event (Session 4B Session 2, mig 592): how many sign-ups a move would tell (each still coming with spots held,
  *  clearing or paid), and whether any family paid a processing fee (the window's /legal M3 line names the fee only then). */
 export async function readMoveStanding(eventId: string): Promise<MoveStanding> {
   // Every payment record, whatever its state: a sign-up with NO record (a $0.00 one) is told too (the database's told list, /legal M1).
-  const [{ data, error }, { data: all, error: e0 }] = await Promise.all([
-    supabaseAdmin.from('club_event_payments').select('signup_id, rail, fee_payer, state').eq('event_id', eventId),
-    supabaseAdmin.from('club_event_signups').select('id, kind').eq('event_id', eventId).eq('state', 'coming'),
+  const [{ data, error }, { data: all, error: e0 }, { data: ticked, error: e1 }] = await Promise.all([
+    supabaseAdmin.from('club_event_payments').select('signup_id, rail, fee_payer, state, team_name, refund_fixed_line, move_promised_at').eq('event_id', eventId),
+    supabaseAdmin.from('club_event_signups').select('id, kind, sent_at').eq('event_id', eventId).eq('state', 'coming'),
+    supabaseAdmin.from('club_event_moves').select('moved_at').eq('event_id', eventId).eq('refund_all', true),
   ]);
   if (error) throw error;
   if (e0) throw e0;
-  const every = (data ?? []) as { signup_id: string | null; rail: string | null; fee_payer: string | null; state: string }[];
+  if (e1) throw e1;
+  const every = (data ?? []) as { signup_id: string | null; rail: string | null; fee_payer: string | null; state: string;
+    team_name: string | null; refund_fixed_line: string | null; move_promised_at: string | null }[];
   const rows = every.filter(r => ['held', 'clearing', 'paid'].includes(r.state));
   const withRecord = new Set(every.map(r => r.signup_id).filter((x): x is string => !!x));
-  const allComing = (all ?? []) as { id: string; kind: 'family' | 'team' }[];
+  const allComing = (all ?? []) as { id: string; kind: 'family' | 'team'; sent_at: string | null }[];
   // Part 4 (F1): the move emails FAMILIES. A team list has no email address; its head coaches and money people are told apart.
   const families = new Set(allComing.filter(x => x.kind === 'family').map(x => x.id));
   const noRecord = allComing.filter(x => x.kind === 'family' && !withRecord.has(x.id)).length;
@@ -485,6 +494,12 @@ export async function readMoveStanding(eventId: string): Promise<MoveStanding> {
     payingNow: paying.size,
     familyFee: rows.some(r => r.signup_id && comingIds.has(r.signup_id) && r.rail && r.fee_payer === 'family'),
     teams: allComing.filter(x => x.kind === 'team').length, teamsNotAnswered: [],
+    // The records a move tells (paid, clearing, or held on the card or bank page), as club_event_move stamps them.
+    promised: new Set(rows.filter(r => r.signup_id && families.has(r.signup_id) && r.team_name === null && (r.state !== 'held' || r.rail)
+      && (r.move_promised_at || linePromisesMoveRefund(r.refund_fixed_line))).map(r => r.signup_id)).size,
+    teamsPromised: allComing.filter(s => s.kind === 'team' && !!s.sent_at && (
+      ((ticked ?? []) as { moved_at: string }[]).some(m => m.moved_at > s.sent_at!)
+      || rows.some(r => r.signup_id === s.id && r.team_name !== null && linePromisesMoveRefund(r.refund_fixed_line)))).length,
   };
 }
 
@@ -581,7 +596,7 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
         howToPay: m.howToPay, sellerName: m.sellerName,
         // Session 3: paid at the press — how, what was charged, when it started; never a card's last four (a bearer link).
         rail: m.rail, chargeCents: m.chargeCents, startedAt: m.startedAt, reversedAt: m.reversedAt, releasedAt: m.releasedAt,
-        receivedAgainAt: m.receivedAgainAt, movedAt: m.movedAt,
+        receivedAgainAt: m.receivedAgainAt, movedAt: m.movedAt, movePromisedAt: m.movePromisedAt,
         // Session 4B: the record's own refund words, frozen at payment (Ask to withdraw shows them).
         refundPolicy: m.refundPolicy, refundFixedLine: m.refundFixedLine,
         // A refund the club marked by hand went another way, whatever the payment's rail: never "back to the card" (/review).

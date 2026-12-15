@@ -4,6 +4,8 @@
  * A form window: the new day (or Several days), the time (or All day) and the venue, the event window's own controls, every one
  * required. It says who is told and what they may then ask, and saves only on "Move it and tell them". The event's eyebrow and
  * "Now Sat, Jun 26, 2027, 6:00 p.m., at Riverdale Legion Hall" say what it is moving from. Closing it with a change asks first.
+ * "A move is the club's choice" (RULED 2026-12-14; mig 648): one tick, unticked by default, "Refund anyone who asks, in full, until
+ * the new day", and under it what the chosen side means for families and for teams (/legal S3).
  */
 import { useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -25,7 +27,7 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
   slug: string;
   event: ClubEvent;
   venues: readonly EventVenue[];
-  standing: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[] };
+  standing: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[]; promised: number; teamsPromised: number };
   /** The event holds field time from a permit: a new day or venue lets go of what no longer fits (Part 2 ruling 7). */
   holdsFieldTime: boolean;
   onMoved: (event: ClubEvent, notice: { tone: 'good' | 'bad'; text: string }) => void;
@@ -36,8 +38,10 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
   const [errors, setErrors] = useState<EventFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refundAll, setRefundAll] = useState(false);
   const several = draft.severalDays;
-  const dirty = JSON.stringify(draft) !== JSON.stringify(start);
+  const dirty = refundAll || JSON.stringify(draft) !== JSON.stringify(start);
+  const families = standing.signups > 0 || standing.payingNow > 0;
 
   const change = (patch: Partial<MoveDraft>) => {
     setDraft(d => ({ ...d, ...patch }));
@@ -48,7 +52,7 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
   async function move() {
     if (busy) return;
     setBusy(true);
-    const r = await sendMove(slug, e.id, draft);
+    const r = await sendMove(slug, e.id, draft, refundAll);
     if (!r.ok) {
       setBusy(false);
       setErrors(r.fieldErrors);
@@ -121,18 +125,34 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
             describedBy={err('venueId') ? 'mv-venueId-err' : undefined} onChange={venueId => change({ venueId })} />
           {errLine('venueId')}
         </div>
-        <p className={css.askBody}>
-          {standing.signups > 0 && <>{standing.teams > 0 ? MV.window.toldFamilies(standing.signups) : MV.window.told(standing.signups)}{' '}</>}
-          {standing.payingNow > 0 && <>{MV.window.paying(standing.payingNow)}{' '}</>}
-          {(standing.signups > 0 || standing.payingNow > 0) && MV.window.limit(e.name, standing.familyFee)}
-        </p>
-        {/* Part 4 (drawing tab 2; F1): the teams, told apart, and the limit the club reads before the press. */}
+        {families && (
+          <p className={css.askBody}>
+            {standing.signups > 0 && <>{standing.teams > 0 ? MV.window.toldFamilies(standing.signups) : MV.window.told(standing.signups)}{' '}</>}
+            {standing.payingNow > 0 && MV.window.paying(standing.payingNow)}
+          </p>
+        )}
+        {/* Part 4 (drawing tab 2; F1): the teams, told apart. */}
         {(standing.teams > 0 || standing.teamsNotAnswered.length > 0) && (
           <p className={css.askBody}>
             {standing.teams > 0 && <>{TBW.moved.teamsTold(standing.teams)}{' '}</>}
-            {standing.teamsNotAnswered.length > 0 && <>{TBW.moved.notAnswered(standing.teamsNotAnswered)}{' '}</>}
-            {standing.teams > 0 && TBW.moved.cantSayNo}
+            {standing.teamsNotAnswered.length > 0 && TBW.moved.notAnswered(standing.teamsNotAnswered)}
           </p>
+        )}
+        {/* The club's choice (ruling item 2): what anyone told may then ask, and what the club does about it, before the press. */}
+        {/* The name alone is the label; what the tick means is its description, one line per who is told (/design). */}
+        {(families || standing.teams > 0) && (
+          <div>
+            <label className={`${css.tick} ${css.tickWithHint}`}>
+              <input type="checkbox" checked={refundAll} onChange={ev => setRefundAll(ev.target.checked)} aria-describedby="mv-refund-hint" />
+              <span><span className={css.choiceName}>{MV.window.refundAll}</span></span>
+            </label>
+            <div id="mv-refund-hint">
+              {families && <p className={ck.hint}>{refundAll ? MV.window.limit(e.name, standing.familyFee) : MV.window.yourPolicy}</p>}
+              {standing.teams > 0 && <p className={ck.hint}>{refundAll ? TBW.moved.cantSayNo : TBW.moved.yourPolicy}</p>}
+              {!refundAll && standing.promised > 0 && <p className={ck.hint}>{MV.window.keptPromise(standing.promised)}</p>}
+              {!refundAll && standing.teamsPromised > 0 && <p className={ck.hint}>{TBW.moved.keptPromise(standing.teamsPromised)}</p>}
+            </div>
+          </div>
         )}
         {holdsFieldTime && <p className={`${ck.hint} ${css.deskOnly}`}>{MV.window.fieldTime(formatShortWeekdayDate(e.startsOn))}</p>}
         {formError && <p className={css.fieldError} role="alert">{formError}</p>}

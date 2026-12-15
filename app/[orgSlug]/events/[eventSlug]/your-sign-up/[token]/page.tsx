@@ -13,7 +13,7 @@ import YourEventSignup from '@/components/public/YourEventSignup';
 import LeftPage from '@/components/public/ClubEventLeftPage';
 import EventEmailMyLinkForm from '@/components/public/EventEmailMyLinkForm';
 import { EVENT_LINK_WORDS as LW } from '@/lib/club-event-move-words';
-import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
+import { PAID_WORDS as PW, keptFixedRefundLine } from '@/lib/club-event-paid-words';
 import { lateBecauseCancelled } from '@/lib/club-event-card';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { tournamentToday } from '@/lib/timezone';
@@ -184,7 +184,7 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
         privacyHref={getOrgPrivacyPolicyHref(org)}
         withdrawOpen={withdrawOpen}
         refundPolicy={paidRecord?.refundPolicy ?? null}
-        refundFixedLine={paidRecord ? paidRecord.refundFixedLine ?? fixedRefundLine(paidRecord.sellerName) : null}
+        refundFixedLine={paidRecord ? keptFixedRefundLine(paidRecord.refundFixedLine, paidRecord.sellerName) : null}
         apiUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/your-sign-up/${encodeURIComponent(token)}`}
       />
     </PublicPage>

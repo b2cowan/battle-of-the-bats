@@ -20,7 +20,7 @@ import { teamNoteForEmail } from './club-event-receipt-server';
 import { readTeamBills, type TeamBill } from './club-event-team-bill-server';
 import { formatShortWeekdayDate, formatStoredDate } from './timezone';
 import { money } from './club-event-price';
-import { moveWhen } from './club-event-move';
+import { moveWhen, movedEnds } from './club-event-move';
 import { MOVE_WORDS } from './club-event-move-words';
 import { TEAM_SIGNUP_WORDS as T } from './club-event-team-words';
 import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
@@ -82,7 +82,8 @@ const dayOf = (ymd: string): string => formatShortWeekdayDate(ymd);
 /** "Jul 3", the take-off window's end and a past day in a sentence. */
 const shortDay = (ymd: string): string => formatStoredDate(ymd, { withYear: false });
 
-export type MovedTeam = { signupId: string; teamId: string; teamName: string; paymentId: string | null; requestId: string | null };
+/** `promised` (mig 648): a move promised the team a full refund (this move ticked, an earlier one, or the bill's old line). */
+export type MovedTeam = { signupId: string; teamId: string; teamName: string; paymentId: string | null; requestId: string | null; promised: boolean };
 
 /** Part 4, the MOVE (tab 3): each team that sent a list hears the new day and what its list and bill do now. */
 export async function tellTeamsMoved(org: Org, before: ClubEvent, after: ClubEvent, teams: readonly MovedTeam[],
@@ -96,20 +97,26 @@ export async function tellTeamsMoved(org: Org, before: ClubEvent, after: ClubEve
   ]);
   const billOf = new Map(bills.map(b => [b.id, b]));
   const until = shortDay(after.startsOn);
+  // §673 call 4: the bell names what moved, as the room does (a venue-only or time-only move kept the day).
+  const place = (e: ClubEvent) => ({ day: e.startsOn, allDay: e.allDay, startTime: e.startTime, venue: e.location });
+  const bellTo = movedEnds([{ at: '', refundAll: false, from: place(before), to: place(after) }], dayOf)?.to ?? dayOf(after.startsOn);
   const notices = teams.map((t): TeamNotice => {
     const bill = t.paymentId ? billOf.get(t.paymentId) ?? null : null;
     const n = counts.get(t.signupId) ?? 0;
     const paragraphs = [W.lead(org.name, after.name), `${E.now(moveWhen(after), after.location)} ${E.before(moveWhen(before), before.location)}`];
+    // /legal M2, M3 (mig 648): the refund side's words only when a move promised it; otherwise the club's policy decides.
     if (!bill) {
       paragraphs.push(W.stayNoBill(t.teamName, n), W.takeOffNoBill(until));
     } else {
       paragraphs.push(moneyLine(org.name, t.teamName, n, bill));
-      paragraphs.push(bill.paidCents > 0 ? `${W.takeOff(org.name, until)} ${W.paidBack(org.name)}` : W.takeOff(org.name, until));
-      if (bill.request?.state === 'open') paragraphs.push(W.request(org.name, bill.request.adults + bill.request.children));
+      paragraphs.push(!t.promised ? W.takeOffPolicy(org.name, until)
+        : bill.paidCents > 0 ? `${W.takeOff(org.name, until)} ${W.paidBack(org.name)}` : W.takeOff(org.name, until));
+      const asked = bill.request?.state === 'open' ? bill.request.adults + bill.request.children : 0;
+      if (asked) paragraphs.push(t.promised ? W.request(org.name, asked) : W.requestPolicy(org.name, asked));
     }
     return {
       teamId: t.teamId, teamName: t.teamName, subject: W.subject(after.name), paragraphs, noteLines: null,
-      bellTitle: W.bellTitle(after.name, dayOf(after.startsOn)), bellBody: W.bellBody(until),
+      bellTitle: W.bellTitle(after.name, bellTo), bellBody: bill && !t.promised ? W.bellBodyPolicy(until) : W.bellBody(until),
       kind: 'club_event_team_moved', eventId: after.id, paymentId: t.paymentId,
     };
   });

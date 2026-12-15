@@ -34,6 +34,7 @@ import refusal from '@/components/coaches/CoachSeasonRefusalNotice.module.css';
 import { DUES_PAYMENT_METHODS, DUES_PAYMENT_METHOD_LABEL, type RepAllocationInstallment, type BudgetCategoryWithItems } from '@/lib/types';
 import { CLUB_MONEY_COLUMNS, clubMoneyRows } from '@/lib/coach-money-exports';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
+import { movedEnds } from '@/lib/club-event-move';
 import { PAY_METHODS } from '@/lib/club-event-paid-words';
 import { ratePct } from '@/lib/club-event-price';
 import { cancelStanding, type TeamBill } from '@/lib/club-event-team-bill';
@@ -410,7 +411,8 @@ function BillStatusBadge({ overdue, outstanding, cancelled = null }: { overdue: 
   if (cancelled) {
     const S = TEAM_BILL_WORDS.cancelled.status;
     if (cancelled.word === 'givenBack') return <span className={`${styles.badge} ${styles.badgeApproved}`}><CheckCircle2 size={11} aria-hidden /> {S.givenBack}</span>;
-    return <span className={`${styles.badge} ${cancelled.word === 'owedBack' ? styles.badgeOverdue : styles.badgeDraft}`}>{S[cancelled.word]}</span>;
+    // §673 call 5: money the club owes the TEAM is not overdue, so it never wears the overdue red (that marks bills and installments).
+    return <span className={`${styles.badge} ${cancelled.word === 'owedBack' ? styles.badgeOwedToTeam : styles.badgeDraft}`}>{S[cancelled.word]}</span>;
   }
   if (overdue > 0) {
     return (
@@ -1228,7 +1230,11 @@ export function ClubPanel({
         </td>
         <td className={`${styles.td} ${styles.tdNum}`} data-label="Amount" style={{ fontWeight: 700 }}>
           {/* Part 4: a cancelled bill's amount is what comes back (Owed back, Given back), else $0.00. */}
-          {cancelled ? fmt(cancelled.cents / 100)
+          {cancelled ? (cancelled.word === 'owedBack'
+            // §673 call 5: the amount says whose money it is, so it never reads as money the team must pay. Its own line under the
+            // figure, so the figures stay lined up on the right (/design).
+            ? <span className={styles.amountWithCaption}>{fmt(cancelled.cents / 100)}<span className={styles.amountCaption}>{TEAM_BILL_WORDS.cancelled.status.toYou}</span></span>
+            : fmt(cancelled.cents / 100))
             : outstanding > 0.005 ? fmt(outstanding) : <span className={styles.mutedInline}>—</span>}
         </td>
         <td className={`${styles.td} ${styles.clubStatusCell}`} data-label="Status">
@@ -2142,8 +2148,12 @@ export function ClubPanel({
                 ? leadWords(fmt(eb.uncoveredCents / 100), club, fmtDate(eb.dueOn))
                 : waiting.length ? R.next.waiting(fmt(waitingCents / 100), club) : R.next.nothing;
               // Part 4: the cancel's callout — owed back, waiting for the club to confirm, given back, or nothing owed.
-              // A Move press after the list was sent, and the take-off window still open (until the event's day).
-              const moved = !eb.cancelledOn && !!eb.movedFrom && today <= eb.eventDay;
+              // A Move press after the list was sent, and the take-off window still open (until the event's day). What moved, from
+              // where the team sent its list to where the event is now: the day, else the start (§673 call 4), else the venue.
+              const moved = !eb.cancelledOn && !!eb.moved && today <= eb.eventDay;
+              const ends = moved && eb.moved ? movedEnds(eb.moved.moves, fmtDayShort) : null;
+              // Mig 648: the club takes them off only when a move promised it; after an unticked move it decides.
+              const promised = !!eb.moved?.promised;
               const cancelled = (() => {
                 if (!eb.cancelledOn) return null;
                 const X = EBC.cancelled;
@@ -2178,10 +2188,10 @@ export function ClubPanel({
                       </div>
                     ) : <p className={ebStyles.lead}>{lead}</p>}
                     {/* Part 4 (S3P4 drawing tab 3): the club moved the event after the list was sent; take-offs stay open until the new day. */}
-                    {moved && (
+                    {ends && (
                       <div className={ebStyles.callout}>
-                        <p className={ebStyles.calloutTitle}>{EBC.moved.roomTitle(fmtDayShort(eb.eventDay))}</p>
-                        <p className={ebStyles.state}>{EBC.moved.roomBody(club, fmtDayShort(eb.movedFrom ?? eb.eventDay), fmtDayShort(eb.eventDay))}</p>
+                        <p className={ebStyles.calloutTitle}>{EBC.moved.roomTitle(ends.to)}</p>
+                        <p className={ebStyles.state}>{(promised ? EBC.moved.roomBody : EBC.moved.roomBodyPolicy)(club, ends.from, fmtDayShort(eb.eventDay))}</p>
                       </div>
                     )}
                     {eb.received && !rest && !waiting.length && !cancelled ? (
@@ -2195,8 +2205,8 @@ export function ClubPanel({
                       <div className={ebStyles.callout}>
                         <p className={ebStyles.calloutTitle}>{R.asked.title(club, q.adults + q.children)}</p>
                         <dl className={ebStyles.calloutFacts}>
-                          {/* Part 4: after a move there is no yes or no to wait for (ES074): the last row says what the club does. */}
-                          {(moved ? EBC.moved.roomAsked(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))
+                          {/* Part 4: after a move that promised it there is no yes or no to wait for (ES074): the last row says what the club does. */}
+                          {(moved && promised ? EBC.moved.roomAsked(q.askedBy, fmtDayLong(q.askedAt), names, club, fmt(q.loweredCents / 100))
                             : R.asked.body(q.askedBy, fmtDayLong(q.askedAt), names, fmt(q.loweredCents / 100))).map(([label, value]) => (
                             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                           ))}

@@ -415,8 +415,9 @@ export function TeamAnswerWindow({ slug, eventId, team: t, onClose, onDone, onSt
     <KitDialog kind="form" size="medium" eyebrow={T.window.eyebrow} title={AW.title(t.teamName, q.people.length)} onClose={onClose} busy={busy}
       footer={(
         <>
-          {/* Part 4 (Part 4 Session 4B ruling 2): after a move the club still presses, in this window, with no Say no. */}
-          {!q.afterMove && <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setSayingNo(true)}>{AW.sayNo}</button>}
+          {/* Part 4 (Part 4 Session 4B ruling 2): after a move the club still presses, in this window, with no Say no. Mig 648: only
+              when a move promised it (ticked, or the bill's old "cancels or moves" line); after an unticked move Say no stays. */}
+          {!q.promised && <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setSayingNo(true)}>{AW.sayNo}</button>}
           <DialogCancel>{AW.close}</DialogCancel>
           <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void answer(true)}>{AW.takeOff(firsts)}</button>
         </>
@@ -437,7 +438,7 @@ export function TeamAnswerWindow({ slug, eventId, team: t, onClose, onDone, onSt
         <b>{AW.lowers(money(q.loweredCents))}</b>
         {tax > 0 && <span className={wc.listHeadSub}>{AW.includes(money(tax), b.taxName!)}</span>}
       </div>
-      {q.afterMove ? (
+      {q.promised ? (
         <div className={wc.answerBlock}>
           <h3 className={wc.listGroupTitle}>{TBW.moved.policyTitle}</h3>
           <p className={wc.answerPolicy}>{TBW.moved.policyBody}</p>

@@ -15,6 +15,7 @@ import { checkEventDraft, clockOf, type CheckedEventDraft, type ClubEvent, type 
 import { EVENTS_WORDS as W } from './club-events-words';
 import { PAID_WORDS as PW } from './club-event-paid-words';
 import { MOVE_WORDS as MV } from './club-event-move-words';
+import type { EventMove } from './club-event-move';
 import type { EventPriceKind, EventTaxClass } from './club-event-price';
 import { paidEventsOpen } from './paid-events-open';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
@@ -289,26 +290,32 @@ export async function readEventNames(orgId: string, eventIds: readonly string[])
   return new Map((data ?? []).map(r => [r.id as string, { name: r.name as string, cancelled: !!r.cancelled_at }]));
 }
 
+type MoveRow = {
+  event_id: string; moved_at: string; refund_all: boolean;
+  from_starts_on: string; from_all_day: boolean; from_start_time: string | null; from_location: string | null;
+  to_starts_on: string; to_all_day: boolean; to_start_time: string | null; to_location: string | null;
+};
+const MOVE_COLUMNS = 'event_id, moved_at, refund_all, from_starts_on, from_all_day, from_start_time, from_location, to_starts_on, to_all_day, to_start_time, to_location';
+const moveOf = (m: MoveRow): EventMove => ({
+  at: m.moved_at, refundAll: m.refund_all,
+  from: { day: m.from_starts_on, allDay: m.from_all_day, startTime: m.from_start_time, venue: m.from_location },
+  to: { day: m.to_starts_on, allDay: m.to_all_day, startTime: m.to_start_time, venue: m.to_location },
+});
+
 /**
- * Part 4 (mig 641): for these events, every press of Move this event (club_event_moves, the rule club_event_team_after_move uses,
- * never a plain edit of the day) and the day the event was on before its latest change (a team's bill reads both).
+ * Part 4 (mig 641), part 5 (mig 648): for these events, every press of Move this event, oldest first (club_event_moves, the rule
+ * club_event_team_after_move uses, never a plain edit of the day), each with its full-refund tick and where the event was and went.
+ * A team's bill reads them: whether a move came after its list (take-offs open), whether one promised a refund, and what moved.
  */
-export async function readEventMoves(eventIds: readonly string[]): Promise<Map<string, { from: string | null; moves: string[] }>> {
+export async function readEventMoves(eventIds: readonly string[]): Promise<Map<string, EventMove[]>> {
   const ids = [...new Set(eventIds)].filter(isUuid);
   if (!ids.length) return new Map();
   // Chunked (review 12-13): a club-wide bill read (Coming due, the brief) can name hundreds of events.
-  const [moves, events] = await Promise.all([
-    fetchAllIn<{ event_id: string; moved_at: string }>(ids, (chunk, a, b) => supabaseAdmin.from('club_event_moves')
-      .select('event_id, moved_at').in('event_id', chunk).order('moved_at').order('id').range(a, b)),
-    fetchAllIn<{ id: string; moved_from_starts_on: string | null }>(ids, (chunk, a, b) => supabaseAdmin.from('club_events')
-      .select('id, moved_from_starts_on').in('id', chunk).not('moved_on_at', 'is', null).order('id').range(a, b)),
-  ]);
-  const from = new Map(events.map(e => [e.id, e.moved_from_starts_on]));
-  const out = new Map<string, { from: string | null; moves: string[] }>();
+  const moves = await fetchAllIn<MoveRow>(ids, (chunk, a, b) => supabaseAdmin.from('club_event_moves')
+    .select(MOVE_COLUMNS).in('event_id', chunk).order('moved_at').order('id').range(a, b));
+  const out = new Map<string, EventMove[]>();
   // Chunks arrive one after another, so each event's moves stay in time order within its own chunk.
-  for (const m of moves) {
-    (out.get(m.event_id) ?? out.set(m.event_id, { from: from.get(m.event_id) ?? null, moves: [] }).get(m.event_id)!).moves.push(m.moved_at);
-  }
+  for (const m of moves) (out.get(m.event_id) ?? out.set(m.event_id, []).get(m.event_id)!).push(moveOf(m));
   return out;
 }
 

@@ -37,7 +37,8 @@ export const REFUND_POLICY_WORDS = {
   placeholder: 'For example: refunded in full until a date, then not refunded.', // (not drawn)
   sponsorPlaceholder: 'For example: refundable until your logo is first published.',
   sponsorHint: 'A refund made from a deal doesn’t include the processing fee.',
-  eventHint: (club: string) => `Families also read: “${fixedRefundLine(club)}” Don’t write anything that says otherwise.`,
+  /** /legal S1 ("A move is the club's choice", 2026-12-14): the fixed line leaves a move to this policy, so it asks for one. */
+  eventHint: (club: string) => `Families also read: “${fixedRefundLine(club)}” Don’t write anything that says otherwise. Your policy should also cover a move: say what you do if you move an event.`,
   blankRefused: 'Write your refund policy, or keep the one you have.', // (not drawn)
   ownerChanges: 'The club owner changes it.', // (not drawn)
   notWritten: 'Not written yet.', // (not drawn)

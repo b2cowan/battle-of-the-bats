@@ -125,24 +125,29 @@ describe('a family still on Stripe\'s page at a Move (gap 3, owner 2026-12-03)',
     // The record's own moved_at only skips the lookup (never marked: nothing to look up); the moves between hold and payment decide.
     assert.match(s, /if \(!m\.event_id \|\| !m\.paid_at \|\| !m\.moved_at\) return null;/);
     assert.match(s, /const was = await movedWhilePaying\(m\);/);
-    assert.match(s, /\.\.\.\(was \? \[warmEmailParagraph\(escapeHtml\(E\.moved\(m\.seller_name, event\.name, was, `\$\{moveWhen\(event\)\}, at \$\{event\.location\}`, clearing\)\)\)\] : \[\]\)/);
+    assert.match(s, /\.\.\.\(was \? \[warmEmailParagraph\(escapeHtml\(E\.moved\(m\.seller_name, event\.name, was, `\$\{moveWhen\(event\)\}, at \$\{event\.location\}`, clearing, !!m\.move_promised_at\)\)\)\] : \[\]\)/);
     assert.doesNotMatch(s.slice(s.indexOf('async function movedWhilePaying'), s.indexOf('export async function sendEventCopyOnce')), /\bmoved_at\b\s*(is|=)\s*not null/);
   });
   it('the words: what it was, what it is now, how to withdraw, who refunds, the limit; no name, no link, no offer', () => {
-    const paid = PW.online.paidEmail.moved('Riverdale Minor Ball', 'Year-end banquet', 'Sat, Jun 26, 2027, 6:00 p.m., at Legion Hall', 'Sat, Jul 3, 2027, 6:00 p.m., at Riverdale Park', false);
+    const paid = PW.online.paidEmail.moved('Riverdale Minor Ball', 'Year-end banquet', 'Sat, Jun 26, 2027, 6:00 p.m., at Legion Hall', 'Sat, Jul 3, 2027, 6:00 p.m., at Riverdale Park', false, true);
     assert.equal(paid, 'Before you paid, Riverdale Minor Ball moved Year-end banquet. It was Sat, Jun 26, 2027, 6:00 p.m., at Legion Hall. It is now Sat, Jul 3, 2027, 6:00 p.m., at Riverdale Park. If that doesn’t work for you, open Your sign-up and choose Ask to withdraw. Riverdale Minor Ball will refund what you paid. You can ask until Year-end banquet starts.');
-    const bank = PW.online.paidEmail.moved('Riverdale Minor Ball', 'Year-end banquet', 'a', 'b', true);
+    const bank = PW.online.paidEmail.moved('Riverdale Minor Ball', 'Year-end banquet', 'a', 'b', true, true);
+    // After an unticked move (mig 648, /legal M3) the copy says the club decides, never that it will refund.
+    assert.doesNotMatch(PW.online.paidEmail.moved('Riverdale Minor Ball', 'Year-end banquet', 'a', 'b', false, false), /will refund/);
     assert.match(bank, /open Your sign-up once your payment clears and choose Ask to withdraw\./);
     for (const line of [paid, bank]) assert.doesNotMatch(line, /http|sign up again|Kemi|receipt/i);
   });
   it('the Move window counts the families paying now, says so, and counts their fee in its fee sentence', () => {
-    assert.equal(MV.window.paying(1), '1 sign-up is paying now. If it pays, it can ask to withdraw and you refund what it paid.');
-    assert.equal(MV.window.paying(3), '3 sign-ups are paying now. If they pay, they can ask to withdraw and you refund what they paid.');
+    // Whether they are refunded is the move's tick (mig 648), so the count line says only that they can ask.
+    assert.equal(MV.window.paying(1), '1 sign-up is paying now. If it pays, it can ask to withdraw too.');
+    assert.equal(MV.window.paying(3), '3 sign-ups are paying now. If they pay, they can ask to withdraw too.');
     const s = code('lib/club-event-signup-server.ts');
     assert.match(s, /familyFee: rows\.some\(r => r\.signup_id && comingIds\.has\(r\.signup_id\) && r\.rail && r\.fee_payer === 'family'\)/);
     assert.match(s, /payingNow: paying\.size/);
     const w = code('components/admin/kit/club/events/MoveEventWindow.tsx');
-    assert.match(w, /standing\.payingNow > 0 && <>\{MV\.window\.paying\(standing\.payingNow\)\}/);
+    assert.match(w, /standing\.payingNow > 0 && MV\.window\.paying\(standing\.payingNow\)/);
+    // Mig 648: the fee sentence is the ticked side's (whether anyone is refunded is the club's choice).
+    assert.match(w, /\{families && <p className=\{ck\.hint\}>\{refundAll \? MV\.window\.limit\(e\.name, standing\.familyFee\) : MV\.window\.yourPolicy\}<\/p>\}/);
     // Part 4: with teams on it, the told line counts family sign-ups only (the teams have their own line).
     assert.match(w, /standing\.signups > 0 && <>\{standing\.teams > 0 \? MV\.window\.toldFamilies\(standing\.signups\) : MV\.window\.told\(standing\.signups\)\}/);
   });

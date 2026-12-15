@@ -63,7 +63,10 @@ begin
   perform club_event_online_land(v_pay, now(), 'pi_fixture_mv1', 'ch_fixture_mv1', 'visa', '4242');
   v_s2 := club_event_signup_place(v_org, v_ev, 'MOVE0002', '{"name":"Priya Fixture","email":"priya.fixture@example.com"}', v_two, '[]'::jsonb, v_paid);
   perform club_event_payment_received(v_org, (select id from club_event_payments where signup_id = v_s2), v_today, 'etransfer', null, null, 'Fixture Treasurer');
-  v_s3 := club_event_signup_place(v_org, v_ev, 'MOVE0003', '{"name":"Held Fixture","email":"held.fixture@example.com"}', v_two, '[]'::jsonb, v_paid);
+  -- today's line (mig 648): an empty or old "cancels or moves" line on a by-hand hold is promised at the move, so it would ask as the
+  -- moved kind after paying; check 8 is about a family that pays after the move under today's line.
+  v_s3 := club_event_signup_place(v_org, v_ev, 'MOVE0003', '{"name":"Held Fixture","email":"held.fixture@example.com"}', v_two, '[]'::jsonb,
+    v_paid || '{"fixedLine": "If the club cancels this event, it refunds what you paid. If the club moves it, the club decides under the refund policy above."}'::jsonb);
   v_s4 := club_event_signup_place(v_org, v_ev, 'MOVE0004', '{"name":"Back Fixture","email":"back.fixture@example.com"}', v_two, '[]'::jsonb, v_paid);
   perform club_event_payment_received(v_org, (select id from club_event_payments where signup_id = v_s4), v_today, 'etransfer', null, null, 'Fixture Treasurer');
   update club_event_payments set reversed_at = now() where signup_id = v_s4;   -- a payment taken back (the fixture's shortcut)

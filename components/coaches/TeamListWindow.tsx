@@ -163,6 +163,9 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const editable = v.canEdit && !v.shut;
   /** Part 4: sign-ups closed, but the club moved the event after the list was sent — names can only come off. */
   const moved = !!v.takeOffOnly;
+  /** Part 5 (mig 648): a move promised a full refund (ticked, or the bill's old line), so the club takes them off, sign-ups open
+   *  or not. Otherwise a take-off is an ordinary ask, in part 3's words. */
+  const promised = v.movePromised;
   const onList = everyone(v, added).filter(p => ticked.has(p.key));
   const hiddenContacts = v.contacts ? 0 : v.contactsTicked;
   const total = onList.length + hiddenContacts;
@@ -274,8 +277,8 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
             const locked = !editable || p.takenOff || (askedOff && !v.canSend) || (moved && !wasSent(p) && !on);
             const paid = (ch?.bill?.paidCents ?? 0) > 0;
             const sub = p.takenOff ? L.takenOff(v.club)
-              : askedOff ? (moved ? (paid ? MW.markAskedPaid(v.club) : MW.markAskedUnpaid(v.club)) : CH.askedRow(p.askedDay ?? ''))
-                : takingOff ? (moved ? (paid ? MW.markPaid(v.club) : MW.markUnpaid(v.club)) : CH.offRow)
+              : askedOff ? (promised ? (paid ? MW.markAskedPaid(v.club) : MW.markAskedUnpaid(v.club)) : CH.askedRow(p.askedDay ?? ''))
+                : takingOff ? (promised ? (paid ? MW.markPaid(v.club) : MW.markUnpaid(v.club)) : CH.offRow)
                   : isNew ? CH.newRow(p.child) : p.sub;
             return (
               <li key={p.key} className={own.row}>
@@ -389,9 +392,9 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
               <section className={own.askPart}>
                 <h3 className={own.sectionTitle}>{CA.takingOff(offs.length)}</h3>
                 <p>{CA.names(joinWithAnd(offs.map(p => `${p.first} ${p.last}`)))}</p>
-                {/* Part 4 (S3P4 drawing tab 3): after a move the club takes them off; it doesn't decide. */}
-                {v.takeOffOnly && <p>{MW.askLead(v.club)}</p>}
-                <AskFacts rows={CA.asks(v.club, money(changeBill?.lowers ?? 0))} />
+                {/* Part 4 (S3P4 drawing tab 3): after a move that promised it, the club takes them off; it doesn't decide. */}
+                {promised && <p>{MW.askLead(v.club)}</p>}
+                <AskFacts rows={(promised ? MW.asks : CA.asks)(v.club, money(changeBill?.lowers ?? 0))} />
               </section>
             )}
           </>
@@ -450,7 +453,7 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
         <p className={own.food}>{L.foodNote(v.club, v.closesDay, v.foodContact ?? '—')}</p>
         {v.answer === 'not_coming' && <p className={own.notice}>{v.sentDay ? L.notComingSaid(v.sentDay) : TEAM_SIGNUP_WORDS.row.notComing}</p>}
         {shutLine && <p className={own.notice}>{shutLine}</p>}
-        {v.takeOffOnly && <p className={own.notice}>{MW.listOpen(v.closesDay ?? '', v.club, v.takeOffOnly.until)}</p>}
+        {v.takeOffOnly && <p className={own.notice}>{(promised ? MW.listOpen : MW.listOpenPolicy)(v.closesDay ?? '', v.club, v.takeOffOnly.until)}</p>}
         {error && <p className={own.error} role="alert">{error}</p>}
         {section(L.players(playersOn, v.players.length), v.players, { empty: L.noPlayers })}
         {v.contacts ? (v.contacts.length > 0 && section(L.contacts(contactsOn, v.contacts.length), v.contacts)) : (

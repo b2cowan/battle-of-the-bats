@@ -34,9 +34,13 @@ const event = (over: Partial<ClubEvent> = {}): ClubEvent => ({
 
 describe('the move emails (/legal 4B M1, M3; tab 6)', () => {
   it('the paid wording ends with the limit, the clearing wording keeps /legal\'s order, the held one charges nothing', () => {
-    assert.equal(MV.email.paid(C, E), `If you can’t come on the new day or at the new place, open Your sign-up and choose Ask to withdraw. ${C} will refund what you paid. You can ask until ${E} starts.`);
-    assert.match(MV.email.clearing(C, E), /^Your bank payment is still clearing\. Once it clears, open Your sign-up and choose Ask to withdraw if you can’t come/);
-    assert.match(MV.email.clearing(C, E), /You can ask until Year-end banquet starts\.$/);
+    // The refund side (a ticked move, or a payment that read the old "cancels or moves" line; mig 648, /legal M2).
+    assert.equal(MV.email.paid(C, E, true), `If you can’t come on the new day or at the new place, open Your sign-up and choose Ask to withdraw. ${C} will refund what you paid. You can ask until ${E} starts.`);
+    assert.match(MV.email.clearing(C, E, true), /^Your bank payment is still clearing\. Once it clears, open Your sign-up and choose Ask to withdraw if you can’t come/);
+    assert.match(MV.email.clearing(C, E, true), /You can ask until Year-end banquet starts\.$/);
+    // After an unticked move nothing says the club will refund (/legal M3).
+    assert.equal(MV.email.paid(C, E, false), `If you can’t come on the new day or at the new place, open Your sign-up and choose Ask to withdraw. ${C} decides under its refund policy and emails you its answer. You can ask until ${E} starts.`);
+    for (const line of [MV.email.paid(C, E, false), MV.email.clearing(C, E, false)]) assert.doesNotMatch(line, /will refund/);
     assert.equal(MV.email.held, 'If you can’t come, open Your sign-up and choose Can’t come anymore. Nothing is charged for it.');
   });
   it('a payment taken back never points at a door that is not there: it says whom to write to', () => {
@@ -131,10 +135,11 @@ describe('every door that could change a paid event\'s day, start time or venue 
 });
 
 describe('after a move (/legal 4B M2; ruling 2)', () => {
-  it('the family\'s ask box says the club refunds, with the fixed line in place of the policy', () => {
+  it('the family\'s ask box says the club refunds, with its kept line in place of the policy, only when a move promised it (mig 648)', () => {
     const page = code('components/public/YourEventSignup.tsx');
-    assert.match(page, /\{movedAt \? \(\s*<p className=\{css\.policyText\}>\{p\.refundFixedLine \?\? fixedRefundLine\(p\.clubName\)\}<\/p>/);
-    assert.match(page, /movedAt \? WD\.mine\.moved\(p\.clubName, p\.eventName\)/);
+    assert.match(page, /const promised = !!m\.money\?\.movePromisedAt;/);
+    assert.match(page, /\{promised \? \(linePromisesMoveRefund\(p\.refundFixedLine\)\s*&& <p className=\{css\.policyText\}>\{keptFixedRefundLine\(p\.refundFixedLine, p\.clubName\)\}<\/p>/);
+    assert.match(page, /promised \? WD\.mine\.moved\(p\.clubName, p\.eventName\)/);
     // A no from before the move is behind it: its line is not shown, and the person can be ticked again.
     assert.match(page, /!\(movedAt && request\.answeredAt < movedAt\)/);
     assert.match(code('lib/club-event-money-server.ts'), /r\.state === 'declined' && \(!moved \|\| \(!!r\.answered_at && r\.answered_at > moved\)\)/);

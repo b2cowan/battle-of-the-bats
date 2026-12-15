@@ -120,14 +120,14 @@ describe('source rules', () => {
     assert.match(win, /when: v\.sendBill\.whenStamp/);
     assert.match(code('app/api/coaches/[orgSlug]/teams/[teamId]/club-event-lists/[eventId]/route.ts'), /expect: body\?\.expect/);
   });
-  it('ask 71, widened by part 4: a team’s fixed line says cancels or moves (now true for teams), on the question and on the bill it keeps', () => {
-    assert.equal(TEAM_BILL_WORDS.send.fixedLine('Riverdale'), 'If Riverdale cancels or moves this event, it refunds what you paid.');
+  it('ask 71, as amended 2026-12-14: a team’s fixed line is the families’ (a cancel refunds; a move is the club’s call), on the question and on the bill it keeps', () => {
+    assert.equal(TEAM_BILL_WORDS.send.fixedLine('Riverdale'), 'If Riverdale cancels this event, it refunds what you paid. If Riverdale moves it, Riverdale decides under the refund policy above.');
     const server = code('lib/club-event-team-list-server.ts');
     assert.doesNotMatch(server, /fixedRefundLine\(/);
     assert.equal((server.match(/BW\.send\.fixedLine\(p\.clubName\)/g) ?? []).length, 2);
   });
   it('the send question says what is built, and no more: adds until sign-ups close, take-offs ask the club, a move opens take-offs', () => {
-    assert.equal(TEAM_BILL_WORDS.send.stays('Riverdale'), 'You can add people until sign-ups close. Taking people off asks Riverdale. If it moves the event, you can take people off until the new day.');
+    assert.equal(TEAM_BILL_WORDS.send.stays('Riverdale'), 'You can add people until sign-ups close. Taking people off asks Riverdale. If it moves the event, you can ask to take people off until the new day.');
   });
   it('the refund list names the team when the record is a team’s', () => {
     assert.match(code('lib/club-event-refund-server.ts'), /team_name \?\? .*contact_name/);

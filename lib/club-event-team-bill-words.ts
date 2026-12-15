@@ -3,12 +3,16 @@
  * Plain words, the club named; no figure or database term. (not drawn) /marketing to read before release.
  */
 import { joinWithAnd, possessive } from './utils';
+import { fixedRefundLine } from './club-event-paid-words';
 
 /** Said once, read in three places (the club window, its refusals, the coach's). */
 const GONE = 'This bill isn’t here any more. Close this and look again.';
 /** Part 3 (ES070): said the same to the club and the coach. */
 const MOVED = 'This bill changed while you had it open. Nothing was recorded. Close this and look again.';
 const BILL_TITLE = 'Bill for event tickets';
+
+/** A time ends "p.m." already: the sentence takes no second period ("from Tue, Jan 5, 6:00 p.m. If anyone…"). */
+const sentenceEnd = (s: string): string => (s.endsWith('.') ? s : `${s}.`);
 
 export const TEAM_BILL_WORDS = {
   /** ES067: the list was sent and billed; changing it comes with part 3, so until then the club is the one to ask. */
@@ -160,10 +164,11 @@ export const TEAM_BILL_WORDS = {
     /** Owner 2026-12-11 (2b): the head coach learns who sees the bill, since only the team's money people can pay it. */
     due: (day: string, club: string, how: string) => `Due ${day}, on your team’s Club tab, where your team’s money people see it.${how ? ` ${club} says: “${how}”` : ''}`,
     policy: 'Refund policy',
-    /** Part 4 (Session 1 ruling 9's words, now true for teams: a move tells a team and opens its take-offs until the new day). */
-    fixedLine: (club: string) => `If ${club} cancels or moves this event, it refunds what you paid.`,
-    /** Part 3 (drawing tab 7): adds reissue the bill until sign-ups close; take-offs ask the club. Part 4 adds the move. */
-    stays: (club: string) => `You can add people until sign-ups close. Taking people off asks ${club}. If it moves the event, you can take people off until the new day.`,
+    /** The families' fixed line, word for word ("A move is the club's choice", RULED 2026-12-14). */
+    fixedLine: (club: string) => fixedRefundLine(club),
+    /** Part 3 (drawing tab 7): adds reissue the bill until sign-ups close; take-offs ask the club. Part 4 adds the move; since
+     *  2026-12-14 a move keeps the asking open, and the club decides unless it chose to refund everyone. */
+    stays: (club: string) => `You can add people until sign-ups close. Taking people off asks ${club}. If it moves the event, you can ask to take people off until the new day.`,
     go: 'Send the list',
     /** The list window's foot on a priced event (drawing tab 3): "26 people, $740.00." then the split and this line. */
     footTotal: (people: string, amount: string) => `${people}, ${amount}.`,
@@ -435,8 +440,9 @@ export const TEAM_BILL_WORDS = {
     /** Part 4's one reminder, 7 days after the move (Needs attention only, never an email to the team). */
     reminderTitle: (event: string) => `A team’s request is still open: ${event}`,
     /** `when` is the event's start ("Sat, Jun 26, 2027 at 6:00 p.m."); an all-day event can be answered through its day. */
-    reminderBody: (team: string, by: string, n: number, asked: string, when: string, allDay: boolean) =>
-      `${by} asked on ${asked} to take ${n} ${n === 1 ? 'person' : 'people'} off ${possessive(team)} list. You moved this event, so it can’t be refused. Answer it ${allDay ? 'by' : 'before'} ${when}.`,
+    /** /legal S2: every request after a move is reminded; "can't be refused" only on the refund side. */
+    reminderBody: (team: string, by: string, n: number, asked: string, when: string, allDay: boolean, promised: boolean) =>
+      `${by} asked on ${asked} to take ${n} ${n === 1 ? 'person' : 'people'} off ${possessive(team)} list${promised ? '. You moved this event, so it can’t be refused.' : ', after you moved this event.'} Answer it ${allDay ? 'by' : 'before'} ${when}.`,
   },
 
   /**
@@ -449,7 +455,14 @@ export const TEAM_BILL_WORDS = {
     notAnswered: (names: readonly string[]) => names.length === 1
       ? `${names[0]} hasn’t answered, so it sees the new day on its schedule.`
       : `${joinWithAnd([...names])} haven’t answered, so they see the new day on their schedules.`,
+    /** Ticked (the club's line alone, never the team's). */
     cantSayNo: 'Until the new day, a team can take people off its list. You take them off and lower its bill; you can’t say no.',
+    /** Unticked (/legal S3, the team's half). */
+    yourPolicy: 'Until the new day, a team can still ask to take people off its list, and you answer under your refund policy.',
+    /** Unticked, when some teams were promised already (/legal M4; the bill's old line, or an earlier ticked move). */
+    keptPromise: (n: number) => (n === 1
+      ? '1 team was promised a full refund at an earlier move, or sent its list under a refund line that promised one. It keeps that promise whichever you choose.'
+      : `${n} teams were promised a full refund at an earlier move, or sent their lists under a refund line that promised one. They keep that promise whichever you choose.`),
     doneAll: (n: number) => n === 1 ? 'The team was told.' : `All ${n} teams were told.`,
     doneSome: (sent: number, failed: readonly string[]) =>
       `${sent} ${sent === 1 ? 'team was' : 'teams were'} emailed. ${failed.length === 1
@@ -479,17 +492,28 @@ export const TEAM_BILL_WORDS = {
     stayNoBill: (team: string, n: number) => `${possessive(team)} list stays as it is: ${n} ${n === 1 ? 'person' : 'people'}.`,
     takeOff: (club: string, until: string) =>
       `If anyone can’t come on the new day, a head coach can take them off in Our list until ${until}. ${club} takes them off and lowers your bill.`,
+    /** After an unticked move (/legal M3's drafted words): nothing says the club will take them off. */
+    takeOffPolicy: (club: string, until: string) =>
+      `If anyone can’t come on the new day, a head coach can ask to take them off in Our list until ${until}. ${club} decides under its refund policy.`,
     takeOffNoBill: (until: string) => `If anyone can’t come on the new day, a head coach can take them off in Our list until ${until}.`,
     paidBack: (club: string) => `Anything you paid for them goes on ${possessive(club)} list to give back by hand.`,
     request: (club: string, n: number) =>
       `Your request to take ${n} ${n === 1 ? 'person' : 'people'} off is still with ${club}. It takes them off and lowers your bill.`,
+    requestPolicy: (club: string, n: number) =>
+      `Your request to take ${n} ${n === 1 ? 'person' : 'people'} off is still with ${club}. It decides under its refund policy.`,
     link: 'Open your bill',
-    bellTitle: (event: string, day: string) => `${event} moved to ${day}`,
+    /** `to` names what moved, as the room does (§673 call 4): the day, else the day and time, else the venue. */
+    bellTitle: (event: string, to: string) => `${event} moved to ${to}`,
     bellBody: (until: string) => `Your list and bill stay as they are. You can take people off until ${until}.`,
+    bellBodyPolicy: (until: string) => `Your list and bill stay as they are. You can ask to take people off until ${until}.`,
     // ── the team's room, its list and its question
-    roomTitle: (day: string) => `Moved to ${day}`,
+    /** `to` and `from` name only what moved (§673 call 4): the day, else the time ("Sat, Jun 26 at 7:00 p.m."), else the venue. */
+    roomTitle: (to: string) => `Moved to ${to}`,
+    allDay: 'all day',
     roomBody: (club: string, from: string, until: string) =>
-      `${club} moved this event from ${from}. If anyone can’t come, take them off in Our list until ${until}. ${club} takes them off and lowers your bill.`,
+      `${club} moved this event from ${sentenceEnd(from)} If anyone can’t come, take them off in Our list until ${until}. ${club} takes them off and lowers your bill.`,
+    roomBodyPolicy: (club: string, from: string, until: string) =>
+      `${club} moved this event from ${sentenceEnd(from)} If anyone can’t come, ask to take them off in Our list until ${until}. ${club} decides under its refund policy.`,
     /** The room's request callout after a move (no yes or no to wait for): part 3's rows, its last one saying what the club does. */
     roomAsked: (by: string, day: string, names: string, club: string, lowers: string): Array<[string, string]> => [
       ['Asked', `${by}, ${day}`],
@@ -499,6 +523,8 @@ export const TEAM_BILL_WORDS = {
     ],
     listOpen: (closed: string, club: string, until: string) =>
       `Sign-ups closed on ${closed}. Ask ${club} to add anyone. You can take people off until ${until}, because it moved the event.`,
+    listOpenPolicy: (closed: string, club: string, until: string) =>
+      `Sign-ups closed on ${closed}. Ask ${club} to add anyone. You can ask to take people off until ${until}, because it moved the event.`,
     /** An unticked name, before Send the changes (paid: its share comes back; not paid: it comes off the bill). */
     markPaid: (club: string) => `Taking off asks ${club}. It refunds their share when it does.`,
     markUnpaid: (club: string) => `Taking off asks ${club}. It comes off your bill when it does.`,
@@ -506,6 +532,11 @@ export const TEAM_BILL_WORDS = {
     markAskedPaid: (club: string) => `Waiting for ${club} to take them off. It refunds their share when it does.`,
     markAskedUnpaid: (club: string) => `Waiting for ${club} to take them off. It comes off your bill when it does.`,
     askLead: (club: string) => `${club} moved this event, so it takes them off.`,
+    /** The question's rows after a move that promised it: no "Who decides" (the club carries it out), the room's last row. */
+    asks: (club: string, lowers: string): Array<[string, string]> => [
+      ['Until then', 'Stays on the list and the bill'],
+      ['Next', `${club} takes them off. Bill goes down ${lowers}`],
+    ],
   },
 
   /** Part 4, a CANCEL (drawing tabs 4 and 5; asks 83 to 86). */
@@ -577,7 +608,7 @@ export const TEAM_BILL_WORDS = {
     bellNothing: 'Your bill is cancelled. Nothing is owed.',
     bellNoBill: 'Your list ends with it.',
     // ── the team's Club tab and room
-    status: { cancelled: 'Cancelled', owedBack: 'Owed back', givenBack: 'Given back' },
+    status: { cancelled: 'Cancelled', owedBack: 'Owed back', givenBack: 'Given back', /** §673 call 5: beside an Owed back amount. */ toYou: 'back to your team' },
     rowCaption: (day: string) => `Bill for event tickets. Event cancelled ${day}`,
     nothingDue: 'Nothing due',
     roomTitle: (club: string) => `${club} cancelled this event`,

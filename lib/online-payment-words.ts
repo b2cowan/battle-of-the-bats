@@ -89,8 +89,9 @@ export const PAYMENTS_TERMS_VERSION = '2026-12-11';
  *  (to be published before any production club agrees; counted on release day). 2026-12-10: `/legal`'s line from the event
  *  tickets addendum (`docs/agents/legal/drafts/PAYMENTS_TERMS_EVENTS_ADDENDUM.md`, Before item 2). `/legal`'s text; the
  *  product never writes it. */
-// 2026-12-11: `/legal`'s line from ONLINE_PAYMENTS_STAGE1_ADDENDUM.md (Online payments, one standard, Stage 1).
-export const PAYMENTS_TERMS_SUMMARY = 'Sections 4 and 6 now say who at your organization is told about event money, that a refund we make waits while online payments are switched off, and that neither part of the processing fee comes back on the refund we make for a late event payment.';
+// 2026-12-11: `/legal`'s line from ONLINE_PAYMENTS_STAGE1_ADDENDUM.md (Online payments, one standard, Stage 1), widened by /legal's
+// build review of "A move is the club's choice" (docs/agents/legal/BOARD_READY_MOVE_IS_THE_CLUBS_CHOICE_BUILD_REVIEW.md SHOULD 2).
+export const PAYMENTS_TERMS_SUMMARY = 'Sections 4 and 6 now say who at your organization is told about event money, that a refund we make waits while online payments are switched off, that neither part of the processing fee comes back on the refund we make for a late event payment, and that when you move an event you choose whether to refund in full anyone who asks to withdraw; if you don’t, their request is answered under your refund policy.';
 
 /**
  * 12d-2 Part 4 (words §5; ask 6): a published version IS its date (`YYYY-MM-DD`), so changing the one constant above is

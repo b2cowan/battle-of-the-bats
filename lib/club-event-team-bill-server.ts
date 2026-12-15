@@ -20,6 +20,7 @@ import { fetchAll, fetchAllIn } from './supabase-paging';
 import { paidEventsOpen } from './paid-events-open';
 import { isUuid } from './utils';
 import { readEventMoves } from './club-events-server';
+import { movesAfterSend, teamMovePromised, type EventMove } from './club-event-move';
 import { howItCame } from './club-money-words';
 import { orgDayKey } from './timezone';
 import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
@@ -35,12 +36,12 @@ type BillRow = {
   price_kind: 'one' | 'adult_child'; adult_count: number; child_count: number; adult_cents: number; child_cents: number;
   total_cents: number; tax_class: 'taxable' | 'exempt' | 'none'; tax_name: 'GST' | 'HST' | null; tax_rate_bp: number | null; tax_cents: number;
   how_to_pay: string | null; team_billed_by_name: string | null; paid_on: string | null; paid_method: string | null;
-  team_version: number | null; team_reissued_on: string | null; refund_policy: string | null;
+  team_version: number | null; team_reissued_on: string | null; refund_policy: string | null; refund_fixed_line: string | null;
   ended_at: string | null; ended_by: string | null;
 };
 const BILL_COLUMNS = 'id, event_id, signup_id, ref, event_name, event_starts_on, rep_team_id, team_name, due_on, state, created_at, '
   + 'price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, '
-  + 'how_to_pay, team_billed_by_name, paid_on, paid_method, team_version, team_reissued_on, refund_policy, ended_at, ended_by';
+  + 'how_to_pay, team_billed_by_name, paid_on, paid_method, team_version, team_reissued_on, refund_policy, refund_fixed_line, ended_at, ended_by';
 
 type PayRow = {
   id: string; payment_id: string; amount_cents: number; back_cents: number; created_at: string;
@@ -78,9 +79,8 @@ const lineOf = (m: Pick<BillRow, 'price_kind' | 'adult_count' | 'child_count' | 
 type Beside = {
   pays: Map<string, PayRow[]>; versions: Map<string, VersionRow[]>; notes: Map<string, NoteRow[]>;
   refunds: Map<string, RefundRow[]>; requests: Map<string, TeamBillRequest>;
-  /** Part 4 (mig 641): each event's last move, by event id (the day it moved from, and when). */
-  /** Part 4: each event's Move presses and the day it moved from; each list's send (a move after it opens take-offs). */
-  moves: Map<string, { from: string | null; moves: string[] }>;
+  /** Part 4, part 5 (migs 641, 648): each event's Move presses with their ticks; each list's send (a move after it opens take-offs). */
+  moves: Map<string, EventMove[]>;
   sentAt: Map<string, string | null>;
 };
 
@@ -200,11 +200,14 @@ function shape(m: BillRow, x: Beside): TeamBill {
     cancelledOn: m.state === 'ended' && m.ended_by === 'club' && m.ended_at ? orgDayKey(m.ended_at) : null,
     backGivenOn: refunds.filter(r => r.status === 'succeeded' && r.refunded_on).map(r => r.refunded_on!).sort().pop() ?? null,
     // A Move press after the list was sent (club_event_team_after_move's rule, so the coach's room and the club's answer agree): the
-    // team can take people off until the new day (ruling 4B-2). The day shown is where the event was before its latest change.
-    movedFrom: (() => {
-      const mv = m.event_id ? x.moves.get(m.event_id) : undefined;
-      const sent = m.signup_id ? x.sentAt.get(m.signup_id) : null;
-      return mv?.from && sent && m.state !== 'ended' && mv.moves.some(at => Date.parse(at) > Date.parse(sent)) ? mv.from : null;
+    // team can ask to take people off until the new day (ruling 4B-2), and the club can't say no only when a move promised it
+    // (mig 648's club_event_team_move_promised: a ticked move, or the bill's old "cancels or moves" line).
+    moved: (() => {
+      const sent = m.signup_id ? x.sentAt.get(m.signup_id) ?? null : null;
+      const all = (m.event_id ? x.moves.get(m.event_id) : undefined) ?? [];
+      const after = movesAfterSend(all, sent);
+      return after.length && m.state !== 'ended'
+        ? { moves: after, promised: teamMovePromised(all, sent, { line: m.refund_fixed_line }) } : null;
     })(),
   };
 }
