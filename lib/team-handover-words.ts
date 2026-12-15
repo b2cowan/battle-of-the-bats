@@ -4,6 +4,8 @@
  * browser. Run past /marketing once with the rest of Close my account's words (plan §15).
  */
 
+import { possessive } from './utils.ts';
+
 export type HandoverRefusal =
   | 'owner_only' | 'not_a_team' | 'not_this_team' | 'self' | 'not_on_team' | 'seat_revoked' | 'not_a_member'
   | 'already_owner' | 'account_closed' | 'account_unreachable' | 'owns_paid_team' | 'free_time_portal' | 'changed';
@@ -53,4 +55,49 @@ export const HANDOVER_WORDS = {
   done: (name: string, emailed: boolean) => emailed
     ? `${name} owns the team now. We’ve emailed you both.`
     : `${name} owns the team now. We couldn’t email them, so let them know yourself.`,
+} as const;
+
+/**
+ * SUPPORT'S MAKE OWNER ON A COACH TEAM (Close my account S3-8, owner 2026-12-14; drawing tab 6). Staff are told the plain
+ * reason a person can't be made owner (the owner's window hears one line about another person's account; support needs the
+ * fact to answer the ticket). Words to the single /marketing pass with the rest of Close my account's.
+ */
+export const SUPPORT_TRANSFER_REFUSAL: Partial<Record<HandoverRefusal, (name: string, team: string) => string>> = {
+  not_on_team: (name, team) => `${name} isn’t an active coach on ${possessive(team)} staff. A coach team’s owner must be one of its coaches: add them to the staff first.`,
+  seat_revoked: (name, team) => `${name} isn’t an active coach on ${possessive(team)} staff. A coach team’s owner must be one of its coaches: add them to the staff first.`,
+  not_a_member: name => `${possessive(name)} place on the team isn’t active yet: they haven’t signed in to it.`,
+  account_closed: name => `${possessive(name)} account is closing, so they can’t own a team.`,
+  account_unreachable: name => `${possessive(name)} account is barred or has no address we can reach, so they can’t own a team.`,
+  owns_paid_team: name => `${name} already owns another paid coach team. A person owns one.`,
+  free_time_portal: name => `${name} already owns another team on free time. A person has one.`,
+};
+
+/** What support's window says will happen to the coach team's plan (drawing tab 6's table), from the facts it read. */
+export type SupportTransferPlan =
+  | { kind: 'ends'; payerName: string; paidThrough: string | null }
+  | { kind: 'already_ending'; paidThrough: string | null }
+  | { kind: 'payer_stays'; payerName: string }
+  | { kind: 'club_pays' }
+  | { kind: 'free_time' }
+  | { kind: 'none' };
+
+export const SUPPORT_TRANSFER_WORDS = {
+  sentence: (newOwner: string, team: string, outgoing: string[]) => outgoing.length === 0
+    ? `${newOwner} becomes the owner of ${team}.`
+    : outgoing.length === 1
+      ? `${newOwner} becomes the owner of ${team}. ${outgoing[0]}, the owner now, stays on the team as a coach.`
+      : `${newOwner} becomes the owner of ${team}. ${outgoing.slice(0, -1).join(', ')} and ${outgoing[outgoing.length - 1]}, the owners now, stay on the team as coaches.`,
+  plan: (plan: SupportTransferPlan, newOwner: string): string => {
+    switch (plan.kind) {
+      case 'ends': return `The plan stops renewing: ${plan.payerName} pays for it. It stays paid through ${plan.paidThrough ?? 'its date'} and isn’t refunded; ${newOwner} takes it up then with their own card.`;
+      case 'already_ending': return `The plan already won’t renew. It stays paid through ${plan.paidThrough ?? 'its date'}; ${newOwner} takes it up then with their own card.`;
+      case 'payer_stays': return `The plan doesn’t change: ${plan.payerName} pays for it without being an owner, so it keeps renewing on their card. They can stop it under Account › Plans you pay for.`;
+      case 'club_pays': return 'The plan doesn’t change: a club pays for it.';
+      case 'free_time': return 'The team has no paid plan; its free time stays with the team.';
+      case 'none': return 'The team has no paid plan running.';
+    }
+  },
+  done: (newOwner: string) => `${newOwner} owns the team now. We’ve emailed the new owner and the old one.`,
+  planRefused: 'We couldn’t stop the plan renewing, so nothing changed. Try again in a moment.',
+  failed: 'The owner could not be changed. Nothing changed.',
 } as const;

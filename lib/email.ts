@@ -1980,7 +1980,7 @@ export type HandoverPlanLine = { kind: 'ends'; paidThrough: string | null } | { 
  * team_handed_over_to_you — Close my account Stage 3 B: the owner of a coach team handed it to this coach. Who did it, the
  * paid-through date, and that keeping the paid plan after it means taking it up with their own card.
  */
-export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | null; plan: HandoverPlanLine; openUrl: string }) {
+export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | null; plan: HandoverPlanLine; openUrl: string; bySupport?: boolean }) {
   const team = escapeEmailHtml(p.teamName);
   const by = p.byName ? escapeEmailHtml(p.byName) : 'The team’s owner';
   const planLine = p.plan.kind === 'ends'
@@ -1990,7 +1990,7 @@ export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | 
       : '';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You now own ${team}</h2>
-    <p>${by} handed ${team} over to you. You’re its owner now, with Plan &amp; billing, and you keep your place on the staff.</p>
+    <p>${p.bySupport ? `Our support team made you the owner of ${team}.` : `${by} handed ${team} over to you.`} You’re its owner now, with Plan &amp; billing, and you keep your place on the staff.</p>
     ${planLine}
     ${warmEmailButton(`Open ${team}`, p.openUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
@@ -2001,19 +2001,36 @@ export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | 
  * team_handed_over_by_you — Close my account Stage 3 B: to the owner who handed the team over. That it is done, that their
  * card is not charged again, and that the time already paid stays with the team and isn't refunded (/accounting must-fix 2).
  */
-export function teamHandedOverByYouHtml(p: { teamName: string; toName: string | null; plan: HandoverPlanLine }) {
+export function teamHandedOverByYouHtml(p: { teamName: string; toName: string | null; plan: HandoverPlanLine; bySupport?: boolean }) {
   const team = escapeEmailHtml(p.teamName);
-  const to = p.toName ? escapeEmailHtml(p.toName) : 'the coach you chose';
+  const to = p.toName ? escapeEmailHtml(p.toName) : p.bySupport ? 'a coach on the team' : 'the coach you chose';
   const planLine = p.plan.kind === 'ends'
-    ? `<p>The team’s plan won’t renew and your card won’t be charged again. The time already paid stays with the team${p.plan.paidThrough ? ` until <strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : ''} and isn’t refunded. Your past receipts stay in your email.</p>`
+    ? `<p>The team’s plan won’t renew and your card won’t be charged again. The time already paid stays with the team${p.plan.paidThrough ? ` until <strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : ''} and isn’t refunded. Your invoices stay in your account, under Account › Plans you pay for.</p>`
     : p.plan.kind === 'ended'
-      ? '<p>The team’s plan has ended and your card won’t be charged again.</p>'
+      ? '<p>The team’s plan has ended and your card won’t be charged again. Your invoices stay in your account, under Account › Plans you pay for.</p>'
       : '';
   return wrap(`
-    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You handed ${team} over</h2>
-    <p>${to} owns ${team} now. You stay on its staff as you were, and you’re no longer an owner.</p>
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${p.bySupport ? `${team} has a new owner` : `You handed ${team} over`}</h2>
+    <p>${p.bySupport ? `Our support team made ${to} the owner of ${team}. You stay on its staff as a coach, and you’re no longer an owner.` : `${to} owns ${team} now. You stay on its staff as you were, and you’re no longer an owner.`}</p>
     ${planLine}
-    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t do this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${p.bySupport ? 'If you didn’t ask for this' : 'If you didn’t do this'}, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
+/**
+ * team_plan_stopped_by_payer — Close my account S3-6 (drawing tab 4): the person whose card pays for a coach team's plan, who
+ * no longer owns the team, stopped it renewing on their card. To the team's owners: the paid-through date, and that keeping
+ * the paid plan after it means taking it up with their own card. Never a plan name, price or offer (CASL service message).
+ */
+export function teamPlanStoppedByPayerHtml(p: { teamName: string; payerName: string | null; paidThrough: string | null; openUrl: string }) {
+  const team = escapeEmailHtml(p.teamName);
+  const payer = p.payerName ? escapeEmailHtml(p.payerName) : 'The person who pays for it';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${escapeEmailHtml(possessive(p.teamName))} plan won’t renew</h2>
+    <p>${payer} stopped the team’s plan renewing on their card. It stays paid through ${p.paidThrough ? `<strong>${escapeEmailHtml(p.paidThrough)}</strong>` : 'its renewal date'}, and the team keeps everything until then.</p>
+    <p>To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>
+    ${warmEmailButton(`Open ${team}`, p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you have a question about this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
   `);
 }
 

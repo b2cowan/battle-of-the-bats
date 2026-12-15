@@ -492,12 +492,12 @@
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": ["Walk Android session 1 on the Pixel 9 (41 boxes, ledger §669), the cable plugged in"] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "open", "checked": true,
-      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3BC_BUILD_PROMPT.md"], "ledger": [],
+      "files": ["CLOSE_MY_ACCOUNT_PLAN.md","CLOSE_MY_ACCOUNT_PM_BRIEF.md","CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html","CLOSE_MY_ACCOUNT_STAGE1_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE2_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_STAGE3BC_BUILD_PROMPT.md","CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md"], "ledger": [],
       "goals": ["after"], "lane": "later", "order": 66, "phase": "Building",
-      "stage": "Now: Stage 3 B and C built on dev 12-14 (an owner hands a paid coach team to one of its coaches from the Staff page; the longest-serving head coach steps in when the only owner closes; only the payer touches the card and invoices) → Next: Stage 4, the in-app close screens",
-      "next": "Try a hand-over on dev (walk owed) and rule S2-1 to S2-4. Then Stage 4, the in-app close screens, with 6b’s corrected words. Before the first Google Play closed test.",
+      "stage": "Now: Stage 3 complete on dev 12-14 (hand-over, head coach steps in, the payer’s own Plans you pay for page in Account, no second trial, support’s Make owner ends the plan like a hand-over) → Next: Stage 4, the in-app close screens",
+      "next": "Stage 4, the in-app close screens. Stage 3, with the payer’s page and support’s Make owner, is checked in Stage 7’s walk.",
       "remains": "Build: the in-app screens, the public request page, the nightly wipe, then words, help and the walk. The closure table reaches production at the release step. Must be done before the first Google Play closed-test upload.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": ["Rule S2-1 to S2-4 (plan §16, 14 Dec): who deletes a paid team when its only coach closes, people removed before today staying 'a coach', a support ban also stopping a paying owner's email, and support unable to stop an undo", "Rule S3-6 to S3-8 (plan §16, 14 Dec): give a payer who handed a team over their own invoices back (or change the Terms) before it reaches production, no fresh trial for the new owner, and support's ownership transfer ending the plan"] }
+      "youOwe": [] }
   ]
 }

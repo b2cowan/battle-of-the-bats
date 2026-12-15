@@ -23,8 +23,8 @@ import { BUYER_USER_META, COMEBACK_META } from '@/lib/plan-growth';
 import { toStripeAddress } from '@/lib/billing-location';
 import { requireAcceptance } from '@/lib/legal-acceptance';
 import { readPendingEnding } from '@/lib/plan-ending-server';
-import { TEAM_PAYER_WORDS } from '@/lib/team-payer';
-import { readTeamBillingFacts } from '@/lib/team-payer-server';
+import { TEAM_PAYER_WORDS, teamCheckoutTrialDays } from '@/lib/team-payer';
+import { reactivatedTeamWasPaidFor, readTeamBillingFacts } from '@/lib/team-payer-server';
 import { payerGateRefusal } from '@/lib/team-payer';
 
 /** A coach-paid plan on someone else's card is still running on this team (free time, or a club's, is not "someone else's"). */
@@ -276,8 +276,12 @@ export const POST = withObservability(async (req: Request) => {
   // club checkout rules, no second trial for a customer that ever held a subscription (a new customer has held none).
   // GST/HST 6.4: also the purchase email's "Welcome back" (a paid comeback's one email, ruling Q3), so it is always asked.
   const returning = source !== 'created' && await hadSubscriptionBefore(customerId);
-  const trialDays = !keepPortal && mergedConfig.trialDays > 0 && !returning
-    ? mergedConfig.trialDays : 0;
+  // S3-7 (owner 2026-12-14): and no trial on a team that was already paid for. A team handed over is taken up on the new
+  // owner's own customer, usually a brand-new one, which `returning` alone would hand a fresh trial.
+  const teamPaidBefore = await reactivatedTeamWasPaidFor(checkoutRequest.reactivateOrgSlug);
+  const trialDays = teamCheckoutTrialDays({
+    planTrialDays: mergedConfig.trialDays, keepPremium: !!keepPortal, returningCustomer: returning, teamPaidBefore,
+  });
   // GST/HST 6.4: who bought (the purchase email's "Bought by" and their Terms) and whether they came back. On the subscription
   // only: the session's metadata is what the webhook's team-checkout parser reads, and it stays as it was.
   const subscriptionMetadata = { ...metadata, [BUYER_USER_META]: user.id, ...(returning ? { [COMEBACK_META]: '1' } : {}) };

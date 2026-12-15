@@ -43,8 +43,13 @@ types their code; the person is told by email and nobody is demoted, and the clu
 Handing a paid coach team over is built: the owner opens a coach on the Staff page, picks Hand the team over…, types their code;
 the coach becomes the owner and the old owner stays on staff as a coach. The plan runs to its paid date and is not renewed (no
 refund); the new owner takes it up then with their own card. When a team's only owner closes their account, its longest-serving
-head coach becomes the owner. A team's card and invoices are only ever seen or changed by the person who paid. Known gap, accepted
-for now: after handing over, the old owner can no longer open their own invoices in the app.
+head coach becomes the owner. A team's card and invoices are only ever seen or changed by the person who paid.
+
+**Closed before production (S3-6 to S3-8, built 2026-12-14).** The person who paid finds the team under Account › Plans you pay
+for: a card per team with where the plan stands and who owns it now, their invoices and card on Stripe's page (no cancel, renew
+or plan buttons), and Stop renewing on a plan that would still charge them, which tells the owners by email. The new owner gets
+no second free trial when they take the plan up. When our support team makes someone else the owner of a coach team, it works
+the way an owner's hand-over does: the plan stops renewing on the old owner's card and they stay on as a coach.
 
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.

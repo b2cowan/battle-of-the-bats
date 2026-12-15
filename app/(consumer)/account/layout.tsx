@@ -1,5 +1,7 @@
 import { getAuthUserCached } from '@/lib/supabase-server';
 import warm from '@/components/consumer/warmTheme.module.css';
+import { getAuthenticatedUser } from '@/lib/api-auth';
+import { readPlansYouPayForTeams } from '@/lib/team-payer-server';
 import AccountRail from './AccountRail';
 import AccountReturnBar from './AccountReturnBar';
 import styles from './account.module.css';
@@ -17,6 +19,10 @@ import styles from './account.module.css';
  */
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthUserCached();
+  // Close my account S3-6 (ask 4): the rail entry shows only to a person who pays, or paid, for a coach team plan they don't own.
+  // Asked of a session that has typed its two-step code (a password alone shows nothing about billing).
+  const payer = user?.email ? await getAuthenticatedUser() : null;
+  const paysForPlans = payer ? (await readPlansYouPayForTeams(payer.id)).length > 0 : false;
 
   return (
     <div className={`${warm.warmTab} ${styles.accountFill}`}>
@@ -26,7 +32,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
       <div className={styles.settingsCol}>
         <h1 className={styles.desktopTitle}>Account</h1>
         <div className={styles.settingsGrid}>
-          <AccountRail signedIn={!!user?.email} />
+          <AccountRail signedIn={!!user?.email} paysForPlans={paysForPlans} />
           <div className={styles.paneCol}>{children}</div>
         </div>
       </div>

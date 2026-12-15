@@ -35,3 +35,29 @@ export const PORTAL_FEATURES: Stripe.BillingPortal.ConfigurationCreateParams['fe
 export function portalConfigVersion(config: { metadata?: Record<string, string> | null }): string | null {
   return config.metadata?.[PORTAL_CONFIG_KEY] ?? null;
 }
+
+/**
+ * THE PAYER'S STRIPE PAGE (Close my account S3-6, ask 1 ruled 2026-12-14). A person paying for a coach team they no longer own
+ * opens Stripe from Account › Plans you pay for: invoices, the card and the billing name only. No cancel (Stop renewing is the
+ * app's own button, which tells the owners) and so no Renew either: a renewal at Stripe would count as the payer keeping a plan
+ * this page deliberately does not offer to keep.
+ *
+ * Its OWN metadata key, never PORTAL_CONFIG_KEY: lib/stripe-portal-config.ts switches off every configuration under that key
+ * whose version is not the current one, so a payer configuration under it would be switched off by the next owner portal open.
+ * Same rule as above: changing any of this = bump `PAYER_PORTAL_CONFIG_VERSION`.
+ */
+export const PAYER_PORTAL_CONFIG_KEY = 'fieldlogichq_payer_portal_version';
+export const PAYER_PORTAL_CONFIG_VERSION = '1';
+
+export const PAYER_PORTAL_FEATURES: Stripe.BillingPortal.ConfigurationCreateParams['features'] = {
+  customer_update: { enabled: true, allowed_updates: ['name', 'email', 'tax_id'] },
+  invoice_history: { enabled: true },
+  payment_method_update: { enabled: true },
+  subscription_cancel: { enabled: false },
+  subscription_update: { enabled: false },
+};
+
+/** The payer configuration's version, by its own key; null for any other configuration. */
+export function payerPortalConfigVersion(config: { metadata?: Record<string, string> | null }): string | null {
+  return config.metadata?.[PAYER_PORTAL_CONFIG_KEY] ?? null;
+}

@@ -196,6 +196,7 @@ const STRIPE_PLAN_CALL = /checkout\.sessions\.create|subscriptions\.update|subsc
 const PLAN_FILES: Record<string, string> = {
   'app/api/billing/create-checkout/route.ts': 'gated',
   'app/api/billing/create-team-checkout/route.ts': 'gated',
+  'app/api/account/plans-you-pay-for/portal/route.ts': 'never gated — the payer’s Stripe page on Account › Plans you pay for (Close my account S3-6): invoices, card and billing name only; it starts, changes and cancels no plan',
   'app/api/billing/portal/route.ts': 'never gated — the billing portal, and its no-customer card setup',
   'lib/billing-setup.ts': 'createCardSetupSession — its one caller (the never-gated portal) pinned below',
   'lib/plan-move.ts': 'applyMove — callers pinned below (the gated move, and the cancel flows’ reschedule)',

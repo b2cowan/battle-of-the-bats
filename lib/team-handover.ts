@@ -15,6 +15,11 @@
  * The team always has an owner: the target is one before the caller stops being one. A refusal or a failure after step 1
  * puts back every step already taken, in reverse, and nothing is said to have happened.
  *
+ * SUPPORT'S MAKE OWNER on a coach team runs this same handover (S3-8, owner 2026-12-14): every active owner is outgoing (not
+ * only a caller), the plan ends by the operator door when its payer is one of them, and the old owners become coaches, never
+ * admins (an admin in a coach team would hold nearly every organization permission and one of its seats). The route is
+ * app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts.
+ *
  * The logic only, every step injected (HandoverDeps), the way lib/account-close.ts is, so tests/unit/team-handover.test.ts
  * runs it in memory. The route is app/api/coaches/[orgSlug]/teams/[teamId]/staff/[coachId]/hand-over/route.ts; the window
  * is components/coaches/HandOverTeamDialog.tsx (drawing 6b's handover, reused by Stage 4's close screen).
@@ -120,15 +125,26 @@ export interface HandoverDeps {
 
 export type HandoverResult =
   | { outcome: 'handed_over'; targetUserId: string; targetEmail: string; plan: HandoverPlan; primaryMoved: boolean }
+  | { outcome: 'would_hand_over'; targetUserId: string; endsPlan: boolean; payerUserId: string | null; workspace: HandoverWorkspace }
   | { outcome: 'refused'; reason: HandoverRefusal }
   | { outcome: 'code_needed'; response: unknown }
   | { outcome: 'plan_refused'; error: string };
 
 export async function handOverTeam(
-  p: { orgId: string; teamId: string; staffMemberId: string; callerUserId: string; callerEmail: string | null },
+  p: {
+    orgId: string; teamId: string; staffMemberId: string; callerUserId: string; callerEmail: string | null;
+    /** The owners who stop being owners (default: the caller alone). Support's Make owner passes every active owner (S3-8). */
+    outgoingUserIds?: string[];
+    /** Who ends the plan: the owner handing over (default), or support (`operator`, S3-8). */
+    door?: 'owner' | 'operator';
+    /** Every check, then stop before the code and the first write: support's window says what WILL happen (S3-8). */
+    checkOnly?: boolean;
+  },
   deps: HandoverDeps,
 ): Promise<HandoverResult> {
   const refused = (reason: HandoverRefusal): HandoverResult => ({ outcome: 'refused', reason });
+  const outgoing = p.outgoingUserIds ?? [p.callerUserId];
+  const door = p.door ?? 'owner';
 
   // CHECKS
   const ws = await deps.readWorkspace(p.orgId);
@@ -144,35 +160,45 @@ export async function handOverTeam(
   if (!targetEmail) return refused('account_unreachable');
   if (await deps.ownsAnotherLivePortal(targetUserId, p.orgId)) return refused('owns_paid_team');
   // The owner column moves only when it names the caller; then a free-time mark on both portals would break the index.
-  const primaryMoves = ws.primaryOwnerUserId === p.callerUserId;
+  // An owner's handover moves the column only off the person handing over (a co-owner leaves the primary owner alone). Support's
+  // Make owner replaces EVERY owner, so the column moves to the target whoever it names (even someone no longer an owner).
+  const primaryFrom = ws.primaryOwnerUserId && ws.primaryOwnerUserId !== targetUserId
+    && (door === 'operator' || outgoing.includes(ws.primaryOwnerUserId)) ? ws.primaryOwnerUserId : null;
+  const primaryMoves = primaryFrom !== null;
   if (primaryMoves && ws.freeTimeGivenAt && (await deps.ownsAnotherFreeTimePortal(targetUserId, p.orgId))) return refused('free_time_portal');
+
+  const payer = ws.billingOwnerUserId && outgoing.includes(ws.billingOwnerUserId) ? ws.billingOwnerUserId : null;
+  const endsPlan = !!payer && handoverEndsPlan(ws, payer);
+  if (p.checkOnly) return { outcome: 'would_hand_over', targetUserId, endsPlan, payerUserId: payer, workspace: ws };
 
   // THE CODE — after every check, before the first write.
   const code = await deps.freshCode();
   if (code) return { outcome: 'code_needed', response: code };
 
   // ACT — in this order, so the team is never without an owner; any failure puts back what was done.
-  const done = { promoted: false, primary: false, demoted: false };
+  const done = { promoted: false, primary: false, demoted: [] as string[] };
   const putBack = async () => {
-    if (done.demoted) await deps.repromote(p.orgId, p.callerUserId);
-    if (done.primary) await deps.restorePrimaryOwner(p.orgId, targetUserId, p.callerUserId);
+    for (const userId of [...done.demoted].reverse()) await deps.repromote(p.orgId, userId);
+    if (done.primary && primaryFrom) await deps.restorePrimaryOwner(p.orgId, targetUserId, primaryFrom);
     if (done.promoted) await deps.unpromote(p.orgId, membershipId);
   };
   try {
     if (!(await deps.promote(p.orgId, membershipId))) return refused('changed');
     done.promoted = true;
-    if (primaryMoves) {
-      if (!(await deps.movePrimaryOwner(p.orgId, p.callerUserId, targetUserId))) { await putBack(); return refused('changed'); }
+    if (primaryFrom) {
+      if (!(await deps.movePrimaryOwner(p.orgId, primaryFrom, targetUserId))) { await putBack(); return refused('changed'); }
       done.primary = true;
     }
-    if (!(await deps.demote(p.orgId, p.callerUserId))) { await putBack(); return refused('changed'); }
-    done.demoted = true;
+    for (const userId of outgoing) {
+      if (!(await deps.demote(p.orgId, userId))) { await putBack(); return refused('changed'); }
+      done.demoted.push(userId);
+    }
 
     let outcome: PlanEndOutcome | null = null;
-    const endsPlan = handoverEndsPlan(ws, p.callerUserId);
-    if (endsPlan) {
-      const how: CoachPlanEnd = { reason: HANDED_OVER_REASON, door: 'owner', email: p.callerEmail, auditFlag: 'handedOver' };
-      outcome = await endCoachPlan(p.orgId, p.callerUserId, deps.plans, how);
+    // The payer, when they are one of the owners leaving (the caller in an owner's handover; any of them in support's).
+    if (endsPlan && payer) {
+      const how: CoachPlanEnd = { reason: HANDED_OVER_REASON, door, email: p.callerEmail, auditFlag: 'handedOver' };
+      outcome = await endCoachPlan(p.orgId, payer, deps.plans, how);
       // A plan still billing the old owner's card after they handed the team over is a charge nobody can stop (the new owner
       // may not keep or cancel what someone else pays for): the handover does not go through without it.
       if (outcome.outcome === 'refused') { await putBack(); return { outcome: 'plan_refused', error: outcome.error }; }
@@ -183,6 +209,7 @@ export async function handOverTeam(
     // a reason to put the owners back over a plan still ending (/review 2026-12-14).
     await deps.writeAudit(p.orgId, p.callerUserId, targetUserId, {
       primaryMoved: primaryMoves,
+      ...(door === 'operator' ? { door, outgoingUserIds: outgoing } : {}),
       plan,
       // /accounting recommendation 5: the billing record as it stood, findable after the new owner's checkout replaces it.
       previousStripeCustomerId: ws.stripeCustomerId,

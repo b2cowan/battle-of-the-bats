@@ -661,7 +661,15 @@ the next free number when it is written.
 - **Stage 7 — Words, docs, review, walk.** The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
   (`memory/feedback_qa_walkthroughs_as_checkable_artifacts.md`); then it is "built before the first closed-test upload", the
-  ruled order.
+  ruled order. **The walk must cover Stage 3 B and C** (owner 2026-12-14, in place of a separate walk now): an owner of a paid
+  coach team hands it to a coach from the Staff page (code when two-step is on); the coach is owner, the old owner a coach, both
+  emailed; the new owner's plan page names whose card it is and the date they can take it up; the payer still opens card and
+  invoices; a head coach steps in when the only owner closes, and keeps the role through an undo; a co-owner notice reaches the
+  club's other owners. **And S3-6 to S3-8** (built 2026-12-14): the old owner finds the team under Account › Plans you pay for
+  (phone row and desktop rail entry, absent for everyone else), opens Invoices and card on Stripe's page with no cancel or plan
+  buttons and comes back to the page; a plan still renewing on their card offers Stop renewing, whose window tells the owners
+  by email; the new owner's take-up checkout starts charging on day one, with no free trial; support's Make owner on a coach
+  team shows what happens to the plan, refuses a person not on the staff, and leaves the old owners as coaches.
 
 Release timing is the owner's; none is stated here.
 
@@ -725,7 +733,11 @@ The drawing's own calls (Asks tab of the drawing), all **RULED 2026-12-14 as rec
 - **D5, the confirm button in the re-confirm windows:** the red tint the deletion window uses (a one-prop option on the code
   window).
 
-**Stage 2 asks (2026-12-14, open; flexible option recommended):**
+**Stage 2 asks (2026-12-14) — ALL FOUR RULED as recommended by the owner 2026-12-14:** S2-1 Stage 6 builds the day-14
+deletion of such a team with the nightly route, through staff's club-deletion path; S2-2 people removed before the change stay
+"a coach"; S2-3 the ban keeps stopping mail, and banning a paying owner warns and offers to end the plan (Stage 4 or a
+support-console follow-up; until then support checks for a paid plan before banning); S2-4 Ban stays refused during an open
+closure, with a "stop this undo" action only if the case comes up.
 - **S2-1, a paid coach team with no other staff, whose coach no record names** (§6.2 "No other staff"). As ruled it is
   deleted at day 14. Stage 2 did not build that: deleting a whole paid organization from a nightly job is its own step, and
   the case is narrow (a coach with any season's coaching record is kept as a name, and the team then stays). *Recommended:*
@@ -862,17 +874,79 @@ rec. 5); the four refusals that told the owner about another person's account (c
 (/legal). `/accounting`: must-fixes 1–4 honoured, no new must-fix, no tax sign-off needed. `/billing`: no gate, price or
 packaging change; safe to hand off.
 
-**Owner asks from the Stage 3 B/C review (open; flexible option recommended):**
-- **S3-6 (/legal must-fix before PRODUCTION), the Terms against a handed-over team.** The Terms in force say only owners buy,
+**Owner asks from the Stage 3 B/C review — S3-6, S3-7 and S3-8 RULED as recommended by the owner 2026-12-14 (all three built
+on dev 2026-12-14, the build block below; S3-6 before Stage 3 B/C reaches production; build prompt [CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md)):**
+- **S3-6 (/legal must-fix before PRODUCTION), the Terms against a handed-over team.** *Ruled: the recommended option* — the
+  payer gets their own invoices and a way to cancel back in the product; no Terms change. The Terms in force say only owners buy,
   change or cancel (§3), invoices are always on your billing page (§6), and renewal notices go to the account owner (§8). After a
   hand-over the payer is no longer an owner and has no billing page. *Recommended:* give the payer back a route to their own
   invoices (and to cancel) in the product, which also closes the accepted gap above. *Alternative:* one Terms sentence each, in
   a new Terms version. Either before Stage 3 B/C reaches production.
 - **S3-7, the new owner's free trial.** Taking the team up on their own card makes a new Stripe customer, so the checkout may give
   them a fresh trial. *Recommended:* no trial on a team that was already paid for (a `/billing` piece). *Alternative:* allow it.
+  *Ruled: no trial.*
 - **S3-8, support's transfer-ownership route.** A payer who stops being owner any other way (the platform-admin transfer, or an
   older transfer) keeps a plan renewing on their card that nobody can stop in-app, and the payer gate now locks the new owner
   out of it. *Recommended:* that route ends the plan the way the hand-over does. *Alternative:* support stops the plan by hand.
+  *Ruled: that route ends the plan the way the hand-over does.*
+
+**S3-6 to S3-8 build (2026-12-14, on dev, not committed yet; prompt above):**
+- **S3-7 built.** The team checkout withholds the trial when the team it reactivates was paid for before (a stored subscription
+  on `team_workspaces`, which a handover and the subscription ending both keep), beside Keep Premium and a returning customer:
+  `lib/team-payer.ts` `teamWasPaidFor` / `teamCheckoutTrialDays`, `lib/team-payer-server.ts` `reactivatedTeamWasPaidFor`. No
+  column; no words change (the take-up page already says "If your plan starts with a trial…").
+- **S3-8 built.** Support's Make owner on a coach team (the organization's own kind decides; a flipped club keeps the club path)
+  runs `handOverTeam` for every active owner (`outgoingUserIds`, door `operator`): the target must be an active coach on the
+  team with no other paid team; old owners become `coach` (not `admin`: in a coach team an admin holds nearly every organization
+  capability and a seat, and could never be handed the team back); `primary_owner_user_id` moves; a plan an outgoing owner pays
+  for ends with `HANDED_OVER_REASON`; both people get the handover emails in a support wording; the platform audit keeps the old
+  Stripe ids. The window asks the route first (`GET`, the same checks with `checkOnly`) and says what happens to the plan, or why
+  the person can't be owner (Close alone). Clubs unchanged. **Older transfers counted 2026-12-14 (counts only): 0 on production,
+  0 on dev** — nothing to end, no owner ask.
+- **S3-6 drawn; the four asks RULED as recommended by the owner 2026-12-14:** (1) Keep my plan is NOT offered to the payer, and
+  the payer's Stripe page shows invoices, the card and the billing name only (so Stripe's own Renew is gone too; a payer who
+  wants to keep paying asks support); (2) each card names the new owner (an Owner line, the name the team shows); (3) Stop
+  renewing, with one confirm window, on a card whose plan still renews on the payer's card; (4) its own row on the phone list and
+  its own rail entry on a desktop, opening one page, shown only to a person who has such a plan. [Drawing](https://claude.ai/artifact/D7KZdaydfqY54wPGoszwzb)
+  (`CLOSE_MY_ACCOUNT_S3_6_PAYER_DRAWINGS.html`): "Plans you pay for", a row and a rail entry in the personal Account area opening
+  one page of cards (the team, where the plan stands, who owns it, Invoices and card); a second, narrower Stripe portal setup for
+  the payer (invoices, card, billing name; no cancel, renew or switch) because today a renewal on Stripe's page counts as the payer
+  keeping the plan; Stop renewing in-app for a plan still renewing on the payer's card; the cards also read the handover's record,
+  because at take-up the team's billing record moves to the new owner's customer. Asks 1-4 (Keep not offered; name the owner;
+  Stop renewing; its own row) are on the drawing's last tab.
+- **S3-6 built to the ruled drawing.** `/account/plans` (a phone row "Plans you pay for" with the team on its second line, and a
+  rail entry under Notifications, both only when the signed-in person has such a plan): one card per team in four states
+  (Renews, Payment failed, Won't renew, Ended), the plan, the date, the Owner line and "Invoices and card" ("Invoices" once
+  ended). The cards read the team's live billing record and, for a team whose record no longer names the person, the
+  hand-over's own record line (its old Stripe customer). Stripe's page opens on the person's own customer with a SECOND portal
+  configuration under its own metadata key (`fieldlogichq_payer_portal_version` v1: invoices, card, name/email/tax ID; cancel and
+  plan changes off), returning to the page. Stop renewing (a renewing real subscription only, one window) runs the owner's
+  cancel-at-period-end with its own reason `payer_stopped` (the owner may not renew it on the payer's card; support may keep
+  it at the payer's request, since the payer's page has no Keep, /review 2026-12-14) and tells the owners in their own email, `team_plan_stopped_by_payer` (a new logged account kind), never the
+  "Your plan ends on… Keep" email written for the person who cancelled. The new owner's plan page note and the hand-over email
+  now point at Account › Plans you pay for. Built differences from the drawing: the ended card carries no Plan line (the
+  hand-over's record keeps no plan name), and the window says "The team's plan won't renew" without the plan's name.
+  ⚠ **For /billing:** the Stripe audit script checks only the owners' configuration key, so the payer configuration is not
+  audited yet (the audit is shared automation, not changed here).
+  **/review 2026-12-14 (high-risk, four lenses): 14 fixed** (above, plus: every hand-over line naming the payer keeps their card;
+  support's preview says when the payer is not an owner; the owner's plan page points at Account only once the payer has left the
+  owners; the row hides until two-step is passed; a refused stop redraws the card). **Carried, low:** Stripe's
+  `subscription.updated` arriving before our own row (milliseconds) would also send the owners the standard "ends on… Keep"
+  email (an owner's cancel has the same race); a double click past the pending check could email the owners twice; the
+  `org_audit_log` read by `payload->>billingOwnerUserId` has no index (1 row on production, 285 on dev, 2026-12-14): add a partial
+  index on `action = 'team_handed_over'` before it grows; a plan end that fails after Stripe was told leaves the plan ending under
+  the old owners (Stage 3's own hazard); support's preview can promise a stop on a team with no real subscription; the owners'
+  email names the payer only while they are still on the team.
+  **/accounting, /billing, /legal 2026-12-14: no must-fix, safe to hand off** (reviews in
+  `docs/agents/accounting/CLOSE_MY_ACCOUNT_S3_6_TO_8_REVIEW.md` and `docs/agents/legal/CLOSE_MY_ACCOUNT_S3_6_TO_8_REVIEW.md`).
+  Applied: the stop window says how to undo it ("To keep it after all, write to us at support@…", Terms §8's keep-your-plan
+  promise). **Open, for the owner:** (a) one Terms §3 sentence in the next version (the payer may stop their own card and keeps
+  their invoices; minor under §18); (b) when the payer stays on a plan renewing on their card without being an owner (only an
+  older transfer or the payer never owning it), the renewal and failed-payment emails still go to the owners only, so the person
+  charged isn't told (`/plan`); (c) a Stripe test-mode look: does Stripe's page show its own Renew on a plan set to end once
+  cancel is off? If it does, the payer can undo their own stop there (their own card, a product call). **For later stages:** the
+  closure email says "download your invoices first" (Stage 5 words); losing the hand-over's record line is logged only, and the
+  ended card depends on it (alert on it); a team whose earlier subscription never charged loses the trial too (conservative).
 
 **Carried, low (from the review):** a hand-over racing the caller's own close, the target's close or the target's removal from
 staff can leave an odd owner set (the windows are one request wide); two owners of different teams handing to the same coach at

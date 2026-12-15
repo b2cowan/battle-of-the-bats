@@ -58,8 +58,10 @@ describe('the team checkout wears it', () => {
   it('a portal a club pays for, or one that became a club, never lends its customer', () => {
     assert.match(route, /\.eq\('billing_owner_user_id', userId\)\.neq\('billing_mode', 'org_team_addon'\)\.neq\('workspace_state', 'org_owned'\)/);
   });
-  it('no second trial, by the club checkout\'s one rule; Keep Premium still gets none', () => {
-    assert.match(route, /const returning = source !== 'created' && await hadSubscriptionBefore\(customerId\);[\s\S]{0,80}!keepPortal && mergedConfig\.trialDays > 0 && !returning/);
+  it('no second trial, by the club checkout\'s one rule; Keep Premium still gets none; nor a team already paid for (S3-7)', () => {
+    assert.match(route, /const returning = source !== 'created' && await hadSubscriptionBefore\(customerId\);/);
+    assert.match(route, /const teamPaidBefore = await reactivatedTeamWasPaidFor\(checkoutRequest\.reactivateOrgSlug\);/);
+    assert.match(route, /teamCheckoutTrialDays\(\{\s*planTrialDays: mergedConfig\.trialDays, keepPremium: !!keepPortal, returningCustomer: returning, teamPaidBefore,\s*\}\)/);
     assert.match(route, /\.\.\.\(trialDays > 0 \? \{ trial_period_days: trialDays \} : \{\}\)/);
     assert.match(route, /import \{ hadSubscriptionBefore \} from '@\/lib\/plan-move'/);
   });

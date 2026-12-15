@@ -47,6 +47,7 @@ export const EMAIL_KINDS = {
   team_handed_over_to_you:              { klass: 'account', label: 'A team handed over to you' },
   team_handed_over_by_you:              { klass: 'account', label: 'You handed a team over' },
   team_owner_stepped_in:                { klass: 'account', label: 'You own a team its owner left' },
+  team_plan_stopped_by_payer:           { klass: 'account', label: 'A team plan set not to renew by its payer' },
   // ── account: two-step sign-in (Board Ready, Part 3) ─────────────────────────
   two_step_reset:                       { klass: 'account', label: 'Two-step sign-in reset' },
   two_step_requirement_off:             { klass: 'account', label: 'Two-step requirement turned off' },

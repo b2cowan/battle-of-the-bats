@@ -839,10 +839,10 @@ export default function ClubRecord(props: ClubRecordProps) {
       )}
       {win?.kind === 'note' && <NoteWindow orgId={org.id} orgName={org.name} onDone={() => { setWin(null); router.refresh(); }} onClose={() => setWin(null)} />}
       {win?.kind === 'makeOwner' && (
-        <RecordWindow
-          title={`Make ${win.member.email} the owner`}
-          sentence={<><strong>{win.member.email}</strong> becomes the owner of {org.name}. Every current owner becomes an admin.</>}
-          confirmLabel="Make owner"
+        <MakeOwnerWindow
+          orgId={org.id}
+          orgName={org.name}
+          member={win.member}
           onConfirm={act(`/api/platform-admin/orgs/${org.id}/transfer-ownership`, 'POST', 'The owner could not be changed.', reason => ({ newOwnerUserId: win.member.userId, reason }))}
           onClose={() => setWin(null)}
         />
@@ -1614,4 +1614,52 @@ function deletedAnswer(orgName: string, data: unknown): RecordWindowAnswer {
     ),
     closeLabel: 'Back to clubs',
   };
+}
+
+/**
+ * Make owner (the People tab). It asks the route first what will happen (Close my account S3-8, drawing tab 6): a club is
+ * transferred as it always was (every owner becomes an admin); a coach team is handed over, so the window says what happens to
+ * the old owners and to the plan, or why this person can't be its owner (then Close alone, no Why).
+ */
+function MakeOwnerWindow({ orgId, orgName, member, onConfirm, onClose }: {
+  orgId: string; orgName: string; member: { userId: string; email: string };
+  onConfirm: (reason: string) => Promise<string | null>; onClose: () => void;
+}) {
+  type Preview = { status: 'loading' } | { status: 'club' } | { status: 'team'; sentence: string; plan: string } | { status: 'refused'; refusal: string } | { status: 'failed' };
+  const [preview, setPreview] = useState<Preview>({ status: 'loading' });
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch(`/api/platform-admin/orgs/${orgId}/transfer-ownership?newOwnerUserId=${encodeURIComponent(member.userId)}`, { cache: 'no-store', signal: abort.signal })
+      .then(async res => {
+        const data = await res.json().catch(() => ({})) as { coachTeam?: boolean; refusal?: string | null; sentence?: string; plan?: string };
+        if (abort.signal.aborted) return;
+        if (!res.ok) setPreview({ status: 'failed' });
+        else if (!data.coachTeam) setPreview({ status: 'club' });
+        else if (data.refusal) setPreview({ status: 'refused', refusal: data.refusal });
+        else setPreview({ status: 'team', sentence: data.sentence ?? '', plan: data.plan ?? '' });
+      })
+      .catch(() => { if (!abort.signal.aborted) setPreview({ status: 'failed' }); });
+    return () => abort.abort();
+  }, [orgId, member.userId]);
+
+  const title = `Make ${member.email} the owner`;
+  if (preview.status === 'refused') {
+    return <RecordWindow title={title} sentence={null} confirmLabel="Make owner" onConfirm={onConfirm} onClose={onClose}
+      answer={{ title, body: <p className={styles.refuseLine}>{preview.refusal}</p>, closeLabel: 'Close' }} />;
+  }
+  const sentence = preview.status === 'team'
+    ? <>{preview.sentence}<br />{preview.plan}</>
+    : preview.status === 'club'
+      ? <><strong>{member.email}</strong> becomes the owner of {orgName}. Every current owner becomes an admin.</>
+      : preview.status === 'failed' ? 'We couldn’t read what this change would do. Close this window and try again.' : 'Checking what this change does…';
+  return (
+    <RecordWindow
+      title={title}
+      sentence={sentence}
+      confirmLabel="Make owner"
+      confirmBlocked={preview.status === 'loading' || preview.status === 'failed'}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
+  );
 }

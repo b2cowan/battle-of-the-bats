@@ -2424,6 +2424,12 @@ export const SCREENS = [
   { id: 'auth-reset-tap-broken',     session: 'anon', path: () => '/auth/reset-confirm',          ready: 'text=That link has expired or was already used.', widths: ['320'],
     route: 'app/(consumer)/auth/reset-confirm/page', note: 'lands on the forgot screen with the amber notice (U4 screen 3)' },
 
+  // ── ACCOUNT › PLANS YOU PAY FOR (Close my account S3-6, 2026-12-14). The coach fixture pays for no team it doesn't own, so
+  // this measures the page's frame, heading and empty line (phone stack and desktop rail). The cards need a handed-over paid
+  // team, which no fixture has: they are walked by hand (Stage 7 walk list).
+  { id: 'account-plans', session: 'coach', path: () => '/account/plans', ready: 'h2:has-text("Plans you pay for")',
+    route: 'app/(consumer)/account/plans/page' },
+
   // ── THE SUPPORT CONSOLE (platform admin) — Stage 1, 2026-10-24: the console took the house look, so its screens inherit the
   // house rules by being listed. The signed-in role is `platformAdmin` (tests/uat/.auth/platform-admin.json). The club record
   // (/platform-admin/orgs/<id>) is NOT listed: the fixture context carries no organization id for it; Stage 2 rebuilds it

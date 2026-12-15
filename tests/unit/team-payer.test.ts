@@ -10,7 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readCode } from './_source-code.ts';
 import {
-  ACCOUNT_CLOSED_REASON, HANDED_OVER_REASON, TEAM_PAYER_WORDS, keepPlanRefusal, payerGateRefusal,
+  ACCOUNT_CLOSED_REASON, HANDED_OVER_REASON, PAYER_STOPPED_REASON, PLANS_YOU_PAY_FOR_WORDS, TEAM_PAYER_WORDS, firstName, keepPlanRefusal,
+  payerCardState, payerGateRefusal, teamCheckoutTrialDays, teamWasPaidFor,
 } from '../../lib/team-payer.ts';
 
 const PAYER = 'payer-1';
@@ -108,14 +109,14 @@ describe('the card, invoices and plan changes open only for the payer (must-fix 
     assert.match(body, /const notPayer = preflight\?\.payer && !preflight\.payer\.you \? preflight\.payer : null;/);
     assert.match(body, /const keepButton = pending && !notPayer && </);
     assert.match(body, /\{!notPayer && <button type="button" className="btn btn-outline" id="billing-manage-btn"/);
-    assert.match(body, /TEAM_PAYER_WORDS\.notYours\(notPayer\.name, notPayer\.billed\)/);
+    assert.match(body, /TEAM_PAYER_WORDS\.notYours\(notPayer\.name, notPayer\.billed, notPayer\.payerOwns\)/);
     assert.match(body, /const showChanges = showChangesForPlan && !notPayer;/);
     assert.match(readCode('app/api/billing/cancel/preflight/route.ts'), /readTeamPayerView\(ctx\.org, ctx\.user\.id\)/);
   });
 
   it('the words say whose card it is, and never a price or plan name', () => {
-    assert.equal(TEAM_PAYER_WORDS.notYours('Sam', true), 'The card and invoices are Sam’s until you take the plan up with your own card.');
-    assert.equal(TEAM_PAYER_WORDS.notYours('Chris', true), 'The card and invoices are Chris’ until you take the plan up with your own card.');
+    assert.equal(TEAM_PAYER_WORDS.notYours('Sam', true), 'The card and invoices are Sam’s until you take the plan up with your own card. Sam finds them under Account › Plans you pay for.');
+    assert.equal(TEAM_PAYER_WORDS.notYours('Chris', true), 'The card and invoices are Chris’ until you take the plan up with your own card. Chris finds them under Account › Plans you pay for.');
     assert.match(TEAM_PAYER_WORDS.notYours(null, false), /your own card/);
     assert.equal(TEAM_PAYER_WORDS.takeUpOn('March 1, 2027'), 'You can take the plan up on March 1, 2027.');
   });
@@ -141,5 +142,90 @@ describe('no second live plan (must-fix 4) and the wipe\'s Stripe address (recom
     // /review: a club's customer that also sits on a club-paid team is still the club's, and moves to its other owner.
     assert.match(code, /const clubOrgIds = \(orgs\.data \?\? \[\]\)\.map\(o => o\.id as string\)\.filter\(id => !teamOrgIds\.has\(id\)\);/);
     assert.match(code, /const billsACoachTeam = teamOrgIds\.size > 0 && clubOrgIds\.length === 0;\s*for \(const orgId of billsACoachTeam \? \[\] : orgIds\)/);
+  });
+});
+
+describe('no free trial on a team that was already paid for (S3-7, owner 2026-12-14)', () => {
+  const days = (over: Partial<Parameters<typeof teamCheckoutTrialDays>[0]>) =>
+    teamCheckoutTrialDays({ planTrialDays: 14, keepPremium: false, returningCustomer: false, teamPaidBefore: false, ...over });
+  it('a handed-over team taken up on a brand-new customer gets no trial', () => {
+    assert.equal(teamWasPaidFor({ stripeSubscriptionId: 'sub_old_payer' }), true);
+    assert.equal(days({ teamPaidBefore: teamWasPaidFor({ stripeSubscriptionId: 'sub_old_payer' }) }), 0);
+  });
+  it('a team never paid for, on a new customer, keeps the plan\'s trial as today', () => {
+    assert.equal(teamWasPaidFor({ stripeSubscriptionId: null }), false);
+    assert.equal(teamWasPaidFor(null), false, 'a brand-new team has no workspace yet');
+    assert.equal(days({}), 14);
+  });
+  it('Keep Premium and a returning customer stay without a trial; a plan with no trial gives none', () => {
+    assert.equal(days({ keepPremium: true }), 0);
+    assert.equal(days({ returningCustomer: true }), 0);
+    assert.equal(days({ planTrialDays: 0 }), 0);
+  });
+  it('the team checkout asks it, after the reactivation check', () => {
+    const route = readCode('app/api/billing/create-team-checkout/route.ts');
+    assert.ok(route.indexOf('reactivatedTeamWasPaidFor(checkoutRequest.reactivateOrgSlug)') > route.indexOf('checkTeamReactivation('));
+    assert.match(route, /trial_period_days: trialDays/);
+  });
+});
+
+describe('Account › Plans you pay for (S3-6, four asks ruled as recommended 2026-12-14)', () => {
+  const W = PLANS_YOU_PAY_FOR_WORDS;
+  it('the card states: a live plan renews, fails, or won\'t renew; a plan Stripe ended or someone else took up is Ended', () => {
+    assert.equal(payerCardState({ live: true, subscriptionStatus: 'active', pendingEnding: false }), 'renews');
+    assert.equal(payerCardState({ live: true, subscriptionStatus: 'trialing', pendingEnding: false }), 'renews');
+    assert.equal(payerCardState({ live: true, subscriptionStatus: 'active', pendingEnding: true }), 'wont_renew');
+    assert.equal(payerCardState({ live: true, subscriptionStatus: 'past_due', pendingEnding: false }), 'payment_failed');
+    assert.equal(payerCardState({ live: true, subscriptionStatus: 'canceled', pendingEnding: true }), 'ended');
+    assert.equal(payerCardState({ live: false, subscriptionStatus: 'active', pendingEnding: false }), 'ended', 'the new owner took it up');
+  });
+  it('the payer\'s own stop: the owner may not renew it on the payer\'s card; support may, at the payer\'s request (no Keep on their page)', () => {
+    assert.equal(keepPlanRefusal({ coachPayerUserId: PAYER, pendingReason: PAYER_STOPPED_REASON, door: 'owner', actorUserId: NEW_OWNER }), 'not_the_payer');
+    assert.equal(keepPlanRefusal({ coachPayerUserId: PAYER, pendingReason: PAYER_STOPPED_REASON, door: 'operator', actorUserId: null }), null);
+  });
+  it('the owner\'s plan page points at Account only when the payer no longer owns the team', () => {
+    assert.equal(TEAM_PAYER_WORDS.notYours('Sam Rivera', true, true), 'The card and invoices are Sam Rivera’s until you take the plan up with your own card.');
+  });
+  it('the words, as drawn', () => {
+    assert.equal(W.rowSub(['U13 Ospreys', 'U11 Kestrels']), 'U13 Ospreys and 1 more');
+    assert.equal(W.rowSub(['U13 Ospreys']), 'U13 Ospreys');
+    assert.equal(W.wontRenew('Sam Rivera', 'Mar 3, 2027'), 'Your card won’t be charged again. Sam takes the plan up with their own card on Mar 3, 2027.');
+    assert.equal(W.stopTitle('U15 Falcons'), 'Stop renewing U15 Falcons?');
+    assert.equal(W.stopOwner('Jo Okafor'), 'Jo Okafor owns the team and is told by email. Jo can take the plan up with their own card when it ends.');
+    assert.equal(W.stopped('Dec 14'), 'You stopped it renewing on Dec 14. Your card won’t be charged again.');
+    assert.equal(firstName('Madonna'), 'Madonna');
+    assert.equal(TEAM_PAYER_WORDS.notYours(null, true), 'The card and invoices are the payer’s until you take the plan up with your own card. The payer finds them under Account › Plans you pay for.');
+  });
+  it('no Keep my plan on the page (ask 1); Stop renewing only where the server says the plan renews on a real subscription', () => {
+    const client = readCode('app/(consumer)/account/plans/PlansClient.tsx');
+    assert.doesNotMatch(client, /keep/i);
+    assert.match(client, /\{card\.canStop && \(/);
+    assert.match(readCode('lib/team-payer-server.ts'), /canStop: state === 'renews' && hasRealSubscription\(/);
+  });
+  it('Stripe\'s page opens on the payer\'s narrower setup, after the payer gate, and comes back to the page', () => {
+    const route = readCode('app/api/account/plans-you-pay-for/portal/route.ts');
+    assert.ok(route.indexOf('payerAccessFor(user.id, orgId)') < route.indexOf('billingPortal.sessions.create'));
+    assert.match(route, /ourPayerPortalConfigurationId\(stripe\)/);
+    assert.doesNotMatch(route, /ourPortalConfigurationId/);
+    assert.match(route, /customer: access\.customerId/);
+    assert.match(route, /const RETURN_PATH = '\/account\/plans';/);
+  });
+  it('Stop renewing: the payer gate, a live plan on their card, its own reason, and the owners\' own email (never the "ends on" one)', () => {
+    const route = readCode('app/api/account/plans-you-pay-for/stop/route.ts');
+    assert.ok(route.indexOf('payerAccessFor(user.id, orgId)') < route.indexOf('scheduleEnding('));
+    assert.match(route, /account\.coachPayerUserId !== user\.id \|\| !hasRealSubscription\(account\) \|\| await readPendingEnding\(orgId\)/);
+    assert.match(route, /\{ reason: PAYER_STOPPED_REASON, notifyOwner: false \}/);
+    assert.match(route, /kind: 'team_plan_stopped_by_payer'/);
+    assert.match(route, /await sendEmail\(/);
+  });
+  it('the row and the rail entry show only to a payer (ask 4)', () => {
+    assert.match(readCode('app/(consumer)/account/page.tsx'), /\{payerTeams\.length > 0 && \(/);
+    assert.match(readCode('app/(consumer)/account/AccountRail.tsx'), /payerOnly: true/);
+    assert.match(readCode('app/(consumer)/account/layout.tsx'), /paysForPlans=\{paysForPlans\}/);
+  });
+  it('the read checks every organization is a coach team, and leaves out a team the person owns again', () => {
+    const code = readCode('lib/team-payer-server.ts');
+    assert.match(code, /if \(!isTeamWorkspaceOrg\(\{ accountKind: org\.account_kind, planId: org\.plan_id \}\)\) continue;/);
+    assert.match(code, /if \(ownerUserIds\.includes\(userId\)\) continue;/);
   });
 });

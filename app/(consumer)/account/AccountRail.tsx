@@ -10,7 +10,7 @@
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, Bell, Sun, Smartphone, LifeBuoy, ShieldCheck } from 'lucide-react';
+import { User, Bell, Sun, Smartphone, LifeBuoy, ShieldCheck, CreditCard } from 'lucide-react';
 import styles from './account.module.css';
 
 const SECTIONS = [
@@ -18,17 +18,19 @@ const SECTIONS = [
   // Board Ready two-step sign-in, Part 2 (drawings tab 5): one more row, second in the rail as drawn.
   { href: '/account/security', label: 'Sign-in & security', icon: ShieldCheck, signedInOnly: true },
   { href: '/account/notifications', label: 'Notifications', icon: Bell, signedInOnly: true },
+  // Close my account S3-6 (ask 4): only for a person who pays, or paid, for a coach team plan they don't own.
+  { href: '/account/plans', label: 'Plans you pay for', icon: CreditCard, signedInOnly: true, payerOnly: true },
   { href: '/account/appearance', label: 'Appearance', icon: Sun, signedInOnly: false },
   { href: '/account/get-the-app', label: 'Get the app', icon: Smartphone, signedInOnly: false },
   { href: '/account/help', label: 'Help', icon: LifeBuoy, signedInOnly: false },
-] as const;
+] as const satisfies readonly { href: string; label: string; icon: unknown; signedInOnly: boolean; payerOnly?: boolean }[];
 
-export default function AccountRail({ signedIn }: { signedIn: boolean }) {
+export default function AccountRail({ signedIn, paysForPlans = false }: { signedIn: boolean; paysForPlans?: boolean }) {
   const pathname = usePathname();
 
   return (
     <nav className={styles.rail} aria-label="Account sections">
-      {SECTIONS.filter(s => signedIn || !s.signedInOnly).map(({ href, label, icon: Icon }) => {
+      {SECTIONS.filter(s => (signedIn || !s.signedInOnly) && (paysForPlans || !('payerOnly' in s))).map(({ href, label, icon: Icon }) => {
         const active = pathname === href;
         return (
           <Link

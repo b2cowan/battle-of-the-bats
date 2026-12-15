@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close my account · The payer's own plans</title>
+<meta name="claude:search" content="Product drawings for a person who pays for a coach team they no longer own: a Plans you pay for section in their personal Account, phone and desktop, with each team's paid-through date, who owns it now, a button to Stripe for invoices and the card, and Stop renewing; the Stripe page limited to invoices and card; the new owner's plan page note; support's Make owner window on a coach team. Numbered owner asks with a copyable summary.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* House drawing layout (sticky numbered tabs, one pane at a time, asks last). Frames use the shipped Account page's warm kit. */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --home-shadow-sm: 0 1px 2px rgba(70,55,30,0.06); --lime: #D9F99D; --err: #B03A22;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow-x: clip; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+h1 { font-family: var(--font-head); font-size: 28px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 96ch; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; min-height: 40px; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+section.pane { display: grid; gap: 18px; margin-top: 16px; }
+section.pane[hidden], [hidden] { display: none !important; }
+.pane h2 { font-family: var(--font-head); font-size: 21px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 96ch; color: var(--doc-soft); }
+.pair { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.pair > .spec { flex: 0 1 auto; }
+.pair > .explain { flex: 1 1 320px; }
+.spec { display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 12px; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 7px 8px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 11px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 7px 8px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 12px; font-weight: 700; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; }
+.docTbl td.s { color: var(--doc-soft); }
+.docTbl td b { color: var(--doc-ink); }
+.tblWrap { overflow-x: auto; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 6px 8px; }
+.nw { box-shadow: 0 0 0 2px rgba(47,93,138,0.65); border-radius: 14px; }
+
+/* the Account page, warm kit (account.module.css, security.module.css) */
+.phone { width: 390px; border: 1px solid var(--home-line-strong); border-radius: 22px; overflow: hidden; background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.topbar { height: 48px; display: flex; align-items: center; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--home-line); font-weight: 700; font-size: 15px; gap: 8px; }
+.topbar .back { color: var(--home-dim); font-weight: 500; font-size: 14px; }
+.stack { padding: 18px 16px 22px; display: grid; gap: 0; }
+.ttl { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 17px; color: var(--home-ink); }
+.surf { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 14px; box-shadow: var(--home-shadow-sm); }
+.ident { display: flex; align-items: center; gap: 13px; padding: 16px; }
+.av { width: 46px; height: 46px; border-radius: 50%; background: var(--home-olive-soft); color: var(--home-olive); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: 0 0 auto; }
+.ident small { display: block; font-size: 12px; color: var(--home-dim); }
+.ident b { font-size: 15px; }
+.appear { margin-top: 13px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+.seg { display: inline-flex; gap: 2px; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; font-size: 12px; font-weight: 500; }
+.seg span { padding: 3px 9px; border-radius: 999px; } .seg span.on { background: var(--home-olive-soft); color: #3E4815; font-weight: 600; }
+.rows { display: flex; flex-direction: column; gap: 10px; margin-top: 17px; }
+.row { display: flex; align-items: center; gap: 13px; min-height: 52px; padding: 13px 16px; font-size: 15px; font-weight: 600; }
+.row .ic { color: var(--home-olive); display: inline-flex; flex: 0 0 auto; }
+.row .lab { flex: 1 1 auto; }
+.row .sub { display: block; font-size: 13px; font-weight: 500; color: var(--home-ink-soft); margin-top: 2px; }
+.row .chev { color: var(--home-dim); flex: 0 0 auto; }
+.row.out { margin-top: 4px; } .row.out .ic { color: var(--home-dim); }
+.row.dimmed { opacity: 0.4; }
+.cards { display: grid; gap: 14px; }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 14px; box-shadow: var(--home-shadow-sm); padding: 17px 18px; display: grid; gap: 9px; }
+.card h3 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.07); color: var(--home-ink-soft); }
+.chip.on { background: var(--home-olive-soft); color: var(--home-olive); }
+.chip.warn { background: rgba(138,90,11,0.12); color: #6B4105; }
+.facts { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 4px 14px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); } .facts dd { margin: 0; color: var(--home-ink); }
+.body { margin: 0; color: var(--home-ink-soft); font-size: 15px; line-height: 1.45; }
+.fine { margin: 0; color: var(--home-ink-soft); font-size: 13px; opacity: 0.9; }
+.acts { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 3px; }
+.btn, .btnLime, .btnRed { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 14px; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.btn { background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); box-shadow: var(--home-shadow-sm); }
+.btnLime { background: var(--lime); color: var(--home-ink); border: 1px solid var(--lime); font-weight: 700; }
+.btnRed { background: rgba(176,58,34,0.15); color: #B03A22; border: 1px solid rgba(176,58,34,0.30); }
+.phone .acts > * { flex: 1 1 100%; min-height: 48px; }
+.paneH { font-size: 17px; font-weight: 700; margin: 2px 0 16px; }
+.intro { margin: 0 0 14px; font-size: 14px; color: var(--home-ink-soft); }
+
+.desk { width: 1100px; background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; border: 1px solid var(--home-line-strong); overflow: hidden; }
+.dbar { height: 52px; background: #fff; border-bottom: 1px solid var(--home-line); display: flex; align-items: center; padding: 0 24px; font-weight: 700; gap: 10px; }
+.dret { height: 42px; display: flex; align-items: center; padding: 0 24px; font-size: 14px; color: var(--home-dim); border-bottom: 1px solid var(--home-line); }
+.dcol { max-width: 1012px; margin: 0 auto; padding: 26px 16px 36px; }
+.dgrid { display: grid; grid-template-columns: 248px minmax(0,1fr); gap: 32px; align-items: start; }
+.rail { display: grid; gap: 4px; }
+.ritem { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid transparent; border-radius: 10px; font-size: 15px; color: var(--home-ink-soft); }
+.ritem svg { color: var(--home-dim); }
+.ritem.on { background: #fff; border-color: var(--home-line); box-shadow: var(--home-shadow-sm); color: var(--home-ink); font-weight: 700; }
+.ritem.on svg { color: var(--home-olive); }
+
+/* Stripe page schematic */
+.stripe { width: 760px; background: #fff; color: #1A1F36; border: 1px solid #E3E8EE; border-radius: 8px; font-family: -apple-system, "Segoe UI", Inter, sans-serif; display: grid; grid-template-columns: 260px minmax(0,1fr); overflow: hidden; }
+.stripe .l { background: #F6F8FA; padding: 26px 22px; display: grid; gap: 10px; align-content: start; border-right: 1px solid #E3E8EE; font-size: 13px; color: #425466; }
+.stripe .l b { color: #1A1F36; font-size: 16px; }
+.stripe .r { padding: 26px 28px; display: grid; gap: 18px; }
+.stripe h4 { margin: 0; font-size: 12px; color: #697386; text-transform: uppercase; letter-spacing: 0.06em; }
+.stripe .box { border-top: 1px solid #E3E8EE; padding-top: 10px; display: grid; gap: 8px; font-size: 14px; }
+.stripe .ln { display: flex; justify-content: space-between; gap: 12px; }
+.stripe .lk { color: #635BFF; font-weight: 600; }
+.stripe .gone { border: 1px dashed #C1121F; border-radius: 6px; padding: 8px 10px; color: #8A1C1C; font-size: 13px; background: #FFF5F5; }
+
+/* windows */
+.dim { background: rgba(36,30,21,0.16); padding: 22px; border-radius: 8px; }
+.win { width: 416px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; box-shadow: 0 6px 28px rgba(36,30,21,0.12); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.win.ph { width: 358px; border-radius: 18px; }
+.win .btn, .win .btnRed { border-radius: 6px; box-shadow: none; }
+.whead { padding: 17px 22px 4px; font-size: 16px; font-weight: 700; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 12px; font-size: 14px; }
+.wbody p { margin: 0; line-height: 1.5; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; padding: 13px 22px; border-top: 1px solid var(--home-line); flex-wrap: wrap; }
+.ph .wfoot > * { flex: 1 1 100%; }
+.adminwin { width: 520px; background: #fff; border: 1px solid #D5D9DE; border-radius: 10px; box-shadow: 0 6px 28px rgba(0,0,0,0.12); color: #1C2127; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.adminwin .whead { font-size: 16px; }
+.inp { border: 1px solid #C9CED4; border-radius: 8px; padding: 9px 11px; font-size: 14px; color: #6F7782; min-height: 88px; }
+.lbl { font-size: 13px; font-weight: 600; }
+.plain { background: var(--home-olive-soft); border: 0; border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; }
+.bA { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid #C9CED4; background: #fff; color: #1C2127; }
+.bA.p { background: var(--lime); border-color: var(--lime); color: var(--home-ink); font-weight: 700; }
+.bA.off { opacity: 0.45; }
+.refuse { background: #FFF7E6; border: 1px solid #F1D9A8; border-radius: 8px; padding: 9px 11px; color: #6B4105; }
+.before { opacity: 0.65; text-decoration: line-through; text-decoration-color: rgba(163,38,27,0.6); }
+.mail { width: 560px; background: #fff; border: 1px solid #D5D9DE; border-radius: 8px; color: #1F1B16; font-size: 15px; overflow: hidden; font-family: system-ui, sans-serif; }
+.mailHead { padding: 10px 16px; background: #F4F5F7; border-bottom: 1px solid #E2E5E9; font-size: 12px; color: #4C5560; }
+.mailBody { padding: 18px 20px; display: grid; gap: 10px; }
+.mailBody p { margin: 0; line-height: 1.5; }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 96ch; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 11px; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; font-size: 16px; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 0 14px; min-height: 44px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; margin: 0; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (max-width: 600px) { h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Close my account, S3-6 to S3-8: the person who pays keeps their own billing</h1>
+    <p class="lead">You ruled on Dec 14 that a person who hands a paid coach team over keeps their own invoices and a way to cancel inside the product, with no change to the Terms (S3-6). You also ruled no second trial on a team someone already paid for (S3-7), and that support’s Make owner ends the plan the way a hand-over does (S3-8). This drawing uses <b>Alex Chen</b>, who paid for <b>U13 Ospreys</b> (Premium, paid through <b>Mar 3, 2027</b>) and handed it to the team’s coach <b>Sam Rivera</b> on Dec 14. Alex also handed over <b>U11 Kestrels</b> last season, and Dee Park has since taken that plan up on her own card. New parts are outlined in blue. Click a number for its ask, a red flag for what the code does today, a tag for what changed. <b>Four asks, on the last tab.</b> Nothing is built. Sample names and dates.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-pane="p1" aria-selected="true">1 · Where it lives</button>
+    <button type="button" role="tab" data-pane="p2" aria-selected="false">2 · Plans you pay for</button>
+    <button type="button" role="tab" data-pane="p3" aria-selected="false">3 · Stripe’s page</button>
+    <button type="button" role="tab" data-pane="p4" aria-selected="false">4 · Stop renewing</button>
+    <button type="button" role="tab" data-pane="p5" aria-selected="false">5 · The words elsewhere</button>
+    <button type="button" role="tab" data-pane="p6" aria-selected="false">6 · Support’s Make owner</button>
+    <button type="button" role="tab" data-pane="p7" aria-selected="false">7 · Asks</button>
+  </nav>
+
+  <!-- 1 -->
+  <section class="pane" id="p1" role="tabpanel">
+    <h2>One more row on the Account page, only for a person paying for a team they don’t own</h2>
+    <p>The Account page belongs to the person, not to any team or club, so Alex still reaches it after leaving the owner’s seat. It is built as a list of rows on a phone, each opening its own page (as Sign-in &amp; security does), and as a side rail on a desktop, whose first screen shows only who you are. So the new part is <b>one row and one rail entry, opening one page</b>, not a block on the page itself <button class="mark" type="button" data-ask="4">4</button>. It shows <b>only</b> when the person pays, or paid, for a coach team plan they do not own. An owner keeps the plan page they have today, and everyone else never sees the row.</p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Account · phone</b><span class="chrome">390 px, true size</span><button class="tag new" type="button" data-note="New row, between Notification settings and the rest. Its second line names the team, or the first team and a count (“U13 Ospreys and 1 more”). Shown only while the person has a plan they pay for, or paid for, on a team they don’t own.">NEW</button></div>
+        <div class="phone">
+          <div class="topbar">FieldLogicHQ</div>
+          <div class="stack">
+            <p class="ttl">Account</p>
+            <div class="surf ident"><span class="av">A</span><span><small>Signed in</small><b>alex.chen@example.com</b></span></div>
+            <div class="surf appear">Appearance <span class="seg"><span>Light</span><span class="on">Auto</span><span>Dark</span></span></div>
+            <div class="rows">
+              <div class="surf row dimmed"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span><span class="lab">Sign-in &amp; security<span class="sub">Two-step sign-in is on</span></span><span class="chev">›</span></div>
+              <div class="surf row dimmed"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span><span class="lab">Notification settings</span><span class="chev">›</span></div>
+              <div class="surf row nw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="lab">Plans you pay for<span class="sub">U13 Ospreys and 1 more</span></span><span class="chev">›</span></div>
+              <div class="surf row dimmed"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span><span class="lab">Coaches Portal help</span><span class="chev">›</span></div>
+              <div class="surf row dimmed"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span><span class="lab">Help &amp; support</span><span class="chev">›</span></div>
+              <div class="surf row out dimmed"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span><span class="lab">Sign out</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="explain">
+        <h3>What changes, and what doesn’t</h3>
+        <ul>
+          <li><b>New:</b> the row “Plans you pay for”, with the team on its second line. The other rows are shown faded, unchanged.</li>
+          <li><b>Desktop:</b> the same words as a rail entry under Notifications, opening the same page beside the rail (tab 2).</li>
+          <li><b>Who sees it:</b> Alex, because Alex’s card paid for two teams Alex no longer owns. Sam (the new owner) doesn’t: Sam’s plan page already shows the plan. A family, a fan or a club treasurer never sees it.</li>
+          <li><b>How people get here:</b> every account menu already opens this page (the coaches portal’s and the admin menus). The hand-over email and the new owner’s plan page point at it by name (tab 5).</li>
+          <li>Plan switching stays out of reach: the page shows dates and opens Stripe for invoices and the card, nothing else (tab 3).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="pane" id="p2" role="tabpanel" hidden>
+    <h2>The page: one card per team, with its date, who owns it now, and one way to the invoices</h2>
+    <p>Each card is a team whose plan the person paid for. It shows the team, where the plan stands, who owns the team now <button class="mark" type="button" data-ask="2">2</button>, and <b>Invoices and card</b>, which opens Stripe on <b>Alex’s own</b> billing record (tab 3). A card stays after the plan ends, and after the new owner takes the plan up on their own card, because the Terms say your invoices are “always” there (§6). A plan that still renews on the person’s card (no such team exists today) gets <b>Stop renewing</b> <button class="mark" type="button" data-ask="3">3</button>. There is no Keep my plan here <button class="mark" type="button" data-ask="1">1</button>.</p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Plans you pay for · phone</b><span class="chrome">390 px</span><button class="tag new" type="button" data-note="A new page in the Account area, built from the Sign-in &amp; security page’s cards: a white card per team, a chip for where the plan stands, a two-column list of facts, white buttons.">NEW</button></div>
+        <div class="phone">
+          <div class="topbar">FieldLogicHQ</div>
+          <div class="stack">
+            <p class="ttl">Plans you pay for</p>
+            <p class="intro">Coach team plans on your card, on teams you don’t own. Your invoices stay here.</p>
+            <div class="cards">
+              <div class="card nw">
+                <h3>U13 Ospreys <span class="chip warn">Won’t renew</span></h3>
+                <dl class="facts"><dt>Plan</dt><dd>Premium, yearly</dd><dt>Paid through</dt><dd>Mar 3, 2027</dd><dt>Owner</dt><dd>Sam Rivera</dd></dl>
+                <p class="fine">Your card won’t be charged again. Sam takes the plan up with their own card on Mar 3, 2027.</p>
+                <div class="acts"><span class="btn">Invoices and card</span></div>
+              </div>
+              <div class="card nw">
+                <h3>U11 Kestrels <span class="chip">Ended</span></h3>
+                <dl class="facts"><dt>Plan</dt><dd>Premium, monthly</dd><dt>Ended</dt><dd>Sep 1, 2026</dd><dt>Owner</dt><dd>Dee Park</dd></dl>
+                <div class="acts"><span class="btn">Invoices</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The third state · a plan still renewing on your card</b><span class="chrome">390 px, the card alone</span><button class="tag new" type="button" data-note="Only when a team the person doesn’t own still renews on their card. After S3-8 nothing makes this happen; it is the safety net for a case no one has foreseen (production has none today).">NEW</button></div>
+        <div class="phone" style="padding:16px">
+          <div class="card nw">
+            <h3>U15 Falcons <span class="chip on">Renews</span></h3>
+            <dl class="facts"><dt>Plan</dt><dd>Premium, yearly</dd><dt>Renews</dt><dd>Jun 1, 2027, on your card</dd><dt>Owner</dt><dd>Jo Okafor</dd></dl>
+            <div class="acts"><span class="btn">Invoices and card</span><span class="btn">Stop renewing</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>Plans you pay for · desktop</b><span class="chrome">1100 px, true size: scroll sideways in a narrow window</span><button class="tag new" type="button" data-note="One new rail entry, “Plans you pay for”, under Notifications, shown only to the same people as the phone row. The pane is the phone page’s cards, stacked like Sign-in &amp; security.">NEW</button></div>
+      <div class="scroll">
+        <div class="desk">
+          <div class="dbar">FieldLogicHQ</div>
+          <div class="dret">← Back to your Coaches Portal</div>
+          <div class="dcol">
+            <p class="ttl">Account</p>
+            <div class="dgrid">
+              <nav class="rail">
+                <span class="ritem"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg> Profile</span><span class="ritem"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg> Sign-in &amp; security</span><span class="ritem"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg> Notifications</span>
+                <span class="ritem on nw"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg> Plans you pay for</span>
+                <span class="ritem"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg> Appearance</span><span class="ritem"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg> Get the app</span><span class="ritem"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg> Help</span>
+              </nav>
+              <div>
+                <p class="paneH">Plans you pay for</p>
+                <p class="intro">Coach team plans on your card, on teams you don’t own. Your invoices stay here.</p>
+                <div class="cards">
+                  <div class="card">
+                    <h3>U13 Ospreys <span class="chip warn">Won’t renew</span></h3>
+                    <dl class="facts"><dt>Plan</dt><dd>Premium, yearly</dd><dt>Paid through</dt><dd>Mar 3, 2027</dd><dt>Owner</dt><dd>Sam Rivera</dd></dl>
+                    <p class="fine">Your card won’t be charged again. Sam takes the plan up with their own card on Mar 3, 2027.</p>
+                    <div class="acts"><span class="btn">Invoices and card</span></div>
+                  </div>
+                  <div class="card">
+                    <h3>U11 Kestrels <span class="chip">Ended</span></h3>
+                    <dl class="facts"><dt>Plan</dt><dd>Premium, monthly</dd><dt>Ended</dt><dd>Sep 1, 2026</dd><dt>Owner</dt><dd>Dee Park</dd></dl>
+                    <div class="acts"><span class="btn">Invoices</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Where the plan stands</th><th>Chip</th><th>The facts</th><th>Buttons</th></tr></thead>
+      <tbody>
+        <tr><td><b>Handed over, still paid</b> (every hand-over, and every support Make owner after S3-8)</td><td class="s">Won’t renew</td><td class="s">Paid through {date}; Owner: {name}; the line “Your card won’t be charged again. {first name} takes the plan up with their own card on {date}.”</td><td class="s">Invoices and card</td></tr>
+        <tr><td><b>Ended</b> (the date passed, whether or not the new owner took it up)</td><td class="s">Ended</td><td class="s">Ended {date}; Owner: {name}.</td><td class="s">Invoices</td></tr>
+        <tr><td><b>Still renewing on your card</b> (none exist; a safety net)</td><td class="s">Renews</td><td class="s">Renews {date}, on your card; Owner: {name}.</td><td class="s">Invoices and card · Stop renewing</td></tr>
+        <tr><td><b>Payment failed</b> on a plan you still pay for</td><td class="s">Payment failed</td><td class="s">As above, with “Stripe will try your card again. Update it to keep the team’s plan running to its date.”</td><td class="s">Invoices and card</td></tr>
+        <tr><td><b>You become the owner again</b> (the team is handed back)</td><td class="s" colspan="3">The card leaves this page; the team’s own plan page shows it, as for any owner.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pair">
+      <div class="explain"><h3>What the code does today <button class="fl" type="button" data-f="F1">F1</button><button class="fl" type="button" data-f="F2">F2</button></h3><p>After a hand-over, Alex can’t open the plan page (only owners can), and the Stripe button there now refuses everyone but the payer, so <b>nobody can reach Alex’s invoices in the app</b>. When the new owner later takes the plan up, the team’s billing record switches to the new owner’s Stripe account, so a page built only from “who pays this team now” would lose Alex’s invoices at that moment. The cards therefore also read the hand-over’s own record, which keeps Alex’s Stripe account.</p></div>
+      <div class="explain"><h3>Settled before, drawn as such (not asks)</h3><ul><li>The new owner takes the plan up on their own card; the payer’s card is never charged again (S3-1).</li><li>Only the payer touches the card and invoices (Stage 3 must-fix 1). This page is how the payer does that now.</li><li>No plan switching from Stripe’s page, ever (it is already off for owners).</li><li>The words go to the single /marketing pass with the rest of Close my account’s words.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="pane" id="p3" role="tabpanel" hidden>
+    <h2>Stripe’s page, as the payer sees it: invoices and the card, no plan buttons</h2>
+    <p>“Invoices and card” opens Stripe’s own billing page on <b>Alex’s</b> billing record and nobody else’s. The app checks Alex is the payer of that team (or was, by the hand-over’s record) before it opens. An owner’s Stripe page today also offers <b>Cancel</b>, and Stripe offers <b>Renew</b> on a plan set to end. The app counts a renewal made on Stripe’s page as the payer keeping the plan, and today it allows that. So the payer’s page uses <b>a second, narrower Stripe setup: invoices, card and billing name only</b> <button class="mark" type="button" data-ask="1">1</button>. Stopping a renewal is the app’s own button (tab 4).</p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Stripe’s billing page · the payer’s setup</b><span class="chrome">a schematic of Stripe’s page, not our screen</span><button class="tag new" type="button" data-note="A second Stripe page setup, made by the app the first time it is needed, like today’s owner setup: invoice history on, payment method on, billing name and email on; cancelling off, switching off. /billing checks it against Stripe before hand-off.">NEW</button></div>
+        <div class="scroll" style="padding:12px">
+          <div class="stripe">
+            <div class="l"><b>FieldLogicHQ</b><span>alex.chen@example.com</span><span>← Return to FieldLogicHQ</span><span style="margin-top:14px">Returns to Account › Plans you pay for</span></div>
+            <div class="r">
+              <div><h4>Current plan</h4><div class="box"><div class="ln"><span><b>Premium Coaches Portal</b> · U13 Ospreys</span><span>Yearly</span></div><div style="color:#697386">Your plan will be cancelled on Mar 3, 2027</div><div class="gone">No “Renew plan”, no “Cancel plan”, no “Update plan”: the payer’s setup has none of them.</div></div></div>
+              <div><h4>Payment method</h4><div class="box"><div class="ln"><span>Visa •••• 4242 · Expires 08/2028</span><span class="lk">Update</span></div></div></div>
+              <div><h4>Billing information</h4><div class="box"><div class="ln"><span>Alex Chen · alex.chen@example.com</span><span class="lk">Update</span></div></div></div>
+              <div><h4>Invoice history</h4><div class="box"><div class="ln"><span>Mar 3, 2026 · U13 Ospreys, yearly</span><span class="lk">Paid ›</span></div><div class="ln"><span>Aug 1, 2026 · U11 Kestrels, monthly</span><span class="lk">Paid ›</span></div><div class="ln"><span>Jul 1, 2026 · U11 Kestrels, monthly</span><span class="lk">Paid ›</span></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="explain">
+        <h3>How it behaves <button class="fl" type="button" data-f="F3">F3</button></h3>
+        <ul>
+          <li><b>One record per person.</b> Since Stage 0 a coach has one Stripe billing record for all their teams, so both Alex’s teams’ invoices appear together, whichever card was pressed.</li>
+          <li><b>The card</b> stays changeable while a plan still runs on it (a failed payment on the Ospreys before Mar 3 is still Alex’s to fix).</li>
+          <li><b>The return</b> comes back to Plans you pay for, not to a team page Alex can’t open.</li>
+          <li><b>An owner’s own Stripe page is unchanged</b>: the plan page keeps today’s setup with Cancel.</li>
+          <li><b>The billing address</b> is not on Stripe’s page for anyone today (the app keeps it for tax). It stays that way here.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="pane" id="p4" role="tabpanel" hidden>
+    <h2>Stop renewing: the payer stops a plan that would charge their card again</h2>
+    <p>Shown only on a card that still <b>renews</b> on the person’s card <button class="mark" type="button" data-ask="3">3</button>. It runs the same ending an owner’s Cancel runs, at its gentlest: the plan stays paid through its date, nothing is refunded, and it stops there. The team’s owners get the ending email they get today. The window asks once; no code is asked, because nothing is deleted and the team keeps everything it paid for.</p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Stop renewing · desktop window</b><span class="chrome">416 px</span><button class="tag new" type="button" data-note="A plain confirm window in the Account area’s look: one sentence of what happens, one sentence of what doesn’t, a red Stop renewing and a white Cancel.">NEW</button></div>
+        <div class="dim">
+          <div class="win">
+            <div class="whead" style="display:flex;justify-content:space-between">Stop renewing U15 Falcons?<span aria-hidden="true" style="color:var(--home-dim);font-weight:400">✕</span></div>
+            <div class="wbody">
+              <p>The team’s Premium plan won’t renew on your card. It stays paid through <b>Jun 1, 2027</b> and isn’t refunded.</p>
+              <p>Jo Okafor owns the team and is told by email. Jo can take the plan up with their own card when it ends.</p>
+            </div>
+            <div class="wfoot"><span class="btn">Cancel</span><span class="btnRed">Stop renewing</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>After · the card</b><span class="chrome">390 px</span><button class="tag re" type="button" data-note="The same card, now in the Won’t renew state, with a short line that says it worked. No toast-only feedback: the card itself changes.">CHANGED</button></div>
+        <div class="phone" style="padding:16px">
+          <div class="card">
+            <h3>U15 Falcons <span class="chip warn">Won’t renew</span></h3>
+            <dl class="facts"><dt>Plan</dt><dd>Premium, yearly</dd><dt>Paid through</dt><dd>Jun 1, 2027</dd><dt>Owner</dt><dd>Jo Okafor</dd></dl>
+            <p class="fine">You stopped it renewing on Dec 14. Your card won’t be charged again.</p>
+            <div class="acts"><span class="btn">Invoices and card</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="pane" id="p5" role="tabpanel" hidden>
+    <h2>Two sentences elsewhere point at the new page, and the trial needs no words</h2>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The new owner’s plan page · the card note</b><span class="chrome">Sam’s Plan &amp; billing</span><button class="tag re" type="button" data-note="One sentence added after today’s “whose card it is” note, so the new owner can tell the payer where their invoices are.">CHANGED</button></div>
+        <div class="phone" style="padding:16px">
+          <div class="card">
+            <h3>Premium <span class="chip warn">Won’t renew</span></h3>
+            <p class="body">Paid through Mar 3, 2027.</p>
+            <p class="fine">The card and invoices are Alex Chen’s until you take the plan up with your own card. <span class="nw" style="padding:0 3px;border-radius:4px">Alex finds them under Account › Plans you pay for.</span></p>
+            <p class="fine">You can take the plan up on Mar 3, 2027.</p>
+          </div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The hand-over email to the old owner</b><span class="chrome">one sentence replaced</span><button class="tag re" type="button" data-note="Today it says “Your past receipts stay in your email.” /legal asked whether that holds for every payer (not if they deleted the emails). It now points at the page that always has them.">CHANGED</button></div>
+        <div class="mail">
+          <div class="mailHead">To: alex.chen@example.com · You handed U13 Ospreys to Sam Rivera</div>
+          <div class="mailBody">
+            <p>The team’s plan won’t renew and your card won’t be charged again. The time already paid stays with the team until <b>Mar 3, 2027</b> and isn’t refunded.</p>
+            <p><span class="before">Your past receipts stay in your email.</span> <span class="nw" style="padding:0 3px;border-radius:4px">Your invoices stay in your account, under Account › Plans you pay for.</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>No second trial (S3-7): nothing on screen changes</h3>
+      <p>When Sam takes the plan up on Mar 3, the checkout makes Sam a new Stripe billing record, and today a brand-new record always gets the plan’s free trial. After this change the checkout also asks <b>whether this team was paid for before</b>: the team keeps its old subscription on record after a hand-over, so Sam is charged from the first day. The page Sam pays on already says “If your plan starts with a trial…”, which stays true, so its words don’t change. Keep Premium and a returning customer stay exactly as today; a team that was never paid for still gets its trial.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="pane" id="p6" role="tabpanel" hidden>
+    <h2>Support’s Make owner, on a coach team: it is a hand-over</h2>
+    <p>On a club, nothing changes. On a coach team, Make owner now does what the owner’s own hand-over does: the new owner must be <b>one of the team’s active coaches</b> with no other paid team; the old owner stays on the team as a <b>coach</b> (not an admin, which in a coach team would hand them nearly every club permission and one of the three Premium seats); the team’s owner record moves; and if the old owner pays for the plan, it <b>stops renewing</b> and stays paid through its date. Before support presses, the window says what will happen to the plan.</p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Support console · Make owner, coach team</b><span class="chrome">520 px</span><button class="tag re" type="button" data-note="Today’s window, with its sentence rewritten for a coach team and one new line about the plan. The reason field and the code step are unchanged.">CHANGED</button></div>
+        <div class="dim" style="background:rgba(0,0,0,0.18)">
+          <div class="adminwin">
+            <div class="whead">Make sam.rivera@example.com the owner</div>
+            <div class="wbody">
+              <div class="plain"><p><b>sam.rivera@example.com</b> becomes the owner of U13 Ospreys. Alex Chen, the owner now, stays on the team as a coach.</p>
+              <p class="nw" style="border-radius:6px;padding:2px 4px">The plan stops renewing: Alex Chen pays for it. It stays paid through <b>Mar 3, 2027</b> and isn’t refunded; Sam takes it up then with their own card.</p></div>
+              <span class="lbl">Why*</span><span class="inp">Alex asked by email on Dec 14 (ticket 2291)</span>
+            </div>
+            <div class="wfoot"><span class="bA">Cancel</span><span class="bA p">Make owner</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The same window, when the person can’t be owner</b><span class="chrome">520 px</span><button class="tag new" type="button" data-note="The hand-over’s own refusals, in the window before the press, so support never learns it from an error after typing a code. Close alone, no Why (the console’s refusal window).">NEW</button></div>
+        <div class="dim" style="background:rgba(0,0,0,0.18)">
+          <div class="adminwin">
+            <div class="whead">Make pat.lee@example.com the owner</div>
+            <div class="wbody">
+              <p class="refuse">Pat Lee isn’t an active coach on U13 Ospreys’ staff. A coach team’s owner must be one of its coaches: add Pat to the staff first.</p>
+                          </div>
+            <div class="wfoot"><span class="bA">Close</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>The coach team’s plan</th><th>The plan line in the window</th></tr></thead>
+      <tbody>
+        <tr><td><b>Paid by an outgoing owner, renewing</b></td><td class="s">The plan stops renewing: {payer} pays for it. It stays paid through {date} and isn’t refunded; {new owner} takes it up then with their own card.</td></tr>
+        <tr><td><b>Paid by an outgoing owner, already set to end</b></td><td class="s">The plan already won’t renew. It stays paid through {date}; {new owner} takes it up then with their own card.</td></tr>
+        <tr><td><b>Paid by someone staying an owner</b> (a co-owner)</td><td class="s">The plan doesn’t change: {payer} pays for it and stays an owner.</td></tr>
+        <tr><td><b>Free time, or no paid plan</b></td><td class="s">The team has no paid plan; its free time stays with the team.</td></tr>
+        <tr><td><b>Paid by a club</b></td><td class="s">The plan doesn’t change: {club} pays for it.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pair">
+      <div class="explain"><h3>What the code does today <button class="fl" type="button" data-f="F4">F4</button></h3><p>Make owner on a coach team makes the person owner without checking they coach the team, turns every old owner into an <b>admin</b>, leaves the team’s owner record pointing at the old owner, and leaves the plan renewing on the old owner’s card. Since Stage 3 only the payer can touch the plan, so after such a transfer <b>nobody can stop it in the app</b>.</p></div>
+      <div class="explain"><h3>Older transfers: none to clean up</h3><p>Counted Dec 14 (counts only): coach teams whose payer is not an active owner, <b>0 on production</b> (1 paying team, its payer still owner) and <b>0 on dev</b> (3 paying teams). So there is nothing for support to end or write to anyone about.</p></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="pane" id="p7" role="tabpanel" hidden>
+    <h2>Your asks</h2>
+    <p>Four points the frames leave open. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy summary</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+{
+const LAST = "p7";
+const KEY = "cma-s36-payer-v1";
+const TITLE = "Close my account S3-6 to S3-8 drawing: the payer's own plans (Dec 14, 2026)";
+const ASKS = [
+  { n:1, t:"Keep my plan for the payer",
+    why:"/legal's must-fix asks for the payer's invoices and a way to “undo or cancel”. A hand-over already stops the renewal, so cancel is covered. Offering Keep would renew a team on Alex's card while Sam owns it. Sam is locked out of the card, and the renewal notices (§8) go to the owner, not to the person charged: that is the gap /legal flagged as live “if the ending is undone”. Today Stripe's own page would let Alex renew anyway, so this choice also decides how Stripe's page is set up. Tabs 2 and 3.",
+    o:["Not offered. The payer's Stripe page shows invoices, the card and the billing name only, so Stripe's own Renew is gone too. A payer who wants to keep paying asks support",
+       "Offer Keep my plan on a card that won't renew; it renews on the payer's card, and the owners and the payer are both told"],
+    ch:["Nothing.","Nothing (a coach team, not a club).","The payer keeps invoices and stopping; the new owner is never billed to someone else's card by surprise (A)."] },
+  { n:2, t:"Name the new owner on the card",
+    why:"The card is about the payer's money, but “who has the team now” is what the payer will be asked about. The name is the one the team shows (the staff name). Tab 2.",
+    o:["Yes: an Owner line with the name the team shows (“Owner: Sam Rivera”)",
+       "No: the card shows only the team and its dates"],
+    ch:["Nothing.","Nothing.","The payer knows who to talk to about the team (A)."] },
+  { n:3, t:"A plan still renewing on the payer's card",
+    why:"After S3-8 nothing should leave a team renewing on the card of someone who no longer owns it, and production has none today. This is the safety net if something unforeseen does. Tabs 2 and 4.",
+    o:["Stop renewing on that card, with one confirm window; it ends the plan the gentle way (paid through its date, no refund) and tells the owners",
+       "No button: the card says “Write to us to stop it renewing”, and support ends it"],
+    ch:["Nothing.","Nothing.","Can always stop a charge on their own card without waiting for anyone (A)."] },
+  { n:4, t:"Where Plans you pay for lives",
+    why:"The build prompt suggested a section on the Account page itself. On a desktop the Account page's first screen shows only who you are, and every other part is its own rail entry, so a section there would show on a phone only. Tab 1.",
+    o:["Its own row on the phone list and its own rail entry on a desktop, opening one page; shown only to a person who has such a plan",
+       "A block on the Account page itself on a phone, and inside the Profile pane on a desktop"],
+    ch:["Nothing.","Nothing.","One way in, the same on both sizes, like Sign-in & security (A)."] }
+];
+const FINDINGS = {
+  F1:["F1 · After a hand-over, nobody reaches the payer’s invoices","What the code does: the plan page opens only for owners, and its Stripe button opens only for the payer. After a hand-over the payer is no longer an owner, so the two never meet. The Terms say invoices are “always” on your billing page (§6).","What this drawing does: tabs 1 and 2."],
+  F2:["F2 · The team’s billing record moves at take-up","What the code does: when the new owner pays, the team’s billing record switches to the new owner’s Stripe account. A list built only from “who pays this team” loses the old payer’s invoices then.","What this drawing does: the cards also read the hand-over’s own record, which keeps the old payer’s Stripe account (tab 2)."],
+  F3:["F3 · Stripe’s page can undo the ending","What the code does: the Stripe page owners get offers Cancel, and Stripe offers Renew on a plan set to end. The app treats a renewal made on Stripe’s page as the payer keeping the plan, and allows it.","What this drawing does: a second, narrower Stripe setup for the payer (tab 3), per ask 1."],
+  F4:["F4 · Support’s Make owner skips the hand-over","What the code does: on a coach team it promotes anyone who is a member, makes every old owner an admin, leaves the team’s owner record on the old owner, and leaves the plan renewing on the old owner’s card, which only that person can now stop.","What this drawing does: tab 6."]
+};
+
+let S = { pick:{}, note:{}, tab:"p1" };
+try { const raw = localStorage.getItem(KEY); if (raw) { const got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const L = i => String.fromCharCode(65 + i);
+const pickOf = a => (S.pick[a.n] != null ? S.pick[a.n] : 0);
+
+ASKS.forEach(a => {
+  const host = document.getElementById("asks");
+  const box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  let h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + esc(a.n) + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>The club owner</b>" + esc(a.ch[1]) + "</div><div><b>A coach</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach((o, i) => {
+    const id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + L(i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  const r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  const ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", ev => { if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", () => { S.note[a.n] = ta.value; save(); });
+});
+
+const out = document.getElementById("out");
+function build(){
+  const lines = [TITLE, ""];
+  ASKS.forEach(a => {
+    const p = pickOf(a);
+    lines.push("Ask " + a.n + L(p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    const n = (S.note[a.n] || "").trim(); if (n) lines.push("   note: " + n);
+  });
+  lines.push(""); lines.push("Short form: " + ASKS.map(a => a.n + L(pickOf(a))).join(" · "));
+  out.textContent = lines.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); const btn = this;
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(out); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; };
+  try { navigator.clipboard.writeText(out.textContent).then(() => { btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+const tabs = Array.from(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(b => { const on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(b => b.addEventListener("click", () => show(b.getAttribute("data-pane"))));
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+const dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo");
+let goTo = null;
+function openNote(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  const b = document.getElementById("noteB"); b.textContent = "";
+  paras.forEach(t => { const p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+const closeNote = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+document.getElementById("noteX").addEventListener("click", closeNote);
+goBtn.addEventListener("click", () => { closeNote(); show(LAST); const el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", ev => {
+  const m = ev.target.closest(".mark[data-ask]");
+  if (m) { const n = Number(m.getAttribute("data-ask")); const a = ASKS.find(x => x.n === n); if (a) openNote("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  const f = ev.target.closest(".fl[data-f]");
+  if (f) { const F = FINDINGS[f.getAttribute("data-f")]; if (F) openNote(F[0], [F[1], F[2]], null); return; }
+  const t = ev.target.closest("[data-note]");
+  if (t) openNote(t.textContent.trim(), [t.getAttribute("data-note")], null);
+});
+}
+</script>
+</body>
+</html>

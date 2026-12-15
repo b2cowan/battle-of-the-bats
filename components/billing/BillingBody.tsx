@@ -420,7 +420,7 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
     {org.subscriptionStatus === 'past_due' && <div className={`${styles.waitCallout} ${styles.calloutDanger} ${styles.lineBar}`} role="alert">
       <p className={styles.lineText}>{W.plan.pastDue}</p>
       {notPayer
-        ? <p className={styles.lineText}>{TEAM_PAYER_WORDS.notYours(notPayer.name, notPayer.billed)}</p>
+        ? <p className={styles.lineText}>{TEAM_PAYER_WORDS.notYours(notPayer.name, notPayer.billed, notPayer.payerOwns)}</p>
         : <button type="button" className={`btn btn-outline ${styles.lineButton}`} onClick={a.portal} disabled={disabled}><CreditCard size={14} aria-hidden />{a.busy === 'portal' ? W.plan.openingPortal : W.plan.payment}</button>}
     </div>}
     <CoachCard className={styles.planCard}>
@@ -448,7 +448,7 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
           {ownBilling && scheduled && !pending && !notPayer && <p className={styles.scheduled}>{W.plan.scheduled(profiles[scheduled.toPlan].config.label, scheduled.effectiveAt)} <button type="button" className={styles.link} disabled={disabled} onClick={a.keep}>{W.plan.keep(ownProfile.config.label)}</button></p>}
           {actionsShown && billingAddress && <p className={styles.hint}>{BILLING_ADDRESS_FORM_WORDS.onFile(billingAddress.line)}</p>}
           {actionsShown && notPayer && <>
-            <p className={styles.hint} data-payer-fact="">{TEAM_PAYER_WORDS.notYours(notPayer.name, notPayer.billed)}</p>
+            <p className={styles.hint} data-payer-fact="">{TEAM_PAYER_WORDS.notYours(notPayer.name, notPayer.billed, notPayer.payerOwns)}</p>
             {pending && <p className={styles.hint}>{TEAM_PAYER_WORDS.takeUpOn(formatStoredDate(pending.endsAt, { withYear: true, longMonth: true }))}</p>}
           </>}
           {actionsShown && <div className={styles.planActions}>

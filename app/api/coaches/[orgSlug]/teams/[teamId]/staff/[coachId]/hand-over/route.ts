@@ -59,6 +59,8 @@ export const POST = withObservability(async (_req: Request, { params }: Params) 
   if (result.outcome === 'refused') return refuse(result.reason);
   if (result.outcome === 'code_needed') return result.response as Response;
   if (result.outcome === 'plan_refused') return NextResponse.json({ error: HANDOVER_WORDS.planRefused, code: 'plan_refused' }, { status: 502 });
+  // checkOnly is support's preview; this route never asks for it.
+  if (result.outcome !== 'handed_over') return NextResponse.json({ error: HANDOVER_WORDS.failed, code: 'failed' }, { status: 500 });
   const { targetUserId, targetEmail, plan } = result;
 
   // Two-step (Board Ready, Part 3): a coach team's seats never require a code today (seatTwoStepRequirement: none), so this

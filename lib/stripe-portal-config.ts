@@ -1,6 +1,9 @@
 import type Stripe from 'stripe';
 import { stripeEnvironment } from './stripe-mode';
-import { PORTAL_CONFIG_KEY, PORTAL_CONFIG_VERSION, PORTAL_FEATURES, portalConfigVersion } from './stripe-portal-settings';
+import {
+  PAYER_PORTAL_CONFIG_KEY, PAYER_PORTAL_CONFIG_VERSION, PAYER_PORTAL_FEATURES, PORTAL_CONFIG_KEY, PORTAL_CONFIG_VERSION, PORTAL_FEATURES,
+  payerPortalConfigVersion, portalConfigVersion,
+} from './stripe-portal-settings';
 
 /**
  * Our own Stripe customer-portal configuration, found or created (Plans & pricing Stage 0, Part 3, S8). The portal route
@@ -29,26 +32,55 @@ export function resetPortalConfigurationCache() {
   cache.clear();
 }
 
-async function findOrCreate(stripe: PortalStripe): Promise<string> {
+/** One of our configurations: its key, current version, features and name (the owners' portal, or the payer's, S3-6). */
+type PortalSpec = {
+  key: string;
+  version: string;
+  features: Stripe.BillingPortal.ConfigurationCreateParams['features'];
+  name: string;
+  versionOf: (config: { metadata?: Record<string, string> | null }) => string | null;
+};
+
+const OWNER_SPEC: PortalSpec = {
+  key: PORTAL_CONFIG_KEY, version: PORTAL_CONFIG_VERSION, features: PORTAL_FEATURES,
+  name: `FieldLogicHQ portal v${PORTAL_CONFIG_VERSION}`, versionOf: portalConfigVersion,
+};
+const PAYER_SPEC: PortalSpec = {
+  key: PAYER_PORTAL_CONFIG_KEY, version: PAYER_PORTAL_CONFIG_VERSION, features: PAYER_PORTAL_FEATURES,
+  name: `FieldLogicHQ payer portal v${PAYER_PORTAL_CONFIG_VERSION}`, versionOf: payerPortalConfigVersion,
+};
+
+async function findOrCreate(stripe: PortalStripe, spec: PortalSpec): Promise<string> {
   const ours: Stripe.BillingPortal.Configuration[] = [];
   for await (const config of stripe.billingPortal.configurations.list({ active: true, limit: 100 })) {
-    if (portalConfigVersion(config) !== null) ours.push(config);
+    if (spec.versionOf(config) !== null) ours.push(config);
   }
 
-  const current = ours.find(c => portalConfigVersion(c) === PORTAL_CONFIG_VERSION)
+  const current = ours.find(c => spec.versionOf(c) === spec.version)
     ?? await stripe.billingPortal.configurations.create({
-      name: `FieldLogicHQ portal v${PORTAL_CONFIG_VERSION}`,
-      features: PORTAL_FEATURES,
-      metadata: { [PORTAL_CONFIG_KEY]: PORTAL_CONFIG_VERSION },
+      name: spec.name,
+      features: spec.features,
+      metadata: { [spec.key]: spec.version },
     });
 
   // An older version of ours is switched off, never edited. A failure here costs nothing a customer sees: the session
-  // names the current configuration explicitly.
-  for (const old of ours.filter(c => portalConfigVersion(c) !== PORTAL_CONFIG_VERSION)) {
+  // names the current configuration explicitly. Only configurations under this spec's own key are touched.
+  for (const old of ours.filter(c => spec.versionOf(c) !== spec.version)) {
     await stripe.billingPortal.configurations.update(old.id, { active: false })
       .catch(error => console.error(`[portal config] could not deactivate ${old.id}:`, error));
   }
   return current.id;
+}
+
+function cachedId(stripe: PortalStripe, spec: PortalSpec): Promise<string> {
+  const slot = `${stripeEnvironment()}:${spec.key}`;
+  let pending = cache.get(slot);
+  if (!pending) {
+    pending = findOrCreate(stripe, spec);
+    cache.set(slot, pending);
+    pending.catch(() => cache.delete(slot));
+  }
+  return pending;
 }
 
 /**
@@ -57,12 +89,13 @@ async function findOrCreate(stripe: PortalStripe): Promise<string> {
  * (that fallback is what this replaces).
  */
 export function ourPortalConfigurationId(stripe: PortalStripe): Promise<string> {
-  const mode = stripeEnvironment();
-  let pending = cache.get(mode);
-  if (!pending) {
-    pending = findOrCreate(stripe);
-    cache.set(mode, pending);
-    pending.catch(() => cache.delete(mode));
-  }
-  return pending;
+  return cachedId(stripe, OWNER_SPEC);
+}
+
+/**
+ * The payer's configuration (S3-6, lib/stripe-portal-settings.ts `PAYER_PORTAL_FEATURES`): invoices, card and billing name,
+ * no cancel and no plan buttons. Same find-or-create and the same no-fallback rule as the owners' one.
+ */
+export function ourPayerPortalConfigurationId(stripe: PortalStripe): Promise<string> {
+  return cachedId(stripe, PAYER_SPEC);
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { User, Bell, LifeBuoy, ChevronRight, HelpCircle, FileText, FileCheck, ShieldCheck } from 'lucide-react';
+import { User, Bell, LifeBuoy, ChevronRight, HelpCircle, FileText, FileCheck, ShieldCheck, CreditCard } from 'lucide-react';
 import { getAuthUserCached } from '@/lib/supabase-server';
 import { hasVerifiedFactor, isReplacingAuthenticator } from '@/lib/two-step-session';
 import { getUserAccessContextsCached, hasCoachAccess } from '@/lib/user-contexts';
@@ -15,6 +15,9 @@ import { legalPagesOn } from '@/lib/legal-pages-switch';
 import { LEGAL_TITLES } from '@/lib/legal-words';
 import { hasOwnDocuments } from '@/lib/club-people-own-server';
 import { OWN_DOCUMENTS_PATH, YOURS } from '@/lib/club-people-reminder-words';
+import { getAuthenticatedUser } from '@/lib/api-auth';
+import { readPlansYouPayForTeams } from '@/lib/team-payer-server';
+import { PLANS_YOU_PAY_FOR_WORDS } from '@/lib/team-payer';
 import styles from './account.module.css';
 
 // Reflects sign-in state — dynamic and not for indexing.
@@ -43,6 +46,10 @@ export default async function AccountPage() {
   // Board Ready Stage 3, Session 3 (ruling 12): on a phone the account menu isn't drawn, so the person a club with People lists
   // reaches "Your documents" here, by the menu's own answer (a person with no People row gets no row).
   const ownDocuments = user ? await hasOwnDocuments(user.id).catch(() => false) : false;
+  // Close my account S3-6 (ask 4): a person who pays, or paid, for a coach team plan they don't own gets the row; nobody else.
+  // Only for a session that has typed its two-step code (a password alone shows nothing about billing).
+  const payer = user?.email ? await getAuthenticatedUser() : null;
+  const payerTeams = payer ? await readPlansYouPayForTeams(payer.id) : [];
 
   // Identity block — the one thing this screen exists to show, given real weight. Rendered
   // in BOTH presentations below (mobile stack + desktop Profile pane), so it's built once:
@@ -108,6 +115,17 @@ export default async function AccountPage() {
                 <span className={styles.rowLabel}>Notification settings</span>
                 <ChevronRight size={18} className={styles.rowChevron} aria-hidden />
               </Link>
+
+              {payerTeams.length > 0 && (
+                <Link href="/account/plans" className={styles.row}>
+                  <span className={styles.rowIcon}><CreditCard size={19} aria-hidden /></span>
+                  <span className={styles.rowLabel}>
+                    {PLANS_YOU_PAY_FOR_WORDS.title}
+                    <span className={styles.rowSub}>{PLANS_YOU_PAY_FOR_WORDS.rowSub(payerTeams)}</span>
+                  </span>
+                  <ChevronRight size={18} className={styles.rowChevron} aria-hidden />
+                </Link>
+              )}
 
               {ownDocuments && (
                 <Link href={OWN_DOCUMENTS_PATH} className={styles.row}>

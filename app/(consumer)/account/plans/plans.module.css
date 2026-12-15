@@ -1,0 +1,27 @@
+/* ACCOUNT › PLANS YOU PAY FOR (Close my account S3-6; drawing tab 2). The cards are Sign-in & security's own
+   (../security/security.module.css); this adds only the facts list and the two chips that page has no use for. */
+
+.intro { margin: 0 0 0.9rem; color: var(--home-ink-soft, var(--home-ink)); font-size: 0.93rem; line-height: 1.45; }
+
+/* The facts: label and value as two columns (never a dotted leader, owner 11-26). */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.facts dt { color: var(--home-ink-soft, var(--home-ink)); }
+.facts dd { margin: 0; color: var(--home-ink); }
+
+/* Won't renew and Payment failed: amber, the ink measured for the chip on cream (globals.css --badge-warning-ink). */
+.chipWarn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(var(--warning-rgb, 138, 90, 11), 0.12);
+  color: var(--badge-warning-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}

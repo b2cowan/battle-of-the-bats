@@ -338,3 +338,89 @@ describe('B · the route and the window (structure)', () => {
     assert.match(list, /isTeamOwner: viewerMember\?\.role === 'owner'/);
   });
 });
+
+describe('S3-8 · support\'s Make owner on a coach team is this handover (owner 2026-12-14)', () => {
+  const STAFF = 'staff-9';
+  const asSupport = (t: ReturnType<typeof team>, outgoing: string[], checkOnly = false) => handOverTeam({
+    orgId: ORG, teamId: TEAM, staffMemberId: 'seat-coach', callerUserId: STAFF, callerEmail: 'support@fieldlogichq.ca',
+    outgoingUserIds: outgoing, door: 'operator', checkOnly,
+  }, t.deps);
+
+  it('the check alone writes nothing, asks no code, and says whether the plan ends', async () => {
+    const t = team();
+    const r = await asSupport(t, [OWNER], true);
+    assert.equal(r.outcome, 'would_hand_over');
+    assert.ok(r.outcome === 'would_hand_over' && r.endsPlan && r.payerUserId === OWNER);
+    assert.ok(!t.calls.some(c => c.startsWith('write:') || c === 'code' || c.startsWith('stripe:')), t.calls.join(','));
+  });
+
+  it('the old owner becomes a coach (never an admin), the owner record moves, and the payer\'s plan ends by the operator door', async () => {
+    const t = team();
+    const r = await asSupport(t, [OWNER]);
+    assert.equal(r.outcome, 'handed_over');
+    assert.deepEqual(t.owners(), [COACH]);
+    assert.equal([...t.members.values()].find(m => m.userId === OWNER)?.role, 'coach');
+    assert.equal(t.ws.primaryOwnerUserId, COACH);
+    assert.equal(t.ws.billingOwnerUserId, OWNER, 'the billing owner never moves here');
+    assert.ok(t.calls.includes('stripe:schedule'));
+    const intent = [...t.intents.values()][0];
+    assert.equal(intent.reason, 'handed_over');
+    assert.equal(intent.changeLog[0]?.door, 'operator');
+    assert.equal(t.audits[0]?.door, 'operator');
+  });
+
+  it('every active owner steps down; a co-owner who pays is one of them, so the plan still ends', async () => {
+    const t = team({
+      ws: { billingOwnerUserId: 'owner-2' },
+      members: [
+        { id: 'om-owner', userId: OWNER, role: 'owner', status: 'active' },
+        { id: 'om-owner2', userId: 'owner-2', role: 'owner', status: 'active' },
+        { id: 'om-coach', userId: COACH, role: 'coach', status: 'active' },
+      ],
+    });
+    const r = await asSupport(t, [OWNER, 'owner-2']);
+    assert.equal(r.outcome, 'handed_over');
+    assert.deepEqual(t.owners(), [COACH]);
+    assert.ok(t.ownerCounts.every(n => n > 0), 'never without an owner');
+    assert.ok(t.calls.includes('stripe:schedule'));
+  });
+
+  it('the payer who is not stepping down keeps the plan as it is', async () => {
+    const t = team({ ws: { billingOwnerUserId: 'someone-else' } });
+    const r = await asSupport(t, [OWNER]);
+    assert.ok(r.outcome === 'handed_over' && r.plan.kind === 'nothing');
+    assert.ok(!t.calls.includes('stripe:schedule'));
+  });
+
+  it('the hand-over\'s own refusals hold for support (not a coach on the team; a paid team of their own)', async () => {
+    const off = team({ seat: null });
+    assert.deepEqual(await asSupport(off, [OWNER]), { outcome: 'refused', reason: 'not_on_team' });
+    const owns = team({ ownsLive: true });
+    assert.deepEqual(await asSupport(owns, [OWNER]), { outcome: 'refused', reason: 'owns_paid_team' });
+    assert.ok(!owns.calls.some(c => c.startsWith('write:')));
+  });
+
+  it('a failure after a demote puts every outgoing owner back', async () => {
+    const t = team({
+      members: [
+        { id: 'om-owner', userId: OWNER, role: 'owner', status: 'active' },
+        { id: 'om-owner2', userId: 'owner-2', role: 'owner', status: 'active' },
+        { id: 'om-coach', userId: COACH, role: 'coach', status: 'active' },
+      ],
+      stripeRefuses: true,
+    });
+    const r = await asSupport(t, [OWNER, 'owner-2']);
+    assert.equal(r.outcome, 'plan_refused');
+    assert.deepEqual(t.owners().sort(), [OWNER, 'owner-2'].sort());
+    assert.equal(t.ws.primaryOwnerUserId, OWNER);
+  });
+
+  it('the support route takes this path only for a coach team, by the organization\'s own kind, and a club keeps the admin path', () => {
+    const route = readCode('app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts');
+    assert.match(route, /if \(!isTeamWorkspaceOrg\(/);
+    assert.match(route, /outgoingUserIds: team\.outgoing, door: 'operator', checkOnly: true/);
+    assert.match(route, /outgoingUserIds: team\.outgoing, door: 'operator',\n\s*\}, handoverDeps\)/);
+    assert.match(route, /\.update\(\{ role: 'admin' \}\)/, 'a club still demotes to admin');
+    assert.ok(route.indexOf("if (team) return handOverAsSupport(") < route.indexOf('const stale = await requireFreshCode();'));
+  });
+});

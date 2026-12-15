@@ -190,7 +190,8 @@ export interface PlanDeps {
 }
 
 /** Who ends a coach plan, and why: a close (the system door) or a handover (the owner who hands it over, Stage 3 B). */
-export type CoachPlanEnd = { reason: string; door: 'system' | 'owner'; email: string | null; auditFlag: 'accountClosed' | 'handedOver' };
+/** `operator`: support's Make owner on a coach team (S3-8); the ending then names no user, as support's own cancel does. */
+export type CoachPlanEnd = { reason: string; door: 'system' | 'owner' | 'operator'; email: string | null; auditFlag: 'accountClosed' | 'handedOver' };
 const CLOSE_ENDS_PLAN: CoachPlanEnd = { reason: ACCOUNT_CLOSED_REASON, door: 'system', email: null, auditFlag: 'accountClosed' };
 
 /** The cancel route's own sequence (`POST /api/billing/cancel/confirm`), for one coach team: by the system door for a close,
@@ -206,7 +207,7 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
   // Nothing is billed and nothing at Stripe could charge (staff-comped, a dev mock id): leave it running. Ending it would end
   // it NOW (no date to wait for), which undo cannot bring back, and it stops no charge (review 2026-12-14).
   if (!hasRealSubscription(account) && !stripeIdToStopNow(account)) return { orgId, outcome: 'nothing_to_end', why: 'not_billed' };
-  const actor: EndingActor = { door: how.door, userId, email: how.email };
+  const actor: EndingActor = { door: how.door, userId: how.door === 'operator' ? null : userId, email: how.email };
   // notifyOwner false. A close: the closing person is the only owner and their membership is already suspended, so nobody
   // would get the plan's "ends on" email; the closure email states the plan line instead (Stage 5, §6.2 "words that carry
   // it"). A handover: the team's owner is already the new one, and both people get the handover's own emails with the date.
@@ -215,7 +216,7 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
   if (result.outcome === 'ended') {
     await deps.writeBillingAudit(orgId, userId, 'coaches_portal_cancellation_confirmed', {
       fromPlan: account.ownPlan, retainedTournamentIds: result.ended.retainedTournamentIds, retentionUntil: result.ended.retentionUntil,
-      teamWorkspaceId: account.teamWorkspaceId, [how.auditFlag]: true,
+      teamWorkspaceId: account.teamWorkspaceId, [how.auditFlag]: true, ...(how.door === 'operator' ? { door: 'operator', payerUserId: userId } : {}),
     });
     const stop = stripeIdToStopNow(account);
     if (stop) {
@@ -231,6 +232,8 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
   }
   await deps.writeBillingAudit(orgId, userId, 'coaches_portal_cancellation_scheduled', {
     fromPlan: account.ownPlan, endsAt: result.endsAt, heldMovePlan: result.heldMovePlan, recorded: result.recorded, [how.auditFlag]: true,
+    // Support's Make owner (S3-8): the line is the payer's plan, but support pressed it.
+    ...(how.door === 'operator' ? { door: 'operator', payerUserId: userId } : {}),
   });
   return { orgId, outcome: 'scheduled', paidThrough: result.endsAt };
 }
