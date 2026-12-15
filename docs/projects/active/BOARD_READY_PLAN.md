@@ -1148,7 +1148,7 @@ counts as newly recorded), `/ux` at 390, probe 13/13 (`.probe/people-s3/`). Walk
   on Communications for those who can reach Communications, and a "Last sent" line on the Documents tab shows it to everyone
   in People; a person whose reminders are off is left out of it (the switch says so); the file clock's choice reads "Until I
   delete the files".
-- **Walk §675 passed 37 of 37 on 2026-12-15; all five calls ruled as recommended and built on dev the same day (uncommitted; the file clock's 30 days is wording only until Session 4's retention sweep reads it):** the People email
+- **Walk §675 passed 37 of 37 on 2026-12-15; all five calls ruled as recommended and built on dev the same day, committed `3df528816` (the file clock's 30 days is wording only until Session 4's retention sweep reads it):** the People email
   follows the Communications switch; one reminder email per person per day; "Until they stop helping" waits 30 days
   (with /legal's 36-month and "until they stop" notice wording to follow); refuse a Join of two people who each sign in;
   deleting a person needs Open saved files as well as People.
