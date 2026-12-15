@@ -147,6 +147,12 @@ function freeName(rows: readonly FiscalYearRow[], first: string, last: string): 
   return name;
 }
 
+/** The club's years without who closed them or the closings: what any staff screen may read to say whether a day is in a
+ *  closed year and which (the Ledger's own read, and Stage 4 C3's hand-refund windows). */
+export function withoutClosings(setting: FiscalSetting): FiscalSetting {
+  return { firstMonth: setting.firstMonth, rows: setting.rows.map(r => ({ ...r, closedBy: null, closingBalance: null })) };
+}
+
 /** The day the club's books are closed through (its newest closed year's last day), or null. */
 export function closedThrough(setting: FiscalSetting): string | null {
   let through: string | null = null;

@@ -8045,6 +8045,31 @@
     "indexdef": "CREATE INDEX tournament_team_entry_adjustments_tournament_idx ON public.tournament_team_entry_adjustments USING btree (tournament_id)"
   },
   {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_entry_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_entry_idx ON public.tournament_team_payment_refunds USING btree (entry_id) WHERE (entry_id IS NOT NULL)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_org_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_org_idx ON public.tournament_team_payment_refunds USING btree (org_id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_payment_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_payment_idx ON public.tournament_team_payment_refunds USING btree (payment_id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_pkey",
+    "indexdef": "CREATE UNIQUE INDEX tournament_team_payment_refunds_pkey ON public.tournament_team_payment_refunds USING btree (id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_team_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_team_idx ON public.tournament_team_payment_refunds USING btree (team_id)"
+  },
+  {
     "tablename": "tournament_team_payments",
     "indexname": "tournament_team_payments_entry_idx",
     "indexdef": "CREATE INDEX tournament_team_payments_entry_idx ON public.tournament_team_payments USING btree (entry_id) WHERE (entry_id IS NOT NULL)"

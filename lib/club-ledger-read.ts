@@ -1,9 +1,12 @@
 import 'server-only';
 import { loadFiscalSetting } from './club-fiscal-year-server';
-import { closedThrough, type FiscalSetting } from './club-fiscal-year';
+import { closedThrough, withoutClosings, type FiscalSetting } from './club-fiscal-year';
 import { supabaseAdmin } from './supabase-admin';
 import { getClubOwnedLedgers, getLedgerById, resolvePersonNamer } from './db';
 import { fetchAll, fetchAllIn } from './supabase-paging';
+import { mayBeOnline, onlinePaymentsOfLines, type LineOnlinePayment } from './online-payment-of-line';
+import { CLOSED_YEAR_REFUND_WORDS, LEDGER_ONLINE_WORDS } from './hand-refund-words';
+import { formatStoredDate } from './timezone';
 import { bookInScope } from './club-team-route';
 import { bookWindow, isMoneyIn, type BookLineFacts } from './club-money-figures';
 import { howItCame, installmentLineWords, requestLineWords } from './club-money-words';
@@ -50,6 +53,9 @@ interface BookLine extends BookLineFacts, FilingFacts {
   voidedAt: string | null;
   /** The day a pending line from a closed fiscal year was written, kept when it cleared (mig 318). */
   writtenOn: string | null;
+  /** The day a hand refund was really sent, when that day fell in a closed fiscal year and the line went in on the day it
+   *  was written (mig 647; Online payments Stage 4, C3). */
+  sentOn: string | null;
 }
 
 export interface BookRowOut {
@@ -95,6 +101,11 @@ export interface BookRowOut {
   clears: boolean;
   /** The day it was written, when a closed year's pending line cleared (shown beside its date). */
   writtenOn: string | null;
+  /** A hand refund sent in a closed fiscal year and booked on a later day: the day it was sent ("Sent {day}", C3). */
+  sentOn: string | null;
+  /** The online payment that wrote this line, for its window's door back to the payment and the search's receipt number
+   *  (Online payments Stage 4, C2). Null on every other line. */
+  onlinePayment: LineOnlinePayment | null;
   recordedBy: string | null;
   recordedAt: string;
   voided: null | { reason: string | null; by: string | null; at: string | null };
@@ -114,6 +125,10 @@ export interface BookRead {
    *  them or the closings — so every window answers "is this day locked, in which year, can it be reopened" with the
    *  one rule (`lockedIn`), never a fetch per date. Null on a team's book. */
   fiscal: FiscalSetting | null;
+  /** The item a tournament's or a season's own money files itself under (a tournament's "Entry fees", a season's fee word),
+   *  by its stable key, never its name (Online payments Stage 4, C5: Add an entry says once that those payments are already
+   *  in this book). Null on every other book, and before the program has written its first line. */
+  programItemId: string | null;
   balance: number;
   startingBalance: number;
   endingBalance: number;
@@ -145,6 +160,7 @@ function mapLine(r: Record<string, any>): BookLine {
     createdBy: r.created_by ?? null, voidReason: r.void_reason ?? null, voidedBy: r.voided_by ?? null,
     voidedAt: r.voided_at ?? null,
     writtenOn: r.written_on ?? null,
+    sentOn: r.sent_on ?? null,
   };
 }
 
@@ -219,7 +235,7 @@ async function lookupsFor(orgId: string, page: readonly BookLine[]) {
   const partnerIds = [...new Set(page.map(l => l.linkedEntryId).filter((v): v is string => !!v))];
   const sourced = (module: string) => page.filter(l => l.sourceModule === module && l.sourceEntityId).map(l => l.sourceEntityId!);
 
-  const [partners, inst, reqByLink, reqById, payees, teams, nameOf] = await Promise.all([
+  const [partners, inst, reqByLink, reqById, payees, teams, nameOf, online] = await Promise.all([
     fetchAllIn<{ id: string; ledger_id: string }>(partnerIds, (c, a, b) =>
       supabaseAdmin.from('accounting_entries').select('id, ledger_id').in('id', c).order('id').range(a, b)),
     installmentsFor(orgId, page),
@@ -232,6 +248,8 @@ async function lookupsFor(orgId: string, page: readonly BookLine[]) {
     fetchAll<{ id: string; name: string }>((a, b) =>
       supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).order('id').range(a, b)),
     resolvePersonNamer(orgId, page.flatMap(l => [l.createdBy, l.voidedBy])),
+    // Stage 4 C2: the online payment behind a line, asked only of the lines a payment's sources write.
+    onlinePaymentsOfLines(orgId, page.filter(l => mayBeOnline(l.sourceModule)).map(l => l.id)),
   ]);
 
   const splitIds = [...new Set(inst.rows.map(i => i.split_id as string))];
@@ -254,6 +272,7 @@ async function lookupsFor(orgId: string, page: readonly BookLine[]) {
     payeeName: new Map(payees.map(p => [p.id, p.name])),
     nameOf,
     countBySplit,
+    onlineOf: (l: BookLine): LineOnlinePayment | null => online.get(l.id) ?? null,
     partnerOf: (l: BookLine) => {
       const id = l.linkedEntryId ? partnerLedger.get(l.linkedEntryId) ?? null : null;
       return id ? ledgerById.get(id) ?? null : null;
@@ -340,6 +359,17 @@ function shapeLine(
     detail = [payeeName, storedHow(l.paymentMethod)].filter(Boolean).join(' · ') || null;
   }
 
+  /* Online payments Stage 4: the payment's receipt number (C2, drawing tab 5: "Online, card · receipt 1041") and, for a hand
+     refund sent in a closed fiscal year, the day it was sent (C3, "Sent Aug 28, 2026") close the caption. What the row prints
+     is what the search finds (`ledgerRowMatches`), so a receipt number finds its lines with no second search rule. */
+  const online = x.onlineOf(l);
+  const tail = [
+    online ? LEDGER_ONLINE_WORDS.searchText(online.receiptNo) : null,
+    l.sentOn ? CLOSED_YEAR_REFUND_WORDS.caption(formatStoredDate(l.sentOn)) : null,
+  ].filter(Boolean);
+  // dot-join-ok: the line's quiet caption; the receipt and the sent day are short facts after it (drawing tab 5).
+  if (tail.length) detail = [detail, ...tail].filter(Boolean).join(' · ');
+
   /* ⚖ WHAT THE LINE IS FILED UNDER (Ask 4a) — the one rule, read once by `readBook` (`ledgerFiling`): its own word,
      or for a loop line the word it files itself under by its source, read-only. A team's book is the coaches' (D1):
      nothing on it is the club's to file. "Not filed" is a null here (the window offers the picker). */
@@ -365,10 +395,28 @@ function shapeLine(
     moneyOut: moneyIn ? null : l.amount, moneyIn: moneyIn ? l.amount : null,
     balance, status: l.status, source, can,
     locked, clears: locked && l.status === 'pending' && !isSourcedLine(l, !!inst || !!req), writtenOn: l.writtenOn,
+    sentOn: l.sentOn, onlinePayment: online,
     recordedBy: x.nameOf(l.createdBy), recordedAt: l.createdAt,
     voided: l.status === 'void' ? { reason: l.voidReason, by: x.nameOf(l.voidedBy), at: l.voidedAt } : null,
     description: l.description, notes: l.notes, paymentMethod: l.paymentMethod, payeeId: l.payeeId, payeeName,
   };
+}
+
+/** The item a tournament's or a season's own writers file under (mig 342 `tournament_fee_book_settings`, mig 371
+ *  `league_season_fee_words`), or null. */
+async function programItemOf(kind: LedgerKind, entityId: string | null): Promise<string | null> {
+  if (!entityId || (kind !== 'tournament' && kind !== 'league_season')) return null;
+  // A tournament whose fee money doesn't post to its book (no club plan or add-on, or a free event) has no copy to warn of.
+  if (kind === 'tournament') {
+    const on = await supabaseAdmin.rpc('tournament_fee_book_on', { p_tournament: entityId });
+    if (on.error) throw on.error;
+    if (on.data !== true) return null;
+  }
+  const { data, error } = kind === 'tournament'
+    ? await supabaseAdmin.from('tournament_fee_book_settings').select('item_id').eq('tournament_id', entityId).maybeSingle()
+    : await supabaseAdmin.from('league_season_fee_words').select('item_id').eq('season_id', entityId).maybeSingle();
+  if (error) throw error;
+  return (data?.item_id as string | null) ?? null;
 }
 
 export async function readBook(
@@ -388,10 +436,11 @@ export async function readBook(
   const lines = fetchAll<Record<string, any>>((a, b) =>
     supabaseAdmin.from('accounting_entries').select(`*, ${FILING_SELECT}`).eq('ledger_id', ledgerId)
       .order('entry_date').order('created_at').order('id').range(a, b)).then(rows => rows.map(mapLine));
-  const [all, allocationOf, setting] = await Promise.all([
+  const [all, allocationOf, setting, programItemId] = await Promise.all([
     lines,
     kind === 'team' ? Promise.resolve(new Map() as AllocationOf) : lines.then(ls => allocationsOf(orgId, ls)),
     kind === 'team' ? Promise.resolve(null) : loadFiscalSetting(orgId),
+    programItemOf(kind, ledger.entityId),
   ]);
   const through = setting ? closedThrough(setting) : null;
 
@@ -406,7 +455,8 @@ export async function readBook(
   return {
     ledger: { id: ledger.id, name: ledger.name, kind, entityId: ledger.entityId },
     closedThrough: through,
-    fiscal: setting ? { firstMonth: setting.firstMonth, rows: setting.rows.map(r => ({ ...r, closedBy: null, closingBalance: null })) } : null,
+    programItemId,
+    fiscal: setting ? withoutClosings(setting) : null,
     balance: win.balance,
     startingBalance: win.startingBalance,
     endingBalance: win.endingBalance,

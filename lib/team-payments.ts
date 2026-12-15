@@ -37,8 +37,11 @@ export interface TeamPayment {
   status?: 'posted' | 'refunded' | 'reversed';
   /** The online payment behind the row (Stage 12a), when there is one. */
   online?: TeamOnlinePayment | null;
-  /** 12c: what part refunds have taken back from this row (never the fee). A posted row counts `amount − refundedAmount`. */
+  /** 12c: what part refunds have taken back from this row (never the fee). A posted row counts `amount − refundedAmount`.
+   *  Stage 4 C4 (mig 647): on a hand row, what its hand refunds gave back (the row stays posted, even wholly refunded). */
   refundedAmount?: number;
+  /** Stage 4 C4: a hand row's live hand refunds, newest first. */
+  handRefunds?: { amount: number; sentOn: string }[];
 }
 
 /** One refund of a team's online payment, as the record and "View the payment" read it (12c words §1.2, §1.4). */

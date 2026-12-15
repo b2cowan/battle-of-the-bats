@@ -655,7 +655,8 @@ export function isClubBook(kind: string): boolean {
  *   · a club event — a `club_event` line out filed Event tickets: tickets back, a taxed fee given back that was booked as
  *     income, a team bill's refund on the club's book, a reversal;
  *   · a tournament — a line out marked `tournament_refund` (full, part, "refunded another way") or `tournament_returned`
- *     (a lost dispute, a reversed debit), stamped as it is written (mig 646).
+ *     (a lost dispute, a reversed debit), stamped as it is written (mig 646); and a hand refund of a hand-typed team payment
+ *     (source `tournament_hand_refund`, mig 647), written only when that payment's receipt line is in the book.
  * And these stay spending: every "Payment processing" line, and a processing fee given back to a family who paid it on a
  * tournament or a house-league payment (never income on the book, so giving it back is the club's cost under S0-6). GST/HST
  * back counts nowhere (`countsAsActual`).
@@ -668,6 +669,8 @@ export function isFeeRefund(l: { entryType: string; sourceModule?: string | null
     case 'sponsorship_deal': return l.category === 'club_sponsorship';
     case 'club_event': return l.category === 'event_tickets';
     case 'online_payment': return l.category != null && TOURNAMENT_REFUND_KEYS.includes(l.category);
+    // Stage 4 C4 (mig 647): a tournament team's hand refund, written only while its receipt line is in the book and posted.
+    case 'tournament_hand_refund': return l.category === 'tournament_refund';
     default: return false;
   }
 }

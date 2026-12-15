@@ -8,6 +8,9 @@ import { resolvePersonNamer } from './db';
 import { overLeft } from './online-payment-landing';
 import { teamUnrecordedWhy } from './online-payment-words';
 import { TEAM_RECORD_WORDS } from './registration-words';
+import { TOURNAMENT_REFUND_WORDS as HR } from './hand-refund-words';
+import { formatPaymentMoney } from './team-payments';
+import { formatStoredDate } from './timezone';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -91,11 +94,33 @@ export async function clearingRefusal(teamIds: readonly string[], tournamentId?:
   return { message: TEAM_RECORD_WORDS.clearingMarkPaid(name), refusal: true };
 }
 
+/**
+ * Online payments Stage 4 C4 (mig 647): the hand refund's refusals, raised as `hand_refund_<kind>[: <figure>]` so the words
+ * live here, in one place, with the figure the database checked against. Null for any other error.
+ */
+export function handRefundRefusal(message: string): string | null {
+  const m = /hand_refund_(\w+)(?::\s*(\S+))?/.exec(message);
+  if (!m) return null;
+  const fig = m[2] ?? '';
+  switch (m[1]) {
+    case 'amount': return HR.amountError;
+    case 'date': return HR.dateMissing;
+    case 'future': return HR.dateFuture;
+    case 'before': return HR.dateBeforePayment(formatStoredDate(fig));
+    case 'over': return HR.overError(formatPaymentMoney(Number(fig)));
+    case 'below': return HR.changeBelowRefunded(formatPaymentMoney(Number(fig)));
+    case 'after': return HR.changeAfterRefund(formatStoredDate(fig));
+    default: return null;
+  }
+}
+
 /** A database error → the response a route sends: the fiscal year's words, a known sentence, or a plain failure. */
 export async function paymentErrorResponse(error: { message?: string; refusal?: true } | null | undefined, orgId: string, days: Array<string | null> = []): Promise<Response> {
   if (error?.refusal && error.message) return NextResponse.json({ error: error.message, code: 'clearing' }, { status: 409 });
   if (error && isClosedYearError(error)) return moveRefused(await closedYearFromError(orgId, days));
   const message = error?.message ?? '';
+  const handRefund = handRefundRefusal(message);
+  if (handRefund) return NextResponse.json({ error: handRefund }, { status: 409 });
   if (KNOWN_REFUSALS.some(k => message.includes(k))) {
     return NextResponse.json({ error: KNOWN_REFUSALS.find(k => message.includes(k)) }, { status: 409 });
   }
@@ -156,6 +181,20 @@ export async function changeTeamPayment(a: {
   return { outcome: outcomeOf(data) };
 }
 
+/** A tournament team's hand refund (Online payments Stage 4 C4, mig 647): of a hand-typed payment only, up to what is left of
+ *  it, on a day from the payment's to today. Writes one "Refunds" line when the payment's receipt is in the book; a day in a
+ *  closed fiscal year stays on the refund and the line goes on today (`sent_on`). The team then owes its fee less what it kept. */
+export async function refundTeamPaymentByHand(a: {
+  paymentId: string; amount: number; sentOn: string; method: string; actorId: string | null;
+}): Promise<{ outcome: PaymentOutcome; bookedOn: string | null } | { error: { message: string } }> {
+  const { data, error } = await supabaseAdmin.rpc('tournament_team_payment_hand_refund', {
+    p_payment: a.paymentId, p_amount: Math.round(a.amount * 100) / 100, p_sent_on: a.sentOn, p_method: a.method, p_actor: a.actorId,
+  });
+  if (error) return { error };
+  const bookedOn = (data as { bookedOn?: string | null } | null)?.bookedOn ?? null;
+  return { outcome: outcomeOf(data), bookedOn };
+}
+
 export async function removeTeamPayment(a: {
   paymentId: string; actorId: string | null;
 }): Promise<{ outcome: PaymentOutcome } | { error: { message: string } }> {
@@ -166,18 +205,20 @@ export async function removeTeamPayment(a: {
 
 interface PaymentRow {
   id: string; team_id: string; amount: number | string; paid_on: string | null; label: PaymentLabel; method: PaymentMethod | null;
-  entry_id: string | null;
+  entry_id: string | null; refunded_amount?: number | string | null;
 }
 
 const toPayment = (r: PaymentRow): TeamPayment => ({
   id: r.id, amount: Number(r.amount), paidOn: r.paid_on, label: r.label, method: r.method, inLedger: r.entry_id != null,
+  // Stage 4 C4: a posted hand payment can carry hand refunds (it stays posted when wholly refunded); the paid sum nets them.
+  refundedAmount: Number(r.refunded_amount ?? 0),
 });
 
 /** A team's posted payments, oldest first. Throws on a read failure (a route turns it into a 500). */
 export async function listTeamPayments(teamId: string): Promise<TeamPayment[]> {
   const { data, error } = await supabaseAdmin
     .from('tournament_team_payments')
-    .select('id, team_id, amount, paid_on, label, method, entry_id')
+    .select('id, team_id, amount, paid_on, label, method, entry_id, refunded_amount')
     .eq('team_id', teamId).eq('status', 'posted')
     .order('paid_on', { ascending: true, nullsFirst: true }).order('ordinal', { ascending: true });
   if (error) throw error;
@@ -192,7 +233,7 @@ export async function listPaymentsByTournament(tournamentId: string): Promise<Ma
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabaseAdmin
       .from('tournament_team_payments')
-      .select('id, team_id, amount, paid_on, label, method, entry_id')
+      .select('id, team_id, amount, paid_on, label, method, entry_id, refunded_amount')
       .eq('tournament_id', tournamentId).eq('status', 'posted')
       .order('ordinal', { ascending: true }).range(from, from + PAGE - 1);
     if (error) throw error;
@@ -233,13 +274,29 @@ export async function listTeamPaymentsForRecord(teamId: string): Promise<TeamPay
     const orgOf = await supabaseAdmin.from('teams').select('tournaments(org_id)').eq('id', teamId).maybeSingle();
     orgId = ((orgOf.data as { tournaments?: { org_id?: string } | null } | null)?.tournaments?.org_id) ?? null;
   }
-  const online = await readTeamOnlinePayments(onlineIds, orgId);
+  const handIds = rows.filter(r => !r.online_payment_id && Number(r.refunded_amount ?? 0) > 0).map(r => r.id);
+  const [online, handRefunds] = await Promise.all([readTeamOnlinePayments(onlineIds, orgId), readHandRefunds(handIds)]);
   return rows.map(r => ({
     ...toPayment(r),
     status: r.status,
     online: r.online_payment_id ? online.get(r.online_payment_id) ?? null : null,
     refundedAmount: Number(r.refunded_amount ?? 0),
+    ...(handRefunds.has(r.id) ? { handRefunds: handRefunds.get(r.id) } : {}),
   }));
+}
+
+/** Stage 4 C4: each hand payment's live hand refunds, newest first (the row's "Refunded …" caption and the Remove ask). */
+async function readHandRefunds(paymentIds: string[]): Promise<Map<string, NonNullable<TeamPayment['handRefunds']>>> {
+  const out = new Map<string, NonNullable<TeamPayment['handRefunds']>>();
+  if (!paymentIds.length) return out;
+  const { data, error } = await supabaseAdmin.from('tournament_team_payment_refunds')
+    .select('payment_id, amount, sent_on, created_at').in('payment_id', paymentIds).is('removed_at', null)
+    .order('sent_on', { ascending: false }).order('created_at', { ascending: false });
+  if (error) throw error;
+  for (const r of (data ?? []) as Array<{ payment_id: string; amount: number | string; sent_on: string }>) {
+    out.set(r.payment_id, [...(out.get(r.payment_id) ?? []), { amount: Number(r.amount), sentOn: r.sent_on }]);
+  }
+  return out;
 }
 
 /**

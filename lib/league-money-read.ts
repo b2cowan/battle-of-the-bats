@@ -13,7 +13,7 @@ export const filesToClubStatement = (org: EntitlementOrg): boolean => hasModuleE
  * source 'league_registration' + the registration id (mig 368); money in is 'income', money out (a refund) 'expense'.
  * The rules that turn lines into a fee and a band are lib/league-money.ts.
  */
-const SELECT = 'id, source_entity_id, entry_type, amount, entry_date, payment_method, status, notes, void_reason, created_at, category';
+const SELECT = 'id, source_entity_id, entry_type, amount, entry_date, sent_on, payment_method, status, notes, void_reason, created_at, category';
 
 function toLine(r: Record<string, unknown>): LeagueMoneyLine | null {
   if (r.entry_type !== 'income' && r.entry_type !== 'expense') return null;
@@ -22,7 +22,9 @@ function toLine(r: Record<string, unknown>): LeagueMoneyLine | null {
     regId: r.source_entity_id as string,
     dir: r.entry_type === 'income' ? 'in' : 'out',
     amount: Number(r.amount),
-    day: r.entry_date as string,
+    // Stage 4 C3 (mig 647): a refund sent in a closed fiscal year went in the book on a later day; the registration's record
+    // keeps the day it was sent. The book (the Ledger, the figures) reads entry_date.
+    day: ((r.sent_on as string | null) ?? r.entry_date) as string,
     method: (r.payment_method as string | null) ?? null,
     status: r.status as LeagueMoneyLine['status'],
     note: ((r.status === 'void' ? r.void_reason : r.notes) as string | null) ?? null,

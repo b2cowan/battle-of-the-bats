@@ -536,7 +536,7 @@ id (uuid), workspace_org_id (uuid) → organizations.id NOT NULL, rep_team_id (u
 ## Module: Accounting
 
 ### accounting_entries
-id (uuid), ledger_id (uuid) → accounting_ledgers.id NOT NULL, entry_date NOT NULL, description NOT NULL, amount (numeric) NOT NULL, entry_type NOT NULL, status, category, linked_entry_id (uuid) → accounting_entries.id, source_module, source_entity_id (uuid), created_by (uuid), created_at, updated_at, payment_method, payee_id (uuid) → org_payees.id, payee_payer, notes, void_reason, voided_by (uuid), voided_at, budget_category_id (uuid) → budget_categories.id, budget_item_id (uuid) → budget_items.id, written_on
+id (uuid), ledger_id (uuid) → accounting_ledgers.id NOT NULL, entry_date NOT NULL, description NOT NULL, amount (numeric) NOT NULL, entry_type NOT NULL, status, category, linked_entry_id (uuid) → accounting_entries.id, source_module, source_entity_id (uuid), created_by (uuid), created_at, updated_at, payment_method, payee_id (uuid) → org_payees.id, payee_payer, notes, void_reason, voided_by (uuid), voided_at, budget_category_id (uuid) → budget_categories.id, budget_item_id (uuid) → budget_items.id, written_on, sent_on
 - Indexes: accounting_entries_budget_category_id_idx, accounting_entries_budget_item_id_idx, accounting_entries_entry_date_idx, accounting_entries_league_registration_idx, accounting_entries_ledger_id_idx, accounting_entries_linked_entry_id_idx, accounting_entries_payee_id_idx
 
 ### accounting_ledgers
@@ -1462,6 +1462,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, tournament_id (uuid) →
 id (uuid), team_id (uuid) → teams.id NOT NULL, tournament_id (uuid) → tournaments.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount (numeric) NOT NULL, reason, origin, refund_id (uuid) → online_payment_refunds.id NOT NULL, created_by (uuid), created_at
 - Indexes: tournament_team_entry_adjustments_created_by_idx, tournament_team_entry_adjustments_org_idx, tournament_team_entry_adjustments_refund_key, tournament_team_entry_adjustments_team_idx, tournament_team_entry_adjustments_tournament_idx
 
+### tournament_team_payment_refunds
+id (uuid), org_id (uuid) → organizations.id NOT NULL, tournament_id (uuid) → tournaments.id NOT NULL, team_id (uuid) → teams.id NOT NULL, payment_id (uuid) → tournament_team_payments.id NOT NULL, amount (numeric) NOT NULL, sent_on NOT NULL, method NOT NULL, entry_id (uuid) → accounting_entries.id, created_by (uuid), created_at, removed_at, removed_by (uuid)
+- Indexes: tournament_team_payment_refunds_entry_idx, tournament_team_payment_refunds_org_idx, tournament_team_payment_refunds_payment_idx, tournament_team_payment_refunds_team_idx
+
 ### tournament_team_payments
 id (uuid), team_id (uuid) → teams.id NOT NULL, tournament_id (uuid) → tournaments.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount (numeric) NOT NULL, paid_on, label, method, entry_id (uuid) → accounting_entries.id, status, removed_at, removed_by (uuid), created_by (uuid), created_at, updated_at, ordinal (bigint) NOT NULL, online_payment_id (uuid) → online_payments.id, refunded_amount (numeric)
 - Indexes: tournament_team_payments_entry_idx, tournament_team_payments_online_payment_key, tournament_team_payments_org_idx, tournament_team_payments_team_idx, tournament_team_payments_tournament_idx
@@ -1496,7 +1500,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **371 tables** across 10 modules.
+Total: **372 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1507,4 +1511,4 @@ Total: **371 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 184 tables
+- Other: 185 tables

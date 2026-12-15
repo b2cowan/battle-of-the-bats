@@ -194,7 +194,9 @@ export const GET = withObservability(async (req: NextRequest, { params }: RouteP
   // The day of the team's latest dated payment (mig 345); an "Earlier payment" has no day, so a team with only that is blank.
   const paymentsByTeam = tracksPayments ? await listPaymentsByTournament(tournamentId) : new Map();
   const lastPaymentDay = (teamId: string): string => {
-    const days = ((paymentsByTeam.get(teamId) ?? []) as Array<{ paidOn: string | null }>)
+    // A payment wholly refunded by hand stays posted (Stage 4 C4) but is no longer a payment the team made.
+    const days = ((paymentsByTeam.get(teamId) ?? []) as Array<{ paidOn: string | null; amount: number; refundedAmount?: number }>)
+      .filter(p => p.amount - (p.refundedAmount ?? 0) > 0)
       .map(p => p.paidOn).filter((d): d is string => Boolean(d)).sort();
     return days.length ? days[days.length - 1] : '';
   };

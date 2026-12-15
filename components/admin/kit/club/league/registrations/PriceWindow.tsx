@@ -23,6 +23,7 @@ import { parsePrice, refundDayError, regDay, type PriceChange } from '@/lib/hous
 import type { DuesPaymentMethod, LeagueRegistration } from '@/lib/types';
 import { patchRegistration } from './api';
 import css from './Registrations.module.css';
+import ClosedYearRefundNote, { useClubFiscalYears } from '../../money/ClosedYearRefundNote';
 
 export default function PriceWindow({
   reg, name, price, kind, lines, changes, today, orgQuery, seasonId, raised, onClose, onChanged, onDone,
@@ -45,6 +46,8 @@ export default function PriceWindow({
 }) {
   const got = receivedOf(lines);
   const last = lastPayment(lines);
+  // Stage 4 C3: the refund of a price corrected below what was paid, dated in a closed year, keeps its day and books on today.
+  const fiscal = useClubFiscalYears(orgQuery);
   const [text, setText] = useState('');
   const [reason, setReason] = useState('');
   const [day, setDay] = useState(today);
@@ -168,6 +171,7 @@ export default function PriceWindow({
           <MethodField id="regs-price-how" label={PRICE_WORDS.refundHow} value={method} onChange={setMethod} required={false} emptyLabel={PRICE_WORDS.howNone} />
         </div>
       )}
+      {lower && !cardLower && <ClosedYearRefundNote id="regs-price-closed" day={day} fiscal={fiscal} record="registration" />}
     </KitDialog>
   );
 }

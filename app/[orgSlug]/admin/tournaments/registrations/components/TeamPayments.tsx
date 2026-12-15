@@ -38,6 +38,8 @@ import {
 import { formatRecordDay, formatStoredDate } from '@/lib/timezone';
 import { formatMoney, type FeeSchedule } from '@/lib/tournament-teams';
 import styles from '../teams-admin.module.css';
+import HandRefundWindow from './HandRefundWindow';
+import { TOURNAMENT_REFUND_WORDS as HR } from '@/lib/hand-refund-words';
 
 interface Props {
   teamId: string;
@@ -87,6 +89,15 @@ type OnlineInfo = {
  *  bank (12c Part 6), stays on the record but never counts. */
 const sumPaid = (list: TeamPayment[]) => list.reduce((s, p) => s + (p.status === 'refunded' || p.status === 'reversed' ? 0 : p.amount - (p.refundedAmount ?? 0)), 0);
 const DEBIT_LABEL: Record<'deposit' | 'balance' | 'full', string> = { deposit: 'Deposit', balance: 'Balance', full: 'Payment' };
+
+/** Stage 4 C4: what a hand row refunded by hand says (newest refund first in `handRefunds`). */
+function handRefundTag(p: TeamPayment): string {
+  const list = p.handRefunds ?? [];
+  const last = formatRecordDay(list[0]?.sentOn ?? null);
+  const sum = list.reduce((n, r) => n + r.amount, 0);
+  if (list.length > 1) return HR.rowRefundedMany(formatPaymentMoney(sum), list.length, last);
+  return Math.abs(sum - p.amount) < 0.005 ? HR.rowRefundedFull(last) : HR.rowRefunded(formatPaymentMoney(sum), last);
+}
 
 /** 12c words §1.2: what a row with part refunds says (a part refund never strikes it through). */
 function partTag(o: TeamOnlinePayment): { text: string; warn: boolean; sub: string | null } | null {
@@ -154,6 +165,8 @@ export default function TeamPayments(props: Props) {
   const [unrecorded, setUnrecorded] = useState<UnrecordedTeamPayment[]>([]);
   const [unrecRefund, setUnrecRefund] = useState<UnrecordedTeamPayment | null>(null);
   const [linkedId, setLinkedId] = useState<string | null>(null);
+  // Online payments Stage 4 C4: the hand payment whose Refund… window is open.
+  const [handRefunding, setHandRefunding] = useState<TeamPayment | null>(null);
 
   const base =`/api/admin/tournaments/${encodeURIComponent(tournamentId)}/registrations/payments`;
   const orgParam = orgQuery ? orgQuery.replace(/^\?/, '&') : '';
@@ -261,7 +274,9 @@ export default function TeamPayments(props: Props) {
   async function submitEdit(p: TeamPayment) {
     if (!edit) return;
     const amount = parseFloat(edit.amount);
-    const problem = issueText(amount, edit.paidOn);
+    // Stage 4 C4: a payment refunded by hand never goes below what went back (the database refuses it too).
+    const refunded = p.refundedAmount ?? 0;
+    const problem = issueText(amount, edit.paidOn) || (refunded > 0 && amount < refunded ? HR.changeBelowRefunded(formatPaymentMoney(refunded)) : '');
     if (problem) { setEdit({ ...edit, error: problem }); return; }
     setEdit({ ...edit, error: '', saving: true });
     await send('PATCH', { paymentId: p.id, amount, paidOn: edit.paidOn, method: edit.how || null },
@@ -275,6 +290,24 @@ export default function TeamPayments(props: Props) {
     await send('DELETE', { paymentId: p.id },
       message => setEdit(e => (e ? { ...e, error: message, saving: false } : e)),
       () => { setEditId(null); setEdit(null); setAsking(false); });
+  }
+
+  /** Stage 4 C4: a hand payment's hand refund. The refusal's words, or null when it went through (the window closes). */
+  async function sendHandRefund(p: TeamPayment, r: { amount: number; sentOn: string; method: string }): Promise<string | null> {
+    try {
+      const res = await fetch(`${base}${orgQuery}`, {
+        method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: p.id, amount: r.amount, sentOn: r.sentOn, method: r.method }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return typeof data.error === 'string' ? data.error : HR.failed;
+    } catch {
+      return HR.failed;
+    }
+    setHandRefunding(null); setEditId(null); setEdit(null); setAsking(false);
+    setFlash(HR.saved);
+    await Promise.all([load(), onChanged()]);
+    return null;
   }
 
   const onlineBase = `/api/admin/tournaments/${encodeURIComponent(tournamentId)}/registrations/online-payments${orgQuery}`;
@@ -458,11 +491,20 @@ export default function TeamPayments(props: Props) {
       <div className={styles.payActs}>
         <button type="submit" className="btn btn-lime" disabled={edit.saving}>{W.saveChange}</button>
         <button type="button" className={screenParts.plainButton} onClick={() => { setEditId(null); setEdit(null); setAsking(false); }} disabled={edit.saving}>{W.cancel}</button>
+        {/* Stage 4 C4 (drawing tab 6): give money back on a payment typed in; Remove stays, for one typed in by mistake. */}
+        {p.amount - (p.refundedAmount ?? 0) > 0.004 && (
+          <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={() => setHandRefunding(p)} disabled={edit.saving}>{HR.button}</button>
+        )}
       </div>
       {asking ? (
         <div className={styles.payAsk}>
           <p className={styles.payFormTitle}>{W.removeAsk(formatPaymentMoney(p.amount))}</p>
-          <p className={styles.payHint}>{p.inLedger ? W.removeBodyBook : W.removeBody(formatPaymentMoney(p.amount))}</p>
+          {(p.refundedAmount ?? 0) > 0 ? (
+            <>
+              <p className={styles.payHint}>{HR.removeWithRefunds(formatPaymentMoney(p.refundedAmount ?? 0))}</p>
+              <p className={styles.payHint}>{p.inLedger ? HR.removeBodyBookWithRefunds : HR.removeBodyKept(formatPaymentMoney(p.amount - (p.refundedAmount ?? 0)))}</p>
+            </>
+          ) : <p className={styles.payHint}>{p.inLedger ? W.removeBodyBook : W.removeBody(formatPaymentMoney(p.amount))}</p>}
           <div className={styles.payActs}>
             <button type="button" className={`${screenParts.plainButton} ${styles.payDanger}`} onClick={() => void submitRemove(p)} disabled={edit.saving}>{W.removeConfirm}</button>
             <button type="button" className={screenParts.plainButton} onClick={() => setAsking(false)} disabled={edit.saving}>{W.keep}</button>
@@ -605,6 +647,7 @@ export default function TeamPayments(props: Props) {
                     ? <span className={styles.payHow}> · {p.online.rail === 'bank_debit' ? OW.methodBank(receiptLabel(p.online.receiptNo ?? '')) : OW.method(receiptLabel(p.online.receiptNo ?? ''))}</span>
                     : p.method && <span className={styles.payHow}> · {W.methods[p.method]}</span>}
                   {p.inLedger && p.status !== 'refunded' && p.status !== 'reversed' && <span className={styles.payChip}><RepChip tone="good">{W.inLedger}</RepChip></span>}
+                  {!p.online && p.handRefunds?.length ? <span className={styles.payTag}>{handRefundTag(p)}</span> : null}
                   {/* A payment the bank took back, and a test payment, say so in "View the payment" (Status, Mode), not here:
                       the row is struck through and the dispute block below says why. */}
                   {/* 12d-1 Part 3 (words §1.1): a won dispute joins the method line, last and lowercase. */}
@@ -678,6 +721,7 @@ export default function TeamPayments(props: Props) {
                   <span className={styles.payDate}>{paymentDay(u.paidOn, W.earlier)}</span>
                   <span>
                     {DEBIT_LABEL[o.scope]}
+                    {/* dot-join-ok: a quiet caption of two items, what was paid and how (the online row's own line) */}
                     <span className={styles.payHow}> · {bank ? OW.methodBank(receiptLabel(o.receiptNo ?? '')) : OW.method(receiptLabel(o.receiptNo ?? ''))}</span>
                     {refundedNow ? (
                       <>
@@ -776,6 +820,10 @@ export default function TeamPayments(props: Props) {
       {replacing && (
         <PayLinkReplaceWindow key={replacing} form={replacing} teamName={teamName} email={online?.teamEmail ?? null}
           because={payLinkCauseSentence(linkCause, teamStatus)} go={replaceLink} onClose={() => setReplacing(null)} />
+      )}
+      {handRefunding && (
+        <HandRefundWindow payment={handRefunding} feeTotal={fee.totalFeeAmount} paid={paid} orgQuery={orgQuery} today={clubToday}
+          send={r => sendHandRefund(handRefunding, r)} onClose={() => setHandRefunding(null)} />
       )}
       {keeping && (
         <KeepOverWindow teamName={teamName} extraCents={keeping.over?.leftCents ?? 0} keep={keepOver} onClose={() => setKeeping(null)} />

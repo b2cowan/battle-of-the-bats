@@ -340,6 +340,8 @@ const bookLines = [
   // its processing line (spending); an event's ticket refund (nets) and its processing (spending); a sponsor's refund (nets).
   BL({ date: '2026-09-16', amount: 75, type: 'expense', src: 'online_payment', cat: 'tournament_refund', book: 'harvest', kind: 'tournament' }),
   BL({ date: '2026-09-16', amount: 12, type: 'expense', src: 'online_payment', book: 'harvest', kind: 'tournament' }),
+  // Stage 4 C4 (mig 647): a tournament team's hand refund of a hand-typed payment nets its income too (/accounting S7).
+  BL({ date: '2026-09-18', amount: 50, type: 'expense', src: 'tournament_hand_refund', cat: 'tournament_refund', book: 'harvest', kind: 'tournament' }),
   BL({ date: '2026-06-02', amount: 400, type: 'income', src: 'club_event', cat: 'event_tickets' }),
   BL({ date: '2026-06-09', amount: 80, type: 'expense', src: 'club_event', cat: 'event_tickets' }),
   BL({ date: '2026-06-02', amount: 14, type: 'expense', src: 'club_event' }),
@@ -435,7 +437,8 @@ const own = new Set(['org', 'tournament', 'league_season']);
 const isFeeRefundN = l => l.entryType === 'expense' && (l.sourceModule === 'league_registration'
   || (l.sourceModule === 'sponsorship_deal' && l.category === 'club_sponsorship')
   || (l.sourceModule === 'club_event' && l.category === 'event_tickets')
-  || (l.sourceModule === 'online_payment' && (l.category === 'tournament_refund' || l.category === 'tournament_returned')));
+  || (l.sourceModule === 'online_payment' && (l.category === 'tournament_refund' || l.category === 'tournament_returned'))
+  || (l.sourceModule === 'tournament_hand_refund' && l.category === 'tournament_refund'));
 const counted = bookLines.filter(l => l.status === 'posted' && CLUB_BOOKS.includes(l.bookKind)
   && !((l.entryType === 'transfer_in' || l.entryType === 'transfer_out') && own.has(l.partnerKind)));
 const isIn = l => l.entryType === 'income' || l.entryType === 'transfer_in';

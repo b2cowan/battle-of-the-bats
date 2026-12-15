@@ -2,18 +2,18 @@
 
 **Generated:** 2026-12-14 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 475 divergence(s)** across dev/prod.
+**⚠️ 506 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 15 | 0 | — |
-| Columns | 220 | 0 | 1 |
-| Indexes | 57 | 0 | 2 |
-| Constraints | 82 | 0 | — |
-| RLS / CHECK | 84 | 0 | 0 (RLS state) |
+| Tables | 16 | 0 | — |
+| Columns | 234 | 0 | 1 |
+| Indexes | 62 | 0 | 2 |
+| Constraints | 90 | 0 | — |
+| RLS / CHECK | 87 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (15)
+### Only in DEV (16)
 - `account_closures`
 - `club_document_types`
 - `club_event_team_bill_pays`
@@ -29,12 +29,13 @@
 - `club_helpers`
 - `club_people_settings`
 - `club_trophy_line_dismissals`
+- `tournament_team_payment_refunds`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (220)
+### Only in DEV (234)
 - `account_closures.closed_at`
 - `account_closures.closed_via`
 - `account_closures.end_state`
@@ -47,6 +48,7 @@ _none_
 - `account_closures.undo_token_hash`
 - `account_closures.user_id`
 - `account_closures.wiped_at`
+- `accounting_entries.sent_on`
 - `club_document_types.created_at`
 - `club_document_types.created_by`
 - `club_document_types.id`
@@ -255,6 +257,19 @@ _none_
 - `teams.contact_cleared_by_name`
 - `tournament_archives.taken_off_by`
 - `tournament_archives.taken_off_site_at`
+- `tournament_team_payment_refunds.amount`
+- `tournament_team_payment_refunds.created_at`
+- `tournament_team_payment_refunds.created_by`
+- `tournament_team_payment_refunds.entry_id`
+- `tournament_team_payment_refunds.id`
+- `tournament_team_payment_refunds.method`
+- `tournament_team_payment_refunds.org_id`
+- `tournament_team_payment_refunds.payment_id`
+- `tournament_team_payment_refunds.removed_at`
+- `tournament_team_payment_refunds.removed_by`
+- `tournament_team_payment_refunds.sent_on`
+- `tournament_team_payment_refunds.team_id`
+- `tournament_team_payment_refunds.tournament_id`
 
 ### Only in PROD (0)
 _none_
@@ -263,7 +278,7 @@ _none_
 - `club_event_credit_notes.refund_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (57)
+### Only in DEV (62)
 - `account_closures_due_idx`
 - `account_closures_one_open`
 - `account_closures_pkey`
@@ -321,6 +336,11 @@ _none_
 - `club_people_settings_pkey`
 - `club_trophy_line_dismissals_org_idx`
 - `club_trophy_line_dismissals_pkey`
+- `tournament_team_payment_refunds_entry_idx`
+- `tournament_team_payment_refunds_org_idx`
+- `tournament_team_payment_refunds_payment_idx`
+- `tournament_team_payment_refunds_pkey`
+- `tournament_team_payment_refunds_team_idx`
 
 ### Only in PROD (0)
 _none_
@@ -334,7 +354,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (82)
+### Only in DEV (90)
 - `account_closures.account_closures_pkey`
 - `club_document_types.club_document_types_created_by_fkey`
 - `club_document_types.club_document_types_org_id_fkey`
@@ -417,6 +437,14 @@ _none_
 - `club_trophy_line_dismissals.club_trophy_line_dismissals_tournament_id_fkey`
 - `teams.teams_contact_cleared_by_fkey`
 - `tournament_archives.tournament_archives_taken_off_by_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_created_by_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_entry_id_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_org_id_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_payment_id_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_pkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_removed_by_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_team_id_fkey`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_tournament_id_fkey`
 
 ### Only in PROD (0)
 _none_
@@ -425,13 +453,14 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (84)
+### CHECK only in DEV (87)
 - `account_closures.account_closures_closed_via_check`
 - `account_closures.account_closures_end_state_check`
 - `account_closures.account_closures_purge_after_close`
 - `account_closures.account_closures_snapshot_shape`
 - `account_closures.account_closures_state_check`
 - `account_closures.account_closures_state_shape`
+- `accounting_entries.accounting_entries_sent_on_chk`
 - `club_document_types.club_document_types_lasts_months_check`
 - `club_document_types.club_document_types_name_check`
 - `club_event_credit_notes.club_event_credit_notes_team_shape`
@@ -510,6 +539,8 @@ _none_
 - `rep_program_years.rep_program_years_team_name_len`
 - `teams.teams_contact_cleared_by_name_check`
 - `tournament_archives.tournament_archives_taken_off_who_needs_when`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_amount_check`
+- `tournament_team_payment_refunds.tournament_team_payment_refunds_method_check`
 
 ### CHECK only in PROD (0)
 _none_

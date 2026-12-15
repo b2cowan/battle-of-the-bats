@@ -281,7 +281,8 @@ export default function LedgerTab() {
   if (!book) return <p className={ck.loading}>This club has no book yet.</p>;
 
   const refOf = (b: typeof book): BookRef => ({ id: b.ledger.id, name: b.ledger.name, kind: b.ledger.entityType, entityId: b.ledger.entityId });
-  const ref = refOf(book);
+  // The book on screen carries its program's own item (Stage 4 C5), read with its lines.
+  const ref: BookRef = { ...refOf(book), programItemId: read?.ledger.id === book.ledger.id ? read.programItemId : null };
   const allRefs = clubBooks.map(refOf);
   const canMove = read?.canMove ?? false;
   /* ⚖ THE BALANCE SHOWS ONLY WHILE EVERY ENTRY THAT MOVES IT IS ON SCREEN (owner, §255, 2026-10-02) —
@@ -404,6 +405,8 @@ export default function LedgerTab() {
 
       {open && read && (
         <LineWindow
+          // One window per line: a payment window opened from one line, whose "In the books" opens another, starts that line fresh.
+          key={open.id}
           // The line as the book now reads it — an allocation opened from it may have moved its money (Stage 3d).
           row={read.rows.find(r => r.id === open.id) ?? open} book={ref} q={q} orgSlug={slug} words={words} accountingBase={base}
           canMove={canMove} fiscal={read.fiscal} onChanged={changed} onClose={() => setOpen(null)}

@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-14",
-  "total": 475,
+  "total": 506,
   "counts": {
-    "tables": 15,
-    "columns": 221,
-    "indexes": 59,
-    "constraints": 82,
-    "rls": 98
+    "tables": 16,
+    "columns": 235,
+    "indexes": 64,
+    "constraints": 90,
+    "rls": 101
   },
   "items": [
     {
@@ -87,6 +87,10 @@
     },
     {
       "key": "check:only-dev:account_closures.account_closures_state_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:accounting_entries.accounting_entries_sent_on_chk",
       "sig": ""
     },
     {
@@ -402,6 +406,14 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_amount_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_method_check",
+      "sig": ""
+    },
+    {
       "key": "column:changed:club_event_credit_notes.refund_id",
       "sig": "uuid|uuid|YES| :: uuid|uuid|NO|"
     },
@@ -451,6 +463,10 @@
     },
     {
       "key": "column:only-dev:account_closures.wiped_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:accounting_entries.sent_on",
       "sig": ""
     },
     {
@@ -1286,6 +1302,58 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:tournament_team_payment_refunds.amount",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.created_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.method",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.removed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.removed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.sent_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_team_payment_refunds.tournament_id",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:account_closures.account_closures_pkey",
       "sig": ""
     },
@@ -1614,6 +1682,38 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_created_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_removed_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:tournament_team_payment_refunds.tournament_team_payment_refunds_tournament_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "index:changed:notifications_org_needs_attention_idx",
       "sig": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text]))) :: CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
     },
@@ -1850,6 +1950,26 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:tournament_team_payment_refunds_entry_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:tournament_team_payment_refunds_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:tournament_team_payment_refunds_payment_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:tournament_team_payment_refunds_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:tournament_team_payment_refunds_team_idx",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:account_closures",
       "sig": ""
     },
@@ -1907,6 +2027,10 @@
     },
     {
       "key": "table:only-dev:club_trophy_line_dismissals",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:tournament_team_payment_refunds",
       "sig": ""
     }
   ]

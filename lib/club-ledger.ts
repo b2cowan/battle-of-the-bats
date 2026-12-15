@@ -98,6 +98,8 @@ export const SOURCE_MODULE = {
   clubEventTeamBill: 'club_event_team_bill',
   /** A tournament's or a house-league season's online money out (processing, refunds, Stripe's extras; migs 358, 374, 382). */
   onlinePayment: 'online_payment',
+  /** Online payments Stage 4 C4 (mig 647): a tournament team's hand refund, its "Refunds" line (source id = the refund). */
+  tournamentHandRefund: 'tournament_hand_refund',
 } as const;
 
 /**
@@ -125,7 +127,7 @@ export const isTransfer = (l: Pick<LineFacts, 'entryType'>) => l.entryType === '
  * receipt, the refund, the processing fee, a fee given back, Stripe's extras, a reversal, an event's or a sponsor's GST/HST
  * line — so a refund sits with its receipt. Expenses and Income mean the club's own typed money. Each line's program, from
  * the writers (the Session A census):
- *   · `league_registration` → House league fees; `tournament_fee_receipt` → Tournament fees;
+ *   · `league_registration` → House league fees; `tournament_fee_receipt` and `tournament_hand_refund` (mig 647) → Tournament fees;
  *   · `club_event` → Event tickets (on the club's book; a team bill's one line in a TEAM's book, `club_event_team_bill`, is
  *     the team's own money and stays Income or Expenses);
  *   · `sponsorship_deal` → Sponsorships;
@@ -139,7 +141,7 @@ export function lineType(l: LineFacts, bookKind?: string | null): LineType {
     return 'team_support';
   }
   if (l.sourceModule === SOURCE_MODULE.leagueFee) return 'house_league_fees';
-  if (l.sourceModule === SOURCE_MODULE.tournamentFee) return 'tournament_fees';
+  if (l.sourceModule === SOURCE_MODULE.tournamentFee || l.sourceModule === SOURCE_MODULE.tournamentHandRefund) return 'tournament_fees';
   if (l.sourceModule === SOURCE_MODULE.clubEvent) return 'event_tickets';
   if (l.sourceModule === SOURCE_MODULE.sponsorshipDeal) return 'sponsorships';
   if (l.sourceModule === SOURCE_MODULE.onlinePayment) {

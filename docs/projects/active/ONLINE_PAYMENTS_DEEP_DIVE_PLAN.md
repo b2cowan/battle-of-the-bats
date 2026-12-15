@@ -800,7 +800,7 @@ Books and one new screen. A drawing round first. Build prompt:
 - [x] B18: the Overview's "owed by teams" and Coming due agree. Hand to the session building team bills if it is still
       open (handed to the Board Ready team sign-ups section, Session A).
 - [x] D26: in the ledger's Type filter a refund sits with its receipt, and events get their own type (Session A).
-- [ ] D27: one behaviour for a hand refund dated in a closed year, and it says what it did.
+- [x] D27: one behaviour for a hand refund dated in a closed year, and it says what it did (Session C).
 - [ ] The missing list of online payments across the paths, with the payer, what it was for, the fee, and any refund or
       dispute; totals of fees and refunds; an export.
 - [ ] Carried in: `/accounting` S1 (ruled (a) 2026-12-12: a never-recorded payment's club-paid fee goes in the book as one
@@ -948,6 +948,47 @@ Books and one new screen. A drawing round first. Build prompt:
     the window staying open over the payout it opened; the child-name order. Left for the owner: the bare tab address now
     opens Payments (bookmarks; by the ruling); the export's totals are the band's (Date and Program) while its rows follow
     Search and Status; the in-app help still says the Payouts tab (Session D).
+  - **Session C built 2026-12-14 (the Ledger and the refund windows; mig 647 applied to dev).** `/accounting` first
+    ([ONLINE_PAYMENTS_STAGE4_SESSION_C_REVIEW.md](../../agents/accounting/ONLINE_PAYMENTS_STAGE4_SESSION_C_REVIEW.md): two
+    MUSTs, both built), `/marketing` first (kept below). **C1** was already done in Session A (no work). **C2:** a line an
+    online payment wrote reads "Online payment: Receipt N" with **Open the payment** (Session B's window, in place); the search
+    finds a receipt number through the line's detail (one search rule). The index (`lib/online-payment-of-line.ts`) is the
+    bank check's `entryIndex` read the other way, a dispute's JSON-only lines left out by choice; asked only while the payment
+    window can open (switch on, payouts connected), and a failed read gives no doors rather than failing the Ledger.
+    **C3 (Ask 4 A):** new `accounting_entries.sent_on`; a hand refund dated in a closed year keeps its real day on the record,
+    its book line goes on today with "Sent {day}" (house league, events, tournaments), and all three windows say so under the
+    date (one rule, `closedYearRefundSentence`, over a new staff read of the fiscal years without the closings). Add an entry
+    still refuses. **Two premises corrected from the code:** a house league refund has no record apart from its book line (the
+    line IS the record, so the real day lives in `sent_on` and the registration's history reads it); events had moved
+    `refunded_on` to the book day as well, so the event record now keeps the real day too. Receive and Undo on a closed day
+    still refuse. **C4 (Ask 5 A):** **Refund…** in a hand payment's edit form (Remove kept); window Amount (up to paid less
+    earlier refunds), Sent on, How (card included, /accounting S4); new `tournament_team_payment_refunds`; one "Refunds"
+    expense line (Tournament fees type, nets Collected) only when the payment's receipt line is in the book and posted; the
+    team owes its fee less what it kept. /accounting M1: the guard re-created with its own flag. M2: an edit can't go below what
+    was refunded, nor date the payment after a refund was sent (shared transfers counted); Remove voids the refund lines.
+    **C5 (Ask 6 A):** one line under Filed under, for money in on a tournament's or season's book filed under the program's own
+    item, and only when a tournament's fees post to its book. No refusal, no confirm.
+    **Checks:** the dev fixture `scripts/online-payments-stage4-hand-refund-check.sql` (T1–T9: the part refund and its line,
+    the refusals, the guard, change and remove, no book, closed-year tournament and house league lines on today, the CHECK)
+    passes, rerun after /review's lock change; **the events half is not in the fixture** (its setup is too large) and is
+    covered only by the guard test reading the migration. Guard test `tests/unit/online-payments-stage4-ledger.test.ts` (25
+    tests); the Stage 1 dispute guard now names 647 as `club_event_refund_done`'s successor carrying 597's skip; the
+    admin-reads guard passes (the fiscal-years read is gated to house league, Events, tournaments or Accounting). Raised-heap
+    `tsc` clean; focused lint clean; spelling clean; the money-arithmetic walk gains a hand refund line. `verify:changed`:
+    `npm test` carries failures only in other sessions' files plus this project's own from Stage 1 (634 re-creates
+    `online_payment_reverse`; the test needs 634 named, as Session B noted). `check:layout --changed` widened to the whole
+    product (a shared kit file), which the rule keeps off the dev server; `--only=` the Ledger, Online payments, house league
+    Registrations, Events and Who's coming at 361, 768 and 1440: no new findings. No sweep screen opens the refund windows
+    themselves. `/review` (high-risk, four lenses; nothing Critical or High) fixed: a lock-order deadlock between a hand
+    refund and a Remove on a shared transfer; a stale "below what was refunded" check on edit; the constraint added without a
+    full-table hold; the index missing an event's taken-back lines and a house league line returned by the bank; the door shown
+    when its window can't open; a failed door read failing the whole Ledger; the hint on a tournament whose fees don't post; a
+    crafted impossible day or non-number amount. **Left, for the owner or later:** Undo for a hand refund (/accounting S1:
+    removing the payment is today's only way back); /accounting S6's extra window words (the bank check's "Off by" moving, the
+    open year's Collected, "the team owes again"); the Ledger export's Detail column now carries "receipt N" and "Sent {day}"
+    (S3 asked for the sent day; the receipt came with it); no retry key on a hand refund (a lost answer then a second press
+    records a second refund, within what is left); a fiscal-year close landing between a refund's check and its write fails
+    the refund loudly. **Release:** 647 goes to production after 646, before this code (`MANUAL_PROD_STEPS.json`).
   - **Stage 4 kept sentences** (`/marketing` 2026-12-14, copied verbatim):
     - Ledger types: "Event tickets" · "Sponsorships"
     - Tournament refund window, a never-recorded payment whose fee the club paid: "The {fee} processing fee came out of your
@@ -985,6 +1026,23 @@ Books and one new screen. A drawing round first. Build prompt:
       "Every program" / "Every status" (the Ledger's "Every type" pattern) and "To the card" / "To the bank account" for our
       own late-event refund (the shipped house-league words); "Not in a book. This season doesn’t keep one." was kept but is
       unused (a season's online money always books).
+    - **Session C** (`/marketing` 2026-12-14; in code lib/hand-refund-words.ts). Under a hand refund's date in a closed
+      year: "The {year} fiscal year is closed. This {sign-up | registration | payment} keeps {day} as the day it was sent. The
+      refund goes in the book on today’s date, {today}." The line's caption "Sent {day}"; its window's fact "Sent". Tournament
+      refund: button "Refund…"; title "Refund this payment"; "Amount" ("Up to {max}") · "Sent on" · "How"; "Save refund" /
+      "Saving…"; "Posts one “Refunds” line to the tournament’s book, dated the day you pick."; "After this refund, the team owes
+      {owes}."; "Enter an amount above $0." · "That’s more than can go back. The most is {max}." · "Choose the date sent." · "A
+      refund can’t be sent after today." · "A refund can’t be sent before the payment was received on {day}."; the row "Refunded
+      {amount} on {day}" · "Refunded in full on {day}" · "Refunded {amount} in {n} refunds, the last on {day}"; "Refund saved.";
+      edit "{refunded} of this payment has been refunded, so its amount can’t go below that."; Remove "Its {refunded} in refunds
+      comes off too. Remove a payment only if it was typed in by mistake; to give money back, use Refund…" · "The team’s total
+      goes down by {kept}." · "Its ledger line and its refund lines are voided and stay in the book, with your name and the
+      time."; "The refund didn’t save. Try again." Typed in twice: "Payments recorded on this tournament’s Teams page, and
+      online payments, are already in this book. Add one here only if it isn’t on Teams." · "Payments marked received on this
+      season’s Registrations page, and online payments, are already in this book. Add one here only if it isn’t on
+      Registrations." The Ledger line: "Online payment" · "Receipt {n}" · "Open the payment". **Derived in the build, owed to
+      `/marketing` at Session D:** "Choose how it was sent." and "A refund of this payment was sent on {day}, so it can’t have
+      arrived after that."
 
 ### Stage 5 — Shared pieces and the parity test
 

@@ -7,10 +7,10 @@ import { isOurTournamentTeam } from '@/lib/club-own-tournament-team';
 import { teamUpdateAllowed } from '@/lib/invite-only-event';
 import { INVITE_REFUSALS } from '@/lib/invite-only-words';
 import { LOCKED_RESULTS } from '@/lib/tournament-status-words';
-import { tournamentToday } from '@/lib/timezone';
+import { isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { PAYMENT_METHODS, draftIssue, type PaymentLabel, type PaymentMethod } from '@/lib/team-payments';
 import {
-  changeTeamPayment, listEntryAdjustments, listTeamPaymentsForRecord, listUnrecordedTeamPayments, paymentErrorResponse, paymentsPostToBook, recordTeamPayment, removeTeamPayment,
+  changeTeamPayment, listEntryAdjustments, listTeamPaymentsForRecord, listUnrecordedTeamPayments, paymentErrorResponse, paymentsPostToBook, recordTeamPayment, refundTeamPaymentByHand, removeTeamPayment,
 } from '@/lib/team-payments-server';
 import { loadTeamPayFacts } from '@/lib/team-pay-facts';
 import { payLinkCause, payLinkLineState } from '@/lib/team-pay-refusal';
@@ -21,6 +21,7 @@ import { closeTeamPayPages, openTeamPayPages, owedChanged } from '@/lib/online-p
 import { readDisputes } from '@/lib/online-dispute-read';
 import type { DisputeRecord } from '@/lib/online-payment-dispute';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
+import { TOURNAMENT_REFUND_WORDS } from '@/lib/hand-refund-words';
 
 /**
  * A TEAM'S PAYMENTS — the Teams record's Payment section (mig 345; TEAM_PAYMENTS_LIST_PLAN.md).
@@ -28,7 +29,10 @@ import { onlinePaymentsOn } from '@/lib/online-payments-switch';
  *   GET    ?teamId=…                      the team's posted payments, and whether they post to the tournament's book
  *   POST   { teamId, amount, paidOn, label?, method? }   record one payment (one ledger line on a plan with Accounting)
  *   PATCH  { paymentId, amount, paidOn, method? }        change one (a ledger line is voided and a corrected one posted)
- *   DELETE { paymentId }                                 remove one (its line is voided; who and when are kept)
+ *   DELETE { paymentId }                                 remove one (its line is voided; who and when are kept; its hand refunds too)
+ *   PUT    { paymentId, amount, sentOn, method }         refund a hand payment by hand (Online payments Stage 4 C4, mig 647):
+ *                                                        a "Refunds" line when its receipt is in the book; a day in a closed
+ *                                                        fiscal year stays on the refund and the line goes on today
  *
  * Same gate as the Teams screen's update: an organizer who creates tournaments, inside the event's organization and scope, on
  * a plan that tracks payments (reading what is recorded stays open, R2), and an event that is not locked. The database does
@@ -209,4 +213,32 @@ export const DELETE = withObservability(async (req: Request, { params }: { param
   // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
   await owedChanged({ teamIds: [removedTeamId] }, 'a payment removed');
   return json({ ok: true, total: result.outcome.total, status: result.outcome.status });
+}, { route: '/api/admin/tournaments/[tournamentId]/registrations/payments' });
+
+const HAND_REFUND_METHODS = ['etransfer', 'cash', 'cheque', 'card', 'other'] as const;
+
+/** A hand payment's hand refund (Stage 4 C4). Who: the people who record a hand payment here (the same gate). The database
+ *  checks the amount against what is left, the day against the payment's and today, and that the payment was typed in. */
+export const PUT = withObservability(async (req: Request, { params }: { params: Promise<{ tournamentId: string }> }) => {
+  const { tournamentId } = await params;
+  const g = await gate(req, tournamentId, true);
+  if ('error' in g) return g.error;
+  const { ctx } = g;
+  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const teamId = await paymentTeam(body.paymentId, tournamentId);
+  if (!teamId) return json({ error: 'That payment is no longer recorded.' }, 404);
+  // A number, or the digits of one: never a true/false or a list a crafted request could slip through Number() (/review).
+  const amount = typeof body.amount === 'number' ? body.amount : typeof body.amount === 'string' && /^\d+(\.\d{1,2})?$/.test(body.amount.trim()) ? Number(body.amount) : NaN;
+  // A day that exists (never 2026-02-31, which would reach the database and come back as a failure, not these words).
+  const sentOn = typeof body.sentOn === 'string' && isCalendarDate(body.sentOn) ? body.sentOn : '';
+  const method = typeof body.method === 'string' && (HAND_REFUND_METHODS as readonly string[]).includes(body.method) ? body.method : null;
+  if (!Number.isFinite(amount) || amount <= 0) return json({ error: TOURNAMENT_REFUND_WORDS.amountError }, 400);
+  if (!sentOn) return json({ error: TOURNAMENT_REFUND_WORDS.dateMissing }, 400);
+  if (sentOn > tournamentToday()) return json({ error: TOURNAMENT_REFUND_WORDS.dateFuture }, 400);
+  if (!method) return json({ error: TOURNAMENT_REFUND_WORDS.howMissing }, 400);
+  const result = await refundTeamPaymentByHand({ paymentId: body.paymentId as string, amount, sentOn, method, actorId: ctx.user.id });
+  if ('error' in result) return paymentErrorResponse(result.error, ctx.org.id, [sentOn]);
+  // What the team owes went up by the refund, so an open pay page re-reads it (Stage 0, B3).
+  await owedChanged({ teamIds: [teamId] }, 'a hand refund');
+  return json({ ok: true, total: result.outcome.total, status: result.outcome.status, bookedOn: result.bookedOn });
 }, { route: '/api/admin/tournaments/[tournamentId]/registrations/payments' });

@@ -2552,7 +2552,7 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_event_refunds.created_at -->
 <!-- dict:col:club_event_refunds.succeeded_at -->
 <!-- dict:col:club_event_refunds.failed_at -->
-**`id`** (PK) / **`org_id`** (FK CASCADE) / **`payment_id`** (FK → `club_event_payments` CASCADE) / **`online_payment_id`** (FK → `online_payments` CASCADE) / **`reason`** (`late_payment`) / **`amount_cents`** (the whole charge) / **`status`** (`pending | succeeded | failed`; CHECK `club_event_refunds_settled`) / **`stripe_refund_id`** (unique) / **`fee_returned_cents`** (our application fee returned with it; since Session 4A written only once Stripe made the refund; since mig 631 a new late refund writes `0`, nothing asked back, so no credit record and no gap on the owner's fee-record page) / **`stripe_fee_refund_id`** / **`fee_return_error`** / **`stripe_kept_cents`** (Stripe's fee it kept: the charge's balance transaction, else fee − application fee) / **`cost_entry_id`** (that Payment processing line: `stripe_kept_cents` plus the part of our fee that did not come back, mig 631) / **`failure_reason`** / **`refunded_on`** / **`payer_emailed_at`** (the payer told, only after Stripe accepted) / **`owners_told_at`** (the `event_late_refund` notice) / **`livemode`** / **`created_at`** / **`succeeded_at`** / **`failed_at`**.
+**`id`** (PK) / **`org_id`** (FK CASCADE) / **`payment_id`** (FK → `club_event_payments` CASCADE) / **`online_payment_id`** (FK → `online_payments` CASCADE) / **`reason`** (`late_payment`) / **`amount_cents`** (the whole charge) / **`status`** (`pending | succeeded | failed`; CHECK `club_event_refunds_settled`) / **`stripe_refund_id`** (unique) / **`fee_returned_cents`** (our application fee returned with it; since Session 4A written only once Stripe made the refund; since mig 631 a new late refund writes `0`, nothing asked back, so no credit record and no gap on the owner's fee-record page) / **`stripe_fee_refund_id`** / **`fee_return_error`** / **`stripe_kept_cents`** (Stripe's fee it kept: the charge's balance transaction, else fee − application fee) / **`cost_entry_id`** (that Payment processing line: `stripe_kept_cents` plus the part of our fee that did not come back, mig 631) / **`failure_reason`** / **`refunded_on`** (the day it was sent or made: **since mig 647 the REAL day**, never after today — before, a day in a closed fiscal year was replaced by the book's day, today; the club's lines still go on that book day and carry `accounting_entries.sent_on`; no figure reads `refunded_on`) / **`payer_emailed_at`** (the payer told, only after Stripe accepted) / **`owners_told_at`** (the `event_late_refund` notice) / **`livemode`** / **`created_at`** / **`succeeded_at`** / **`failed_at`**.
 
 <!-- dict:col:club_event_refunds.failure_told_at -->
 <!-- dict:col:club_event_refunds.rail -->
@@ -10992,7 +10992,7 @@ The org's **internal double-entry bookkeeping** plus two satellites filed here b
 **`method`** (text, nullable, CHECK `tournament_team_payments_method_chk`) — `etransfer` / `cash` / `cheque` / `card` / `other`; also copied to the ledger line's `payment_method`. **Migration 358 adds `online_card`** — a card payment taken through the club's connected Stripe account; set ONLY by the online landing (guard trigger, above). Distinct from the hand-recorded `card`: word them apart on screen ("Card" vs "Online, card"). **Migration 382 adds `online_bank`** — a pre-authorized bank debit through the same account, set only by the landing ("Online, bank debit").
 
 <!-- dict:col:tournament_team_payments.refunded_amount -->
-**`refunded_amount`** (numeric(12,2), NOT NULL, default 0, CHECK `>= 0 AND <= amount`; migration 382) — what part refunds Stripe accepted have taken back from this row (never the processing fee; gotcha 6). Written only by `online_payment_team_refund_book` (guard trigger: never on a hand row, never by hand). 0 on a row refunded in full by 12a's function, whose `status = 'refunded'` says it.
+**`refunded_amount`** (numeric(12,2), NOT NULL, default 0, CHECK `>= 0 AND <= amount`; migration 382) — what part refunds Stripe accepted have taken back from this row (never the processing fee; gotcha 6). Written only by `online_payment_team_refund_book` on an online row, and **since migration 647 by `tournament_team_payment_hand_refund` on a hand row** (the guard trigger lets a hand row's `refunded_amount` move only under that function's `flhq.hand_refund_write`; any other change of a refunded hand row passes). 0 on a row refunded in full by 12a's function, whose `status = 'refunded'` says it. A hand row stays `posted` even when wholly refunded (`refunded_amount = amount`, counting 0): the record shows a non-posted row only when it is online, and change and remove need `posted` (/accounting C Q3). Its live hand refunds are `tournament_team_payment_refunds`; a change can't take `amount` below it or `paid_on` past the first refund's `sent_on` (on every row of a shared transfer), and Remove voids those refunds' lines too.
 
 <!-- dict:col:tournament_team_payments.entry_id -->
 **`entry_id`** (FK → `accounting_entries.id`, nullable) — the ledger line this payment posted; null on a plan with no Accounting at the time it was recorded, and for an "Earlier payment".
@@ -11014,6 +11014,33 @@ The org's **internal double-entry bookkeeping** plus two satellites filed here b
 **`ordinal`** (identity bigint) — arrival order within a day.
 
 **Backfill (migration 345):** every posted receipt allocation became a payment (dated by its ledger line, linked to it), plus one undated "Earlier payment" per team for the rest of its figure; the migration halts if any team's rows would not add up to the figure it carried. Deposit-only teams' `total_paid` was rewritten from the rows (it now counts the deposit).
+
+## `tournament_team_payment_refunds`
+<!-- dict:table:tournament_team_payment_refunds -->
+A hand refund of a tournament team's HAND-TYPED payment (**migration 647**, Online payments Stage 4 C4, owner ruling Ask 5 A 2026-12-14; /accounting `ONLINE_PAYMENTS_STAGE4_SESSION_C_REVIEW.md`). Written only by `tournament_team_payment_hand_refund(payment, amount, sent_on, method, actor)` (security definer, service role; the route `PUT /api/admin/tournaments/[id]/registrations/payments` gates it as recording a payment: `create_tournaments`). Never edited; marked removed (never deleted) when its payment is removed (`tournament_team_payment_remove`, which voids its line). While live its amount is in the payment's `refunded_amount`; the team's paid figure nets it and the entry is NOT lowered, so the team owes its fee less what it kept (unlike an online part refund, which lowers the entry). RLS on, no policies; service role only. An online payment's refunds are `online_payment_refunds`, never here.
+
+<!-- dict:col:tournament_team_payment_refunds.id -->
+<!-- dict:col:tournament_team_payment_refunds.org_id -->
+<!-- dict:col:tournament_team_payment_refunds.tournament_id -->
+<!-- dict:col:tournament_team_payment_refunds.team_id -->
+<!-- dict:col:tournament_team_payment_refunds.payment_id -->
+**`id`** (uuid PK) / **`org_id`**, **`tournament_id`**, **`team_id`** (FKs CASCADE, copied from the payment) / **`payment_id`** (FK → `tournament_team_payments` CASCADE; a hand row only — the function refuses an online one).
+
+<!-- dict:col:tournament_team_payment_refunds.amount -->
+<!-- dict:col:tournament_team_payment_refunds.sent_on -->
+<!-- dict:col:tournament_team_payment_refunds.method -->
+**`amount`** (numeric(12,2), CHECK > 0 and ≤ 1,000,000; never more than what is left of the payment) / **`sent_on`** (date: the real day it was sent, from the payment's day to today; when it is in a closed fiscal year the line goes on today and carries it as `accounting_entries.sent_on`) / **`method`** (`etransfer | cash | cheque | card | other`).
+
+<!-- dict:col:tournament_team_payment_refunds.entry_id -->
+**`entry_id`** (FK → `accounting_entries`, nullable) — its "Refunds" line (source `tournament_hand_refund`), written only when the payment's receipt line is in the book AND posted (a refund nets only income that was booked); NULL on a tournament that keeps no book.
+
+<!-- dict:col:tournament_team_payment_refunds.created_by -->
+<!-- dict:col:tournament_team_payment_refunds.created_at -->
+<!-- dict:col:tournament_team_payment_refunds.removed_at -->
+<!-- dict:col:tournament_team_payment_refunds.removed_by -->
+**`created_by` / `created_at` / `removed_at` / `removed_by`** (FKs → `auth.users` SET NULL; classified `keeps-account` in `lib/account-close-plan.ts`) — who refunded it and when; who removed it with its payment and when.
+
+---
 
 ## `online_refunds_unassigned`
 <!-- dict:table:online_refunds_unassigned -->
@@ -11820,7 +11847,7 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 
 <!-- dict:col:accounting_entries.source_module -->
 <!-- dict:col:accounting_entries.source_entity_id -->
-**`source_module` / `source_entity_id`** (text / uuid, nullable) — cross-module provenance. House fees use `'league_registration'` + `league_registrations.id`; tournament fees use `'tournament_fee_receipt'` + the `tournament_team_payments.id` (the first payment's, for one transfer shared by several teams) from migration 345 — lines posted before it carry the retired `tournament_fee_receipts.id`; the club money loop uses its installment/request source values (gotcha 6). Logical ref, no FK. A sourced fee line is voided and replaced for corrections, never revived. **Migration 358 (Stage 12a, 2026-10-25) adds `'online_payment'`:** the money-OUT lines an online payment files on the tournament's own shelf — the "Payment processing" cost of a club-pays payment (`source_entity_id` = the `online_payments.id`), and, for a refund to the card, the "Refunds" line and the "Payment processing" line for a fee paid back (`source_entity_id` = the `online_payment_refunds.id`). All are `expense` lines dated today (Toronto) and posted only when the tournament's book is on. The incoming receipt itself keeps `'tournament_fee_receipt'`.
+**`source_module` / `source_entity_id`** (text / uuid, nullable) — cross-module provenance. House fees use `'league_registration'` + `league_registrations.id`; tournament fees use `'tournament_fee_receipt'` + the `tournament_team_payments.id` (the first payment's, for one transfer shared by several teams) from migration 345 — lines posted before it carry the retired `tournament_fee_receipts.id`; the club money loop uses its installment/request source values (gotcha 6). Logical ref, no FK. A sourced fee line is voided and replaced for corrections, never revived. **Migration 358 (Stage 12a, 2026-10-25) adds `'online_payment'`:** the money-OUT lines an online payment files on the tournament's own shelf — the "Payment processing" cost of a club-pays payment (`source_entity_id` = the `online_payments.id`), and, for a refund to the card, the "Refunds" line and the "Payment processing" line for a fee paid back (`source_entity_id` = the `online_payment_refunds.id`). All are `expense` lines dated today (Toronto) and posted only when the tournament's book is on. The incoming receipt itself keeps `'tournament_fee_receipt'`. **Migration 647 (Online payments Stage 4 C4) adds `'tournament_hand_refund'`:** a tournament team's hand refund of a hand-typed payment — one `expense` line under the tournament's "Refunds" item, category `tournament_refund`, `source_entity_id` = the `tournament_team_payment_refunds.id`, written only while the payment's receipt line is in the book and posted. It nets the income it returns (`isFeeRefund`) and takes the Tournament fees type (`lineType`).
 
 <!-- dict:col:accounting_entries.created_by -->
 **`created_by`** (FK → `auth.users.id`, nullable; cross-schema gap, ON DELETE NO ACTION) — who created the entry (or `p_created_by` from the RPC).
@@ -11846,6 +11873,9 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 
 <!-- dict:col:accounting_entries.written_on -->
 **`written_on`** (date, nullable; **mig 318**) — the day a PENDING line was first dated, kept when it clears into an open fiscal year from a closed one (gotcha 10): it counted nowhere in the closed year, so it posts dated the day it cleared, and the Ledger still shows the day the cheque was written. Set ONLY by the lock trigger's clearing exception (`coalesce(OLD.written_on, OLD.entry_date)`); NULL on every other line.
+
+<!-- dict:col:accounting_entries.sent_on -->
+**`sent_on`** (date, nullable, CHECK `accounting_entries_sent_on_chk`: `sent_on < entry_date`; **mig 647**, Online payments Stage 4 C3, owner ruling Ask 4 A 2026-12-14) — the day a HAND REFUND was really sent, when that day fell in the club's CLOSED fiscal year and the line went in dated the day it was written (today, Toronto). The refund's record keeps this day (house league: the line IS the record, so `lib/league-money-read.ts` reads `coalesce(sent_on, entry_date)`; events: `club_event_refunds.refunded_on`; tournaments: `tournament_team_payment_refunds.sent_on`); the book keeps `entry_date`. **No figure reads it** — the Statement, Months, Budget vs. Actual, the closing balance and the bank check all read `entry_date` (so a bank statement dated between the two days shows the refund as Off by, /accounting C Q5). The Ledger prints "Sent {day}" in the line's caption and window. Written by `club_league_money` (a refund or a price correction's refund line), `club_book_lines_sent_on` (an event refund's club lines, 'by hand' or a team's), and `tournament_team_payment_hand_refund`. NULL on every other line. ⚠ Not `written_on` (a pending cheque that cleared out of a closed year): two different facts, two columns.
 
 ---
 

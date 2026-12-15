@@ -21,6 +21,7 @@ import KitDialog, { DialogCancel } from '../KitDialog';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
 import ck from '../ClubKit.module.css';
 import { DayField, FormError } from '../money/MoneyKit';
+import ClosedYearRefundNote, { useClubFiscalYears } from '../money/ClosedYearRefundNote';
 import { ClubRow, ClubRowList, ClubSection, repKit } from '../RepKit';
 import { eventsApi } from './api';
 import css from './Events.module.css';
@@ -129,6 +130,8 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
   const today = tournamentToday();
   const [on, setOn] = useState(today);
   const [method, setMethod] = useState<PayMethod | ''>('');
+  // Stage 4 C3: a day in a closed fiscal year stays on the sign-up's refund; the book lines go on today. Said under the date.
+  const fiscal = useClubFiscalYears(`orgSlug=${encodeURIComponent(slug)}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function go() {
@@ -170,6 +173,7 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
           </select>
         </label>
       </div>
+      <ClosedYearRefundNote id="ev-refd-closed" day={on} fiscal={fiscal} record="signup" />
     </KitDialog>
   );
 }

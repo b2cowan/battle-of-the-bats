@@ -35,6 +35,9 @@ import PayeeCombobox, { type PayeeSelection } from '@/components/accounting/Paye
 import { LedgerLineRead } from '@/components/coaches/kit';
 import PayeesWindow from './PayeesWindow';
 import { useAllocationHandOff } from './AllocationRecordWindow';
+import PaymentWindow from './PaymentWindow';
+import { CLOSED_YEAR_REFUND_WORDS, LEDGER_ONLINE_WORDS, typedInTwiceLine } from '@/lib/hand-refund-words';
+import { ONLINE_PAYMENTS_WORDS } from '@/lib/online-payment-words';
 import { followPayeeChange } from '@/lib/expense-payee';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { DUES_PAYMENT_METHODS, DUES_PAYMENT_METHOD_LABEL, type DuesPaymentMethod } from '@/lib/types';
@@ -47,7 +50,7 @@ import BudgetItemPicker, { type BudgetItemSelection } from '@/components/account
 import type { BudgetCategoryWithItems } from '@/lib/types';
 import { findPlatformWord, type PlatformWordRef } from '@/lib/bank-gap-doors';
 import type { Filing, LedgerKind } from '@/lib/club-ledger';
-import { addCalendarDays, tournamentToday } from '@/lib/timezone';
+import { addCalendarDays, formatStoredDate, tournamentToday } from '@/lib/timezone';
 import { closedThrough, isAddressableDay, lockedIn, type FiscalSetting } from '@/lib/club-fiscal-year';
 import { eventShelves } from '@/lib/club-event-shelves';
 import type { BookRowOut } from '@/lib/club-ledger-read';
@@ -63,6 +66,8 @@ export interface BookRef {
   id: string; name: string; kind: LedgerKind;
   /** What the book belongs to — a tournament's id on a tournament's own book (the filing picker leads with that event's shelf). */
   entityId?: string | null;
+  /** The item this tournament's or season's own money files under (`BookRead.programItemId`, Stage 4 C5). */
+  programItemId?: string | null;
 }
 
 /** "Cheque 2204" back into its method and reference — a typed line stores how it was paid as one phrase. */
@@ -351,7 +356,8 @@ export function AddEntryWindow({ book, q, orgSlug, words, fiscal = null, canMove
         placeholder="For example: Diamond permit" />
       <TextField id="ae-amount" label="Amount" required value={amount} onChange={setAmount} placeholder="$0.00" />
       <FiledUnderField id="ae-word" words={words} value={word} onChange={setWord} direction={entryType === 'income' ? 'in' : 'out'}
-        orgSlug={orgSlug} plan={plan} book={book} entryDay={date} fiscal={fiscal} />
+        orgSlug={orgSlug} plan={plan} book={book} entryDay={date} fiscal={fiscal}
+        hint={typedInTwiceLine({ bookKind: book.kind, programItemId: book.programItemId, entryType, itemId: word?.itemId })} />
       <PayeeField id="ae-payee" q={q} value={payee} onChange={setPayee} onManage={() => setManaging(true)}
         label={entryType === 'income' ? 'Paid by' : 'Paid to'} />
       <div className={moneyKit.pair}>
@@ -655,6 +661,8 @@ function ReadLineWindow({ row, book, q, orgSlug, accountingBase, canMove, fiscal
   const allocation = useAllocationHandOff({ q, orgSlug, onChanged: () => onChanged(null) });
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState('');
+  /** Stage 4 C2: the online payment that wrote this line, open in this window's place (× turns it back). */
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const door = sourceDoor(row, accountingBase);
   const isTransfer = row.source.kind === 'transfer';
   /* ⚖ A LINE IN A CLOSED FISCAL YEAR (Stage 3c, Ask 8d / S3C-07): Void, Undo and Reverse are ABSENT, one locked
@@ -688,6 +696,7 @@ function ReadLineWindow({ row, book, q, orgSlug, accountingBase, canMove, fiscal
   const canVoidBoth = canMove && !row.locked && row.status !== 'void' && row.can.void === 'both_halves';
 
   if (allocation.shown) return allocation.shown;
+  if (paymentOpen && row.onlinePayment) return <PaymentWindow orgSlug={orgSlug} paymentId={row.onlinePayment.id} onClose={() => setPaymentOpen(false)} />;
 
   return (
     <>
@@ -706,6 +715,9 @@ function ReadLineWindow({ row, book, q, orgSlug, accountingBase, canMove, fiscal
         footer={
           <>
             <button type="button" className="btn btn-outline" onClick={onClose}>Close</button>
+            {row.onlinePayment && (
+              <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={() => setPaymentOpen(true)}>{ONLINE_PAYMENTS_WORDS.openPayment} <ChevronRight size={14} aria-hidden /></button>
+            )}
             {door && ('allocation' in door
               ? <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={() => allocation.open(door.allocation.id, door.allocation.bill)}>{door.label} <ChevronRight size={14} aria-hidden /></button>
               : <Link href={door.href} className="btn btn-outline">{door.label} <ChevronRight size={14} aria-hidden /></Link>)}
@@ -729,6 +741,9 @@ function ReadLineWindow({ row, book, q, orgSlug, accountingBase, canMove, fiscal
             teamSide ? ['The team’s side', teamSide] : null,
             row.status === 'pending' ? ['Status', 'Pending — not cleared yet'] : null,
             row.writtenOn ? ['Written', day(row.writtenOn)] : null,
+            // A sent day is in a closed (earlier) year: it carries its year.
+            row.sentOn ? [CLOSED_YEAR_REFUND_WORDS.factLabel, formatStoredDate(row.sentOn)] : null,
+            row.onlinePayment ? [LEDGER_ONLINE_WORDS.factLabel, LEDGER_ONLINE_WORDS.receipt(row.onlinePayment.receiptNo)] : null,
           ]}
           where={lockedWords
             ? <span className={fy.lockedNote}><Lock size={13} aria-hidden className={fy.lockedNoteIcon} /><span>{lockedWords}{row.clears ? ` ${LEDGER_LOCK_WORDS.clearsNote}` : ''}</span></span>

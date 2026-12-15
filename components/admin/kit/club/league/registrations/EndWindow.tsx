@@ -37,6 +37,7 @@ import { isClearing, type RegDebit } from '@/lib/league-debits';
 import { childList } from '@/lib/league-pay-words';
 import { possessive } from '@/lib/utils';
 import { patchRegistration } from './api';
+import ClosedYearRefundNote, { useClubFiscalYears } from '../../money/ClosedYearRefundNote';
 import css from './Registrations.module.css';
 
 export interface EndedResult {
@@ -74,6 +75,8 @@ export default function EndWindow({
 }) {
   const received = receivedOf(lines);
   const hasMoney = received > 0;
+  // Stage 4 C3: a refund dated in a closed fiscal year keeps its day here and goes in the book on today; said under the date.
+  const fiscal = useClubFiscalYears(orgQuery);
   const last = lastPayment(lines);
   const payments = lines.filter(l => l.status === 'posted' && l.dir === 'in').length;
   const amount = money(received);
@@ -358,6 +361,7 @@ export default function EndWindow({
               <MethodField id="regs-end-how" label={END_WORDS.refundedHow} value={method} onChange={setMethod} required={false} emptyLabel={END_WORDS.howNone} />
             </div>
           )}
+          {answer === 'refunded' && <ClosedYearRefundNote id="regs-end-closed" day={day} fiscal={fiscal} record="registration" />}
           <label className={css.choice}>
             <input type="radio" name="regs-end-money" checked={answer === 'kept'} onChange={() => setAnswer('kept')} />
             <span>

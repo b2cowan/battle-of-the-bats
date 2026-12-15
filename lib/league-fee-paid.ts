@@ -106,9 +106,14 @@ export async function writeLeagueMoney(
   ]);
   // A refund returns money already received: never dated before that payment (copy err.date.beforePayment).
   if (move.kind !== 'undo' && move.kind !== 'receive' && day && recorded && day < recorded) return { refusal: 'before_payment' };
+  /* ⚖ A REFUND DATED IN A CLOSED FISCAL YEAR (Online payments Stage 4, C3; Ask 4 A): taken, not refused — the database
+     books its line on today and keeps the day it was sent on the line (`sent_on`, mig 647), and the window said so under the
+     date. A refund is a refund here, and so is a price corrected below what was received (its refund line). Money IN and an
+     undo still refuse a closed day: there the line is the record, and nothing else keeps the day. */
+  const refundDay = move.kind === 'refund' || move.kind === 'price';
   const closed = move.kind === 'undo'
     ? refuseIfClosed(setting, [recorded], { canMove: true, kind: 'recorded' })
-    : refuseIfClosed(setting, [day], { canMove: true, kind: 'date' });
+    : refundDay ? null : refuseIfClosed(setting, [day], { canMove: true, kind: 'date' });
   if (closed) return { refused: closed };
 
   try {
@@ -152,10 +157,9 @@ export async function endLeagueRegistration(
   if (refund) {
     const bad = moveInputRefusal(refund.day, refund.method, true);
     if (bad) return { refusal: bad };
-    const [paidOn, setting] = await Promise.all([latestPaymentDay(target.regId), loadFiscalSetting(orgId)]);
+    const paidOn = await latestPaymentDay(target.regId);
     if (paidOn && refund.day < paidOn) return { refusal: 'before_payment' };
-    const closed = refuseIfClosed(setting, [refund.day], { canMove: true, kind: 'date' });
-    if (closed) return { refused: closed };
+    // Stage 4 C3: a refund day in a closed fiscal year is taken (the line goes on today, keeping its sent day), never refused.
   }
   const { data, error } = await supabaseAdmin.rpc('league_registration_close', {
     p_org: orgId, p_season: target.seasonId, p_registration: target.regId, p_status: end.status,

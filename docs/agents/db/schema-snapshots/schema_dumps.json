@@ -326,6 +326,15 @@
         "column_default": null
       },
       {
+        "table_name": "accounting_entries",
+        "pos": 25,
+        "column_name": "sent_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "accounting_ledgers",
         "pos": 1,
         "column_name": "id",
@@ -42257,6 +42266,123 @@
         "column_default": "now()"
       },
       {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 3,
+        "column_name": "tournament_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 4,
+        "column_name": "team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 5,
+        "column_name": "payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 6,
+        "column_name": "amount",
+        "data_type": "numeric",
+        "udt_name": "numeric",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 7,
+        "column_name": "sent_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 8,
+        "column_name": "method",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 9,
+        "column_name": "entry_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 10,
+        "column_name": "created_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 11,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 12,
+        "column_name": "removed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "pos": 13,
+        "column_name": "removed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "tournament_team_payments",
         "pos": 1,
         "column_name": "id",
@@ -51771,6 +51897,55 @@
         "constraint_name": "tournament_team_entry_adjustments_tournament_fk"
       },
       {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "created_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "tournament_team_payment_refunds_created_by_fkey"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "entry_id",
+        "foreign_table": "accounting_entries",
+        "foreign_column": "id",
+        "constraint_name": "tournament_team_payment_refunds_entry_id_fkey"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "tournament_team_payment_refunds_org_id_fkey"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "payment_id",
+        "foreign_table": "tournament_team_payments",
+        "foreign_column": "id",
+        "constraint_name": "tournament_team_payment_refunds_payment_id_fkey"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "removed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "tournament_team_payment_refunds_removed_by_fkey"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "team_id",
+        "foreign_table": "teams",
+        "foreign_column": "id",
+        "constraint_name": "tournament_team_payment_refunds_team_id_fkey"
+      },
+      {
+        "table_name": "tournament_team_payment_refunds",
+        "column_name": "tournament_id",
+        "foreign_table": "tournaments",
+        "foreign_column": "id",
+        "constraint_name": "tournament_team_payment_refunds_tournament_id_fkey"
+      },
+      {
         "table_name": "tournament_team_payments",
         "column_name": "created_by",
         "foreign_table": null,
@@ -59986,6 +60161,31 @@
         "indexdef": "CREATE INDEX tournament_team_entry_adjustments_tournament_idx ON public.tournament_team_entry_adjustments USING btree (tournament_id)"
       },
       {
+        "tablename": "tournament_team_payment_refunds",
+        "indexname": "tournament_team_payment_refunds_entry_idx",
+        "indexdef": "CREATE INDEX tournament_team_payment_refunds_entry_idx ON public.tournament_team_payment_refunds USING btree (entry_id) WHERE (entry_id IS NOT NULL)"
+      },
+      {
+        "tablename": "tournament_team_payment_refunds",
+        "indexname": "tournament_team_payment_refunds_org_idx",
+        "indexdef": "CREATE INDEX tournament_team_payment_refunds_org_idx ON public.tournament_team_payment_refunds USING btree (org_id)"
+      },
+      {
+        "tablename": "tournament_team_payment_refunds",
+        "indexname": "tournament_team_payment_refunds_payment_idx",
+        "indexdef": "CREATE INDEX tournament_team_payment_refunds_payment_idx ON public.tournament_team_payment_refunds USING btree (payment_id)"
+      },
+      {
+        "tablename": "tournament_team_payment_refunds",
+        "indexname": "tournament_team_payment_refunds_pkey",
+        "indexdef": "CREATE UNIQUE INDEX tournament_team_payment_refunds_pkey ON public.tournament_team_payment_refunds USING btree (id)"
+      },
+      {
+        "tablename": "tournament_team_payment_refunds",
+        "indexname": "tournament_team_payment_refunds_team_idx",
+        "indexdef": "CREATE INDEX tournament_team_payment_refunds_team_idx ON public.tournament_team_payment_refunds USING btree (team_id)"
+      },
+      {
         "tablename": "tournament_team_payments",
         "indexname": "tournament_team_payments_entry_idx",
         "indexdef": "CREATE INDEX tournament_team_payments_entry_idx ON public.tournament_team_payments USING btree (entry_id) WHERE (entry_id IS NOT NULL)"
@@ -60190,6 +60390,12 @@
         "table_name": "accounting_entries",
         "detail": "accounting_entries_entry_type_check",
         "check_clause": "(entry_type = ANY (ARRAY['income'::text, 'expense'::text, 'transfer_in'::text, 'transfer_out'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "accounting_entries",
+        "detail": "accounting_entries_sent_on_chk",
+        "check_clause": "((sent_on IS NULL) OR (sent_on < entry_date))"
       },
       {
         "kind": "CHECK",
@@ -70022,6 +70228,24 @@
       {
         "kind": "RLS",
         "table_name": "tournament_team_entry_adjustments",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "tournament_team_payment_refunds",
+        "detail": "tournament_team_payment_refunds_amount_check",
+        "check_clause": "((amount > (0)::numeric) AND (amount <= (1000000)::numeric))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "tournament_team_payment_refunds",
+        "detail": "tournament_team_payment_refunds_method_check",
+        "check_clause": "(method = ANY (ARRAY['etransfer'::text, 'cash'::text, 'cheque'::text, 'card'::text, 'other'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "tournament_team_payment_refunds",
         "detail": "ENABLED",
         "check_clause": null
       },

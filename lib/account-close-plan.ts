@@ -303,6 +303,8 @@ export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'k
   'teams.contact_cleared_by': 'blank',
   'teams.fee_changed_by': 'keeps-account',
   'tournament_archives.taken_off_by': 'blank',
+  'tournament_team_payment_refunds.created_by': 'keeps-account',
+  'tournament_team_payment_refunds.removed_by': 'keeps-account',
   'tournament_team_payments.created_by': 'keeps-account',
   'tournament_team_payments.removed_by': 'keeps-account',
   'tournaments.chat_reminder_last_sent_by': 'blank',

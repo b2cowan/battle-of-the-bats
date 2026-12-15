@@ -80,9 +80,17 @@ describe('a refund that lands after the payment was taken back books no lines (#
     assert.equal(done.slice(0, a) + original + done.slice(b), was);
   });
 
-  it('no later migration re-creates it over this one', () => {
-    for (const f of readdirSync('supabase/migrations').filter((x) => /^\d{3}_/.test(x) && x >= '598'))
-      assert.doesNotMatch(readSource(`supabase/migrations/${f}`), /FUNCTION\s+(public\.)?club_event_refund_done\s*\(/i, f);
+  /** A later migration that re-creates the function on purpose, and must carry the 597 skip forward. 647 (Online payments
+   *  Stage 4 Session C) moved the refund's day to the record and stamps a closed-year line's sent day. */
+  const SUCCESSORS = new Set(['647_a_hand_refund_in_a_closed_year_and_a_tournament_hand_refund.sql']);
+
+  it('no later migration re-creates it over this one, except a named successor that keeps the skip', () => {
+    for (const f of readdirSync('supabase/migrations').filter((x) => /^\d{3}_/.test(x) && x >= '598')) {
+      const src = readSource(`supabase/migrations/${f}`);
+      if (!SUCCESSORS.has(f)) { assert.doesNotMatch(src, /FUNCTION\s+(public\.)?club_event_refund_done\s*\(/i, f); continue; }
+      const body = fnBody(src, 'create or replace function public.club_event_refund_done(', DONE_END);
+      assert.match(body, /if v_m\.reversed_at is not null and v_m\.received_again_at is null then\s+select null::uuid as tickets_entry, null::uuid as fee_entry, null::uuid as tax_entry, null::uuid as cost_entry into v_l;\s+else\s+select \* into v_l from club_event_refund_lines\(/, f);
+    }
   });
 });
 
