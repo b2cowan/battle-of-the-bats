@@ -108,7 +108,7 @@ const communicationsHelp: HelpPageContent = {
                 <HelpDef term="Rep coaches">Everyone on the staff, or <strong>Head coaches only</strong>, of every rep team that isn&rsquo;t archived.</HelpDef>
                 <HelpDef term="House-league coaches">A season under way, and one division or <strong>Every division</strong>.</HelpDef>
                 <HelpDef term="A level’s coaches">The head coaches, assistants and managers of one level&rsquo;s teams. A <strong>Level</strong> picker appears when the club has more than one level.</HelpDef>
-                <HelpDef term="Coaches you pick">Tick the people. <em>For this email only. The pick isn&rsquo;t saved.</em></HelpDef>
+                <HelpDef term="Coaches you pick">Open the box under it and tick the people; type to find one in a long list. The box names up to three, then says how many. <em>For this email only. The pick isn&rsquo;t saved.</em></HelpDef>
               </HelpDefs>
               <p>A coach who was invited and hasn&rsquo;t accepted yet, and a coach with no email on file, are left out and counted in the foot. A league admin or registrar can write only to house-league coaches.</p>
             </>

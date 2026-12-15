@@ -21,6 +21,8 @@ import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { repKit, useLatestRead } from '../RepKit';
 import { Statement } from '../schedules/ScheduleParts';
+import { PickField } from '../PickField';
+import { MAX_NAMES } from '@/lib/filter-summary';
 import { MailView, SendDoor, SendDoors, SendRow, SendRows, SendStanding, SendWhoList, useSendLevel } from '../SendParts';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import LoadingState from '@/components/shared/LoadingState';
@@ -66,8 +68,6 @@ type Choice = 'all' | 'rep' | 'level' | 'league' | 'picked' | 'board_all' | 'boa
 /** "Send again to these people" (a record's door): the window opens on the pick, with the subject copied and no message. */
 export interface SendAgain { keys: string[]; subject: string | null; dropped: number }
 
-const WHO_SEARCH_FROM = 8;
-
 export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, level, onClose, onSent }: {
   /** 'people': People's "Email everyone who needs a document" (Board Ready Stage 3), its own route and Who rows. */
   kind: WindowKind;
@@ -97,7 +97,6 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, l
   const [seasonId, setSeasonId] = useState('');
   const [divisionId, setDivisionId] = useState('');
   const [pickKeys, setPickKeys] = useState<string[]>(again?.keys ?? []);
-  const [search, setSearch] = useState('');
   const [subject, setSubject] = useState(again?.subject ?? '');
   const [message, setMessage] = useState('');
   const [audience, setAudience] = useState<{ key: string; a: Audience } | null>(null);
@@ -263,7 +262,6 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, l
   const last = options?.lastSent ?? null;
   const lastDate = last ? formatStoredDate(last.at, { withYear: !inThisYear(last.at) }) : '';
   const title = people ? PEOPLE_MAIL.door : board ? CW.boardTitle : level ? GROUP.levelCoachesTitle(level.name) : CW.coachTitle;
-  const toggleKey = (key: string) => { setPickKeys(ks => ks.includes(key) ? ks.filter(k => k !== key) : [...ks, key]); setStanding(null); setError(''); };
   const pickOf = (c: Choice) => { setChoice(c); setStanding(null); setError(''); };
 
   return (
@@ -472,29 +470,24 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, l
     );
   }
 
-  // ── The one-off pick: ticks from the live list, for this email only (coach drawing tab 5) ──
+  /**
+   * The one-off pick: ticks from the live list, for this email only (coach drawing tab 5). One closed box that opens the
+   * tick list, with Type to find and the phone sheet (owner 2026-12-15) — the Email families team box (owner 2026-12-07),
+   * for the same reason: a long list drawn out in the window pushed Subject and Message far below it. The box names up to
+   * three people, then counts them.
+   */
   function pickRows() {
     const list = options?.pick ?? [];
-    const t = search.trim().toLowerCase();
-    const shown = t ? list.filter(p => `${p.name} ${p.line ?? ''}`.toLowerCase().includes(t)) : list;
+    const label = people ? PEOPLE_MAIL.who.picked.label : board ? GROUP.boardPicked : GROUP.picked;
+    const names = new Map(list.map(p => [p.key, p.name]));
     return (
       <>
         <p className={ck.hint}>{GROUP.pickNote}</p>
-        {list.length > WHO_SEARCH_FROM && (
-          <>
-            <input type="search" className={ck.input} value={search} onChange={e => setSearch(e.target.value)}
-              placeholder={CW.pickedSearch} aria-label={CW.pickedSearch} />
-            {t && shown.length === 0 && <p className={ck.hint} role="status">{VW.noMatch(search.trim())}</p>}
-          </>
-        )}
-        {shown.length > 0 && (
-          <SendRows group={{ label: people ? PEOPLE_MAIL.who.picked.label : board ? GROUP.boardPicked : GROUP.picked }}>
-            {shown.map(p => (
-              <SendRow key={p.key} title={p.name} sub={p.line ?? undefined}
-                pick={{ checked: pickKeys.includes(p.key), onChange: () => toggleKey(p.key) }} />
-            ))}
-          </SendRows>
-        )}
+        <PickField id="email-colleagues-pick" label={label} hideLabel selected={pickKeys}
+          options={list.map(p => ({ id: p.key, label: p.name, detail: p.line ?? undefined }))}
+          placeholder={CW.pickBox(kind)}
+          onChange={next => { setPickKeys(next); setStanding(null); setError(''); }}
+          valueWords={ids => ids.length <= MAX_NAMES ? ids.map(k => names.get(k) ?? '').join(', ') : CW.pickBoxCount(kind, ids.length)} />
       </>
     );
   }

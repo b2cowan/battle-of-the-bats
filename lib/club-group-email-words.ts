@@ -239,7 +239,10 @@ export const WINDOW = {
   /** The pointer line (coach drawing tab 2): only while a tournament is running; tournament teams are not a coach group. */
   tournamentPointer: (tournament: string) => `Coaches of the teams in ${tournament} are emailed from the tournament.`,
   tournamentPointerLink: 'Open Communications',
-  pickedSearch: 'Search the list',
+  /** The one-off pick's box (owner 2026-12-15: the Email families team box, for names — a long list drawn out in the window
+   *  pushed Subject and Message far below it). Empty, it asks; past three names, it counts. */
+  pickBox: (kind: WindowKind) => kind === 'board' ? 'Choose board members' : kind === 'people' ? 'Choose people' : 'Choose coaches',
+  pickBoxCount: (kind: WindowKind, n: number) => whoWord(kind, n),
   /** "Send again to these people": a pick opened with some of the people gone. */
   againDropped: (n: number) => n === 1 ? "1 person from that email can't be picked now." : `${n} people from that email can't be picked now.`,
   /** The recount's held foot, built by the server (`SAY.changed`); the window keeps the lime for the new number. */
