@@ -8,6 +8,32 @@
 
 ---
 
+### 2026-12-14 — A handed-over coach team is never a second free trial; the person who paid keeps their invoices and card and can stop renewing, but cannot keep the plan (Decided; Close my account Stage 3, S3-6 and S3-7)
+**Status:** **Decided** (owner, 2026-12-14: S3-6 asks 1 to 4 and S3-7 *"as recommended"*). **Built on dev 2026-12-14,
+committed `05eb78386`.** Plan of record: `docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md` §16.
+**Decision:**
+1. **No trial on a coach team that was already paid for.** When a new owner takes up the plan of a team handed to them
+   (by its owner, or by support's Make owner), their checkout carries no trial: they are charged from day one. It sits
+   beside the two standing no-trial rules (Keep Premium, and a customer that ever held a subscription). **Today it changes
+   nothing a coach sees:** the Premium Coaches Portal has had no trial since 2026-10-26 (`trialDays: 0`). It is the
+   standing rule if a coach-team trial or promotion ever returns. Clubs' trials are untouched.
+2. **The person who paid for a handed-over team keeps their own billing record.** Account › Plans you pay for (shown only
+   to such a person) lists the team, opens a narrower Stripe page on their own customer (invoices, card, billing name,
+   email and tax ID; no cancel, no plan change), and offers **Stop renewing**: the plan ends at its paid-through date, no
+   refund, and the team's owners are emailed.
+3. **The payer cannot keep the plan renewing themselves, and the new owner cannot renew it on the payer's card.** A
+   stop is undone only by support, at the payer's request (the window says so).
+**Rationale:** the trial is for trying the product, and a team already paid for has; a hand-over must not become a way
+to get a free month. The payer's card and invoices are theirs (our Terms promise invoices stay available), but the team
+now belongs to someone else, so the payer may limit their own spend and nothing more.
+**Affects:** team checkout (built); Account (built); support console (built); Terms (one §3 sentence proposed by /legal
+for the next version, owner question, not ruled); no pricing page, plan card or `PLAN_PRICING_FACTS.md` line (checked
+2026-12-14: the facts doc already records the coach plan as "no trial"; no drift).
+**Handoff:** none to /marketing or /billing (built and reviewed: `/billing` found no must-fix). /docs for the new
+Account page. Owner questions open in plan §16: the §3 Terms sentence; renewal and failed-payment notices to a payer who
+is not an owner; whether Stripe's own Renew button undoes a payer's stop (test-mode check in Stage 7).
+**Supersedes:** none.
+
 ### 2026-12-14 — Store app, Stage A0 reads ruled: legal name on the stores for Android testing, a minimal "close my account" before the first upload, "not offered in Québec", 18+ with no age check, payment information declared conservatively, and the "plans not sold here" guard covers a single coach (Decided; One app, A0 legal and accounting reads)
 **Status:** **Decided** (owner, 2026-12-14: *"I agree with your recommendations"*, then *"go ahead with 1"*, which was
 recording them) for items 1 to 6. Items 7 to 9 are **open owner questions, not ruled.** Nothing is built: the

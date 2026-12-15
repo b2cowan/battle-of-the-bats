@@ -1676,6 +1676,42 @@ const coachesHelp: HelpPageContent = {
             </>
           ),
         },
+        {
+          id: 'faq-premium-plans-you-pay-for',
+          question: 'I handed my team over, but my card still pays for its plan. Where are my invoices, and how do I stop it?',
+          answerText: 'Open your account menu, choose Account, then Plans you pay for. On a phone it is a row in the Account list with the team\'s name under it; on a computer it is in the list on the left, under Notifications. It is there only while a card of yours pays, or paid, for a coach team you no longer own. Each team has its own card: Renews, Payment failed, Won\'t renew or Ended, with the date and who owns the team now. Invoices and card opens Stripe\'s billing page on your own billing record: download your invoices, update your card, billing name, email or tax number. It does not cancel or change the plan. Stop renewing shows only on a plan that would still charge your card. One window asks you to confirm. The plan stays paid to its date and is not refunded, your card is not charged again, and the team\'s owners are told by email; the owner can take the plan up with their own card when it ends. There is no button to undo it: to keep it after all, write to us at support. Your invoices stay on this page after the plan has ended.',
+          keywords: ['plans you pay for', 'handed over', 'handed my team over', 'hand over', 'new owner', 'old owner', 'still paying', 'my card', 'card still charged', 'invoices', 'old invoices', 'receipts', 'stop renewing', 'stop paying', 'stop the plan', 'cancel the plan i pay for', 'won\'t renew', 'paid through', 'team i no longer own', 'payment failed'],
+          answer: (
+            <>
+              <p>Open your account menu, choose <strong>Account</strong>, then <strong>Plans you pay for</strong>. On a phone it&rsquo;s a row in the Account list with the team&rsquo;s name under it; on a computer it&rsquo;s in the list on the left, under Notifications. It&rsquo;s there only while a card of yours pays, or paid, for a coach team you no longer own.</p>
+              <ul>
+                <li>Each team has its own card, marked <strong>Renews</strong>, <strong>Payment failed</strong>, <strong>Won&rsquo;t renew</strong> or <strong>Ended</strong>, with the date and who owns the team now.</li>
+                <li><strong>Invoices and card</strong> opens Stripe&rsquo;s billing page on your own billing record. Download your invoices there, or update your card, billing name, email or tax number. It doesn&rsquo;t cancel or change the plan.</li>
+                <li><strong>Stop renewing</strong> shows only on a plan that would still charge your card. Confirm it in the window that opens. The plan stays paid to its date and isn&rsquo;t refunded, and your card isn&rsquo;t charged again.</li>
+                <li>The team&rsquo;s owners are told by email. The owner can take the plan up with their own card when it ends.</li>
+                <li>Your invoices stay on this page after the plan has ended.</li>
+              </ul>
+              <HelpNote variant="info" title="Changed your mind?">There&rsquo;s no button to undo a stop. To keep the plan after all, write to us at support.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'faq-premium-someone-else-pays',
+          hideInApp: true, // teaches taking a plan up with your own card: not shown inside the store app (One app A2)
+          question: 'I was handed a team someone else paid for. Why can’t I see its card or invoices?',
+          answerText: 'The plan the team came with is on the card of the person who paid for it, so Plan & billing shows your plan but not their card, invoices or billing address. In their place it says the card and invoices are theirs until you take the plan up with your own card, and that they find them under Account, Plans you pay for. Under it, You can take the plan up on the date the paid plan ends. Until then the team keeps every Premium tool. When you take it up, you use your own card and are charged from the first day: a team that has already been paid for gets no free trial. Changing the plan, its card or address, and Keep Premium are for the person who paid until then.',
+          keywords: ['someone else pays', 'someone else paid', 'handed a team', 'new owner', 'take the plan up', 'take up the plan', 'my own card', 'cant see invoices', 'no invoices', 'no payment method', 'previous owner card', 'old owner pays', 'no trial', 'free trial handed over'],
+          answer: (
+            <>
+              <p>The plan the team came with is on the card of the person who paid for it. <strong>Plan &amp; billing</strong> shows your plan, but not their card, invoices or billing address. In their place it says the card and invoices are theirs until you take the plan up with your own card, and that they find them under <strong>Account › Plans you pay for</strong>.</p>
+              <ul>
+                <li>Under it, &ldquo;You can take the plan up on [date]&rdquo; gives the day their paid plan ends. Until then the team keeps every Premium tool.</li>
+                <li>When you take it up, you use your own card and are charged from the first day. A team that has already been paid for gets no free trial.</li>
+                <li>Until then, only the person who paid can change the plan, its card or its address, or keep it renewing.</li>
+              </ul>
+            </>
+          ),
+        },
       ],
     },
     {
