@@ -23,6 +23,8 @@ import { supabaseAdmin } from './supabase-admin';
 import { isDivisionPublishedById } from './public-games';
 import { effectiveOrgFactsForId } from './entitlement-grants';
 import { sendWebPush } from './web-push';
+import { isNativePushConfigured, sendNativePush } from './native-push';
+import { nativeTargetsForUsers } from './native-push-send';
 import { dispatchFanPush } from './fan-push-dispatch';
 import { hasPlanFeature } from './plan-features';
 import { filterUsersWithCategoryOn } from './fan-alert-prefs';
@@ -37,8 +39,9 @@ interface FanPushTarget {
   endpoint: string;
   keys_p256dh: string;
   keys_auth: string;
-  /** Which table the row lives in — drives last_used_at refresh + dead-endpoint cleanup. */
-  table: 'fan_push_subscriptions' | 'push_subscriptions';
+  /** Which table the row lives in — drives last_used_at refresh + dead-endpoint cleanup. `native_push_devices` is the
+   *  store app's phone (mig 649): `endpoint` holds its Firebase token and the web keys are empty. */
+  table: 'fan_push_subscriptions' | 'push_subscriptions' | 'native_push_devices';
 }
 
 interface FanPushPayload {
@@ -119,12 +122,17 @@ async function accountTargetsForTeams(
   const optedIn = (await filterUsersWithCategoryOn(userIds, category)).filter(id => unpaused.has(id));
   if (optedIn.length === 0) return { targets: [], pausedEndpoints };
 
-  const { data: subs } = await supabaseAdmin
-    .from('push_subscriptions')
-    .select('id, endpoint, keys_p256dh, keys_auth')
-    .in('user_id', optedIn);
+  // Web rows and phone rows of the same people, fetched together. A person with both is sent both (no guessing they are
+  // one phone: a phone's token can never equal a browser endpoint, so the endpoint dedupe leaves both).
+  const [{ data: subs }, phones] = await Promise.all([
+    supabaseAdmin.from('push_subscriptions').select('id, endpoint, keys_p256dh, keys_auth').in('user_id', optedIn),
+    nativeTargetsForUsers(optedIn),
+  ]);
   return {
-    targets: (subs ?? []).map(s => ({ ...s, table: 'push_subscriptions' as const })),
+    targets: [
+      ...(subs ?? []).map(s => ({ ...s, table: 'push_subscriptions' as const })),
+      ...phones.map(p => ({ id: p.id, endpoint: p.endpoint, keys_p256dh: '', keys_auth: '', table: 'native_push_devices' as const })),
+    ],
     pausedEndpoints,
   };
 }
@@ -181,11 +189,15 @@ function sendToTargets(
   payload: FanPushPayload,
   label: string,
 ): Promise<{ sent: number; failed: number }> {
-  return dispatchFanPush(targets, {
-    send: sub => sendWebPush(
-      { endpoint: sub.endpoint, keys: { p256dh: sub.keys_p256dh, auth: sub.keys_auth } },
-      payload,
-    ),
+  // Phones are sent only when the sending key is set (no key = a state, not an error, and no false "used" stamp).
+  const sendable = isNativePushConfigured() ? targets : targets.filter(t => t.table !== 'native_push_devices');
+  return dispatchFanPush(sendable, {
+    send: sub => sub.table === 'native_push_devices'
+      ? sendNativePush(sub.endpoint, { title: payload.title, body: payload.body, link: payload.link, channel: 'scores' })
+      : sendWebPush(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.keys_p256dh, auth: sub.keys_auth } },
+          payload,
+        ),
     markUsed: async sub => {
       await supabaseAdmin
         .from(sub.table)
@@ -195,12 +207,12 @@ function sendToTargets(
     // Expired/revoked subscription — dead for every message; routine cleanup, not a failure. push_subscriptions is
     // shared with staff notifications, but a dead endpoint is dead for that pipeline too.
     removeDead: async sub => {
-      await supabaseAdmin.from(sub.table).delete().eq('endpoint', sub.endpoint);
+      await supabaseAdmin.from(sub.table).delete().eq(sub.table === 'native_push_devices' ? 'registration_token' : 'endpoint', sub.endpoint);
     },
     // Log AND record to observability — fan push is best-effort so we never rethrow, but a persistent failure (e.g. a
     // VAPID mismatch) must be visible on the error dashboard, same as the staff pipeline (lib/notify).
     reportFailure: async (sub, err, code) => {
-      console.error(`[fan-notify] ${label} push send failed for`, sub.endpoint, err);
+      console.error(`[fan-notify] ${label} push send failed for a ${sub.table} row`, err); // never the address (a phone's token is a device id)
       await captureError(err, {
         route: 'lib/fan-notify (push dispatch)',
         severity: 'warning',

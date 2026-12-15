@@ -1,5 +1,6 @@
 import { createClient } from './supabase-browser';
 import { getCurrentPushEndpoint, detachAccountPushOnSignOut } from './push-client';
+import { isNativePushAvailable, detachThisPhone } from './native-push-client';
 import { clearConsoleRecent } from './console-recent';
 import { clearLegacyDrafts } from './bank-check-draft';
 import { twoStepStepUrl } from './two-step-paths';
@@ -102,7 +103,12 @@ export async function signOut(opts: { scope?: 'local' } = {}): Promise<void> {
   // time-boxed so a dead network never blocks sign-out. Touches ONLY the account push_subscriptions
   // row for this endpoint — never the legacy anonymous fan-alert delivery rows.
   try {
-    const endpoint = await raceTimeout(getCurrentPushEndpoint(), 2000, null);
+    // The store app (One App session 2): this PHONE's row goes and its Firebase token is deleted, so the next person who
+    // signs in on it gets a new address and nothing meant for the last. Time-boxed like the browser's.
+    if (isNativePushAvailable()) {
+      await raceTimeout(detachThisPhone(), 4000, undefined);
+    }
+    const endpoint = isNativePushAvailable() ? null : await raceTimeout(getCurrentPushEndpoint(), 2000, null);
     if (endpoint) {
       // Server-only detach (NOT removePushDevice) — must not locally unsubscribe the shared browser
       // subscription that anonymous fan alerts also use. The DELETE is scoped to this account's row,

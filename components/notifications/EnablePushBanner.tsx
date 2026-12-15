@@ -20,7 +20,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import {
-  isPushSupported,
+  isAlertsSupported,
+  isAlertsBlocked,
   getCurrentPushEndpoint,
   enablePushOnThisDevice,
   pushFailureMessageFor,
@@ -68,8 +69,8 @@ export default function EnablePushBanner() {
     let cancelled = false;
 
     (async () => {
-      if (!isHandheldDevice() || !isPushSupported()) return;
-      if (Notification.permission === 'denied') return;
+      if (!isHandheldDevice() || !isAlertsSupported()) return;
+      if (await isAlertsBlocked()) return;
       if (recentlyDismissed()) return;
       const endpoint = await subscribedEndpoint();
       if (cancelled) return;

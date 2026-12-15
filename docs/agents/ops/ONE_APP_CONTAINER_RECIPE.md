@@ -118,7 +118,7 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
 | `appendUserAgent` | `FieldLogicHQApp/0.4 (Android; captest)` | The marker the product reads (`lib/app-shell.ts`, token `FieldLogicHQApp/`): installed layout, no install prompts, plan pages sent to the front door, plan links hidden. Not an access decision. The iPhone shell must append the same token |
 | `server.errorPath` | `offline.html` (bundled in `cap\www`) | What shows on a cold start with no signal. It is the wrapper's own page, not the product's branded one, and the service worker does not help here |
 | `androidScheme` | `https` | Capacitor's scheme for its own bundled files (the offline page); the remote page is unaffected |
-| `PushNotifications.presentationOptions` | badge, sound, alert | Show an arriving alert as a banner |
+| `PushNotifications.presentationOptions` | badge, sound, alert | Show an arriving alert as a banner (iOS; on Android a foreground alert is delivered to the page by the plugin: confirm on the phone) |
 | `android.webContentsDebuggingEnabled` | `true` | Lets the probes reach the page over USB. **Test builds only; remove for a store build** |
 
 **The shell's own Android code (`cap\android\app\src\main\java\…\captest\`), session 1:**
@@ -132,8 +132,9 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
   dark or light icons by brightness. The Status Bar plugin's colour call does not work on Android 15+ (edge to edge), and
   the wrapper's built-in bar handling repaints the background on rotation, so the shell re-applies after it.
 
-Not set, and known to matter for a store build: notification channels (alerts land in the catch-all
-`fcm_fallback_notification_channel`), the permission request, a download handler, and for payments in a WebView:
+**Alerts (session 2, 2026-12-15, build 6 / `FieldLogicHQApp/0.6`):** `AlertsPlugin` (`FlhqAlerts`) creates the channels `scores` ("Scores") and `team_club` ("Your team and club") at launch, gives the page the Firebase installation id, the phone model and the phone's notification settings, and refuses any page that is not our own address; `POST_NOTIFICATIONS` is declared; the manifest names `scores` as the default channel and a small white icon. **How a token reaches the server now:** the page (not the shell) asks `@capacitor/push-notifications` for permission and the token through `window.Capacitor.Plugins` (the bridge is on our remote page) and POSTs it, with the installation id, to `/api/notifications/push/native` while signed in; the server sends through FCM HTTP v1 with the key in `FCM_SERVICE_ACCOUNT_JSON`. The token is no longer written to the log. Phone checks use `adb shell dumpsys notification` for the channels and posted alerts; `adb shell pm revoke com.fieldlogichq.app.captest android.permission.POST_NOTIFICATIONS` returns the app to "never asked". **The phone must be unlocked** (PIN) for any check: a locked phone cannot be driven by adb.
+
+Not set, and known to matter for a store build: a download handler, and for payments in a WebView:
 WebView 136+/137+, androidx.webkit 1.14+, `setPaymentRequestEnabled`, the PAY intent queries and Play services 25.18.30+.
 
 ## Link verification

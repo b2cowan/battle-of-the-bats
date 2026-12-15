@@ -1,0 +1,6 @@
+/* The permission window's one quiet line (the browser-copy tip): a caption, so the first two paragraphs carry the decision.
+   The shared window's own tertiary ink and support size (KitDialog's identity line uses the same pair). */
+.quiet {
+  font-size: var(--type-support);
+  color: var(--text-tertiary);
+}

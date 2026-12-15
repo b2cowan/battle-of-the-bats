@@ -8000,6 +8000,36 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "native_push_devices",
+    "constraint_name": "native_push_devices_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "native_push_devices",
+    "constraint_name": "native_push_devices_registration_token_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "registration_token",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "native_push_devices",
+    "constraint_name": "native_push_devices_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "news_instagram_staff_requests",
     "constraint_name": "news_instagram_staff_requests_news_post_id_fkey",
     "constraint_type": "FOREIGN KEY",

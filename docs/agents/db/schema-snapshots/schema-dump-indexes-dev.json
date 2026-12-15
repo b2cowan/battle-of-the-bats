@@ -3590,6 +3590,21 @@
     "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
   },
   {
+    "tablename": "native_push_devices",
+    "indexname": "native_push_devices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX native_push_devices_pkey ON public.native_push_devices USING btree (id)"
+  },
+  {
+    "tablename": "native_push_devices",
+    "indexname": "native_push_devices_registration_token_key",
+    "indexdef": "CREATE UNIQUE INDEX native_push_devices_registration_token_key ON public.native_push_devices USING btree (registration_token)"
+  },
+  {
+    "tablename": "native_push_devices",
+    "indexname": "native_push_devices_user_idx",
+    "indexdef": "CREATE INDEX native_push_devices_user_idx ON public.native_push_devices USING btree (user_id)"
+  },
+  {
     "tablename": "news_instagram_staff_requests",
     "indexname": "news_instagram_staff_requests_one_open",
     "indexdef": "CREATE UNIQUE INDEX news_instagram_staff_requests_one_open ON public.news_instagram_staff_requests USING btree (org_id, instagram_code) WHERE (put_back_at IS NULL)"

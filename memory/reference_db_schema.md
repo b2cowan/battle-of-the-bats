@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-14 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-15 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-14
+# DB Schema Reference — 2026-12-15
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -874,7 +874,7 @@ id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organi
 org_id (uuid) → organizations.id NOT NULL, category_id (uuid) → budget_categories.id NOT NULL, tickets_item_id (uuid) → budget_items.id NOT NULL, created_at, processing_item_id (uuid) → budget_items.id
 
 ### club_event_moves
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, moved_at, moved_by (uuid), moved_by_name NOT NULL, from_starts_on NOT NULL, from_ends_on NOT NULL, from_all_day (boolean) NOT NULL, from_start_time (time without time zone), from_end_time (time without time zone), from_venue_id (uuid), from_location NOT NULL, from_location_address, to_starts_on NOT NULL, to_ends_on NOT NULL, to_all_day (boolean) NOT NULL, to_start_time (time without time zone), to_end_time (time without time zone), to_venue_id (uuid), to_location NOT NULL, to_location_address, created_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, moved_at, moved_by (uuid), moved_by_name NOT NULL, from_starts_on NOT NULL, from_ends_on NOT NULL, from_all_day (boolean) NOT NULL, from_start_time (time without time zone), from_end_time (time without time zone), from_venue_id (uuid), from_location NOT NULL, from_location_address, to_starts_on NOT NULL, to_ends_on NOT NULL, to_all_day (boolean) NOT NULL, to_start_time (time without time zone), to_end_time (time without time zone), to_venue_id (uuid), to_location NOT NULL, to_location_address, created_at, refund_all (boolean)
 - Indexes: club_event_moves_event_idx, club_event_moves_org_idx
 
 ### club_event_payment_marks
@@ -882,7 +882,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_payment_marks_org_id_idx, club_event_payment_marks_payment_idx
 
 ### club_event_payments
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id, signup_id (uuid) → club_event_signups.id, event_name NOT NULL, event_starts_on NOT NULL, ref NOT NULL, contact_name, contact_email, price_kind NOT NULL, adult_count (integer) NOT NULL, child_count (integer) NOT NULL, adult_cents (integer) NOT NULL, child_cents (integer) NOT NULL, total_cents (integer) NOT NULL, tax_class NOT NULL, tax_name, tax_rate_bp (integer), tax_cents (integer), tax_number, seller_name NOT NULL, refund_policy NOT NULL, how_to_pay, state, held_until NOT NULL, paid_on, paid_method, released_at, release_emailed_at, ended_at, ended_by, created_at, updated_at, refund_fixed_line, rail, fee_payer, fee_cents (integer), fee_tax_cents (integer), online_payment_id (uuid) → online_payments.id, tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, cost_entry_id (uuid) → accounting_entries.id, copy_emailed_at, cleared_emailed_at, reversed_at, reversal_entry_ids, received_again_at, moved_at, paid_at, rep_team_id (uuid) → rep_teams.id, team_name, due_on, team_sent_at, team_sent_on, team_sent_method, team_sent_reference, team_sent_by (uuid), team_sent_by_name, team_billed_by_name, team_program_year_id (uuid) → rep_program_years.id, team_carried_by_program_year_id (uuid) → rep_program_years.id, team_budget_category_id (uuid) → budget_categories.id, team_budget_item_id (uuid) → budget_items.id, team_version (integer), team_reissued_on
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id, signup_id (uuid) → club_event_signups.id, event_name NOT NULL, event_starts_on NOT NULL, ref NOT NULL, contact_name, contact_email, price_kind NOT NULL, adult_count (integer) NOT NULL, child_count (integer) NOT NULL, adult_cents (integer) NOT NULL, child_cents (integer) NOT NULL, total_cents (integer) NOT NULL, tax_class NOT NULL, tax_name, tax_rate_bp (integer), tax_cents (integer), tax_number, seller_name NOT NULL, refund_policy NOT NULL, how_to_pay, state, held_until NOT NULL, paid_on, paid_method, released_at, release_emailed_at, ended_at, ended_by, created_at, updated_at, refund_fixed_line, rail, fee_payer, fee_cents (integer), fee_tax_cents (integer), online_payment_id (uuid) → online_payments.id, tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, cost_entry_id (uuid) → accounting_entries.id, copy_emailed_at, cleared_emailed_at, reversed_at, reversal_entry_ids, received_again_at, moved_at, paid_at, rep_team_id (uuid) → rep_teams.id, team_name, due_on, team_sent_at, team_sent_on, team_sent_method, team_sent_reference, team_sent_by (uuid), team_sent_by_name, team_billed_by_name, team_program_year_id (uuid) → rep_program_years.id, team_carried_by_program_year_id (uuid) → rep_program_years.id, team_budget_category_id (uuid) → budget_categories.id, team_budget_item_id (uuid) → budget_items.id, team_version (integer), team_reissued_on, move_promised_at
 - Indexes: club_event_payments_event_idx, club_event_payments_held_idx, club_event_payments_online_uniq, club_event_payments_org_idx, club_event_payments_org_ref_uniq, club_event_payments_signup_id_key, club_event_payments_team_budget_category_idx, club_event_payments_team_budget_item_idx, club_event_payments_team_carried_idx, club_event_payments_team_idx, club_event_payments_team_season_idx
 
 ### club_event_receipts
@@ -1233,6 +1233,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, actor_user_id (uuid), ac
 id (uuid), user_id (uuid), user_email NOT NULL, terms_version NOT NULL, privacy_version NOT NULL, box_text NOT NULL, door NOT NULL, accepted_at
 - Indexes: legal_acceptances_user_idx
 
+### native_push_devices
+id (uuid), user_id (uuid) NOT NULL, platform, registration_token NOT NULL, installation_id, device_label, app_version, created_at, last_used_at
+- Indexes: native_push_devices_registration_token_key, native_push_devices_user_idx
+
 ### news_instagram_staff_requests
 id (uuid), org_id (uuid) → organizations.id NOT NULL, instagram_code NOT NULL, news_post_id (uuid) → news_posts.id, parent_wrote_on NOT NULL, told_at, told_by_email NOT NULL, told_reason NOT NULL, urgent (boolean), taken_off_at, taken_off_by_email, taken_off_reason, put_back_at, put_back_by_email, put_back_reason
 - Indexes: news_instagram_staff_requests_one_open, news_instagram_staff_requests_org_idx, news_instagram_staff_requests_post_idx
@@ -1500,7 +1504,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **372 tables** across 10 modules.
+Total: **373 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1511,4 +1515,4 @@ Total: **372 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 185 tables
+- Other: 186 tables

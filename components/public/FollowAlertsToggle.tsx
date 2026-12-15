@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { Bell, BellRing, BellOff, BellPlus, Loader2 } from 'lucide-react';
-import { isPushSupported, getCurrentPushEndpoint } from '@/lib/push-client';
+import { isAlertsSupported, isAlertsPermitted, getCurrentPushEndpoint } from '@/lib/push-client';
 import { isIOSLike, isStandalonePWA } from '@/lib/device';
 import { useFanAlertPrefs, saveFanAlertPref } from '@/lib/fan-alert-prefs-client';
 import { syncFollowToAccount } from '@/lib/follow';
@@ -85,14 +85,14 @@ function FollowAlertsToggle({ orgSlug, tournamentSlug, team, variant = 'default'
       setIosInstall(true);
       return;
     }
-    if (!isPushSupported()) {
+    if (!isAlertsSupported()) {
       setSupported(false);
       return;
     }
     let cancelled = false;
-    void getCurrentPushEndpoint().then(endpoint => {
+    void Promise.all([getCurrentPushEndpoint(), isAlertsPermitted()]).then(([endpoint, permitted]) => {
       if (cancelled) return;
-      setDeviceReady(!!endpoint && typeof Notification !== 'undefined' && Notification.permission === 'granted');
+      setDeviceReady(!!endpoint && permitted);
     });
     // deviceReady is per-instance state seeded at mount — when a SIBLING mounted
     // instance registers this device (e.g. the page-row bell while the dock's

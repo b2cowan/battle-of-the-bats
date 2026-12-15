@@ -16,11 +16,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Smartphone, Send, CheckCircle2, AlertTriangle, XCircle, RefreshCw, BellRing, PowerOff } from 'lucide-react';
 import {
-  isPushSupported,
+  isAlertsSupported,
   getCurrentPushEndpoint,
   enablePushOnThisDevice,
   removePushDevice,
   pushFailureMessageFor,
+  PushPermissionError,
 } from '@/lib/push-client';
 import styles from './PushDeviceTester.module.css';
 
@@ -60,6 +61,8 @@ export default function PushDeviceTester() {
   const [results, setResults]       = useState<Map<string, TestResult>>(new Map());
   const [enabling, setEnabling]     = useState(false);
   const [enableError, setEnableError] = useState<string | null>(null);
+  /** "Not now" (or one refusal) is a choice, not a failure: its line is a quiet note, never the red error. */
+  const [enableQuiet, setEnableQuiet] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -77,11 +80,24 @@ export default function PushDeviceTester() {
   }, []);
 
   useEffect(() => {
-    const ok = isPushSupported();
+    const ok = isAlertsSupported();
     setSupported(ok);
     if (!ok) { setLoading(false); return; }
     getCurrentPushEndpoint().then(setCurrentEndpoint).catch(() => setCurrentEndpoint(null));
     load();
+  }, [load]);
+
+  // The phone can register itself with no tap here (a person comes back from
+  // the phone's own settings having switched alerts on) — pick that up.
+  useEffect(() => {
+    function onDeviceChange() {
+      setEnableError(null);
+      setEnableQuiet(false);
+      getCurrentPushEndpoint().then(setCurrentEndpoint).catch(() => setCurrentEndpoint(null));
+      load();
+    }
+    window.addEventListener('fl-push-device-change', onDeviceChange);
+    return () => window.removeEventListener('fl-push-device-change', onDeviceChange);
   }, [load]);
 
   // Register THIS device (request OS permission + subscribe + save server-side).
@@ -91,12 +107,14 @@ export default function PushDeviceTester() {
   async function handleEnableThisDevice() {
     setEnabling(true);
     setEnableError(null);
+    setEnableQuiet(false);
     try {
       await enablePushOnThisDevice();
       const ep = await getCurrentPushEndpoint();
       setCurrentEndpoint(ep);
       await load();
     } catch (e) {
+      setEnableQuiet(e instanceof PushPermissionError && e.reason === 'notNow');
       setEnableError(pushFailureMessageFor(e));
     } finally {
       setEnabling(false);
@@ -199,7 +217,9 @@ export default function PushDeviceTester() {
             register this phone so it can receive notifications.
           </span>
           {enableError && (
-            <div className={styles.enableError}><AlertTriangle size={13} /> {enableError}</div>
+            enableQuiet
+              ? <div className={styles.enableNote}>{enableError}</div>
+              : <div className={styles.enableError}><AlertTriangle size={13} /> {enableError}</div>
           )}
         </div>
       )}

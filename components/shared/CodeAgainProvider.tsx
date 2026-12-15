@@ -161,7 +161,7 @@ async function checkProof(proof: CodeAgainProof): Promise<CodeAgainCheck> {
  * window does, so the person's Warm / Dark setting still decides. Guarded:
  * `tests/unit/code-again-theme-guard.test.ts`. Read at the moment the window opens, never on first render (no hydration).
  */
-function InTheme({ children }: { children: ReactNode }) {
+export function InTheme({ children }: { children: ReactNode }) {
   const host = document.querySelector('#main-content [data-admin-kit]') ?? document.querySelector('#main-content [data-coach-warm-enabled]');
   if (host) return createPortal(children, host);
   return <div style={{ display: 'contents' }} {...coachWarmAttr}>{children}</div>;

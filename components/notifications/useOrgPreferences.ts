@@ -18,7 +18,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { PUSH_DEFAULT_ON_EVENTS } from '@/lib/notification-labels';
-import { enablePushOnThisDevice, pushFailureMessageFor } from '@/lib/push-client';
+import { enablePushOnThisDevice, pushFailureMessageFor, isAlertsSupported } from '@/lib/push-client';
 import type { NotificationEventType, NotificationPreference } from '@/lib/types';
 
 type Channel = 'channelBell' | 'channelPush' | 'channelEmail';
@@ -68,12 +68,7 @@ export function useOrgPreferences({
 
   // ── Detect push support on mount (client-only) ─────────────────────────────
   useEffect(() => {
-    setPushSupported(
-      typeof window !== 'undefined' &&
-      'Notification' in window &&
-      'serviceWorker' in navigator &&
-      'PushManager' in window,
-    );
+    setPushSupported(isAlertsSupported());
   }, []);
 
   // ── Cancel any pending debounced saves on unmount (navigating away mid-debounce) ──

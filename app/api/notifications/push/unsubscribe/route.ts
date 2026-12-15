@@ -1,7 +1,8 @@
 /**
  * DELETE /api/notifications/push/unsubscribe
  *
- * Removes a Web Push subscription by endpoint.
+ * Removes a Web Push subscription by endpoint. A store-app phone listed beside the browsers is removed the same way:
+ * its "endpoint" is its Firebase token, so the same call also deletes the person's native_push_devices row for it.
  * Called when the user turns off all Push toggles or explicitly revokes permission.
  *
  * Body:
@@ -12,6 +13,7 @@ import { NextResponse }         from 'next/server';
 import { getAuthenticatedUser } from '@/lib/api-auth';
 import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
+import { removeOwnPhone } from '@/lib/native-push-send';
 
 export const DELETE = withObservability(async (req: Request) => {
   const user = await getAuthenticatedUser();
@@ -43,6 +45,13 @@ export const DELETE = withObservability(async (req: Request) => {
 
   if (error) {
     console.error('[push/unsubscribe] Delete failed:', error.message);
+    return NextResponse.json({ error: 'Failed to remove subscription.' }, { status: 500 });
+  }
+
+  try {
+    await removeOwnPhone(user.id, endpoint);
+  } catch (e) {
+    console.error('[push/unsubscribe] Phone delete failed:', e instanceof Error ? e.message : e);
     return NextResponse.json({ error: 'Failed to remove subscription.' }, { status: 500 });
   }
 

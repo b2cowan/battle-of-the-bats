@@ -3881,6 +3881,15 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_moves",
+        "pos": 24,
+        "column_name": "refund_all",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
         "table_name": "club_event_payment_marks",
         "pos": 1,
         "column_name": "id",
@@ -4606,6 +4615,15 @@
         "column_name": "team_reissued_on",
         "data_type": "date",
         "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 67,
+        "column_name": "move_promised_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -20016,6 +20034,87 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 2,
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 3,
+        "column_name": "platform",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'android'::text"
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 4,
+        "column_name": "registration_token",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 5,
+        "column_name": "installation_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 6,
+        "column_name": "device_label",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 7,
+        "column_name": "app_version",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 8,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "native_push_devices",
+        "pos": 9,
+        "column_name": "last_used_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "news_instagram_staff_requests",
@@ -47417,6 +47516,13 @@
         "constraint_name": "legal_acceptances_user_id_fkey"
       },
       {
+        "table_name": "native_push_devices",
+        "column_name": "user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "native_push_devices_user_id_fkey"
+      },
+      {
         "table_name": "news_instagram_staff_requests",
         "column_name": "news_post_id",
         "foreign_table": "news_posts",
@@ -55704,6 +55810,21 @@
         "tablename": "legal_acceptances",
         "indexname": "legal_acceptances_user_idx",
         "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
+      },
+      {
+        "tablename": "native_push_devices",
+        "indexname": "native_push_devices_pkey",
+        "indexdef": "CREATE UNIQUE INDEX native_push_devices_pkey ON public.native_push_devices USING btree (id)"
+      },
+      {
+        "tablename": "native_push_devices",
+        "indexname": "native_push_devices_registration_token_key",
+        "indexdef": "CREATE UNIQUE INDEX native_push_devices_registration_token_key ON public.native_push_devices USING btree (registration_token)"
+      },
+      {
+        "tablename": "native_push_devices",
+        "indexname": "native_push_devices_user_idx",
+        "indexdef": "CREATE INDEX native_push_devices_user_idx ON public.native_push_devices USING btree (user_id)"
       },
       {
         "tablename": "news_instagram_staff_requests",
@@ -65446,6 +65567,18 @@
       {
         "kind": "RLS",
         "table_name": "legal_acceptances",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "native_push_devices",
+        "detail": "native_push_devices_platform_check",
+        "check_clause": "(platform = ANY (ARRAY['android'::text, 'ios'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "native_push_devices",
         "detail": "ENABLED",
         "check_clause": null
       },

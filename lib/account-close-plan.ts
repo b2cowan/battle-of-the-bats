@@ -88,6 +88,7 @@ export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'k
   'platform_user_notes.user_id': 'delete-at-wipe', // our staff's notes about them; /legal §11 (d)
   'policy_notice_sends.user_id': 'delete-at-wipe',
   'push_subscriptions.user_id': 'delete-at-close', // ruled: alert addresses go at once (§4, §9.3)
+  'native_push_devices.user_id': 'delete-at-close', // the store app's phones: the same rule (mig 649, One App session 2)
   'rep_team_coaches.user_id': 'keeps-account', // the season's record of who coached; access ends with the seat (revoked)
   'rep_team_staff_memberships.user_id': 'suspend-then-delete', // → revoked
   'tournament_notification_preferences.user_id': 'delete-at-wipe',
@@ -430,12 +431,13 @@ export const SCRUB_COPIES: ReadonlyArray<ScrubCopy> = [
 /**
  * Every table holding an address that alerts reach a person's device through, keyed by the account: ALL of a person's rows
  * go at close (removeAccountAlertAddresses, lib/account-alert-addresses.ts), and at sign-out only this device's.
- * ⚠ One App session 2 adds the native ones here (an FCM token, a Firebase installation id) together with Firebase's
- * server-side installation delete; tests/unit/account-alert-addresses.test.ts fails the build on a table with an
+ * One App session 2 added the native ones (an FCM token, a Firebase installation id: native_push_devices) together with
+ * Firebase's server-side installation delete (lib/account-alert-addresses.ts); tests/unit/account-alert-addresses.test.ts fails the build on a table with an
  * alert-address-shaped column (endpoint, device, installation, fcm, apns, a raw token) that is not named here or below.
  */
 export const ACCOUNT_ALERT_ADDRESS_TABLES: ReadonlyArray<{ table: string; byColumn: string }> = [
   { table: 'push_subscriptions', byColumn: 'user_id' }, // web push, signed-in people (mig 474's sign-out removes this device's)
+  { table: 'native_push_devices', byColumn: 'user_id' }, // the store app's phones (mig 649; Firebase's installation delete runs with it)
 ];
 
 /** Tables with an alert-address-shaped column that is NOT an account's alert address, each with its reason. */

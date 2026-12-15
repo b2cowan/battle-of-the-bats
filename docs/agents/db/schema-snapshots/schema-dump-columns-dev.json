@@ -3879,6 +3879,15 @@
     "ordinal_position": 23
   },
   {
+    "table_name": "club_event_moves",
+    "column_name": "refund_all",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 24
+  },
+  {
     "table_name": "club_event_payment_marks",
     "column_name": "id",
     "data_type": "uuid",
@@ -4606,6 +4615,15 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 66
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "move_promised_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 67
   },
   {
     "table_name": "club_event_receipts",
@@ -20014,6 +20032,87 @@
     "is_nullable": "NO",
     "column_default": "now()",
     "ordinal_position": 8
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": "gen_random_uuid()",
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "user_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "platform",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": "'android'::text",
+    "ordinal_position": 3
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "registration_token",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 4
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "installation_id",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 5
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "device_label",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 6
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "app_version",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 7
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 8
+  },
+  {
+    "table_name": "native_push_devices",
+    "column_name": "last_used_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 9
   },
   {
     "table_name": "news_instagram_staff_requests",

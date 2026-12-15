@@ -14,6 +14,7 @@ import { effectiveOrgFactsForId } from './entitlement-grants';
 import { sendEmail, escapeHtml } from './email';
 import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph } from './email-envelope-warm';
 import { sendWebPush, isPushConfigured } from './web-push';
+import { sendNativeToUser } from './native-push-send';
 import { captureError } from './observability';
 import { hasPlanFeature, type PlanFeature } from './plan-features';
 import { PUSH_DEFAULT_ON_EVENTS, NOTIFICATION_CATEGORY } from './notification-labels';
@@ -368,6 +369,17 @@ export async function notify(opts: NotifyOptions): Promise<void> {
             }
           }
         }
+      }
+
+      // 2d-native. The same alert to the store app's phones (native_push_devices, mig 649): staff notices file under the
+      // phone's "Your team and club" group. A person with a browser row AND a phone row is sent both (no guessing they
+      // are one phone). Awaited, time-boxed and never throws (lib/native-push-send.ts).
+      if (prefs.push) {
+        await sendNativeToUser(recipient.userId, { title: opts.title, body: opts.body, link: opts.link, channel: 'team_club' }, {
+          route: 'lib/notify (push dispatch)',
+          orgId: opts.orgId,
+          eventType: opts.eventType,
+        });
       }
 
       // 2e. Email

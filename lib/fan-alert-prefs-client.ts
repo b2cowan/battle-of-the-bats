@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from './supabase-browser';
 import { getSession } from './auth';
 import { enablePushOnThisDevice, PushPermissionError, pushFailureMessageFor } from './push-client';
+import { isNativePushAvailable } from './native-push-client';
 import type { FanAlertPrefs } from './fan-alert-prefs';
 
 const CHANGE_EVENT = 'fl-fan-prefs-change';
@@ -76,6 +77,10 @@ export interface SavePrefResult {
 
 function describeDeviceIssue(err: unknown): string {
   if (err instanceof PushPermissionError) {
+    // Inside the store app the phone's own words (no "browser"): Not now, or Android's permanent refusal.
+    if (isNativePushAvailable() && (err.reason === 'denied' || err.reason === 'notNow')) {
+      return `Saved for your account. ${pushFailureMessageFor(err)}`;
+    }
     if (err.reason === 'denied') {
       return 'Saved for your account — but notifications are blocked in this browser, so this device won’t receive them until you allow them in your browser settings.';
     }

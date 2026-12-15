@@ -481,7 +481,7 @@ first; "R1 goes first to get Apple's answer" (§8.2) now applies to the later iP
 - **Order of Android sessions (proposed; session 1's build prompt is
   [ONE_APP_ANDROID_S1_BUILD_PROMPT.md](ONE_APP_ANDROID_S1_BUILD_PROMPT.md), written 2026-12-12; the app's code goes in its
   own private repository, ruled 2026-12-12):** (1) the app behaves like an app: opening screen, installed layout, no plans or
-  prices, Back, sign-in held; (2) alerts (needs the dropped-sends fix, board "dropped-sends"); (3) pay page, files,
+  prices, Back, sign-in held; (2) alerts (needs the dropped-sends fix, board "dropped-sends"; build prompt [ONE_APP_ANDROID_S2_BUILD_PROMPT.md](ONE_APP_ANDROID_S2_BUILD_PROMPT.md), written 2026-12-15); (3) pay page, files,
   branded offline page; then A2's Android items. The container code lives at `C:\flhq-app` in its own repository, with a
   private remote `flhq-app` under the owner's account (ruled 2026-12-12; session 1 results below).
 
@@ -590,7 +590,7 @@ away, and colours the status bar from the page.
 3. Tournament pages leave the status bar the warm cream above the club's coloured band (the page does not give the phone
    the club's colour); the dark portals give the phone pure black while their header is navy. Product colour choices,
    not the shell.
-4. Inside the app the follow alerts switch reads "not supported" (no browser alerts in a WebView): session 2.
+4. ~~Inside the app the follow alerts switch reads "not supported"~~: built in session 2 (below); phone checks pending.
 5. **The site's offline helper (service worker) is untested inside the app, and it decides whether the plan pages stay
    shut on staging and live.** **Answered 2026-12-14 on staging (walk §674 G, 8 of 8): the helper does not reopen them.** The dev server runs without it, so every check above ran without it. Live, it sits in front
    of every page and re-asks the server itself; if the WebView sends that request without the app's marker, the plan
@@ -617,6 +617,68 @@ away, and colours the status bar from the page.
 steps; there is no Back button), writing the sign-in down (iPhone WebViews keep cookies differently), the status-bar
 colour from the page (a native piece per platform), and the local-server permission for testing. The product side (the
 marker, the front door, no plans, the build check, Back on the More sheets) is shared and needs nothing more.
+
+### Session 2 results, Android: alerts reach the phone (built 2026-12-15 on dev; phone checks run, a few rows still open)
+
+Build prompt: [ONE_APP_ANDROID_S2_BUILD_PROMPT.md](ONE_APP_ANDROID_S2_BUILD_PROMPT.md). Rulings taken at the start (all four as recommended): two Android alert groups, **Scores** and **Your team and club**; for people who also have the browser copy, one plain line on the permission screen and in Help, no automatic removal; our permission screen only when a person taps (the follow star's alerts switch, Account › Notifications, the admin banner), plus the existing one-time nudge after a first follow, never at launch; a tap while signed out behaves as a web alert does (a score alert's game page is public and opens at once; staff pages send to sign-in).
+
+**What was built**
+- **Database:** `native_push_devices` (mig 649, applied to **dev** 2026-12-15, **not production**): one row per phone per signed-in person, Firebase token unique (a phone that another person signs in on moves to them), installation id, model label, app version; RLS on, service role only. Dictionary, snapshots, `ACCOUNT_ALERT_ADDRESS_TABLES` and the close-plan verdict map all name it.
+- **Sender:** `lib/native-push.ts`, beside `lib/web-push.ts`: FCM HTTP v1 with a service-account key from the server environment value `FCM_SERVICE_ACCOUNT_JSON` (the key file's text, or base64 of it); same payload shape as the web path (title, body, `data.link`), high priority, the group named, 24 h life, 5 s time-box; "no longer registered" and "invalid token" answers surface as 410 so every existing delete-the-dead-address branch handles them; no key = a quiet no-op, reported once. `lib/native-push-send.ts` holds the database half (load phones, mark used, remove dead, remove one phone and ask Firebase to delete its installation).
+- **Wired into every send:** staff notices (`notify()`, group "Your team and club"; family alerts travel the same road), followers' score alerts (merged into the same batch, group "Scores", sent only when the key is set), "Test this device" (a phone row can be tested; results in the app's words). A person with a browser row and a phone row is sent both. All awaited; the dropped-sends guard passes with no allowlist change.
+- **Routes:** `POST/DELETE /api/notifications/push/native` (signed in, own row, a refreshed token replaces the phone's old one); the devices list returns phones beside browsers; the unsubscribe route removes a phone by token.
+- **Page side:** `lib/native-push-client.ts` reads `window.Capacitor.Plugins` (the shell's bridge on our remote page, the same way the status-bar colour reaches the shell). `lib/push-client.ts` stays the browser's and calls in only inside the app; new `isAlertsSupported()`, `isAlertsBlocked()`, `isAlertsPermitted()` replaced the `isPushSupported()` checks on the follow switch, the nudge, the admin banner, the device tester and the notification settings (their "n/a"). `NativeAlertsWindow` is the permission screen (the shared question window, worn in the screen's theme): ask → Android's box → register; "Not now" and one refusal leave the switch off with one line; a permanent refusal says so and offers the phone's settings. Sign-out removes the phone's row and deletes its token before the session ends.
+- **Close my account (§9.3):** the table is in the removal; Firebase's installation delete runs first, best-effort, then every row goes. Sign-out and "Turn off" ask Firebase to delete the installation too. Firebase clears a deleted installation within 180 days (its privacy page).
+- **Shell (v6, `FieldLogicHQApp/0.6`, `C:\flhq-app`):** new `AlertsPlugin` (the two groups created at launch, installation id, the phone's notification settings, model; refuses any page that is not our own address), `POST_NOTIFICATIONS` declared, default group and small icon in the manifest, the token no longer written to the log. The wrapper's push plugin supplies the permission request, token, refresh event and token delete as shipped.
+
+**Proved without the phone (2026-12-15)**
+- 7 sender tests (payload, groups, dead-token reading, no key or token in an error), 8 page-flow tests (our screen first and only when Android would ask; Not now, one refusal, permanent refusal, already allowed, sign-out, outside the app), 8 wiring tests; the close-account, alert-address, dropped-sends and app-store guards pass; typecheck clean.
+- The product's own sender, run against the test Firebase project, was **accepted by Firebase** for the A1 phone's token. The shell's new alert groups exist on the phone (checked with the phone's own notification list).
+- Firebase's installation delete: the address is the one Firebase's Admin SDK uses (**Firebase documents only the SDK call, not this address**); proved on the phone with a real id (see the phone table).
+
+**Phone checks, Pixel 9 (2026-12-15, the app against the dev server, the test Firebase project; phone unlocked for the second half of the session)**
+
+| Row | Result |
+|---|---|
+| Permission: our screen first, only when a person taps | **Pass.** Text as ruled, with the Google line and the browser-copy line. Android's box appears only after Continue |
+| "Not now" | **Pass.** Nothing saved (0 rows); one line on how to turn alerts on later |
+| Refuse Android's box once | **Pass.** Same as "Not now" |
+| Refuse twice | **Pass.** The "Alerts are turned off in this phone's settings" screen; "Open phone settings" opened this app's own notification page; switching alerts on there and coming back **registered the phone by itself** (row: Pixel 9 · app, version 0.6, installation id) |
+| Defect found and fixed: that self-registration left the settings panel saying "No devices registered" | **Fixed** (the panel now listens for the phone registering); re-checked after a reload: "Pixel 9 · app — This device" |
+| Test this device, app open | **Pass.** Arrived in the tray under "Your team and club", the right title and text |
+| Delivery, app closed (process ended, not force-stopped, screen on) | **Pass.** Final-score alert under "Scores"; "playoffs are set" under "Scores" (the follower alert) and under "Your team and club" (the staff notice), as the web sends both today. The app's background process wakes to take the alert |
+| Tap, cold | **Pass.** Opened the game page the alert named (an earlier miss was a tap on the wrong row of a stacked group) |
+| Tap, warm | **Pass.** Same process, the right game page |
+| Tap, signed out | **Pass.** A score alert's game page opens with no sign-in wall |
+| Sign-out | **Pass.** The phone's row is gone (1 → 0); Firebase then answers the old address "no longer valid" and nothing arrives |
+| Sign back in | **Pass.** The phone registers itself again with no tap (alerts already allowed) |
+| Second person on the same phone | **Pass.** The row belongs to the second person; the first no longer has one |
+| Firebase installation delete with a real id | **Accepted** — and Google's own admin library then says "failed to find the installation" for that id, so the address is right. ⚠ **The old token kept delivering for at least 45 s after the delete** (two alerts arrived): the delete does not stop a token at once. What ends alerts is our own row going plus the app deleting its token; the installation delete is the clean-up behind them |
+| A fresh install (app data cleared) | Permission is back to "not asked" (granted = false); the ask screen path as above |
+
+**Second unlocked session (same day), more rows:**
+
+| Row | Result |
+|---|---|
+| Fresh install, then Turn on → our screen → Continue → Allow | **Pass.** Registered (row for the rep coach). A second row, left from before the app's data was cleared, stays until a send to it fails: the **no age sweep** gap in the legal list, seen live |
+| Tap with another screen open (app showing Notification settings) | **Pass.** Opened the game page named in the alert |
+| Android's own notification settings | **Pass.** "Scores" and "Your team and club", each with its own switch. Android lists them under its own heading "Other" (a channel group would name them; not done) |
+| Delivery with the phone **locked** (screen off, keyguard up, app closed) | **Pass.** The alert posted and the lock screen showed the FieldLogicHQ small icon. The alert's words stayed hidden behind the lock (the phone's own private-content setting), which is Android's default for a private alert |
+| Close my account, a throwaway user made on dev with one phone row | **Pass.** The close answered 200 and the phone row went (1 → 0). The made-up installation id was refused by Firebase's delete and the close still completed, as designed |
+| Chrome on the phone | **Pass (limited).** No app bridge exists there, so the in-app route cannot run; the page shows its normal signed-out view. A signed-in browser alert still needs the owner's walk |
+
+**Design pass (same day):** `/design` on the two permission windows found them on the shared question-window rules; three changes were made (the line after "Not now" is a quiet note, not the red error; the ask window's first paragraph is shorter; the browser tip is a small caption) and re-checked on the phone. The owner's walk (39 boxes, Pixel 9 + computer, dev copy): <https://claude.ai/artifact/UDTrk5a7ArVVig28m1DzxL>.
+
+**Still not run:** one person with both a browser and a phone row getting each alert once (covered by the dispatch tests and the walk, not by a live browser subscription); the installed web app; the permission screen through `/design`. Not this session's: pay page, downloads, offline page (session 3).
+
+**Found by the /legal review (apply or decide)**
+1. ⚠ **OWNER QUESTION — an alert can name a child.** The house-league desk's "New sign-up: {child's name}" notice and chat notices (sender's name plus the first 140 characters of a message) go through `notify()`, so they now reach staff phones through Google's service, readable by it (a browser's push is encrypted for the device). The standing rule is that nothing naming a child leaves the signed-in product (`BUSINESS_DECISIONS.md` about `:4544`). Recommended: **neutral text on the phone for any notice that names a person** (needs a census of the 69 `notify({` call sites, a `/plan` item), or widen the Data Terms and Privacy wording. Nothing reaches a real phone from production until the owner steps below, so it is not live harm today.
+2. The unpublished drafts (`docs/agents/legal/drafts/`) need: the sentence "a follower without an account holds only the address" cut (phones are signed-in only); the model name, app version and times added to the data list; "180 days runs from Firebase accepting our request"; rows also leave when Firebase says the phone is gone, and there is **no age sweep** (an uninstalled phone keeps its row until a send fails; a `last_used_at` sweep is an open item); the delete-failure wording ("we ask Google; if that fails we still remove the address from our side"). The permission screen now also says each alert's text passes through Google's service.
+3. CASL: nothing new beyond the web-push position.
+
+**What must happen before an alert reaches a real phone from production (each an owner or release step):** the dropped-sends fix promoted; migration 649 applied to production; `FCM_SERVICE_ACCOUNT_JSON` set on staging and on production (the real project's key); the privacy version, the Data Terms line and the subprocessor row published; Firebase's terms accepted and dated in the console and data sharing switched off; the store build made on the real Firebase project (the test app uses `flhq-app-test`); Firebase Analytics confirmed absent from the built app.
+
+**What the iPhone will need that was done only on Android:** the Android channels and `POST_NOTIFICATIONS` (iPhone has its own permission and no groups), `AlertsPlugin` (installation id, settings), the token path through Firebase (an `ios` row and an Apple key uploaded to Firebase; `platform` and the single sender door are ready), the foreground-banner behaviour, and the sign-out token delete. The page code, routes, table, words and close-account removal are shared.
 
 ## 10. Asks (all twelve ruled 2026-12-11: eleven as A, Ask 9 as B)
 

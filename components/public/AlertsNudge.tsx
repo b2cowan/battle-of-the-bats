@@ -14,7 +14,9 @@ import { useEffect, useState } from 'react';
 import { BellRing, X } from 'lucide-react';
 import { isHandheldDevice, isStandalonePWA } from '@/lib/device';
 import {
-  isPushSupported,
+  isAlertsSupported,
+  isAlertsBlocked,
+  isAlertsPermitted,
   enablePushOnThisDevice,
   getCurrentPushEndpoint,
   PushPermissionError,
@@ -51,8 +53,8 @@ function AlertsNudge({ orgSlug, tournamentSlug, enabled }: Props) {
     const evaluate = async () => {
       // The nudge is purely a post-install discovery aid — only inside the app.
       // Never on a computer, even as an installed app (owner 2026-10-19).
-      if (!isStandalonePWA() || !isHandheldDevice() || !isPushSupported()) return setVisible(false);
-      if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return setVisible(false);
+      if (!isStandalonePWA() || !isHandheldDevice() || !isAlertsSupported()) return setVisible(false);
+      if (await isAlertsBlocked()) return setVisible(false);
       let dismissed = false;
       try {
         dismissed = !!localStorage.getItem(nudgeKey(orgSlug, tournamentSlug));
@@ -65,7 +67,7 @@ function AlertsNudge({ orgSlug, tournamentSlug, enabled }: Props) {
       // Already receiving on this device (permission granted + live subscription) — nothing to nudge.
       const endpoint = await getCurrentPushEndpoint();
       if (cancelled) return;
-      if (endpoint && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      if (endpoint && (await isAlertsPermitted())) {
         return setVisible(false);
       }
       setTeam(followed);
@@ -99,7 +101,7 @@ function AlertsNudge({ orgSlug, tournamentSlug, enabled }: Props) {
       await enablePushOnThisDevice();
       setVisible(false);
     } catch (err) {
-      if (err instanceof PushPermissionError && (err.reason === 'denied' || err.reason === 'dismissed')) {
+      if (err instanceof PushPermissionError && (err.reason === 'denied' || err.reason === 'dismissed' || err.reason === 'notNow')) {
         // The user explicitly refused — don't ask again this install.
         dismiss();
       } else {

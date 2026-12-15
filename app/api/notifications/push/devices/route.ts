@@ -34,13 +34,32 @@ export const GET = withObservability(async () => {
     return NextResponse.json({ error: 'Failed to load devices.' }, { status: 500 });
   }
 
-  const devices = (data ?? []).map(row => ({
-    id:          row.id,
-    endpoint:    row.endpoint,
-    deviceLabel: row.device_label,
-    lastUsedAt:  row.last_used_at,
-    createdAt:   row.created_at,
-  }));
+  // The store app's phones, listed beside the browsers (mig 649). A phone's "endpoint" is its Firebase token: it is the
+  // person's own, and it lets the app flag which row is THIS phone, as a browser does by its subscription endpoint.
+  const { data: phones, error: phonesError } = await supabaseAdmin
+    .from('native_push_devices')
+    .select('id, registration_token, device_label, last_used_at, created_at')
+    .eq('user_id', user.id);
+  if (phonesError) {
+    return NextResponse.json({ error: 'Failed to load devices.' }, { status: 500 });
+  }
+
+  const devices = [
+    ...(data ?? []).map(row => ({
+      id:          row.id,
+      endpoint:    row.endpoint,
+      deviceLabel: row.device_label,
+      lastUsedAt:  row.last_used_at,
+      createdAt:   row.created_at,
+    })),
+    ...(phones ?? []).map(row => ({
+      id:          row.id,
+      endpoint:    row.registration_token,
+      deviceLabel: row.device_label,
+      lastUsedAt:  row.last_used_at,
+      createdAt:   row.created_at,
+    })),
+  ].sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''));
 
   return NextResponse.json({ devices });
 }, { route: '/api/notifications/push/devices' });

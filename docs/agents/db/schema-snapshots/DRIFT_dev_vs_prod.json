@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-14",
-  "total": 506,
+  "generated": "2026-12-15",
+  "total": 525,
   "counts": {
-    "tables": 16,
-    "columns": 235,
-    "indexes": 64,
-    "constraints": 90,
-    "rls": 101
+    "tables": 17,
+    "columns": 246,
+    "indexes": 67,
+    "constraints": 93,
+    "rls": 102
   },
   "items": [
     {
@@ -394,6 +394,10 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:native_push_devices.native_push_devices_platform_check",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:rep_program_years.rep_program_years_team_name_len",
       "sig": ""
     },
@@ -526,11 +530,19 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_moves.refund_all",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payment_marks.team_entry_id",
       "sig": ""
     },
     {
       "key": "column:only-dev:club_event_payments.due_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.move_promised_at",
       "sig": ""
     },
     {
@@ -1278,6 +1290,42 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:native_push_devices.app_version",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.device_label",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.installation_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.last_used_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.platform",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.registration_token",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:native_push_devices.user_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:rep_program_years.team_name",
       "sig": ""
     },
@@ -1674,6 +1722,18 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:native_push_devices.native_push_devices_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:native_push_devices.native_push_devices_registration_token_key",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:native_push_devices.native_push_devices_user_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:teams.teams_contact_cleared_by_fkey",
       "sig": ""
     },
@@ -1950,6 +2010,18 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:native_push_devices_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:native_push_devices_registration_token_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:native_push_devices_user_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:tournament_team_payment_refunds_entry_idx",
       "sig": ""
     },
@@ -2027,6 +2099,10 @@
     },
     {
       "key": "table:only-dev:club_trophy_line_dismissals",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:native_push_devices",
       "sig": ""
     },
     {

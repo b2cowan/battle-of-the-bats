@@ -14398,6 +14398,40 @@ FieldLogicHQ's three notification **delivery channels** and the preference/opt-o
 <!-- dict:col:push_subscriptions.last_used_at -->
 **`last_used_at`** (tstz, nullable) — stamped on subscribe and refreshed after each successful send ([lib/notify.ts:241](../../../lib/notify.ts#L241)); code-maintained (no trigger). **Write-only** — no reader; no staleness sweep exists.
 
+### `native_push_devices`
+<!-- dict:table:native_push_devices -->
+
+**Purpose:** one row per **phone** per signed-in person for the **store app** (mig 649, One App Android session 2): the Firebase Cloud Messaging address a followed team's score alert, a staff notice and "Test this device" reach when the app is closed. Written by `POST /api/notifications/push/native` (the app's page, signed in only); read by the one sender `lib/native-push.ts` and merged beside the web rows in `lib/notify.ts`, `lib/fan-notify.ts` and the test route. A browser never writes here; the web table is `push_subscriptions`. Row security is on with no policy: only the server reads or writes.
+
+**Gotchas (read first):**
+1. **`registration_token` is globally UNIQUE and the upsert key**, as `push_subscriptions.endpoint` is: the same phone signing in as someone else **moves** its one row to the second person (`user_id` is overwritten); it never stays on both. Sign-out deletes this phone's row first (and the shell deletes the Firebase token).
+2. **A person with both a browser row and a phone row is sent BOTH** (no attempt to guess they are the same phone); the help line tells them to turn the browser copy's alerts off.
+3. **Dead tokens are deleted by the sender's own answer** (Firebase's "not registered" / "invalid token"), as the web path deletes on 410 and 404.
+4. **At "Close my account" every row goes and Firebase is asked to delete the installation** (`installation_id`); Firebase then clears it from live and backup systems within 180 days (its own page). The table is named in `ACCOUNT_ALERT_ADDRESS_TABLES`.
+
+**Fields** (boilerplate `id` + `created_at` omitted):
+
+<!-- dict:col:native_push_devices.user_id -->
+**`user_id`** (uuid, NN; FK→`auth.users(id)` ON DELETE CASCADE) — the signed-in person the phone's alerts belong to, from the session. Reassigned when another person signs in on the same phone (the token is the conflict key).
+
+<!-- dict:col:native_push_devices.platform -->
+**`platform`** (text, NN, default `'android'`; CHECK in `android`, `ios`) — which push route the token is for. Only `android` is written today; `ios` is reserved so Apple's route can share the table and the sender.
+
+<!-- dict:col:native_push_devices.registration_token -->
+**`registration_token`** (text, NN; **UNIQUE**) — the Firebase registration token (the phone's alert address). Passed to the sender; never shown to anyone, never logged. Firebase can change it (token refresh): the page sends the new one and the route upserts it.
+
+<!-- dict:col:native_push_devices.installation_id -->
+**`installation_id`** (text, nullable) — the Firebase installation id, kept so closing an account can call Firebase's installation delete. Null if the phone could not give it.
+
+<!-- dict:col:native_push_devices.device_label -->
+**`device_label`** (text, nullable) — a plain label for the "your devices" list (the phone's model, e.g. "Pixel 9 · app").
+
+<!-- dict:col:native_push_devices.app_version -->
+**`app_version`** (text, nullable) — the app's marker version (`FieldLogicHQApp/0.5`) at the last registration; for support, not read by the sender.
+
+<!-- dict:col:native_push_devices.last_used_at -->
+**`last_used_at`** (tstz, nullable) — stamped on register and refreshed after each successful send.
+
 ### `fan_push_subscriptions`
 <!-- dict:table:fan_push_subscriptions -->
 

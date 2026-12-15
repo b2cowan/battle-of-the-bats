@@ -22,6 +22,8 @@ import { getAuthenticatedUser } from '@/lib/api-auth';
 import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability }    from '@/lib/observability';
 import { sendWebPush, isPushConfigured } from '@/lib/web-push';
+import { sendNativePush, isNativePushConfigured } from '@/lib/native-push';
+import { STORE_APP_ALERT_WORDS } from '@/lib/store-app-words';
 
 type TestStatus = 'delivered' | 'not_configured' | 'mismatch' | 'gone' | 'error';
 
@@ -52,12 +54,43 @@ export const POST = withObservability(async (req: Request) => {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (!sub) {
-    return NextResponse.json({ error: 'Device not found.' }, { status: 404 });
-  }
-
   const respond = (status: TestStatus, message: string) =>
     NextResponse.json({ status, message });
+
+  if (!sub) {
+    // Not a browser: it may be one of the store app's phones (native_push_devices, mig 649), also this person's own.
+    const { data: phone } = await supabaseAdmin
+      .from('native_push_devices')
+      .select('id, registration_token')
+      .eq('id', subscriptionId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (!phone) return NextResponse.json({ error: 'Device not found.' }, { status: 404 });
+
+    if (!isNativePushConfigured()) return respond('not_configured', STORE_APP_ALERT_WORDS.testNotConfigured);
+    try {
+      await sendNativePush(phone.registration_token, {
+        title: 'FieldLogicHQ — test alert',
+        body:  STORE_APP_ALERT_WORDS.testBody,
+        link:  '/',
+        channel: 'team_club',
+      });
+      await supabaseAdmin
+        .from('native_push_devices')
+        .update({ last_used_at: new Date().toISOString() })
+        .eq('id', phone.id);
+      return respond('delivered', STORE_APP_ALERT_WORDS.testDelivered);
+    } catch (err: unknown) {
+      const statusCode = (err as { statusCode?: number })?.statusCode;
+      if (statusCode === 410) {
+        await supabaseAdmin.from('native_push_devices').delete().eq('id', phone.id);
+        return respond('gone', STORE_APP_ALERT_WORDS.testGone);
+      }
+      // 401/403 = Firebase refused the sending key (a wrong or other project's key): the owner's to fix, not the person's.
+      if (statusCode === 401 || statusCode === 403) return respond('mismatch', STORE_APP_ALERT_WORDS.testRefused);
+      return respond('error', STORE_APP_ALERT_WORDS.testFailed);
+    }
+  }
 
   // Server not configured → sendWebPush would silently no-op. Say so plainly.
   if (!isPushConfigured()) {

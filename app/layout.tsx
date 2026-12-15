@@ -7,6 +7,7 @@ import ConsumerNav from '@/components/consumer/ConsumerNav';
 import { OrgNavProvider } from '@/components/OrgNavContext';
 import { LegalLinksProvider } from '@/components/legal/LegalLinksProvider';
 import CodeAgainProvider from '@/components/shared/CodeAgainProvider';
+import NativeAlertsWindow from '@/components/shared/NativeAlertsWindow';
 import { resolveLegalLinks } from '@/lib/legal-links';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import ViewportKeyboardVars from '@/components/ViewportKeyboardVars';
@@ -120,6 +121,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Two-step sign-in, Part 2: the ONE "type your code again" window, for every portal. A press refused for a fresh
             code (or the 30-day re-ask on an open page) opens it in place, then the press is sent again once. */}
         <CodeAgainProvider />
+        {/* The store app's own alert-permission screen, shown before Android's box (One App Android session 2); renders nothing
+            until something in the app asks, and nothing at all in a browser. */}
+        <NativeAlertsWindow />
         {/* Install prompts are mounted per-context, not globally: the fan prompt on
             tournament pages and the member prompt in authenticated shells. The
             marketing root no longer shows an install banner. */}

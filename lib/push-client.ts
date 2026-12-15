@@ -11,6 +11,10 @@
 
 import { createClient } from './supabase-browser';
 import { reportClientError } from './observability/client';
+import {
+  isNativePushAvailable, enableNativeAlerts, getCurrentNativeToken, reattachNativeOnSignIn, removeNativeToken, nativePermission,
+} from './native-push-client';
+import { STORE_APP_ALERT_WORDS } from './store-app-words';
 
 export interface BrowserPushSubscription {
   endpoint: string;
@@ -25,6 +29,28 @@ export function isPushSupported(): boolean {
     'PushManager' in window &&
     'Notification' in window
   );
+}
+
+/**
+ * Can THIS device receive alerts at all: a browser with Web Push, or the store app (a WebView with no browser alerts, whose
+ * phone is addressed through Firebase: lib/native-push-client.ts). Every surface that hides itself or says "not supported"
+ * asks this. `isPushSupported()` stays the browser-only answer and is what the browser flow itself checks.
+ */
+export function isAlertsSupported(): boolean {
+  return isPushSupported() || isNativePushAvailable();
+}
+
+/** Has the person (or the phone's settings) switched alerts off for good on this device? Inside the store app that is
+ *  Android's permanent refusal; in a browser, a blocked site. Surfaces that would nudge stay quiet when this is true. */
+export async function isAlertsBlocked(): Promise<boolean> {
+  if (isNativePushAvailable()) return (await nativePermission()) === 'denied';
+  return typeof Notification !== 'undefined' && Notification.permission === 'denied';
+}
+
+/** Is this device allowed to show alerts right now (the browser's or Android's permission is granted)? */
+export async function isAlertsPermitted(): Promise<boolean> {
+  if (isNativePushAvailable()) return (await nativePermission()) === 'granted';
+  return typeof Notification !== 'undefined' && Notification.permission === 'granted';
 }
 
 /** Convert a base64url VAPID key to a Uint8Array for applicationServerKey. */
@@ -67,7 +93,7 @@ export function getDeviceLabel(): string {
 /** Why turning push on failed. `failed` = the browser would not create the subscription (or made an
  *  incomplete one); `save` = it did, but our server could not store it; `signedOut` = the server refused
  *  the save because the session has ended. */
-export type PushFailureReason = 'unsupported' | 'denied' | 'dismissed' | 'unconfigured' | 'failed' | 'save' | 'signedOut';
+export type PushFailureReason = 'unsupported' | 'denied' | 'dismissed' | 'unconfigured' | 'failed' | 'save' | 'signedOut' | 'notNow';
 
 export class PushPermissionError extends Error {
   constructor(message: string, public reason: PushFailureReason) {
@@ -91,6 +117,12 @@ function isAppleMobile(): boolean {
  * app and the banner could neither see his alerts nor create new ones — the fix was to reinstall).
  */
 export function pushFailureMessage(reason: PushFailureReason): string {
+  // Inside the store app: the phone's own words (no "browser", no site address). "Not now" is a choice, not a failure.
+  if (isNativePushAvailable()) {
+    if (reason === 'notNow') return STORE_APP_ALERT_WORDS.turnedOff;
+    if (reason === 'denied') return STORE_APP_ALERT_WORDS.blockedBody;
+  }
+  if (reason === 'notNow') return 'Alerts stay off. You can turn them on any time.';
   const host = typeof window !== 'undefined' ? window.location.host : 'this site';
   switch (reason) {
     case 'denied':
@@ -213,6 +245,12 @@ export async function subscribeToPush(): Promise<BrowserPushSubscription> {
  * show it with `pushFailureMessage` / `pushFailureMessageFor`.
  */
 export async function enablePushOnThisDevice(): Promise<string> {
+  // The store app: our own screen, then Android's box, then register this phone (lib/native-push-client.ts).
+  if (isNativePushAvailable()) {
+    const out = await enableNativeAlerts();
+    if (out.ok) return out.token;
+    throw new PushPermissionError(`Alerts were not turned on (${out.reason}).`, out.reason);
+  }
   const sub = await subscribeToPush();
 
   let res: Response;
@@ -248,6 +286,8 @@ export async function enablePushOnThisDevice(): Promise<string> {
  * Best-effort on the local unsubscribe; the server delete is the authoritative "off".
  */
 export async function removePushDevice(endpoint: string): Promise<void> {
+  // This phone, in the store app: its Firebase token goes too, so it stops being addressable at all.
+  const thisPhone = isNativePushAvailable() && endpoint === (await getCurrentNativeToken());
   try {
     if (isPushSupported()) {
       const registration = await navigator.serviceWorker.ready;
@@ -267,6 +307,7 @@ export async function removePushDevice(endpoint: string): Promise<void> {
     const data = await res.json().catch(() => ({} as { error?: string }));
     throw new Error(data.error ?? 'Failed to turn off notifications on this device.');
   }
+  if (thisPhone) await removeNativeToken();
 }
 
 /**
@@ -278,6 +319,7 @@ export async function removePushDevice(endpoint: string): Promise<void> {
  * Fully self-contained + swallow-all: a failure just means the next sign-in (or opt-in) retries.
  */
 export async function reattachPushOnSignIn(): Promise<void> {
+  if (isNativePushAvailable()) return reattachNativeOnSignIn(); // never prompts: only when Android already allows alerts
   try {
     if (!isPushSupported() || Notification.permission !== 'granted') return;
     const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -358,6 +400,8 @@ export async function detachAccountPushOnSignOut(endpoint: string): Promise<void
 
 /** The current browser push endpoint, if any (used to unsubscribe a fan row). */
 export async function getCurrentPushEndpoint(): Promise<string | null> {
+  // The store app: this phone's Firebase token stands where a browser's subscription endpoint does.
+  if (isNativePushAvailable()) return getCurrentNativeToken();
   if (!isPushSupported()) return null;
   try {
     const registration = await navigator.serviceWorker.ready;
