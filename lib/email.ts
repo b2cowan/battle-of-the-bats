@@ -1968,6 +1968,94 @@ export function coOwnerMadeHtml(p: {
   `);
 }
 
+/**
+ * The plan line of a handover's emails (Close my account Stage 3, S3-1; /accounting must-fix 2): said plainly that it won't
+ * renew, that it stays paid through its date, and that the time already paid isn't refunded. Never a plan name, price or
+ * offer (CASL service message, /legal). `ends`: a coach-paid plan set not to renew; `ended`: one that had nothing left to
+ * wait for and ended at once; `none`: nothing to end (club-paid, free time from us, or someone else pays for it).
+ */
+export type HandoverPlanLine = { kind: 'ends'; paidThrough: string | null } | { kind: 'ended' } | { kind: 'none' };
+
+/**
+ * team_handed_over_to_you — Close my account Stage 3 B: the owner of a coach team handed it to this coach. Who did it, the
+ * paid-through date, and that keeping the paid plan after it means taking it up with their own card.
+ */
+export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | null; plan: HandoverPlanLine; openUrl: string }) {
+  const team = escapeEmailHtml(p.teamName);
+  const by = p.byName ? escapeEmailHtml(p.byName) : 'The team’s owner';
+  const planLine = p.plan.kind === 'ends'
+    ? `<p>The team’s plan won’t renew. It’s paid through ${p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : 'its renewal date'}, and nothing more is charged to the card that paid for it. To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>`
+    : p.plan.kind === 'ended'
+      ? '<p>The team’s plan has ended, so the team is on the free plan. To have the paid plan again, take it up with your own card on Plan &amp; billing.</p>'
+      : '';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You now own ${team}</h2>
+    <p>${by} handed ${team} over to you. You’re its owner now, with Plan &amp; billing, and you keep your place on the staff.</p>
+    ${planLine}
+    ${warmEmailButton(`Open ${team}`, p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
+/**
+ * team_handed_over_by_you — Close my account Stage 3 B: to the owner who handed the team over. That it is done, that their
+ * card is not charged again, and that the time already paid stays with the team and isn't refunded (/accounting must-fix 2).
+ */
+export function teamHandedOverByYouHtml(p: { teamName: string; toName: string | null; plan: HandoverPlanLine }) {
+  const team = escapeEmailHtml(p.teamName);
+  const to = p.toName ? escapeEmailHtml(p.toName) : 'the coach you chose';
+  const planLine = p.plan.kind === 'ends'
+    ? `<p>The team’s plan won’t renew and your card won’t be charged again. The time already paid stays with the team${p.plan.paidThrough ? ` until <strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : ''} and isn’t refunded. Your past receipts stay in your email.</p>`
+    : p.plan.kind === 'ended'
+      ? '<p>The team’s plan has ended and your card won’t be charged again.</p>'
+      : '';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You handed ${team} over</h2>
+    <p>${to} owns ${team} now. You stay on its staff as you were, and you’re no longer an owner.</p>
+    ${planLine}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t do this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
+/**
+ * team_owner_stepped_in — Close my account Stage 3 C: the team's owner closed their account without handing it over, and
+ * this head coach (the longest-serving, S3-3) is its owner now. Sent best effort after the close's own email; never rolls a
+ * close back.
+ */
+export function teamOwnerSteppedInHtml(p: { teamName: string; closerName: string | null; plan: HandoverPlanLine; openUrl: string }) {
+  const team = escapeEmailHtml(p.teamName);
+  const closer = p.closerName ? escapeEmailHtml(p.closerName) : 'The team’s owner';
+  const planLine = p.plan.kind === 'ends'
+    ? `<p>The team’s plan won’t renew. It’s paid through ${p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : 'its renewal date'}. To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>`
+    : p.plan.kind === 'ended'
+      ? '<p>The team’s plan has ended, so the team is on the free plan. To have the paid plan again, take it up with your own card on Plan &amp; billing.</p>'
+      : '';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You now own ${team}</h2>
+    <p>${closer} closed their account, so you, as the team’s head coach, are its owner now, with Plan &amp; billing.</p>
+    ${planLine}
+    ${warmEmailButton(`Open ${team}`, p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">Questions? Write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
+/**
+ * org_co_owner_notice — Close my account Stage 3, ruling S3-5: every OTHER active owner of a club hears that one owner made an
+ * admin a co-owner (an owner can delete the club's records, so no owner is added quietly). A CASL service message on /legal's
+ * condition: it never names a plan, price or offer.
+ */
+export function coOwnerNoticeHtml(p: { orgName: string; byName: string | null; newOwnerName: string | null; openUrl: string }) {
+  const org = escapeEmailHtml(p.orgName);
+  const by = p.byName ? escapeEmailHtml(p.byName) : 'Another owner';
+  const who = p.newOwnerName ? escapeEmailHtml(p.newOwnerName) : 'an admin';
+  return wrap(`
+    <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${org} has a new co-owner</h2>
+    <p>${by} made ${who} a co-owner of ${org}. They can now do everything an owner can, as you can.</p>
+    ${warmEmailButton('See the club’s members', p.openUrl)}
+    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
+  `);
+}
+
 export function memberRemovedHtml(p: {
   orgName: string;
 }) {

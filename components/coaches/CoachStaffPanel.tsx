@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Lock, UserPlus } from 'lucide-react';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
@@ -15,6 +16,8 @@ import {
   type CoachCapabilities, type StaffKind,
 } from '@/lib/coach-capabilities';
 import { formatStoredDate } from '@/lib/timezone';
+import { useOrg } from '@/lib/org-context';
+import HandOverTeamDialog, { handOverCandidates } from '@/components/coaches/HandOverTeamDialog';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './CoachStaffPanel.module.css';
 
@@ -107,6 +110,10 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
   const [handOverOpen, setHandOverOpen] = useState(false);
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null);
+  // Close my account Stage 3 B: the handover window, opened from a coach's access window with that coach chosen.
+  const [handOverTo, setHandOverTo] = useState<string | null>(null);
+  const { refresh: refreshOrg } = useOrg();
+  const router = useRouter();
   const confirm = useConfirm();
   const uid = useId();
   const base = `/api/coaches/${orgSlug}/teams/${teamId}/staff`;
@@ -277,6 +284,8 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
                   <p className={css.handOver}>
                     Open the other person’s access and choose <strong>Make head coach</strong>. Once they’re a head coach they
                     can make you an assistant coach, or remove you — the team always keeps at least one head coach.
+                    {/* Close my account Stage 3 B: the owner also hands over the TEAM, from the other person's access. */}
+                    {viewer?.isTeamOwner && <> To hand over the team itself, as its owner, open their access and choose <strong>Hand the team over</strong>.</>}
                   </p>
                 )}
               </div>
@@ -364,6 +373,25 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
           onInviteCreated={note => { setNotice(note); void load(); }}
           onResendInvite={resendInvite}
           onCancelInvite={cancelInvite}
+          onHandOver={viewer.isTeamOwner ? (m => { setSheet(null); setHandOverTo(m.memberId); }) : undefined}
+        />
+      )}
+      {handOverTo && viewer && (
+        <HandOverTeamDialog
+          orgSlug={orgSlug}
+          teamId={teamId}
+          teamName={teamName}
+          staff={handOverCandidates(staff ?? [], viewer.userId)}
+          initialMemberId={handOverTo}
+          onClose={() => setHandOverTo(null)}
+          onDone={async note => {
+            setHandOverTo(null);
+            setNotice(note);
+            // The viewer is no longer the owner: the list (its doors) and the portal's role (Plan & billing) are read again.
+            // The server-drawn nav (Plan & billing) is drawn again too.
+            await Promise.all([load(), refreshOrg().catch(() => {})]);
+            router.refresh();
+          }}
         />
       )}
     </section>

@@ -52,7 +52,7 @@ export const GET = withObservability(async (req: Request) => {
 
 export const POST = withObservability(async (req: Request) => {
   const body = await req.json().catch(() => ({})) as { orgSlug?: unknown; planKey?: unknown; prorationDate?: unknown; expectedAmountDue?: unknown; clubName?: unknown; billingAddress?: unknown };
-  const authorized = await authorizeMove(typeof body.orgSlug === 'string' ? body.orgSlug : undefined);
+  const authorized = await authorizeMove(typeof body.orgSlug === 'string' ? body.orgSlug : undefined, { payerOnly: true });
   if (!authorized.ok) return authorized.response;
   const { org, actor } = authorized;
   // A move changes a paid plan: never without the current Terms (GST/HST Stage 6 step 6.3, C1) — before the address save and
@@ -140,7 +140,7 @@ const MOVE_LANDED_UNCONFIRMED = 'Stripe made the change, but its answer didn’t
 
 export const DELETE = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
-  const authorized = await authorizeMove(orgSlug);
+  const authorized = await authorizeMove(orgSlug, { payerOnly: true });
   if (!authorized.ok) return authorized.response;
   const cancelled = await cancelScheduledMove(authorized.org);
   if (typeof cancelled !== 'boolean') return refusalResponse(cancelled);

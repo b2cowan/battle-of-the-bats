@@ -28,12 +28,15 @@
 import { createHash, randomBytes } from 'node:crypto';
 import {
   END_STATE_LINKS, SCRUB_COPIES, STATUS_AT_CLOSE, wipeEndState,
-  type AccountClosureSnapshot, type LinkKey, type SuspendedTable, type WipeEndState,
+  type AccountClosureSnapshot, type LinkKey, type StepIn, type SuspendedTable, type WipeEndState,
 } from './account-close-plan.ts';
 import {
   hasRealSubscription, keepEnding, scheduleEnding, stripeIdToStopNow,
   type EndingAccount, type EndingActor, type EndingDeps,
 } from './plan-ending.ts';
+import { ACCOUNT_CLOSED_REASON } from './team-payer.ts';
+
+export type { StepIn };
 
 export const UNDO_DAYS = 14;
 const DAY_MS = 86_400_000;
@@ -96,6 +99,48 @@ export function clubsNeedingHandover(ownerships: Ownership[]): Array<{ orgId: st
 export const SOLE_OWNER_WAYS_OUT = ['make_co_owner', 'ask_to_delete_club'] as const;
 export type SoleOwnerWayOut = typeof SOLE_OWNER_WAYS_OUT[number];
 
+// ── The head coach steps in (Stage 3 C; §6.2 "ownerless meanwhile", rulings S3-2, S3-3) ────────────────
+
+/** A head coach of a team the closing person alone owns, as RECORD reads them. */
+export interface StepInCandidate {
+  userId: string;
+  /** Their membership of the team's organization (null: none). */
+  membershipId: string | null;
+  membershipRole: string | null;
+  membershipStatus: string | null;
+  /** When their staff seat began (`rep_team_staff_memberships.created_at`): the earliest serves longest. */
+  seatCreatedAt: string;
+  /** `accountIsReachable`: not banned, not wiped. */
+  reachable: boolean;
+  /** An open closure of their own. */
+  closing: boolean;
+  /** The hand-over's own two refusals (lib/team-handover.ts), asked of the head coach too (/review 2026-12-14): they already
+   *  own another live paid team (one per person), or this team carries the free-time mark and so does another team whose
+   *  owner column names them (the one-free-time-portal index would refuse the column and roll the whole close back). */
+  ownsAnotherTeam: boolean;
+}
+
+/** A coach team the closing person is the ONLY active owner of, with its active head coaches. */
+export interface StepInTeam {
+  orgId: string;
+  primaryOwnerUserId: string | null;
+  headCoaches: StepInCandidate[];
+}
+
+/**
+ * Who steps in (S3-3): the longest-serving active head coach other than the closing person, with an active `coach`
+ * membership of the team's organization and a reachable account with no open closure. Nobody qualifies: nobody is promoted,
+ * and support acts through today's doors.
+ */
+export function pickStepIn(team: StepInTeam, closerUserId: string): StepIn | null {
+  const fit = team.headCoaches
+    .filter(c => c.userId !== closerUserId && !!c.membershipId && c.membershipRole === 'coach' && c.membershipStatus === 'active'
+      && c.reachable && !c.closing && !c.ownsAnotherTeam)
+    .sort((a, b) => a.seatCreatedAt.localeCompare(b.seatCreatedAt) || a.userId.localeCompare(b.userId));
+  const first = fit[0];
+  return first ? { orgId: team.orgId, userId: first.userId, membershipId: first.membershipId!, previousPrimaryOwnerUserId: team.primaryOwnerUserId } : null;
+}
+
 // ── The plans closing may end (§6.2 item 3) ──────────────────────────────────────────────────────
 
 /** A coach team's organization this person is an active owner of, with its workspace's billing facts. */
@@ -106,6 +151,8 @@ export interface OwnedPortal {
   /** `team_workspaces.workspace_state`: only `independent` is still the coach's own team. */
   workspaceState: string | null;
   activeOwners: number;
+  /** `team_workspaces.billing_owner_user_id`: whose card the plan bills. Closing ends only a plan the closer pays for. */
+  billingOwnerUserId: string | null;
 }
 
 /**
@@ -114,8 +161,11 @@ export interface OwnedPortal {
  * moved into or became a club (`club_included`, `org_owned`), never staff-given free time (`platform_override`), and never a
  * team another owner still answers for. An allowlist, so a new billing mode is never ended by default.
  */
-export function isCoachPaidPlanToEnd(p: OwnedPortal): boolean {
-  return p.billingMode === 'team_direct' && p.workspaceState === 'independent' && p.activeOwners <= 1;
+export function isCoachPaidPlanToEnd(p: OwnedPortal, closerUserId: string): boolean {
+  // The closer's own card only (/review 2026-12-14): a team whose owner is not its payer (an older ownership transfer, or a
+  // handover before the payer closes) keeps billing its payer, who alone may keep or end it (lib/team-payer.ts).
+  return p.billingMode === 'team_direct' && p.workspaceState === 'independent' && p.activeOwners <= 1
+    && p.billingOwnerUserId === closerUserId;
 }
 
 export type PlanEndOutcome =
@@ -139,8 +189,13 @@ export interface PlanDeps {
   writeBillingAudit(orgId: string, actorUserId: string, action: string, details: Record<string, unknown>): Promise<void>;
 }
 
-/** The cancel route's own sequence (`POST /api/billing/cancel/confirm`), for one coach team, by the system door. */
-export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps): Promise<PlanEndOutcome> {
+/** Who ends a coach plan, and why: a close (the system door) or a handover (the owner who hands it over, Stage 3 B). */
+export type CoachPlanEnd = { reason: string; door: 'system' | 'owner'; email: string | null; auditFlag: 'accountClosed' | 'handedOver' };
+const CLOSE_ENDS_PLAN: CoachPlanEnd = { reason: ACCOUNT_CLOSED_REASON, door: 'system', email: null, auditFlag: 'accountClosed' };
+
+/** The cancel route's own sequence (`POST /api/billing/cancel/confirm`), for one coach team: by the system door for a close,
+ *  by the owner's for a handover (lib/team-handover.ts). */
+export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps, how: CoachPlanEnd = CLOSE_ENDS_PLAN): Promise<PlanEndOutcome> {
   const account = await deps.readEndingAccount(orgId);
   if (!account) return { orgId, outcome: 'nothing_to_end', why: 'not_found' };
   if (await deps.onFreeTime(orgId)) return { orgId, outcome: 'nothing_to_end', why: 'free_time' };
@@ -151,15 +206,16 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
   // Nothing is billed and nothing at Stripe could charge (staff-comped, a dev mock id): leave it running. Ending it would end
   // it NOW (no date to wait for), which undo cannot bring back, and it stops no charge (review 2026-12-14).
   if (!hasRealSubscription(account) && !stripeIdToStopNow(account)) return { orgId, outcome: 'nothing_to_end', why: 'not_billed' };
-  const actor: EndingActor = { door: 'system', userId, email: null };
-  // notifyOwner false: the closing person is the only owner and their membership is already suspended, so nobody would get
-  // the plan's "ends on" email; the closure email states the plan line instead (Stage 5, §6.2 "words that carry it").
-  const result = await scheduleEnding(account, actor, { reason: 'account_closed', notifyOwner: false }, deps.ending);
+  const actor: EndingActor = { door: how.door, userId, email: how.email };
+  // notifyOwner false. A close: the closing person is the only owner and their membership is already suspended, so nobody
+  // would get the plan's "ends on" email; the closure email states the plan line instead (Stage 5, §6.2 "words that carry
+  // it"). A handover: the team's owner is already the new one, and both people get the handover's own emails with the date.
+  const result = await scheduleEnding(account, actor, { reason: how.reason, notifyOwner: false }, deps.ending);
   if (result.outcome === 'refused') return { orgId, outcome: 'refused', error: result.error };
   if (result.outcome === 'ended') {
     await deps.writeBillingAudit(orgId, userId, 'coaches_portal_cancellation_confirmed', {
       fromPlan: account.ownPlan, retainedTournamentIds: result.ended.retainedTournamentIds, retentionUntil: result.ended.retentionUntil,
-      teamWorkspaceId: account.teamWorkspaceId, accountClosed: true,
+      teamWorkspaceId: account.teamWorkspaceId, [how.auditFlag]: true,
     });
     const stop = stripeIdToStopNow(account);
     if (stop) {
@@ -167,14 +223,14 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
         await deps.stopSubscriptionNow(stop);
       } catch (e) {
         await deps.writeBillingAudit(orgId, userId, 'billing_stripe_reconciliation_failed', {
-          action: 'cancellation', stripeSubscriptionId: stop, error: e instanceof Error ? e.message : String(e), accountClosed: true,
+          action: 'cancellation', stripeSubscriptionId: stop, error: e instanceof Error ? e.message : String(e), [how.auditFlag]: true,
         });
       }
     }
     return { orgId, outcome: 'ended' };
   }
   await deps.writeBillingAudit(orgId, userId, 'coaches_portal_cancellation_scheduled', {
-    fromPlan: account.ownPlan, endsAt: result.endsAt, heldMovePlan: result.heldMovePlan, recorded: result.recorded, accountClosed: true,
+    fromPlan: account.ownPlan, endsAt: result.endsAt, heldMovePlan: result.heldMovePlan, recorded: result.recorded, [how.auditFlag]: true,
   });
   return { orgId, outcome: 'scheduled', paidThrough: result.endsAt };
 }
@@ -231,6 +287,19 @@ export interface CloseDeps {
   deleteAtClose(userId: string): Promise<void>;
   plans: PlanDeps;
 
+  // the head coach steps in (Stage 3 C)
+  /** The coach teams in `orgIds` (those this person alone owns) with their active head coaches. */
+  readStepInTeams(orgIds: string[]): Promise<StepInTeam[]>;
+  /** `coach` → `owner` (conditional on the row still being an active coach), then the owner column to them (conditional on
+   *  it still holding what was read). False when the membership moved meanwhile: nothing changed, nobody steps in there. */
+  promoteStepIn(s: StepIn): Promise<boolean>;
+  /** A close that rolls back: `owner` → `coach` again and the owner column back, each only while it still holds the close's. */
+  takeBackStepIn(s: StepIn): Promise<void>;
+  /** Undo (S3-2): the owner column back to the returning person, only while it still names the head coach. The role stays. */
+  restoreOwnerColumn(s: StepIn, returningUserId: string): Promise<void>;
+  /** After the close's own email: the team's record line and the head coach's email. Best effort; never rolls a close back. */
+  announceStepIn(s: StepIn, closerUserId: string, plan: PlanEndOutcome | null): Promise<void>;
+
   // the email (Stage 5 writes the real one)
   sendClosedEmail(p: { userId: string; closureId: string; token: string; purgeAfter: string; plans: PlanEndOutcome[] }): Promise<void>;
 
@@ -283,7 +352,7 @@ export interface CloseDeps {
 // ── Close ────────────────────────────────────────────────────────────────────────────────────────
 
 export type CloseResult =
-  | { outcome: 'closed'; closureId: string; purgeAfter: string; plans: PlanEndOutcome[]; sessionsEnded: boolean }
+  | { outcome: 'closed'; closureId: string; purgeAfter: string; plans: PlanEndOutcome[]; sessionsEnded: boolean; steppedIn: StepIn[] }
   | { outcome: 'already_closed'; closureId: string; purgeAfter: string }
   | { outcome: 'refused'; reason: 'sole_owner'; clubs: Array<{ orgId: string; orgName: string }>; waysOut: readonly SoleOwnerWayOut[] };
 
@@ -300,9 +369,17 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
   const closedAt = now.toISOString();
   const purgeAfter = new Date(now.getTime() + UNDO_DAYS * DAY_MS).toISOString();
   const rows = await deps.readRowsToSuspend(userId);
-  const portals = (await deps.plans.readOwnedPortals(userId)).filter(isCoachPaidPlanToEnd);
+  // The plans to end are chosen HERE, while the closing person is still the one owner (Stage 3 C's promotion comes after):
+  // a team its head coach steps into still has its plan set not to renew, and only the payer may keep it (team-payer.ts).
+  const portals = (await deps.plans.readOwnedPortals(userId)).filter(p => isCoachPaidPlanToEnd(p, userId));
+  // Stage 3 C: the coach teams this person alone owns, and the head coach who steps into each (recorded before acting).
+  const aloneOwned = ownerships.filter(o => o.isCoachTeam && o.activeOwners <= 1).map(o => o.orgId);
+  const stepIns = aloneOwned.length === 0 ? [] : (await deps.readStepInTeams(aloneOwned))
+    .map(t => pickStepIn(t, userId)).filter((s): s is StepIn => !!s);
   const token = deps.newToken();
-  const snapshot: AccountClosureSnapshot = { rows, plansSetNotToRenew: portals.map(p => ({ orgId: p.orgId, paidThrough: null })) };
+  const snapshot: AccountClosureSnapshot = {
+    rows, plansSetNotToRenew: portals.map(p => ({ orgId: p.orgId, paidThrough: null })), ownersStepIn: stepIns,
+  };
   const inserted = await deps.insertClosure({ userId, via, closedAt, purgeAfter, undoTokenHash: hashUndoToken(token), snapshot });
   if (inserted === 'conflict') {
     // A second close of the same account landed first: return the open one, change nothing.
@@ -313,13 +390,18 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
 
   // ACT — all or nothing: any failure below rolls back what was done and throws (the header's ⚠).
   const plans: PlanEndOutcome[] = [];
-  const done = { banned: false };
+  const done = { banned: false, steppedIn: [] as StepIn[] };
   try {
     await deps.suspendRows(rows, closedAt);
     // Two owners of one club closing at the same moment each saw the other still there. Counted again after our own seat
     // went: a club with no active owner left means this close loses, and is put back (both may lose; neither orphans it).
     const orphaned = await clubsLeftWithoutOwner(ownerships, deps);
     if (orphaned.length > 0) throw new ClubLeftWithoutOwner(orphaned);
+    // Stage 3 C: the head coach steps into each coach team left without an owner (S3-3). A row that moved since RECORD is
+    // skipped, not an error: nobody steps in there, and support acts as before.
+    for (const s of stepIns) {
+      if (await deps.promoteStepIn(s)) done.steppedIn.push(s);
+    }
     await deps.ban(userId);
     done.banned = true;
     const sessionsEnded = await deps.endSessions(userId);
@@ -331,17 +413,25 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
     }
     // The snapshot now names only the plans actually set not to renew, with their real dates.
     const kept = plans.flatMap(p => (p.outcome === 'scheduled' ? [{ orgId: p.orgId, paidThrough: p.paidThrough }] : []));
-    await deps.updateSnapshot(inserted.id, { rows, plansSetNotToRenew: kept });
+    await deps.updateSnapshot(inserted.id, { rows, plansSetNotToRenew: kept, ownersStepIn: done.steppedIn });
     // Last of the changes because they cannot be put back: a phone's alert address, calendar feeds, open invitations.
     await deps.removeAlertAddresses(userId);
     await deps.deleteAtClose(userId);
 
     // EMAIL — last, awaited (Amplify drops an un-awaited send). It carries the only copy of the undo token.
     await deps.sendClosedEmail({ userId, closureId: inserted.id, token, purgeAfter, plans });
-    return { outcome: 'closed', closureId: inserted.id, purgeAfter, plans, sessionsEnded };
+    // AFTER the close's email, best effort: the head coach's email and the team's record line. Never rolls the close back.
+    for (const s of done.steppedIn) {
+      try {
+        await deps.announceStepIn(s, userId, plans.find(p => p.orgId === s.orgId) ?? null);
+      } catch (e) {
+        console.error('[account-close] the head coach could not be told they own the team now:', s.orgId, e);
+      }
+    }
+    return { outcome: 'closed', closureId: inserted.id, purgeAfter, plans, sessionsEnded, steppedIn: done.steppedIn };
   } catch (error) {
     try {
-      await rollBackClose(inserted.id, userId, rows, plans, done.banned, deps);
+      await rollBackClose(inserted.id, userId, rows, plans, done.banned, done.steppedIn, deps);
     } catch (rollBackError) {
       // Both failed: say so loudly. The row stays `closed` (the wipe would finish it); support must reopen it by hand.
       console.error('[account-close] a failed close could not be rolled back; reopen it by hand:', inserted.id, rollBackError);
@@ -367,13 +457,23 @@ async function clubsLeftWithoutOwner(ownerships: Ownership[], deps: CloseDeps): 
   return watched.filter(o => (counts.get(o.orgId) ?? 0) === 0).map(o => ({ orgId: o.orgId, orgName: o.orgName }));
 }
 
-/** Puts back what a failed close changed (rows still in the close's status, the ban if it set one, plans it set not to renew),
- *  then marks the closure reopened. Sessions ended stay ended: the person signs in again. */
+/** Puts back what a failed close changed (rows still in the close's status, the head coaches it made owners, the ban if it
+ *  set one, plans it set not to renew), then marks the closure reopened. Sessions ended stay ended: the person signs in again.
+ *  The person's own rows come back BEFORE a head coach steps down, so the team is never left without an owner. */
 async function rollBackClose(
-  closureId: string, userId: string, rows: SnapshotRow[], plans: PlanEndOutcome[], banned: boolean, deps: CloseDeps,
+  closureId: string, userId: string, rows: SnapshotRow[], plans: PlanEndOutcome[], banned: boolean, steppedIn: StepIn[], deps: CloseDeps,
 ): Promise<void> {
   const now = deps.now();
   for (const r of rows) await deps.restoreRow(r);
+  // A take-back that fails never stops the closer being let back in (unban, Keep my plan, the row abandoned) — it is logged
+  // for a person to check the team's owners by hand (/review 2026-12-14).
+  for (const s of steppedIn) {
+    try {
+      await deps.takeBackStepIn(s);
+    } catch (error) {
+      console.error('[account-close] a rolled-back close could not take a head coach\'s ownership back; check the team by hand:', s.orgId, error);
+    }
+  }
   if (banned) await deps.unban(userId);
   for (const p of plans) {
     if (p.outcome === 'scheduled') await keepCoachPlan({ orgId: p.orgId, paidThrough: p.paidThrough }, userId, now, deps.plans);
@@ -419,6 +519,16 @@ export async function undoClose(token: string, deps: CloseDeps): Promise<UndoRes
       else leftForReinvite.push(r);
     }
     await deps.unban(row!.userId);
+    // Stage 3 C undo (S3-2): the head coach stays an owner (two owners); the team's owner column goes back to the person.
+    // Best effort: the person is an owner again either way (the restored row); a column that cannot move back (the free-time
+  // index, if they took another free-time team meanwhile) never makes the undo fail and fail again on every retry.
+  for (const s of snapshot.ownersStepIn ?? []) {
+    try {
+      await deps.restoreOwnerColumn(s, row!.userId);
+    } catch (error) {
+      console.error('[account-close] undo could not give a team\'s owner column back; the person is an owner, check the column:', s.orgId, error);
+    }
+  }
     const plans: PlanKeepOutcome[] = [];
     for (const p of snapshot.plansSetNotToRenew) plans.push(await keepCoachPlan(p, row!.userId, now, deps.plans));
     return { outcome: 'reopened', userId: row!.userId, restored, leftAsChanged, leftForReinvite, plans };

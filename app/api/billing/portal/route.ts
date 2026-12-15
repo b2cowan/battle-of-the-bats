@@ -1,3 +1,4 @@
+import { refuseNonPayer } from '@/lib/team-payer-server';
 import { getAuthContext, requireCapability, unauthorized } from '@/lib/api-auth';
 import { isBillingMockEnabled, isStripeConfigured } from '@/lib/billing-mock';
 import { createCardSetupSession } from '@/lib/billing-setup';
@@ -16,6 +17,11 @@ export const POST = withObservability(async (req: Request) => {
   // Billing is owner-only — enforce server-side (the UI also hides these controls).
   const denied = await requireCapability(auth, 'billing');
   if (denied) return denied;
+  // A coach team's card and invoices are its PAYER's (their own Stripe customer), who may no longer be its owner after a
+  // handover or a head coach stepping in (Close my account Stage 3, /accounting must-fix 1; lib/team-payer.ts). A club's
+  // customer is the organization's: unchanged.
+  const notPayer = await refuseNonPayer(auth.org, auth.user.id);
+  if (notPayer) return notPayer;
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
 

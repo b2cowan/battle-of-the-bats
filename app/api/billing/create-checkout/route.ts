@@ -1,3 +1,4 @@
+import { refuseNonPayer } from '@/lib/team-payer-server';
 import { getAuthContext, requireCapability, unauthorized } from '@/lib/api-auth';
 import { restoreRetainedDowngradeTournaments } from '@/lib/billing-retention';
 import { getBillingHref } from '@/lib/billing-urls';
@@ -103,6 +104,11 @@ export const POST = withObservability(async (req: Request) => {
   // the address save and the dev mock both write a plan or a record without Stripe.
   const terms = await requireAcceptance(auth.user);
   if (!terms.ok) return terms.response;
+  // A coach team's Stripe customer is its PAYER's own (Close my account Stage 3, lib/team-payer.ts): an owner who is not the
+  // payer never buys on it (a club started from the team would land on someone else's billing record). They take the team's
+  // plan up with their own card first (the team checkout makes their own customer), then start a club from it.
+  const notPayer = await refuseNonPayer(auth.org, auth.user.id);
+  if (notPayer) return notPayer;
 
   const planKey = typeof body.planKey === 'string' ? body.planKey : undefined;
   // FAIL VISIBLY, NOT QUIETLY (On-sale pages S2, `/legal` review 2026-11-19): League Plus, Club and Club · Association are

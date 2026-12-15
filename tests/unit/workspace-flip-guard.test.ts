@@ -453,6 +453,11 @@ const SPECIAL: Record<string, [Klass, string]> = {
   // Plans & pricing Stage 0 Part 7: the buyer's own Stripe customer for a new portal checkout.
   'app/api/billing/create-team-checkout/route.ts': ['tombstone-aware', 'the buyer\'s-customer read skips workspace_state org_owned (a portal that became a club bills on the club\'s customer now) and org_team_addon, so a club\'s customer is never lent to a coach\'s checkout'],
   // GST/HST Stage 1 Part 2: whose billing address a Plan & billing page reads and which Stripe customers a save copies it to.
+  // Close my account Stage 3 B (2026-12-14): handing a coach's team to one of its coaches, and the payer-only billing doors.
+  'app/api/coaches/[orgSlug]/teams/[teamId]/staff/route.ts': ['live-row', "the Staff page's viewer: \"is the team's owner\" (the Hand the team over… door) is asked only in a coach's own team workspace (isTeamWorkspaceOrg on the request's org, read fresh), so a flipped club shows no door"],
+  'app/api/coaches/[orgSlug]/teams/[teamId]/staff/[coachId]/hand-over/route.ts': ['live-row', "refuses anything but a coach's own team workspace (isTeamWorkspaceOrg on the request's org, read fresh), so a flipped club is refused; a club changes owners from Members"],
+  'lib/team-handover-server.ts': ['tombstone-aware', "reads the workspace row by its organization only after the route's portal test, and ends a plan only for billing_mode team_direct with workspace_state independent (the flip writes club_included / org_owned); its free-time count matches the unique index, which counts a tombstone too"],
+  'lib/team-payer-server.ts': ['live-row', "the payer-only billing doors (card, invoices, plan moves, Keep my plan) ask the one portal test of the org row the route just read before reading the workspace row, so a flipped club is billed as a club, by its owners"],
   'lib/billing-location-server.ts': ['tombstone-aware', 'billingBuyerOf asks the one portal test of the org row its caller just read, so a flipped club bills as the club (its own row, saved by "Start your club"); the coach\'s customer read skips workspace_state org_owned and org_team_addon, as create-team-checkout does'],
 };
 

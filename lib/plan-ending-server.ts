@@ -50,20 +50,24 @@ export async function readEndingAccount(orgId: string): Promise<EndingAccount | 
   const isCoachesPortal = isTeamWorkspaceOrg({ accountKind: data.account_kind, planId: data.plan_id });
   let teamWorkspaceId: string | null = null;
   let workspaceSubscriptionId: string | null = null;
+  // A coach-paid team's payer: Keep my plan renews on their card, so only they may press it (lib/team-payer.ts).
+  let coachPayerUserId: string | null | undefined;
   if (isCoachesPortal) {
     const { data: ws, error: wsError } = await supabaseAdmin
       .from('team_workspaces')
-      .select('id, stripe_subscription_id')
+      .select('id, stripe_subscription_id, billing_mode, billing_owner_user_id')
       .eq('workspace_org_id', orgId)
-      .maybeSingle<{ id: string; stripe_subscription_id: string | null }>();
+      .maybeSingle<{ id: string; stripe_subscription_id: string | null; billing_mode: string | null; billing_owner_user_id: string | null }>();
     if (wsError) throw new Error(`Couldn't read the Coaches Portal: ${wsError.message}`);
     teamWorkspaceId = ws?.id ?? null;
     workspaceSubscriptionId = ws?.stripe_subscription_id ?? null;
+    if (ws?.billing_mode === 'team_direct') coachPayerUserId = ws.billing_owner_user_id ?? null;
   }
   return {
     orgId: data.id, name: data.name, slug: data.slug, ownPlan: data.plan_id as OrgPlan, accountKind: data.account_kind,
     enabledAddons: data.enabled_addons ?? [], isCoachesPortal, teamWorkspaceId, subscriptionStatus: data.subscription_status,
     subscriptionId: data.stripe_subscription_id ?? workspaceSubscriptionId,
+    ...(coachPayerUserId !== undefined ? { coachPayerUserId } : {}),
   };
 }
 

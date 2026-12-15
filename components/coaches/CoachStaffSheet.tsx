@@ -25,6 +25,7 @@ import { useOrg } from '@/lib/org-context';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './CoachStaffPanel.module.css';
 import { possessive } from '@/lib/utils';
+import { HANDOVER_WORDS } from '@/lib/team-handover-words';
 
 /**
  * ═══ ONE SHEET, THREE DOORS (pass 2 of the staff access plan, owner-approved 2026-09-10) ═══
@@ -50,7 +51,12 @@ import { possessive } from '@/lib/utils';
  */
 
 /** Who is looking at the sheet — the list route's `viewer`. Null only before the list has loaded. */
-export type StaffViewer = { userId: string; capabilities: CoachCapabilities };
+export type StaffViewer = {
+  userId: string;
+  capabilities: CoachCapabilities;
+  /** The viewer owns this coach team (Close my account Stage 3 B): a coach's window offers "Hand the team over…". */
+  isTeamOwner?: boolean;
+};
 
 type Caps = CoachCapabilities;
 
@@ -291,7 +297,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function CoachStaffSheet({
   orgSlug, teamId, teamName, target, headCoachCount, viewer, onClose,
-  onMemberChanged, onMemberRemoved, onInviteChanged, onInviteCreated, onResendInvite, onCancelInvite,
+  onMemberChanged, onMemberRemoved, onInviteChanged, onInviteCreated, onResendInvite, onCancelInvite, onHandOver,
 }: {
   orgSlug: string;
   teamId: string;
@@ -309,6 +315,8 @@ export default function CoachStaffSheet({
   /** The panel owns resend/cancel (the row has the same two buttons); true = done, close the sheet. */
   onResendInvite: (invite: PendingInvite) => Promise<boolean>;
   onCancelInvite: (invite: PendingInvite) => Promise<boolean>;
+  /** The team's owner hands the team to this coach (Close my account Stage 3 B): the panel opens the handover window. */
+  onHandOver?: (member: StaffMember) => void;
 }) {
   useOverlayOpen(true);
   const confirm = useConfirm();
@@ -743,6 +751,16 @@ export default function CoachStaffSheet({
                 </div>
               )}
             </>
+          )}
+
+          {/* The team's owner only, on someone else's row (Close my account Stage 3 B, owner 2026-12-14): the handover's door,
+              last in the window as a rare door is. The route checks again. */}
+          {member && !isOwnRow && viewer.isTeamOwner && onHandOver && (
+            <p className={css.headNote}>
+              <button type="button" className={css.quietLink} disabled={busy} onClick={() => onHandOver(member)}>
+                {HANDOVER_WORDS.door} <span aria-hidden>›</span>
+              </button>
+            </p>
           )}
 
           {error && <p className={shared.errorText} role="alert">{error}</p>}

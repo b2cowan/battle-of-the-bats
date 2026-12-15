@@ -11,9 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type Stripe from 'stripe';
 import {
-  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, undoClose, undoRefusal, wipeClosure,
-  type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type SnapshotRow,
+  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, pickStepIn, undoClose, undoRefusal, wipeClosure,
+  type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type SnapshotRow, type StepInCandidate, type StepInTeam,
 } from '../../lib/account-close.ts';
+import { keepEnding } from '../../lib/plan-ending.ts';
 import { END_STATE_LINKS, STATUS_AT_CLOSE, type AccountClosureSnapshot, type SuspendedTable } from '../../lib/account-close-plan.ts';
 import type { EndingAccount, EndingDeps, EndingIntent } from '../../lib/plan-ending.ts';
 
@@ -38,6 +39,10 @@ function world(opts: {
   freeTime?: boolean; subStatus?: string; accountEmail?: string | null; subscriptionId?: string | null;
   /** Active owners each club has once this close's own seat is gone (the race re-count). Default: one left. */
   ownersAfter?: Record<string, number>;
+  /** Stage 3 C: the coach teams this person alone owns, with their head coaches. */
+  stepInTeams?: StepInTeam[];
+  /** A coach-paid team's payer (`billing_owner_user_id`): Keep my plan is theirs alone. Absent: no payer rule. */
+  payer?: string | null;
 } = {}) {
   const calls: string[] = [];
   const rows = new Map<string, Row>((opts.rows ?? []).map(r => [`${r.table}:${r.id}`, { ...r }]));
@@ -47,6 +52,10 @@ function world(opts: {
     now: NOW, banned: false, bannedForGood: false, sessionsEnded: 0, deleted: false, email: opts.accountEmail === undefined ? 'pat@example.com' : opts.accountEmail,
     failAt: null as string | null, emailsSent: [] as string[], seq: 0, token: 'tok_0123456789abcdef0123456789abcdef',
     sub: subscription({ status: opts.subStatus ?? 'active' }), restoreConflicts: new Set<string>(),
+    /** Stage 3 C: each team's head coach role and owner column, as the steps leave them. */
+    teams: new Map((opts.stepInTeams ?? []).map(t => [t.orgId, { roles: new Map(t.headCoaches.map(c => [c.userId, c.membershipRole ?? 'coach'])), primary: t.primaryOwnerUserId }])),
+    /** A membership that moved after RECORD: its promotion finds nothing to change. */
+    stepInMoved: new Set<string>(),
   };
   const step = (name: string) => {
     calls.push(name);
@@ -56,6 +65,7 @@ function world(opts: {
     orgId, name: 'Riverside 12U', slug: 'riverside-12u', ownPlan: 'team', accountKind: 'team_workspace', enabledAddons: [],
     isCoachesPortal: true, teamWorkspaceId: `ws-${orgId}`, subscriptionStatus: opts.subStatus ?? 'active',
     subscriptionId: opts.subscriptionId === undefined ? 'sub_1' : opts.subscriptionId,
+    ...(opts.payer !== undefined ? { coachPayerUserId: opts.payer } : {}),
   });
   const unexpected = (name: string) => async () => { throw new Error(`unexpected ending call: ${name}`); };
 
@@ -155,6 +165,27 @@ function world(opts: {
       async stopSubscriptionNow() { calls.push('stripe:cancelNow'); },
       async writeBillingAudit(_o, _u, action) { calls.push(`audit:${action}`); },
     },
+    async readStepInTeams(orgIds) { calls.push('read:stepIn'); return (opts.stepInTeams ?? []).filter(t => orgIds.includes(t.orgId)); },
+    async promoteStepIn(s) {
+      step('act:stepIn');
+      const t = state.teams.get(s.orgId)!;
+      if (state.stepInMoved.has(s.userId) || t.roles.get(s.userId) !== 'coach') return false;
+      t.roles.set(s.userId, 'owner');
+      if (t.primary === s.previousPrimaryOwnerUserId) t.primary = s.userId;
+      return true;
+    },
+    async takeBackStepIn(s) {
+      calls.push('rollback:stepIn');
+      const t = state.teams.get(s.orgId)!;
+      if (t.primary === s.userId) t.primary = s.previousPrimaryOwnerUserId;
+      if (t.roles.get(s.userId) === 'owner') t.roles.set(s.userId, 'coach');
+    },
+    async restoreOwnerColumn(s, returningUserId) {
+      calls.push('undo:ownerColumn');
+      const t = state.teams.get(s.orgId)!;
+      if (t.primary === s.userId) t.primary = returningUserId;
+    },
+    async announceStepIn(s) { step('stepIn:announce'); state.emailsSent.push(`stepIn:${s.userId}`); },
     async sendClosedEmail() {
       step('email:closed:start');
       await new Promise(r => setTimeout(r, 5)); // a slow send: the close must wait for it
@@ -460,16 +491,17 @@ describe('undo restores exactly the snapshot; expired, used and invalid tokens r
 // ── The plan closing ends (§6.2, the close/undo half of test 10) ─────────────────────────────────
 
 describe('a coach-paid plan ends at renewal through the plan page\'s own path; undo runs Keep my plan (test 10)', () => {
-  const coachPaid: OwnedPortal = { orgId: 'ws-org-1', billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1 };
+  const coachPaid: OwnedPortal = { orgId: 'ws-org-1', billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1, billingOwnerUserId: USER };
 
   it('only a coach-paid plan of a team the person alone owns is one closing ends', () => {
-    assert.equal(isCoachPaidPlanToEnd(coachPaid), true);
+    assert.equal(isCoachPaidPlanToEnd(coachPaid, USER), true);
     for (const billingMode of ['org_team_addon', 'club_included', 'platform_override', null, 'something_new']) {
-      assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, billingMode }), false, `${billingMode} is never ended`);
+      assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, billingMode }, USER), false, `${billingMode} is never ended`);
     }
-    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, workspaceState: 'org_owned' }), false);
-    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, workspaceState: 'archived' }), false);
-    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, activeOwners: 2 }), false, 'another owner still answers for it');
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, workspaceState: 'org_owned' }, USER), false);
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, workspaceState: 'archived' }, USER), false);
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, activeOwners: 2 }, USER), false, 'another owner still answers for it');
+    assert.equal(isCoachPaidPlanToEnd({ ...coachPaid, billingOwnerUserId: 'someone-else' }, USER), false, 'a plan on someone else\'s card is theirs to end (/review)');
   });
 
   it('close: Stripe is set to cancel at the period end, nothing is suspended, the snapshot holds the paid-through date', async () => {
@@ -572,6 +604,128 @@ describe('a coach-paid plan ends at renewal through the plan page\'s own path; u
     assert.ok(r.outcome === 'closed' && r.plans[0].outcome === 'nothing_to_end' && r.plans[0].why === 'not_billed');
     assert.ok(!w.calls.includes('plan:SUSPEND'));
     assert.deepEqual(w.calls.filter(c => c.startsWith('stripe:')), []);
+  });
+});
+
+// ── Stage 3 C: the head coach steps in (§6.2 "ownerless meanwhile", S3-2, S3-3) ─────────────────────────
+
+const head = (userId: string, seatCreatedAt: string, over: Partial<StepInCandidate> = {}): StepInCandidate => ({
+  userId, membershipId: `om-${userId}`, membershipRole: 'coach', membershipStatus: 'active', seatCreatedAt, reachable: true, closing: false, ownsAnotherTeam: false, ...over,
+});
+const TEAM_ORG = 'ws-org-1';
+const coachTeam: Ownership = { orgId: TEAM_ORG, orgName: 'Riverside 12U Coaches Portal', isCoachTeam: true, activeOwners: 1, deletionRequestOpen: false };
+const teamWith = (...headCoaches: StepInCandidate[]): StepInTeam => ({ orgId: TEAM_ORG, primaryOwnerUserId: USER, headCoaches });
+
+describe('Stage 3 C: the longest-serving head coach steps in when the owner closes without handing over', () => {
+  it('pure: the earliest active head coach other than the closer, with an active coach membership, reachable, not closing', () => {
+    const team = teamWith(head(USER, '2024-01-01'), head('late', '2026-05-01'), head('early', '2025-02-01'));
+    assert.deepEqual(pickStepIn(team, USER), { orgId: TEAM_ORG, userId: 'early', membershipId: 'om-early', previousPrimaryOwnerUserId: USER });
+    for (const over of [{ reachable: false }, { closing: true }, { membershipStatus: 'suspended' }, { membershipRole: 'owner' }, { membershipId: null }, { ownsAnotherTeam: true }] as Partial<StepInCandidate>[]) {
+      assert.equal(pickStepIn(teamWith(head('early', '2025-02-01', over)), USER), null, JSON.stringify(over));
+    }
+    assert.equal(pickStepIn(teamWith(head(USER, '2024-01-01')), USER), null, 'the closer is the only head coach');
+    // /review: the hand-over's own refusals pass over a head coach who owns another team; the next one steps in.
+    assert.equal(pickStepIn(teamWith(head('early', '2025-02-01', { ownsAnotherTeam: true }), head('late', '2026-05-01')), USER)?.userId, 'late');
+    assert.equal(pickStepIn(teamWith(), USER), null, 'no other staff');
+  });
+
+  it('close: the head coach is made owner AFTER the re-count and BEFORE the ban, recorded in the snapshot first', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('late', '2026-05-01'), head('early', '2025-02-01'))] });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    const insertSnap = w.calls.indexOf('closure:insert');
+    assert.ok(insertSnap < w.calls.indexOf('act:stepIn'), 'recorded before acting');
+    assert.ok(w.calls.indexOf('act:suspend') < w.calls.indexOf('act:stepIn'));
+    assert.ok(w.calls.indexOf('act:stepIn') < w.calls.indexOf('act:ban'));
+    assert.equal(w.state.teams.get(TEAM_ORG)!.roles.get('early'), 'owner');
+    assert.equal(w.state.teams.get(TEAM_ORG)!.roles.get('late'), 'coach', 'only one steps in (S3-3)');
+    assert.equal(w.state.teams.get(TEAM_ORG)!.primary, 'early');
+    assert.deepEqual(w.only().snapshot!.ownersStepIn, [{ orgId: TEAM_ORG, userId: 'early', membershipId: 'om-early', previousPrimaryOwnerUserId: USER }]);
+    // the head coach's email goes AFTER the close's own email
+    assert.ok(w.calls.indexOf('email:closed:done') < w.calls.indexOf('stepIn:announce'));
+  });
+
+  it('nobody is promoted when the closer is the only head coach, when there is no other staff, or when another owner remains', async () => {
+    for (const o of [
+      { ownerships: [coachTeam], stepInTeams: [teamWith(head(USER, '2024-01-01'))] },
+      { ownerships: [coachTeam], stepInTeams: [teamWith()] },
+      { ownerships: [{ ...coachTeam, activeOwners: 2 }], stepInTeams: [teamWith(head('early', '2025-02-01'))] },
+    ]) {
+      const w = world({ rows: ROWS, ...o });
+      assert.equal((await closeAccount(USER, 'app', w.deps)).outcome, 'closed');
+      assert.ok(!w.calls.includes('act:stepIn'));
+      assert.deepEqual(w.only().snapshot!.ownersStepIn, []);
+    }
+  });
+
+  it('a membership that moved after RECORD is skipped, not an error: the close goes on and the snapshot does not name it', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    w.state.stepInMoved.add('early');
+    assert.equal((await closeAccount(USER, 'app', w.deps)).outcome, 'closed');
+    assert.deepEqual(w.only().snapshot!.ownersStepIn, []);
+    assert.ok(!w.calls.includes('stepIn:announce'));
+  });
+
+  it('ALL OR NOTHING: a close that fails after the promotion takes it back, AFTER the closer\'s own rows came back', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    w.state.failAt = 'act:alerts';
+    await assert.rejects(closeAccount(USER, 'app', w.deps));
+    const t = w.state.teams.get(TEAM_ORG)!;
+    assert.equal(t.roles.get('early'), 'coach');
+    assert.equal(t.primary, USER);
+    assert.ok(w.calls.indexOf('restore:om-1') < w.calls.indexOf('rollback:stepIn'), 'never ownerless while it is put back');
+    assert.equal(w.only().state, 'reopened');
+  });
+
+  it('/review: a take-back that fails never keeps the closer out (rows back, the close abandoned, the error logged)', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    w.state.failAt = 'act:alerts';
+    w.deps.takeBackStepIn = async () => { throw new Error('take-back failed'); };
+    await assert.rejects(closeAccount(USER, 'app', w.deps), /crash at act:alerts/);
+    assert.ok(w.calls.includes('restore:om-1'));
+    assert.equal(w.only().state, 'reopened', 'the rest of the rollback still ran');
+  });
+
+  it('the head coach\'s email failing never rolls the close back', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    w.state.failAt = 'stepIn:announce';
+    assert.equal((await closeAccount(USER, 'app', w.deps)).outcome, 'closed');
+    assert.equal(w.state.teams.get(TEAM_ORG)!.roles.get('early'), 'owner');
+    assert.equal(w.only().state, 'closed');
+  });
+
+  it('undo (S3-2): the head coach stays an owner, and the owner column goes back to the returning person', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    await closeAccount(USER, 'app', w.deps);
+    assert.equal((await undoClose(w.state.token, w.deps)).outcome, 'reopened');
+    const t = w.state.teams.get(TEAM_ORG)!;
+    assert.equal(t.roles.get('early'), 'owner', 'two owners');
+    assert.equal(t.primary, USER);
+  });
+
+  it('undo leaves the column alone when someone moved it meanwhile (it no longer names the head coach)', async () => {
+    const w = world({ rows: ROWS, ownerships: [coachTeam], stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    await closeAccount(USER, 'app', w.deps);
+    w.state.teams.get(TEAM_ORG)!.primary = 'support-moved-it';
+    await undoClose(w.state.token, w.deps);
+    assert.equal(w.state.teams.get(TEAM_ORG)!.primary, 'support-moved-it');
+  });
+
+  it('⚠ the order against the plan: RECORD chose the plan before the promotion, so it still ends (account_closed) and the head coach cannot keep it; undo, as the payer, can', async () => {
+    const coachPaid: OwnedPortal = { orgId: TEAM_ORG, billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1, billingOwnerUserId: USER };
+    const w = world({ rows: ROWS, ownerships: [coachTeam], portals: [coachPaid], payer: USER, stepInTeams: [teamWith(head('early', '2025-02-01'))] });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.ok(r.outcome === 'closed' && r.plans[0].outcome === 'scheduled');
+    assert.equal([...w.intents.values()][0].reason, 'account_closed');
+    // The head coach, now an owner, presses Keep my plan on the plan page: refused, it would renew the closer's card.
+    const account = await w.deps.plans.readEndingAccount(TEAM_ORG);
+    const kept = await keepEnding(account!, { door: 'owner', userId: 'early', email: null }, w.deps.plans.ending);
+    assert.equal(kept.outcome, 'refused');
+    assert.equal(w.state.sub.cancel_at_period_end, true, 'still set not to renew');
+    // Undo passes the system door AS THE PAYER: Keep my plan renews on their own card (S3-2).
+    const u = await undoClose(w.state.token, w.deps);
+    assert.ok(u.outcome === 'reopened' && u.plans[0].outcome === 'kept');
+    assert.equal(w.state.sub.cancel_at_period_end, false);
   });
 });
 

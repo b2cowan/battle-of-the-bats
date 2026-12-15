@@ -142,6 +142,8 @@ export async function buildClubStory(orgId: string, opts: { money?: boolean; lea
       .eq('org_id', orgId)
       .in('action', ['member_invited', 'member_removed', 'role_changed', 'member_suspended', 'member_reinstated',
         'team_moved_into_club', 'plan_moved_up', 'plan_move_scheduled', 'payouts_connected', 'payouts_disconnected',
+        // Close my account Stage 3 B and C: a coach team changed owner (handed over, or its head coach stepped in at a close).
+        'team_handed_over', 'team_owner_stepped_in',
         // Club Tier 12d-2 (Part 5): who pays the fee, the terms agreed, an account Stripe closed.
         'payouts_fee_payer_changed', 'payouts_sponsor_fee_payer_changed', 'payouts_terms_agreed', 'payouts_closed_by_stripe'])
       .order('created_at', { ascending: false }).limit(SOURCE_CAP),
@@ -497,6 +499,8 @@ export async function buildClubStory(orgId: string, opts: { money?: boolean; lea
       entries.push({ key, at: r.created_at, kind: 'people', title: `Role changed: ${target}`, sub: `${humanize(str(p.before))} → ${humanize(str(p.after))}`, who: actor, why: null });
     } else if (r.action === 'member_suspended' || r.action === 'member_reinstated') {
       entries.push({ key, at: r.created_at, kind: 'people', title: `${r.action === 'member_suspended' ? 'Suspended' : 'Reinstated'}: ${target}`, who: actor, why: null });
+    } else if (r.action === 'team_handed_over' || r.action === 'team_owner_stepped_in') {
+      entries.push({ key, at: r.created_at, kind: 'people', title: r.action === 'team_handed_over' ? `Team handed over to ${target}` : `Head coach ${target} now owns the team`, sub: r.action === 'team_handed_over' ? 'The paying card stays with the person who paid' : 'Its owner closed their account', who: actor, why: null });
     } else if (r.action === 'team_moved_into_club') {
       entries.push({ key, at: r.created_at, kind: 'people', title: `Team moved in: ${str(p.teamName) ?? 'a team'}`, sub: 'With its staff and every team record', who: str(p.actorEmail) ?? actor, why: null });
     } else if (r.action === 'plan_moved_up' || r.action === 'plan_move_scheduled') {

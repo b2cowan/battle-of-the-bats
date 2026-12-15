@@ -42,6 +42,11 @@ export const EMAIL_KINDS = {
   org_member_access_changed:            { klass: 'account', label: 'Access changed' },
   // Close my account, Stage 3 A (email 13c): an owner made this admin a co-owner.
   org_co_owner_made:                    { klass: 'account', label: 'Made a co-owner' },
+  // Stage 3 S3-5: every other owner hears of a new co-owner. Stage 3 B and C: a coach team changes owner.
+  org_co_owner_notice:                  { klass: 'account', label: 'A new co-owner (to the other owners)' },
+  team_handed_over_to_you:              { klass: 'account', label: 'A team handed over to you' },
+  team_handed_over_by_you:              { klass: 'account', label: 'You handed a team over' },
+  team_owner_stepped_in:                { klass: 'account', label: 'You own a team its owner left' },
   // ── account: two-step sign-in (Board Ready, Part 3) ─────────────────────────
   two_step_reset:                       { klass: 'account', label: 'Two-step sign-in reset' },
   two_step_requirement_off:             { klass: 'account', label: 'Two-step requirement turned off' },

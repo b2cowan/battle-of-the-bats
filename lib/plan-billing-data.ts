@@ -1,4 +1,5 @@
 /** Client-safe contracts for the existing billing reads and windows. */
+import type { TeamPayerView } from './team-payer';
 import type { Organization, OrgPlan } from './types';
 import type { EndingSection } from './online-payment-endings';
 import type { CustomerFreeTime } from './free-time';
@@ -27,6 +28,11 @@ export type BillingCancellation = {
    * rule (`freeTimeCatchesEnd`). `stops`: the areas only the paid plan carried. Null when free time would not catch it.
    */
   fallBack?: { plan: OrgPlan; lastDay: string | null; stops: string[] } | null;
+  /**
+   * A coach team's payer (Close my account Stage 3, lib/team-payer.ts): null for a club. When `you` is false the owner sees a
+   * fact in place of the card, invoices, Keep and plan changes, which belong to the person who paid.
+   */
+  payer?: TeamPayerView | null;
 };
 export type BillingEnding = {
   /** A real Stripe subscription: a cancel waits for its date. False: no paid period to wait for, so it ends at the click. */

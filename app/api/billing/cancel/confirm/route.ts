@@ -8,6 +8,7 @@ import { scheduleEnding, stripeIdToStopNow } from '@/lib/plan-ending';
 import { getStripe } from '@/lib/stripe';
 import { endingDeps, readEndingAccount } from '@/lib/plan-ending-server';
 import { PLAN_BILLING_WORDS as W } from '@/lib/plan-billing-words';
+import { refuseNonPayer } from '@/lib/team-payer-server';
 
 /**
  * POST /api/billing/cancel/confirm — the owner cancels. Owner-only (ruling 2026-10-29: never a billing delegate).
@@ -25,6 +26,9 @@ export const POST = withObservability(async (req: Request) => {
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true, allowSuspendedOrg: true });
   if (!ctx) return unauthorized();
   if (ctx.role !== 'owner') return forbidden();
+  // Close my account Stage 3 (/review 2026-12-14): an owner who is not the payer never cancels the plan on someone else's card.
+  const notPayer = await refuseNonPayer(ctx.org, ctx.user.id);
+  if (notPayer) return notPayer;
 
   // A portal on staff-given free time has nothing to cancel: it goes back to the free Coaches Portal by itself, and a
   // cancel here would archive its tournaments and start the retention clock on it (Stage 4b, Q11-4/T15).

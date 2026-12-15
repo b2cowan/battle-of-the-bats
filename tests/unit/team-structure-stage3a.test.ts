@@ -153,7 +153,7 @@ describe('the writes keep the fact and the rows together, in an order that fails
     const at = (s: string) => { const i = src.indexOf(s); assert.ok(i > 0, s); return i; };
     const factOn = at('if (factAfter && !factBefore && !factWithRole) {');
     const runsOff = at('if (runsWrite === false) {');
-    const row = at("  if (Object.keys(update).length > 0) {\n    const { error } = await supabaseAdmin");
+    const row = at("  if (Object.keys(update).length > 0) {\n    const { data: written, error } = await supabaseAdmin");
     const levels = at('const rows = newGroupIds.map(gid => ({ member_id: memberId, group_id: gid }));');
     const factOff = at('if (!factAfter && factBefore && !intoUnscoped) {');
     const runsOn = at('if (runsWrite === true) {');
@@ -169,7 +169,7 @@ describe('the writes keep the fact and the rows together, in an order that fails
   it('leaving owner, admin or treasurer AND getting levels in one save: the fact goes in the role’s own write (/review)', () => {
     // Step 0 before the role would be refused by the CHECK while the row is still an admin (a 500 that worked before 3a).
     assert.match(src, /const factWithRole = factAfter && !factBefore && roleChanging && GROUP_UNSCOPED_ROLES\.includes\(target\.role as OrgRole\);\s*if \(factWithRole\) update\.limited_to_levels = true;/);
-    assert.ok(src.indexOf('if (factWithRole) update.limited_to_levels = true;') < src.indexOf("  if (Object.keys(update).length > 0) {\n    const { error } = await supabaseAdmin"));
+    assert.ok(src.indexOf('if (factWithRole) update.limited_to_levels = true;') < src.indexOf("  if (Object.keys(update).length > 0) {\n    const { data: written, error } = await supabaseAdmin"));
   });
   it('a role change into owner, admin or treasurer clears the fact and the Run choice in the SAME write as the role', () => {
     assert.match(src, /const intoUnscoped = roleChanging && GROUP_UNSCOPED_ROLES\.includes\(resultingRole\);\s*if \(intoUnscoped\) Object\.assign\(update, LEVEL_LIMIT_CLEARED\);/);

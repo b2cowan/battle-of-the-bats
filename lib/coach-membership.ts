@@ -335,7 +335,7 @@ export async function listActiveStaffUserIds(
  */
 export async function listActiveHeadCoachesForTeams(
   teamIds: readonly string[],
-): Promise<Array<{ teamId: string; userId: string }>> {
+): Promise<Array<{ teamId: string; userId: string; createdAt: string }>> {
   if (teamIds.length === 0) return [];
   const { data, error } = await supabaseAdmin
     .from('rep_team_staff_memberships')
@@ -345,7 +345,8 @@ export async function listActiveHeadCoachesForTeams(
     .eq('coach_role', 'head_coach')
     .order('created_at', { ascending: true });
   if (error) throw error;
-  return (data ?? []).map((r: { team_id: string; user_id: string }) => ({ teamId: r.team_id, userId: r.user_id }));
+  // `createdAt`: when the seat began (a re-added seat keeps its first day) — Close my account Stage 3 C picks the earliest.
+  return (data ?? []).map((r: { team_id: string; user_id: string; created_at: string }) => ({ teamId: r.team_id, userId: r.user_id, createdAt: r.created_at }));
 }
 
 /**

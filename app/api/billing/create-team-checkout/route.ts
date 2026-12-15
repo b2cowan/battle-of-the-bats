@@ -22,6 +22,17 @@ import { BUYER_NAME_META, TAXED_CHECKOUT } from '@/lib/billing-tax';
 import { BUYER_USER_META, COMEBACK_META } from '@/lib/plan-growth';
 import { toStripeAddress } from '@/lib/billing-location';
 import { requireAcceptance } from '@/lib/legal-acceptance';
+import { readPendingEnding } from '@/lib/plan-ending-server';
+import { TEAM_PAYER_WORDS } from '@/lib/team-payer';
+import { readTeamBillingFacts } from '@/lib/team-payer-server';
+import { payerGateRefusal } from '@/lib/team-payer';
+
+/** A coach-paid plan on someone else's card is still running on this team (free time, or a club's, is not "someone else's"). */
+async function planStillRunsOnSomeoneElse(workspaceOrgId: string, userId: string): Promise<boolean> {
+  const facts = await readTeamBillingFacts(workspaceOrgId);
+  return !!facts && facts.billingMode === 'team_direct' && payerGateRefusal(facts, userId) === 'not_the_payer';
+}
+import { formatStoredDate } from '@/lib/timezone';
 
 function appendSuccess(url: string) {
   return `${url}${url.includes('?') ? '&' : '?'}success=1`;
@@ -83,6 +94,17 @@ export const POST = withObservability(async (req: Request) => {
   });
   const existingPortal = await getActiveOwnedTeamWorkspace(user.id);
   if (existingPortal && existingPortal.workspaceOrgId !== keepPortal?.orgId) {
+    // NO SECOND LIVE PLAN (Close my account Stage 3, /accounting must-fix 4): an owner taking up the team they were handed
+    // while the plan someone else paid for still runs is told the date, not "one portal per account". After the date the
+    // portal is no longer live and this checkout reactivates it on their OWN Stripe customer (buyerStripeCustomer finds none
+    // of theirs and makes one; the webhook makes them the billing owner).
+    if (checkoutRequest.reactivateOrgSlug && checkoutRequest.reactivateOrgSlug === existingPortal.orgSlug
+      && await planStillRunsOnSomeoneElse(existingPortal.workspaceOrgId, user.id)) {
+      const pending = await readPendingEnding(existingPortal.workspaceOrgId).catch(() => null);
+      const date = pending?.effectiveAt ? formatStoredDate(pending.effectiveAt, { withYear: true, longMonth: true }) : null;
+      return new Response(JSON.stringify({ error: TEAM_PAYER_WORDS.checkoutTooEarly(date), code: 'plan_still_running', orgSlug: existingPortal.orgSlug }),
+        { status: 409, headers: { 'Content-Type': 'application/json' } });
+    }
     return new Response(JSON.stringify({
       error: 'Your account already has a Coaches Portal. Each account can have one — use a different email to start another.',
       code: 'portal_exists',

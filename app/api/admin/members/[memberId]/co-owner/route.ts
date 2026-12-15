@@ -7,7 +7,7 @@ import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { hasOpenClosure } from '@/lib/account-close-server';
 import { reachableEmail } from '@/lib/account-reachable';
 import { getOrgMemberDisplayNames } from '@/lib/db';
-import { sendEmail, coOwnerMadeHtml } from '@/lib/email';
+import { sendEmail, coOwnerMadeHtml, coOwnerNoticeHtml } from '@/lib/email';
 import { seatTwoStepRequirement } from '@/lib/two-step-rule';
 import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
@@ -121,6 +121,40 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
     emailed = result.status === 'sent' || (result.status === 'skipped' && !result.preview);
   } catch (e) {
     console.error('[members] co-owner email failed:', e);
+  }
+
+  // S3-5 (Close my account Stage 3, owner 2026-12-14): every OTHER active owner hears of it, so no owner is added quietly (an
+  // owner may ask for the club's deletion). One email each, through the one reach check, AWAITED, best effort: the person IS
+  // an owner now. A CASL service message on /legal's condition: it never names a plan, price or offer.
+  try {
+    const { data: owners } = await supabaseAdmin.from('organization_members').select('user_id')
+      .eq('organization_id', org.id).eq('role', 'owner').eq('status', 'active');
+    const others = [...new Set((owners ?? []).map(o => o.user_id as string | null)
+      .filter((id): id is string => !!id && id !== ctx.user.id && id !== userId))];
+    if (others.length > 0) {
+      const names = await getOrgMemberDisplayNames(org.id, [ctx.user.id, userId]).catch(() => ({} as Record<string, string>));
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
+      for (const ownerId of others) {
+        try {
+          const { data: acct } = await supabaseAdmin.auth.admin.getUserById(ownerId);
+          const address = reachableEmail(acct?.user ?? null);
+          if (!address) continue;
+          await sendEmail(
+            address,
+            `${org.name} has a new co-owner`,
+            coOwnerNoticeHtml({
+              orgName: org.name, byName: names[ctx.user.id] ?? null, newOwnerName: names[userId] ?? target!.display_name ?? null,
+              openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${org.slug}/admin/org/members`)}`,
+            }),
+            { kind: 'org_co_owner_notice', orgId: org.id, askedBy: ctx.user.id },
+          );
+        } catch (e) {
+          console.error('[members] co-owner notice to another owner failed:', e);
+        }
+      }
+    }
+  } catch (e) {
+    console.error('[members] co-owner notices failed:', e);
   }
 
   return NextResponse.json({ ok: true, emailed });

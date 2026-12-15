@@ -42,7 +42,7 @@ import { legalPagesSaleRefusal } from '@/lib/legal-pages-sale-guard';
  */
 export const POST = withObservability(async (req: Request) => {
   const body = await req.json().catch(() => ({})) as { orgSlug?: unknown; planKey?: unknown; billingCycle?: unknown; billingAddress?: unknown };
-  const authorized = await authorizeMove(typeof body.orgSlug === 'string' ? body.orgSlug : undefined);
+  const authorized = await authorizeMove(typeof body.orgSlug === 'string' ? body.orgSlug : undefined, { payerOnly: true });
   if (!authorized.ok) return authorized.response;
 
   const toPlan = parseTargetPlan(body.planKey);

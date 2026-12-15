@@ -623,10 +623,37 @@ the next free number when it is written.
     ask to delete the club) so Stage 4's screen offers only what the engine knows; the re-count case "a co-owner made, then
     removed while the close runs" added. Test 7: `tests/unit/co-owner.test.ts` + `account-close.test.ts`;
     `two-step-part2.test.ts` (`FRESH_CODE_DOORS`) and `two-step-part3.test.ts` (`SEAT_STARTS`) list the route.
-  - [ ] **B · hand a paid coach team to a coach**, **C · the head coach acts as owner** and S3-5's notice to the other owners:
-    the asks below are RULED (2026-12-14); next build session.
+  - [x] **B · hand a paid coach team to a coach** (built on dev 2026-12-14): `POST /api/coaches/[orgSlug]/teams/[teamId]/staff/[coachId]/hand-over`
+    (rule, order and words `lib/team-handover.ts` + `lib/team-handover-words.ts`, real steps `lib/team-handover-server.ts`).
+    Door: a coach's access window on the Staff page, "Hand the team over…", owner only, that coach chosen (owner 2026-12-14);
+    the owner's own row points to it. Window `components/coaches/HandOverTeamDialog.tsx` (the one coach window, QuestionShell).
+    Order: the target coach → owner; `primary_owner_user_id` (only while it names the caller); the caller owner → coach (their
+    staff seat unchanged, S3-4); the plan set not to renew through the existing cancel path (reason `handed_over`, door
+    `owner`) only when the caller pays it (`team_direct` + `independent` + billing owner = caller). `billing_owner_user_id`
+    never moves (S3-1). Two-step code after every check, before the first write. Any failure puts back what was done.
+    Refused: a target who owns another live paid team, another free-time team (when this one is), is closing, unreachable,
+    revoked or not a member. Audit `team_handed_over` with the old Stripe customer and subscription ids (/accounting rec. 5).
+    Emails: the new owner (`team_handed_over_to_you`) and the old owner (`team_handed_over_by_you`), awaited, best effort.
+  - [x] **C · the head coach acts as owner** (built on dev 2026-12-14): inside `closeAccount`, each coach team the closer
+    alone owns gets its longest-serving active head coach (earliest seat, S3-3) as owner, recorded in the snapshot
+    (`ownersStepIn`) before acting, promoted after the re-count and before the ban. Passed over: a head coach who owns another
+    live paid team or another free-time team (the hand-over's own refusals). A rolled-back close takes the promotion back; undo
+    keeps the role (S3-2) and gives the owner column back. The head coach's email (`team_owner_stepped_in`) is best effort,
+    after the close's own email. Closing now ends only a plan the closer pays for (/review).
+  - [x] **S3-5** (2026-12-14): making a co-owner emails every other active owner (`org_co_owner_notice`), awaited, best effort.
+  - [x] **The /accounting must-fixes** (2026-12-14), one rule `lib/team-payer.ts`: (1) the card and invoices, plan moves,
+    a club purchase and cancelling are the payer's only, on a team a PERSON pays for (`team_direct`, or free time after a
+    paid plan); never a club-paid team or free time nobody paid for; the plan page shows the non-payer whose card it is;
+    (2) the hand-over and the close use the existing cancel-at-renewal path, "won't renew, not refunded"; (3) Keep my plan on
+    an ending a hand-over or close wrote is refused to everyone but the payer, staff included; (4) no second live plan: the
+    new owner taking the team up before the date is told "You can take the plan up on {date}", and afterwards it starts on
+    their own Stripe customer. Recommendation 6: at the wipe a coach team's own Stripe customer has its email blanked.
 - **Stage 4 — The in-app screens.** The Close account card on Sign-in & security, the close screens per case, the re-confirm window, "closed" screen;
   no plan words in the app (test 10); `/design` pass; the owner's phone walk.
+  ⚠ **6b's handover row words are WRONG and must not be built as drawn:** "…and billing owner" and "The plan carries on with
+  them". The billing owner does not move (S3-1): the plan runs to its paid-through date and is not renewed, and the new owner
+  takes it up with their own card. Say: "{name} becomes the team's owner. Your plan runs to {date} and won't renew; they can
+  take it up then with their own card." The close screen opens the hand-over window (Stage 3 B) with nobody chosen.
 - **Stage 5 — The public page and the emailed link.** Request page, check-your-email, confirm page, undo landing, the three
   limiters, no-tell (test 8); the three emails (§9.5).
 - **Stage 6 — The nightly wipe.** Route `account-closures-nightly`; migration `643` in **its own commit with the owner's go**;
@@ -659,6 +686,10 @@ Release timing is the owner's; none is stated here.
 - [ ] The "closed, undo within 14 days" screen and the undo landing page — the person.
 - [ ] The public request page, the no-tell "check your email" answer, the confirm page — someone who cannot sign in.
 - [ ] The three emails — the person, and a newly promoted owner.
+- [ ] Stage 3 B/C words, built and not yet through `/marketing`: the hand-over window and its refusals
+  (`lib/team-handover-words.ts`), the payer lines on the plan page (`TEAM_PAYER_WORDS`, `lib/team-payer.ts`), and the four
+  emails (handed over to you / by you, stepped in, co-owner notice). ⚠ 6b's row words are corrected (Stage 4 line, §13): the
+  billing owner does not move and the plan does not carry on; the new owner takes it up on the date with their own card.
 - [ ] The Privacy §9/§11 wording and the 180-day Firebase line — `/legal` (draft in `docs/agents/legal/drafts/`).
 
 ## 16. Owner asks (flexible option recommended in each; the four rulings of §2 are not asked again)
@@ -804,6 +835,57 @@ eye when the owner chooses: whether one owner may alone appoint another with the
   `lib/team-workspace-owned.ts`, checked on the recipient by nothing today; the refusal will say so). A team's staff are
   already members of its organization (role `coach`, `lib/assistant-invites.ts`), so a handover changes a role, never adds a
   membership. Stripe's customer email does not follow a handover (it is the payer's).
+
+**Stage 3 B and C build (2026-12-14).** Owner, in the build session: the door is a coach's access window on the Staff page
+(recommended); the old owner losing in-app access to their own card and invoices after handing over is **accepted for now and
+recorded as a later improvement** (recommended). Found at build: must-fix 1 was widened to plan moves, a club purchase and
+cancelling (a club purchase after the date would otherwise land on the old payer's Stripe customer, so the new owner takes the
+team plan up first, on their own customer); "Keep my plan" is payer-only on EVERY ending, not only the two new reasons (a team
+its owner set to end before handing over keeps that ending's own reason). Three Stage 3 A guards were left behind by its
+role-conditional Members save and are brought up to date (plan-billing-admin-host's mock, team-structure 2a/3a anchors).
+The hand-over window is not in the layout sweep: no sweep login owns a coach's own team (the Premium coach fixture is in a club);
+`coach-staff` is clean at 361/768/1440.
+
+**Stage 3 B/C review (2026-12-14): `/review` high-risk (five finders), `/accounting`
+(`docs/agents/accounting/CLOSE_MY_ACCOUNT_STAGE3_BUILD_REVIEW.md`), `/billing`, `/legal`
+(`docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE3_BC_REVIEW.md`).** Fixed: the step-in now asks the hand-over's own refusals of the head
+coach (another live paid team, another free-time team: the next head coach steps in instead, never a close that fails on the
+free-time index); a step-in whose owner column cannot move puts the role back itself before refusing (it was left an owner the
+rollback never saw), and a column that moved meanwhile is "no step-in"; a take-back that fails no longer stops the closer being
+let back in, and undo's column restore is best effort; closing ends only a plan the closer pays for (an older ownership transfer
+left owners who are not payers); the payer gate covers only a plan a PERSON pays for (club-paid teams and free time nobody paid
+for were refused); cancelling the running plan is payer-only too; the wipe's Stripe-address rule no longer blanks a CLUB's
+customer that also sits on a club-paid team; once the plan is set to end a hand-over stands (a failed record line is logged,
+never a put-back over a plan still ending); a seat id that is not a uuid is "not on this team"; one request per double press;
+the page's server-drawn nav is drawn again after a hand-over; the step-in's record line keeps the old Stripe ids (/accounting
+rec. 5); the four refusals that told the owner about another person's account (closed, barred, a team elsewhere) read one line
+(/legal). `/accounting`: must-fixes 1–4 honoured, no new must-fix, no tax sign-off needed. `/billing`: no gate, price or
+packaging change; safe to hand off.
+
+**Owner asks from the Stage 3 B/C review (open; flexible option recommended):**
+- **S3-6 (/legal must-fix before PRODUCTION), the Terms against a handed-over team.** The Terms in force say only owners buy,
+  change or cancel (§3), invoices are always on your billing page (§6), and renewal notices go to the account owner (§8). After a
+  hand-over the payer is no longer an owner and has no billing page. *Recommended:* give the payer back a route to their own
+  invoices (and to cancel) in the product, which also closes the accepted gap above. *Alternative:* one Terms sentence each, in
+  a new Terms version. Either before Stage 3 B/C reaches production.
+- **S3-7, the new owner's free trial.** Taking the team up on their own card makes a new Stripe customer, so the checkout may give
+  them a fresh trial. *Recommended:* no trial on a team that was already paid for (a `/billing` piece). *Alternative:* allow it.
+- **S3-8, support's transfer-ownership route.** A payer who stops being owner any other way (the platform-admin transfer, or an
+  older transfer) keeps a plan renewing on their card that nobody can stop in-app, and the payer gate now locks the new owner
+  out of it. *Recommended:* that route ends the plan the way the hand-over does. *Alternative:* support stops the plan by hand.
+
+**Carried, low (from the review):** a hand-over racing the caller's own close, the target's close or the target's removal from
+staff can leave an odd owner set (the windows are one request wide); two owners of different teams handing to the same coach at
+once can both pass "one paid team"; a rolled-back promotion does not restore a waiting board role or level limit (neither exists
+in a coach's own team); the plan page flashes the payer's buttons until its read arrives; on free time after a paid plan the plan
+page still shows the card button, which the route refuses; the confirm window does not show the paid-through date (the emails
+and the plan page do); the new-owner email says nothing when the plan was already ending; a closed payer's wipe blanks the payer,
+after which nobody but Stripe's own doors can Keep; support's Keep on a `handed_over` / `account_closed` ending is refused, as
+ruled; a non-payer new owner cannot start a club until they take the team plan up (protective; its words could say so); the
+customer email is blanked even where the closing payer leaves a co-owner (/accounting rec. 6 as written); /accounting rec. 7
+(the new owner needs their own billing address) and /legal's step-in email wording go to the one `/marketing` words pass; the
+close window (Stage 4) must say the head coach becomes owner and is emailed the closer's name (/legal). `/legal` for a lawyer's
+eye when the owner chooses: whether the automatic step-in is an automated decision under Québec Law 25.
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

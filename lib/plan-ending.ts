@@ -36,6 +36,7 @@ import { PLAN_BILLING_WORDS as W } from './plan-billing-words';
 import { PLAN_CONFIG } from './plan-config';
 import { formatStoredDate } from './timezone';
 import { FREE_OWN_PLAN, freeTimeCatchesEnd } from './free-time';
+import { TEAM_PAYER_WORDS, keepPlanRefusal } from './team-payer';
 
 /** Stripe retries a failed webhook for up to three days; a waiting cancel still pending after that has been missed (G3). */
 export const OVERDUE_GRACE_DAYS = 3;
@@ -110,6 +111,12 @@ export type EndingAccount = {
   subscriptionStatus: string | null;
   /** The org's subscription id, else the workspace's. May be a dev `mock_…` id — never a test for "has one" on its own. */
   subscriptionId: string | null;
+  /**
+   * A COACH-PAID team's payer (`team_workspaces.billing_owner_user_id` when `billing_mode = 'team_direct'`); undefined for
+   * anything else. Keep my plan renews on the payer's card, so only they may press it (lib/team-payer.ts, Close my account
+   * Stage 3, ruling S3-1). Optional, so an account built elsewhere carries no payer rule.
+   */
+  coachPayerUserId?: string | null;
 };
 
 export type EndingActor = { door: EndingDoor; userId: string | null; email: string | null };
@@ -781,6 +788,11 @@ export type KeepResult =
  */
 export async function keepEnding(account: EndingAccount, actor: EndingActor, deps: EndingDeps, opts: { notifyOwner: boolean } = { notifyOwner: true }): Promise<KeepResult> {
   const pending = await deps.findPending(account.orgId);
+  // Only the payer renews a coach-paid team's plan, at every door (the owner's button, staff, the close's undo): it renews on
+  // THEIR card (Close my account Stage 3, S3-1; the rule, and why it is wider than "handed over or closed": team-payer.ts).
+  if (keepPlanRefusal({ coachPayerUserId: account.coachPayerUserId, pendingReason: pending?.reason, door: actor.door, actorUserId: actor.userId })) {
+    return { outcome: 'refused', error: TEAM_PAYER_WORDS.keepRefused, status: 403 };
+  }
   const subscriptionId = pending?.stripeSubscriptionId ?? (account.subscriptionId?.startsWith('sub_') ? account.subscriptionId : null);
   let renewsOn: string | null = null;
 

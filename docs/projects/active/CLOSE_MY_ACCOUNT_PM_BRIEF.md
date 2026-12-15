@@ -39,9 +39,12 @@ a bare name stays on those records. A club's only owner: make an admin a co-owne
 if not, the team's plan stops renewing.
 
 **Found at Stage 3 (2026-12-14).** Making a co-owner is built: an owner opens an active admin on Members, picks Make co-owner,
-types their code; the person is told by email and nobody is demoted. Handing a paid coach team over waits on one decision: the
-team's card is the old owner's own, so a handover must stop charging it and the new owner pays with their own card (plan §16,
-S3-1 to S3-5).
+types their code; the person is told by email and nobody is demoted, and the club's other owners are told too.
+Handing a paid coach team over is built: the owner opens a coach on the Staff page, picks Hand the team over…, types their code;
+the coach becomes the owner and the old owner stays on staff as a coach. The plan runs to its paid date and is not renewed (no
+refund); the new owner takes it up then with their own card. When a team's only owner closes their account, its longest-serving
+head coach becomes the owner. A team's card and invoices are only ever seen or changed by the person who paid. Known gap, accepted
+for now: after handing over, the old owner can no longer open their own invoices in the app.
 
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.

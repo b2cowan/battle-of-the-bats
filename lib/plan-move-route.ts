@@ -1,3 +1,4 @@
+import { refuseNonPayer } from './team-payer-server';
 import 'server-only';
 import { getAuthContext, requireCapability, unauthorized } from './api-auth';
 import { getPlanGatingMap } from './plan-gating-server';
@@ -17,7 +18,7 @@ import type { AcceptanceUser } from './legal-acceptance';
  * cannot be moved onto by a door the checkout would refuse. Club and Club · Association stay
  * `early_access` until the Stage 8 flip; until then these answer 403 like checkout does.
  */
-export async function authorizeMove(orgSlug: string | undefined): Promise<
+export async function authorizeMove(orgSlug: string | undefined, opts: { payerOnly?: boolean } = {}): Promise<
   | { ok: true; org: MoveOrg & { name: string; slug: string; currentPeriodEnd: string | null }; actor: string; actorId: string; user: AcceptanceUser }
   | { ok: false; response: Response }
 > {
@@ -25,6 +26,12 @@ export async function authorizeMove(orgSlug: string | undefined): Promise<
   if (!auth) return { ok: false, response: unauthorized() };
   const denied = await requireCapability(auth, 'billing');
   if (denied) return { ok: false, response: denied };
+  // A move changes the running subscription, which bills a coach team's PAYER (Close my account Stage 3, lib/team-payer.ts):
+  // only they may make or undo one. Reading what moves exist (GET) stays open to the owner.
+  if (opts.payerOnly) {
+    const notPayer = await refuseNonPayer(auth.org, auth.user.id);
+    if (notPayer) return { ok: false, response: notPayer };
+  }
   return {
     ok: true,
     // The signed-in person, for the move's Terms check (GST/HST Stage 6 step 6.3, C1 — POST only; DELETE and the preview never ask).

@@ -337,7 +337,7 @@ describe('/review fixes (2026-12-04)', () => {
   it('the member PATCH writes fail closed: Run off first, the member row, the levels, Run on last; the audit after', () => {
     const src = readCode('app/api/admin/members/[memberId]/route.ts');
     const off = src.indexOf('if (runsWrite === false) {');
-    const row = src.indexOf("  if (Object.keys(update).length > 0) {\n    const { error } = await supabaseAdmin");
+    const row = src.indexOf("  if (Object.keys(update).length > 0) {\n    const { data: written, error } = await supabaseAdmin");
     const levels = src.indexOf('const rows = newGroupIds.map(gid => ({ member_id: memberId, group_id: gid }));');
     const on = src.indexOf('if (runsWrite === true) {');
     const audit = src.indexOf("'rep_group_scope_changed', {");

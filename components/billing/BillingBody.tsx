@@ -40,6 +40,8 @@ import { BILLING_ADDRESS_FORM_WORDS, formatBilledTo, formatBillingAddress } from
 import { NoticePill } from '@/components/admin/kit/club/RepKit';
 import { isAddressRefusal, useBillingAddressGate } from './BillingAddressDialog';
 import PlanTermsLine from '@/components/legal/PlanTermsLine';
+import { TEAM_PAYER_WORDS } from '@/lib/team-payer';
+import { formatStoredDate } from '@/lib/timezone';
 import { useTermsGate } from '@/components/legal/TermsAcceptWindow';
 
 /** What `post` answers when a paid route refused for want of a billing address (the caller opens the window and retries). */
@@ -241,13 +243,18 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
     : catchingGrant
       ? ownProfile.changes.filter(change => change.mechanism === 'checkout' || PLAN_RANK[change.target as OrgPlan] > PLAN_RANK[catchingGrant.plan])
       : ownProfile.changes;
-  const showChanges = !endedPortal && (!staffFree || ownProfile.key === 'team' || Boolean(givenPlan));
+  const showChangesForPlan = !endedPortal && (!staffFree || ownProfile.key === 'team' || Boolean(givenPlan));
   const cancelled = org.subscriptionStatus === 'canceled' && !portal && !staffFree;
   const controlsReady = s.freeTime.status === 'ready';
   const paid = ownProfile.config.monthlyPrice > 0;
   // The row that holds "Payment method & invoices"; the Keep button joins it, and stands alone only where this row is absent.
   const actionsShown = controlsReady && paid && !staffFree && !endedPortal;
   const preflight = s.cancellation.status === 'ready' ? s.cancellation.data : null;
+  // Close my account Stage 3 (S3-1, /accounting must-fix 1): a coach team handed over, or taken over by its head coach, keeps
+  // its PAYER. The owner who is not the payer sees a fact where the card, invoices, Keep and plan changes were; the routes
+  // refuse them too (lib/team-payer-server.ts).
+  const notPayer = preflight?.payer && !preflight.payer.you ? preflight.payer : null;
+  const showChanges = showChangesForPlan && !notPayer;
   // Plans end at the renewal date (Stage 0 rulings 1–3): a waiting cancel takes the plan card's waiting-change line, and
   // the change doors and Reduce or cancel are absent until it is kept.
   const pending = ownBilling && !cancelled ? preflight?.ending?.pending ?? null : null;
@@ -263,7 +270,7 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
   const keepLine = pending && <p className={styles.scheduled}>{pendingMove
     ? W.plan.scheduled(PLAN_CONFIG[pendingMove.move.targetPlan].label, pendingMove.endsAt)
     : W.plan.endsOn(pending.endsAt, org.subscriptionStatus === 'trialing', org.subscriptionStatus === 'past_due')}</p>;
-  const keepButton = pending && <button type="button" className={`btn btn-lime ${styles.keepButton}`} disabled={a.busy !== null} onClick={a.keepPlan}>{keepLabel}</button>;
+  const keepButton = pending && !notPayer && <button type="button" className={`btn btn-lime ${styles.keepButton}`} disabled={a.busy !== null} onClick={a.keepPlan}>{keepLabel}</button>;
   const trialingNow = org.subscriptionStatus === 'trialing';
   // Stage 3 F2: past due — the date is not promised (Stripe's retries can end it sooner).
   const pastDueNow = org.subscriptionStatus === 'past_due';
@@ -412,7 +419,9 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
     {/* Fee invoice alerts Part 3 (Ask 7): a failed plan payment, as the red-edged callout, with the shipped Payment method & invoices door. */}
     {org.subscriptionStatus === 'past_due' && <div className={`${styles.waitCallout} ${styles.calloutDanger} ${styles.lineBar}`} role="alert">
       <p className={styles.lineText}>{W.plan.pastDue}</p>
-      <button type="button" className={`btn btn-outline ${styles.lineButton}`} onClick={a.portal} disabled={disabled}><CreditCard size={14} aria-hidden />{a.busy === 'portal' ? W.plan.openingPortal : W.plan.payment}</button>
+      {notPayer
+        ? <p className={styles.lineText}>{TEAM_PAYER_WORDS.notYours(notPayer.name, notPayer.billed)}</p>
+        : <button type="button" className={`btn btn-outline ${styles.lineButton}`} onClick={a.portal} disabled={disabled}><CreditCard size={14} aria-hidden />{a.busy === 'portal' ? W.plan.openingPortal : W.plan.payment}</button>}
     </div>}
     <CoachCard className={styles.planCard}>
       <div className={`${styles.planGrid} ${profile.usageLine ? styles.planOne : ''}`}>
@@ -436,11 +445,15 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
             {pending.heldMovePlan && <p className={styles.hint}>{W.plan.renewsAs(PLAN_CONFIG[pending.heldMovePlan].label)}</p>}
             {!actionsShown && keepButton}
           </>}
-          {ownBilling && scheduled && !pending && <p className={styles.scheduled}>{W.plan.scheduled(profiles[scheduled.toPlan].config.label, scheduled.effectiveAt)} <button type="button" className={styles.link} disabled={disabled} onClick={a.keep}>{W.plan.keep(ownProfile.config.label)}</button></p>}
+          {ownBilling && scheduled && !pending && !notPayer && <p className={styles.scheduled}>{W.plan.scheduled(profiles[scheduled.toPlan].config.label, scheduled.effectiveAt)} <button type="button" className={styles.link} disabled={disabled} onClick={a.keep}>{W.plan.keep(ownProfile.config.label)}</button></p>}
           {actionsShown && billingAddress && <p className={styles.hint}>{BILLING_ADDRESS_FORM_WORDS.onFile(billingAddress.line)}</p>}
+          {actionsShown && notPayer && <>
+            <p className={styles.hint} data-payer-fact="">{TEAM_PAYER_WORDS.notYours(notPayer.name, notPayer.billed)}</p>
+            {pending && <p className={styles.hint}>{TEAM_PAYER_WORDS.takeUpOn(formatStoredDate(pending.endsAt, { withYear: true, longMonth: true }))}</p>}
+          </>}
           {actionsShown && <div className={styles.planActions}>
             {keepButton}
-            <button type="button" className="btn btn-outline" id="billing-manage-btn" onClick={a.portal} disabled={disabled}><CreditCard size={14} aria-hidden />{a.busy === 'portal' ? W.plan.openingPortal : W.plan.payment}</button>
+            {!notPayer && <button type="button" className="btn btn-outline" id="billing-manage-btn" onClick={a.portal} disabled={disabled}><CreditCard size={14} aria-hidden />{a.busy === 'portal' ? W.plan.openingPortal : W.plan.payment}</button>}
             {billingAddress && <button type="button" className="btn btn-outline" onClick={billingAddress.onEdit} disabled={disabled}>{BILLING_ADDRESS_FORM_WORDS.title}</button>}
           </div>}
           <ReadFailure read={s.freeTime} section="free time" />

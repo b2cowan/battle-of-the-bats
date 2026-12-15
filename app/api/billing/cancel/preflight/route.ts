@@ -6,6 +6,7 @@ import { endingSection } from '@/lib/online-payment-endings';
 import { waitingDate, waitingMoveView } from '@/lib/plan-ending';
 import { fallBackFor, readEndingAccount, readPendingEnding } from '@/lib/plan-ending-server';
 import { hasPlanFeature } from '@/lib/plan-features';
+import { readTeamPayerView } from '@/lib/team-payer-server';
 import type { BillingCancellation, BillingEnding } from '@/lib/plan-billing-data';
 
 /**
@@ -26,10 +27,13 @@ export const GET = withObservability(async (req: Request) => {
   if (ctx.role !== 'owner') return forbidden();
 
   // These reads do not depend on one another, so they run together.
-  const [preflight, endingRead, onlinePayments] = await Promise.all([
+  const [preflight, endingRead, onlinePayments, payer] = await Promise.all([
     buildCancellationPreflight(ctx.org),
     ctx.org.subscriptionStatus !== 'canceled' ? Promise.all([readEndingAccount(ctx.org.id), readPendingEnding(ctx.org.id)]) : null,
     endingSection(ctx.org.id),
+    // A coach team's payer (Close my account Stage 3): the page puts a fact where the payer's own panels were.
+    // A side read: a failure shows the page as before (the routes still refuse a non-payer), never fails the preflight.
+    readTeamPayerView(ctx.org, ctx.user.id).catch(() => null),
   ]);
 
   let cancelled: { at: string | null; keptUntil: string | null } | null = null;
@@ -79,5 +83,5 @@ export const GET = withObservability(async (req: Request) => {
   // 12d-2 (words §4.3): what stops now, what is still owed and clearing, and that the Stripe account stays the club's.
   // A fall-back to a plan that takes payments online closes no pay page, so the payments part is not said.
   const payments = fallBack && hasPlanFeature(fallBack.plan, 'online_payments') ? null : onlinePayments;
-  return Response.json({ ...preflight, cancelled, ending, onlinePayments: payments, fallBack });
+  return Response.json({ ...preflight, cancelled, ending, onlinePayments: payments, fallBack, payer });
 }, { route: '/api/billing/cancel/preflight' });

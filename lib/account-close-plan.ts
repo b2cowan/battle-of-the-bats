@@ -465,7 +465,16 @@ export interface AccountClosureSnapshot {
    * (the plan page's own path, `keepEnding` in lib/plan-ending.ts, by the team's workspace organization id).
    */
   plansSetNotToRenew: Array<{ orgId: string; paidThrough: string | null }>;
+  /**
+   * Close my account Stage 3 C: each coach team the person alone owned whose longest-serving head coach was made its owner
+   * (S3-3), with the owner column as it was. A close that rolls back takes the promotion back; undo puts only the column back
+   * and leaves the head coach an owner (S3-2). Absent on a closure recorded before Stage 3.
+   */
+  ownersStepIn?: StepIn[];
 }
+
+/** One head coach made a coach team's owner by a close (Stage 3 C). */
+export type StepIn = { orgId: string; userId: string; membershipId: string; previousPrimaryOwnerUserId: string | null };
 
 /** The suspend-then-delete links, as the tables the snapshot names. */
 export const SUSPENDED_TABLES = Object.keys(STATUS_AT_CLOSE) as SuspendedTable[];

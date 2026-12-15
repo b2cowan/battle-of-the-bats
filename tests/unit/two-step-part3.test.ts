@@ -194,6 +194,10 @@ const SEAT_STARTS: Record<string, RegExp> = {
   // Close my account Stage 3 A: an owner makes an admin a co-owner. Admin and owner share the board's switch, so today it
   // starts nothing; the rule decides, never the route.
   'app/api/admin/members/[memberId]/co-owner/route.ts': /if \(roleChangeStartsGrace\(target!\.role, 'owner'\)\) \{\s*await startTwoStepGrace\(userId, org\.id, 'owner'\)/,
+  // Close my account Stage 3 B and C: a coach made a coach team's owner, by a handover or by stepping in when the owner
+  // closes. A coach team's seats never require a code today (seatTwoStepRequirement: none); the rule decides, never the route.
+  'app/api/coaches/[orgSlug]/teams/[teamId]/staff/[coachId]/hand-over/route.ts': /if \(roleChangeStartsGrace\('coach', 'owner'\)\) \{\s*await startTwoStepGrace\(targetUserId, org\.id, 'owner'\)/,
+  'lib/account-close-server.ts': /if \(roleChangeStartsGrace\('coach', 'owner'\)\) \{\s*await startTwoStepGrace\(s\.userId, s\.orgId, 'owner'\)/,
   'lib/assistant-invites.ts': /startTwoStepGrace\(userId, row\.org_id, 'coach'\)/,
   'lib/team-ownership-transfer.ts': /startTwoStepGrace\(uid, club\.id, 'coach'\)/,
 };

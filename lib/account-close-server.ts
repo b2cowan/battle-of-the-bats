@@ -10,6 +10,16 @@ import { orgOwnerEmails } from './notify-recipients';
 import { removeAccountAlertAddresses } from './account-alert-addresses';
 import { keepClubNames } from './kept-names-server';
 import { closedPlaceholderEmail, isClosedPlaceholderEmail } from './kept-names';
+import { accountIsReachable, reachableEmail } from './account-reachable';
+import { getOrgMemberDisplayNames } from './db';
+import { writeOrgAudit } from './org-audit';
+import { sendEmail, teamOwnerSteppedInHtml, type HandoverPlanLine } from './email';
+import { formatStoredDate } from './timezone';
+import { WAITING_ROLE_CLEARED } from './waiting-board-role';
+import { LEVEL_LIMIT_CLEARED } from './member-access';
+import { roleChangeStartsGrace, startTwoStepGrace } from './two-step-grace';
+import { listActiveHeadCoachesForTeams } from './coach-membership';
+import { getActiveOwnedTeamWorkspace } from './team-workspace-owned';
 import {
   ACCOUNT_ALERT_ADDRESS_TABLES, STATUS_AT_CLOSE, SUSPENDED_TABLES, linksWithVerdict,
   type AccountClosureSnapshot, type LinkKey, type SuspendedTable,
@@ -17,13 +27,13 @@ import {
 import {
   closeAccount, newUndoToken, undoClose, wipeClosure,
   type CloseDeps, type ClosedVia, type ClosureRow, type Ownership, type OwnedPortal, type PlanDeps, type PlanEndOutcome,
-  type RestoreOutcome, type SnapshotRow,
+  type RestoreOutcome, type SnapshotRow, type StepInTeam,
 } from './account-close';
 
 /**
  * THE CLOSE ENGINE'S REAL DEPENDENCIES (Close my account, Stage 2). The logic and its order live in lib/account-close.ts;
  * this file is only how each step reaches the database, the sign-in service and Stripe. The two emails are passed in by the
- * caller (Stage 5 writes them); nothing here sends one of its own.
+ * caller (Stage 5 writes them); the only one sent from here is Stage 3 C's, to a head coach who now owns a team.
  */
 
 /** The ban the support console's Ban uses (`users/[id]/ban`): ten years. A wiped placeholder gets a hundred. */
@@ -78,7 +88,7 @@ async function setBan(userId: string, duration: string): Promise<void> {
   fail('Couldn’t set the sign-in ban', error);
 }
 
-const planDeps: PlanDeps = {
+export const planDeps: PlanDeps = {
   async readOwnedPortals(userId) {
     const { data: seats, error } = await supabaseAdmin.from('organization_members').select('organization_id')
       .eq('user_id', userId).eq('role', 'owner').eq('status', 'active');
@@ -86,7 +96,7 @@ const planDeps: PlanDeps = {
     const orgIds = [...new Set((seats ?? []).map(s => s.organization_id as string))];
     if (orgIds.length === 0) return [];
     const [{ data: ws, error: wsError }, { data: owners, error: ownersError }] = await Promise.all([
-      supabaseAdmin.from('team_workspaces').select('workspace_org_id, billing_mode, workspace_state').in('workspace_org_id', orgIds),
+      supabaseAdmin.from('team_workspaces').select('workspace_org_id, billing_mode, workspace_state, billing_owner_user_id').in('workspace_org_id', orgIds),
       supabaseAdmin.from('organization_members').select('organization_id').in('organization_id', orgIds).eq('role', 'owner').eq('status', 'active'),
     ]);
     fail('Couldn’t read the coach teams', wsError);
@@ -95,6 +105,7 @@ const planDeps: PlanDeps = {
     return (ws ?? []).map((w): OwnedPortal => ({
       orgId: w.workspace_org_id as string, billingMode: w.billing_mode as string | null,
       workspaceState: w.workspace_state as string | null, activeOwners: ownerCount(w.workspace_org_id as string),
+      billingOwnerUserId: (w.billing_owner_user_id as string | null) ?? null,
     }));
   },
   readEndingAccount,
@@ -226,6 +237,143 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       }
     },
     plans: planDeps,
+
+    // ── Stage 3 C: the head coach steps in ──
+    async readStepInTeams(orgIds) {
+      const { data: wss, error } = await supabaseAdmin.from('team_workspaces').select('workspace_org_id, rep_team_id, primary_owner_user_id, free_time_given_at')
+        .in('workspace_org_id', orgIds);
+      fail('Couldn’t read the teams this person owns', error);
+      const teams = (wss ?? []).filter(w => !!w.rep_team_id && !!w.workspace_org_id);
+      if (teams.length === 0) return [];
+      // Through the staff module's own reader (membership semantics live there), earliest seat first.
+      const seats = await listActiveHeadCoachesForTeams(teams.map(t => t.rep_team_id as string));
+      const userIds = [...new Set(seats.map(r => r.userId))];
+      const [members, closures] = userIds.length === 0 ? [{ data: [], error: null }, { data: [], error: null }] : await Promise.all([
+        supabaseAdmin.from('organization_members').select('id, organization_id, user_id, role, status')
+          .in('organization_id', teams.map(t => t.workspace_org_id as string)).in('user_id', userIds),
+        supabaseAdmin.from('account_closures').select('user_id').in('user_id', userIds).eq('state', 'closed'),
+      ]);
+      fail('Couldn’t read the head coaches’ places in the teams', members.error);
+      fail('Couldn’t read the head coaches’ closures', closures.error);
+      const closing = new Set((closures.data ?? []).map(r => r.user_id as string));
+      const reachable = new Map<string, boolean>();
+      // The hand-over's two refusals, asked of each head coach (see StepInCandidate.ownsAnotherTeam): a doubt reads as "owns".
+      const paidTeamElsewhere = new Map<string, string | null>();
+      const freeTimeOwnerOf = new Map<string, string[]>();
+      for (const id of userIds) {
+        const { data, error: userError } = await supabaseAdmin.auth.admin.getUserById(id);
+        reachable.set(id, !userError && accountIsReachable(data.user));
+        paidTeamElsewhere.set(id, (await getActiveOwnedTeamWorkspace(id))?.workspaceOrgId ?? null);
+      }
+      if (teams.some(t => !!t.free_time_given_at)) {
+        const { data: marked, error: markedError } = await supabaseAdmin.from('team_workspaces').select('workspace_org_id, primary_owner_user_id')
+          .in('primary_owner_user_id', userIds).not('free_time_given_at', 'is', null);
+        fail('Couldn’t read the head coaches’ free-time teams', markedError);
+        for (const m of marked ?? []) {
+          const owner = m.primary_owner_user_id as string;
+          freeTimeOwnerOf.set(owner, [...(freeTimeOwnerOf.get(owner) ?? []), m.workspace_org_id as string]);
+        }
+      }
+      const ownsAnotherTeam = (userId: string, t: { workspace_org_id: unknown; free_time_given_at: unknown }) => {
+        const paid = paidTeamElsewhere.get(userId);
+        if (paid && paid !== t.workspace_org_id) return true;
+        return !!t.free_time_given_at && (freeTimeOwnerOf.get(userId) ?? []).some(o => o !== t.workspace_org_id);
+      };
+      return teams.map((t): StepInTeam => ({
+        orgId: t.workspace_org_id as string,
+        primaryOwnerUserId: (t.primary_owner_user_id as string | null) ?? null,
+        headCoaches: seats.filter(r => r.teamId === t.rep_team_id).map(r => {
+          const m = (members.data ?? []).find(x => x.organization_id === t.workspace_org_id && x.user_id === r.userId);
+          return {
+            userId: r.userId, membershipId: (m?.id as string | undefined) ?? null,
+            membershipRole: (m?.role as string | undefined) ?? null, membershipStatus: (m?.status as string | undefined) ?? null,
+            seatCreatedAt: r.createdAt, reachable: reachable.get(r.userId) ?? false, closing: closing.has(r.userId),
+            ownsAnotherTeam: ownsAnotherTeam(r.userId, t),
+          };
+        }),
+      }));
+    },
+
+    async promoteStepIn(s) {
+      const { data, error } = await supabaseAdmin.from('organization_members')
+        .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })
+        .eq('id', s.membershipId).eq('organization_id', s.orgId).eq('role', 'coach').eq('status', 'active').select('id');
+      fail('Couldn’t make the head coach the owner', error);
+      if ((data ?? []).length !== 1) return false;
+      // The owner column follows, only while it still holds what RECORD read (the six column-gates find the team by it).
+      let q = supabaseAdmin.from('team_workspaces').update({ primary_owner_user_id: s.userId }).eq('workspace_org_id', s.orgId);
+      q = s.previousPrimaryOwnerUserId ? q.eq('primary_owner_user_id', s.previousPrimaryOwnerUserId) : q.is('primary_owner_user_id', null);
+      const { data: moved, error: columnError } = await q.select('id');
+      if (columnError || (moved ?? []).length !== 1) {
+        // The role goes back BEFORE anything is thrown or refused (/review 2026-12-14): the close records only a step-in that
+        // returned true, so a role left as owner here would survive the close's rollback. A column that moved meanwhile (a
+        // handover landed between RECORD and ACT) is "no step-in", never a second owner nobody chose.
+        const { error: backError } = await supabaseAdmin.from('organization_members').update({ role: 'coach' })
+          .eq('id', s.membershipId).eq('organization_id', s.orgId).eq('role', 'owner');
+        fail('Couldn’t put the head coach’s role back after the owner column refused', backError);
+        fail('Couldn’t move the team’s owner column', columnError);
+        return false;
+      }
+      // Two-step (Board Ready, Part 3): a coach team's seats never require a code today, so this starts nothing. Kept so the
+      // rule decides (tests/unit/two-step-part3.test.ts lists every place a seat begins). It never throws.
+      if (roleChangeStartsGrace('coach', 'owner')) {
+        await startTwoStepGrace(s.userId, s.orgId, 'owner');
+      }
+      return true;
+    },
+
+    async takeBackStepIn(s) {
+      const { error: columnError } = await supabaseAdmin.from('team_workspaces').update({ primary_owner_user_id: s.previousPrimaryOwnerUserId })
+        .eq('workspace_org_id', s.orgId).eq('primary_owner_user_id', s.userId);
+      fail('Couldn’t put the team’s owner column back', columnError);
+      const { error } = await supabaseAdmin.from('organization_members').update({ role: 'coach' })
+        .eq('id', s.membershipId).eq('organization_id', s.orgId).eq('role', 'owner');
+      fail('Couldn’t put the head coach’s role back', error);
+    },
+
+    async restoreOwnerColumn(s, returningUserId) {
+      const { error } = await supabaseAdmin.from('team_workspaces').update({ primary_owner_user_id: returningUserId })
+        .eq('workspace_org_id', s.orgId).eq('primary_owner_user_id', s.userId);
+      fail('Couldn’t give the team’s owner column back', error);
+    },
+
+    async announceStepIn(s, closerUserId, plan) {
+      const line: HandoverPlanLine = plan?.outcome === 'scheduled'
+        ? { kind: 'ends', paidThrough: plan.paidThrough ? formatStoredDate(plan.paidThrough, { withYear: true, longMonth: true }) : null }
+        : plan?.outcome === 'ended' ? { kind: 'ended' } : { kind: 'none' };
+      // /accounting recommendation 5, as the handover's line: the billing record as it stood, findable after a new checkout.
+      const { data: record } = await supabaseAdmin.from('team_workspaces').select('stripe_customer_id, stripe_subscription_id, billing_owner_user_id, billing_mode')
+        .eq('workspace_org_id', s.orgId).maybeSingle();
+      await writeOrgAudit(s.orgId, closerUserId, s.userId, 'team_owner_stepped_in', {
+        previousPrimaryOwnerUserId: s.previousPrimaryOwnerUserId, plan: plan?.outcome ?? 'nothing',
+        previousStripeCustomerId: record?.stripe_customer_id ?? null, previousStripeSubscriptionId: record?.stripe_subscription_id ?? null,
+        billingOwnerUserId: record?.billing_owner_user_id ?? null, billingMode: record?.billing_mode ?? null,
+      });
+      const { data: account, error } = await supabaseAdmin.auth.admin.getUserById(s.userId);
+      fail('Couldn’t read the head coach’s account', error);
+      const to = reachableEmail(account.user);
+      if (!to) return;
+      const [{ data: org }, { data: ws }, names] = await Promise.all([
+        supabaseAdmin.from('organizations').select('name, slug').eq('id', s.orgId).maybeSingle<{ name: string; slug: string }>(),
+        supabaseAdmin.from('team_workspaces').select('rep_team_id').eq('workspace_org_id', s.orgId).maybeSingle<{ rep_team_id: string | null }>(),
+        getOrgMemberDisplayNames(s.orgId, [closerUserId]).catch(() => ({} as Record<string, string>)),
+      ]);
+      const team = ws?.rep_team_id
+        ? (await supabaseAdmin.from('rep_teams').select('name').eq('id', ws.rep_team_id).maybeSingle<{ name: string }>()).data?.name
+        : null;
+      const teamName = team ?? org?.name ?? 'your team';
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
+      await sendEmail(
+        to,
+        `You now own ${teamName}`,
+        teamOwnerSteppedInHtml({
+          teamName, closerName: names[closerUserId] ?? null, plan: line,
+          openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${org?.slug ?? ''}/coaches`)}`,
+        }),
+        { kind: 'team_owner_stepped_in', orgId: s.orgId, askedBy: closerUserId },
+      );
+    },
+
     sendClosedEmail: emails.sendClosedEmail,
 
     async findClosureByTokenHash(hash) {
@@ -320,7 +468,14 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
           ...(wss.data ?? []).map(w => w.workspace_org_id as string | null).filter((id): id is string => !!id),
         ])];
         let owner: string | undefined;
-        for (const orgId of orgIds) {
+        // A coach team's customer is its PAYER's own billing record (lib/team-payer.ts): its address is blanked, never moved to
+        // whoever owns the team now (a handover, or a head coach who stepped in), who would get Stripe mail addressed to the
+        // closed person (/accounting recommendation 6). Only a club's own customer is moved to another owner.
+        const teamOrgIds = new Set((wss.data ?? []).map(w => w.workspace_org_id as string | null).filter((id): id is string => !!id));
+        const clubOrgIds = (orgs.data ?? []).map(o => o.id as string).filter(id => !teamOrgIds.has(id));
+        // A club's customer that also sits on a club-paid team (org_team_addon) is still the club's: moved to its other owner.
+        const billsACoachTeam = teamOrgIds.size > 0 && clubOrgIds.length === 0;
+        for (const orgId of billsACoachTeam ? [] : orgIds) {
           owner = (await orgOwnerEmails(orgId)).find(o => !same(o.email) && !isClosedPlaceholderEmail(o.email))?.email;
           if (owner) break;
         }

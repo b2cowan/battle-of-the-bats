@@ -43,6 +43,16 @@ const termsAccepted = {
   requireAcceptance: async () => ({ ok: true }),
 };
 
+/**
+ * Close my account Stage 3 (lib/team-payer-server.ts): a coach team's card, invoices and plan changes are its PAYER's. A
+ * route loaded here sees a viewer who IS the payer unless the test passes its own '@/lib/team-payer-server' override.
+ */
+const viewerIsPayer = {
+  readTeamBillingFacts: async () => null,
+  refuseNonPayer: async () => null,
+  readTeamPayerView: async () => null,
+};
+
 export function billingTestLoader(overrides: Record<string, unknown> = {}) {
   const cache = new Map<string, { exports: unknown }>();
   function load(file: string): unknown {
@@ -57,6 +67,7 @@ export function billingTestLoader(overrides: Record<string, unknown> = {}) {
       if (Object.hasOwn(overrides, specifier)) return overrides[specifier];
       if (specifier === '@/lib/billing-location-server') return billingLocationOnFile;
       if (specifier === '@/lib/legal-acceptance') return termsAccepted;
+      if (specifier === '@/lib/team-payer-server' || specifier === './team-payer-server') return viewerIsPayer;
       // One app, Stage A2: these tests are the browser's reading (the store app's is pinned by app-store-no-plans-guard).
       // A component called as a plain function has no React dispatcher, so the hook answers as a browser would.
       if (specifier === '@/lib/hooks/useInStoreApp') return { useInStoreApp: () => false };

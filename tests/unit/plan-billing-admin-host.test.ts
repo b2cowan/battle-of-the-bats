@@ -135,7 +135,8 @@ describe('billing and settings can never be handed out (owner, 2026-10-29)', () 
           select() { return query; }, eq() { return query; },
           single: async () => ({ data: { id: 'member-b', role: 'treasurer', user_id: 'member-user', capabilities: stored, status: 'active' } }),
           update(value: unknown) { writes.push(value); return query; },
-          then(resolve: (value: unknown) => unknown) { return Promise.resolve({ error: null }).then(resolve); },
+          // The role-conditional write reads back its row (Close my account Stage 3 A: no row = "their role changed", 409).
+          then(resolve: (value: unknown) => unknown) { return Promise.resolve({ error: null, data: [{ id: 'member-b' }] }).then(resolve); },
         };
         return query;
       },
