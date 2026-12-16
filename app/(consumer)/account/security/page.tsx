@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getSessionTwoStep } from '@/lib/api-auth';
 import { twoStepRequirementsFor, type TwoStepReason } from '@/lib/two-step-requirements';
 import { backupCodesLeft } from '@/lib/two-step-codes';
@@ -40,16 +40,9 @@ function reasonSentence(reasons: TwoStepReason[]): string | null {
 export default async function AccountSecurityPage() {
   const state = await getSessionTwoStep();
 
-  if (!state?.passed) {
-    return (
-      <div className={accountStyles.sectionPane}>
-        <h2 className={accountStyles.paneHeading}>Sign-in &amp; security</h2>
-        <div className={accountStyles.ctaStack}>
-          <Link href="/auth/login?next=%2Faccount%2Fsecurity" className={accountStyles.ctaPrimary}>Sign in</Link>
-        </div>
-      </div>
-    );
-  }
+  // Signed out (or the code not typed yet): straight to sign-in, which handles both and comes back here. The rail
+  // hides this pane from a signed-out person, so a heading over a lone Sign in bar had no job (owner 2026-12-16).
+  if (!state?.passed) redirect('/auth/login?next=%2Faccount%2Fsecurity');
 
   const { user } = state;
   const [requirements, left, hasPassword] = await Promise.all([

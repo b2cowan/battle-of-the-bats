@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getSessionTwoStep } from '@/lib/api-auth';
 import { readCloseScreen, type CloseScreenView } from '@/lib/account-close-screen-server';
 import { CLOSE_SCREEN_WORDS as W } from '@/lib/account-close-words';
@@ -25,16 +25,9 @@ export const metadata: Metadata = {
 export default async function CloseAccountPage() {
   const state = await getSessionTwoStep();
 
-  if (!state?.passed) {
-    return (
-      <div className={accountStyles.sectionPane}>
-        <h2 className={accountStyles.paneHeading}>{W.title}</h2>
-        <div className={accountStyles.ctaStack}>
-          <Link href="/auth/login?next=%2Faccount%2Fsecurity%2Fclose" className={accountStyles.ctaPrimary}>Sign in</Link>
-        </div>
-      </div>
-    );
-  }
+  // Signed out (or the code not typed yet): straight to sign-in, which handles both and comes back here. This is also
+  // what a person meets on refreshing right after the close, so no heading over a lone Sign in bar (owner 2026-12-16).
+  if (!state?.passed) redirect('/auth/login?next=%2Faccount%2Fsecurity%2Fclose');
 
   let view: CloseScreenView | null = null;
   try {
@@ -45,10 +38,10 @@ export default async function CloseAccountPage() {
 
   return (
     <div className={accountStyles.sectionPane}>
-      <h2 className={accountStyles.paneHeading}>{W.title}</h2>
+      {/* The heading is drawn by the client screen while it is open, and dropped once the account is closed. */}
       {view
         ? <CloseAccountClient view={view} viewerUserId={state.user.id} />
-        : <p className={styles.lead} role="alert">{W.readFailed}</p>}
+        : <><h2 className={accountStyles.paneHeading}>{W.title}</h2><p className={styles.lead} role="alert">{W.readFailed}</p></>}
     </div>
   );
 }

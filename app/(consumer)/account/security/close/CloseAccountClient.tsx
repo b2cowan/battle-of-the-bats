@@ -19,6 +19,7 @@ import {
 } from '@/lib/account-close-words';
 import type { CloseScreenView, PaidTeam } from '@/lib/account-close-screen-server';
 import { Callout, CloseFacts, ClosedScreen, PaidTeamCard, type ClosedResult } from './CloseFacts';
+import accountStyles from '../../account.module.css';
 import styles from './close.module.css';
 
 type Closed = ClosedResult;
@@ -125,10 +126,13 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
     }
   }
 
-  // Frame 8 (D4): every session has ended, so the one action is Back to sign in.
+  // Frame 8 (D4): every session has ended, so the one action is Back to sign in. The confirmation stands alone: the
+  // "Close my account" heading belongs to the screen before the close, not to the closed state (owner 2026-12-16).
   if (closed) return <ClosedScreen closed={closed} />;
 
   return (
+    <>
+    <h2 className={accountStyles.paneHeading}>{W.title}</h2>
     <div className={styles.stack}>
       <p className={styles.lead}>{W.lead}</p>
 
@@ -259,6 +263,7 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
         </div>
       )}
     </div>
+    </>
   );
 }
 
