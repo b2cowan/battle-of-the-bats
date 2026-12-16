@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| **Version** | draft 0.3 |
+| **Version** | draft 0.4 |
 | **Status** | draft, not owner-approved, not reviewed by a lawyer |
 | **Effective date** | none yet |
 | **Last reviewed** | 2026-12-15 (`/legal` recheck of the walk §675 calls and the Session 4 retention sweep; earlier 2026-12-14 and 2026-12-09, `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md`) |
 | **Starts from** | `lib/legal-documents/privacy/2026-12-09.md` and `data-terms/2026-12-09.md` (frozen; never edit them) |
-| **Change log** | 0.1 (2026-12-09): P1-P5 and D1-D3 written before the drawing; every sentence describes what the product must do, conditions below. 0.2 (2026-12-14, Session 3 re-check): P1 and D2 name the person opening their own file ("Your documents"); P2 drops "The club sees which reminders were sent" (no screen shows it) and adds the club's email to the people who need a document and its 24-month record; P3 says a person is deleted once they hold no role; P5 covers both emails. 0.3 (2026-12-15, walk §675 and Session 4): P2 says at most one reminder email a day to a person; P3 and D1 name the four file clocks as built (30 days, 12 months, 36 months, or until the club deletes the files), the later-of start, that a returning person is never touched, and that the sweep runs daily. |
+| **Change log** | 0.1 (2026-12-09): P1-P5 and D1-D3 written before the drawing; every sentence describes what the product must do, conditions below. 0.2 (2026-12-14, Session 3 re-check): P1 and D2 name the person opening their own file ("Your documents"); P2 drops "The club sees which reminders were sent" (no screen shows it) and adds the club's email to the people who need a document and its 24-month record; P3 says a person is deleted once they hold no role; P5 covers both emails. 0.3 (2026-12-15, walk §675 and Session 4): P2 says at most one reminder email a day to a person; P3 and D1 name the four file clocks as built (30 days, 12 months, 36 months, or until the club deletes the files), the later-of start, that a returning person is never touched, and that the sweep runs daily. 0.4 (2026-12-15, `/legal` on walk §679 call 1): P3 and D1 say the clock keeps running when a plan ends and the record is first brought up to date from the seats (the sweep now does this for every club; owner approved the sentence). |
 
 > NOTE — Do not publish, freeze or re-hash anything from this file. The Privacy Policy is one dated version for the whole
 > release; the release session merges these sentences with the other open stage's sentences into one new dated file. A new
@@ -43,7 +43,7 @@ also leaves them out of the club's emails about documents.
 - **People who help run a club** (§5). A club's record of a person and their documents stays while the club keeps it. A
   file is deleted on the clock the club chose: 30 days, [12 months] or 36 months after the person's last role at the club ends
   (or after the day the file was saved, if that is later), or only when the club deletes it. A person who holds a role again
-  before that day keeps their files. A daily job does the deleting. When a club replaces a file with a newer one, the earlier file is deleted 30 days later. A club can delete
+  before that day keeps their files. A daily job does the deleting. The clock keeps running if the club's plan ends: a file is still deleted on the day the setting gives, and the person's record is first brought up to date from the club's seats. When a club replaces a file with a newer one, the earlier file is deleted 30 days later. A club can delete
   a person once they no longer hold a role at the club, which deletes their record and files at once and takes their name off
   the club's record of its emails about documents. Files are not in our backups, so a deleted file is
   gone at once; copies of the record in our routine database backups are gone within 7 days. When the organization is deleted,
@@ -65,7 +65,7 @@ to stop them."
 - **Documents about the people who help run your organization** (a screening check, a training certificate) are deleted on the
   clock you set: 30 days, [12 months] or 36 months after the person's last role ends (or after the day the file was saved, if
   that is later), or only when you delete them, and at once when you delete the person or the file. A person who holds a role
-  again before that day keeps their files. When you replace a file, the earlier one is deleted 30 days later. Files are in no backup.
+  again before that day keeps their files. When you replace a file, the earlier one is deleted 30 days later. The clock keeps running if your plan ends: a file is still deleted on the day your setting gives, and the person's record is first brought up to date from your seats. Files are in no backup.
   Download what you need before then.
 
 **D2 — §12 "Children's information", after the sentence about sign-up files:** "Documents your organization keeps about the
