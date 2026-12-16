@@ -167,7 +167,12 @@ hunks changed since the last report**, at the tier those hunks earn on their own
 ("re-review of fixes to: …; the rest was reviewed [when/above]"). Do not re-run the full funnel on unchanged code.
 The Stage 0 gate still runs in full — it is free.
 
-If the user passes `--fix`, after reporting, apply only the **Confirmed** findings to the working tree and re-run the Stage 0 gate. Never auto-apply `Uncertain` findings.
+**Fixing is the default (owner 2026-12-15): no `--fix` flag is needed.** After reporting, apply the **Confirmed** findings to the working tree, then re-run the Stage 0 gate and re-review only the fixed hunks (above). Mark each finding `fixed` or `not fixed` (with why) in the report.
+
+- **Never auto-apply** an `Uncertain` finding, or one whose fix is a product decision for the owner (a wording, a rule, a plan gate): list it as an owner question instead.
+- **Never auto-apply a fix to shared agent automation** (the `WATCHED_PATHS` list in `scripts/check-agent-automation.mjs`: hooks, `.claude/settings*.json`, the database checks, the tools that touch production). Report it; the owner changes those by asking (AGENCY_RULES).
+- **Fix only the scoped files** the review covered, never another session's files in the shared working copy. Never commit: the fixes stay in the working tree for the owner to see.
+- **`--no-fix`** reports only, for the owner who wants to read the findings first.
 
 ---
 
