@@ -10,6 +10,7 @@ import { CLOSE_EMAILS, closedPlanLines } from '@/lib/account-close-emails';
 import { accountHasPassword } from '@/lib/account-password';
 import { CLOSE_REFUSALS, type CloseRefusal } from '@/lib/account-close-words';
 import { formatStoredDate } from '@/lib/timezone';
+import { accountIsReachable } from '@/lib/account-reachable';
 
 const MINUTE = 60_000;
 /** A press of Close my account, per person (the code window has its own limit). */
@@ -34,6 +35,8 @@ export const POST = withObservability(async (req: Request) => {
   const state = await getSessionTwoStep();
   if (!state?.passed) return refuse('not_signed_in', 401);
   const { user } = state;
+  // A banned account (support's ban, or one already closed) cannot close again: closing would overwrite the ban and its undo link would lift it.
+  if (!accountIsReachable(user)) return refuse('banned', 403);
   if (!limiter.take(user.id)) return refuse('too_many_tries', 429);
 
   if (state.hasFactor) {

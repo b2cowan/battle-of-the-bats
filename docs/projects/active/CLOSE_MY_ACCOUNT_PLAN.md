@@ -750,7 +750,8 @@ the next free number when it is written.
     through the app, its dates moved back, wiped to `deleted` with the day-14 email claimed and the token cleared; a second run
     did nothing; the same address signed up again. Tests: `tests/unit/account-close-stage6.test.ts` and the Stage 6 describes in
     `tests/unit/account-close.test.ts`.
-- **Stage 7 — Words, docs, review, walk.** The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
+- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681). Owner: walks, approve the words, rule the carried items. Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
+  (written 2026-12-15). The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
   (`memory/feedback_qa_walkthroughs_as_checkable_artifacts.md`); then it is "built before the first closed-test upload", the
   ruled order. **The walk must cover Stage 3 B and C** (owner 2026-12-14, in place of a separate walk now): an owner of a paid
@@ -1192,6 +1193,22 @@ refuses, and the wipe refuses (the team waits) rather than end a plan that is no
 behaviour change); kept names in their own table with a cascade (wide, Stage 4 storage); Ban/Delete gated on the server rather
 than the page (works today); indexes on `org_audit_log.target_id`/`actor_id` (a migration, if the table grows); the unsubscribe
 page's own stop write (a guard test pins its text).
+
+**Stage 7 asks — ALL FOUR RULED as recommended by the owner 2026-12-15:**
+1. **Where the closing section lives:** a **new small Privacy version** that adds only the closing section (and what it needs)
+   to 2026-12-11, so Close my account is not held by the store app's policy; the store-app draft is reconciled with it
+   afterwards. *Not taken:* serving the whole store-app draft.
+2. **The Terms sentence:** `/legal` judges whether it is a significant change under Terms §18; if not, a new version with
+   **notice only** (`oldestAccepted` stays). The Data Terms version goes in at the same date only if `/legal` says clubs need it.
+   *Not taken:* everyone accepts again.
+3. **Two walks**, each with its own Copy-summary button: (A) handing a team over and the plans you pay for (Stage 3 B/C, S3-6 to
+   S3-8); (B) closing, undo, the public page, the wipe and support's line (Stages 4, 5, 6).
+4. **Carried `/legal` SHOULDs:** (a) a failed kept-names removal after a club delete stays an audit line with no retry, said so
+   here (club deletes are rare and staff-run); (b) a person who signs up again with an address on the do-not-email list and opts
+   in to promotional email has their fresh opt-in **clear the address stop**. (b) needs a small build; the owner chooses here or
+   as a project line once it is scoped.
+
+**Stage 7 whole-project review (2026-12-15, high-risk, four lenses):** five confirmed defects fixed in the working tree (a closed row over a working account is never wiped; a rollback that cannot restore one row still unbans; a failed organization read is no longer "deleted"; the in-app close refuses a banned account; a paid team waits while another person on it is in their own 14 days). The carried list (support Keep on a stopped plan, retention clocks, address copies outside the scrub list, the identity row) is in [CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md](../../agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md).
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

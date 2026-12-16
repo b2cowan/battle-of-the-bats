@@ -94,6 +94,18 @@ async function setBan(userId: string, duration: string): Promise<void> {
   fail('Couldn’t set the sign-in ban', error);
 }
 
+/** True when someone other than the closer, with a seat on this coach team (any status), has a closure still open. */
+async function anotherPersonIsClosing(orgId: string, closerUserId: string): Promise<boolean> {
+  // Owners and coaches both hold an organization seat on a coach team (any status: a closing person's is suspended).
+  const { data: seats, error: seatError } = await supabaseAdmin.from('organization_members').select('user_id').eq('organization_id', orgId);
+  fail('Couldn’t read the team’s people', seatError);
+  const others = [...new Set((seats ?? []).map(r => r.user_id as string | null).filter((id): id is string => !!id && id !== closerUserId))];
+  if (others.length === 0) return false;
+  const { data: open, error } = await supabaseAdmin.from('account_closures').select('id').eq('state', 'closed').in('user_id', others).limit(1);
+  fail('Couldn’t read the team’s open closures', error);
+  return (open ?? []).length > 0;
+}
+
 export const planDeps: PlanDeps = {
   async readOwnedPortals(userId) {
     const { data: seats, error } = await supabaseAdmin.from('organization_members').select('organization_id')
@@ -460,6 +472,15 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       return email && !isClosedPlaceholderEmail(email) ? email : null;
     },
 
+    async accountIsLive(userId) {
+      const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
+      if (error) {
+        if (error.status === 404 || /not.?found/i.test(error.message)) return false;
+        throw new Error(`Couldn’t read the account: ${error.message}`);
+      }
+      return accountIsReachable(data.user);
+    },
+
     async moveStripeCustomerEmails(email) {
       const stripe = getStripe();
       const same = (a: string) => a.toLowerCase() === email.toLowerCase();
@@ -577,12 +598,22 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
         .map(w => w.workspace_org_id as string);
     },
 
-    async deletePaidTeam(orgId) {
+    async deletePaidTeam(orgId, closerUserId) {
+      // Someone else on the team may have closed too and still be inside their own 14 days: their seat is suspended, so the
+      // read above does not count it, but their undo would find the team gone. The team waits until that closure ends
+      // (undone: they count as staff again and it is never deleted; wiped: nobody is left) (/review 2026-12-15).
+      if (await anotherPersonIsClosing(orgId, closerUserId)) return 'waiting';
       const r = await deleteOrganization(orgId, { email: WIPE_ACTOR, userId: null, label: 'account close wipe' }, {
         reason: 'Close my account: the 14 days ended and no other staff carries this paid coach team on (S6-3).',
         notifyOwner: false, deleteStripeCustomer: false, endSubscriptionNow: true,
       });
-      if (r.ok || r.refusal === 'not_found') return 'deleted';
+      if (r.ok) return 'deleted';
+      // 'not_found' is also what a failed READ of the organization returns, so it counts as deleted only once the row is
+      // confirmed gone; otherwise the team is left ownerless and never retried (/review 2026-12-15).
+      if (r.refusal === 'not_found') {
+        const { data: still, error: readError } = await supabaseAdmin.from('organizations').select('id').eq('id', orgId).maybeSingle();
+        if (!readError && !still) return 'deleted';
+      }
       // Nothing changed. The team waits and the next night tries again; the person's own details are wiped regardless, and
       // the nightly report counts it. Money still moving is expected to clear by itself; any other refusal (a read or the
       // delete itself failing) may not, so it is reported as an error for someone to look at (/review 2026-12-15).

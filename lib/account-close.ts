@@ -356,6 +356,10 @@ export interface CloseDeps {
   countEndStateRecords(userId: string, links: ReadonlyArray<LinkKey>): Promise<boolean>;
   /** The account's address now (null when the account is already gone: a wipe that resumes after its delete). */
   readAccountEmail(userId: string): Promise<string | null>;
+  /** True when the sign-in still works: the account exists, is not a closed placeholder and is not banned. A closure row
+   *  that says 'closed' over such an account (a failed undo or rollback) is never wiped (/review 2026-12-15). A read that
+   *  fails THROWS: a doubt never deletes. */
+  accountIsLive(userId: string): Promise<boolean>;
   /** At Stripe, a customer whose email is this address gets an active owner's address, or none (§6.1). */
   moveStripeCustomerEmails(email: string): Promise<void>;
   /** Copies each club's name for the person onto the account (app_metadata kept_names) BEFORE the memberships go. */
@@ -373,8 +377,8 @@ export interface CloseDeps {
    *  so a team that changed hands meanwhile is never deleted (/review 2026-12-15). */
   readPaidSoloTeams(userId: string, waiting: string[]): Promise<string[]>;
   /** Deletes one such team through staff's organization deletion, its plan ended at once with no refund. 'waiting' = money
-   *  is still moving (an open dispute, a debit clearing, a pay page finishing): nothing changed, tried again the next night. */
-  deletePaidTeam(orgId: string): Promise<'deleted' | 'waiting'>;
+   *  is still moving, or another person on the team is inside their own 14 days (their undo would find the team gone) (an open dispute, a debit clearing, a pay page finishing): nothing changed, tried again the next night. */
+  deletePaidTeam(orgId: string, closerUserId: string): Promise<'deleted' | 'waiting'>;
   /** Takes the person off each team's LIVE-season coach list, the way "remove coach" does (S6-4); past seasons keep them. */
   removeFromLiveCoachLists(userId: string): Promise<void>;
   /** Clears the person's address from the club history rows that copy it (S6-2, the /legal MUST); the kept name stays. */
@@ -538,7 +542,15 @@ async function rollBackClose(
   closureId: string, userId: string, rows: SnapshotRow[], plans: PlanEndOutcome[], banned: boolean, steppedIn: StepIn[], deps: CloseDeps,
 ): Promise<void> {
   const now = deps.now();
-  for (const r of rows) await deps.restoreRow(r);
+  // One row that will not come back never stops the person being let back in: the unban and the abandoned row below always run
+  // (/review 2026-12-15: a throw here left a banned person with no undo link, wiped at day 14). Logged for a person to check.
+  for (const r of rows) {
+    try {
+      await deps.restoreRow(r);
+    } catch (error) {
+      console.error('[account-close] a rolled-back close could not put one row back; check it by hand:', r, error);
+    }
+  }
   // A take-back that fails never stops the closer being let back in (unban, Keep my plan, the row abandoned) — it is logged
   // for a person to check the team's owners by hand (/review 2026-12-14).
   for (const s of steppedIn) {
@@ -645,7 +657,7 @@ export type WipeResult =
   /** The person's details are wiped, but a paid team waits on money in flight (S6-3): the closure stays open, so the next
    *  night's run finds it again, tries the team and only then marks it wiped. */
   | { outcome: 'waiting'; endState: WipeEndState; teamsWaiting: number }
-  | { outcome: 'skipped'; why: 'not_found' | 'not_closed' | 'not_due' | 'lost_race' };
+  | { outcome: 'skipped'; why: 'not_found' | 'not_closed' | 'not_due' | 'lost_race' | 'live_account' };
 
 export async function wipeClosure(closureId: string, deps: CloseDeps): Promise<WipeResult> {
   const now = deps.now();
@@ -654,6 +666,14 @@ export async function wipeClosure(closureId: string, deps: CloseDeps): Promise<W
   if (row.state !== 'closed') return { outcome: 'skipped', why: 'not_closed' };
   if (new Date(row.purgeAfter).getTime() + WIPE_GRACE_MS > now.getTime()) return { outcome: 'skipped', why: 'not_due' };
   const { userId } = row;
+
+  // 0 · a closure that says closed over an account that can still sign in (an undo or a rollback that failed half way) is
+  // never wiped: the row is set to reopened and a person is told (/review 2026-12-15). Wiped, placeholder, banned: as before.
+  if (await deps.accountIsLive(userId)) {
+    console.error('[account-close] a closure was due but its account is live; marked reopened, not wiped:', closureId);
+    await deps.abandonClosure(closureId, now.toISOString());
+    return { outcome: 'skipped', why: 'live_account' };
+  }
 
   // 1 · the day-14 email, at most once (Ask 7), before the address goes. The stamp is claimed first, so two runs never both
   // send; the send is best effort, so an address that bounces never holds up the deletion the person was promised.
@@ -671,7 +691,7 @@ export async function wipeClosure(closureId: string, deps: CloseDeps): Promise<W
   const teams = await deps.readPaidSoloTeams(userId, row.snapshot?.teamsWaiting ?? []);
   const teamsWaiting: string[] = [];
   for (const orgId of teams) {
-    if ((await deps.deletePaidTeam(orgId)) === 'waiting') teamsWaiting.push(orgId);
+    if ((await deps.deletePaidTeam(orgId, userId)) === 'waiting') teamsWaiting.push(orgId);
   }
   if (row.snapshot && (teamsWaiting.length > 0 || (row.snapshot.teamsWaiting?.length ?? 0) > 0)) {
     await deps.updateSnapshot(closureId, { ...row.snapshot, teamsWaiting });

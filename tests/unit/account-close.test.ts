@@ -242,6 +242,8 @@ function world(opts: {
     },
     // As the real one: no account, or only the placeholder, reads as nothing to move.
     async readAccountEmail() { return state.deleted || state.email?.endsWith('@closed.invalid') ? null : state.email; },
+    // As the real one: live = exists, not a placeholder, not banned.
+    async accountIsLive() { return !state.deleted && !!state.email && !state.email.endsWith('@closed.invalid') && !state.banned; },
     async moveStripeCustomerEmails() { step('wipe:stripeEmail'); },
     async keepClubNames() { step('wipe:keepNames'); },
     async deleteSoloFreeTeams() { step('wipe:soloTeams'); },
@@ -642,6 +644,15 @@ describe('a coach-paid plan ends at renewal through the plan page\'s own path; u
     assert.equal(w.state.sub.cancel_at_period_end, false);
   });
 
+  it('/review 2026-12-15: a row that will not come back never stops the roll-back: the person is unbanned and the close abandoned', async () => {
+    const w = world({ rows: ROWS });
+    w.state.failAt = 'email:closed:start';
+    w.deps.restoreRow = async () => { throw new Error('database said no'); };
+    await assert.rejects(closeAccount(USER, 'app', w.deps), /crash at email:closed:start/);
+    assert.equal(w.state.banned, false);
+    assert.equal(w.only().state, 'reopened');
+  });
+
   it('/review 2026-12-15: a plan Stripe will not put back never stops the roll-back (the close is still abandoned, never left to the wipe)', async () => {
     const w = world({ rows: ROWS, portals: [coachPaid] });
     w.state.failAt = 'email:closed:start';
@@ -948,6 +959,16 @@ describe('wipe: the end state is decided by the records, counted before anything
     assert.ok(w.calls.indexOf('wipe:deleteRows') < del);
     assert.ok(w.calls.indexOf('wipe:scrub') < del);
     assert.ok(!w.calls.includes('wipe:keepNames'));
+  });
+
+  it('/review 2026-12-15: a closed row over an account that can still sign in (a failed undo) is marked reopened and NEVER wiped', async () => {
+    const w = await closedWorld({ hasRecords: false });
+    w.state.banned = false;
+    const r = await wipeClosure(w.only().id, w.deps);
+    assert.deepEqual(r, { outcome: 'skipped', why: 'live_account' });
+    assert.equal(w.only().state, 'reopened');
+    assert.deepEqual(w.calls.filter(c => PERMANENT.includes(c)), []);
+    assert.ok(!w.calls.includes('email:final'), 'no last email to a working account');
   });
 
   it('the day-14 email goes once: a wipe that stops after it and resumes never sends it twice', async () => {

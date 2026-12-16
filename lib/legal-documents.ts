@@ -86,7 +86,7 @@ export interface LegalDocument {
 
 export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
   terms: {
-    draftPath: null,
+    draftPath: 'docs/agents/legal/drafts/TERMS_OF_SERVICE_CLOSE_ACCOUNT.md', // Close my account Stage 7 (owner reads it on the dev preview); freeze then set back to null
     published: [
       { version: '2026-11-22', sha256: 'b5f8e3d6428cc4709908b4bb199c95ea4ee47df993300589dfc29a5cca877eba' },
       { version: '2026-11-23', sha256: 'e322a101cf5b1b33618858dc68a25e556c8c268e3a3bcd29159a447a4bf46cfe' },
@@ -115,7 +115,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
     oldestAccepted: '2026-11-22',
   },
   privacy: {
-    draftPath: null,
+    draftPath: 'docs/agents/legal/drafts/PRIVACY_POLICY_CLOSE_ACCOUNT.md', // Close my account Stage 7; freeze then set back to null
     published: [
       { version: '2026-11-22', sha256: 'abdaa491af8b11109ac2471e9db9106c5ab361d50c125948b42519bd86800552' },
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },

@@ -92,6 +92,12 @@ Ruled after the reviews (2026-12-15): the Terms promise a paid plan runs to its 
 a sentence that closing your account ends a team only you coach, with no refund, served before it happens on production; and the
 last email names every record we keep, including our security records and the do-not-email list.
 
+**Ruled for Stage 7 (owner 2026-12-15).** The closing words go out as a small new Privacy version of their own, so the store app's
+policy does not hold this back. The Terms sentence about a paid team goes out as a new version with notice only, unless the legal
+review says it is a significant change. Two QA walks: one for handing a team over and the plans you pay for, one for closing, undo,
+the public page, the wipe and support. A person who signs up again after unsubscribing and then opts in to promotional email has
+that fresh choice clear their stop; a failed clean-up after a club delete stays a log line with no retry.
+
 **Expected impact.** The app can go to Google Play's closed test. A parent or coach who leaves is gone in one step. Support
 stops getting hand-made deletion requests.
 

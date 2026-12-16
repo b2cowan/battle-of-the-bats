@@ -338,7 +338,9 @@ describe('the callers (C3/C4): every caller of a gated route sends through the T
 // Since 6.7 (2026-11-17) the product's words are their own one home and there is no draft; a later Terms draft (the registry's
 // `draftPath`) brings the comparison back, so a /legal edit to §20 fails loudly again.
 const termsDraftPath = LEGAL_DOCUMENTS.terms.draftPath;
-const draft = termsDraftPath === null ? null : read(termsDraftPath).replace(/^\s*> ?/gm, '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').replace(/’/g, "'");
+// A draft that is a copy of a frozen text (Close my account, Stage 7) has no drafted §20 lines to compare, so the comparison waits.
+const termsDraftRaw = termsDraftPath === null ? null : read(termsDraftPath);
+const draft = termsDraftRaw === null || !termsDraftRaw.includes('**(1) Account creation') ? null : termsDraftRaw.replace(/^\s*> ?/gm, '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').replace(/’/g, "'");
 const flat = (s: string) => s.replace(/’/g, "'");
 
 describe('the words (§20 (3) and (5d)): copied exactly from the Terms draft', { skip: draft === null ? 'no Terms draft in progress' : false }, () => {

@@ -150,9 +150,15 @@ describe('the one organization delete (S2-1, S6-3)', () => {
   it('the wipe deletes with the plan ended now, no owner email, the Stripe customer and invoices kept; a refusal waits', () => {
     const server = readCode('lib/account-close-server.ts');
     assert.match(server, /notifyOwner: false, deleteStripeCustomer: false, endSubscriptionNow: true,/);
-    assert.match(server, /if \(r\.ok \|\| r\.refusal === 'not_found'\) return 'deleted';/);
+    assert.match(server, /if \(r\.ok\) return 'deleted';/);
+    assert.match(server, /if \(r\.refusal === 'not_found'\) \{[\s\S]*?return 'deleted';/);
     assert.match(server, /return 'waiting';/);
     assert.match(server, /if \(r\.refusal !== 'money_in_flight' && r\.refusal !== 'pages_open'\) \{\s*await captureError\(/);
+  });
+  it('/review 2026-12-15: a team is never deleted while another person on it is inside their own 14 days (their undo would find it gone)', () => {
+    const server = readCode('lib/account-close-server.ts');
+    assert.match(server, /if \(await anotherPersonIsClosing\(orgId, closerUserId\)\) return 'waiting';/);
+    assert.match(server, /from\('account_closures'\)\.select\('id'\)\.eq\('state', 'closed'\)\.in\('user_id', others\)/);
   });
   it('the batch takes waiting closures in a slice of their own, so they can never crowd out a fresh one', () => {
     const server = readCode('lib/account-close-server.ts');
@@ -168,7 +174,7 @@ describe('the one organization delete (S2-1, S6-3)', () => {
   });
   it('only a coach-paid, independent team on the closer\'s card, with no OTHER owner and no OTHER coach (§6.2)', () => {
     const read = readCode('lib/account-close-server.ts');
-    const body = read.slice(read.indexOf('async readPaidSoloTeams(userId, waiting)'), read.indexOf('async deletePaidTeam(orgId)'));
+    const body = read.slice(read.indexOf('async readPaidSoloTeams(userId, waiting)'), read.indexOf('async deletePaidTeam(orgId, closerUserId)'));
     assert.match(body, /w\.billing_mode === 'team_direct' && w\.workspace_state === 'independent' && !!w\.rep_team_id/);
     assert.match(body, /w\.billing_owner_user_id === userId \|\| \(remembered\.has\(w\.workspace_org_id as string\) && w\.billing_owner_user_id == null\)/);
     assert.match(body, /\.\.\.waiting\]/, 'a remembered team is re-checked each night, never trusted from the snapshot');

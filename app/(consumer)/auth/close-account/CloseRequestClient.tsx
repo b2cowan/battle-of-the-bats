@@ -93,7 +93,7 @@ export default function CloseRequestClient() {
         <div>
           <p className={styles.fine}>{W.kept.text}</p>
           {/* The sign-in pages' own link, on its own line: a 44px tap target that doesn't stretch the sentence. */}
-          {legal && <Link href={legal.privacyHref} className={accountForm.footLink}>{W.kept.link}</Link>}
+          {legal && <Link href={`${legal.privacyHref}#closing-your-account`} className={accountForm.footLink}>{W.kept.link}</Link>}
         </div>
       </form>
 

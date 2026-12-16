@@ -77,6 +77,8 @@ describe('the box sentence and the door list have one home each', () => {
     const draftPath = LEGAL_DOCUMENTS.terms.draftPath;
     if (draftPath === null) { t.skip('no Terms draft in progress'); return; }
     const draft = readFileSync(resolve(root, draftPath), 'utf8');
+    // A draft that is a copy of a frozen text (Close my account, Stage 7) has no drafted box line to compare: the product words are their own home.
+    if (!draft.includes('**(1) Account creation')) { t.skip('the Terms draft carries no drafted box line'); return; }
     const item1 = draft.slice(draft.indexOf('**(1) Account creation'), draft.indexOf('**(2) The sign-in screen'));
     const line = item1.split(/\r?\n/).find(l => l.startsWith('> ☐ '));
     assert.ok(line, 'the draft §20 (1) box line was found');

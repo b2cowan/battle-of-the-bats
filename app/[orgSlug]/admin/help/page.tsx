@@ -154,6 +154,7 @@ export default function AdminHelpHubPage() {
         { label: 'Invite members and choose roles', href: `${helpBase}/org#recipe-invite-member` },
         { label: 'Fix a member access issue', href: `${helpBase}/org#recipe-fix-member-access` },
         { label: 'Require two-step sign-in', href: `${helpBase}/org#two-step-sign-in` },
+        { label: 'Close your account, or hand over a club first', href: `${helpBase}/org#close-your-account-club` },
         { label: 'Turn on included modules', href: `${helpBase}/org#recipe-enable-modules` },
         ...(canCommunications ? [{ label: 'Email your families, coaches and board', href: `${helpBase}/communications#comms-new-email` }] : []),
         // Board Ready Stage 3: the People place, where the plan carries it.

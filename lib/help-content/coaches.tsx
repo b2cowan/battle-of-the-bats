@@ -312,6 +312,98 @@ const coachesHelp: HelpPageContent = {
       ),
     },
     {
+      id: 'close-your-account',
+      group: 'Getting started',
+      heading: 'Close your account',
+      summary: 'How to close your account in the app or on the web, the 14 days you have to undo it, what happens to a paid team you coach, and what stays.',
+      keywords: ['close account', 'close my account', 'close your account', 'delete my account', 'delete account', 'delete my data', 'remove my data', 'remove my information', 'leave FieldLogicHQ', 'cancel my account', 'undo close', 'reopen my account', 'reopen account', '14 days', 'hand over a team', 'what stays', 'sign up again'],
+      searchText: 'close my account delete my account delete account remove my data delete my data remove my information stop using fieldlogichq leave the app account menu account sign-in and security close account press close my account password or two-step code can not sign in close your account page fieldlogichq.com auth close-account send me a link review and close my account continue keep my account 14 days undo reopen my account email button works once phone alerts calendar links invitations not restored we delete your sign-in and contact details last email sign up again new account starts empty keep your invoice emails from stripe paid team only coach team deleted plan ends no refund hand over to a coach plan runs to its date will not renew take it up with their own card longest-serving head coach becomes owner plan on your card for a team you do not own does not renew what stays records the law makes us keep what you agreed to what you paid club records show who did something keep only your name a child records stay with the club do-not-email list privacy policy only owner of a club hand the club over make a co-owner ask us to delete the club',
+      content: (
+        <p>Closing your account ends your sign-in on every device and takes you off every team and club. You have 14 days to change your mind. You can close it from the app or the website.</p>
+      ),
+      subtopics: [
+        {
+          id: 'close-your-account-t-how',
+          title: 'How to close your account',
+          content: (
+            <>
+              <p><strong>When you can sign in:</strong></p>
+              <HelpSteps>
+                <li>Open your account menu, choose <strong>Account</strong>, then <strong>Sign-in &amp; security</strong>.</li>
+                <li>At the end of the page, press <strong>Close my account</strong>.</li>
+                <li>Read what ends, what stays and any warnings, then press <strong>Close my account</strong> again.</li>
+                <li>Type your password, or the 6-digit code from your authenticator app if two-step sign-in is on, and confirm.</li>
+              </HelpSteps>
+              <p>If you never set a password (you came in from an invitation), the screen asks you to set one first.</p>
+              <p><strong>When you can&rsquo;t sign in</strong>, or would rather not open the app, go to <a href="/auth/close-account">the close-your-account page</a>. Type your email address and press <strong>Send me a link</strong>. The same message appears whether or not an account uses that address. If one does, the email&rsquo;s <strong>Review and close my account</strong> button opens a page that shows what closing does; the link works once, for about an hour. Press <strong>Continue</strong>, type your two-step code if you use one, and press <strong>Close my account</strong>. Nothing closes until you do.</p>
+              <HelpNote variant="info" title="Changed your mind on the page?">Press <strong>Keep my account</strong>. Nothing has changed and you stay signed in.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'close-your-account-t-fourteen-days',
+          title: 'The 14 days, and undoing it',
+          content: (
+            <>
+              <p>Closing ends your sign-in and your place on every team and club at once. Phone alerts and any calendar link are removed. We email you a closed notice with a <strong>Reopen my account</strong> button.</p>
+              <HelpDefs>
+                <HelpDef term="Undo">The button works once, within 14 days. Your account comes back with its teams and clubs. Phone alerts, calendar links and invitations you had sent are not restored, so turn them on again.</HelpDef>
+                <HelpDef term="After 14 days">We delete your sign-in and contact details and email you once to say so. It can&rsquo;t be undone then.</HelpDef>
+                <HelpDef term="Starting again">You can sign up again at any time with a new account. It starts empty.</HelpDef>
+                <HelpDef term="Invoices">Keep your invoice emails from Stripe. After 14 days we can&rsquo;t find them for you.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'close-your-account-t-teams',
+          title: 'If you coach or pay for a team',
+          content: (
+            <>
+              <p>The close screen shows each team and what will happen to it before you press anything.</p>
+              <HelpDefs>
+                <HelpDef term="A team with other coaches">It carries on, with its season and records. Only your seat ends. If you were its only owner, its longest-serving head coach becomes the owner and we email them your name.</HelpDef>
+                <HelpDef term="A paid team only you coach">Hand it to one of its coaches first (see <a href="#close-your-account-t-hand-over">Handing a team over first</a>). If you don&rsquo;t, the team is deleted when the 14 days end, with its season, roster, money and families&rsquo; records, and its plan ends that day. The time already paid isn&rsquo;t refunded.</HelpDef>
+                <HelpDef term="A free team only you coach">It is deleted when the 14 days end, with its players, events, fees and announcements. Download or print anything you need first.</HelpDef>
+                <HelpDef term="A plan on your card for another team">It won&rsquo;t renew on your card and stays paid to its date. The team&rsquo;s owners are told by email, with your name.</HelpDef>
+                <HelpDef term="Money owed">Closing doesn&rsquo;t cancel what families owe a team. It stays with the team and never stops you closing.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'close-your-account-t-hand-over',
+          title: 'Handing a team over first',
+          content: (
+            <>
+              <p>If you own a paid team and another coach will keep using it, hand it over before you close.</p>
+              <HelpSteps>
+                <li>On the close screen, find the team and press <strong>Hand over to a coach</strong>. The row appears when the team has another coach.</li>
+                <li>Choose the coach who will own it and confirm (with your two-step code if it&rsquo;s on).</li>
+                <li>Close your account whenever you are ready.</li>
+              </HelpSteps>
+              <p>Your plan runs to its paid-through date and won&rsquo;t renew. The new owner can take it up then with their own card. A club you are the only owner of has to be handed over, or deleted at your request, before the close screen lets you close; the club admin guide explains how.</p>
+            </>
+          ),
+        },
+        {
+          id: 'close-your-account-t-stays',
+          title: 'What stays after you close',
+          content: (
+            <>
+              <ul>
+                <li><strong>A child&rsquo;s records</strong>, such as attendance and what is owed, stay with the club. To have them deleted, write to the club.</li>
+                <li><strong>A club&rsquo;s records that show you did something</strong>, such as a money entry, keep only the name the club knew you by.</li>
+                <li><strong>What the law makes us keep</strong>, such as the terms you accepted and what you paid, and our own security records.</li>
+                <li><strong>Your address on our do-not-email list</strong>, if you had unsubscribed from our promotional email.</li>
+              </ul>
+              <p>The section <em>Closing your account</em> in our Privacy Policy lists every record we keep.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       id: 'explore',
       group: 'Getting started',
       heading: 'How to turn on the tools you need',
