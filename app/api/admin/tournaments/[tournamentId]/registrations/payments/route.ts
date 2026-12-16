@@ -35,14 +35,14 @@ import { TOURNAMENT_REFUND_WORDS } from '@/lib/hand-refund-words';
  *                                                        fiscal year stays on the refund and the line goes on today
  *
  * Same gate as the Teams screen's update: an organizer who creates tournaments, inside the event's organization and scope, on
- * a plan that tracks payments (reading what is recorded stays open, R2), and an event that is not locked. The database does
+ * a plan that tracks payments (reading what is recorded stays open, R2), and an event that is not locked (a finished one still takes a hand refund, and nothing else). The database does
  * the rest: it refuses a future date, our own team, and a date in the club's closed fiscal year.
  */
 
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
 const LABELS: readonly PaymentLabel[] = ['Deposit', 'Balance', 'Entry fee', 'Payment'];
 
-async function gate(req: Request, tournamentId: string, write: boolean): Promise<{ ctx: AuthContextWithScope } | { error: Response }> {
+async function gate(req: Request, tournamentId: string, write: boolean, finishedOk = false): Promise<{ ctx: AuthContextWithScope } | { error: Response }> {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithScope({ orgSlug, requireOrgSlug: true });
   if (!ctx) return { error: unauthorized() };
@@ -55,7 +55,9 @@ async function gate(req: Request, tournamentId: string, write: boolean): Promise
     // The server holds what the screens hide (the free tournament tier, B2): no payment write on a plan without payment tracking.
     if (!teamUpdateAllowed(ctx.org.planId, null, { paymentStatus: 'paid' })) return { error: json({ error: INVITE_REFUSALS.hidden }, 403) };
     const { data } = await supabaseAdmin.from('tournaments').select('status').eq('id', tournamentId).maybeSingle();
-    if (data?.status === 'completed') return { error: json({ error: LOCKED_RESULTS }, 409) };
+    // A finished tournament is locked to every payment write but a hand refund (owner ruling 2026-12-15, Stage 4 walk call 1):
+    // a rain-out is refunded after the event is over, and a refund changes nothing the results depend on.
+    if (data?.status === 'completed' && !finishedOk) return { error: json({ error: LOCKED_RESULTS }, 409) };
   }
   return { ctx };
 }
@@ -221,7 +223,7 @@ const HAND_REFUND_METHODS = ['etransfer', 'cash', 'cheque', 'card', 'other'] as 
  *  checks the amount against what is left, the day against the payment's and today, and that the payment was typed in. */
 export const PUT = withObservability(async (req: Request, { params }: { params: Promise<{ tournamentId: string }> }) => {
   const { tournamentId } = await params;
-  const g = await gate(req, tournamentId, true);
+  const g = await gate(req, tournamentId, true, true);
   if ('error' in g) return g.error;
   const { ctx } = g;
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;

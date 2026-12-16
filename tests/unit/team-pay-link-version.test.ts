@@ -175,7 +175,8 @@ describe('call 12: who sees the line, and what the record is told', () => {
   it('the record: one Pay link line holds the items; the due row keeps only Record (ask 1)', () => {
     const screen = read('app/[orgSlug]/admin/tournaments/registrations/components/TeamPayments.tsx');
     assert.ok(!screen.includes('OW.dueMenuLabel'), 'the ⋯ left the last due row');
-    assert.match(screen, /\{online\?\.linkLine && \(/);
+    // A finished tournament's team with no fee has nothing to pay, so it gets no line there (Refund… door, 2026-12-16).
+    assert.match(screen, /\{online\?\.linkLine && !\(refundOnly && !fee\.totalFeeAmount\) && \(/);
     assert.match(screen, /label=\{PL\.menuNew\} hint=\{PL\.menuNewHint\}/);
     assert.match(screen, /label=\{PL\.menuStop\} hint=\{PL\.menuStopHint\}/);
     // No copy button (ask 4): the new link goes by email only.

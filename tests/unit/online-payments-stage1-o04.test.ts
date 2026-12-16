@@ -56,7 +56,8 @@ describe('the record (R1, R3, R5, R6)', () => {
     assert.ok(received > 0 && group > received && due > group);
   });
   it('the section opens for a team no longer accepted that holds one; such a team reads no summary and records nothing', () => {
-    assert.match(RECORD, /\(liveMoney \|\| unrecordedHere\)/);
+    // A finished tournament adds a third reason: the hand-refund door (finished-tournament-hand-refund.test.ts).
+    assert.match(RECORD, /\(liveMoney \|\| unrecordedHere \|\| finishedRefundDoor\)/);
     assert.match(RECORD, /\{liveMoney && <div className=\{styles\.payHead\}>/);
     assert.match(RECORD, /canRecord=\{canWrite && recordsPayments && liveMoney\}/);
   });

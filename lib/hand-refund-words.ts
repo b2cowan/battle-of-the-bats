@@ -37,6 +37,10 @@ export const TOURNAMENT_REFUND_WORDS = {
   title: 'Refund this payment',
   amount: 'Amount',
   amountHint: (max: string) => `Up to ${max}`,
+  /** The pencil's spoken name on a finished tournament, where it can only refund. */
+  penAria: (amount: string, day: string) => `Refund the ${amount} payment from ${day}`,
+  /** On a finished tournament, where the pencil opens only this (owner ruling 2026-12-15, Stage 4 walk call 1); `/marketing` owed. */
+  finishedLine: 'This tournament is finished, so a payment can be refunded here but not changed or removed.',
   sentOn: 'Sent on',
   how: 'How',
   save: 'Save refund',

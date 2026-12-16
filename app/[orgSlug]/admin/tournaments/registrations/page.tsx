@@ -362,6 +362,7 @@ export default function UnifiedTeamsPage() {
           clearingAmount: Number(r.clearing_amount ?? 0),
           unrecordedToRefund: Number(r.unrecorded_to_refund ?? 0),
           unrecordedCount: Number(r.unrecorded_count ?? 0),
+          hasHandPayment: r.has_hand_payment === true,
           adminNotes: r.admin_notes,
           slotId: admin.slotId ?? null,
           waitlistPosition: admin.waitlistPosition ?? null,

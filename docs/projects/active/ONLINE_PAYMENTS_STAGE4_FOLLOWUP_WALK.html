@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online payments, one standard · Stage 4 follow-up walk · §677</title>
+<meta name="claude:search" content="A checkable walk for a sports club product’s treasurer view of online payments: the Online payments list and payment window, payouts, finding a payment from a ledger line, the phone view, a refund sent in a closed fiscal year, a hand refund on a tournament payment, the typed-in-twice hint and the help. Each step has a box to tick and a verdict, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .as { font-size: 14px; }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §677 · follow-up</span>
+    <h1>Two refund rulings</h1>
+    <p class="lead">One purpose: check the two changes you ruled after the Stage 4 walk — a finished tournament still takes a refund on a payment typed in by hand, and a team’s event refund can’t be dated before its money arrived.</p>
+    <p class="lead">Two walks, 14 steps, <b>in order</b>. Walk A writes a $40.00 refund and walk B marks one refund, so do each once. Two owner calls sit below the walks and are not steps. Written Dec 15, 2026. It runs on this computer on the dev clubs.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer.</dd>
+      <dt>UAT Rep Club</dt><dd>Owner <code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Both walks.</dd>
+    </dl>
+    <p class="lead">This login signed in on dev on Dec 15. Dev-only sign-in. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Restart the dev server first</b> (stop it, delete the <code>.next</code> folder, start it again). This build added a database change and new files.</li>
+      <li>Computer width means 1440 pixels.</li>
+      <li>Walk A uses <b>Walk Classic 8A</b>, a finished tournament from an earlier walk. On Dec 15 it was given a $400.00 fee and one $300.00 payment on Elora Express so there is something to refund. Run once; a second run starts from $260.00.</li>
+      <li><b>No inbox is checked.</b> Nothing in this walk asks you to read an email.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Tick one box for each.</p>
+  </section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out (held by the tests, not walked)</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Walk A leaves a $40.00 refund on Elora Express (Walk Classic 8A). Walk B leaves 13U AAA marked refunded on Dec 13, 2026. Neither needs undoing on dev.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "op-stage4-677b-walk-v1";
+  var PAGE = "Online payments, one standard · Stage 4 follow-up walk · §677";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A finished tournament still takes a refund",
+  "job": "Owner · UAT Rep Club · computer width (1440)",
+  "forText": "After a tournament is over, a treasurer can still give money back on a payment typed in by hand (a rain-out refunded afterwards), and nothing else about that payment can be changed.",
+  "passes": "The pencil on the payment offers Refund… and nothing else, the refund lowers what the team has paid, and the tournament’s book gets a Refunds line.",
+  "notIn": "Changing or removing a payment on a finished tournament (held by the tests). A payment on a team that withdrew, or a tournament with no fee set (call 1).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/tournaments/registrations at 1440 px.",
+  "data": "<b>Walk Classic 8A</b> is finished. Its fee is $400.00. Its team <b>Elora Express</b> has one typed-in payment, a $300.00 deposit dated Nov 10, 2026 (set up for this walk on Dec 15).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=47b5fa6c-bcd1-4c61-97d4-fc45c62db229&amp;team=e0aa754e-2994-4beb-8d9a-0ddf86f90040</code>.",
+    "s": "The record of <b>Elora Express</b> opens. Under Payment there is one received row, <b>Deposit</b> · E-transfer $300.00, with a pencil at its right. The $100.00 still owing has no <b>Mark received</b> button, and there is no <b>Mark paid</b>."
+   },
+   {
+    "d": "Press the pencil on the $300.00 row.",
+    "s": "A small panel titled <b>Refund this payment</b> with the line “This tournament is finished, so a payment can be refunded here but not changed or removed.” and two buttons, <b>Refund…</b> and <b>Cancel</b>. There is no Amount field, no <b>Save change</b> and no <b>Remove this payment</b>."
+   },
+   {
+    "d": "Press <b>Cancel</b>.",
+    "s": "The panel closes and the pencil is back on the row."
+   },
+   {
+    "d": "Press the pencil again, then press <b>Refund…</b>.",
+    "s": "A window <b>Refund this payment</b> with Amount (hint “Up to $300.00”), Sent on (today) and How."
+   },
+   {
+    "d": "Change <b>Amount</b> to <code>40</code>.",
+    "s": "<b>How</b> already reads E-transfer. The footer reads “After this refund, the team owes $140.00.” (the $400.00 fee, less the $260.00 that would be left)."
+   },
+   {
+    "d": "Press <b>Save refund</b>.",
+    "s": "“Refund saved.” The window and the panel close. The $300.00 row now reads <b>Refunded $40.00 on</b> today’s date (no year)."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/accounting/ledger?book=8bff16d1-9c9d-4917-907f-e34c228bc556&amp;date=all</code> and type <code>Elora</code> in <b>Search entries</b>.",
+    "s": "Two lines: the $300.00 deposit dated Nov 10, 2026, and a <b>Refunds</b> line of $40.00 dated today."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A team’s event refund can’t be dated before its money arrived",
+  "job": "Owner · UAT Rep Club · computer width (1440)",
+  "forText": "When a team’s money is given back for an event, the day it was sent can’t be earlier than the day the team’s money was received.",
+  "passes": "A day before the money arrived is refused in words and nothing is saved; the day it arrived is accepted.",
+  "notIn": "A team that paid in two parts (call 2).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/events/3c3aaa7b-c631-4c6f-bc21-063be6a710fd at 1440 px.",
+  "data": "The team’s money for <b>13U AAA</b> ($180.00) was received Dec 13, 2026 and is waiting to be marked refunded. 15U AAA was refunded earlier on Aug 28, 2026, before it had paid: that is the old behaviour this fixes, and it stays on the record.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "as": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/events/3c3aaa7b-c631-4c6f-bc21-063be6a710fd</code>.",
+    "s": "A <b>Pending refunds</b> card (“1 to do, $180.00”) lists <b>13U AAA</b>, $180.00."
+   },
+   {
+    "d": "Press the <b>13U AAA</b> row.",
+    "s": "A window titled <b>Mark 13U AAA’s $180.00 refunded</b>, with the amount $180.00, <b>Date refunded</b> (today) and <b>How</b>."
+   },
+   {
+    "d": "Set <b>Date refunded</b> to <code>Dec 12, 2026</code>, the day before the money arrived.",
+    "s": "The field reads Dec 12, 2026."
+   },
+   {
+    "d": "Set <b>How</b> to <b>E-transfer</b>.",
+    "s": "The field reads E-transfer."
+   },
+   {
+    "d": "Press <b>Mark refunded</b>.",
+    "s": "Refused: “Check the date and how it was sent.” The window stays open and the 13U AAA row is still on the card behind it."
+   },
+   {
+    "d": "Set <b>Date refunded</b> to <code>Dec 13, 2026</code>, the day the money arrived.",
+    "s": "The field reads Dec 13, 2026."
+   },
+   {
+    "d": "Press <b>Mark refunded</b>.",
+    "s": "“Marked refunded.” The window closes and the Pending refunds card is gone (nothing else is pending)."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "On a finished tournament, should Refund… also open for a team that has since withdrawn or been declined, and for a tournament with no fee set?",
+  "why": "Today the door follows the live rule: only an accepted team, on a tournament with a fee. A team that withdrew before the rain-out, or a tournament that never set a fee, shows no payments list and so no Refund….",
+  "opts": [
+   ["A", "Open it for any team whose typed-in payment has money left, fee or not (recommended, the more flexible; a later build)"],
+   ["B", "Leave it as built: accepted teams on a tournament with a fee"]
+  ]
+ },
+ {
+  "id": "2",
+  "q": "A team paid in two parts, on Dec 1 and Dec 10, and the club refunds money it says it sent Dec 5. Should that be refused?",
+  "why": "The check is against the first day any money arrived (Dec 1), so Dec 5 passes. The refund is booked against the newest part first (Dec 10), so strictly that money had not arrived yet. A family’s sign-up is checked against its last received day.",
+  "opts": [
+   ["A", "Leave it: the first day money arrived is enough (recommended, the more flexible)"],
+   ["B", "Refuse a day earlier than the part the refund is drawn from"]
+  ]
+ }
+];
+  var NOTIN = [
+ "Changing or removing a payment on a finished tournament by any route: the page doesn’t offer it and the server refuses it (a test pins the refusal).",
+ "A family’s event refund and a house league refund dated before the payment: they already refused (walked in §677).",
+ "A refund dated in a closed fiscal year on a finished tournament: the same database test as §677 call 2."
+];
+  
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.pick = got.pick || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        if (s.opts) { li.appendChild(el("span")); } else {
+          var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+          cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+          cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+          li.appendChild(cb);
+        }
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        if (s.as) body.appendChild(el("p", "as", s.as));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var og = el("div", "opts"), bx = [];
+          s.opts.forEach(function (t, k) {
+            var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.pick[id] === k; bx.push(r);
+            r.addEventListener("change", function () {
+              if (r.checked) { state.pick[id] = k; state.ticks[id] = true; } else { delete state.pick[id]; state.ticks[id] = false; }
+              bx.forEach(function (x, j) { x.checked = state.pick[id] === j; });
+              li.className = "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""); save(); refresh();
+            });
+            lb.appendChild(r); lb.appendChild(el("span", null, t)); og.appendChild(lb);
+          });
+          body.appendChild(og);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id)); card.appendChild(el("p", null, "<b>" + c.q + "</b>")); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts"), boxes = {};
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          c.opts.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[0] + ". " + op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      c.opts.forEach(function (op) { if (op[0] === a) label = op[0] + ". " + op[1]; });
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d) + (s.opts ? " — " + (state.pick[sid(w, i)] != null ? s.opts[state.pick[sid(w, i)]] : "NOT ANSWERED") : "")); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

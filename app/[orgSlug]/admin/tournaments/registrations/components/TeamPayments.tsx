@@ -50,6 +50,8 @@ interface Props {
   today: string;
   /** May this person record, change and remove? False on a plan that only reads payments, and on a locked event. */
   canRecord: boolean;
+  /** A FINISHED tournament (owner ruling 2026-12-15): a typed-in payment's pencil opens only Refund…, never a change or Remove. */
+  refundOnly?: boolean;
   /** What the team's cached total says, used until the list has loaded. */
   paidTotal: number;
   /** The page re-reads its teams (the summary line and the list's rows follow the cached figures). */
@@ -123,7 +125,7 @@ const toMethod = (v: string): '' | PaymentMethod => ((PAYMENT_METHODS as readonl
 const amountText = (n: number) => String(Math.round(n * 100) / 100);
 
 export default function TeamPayments(props: Props) {
-  const { teamId, tournamentId, orgQuery, fee, today, canRecord, paidTotal, onChanged, busy = false, onFormOpen, teamName = '', autoRefundId = null, onOver, doneSaid = null } = props;
+  const { teamId, tournamentId, orgQuery, fee, today, canRecord, refundOnly = false, paidTotal, onChanged, busy = false, onFormOpen, teamName = '', autoRefundId = null, onOver, doneSaid = null } = props;
   const uid = useId();
   const isPhone = useIsPhone();
   const orgSlug = useParams<{ orgSlug?: string }>()?.orgSlug ?? '';
@@ -209,7 +211,8 @@ export default function TeamPayments(props: Props) {
   }, [paidTotal, payments, load]);
 
   // The window asks before it closes over a form with typed work in it.
-  const formOpen = form !== null || editId !== null;
+  // A finished tournament's Refund… block has nothing typed in it, so it never asks before the record closes.
+  const formOpen = form !== null || (editId !== null && !refundOnly);
   useEffect(() => { onFormOpen?.(formOpen); }, [formOpen, onFormOpen]);
   useEffect(() => () => onFormOpen?.(false), [onFormOpen]);
 
@@ -482,7 +485,19 @@ export default function TeamPayments(props: Props) {
     </form>
   );
 
-  const editBlock = (p: TeamPayment) => edit && (
+  // A finished tournament: nothing to change or remove, only money to give back.
+  const refundOnlyBlock = (p: TeamPayment) => (
+    <div className={styles.payForm} role="group" aria-label={HR.title}>
+      <p className={styles.payFormTitle}>{HR.title}</p>
+      <p className={styles.payHint}>{HR.finishedLine}</p>
+      <div className={styles.payActs}>
+        <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={() => setHandRefunding(p)}>{HR.button}</button>
+        <button type="button" className={screenParts.plainButton} onClick={() => { setEditId(null); setEdit(null); setAsking(false); }}>{W.cancel}</button>
+      </div>
+    </div>
+  );
+
+  const editBlock = (p: TeamPayment) => edit && (refundOnly && !canRecord ? refundOnlyBlock(p) : (
     <form className={styles.payForm} aria-label={W.changeTitle} onSubmit={e => { e.preventDefault(); void submitEdit(p); }}>
       <p className={styles.payFormTitle}>{W.changeTitle}</p>
       {fields(edit, setEdit, 'chg')}
@@ -516,7 +531,7 @@ export default function TeamPayments(props: Props) {
         </button>
       )}
     </form>
-  );
+  ));
 
   const rows = payments ? receivedOrder(payments) : [];
   const clearing = debit?.state === 'clearing' ? debit : null;
@@ -689,8 +704,8 @@ export default function TeamPayments(props: Props) {
                       <CoachToolbarMenuItem label={XW.menuKeep} onSelect={() => setKeeping(p.online!)} />
                     )}
                   </CoachToolbarMenu>
-                ) : canRecord
-                  ? <button type="button" className={styles.payPen} onClick={() => openEdit(p)} disabled={locked} aria-label={W.changeAria(formatPaymentMoney(p.amount), paymentDay(p.paidOn, W.earlier))}><Pencil size={15} aria-hidden /></button>
+                ) : canRecord || (refundOnly && p.amount - (p.refundedAmount ?? 0) > 0.004)
+                  ? <button type="button" className={styles.payPen} onClick={() => openEdit(p)} disabled={locked} aria-label={(refundOnly ? HR.penAria : W.changeAria)(formatPaymentMoney(p.amount), paymentDay(p.paidOn, W.earlier))}><Pencil size={15} aria-hidden /></button>
                   : <span />}
               </div>
             )))}
@@ -758,7 +773,7 @@ export default function TeamPayments(props: Props) {
       )}
 
       {/* A team no longer accepted (with nothing clearing) reads only what it paid: nothing is due from it. */}
-      {due.length > 0 && !(teamStatus !== null && teamStatus !== 'accepted' && !clearing) && (
+      {due.length > 0 && !(refundOnly && payments === null) && !(teamStatus !== null && teamStatus !== 'accepted' && !clearing) && (
         <>
           <h4 className={styles.paySub}>{W.stillDue}</h4>
           <div className={styles.payRows}>
@@ -785,7 +800,7 @@ export default function TeamPayments(props: Props) {
 
       {/* Board Ready call 12 (asks 1–3, 7): the pay link's one home, under the payments on every team that shows it (it
           takes the place of the old "Pay link sent" foot line; the due row keeps only Record). Its ⋯ is the payment rows'. */}
-      {online?.linkLine && (
+      {online?.linkLine && !(refundOnly && !fee.totalFeeAmount) && (
         <div className={styles.payLinkLine}>
           <span className={styles.payLinkLineText}>
             {online.linkState
@@ -822,7 +837,7 @@ export default function TeamPayments(props: Props) {
           because={payLinkCauseSentence(linkCause, teamStatus)} go={replaceLink} onClose={() => setReplacing(null)} />
       )}
       {handRefunding && (
-        <HandRefundWindow payment={handRefunding} feeTotal={fee.totalFeeAmount} paid={paid} orgQuery={orgQuery} today={clubToday}
+        <HandRefundWindow payment={handRefunding} feeTotal={teamStatus !== null && teamStatus !== 'accepted' ? null : fee.totalFeeAmount} paid={paid} orgQuery={orgQuery} today={clubToday}
           send={r => sendHandRefund(handRefunding, r)} onClose={() => setHandRefunding(null)} />
       )}
       {keeping && (

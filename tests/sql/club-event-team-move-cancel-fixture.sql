@@ -210,6 +210,17 @@ begin
     perform club_event_team_bill_received(v_org, v_m.id, v_today, 'etransfer', null, null, 'Riverdale treasurer', 74000);
     raise exception 'TEAM MOVE CANCEL FIXTURE FAIL: C3 second confirm';
   exception when sqlstate 'ES034' then v_ok := v_ok + 1; end;
+  -- mig 654 (Stage 4 walk call 3): the money cannot go back before it arrived (received v_today), and a refused press changes nothing
+  v_total := v_total + 1;
+  begin
+    perform club_event_refund_marked(v_org, v_r.id, v_today - 1, 'etransfer', null, 'Riverdale treasurer');
+    raise exception 'TEAM MOVE CANCEL FIXTURE FAIL: C3b a team refund dated before its money arrived';
+  exception when sqlstate 'ES037' then
+    if (select status from club_event_refunds where id = v_r.id) <> 'by_hand' then
+      raise exception 'TEAM MOVE CANCEL FIXTURE FAIL: C3b the refused press changed the refund';
+    end if;
+    v_ok := v_ok + 1;
+  end;
   -- giving it back books the bill's money out and the ended bill is still ended
   perform club_event_refund_marked(v_org, v_r.id, v_today, 'etransfer', null, 'Riverdale treasurer');
   v_total := v_total + 1;

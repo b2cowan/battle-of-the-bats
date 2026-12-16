@@ -49,7 +49,7 @@ export const GET = withObservability(async (req: NextRequest) => {
       return NextResponse.json([]);
     }
 
-    const [teamsRes, groupsRes, clearingRes, unrecordedRes] = await Promise.all([
+    const [teamsRes, groupsRes, clearingRes, unrecordedRes, typedRes] = await Promise.all([
       supabaseAdmin
         .from('teams')
         .select('*')
@@ -62,6 +62,10 @@ export const GET = withObservability(async (req: NextRequest) => {
       // (status paid) or refunded since (history). The list's "To refund" chip and the record's own group read it.
       supabaseAdmin.from('online_payments').select('team_id, status, total_amount').in('tournament_id', tournamentIds)
         .is('landed_at', null).not('team_id', 'is', null).not('paid_at', 'is', null).in('status', ['paid', 'partly_refunded', 'refunded']),
+      // Teams with a typed-in payment: the finished tournament's Refund… door (typed-in money only, and it stays open after a
+      // full refund so the refund stays on the record).
+      supabaseAdmin.from('tournament_team_payments').select('team_id').in('tournament_id', tournamentIds)
+        .eq('status', 'posted').is('online_payment_id', null),
     ]);
 
     if (teamsRes.error) throw teamsRes.error;
@@ -80,6 +84,8 @@ export const GET = withObservability(async (req: NextRequest) => {
       const cur = unrecorded.get(u.team_id) ?? { toRefund: 0, count: 0 };
       unrecorded.set(u.team_id, { toRefund: cur.toRefund + (u.status === 'paid' ? Number(u.total_amount) : 0), count: cur.count + 1 });
     }
+    if (typedRes.error) console.error('[registrations] typed-in payments read failed', typedRes.error.message);
+    const typed = new Set(((typedRes.data ?? []) as Array<{ team_id: string }>).map(p => p.team_id));
     // The private admin notes are the registrations manager's (owner 2026-11-11, sweep 3 finding 5); the team list stays the
     // tournaments area's, which is what schedule and check-in volunteers use.
     const mayReadNotes = canManageRegistrations(ctx.role, ctx.capabilities);
@@ -89,6 +95,7 @@ export const GET = withObservability(async (req: NextRequest) => {
       clearing_amount: clearing.get(r.id) ?? 0,
       unrecorded_to_refund: unrecorded.get(r.id)?.toRefund ?? 0,
       unrecorded_count: unrecorded.get(r.id)?.count ?? 0,
+      has_hand_payment: typed.has(r.id),
       division_name: groupsMap.get(r.division_id) || 'Unknown Division',
       tournament_name: r.tournament_id ? tournsMap.get(r.tournament_id) : 'Internal',
     }));

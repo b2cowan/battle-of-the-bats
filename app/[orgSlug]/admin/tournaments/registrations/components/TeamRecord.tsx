@@ -403,7 +403,12 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
   // summary, no Mark paid, no Still due.
   const unrecordedHere = (t.unrecordedCount ?? 0) > 0 && !props.isClubOwnTeam;
   const liveMoney = t.status === 'accepted' || clearingNow;
-  const paymentBlock = props.payments !== 'none' && (liveMoney || unrecordedHere) && (props.isClubOwnTeam || line || markedPaid || (canWrite && recordsPayments) || unrecordedHere) && (
+  // A FINISHED tournament (owner ruling 2026-12-15, Stage 4 follow-up walk call 1): a rain-out is refunded after the event, so
+  // any team with a typed-in payment on its record opens its payments for Refund… alone, whatever its status and whether or
+  // not a fee was set. The list shows the pencil only on a typed-in payment with money left; a payment refunded in full stays
+  // listed, so the section (and its "saved" line) does not vanish with the last of the money. Online money opens nothing here.
+  const finishedRefundDoor = !canWrite && recordsPayments && !props.isClubOwnTeam && !!t.hasHandPayment;
+  const paymentBlock = props.payments !== 'none' && (liveMoney || unrecordedHere || finishedRefundDoor) && (props.isClubOwnTeam || line || markedPaid || (canWrite && recordsPayments) || unrecordedHere || finishedRefundDoor) && (
     <RecordSection title={W.payment}>
       {/* The summary on the left, Mark paid on the right: the same edge the Record buttons below sit on. */}
       {liveMoney && <div className={styles.payHead}>
@@ -435,7 +440,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
       </div>}
       {/* The payments themselves (mig 345): what was received, with its date, and what is still due. Recording is an
           action, so it works reading or editing; one component per team, so stepping to another team starts it afresh. */}
-      {!props.isClubOwnTeam && (line || unrecordedHere) && (
+      {!props.isClubOwnTeam && (line || unrecordedHere || finishedRefundDoor) && (
         <TeamPayments
           key={t.id}
           teamId={t.id}
@@ -444,6 +449,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
           fee={props.fee}
           today={props.today}
           canRecord={canWrite && recordsPayments && liveMoney}
+          refundOnly={finishedRefundDoor}
           paidTotal={t.totalPaid}
           onChanged={props.onPaymentsChanged}
           busy={props.busy}

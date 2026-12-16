@@ -1066,6 +1066,16 @@ Books and one new screen. A drawing round first. Build prompt:
     and to open the payment. **Left, small:** the closed-year sentence also shows under a date that Save then refuses as earlier
     than the payment (house league, events).
 
+  - **Walked 2026-12-15 (owner paste-back): §677 passed 50 of 50, no failures.** Three owner calls, all as recommended,
+    **ruled, then (1) and (3) built on dev the same day (mig 654; ledger §677 has the checks and the walk):** (1) Refund… on a hand-recorded tournament payment also works once the tournament is
+    finished (today the door is live-tournament only); (2) the tournament closed-year refund stays covered by the database
+    test alone; (3) a team's event refund refuses a sent date from before the team was charged, like the other paths
+    (the refusal is the family sign-up's, the earliest day any of the team's money was received).
+  - **Follow-up walk passed 2026-12-15 (owner paste-back): 14 of 14.** Two calls, both as recommended, **ruled, not built:**
+    (1) on a finished tournament Refund… also opens for any team whose typed-in payment has money left, fee set or not,
+    including a withdrawn or declined team (a later build); (2) a team paid in two parts keeps the first-day check, no
+    sharper refusal. **Call 1 built on dev 2026-12-15** (screens only; ledger §677 has the checks). **Its walk passed 2026-12-16 (owner paste-back): 10 of 10.** `/review` the same day found and fixed one defect the walk could not reach (a full refund hid the team's Payment section); ledger §677 has the list.
+
 ### Stage 5 — Shared pieces and the parity test
 
 Internal. No change a customer sees. Starts after the paid-events build has finished. Paid events are on production since
