@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import QuestionShell from './QuestionShell';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import PlaceSheet from './PlaceSheet';
 import { useConfirm } from './ConfirmProvider';
 import { surfaceLabel } from '@/lib/sports';
@@ -33,7 +34,7 @@ export default function ManagePlacesSheet({
   const [editing, setEditing] = useState<RepTeamPlace | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useNotice();
 
   async function remove(place: RepTeamPlace) {
     const n = place.count ?? 0;
@@ -49,11 +50,12 @@ export default function ManagePlacesSheet({
     if (!ok) return;
     setBusyId(place.id);
     setError('');
+    setNotice(null);
     try {
       const res = await fetch(`${basePath}/${place.id}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) { setError(json.error ?? 'Could not remove the place.'); return; }
-      setNotice(`Removed ${place.name}.`);
+      setNotice({ tone: 'good', text: `Removed ${place.name}.` });
       onChanged();
     } catch {
       setError('Could not remove the place.');
@@ -87,7 +89,7 @@ export default function ManagePlacesSheet({
         onClose={() => setEditing(null)}
         onSaved={(place, moved) => {
           setEditing(null);
-          setNotice(moved > 0 ? `Saved ${place.name} — ${moved} upcoming ${moved === 1 ? 'event' : 'events'} updated.` : `Saved ${place.name}.`);
+          setNotice({ tone: 'good', text: moved > 0 ? `Saved ${place.name} — ${moved} upcoming ${moved === 1 ? 'event' : 'events'} updated.` : `Saved ${place.name}.` });
           onChanged(moved);
         }}
       />
@@ -98,7 +100,7 @@ export default function ManagePlacesSheet({
     <QuestionShell open onClose={onClose} ariaLabel="Places" title="Places" subtitle="The places your team goes, with what each one carries."
       footer={<button type="button" className={styles.btnPrimary} onClick={onClose}>Done</button>}>
       <div className={`${styles.formBody} ${styles.formBodyTight}`}>
-        {notice && <p className={styles.formHint} role="status">{notice}</p>}
+        {notice && <PageNotice notice={notice} />}
         {places.length === 0 ? (
           <p className={styles.formHint}>No places yet — type a location on an event and choose “Add … as a place”.</p>
         ) : (

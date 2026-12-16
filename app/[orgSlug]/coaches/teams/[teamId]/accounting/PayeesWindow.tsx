@@ -36,6 +36,7 @@ import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coac
 import GuardedDelete from '@/components/coaches/GuardedDelete';
 import SaveStatusPill from '@/components/coaches/SaveStatusPill';
 import LoadingState from '@/components/shared/LoadingState';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -81,7 +82,7 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
   const [failed, setFailed] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [question, setQuestion] = useState<'new' | 'merge' | null>(null);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useNotice();
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [editing, setEditing] = useState(false);
@@ -96,7 +97,7 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (!open) { setOpenId(null); setQuestion(null); setNotice(''); setEditing(false); setSeededFor(null); }
+    if (!open) { setOpenId(null); setQuestion(null); setNotice(null); setEditing(false); setSeededFor(null); }
   }
 
   /* The newest read wins — a rename, a merge and a refresh can overlap, and a slow earlier read must not
@@ -178,7 +179,7 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
   const leave = () => { settle(); refusedOnce.current = false; };
   const close = async () => { if (await flush()) { leave(); onClose(); } };
   const toList = async () => { if (await flush()) { leave(); setOpenId(null); setEditing(false); } };
-  const openPayee = async (id: string) => { if (await flush()) { leave(); setNotice(''); setOpenId(id); setSeededFor(null); } };
+  const openPayee = async (id: string) => { if (await flush()) { leave(); setNotice(null); setOpenId(id); setSeededFor(null); } };
   // ✓ saves what is pending and goes back to reading — and stays while a value is held or the save fails.
   const toggleEdit = async () => {
     if (!editing) { setEditing(true); return; }
@@ -193,7 +194,7 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
     setQuestion(null);
     setOpenId(null);
     setEditing(false);
-    setNotice(text);
+    setNotice({ tone: 'good', text });
     // A deleted or merged-away payee leaves the list now — the re-read below lands about a second later.
     const gone = change.kind === 'deleted' ? change.id : change.kind === 'merged' ? change.from : null;
     if (gone) setData(d => d && { ...d, payees: d.payees.filter(p => p.id !== gone) });
@@ -232,7 +233,7 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
       icon={<Users size={22} aria-hidden />}
       headline="No payees yet"
       description="Save a payee from a bill or a payment, or add one here."
-      primaryAction={canWrite ? { label: 'New payee', icon: <Plus size={15} aria-hidden />, onClick: () => { setNotice(''); setQuestion('new'); } } : undefined}
+      primaryAction={canWrite ? { label: 'New payee', icon: <Plus size={15} aria-hidden />, onClick: () => { setNotice(null); setQuestion('new'); } } : undefined}
     />
   ) : (
     <>
@@ -367,13 +368,13 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
       actions: canWrite && data && listed.length > 0 ? (
         /* White, with the list it adds to (a drill-in has no lime); on a phone the word goes and the "+" stays. */
         <button type="button" className={`${styles.btnSecondary} ${own.newBtn}`} aria-label="New payee"
-          onClick={() => { setNotice(''); setQuestion('new'); }}>
+          onClick={() => { setNotice(null); setQuestion('new'); }}>
           <Plus size={15} aria-hidden /><span className={styles.headerBtnLabel}>New payee</span>
         </button>
       ) : undefined,
       children: (
         <>
-          {notice && <p className={`${styles.successText} ${own.notice}`} role="status">{notice}</p>}
+          {notice && <PageNotice notice={notice} />}
           {listBody}
         </>
       ),
@@ -397,7 +398,7 @@ export default function PayeesWindow({ orgSlug, teamId, open, raised, canWrite, 
       </RoomShell>
       {question === 'new' && (
         <NewPayeeQuestion api={api} raised={raised} onClose={() => setQuestion(null)}
-          onAdded={added => { setQuestion(null); setNotice(`${added} added.`); onChanged({ kind: 'added', name: added }); void load(); }} />
+          onAdded={added => { setQuestion(null); setNotice({ tone: 'good', text: `${added} added.` }); onChanged({ kind: 'added', name: added }); void load(); }} />
       )}
       {question === 'merge' && currentTeamPayee && (
         <MergeQuestion payee={currentTeamPayee} others={ownRows.filter(p => p.id !== currentTeamPayee.id)} shared={sharedRows}

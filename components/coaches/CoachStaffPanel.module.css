@@ -11,6 +11,11 @@
   flex-direction: column;
   gap: 0.9rem;
 }
+/* The page notice brings its own bottom margin; the column's gap already spaces it. */
+.wrap > [role='status'],
+.wrap > [role='alert'] {
+  margin-bottom: 0;
+}
 
 /* The section heading exists for the accessibility tree only — the page h1 names this screen. */
 .srOnly {
@@ -24,7 +29,6 @@
   border: 0;
 }
 
-.notice { margin: 0; font-size: var(--type-body); color: var(--logic-lime); }
 
 /* ── The list ─────────────────────────────────────────────────────────────── */
 .list {

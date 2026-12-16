@@ -7,6 +7,7 @@ import { Lock, UserPlus } from 'lucide-react';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import LoadingState from '@/components/shared/LoadingState';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import CoachStaffSheet, {
   EVERYDAY, SENSITIVE, daysLeftLabel, type PendingInvite, type SheetTarget, type StaffMember, type StaffViewer,
 } from '@/components/coaches/CoachStaffSheet';
@@ -106,7 +107,7 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
   const [viewer, setViewer] = useState<StaffViewer | null>(null);
   const [pending, setPending] = useState<PendingInvite[]>([]);
   const [loadError, setLoadError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useNotice();
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
   const [handOverOpen, setHandOverOpen] = useState(false);
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null);
@@ -166,7 +167,7 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
    * supersedes the old one, so the row is swapped for the new one rather than edited in place.
    */
   async function resendInvite(invite: PendingInvite): Promise<boolean> {
-    setBusyInviteId(invite.inviteId); setNotice('');
+    setBusyInviteId(invite.inviteId); setNotice(null);
     try {
       const res = await fetch(`${base}/invites/${invite.inviteId}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resend' }),
@@ -175,12 +176,12 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
       if (!res.ok) throw new Error(json.error ?? 'The invite could not be resent.');
       setPending(prev => prev.filter(p => p.inviteId !== invite.inviteId));
       if (json.invite) replaceInvite({ ...invite, ...json.invite });
-      setNotice(json.pendingApproval
+      setNotice({ tone: 'good', text: json.pendingApproval
         ? `Your club now approves staff invites — the one to ${invite.email} is waiting for your club admin.`
-        : `Invite sent again to ${invite.email}.`);
+        : `Invite sent again to ${invite.email}.` });
       return true;
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'The invite could not be resent.');
+      setNotice({ tone: 'bad', text: e instanceof Error ? e.message : 'The invite could not be resent.' });
       return false;
     } finally {
       setBusyInviteId(null);
@@ -193,14 +194,14 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
       confirmText: 'Cancel invite', cancelText: 'Keep it', tone: 'danger',
     });
     if (!ok) return false;
-    setBusyInviteId(invite.inviteId); setNotice('');
+    setBusyInviteId(invite.inviteId); setNotice(null);
     try {
       const res = await fetch(`${base}/invites/${invite.inviteId}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('The invite could not be cancelled.');
       setPending(prev => prev.filter(p => p.inviteId !== invite.inviteId));
       return true;
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'The invite could not be cancelled.');
+      setNotice({ tone: 'bad', text: e instanceof Error ? e.message : 'The invite could not be cancelled.' });
       return false;
     } finally {
       setBusyInviteId(null);
@@ -219,8 +220,8 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
       {/* The page h1 names this screen; the heading exists for the document outline only. */}
       <h2 id={`${uid}-title`} className={css.srOnly}>Coaching staff</h2>
 
-      {loadError && <p className={styles.errorText}>{loadError}</p>}
-      {notice && <p className={css.notice} role="status">{notice}</p>}
+      {loadError && <PageNotice notice={{ tone: 'bad', text: loadError }} />}
+      {notice && <PageNotice notice={notice} />}
 
       {!staff && !loadError && <LoadingState label="Loading staff…" inline />}
 
@@ -370,7 +371,7 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
           onMemberChanged={replaceMember}
           onMemberRemoved={id => setStaff(prev => prev?.filter(s => s.memberId !== id) ?? prev)}
           onInviteChanged={replaceInvite}
-          onInviteCreated={note => { setNotice(note); void load(); }}
+          onInviteCreated={note => { setNotice({ tone: 'good', text: note }); void load(); }}
           onResendInvite={resendInvite}
           onCancelInvite={cancelInvite}
           onHandOver={viewer.isTeamOwner ? (m => { setSheet(null); setHandOverTo(m.memberId); }) : undefined}
@@ -386,7 +387,7 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
           onClose={() => setHandOverTo(null)}
           onDone={async note => {
             setHandOverTo(null);
-            setNotice(note);
+            setNotice({ tone: 'good', text: note });
             // The viewer is no longer the owner: the list (its doors) and the portal's role (Plan & billing) are read again.
             // The server-drawn nav (Plan & billing) is drawn again too.
             await Promise.all([load(), refreshOrg().catch(() => {})]);

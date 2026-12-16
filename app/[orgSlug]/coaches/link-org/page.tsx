@@ -3,6 +3,7 @@
 import { FormEvent, use, useCallback, useEffect, useState } from 'react';
 import { Building2, RefreshCw } from 'lucide-react';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
+import PageNotice from '@/components/shared/PageNotice';
 import CoachNotGranted from '@/components/coaches/CoachNotGranted';
 import CoachPageSection from '@/components/coaches/CoachPageSection';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
@@ -258,8 +259,8 @@ export default function CoachLinkOrgPage({ params }: { params: Promise<{ orgSlug
         help={linkOrgHelpRequest}
       />
 
-      {error && <p className={styles.errorText} role="alert">{error}</p>}
-      {message && <p className={styles.successText} role="status">{message}</p>}
+      {error && <PageNotice notice={{ tone: 'bad', text: error }} />}
+      {message && <PageNotice notice={{ tone: 'good', text: message }} />}
 
       {fromClubs.map(link => {
         const club = link.linkedOrg?.name ?? 'A club';

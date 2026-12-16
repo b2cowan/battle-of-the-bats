@@ -10,6 +10,7 @@ import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import { CoachRowList, CoachRow } from '@/components/coaches/CoachRowList';
 import QuestionShell from '@/components/coaches/QuestionShell';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import { useHelpDrawer } from '@/components/help/help-drawer-context';
 import type { SportPack } from '@/lib/sports';
 import { formatInOrgZone, formatOrgDayMonth } from '@/lib/timezone';
@@ -86,7 +87,7 @@ export default function LineupTemplatesView({
   const [templates, setTemplates] = useState<RepTeamLineupTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useNotice();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [renameBusy, setRenameBusy] = useState(false);
@@ -121,7 +122,7 @@ export default function LineupTemplatesView({
   function startRename(t: RepTeamLineupTemplate) {
     setRenamingId(t.id);
     setRenameValue(t.name);
-    setNotice('');
+    setNotice(null);
   }
   async function saveRename(id: string) {
     const name = renameValue.trim();
@@ -140,7 +141,7 @@ export default function LineupTemplatesView({
       setTemplates(list => list.map(t => t.id === id ? { ...t, name } : t).sort((a, b) => a.name.localeCompare(b.name)));
       setRenamingId(null);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Could not rename the template');
+      setNotice({ tone: 'bad', text: e instanceof Error ? e.message : 'Could not rename the template' });
     } finally {
       setRenameBusy(false);
     }
@@ -156,9 +157,9 @@ export default function LineupTemplatesView({
       const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/lineup-templates/${t.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Could not delete');
       setTemplates(list => list.filter(x => x.id !== t.id));
-      setNotice(`Deleted “${t.name}”.`);
+      setNotice({ tone: 'good', text: `Deleted “${t.name}”.` });
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Could not delete the template');
+      setNotice({ tone: 'bad', text: e instanceof Error ? e.message : 'Could not delete the template' });
     }
   }
 
@@ -197,7 +198,7 @@ export default function LineupTemplatesView({
         .map(e => ({ playerId: e.playerId, battingOrder: e.battingOrder, starter: e.starter, inningPositions: e.inningPositions }));
       const skipped = t.entries.length - mapped.length;
       if (mapped.length === 0) {
-        setNotice(`None of “${t.name}”'s players are on ${possessive(gameTitle(game))} roster — nothing applied.`);
+        setNotice({ tone: 'bad', text: `None of “${t.name}”'s players are on ${possessive(gameTitle(game))} roster — nothing applied.` });
         setApplyBusyGameId(null);
         setApplyTemplate(null);
         return;
@@ -221,12 +222,12 @@ export default function LineupTemplatesView({
       // act); the hub decides from the same clock whether to move the game (D11d keeps Ready once
       // the game has started), matching what a reload would show.
       onApplied(game.id);
-      setNotice(skipped > 0
+      setNotice({ tone: 'good', text: skipped > 0
         ? `Applied “${t.name}” to ${gameTitle(game)} — skipped ${skipped} player${skipped === 1 ? '' : 's'} no longer on the roster.`
-        : `Applied “${t.name}” to ${gameTitle(game)}.`);
+        : `Applied “${t.name}” to ${gameTitle(game)}.` });
       setApplyTemplate(null);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Could not apply the template');
+      setNotice({ tone: 'bad', text: e instanceof Error ? e.message : 'Could not apply the template' });
     } finally {
       setApplyBusyGameId(null);
     }
@@ -255,7 +256,7 @@ export default function LineupTemplatesView({
       />
       <LineupsTabs base={base} active="templates" />
 
-      {notice && <p className={styles.lineupNotice} style={{ marginBottom: '1rem' }}>{notice}</p>}
+      {notice && <PageNotice notice={notice} />}
 
       <section aria-label="Templates">
         {loading ? (
@@ -310,7 +311,7 @@ export default function LineupTemplatesView({
                   caption={`${lineupModeLabel(t.lineupMode)} · ${t.inningCount} ${sportPack.periodLabelPlural.toLowerCase()} · ${t.entries.length} player${t.entries.length === 1 ? '' : 's'}`}
                   trail={
                     <div className={styles.lineupTplActions}>
-                      <button type="button" className={styles.btnSecondary} disabled={games.length === 0} title={games.length === 0 ? 'Add a game first' : undefined} onClick={() => { setNotice(''); setApplyTemplate(t); }}>
+                      <button type="button" className={styles.btnSecondary} disabled={games.length === 0} title={games.length === 0 ? 'Add a game first' : undefined} onClick={() => { setNotice(null); setApplyTemplate(t); }}>
                         Apply
                       </button>
                       <button type="button" className={styles.lineupTplIconBtn} aria-label={`Rename ${t.name}`} title="Rename" onClick={() => startRename(t)}>

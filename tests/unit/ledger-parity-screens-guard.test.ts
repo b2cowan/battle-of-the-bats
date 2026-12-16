@@ -208,7 +208,7 @@ describe('Ledger Parity round 3 — Payees over the Ledger, a payee’s record, 
     assert.match(win, /aria-label=\{editing \? 'Done editing' : 'Edit this payee'\}/, 'one button whose glyph flips');
     // /review 2026-10-02: an abandoned (refused) edit is let go when the coach leaves the payee, and a payee opened
     // again — even the same one — is seeded afresh, so the refused text never comes back or retries itself.
-    assert.match(win, /if \(!open\) \{ setOpenId\(null\); setQuestion\(null\); setNotice\(''\); setEditing\(false\); setSeededFor\(null\); \}/);
+    assert.match(win, /if \(!open\) \{ setOpenId\(null\); setQuestion\(null\); setNotice\(null\); setEditing\(false\); setSeededFor\(null\); \}/);
     assert.match(win, /const leave = \(\) => \{ settle\(\); refusedOnce\.current = false; \};/);
     for (const exit of ['close', 'toList', 'openPayee']) assert.match(win, new RegExp(`const ${exit} = async [^\\n]*if \\(await flush\\(\\)\\) \\{ leave\\(\\);`), exit);
     assert.match(win, /back: \{ label: 'Payees', onBack: \(\) => void toList\(\) \}/, 'one level in, behind ← Payees');

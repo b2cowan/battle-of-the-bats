@@ -38,6 +38,7 @@ import {
 import type { getSportPack } from '@/lib/sports';
 import type { RepLineupMode, RepRosterPlayer, LineupSettings } from '@/lib/types';
 import styles from '../../../coaches.module.css';
+import PageNotice, { type Notice } from '@/components/shared/PageNotice';
 
 type SportPack = ReturnType<typeof getSportPack>;
 /** The auto-fill panel's id — the phone's Setup row names it in `aria-controls` (stage 3 · D1). */
@@ -178,8 +179,8 @@ export interface LineupEditorProps {
   notInHeading: string;
   /** Called before any row/mode/innings mutation — parents use it for undo snapshot + dirty flag. */
   onBeforeMutate?: () => void;
-  /** Transient feedback (auto-fill / reshuffle result). */
-  onNotice?: (msg: string) => void;
+  /** Clears the parent's notice when the coach changes the grid (auto-fill / reshuffle / clear). */
+  onNotice?: (notice: Notice | null) => void;
   /** Slot for surface-specific controls (the game builder's Undo · Redo), before the editor's Clear. */
   controlsExtra?: React.ReactNode;
   /**
@@ -188,8 +189,8 @@ export interface LineupEditorProps {
    * takes a lineup in or out.
    */
   controlsTrailing?: React.ReactNode;
-  /** A message to show above the grid (parent-owned, e.g. template-load result). */
-  notice?: string;
+  /** A message to show above the grid (parent-owned, e.g. template-load result), in the page notice band. */
+  notice?: Notice | null;
   /**
    * The Schedule's attendance against this lineup (game builder only): who is marked in but not
    * placed, who is placed but marked Out, and the parent's one-tap fixes. Listed in the Lineup
@@ -769,7 +770,7 @@ export default function LineupEditor(props: LineupEditorProps) {
       for (const inn of genRationale.pitcherCappedInnings) pitcherCappedInnings.add(inn);
       return { cellReasons, pitcherCappedInnings };
     });
-    onNotice?.('');
+    onNotice?.(null);
   }
 
   // Re-entrancy guard: a rapid double-tap of Generate/Reshuffle must not stack two confirm dialogs
@@ -815,7 +816,7 @@ export default function LineupEditor(props: LineupEditorProps) {
       if (!(await confirm({ title: 'Clear all positions?', message: 'This empties every inning for every player. You can undo it right after.', confirmText: 'Clear', cancelText: 'Keep', tone: 'warning' }))) return;
     }
     mutate(list => list.map(r => ({ ...r, inningPositions: {} })));
-    onNotice?.('');
+    onNotice?.(null);
   }
 
   const notInLineup = roster.filter(p => !rows.some(r => r.player.id === p.id));
@@ -1237,7 +1238,7 @@ export default function LineupEditor(props: LineupEditorProps) {
           </div>
         </div>
 
-        {notice && <p className={styles.lineupNotice}>{notice}</p>}
+        {notice && <PageNotice notice={notice} />}
 
         {rows.length === 0 ? (
           <div className={styles.attendanceEmpty}>

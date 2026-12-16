@@ -23,7 +23,6 @@
   .head > b { flex-basis: 100%; }
   .headLead > .dot { display: none; }
 }
-.notice { margin: 0 0 1rem; font-size: var(--type-body); color: var(--text-primary); }
 
 /* A chip that opens what it names (every highlight is clickable). */
 .chipDoor { display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; border-radius: 999px; }

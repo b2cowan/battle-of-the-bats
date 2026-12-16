@@ -6,6 +6,7 @@ import { DollarSign, Plus } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import HubTabBar from '@/components/shared/HubTabBar';
+import PageNotice from '@/components/shared/PageNotice';
 import { useLatestRef } from '@/components/coaches/useLatestRef';
 import MoneyImportMenu, { type MoneyDataNotice } from '@/components/coaches/MoneyImportMenu';
 import ClubHandoffDoor from '@/components/coaches/ClubHandoffDoor';
@@ -590,15 +591,7 @@ export default function CoachesAccountingPage({
       {/* What the header's data menus have to say — an import result, or why an export couldn't be
           built. Announced, because the act that produced it (a menu pick) leaves nothing on screen
           for a screen-reader user to notice. */}
-      {dataNotice && (
-        <p
-          className={dataNotice.tone === 'bad' ? styles.errorText : styles.successText}
-          style={{ margin: '-1rem 0 1.25rem' }}
-          role="status"
-        >
-          {dataNotice.text}
-        </p>
-      )}
+      {dataNotice && <PageNotice notice={{ tone: dataNotice.tone === 'bad' ? 'bad' : 'good', text: dataNotice.text }} />}
 
       {loading ? (
         <LoadingState label="Loading your team's money…" />

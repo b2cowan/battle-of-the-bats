@@ -1,6 +1,7 @@
 'use client';
 import { use, useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import type { Notice } from '@/components/shared/PageNotice';
 import { useSearchParams } from 'next/navigation';
 import { rescueFocusTo, useDismissable } from '@/lib/overlay-hooks';
 import { useBackStep } from '@/components/coaches/useBackStep';
@@ -143,7 +144,8 @@ export default function CoachLineupBuilderPage({
   const [copyOpen, setCopyOpen] = useState(false);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
   const [templates, setTemplates] = useState<RepTeamLineupTemplate[]>([]);
-  const [lineupNotice, setLineupNotice] = useState('');
+  // The page notice band; it stays until the coach's next change (markLineupDirty), not on a timer.
+  const [lineupNotice, setLineupNotice] = useState<Notice | null>(null);
   const [lineupSeasonCaps, setLineupSeasonCaps] = useState<LineupSettings | null>(null);
   const [gameRules, setGameRules] = useState({ maxPos: '', pitcher: '', minPlay: '' });
   const [lineupLoading, setLineupLoading] = useState(false);
@@ -173,7 +175,7 @@ export default function CoachLineupBuilderPage({
   // from …" (and the call-up it names) vanished before it could be read. An action that posts a line
   // does so after its edit, so its line survives; the coach's next change takes it away.
   function markLineupDirty() {
-    setLineupNotice('');
+    setLineupNotice(null);
     setLineupDirty(true);
     if (!gameStarted) setLineupStatus('draft');
   }
@@ -416,7 +418,7 @@ export default function CoachLineupBuilderPage({
       throw new Error(d.error ?? (replace ? 'Could not replace the template' : 'Could not save the template'));
     }
     await reloadTemplates();
-    setLineupNotice(replace ? `Replaced “${replace.name}” with this lineup.` : `Saved “${name}” as a template.`);
+    setLineupNotice({ tone: 'good', text: replace ? `Replaced “${replace.name}” with this lineup.` : `Saved “${name}” as a template.` });
     setSaveTemplateOpen(false);
   }
   /**
@@ -503,12 +505,12 @@ export default function CoachLineupBuilderPage({
     const leftOutIds = new Set(leftOut.map(p => p.id));
     const departed = plan.skippedPlayerIds.filter(id => !leftOutIds.has(id)).length;
     const from = pick.kind === 'game' ? `${pick.label} (${pick.dayLabel})` : `“${pick.template.name}”`;
-    setLineupNotice([
+    setLineupNotice({ tone: 'good', text: [
       what === 'everything' ? `Copied the order and positions from ${from}.` : `Copied the batting order from ${from}.`,
       broughtUp.length ? `${joinNames(broughtUp.map(playerName))} ${broughtUp.length === 1 ? 'is' : 'are'} called up for this game too.` : '',
       leftOut.length ? `${joinNames(leftOut.map(playerName))} couldn’t be called up for this game and ${leftOut.length === 1 ? 'was' : 'were'} left out.` : '',
       departed ? `${departed} ${departed === 1 ? 'player is' : 'players are'} no longer on the team and ${departed === 1 ? 'was' : 'were'} left out.` : '',
-    ].filter(Boolean).join(' '));
+    ].filter(Boolean).join(' ') });
     setCopyOpen(false);
   }
 
@@ -680,7 +682,7 @@ export default function CoachLineupBuilderPage({
       setLineupHistory({ undo: [], redo: [] });
       setCallUps(list => list.filter(p => p.id !== playerId));
     } catch (e: unknown) {
-      setLineupNotice(errorMessage(e, 'Could not take that call-up off this game'));
+      setLineupNotice({ tone: 'bad', text: errorMessage(e, 'Could not take that call-up off this game') });
     }
   }
 

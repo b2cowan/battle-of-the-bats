@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pencil, Trash2, Plus, Search } from 'lucide-react';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import { claimEscape } from '@/components/coaches/escapeOwnership';
 import { budgetItemTier, ITEM_TIER_LABEL } from '@/lib/coach-budget-item-tiers';
 /* ⚠⚠ FROM THE PURE MODULES, NEVER FROM `lib/coach-budget-items.ts`. That one imports
@@ -109,7 +110,7 @@ export default function BudgetItemManagerModal({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
   /** What the last write did, in the coach's words — kept on the list they return to. */
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useNotice();
   const [removalWarning, setRemovalWarning] = useState<{ id: string; message: string } | null>(null);
 
   /**
@@ -170,7 +171,7 @@ export default function BudgetItemManagerModal({
     setAddNewCat('');
     setAddName('');
     setAddError('');
-    setNotice('');
+    setNotice(null);
   }
 
   const addOptions = useMemo(
@@ -209,7 +210,7 @@ export default function BudgetItemManagerModal({
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error ?? 'Could not add that item');
-      setNotice(`Added “${d.item?.name ?? name}” under ${addTarget?.name ?? ''}.`);
+      setNotice({ tone: 'good', text: `Added “${d.item?.name ?? name}” under ${addTarget?.name ?? ''}.` });
       setAdding(null);
       onChanged();
     } catch (e: unknown) {
@@ -249,7 +250,7 @@ export default function BudgetItemManagerModal({
   async function removeCategory(cat: BudgetCategoryWithItems) {
     if (busyId) return;
     setError('');
-    setNotice('');
+    setNotice(null);
     setBusyId(cat.id);
     try {
       const res = await fetch(
@@ -258,7 +259,7 @@ export default function BudgetItemManagerModal({
         const d = await res.json().catch(() => ({ error: res.statusText }));
         throw new Error(d.error ?? 'Could not remove that category');
       }
-      setNotice(`Removed “${cat.name}”.`);
+      setNotice({ tone: 'good', text: `Removed “${cat.name}”.` });
       onChanged();
     } catch (e: unknown) {
       setRemovalWarning({ id: cat.id, message: e instanceof Error ? e.message : 'Could not remove that category' });
@@ -294,7 +295,7 @@ export default function BudgetItemManagerModal({
   async function remove(item: BudgetItem) {
     if (busyId) return;
     setError('');
-    setNotice('');
+    setNotice(null);
     setBusyId(item.id);
     try {
       const res = await fetch(
@@ -306,7 +307,7 @@ export default function BudgetItemManagerModal({
           : '';
         throw new Error((d.error ?? 'Could not remove that item') + guidance);
       }
-      setNotice(`Removed “${item.name}”.`);
+      setNotice({ tone: 'good', text: `Removed “${item.name}”.` });
       onChanged();
     } catch (e: unknown) {
       setRemovalWarning({ id: item.id, message: e instanceof Error ? e.message : 'Could not remove that item' });
@@ -371,10 +372,10 @@ export default function BudgetItemManagerModal({
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error ?? 'Those items could not be folded together');
       const moved = (d.moved ?? NO_BUDGET_ITEM_USAGE) as BudgetItemUsage;
-      setNotice(moved.total > 0
+      setNotice({ tone: 'good', text: moved.total > 0
         ? `Done — ${describeBudgetItemUsage(moved)} now use “${target.item.name}”.`
         : `Done — ${fold.selected.length === 1 ? 'that item was' : 'those items were'} removed. `
-          + 'Nothing was filed against them.');
+          + 'Nothing was filed against them.' });
       leaveFold();
       onChanged();
     } catch (e: unknown) {
@@ -450,7 +451,7 @@ export default function BudgetItemManagerModal({
     return (
       <button type="button" title={label} aria-label={label} disabled={!!busyId} onClick={() => {
         setError('');
-        setNotice('');
+        setNotice(null);
         setRemovalWarning(blockedReason ? { id, message: blockedReason } : null);
         if (!blockedReason) onClick();
       }}>
@@ -840,7 +841,7 @@ export default function BudgetItemManagerModal({
     body: (
       <>
         {error && <p className={styles.errorText}>{error}</p>}
-        {notice && <p className={styles.formHint}>{notice}</p>}
+        {notice && <PageNotice notice={notice} />}
 
         <div className={styles.managerSearch}>
           <Search size={15} aria-hidden />
@@ -921,7 +922,7 @@ export default function BudgetItemManagerModal({
         className={styles.btnSecondary}
         disabled={!!busyId || addBusy}
         // A rename left open would outlive the item a fold removes: the fold starts from the list as it reads.
-        onClick={() => { setError(''); setNotice(''); setRenamingId(null); setRenamingCatId(null); setFolding(true); }}
+        onClick={() => { setError(''); setNotice(null); setRenamingId(null); setRenamingCatId(null); setFolding(true); }}
       >
         Use a shared item instead
       </button>

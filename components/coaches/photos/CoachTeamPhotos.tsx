@@ -6,6 +6,7 @@ import CoachPageSection from '@/components/coaches/CoachPageSection';
 import CoachChip from '@/components/coaches/kit/CoachChip';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import { CoachRow, CoachRowList } from '@/components/coaches/CoachRowList';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
 import {
@@ -84,7 +85,7 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
   const [photoId, setPhotoId] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useNotice();
 
   /** `quiet`: a refresh after a send or a take-off. If it fails, the page keeps what it shows (and a send window that is
    *  still open stays open) rather than turning into the load error on the same weak signal. */
@@ -134,12 +135,15 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
       const res = await fetch(`${base}/${photo.id}/take-off`, { method: 'POST' });
       setAsking(false);
       // A 404: already off (a teammate, or the club, got there first). Either way the list is read again.
-      setNote(res.ok ? W.takenOffToast : res.status === 404 ? W.takeOffGone : W.takeOffFailed);
+      // Already off is the outcome the coach wanted, so it reads as done; only a failure stays until read.
+      setNote(res.ok || res.status === 404
+        ? { tone: 'good', text: res.ok ? W.takenOffToast : W.takeOffGone }
+        : { tone: 'bad', text: W.takeOffFailed });
       forgetTeamPhotoShelf(orgSlug, teamId);
       await load(true);
     } catch {
       setAsking(false);
-      setNote(W.takeOffFailed);
+      setNote({ tone: 'bad', text: W.takeOffFailed });
     } finally {
       setBusy(false);
     }
@@ -154,7 +158,7 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
           <p className={coach.formHint}>{W.sendHint(club)}</p>
         </div>
       )}
-      {note && <p className={coach.formHint} role="status">{note}</p>}
+      {note && <PageNotice notice={note} />}
 
       {!hasSent ? (
         <CoachEmptyState

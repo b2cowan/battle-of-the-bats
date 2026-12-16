@@ -663,7 +663,7 @@ describe('D2 — the tool row', () => {
     assert.match(builder, /if \(s\.rules\) setGameRules\(s\.rules\);/, 'a step that carries rules restores them');
     assert.match(builder, /const cur = lineupSnap\(!!prev\.rules\);/, 'and Redo gets them back');
     assert.match(builder, /pushLineupUndo\(bringsRules\);/, 'the copy pushes its step with the rules when it brings rules');
-    assert.match(builder, /function markLineupDirty\(\) \{\s*setLineupNotice\(''\);/, 'the line above the grid ends on the next EDIT, not on a save');
+    assert.match(builder, /function markLineupDirty\(\) \{\s*setLineupNotice\(null\);/, 'the line above the grid ends on the next EDIT, not on a save');
   });
   it('Copy from is full screen at ≤640 — ABOVE the nav, which it leaves alone (D7, 2026-10-02)', () => {
     // On the frame since Sheet Frame step 5: `full` fills the screen above the bar at ≤640 and keeps the bar's top

@@ -7452,15 +7452,6 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
    lists now live in `components/coaches/LineupCopyFrom.module.css`. */
 .lineupTemplateSection { display: flex; flex-direction: column; gap: 0.45rem; }
 
-/* Inline notice (e.g. "Loaded template …") above the lineup grid */
-.lineupNotice {
-  margin: 0 0 0.35rem;
-  font-size: var(--type-support);
-  color: var(--logic-lime);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
 /* Playing-time summary (collapsible, below the lineup grid) */
 .lineupSummary { margin: 0.75rem 0 0.25rem; }
 .lineupSummaryToggle {

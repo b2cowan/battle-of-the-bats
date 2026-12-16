@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
+import PageNotice, { useNotice } from '@/components/shared/PageNotice';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
 import { CoachChip, ledgerKit } from '@/components/coaches/kit';
 import { CoachRow, CoachRowList } from '@/components/coaches/CoachRowList';
@@ -44,7 +45,7 @@ export default function CoachBankView({ orgSlug, teamId, active = true, onAddLin
 }) {
   const [view, setView] = useState<TeamBank | null>(null);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useNotice();
   const [openId, setOpenId] = useState<string | null>(null);
   // "Check this statement again": the form starts again on that day (re-keyed, so it scrolls to it with the balance empty).
   const [again, setAgain] = useState<{ date: string; n: number } | null>(null);
@@ -97,7 +98,7 @@ export default function CoachBankView({ orgSlug, teamId, active = true, onAddLin
   const opened = openId ? view.checks.find(c => c.id === openId) ?? null : null;
   const accountName = view.account?.name ?? W.coachAccount;
   /** A write's answer: the bank read again, and what to tell the coach. */
-  const settle = (next: TeamBank, text: string) => { writes.current += 1; setView(next); setError(''); setNotice(text); };
+  const settle = (next: TeamBank, text: string) => { writes.current += 1; setView(next); setError(''); setNotice({ tone: 'good', text }); };
 
   return (
     <div>
@@ -122,7 +123,7 @@ export default function CoachBankView({ orgSlug, teamId, active = true, onAddLin
       </p>
       {/* A re-read that failed once the view is up: say so above the figures it couldn't refresh (/review). */}
       {error && <CoachLoadError message={error} onRetry={load} />}
-      {notice && <p className={b.notice} role="status">{notice}</p>}
+      {notice && <PageNotice notice={notice} />}
 
       {view.canWrite && (
         // Keyed on the team: a card never carries one team's work into another's. The work is the signed-in coach's on our
@@ -130,8 +131,8 @@ export default function CoachBankView({ orgSlug, teamId, active = true, onAddLin
         <CoachBankCheck key={`${teamId}:${again ? `again-${again.n}` : 'check'}`} orgSlug={orgSlug} teamId={teamId} view={view}
           active={active} againDate={again?.date} onAddLine={onAddLine} onRecord={onRecord}
           onSaved={(next, text) => { setAgain(null); settle(next, text); }}
-          onNotice={setNotice}
-          onTouched={() => setNotice('')} />
+          onNotice={text => setNotice({ tone: 'good', text })}
+          onTouched={() => setNotice(null)} />
       )}
 
       <h3 className={`${styles.panelSubhead} ${b.listHead}`}>{W.listTitle}</h3>
@@ -194,7 +195,7 @@ export default function CoachBankView({ orgSlug, teamId, active = true, onAddLin
       {opened && (
         <CoachBankWindow orgSlug={orgSlug} teamId={teamId} accountName={accountName} check={opened} canWrite={view.canWrite}
           onClose={() => setOpenId(null)}
-          onAgain={date => { setOpenId(null); setNotice(''); setAgain(a => ({ date, n: (a?.n ?? 0) + 1 })); }}
+          onAgain={date => { setOpenId(null); setNotice(null); setAgain(a => ({ date, n: (a?.n ?? 0) + 1 })); }}
           onDeleted={(next, text) => { setOpenId(null); settle(next, text); }} />
       )}
     </div>

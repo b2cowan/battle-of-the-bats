@@ -54,7 +54,6 @@ tr.band.band > td {
   color: var(--text-tertiary);
   max-width: 46rem;
 }
-.notice { margin: 0 0 0.8rem; }
 /* New payee on a phone: the portal's square "+" (house rule 3), so it shares the count's line. */
 @media (max-width: 640px) {
   .newBtn { width: var(--tap-min, 44px); height: var(--tap-min, 44px); min-height: var(--tap-min, 44px); padding: 0; justify-content: center; }
