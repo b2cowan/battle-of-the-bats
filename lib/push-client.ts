@@ -380,15 +380,6 @@ function ensurePushAuthWatcher(): void {
 }
 ensurePushAuthWatcher();
 
-/** Every device's ACCOUNT alerts off, for a sign-out that ends every session. Needs the live session. */
-export async function detachAllAccountPush(): Promise<void> {
-  await fetch('/api/notifications/push/unsubscribe', {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ all: true }),
-  });
-}
-
 /**
  * WI-6: detach this device's ACCOUNT push server-side on sign-out, WITHOUT touching the browser's
  * shared Push subscription. That subscription is one-per-origin and is ALSO used by the anonymous

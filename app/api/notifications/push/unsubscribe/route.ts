@@ -14,7 +14,6 @@ import { getAuthenticatedUser } from '@/lib/api-auth';
 import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { removeOwnPhone } from '@/lib/native-push-send';
-import { removeOtherAlertAddresses } from '@/lib/account-alert-addresses';
 
 export const DELETE = withObservability(async (req: Request) => {
   const user = await getAuthenticatedUser();
@@ -22,7 +21,7 @@ export const DELETE = withObservability(async (req: Request) => {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  let body: { endpoint: string; all?: boolean };
+  let body: { endpoint: string };
 
   try {
     body = await req.json();
@@ -30,13 +29,7 @@ export const DELETE = withObservability(async (req: Request) => {
     return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });
   }
 
-  const { endpoint, all } = body;
-
-  // The ordinary "Sign out" ends every session of the person, so every device's alerts go (owner 2026-12-16).
-  if (all) {
-    await removeOtherAlertAddresses(user.id, null);
-    return NextResponse.json({ success: true });
-  }
+  const { endpoint } = body;
 
   if (!endpoint) {
     return NextResponse.json({ error: 'Missing required field: endpoint' }, { status: 400 });

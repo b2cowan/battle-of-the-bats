@@ -536,7 +536,7 @@ describe('Coach Premium sign-up · a session that ends, or was never this person
     assert.match(src, /\{arrivedSignedIn && \(/);
     assert.match(src, /Signed in as <strong>\{email\}<\/strong>/);
     const notYou = src.slice(src.indexOf('async function notYou()'));
-    assert.match(notYou, /await signOut\(\{ scope: 'local' \}\);[\s\S]*setAuthMode\('signup'\);[\s\S]*dropAddressState\(\);/);
+    assert.match(notYou, /await signOut\(\);[\s\S]*setAuthMode\('signup'\);[\s\S]*dropAddressState\(\);/); // signOut() ends this browser only
     // /review 2026-11-22: the address read for the other account goes too, or the prefill puts it straight back
     const drop = src.slice(src.indexOf('function dropAddressState()'), src.indexOf('async function notYou()'));
     assert.match(drop, /billingAddress\.forget\(\);[\s\S]*addressForm\.reset\(null\);[\s\S]*setPrefilledAddress\(false\);/);

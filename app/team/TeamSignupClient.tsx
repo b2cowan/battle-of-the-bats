@@ -443,7 +443,7 @@ export default function TeamSignupClient({
     setBusyLabel('Signing out…');
     try {
       // This browser only: the person pressing it is not the account's owner, whose other devices stay signed in.
-      await signOut({ scope: 'local' });
+      await signOut();
     } catch {
       setBusyLabel('');
       setError('Couldn’t sign out. Try again.');

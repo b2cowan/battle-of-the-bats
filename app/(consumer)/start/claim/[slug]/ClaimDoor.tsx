@@ -117,7 +117,7 @@ function DifferentEmail({ next }: { next: string }) {
   async function go() {
     setBusy(true);
     const { signOut } = await import('@/lib/auth');
-    await signOut({ scope: 'local' });
+    await signOut();
     window.location.assign(next);
   }
   return (

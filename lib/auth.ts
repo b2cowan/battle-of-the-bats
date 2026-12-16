@@ -1,5 +1,5 @@
 import { createClient } from './supabase-browser';
-import { getCurrentPushEndpoint, detachAccountPushOnSignOut, detachAllAccountPush } from './push-client';
+import { getCurrentPushEndpoint, detachAccountPushOnSignOut } from './push-client';
 import { isNativePushAvailable, detachThisPhone } from './native-push-client';
 import { clearConsoleRecent } from './console-recent';
 import { clearLegacyDrafts } from './bank-check-draft';
@@ -84,11 +84,11 @@ export async function signIn(
 }
 
 /**
- * `scope: 'local'` ends the session in THIS browser only. The default (the service's own, 'global') ends the person's
- * sessions everywhere, which is right for "Sign out" but wrong for the coach sign-up's "Not you?": that button is pressed by
- * someone who is NOT the signed-in person, about a sign-in left on a shared computer, and must not reach their phone.
+ * "Sign out" ends the session on THIS device only (owner 2026-12-16): the person's phone and other computers stay signed
+ * in and keep their alerts. Ending the others is its own act (Account, Sign-in & security, "Sign out everywhere else", or a
+ * password change), and those remove their alerts.
  */
-export async function signOut(opts: { scope?: 'local' } = {}): Promise<void> {
+export async function signOut(): Promise<void> {
   const supabase = createClient();
   // The support console's Find keeps the last records opened in this browser; whichever door a staff member signs out
   // through, a shared computer must not show them to the next person (Support console Stage 2, threat T8). A no-op in a
@@ -115,13 +115,11 @@ export async function signOut(opts: { scope?: 'local' } = {}): Promise<void> {
       // so even if it's abandoned by the timeout and lands late, it can't clobber a later sign-in.
       await raceTimeout(detachAccountPushOnSignOut(endpoint).catch(() => {}), 3000, undefined);
     }
-    // The ordinary "Sign out" ends the person's sessions on EVERY device, so every device's alerts go too (owner
-    // 2026-12-16: signed out on a device = no alerts there). 'local' ends only this browser, so it keeps the others.
-    if (!opts.scope) await raceTimeout(detachAllAccountPush().catch(() => {}), 3000, undefined);
   } catch {
     // Push teardown is best-effort; a leftover server row is 410-pruned or re-pointed on next sign-in.
   }
-  await supabase.auth.signOut(opts.scope ? { scope: opts.scope } : undefined);
+  // The service's own default is 'global' (every device), so the scope is always named.
+  await supabase.auth.signOut({ scope: 'local' });
   // Shared-device follow hygiene (clear account-owned follows + restore parked
   // anonymous pins) runs off the SIGNED_OUT auth event in lib/follow.ts, so every
   // sign-out path is covered without this wrapper depending on the follow layer.

@@ -30,9 +30,13 @@ describe('signing other devices out removes their alerts', () => {
 
   it('the doors that end every session remove every device\'s alerts', () => {
     assert.match(readCode('lib/two-step-reset.ts'), /await removeOtherAlertAddresses\(userId, null\)/); // support sign-out, two-step resets
-    assert.match(readCode('lib/auth.ts'), /if \(!opts\.scope\) await raceTimeout\(detachAllAccountPush\(\)/); // "Sign out"
     assert.match(readCode('app/api/platform-admin/users/[id]/ban/route.ts'), /signOutEverywhere\(id\)/);
-    assert.match(readCode('app/api/notifications/push/unsubscribe/route.ts'), /if \(all\) \{\s*await removeOtherAlertAddresses\(user\.id, null\)/);
+  });
+
+  it('"Sign out" ends this device only, so the person\'s other devices keep their alerts', () => {
+    const auth = readCode('lib/auth.ts');
+    assert.match(auth, /auth\.signOut\(\{ scope: 'local' \}\)/);
+    assert.doesNotMatch(auth, /auth\.signOut\(\)|scope: 'global'/);
   });
 
   it('every door that ends other sessions calls it', () => {
