@@ -162,7 +162,8 @@ async function checkProof(proof: CodeAgainProof): Promise<CodeAgainCheck> {
  * `tests/unit/code-again-theme-guard.test.ts`. Read at the moment the window opens, never on first render (no hydration).
  */
 export function InTheme({ children }: { children: ReactNode }) {
-  const host = document.querySelector('#main-content [data-admin-kit]') ?? document.querySelector('#main-content [data-coach-warm-enabled]');
+  // Never another window's own layer (KitDialog marks itself on a bare page): it would take this one with it on close.
+  const host = document.querySelector('#main-content [data-admin-kit]') ?? document.querySelector('#main-content [data-coach-warm-enabled]:not([data-kit-overlay])');
   if (host) return createPortal(children, host);
   return <div style={{ display: 'contents' }} {...coachWarmAttr}>{children}</div>;
 }

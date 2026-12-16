@@ -14,7 +14,7 @@ const provider = readCode('components/shared/CodeAgainProvider.tsx');
 
 describe('the code-again window and its theme', () => {
   it('finds the open shell: the admin kit first, then the coaches marker, and carries the marker itself otherwise', () => {
-    assert.match(provider, /document\.querySelector\('#main-content \[data-admin-kit\]'\)\s*\?\?\s*document\.querySelector\('#main-content \[data-coach-warm-enabled\]'\)/,
+    assert.match(provider, /document\.querySelector\('#main-content \[data-admin-kit\]'\)\s*\?\?\s*document\.querySelector\('#main-content \[data-coach-warm-enabled\]:not\(\[data-kit-overlay\]\)'\)/,
       'the host is the admin / volunteer shell, else the coaches shell — inside <main>, never a body-level panel\'s wrapper');
     assert.match(provider, /createPortal\(children, host\)/, 'with a shell open, the window is drawn inside it');
     assert.match(provider, /<div style=\{\{ display: 'contents' \}\} \{\.\.\.coachWarmAttr\}>/,

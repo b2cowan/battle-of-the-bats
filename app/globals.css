@@ -1047,7 +1047,8 @@ html[data-user-theme="warm"] [data-coach-warm-enabled] {
    bars are the platform's chrome — the 2026-07-13 backdrop-filter ruling).
    ⚠ A COPY of `--home-paper`, because <body> is outside the marker that declares it;
    `warm-palette-contrast.test.ts` fails if the two drift. Only under the warm account theme and only on a
-   page carrying the portal's marker: Dark, the public site and the volunteer shells are untouched.
+   page carrying the portal's marker: Dark, the public site and the volunteer shells are untouched. A window that
+   marks ITSELF (`KitDialog` `themeIfBare`, its overlay carries `data-kit-overlay`) is not a warm page: skipped.
    The FAN APP had the same black strip (owner, 2026-10-09, a phone screenshot of an empty Home) and
    shares this one copy rather than adding a second: ConsumerNav marks a warm page `data-warm-base` —
    'pref', which follows the theme (so Dark keeps the dark base, matching its dark paper) — on the tabs
@@ -1059,7 +1060,7 @@ html[data-user-theme="warm"] [data-coach-warm-enabled] {
    the sign-up journey cannot borrow it — that one follows the setting (Ask 10). */
 html:has([data-warm-base="marketing"]) body,
 html:not([data-user-theme="dark"]):has([data-warm-base="pref"]) body,
-html[data-user-theme="warm"]:has([data-coach-warm-enabled]) body { background: #F8F4ED; }
+html[data-user-theme="warm"]:has([data-coach-warm-enabled]:where(:not([data-kit-overlay]))) body { background: #F8F4ED; }
 
 /* The PAGE scrollbar lives on <html>, outside every warm wrapper, so the --home-* ink its thumb reads (see
    "Scrollbar" below) is not in scope there and fell back to translucent white — white on cream, an invisible
@@ -1071,7 +1072,7 @@ html[data-user-theme="warm"]:has([data-coach-warm-enabled]) body { background: #
    Dark keeps the white fallback, which is visible on its ground. */
 html:has([data-warm-base="marketing"]),
 html:not([data-user-theme="dark"]):has([data-warm-base="pref"]),
-html[data-user-theme="warm"]:has([data-coach-warm-enabled]),
+html[data-user-theme="warm"]:has([data-coach-warm-enabled]:where(:not([data-kit-overlay]))),
 html:has([data-guest-kit]),
 html:has([data-club-site]),
 html:has([data-public-frame="light"]) {

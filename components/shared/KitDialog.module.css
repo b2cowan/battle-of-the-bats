@@ -19,6 +19,8 @@
   /* The window's own side padding: 24px on a computer (One Window Q4); a phone keeps 20px (the phone block below). */
   --kit-dialog-side: 1.5rem;
 }
+/* The one instant a bare window takes the theme (`themeIfBare`): no colour fade from the old dark to it. */
+.overlay[data-theming] * { transition: none !important; }
 /* A question opened from inside a form stacks one layer higher. */
 .overlayQuestion { z-index: 410; }
 /* ONE form over another (Stage 3d, Ask 7a — Payees over the entry being typed): between the form layer and the

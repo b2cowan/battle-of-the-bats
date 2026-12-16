@@ -203,7 +203,7 @@ describe('warm palette — legible by construction', () => {
     // Without it the strip reserved for the bottom nav is near-black, and the frosted bar turns grey at
     // the end of every page (owner, 2026-10-06, the §269 walk).
     const css = readFileSync(COACH_PALETTE, 'utf8');
-    const base = /html\[data-user-theme="warm"\]:has\(\[data-coach-warm-enabled\]\) body \{ background: (#[0-9a-f]{6}); \}/i.exec(css);
+    const base = /html\[data-user-theme="warm"\]:has\(\[data-coach-warm-enabled\]:where\(:not\(\[data-kit-overlay\]\)\)\) body \{ background: (#[0-9a-f]{6}); \}/i.exec(css);
     assert.ok(base, 'the warm page-base rule is gone from app/globals.css');
     const paper = readSelectorTokens(COACH_PALETTE, 'html[data-user-theme="warm"] [data-coach-warm-enabled]')['--home-paper'];
     assert.ok(paper, '--home-paper not found in the warm block');
@@ -215,7 +215,7 @@ describe('warm palette — legible by construction', () => {
     // `data-warm-base`; both markers must stay in the ONE rule that carries the copy, or one shell
     // gets the fix and the other quietly loses it.
     const css = readFileSync(COACH_PALETTE, 'utf8');
-    const rule = /([^}]*)html\[data-user-theme="warm"\]:has\(\[data-coach-warm-enabled\]\) body \{ background: (#[0-9a-f]{6}); \}/i.exec(css);
+    const rule = /([^}]*)html\[data-user-theme="warm"\]:has\(\[data-coach-warm-enabled\]:where\(:not\(\[data-kit-overlay\]\)\)\) body \{ background: (#[0-9a-f]{6}); \}/i.exec(css);
     assert.ok(rule, 'the warm page-base rule is gone from app/globals.css');
     assert.ok(
       rule[1].includes('html:not([data-user-theme="dark"]):has([data-warm-base="pref"]) body,'),

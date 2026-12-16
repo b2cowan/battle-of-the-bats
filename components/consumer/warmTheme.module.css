@@ -150,6 +150,9 @@
    (globals.css keys those to the kit markers, which a public page does not carry). Compose it on a warm page that can open
    a window; it changes nothing else on the page. */
 .kitWindow {
+  /* Says "my windows are already coloured": in Dark the card colour equals the base one, so KitDialog's `themeIfBare`
+     cannot tell by colour alone. */
+  --kit-window-own:     1;
   --card-bg:            var(--home-card);
   --text-primary:       var(--home-ink);
   --text-secondary:     var(--home-ink-soft);

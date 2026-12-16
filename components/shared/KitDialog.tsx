@@ -112,6 +112,31 @@ import { useOverlayOpenIfAvailable } from '@/lib/coaches-overlay';
 import { WINDOW_ASK } from '@/lib/window-words';
 import styles from './KitDialog.module.css';
 
+/**
+ * THE WINDOW THEMES ITSELF WHEN NOTHING ELSE HAS (owner, 2026-12-16: Close my account's password window drew in the
+ * OLD dark navy, "this really needs to stop"). The base `:root` colours are still the old dark set; the Warm / Dark look
+ * applies only under a marker each portal shell puts on its own screens. A window mounted anywhere else (the account,
+ * sign-in and sign-up pages) used to need that marker wrapped round it by hand, and one forgotten wrapper was one more
+ * dark window. So: no marker above, and nobody has remapped the window's card colour → the window wears the marker.
+ * A page that colours its windows itself (a club's site, `warmTheme.module.css` `.kitWindow`) has remapped it and is
+ * left alone. ⚠ Set on the overlay itself, never a wrapper: page stylesheets select the window as a direct child.
+ * ⚠ READ-THE-COLOUR, not a list of pages: a new page needs no entry anywhere.
+ * Guarded: `tests/unit/kit-dialog-theme-guard.test.ts`.
+ */
+function themeIfBare(overlay: HTMLElement) {
+  if (overlay.closest('[data-coach-warm-enabled], [data-guest-kit]')) return;
+  const inherited = getComputedStyle(overlay);
+  if (inherited.getPropertyValue('--kit-window-own')) return; // `warmTheme.module.css` `.kitWindow`
+  const here = inherited.getPropertyValue('--card-bg');
+  const base = getComputedStyle(document.documentElement).getPropertyValue('--card-bg');
+  if (here !== base) return;
+  // The buttons have already been styled dark by the read above; without this they would visibly fade across.
+  overlay.setAttribute('data-theming', '');
+  overlay.setAttribute('data-coach-warm-enabled', '');
+  void getComputedStyle(overlay).color; // apply the new colours while transitions are off
+  overlay.removeAttribute('data-theming');
+}
+
 /** The window's one closer, for a Cancel the caller draws (`DialogCancel`): it asks first when the window is dirty. */
 const KitDialogClose = createContext<{ requestClose: () => void; busy: boolean } | null>(null);
 
@@ -289,6 +314,9 @@ export default function KitDialog({
   opener?: RefObject<HTMLElement | null>;
 }) {
   const titleId = useId();
+  const overlayRef = useRef<HTMLDivElement>(null);
+  // Before paint, so a bare window never flashes dark (see `themeIfBare`).
+  useLayoutEffect(() => { if (overlayRef.current) themeIfBare(overlayRef.current); }, []);
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const isRecord = record || steps != null;
@@ -408,6 +436,7 @@ export default function KitDialog({
 
   return (
     <div
+      ref={overlayRef}
       className={`${styles.overlay} ${kind === 'question' ? styles.overlayQuestion : styles.overlayForm}${raised && kind === 'form' ? ` ${styles.overlayRaised}` : ''}${followKeyboard ? ` ${styles.overlayFollowKeyboard}` : ''}`}
       // The fixed layer itself, named for a page stylesheet that must leave it alone (the practice page's phone gutter
       // rule skips it — a margin on a fixed overlay pulls it in from the glass). The panel inside is `data-kit-dialog`.
