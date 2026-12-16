@@ -366,7 +366,7 @@ async function eventRecordOf(opId: string): Promise<string | null> {
  * landed moves to returned.
  */
 export async function returnDebit(stripeAccountId: string, sessionId: string): Promise<void> {
-  const { data: op } = await supabaseAdmin.from('online_payments').select('id, stripe_account_id, rail').eq('stripe_checkout_session_id', sessionId).maybeSingle();
+  const op = readOrRetry(await supabaseAdmin.from('online_payments').select('id, stripe_account_id, rail').eq('stripe_checkout_session_id', sessionId).maybeSingle(), 'A returned debit');
   if (!op || op.stripe_account_id !== stripeAccountId || op.rail !== 'bank_debit') return;
   // Re-read (review 2026-10-26): a failed read throws, so Stripe redelivers rather than a return recorded without its
   // reason; and a debit Stripe now says is paid lands instead of being marked returned on a stale event.
@@ -520,8 +520,8 @@ export async function reverseDebit(stripeAccountId: string, dispute: Stripe.Disp
   // The charge is stored only when the debit LANDS; a debit still clearing has its payment intent and no charge yet, so a
   // dispute that beats the landing is found by the intent (review 2026-10-26: found by charge alone it matched nothing, was
   // answered 200 and consumed, and the debit later landed as paid).
-  let op = chargeId ? (await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_charge_id', chargeId).maybeSingle()).data : null;
-  if (!op && intentId) op = (await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_payment_intent_id', intentId).maybeSingle()).data;
+  let op = chargeId ? readOrRetry(await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_charge_id', chargeId).maybeSingle(), 'A reversed debit') : null;
+  if (!op && intentId) op = readOrRetry(await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_payment_intent_id', intentId).maybeSingle(), 'A reversed debit');
   if (!op || op.stripe_account_id !== stripeAccountId || op.rail !== 'bank_debit') return;
   if (!op.landed_at) {
     // Still on its way to landing: throw, so Stripe redelivers the dispute once the landing is in.
@@ -627,8 +627,8 @@ export async function applyCardDispute(stripeAccountId: string, event: Pick<Stri
   const intentId = typeof event.payment_intent === 'string' ? event.payment_intent : event.payment_intent?.id;
   if (!chargeId && !intentId) return;
   const findPayment = async (): Promise<DisputedPay | null> => {
-    let found = chargeId ? (await supabaseAdmin.from('online_payments').select(DISPUTED_PAY_COLUMNS).eq('stripe_charge_id', chargeId).maybeSingle()).data as DisputedPay | null : null;
-    if (!found && intentId) found = (await supabaseAdmin.from('online_payments').select(DISPUTED_PAY_COLUMNS).eq('stripe_payment_intent_id', intentId).maybeSingle()).data as DisputedPay | null;
+    let found = chargeId ? readOrRetry(await supabaseAdmin.from('online_payments').select(DISPUTED_PAY_COLUMNS).eq('stripe_charge_id', chargeId).maybeSingle(), 'A card dispute') as DisputedPay | null : null;
+    if (!found && intentId) found = readOrRetry(await supabaseAdmin.from('online_payments').select(DISPUTED_PAY_COLUMNS).eq('stripe_payment_intent_id', intentId).maybeSingle(), 'A card dispute') as DisputedPay | null;
     return found;
   };
   let op = await findPayment();
@@ -1064,11 +1064,15 @@ async function teamNoLongerAccepted(onlinePaymentId: string, teamId: string | nu
 }
 
 async function landCheckoutSessionInner(stripeAccountId: string, sessionId: string): Promise<LandOutcome> {
-  const { data } = await supabaseAdmin
+  const { data, error: readError } = await supabaseAdmin
     .from('online_payments')
     .select('id, org_id, flow, team_id, tournament_id, season_id, status, landed_at, stripe_account_id, stripe_checkout_session_id, description, total_amount, rail')
     .eq('stripe_checkout_session_id', sessionId)
     .maybeSingle();
+  // Call 7 (owner 2026-12-16): a read that failed is not "no such payment". Read as one, the webhook answered received and the
+  // payment Stripe took was never recorded; thrown, the webhook answers 500 and Stripe sends it again. Every other caller
+  // already catches (the sponsor poll, the events return page, the overdue-debit settle, the pay-return page).
+  if (readError) throw new Error(`Payment landing will retry: ${readError.message}`);
   const op = data as (OnlineRow & { rail?: string | null }) | null;
   if (!op || op.stripe_account_id !== stripeAccountId) return 'unknown';
   // Part 3b: a sponsor's card payment owes only its place and its receipt on a replay (each once-only).
@@ -1174,7 +1178,10 @@ async function landCheckoutSessionInner(stripeAccountId: string, sessionId: stri
   // 12d-1 (ask 10): booked in full, and flagged when it was past what the team owed. Read from the row, never from the
   // landing's answer (a replay answers `already` without it).
   await raiseOverpaid(op.id);
-  if (!(landed as { already?: boolean } | null)?.already) await reconcileDashboardRefunds(stripeAccountId, op.id);
+  // Logged, never thrown (as the sponsor and event landings): the payment is already landed, and a redelivery takes the replay
+  // road, which never comes back here, so a throw would only skip the dispute booking and Stripe's fee below. A refund this
+  // misses keeps its "matches no payment" notice with the desk (Stage 5 follow-up /review, call 7).
+  if (!(landed as { already?: boolean } | null)?.already) await reconcileDashboardRefunds(stripeAccountId, op.id).catch(reconcileFailed(op.id));
   await bookDisputesLostBeforeLanding(stripeAccountId, op.id).catch(lostBookingFailed);
   await recordStripeFee(op.id, session);
   return (landed as { already?: boolean } | null)?.already ? 'already' : 'landed';
@@ -1276,8 +1283,8 @@ export async function bookDisputeFee(stripeAccountId: string, dispute: Stripe.Di
   const chargeId = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id;
   const intentId = typeof dispute.payment_intent === 'string' ? dispute.payment_intent : dispute.payment_intent?.id;
   const COLS = 'id, stripe_account_id, landed_at, dispute_fee_entry_id';
-  let op = chargeId ? (await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_charge_id', chargeId).maybeSingle()).data : null;
-  if (!op && intentId) op = (await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_payment_intent_id', intentId).maybeSingle()).data;
+  let op = chargeId ? readOrRetry(await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_charge_id', chargeId).maybeSingle(), 'A dispute fee') : null;
+  if (!op && intentId) op = readOrRetry(await supabaseAdmin.from('online_payments').select(COLS).eq('stripe_payment_intent_id', intentId).maybeSingle(), 'A dispute fee');
   if (!op || op.stripe_account_id !== stripeAccountId || !op.landed_at || op.dispute_fee_entry_id) return;
   const { error } = await supabaseAdmin.rpc('online_payment_dispute_fee_book', { p_online_payment: op.id, p_fee: cents / 100 });
   if (error) throw new Error(error.message);
@@ -1424,6 +1431,11 @@ function lostBookingFailed(e: unknown): void {
   console.error('[online-payment-landing] a dispute lost before landing wasn’t booked; the daily job retries:', e instanceof Error ? e.message : String(e));
 }
 
+/** A team's or a child's payment landed, but the refunds made in Stripe before it were not read (the sponsor and event landings' line). */
+const reconcileFailed = (opId: string) => (e: unknown): void => {
+  console.error('[online-payment-landing] a payment landed, but the refunds made in Stripe before it were not read:', opId, e instanceof Error ? e.message : String(e));
+};
+
 /**
  * The daily job's sweep (12d-1 Part 4b): a card dispute lost before its payment landed, on a payment that has landed since,
  * whose booking at the landing failed. Bounded to payments landed in the last week (the landing books it; this only
@@ -1497,7 +1509,7 @@ async function landLeague(
   // A child left off the registrations has its own notice, which already says the money came; this one would contradict it.
   if (!result?.unrecorded?.length) await tellPaymentReceived(op);
   await sendOnlineReceiptOnce(op.id);
-  await reconcileDashboardRefunds(op.stripe_account_id, op.id);
+  await reconcileDashboardRefunds(op.stripe_account_id, op.id).catch(reconcileFailed(op.id)); // logged, never thrown (as above)
   return result?.unrecorded?.length ? 'not_recorded' : 'landed';
 }
 
@@ -1506,6 +1518,17 @@ async function landLeague(
 function isTransientDbError(error: { code?: string | null; message?: string }): boolean {
   const code = error.code ?? '';
   return /^(40|53|57)/.test(code) || code === '55P03';
+}
+
+/**
+ * Stage 5 follow-up, call 7 (owner ruling 2026-12-16): a read on the Connect webhook's path that FAILED is not "nothing there".
+ * Read as nothing, the webhook answered received, marked the event processed, and Stripe never sent it again: a payment Stripe
+ * took was never recorded, a dispute or a bank return never written. It throws instead, so the webhook's catch answers 500
+ * and Stripe sends the event again (every writer after it is once-only, so the redelivery records once).
+ */
+function readOrRetry<T>(res: { data: T; error: { message: string } | null }, what: string): T {
+  if (res.error) throw new Error(`${what} will retry: ${res.error.message}`);
+  return res.data;
 }
 
 // ── Paid twice (12d-1 Part 2, ask 10) ───────────────────────────────────────────────────────────
@@ -1613,8 +1636,9 @@ export async function keepOverpayment(p: { onlinePaymentId: string; reason: stri
 /** A Checkout Session expired unpaid: the payment closes, so the team can open a new one. Bound to the account the event came
  *  from, like every sibling here: another connected account's event can never close this club's open payment. */
 export async function expireCheckoutSession(sessionId: string, stripeAccountId: string): Promise<void> {
-  const { data: closed } = await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
-    .eq('stripe_checkout_session_id', sessionId).eq('stripe_account_id', stripeAccountId).eq('status', 'open').select('id, flow');
+  // Call 7: a write that failed is retried (an event page's held spots would otherwise wait for the hold's end).
+  const closed = readOrRetry(await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
+    .eq('stripe_checkout_session_id', sessionId).eq('stripe_account_id', stripeAccountId).eq('status', 'open').select('id, flow'), 'An expired page');
   // Part 4 Session 3: a club event's page that closed unpaid makes no sign-up — its spots go back now, not at the hold's end.
   for (const row of (closed ?? []) as Array<{ id: string; flow: string }>) if (row.flow === 'event') await eventPageExpired(row.id);
 }
@@ -1624,7 +1648,7 @@ export async function expireCheckoutSession(sessionId: string, stripeAccountId: 
 type RefundOutcome = { state: 'succeeded' | 'pending' | 'failed'; refundId: string };
 
 /** The returned-refund item's words for a team (12c words §1.6): which refund, to which card, whose team. */
-async function teamRefundFailedWords(refundId: string, onlinePaymentId: string, sent: boolean): Promise<{ org_id: string; tournament_id: string | null; title: string; body: string; facts: NoticeFacts } | null> {
+async function teamRefundFailedWords(refundId: string, onlinePaymentId: string, sent: boolean): Promise<{ org_id: string; tournament_id: string | null; team_id: string | null; title: string; body: string; facts: NoticeFacts } | null> {
   const [{ data: op }, { data: r }] = await Promise.all([
     supabaseAdmin.from('online_payments').select('org_id, tournament_id, team_id, description, card_brand, card_last4, bank_last4, rail').eq('id', onlinePaymentId).maybeSingle(),
     supabaseAdmin.from('online_payment_refunds').select('amount').eq('id', refundId).maybeSingle(),
@@ -1635,6 +1659,8 @@ async function teamRefundFailedWords(refundId: string, onlinePaymentId: string, 
   const bank = op.rail === 'bank_debit';
   return {
     org_id: op.org_id as string, tournament_id: (op.tournament_id as string | null) ?? null,
+    // Call 3 (owner 2026-12-16): the alert opens the team. A team that is gone is not named, so its alert keeps the list.
+    team_id: team ? (op.team_id as string) : null,
     ...refundFailedNotice({
       amount: formatMoney(Number(r?.amount ?? 0)), bank, card: cardLabel(op.card_brand as string | null, op.card_last4 as string | null),
       bankLast4: (op.bank_last4 as string | null) ?? null, whose: { team: name }, sent,
@@ -1653,7 +1679,7 @@ async function refundFailed(refundId: string, stripeRefundId: string | null, rea
     title: data.title,
     body: data.body,
     facts: data.facts,
-    link: data.tournament_id ? `/${org.slug}/admin/tournaments/registrations?tournamentId=${data.tournament_id}` : `/${org.slug}/admin`,
+    link: recordHref(org, { tournament_id: data.tournament_id, season_id: null, team_id: data.team_id }),
   });
 }
 
@@ -1943,7 +1969,7 @@ async function teamPartRefundFailed(refundId: string, stripeRefundId: string | n
     org, userIds: await refundPeople(org), eventType: 'card_refund_failed',
     subjectKey: 'onlinePaymentId', subjectId: onlinePaymentId,
     title: op.title, body: op.body, facts: op.facts,
-    link: op.tournament_id ? `/${org.slug}/admin/tournaments/registrations?tournamentId=${op.tournament_id}` : `/${org.slug}/admin`,
+    link: recordHref(org, { tournament_id: op.tournament_id, season_id: null, team_id: op.team_id }),
     extra: { refundId },
   });
 }
@@ -1998,9 +2024,11 @@ export async function applyRefundEvent(stripeAccountId: string, refund: Stripe.R
   // real id is used (review 2026-10-26: a value like "x,id.neq.0" widened the filter to every refund on the payment).
   const metaId = refund.metadata?.refund_id;
   const ourId = typeof metaId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(metaId) ? metaId : null;
-  const { data: ours } = await supabaseAdmin.from('online_payment_refunds')
+  // Call 7: not swallowed (the sponsor writer's rule): read as "none of ours", the app's own refund would be recorded a second
+  // time as one made in the club's Stripe dashboard.
+  const ours = readOrRetry(await supabaseAdmin.from('online_payment_refunds')
     .select('id, status').eq('online_payment_id', op.id)
-    .or(ourId ? `id.eq.${ourId},stripe_refund_id.eq.${refund.id}` : `stripe_refund_id.eq.${refund.id}`);
+    .or(ourId ? `id.eq.${ourId},stripe_refund_id.eq.${refund.id}` : `stripe_refund_id.eq.${refund.id}`), 'A card refund');
   const rows = (ours ?? []) as Array<{ id: string; status: string }>;
   if (rows.length) {
     for (const row of rows) {
@@ -2016,7 +2044,7 @@ export async function applyRefundEvent(stripeAccountId: string, refund: Stripe.R
     await supabaseAdmin.from('online_refunds_unassigned').delete().eq('stripe_refund_id', refund.id).is('assigned_at', null);
     return;
   }
-  const { data: waiting } = await supabaseAdmin.from('online_refunds_unassigned').select('id').eq('stripe_refund_id', refund.id).maybeSingle();
+  const waiting = readOrRetry(await supabaseAdmin.from('online_refunds_unassigned').select('id').eq('stripe_refund_id', refund.id).maybeSingle(), 'A card refund');
   if (waiting) return; // already waiting for "whose was it?"
   if (op.flow === 'league_signup') await recordLeagueDashboardRefund(op, refund);
   else await recordTeamDashboardRefund(op, refund);
@@ -2024,7 +2052,7 @@ export async function applyRefundEvent(stripeAccountId: string, refund: Stripe.R
 
 /** A payment just landed: any refund made in Stripe before it did is recorded on it now (events out of order). */
 export async function reconcileDashboardRefunds(stripeAccountId: string, onlinePaymentId: string): Promise<void> {
-  const { data } = await supabaseAdmin.from('online_payments').select('stripe_payment_intent_id, flow').eq('id', onlinePaymentId).maybeSingle();
+  const data = readOrRetry(await supabaseAdmin.from('online_payments').select('stripe_payment_intent_id, flow').eq('id', onlinePaymentId).maybeSingle(), 'The refunds made in Stripe before a landing');
   const intent = (data?.stripe_payment_intent_id as string | null) ?? null;
   if (!intent) return;
   const refunds = await listRefunds(stripeAccountId, intent).catch(() => [] as Stripe.Refund[]);
@@ -2078,11 +2106,12 @@ type ItemForRefund = { id: string; registration_id: string | null; amount: numbe
 async function recordLeagueDashboardRefund(op: PayForRefund, refund: Stripe.Refund): Promise<void> {
   const org = await orgById(op.org_id);
   if (!org) return;
-  const { data: its } = await supabaseAdmin.from('online_payment_items')
-    .select('id, registration_id, amount, fee_share, entry_id, description').eq('online_payment_id', op.id).order('created_at').order('id');
+  // Call 7: neither read is swallowed (read as empty, the refund would be pinned against nothing given back yet).
+  const its = readOrRetry(await supabaseAdmin.from('online_payment_items')
+    .select('id, registration_id, amount, fee_share, entry_id, description').eq('online_payment_id', op.id).order('created_at').order('id'), 'A dashboard refund');
   const items = (its ?? []) as ItemForRefund[];
-  const { data: back } = await supabaseAdmin.from('online_payment_refunds').select('online_payment_item_id, amount, fee_refunded, status, booked_at')
-    .eq('online_payment_id', op.id);
+  const back = readOrRetry(await supabaseAdmin.from('online_payment_refunds').select('online_payment_item_id, amount, fee_refunded, status, booked_at')
+    .eq('online_payment_id', op.id), 'A dashboard refund');
   const used = new Map<string, number>();
   for (const f of (back ?? []) as Array<{ online_payment_item_id: string | null; amount: number; fee_refunded: number; status: string; booked_at: string | null }>) {
     if (!f.online_payment_item_id || (f.status !== 'pending' && f.status !== 'succeeded' && !f.booked_at)) continue;
@@ -2180,7 +2209,8 @@ export async function recordLeagueRefundRows(
  */
 async function recordTeamDashboardRefund(op: PayForRefund, refund: Stripe.Refund): Promise<void> {
   if (op.status !== 'paid' && op.status !== 'partly_refunded') return;
-  const { data: back } = await supabaseAdmin.from('online_payment_refunds').select('amount, fee_refunded, status, booked_at').eq('online_payment_id', op.id);
+  // Call 7: not swallowed (read as empty, the refund would be pinned against nothing given back yet).
+  const back = readOrRetry(await supabaseAdmin.from('online_payment_refunds').select('amount, fee_refunded, status, booked_at').eq('online_payment_id', op.id), 'A dashboard refund');
   let used = 0;
   for (const f of (back ?? []) as Array<{ amount: number; fee_refunded: number; status: string; booked_at: string | null }>) {
     if (f.status === 'pending' || f.status === 'succeeded' || f.booked_at) used += toCents(f.amount) - toCents(f.fee_refunded);
@@ -2932,9 +2962,12 @@ export async function sweepStuckCardRefunds(now: Date = new Date()): Promise<{ l
  * and no event will ever arrive for it; it holds back the payment's refundable amount for good. Each one older than 15 minutes
  * is looked for in Stripe by the id we put in its metadata: found, it is settled as Stripe says; not found, Stripe is asked again
  * with the same idempotency key (so a refund Stripe already made is returned, never doubled). An answer Stripe GAVE (a refusal)
- * fails it; anything else leaves it for the next run. Run by the daily online-payments job; safe to run any time.
+ * fails it; anything else leaves it for the next run. While the switch is off, or a dispute is open on the payment, nothing is
+ * asked (call 1, owner 2026-12-16, as the other three paths): a refund Stripe already made is still settled, an unsent one waits.
+ * Also, a refund Stripe accepted and left pending more than a day is read again (call 2: a missed `refund.updated`). Run by the
+ * daily online-payments job; safe to run any time.
  */
-export async function sweepStuckSponsorRefunds(now: Date = new Date()): Promise<{ looked: number; settled: number; stillStuck: number; corrected: number }> {
+export async function sweepStuckSponsorRefunds(now: Date = new Date()): Promise<{ looked: number; settled: number; stillStuck: number; waiting: number; reread: number; corrected: number }> {
   const before = new Date(now.getTime() - 15 * 60_000).toISOString();
   const { data, error } = await supabaseAdmin.from('club_sponsor_deal_refunds')
     .select('id, org_id, amount, online_payments(id, stripe_account_id, stripe_payment_intent_id)')
@@ -2945,8 +2978,10 @@ export async function sweepStuckSponsorRefunds(now: Date = new Date()): Promise<
   if (error) throw error;
   type Row = { id: string; org_id: string; amount: number | string; online_payments: OpRef | OpRef[] | null };
   type OpRef = { id: string; stripe_account_id: string; stripe_payment_intent_id: string | null };
+  const asking = onlinePaymentsOn();
   let settled = 0;
   let stillStuck = 0;
+  let waiting = 0;
   const listed = new Map<string, Promise<Stripe.Refund[]>>(); // one Stripe list per payment, however many of its refunds are stuck
   for (const row of (data ?? []) as unknown as Row[]) {
     const op = Array.isArray(row.online_payments) ? row.online_payments[0] : row.online_payments;
@@ -2959,6 +2994,10 @@ export async function sweepStuckSponsorRefunds(now: Date = new Date()): Promise<
       const existing = (await listed.get(key)!).find(x => x.metadata?.refund_id === row.id);
       let refund = existing;
       if (!refund) {
+        // Call 1 (owner 2026-12-16): not asked while the switch is off (S0-4) or a dispute is open on the payment (B7), as the
+        // other three paths; it waits for a later day. Our own dispute rows, as theirs: a sponsor's dispute is written by the same
+        // writer (applyCardDispute), and the press already asked Stripe live before this refund was opened.
+        if (!asking || (await disputedPayments([op.id])).size) { waiting++; continue; }
         try {
           refund = await refundToCard({
             accountId: op.stripe_account_id, paymentIntentId: key, amountCents: Math.round(Number(row.amount) * 100), refundId: row.id,
@@ -2975,6 +3014,26 @@ export async function sweepStuckSponsorRefunds(now: Date = new Date()): Promise<
       stillStuck++; // a list that failed, or a settle that did not finish: the next run looks again
     }
   }
+  // Call 2 (owner 2026-12-16): accepted by Stripe and still pending a day on, read again and settled as Stripe now says, as the
+  // other three paths. The settle is once-only on its own stamps (the book answers "already", the email claims emailed_at), so
+  // this and Stripe's late event book once. Only the app's own: a refund made in Stripe has its own catch-up.
+  let reread = 0;
+  const dayAgo = new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
+  const { data: slow, error: slowError } = await supabaseAdmin.from('club_sponsor_deal_refunds')
+    .select('id, org_id, stripe_refund_id, online_payments(stripe_account_id)')
+    .eq('origin', 'app').eq('status', 'pending').not('stripe_refund_id', 'is', null).lt('created_at', dayAgo).order('created_at').limit(50);
+  if (slowError) console.error('[online-payment-landing] the sponsor refunds still on their way could not be read; the next run tries again:', slowError.message);
+  type SlowRow = { id: string; org_id: string; stripe_refund_id: string; online_payments: { stripe_account_id: string } | { stripe_account_id: string }[] | null };
+  for (const s of (slow ?? []) as unknown as SlowRow[]) {
+    const op = Array.isArray(s.online_payments) ? s.online_payments[0] : s.online_payments;
+    if (!op?.stripe_account_id) continue;
+    try {
+      const refund = await retrieveRefund(op.stripe_account_id, s.stripe_refund_id);
+      if (refund.status !== 'pending') { await settleSponsorRefund(s.org_id, s.id, refund); reread++; }
+    } catch {
+      // read again tomorrow
+    }
+  }
   // A booked refund that bounced, whose correction email never went (a failed send released its stamp, or the failure's own
   // redelivery never came): tried again here, each on its own stamp (mig 533), so a sent one is never doubled.
   let corrected = 0;
@@ -2985,5 +3044,5 @@ export async function sweepStuckSponsorRefunds(now: Date = new Date()): Promise<
   } catch (e) {
     console.error('[online-payment-landing] the refund corrections still owed could not be read; the next run tries again:', e instanceof Error ? e.message : String(e));
   }
-  return { looked: (data ?? []).length, settled, stillStuck, corrected };
+  return { looked: (data ?? []).length, settled, stillStuck, waiting, reread, corrected };
 }

@@ -355,9 +355,15 @@ export async function tellWonUnrefunded(org: Org, onlinePaymentId: string, lostA
  */
 export async function applyClubRefundEvent(refund: Stripe.Refund): Promise<boolean> {
   const ours = refund.metadata?.club_event_refund_id;
-  let { data } = await supabaseAdmin.from('club_event_refunds').select('id, reason').eq('stripe_refund_id', refund.id).maybeSingle();
+  // Stage 5 follow-up call 7 (owner 2026-12-16): a read that failed is not "none of ours". Thrown, the Connect webhook answers 500
+  // and Stripe sends the refund again; read as none, the club's own refund was taken for one made in its Stripe dashboard.
+  const byStripe = await supabaseAdmin.from('club_event_refunds').select('id, reason').eq('stripe_refund_id', refund.id).maybeSingle();
+  if (byStripe.error) throw new Error(`Event refund will retry: ${byStripe.error.message}`);
+  let data = byStripe.data;
   if (!data && typeof ours === 'string' && /^[0-9a-f-]{36}$/i.test(ours)) {
-    ({ data } = await supabaseAdmin.from('club_event_refunds').select('id, reason').eq('id', ours).maybeSingle());
+    const byOurs = await supabaseAdmin.from('club_event_refunds').select('id, reason').eq('id', ours).maybeSingle();
+    if (byOurs.error) throw new Error(`Event refund will retry: ${byOurs.error.message}`);
+    data = byOurs.data;
   }
   if (data && data.reason !== 'late_payment') {
     const a = await answerMade(data.id as string, refund);

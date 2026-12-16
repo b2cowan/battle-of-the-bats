@@ -42,9 +42,9 @@ const EC = 'lib/club-event-card-server.ts';
 const SD = 'lib/club-sponsorship-deal-words.ts';
 const FIG = 'lib/club-money-figures.ts';
 const LED = 'lib/club-ledger.ts';
-/** One owner question covers every sponsor word below (2026-12-16): bring a sponsor's deal into the standard words? It changes
- *  what clubs and sponsors read, so it goes to the owner (and /marketing) and is not rewritten here. */
-const SPONSOR_WORDS_ASK = 'Found 2026-12-16 (Session C), put to the owner with the other sponsor words: Stage 2 ruled sponsorships for D12 and D14 only.';
+/** One owner ruling covers every sponsor word below (2026-12-16, call 5): bring them into the standard, words chosen by /marketing.
+ *  Each stays a gap until that session builds it. */
+const SPONSOR_WORDS_ASK = 'Owner ruling 2026-12-16 (Session C call 5): bring the sponsor deal\'s words into the standard, through /marketing (ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md, Session B). Stage 2 had ruled sponsorships for D12 and D14 only.';
 const p = (file: string, re: RegExp, fn?: string): Probe => ({ file, re, ...(fn ? { fn } : {}) });
 
 // ─── The paths ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -110,13 +110,13 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [p(L, /await raiseDisputed\(org, op, d\);\s*if \(!d\.opened_emailed_at\) await sendDisputeOpenedEmail\(org, op, d\)/, 'afterDisputeApplied'), p(L, /const who = ev \? null : await disputeWho\(op\);[\s\S]*disputeReminderEmailHtml\(/, 'sendDisputeReminders')] },
       league_signup: { kept: [p(L, /moneyNoticePeople\(org, op\.flow === 'tournament_team' \? 'tournament_team' : 'league_signup'\)[\s\S]*userIds: desk, eventType: 'card_disputed'/, 'raiseDisputed'), p(L, /await raiseDisputed\(org, op, d\);\s*if \(!d\.opened_emailed_at\) await sendDisputeOpenedEmail\(org, op, d\)/, 'afterDisputeApplied'), p(L, /const who = ev \? null : await disputeWho\(op\);[\s\S]*disputeReminderEmailHtml\(/, 'sendDisputeReminders')] },
       event: { kept: [p(L, /if \(op\.flow === 'event'\) \{ await afterEventDispute\(org, op, d\); return; \}/, 'afterDisputeApplied'), p(L, /eventType: 'card_disputed'[\s\S]*if \(!d\.opened_emailed_at\) await sendDisputeOpenedEmail\(org, op, d\)/, 'afterEventDispute'), p(L, /const ev = op\.flow === 'event' \? await eventDisputeFacts\(org, op\) : null/, 'sendDisputeReminders')] },
-      sponsorship: { gap: 'Found 2026-12-16 (Session C), put to the owner: a sponsor\'s dispute raises the item only, with no email and no 3-day reminder (D4 named events; sponsors were never ruled).', shows: p(L, /if \(op\.flow === 'sponsorship'\) continue;/, 'sendDisputeReminders') },
+      sponsorship: { exempt: 'Owner ruling 2026-12-16 (Session C call 4): a sponsor\'s dispute raises the item on the deal and no email or 3-day reminder; a sponsor is a business and the deal page is enough.' },
     },
   },
   D5: {
     what: 'Where an alert opens', kept: 'the row it is about', where: `${L} recordHref, dealHref; ${P} eventNoticeHref`,
     cells: {
-      tournament_team: { gap: 'Found 2026-12-16 (Session C), put to the owner: the "refund didn\'t reach the card" alert opens the teams list, not the team (every other tournament alert opens the team).', shows: p(L, /link: data\.tournament_id \? `\/\$\{org\.slug\}\/admin\/tournaments\/registrations\?tournamentId=\$\{data\.tournament_id\}`/, 'refundFailed') },
+      tournament_team: { kept: [p(L, /return op\.team_id \? `\$\{base\}&team=\$\{op\.team_id\}` : base;/, 'recordHref'), p(L, /team_id: team \? \(op\.team_id as string\) : null,/, 'teamRefundFailedWords'), p(L, /link: recordHref\(org, \{ tournament_id: data\.tournament_id, season_id: null, team_id: data\.team_id \}\)/, 'refundFailed'), p(L, /link: recordHref\(org, \{ tournament_id: op\.tournament_id, season_id: null, team_id: op\.team_id \}\)/, 'teamPartRefundFailed')] },
       league_signup: { kept: [p(L, /link: recordHref\(org, \{ tournament_id: null, season_id: \(op\.season_id as string \| null\) \?\? null \},\s*\{ regId: \(item\?\.registration_id as string \| null\) \?\? null, at: 'card' \}\)/, 'leagueRefundFailed')] },
       event: { kept: [p(P, /signupId \? `\/\$\{orgSlug\}\/admin\/events\/\$\{eventId\}\?signup=\$\{signupId\}`/, 'eventNoticeHref'), p(ER, /link: eventNoticeHref\(org\.slug, m\?\.event_id \?\? null, m\?\.signup_id \?\? null\)/, 'notifyEventPeople')] },
       sponsorship: { kept: [p(L, /link: dealHref\(org, r\.deal_id as string\)/, 'raiseSponsorRefundFailed'), p(L, /const link = dealHref\(org, dealId\);/, 'afterSponsorDispute')] },
@@ -330,7 +330,7 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [p('app/[orgSlug]/admin/tournaments/registrations/page.tsx', /<PayoutsStatusLine orgSlug=\{currentOrg\.slug\} planId=\{currentOrg\.planId\} home=/)] },
       league_signup: { kept: [p('app/[orgSlug]/admin/house-league/seasons/[seasonId]/money/page.tsx', /<PayoutsStatusLine orgSlug=\{currentOrg\.slug\} planId=\{currentOrg\.planId\} home="club" program="league" \/>/)] },
       event: { kept: [p('components/admin/kit/club/events/EventsScreen.tsx', /<PayoutsStatusLine orgSlug=\{currentOrg\.slug\} planId=\{currentOrg\.planId\} home="club" treasurerLine=\{false\} program="event" \/>/)] },
-      sponsorship: { gap: 'Found 2026-12-16 (Session C), put to the owner: the Sponsorships screens carry no pointer to Payouts (D28 named the other three; the card button is simply absent when payouts are off).', shows: p('lib/online-payment-staff-state.ts', /PAYOUTS_PROGRAMS = \['tournament', 'league', 'event'\]/) },
+      sponsorship: { exempt: 'Owner ruling 2026-12-16 (Session C call 6): no Payouts pointer on the Sponsorships screens; the card button is simply absent when payouts are off.' },
     },
   },
   D29: {
@@ -376,7 +376,7 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [p(L, /\.in\('online_payments\.flow', \['tournament_team', 'league_signup'\]\)\.order\('created_at'\)\.limit\(50\);\s*if \(error\) throw error;/, 'sweepStuckCardRefunds'), p(L, /const refund = await retrieveRefund\(op\.stripe_account_id, s\.stripe_refund_id\);/, 'sweepStuckCardRefunds')] },
       league_signup: { kept: [p(L, /if \(op\.flow === 'league_signup'\) await leagueRefundFailed\(row\.id, null, message\);/, 'sweepStuckCardRefunds')] },
       event: { kept: [p(ER, /const a = await makeClubRefund\(r\.id\);/, 'sweepClubRefunds'), p(ER, /const s = await retrieveRefund\(op\.stripe_account_id as string, r\.stripe_refund_id\);/, 'sweepClubRefunds')] },
-      sponsorship: { gap: 'Found 2026-12-16 (Session C), put to the owner: a sponsor\'s refund Stripe accepted is settled only by Stripe\'s own message; if that message never arrives it stays "on its way" (the other three read it again a day on).', absent: p(L, /retrieveRefund\(/, 'sweepStuckSponsorRefunds') },
+      sponsorship: { kept: [p(L, /\.eq\('origin', 'app'\)\.eq\('status', 'pending'\)\.not\('stripe_refund_id', 'is', null\)\.lt\('created_at', dayAgo\)\.order\('created_at'\)\.limit\(50\);/, 'sweepStuckSponsorRefunds'), p(L, /const refund = await retrieveRefund\(op\.stripe_account_id, s\.stripe_refund_id\);\s*if \(refund\.status !== 'pending'\) \{ await settleSponsorRefund\(s\.org_id, s\.id, refund\); reread\+\+; \}/, 'sweepStuckSponsorRefunds')] },
     },
   },
   S5: {
@@ -385,14 +385,14 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [p(L, /if \(!asking \|\| \(await disputedPayments\(\[op\.id\]\)\)\.size\) \{ waiting\+\+; continue; \}/, 'sweepStuckCardRefunds')] },
       league_signup: { kept: [p(L, /if \(!asking \|\| \(await disputedPayments\(\[op\.id\]\)\)\.size\) \{ waiting\+\+; continue; \}/, 'sweepStuckCardRefunds')] },
       event: { kept: [p(ER, /if \(!onlinePaymentsOn\(\) \|\| \(await disputedPayments\(\[r\.online_payment_id\]\)\)\.size\) return null;/, 'makeClubRefund')] },
-      sponsorship: { gap: 'Found 2026-12-16 (Session C), put to the owner: the sponsor sweep asks Stripe again with no check of the switch or an open dispute (the press itself checks both).', absent: p(L, /onlinePaymentsOn\(|disputedPayments\(|listDisputes\(/, 'sweepStuckSponsorRefunds') },
+      sponsorship: { kept: [p(L, /const asking = onlinePaymentsOn\(\);/, 'sweepStuckSponsorRefunds'), p(L, /if \(!asking \|\| \(await disputedPayments\(\[op\.id\]\)\)\.size\) \{ waiting\+\+; continue; \}\s*try \{\s*refund = await refundToCard\(/, 'sweepStuckSponsorRefunds')] },
     },
   },
   S6: {
     what: 'A refund made in Stripe before the payment landed is read back after it lands', kept: 'reconcileDashboardRefunds after a fresh landing (C7)', where: `reconcileDashboardRefunds in ${L}`,
     cells: {
-      tournament_team: { kept: [p(L, /if \(!\(landed as \{ already\?: boolean \} \| null\)\?\.already\) await reconcileDashboardRefunds\(stripeAccountId, op\.id\);/, 'landCheckoutSessionInner')] },
-      league_signup: { kept: [p(L, /await reconcileDashboardRefunds\(op\.stripe_account_id, op\.id\);/, 'landLeague')] },
+      tournament_team: { kept: [p(L, /if \(!\(landed as \{ already\?: boolean \} \| null\)\?\.already\) await reconcileDashboardRefunds\(stripeAccountId, op\.id\)\.catch\(reconcileFailed\(op\.id\)\);/, 'landCheckoutSessionInner')] },
+      league_signup: { kept: [p(L, /await reconcileDashboardRefunds\(op\.stripe_account_id, op\.id\)\.catch\(reconcileFailed\(op\.id\)\);/, 'landLeague')] },
       event: { kept: [p(L, /if \(!res\.already\) await reconcileDashboardRefunds\(op\.stripe_account_id, op\.id\)/, 'landEvent')] },
       sponsorship: { kept: [p(L, /if \(!landed\.already\) await reconcileDashboardRefunds\(op\.stripe_account_id, op\.id\)/, 'landSponsorship')] },
     },

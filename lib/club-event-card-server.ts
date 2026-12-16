@@ -605,12 +605,18 @@ async function settle(refundId: string, stripeRefundId: string | null, status: '
 export async function settleEventRefundEvent(refund: Stripe.Refund): Promise<boolean> {
   // Only the late-payment refund is this door's (Session 4A: the club's own refunds share the table and the metadata key, and
   // answer through lib/club-event-refund-server.ts).
-  let { data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('stripe_refund_id', refund.id)
+  // Stage 5 follow-up call 7 (owner 2026-12-16): a read that failed is not "not this door's". Thrown, the Connect webhook answers
+  // 500 and Stripe sends the refund again; read as none, it fell to the club's refund door.
+  const byStripe = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('stripe_refund_id', refund.id)
     .eq('reason', 'late_payment').maybeSingle();
+  if (byStripe.error) throw new Error(`Event refund will retry: ${byStripe.error.message}`);
+  let data = byStripe.data;
   // An event that beat the create's answer (/review 2026-12-01 finding 5): matched by our own id on the refund, then keeps Stripe's.
   const ours = refund.metadata?.club_event_refund_id;
   if (!data && typeof ours === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ours)) {
-    ({ data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('id', ours).eq('reason', 'late_payment').maybeSingle());
+    const byOurs = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('id', ours).eq('reason', 'late_payment').maybeSingle();
+    if (byOurs.error) throw new Error(`Event refund will retry: ${byOurs.error.message}`);
+    data = byOurs.data;
     if (data) await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id }).eq('id', data.id as string).is('stripe_refund_id', null);
   }
   if (!data) return false;

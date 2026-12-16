@@ -352,8 +352,53 @@ describe('C10 (c) — a refund left on its way is settled by the daily job, on e
   it('a refund Stripe accepted and has not finished a day on is read again from Stripe: team, house league, events', () => {
     assert.match(SWEEPS.tournament_team.body(), /const refund = await retrieveRefund\(op\.stripe_account_id, s\.stripe_refund_id\);/);
     assert.match(SWEEPS.event.body(), /const s = await retrieveRefund\(op\.stripe_account_id as string, r\.stripe_refund_id\);/);
-    // Found 2026-12-16 (Session C), put to the owner: a sponsor's refund Stripe accepted is settled only by Stripe's own event,
-    // so one whose event never arrives stays "on its way". When this is ruled and built, turn this line into the match above.
-    assert.doesNotMatch(SWEEPS.sponsorship.body(), /retrieveRefund\(/);
+    // Owner ruling 2026-12-16 (Session C call 2), built in the Stage 5 follow-up Session A: the sponsor's too, settled by its own
+    // once-only settle, only when Stripe no longer says pending, and only the app's own (a refund made in Stripe has its catch-up).
+    assert.match(SWEEPS.sponsorship.body(), /const refund = await retrieveRefund\(op\.stripe_account_id, s\.stripe_refund_id\);\s*if \(refund\.status !== 'pending'\) \{ await settleSponsorRefund\(s\.org_id, s\.id, refund\); reread\+\+; \}/);
+    assert.match(SWEEPS.sponsorship.body(), /from\('club_sponsor_deal_refunds'\)[\s\S]*?\.eq\('origin', 'app'\)\.eq\('status', 'pending'\)\.not\('stripe_refund_id', 'is', null\)\.lt\('created_at', dayAgo\)/);
+  });
+  it('a refund asked again waits while the switch is off or a dispute is open, on every path (call 1, owner 2026-12-16)', () => {
+    const waits = /if \(!asking \|\| \(await disputedPayments\(\[op\.id\]\)\)\.size\) \{ waiting\+\+; continue; \}/;
+    for (const path of ['tournament_team', 'sponsorship'] as const) {
+      assert.match(SWEEPS[path].body(), /const asking = onlinePaymentsOn\(\);/, path);
+      assert.match(SWEEPS[path].body(), waits, path);
+    }
+    // Only the re-ask waits: the wait sits after the look for a refund Stripe already made (money already gone is still settled).
+    const sponsor = SWEEPS.sponsorship.body();
+    const look = sponsor.indexOf('.find(x => x.metadata?.refund_id === row.id)');
+    assert.ok(look >= 0, 'the look for a refund Stripe already made is still there');
+    assert.ok(look < sponsor.search(waits), 'the wait comes after the look');
+  });
+});
+
+describe('Call 7 — a read on the Connect webhook\'s path that failed is retried, never read as "nothing there" (owner 2026-12-16)', () => {
+  const LANDING = readCode('lib/online-payment-landing.ts');
+  const HOOK = readCode('app/api/payments/connect-webhook/route.ts');
+  it('the landing throws on a failed read of the payment, before it can answer "unknown"', () => {
+    const inner = ownBody(LANDING, 'landCheckoutSessionInner');
+    assert.match(inner, /const \{ data, error: readError \} = await supabaseAdmin\s*\.from\('online_payments'\)/);
+    assert.ok(inner.indexOf("if (readError) throw new Error(") > 0, 'throws on the error');
+    assert.ok(inner.indexOf("if (readError) throw") < inner.indexOf("return 'unknown'"), 'before the "unknown" answer');
+  });
+  it('the one helper throws on an error and hands back the data otherwise', () => {
+    assert.match(between(LANDING, 'function readOrRetry<T>(', '\n}\n'), /if \(res\.error\) throw new Error\(`\$\{what\} will retry: \$\{res\.error\.message\}`\);\s*return res\.data;/);
+  });
+  it('each first read on the webhook\'s other paths goes through it', () => {
+    const through: Array<[string, number]> = [
+      ['returnDebit', 1], ['reverseDebit', 2], ['applyCardDispute', 2], ['bookDisputeFee', 2], ['expireCheckoutSession', 1],
+      ['applyRefundEvent', 2], ['recordTeamDashboardRefund', 1], ['recordLeagueDashboardRefund', 2],
+    ];
+    for (const [fn, n] of through) {
+      const reads = ownBody(LANDING, fn).match(/readOrRetry\(/g)?.length ?? 0;
+      assert.ok(reads >= n, `${fn}: ${reads} of ${n} reads retried`);
+    }
+    // The refund event's first read already threw (unchanged).
+    assert.match(ownBody(LANDING, 'applyRefundEvent'), /if \(opError\) throw new Error\(opError\.message\);/);
+    // The event refunds' doors (reached from the refund event): a failed read is not "not this door's".
+    assert.equal(ownBody(readCode('lib/club-event-card-server.ts'), 'settleEventRefundEvent').match(/throw new Error\(`Event refund will retry/g)?.length, 2);
+    assert.equal(ownBody(readCode('lib/club-event-refund-server.ts'), 'applyClubRefundEvent').match(/throw new Error\(`Event refund will retry/g)?.length, 2);
+  });
+  it('the webhook still answers 500 from its catch, so Stripe sends the event again', () => {
+    assert.match(HOOK, /\} catch \(err\) \{\s*await Promise\.all\(\[markConnectEventFailed\(event\.id, err\), captureError\(err, [^\n]*\)\]\);\s*return NextResponse\.json\(\{ error: 'Processing failed' \}, \{ status: 500 \}\);/);
   });
 });
