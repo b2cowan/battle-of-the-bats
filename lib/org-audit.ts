@@ -1,6 +1,8 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { writeOrReport } from './observability/report-unwritten';
+import { fetchAll } from './supabase-paging';
+import { likeEscape } from './utils';
 
 /**
  * ONE ROW IN AN ORGANIZATION'S AUDIT LOG (`org_audit_log`) — awaited, and never thrown.
@@ -74,48 +76,39 @@ export const HISTORY_ADDRESS_KEYS = ['email', 'actor', 'actorEmail'] as const;
 export async function clearAddressFromOrgHistory(email: string, userId: string | null = null): Promise<number> {
   const address = email.trim().toLowerCase();
   if (!address) return 0;
-  const pattern = address.replace(/[\\%_]/g, c => `\\${c}`);
-  // Every row to change, gathered FIRST (paged by id, so near-matches can never hide a true one), then changed.
-  const changes = new Map<string, { payload: Record<string, unknown>; keys: Set<string> }>();
-  const note = (r: { id: string; payload: unknown }, key: string) => {
-    const c = changes.get(r.id) ?? { payload: r.payload as Record<string, unknown>, keys: new Set<string>() };
-    c.keys.add(key);
-    changes.set(r.id, c);
-  };
-  const PAGE = 500;
-  for (const key of HISTORY_ADDRESS_KEYS) {
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await supabaseAdmin.from('org_audit_log').select('id, payload')
-        .ilike(`payload->>${key}`, pattern).order('id').range(from, from + PAGE - 1);
-      if (error) throw new Error(`Couldn’t read the club history rows that copy the address: ${error.message}`);
-      for (const r of data ?? []) {
-        if (String((r.payload as Record<string, unknown> | null)?.[key] ?? '').trim().toLowerCase() === address) note(r, key);
-      }
-      if ((data ?? []).length < PAGE) break;
-    }
+  // ONE paged read (/simplify 2026-12-15: it was five passes over an unindexed table): rows copying the address under any
+  // census key, plus, with an id, the rows about or by the person (/legal 2026-12-15: an address they had BEFORE this one
+  // stays on rows naming them by id). Quoted, the escaped address matches only text equal to it (proved on dev).
+  const pattern = `"${likeEscape(address)}"`;
+  const filters = HISTORY_ADDRESS_KEYS.map(key => `payload->>${key}.ilike.${pattern}`);
+  if (userId) filters.push(`target_id.eq.${userId}`, `actor_id.eq.${userId}`);
+  type Row = { id: string; payload: Record<string, unknown> | null; target_id: string | null; actor_id: string | null };
+  let rows: Row[];
+  try {
+    rows = await fetchAll<Row>((from, to) => supabaseAdmin.from('org_audit_log').select('id, payload, target_id, actor_id')
+      .or(filters.join(',')).order('id').range(from, to));
+  } catch (e) {
+    throw new Error(`Couldn’t read the club history rows that copy the address: ${(e as { message?: string })?.message ?? e}`);
   }
-  // By who the row is about too (/legal 2026-12-15): an address the person had BEFORE this one stays on rows naming them by
-  // id. The key follows the census: a row ABOUT them (target) copied it as `email`; a row BY them (actor) as `actor` or
-  // `actorEmail`. Never `email` on a row they acted on: that is the person they invited.
-  if (userId) {
-    for (const [column, keys] of [['target_id', ['email']], ['actor_id', ['actor', 'actorEmail']]] as const) {
-      for (let from = 0; ; from += PAGE) {
-        const { data, error } = await supabaseAdmin.from('org_audit_log').select('id, payload')
-          .eq(column, userId).order('id').range(from, from + PAGE - 1);
-        if (error) throw new Error(`Couldn’t read the club history rows about the person: ${error.message}`);
-        for (const r of data ?? []) {
-          const payload = (r.payload as Record<string, unknown> | null) ?? {};
-          for (const key of keys) if (typeof payload[key] === 'string' && (payload[key] as string).includes('@')) note(r, key);
-        }
-        if ((data ?? []).length < PAGE) break;
+  // Which keys each row loses. By id the key follows the census: a row ABOUT them (target) copied it as `email`; a row BY
+  // them (actor) as `actor` or `actorEmail`. Never `email` on a row they acted on: that is the person they invited.
+  const byId = [['target_id', ['email']], ['actor_id', ['actor', 'actorEmail']]] as const;
+  let changed = 0;
+  for (const r of rows) {
+    const payload = r.payload ?? {};
+    const keys = new Set<string>(HISTORY_ADDRESS_KEYS.filter(k => String(payload[k] ?? '').trim().toLowerCase() === address));
+    if (userId) {
+      for (const [column, idKeys] of byId) {
+        if (r[column] !== userId) continue;
+        for (const key of idKeys) if (typeof payload[key] === 'string' && (payload[key] as string).includes('@')) keys.add(key);
       }
     }
-  }
-  for (const [id, c] of changes) {
-    const rest = { ...c.payload };
-    for (const key of c.keys) delete rest[key];
-    const { error: upError } = await supabaseAdmin.from('org_audit_log').update({ payload: rest }).eq('id', id);
+    if (keys.size === 0) continue;
+    const rest = { ...payload };
+    for (const key of keys) delete rest[key];
+    const { error: upError } = await supabaseAdmin.from('org_audit_log').update({ payload: rest }).eq('id', r.id);
     if (upError) throw new Error(`Couldn’t clear the address from a club history row: ${upError.message}`);
+    changed++;
   }
-  return changes.size;
+  return changed;
 }

@@ -1182,6 +1182,15 @@ rows (`club_site_staff_requests`, `photo_staff_requests`, `news_instagram_staff_
 - **Timing (low):** `forgetClubKeptNames` reads every account, 1,000 a page; fine at today's size.
 - **Owed:** a `LEGAL_INDEX.md` row for the Stage 6 review.
 
+**`/simplify` (2026-12-15).** Applied: the history clear is one paged read instead of five passes over an unindexed table
+(the quoted, escaped address proved on dev to match only itself, by id rules unchanged); one shared LIKE escape, link-key split,
+address-stop write and closure-line type; support's callout is one wrapper. **Skipped, recorded:** staff's live-subscription
+refusal reads only the organization row, not the coach workspace row the wipe also reads (moved code; a behaviour change for
+staff, a `/review` item); the remembered-team empty-payer rule (the deeper fix keeps the payer column while a team waits: a
+behaviour change); kept names in their own table with a cascade (wide, Stage 4 storage); Ban/Delete gated on the server rather
+than the page (works today); indexes on `org_audit_log.target_id`/`actor_id` (a migration, if the table grows); the unsubscribe
+page's own stop write (a guard test pins its text).
+
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).
 - [x] What the sign-in service's admin interface can remove on a kept account (§6.4; identities have no admin method, a `/dba` call in Stage 2 if wanted).

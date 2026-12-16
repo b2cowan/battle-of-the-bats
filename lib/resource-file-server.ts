@@ -4,9 +4,8 @@
  */
 import { supabaseAdmin } from './supabase-admin';
 import { RESOURCE_BUCKET, isClubKey, isLegacyFlatKey, keySpellings, mayRemoveKey, resourceKeyFromUrl } from './resource-file-storage';
-
-/** LIKE-escape so a file name's `_` and `%` match themselves (an over-match would only KEEP a file, never remove one). */
-const likeEscape = (s: string) => s.replace(/[\\%_]/g, c => `\\${c}`);
+// LIKE-escape so a file name's `_` and `%` match themselves (an over-match would only KEEP a file, never remove one).
+import { likeEscape } from './utils';
 
 /**
  * Does any OTHER row still name this stored file? A copied event reuses its source's address, so the file stays while one

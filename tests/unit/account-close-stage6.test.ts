@@ -198,17 +198,20 @@ describe('the history addresses (S6-2): the census keys, found by the address an
   });
   it('wildcards in the address are escaped, and only a value equal to it (any letter case) is cleared', () => {
     const body = functionBody(audit, 'clearAddressFromOrgHistory');
-    assert.match(body, /replace\(\/\[\\\\%_\]\/g/);
+    assert.match(body, /const pattern = `"\$\{likeEscape\(address\)\}"`;/, 'escaped and quoted: proved on dev to match only the address');
+    assert.match(readCode('lib/utils.ts'), /return s\.replace\(\/\[\\\\%_\]\/g/);
     assert.match(body, /\.trim\(\)\.toLowerCase\(\) === address/);
     assert.match(body, /delete rest\[key\];/);
   });
   it('by the person too: a row about them loses `email`, a row by them `actor`/`actorEmail`; never the address they invited', () => {
     const body = functionBody(audit, 'clearAddressFromOrgHistory');
     assert.match(body, /\[\['target_id', \['email'\]\], \['actor_id', \['actor', 'actorEmail'\]\]\]/);
-    assert.ok(body.indexOf('changes.set') < body.indexOf(".update({ payload: rest })"), 'every match gathered before any change');
+    assert.ok(body.indexOf('await fetchAll<Row>(') < body.indexOf(".update({ payload: rest })"), 'every match gathered before any change');
+    assert.match(body, /\.or\(filters\.join\(','\)\)\.order\('id'\)\.range\(from, to\)/, 'one paged read, not a pass per key');
   });
   it('the CASL note: an unsubscribed person\'s address joins the address-level stop list (mig 652 widens its source)', () => {
-    assert.match(server, /\.upsert\(\{ email: email\.trim\(\)\.toLowerCase\(\), source: 'account_closed' \}, \{ onConflict: 'email', ignoreDuplicates: true \}\)/);
+    assert.match(server, /if \(data\) await stopAddress\(email, 'account_closed'\);/);
+    assert.match(readCode('lib/email-address-stops.ts'), /\.upsert\(\{ email: email\.trim\(\)\.toLowerCase\(\), source \}, \{ onConflict: 'email', ignoreDuplicates: true \}\)/);
     assert.match(readCode('supabase/migrations/652_a_closed_accounts_unsubscribe_outlives_it.sql'), /CHECK \(source IN \('preview_link', 'account_closed'\)\)/);
   });
 });

@@ -67,6 +67,11 @@ export type CloseVerdict =
 export type LinkKey = `${string}.${string}`;
 
 const key = ([t, c]: readonly [string, string]): LinkKey => `${t}.${c}`;
+/** A link's table and column, the reverse of `key`. */
+export const splitKey = (k: LinkKey): [string, string] => {
+  const dot = k.indexOf('.');
+  return [k.slice(0, dot), k.slice(dot + 1)];
+};
 
 /** Every `public` foreign key to `auth.users` that is NOT a keep-as-who link, with its verdict. Alphabetical by table. */
 export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'keep-as-who'>>> = {

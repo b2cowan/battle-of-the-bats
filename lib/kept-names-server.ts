@@ -2,7 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { nameFromAccountMetadata } from './db';
 import { KEPT_NAMES_KEY, cleanKeptName, isClosedPlaceholderEmail, keptNamesOf, withKeptNames, withoutKeptName } from './kept-names';
-import { END_STATE_LINKS, type LinkKey } from './account-close-plan';
+import { END_STATE_LINKS, splitKey, type LinkKey } from './account-close-plan';
 
 /**
  * KEEP THE CLUB'S NAME FOR A PERSON BEFORE THEIR MEMBERSHIP ROW GOES (Close my account §6.4, ⚖ owner 2026-12-14; the rule
@@ -48,9 +48,7 @@ export async function keepClubNames(userId: string, orgIds: string[] | null = nu
  */
 export async function countRecordsNaming(userId: string, links: ReadonlyArray<LinkKey>): Promise<boolean> {
   const found = await Promise.all(links.map(async link => {
-    const dot = link.indexOf('.');
-    const table = link.slice(0, dot);
-    const column = link.slice(dot + 1);
+    const [table, column] = splitKey(link);
     const { count, error } = await supabaseAdmin.from(table).select(column, { count: 'exact', head: true }).eq(column, userId);
     if (error) throw new Error(`record count failed: ${link}: ${error.message}`);
     if (count == null) throw new Error(`record count unavailable: ${link}`);

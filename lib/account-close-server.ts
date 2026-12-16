@@ -14,6 +14,7 @@ import { closedPlaceholderEmail, isClosedPlaceholderEmail } from './kept-names';
 import { accountIsReachable, reachableEmail } from './account-reachable';
 import { getOrgMemberDisplayNames } from './db';
 import { clearAddressFromOrgHistory, writeOrgAudit } from './org-audit';
+import { stopAddress } from './email-address-stops';
 import { sendEmail, teamOwnerSteppedInHtml, type HandoverPlanLine } from './email';
 import { formatStoredDate } from './timezone';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
@@ -25,7 +26,7 @@ import { runNightlyWipe } from './account-closures-nightly';
 import { getActiveOwnedTeamWorkspace } from './team-workspace-owned';
 import { payerAccessFor, tellOwnersPayerResumed, tellOwnersPayerStopped } from './team-payer-server';
 import {
-  ACCOUNT_ALERT_ADDRESS_TABLES, STATUS_AT_CLOSE, SUSPENDED_TABLES, linksWithVerdict,
+  ACCOUNT_ALERT_ADDRESS_TABLES, STATUS_AT_CLOSE, SUSPENDED_TABLES, linksWithVerdict, splitKey,
   type AccountClosureSnapshot, type LinkKey, type SuspendedTable,
 } from './account-close-plan';
 import {
@@ -75,11 +76,6 @@ const fromDb = (r: ClosureDbRow): ClosureRow => ({
   id: r.id, userId: r.user_id, state: r.state, closedAt: r.closed_at, purgeAfter: r.purge_after,
   snapshot: r.snapshot, finalEmailAt: r.final_email_at,
 });
-
-const splitKey = (k: LinkKey): [string, string] => {
-  const dot = k.indexOf('.');
-  return [k.slice(0, dot), k.slice(dot + 1)];
-};
 
 function fail(what: string, error: { message: string } | null | undefined): void {
   if (error) throw new Error(`${what}: ${error.message}`);
@@ -452,7 +448,7 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       return (data ?? []).length === 1;
     },
 
-    countEndStateRecords: (userId, links) => countRecordsNaming(userId, links),
+    countEndStateRecords: countRecordsNaming,
 
     async readAccountEmail(userId) {
       const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
@@ -612,10 +608,7 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
     async keepMarketingStop(userId, email) {
       const { data, error } = await supabaseAdmin.from('user_marketing_opt_outs').select('user_id').eq('user_id', userId).maybeSingle();
       fail('Couldn’t read the person’s unsubscribe', error);
-      if (!data) return;
-      const { error: stopError } = await supabaseAdmin.from('email_address_stops')
-        .upsert({ email: email.trim().toLowerCase(), source: 'account_closed' }, { onConflict: 'email', ignoreDuplicates: true });
-      fail('Couldn’t keep the unsubscribe at the address', stopError);
+      if (data) await stopAddress(email, 'account_closed');
     },
 
     async deleteAtWipe(userId) {
@@ -718,27 +711,28 @@ export function runNightlyWipeNow(emails: Pick<CloseDeps, 'sendClosedEmail' | 's
       fail('Couldn’t list the closures due for their wipe', fresh.error ?? waiting.error);
       const f = (fresh.data ?? []).map(r => r.id as string);
       const w = (waiting.data ?? []).map(r => r.id as string).slice(0, Math.max(WAITING_SLICE, limit - f.length));
-      return [...f.slice(0, Math.max(0, limit - w.length)), ...w];
+      return [...f.slice(0, limit - w.length), ...w];
     },
     wipe: closureId => wipeClosureNow(closureId, emails),
   });
 }
 
 /** What support's person page says about a closure (§8's plain line): the latest one, or none. Staff cannot act on it. */
-export async function readClosureLine(userId: string): Promise<
+export type ClosureLine =
   | { state: 'closed'; closedAt: string; wipeOn: string; due: boolean }
   | { state: 'team_waiting'; closedAt: string; teams: number }
-  | { state: 'wiped'; closedAt: string; wipedAt: string }
-  | null
-> {
-  const { data, error } = await supabaseAdmin.from('account_closures').select('state, closed_at, purge_after, wiped_at, snapshot')
+  | { state: 'wiped'; closedAt: string; wipedAt: string };
+
+export async function readClosureLine(userId: string): Promise<ClosureLine | null> {
+  const { data, error } = await supabaseAdmin.from('account_closures')
+    .select('state, closed_at, purge_after, wiped_at, teams_waiting:snapshot->teamsWaiting')
     .eq('user_id', userId).in('state', ['closed', 'wiped']).order('closed_at', { ascending: false }).limit(1)
-    .maybeSingle<{ state: 'closed' | 'wiped'; closed_at: string; purge_after: string; wiped_at: string | null; snapshot: AccountClosureSnapshot | null }>();
+    .maybeSingle<{ state: 'closed' | 'wiped'; closed_at: string; purge_after: string; wiped_at: string | null; teams_waiting: string[] | null }>();
   fail('Couldn’t read the account’s closure', error);
   if (!data) return null;
   if (data.state === 'wiped') return { state: 'wiped', closedAt: data.closed_at, wipedAt: data.wiped_at ?? data.purge_after };
   // Wiped but for a paid team whose money is still moving (S6-3): the undo is long gone; the job retries the team nightly.
-  const waiting = data.snapshot?.teamsWaiting?.length ?? 0;
+  const waiting = data.teams_waiting?.length ?? 0;
   if (waiting > 0) return { state: 'team_waiting', closedAt: data.closed_at, teams: waiting };
   return { state: 'closed', closedAt: data.closed_at, wipeOn: data.purge_after, due: Date.parse(data.purge_after) <= Date.now() };
 }

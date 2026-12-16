@@ -2,6 +2,11 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import type { CloneCopiedCounts } from '@/lib/types';
 
+/** A value made safe for SQL LIKE/ILIKE: its `\`, `%` and `_` match themselves, so it matches only text equal to it. */
+export function likeEscape(s: string): string {
+  return s.replace(/[\\%_]/g, c => `\\${c}`);
+}
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

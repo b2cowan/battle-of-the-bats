@@ -26,6 +26,7 @@ import RecordWindow from '../../RecordWindow';
 import { PersonEmailsTab, type PersonEmails } from '../../sent-emails/SentParts';
 import LinkRow from '../../LinkRow';
 import type { CoachPortalTab } from '@/lib/portal-free-time-tab';
+import type { ClosureLine } from '@/lib/account-close-server';
 import { PREMIUM_SECTION_BLOCKS, PortalBlockLine, PortalGiveWindow } from '../../orgs/[id]/PortalFreeTimeWindows';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
@@ -46,10 +47,6 @@ export type PersonRecordProps = {
   can: { support: boolean; delete: boolean };
 };
 
-type ClosureLine =
-  | { state: 'closed'; closedAt: string; wipeOn: string; due: boolean }
-  | { state: 'team_waiting'; closedAt: string; teams: number }
-  | { state: 'wiped'; closedAt: string; wipedAt: string };
 
 type Tab = 'story' | 'clubs' | 'portal' | 'account' | 'emails';
 type Window = 'save' | 'discard' | 'reset' | 'note' | 'confirm' | 'signOut' | 'ban' | 'unban' | 'delete' | 'give'
@@ -613,25 +610,17 @@ function ClosureCallout({ closure }: { closure: ClosureLine | 'failed' }) {
   if (closure === 'failed') {
     return <div className={`${kit.notice} ${kit.noticeBad}`}>Whether this person closed their account could not be read. Reload the page to try again.</div>;
   }
-  if (closure.state === 'wiped') {
-    return (
-      <div className={kit.callout}>
-        <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}. Its sign-in and contact details were wiped on {consoleDate(closure.wipedAt)}.</span>
-      </div>
-    );
-  }
-  if (closure.state === 'team_waiting') {
-    return (
-      <div className={`${kit.callout} ${kit.calloutWarn}`}>
-        <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}, and its sign-in and contact details are wiped. {closure.teams === 1 ? 'A paid team they coached alone is' : `${closure.teams} paid teams they coached alone are`} still to be deleted: money on {closure.teams === 1 ? 'it' : 'them'} is still moving, and the nightly job tries again each night.</span>
-      </div>
-    );
-  }
+  const one = closure.state === 'team_waiting' && closure.teams === 1;
+  const rest = closure.state === 'wiped'
+    ? <>. Its sign-in and contact details were wiped on {consoleDate(closure.wipedAt)}.</>
+    : closure.state === 'team_waiting'
+      ? <>, and its sign-in and contact details are wiped. {one ? 'A paid team they coached alone is' : `${closure.teams} paid teams they coached alone are`} still to be deleted: money on {one ? 'it' : 'them'} is still moving, and the nightly job tries again each night.</>
+      : closure.due
+        ? <>. The 14 days ended on {consoleDate(closure.wipeOn)}; the nightly job wipes its sign-in and contact details next. It can’t be banned or deleted here.</>
+        : <>. Its sign-in and contact details are wiped after {consoleDate(closure.wipeOn)}. Only they can reopen it, with the link in their email; it can’t be banned or deleted here until then.</>;
   return (
-    <div className={`${kit.callout} ${kit.calloutWarn}`}>
-      {closure.due
-        ? <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}. The 14 days ended on {consoleDate(closure.wipeOn)}; the nightly job wipes its sign-in and contact details next. It can’t be banned or deleted here.</span>
-        : <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}. Its sign-in and contact details are wiped after {consoleDate(closure.wipeOn)}. Only they can reopen it, with the link in their email; it can’t be banned or deleted here until then.</span>}
+    <div className={closure.state === 'wiped' ? kit.callout : `${kit.callout} ${kit.calloutWarn}`}>
+      <span><strong>Account closed.</strong> They closed it on {consoleDate(closure.closedAt)}{rest}</span>
     </div>
   );
 }
