@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase-browser';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { expiredLinkSignInHref } from '@/lib/auth-errors';
 import { CLOSE_CONFIRM_PATH } from '@/lib/account-close-link';
+import { StartColumn } from '@/components/auth/AccountForm';
+import LoadingState from '@/components/shared/LoadingState';
 
 function CallbackHandler() {
   const router = useRouter();
@@ -88,21 +90,11 @@ function CallbackHandler() {
 
 export default function AuthCallbackPage() {
   return (
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      height: '100vh',
-      fontFamily: 'sans-serif',
-      /* --text-tertiary = --white-40 = rgba(255,255,255,0.4) under dark (value-identical),
-         and the auth surface remaps it to legible dim ink under warm — the raw literal
-         rendered ~invisible white-on-paper there. */
-      color: 'var(--text-tertiary)',
-    }}>
+    <StartColumn>
       <Suspense fallback={null}>
         <CallbackHandler />
       </Suspense>
-      <p>Completing sign in…</p>
-    </div>
+      <LoadingState label="Loading sign-in…" />
+    </StartColumn>
   );
 }
