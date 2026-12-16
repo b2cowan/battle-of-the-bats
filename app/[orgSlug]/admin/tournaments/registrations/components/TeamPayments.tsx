@@ -62,6 +62,8 @@ interface Props {
   onFormOpen?: (open: boolean) => void;
   /** The team's name, for the refund window's title (Club Tier Stage 12a). */
   teamName?: string;
+  /** The team's saved address, so the list re-reads when it changes and the pay link menu matches it at once. */
+  contactEmail?: string;
   /** 12d-1: open the refund window, set, on this payment once the list has loaded (the paid-twice item's link). */
   autoRefundId?: string | null;
   /** 12d-1: what a team paid past what it owed, still standing, for the summary's pill (null when nothing is, or this
@@ -125,7 +127,7 @@ const toMethod = (v: string): '' | PaymentMethod => ((PAYMENT_METHODS as readonl
 const amountText = (n: number) => String(Math.round(n * 100) / 100);
 
 export default function TeamPayments(props: Props) {
-  const { teamId, tournamentId, orgQuery, fee, today, canRecord, refundOnly = false, paidTotal, onChanged, busy = false, onFormOpen, teamName = '', autoRefundId = null, onOver, doneSaid = null } = props;
+  const { teamId, tournamentId, orgQuery, fee, today, canRecord, refundOnly = false, paidTotal, onChanged, busy = false, onFormOpen, teamName = '', contactEmail = '', autoRefundId = null, onOver, doneSaid = null } = props;
   const uid = useId();
   const isPhone = useIsPhone();
   const orgSlug = useParams<{ orgSlug?: string }>()?.orgSlug ?? '';
@@ -198,7 +200,7 @@ export default function TeamPayments(props: Props) {
     }
   }, [base, teamId, orgParam]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, contactEmail]);
 
   const paid = useMemo(() => (payments ? sumPaid(payments) : paidTotal), [payments, paidTotal]);
   const due = useMemo(() => stillDue(fee, paid), [fee, paid]);

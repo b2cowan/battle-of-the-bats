@@ -157,6 +157,7 @@ describe('who sees which action (copy §1.4, §1.5, §2)', () => {
     assert.ok(!actions(reg(), []).all.includes('payLink'), 'not while the club isn’t taking card payments');
     assert.ok(!actions(reg(), [line()], cards).all.includes('payLink'), 'not on a paid row');
     assert.ok(!actions(reg(), [], { ...cards, takeFees: false }).all.includes('payLink'), 'the desk’s, with takeFees');
+    for (const none of [undefined, ' ']) assert.ok(!actions(reg({ guardianEmail: none }), [], cards).all.includes('payLink'), 'no email, no row');
     // A card payment really arrived: it comes off only by a refund (drawings m4).
     assert.ok(!actions(reg(), [line({ method: 'online_card' })], cards).all.includes('undo'));
     assert.ok(actions(reg(), [line({ method: 'etransfer' })], cards).all.includes('undo'));

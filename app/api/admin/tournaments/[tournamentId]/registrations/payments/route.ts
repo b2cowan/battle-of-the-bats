@@ -131,7 +131,9 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
   const everPaidOnline = payments.some(p => !!p.online) || unrecorded.length > 0 || !!facts?.debit;
   const linkLine = linkDesk && !!facts && (everPaidOnline || (facts.teamStatus === 'accepted' && facts.takesCards && !(await isOurTournamentTeam(g.ctx.org.id, teamId as string))));
   const online = {
-    payLink: facts?.refusal === null && canRefundOnline(member, g.ctx.org),
+    // "Email the pay link" shows only when it can send: the team can pay now AND has an address (the same rule as
+    // "Send a new link"). With no address the menu holds "Stop the pay link" alone.
+    payLink: !!facts && payLinkCause(facts) === null && canRefundOnline(member, g.ctx.org),
     payLinkSentAt: (team?.pay_link_sent_at as string | null) ?? null,
     // 12d-2 (ask 4): refunds keep working after a downgrade — the launch switch alone stops them, never the plan.
     refunds: onlinePaymentsOn() && !!facts?.account && !facts.account.disconnectedAt && canRefundOnline(member, g.ctx.org),

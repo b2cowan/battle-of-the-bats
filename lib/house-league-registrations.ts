@@ -411,7 +411,8 @@ export function rowActions(
     if (rights.run) has.add('move');
   } else if (reg.status === 'active') {
     if (rights.takeFees && owing) has.add('markReceived');
-    if (rights.takeFees && owing && rights.payLinks) has.add('payLink');
+    // Only while there is an address to send it to (owner 2026-12-16).
+    if (rights.takeFees && owing && rights.payLinks && reg.guardianEmail?.trim()) has.add('payLink');
     if (rights.run) has.add('move');
     if (rights.takeFees && (owing || fee.kind === 'received')) has.add('correct');
     if (rights.register && owing) has.add('release');

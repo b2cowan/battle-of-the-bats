@@ -455,6 +455,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
           busy={props.busy}
           onFormOpen={setPaymentFormOpen}
           teamName={t.name}
+          contactEmail={t.coach_email?.trim() || saved.email.trim()}
           autoRefundId={props.autoRefundId ?? null}
           onOver={setPayOver}
           doneSaid={props.payDoneSaid ?? null}
