@@ -167,7 +167,8 @@ describe('the invoice and receipt emails (owner call (2): a link, no attachment;
   it('the business is told by email now, so the page says so (/legal: the pay block and the help change together)', () => {
     assert.equal(W.page.sendChequeNote, 'Your invoice comes by email, with how to pay.');
     assert.equal(W.page.cardOffLine('Riverdale Minor Ball'), 'Riverdale Minor Ball will email your invoice with how to pay by cheque or e-transfer. You won’t be charged on this page.');
-    assert.match(W.callout.invoiced('2027-014', 1130, '2027-03-03', '2027-04-02', true), /was emailed Mar 3 and is due Apr 2/);
+    // The emailed day is a record day (the year only when it is not this year, W3); the due day is a deadline (Stage 5 follow-up call 5).
+    assert.match(W.callout.invoiced('2027-014', 1130, '2025-03-03', '2027-04-02', true), /was emailed Mar 3, 2025 and is due Apr 2\. Mark it received when the cheque or e-transfer arrives\.$/);
   });
   it('the GST/HST collected is no budget figure but is cash: the month’s balance carries it, so Cash closes on Cash on hand', () => {
     const tax = { amount: 130, entryType: 'income' as const, status: 'posted' as const, bookKind: 'org', category: 'gst_hst_collected' };

@@ -28,6 +28,7 @@ import {
 import type { PackageItem, SponsorPlaceKind } from './club-sponsorships';
 import { creditNoteNumber, invoiceStanding, refundLeft, type DealPayment, type DealRefund } from './club-sponsor-invoice';
 import { DUES_PAYMENT_METHOD_LABEL, paymentMethodInSentence, type DuesPaymentMethod } from './types';
+import { PAY_STATE_WORDS } from './pay-state-words';
 import { blocksRefund, disputeOutcome } from './online-payment-dispute';
 
 // ── Reading deals ──────────────────────────────────────────────────────────────────────────────────
@@ -88,7 +89,8 @@ function dealOf(r: DealRow, done: ClubDeal['done'], payments: readonly DealPayme
       }
       : null,
     revisedOn: r.revised_on, invoiceEmailedAt: r.invoice_emailed_at, paidOn: r.paid_on,
-    paidHow: last ? paymentMethodInSentence(DUES_PAYMENT_METHOD_LABEL[last.method]) : null,
+    // "Paid Mar 3 · online, card": an online card payment says the shared staff word (D11); a card taken by hand says "card".
+    paidHow: last ? paymentMethodInSentence(last.card ? PAY_STATE_WORDS.onlineCard : DUES_PAYMENT_METHOD_LABEL[last.method]) : null,
     paidAmount: paid,
     withdrawn: r.withdrawn_at ? { at: r.withdrawn_at, byName: r.withdrawn_by_name ?? '', reason: r.withdrawn_reason ?? '' } : null,
     done, linkVersion: r.link_version,

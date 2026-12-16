@@ -2,7 +2,7 @@
 /**
  * ONE DEAL (Board Ready Stage 6, Part 2; round 1 tab 5, screens C and D; asks 4, 5, 13). A record over the Deals tab, one
  * level down: it reads first. The callout at its top names the state, then the one thing to do next (the tab 5 table's
- * words, verbatim; Part 3a adds "Record a payment" as the invoiced callout's lime). The money band once there is an invoice
+ * words, verbatim; Part 3a adds "Record a payment", now "Mark received", as the invoiced callout's lime). The money band once there is an invoice
  * (Paid and Still owing from the payments recorded), the payments with Void (Part 3a). Then the deal (where it shows and its
  * last day change here, ask 1; the amount and the tax switch while the offer is open, then as a revised invoice while
  * nothing is paid; the invoice number opens its PDF), the delivery checklist
@@ -37,7 +37,7 @@ import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-s
 import { placesSaid, targetKey, type SponsorPlaceKind } from '@/lib/club-sponsorships';
 import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, endsDealWords, isOverdue, linkTakesForm, LOGO_ITEM, placeLabel, placesLabel, reasonHasClock, type DealPlace } from '@/lib/club-sponsorship-deals';
 import { paymentMethodInSentence } from '@/lib/types';
-import { refundsEndedDeal, invoiceStanding, paymentHow, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
+import { refundsEndedDeal, invoiceStanding, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, staffPaymentHow, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { DealPayments, FinishRefundQuestion, PaymentWindow, RecordPaymentWindow, RefundWindow, VoidPaymentQuestion } from './DealPaymentWindows';
 import { send, sponsorshipsApi } from './api';
 import { endsOnAfterPlacePick, firstUnpicked, placesBody, type PlaceRow } from './places';
@@ -209,7 +209,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
   // The money band (round 1 tabs 5 and 7): Paid and Still owing from the payments recorded; Paid names how the last came.
   const standing = d.invoice ? invoiceStanding(d.invoice.total, data.payments) : null;
   const lastIn = standing?.live.at(-1);
-  const paidSub = lastIn ? paymentMethodInSentence(paymentHow(lastIn)) : undefined;
+  const paidSub = lastIn ? paymentMethodInSentence(staffPaymentHow(lastIn)) : undefined;
   // A withdrawn deal owes nothing, as its paper says (refunded and ended, or withdrawn unpaid).
   const owing = d.state === 'withdrawn' ? 0 : standing?.owing ?? 0;
   const owingSub = d.invoice && owing > 0 ? D.deal.figDue(d.invoice.dueOn) : undefined;

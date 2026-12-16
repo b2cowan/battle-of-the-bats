@@ -618,7 +618,8 @@ describe('Part 3b after the walk — the place follows the deal', () => {
   });
   it('the payment row says so when the bank took the payment back', () => {
     assert.match(readCode('components/admin/kit/club/sponsorships/DealPaymentWindows.tsx'), /const takenBack = p\.returned && !p\.voided && !mine\.some\(r => r\.status === 'succeeded'\);/);
-    assert.equal(DEAL_WORDS.card.chipTakenBack, 'Taken back');
+    // The shared word since Stage 5 follow-up call 5 (/marketing 2026-12-16); the line keeps the deal's own consequence.
+    assert.equal(DEAL_WORDS.card.chipTakenBack, 'Taken back by the bank');
   });
 });
 

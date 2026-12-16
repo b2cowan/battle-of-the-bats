@@ -146,7 +146,7 @@ export default function PlatformAdminHelpPage() {
       steps: [
         { label: 'Open team registration', href: '/platform-admin/help/tournaments#recipe-open-tournament-registration' },
         { label: 'Review team registrations', href: '/platform-admin/help/tournaments#recipe-review-tournament-teams' },
-        { label: 'Let teams pay online by card', href: '/platform-admin/help/tournaments#online-payments' },
+        { label: 'Let teams pay online', href: '/platform-admin/help/tournaments#online-payments' },
         { label: 'Build and adjust the schedule', href: '/platform-admin/help/tournaments#recipe-build-tournament-schedule' },
         { label: 'Enter and finalize scores', href: '/platform-admin/help/tournaments#recipe-finalize-tournament-scores' },
         { label: 'Fan following and score alerts', href: '/platform-admin/help/tournaments#public-site-preview' },

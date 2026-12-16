@@ -189,7 +189,7 @@ export default function AdminHelpHubPage() {
       steps: [
         { label: 'Open team registration', href: `${helpBase}/tournaments#recipe-open-tournament-registration` },
         { label: 'Review team registrations', href: `${helpBase}/tournaments#recipe-review-tournament-teams` },
-        { label: 'Let teams pay online by card', href: `${helpBase}/tournaments#online-payments` },
+        { label: 'Let teams pay online', href: `${helpBase}/tournaments#online-payments` },
         { label: 'Build and adjust the schedule', href: `${helpBase}/tournaments#recipe-build-tournament-schedule` },
         { label: 'Hand scoring and check-in to volunteers', href: `${helpBase}/tournaments#scores-and-results` },
         { label: 'Review and finalize scores', href: `${helpBase}/tournaments#recipe-finalize-tournament-scores` },

@@ -7,12 +7,16 @@
  */
 import { money } from './online-payment-words';
 import { PAY_STATE_WORDS as STATE } from './pay-state-words';
-import { formatStoredDate } from './timezone';
+import { formatRecordDay, formatStoredDate } from './timezone';
 import { joinWithAnd, possessive } from './utils';
 import type { DealBand, EmailBar, OfferReason } from './club-sponsorship-deals';
 import { kindsOf, type SponsorPlaceKind } from './club-sponsorships';
 
-const day = (d: string) => formatStoredDate(d, { withYear: false });
+// A record day (sent, opened, paid, refunded, voided, every history line) carries the year only when it is not this year
+// (W3, formatRecordDay; Stage 5 follow-up call 5). A deadline is not a record day (formatRecordDay's own note): a due day
+// stays "Mar 3". The sponsor's page, the invoice and the emails keep `dayYear`: papers a business files.
+const day = (d: string) => formatRecordDay(d);
+const deadline = (d: string) => formatStoredDate(d, { withYear: false });
 const dayYear = (d: string) => formatStoredDate(d, { withYear: true });
 
 /** "13% for an Ontario address" — the rate sentence follows the business's province (plan §5 hint ruling). */
@@ -61,7 +65,8 @@ export const DEAL_WORDS = {
     linkOnly: (made: string) => `Link made ${day(made)}, not emailed`, // call (c) drawing
     linkOnlyOpened: (made: string, opened: string) => `Link made ${day(made)} · opened ${day(opened)}`, // DRAFT
     cardNotFinished: (at: string) => `${day(at)} · card payment not finished`,
-    invoiceDue: (number: string, due: string) => `${number} · due ${day(due)}`,
+    // dot-join-ok: a quiet caption of two items (the invoice and its due day), as drawn in round 1; only its day helper changed.
+    invoiceDue: (number: string, due: string) => `${number} · due ${deadline(due)}`,
     paidOn: (on: string, how: string) => `Paid ${day(on)} · ${how}`,
     withdrawnOn: (on: string) => `Withdrawn ${day(on)}`, // DRAFT
     empty: 'No deals for this year yet. Offer one to a business you’ve dealt with.', // /marketing 2026-11-22
@@ -299,7 +304,7 @@ export const DEAL_WORDS = {
     figInclTax: (kind: string, tax: number) => `incl. ${kind} ${money(tax)}`,
     figPaid: 'Paid',
     figOwing: STATE.stillOwing,
-    figDue: (due: string) => `due ${day(due)}`,
+    figDue: (due: string) => `due ${deadline(due)}`,
     cardDelivery: 'Delivery',
     delivered: (done: number, of: number) => `${done} of ${of} delivered`,
     logoLine: 'Your logo on our website',
@@ -400,24 +405,25 @@ export const DEAL_WORDS = {
     revisedNotSentTitle: 'The invoice is revised',
     revisedSent: (email: string) => `The revised invoice is emailed to ${email}.`,
     revisedNotSent: 'The invoice is revised. It couldn’t be emailed, so it shows on their link.',
-    // Record a payment (round 1 tab 7, the shipped ledger window cut down).
-    record: 'Record a payment',
-    recordTitle: 'Record a payment',
+    // Mark a payment received (round 1 tab 7). One invoice, one amount, as a tournament team's record: the per-fee words
+    // every program's hand payment shares (Stage 5 follow-up call 5, /marketing 2026-12-16).
+    record: 'Mark received',
+    recordTitle: 'Mark a payment received',
     recordEyebrow: (business: string, number: string) => `${business} · ${number}`,
-    recordAmount: 'Amount received',
+    recordAmount: 'Amount',
     recordOwing: (owing: number) => `Still owing ${money(owing)}`,
     recordDate: 'Date received',
-    recordHow: 'How it was paid',
+    recordHow: 'How',
     recordRef: 'Reference',
     recordRefHint: 'Cheque or e-transfer number',
     recordNote: 'Note',
     recordFoot: 'Posts to the General ledger',
-    recordButton: 'Record payment',
+    recordButton: 'Mark received',
     recording: 'Recording…', // DRAFT
     voiding: 'Voiding…', // DRAFT
     errRecordAmount: (owing: number) => `Enter an amount up to ${money(owing)}.`, // DRAFT
     errRecordDate: 'Pick the day it arrived, no later than today.', // DRAFT
-    errRecordHow: 'Pick how it was paid.', // DRAFT
+    errRecordHow: 'Choose how it was paid.',
     errNotOwing: 'Nothing is owing on this invoice now. The page has been refreshed.', // DRAFT
     // The club's books refuse a line dated in a closed fiscal year (mig 318). DRAFT.
     errYearClosed: 'That day is in a closed fiscal year. Pick a day in the open fiscal year.',
@@ -453,9 +459,9 @@ export const DEAL_WORDS = {
     invoicedTitle: 'Waiting for payment',
     // Round 1 tab 5, verbatim: "was emailed Mar 3". "issued" stays for an invoice whose email didn't go (it shows on the link).
     invoiced: (number: string, total: number, issued: string, due: string, emailed: boolean) =>
-      `Invoice ${number} for ${money(total)} was ${emailed ? 'emailed' : 'issued'} ${day(issued)} and is due ${day(due)}. Record the cheque or e-transfer when it arrives.`,
-    invoicedPhone: (number: string, total: number, due: string) => `Invoice ${number}, ${money(total)}, due ${day(due)}.`,
-    overdue: (due: string) => `Overdue since ${day(due)}.`,
+      `Invoice ${number} for ${money(total)} was ${emailed ? 'emailed' : 'issued'} ${day(issued)} and is due ${deadline(due)}. Mark it received when the cheque or e-transfer arrives.`,
+    invoicedPhone: (number: string, total: number, due: string) => `Invoice ${number}, ${money(total)}, due ${deadline(due)}.`,
+    overdue: (due: string) => `Overdue since ${deadline(due)}.`,
     paid: (on: string, done: number, of: number) => `Paid ${day(on)}. ${done} of ${of} delivered. Tick each one as it happens.`,
     delivered: 'Paid and delivered. Nothing left to do.',
     withdrawn: (on: string, by: string, reason: string) => `Withdrawn ${day(on)} by ${by}: ${reason}`, // DRAFT
@@ -472,7 +478,7 @@ export const DEAL_WORDS = {
     button: 'See the package',
     // The club's contact is always named (/legal finding 1): sending waits for one.
     questions: (contact: string | null, contactEmail: string) =>
-      contact ? `Questions? Reply to this email, or contact ${contact} at ${contactEmail}.` : `Questions? Reply to this email, or write to ${contactEmail}.`,
+      contact ? `Questions? Reply to this email, or write to ${contact} at ${contactEmail}.` : `Questions? Reply to this email, or write to ${contactEmail}.`,
     because: {
       paid_recently: (club: string) => `You get this because you sponsored or paid ${club} in the last two years.`,
       asked_recently: (club: string) => `You get this because you asked ${club} about sponsoring.`,
@@ -683,11 +689,12 @@ export const DEAL_WORDS = {
     lineRefunded: (amount: number, on: string) => `Refunded ${money(amount)} ${day(on)}`,
     lineRefundPending: (amount: number) => `Refund of ${money(amount)} on its way`,
     lineOpen: (how: string) => `Open the payment: ${how}`,
-    chipPending: 'Pending',
+    chipPending: STATE.refundOnItsWay,
     chipRefunded: 'Refunded',
     chipPartlyRefunded: 'Partly refunded',
-    // DRAFT for /marketing: a card payment the sponsor's bank took back (a dispute the club lost); nothing was refunded.
-    chipTakenBack: 'Taken back',
+    // A card payment the sponsor's bank took back (a dispute the club lost); nothing was refunded. The chip is the shared word,
+    // the line the deal's own consequence (/marketing 2026-12-16).
+    chipTakenBack: STATE.takenBack,
     lineTakenBack: 'The sponsor’s bank took this payment back. The deal is owing again.',
     chipFailed: 'Refund didn’t reach the card', // the ONE wording (CARD_REFUND_WORDS.record.pill.failed)
     // The payment's window (520).

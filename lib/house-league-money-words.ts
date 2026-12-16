@@ -281,7 +281,7 @@ export const REGS_WORDS = {
     waitlist: { label: 'Waitlist', hint: (name: string) => `Moves ${name} to the waitlist and emails the family` },
     promote: { label: 'Promote', hint: (name: string, division: string) => `Accepts ${name} into ${division} and emails the family` },
     // 12b copy §5: owing rows only, while the club takes card payments.
-    payLink: { label: 'Email the pay link', hint: 'Opens their sign-up page to pay by card', hintSent: (day: string) => `Last sent ${day}` },
+    payLink: { label: 'Email the pay link', hint: 'Opens their sign-up page to pay online', hintSent: (day: string) => `Last sent ${day}` },
     // Signed-in family accounts Stage 1 (drawing tab 4, ask 4): stops the sign-up's link for every child on it, emails a new one.
     newLink: { label: 'Send a new link', hint: (children: string) => `Stops the link they have now, for ${children}` },
     // 12b copy §7: a card payment that couldn't go on this registration (the Needs-attention item's door).

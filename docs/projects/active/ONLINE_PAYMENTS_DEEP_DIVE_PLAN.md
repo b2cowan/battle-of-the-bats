@@ -1190,10 +1190,27 @@ gate's new cancel refusals sit behind `publicClubRefusal`, checked by Session A)
     "already" only for a succeeded row, so a refund failed in the instant between a re-read and its booking would be booked
     (a migration, not this follow-up's); `disputedPayments` does not block a lost dispute on any path (Stripe refuses the
     refund then). Session B (call 5, the sponsor deal's words) is next.
+  - **Follow-up Session B built on dev 2026-12-16 (call 5; no migration).** Words by `/marketing` (one helper pass). The
+    deal's staff chips read the shared words: "Refund on its way" (was "Pending") and "Taken back by the bank" (was "Taken
+    back"; the line under it stays the deal's own consequence). The hand payment is the per-fee form of a tournament team's
+    record: "Mark received", window "Mark a payment received", "Amount", "Date received", "How", and the invoiced callout's
+    "Mark it received when the cheque or e-transfer arrives." (the Families and Ledger windows keep "Record a payment": they
+    place one amount across several fees, a different act). An online card payment on a staff row (the deal's payments, its
+    Paid figure, the Deals list) reads "Online, card" (`staffPaymentHow`; a card taken by hand stays "Card"); `/marketing`
+    proposed the card after a dot, but the row already joins its day with one and a third item breaks the two-item rule, so
+    the window names the card (owner call 2 on walk §684). The invoice PDF keeps `paymentHow`'s "Card, Visa •••• 4242" (a
+    paper the sponsor files). Staff record days use `formatRecordDay` (W3); due days stay year-less (`deadline`: a deadline
+    is not a record day); the sponsor's page, invoice and emails keep the year always (owner call 1). The email's questions
+    line keeps "Reply to this email" (its Reply-To is the club's contact) and reads "or write to {name} at {email}" (no
+    `/legal`: the promise is unchanged). Also the two drifting "by card" lines: the house-league pay-link hint reads "to pay
+    online", and the Tournaments help article is now "Let teams pay online" (hub links and its three cross-references,
+    `/docs`). Parity cells D7, D8, D9, D11, D13, D19 (sponsorship) now `kept`; walk §684 (8 boxes, 2 calls, this computer).
+    `/review` (standard): nothing above Low. **Not in it:** the deal's "Returned twice" chip (a refund made in Stripe that
+    the bank already had back) keeps its word; a sponsor payment's Void is not "Undo".
 - Follow-up hunks for after the Stage 4 follow-up commit (not Session C's to touch): `TeamPayments.tsx` ~:195 and ~:610 (the two
   dead `'withdrawn'` branches), then `feeOffWhy` in `lib/online-payment-words.ts` if nothing else reads it; an event team bill's
-  "Still due" row label (`lib/club-event-team-bill-words.ts` ~:225; `/marketing` glance). Minor, not ruled: the house-league
-  pay-link hint "Opens their sign-up page to pay by card" (D15) and the help hub's "Let teams pay online by card".
+  "Still due" row label (`lib/club-event-team-bill-words.ts` ~:225; `/marketing` glance). The house-league pay-link hint and
+  the help hub's "Let teams pay online by card" were fixed in follow-up Session B.
 - Test helper note: `functionBody` (`tests/unit/_source-code.ts`) runs an exported function's body on into the next one;
   Session C's tests read their own bodies; Session A's and older guards still use it (a separate tidy-up).
 

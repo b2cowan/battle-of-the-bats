@@ -14,6 +14,7 @@
  */
 import { formatStoredDate, orgDayKey } from './timezone';
 import { cardLabel, money } from './online-payment-words';
+import { PAY_STATE_WORDS } from './pay-state-words';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import { formatGstNumber } from './club-sponsorships';
 import { oneLineAddress } from './coach-sponsor-invoice';
@@ -256,6 +257,16 @@ export const paymentHow = (p: Pick<DealPayment, 'method' | 'reference'> & { card
   // A card payment names its card (the drawing's tab 1: "Card, Visa •••• 4242").
   p.card ? `Card, ${cardLabel(p.card.brand, p.card.last4)}`
     : [DUES_PAYMENT_METHOD_LABEL[p.method] ?? p.method, p.reference?.trim() || null].filter(Boolean).join(' ');
+
+/**
+ * How it arrived, on a STAFF row (the deal's payments, its Paid figure): an online card payment says the shared "Online,
+ * card", as every program's staff row says it (D11; Stage 5 follow-up call 5, /marketing 2026-12-16). The card itself is
+ * not added: the row already joins the day and this with a dot, and a third item breaks the two-item rule
+ * (TABLE_AND_LIST_STANDARD); the payment's window names it ("Paid with"). The invoice the sponsor files keeps
+ * `paymentHow`'s "Card, Visa •••• 4242". A card the club took by hand stays "Card".
+ */
+export const staffPaymentHow = (p: Pick<DealPayment, 'method' | 'reference'> & { card?: DealPayment['card'] }): string =>
+  p.card ? PAY_STATE_WORDS.onlineCard : paymentHow(p);
 
 /** The invoice's row for a processing fee the sponsor paid by card (round 2 tab 2). */
 export const CARD_FEE_ROW = 'Processing fee';

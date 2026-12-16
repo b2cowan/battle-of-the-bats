@@ -12,6 +12,7 @@ import {
 } from '../../lib/club-sponsorship-deals.ts';
 import { DEAL_WORDS as W, barSentence } from '../../lib/club-sponsorship-deal-words.ts';
 import { gstHstRateFor } from '../../lib/gst-hst-rates.ts';
+import { tournamentToday } from '../../lib/timezone.ts';
 import { gstHstRateFor as consoleRate } from '../../lib/console-money-needs-look.ts';
 import { filesUnder, readSource, stripComments } from './_source-code.ts';
 
@@ -398,11 +399,16 @@ describe('the words (§9, round 2 ask 6)', () => {
     for (const t of texts) assert.doesNotMatch(t, /E-Transfer|e-Transfer/);
   });
   it('the state callouts are round 1 tab 5\'s table', () => {
-    assert.equal(W.callout.offeredOpened('Fenwick Insurance', '2027-02-27'), 'Waiting for Fenwick Insurance. They opened the link Feb 27.');
+    // A record day carries the year only when it is not this year (W3, Stage 5 follow-up call 5): this year's days read as drawn.
+    const Y = tournamentToday().slice(0, 4);
+    assert.equal(W.callout.offeredOpened('Fenwick Insurance', `${Y}-02-27`), 'Waiting for Fenwick Insurance. They opened the link Feb 27.');
     assert.equal(W.callout.formReceived('Northside Auto'), 'Northside Auto sent their details and started to pay by card, but didn’t finish.');
     assert.equal(W.callout.overdue('2027-04-02'), 'Overdue since Apr 2.');
-    assert.equal(W.callout.paid('2027-02-14', 2, 3), 'Paid Feb 14. 2 of 3 delivered. Tick each one as it happens.');
+    assert.equal(W.callout.paid(`${Y}-02-14`, 2, 3), 'Paid Feb 14. 2 of 3 delivered. Tick each one as it happens.');
     assert.equal(W.callout.delivered, 'Paid and delivered. Nothing left to do.');
+    // Another year's record day says its year; a due day is a deadline and never does.
+    assert.equal(W.callout.paid('2025-02-14', 2, 3), 'Paid Feb 14, 2025. 2 of 3 delivered. Tick each one as it happens.');
+    assert.equal(W.callout.overdue('2025-04-02'), 'Overdue since Apr 2.');
   });
 });
 

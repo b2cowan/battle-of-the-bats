@@ -11,6 +11,7 @@ import { REFUND_WORDS as EVENT_REFUND_WORDS, WITHDRAW_WORDS, questionsLine } fro
 import { PAID_WORDS } from '../../lib/club-event-paid-words.ts';
 import { LEAGUE_PAY_WORDS, SIGNUP_LINK_WORDS } from '../../lib/league-pay-words.ts';
 import { DEAL_WORDS } from '../../lib/club-sponsorship-deal-words.ts';
+import { staffPaymentHow, type DealPayment } from '../../lib/club-sponsor-invoice.ts';
 
 /**
  * ONE STANDARD ON EVERY PAY PATH — the parity test (Online payments, one standard, Stage 5 C3; plan §3.5, §2 Stage 5).
@@ -42,9 +43,6 @@ const EC = 'lib/club-event-card-server.ts';
 const SD = 'lib/club-sponsorship-deal-words.ts';
 const FIG = 'lib/club-money-figures.ts';
 const LED = 'lib/club-ledger.ts';
-/** One owner ruling covers every sponsor word below (2026-12-16, call 5): bring them into the standard, words chosen by /marketing.
- *  Each stays a gap until that session builds it. */
-const SPONSOR_WORDS_ASK = 'Owner ruling 2026-12-16 (Session C call 5): bring the sponsor deal\'s words into the standard, through /marketing (ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md, Session B). Stage 2 had ruled sponsorships for D12 and D14 only.';
 const p = (file: string, re: RegExp, fn?: string): Probe => ({ file, re, ...(fn ? { fn } : {}) });
 
 // ─── The paths ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -132,14 +130,14 @@ const ROWS: Record<string, Row> = {
     },
   },
   // ── Words (Stage 2; plan "Stage 2 kept sentences"). Sponsorships were not a column of §3.5 and Stage 2 ruled them for D12 and
-  //    D14 only; where a sponsor's deal says it another way, the cell is a gap put to the owner (2026-12-16), never a rewrite here.
+  //    D14 only; the owner ruled the deal's words in on 2026-12-16 (Session C call 5), chosen by /marketing and built in the Stage 5 follow-up Session B.
   D7: {
     what: 'A refund in progress', kept: '"Refund on its way"', where: 'PAY_STATE_WORDS.refundOnItsWay in lib/online-payment-words.ts',
     cells: {
       tournament_team: { kept: [{ value: () => ONLINE_PAYMENTS_WORDS.status.refund_on_its_way, is: PAY_STATE_WORDS.refundOnItsWay }, { value: () => TEAM_ROW_WORDS.refundPending(false), is: 'Refund on its way to the card' }] },
       league_signup: { kept: [{ value: () => CARD_REFUND_WORDS.record.pill.pending, is: PAY_STATE_WORDS.refundOnItsWay }] },
       event: { kept: [{ value: () => EVENT_REFUND_WORDS.club.pills.onItsWay, is: PAY_STATE_WORDS.refundOnItsWay }] },
-      sponsorship: { gap: SPONSOR_WORDS_ASK + ' The deal\'s staff chip says "Pending" (the sponsor\'s own page already says "Refund on its way").', shows: p(SD, /chipPending: 'Pending'/) },
+      sponsorship: { kept: [{ value: () => DEAL_WORDS.card.chipPending, is: PAY_STATE_WORDS.refundOnItsWay }, { value: () => DEAL_WORDS.card.lineRefundPending(50), is: 'Refund of $50.00 on its way' }] },
     },
   },
   D8: {
@@ -148,7 +146,7 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [{ value: () => TEAM_ROW_WORDS.debitReversed('Dec 1'), is: 'Returned by the bank, Dec 1' }, { value: () => DISPUTE_WORDS.teamRowLost('Dec 1'), is: 'Taken back by the bank, Dec 1' }] },
       league_signup: { kept: [{ value: () => MONEY_PAGE_WORDS.what.returned('1042', ''), is: 'Returned by the bank · receipt 1042' }, { value: () => DISPUTE_WORDS.moneyHow, is: PAY_STATE_WORDS.takenBack }] },
       event: { kept: [{ value: () => EVENT_REFUND_WORDS.club.pills.takenBack('bank_debit'), is: PAY_STATE_WORDS.returnedByBank }, { value: () => EVENT_REFUND_WORDS.club.pills.takenBack('card'), is: PAY_STATE_WORDS.takenBack }] },
-      sponsorship: { gap: SPONSOR_WORDS_ASK + ' A sponsor\'s lost dispute says "Taken back" (a sponsor pays by card only, so no debit).', shows: p(SD, /chipTakenBack: 'Taken back'/) },
+      sponsorship: { kept: [{ value: () => DEAL_WORDS.card.chipTakenBack, is: PAY_STATE_WORDS.takenBack }] },
     },
   },
   D9: {
@@ -157,7 +155,7 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [{ value: () => [TEAM_PAYMENT_WORDS.record, TEAM_PAYMENT_WORDS.paidOn, TEAM_PAYMENT_WORDS.how].join(' | '), is: 'Mark received | Date received | How' }] },
       league_signup: { kept: [{ value: () => [RECV_WORDS.submit, RECV_WORDS.dateLabel, RECV_WORDS.howLabel].join(' | '), is: 'Mark received | Date received | How' }] },
       event: { kept: [{ value: () => [PAID_WORDS.receive.go, PAID_WORDS.receive.day, PAID_WORDS.receive.how].join(' | '), is: 'Mark received | Date received | How' }] },
-      sponsorship: { gap: SPONSOR_WORDS_ASK + ' The deal\'s hand-payment form says "Record a payment" and "How it was paid" ("Date received" is kept).', shows: p(SD, /recordHow: 'How it was paid'/) },
+      sponsorship: { kept: [{ value: () => [DEAL_WORDS.deal.record, DEAL_WORDS.deal.recordDate, DEAL_WORDS.deal.recordHow].join(' | '), is: 'Mark received | Date received | How' }, { value: () => [DEAL_WORDS.deal.recordTitle, DEAL_WORDS.deal.recordButton].join(' | '), is: 'Mark a payment received | Mark received' }] },
     },
   },
   D10: {
@@ -175,7 +173,9 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [{ value: () => [TEAM_PAYMENT_WORDS.methods.online_card, TEAM_PAYMENT_WORDS.methods.online_bank].join(' | '), is: 'Online, card | Online, bank debit' }] },
       league_signup: { kept: [{ value: () => [paymentMethodWord('online_card'), paymentMethodWord('online_bank')].join(' | '), is: 'Online, card | Online, bank debit' }] },
       event: { kept: [{ value: () => [PAID_WORDS.whosComing.howCell.card, PAID_WORDS.whosComing.howCell.bank_debit].join(' | '), is: 'Online, card | Online, bank debit' }] },
-      sponsorship: { gap: SPONSOR_WORDS_ASK + ' The deal\'s payment row says "Card, Visa •••• 4242".', shows: p('lib/club-sponsor-invoice.ts', /p\.card \? `Card, \$\{cardLabel\(p\.card\.brand, p\.card\.last4\)\}`/) },
+      // The invoice the sponsor files keeps "Card, Visa •••• 4242" (paymentHow); the staff rows say the shared word, and the payment's
+      // window names the card (the row's day and how already make the two items a dot may join).
+      sponsorship: { kept: [{ value: () => staffPaymentHow({ method: 'card', reference: null, card: { brand: 'visa', last4: '4242' } as DealPayment['card'] }), is: PAY_STATE_WORDS.onlineCard }, { value: () => staffPaymentHow({ method: 'cheque', reference: '004417' }), is: 'Cheque 004417' }, p('components/admin/kit/club/sponsorships/DealPaymentWindows.tsx', /const how = staffPaymentHow\(p\);/), p('components/admin/kit/club/sponsorships/DealScreen.tsx', /paymentMethodInSentence\(staffPaymentHow\(lastIn\)\)/), p('lib/club-sponsorship-deals-server.ts', /last\.card \? PAY_STATE_WORDS\.onlineCard : DUES_PAYMENT_METHOD_LABEL\[last\.method\]/)] },
     },
   },
   D12: {
@@ -193,7 +193,8 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [{ value: () => payerQuestions('Acme', 'a@b.ca'), is: 'Questions? Write to a@b.ca.' }] },
       league_signup: { kept: [{ value: () => SIGNUP_LINK_WORDS.finishedQuestions('Acme', 'a@b.ca'), is: 'Questions? Write to a@b.ca.' }] },
       event: { kept: [{ value: () => questionsLine('a@b.ca', 'Acme'), is: 'Questions? Write to a@b.ca.' }] },
-      sponsorship: { gap: SPONSOR_WORDS_ASK + ' A sponsor\'s emails say "Questions? Reply to this email, or write to …".', shows: p(SD, /Questions\? Reply to this email/) },
+      // A sponsor's email keeps "Reply to this email": its Reply-To is the club's contact (a business answers by email), then the kept "write to".
+      sponsorship: { kept: [{ value: () => DEAL_WORDS.email.questions('Pat Lee', 'pat@club.ca'), is: 'Questions? Reply to this email, or write to Pat Lee at pat@club.ca.' }, { value: () => DEAL_WORDS.email.questions(null, 'pat@club.ca'), is: 'Questions? Reply to this email, or write to pat@club.ca.' }] },
     },
   },
   D14: {
@@ -248,7 +249,8 @@ const ROWS: Record<string, Row> = {
       tournament_team: { kept: [p('lib/team-payments.ts', /return paidOn \? formatRecordDay\(paidOn, today\) : earlier;/)] },
       league_signup: { kept: [p('lib/league-registration-state.ts', /return formatRecordDay\(v\.slice\(0, 10\), today\);/)] },
       event: { kept: [p('components/admin/kit/club/events/WhosComing.tsx', /const day = \(value: string\) => formatRecordDay\(value\);/)] },
-      sponsorship: { gap: SPONSOR_WORDS_ASK + ' A deal\'s staff rows never show the year and its sponsor page always does (formatRecordDay is not used).', shows: p(SD, /const day = \(d: string\) => formatStoredDate\(d, \{ withYear: false \}\);/) },
+      // A due day is a deadline, not a record day: it stays "Apr 2". The sponsor's page and papers keep the year always (filed by a business).
+      sponsorship: { kept: [{ value: () => DEAL_WORDS.deal.paymentVoided('2025-03-01', 'Pat', 'typo'), is: 'Voided Mar 1, 2025 by Pat: typo' }, { value: () => DEAL_WORDS.deal.figDue('2025-04-02'), is: 'due Apr 2' }, p(SD, /const day = \(d: string\) => formatRecordDay\(d\);/), p('components/admin/kit/club/sponsorships/DealPaymentWindows.tsx', /\$\{formatRecordDay\(p\.receivedOn\)\} · \$\{how\}/)] },
     },
   },
   // ── Behaviour (Stages 0 and 4) ──

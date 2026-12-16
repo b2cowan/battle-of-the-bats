@@ -1,6 +1,6 @@
 'use client';
 /**
- * A DEAL'S MONEY (Board Ready Stage 6 Part 3a; round 1 tab 7). Record a payment — "the ledger's Add an entry, cut down to
+ * A DEAL'S MONEY (Board Ready Stage 6 Part 3a; round 1 tab 7). Mark received ("Record a payment" until the Stage 5 follow-up) — "the ledger's Add an entry, cut down to
  * what a deal needs: the amount, the date, how it came, and its reference. The rest is known from the deal" — built from
  * the shipped ledger fields (MethodField, DayField, TextField) and its foot; a part payment is allowed and leaves the rest
  * owing. Void a payment — the shipped correction question (a required reason, Keep it, never red), as bills and requests
@@ -15,11 +15,11 @@ import { Callout, ClubSection, RepChip, repKit } from '../RepKit';
 import { DayField, Facts, MethodField, ReasonQuestion, TextField } from '../money/MoneyKit';
 import ck from '../ClubKit.module.css';
 import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
-import { finishAsksOutcome, finishLeavesDeal, finishOwesAgain, owingBlock, nextCreditNumber, paymentHow, refundCounts, refundDay, refundedTotal, refundLeft, refundMadeOn, refundParts, refundReturnedTwice, refundTaxPart, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
+import { finishAsksOutcome, finishLeavesDeal, finishOwesAgain, owingBlock, nextCreditNumber, refundCounts, refundDay, refundedTotal, refundLeft, refundMadeOn, refundParts, refundReturnedTwice, refundTaxPart, refundToFinish, staffPaymentHow, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { cardLabel, money, REFUND_WORDS as RW_ROOT } from '@/lib/online-payment-words';
 import { CARD_REFUND_WORDS } from '@/lib/house-league-money-words';
 import { clockOf } from '@/lib/league-card-refunds';
-import { formatStoredDate, orgDayKey } from '@/lib/timezone';
+import { formatRecordDay, orgDayKey } from '@/lib/timezone';
 import { parsePrice } from '@/lib/club-sponsorships';
 import type { DuesPaymentMethod } from '@/lib/types';
 import { send } from './api';
@@ -148,12 +148,13 @@ export function DealPayments({ payments, refunds, onOpen }: {
             : last?.status === 'pending' ? (fromStripe ? C.lineRefundStripePending : C.lineRefundPending)(last.amount)
               : back > 0 && last ? (allFromStripe ? C.lineRefundedStripe(back, refundMadeOn(last)) : C.lineRefunded(back, refundDay(last)))
                 : p.card ? C.lineSubCard : C.lineSubRecorded(p.recordedByName, orgDayKey(p.recordedAt));
-          const how = paymentHow(p);
+          const how = staffPaymentHow(p);
           return (
             <li key={p.id} className={p.voided ? css.paymentVoided : undefined}>
               <button type="button" className={css.paymentRow} aria-haspopup="dialog" aria-label={C.lineOpen(`${D.deal.paymentLine(p.receivedOn, how, p.amount)}`)} onClick={() => onOpen(p)}>
                 <span className={css.paymentMain}>
-                  <span className={css.paymentWhat}>{`${formatStoredDate(p.receivedOn, { withYear: false })} · ${how}`}</span>
+                  {/* dot-join-ok: a quiet caption of two items, the day and how it came (an online card payment says only "Online, card") */}
+                  <span className={css.paymentWhat}>{`${formatRecordDay(p.receivedOn)} · ${how}`}</span>
                   <span className={ck.hint}>{sub}</span>
                 </span>
                 <span className={css.paymentEnd}>
@@ -203,7 +204,7 @@ export function PaymentWindow({ payment, refunds, deal, business, businessEmail,
   const kind = deal.taxKind ?? 'GST/HST';
   const mine = refunds.filter(r => r.paymentId === p.id).slice().reverse();
   const { left } = refundLeft(p, refunds);
-  const day = (iso: string) => formatStoredDate(iso.length > 10 ? orgDayKey(iso) : iso, { withYear: false });
+  const day = (iso: string) => formatRecordDay(iso);
   const card = p.card;
   const rows = card ? [
     // A payment the bank took back (a dispute the club lost): the row said so; the window says it too, so a missing Refund has its reason.
@@ -218,7 +219,7 @@ export function PaymentWindow({ payment, refunds, deal, business, businessEmail,
   ] : [
     [C.amount, withSub(money(p.amount), p.taxPart > 0 ? C.ofItTax(kind, p.taxPart) : null)] as const,
     [C.received, day(p.receivedOn)] as const,
-    [C.how, paymentHow(p)] as const,
+    [C.how, staffPaymentHow(p)] as const,
     [C.recordedBy, C.recordedByValue(p.recordedByName, orgDayKey(p.recordedAt))] as const,
     p.note ? [C.note, p.note] as const : null,
     p.voided ? [C.voided, D.deal.paymentVoided(p.voided.at, p.voided.byName, p.voided.reason)] as const : null,

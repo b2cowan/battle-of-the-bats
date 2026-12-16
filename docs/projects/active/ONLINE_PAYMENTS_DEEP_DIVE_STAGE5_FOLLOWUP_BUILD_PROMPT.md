@@ -2,7 +2,7 @@
 
 **Paste into a fresh chat, one session at a time:**
 "Execute docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md, Session A" (money safety and one
-alert link), then B (the sponsor deal's words). **Neither is built yet.**
+alert link), then B (the sponsor deal's words). **Both are built:** Session A on dev 2026-12-16 (`8e8bbd29a`, records `79dc71a5b`, walk §683), Session B on dev 2026-12-16 (walk §684).
 
 **Where this starts (written 2026-12-16).** Stage 5 is built and committed (Sessions A `2ed19dec1`, B `2ad264194`, C
 `4a9ce69b9`). Session C found seven gaps and put them to the owner, who ruled the same day, all as recommended (ledger §682,
