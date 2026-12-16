@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { withObservability } from '@/lib/observability';
 import { endingSection } from '@/lib/online-payment-endings';
+import { hasRealSubscription } from '@/lib/plan-ending';
+import { readEndingAccount, readPendingEnding } from '@/lib/plan-ending-server';
 import {
   readOpenDeletionRequest, ownerView, deletionOwnerCount, deletionExportFrom, sendDeletionRequest,
 } from '@/lib/org-deletion-requests';
@@ -11,7 +13,8 @@ import {
  * Portal's and the Tournament plans' Plan & billing, and the club's Settings card.
  *
  * GET — what the section and the window read: the open request (the "Request sent" line), how many owners the reply goes
- *       to, the online-payments part (12d-2, words §4.4) and which page its export line names.
+ *       to, the online-payments part (12d-2, words §4.4), which page its export line names, and whether the plan would
+ *       still renew (the window then says sending the request doesn't stop it).
  * POST — records the request, emails privacy@, acknowledges it to every active owner. A second request while one is open
  *       returns the open one (200, `alreadyOpen`), never a second record or a second email.
  *
@@ -23,10 +26,14 @@ export const GET = withObservability(async (req: Request) => {
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true, allowSuspendedOrg: true });
   if (!ctx) return unauthorized();
   if (ctx.role !== 'owner') return forbidden();
-  const [open, ownerCount, onlinePayments] = await Promise.all([
+  const [open, ownerCount, onlinePayments, renews] = await Promise.all([
     readOpenDeletionRequest(ctx.org.id),
     deletionOwnerCount(ctx.org.id),
     endingSection(ctx.org.id, { includeDisconnected: true }),
+    // One line in the window, so a failed read leaves it out rather than taking the request button with it.
+    Promise.all([readEndingAccount(ctx.org.id), readPendingEnding(ctx.org.id)])
+      .then(([account, ending]) => !!account && hasRealSubscription(account) && !ending)
+      .catch(error => { console.error('[request-deletion] the plan could not be read:', ctx.org.id, error); return false; }),
   ]);
   return NextResponse.json({
     request: ownerView(open),
@@ -34,6 +41,7 @@ export const GET = withObservability(async (req: Request) => {
     viewerEmail: ctx.user.email ?? '',
     onlinePayments,
     exportFrom: deletionExportFrom(ctx.org),
+    renews,
   });
 }, { route: '/api/admin/org/request-deletion' });
 

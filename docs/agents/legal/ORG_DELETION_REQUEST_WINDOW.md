@@ -184,3 +184,41 @@ League and Club from the bottom of Plan & billing). Read: `lib/org-deletion-word
   cancelled nothing and reads it too.
 - On a cancelled account the owed line is the count alone ("3 families still owe today."), without "Their pay pages close
   when we disconnect.": the pages closed when the plan ended.
+
+## Addendum 2026-12-16 — closing an account stops the club's plan renewing (owner approved, being built)
+The change: a club's sole owner with an open request closes their account, and the club's paying plan is set not to renew
+(to its paid-through date, no refund; undo within 14 days and before the date restores it). Read: the close words,
+deletion words, engine, both close pages, `lib/plan-ending.ts:264-285`, Terms 2026-12-11 §8, §9, the close-account drafts.
+The club side was not yet in the code read.
+
+1. **No separate tick needed.** Only owners control billing (Terms §3); it takes no money, keeps the paid time, can be undone,
+   and is said before the press. A card belonging to the club changes nothing: stopping a charge harms no cardholder.
+2. **MUST: the emailed confirm page needs the line.** `CloseConfirmClient.tsx:133-145` draws `CloseFacts` and paid teams,
+   not the club cards, so a sole owner with a request open would close there without reading it.
+3. **MUST: "paid through" is only true of an `active` plan.** `PAYING` includes `trialing` and `past_due`
+   (`plan-ending.ts:264`), and `deletionPaidUntil` is `active` only, so it must not be the test for sentence (3).
+   - Trial, close card: "Closing stops {club}'s plan renewing. Its free trial runs to {date}, and you won't be charged."
+   - Failed payment being retried: "Closing stops {club}'s plan renewing. A payment that hasn't gone through may still be
+     taken." (Stripe's retry behaviour not re-read.)
+   - Closed screen and email likewise: "{name}'s plan won't renew." plus the same second sentence.
+4. **Closed email, "before then" over-promises** on a long plan (the link lasts 14 days; the team line has it too): "If you
+   reopen your account within 14 days, and before that date, it renews again."
+5. **Window sentence:** "Sending this doesn't stop your {plan} plan renewing." From the close screen: "Sending this doesn't
+   stop the plan renewing." Web Plan & billing and Settings may add "To stop that, cancel on Plan & billing." Store app: keep
+   the warning (no price, no link), never the pointer. Owner's call under the store rule.
+6. **Public request page:** "A paid team plan won't renew, nor will the plan of a club you alone own and have asked us to
+   delete."
+7. **Policy text:** nothing published is contradicted. Before the close-account Terms draft is frozen, add to its §8:
+   "If you are a club's only owner and have asked us to delete it, closing your account stops the club's plan renewing. It
+   runs to the date it is paid to, then ends as if you had cancelled (§9), with no refund of the time already paid. If you
+   reopen your account within 14 days, and before that date, it renews again." Draft §11: "a paid team" becomes "a paid
+   plan". Data Terms and Privacy drafts: no change.
+8. **Runbook:** after day 14 the club has no owner to warn (Terms §9 "We will try to email the owner"). Staff answer the
+   open request at the address it was sent from and do not leave it to lapse.
+9. **Owner questions:** tell the club's other admins that the plan won't renew; the store-app sentence in 5.
+
+**Lawyer's eye needed?** No.
+
+**Built the same day, and carried outside the close (owner: "fix that wording too"):** item 3's rule now also governs the
+team hand-over emails and windows and Account › Plans you pay for (the Stop renewing window, its owners' email and the card
+label). Applied from this addendum; no new review was run.

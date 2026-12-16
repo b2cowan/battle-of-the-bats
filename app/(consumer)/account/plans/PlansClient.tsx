@@ -91,7 +91,7 @@ export default function PlansClient({ cards }: { cards: PlanCard[] }) {
           <dl className={styles.facts}>
             {card.planLabel && <><dt>{W.facts.plan}</dt><dd>{card.planLabel}</dd></>}
             {card.date && <>
-              <dt>{card.state === 'wont_renew' ? W.facts.paidThrough : card.state === 'ended' ? W.facts.ended : W.facts.renews}</dt>
+              <dt>{card.state === 'wont_renew' ? (card.standing ? W.facts.ends : W.facts.paidThrough) : card.state === 'ended' ? W.facts.ended : W.facts.renews}</dt>
               <dd>{card.state === 'renews' || card.state === 'payment_failed' ? W.renewsOn(card.date) : card.date}</dd>
             </>}
             {card.ownerName && <><dt>{W.facts.owner}</dt><dd>{card.ownerName}</dd></>}
@@ -128,7 +128,7 @@ export default function PlansClient({ cards }: { cards: PlanCard[] }) {
               </>
             )}
           >
-            <p className={security.dialogText}>{W.stopBody(asking.date)}</p>
+            <p className={security.dialogText}>{W.stopBody(asking.date, asking.standing)}</p>
             <p className={security.dialogText}>{W.stopOwner(asking.ownerName)}</p>
             <p className={security.fine}>{W.stopUndo}</p>
             {stopError && <p className={security.noticeBad} role="alert">{stopError}</p>}

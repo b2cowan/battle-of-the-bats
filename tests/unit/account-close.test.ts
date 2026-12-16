@@ -11,10 +11,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type Stripe from 'stripe';
 import {
-  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, undoClose, undoRefusal, wipeClosure,
+  SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, clubsWhosePlanStops, undoClose, undoRefusal, wipeClosure,
   type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type PaidForPortal, type SnapshotRow, type StepInCandidate, type StepInTeam,
 } from '../../lib/account-close.ts';
 import { keepEnding } from '../../lib/plan-ending.ts';
+import { CLOSED_EMAIL_WORDS, CLOSED_WORDS, CLOSE_SCREEN_WORDS, REOPEN_WORDS } from '../../lib/account-close-words.ts';
 import { END_STATE_LINKS, STATUS_AT_CLOSE, type AccountClosureSnapshot, type SuspendedTable } from '../../lib/account-close-plan.ts';
 import type { EndingAccount, EndingDeps, EndingIntent } from '../../lib/plan-ending.ts';
 
@@ -69,9 +70,10 @@ function world(opts: {
     calls.push(name);
     if (state.failAt === name) { state.failAt = null; throw new Error(`crash at ${name}`); }
   };
+  // An `org-…` id is a club; every other id is a coach team's own organization.
   const portalAccount = (orgId: string): EndingAccount => ({
     orgId, name: 'Riverside 12U', slug: 'riverside-12u', ownPlan: 'team', accountKind: 'team_workspace', enabledAddons: [],
-    isCoachesPortal: true, teamWorkspaceId: `ws-${orgId}`, subscriptionStatus: opts.subStatus ?? 'active',
+    isCoachesPortal: !orgId.startsWith('org-'), teamWorkspaceId: `ws-${orgId}`, subscriptionStatus: opts.subStatus ?? 'active',
     subscriptionId: opts.subscriptionId === undefined ? 'sub_1' : opts.subscriptionId,
     ...(opts.payer !== undefined ? { coachPayerUserId: opts.payer } : {}),
   });
@@ -195,7 +197,7 @@ function world(opts: {
       if (t.primary === s.userId) t.primary = returningUserId;
     },
     async announceStepIn(s) { step('stepIn:announce'); state.emailsSent.push(`stepIn:${s.userId}`); },
-    async announcePayerStop(orgId) { step('payerStop:announce'); state.emailsSent.push(`payerStop:${orgId}`); },
+    async announcePayerStop(orgId, _closer, _date, standing) { step('payerStop:announce'); state.emailsSent.push(`payerStop:${orgId}${standing ? `:${standing}` : ''}`); },
     async announcePayerKept(orgId) { step('payerKept:announce'); state.emailsSent.push(`payerKept:${orgId}`); },
     async sendClosedEmail() {
       step('email:closed:start');
@@ -793,6 +795,117 @@ const head = (userId: string, seatCreatedAt: string, over: Partial<StepInCandida
   userId, membershipId: `om-${userId}`, membershipRole: 'coach', membershipStatus: 'active', seatCreatedAt, reachable: true, closing: false, ownsAnotherTeam: false, ...over,
 });
 const TEAM_ORG = 'ws-org-1';
+describe('no close line says time was paid when it wasn\'t (/legal 2026-12-16)', () => {
+  it('a team\'s lines, the ones on the closer\'s card included, have their own words for a trial and a retried payment', () => {
+    for (const standing of ['trial', 'retrying'] as const) {
+      for (const line of [
+        CLOSE_SCREEN_WORDS.paidForLine('Riverside', 'March 1, 2027', standing), CLOSED_WORDS.paidFor('Riverside', 'March 1, 2027', standing),
+        CLOSED_WORDS.plan('Riverside', 'March 1, 2027', standing), CLOSED_EMAIL_WORDS.paidFor('Riverside', 'March 1, 2027', standing),
+      ]) assert.doesNotMatch(line, /stays paid|paid through|refunded/);
+    }
+    for (const line of [CLOSE_SCREEN_WORDS.undo(1).before, CLOSE_SCREEN_WORDS.undo(2).before, REOPEN_WORDS.askPlans(1), REOPEN_WORDS.askPlans(2)]) {
+      assert.doesNotMatch(line, /paid/);
+    }
+    assert.doesNotMatch(CLOSE_SCREEN_WORDS.paidForNote(false), /already paid/);
+    assert.match(CLOSE_SCREEN_WORDS.paidForNote(true), /already paid isn’t refunded/);
+  });
+
+  it('the team\'s owners are told its standing, so their email never says paid', async () => {
+    const w = world({ rows: ROWS, paidFor: [{ orgId: 'ws-org-1', billingMode: 'team_direct', billingOwnerUserId: USER }], payer: USER, subStatus: 'trialing' });
+    await closeAccount(USER, 'app', w.deps);
+    assert.ok(w.state.emailsSent.includes('payerStop:ws-org-1:trial'));
+  });
+});
+
+describe('a club we\'ve been asked to delete stops renewing when its only owner closes (owner 2026-12-16)', () => {
+  const club: Ownership = { orgId: 'org-a', orgName: 'Riverside', isCoachTeam: false, activeOwners: 1, deletionRequestOpen: true };
+  const gone = { 'org-a': 0 };
+
+  it('only a club they alone own with a deletion request open', () => {
+    assert.deepEqual(clubsWhosePlanStops([
+      club,
+      { ...club, orgId: 'b', deletionRequestOpen: false },
+      { ...club, orgId: 'c', activeOwners: 2 },
+      { ...club, orgId: 'd', isCoachTeam: true },
+    ]).map(o => o.orgId), ['org-a']);
+  });
+
+  it('close sets it to cancel at the period end, never suspends it, and names it for undo', async () => {
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    if (r.outcome !== 'closed') return;
+    assert.deepEqual(r.plans, [{ orgId: 'org-a', outcome: 'scheduled', paidThrough: RENEWAL }]);
+    assert.equal(w.state.sub.cancel_at_period_end, true);
+    assert.ok(!w.calls.includes('plan:SUSPEND'));
+    assert.deepEqual((w.only().snapshot as AccountClosureSnapshot).plansSetNotToRenew, [{ orgId: 'org-a', paidThrough: RENEWAL }]);
+    assert.ok(w.calls.indexOf('stripe:schedule') < w.calls.indexOf('email:closed:start'), 'set before the email that says so');
+  });
+
+  it('its history line is a club\'s cancel, and a trial or a retried payment is never worded as paid', async () => {
+    const paid = world({ rows: ROWS, ownerships: [club], ownersAfter: gone });
+    await closeAccount(USER, 'app', paid.deps);
+    assert.ok(paid.calls.includes('audit:billing_cancellation_scheduled'));
+    for (const [subStatus, standing] of [['trialing', 'trial'], ['past_due', 'retrying']] as const) {
+      const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone, subStatus });
+      const r = await closeAccount(USER, 'app', w.deps);
+      assert.equal(r.outcome === 'closed' && r.plans[0].outcome === 'scheduled' && r.plans[0].standing, standing);
+      for (const line of [CLOSED_EMAIL_WORDS.plan('Riverside', 'March 1, 2027', standing), CLOSE_SCREEN_WORDS.clubPlanBand('Riverside', 'March 1, 2027', standing).text]) {
+        assert.doesNotMatch(line, /stays paid|refunded/);
+      }
+    }
+  });
+
+  it('a club given free time while it still pays is stopped all the same', async () => {
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone, freeTime: true });
+    await closeAccount(USER, 'app', w.deps);
+    assert.equal(w.state.sub.cancel_at_period_end, true);
+  });
+
+  it('undo turns renewal back on', async () => {
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone });
+    await closeAccount(USER, 'app', w.deps);
+    const r = await undoClose(w.state.token, w.deps);
+    assert.equal(r.outcome, 'reopened');
+    assert.equal(w.state.sub.cancel_at_period_end, false);
+  });
+
+  it('undo leaves a change support made to the waiting ending since', async () => {
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone });
+    await closeAccount(USER, 'app', w.deps);
+    Object.assign([...w.intents.values()][0], { reason: 'asked to delete', createdBy: null, createdByEmail: 'support@fieldlogichq.ca' });
+    const r = await undoClose(w.state.token, w.deps);
+    assert.deepEqual(r.outcome === 'reopened' && r.plans, [{ orgId: 'org-a', outcome: 'not_restored', why: 'changed' }]);
+    assert.equal(w.state.sub.cancel_at_period_end, true);
+  });
+
+  it('a club another owner still answers for is left renewing', async () => {
+    const w = world({ rows: ROWS, ownerships: [{ ...club, activeOwners: 2 }], ownersAfter: { 'org-a': 1 } });
+    await closeAccount(USER, 'app', w.deps);
+    assert.ok(!w.calls.includes('stripe:schedule'));
+  });
+
+  it('a second owner who left while the close ran still stops it', async () => {
+    const w = world({ rows: ROWS, ownerships: [{ ...club, activeOwners: 2 }], ownersAfter: gone });
+    await closeAccount(USER, 'app', w.deps);
+    assert.equal(w.state.sub.cancel_at_period_end, true);
+  });
+
+  it('payments already failing outright: left as it is, never ended today', async () => {
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone, subStatus: 'unpaid' });
+    const r = await closeAccount(USER, 'app', w.deps);
+    assert.equal(r.outcome, 'closed');
+    assert.ok(!w.calls.includes('stripe:schedule') && !w.calls.includes('stripe:cancelNow') && !w.calls.includes('plan:SUSPEND'));
+  });
+
+  it('a close that fails afterwards puts renewal back', async () => {
+    const w = world({ rows: ROWS, ownerships: [club], ownersAfter: gone });
+    w.state.failAt = 'email:closed:start';
+    await assert.rejects(closeAccount(USER, 'app', w.deps));
+    assert.equal(w.state.sub.cancel_at_period_end, false);
+  });
+});
+
 const coachTeam: Ownership = { orgId: TEAM_ORG, orgName: 'Riverside 12U Coaches Portal', isCoachTeam: true, activeOwners: 1, deletionRequestOpen: false };
 const teamWith = (...headCoaches: StepInCandidate[]): StepInTeam => ({ orgId: TEAM_ORG, primaryOwnerUserId: USER, headCoaches });
 

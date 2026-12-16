@@ -47,15 +47,18 @@
 .rowIcon { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
 .tickOn { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
 
-/* A club's card (6a): its name and state, then its ways out as hairline rows straight in the card (no box in a box). */
+/* A club's card (6a): its name and state, then its ways out as hairline rows straight in the card (no box in a box). Each
+   row runs to the card's edges (the negative margins are the card's own padding), so its hover tint fills the whole row:
+   the list standard's olive-soft and pointer, nothing else (TABLE_AND_LIST_STANDARD §3.3). */
 .clubHead { display: flex; align-items: flex-start; gap: 0.65rem; }
 .actionRow {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: 100%;
+  width: calc(100% + 2.3rem);
+  margin: 0 -1.15rem;
   min-height: 52px;
-  padding: 0.65rem 0;
+  padding: 0.65rem 1.15rem;
   background: none;
   border: 0;
   border-top: 1px solid var(--home-line);
@@ -63,8 +66,11 @@
   color: var(--home-ink);
   cursor: pointer;
 }
-.actionRow:last-child { padding-bottom: 0.15rem; }
-.actionRow:hover:not(:disabled) .rowLabel, .actionRow:hover:not(:disabled) .chevron { color: var(--home-olive); }
+.actionRow:last-child {
+  margin-bottom: -1.05rem;
+  border-radius: 0 0 calc(var(--home-radius) - 1px) calc(var(--home-radius) - 1px);
+}
+.actionRow:hover:not(:disabled) { background: var(--home-olive-soft, rgba(92, 107, 46, 0.12)); }
 .actionRow:disabled { opacity: 0.6; cursor: default; }
 
 /* The optional hand-over (6b): the Profile row's own card edge, an icon, a chevron. */

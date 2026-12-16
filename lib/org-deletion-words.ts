@@ -62,6 +62,8 @@ export const ORG_DELETION_WORDS = {
     /** L-A, ruled 2026-11-20: only while a paid period runs. */
     paid: (plan: string, until: string, name: string) =>
       `${plan} is paid until ${date(until)}. We can delete ${name} then, or now. Deleting now ends ${plan} early, and the time left isn’t refunded. Tell us which when we reply.`,
+    /** Only while the plan would renew (owner 2026-12-16): a request cancels nothing (A11), and the window says so. */
+    stillRenews: 'Sending this doesn’t stop the plan renewing.',
     reasonLabel: 'Why are you leaving?',
     reasonOptional: '(optional)',
     // /legal 2026-11-20 addendum: the reason is kept after deletion (§9), and free text can name a person.

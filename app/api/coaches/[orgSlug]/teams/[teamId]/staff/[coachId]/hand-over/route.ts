@@ -28,7 +28,7 @@ function refuse(reason: HandoverRefusal) {
 
 function planLine(plan: HandoverPlan): HandoverPlanLine {
   if (plan.kind === 'ends') {
-    return { kind: 'ends', paidThrough: plan.paidThrough ? formatStoredDate(plan.paidThrough, { withYear: true, longMonth: true }) : null };
+    return { kind: 'ends', paidThrough: plan.paidThrough ? formatStoredDate(plan.paidThrough, { withYear: true, longMonth: true }) : null, standing: plan.standing };
   }
   return plan.kind === 'ended_now' ? { kind: 'ended' } : { kind: 'none' };
 }

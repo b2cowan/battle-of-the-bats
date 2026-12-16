@@ -19,6 +19,7 @@
  * run that file directly.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
+import type { PlanStanding } from './account-close.ts';
 import { possessive } from './utils';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from './fieldlogichq-contact';
 
@@ -142,7 +143,7 @@ export const TEAM_PAYER_WORDS = {
   keepRefused: 'Only the person who paid for this plan can keep it, because it renews on their card. Nothing changed.',
   /** A checkout before the date: the plan someone else paid for still runs (must-fix 4). */
   checkoutTooEarly: (date: string | null) => date
-    ? `This team’s plan is paid through ${date}. You can take the plan up on ${date}.`
+    ? `This team’s plan runs to ${date}. You can take the plan up on ${date}.`
     : 'This team’s plan is still running. You can take the plan up once it ends.',
 } as const;
 
@@ -191,6 +192,8 @@ export type PlanYouPayFor = {
   ownerName: string | null;
   /** The person pressed Stop renewing themselves (the line says so), with its day. */
   stoppedOn: string | null;
+  /** A free trial or a payment being retried: nothing on the card says the time was paid for. */
+  standing?: PlanStanding;
 };
 
 export const PLANS_YOU_PAY_FOR_WORDS = {
@@ -199,7 +202,7 @@ export const PLANS_YOU_PAY_FOR_WORDS = {
   /** The phone row's second line. */
   rowSub: (teams: string[]) => teams.length > 1 ? `${teams[0]} and ${teams.length - 1} more` : teams[0] ?? '',
   chip: { renews: 'Renews', payment_failed: 'Payment failed', wont_renew: 'Won’t renew', ended: 'Ended' } satisfies Record<PayerCardState, string>,
-  facts: { plan: 'Plan', paidThrough: 'Paid through', ended: 'Ended', renews: 'Renews', owner: 'Owner' },
+  facts: { plan: 'Plan', paidThrough: 'Paid through', ends: 'Ends', ended: 'Ended', renews: 'Renews', owner: 'Owner' },
   renewsOn: (date: string) => `${date}, on your card`,
   wontRenew: (ownerName: string | null, date: string | null) => `Your card won’t be charged again.${ownerName && date ? ` ${firstName(ownerName)} takes the plan up with their own card on ${date}.` : ''}`,
   stopped: (day: string) => `You stopped it renewing on ${day}. Your card won’t be charged again.`,
@@ -210,7 +213,11 @@ export const PLANS_YOU_PAY_FOR_WORDS = {
   stop: 'Stop renewing',
   stopping: 'Stopping…',
   stopTitle: (team: string) => `Stop renewing ${team}?`,
-  stopBody: (date: string | null) => `The team’s plan won’t renew on your card. It stays paid${date ? ` through ${date}` : ' to its renewal date'} and isn’t refunded.`,
+  stopBody: (date: string | null, standing?: PlanStanding) => `The team’s plan won’t renew on your card. ${standing === 'trial'
+    ? `Its free trial runs to ${date ?? 'its end date'}, and you won’t be charged.`
+    : standing === 'retrying'
+      ? 'A payment that hasn’t gone through may still be taken.'
+      : `It stays paid${date ? ` through ${date}` : ' to its renewal date'} and isn’t refunded.`}`,
   stopOwner: (ownerName: string | null) => ownerName
     ? `${ownerName} owns the team and is told by email. ${firstName(ownerName)} can take the plan up with their own card when it ends.`
     : 'The team’s owner is told by email, and can take the plan up with their own card when it ends.',

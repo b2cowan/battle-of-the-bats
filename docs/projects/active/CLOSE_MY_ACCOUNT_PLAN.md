@@ -750,7 +750,7 @@ the next free number when it is written.
     through the app, its dates moved back, wiped to `deleted` with the day-14 email claimed and the token cleared; a second run
     did nothing; the same address signed up again. Tests: `tests/unit/account-close-stage6.test.ts` and the Stage 6 describes in
     `tests/unit/account-close.test.ts`.
-- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681). Owner: walks, approve the words, rule the carried items. Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
+- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681; both walked 2026-12-16: A 34 of 34, B 57 of 57 ticked, its legal-page steps F1 to F3 not provable until the words are published). Owner: approve the words from the drafts, rule the carried items. Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
   (written 2026-12-15). The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
   (`memory/feedback_qa_walkthroughs_as_checkable_artifacts.md`); then it is "built before the first closed-test upload", the
@@ -1216,6 +1216,34 @@ page's own stop write (a guard test pins its text).
    as a project line once it is scoped.
 
 **Stage 7 whole-project review (2026-12-15, high-risk, four lenses):** five confirmed defects fixed in the working tree (a closed row over a working account is never wiped; a rollback that cannot restore one row still unbans; a failed organization read is no longer "deleted"; the in-app close refuses a banned account; a paid team waits while another person on it is in their own 14 days). The carried list (support Keep on a stopped plan, retention clocks, address copies outside the scrub list, the identity row) is in [CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md](../../agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md).
+
+**2026-12-16 · A club we've been asked to delete stops renewing (owner: "yes, build both, with the legal and accounting reviews").**
+Found on walk B: the close stopped team plans, never a club's, so a sole owner who asked us to delete and then closed left the
+club's card being charged with nobody able to cancel; the request window never said a request cancels nothing.
+- The close sets that club's plan not to renew (only when nobody else owns it and a deletion request is open; paying statuses
+  only; undo turns it back on). The screen, closed screen and email say so. A trial reads as a trial; a payment being retried
+  is said to be possibly still taken.
+- The request window adds "Sending this doesn't stop the plan renewing." while it would still renew (A11 stands).
+- `/legal`: `ORG_DELETION_REQUEST_WINDOW.md` addendum; Terms draft 0.2. `/accounting`:
+  `CLOSE_MY_ACCOUNT_CLUB_PLAN_REVIEW.md` (a club on staff free time was skipped: fixed).
+- **Team lines too (owner: "fix the team wording"):** a team plan on a free trial or with a payment being retried never reads
+  as paid, on the close screens, the closed email, the two emails to other people (team owners; the head coach who takes
+  over), and the undo and reopen lines, which now say "before it ends" for every plan.
+- **/review 2026-12-16 (high-risk, four lenses), fixed:** undo no longer reverses a change a person made to the waiting
+  ending since (support's cancel, a move to free); the request window still opens when the plan can't be read; a club's
+  stored date already past is not quoted.
+- **Walk:** walk B steps B6 to B12 (`close-walk-club-five`, `node .probe/close-walk-b-seed.mjs paid-club`).
+- **Open:** (a) whether a club's other admins are told its plan won't renew; (b) runbook: after day 14 the club has no owner
+  to warn, so staff answer the open request at the address it came from; an owner staff add later gets no ending emails and
+  must be told.
+- **Same wording outside the close (owner 2026-12-16: "fix that wording too"):** the two hand-over emails, the Stop
+  renewing owners' email, the Stop renewing window and card label, and support's Make owner window now word a trial or a
+  retried payment as the close does (never paid; a retried payment may still be taken). The hand-over window reads before
+  the plan is known, so its one sentence now holds for every plan: "It runs to its current end date, and anything already
+  paid isn't refunded." Tests and no walk step.
+- **Left as they are (review):** a Stripe schedule made by hand blocks the close (fail closed, as for teams); an `unpaid`,
+  `paused` or `incomplete` club subscription stays open at Stripe with nothing being collected; a subscription Stripe had
+  already ended ends at the close.
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

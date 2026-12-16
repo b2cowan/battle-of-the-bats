@@ -6,7 +6,8 @@
  *   closeAccount  moment 1 (§4, §8): CHECKS (nothing changes on a refusal) → RECORD (the closure row and its snapshot, before
  *                 anything changes) → ACT (flip statuses, re-check no club was left without an owner, ban, end every session,
  *                 end each coach-paid plan by the plan page's own path, stop each other plan still renewing on their card
- *                 (a team they handed over or co-own: Stop renewing's reason, Stage 4 ask), then drop alert addresses and the other
+ *                 (a team they handed over or co-own: Stop renewing's reason, Stage 4 ask) and the plan of a club this close leaves
+ *                 with no owner while we've been asked to delete it (owner 2026-12-16), then drop alert addresses and the other
  *                 delete-at-close rows, which cannot be put back) → then AWAIT the email.
  *                 ⚠ ALL OR NOTHING (review 2026-12-14): the undo token lives only in that email, so a close that fails
  *                 part-way (a database error, Stripe refusing a plan's end, the email itself) is ROLLED BACK — rows
@@ -185,15 +186,29 @@ export function payerPlansToStop(paidFor: PaidForPortal[], owned: OwnedPortal[],
   return paidFor.filter(p => p.billingMode === 'team_direct' && p.billingOwnerUserId === closerUserId && !alone.has(p.orgId));
 }
 
+/**
+ * The clubs whose own plan closing STOPS RENEWING (owner 2026-12-16): the person is the only active owner and has asked us
+ * to delete it, so the close goes through (Ask 5) and leaves nobody who can sign in to cancel. A club with another owner is
+ * theirs to manage and is never here; a coach team's organization is decided by the two rules above.
+ */
+export function clubsWhosePlanStops(ownerships: Ownership[]): Ownership[] {
+  return ownerships.filter(o => !o.isCoachTeam && o.deletionRequestOpen && o.activeOwners <= 1);
+}
+
+/** A plan that isn't simply "paid until": on a free trial, or with a payment Stripe is still retrying. */
+export type PlanStanding = 'trial' | 'retrying';
+export const planStanding = (status: string | null): PlanStanding | undefined =>
+  status === 'trialing' ? 'trial' : status === 'past_due' ? 'retrying' : undefined;
+
 export type PlanEndOutcome =
-  | { orgId: string; outcome: 'scheduled'; paidThrough: string | null }
+  | { orgId: string; outcome: 'scheduled'; paidThrough: string | null; standing?: PlanStanding }
   | { orgId: string; outcome: 'ended' }
   | { orgId: string; outcome: 'nothing_to_end'; why: 'free_time' | 'already_ended' | 'already_ending' | 'not_billed' | 'not_found' }
   | { orgId: string; outcome: 'refused'; error: string };
 
 export type PlanKeepOutcome =
   | { orgId: string; outcome: 'kept'; renewsOn: string | null }
-  | { orgId: string; outcome: 'not_restored'; why: 'date_passed' | 'nothing_waiting' | 'refused' | 'not_found'; error?: string };
+  | { orgId: string; outcome: 'not_restored'; why: 'date_passed' | 'nothing_waiting' | 'changed' | 'refused' | 'not_found'; error?: string };
 
 export interface PlanDeps {
   readOwnedPortals(userId: string): Promise<OwnedPortal[]>;
@@ -217,12 +232,17 @@ const CLOSE_ENDS_PLAN: CoachPlanEnd = { reason: ACCOUNT_CLOSED_REASON, door: 'sy
 /** A close stopping a plan on the closer's card on a team they don't alone own: Stop renewing's own reason (S3-6). */
 const CLOSE_STOPS_PAYER_PLAN: CoachPlanEnd = { reason: PAYER_STOPPED_REASON, door: 'system', email: null, auditFlag: 'accountClosed', atDateOnly: true };
 
-/** The cancel route's own sequence (`POST /api/billing/cancel/confirm`), for one coach team: by the system door for a close,
- *  by the owner's for a handover (lib/team-handover.ts). */
+/** A club's own plan at a close: only at its date, never today (undo could not bring back a plan ended now). */
+const CLOSE_STOPS_CLUB_PLAN: CoachPlanEnd = { reason: ACCOUNT_CLOSED_REASON, door: 'system', email: null, auditFlag: 'accountClosed', atDateOnly: true };
+
+/** The cancel route's own sequence (`POST /api/billing/cancel/confirm`), for one organization's plan (a coach team's, or a
+ *  club's at a close): by the system door for a close, by the owner's for a handover (lib/team-handover.ts). */
 export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps, how: CoachPlanEnd = CLOSE_ENDS_PLAN): Promise<PlanEndOutcome> {
   const account = await deps.readEndingAccount(orgId);
   if (!account) return { orgId, outcome: 'nothing_to_end', why: 'not_found' };
-  if (await deps.onFreeTime(orgId)) return { orgId, outcome: 'nothing_to_end', why: 'free_time' };
+  // A coach team's rule only. A club given free time while it still pays has a subscription to stop, and the free-time
+  // read would match its grant too (/accounting 2026-12-16).
+  if (account.isCoachesPortal && await deps.onFreeTime(orgId)) return { orgId, outcome: 'nothing_to_end', why: 'free_time' };
   if (account.subscriptionStatus === 'canceled') return { orgId, outcome: 'nothing_to_end', why: 'already_ended' };
   // The coach already set it to end (a cancel, or a move to the free plan, waiting): it stops charging on its own. Taking it
   // over would let undo's "Keep my plan" reverse a choice the coach made themselves (review 2026-12-14).
@@ -231,13 +251,15 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
   // it NOW (no date to wait for), which undo cannot bring back, and it stops no charge (review 2026-12-14).
   if (!hasRealSubscription(account) && (how.atDateOnly || !stripeIdToStopNow(account))) return { orgId, outcome: 'nothing_to_end', why: 'not_billed' };
   const actor: EndingActor = { door: how.door, userId: how.door === 'operator' ? null : userId, email: how.email };
+  // The billing history names it as the cancel route does: a coach team's plan, or an organization's.
+  const audit = account.isCoachesPortal ? 'coaches_portal_cancellation' : 'billing_cancellation';
   // notifyOwner false. A close: the closing person is the only owner and their membership is already suspended, so nobody
   // would get the plan's "ends on" email; the closure email states the plan line instead (Stage 5, §6.2 "words that carry
   // it"). A handover: the team's owner is already the new one, and both people get the handover's own emails with the date.
   const result = await scheduleEnding(account, actor, { reason: how.reason, notifyOwner: false }, deps.ending);
   if (result.outcome === 'refused') return { orgId, outcome: 'refused', error: result.error };
   if (result.outcome === 'ended') {
-    await deps.writeBillingAudit(orgId, userId, 'coaches_portal_cancellation_confirmed', {
+    await deps.writeBillingAudit(orgId, userId, `${audit}_confirmed`, {
       fromPlan: account.ownPlan, retainedTournamentIds: result.ended.retainedTournamentIds, retentionUntil: result.ended.retentionUntil,
       teamWorkspaceId: account.teamWorkspaceId, [how.auditFlag]: true, ...(how.door === 'operator' ? { door: 'operator', payerUserId: userId } : {}),
     });
@@ -253,12 +275,14 @@ export async function endCoachPlan(orgId: string, userId: string, deps: PlanDeps
     }
     return { orgId, outcome: 'ended' };
   }
-  await deps.writeBillingAudit(orgId, userId, 'coaches_portal_cancellation_scheduled', {
+  await deps.writeBillingAudit(orgId, userId, `${audit}_scheduled`, {
     fromPlan: account.ownPlan, endsAt: result.endsAt, heldMovePlan: result.heldMovePlan, recorded: result.recorded, [how.auditFlag]: true,
     // Support's Make owner (S3-8): the line is the payer's plan, but support pressed it.
     ...(how.door === 'operator' ? { door: 'operator', payerUserId: userId } : {}),
   });
-  return { orgId, outcome: 'scheduled', paidThrough: result.endsAt };
+  // The close's words must not claim time was paid when it wasn't (/legal 2026-12-16).
+  const standing = planStanding(account.subscriptionStatus);
+  return { orgId, outcome: 'scheduled', paidThrough: result.endsAt, ...(standing ? { standing } : {}) };
 }
 
 /** "Keep my plan" (`POST /api/billing/cancel/keep`'s sequence), by the system door. A date already passed is not restored. */
@@ -267,6 +291,13 @@ export async function keepCoachPlan(plan: { orgId: string; paidThrough: string |
   if (plan.paidThrough && new Date(plan.paidThrough).getTime() <= now.getTime()) return { orgId, outcome: 'not_restored', why: 'date_passed' };
   const account = await deps.readEndingAccount(orgId);
   if (!account) return { orgId, outcome: 'not_restored', why: 'not_found' };
+  // Undo reverses only what the close wrote. A change a person made to the waiting ending since (support's cancel, a move to
+  // the free plan) is theirs (/review 2026-12-16). A row Stripe's events wrote can be their record of the close's own cancel.
+  // Read by email, not id: a staff action stores no user id.
+  const waiting = await deps.ending.findPending(orgId);
+  if (waiting && waiting.createdByEmail !== 'stripe-webhook' && waiting.reason !== ACCOUNT_CLOSED_REASON && waiting.reason !== PAYER_STOPPED_REASON) {
+    return { orgId, outcome: 'not_restored', why: 'changed' };
+  }
   const result = await keepEnding(account, { door: 'system', userId, email: null }, deps.ending, { notifyOwner: false });
   if (result.outcome === 'nothing') return { orgId, outcome: 'not_restored', why: 'nothing_waiting' };
   if (result.outcome === 'refused') {
@@ -327,7 +358,7 @@ export interface CloseDeps {
   announceStepIn(s: StepIn, closerUserId: string, plan: PlanEndOutcome | null): Promise<void>;
   /** After the close's own email: a plan on the closer's card on someone else's team stopped renewing (Stage 4 ask). The
    *  team's owners get Stop renewing's own email. Best effort; never rolls a close back. */
-  announcePayerStop(orgId: string, closerUserId: string, paidThrough: string | null): Promise<void>;
+  announcePayerStop(orgId: string, closerUserId: string, paidThrough: string | null, standing?: PlanStanding): Promise<void>;
   /** After an undo kept such a plan renewing again (owner 2026-12-15, /legal + /accounting): the owners who were told it
    *  won't renew are told it renews again, with no reason given. Best effort; never fails an undo. */
   announcePayerKept(orgId: string, payerUserId: string, renewsOn: string | null): Promise<void>;
@@ -432,7 +463,8 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
     .map(t => pickStepIn(t, userId)).filter((s): s is StepIn => !!s);
   const token = deps.newToken();
   const snapshot: AccountClosureSnapshot = {
-    rows, plansSetNotToRenew: [...portals, ...payerPortals].map(p => ({ orgId: p.orgId, paidThrough: null })), ownersStepIn: stepIns,
+    rows, plansSetNotToRenew: [...portals, ...payerPortals, ...clubsWhosePlanStops(ownerships)].map(p => ({ orgId: p.orgId, paidThrough: null })),
+    ownersStepIn: stepIns,
   };
   const inserted = await deps.insertClosure({ userId, via, closedAt, purgeAfter, undoTokenHash: hashUndoToken(token), snapshot });
   if (inserted === 'conflict') {
@@ -471,6 +503,13 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
       paidFor.push(stopped);
       if (stopped.outcome === 'refused') throw new Error(`account close: a plan could not be set to end (${stopped.orgId}): ${stopped.error}`);
     }
+    // A club we've been asked to delete, now with no owner: its plan stops renewing (owner 2026-12-16). Counted after our own
+    // seat went, so two co-owners closing at once still stop it.
+    for (const orgId of await requestedClubsWithoutOwner(ownerships, deps)) {
+      const stopped = await endCoachPlan(orgId, userId, deps.plans, CLOSE_STOPS_CLUB_PLAN);
+      plans.push(stopped);
+      if (stopped.outcome === 'refused') throw new Error(`account close: a plan could not be set to end (${stopped.orgId}): ${stopped.error}`);
+    }
     // The snapshot now names only the plans actually set not to renew, with their real dates.
     const kept = [
       ...plans.flatMap(p => (p.outcome === 'scheduled' ? [{ orgId: p.orgId, paidThrough: p.paidThrough }] : [])),
@@ -501,7 +540,7 @@ export async function closeAccount(userId: string, via: ClosedVia, deps: CloseDe
     for (const p of paidFor) {
       if (p.outcome !== 'scheduled') continue;
       try {
-        await deps.announcePayerStop(p.orgId, userId, p.paidThrough);
+        await deps.announcePayerStop(p.orgId, userId, p.paidThrough, p.standing);
       } catch (e) {
         console.error('[account-close] a team\'s owners could not be told its plan won\'t renew:', p.orgId, e);
       }
@@ -533,6 +572,14 @@ async function clubsLeftWithoutOwner(ownerships: Ownership[], deps: CloseDeps): 
   if (watched.length === 0) return [];
   const counts = await deps.countActiveOwners(watched.map(o => o.orgId));
   return watched.filter(o => (counts.get(o.orgId) ?? 0) === 0).map(o => ({ orgId: o.orgId, orgName: o.orgName }));
+}
+
+/** The clubs with a deletion request open that have no active owner left right now. */
+async function requestedClubsWithoutOwner(ownerships: Ownership[], deps: CloseDeps): Promise<string[]> {
+  const requested = ownerships.filter(o => !o.isCoachTeam && o.deletionRequestOpen);
+  if (requested.length === 0) return [];
+  const counts = await deps.countActiveOwners(requested.map(o => o.orgId));
+  return requested.filter(o => (counts.get(o.orgId) ?? 0) === 0).map(o => o.orgId);
 }
 
 /** Puts back what a failed close changed (rows still in the close's status, the head coaches it made owners, the ban if it

@@ -366,7 +366,7 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
 
     async announceStepIn(s, closerUserId, plan) {
       const line: HandoverPlanLine = plan?.outcome === 'scheduled'
-        ? { kind: 'ends', paidThrough: plan.paidThrough ? formatStoredDate(plan.paidThrough, { withYear: true, longMonth: true }) : null }
+        ? { kind: 'ends', paidThrough: plan.paidThrough ? formatStoredDate(plan.paidThrough, { withYear: true, longMonth: true }) : null, standing: plan.standing }
         : plan?.outcome === 'ended' ? { kind: 'ended' } : { kind: 'none' };
       // /accounting recommendation 5, as the handover's line: the billing record as it stood, findable after a new checkout.
       const { data: record } = await supabaseAdmin.from('team_workspaces').select('stripe_customer_id, stripe_subscription_id, billing_owner_user_id, billing_mode')
@@ -401,10 +401,10 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       );
     },
 
-    async announcePayerStop(orgId, closerUserId, paidThrough) {
+    async announcePayerStop(orgId, closerUserId, paidThrough, standing) {
       // The team's name as Plans you pay for shows it (the payer read still finds the team: the closer no longer owns it).
       const access = await payerAccessFor(closerUserId, orgId).catch(() => null);
-      await tellOwnersPayerStopped({ orgId, payerUserId: closerUserId, teamName: access?.teamName ?? 'Your team', endsAt: paidThrough });
+      await tellOwnersPayerStopped({ orgId, payerUserId: closerUserId, teamName: access?.teamName ?? 'Your team', endsAt: paidThrough, unpaid: !!standing });
     },
 
     async announcePayerKept(orgId, payerUserId, renewsOn) {

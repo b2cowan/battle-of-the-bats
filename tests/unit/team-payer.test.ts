@@ -232,3 +232,25 @@ describe('Account › Plans you pay for (S3-6, four asks ruled as recommended 20
     assert.match(code, /if \(ownerUserIds\.includes\(userId\)\) continue;/);
   });
 });
+
+describe('a plan never paid for is never worded as paid (/legal 2026-12-16)', () => {
+  const W = PLANS_YOU_PAY_FOR_WORDS;
+  it('the Stop renewing window: a trial and a retried payment', () => {
+    assert.equal(W.stopBody('Mar 3, 2027', 'trial'), 'The team’s plan won’t renew on your card. Its free trial runs to Mar 3, 2027, and you won’t be charged.');
+    assert.equal(W.stopBody('Mar 3, 2027', 'retrying'), 'The team’s plan won’t renew on your card. A payment that hasn’t gone through may still be taken.');
+    assert.equal(W.stopBody('Mar 3, 2027'), 'The team’s plan won’t renew on your card. It stays paid through Mar 3, 2027 and isn’t refunded.');
+  });
+  it('the owners’ email is told the plan is unpaid', () => {
+    assert.match(readCode('app/api/account/plans-you-pay-for/stop/route.ts'), /unpaid: !!planStanding\(account\.subscriptionStatus\)/);
+  });
+  it('both hand-over emails have their own trial and retried lines', () => {
+    const email = readCode('lib/email.ts');
+    for (const name of ['teamHandedOverToYouHtml', 'teamHandedOverByYouHtml']) {
+      const from = email.indexOf(`export function ${name}(`);
+      const body = email.slice(from, email.indexOf('return wrap(', from));
+      assert.match(body, /p\.plan\.standing === 'trial'/);
+      assert.match(body, /p\.plan\.standing === 'retrying'/);
+      assert.match(body, /may still be taken/);
+    }
+  });
+});

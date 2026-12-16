@@ -4,6 +4,7 @@
  * browser. Run past /marketing once with the rest of Close my account's words (plan §15).
  */
 
+import type { PlanStanding } from './account-close.ts';
 import { possessive } from './utils.ts';
 
 export type HandoverRefusal =
@@ -48,7 +49,8 @@ export const HANDOVER_WORDS = {
   door: 'Hand the team over…',
   title: 'Hand the team over',
   lead: (teamName: string) => `Pick a coach on ${teamName} to become its owner. A team’s owner is always a head coach, so they become one, with everything on the team: staff, money and family contacts. You stay on the staff as you are, and stop being an owner.`,
-  plan: 'If you pay for the team’s plan, it won’t renew. It stays paid through its date and the time already paid isn’t refunded. Your card won’t be charged again. To keep the plan after that, the new owner takes it up with their own card.',
+  // Shown before the plan is read, so it has to hold for a trial and a retried payment too.
+  plan: 'If you pay for the team’s plan, it won’t renew. It runs to its current end date, and anything already paid isn’t refunded. To keep the plan after that, the new owner takes it up with their own card.',
   since: (when: string) => `On the staff since ${when}`,
   onlyActive: 'Only active staff are listed.',
   none: 'This team has no other active staff. Invite someone first; once they’ve joined, you can hand the team over.',
@@ -80,12 +82,19 @@ export const SUPPORT_TRANSFER_REFUSAL: Partial<Record<HandoverRefusal, (name: st
 
 /** What support's window says will happen to the coach team's plan (drawing tab 6's table), from the facts it read. */
 export type SupportTransferPlan =
-  | { kind: 'ends'; payerName: string; paidThrough: string | null }
-  | { kind: 'already_ending'; paidThrough: string | null }
+  | { kind: 'ends'; payerName: string; paidThrough: string | null; standing?: PlanStanding }
+  | { kind: 'already_ending'; paidThrough: string | null; standing?: PlanStanding }
   | { kind: 'payer_stays'; payerName: string }
   | { kind: 'club_pays' }
   | { kind: 'free_time' }
   | { kind: 'none' };
+
+/** A free trial or a retried payment in support's plan line: never "paid through" (/legal 2026-12-16). Null: a paid plan. */
+const supportTimeLeft = (date: string | null, standing?: PlanStanding) => standing === 'trial'
+  ? `Its free trial runs to ${date ?? 'its end date'} and nothing is charged`
+  : standing === 'retrying'
+    ? `It ends on ${date ?? 'its renewal date'}, and a payment that hasn’t gone through may still be taken`
+    : null;
 
 export const SUPPORT_TRANSFER_WORDS = {
   sentence: (newOwner: string, team: string, outgoing: string[]) => outgoing.length === 0
@@ -95,8 +104,8 @@ export const SUPPORT_TRANSFER_WORDS = {
       : `${newOwner} becomes the owner of ${team} and a head coach on it. ${outgoing.slice(0, -1).join(', ')} and ${outgoing[outgoing.length - 1]}, the owners now, stay on the team as coaches.`,
   plan: (plan: SupportTransferPlan, newOwner: string): string => {
     switch (plan.kind) {
-      case 'ends': return `The plan stops renewing: ${plan.payerName} pays for it. It stays paid through ${plan.paidThrough ?? 'its date'} and isn’t refunded; ${newOwner} takes it up then with their own card.`;
-      case 'already_ending': return `The plan already won’t renew. It stays paid through ${plan.paidThrough ?? 'its date'}; ${newOwner} takes it up then with their own card.`;
+      case 'ends': return `The plan stops renewing: ${plan.payerName} pays for it. ${supportTimeLeft(plan.paidThrough, plan.standing) ?? `It stays paid through ${plan.paidThrough ?? 'its date'} and isn’t refunded`}; ${newOwner} takes it up then with their own card.`;
+      case 'already_ending': return `The plan already won’t renew. ${supportTimeLeft(plan.paidThrough, plan.standing) ?? `It stays paid through ${plan.paidThrough ?? 'its date'}`}; ${newOwner} takes it up then with their own card.`;
       case 'payer_stays': return `The plan doesn’t change: ${plan.payerName} pays for it without being an owner, so it keeps renewing on their card. They can stop it under Account › Plans you pay for.`;
       case 'club_pays': return 'The plan doesn’t change: a club pays for it.';
       case 'free_time': return 'The team has no paid plan; its free time stays with the team.';

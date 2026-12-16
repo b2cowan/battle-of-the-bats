@@ -25,6 +25,8 @@ export type DeletionFacts = {
   viewerEmail: string;
   onlinePayments: EndingSection | null;
   exportFrom: DeletionExportFrom;
+  /** A paying subscription with no ending waiting: it charges again unless someone stops it. */
+  renews: boolean;
 };
 export type DeletionRead = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: DeletionFacts };
 
@@ -121,7 +123,10 @@ export function DeletionRequestWindow({ orgSlug, orgName, workspace, facts, paid
             {workspace === 'club' && <li>{W.window.coachPortalStays(orgName)}</li>}
           </ul>
         </div>
-        {paid && <div className={styles.deletePart}><p>{W.window.paid(paid.plan, paid.until, orgName)}</p></div>}
+        {(paid || facts.renews) && <div className={styles.deletePart}>
+          {paid && <p>{W.window.paid(paid.plan, paid.until, orgName)}</p>}
+          {facts.renews && <p>{W.window.stillRenews}</p>}
+        </div>}
         <PaymentsEndingSection section={facts.onlinePayments} ending={{ kind: 'delete', exportFrom: facts.exportFrom }} />
         <div className={styles.field}>
           <label className={styles.label} htmlFor={reasonId}>{W.window.reasonLabel} <span className={styles.muted}>{W.window.reasonOptional}</span></label>

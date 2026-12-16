@@ -5,6 +5,7 @@ import { Bell, Clock, ShieldCheck, TriangleAlert, UserRound, Users } from 'lucid
 import SystemScreen, { SystemAction } from '@/components/shared/SystemScreen';
 import { CLOSE_SCREEN_WORDS as W, CLOSED_WORDS as D } from '@/lib/account-close-words';
 import type { CloseScreenView, PaidTeam } from '@/lib/account-close-screen-server';
+import type { PlanStanding } from '@/lib/account-close';
 import styles from './close.module.css';
 
 /**
@@ -39,9 +40,14 @@ export function PaidTeamCard({ team: t }: { team: PaidTeam }) {
           <h3 className={styles.head}>{t.otherCoaches.length > 0 ? W.withoutHandOver : W.planHeading}</h3>
           <dl className={styles.figures}>
             <div className={styles.figure}><dt>{W.planFacts.plan}</dt><dd>{W.planFacts.wontRenew}</dd></div>
-            <div className={styles.figure}><dt>{W.planFacts.paidThrough}</dt><dd>{t.ends.paidThrough ?? '—'}</dd></div>
+            {t.ends.standing !== 'retrying' && (
+              <div className={styles.figure}>
+                <dt>{t.ends.standing === 'trial' ? W.trialRunsTo : W.planFacts.paidThrough}</dt>
+                <dd>{t.ends.paidThrough ?? '—'}</dd>
+              </div>
+            )}
           </dl>
-          <p className={styles.fine}>{W.noRefund}</p>
+          <p className={styles.fine}>{t.ends.standing === 'trial' ? W.noCharge : t.ends.standing === 'retrying' ? W.stillTaken : W.noRefund}</p>
         </>
       )}
       {t.otherCoaches.length > 0 && (
@@ -79,8 +85,8 @@ export function CloseFacts({ view }: { view: CloseScreenView }) {
       {view.paidFor.length > 0 && (
         <section className={styles.card} aria-labelledby="close-paid-for">
           <h3 id="close-paid-for" className={styles.head}>{W.paidForHeading}</h3>
-          {view.paidFor.map((p, i) => <p key={i} className={styles.body}>{W.paidForLine(p.team, p.date)}</p>)}
-          <p className={styles.fine}>{W.paidForNote}</p>
+          {view.paidFor.map((p, i) => <p key={i} className={styles.body}>{W.paidForLine(p.team, p.date, p.standing)}</p>)}
+          <p className={styles.fine}>{W.paidForNote(view.paidFor.some(p => !p.standing))}</p>
         </section>
       )}
       {view.plansLeft.map((line, i) => <p key={`left-${i}`} className={styles.fine}>{line}</p>)}
@@ -110,7 +116,7 @@ export function CloseFacts({ view }: { view: CloseScreenView }) {
 
 export type ClosedResult = {
   until: string; email: string | null;
-  plans: { team: string; date: string | null }[]; paidFor: { team: string; date: string | null }[]; endedNow: string[];
+  plans: { team: string; date: string | null; standing?: PlanStanding }[]; paidFor: { team: string; date: string | null; standing?: PlanStanding }[]; endedNow: string[];
 };
 
 /** Frame 8 (D4): every session has ended, so the one action is Back to sign in. */
@@ -122,8 +128,8 @@ export function ClosedScreen({ closed }: { closed: ClosedResult }) {
       title={D.title}
       notes={[
         ...(closed.email ? [D.emailed(closed.email)] : []),
-        ...closed.plans.map(p => D.plan(p.team, p.date)),
-        ...closed.paidFor.map(p => D.paidFor(p.team, p.date)),
+        ...closed.plans.map(p => D.plan(p.team, p.date, p.standing)),
+        ...closed.paidFor.map(p => D.paidFor(p.team, p.date, p.standing)),
         ...closed.endedNow.map(team => D.endedNow(team)),
       ]}
       actions={<SystemAction kind="primary" href="/auth/login">{D.back}</SystemAction>}

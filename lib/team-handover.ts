@@ -28,7 +28,7 @@
  * is components/coaches/HandOverTeamDialog.tsx (drawing 6b's handover, reused by Stage 4's close screen).
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-import { endCoachPlan, type CoachPlanEnd, type PlanDeps, type PlanEndOutcome } from './account-close.ts';
+import { endCoachPlan, type CoachPlanEnd, type PlanDeps, type PlanEndOutcome, type PlanStanding } from './account-close.ts';
 import { HANDED_OVER_REASON } from './team-payer.ts';
 import type { StaffKind } from './coach-capabilities.ts';
 import type { HandoverRefusal } from './team-handover-words.ts';
@@ -85,13 +85,13 @@ export function handoverEndsPlan(ws: HandoverWorkspace, callerUserId: string): b
 
 /** What the handover says about the plan (the window's notice, both emails): ended at its date, or nothing to end. */
 export type HandoverPlan =
-  | { kind: 'ends'; paidThrough: string | null }
+  | { kind: 'ends'; paidThrough: string | null; standing?: PlanStanding }
   | { kind: 'ended_now' }
   | { kind: 'nothing'; why: 'not_coach_paid' | 'not_the_payer' | 'free_time' | 'already_ended' | 'already_ending' | 'not_billed' | 'not_found' };
 
 export function planOfOutcome(outcome: PlanEndOutcome | null, why: 'not_coach_paid' | 'not_the_payer'): HandoverPlan {
   if (!outcome) return { kind: 'nothing', why };
-  if (outcome.outcome === 'scheduled') return { kind: 'ends', paidThrough: outcome.paidThrough };
+  if (outcome.outcome === 'scheduled') return { kind: 'ends', paidThrough: outcome.paidThrough, ...(outcome.standing ? { standing: outcome.standing } : {}) };
   if (outcome.outcome === 'ended') return { kind: 'ended_now' };
   if (outcome.outcome === 'nothing_to_end') return { kind: 'nothing', why: outcome.why };
   throw new Error('a refused plan end is not a handover outcome');

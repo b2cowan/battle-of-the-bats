@@ -269,6 +269,6 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
 function DeleteClubWindow({ orgSlug, orgName, onClose, onSent }: { orgSlug: string; orgName: string; onClose: () => void; onSent: () => void }) {
   const { read } = useDeletionRequest(orgSlug);
   if (read.status !== 'ready') return null;
-  // No plan line here: the store app shows no plan (test 10), and the club's paid period is the request's own business.
+  // No plan name or date here: the store app shows no plan (test 10). The close screen itself says what closing does to it.
   return <DeletionRequestWindow orgSlug={orgSlug} orgName={orgName} workspace="club" facts={read.data} paid={null} onClose={onClose} onSent={onSent} />;
 }

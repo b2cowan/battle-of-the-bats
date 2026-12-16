@@ -12,6 +12,7 @@ import { hasRealSubscription } from './plan-ending';
 import { formatStoredDate } from './timezone';
 import { PLAN_CONFIG } from './plan-config';
 import { orgOwnerEmails } from './notify-recipients';
+import { planStanding } from './account-close';
 import { sendEmail, teamPlanRenewsAgainHtml, teamPlanStoppedByPayerHtml } from './email';
 import { possessive } from './utils';
 import type { OrgPlan } from './types';
@@ -240,6 +241,7 @@ export async function readPlansYouPayFor(userId: string): Promise<(PlanYouPayFor
       date,
       ownerName: ownerId ? names[ownerId] ?? null : null,
       stoppedOn,
+      standing: planStanding(x.org.subscription_status),
       // Stop renewing runs the ending at Stripe's renewal date: a plan with no real subscription (a dev mock) has none.
       canStop: state === 'renews' && hasRealSubscription({ subscriptionId: x.live?.stripe_subscription_id ?? null, subscriptionStatus: x.org.subscription_status }),
     };
@@ -253,7 +255,7 @@ export async function readPlansYouPayFor(userId: string): Promise<(PlanYouPayFor
  * renewing (S3-6) and a close that stops it (Close my account, Stage 4 ask). Each send AWAITED (Amplify drops an un-awaited
  * send) and best effort: the plan IS stopped either way, so nothing here throws.
  */
-export async function tellOwnersPayerStopped(p: { orgId: string; payerUserId: string; teamName: string; slug?: string | null; endsAt: string | null }): Promise<void> {
+export async function tellOwnersPayerStopped(p: { orgId: string; payerUserId: string; teamName: string; slug?: string | null; endsAt: string | null; unpaid?: boolean }): Promise<void> {
   try {
     const [owners, names, slug] = await Promise.all([
       orgOwnerEmails(p.orgId),
@@ -268,7 +270,7 @@ export async function tellOwnersPayerStopped(p: { orgId: string; payerUserId: st
         owner.email,
         `${possessive(p.teamName)} plan won’t renew`,
         teamPlanStoppedByPayerHtml({
-          teamName: p.teamName, payerName: names[p.payerUserId] ?? null, paidThrough,
+          teamName: p.teamName, payerName: names[p.payerUserId] ?? null, paidThrough, unpaid: p.unpaid,
           openUrl: `${appUrl}/auth/login?next=${encodeURIComponent(`/${slug ?? ''}/coaches`)}`,
         }),
         { kind: 'team_plan_stopped_by_payer', orgId: p.orgId, askedBy: p.payerUserId },

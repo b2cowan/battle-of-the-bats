@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { planStanding } from '@/lib/account-close';
 import { requirePlatformPower } from '@/lib/platform-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { WAITING_ROLE_CLEARED } from '@/lib/waiting-board-role';
@@ -70,12 +71,13 @@ async function planWillDo(orgId: string, ws: HandoverWorkspace, billing: { subsc
   const payerName = ws.billingOwnerUserId ? names[ws.billingOwnerUserId] ?? 'The payer' : 'The payer';
   if (!endsPlan || !payerUserId) return { kind: 'payer_stays', payerName };
   const pending = await readPendingEnding(orgId).catch(() => null);
-  if (pending) return { kind: 'already_ending', paidThrough: dateOf(pending.effectiveAt) };
-  return { kind: 'ends', payerName, paidThrough: dateOf(billing?.current_period_end ?? null) };
+  const standing = planStanding(billing?.subscription_status ?? null);
+  if (pending) return { kind: 'already_ending', paidThrough: dateOf(pending.effectiveAt), standing };
+  return { kind: 'ends', payerName, paidThrough: dateOf(billing?.current_period_end ?? null), standing };
 }
 
 function planLine(plan: HandoverPlan): HandoverPlanLine {
-  if (plan.kind === 'ends') return { kind: 'ends', paidThrough: dateOf(plan.paidThrough) };
+  if (plan.kind === 'ends') return { kind: 'ends', paidThrough: dateOf(plan.paidThrough), standing: plan.standing };
   return plan.kind === 'ended_now' ? { kind: 'ended' } : { kind: 'none' };
 }
 

@@ -5,7 +5,7 @@ import { formatStoredDate } from './timezone';
 import { PRIVACY_EMAIL } from './org-deletion-words';
 import { CLOSED_EMAIL_WORDS, CLOSED_FINAL_EMAIL_WORDS } from './account-close-words';
 import { isClosedPlaceholderEmail } from './kept-names';
-import type { CloseDeps, PlanEndOutcome } from './account-close';
+import type { CloseDeps, PlanEndOutcome, PlanStanding } from './account-close';
 
 /**
  * THE CLOSE ENGINE'S EMAILS (Close my account, Stage 4; pulled forward from Stage 5 by the owner 2026-12-15, plan §16 "Stage 4
@@ -45,14 +45,16 @@ const longDay = (iso: string) => formatStoredDate(iso, { withYear: true, longMon
 /** The plan lines the email and the closed screen say: a plan the close set not to renew, and one it ended today (a plan
  *  whose payments weren't going through, which the reopen link does not bring back; /accounting 2026-12-15). */
 export async function closedPlanLines(plans: PlanEndOutcome[], paidFor: PlanEndOutcome[]): Promise<{
-  owned: { team: string; date: string | null }[]; paidFor: { team: string; date: string | null }[]; endedNow: string[];
+  owned: { team: string; date: string | null; standing?: PlanStanding }[]; paidFor: { team: string; date: string | null; standing?: PlanStanding }[]; endedNow: string[];
 }> {
   const scheduled = (list: PlanEndOutcome[]) => list.flatMap(p => (p.outcome === 'scheduled' ? [p] : []));
   const a = scheduled(plans);
   const b = scheduled(paidFor);
   const ended = plans.filter(p => p.outcome === 'ended');
   const names = await coachTeamNames([...a, ...b, ...ended].map(p => p.orgId)).catch(() => ({} as Record<string, string>));
-  const line = (p: { orgId: string; paidThrough: string | null }) => ({ team: names[p.orgId] ?? 'Your team', date: p.paidThrough ? longDay(p.paidThrough) : null });
+  const line = (p: { orgId: string; paidThrough: string | null; standing?: PlanStanding }) => ({
+    team: names[p.orgId] ?? 'Your team', date: p.paidThrough ? longDay(p.paidThrough) : null, ...(p.standing ? { standing: p.standing } : {}),
+  });
   return { owned: a.map(line), paidFor: b.map(line), endedNow: ended.map(p => names[p.orgId] ?? 'Your team') };
 }
 
@@ -66,8 +68,8 @@ export const CLOSE_EMAILS: Pick<CloseDeps, 'sendClosedEmail' | 'sendFinalEmail'>
     if (!to) throw new Error('The account has no address to send the undo link to');
     const lines = await closedPlanLines(plans, paidFor);
     const planLines = [
-      ...lines.owned.map(l => CLOSED_EMAIL_WORDS.plan(l.team, l.date)),
-      ...lines.paidFor.map(l => CLOSED_EMAIL_WORDS.paidFor(l.team, l.date)),
+      ...lines.owned.map(l => CLOSED_EMAIL_WORDS.plan(l.team, l.date, l.standing)),
+      ...lines.paidFor.map(l => CLOSED_EMAIL_WORDS.paidFor(l.team, l.date, l.standing)),
       ...lines.endedNow.map(team => CLOSED_EMAIL_WORDS.endedNow(team)),
     ];
     if (planLines.length > 0) planLines.push(CLOSED_EMAIL_WORDS.invoices);

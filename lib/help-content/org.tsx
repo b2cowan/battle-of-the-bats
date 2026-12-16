@@ -954,7 +954,7 @@ const orgHelp: HelpPageContent = {
       heading: 'Closing your account, and when a member closes theirs',
       summary: 'What a club owner has to do before closing their own account, and what your club sees when an admin, coach or parent closes theirs.',
       keywords: ['close account', 'close my account', 'delete my account', 'delete my data', 'remove my data', 'owner leaves', 'only owner', 'hand over the club', 'make a co-owner', 'ask us to delete the club', 'member closed their account', 'closed account', 'who did this', 'kept name'],
-      searchText: 'close my account delete my account owner closes their account only owner of a club hand over each club before you close make an admin a co-owner ask us to delete the club close is off until each club has a co-owner or a deletion request we reply within 30 days nothing is deleted until you confirm a member closes their account seat ends at once removed from members and teams records keep only the name the club knew them by money entries documents emails sent to families a child records stay with the club write to the club to have them deleted 14 days undo',
+      searchText: 'close my account delete my account owner closes their account only owner of a club hand over each club before you close make an admin a co-owner ask us to delete the club close is off until each club has a co-owner or a deletion request we reply within 30 days nothing is deleted until you confirm closing stops the deleted club plan renewing sending the request does not stop the plan renewing a member closes their account seat ends at once removed from members and teams records keep only the name the club knew them by money entries documents emails sent to families a child records stay with the club write to the club to have them deleted 14 days undo',
       content: (
         <p>Anyone can close their own account from <strong>Account</strong>, then <strong>Sign-in &amp; security</strong>. A club&rsquo;s only owner has to deal with the club first; everyone else can just close.</p>
       ),
@@ -969,6 +969,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Make an admin a co-owner">Pick an admin; they own the club with you. We ask for your two-step code if it&rsquo;s on. The club then reads <em>Has other owners. Nothing to do.</em></HelpDef>
                 <HelpDef term="Ask us to delete the club">We reply within 30 days. Nothing is deleted until you confirm. Once the request is sent, the club reads <em>Deletion request sent. You can close.</em></HelpDef>
               </HelpDefs>
+              <p>If the club is on a paid plan and you have asked us to delete it, closing your account stops the plan renewing. The close screen says so before you confirm. The time already paid isn&rsquo;t refunded, and a payment that hadn&rsquo;t gone through may still be taken. If you reopen your account within 14 days, before the plan ends, it renews again. Sending the request on its own doesn&rsquo;t stop the plan renewing.</p>
               <p>Closing never deletes a club by itself, and it doesn&rsquo;t cancel what a club owes or is owed.</p>
             </>
           ),
@@ -2374,7 +2375,7 @@ const orgHelp: HelpPageContent = {
           title: 'Deleting your organization',
           content: (
             <>
-              <p><strong>Delete organization</strong> — the bottom of Settings has a <strong>Request account deletion…</strong> button for closing the organization. If your plan is cancelled, Settings is closed, so the owner asks from the bottom of <strong>Plan &amp; billing</strong> with <strong>Request deletion…</strong>. Downloads are closed then: if you want a copy of your records, ask when we reply, before you confirm.</p>
+              <p><strong>Delete organization</strong> — the bottom of Settings has a <strong>Request account deletion…</strong> button for closing the organization. If your plan is cancelled, Settings is closed, so the owner asks from the bottom of <strong>Plan &amp; billing</strong> with <strong>Request deletion…</strong>. Downloads are closed then: if you want a copy of your records, ask when we reply, before you confirm. Sending the request doesn&rsquo;t cancel your plan: while it&rsquo;s still set to renew, the request window says <em>Sending this doesn&rsquo;t stop the plan renewing.</em></p>
               <p>Requiring an admin to review scores before results go public is a per-tournament setting in each event&rsquo;s settings, not an org-wide Settings option.</p>
             </>
           ),

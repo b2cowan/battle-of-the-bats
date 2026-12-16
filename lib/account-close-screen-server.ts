@@ -9,11 +9,11 @@ import { canViewMoney } from './coach-capabilities';
 import { loadSeasonSettlement } from './coach-season-settlement';
 import { unsettledFamilyCounts } from './season-close-warning';
 import { readPendingEnding } from './plan-ending-server';
-import { hasRealSubscription, stripeIdToStopNow } from './plan-ending';
+import { hasRealSubscription, stripeIdToStopNow, upcomingDate } from './plan-ending';
 import { formatStoredDate } from './timezone';
 import { END_STATE_LINKS, type LinkKey } from './account-close-plan';
 import {
-  clubsNeedingHandover, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, type Ownership,
+  clubsNeedingHandover, clubsWhosePlanStops, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, planStanding, type Ownership, type PlanStanding,
 } from './account-close';
 import { accountCloseDeps, planDeps } from './account-close-server';
 import { accountHasPassword } from './account-password';
@@ -34,7 +34,7 @@ export type ClubRow = { orgId: string; orgSlug: string; orgName: string; state: 
 export type PaidTeam = {
   orgId: string; orgSlug: string; teamId: string | null; teamName: string;
   /** The plan the close sets not to renew: its paid-through date. `left`: the close leaves it as it is, and why. */
-  ends: { paidThrough: string | null } | null;
+  ends: { paidThrough: string | null; standing?: PlanStanding } | null;
   left: keyof typeof W.planLeft | null;
   otherCoaches: string[];
   stepIn: string | null;
@@ -53,7 +53,7 @@ export type CloseScreenView = {
   notices: Notice[];
   clubs: ClubRow[];
   paidTeams: PaidTeam[];
-  paidFor: { team: string; date: string | null }[];
+  paidFor: { team: string; date: string | null; standing?: PlanStanding }[];
   plansLeft: string[];
   /** How many plans undo would put back to renewing (the 14-day line). */
   plansThatRenewAgain: number;
@@ -108,16 +108,23 @@ async function readMemberships(userId: string): Promise<Membership[]> {
 }
 
 /** What a close would do to one coach plan (endCoachPlan's own checks, read-only). */
-async function planPreview(orgId: string, atDateOnly: boolean): Promise<{ ends: boolean; left: PaidTeam['left'] }> {
+async function planPreview(orgId: string, atDateOnly: boolean): Promise<{ ends: boolean; left: PaidTeam['left']; standing?: PlanStanding }> {
   const account = await planDeps.readEndingAccount(orgId);
   if (!account) return { ends: false, left: null };
-  if (await planDeps.onFreeTime(orgId)) return { ends: false, left: 'free_time' };
+  if (account.isCoachesPortal && await planDeps.onFreeTime(orgId)) return { ends: false, left: 'free_time' };
   if (account.subscriptionStatus === 'canceled') return { ends: false, left: null };
   if (await readPendingEnding(orgId)) return { ends: false, left: 'already_ending' };
   // No paying subscription: a plan on someone else's team is left alone (atDateOnly). An owned one with a Stripe id to stop
   // ends NOW (endCoachPlan's `ended`), which the reopen link does not undo, so the screen says so (/review 2026-12-15).
   if (!hasRealSubscription(account)) return { ends: false, left: atDateOnly ? null : stripeIdToStopNow(account) ? 'ends_now' : 'not_billed' };
-  return { ends: true, left: null };
+  return { ends: true, left: null, standing: planStanding(account.subscriptionStatus) };
+}
+
+/** An organization's own renewal date (a coach team's is on its workspace row). */
+async function orgPeriodEnd(orgId: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from('organizations').select('current_period_end').eq('id', orgId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data?.current_period_end as string | null) ?? null;
 }
 
 async function workspaceFacts(orgIds: string[]): Promise<Map<string, { teamId: string | null; periodEnd: string | null }>> {
@@ -202,7 +209,7 @@ export async function readCloseScreen(user: { id: string; email: string | null }
     paidTeams.push({
       orgId: p.orgId, orgSlug: memberships.find(m => m.orgId === p.orgId)?.orgSlug ?? '',
       teamId: ws?.teamId ?? null, teamName: name,
-      ends: preview.ends ? { paidThrough: longDay(ws?.periodEnd) } : null, left: preview.left,
+      ends: preview.ends ? { paidThrough: longDay(ws?.periodEnd), standing: preview.standing } : null, left: preview.left,
       otherCoaches: teamStaff.map(s => coachNames[s.userId]).filter((n): n is string => !!n),
       stepIn: stepName, live,
     });
@@ -223,7 +230,16 @@ export async function readCloseScreen(user: { id: string; email: string | null }
     const preview = await planPreview(p.orgId, true);
     if (!preview.ends) continue;
     plansThatRenewAgain += 1;
-    paidFor.push({ team: names[p.orgId] ?? 'Your team', date: longDay(wsFacts.get(p.orgId)?.periodEnd) });
+    paidFor.push({ team: names[p.orgId] ?? 'Your team', date: longDay(wsFacts.get(p.orgId)?.periodEnd), standing: preview.standing });
+  }
+
+  // A club they alone own and asked us to delete: closing stops its plan (owner 2026-12-16). Not quiet, as above: it
+  // decides what the screen promises.
+  for (const c of clubsWhosePlanStops(ownerships)) {
+    const preview = await planPreview(c.orgId, true);
+    if (!preview.ends) continue;
+    plansThatRenewAgain += 1;
+    notices.push({ tone: 'olive', ...W.clubPlanBand(c.orgName, longDay(upcomingDate(await orgPeriodEnd(c.orgId), new Date())), preview.standing) });
   }
 
   // Team warnings (§6.2, §6.3, §9.1): other staff carry on; the only coach of a paid team; unsettled money.

@@ -28,7 +28,7 @@ const ready = <T>(data: T): BillingRead<T> => ({ status: 'ready', data });
 
 const facts = (request: { id: string; sentAt: string; requesterEmail: string } | null, ownerCount = 1): DeletionRead => ({
   status: 'ready',
-  data: { request, ownerCount, viewerEmail: 'jordan@example.ca', onlinePayments: null, exportFrom: 'tournament_payouts' },
+  data: { request, ownerCount, viewerEmail: 'jordan@example.ca', onlinePayments: null, exportFrom: 'tournament_payouts', renews: false },
 });
 
 function fixture(key: keyof typeof PLAN_CONFIG, deletion: DeletionRead = facts(null)): BillingBodyViewProps {

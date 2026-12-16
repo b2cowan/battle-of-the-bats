@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { planStanding } from '@/lib/account-close';
 import { getAuthenticatedUser } from '@/lib/api-auth';
 import { writeOrgBillingAudit } from '@/lib/billing-retention';
 import { captureAndJson, withObservability } from '@/lib/observability';
@@ -58,7 +59,7 @@ export const POST = withObservability(async (req: Request) => {
     });
 
     // The owners' email, AWAITED (Amplify drops an un-awaited send), best effort: the plan IS stopped either way.
-    await tellOwnersPayerStopped({ orgId, payerUserId: user.id, teamName: access.teamName, slug: account.slug, endsAt: result.endsAt });
+    await tellOwnersPayerStopped({ orgId, payerUserId: user.id, teamName: access.teamName, slug: account.slug, endsAt: result.endsAt, unpaid: !!planStanding(account.subscriptionStatus) });
 
     return NextResponse.json({ ok: true, endsAt: result.endsAt, recorded: result.recorded });
   } catch (error) {

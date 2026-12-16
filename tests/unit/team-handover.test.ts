@@ -16,6 +16,8 @@ import {
   HANDOVER_REFUSAL, HANDOVER_STATUS, handOverTeam, handoverCallerRefusal, handoverEndsPlan, handoverTargetRefusal,
   type HandoverDeps, type HandoverTarget, type HandoverWorkspace,
 } from '../../lib/team-handover.ts';
+import { planOfOutcome } from '../../lib/team-handover.ts';
+import { SUPPORT_TRANSFER_WORDS } from '../../lib/team-handover-words.ts';
 import type { EndingAccount, EndingDeps, EndingIntent } from '../../lib/plan-ending.ts';
 
 const ORG = 'ws-org-1';
@@ -492,5 +494,20 @@ describe('S3-8 · support\'s Make owner on a coach team is this handover (owner 
     assert.match(route, /outgoingUserIds: team\.outgoing, door: 'operator',\n\s*\}, handoverDeps\)/);
     assert.match(route, /\.update\(\{ role: 'admin' \}\)/, 'a club still demotes to admin');
     assert.ok(route.indexOf("if (team) return handOverAsSupport(") < route.indexOf('const stale = await requireFreshCode();'));
+  });
+});
+
+describe('a plan never paid for is never worded as paid (/legal 2026-12-16)', () => {
+  it('the plan’s standing is carried to the emails', () => {
+    assert.deepEqual(planOfOutcome({ orgId: ORG, outcome: 'scheduled', paidThrough: RENEWAL, standing: 'trial' }, 'not_the_payer'), { kind: 'ends', paidThrough: RENEWAL, standing: 'trial' });
+  });
+  it('support’s window: a trial and a retried payment', () => {
+    for (const standing of ['trial', 'retrying'] as const) {
+      for (const kind of ['ends', 'already_ending'] as const) {
+        const line = SUPPORT_TRANSFER_WORDS.plan({ kind, payerName: 'Sam', paidThrough: 'Mar 3, 2027', standing }, 'Jo');
+        assert.doesNotMatch(line, /paid through|refunded/);
+        assert.match(line, standing === 'trial' ? /free trial runs to Mar 3, 2027/ : /may still be taken/);
+      }
+    }
   });
 });

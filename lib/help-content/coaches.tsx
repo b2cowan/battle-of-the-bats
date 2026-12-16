@@ -365,7 +365,7 @@ const coachesHelp: HelpPageContent = {
                 <HelpDef term="A team with other coaches">It carries on, with its season and records. Only your seat ends. If you were its only owner, its longest-serving head coach becomes the owner and we email them your name.</HelpDef>
                 <HelpDef term="A paid team only you coach">Hand it to one of its coaches first (see <a href="#close-your-account-t-hand-over">Handing a team over first</a>). If you don&rsquo;t, the team is deleted when the 14 days end, with its season, roster, money and families&rsquo; records, and its plan ends that day. The time already paid isn&rsquo;t refunded.</HelpDef>
                 <HelpDef term="A free team only you coach">It is deleted when the 14 days end, with its players, events, fees and announcements. Download or print anything you need first.</HelpDef>
-                <HelpDef term="A plan on your card for another team">It won&rsquo;t renew on your card and stays paid to its date. The team&rsquo;s owners are told by email, with your name.</HelpDef>
+                <HelpDef term="A plan on your card for another team">It won&rsquo;t renew on your card and runs to its date. The team&rsquo;s owners are told by email, with your name.</HelpDef>
                 <HelpDef term="Money owed">Closing doesn&rsquo;t cancel what families owe a team. It stays with the team and never stops you closing.</HelpDef>
               </HelpDefs>
             </>
@@ -1779,7 +1779,7 @@ const coachesHelp: HelpPageContent = {
               <ul>
                 <li>Each team has its own card, marked <strong>Renews</strong>, <strong>Payment failed</strong>, <strong>Won&rsquo;t renew</strong> or <strong>Ended</strong>, with the date and who owns the team now.</li>
                 <li><strong>Invoices and card</strong> opens Stripe&rsquo;s billing page on your own billing record. Download your invoices there, or update your card, billing name, email or tax number. It doesn&rsquo;t cancel or change the plan.</li>
-                <li><strong>Stop renewing</strong> shows only on a plan that would still charge your card. Confirm it in the window that opens. The plan stays paid to its date and isn&rsquo;t refunded, and your card isn&rsquo;t charged again.</li>
+                <li><strong>Stop renewing</strong> shows only on a plan that would still charge your card. Confirm it in the window that opens. The plan won&rsquo;t renew on your card and runs to its date; time already paid isn&rsquo;t refunded.</li>
                 <li>The team&rsquo;s owners are told by email. The owner can take the plan up with their own card when it ends.</li>
                 <li>Your invoices stay on this page after the plan has ended.</li>
               </ul>

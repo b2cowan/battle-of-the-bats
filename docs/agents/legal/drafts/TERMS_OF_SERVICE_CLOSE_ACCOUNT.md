@@ -14,6 +14,8 @@
   closing your account ends a paid team only you coach, with no refund; `/accounting` MUST, `/legal` agrees);
   **T-C2** §3, the owners-control-billing bullet gains one sentence for the person whose card pays (Stage 3 reviews, S3-6);
   **T-C3** §11, one sentence saying you can close your own account and where to read what stays.
+- 0.2 (2026-12-16): T-C1 gains a second paragraph (owner-approved build: a club's only owner who has asked us to delete it
+  and closes their account stops the club's plan renewing; `ORG_DELETION_REQUEST_WINDOW.md` addendum). §11 says "a paid plan".
 
 **How to read.** Everything not listed stays word for word. The Data Terms sentence that goes with this date is in
 `DATA_TERMS_CLOSE_ACCOUNT_ADDENDUM.md`: a Data Terms version exists only at a Terms version date.
@@ -207,6 +209,11 @@ will not be charged for the plan again. Before you close, we show you this and, 
 have run to. A team that another person also coaches is not deleted. If you hand your team to one of its coaches before you
 close, your plan runs to its date and does not renew.
 
+If you are a club's only owner and have asked us to delete it, closing your account stops the club's plan renewing. It runs to
+the date it is paid to, or its free trial runs to its end date, and then ends as if you had cancelled (§9). We do not refund
+the time already paid. A payment that had not gone through may still be taken. If you reopen your account within 14 days, and
+before the plan ends, it renews again.
+
 
 **While a cancel or a move to a free plan is waiting,** your plan cannot be changed to another plan, higher or lower,
 until that date. To change it, keep your current plan first (from the billing page), then make the change. You can
@@ -251,7 +258,7 @@ We may suspend or end an account, or remove content, if:
 Where it is reasonable, we will tell you first and give you a chance to fix the problem. If we end a paid plan because you
 broke these Terms, no refund is due.
 
-You can close your own account at any time, in the app or on our website. §8 says what that does to a paid team, and our
+You can close your own account at any time, in the app or on our website. §8 says what that does to a paid plan, and our
 Privacy Policy (§9) says what we keep.
 
 ## 12. Availability and support

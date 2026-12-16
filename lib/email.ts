@@ -1,4 +1,5 @@
 ﻿import { COACHES_TOURNAMENTS_PATH } from '@/lib/coaches-portal-routes';
+import type { PlanStanding } from './account-close';
 import { joinWithAnd, possessive, registrationReference } from '@/lib/utils';
 import { REFUND_BLOCK_WORDS } from './online-payment-words';
 import { nameList, ordinal, signupHeadline, signupToPay, type PlacedChild } from './league-signup';
@@ -1975,7 +1976,8 @@ export function coOwnerMadeHtml(p: {
  * offer (CASL service message, /legal). `ends`: a coach-paid plan set not to renew; `ended`: one that had nothing left to
  * wait for and ended at once; `none`: nothing to end (club-paid, free time from us, or someone else pays for it).
  */
-export type HandoverPlanLine = { kind: 'ends'; paidThrough: string | null } | { kind: 'ended' } | { kind: 'none' };
+/** `standing`: a free trial or a payment being retried, so nothing says the time was paid for (/legal 2026-12-16). */
+export type HandoverPlanLine = { kind: 'ends'; paidThrough: string | null; standing?: PlanStanding } | { kind: 'ended' } | { kind: 'none' };
 
 /**
  * team_handed_over_to_you — Close my account Stage 3 B: the owner of a coach team handed it to this coach. Who did it, the
@@ -1984,8 +1986,13 @@ export type HandoverPlanLine = { kind: 'ends'; paidThrough: string | null } | { 
 export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | null; plan: HandoverPlanLine; openUrl: string; bySupport?: boolean }) {
   const team = escapeEmailHtml(p.teamName);
   const by = p.byName ? escapeEmailHtml(p.byName) : 'The team’s owner';
+  const until = p.plan.kind === 'ends' && p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : null;
+  const left = p.plan.kind !== 'ends' ? ''
+    : p.plan.standing === 'trial' ? `Its free trial runs to ${until ?? 'its end date'}, and the card on it won’t be charged.`
+      : p.plan.standing === 'retrying' ? `It ends on ${until ?? 'its renewal date'}. A payment that hasn’t gone through may still be taken from the card that paid for it.`
+        : `It’s paid through ${until ?? 'its renewal date'}, and nothing more is charged to the card that paid for it.`;
   const planLine = p.plan.kind === 'ends'
-    ? `<p>The team’s plan won’t renew. It’s paid through ${p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : 'its renewal date'}, and nothing more is charged to the card that paid for it. To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>`
+    ? `<p>The team’s plan won’t renew. ${left} To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>`
     : p.plan.kind === 'ended'
       ? '<p>The team’s plan has ended, so the team is on the free plan. To have the paid plan again, take it up with your own card on Plan &amp; billing.</p>'
       : '';
@@ -2005,8 +2012,13 @@ export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | 
 export function teamHandedOverByYouHtml(p: { teamName: string; toName: string | null; plan: HandoverPlanLine; bySupport?: boolean }) {
   const team = escapeEmailHtml(p.teamName);
   const to = p.toName ? escapeEmailHtml(p.toName) : p.bySupport ? 'a coach on the team' : 'the coach you chose';
+  const until = p.plan.kind === 'ends' && p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : null;
+  const left = p.plan.kind !== 'ends' ? ''
+    : p.plan.standing === 'trial' ? ` Its free trial runs to ${until ?? 'its end date'}, and your card won’t be charged.`
+      : p.plan.standing === 'retrying' ? ` It ends on ${until ?? 'its renewal date'}. A payment that hasn’t gone through may still be taken from your card.`
+        : ` Your card won’t be charged again. The time already paid stays with the team${until ? ` until ${until}` : ''} and isn’t refunded.`;
   const planLine = p.plan.kind === 'ends'
-    ? `<p>The team’s plan won’t renew and your card won’t be charged again. The time already paid stays with the team${p.plan.paidThrough ? ` until <strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : ''} and isn’t refunded. Your invoices stay in your account, under Account › Plans you pay for.</p>`
+    ? `<p>The team’s plan won’t renew.${left} Your invoices stay in your account, under Account › Plans you pay for.</p>`
     : p.plan.kind === 'ended'
       ? '<p>The team’s plan has ended and your card won’t be charged again. Your invoices stay in your account, under Account › Plans you pay for.</p>'
       : '';
@@ -2023,12 +2035,12 @@ export function teamHandedOverByYouHtml(p: { teamName: string; toName: string | 
  * no longer owns the team, stopped it renewing on their card. To the team's owners: the paid-through date, and that keeping
  * the paid plan after it means taking it up with their own card. Never a plan name, price or offer (CASL service message).
  */
-export function teamPlanStoppedByPayerHtml(p: { teamName: string; payerName: string | null; paidThrough: string | null; openUrl: string }) {
+export function teamPlanStoppedByPayerHtml(p: { teamName: string; payerName: string | null; paidThrough: string | null; unpaid?: boolean; openUrl: string }) {
   const team = escapeEmailHtml(p.teamName);
   const payer = p.payerName ? escapeEmailHtml(p.payerName) : 'The person who pays for it';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${escapeEmailHtml(possessive(p.teamName))} plan won’t renew</h2>
-    <p>${payer} stopped the team’s plan renewing on their card. It stays paid through ${p.paidThrough ? `<strong>${escapeEmailHtml(p.paidThrough)}</strong>` : 'its renewal date'}, and the team keeps everything until then.</p>
+    <p>${payer} stopped the team’s plan renewing on their card. It ${p.unpaid ? 'ends on' : 'stays paid through'} ${p.paidThrough ? `<strong>${escapeEmailHtml(p.paidThrough)}</strong>` : 'its renewal date'}, and the team keeps everything until then.</p>
     <p>To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>
     ${warmEmailButton(`Open ${team}`, p.openUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you have a question about this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
@@ -2113,7 +2125,7 @@ export function teamOwnerSteppedInHtml(p: { teamName: string; closerName: string
   const team = escapeEmailHtml(p.teamName);
   const closer = p.closerName ? escapeEmailHtml(p.closerName) : 'The team’s owner';
   const planLine = p.plan.kind === 'ends'
-    ? `<p>The team’s plan won’t renew. It’s paid through ${p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : 'its renewal date'}. To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>`
+    ? `<p>The team’s plan won’t renew. It${p.plan.standing ? ' ends on' : '’s paid through'} ${p.plan.paidThrough ? `<strong>${escapeEmailHtml(p.plan.paidThrough)}</strong>` : 'its renewal date'}. To keep the paid plan after that date, take it up with your own card on Plan &amp; billing.</p>`
     : p.plan.kind === 'ended'
       ? '<p>The team’s plan has ended, so the team is on the free plan. To have the paid plan again, take it up with your own card on Plan &amp; billing.</p>'
       : '';

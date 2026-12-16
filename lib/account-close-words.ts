@@ -14,6 +14,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 import { possessive } from './utils';
+import type { PlanStanding } from './account-close';
 
 export const UNDO_DAYS_WORD = '14 days';
 
@@ -38,6 +39,16 @@ export function nameList(names: string[]): string {
 
 /** A team's or club's name with a possessive, or a quiet fallback. */
 const of = (name: string) => possessive(name);
+
+/** What a stopped plan has left. One on a free trial or with a payment being retried never reads as paid (/legal 2026-12-16). */
+const timeLeft = (date: string | null, standing?: PlanStanding) => standing === 'trial'
+  ? `Its free trial runs to ${date ?? 'its end date'}, and you won’t be charged.`
+  : standing === 'retrying'
+    ? 'A payment that hasn’t gone through may still be taken.'
+    : `It stays paid${date ? ` through ${date}` : ' to its renewal date'}.`;
+/** /legal 2026-12-16: "before then" over-promised on a long plan; the undo link lasts 14 days. */
+const renewsOnReopen = (standing?: PlanStanding) =>
+  `If you reopen your account within 14 days, and before ${standing === 'retrying' ? 'the plan ends' : 'that date'}, it renews again.`;
 
 export const CLOSE_SCREEN_WORDS = {
   title: 'Close my account',
@@ -100,6 +111,11 @@ export const CLOSE_SCREEN_WORDS = {
     lead: `${team} gets a new owner.`,
     text: `${headCoach} becomes the team’s owner, and we email them your name.`,
   }),
+  /** A club they alone own and asked us to delete: closing stops its plan renewing (owner 2026-12-16). */
+  clubPlanBand: (club: string, date: string | null, standing?: PlanStanding): Band => ({
+    lead: `Closing stops ${of(club)} plan renewing.`,
+    text: standing ? timeLeft(date, standing) : `${timeLeft(date)} The time already paid isn’t refunded.`,
+  }),
 
   /** Owners (frames 6a, 6b). */
   soleOwnerLead: (clubs: string[]): Band => ({
@@ -126,6 +142,10 @@ export const CLOSE_SCREEN_WORDS = {
   planHeading: 'The team’s plan',
   planFacts: { plan: 'Plan', wontRenew: 'Won’t renew', paidThrough: 'Paid through' },
   noRefund: 'The time already paid isn’t refunded.',
+  /** The team's plan card when nothing has been paid for the time left (/legal 2026-12-16). */
+  trialRunsTo: 'Free trial to',
+  noCharge: 'You won’t be charged.',
+  stillTaken: 'A payment that hasn’t gone through may still be taken.',
   /** S3-3 and /legal: the head coach becomes the owner and is emailed the closer's name. */
   stepsIn: (headCoach: string) =>
     `${headCoach} becomes the team’s owner, and we email them your name. They can take the plan up with their own card when it ends.`,
@@ -142,13 +162,15 @@ export const CLOSE_SCREEN_WORDS = {
   },
   /** Stage 4 ask (2026-12-15): plans on the closer's card on teams they don't alone own. */
   paidForHeading: 'Plans you pay for',
-  paidForLine: (team: string, date: string | null) =>
-    `${of(team)} plan won’t renew on your card; paid through ${date ?? 'its renewal date'}.`,
-  paidForNote: 'The time already paid isn’t refunded. The team’s owners are told by email, with your name. Keep your invoice emails from Stripe: after 14 days we can’t find them for you.',
+  paidForLine: (team: string, date: string | null, standing?: PlanStanding) => standing
+    ? `${of(team)} plan won’t renew on your card. ${timeLeft(date, standing)}`
+    : `${of(team)} plan won’t renew on your card; paid through ${date ?? 'its renewal date'}.`,
+  /** `anyPaid`: at least one of the lines above is time already paid for. */
+  paidForNote: (anyPaid: boolean) => `${anyPaid ? 'The time already paid isn’t refunded. ' : ''}The team’s owners are told by email, with your name. Keep your invoice emails from Stripe: after 14 days we can’t find them for you.`,
 
   /** The undo line, in three parts so the address can be bold (the drawing). */
   undo: (plans: number) => ({
-    before: `You can undo this for 14 days${plans === 0 ? '' : plans === 1 ? ', and the team’s plan renews again if you undo before its paid-through date' : ', and the teams’ plans renew again if you undo before their paid-through dates'}. We will email a link to `,
+    before: `You can undo this for 14 days${plans === 0 ? '' : plans === 1 ? ', and the plan renews again if you undo before it ends' : ', and the plans renew again if you undo before they end'}. We will email a link to `,
     after: '. After 14 days we delete your sign-in and contact details. Records a club or the law makes us keep stay.',
   }),
   keep: 'Keep my account',
@@ -174,8 +196,8 @@ export const CLOSED_WORDS = {
   title: 'Your account is closed',
   until: (date: string) => `You have until ${date} to change your mind.`,
   emailed: (email: string) => `We emailed an undo link to ${email}. Open it before then and your account comes back with its teams and clubs.`,
-  plan: (team: string, date: string | null) => `${of(team)} plan won’t renew. It stays paid${date ? ` through ${date}` : ' to its renewal date'}.`,
-  paidFor: (team: string, date: string | null) => `${of(team)} plan won’t renew on your card. It stays paid${date ? ` through ${date}` : ' to its renewal date'}.`,
+  plan: (team: string, date: string | null, standing?: PlanStanding) => `${of(team)} plan won’t renew. ${timeLeft(date, standing)}`,
+  paidFor: (team: string, date: string | null, standing?: PlanStanding) => `${of(team)} plan won’t renew on your card. ${timeLeft(date, standing)}`,
   endedNow: (team: string) => `${of(team)} plan ended today because its payments weren’t going through. Reopening doesn’t bring it back.`,
   back: 'Back to sign in',
 } as const;
@@ -206,13 +228,13 @@ export const REOPEN_WORDS = {
   askTitle: 'Reopen your account?',
   askSub: (closedOn: string, until: string) => `Your account was closed on ${closedOn}. You can reopen it until ${until}.`,
   askPlans: (plans: number) => plans === 1
-    ? 'Reopening also keeps your team’s plan renewing, if its paid-through date hasn’t passed.'
-    : 'Reopening also keeps your teams’ plans renewing, each one whose paid-through date hasn’t passed.',
+    ? 'Reopening also keeps the plan renewing, if it hasn’t ended yet.'
+    : 'Reopening also keeps the plans renewing, each one that hasn’t ended yet.',
   reopen: 'Reopen my account',
   reopening: 'Reopening…',
   doneTitle: 'Welcome back',
   doneSub: 'Your account is open again. Sign in, then turn phone alerts and any calendar link back on.',
-  donePlanPassed: 'A team plan whose date passed while your account was closed has ended.',
+  donePlanPassed: 'A plan whose date passed while your account was closed has ended.',
   spentTitle: 'This link can’t be used',
   /** Frame 9 spent: a bold first sentence, then the rest (/design 2026-12-15). */
   spentLead: 'That link has expired or was already used.',
@@ -228,10 +250,9 @@ export const CLOSED_EMAIL_WORDS = {
   subject: (shortDate: string) => `Your account is closed. You can undo it until ${shortDate}.`,
   heading: 'Your account is closed',
   lead: 'You closed your FieldLogicHQ account today. Your sign-in has ended on every device.',
-  plan: (team: string, date: string | null) =>
-    `${of(team)} plan won’t renew. It stays paid${date ? ` through ${date}` : ' to its renewal date'}. If you reopen your account before then, it renews again.`,
-  paidFor: (team: string, date: string | null) =>
-    `${of(team)} plan won’t renew on your card. It stays paid${date ? ` through ${date}` : ' to its renewal date'}. If you reopen your account before then, it renews again.`,
+  plan: (team: string, date: string | null, standing?: PlanStanding) => `${of(team)} plan won’t renew. ${timeLeft(date, standing)} ${renewsOnReopen(standing)}`,
+  paidFor: (team: string, date: string | null, standing?: PlanStanding) =>
+    `${of(team)} plan won’t renew on your card. ${timeLeft(date, standing)} ${renewsOnReopen(standing)}`,
   endedNow: (team: string) => `${of(team)} plan ended today because its payments weren’t going through. Reopening your account doesn’t bring it back.`,
   changed: 'Changed your mind? Use the button within 14 days and your account comes back with its teams and clubs. Phone alerts, calendar links and invitations you had sent are not restored.',
   /** /accounting 2026-12-15: after the wipe nobody can find the person's invoices for them. */
@@ -286,7 +307,7 @@ export const CLOSE_REQUEST_WORDS = {
   /** /marketing 2026-12-15: "if an account uses it" keeps the no-tell; the deletion words are the close screen's undo line. */
   next: 'We email a link to that address if an account uses it. Opening it shows what closing does and asks you to confirm. Closing ends your sign-in at once. You have 14 days to change your mind, then we delete your sign-in and contact details.',
   /** /legal 2026-12-15 (S2): Google asks the page to say any step needed first. */
-  firstStep: 'If you are the only owner of a club, hand it over or ask us to delete it first. A paid team plan won’t renew.',
+  firstStep: 'If you are the only owner of a club, hand it over or ask us to delete it first. A paid team plan won’t renew, nor will the plan of a club you alone own and have asked us to delete.',
   /** /legal (f): what is kept, one line, then the Privacy link on its own line (a 44px tap target; /design 2026-12-15). */
   // /legal 2026-12-15 (M3): what stays, as the closed email says it (a kept name is the club's own record).
   kept: { text: 'Some records stay: what the law makes us keep, such as what you agreed to and what you paid, and a club’s records that show you did something, which keep only your name.', link: 'Read more in our Privacy Policy' },
