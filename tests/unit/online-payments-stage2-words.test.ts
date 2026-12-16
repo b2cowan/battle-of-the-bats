@@ -37,8 +37,8 @@ describe('D12 / A8 — a card refund never promises "5 to 10 business days" agai
     assert.deepEqual(hits, [], `help still says "5 to 10 business days": ${hits.join(', ')}`);
   });
 
-  it('the unserved 2026-12-11 Payments Terms say the card company decides; the served versions stay frozen as served', () => {
-    const unserved = readSource('lib/legal-documents/payments/2026-12-11.md');
+  it('the 2026-12-16 Payments Terms say the card company decides; the served versions stay frozen as served', () => {
+    const unserved = readSource('lib/legal-documents/payments/2026-12-16.md');
     assert.doesNotMatch(unserved, OLD_CARD_TIMING);
     assert.match(unserved, /Its card company decides when it shows; we cannot say exactly when\./);
     // Never edit a served version: these keep the sentence production agreed to.

@@ -16,9 +16,10 @@ import { taxInside } from './club-event-price';
 import { eventsOpenOnThisServer } from './events-open.ts';
 
 /** The Payments Terms version that names event tickets (Part 4 ruling 11): 2026-12-10, the paid-events switch; since Online payments
- *  Stage 1 (ruling L1, 2026-12-11) 2026-12-11, whose §6 keeps our fee on the late event refund, which an event club must agree to. A club that
- *  agreed only to an earlier version is refused a card-priced sign-up until an owner agrees again on the Payouts card. */
-export const EVENT_TICKETS_TERMS_VERSION: string | null = '2026-12-11';
+ *  Stage 1 (ruling L1, 2026-12-11) the version dated its promote day, 2026-12-16, whose §6 keeps our fee on the late event refund, which an
+ *  event club must agree to. A club that agreed only to an earlier version is refused a card-priced sign-up until an owner agrees again
+ *  on the Payouts card. */
+export const EVENT_TICKETS_TERMS_VERSION: string | null = '2026-12-16';
 
 /** Has a connected club agreed to terms that cover event tickets? `agreed` is the payouts row's `terms_version` (a date). */
 export function eventTermsAgreed(agreed: string | null | undefined, onThisServer: boolean = eventsOpenOnThisServer()): boolean {
