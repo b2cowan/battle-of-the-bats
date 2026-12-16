@@ -213,7 +213,7 @@ export default function PaymentsList({ orgSlug, lead, onOpen }: {
             </thead>
             <tbody>
               {page.map(r => (
-                <tr key={r.id} className={s.row} onClick={() => onOpen(r.id)}>
+                <tr key={r.id} className={repKit.rowOpens} onClick={() => onOpen(r.id)}>
                   <td className={s.dim}>{formatStoredDate(r.day)}</td>
                   <td className={s.payer}>{r.payer}</td>
                   <td>{r.forName}<span className={s.cap}>{W.program[r.program]}</span></td>

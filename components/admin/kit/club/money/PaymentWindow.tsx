@@ -9,6 +9,7 @@
  */
 import { useCallback, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import KitDialog from '../KitDialog';
 import DisputeBlock, { disputeShows } from '../DisputeBlock';
@@ -87,9 +88,9 @@ export default function PaymentWindow({ orgSlug, paymentId, onClose }: { orgSlug
             {disputeShows(read.dispute) && (
               <div className={s.dispute}><DisputeBlock d={read.dispute} orgSlug={orgSlug} team={read.disputeTeam} isPhone={isPhone} /></div>
             )}
-            <p className={s.section}>{W.window.payouts.heading}</p>
+            <div className={s.section}>{W.window.payouts.heading}</div>
             {r.state === 'clearing' ? <p className={s.say}>{W.window.payouts.clearing}</p> : <Payouts base={base} q={q} orgSlug={orgSlug} onLeave={onClose} />}
-            <p className={s.section}>{W.window.books.heading}</p>
+            <div className={`${s.section} ${s.sectionLater}`}>{W.window.books.heading}</div>
             <Books read={read} />
           </>
         )}
@@ -142,6 +143,7 @@ function Payouts({ base, q, orgSlug, onLeave }: { base: string; q: string; orgSl
   }, [base, q, beginRead]);
   useDeferredLoad(true, load);
 
+  const router = useRouter();
   const P = W.window.payouts;
   if (failed) return <LoadFailed title={P.error} onRetry={() => void load()} />;
   if (!lines) return <LoadingState label={W.loading} />;
@@ -160,14 +162,14 @@ function Payouts({ base, q, orgSlug, onLeave }: { base: string; q: string; orgSl
         </thead>
         <tbody>
           {lines.map(l => (
-            <tr key={l.lineId}>
+            <tr key={l.lineId} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; onLeave(); router.push(payoutHref(orgSlug, l)); }}>
               <td>{formatStoredDate(l.sent)}</td>
               <td>{l.payoutStatus === 'failed' ? '—' : formatStoredDate(l.arrives)}</td>
               <td>{l.kind === 'payment' ? P.payment : l.kind === 'refund' ? P.refund : l.what}</td>
               <td className={repKit.num}>{signed(l.amount)}</td>
               <td className={repKit.go}>
                 {/* The payout opens on this same page (the Payouts view): the window steps aside for it. */}
-                <Link href={payoutHref(orgSlug, l)} onClick={onLeave} className={s.goLink} aria-label={`Open the payout of ${money(Math.abs(l.amount))}`}>
+                <Link href={payoutHref(orgSlug, l)} onClick={e => { e.stopPropagation(); onLeave(); }} className={s.goLink} aria-label={`Open the payout of ${money(Math.abs(l.amount))}`}>
                   <ChevronRight size={16} aria-hidden />
                 </Link>
               </td>
@@ -181,6 +183,7 @@ function Payouts({ base, q, orgSlug, onLeave }: { base: string; q: string; orgSl
 
 /** "In the books": each line the payment wrote, a door to the Ledger at that line; or why there is none. */
 function Books({ read }: { read: WindowRead }) {
+  const router = useRouter();
   const B = W.window.books;
   if (!read.books.lines.length) return <p className={s.say}>{W.window.books[read.books.empty ?? 'noLines']}</p>;
   return (
@@ -198,14 +201,14 @@ function Books({ read }: { read: WindowRead }) {
         </thead>
         <tbody>
           {read.books.lines.map(l => (
-            <tr key={l.id}>
+            <tr key={l.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(l.href); }}>
               <td>{formatStoredDate(l.date)}</td>
               <td>{l.line}</td>
               <td>{l.bookName}</td>
               <td className={repKit.num}>{l.moneyOut != null ? money(l.moneyOut) : ''}</td>
               <td className={repKit.num}>{l.moneyIn != null ? money(l.moneyIn) : ''}</td>
               <td className={repKit.go}>
-                <Link href={l.href} className={s.goLink} aria-label={`${l.line}, ${formatStoredDate(l.date)}`}>
+                <Link href={l.href} onClick={e => e.stopPropagation()} className={s.goLink} aria-label={`${l.line}, ${formatStoredDate(l.date)}`}>
                   <ChevronRight size={16} aria-hidden />
                 </Link>
               </td>

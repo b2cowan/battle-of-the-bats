@@ -5,8 +5,6 @@
 
 .band { margin: 0 0 1rem; }
 
-.row { cursor: pointer; }
-.row:hover > td { background: var(--surface-2); }
 .payer { font-weight: 600; }
 .dim { color: var(--text-tertiary); white-space: nowrap; }
 .cap { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
@@ -25,7 +23,10 @@
 /* The window: a fact's quiet second line, the section heads, a section's sentence. */
 .sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
 .sub a { color: var(--home-olive); }
-.section { margin: 1.25rem 0 0.5rem; font-weight: 600; }
+/* A <div>, not a <p>: the dialog body's `p` rule (margin 0 0 .75rem, higher specificity) zeroed the top margin of the old <p>, so
+   "In the books" sat tight against the table above it. The first heading keeps the Facts block's own gap above it. */
+.section { margin: 0 0 0.75rem; font-weight: 600; }
+.sectionLater { margin-top: 1.5rem; }
 .say { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
 .windowTable { font-size: var(--type-support); }
 .goLink { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 1.75rem; color: var(--text-tertiary); border-radius: var(--radius-sm); }

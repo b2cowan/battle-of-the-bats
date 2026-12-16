@@ -3,7 +3,6 @@
 
 .dest { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: var(--type-support); color: var(--text-secondary); }
 
-.row { cursor: pointer; }
 .opener {
   display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 1.75rem;
   border: 0; background: none; color: var(--text-tertiary); cursor: pointer; border-radius: var(--radius-sm);

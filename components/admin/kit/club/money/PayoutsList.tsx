@@ -165,7 +165,7 @@ export default function PayoutsList({ orgSlug, lead, opening, onOpenPayment }: {
             <tbody>
               {shown.map(p => (
                 <Fragment key={p.id}>
-                  <tr className={s.row} onClick={() => toggle(p.id)}>
+                  <tr className={repKit.rowOpens} onClick={() => toggle(p.id)}>
                     <td>{day(p.sent)}</td>
                     <td>{p.status === 'failed' ? '—' : day(p.arrives)}</td>
                     <td><StatusCell p={p} read={read} orgSlug={orgSlug} /></td>
@@ -289,7 +289,7 @@ function Contents({ p, read, phone = false, onOpenPayment }: { p: PayoutRow; rea
         </thead>
         <tbody>
           {p.lines.map(l => { const open = opens(l); return (
-            <tr key={l.id} className={open ? s.row : undefined} onClick={open}>
+            <tr key={l.id} className={open ? repKit.rowOpens : undefined} onClick={open}>
               <td>{day(l.at)}</td>
               <td>{l.who ?? ''}</td>
               <td>{l.what}</td>
