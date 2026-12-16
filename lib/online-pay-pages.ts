@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { expireCheckout, retrieveCheckout } from './stripe-connect';
+import { closeOpenPage } from './stripe-page-close';
 import { expireCheckoutSession } from './online-payment-landing';
 
 /**
@@ -98,13 +98,14 @@ export async function openChildPayPages(registrationId: string): Promise<OpenPay
  *  Stripe must never make it look failed (a retry would record it twice). A close still running carries on unwatched. */
 const CLOSE_DEADLINE_MS = 8000;
 
-/** Close one page with Stripe, re-read it, and mark it expired only when Stripe says so. True when it closed. */
-async function closeOne(r: OpenRow): Promise<boolean> {
+/** Close one page with Stripe (the one close, lib/stripe-page-close.ts), and mark it expired only when Stripe says so. True
+ *  when it closed. */
+async function closeOne(r: OpenRow, where: string): Promise<boolean> {
   if (!r.stripe_checkout_session_id) return false;
-  await expireCheckout(r.stripe_account_id, r.stripe_checkout_session_id);
-  const session = await retrieveCheckout(r.stripe_account_id, r.stripe_checkout_session_id);
+  const end = await closeOpenPage(r.stripe_account_id, r.stripe_checkout_session_id);
+  if (end === 'busy') console.error(`[online-pay-pages] couldn’t close a pay page after ${where} (Stripe unread, or still open):`, r.id);
   // Completed meanwhile: the landing books it (and flags a team's extra). Still open: Stripe expires it by itself.
-  if (session.status !== 'expired') return false;
+  if (end !== 'closed') return false;
   await expireCheckoutSession(r.stripe_checkout_session_id, r.stripe_account_id);
   return true;
 }
@@ -115,7 +116,7 @@ async function closeRows(rows: OpenRow[], where: string): Promise<number> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<'late'>(resolve => { timer = setTimeout(() => resolve('late'), CLOSE_DEADLINE_MS); });
   const results = await Promise.all(rows.map(r => Promise.race([
-    closeOne(r).catch(e => {
+    closeOne(r, where).catch(e => {
       console.error(`[online-pay-pages] couldn’t close a pay page after ${where}:`, r.id, e instanceof Error ? e.message : String(e));
       return false;
     }),

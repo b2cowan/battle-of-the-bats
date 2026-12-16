@@ -2,9 +2,9 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { getOrganizationBySlugForServer } from './server-organizations';
 import { getDivisionsForSeason, getLeagueSeasonById, resolvePersonNamer } from './db';
-import { hasPlanFeature } from './plan-features';
 import { onlinePaymentsOn } from './online-payments-switch';
-import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountFacts, type PayoutsAccountRow } from './online-payment-account';
+import { clubCanTakePayments, planRefusal } from './club-takes-payments';
+import { factsFromRow, takesBankDebit, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountFacts, type PayoutsAccountRow } from './online-payment-account';
 import { onlineFee, splitFeeAcross, toCents, type OnlineFee } from './online-payment-fee';
 import { registrationOwes } from './league-price';
 import { loadRegistrationMoneyLines } from './league-money-read';
@@ -16,7 +16,6 @@ import type { LeagueSeason, Organization } from './types';
 import { fetchAllIn } from './supabase-paging';
 import type { CardRefund } from './league-card-refunds';
 import type { RegDebit } from './league-debits';
-import { isOrgBillingSuspended } from './org-billing-access';
 
 /**
  * Everything a house-league sign-up's pay block, the pay route and the payment emails need, read once (Club Tier Stage
@@ -367,12 +366,12 @@ async function hasUnrecorded(regIds: string[]): Promise<boolean> {
   return stuck.some(i => (back.get(i.id) ?? 0) < toCents(i.amount));
 }
 
-/** Does this club take card payments now (the switch, the plan, a link secret, an account taking payments)? The desk's
- *  "Email the pay link" shows only then. */
-export async function clubTakesCards(org: Pick<Organization, 'id' | 'planId'>): Promise<boolean> {
-  if (!onlinePaymentsOn() || !hasPlanFeature(org.planId, 'online_payments') || !payLinkSecret()) return false;
+/** Does this club take card payments now (the one gate, Stage 5 C1: the switch, the plan, a cancel, an account taking
+ *  payments; and a link secret)? The desk's "Email the pay link" shows only then. */
+export async function clubTakesCards(org: Pick<Organization, 'id' | 'planId' | 'subscriptionStatus'>): Promise<boolean> {
+  if (!onlinePaymentsOn() || !payLinkSecret() || planRefusal(org)) return false; // before the read: the account is the last question
   const { data } = await supabaseAdmin.from('org_payment_accounts').select(PAYOUTS_ACCOUNT_COLUMNS).eq('org_id', org.id).maybeSingle();
-  return takesPayments(factsFromRow(data as PayoutsAccountRow | null));
+  return clubCanTakePayments(org, factsFromRow(data as PayoutsAccountRow | null)) === null;
 }
 
 /** The club's payouts are still connected (12d-2, ask 4): what comes AFTER the money — a clearing debit's answer at the
@@ -480,9 +479,10 @@ export async function loadLeaguePayFacts(registrationId: string): Promise<League
   const bankShares = bankFee ? sharesOf(splitFeeAcross(bankFee.feeCents, owing.map(c => c.owingCents))) : [];
 
   const ended = (s: string) => s === 'declined' || s === 'withdrawn';
+  // The one gate (Stage 5, C1): the switch and the account first, its plan step (the plan and a cancel) last (below).
+  const before = clubCanTakePayments(org, account, { plan: false });
   let refusal: LeaguePayRefusal = null;
-  if (!onlinePaymentsOn()) refusal = 'switch_off';
-  else if (!takesPayments(account)) refusal = 'not_taking_payments';
+  if (before === 'switch_off' || before === 'not_taking_payments') refusal = before;
   else if (unrecorded) refusal = 'unrecorded_payment';
   else if (owingCents <= 0) {
     if (children.some(c => c.clearingCents > 0)) refusal = 'clearing';
@@ -494,7 +494,7 @@ export async function loadLeaguePayFacts(registrationId: string): Promise<League
   // 12d-2 (ask 4): a plan without online payments stops Pay now and nothing else — checked LAST, so a wound-down club's
   // family still sees a debit clearing and a fee already paid; one still owing sees the club's “How to pay” text.
   // A cancelled (suspended) club keeps its plan id, so it is read too (/review of Part 3): a cancel stops online payments now.
-  if (refusal === null && (!hasPlanFeature(org.planId, 'online_payments') || isOrgBillingSuspended(org))) refusal = 'switch_off';
+  if (refusal === null && planRefusal(org)) refusal = 'switch_off';
 
   return {
     org, season, anchorId: anchor.id, signupKey: anchor.signup_ref ?? anchor.id, guardianEmail: anchor.guardian_email, linkVersion: Number(anchor.link_version ?? 0),

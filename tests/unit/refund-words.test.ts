@@ -124,7 +124,10 @@ let stripe: string[];
 const stripeStub = {
   createCheckout: async () => { stripe.push('create'); return { id: 'cs_new', url: 'https://stripe.test/new' }; },
   retrieveCheckout: async (_a: string, id: string) => ({ id, status: stripe.includes(`expire:${id}`) ? 'expired' : 'open', url: `https://stripe.test/${id}` }),
-  expireCheckout: async (_a: string, id: string) => { stripe.push(`expire:${id}`); },
+  // Online payments Stage 5 (C4): the one close reads a page's state without the landing's expansion, and trusts Stripe's
+  // own answer to the close.
+  retrieveCheckoutState: async (_a: string, id: string) => ({ status: stripe.includes(`expire:${id}`) ? 'expired' : 'open', payment_status: 'unpaid', url: `https://stripe.test/${id}` }),
+  expireCheckout: async (_a: string, id: string) => { stripe.push(`expire:${id}`); return true; },
 };
 beforeEach(() => { stripe = []; });
 

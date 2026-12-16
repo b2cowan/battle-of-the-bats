@@ -233,12 +233,20 @@ export async function listStripeFeeLines(accountId: string, gte: number): Promis
   return out;
 }
 
-export async function expireCheckout(accountId: string, sessionId: string): Promise<void> {
+/** Close an open Checkout page. True when Stripe closed it now; false when it refused (already complete or expired) or
+ *  could not be reached — never throws. A caller that must know which reads the page back (lib/stripe-page-close.ts). */
+export async function expireCheckout(accountId: string, sessionId: string): Promise<boolean> {
   try {
-    await getStripe().checkout.sessions.expire(sessionId, {}, on(accountId));
+    const s = await getStripe().checkout.sessions.expire(sessionId, {}, on(accountId));
+    return s.status === 'expired';
   } catch {
-    // Already complete or expired: nothing to stop.
+    return false;
   }
+}
+
+/** A Checkout page's state only (no expansion): what closing and reusing a page read. The landing reads the expanded one. */
+export async function retrieveCheckoutState(accountId: string, sessionId: string): Promise<Pick<Stripe.Checkout.Session, 'status' | 'payment_status' | 'url'>> {
+  return getStripe().checkout.sessions.retrieve(sessionId, {}, on(accountId));
 }
 
 /**

@@ -19,11 +19,11 @@ import { cache } from 'react';
 import type Stripe from 'stripe';
 import { supabaseAdmin } from './supabase-admin';
 import { captureError } from './observability/capture';
-import { hasPlanFeature } from './plan-features';
 import { effectiveOrgFactsForId } from './entitlement-grants';
-import type { OrgPlan } from './types';
 import { onlinePaymentsOn } from './online-payments-switch';
-import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
+import { factsFromRow, takesBankDebit, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
+import { clubCanTakePayments } from './club-takes-payments';
+import { closeOpenPage, markPageExpired } from './stripe-page-close';
 import { canOpen, toDollars, type OnlineFeePayer } from './online-payment-fee';
 import { createCheckout, expireCheckout, listRefunds, readApplicationFeeReturn, refundToCard, retrieveChargeWithFee } from './stripe-connect';
 import { stripeFeeCents } from './online-payment-stripe-fees';
@@ -69,13 +69,17 @@ export const readEventCardClub = cache(async (orgId: string): Promise<EventCardC
     supabaseAdmin.from('org_payment_accounts').select(`${PAYOUTS_ACCOUNT_COLUMNS}, terms_version`).eq('org_id', orgId).maybeSingle(),
   ]);
   if (error) throw error;
-  if (!door?.planId || !hasPlanFeature(door.planId as OrgPlan, 'online_payments')) return { kind: 'records' };
   const row = data as (PayoutsAccountRow & { terms_version: string | null }) | null;
-  if (!row || row.disconnected_at) return { kind: 'records' };
+  if (!door || !row || row.disconnected_at) return { kind: 'records' };
   const facts = factsFromRow(row)!;
+  // The one gate (Stage 5, C1), with the terms naming event tickets. A plan without online payments holds spots, and so does a
+  // cancel (Stage 5: the events path never read one; publicClubRefusal already refuses a cancelled club's events pages, so no
+  // family sees the change).
+  const why = clubCanTakePayments(door, facts, { termsAgreed: eventTermsAgreed(row.terms_version) });
+  if (why === 'switch_off' || why === 'plan' || why === 'cancelled') return { kind: 'records' };
   const bank = takesBankDebit(facts);
-  if (!takesPayments(facts)) return { kind: 'card', ready: false, why: 'paused', feePayer: facts.feePayer, bank };
-  if (!eventTermsAgreed(row.terms_version)) return { kind: 'card', ready: false, why: 'terms', feePayer: facts.feePayer, bank };
+  if (why === 'not_taking_payments') return { kind: 'card', ready: false, why: 'paused', feePayer: facts.feePayer, bank };
+  if (why === 'terms') return { kind: 'card', ready: false, why: 'terms', feePayer: facts.feePayer, bank };
   return { kind: 'card', ready: true, stripeAccountId: row.stripe_account_id, livemode: !!row.livemode, feePayer: facts.feePayer, bank };
 });
 
@@ -170,7 +174,7 @@ export async function openEventPage(p: {
 
 /**
  * The family pressed Back on Stripe's page (`?left=1`): the page is closed first (one that completed meanwhile is the
- * landing's to answer), then no sign-up is made. Idempotent; answers whether the spots went back now.
+ * landing's to answer, and keeps its spots), then no sign-up is made. Idempotent; answers whether the spots went back now.
  */
 export async function leaveEventPage(orgId: string, signupId: string): Promise<boolean> {
   const { data } = await supabaseAdmin.from('club_event_payments').select('id, state, rail, online_payment_id').eq('org_id', orgId).eq('signup_id', signupId).maybeSingle();
@@ -179,10 +183,11 @@ export async function leaveEventPage(orgId: string, signupId: string): Promise<b
     const { data: op } = await supabaseAdmin.from('online_payments').select('stripe_account_id, stripe_checkout_session_id, status')
       .eq('id', data.online_payment_id as string).maybeSingle();
     if (op?.status === 'open' && op.stripe_checkout_session_id) {
-      try { await expireCheckout(op.stripe_account_id as string, op.stripe_checkout_session_id as string); }
-      catch { return false; } // still open, or paid meanwhile: its own end, or its landing, answers it
-      await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
-        .eq('id', data.online_payment_id as string).eq('status', 'open');
+      // The one close (Stage 5, C4). Only a page Stripe says is closed gives the spots back: club_event_online_unpaid reads only
+      // 'held', which a page paid a moment ago still is until its landing, so it must not run then. Paid meanwhile: its
+      // landing answers it. Still open, or Stripe unread: the page's own end (32 minutes) does.
+      if (await closeOpenPage(op.stripe_account_id as string, op.stripe_checkout_session_id as string) !== 'closed') return false;
+      await markPageExpired(data.online_payment_id as string);
     } else if (op && op.status !== 'expired') return false;
   }
   const { data: gone, error } = await supabaseAdmin.rpc('club_event_online_unpaid', { p_org: orgId, p_payment: data.id as string });

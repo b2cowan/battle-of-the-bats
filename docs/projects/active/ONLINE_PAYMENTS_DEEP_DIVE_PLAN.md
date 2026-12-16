@@ -1070,9 +1070,30 @@ Books and one new screen. A drawing round first. Build prompt:
 
 Internal. No change a customer sees. Starts after the paid-events build has finished.
 
-- [ ] C1: one "can this club take payments right now" gate.
-- [ ] C4: one "open Stripe's page" step.
-- [ ] C5: one "coming back from Stripe" check.
+- [x] C1: one "can this club take payments right now" gate. Session A built 2026-12-15: `lib/club-takes-payments.ts`
+      (`clubCanTakePayments`, its plan step `planRefusal`), asked by the team and house-league facts, the desk's "Email the pay
+      link", the tournament's yes/no, the events and the sponsor card. Team and house league keep reading the plan and a cancel
+      LAST (12d-2 ask 4). Events, the tournament's yes/no and the desk now read a cancel, and the sponsor card too: invisible, as
+      `publicClubRefusal` already refuses a cancelled club's events and sponsorship pages (checked). Sponsorships still skip the
+      plan's `online_payments` feature (`feature: false`), an **owner question** (below).
+- [x] C4: one "close Stripe's page" step. Session A built 2026-12-15: `lib/stripe-page-close.ts` (`closeOpenPage`,
+      `settleOpenPage`, `markPageExpired`), apart from `lib/online-pay-pages.ts` because that module imports the landing and the
+      landing imports the events (a loop). Fixes the rare race: a page paid during the close answers "already paid" on the team
+      and house-league routes (was "couldn't open"), and an event's Back button no longer gives the spots up for a page paid in
+      that moment (`club_event_online_unpaid` reads only `held`, so it was no guard; the late-refund path made the money right
+      but turned the family away). `expireCheckout` now returns Stripe's answer, so a close that works is one Stripe call. The
+      "open, save, undo" halves stay per path (they share too little); page lives stay as ruled (D20).
+- [x] C5: one "coming back from Stripe" check. Session A built 2026-12-15: `lib/pay-return.ts` (`confirmReturnedPayment`),
+      used by the team and house-league polls. The events' return is a page, not a poll, and reads its own record, so it shares
+      the landing only (the prompt's "reuse the outcome mapping" had nothing to share). The sponsor's poll stays separate on
+      purpose (it re-lands a paid payment that never landed, owner walk 2026-11-24): the parity test lists it as an exemption.
+- Checked, kept (correction 3): `oldFeeSetting()` (dev-only accounts under the old fee setting) is a deliberate keep, pinned
+  by `tests/unit/online-payments-guard.test.ts`.
+- Session A follow-ups (not built): four more places still read the plan or a cancel by hand (`staffPayoutsState`, the events
+  paid-setup route, `closePagesIfPaymentsEnded`, Needs attention) — for Session C's parity test to list or convert; a losing
+  double press whose own page fails to close leaves a payable page with no record (as before) — Session B's L3 check.
+  **Owner question:** should a sponsor's card payment also need the plan's online payments (today the sponsorship module
+  alone opens it)? Recommended: keep it as is (flexible), unless the plan gate is meant to cover every online payment.
 - [ ] C7: events re-check for a refund made in Stripe after a payment lands.
 - [ ] C9: one word file for the states staff read.
 - [ ] C10: the guard tests read the current landing functions and include the events' functions; tests for Stripe's

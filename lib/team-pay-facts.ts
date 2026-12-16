@@ -1,16 +1,14 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { getOrganizationBySlugForServer } from './server-organizations';
-import { hasPlanFeature } from './plan-features';
-import { onlinePaymentsOn } from './online-payments-switch';
-import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountFacts, type PayoutsAccountRow } from './online-payment-account';
+import { clubCanTakePayments, planRefusal } from './club-takes-payments';
+import { factsFromRow, takesBankDebit, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountFacts, type PayoutsAccountRow } from './online-payment-account';
 import { registrationFee, type DueDivision, type DueTeam, type DueTournament, type FeeDetails } from './registration-amount-due';
 import { payOptions, type PayOptions } from './team-pay-options';
 import { isOurTournamentTeam } from './club-own-tournament-team';
 import { tournamentTracksPayments } from './tournament-payments-tracked';
 import { payLinkStopped, type PayRefusal } from './team-pay-refusal';
 import type { Organization } from './types';
-import { isOrgBillingSuspended } from './org-billing-access';
 
 /**
  * Everything a tournament team's pay page, the pay route and the payment emails need, read once (Club Tier Stage 12a).
@@ -120,9 +118,11 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
   const unrecordedList = (unrecordedRows ?? []) as Array<{ total_amount: number | string; land_error: string | null }>;
   const unrecordedCents = unrecordedList.some(r => (r.land_error ?? '').startsWith('Stripe took')) ? null
     : unrecordedList.reduce((n, r) => n + Math.round(Number(r.total_amount) * 100), 0);
+  // The one gate (Stage 5, C1): the switch and the account first, its plan step (the plan and a cancel) last (below).
+  const before = clubCanTakePayments(org, account, { plan: false });
+  const plan = planRefusal(org);
   let refusal: TeamPayFacts['refusal'] = null;
-  if (!onlinePaymentsOn()) refusal = 'switch_off';
-  else if (!takesPayments(account)) refusal = 'not_taking_payments';
+  if (before === 'switch_off' || before === 'not_taking_payments') refusal = before;
   // P1 (Stage 1, owner ruling 2026-12-11): before "not accepted" and "over", as house league does: the S0-3 case IS a team no
   // longer accepted, and the payer must read that the organizer will refund it, not that the team "is no longer in" it.
   else if ((unrecordedRows ?? []).length > 0) refusal = 'unrecorded_payment';
@@ -135,7 +135,7 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
   // 12d-2 (ask 4): a plan without online payments stops Pay now and nothing else. Checked LAST, so a club wound down by
   // a downgrade still shows its clearing debit, its receipts and the desk's refunds; only a new payment is refused.
   // A cancelled (suspended) club keeps its plan id, so it is read too (/review of Part 3): a cancel stops online payments now.
-  if (refusal === null && (!hasPlanFeature(org.planId, 'online_payments') || isOrgBillingSuspended(org))) refusal = 'switch_off';
+  if (refusal === null && plan) refusal = 'switch_off';
 
   return {
     teamId,
@@ -158,8 +158,7 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
     depositPaid,
     options,
     refusal,
-    takesCards: onlinePaymentsOn() && takesPayments(account) && tournamentTracksPayments(t.settings)
-      && hasPlanFeature(org.planId, 'online_payments') && !isOrgBillingSuspended(org),
+    takesCards: !before && !plan && tournamentTracksPayments(t.settings),
     bankDebit,
     debit,
     unrecordedCents,

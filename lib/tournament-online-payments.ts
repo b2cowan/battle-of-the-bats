@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { hasPlanFeature } from '@/lib/plan-features';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
-import { factsFromRow, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from '@/lib/online-payment-account';
+import { factsFromRow, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from '@/lib/online-payment-account';
+import { clubCanTakePayments } from '@/lib/club-takes-payments';
 import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
 import { getOrganizationBySlugForServer } from '@/lib/server-organizations';
 import { isPublicTournamentStatus } from '@/lib/public-pages';
@@ -40,8 +40,8 @@ export async function tournamentTakesOnlinePayments(tournamentId: string): Promi
       supabaseAdmin.from('org_payment_accounts').select(PAYOUTS_ACCOUNT_COLUMNS).eq('org_id', t.org_id as string).maybeSingle(),
     ]);
     const full = org?.slug ? await getOrganizationBySlugForServer(org.slug as string) : null;
-    if (!full || !hasPlanFeature(full.planId, 'online_payments')) return false;
-    return takesPayments(factsFromRow(acct as PayoutsAccountRow | null));
+    // The one gate (Stage 5, C1): a cancel is read too (it never was here; the public site already refused that club).
+    return !!full && clubCanTakePayments(full, factsFromRow(acct as PayoutsAccountRow | null)) === null;
   } catch {
     return false; // an email never fails over its payment sentence
   }

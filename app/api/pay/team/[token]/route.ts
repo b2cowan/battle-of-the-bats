@@ -6,7 +6,8 @@ import { withObservability } from '@/lib/observability';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { throttlePublicForm } from '@/lib/public-form-throttle';
-import { createCheckout, expireCheckout, retrieveCheckout } from '@/lib/stripe-connect';
+import { createCheckout, expireCheckout } from '@/lib/stripe-connect';
+import { settleOpenPage } from '@/lib/stripe-page-close';
 import { loadTeamPayFacts } from '@/lib/team-pay-facts';
 import { refusalMessage, teamFromPayToken } from '@/lib/team-pay-view';
 import { teamPayPath } from '@/lib/team-pay-link';
@@ -25,36 +26,24 @@ export const dynamic = 'force-dynamic';
 const REUSE_MS = PAY_PAGE_REUSE_MS;
 
 /**
- * The team's open payment page, answered as the route's response: the same page again when it is still open, young, for
- * this amount and keeping these refund words; "already paid" when it completed; "try again" when Stripe can't be read or won't close it; null when
- * there is none (or it is now closed and recorded so) and a new one may be opened.
+ * The team's open payment page, answered as the route's response (the one settle, lib/stripe-page-close.ts): the same page
+ * again when it is still open, young, for this amount and keeping these refund words; "already paid" when it completed,
+ * also during the close (Stage 5, C4); "try again" when Stripe can't be read or won't close it; null when there is none (or
+ * it is now closed and recorded so) and a new one may be opened.
  */
 async function openSessionFor(teamId: string, scope: PayScope, rail: 'card' | 'bank_debit', totalCents: number, words: string, teamName: string, clubName: string): Promise<Response | null> {
   const { data: open } = await supabaseAdmin.from('online_payments')
     .select('id, scope, rail, total_amount, stripe_checkout_session_id, created_at, stripe_account_id, refund_policy')
     .eq('team_id', teamId).eq('status', 'open').maybeSingle();
-  if (!open?.stripe_checkout_session_id) return null;
-  const account = open.stripe_account_id as string;
-  const sessionId = open.stripe_checkout_session_id as string;
-  const session = await retrieveCheckout(account, sessionId).catch(() => null);
-  if (!session) return NextResponse.json({ error: W.error.couldntOpen }, { status: 503 });
+  if (!open) return null;
+  const page = await settleOpenPage(open, Date.now() - Date.parse(open.created_at as string) < REUSE_MS && open.scope === scope
+    && (open.rail ?? 'card') === rail && Math.round(Number(open.total_amount) * 100) === totalCents && open.refund_policy === words);
+  if (page === null) return null;
+  if (page === 'busy') return NextResponse.json({ error: W.error.couldntOpen }, { status: 503 });
   // 12c: a bank debit that finished Stripe's page is clearing (unpaid until the bank settles it): never a second payment.
-  if (session.status === 'complete') {
-    return NextResponse.json({ error: session.payment_status === 'unpaid' ? B.errorClearing(teamName, clubName) : W.error.alreadyPaid(teamName) }, { status: 409 });
-  }
-  const young = Date.now() - Date.parse(open.created_at as string) < REUSE_MS;
-  if (session.status === 'open' && young && open.scope === scope && (open.rail ?? 'card') === rail
-    && Math.round(Number(open.total_amount) * 100) === totalCents && open.refund_policy === words && session.url) {
-    return NextResponse.json({ url: session.url });
-  }
-  if (session.status === 'open') {
-    await expireCheckout(account, sessionId);
-    const still = await retrieveCheckout(account, sessionId).catch(() => null);
-    if (still?.status !== 'expired') return NextResponse.json({ error: W.error.couldntOpen }, { status: 503 });
-  }
-  await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
-    .eq('id', open.id as string).eq('status', 'open');
-  return null;
+  if (page === 'clearing') return NextResponse.json({ error: B.errorClearing(teamName, clubName) }, { status: 409 });
+  if (page === 'paid') return NextResponse.json({ error: W.error.alreadyPaid(teamName) }, { status: 409 });
+  return NextResponse.json({ url: page.reuse });
 }
 
 /**

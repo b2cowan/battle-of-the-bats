@@ -18,9 +18,11 @@ import 'server-only';
 import { randomUUID } from 'crypto';
 import { supabaseAdmin } from './supabase-admin';
 import { onlinePaymentsOn } from './online-payments-switch';
-import { factsFromRow, PAYOUTS_ACCOUNT_COLUMNS, takesPayments, type PayoutsAccountFacts, type PayoutsAccountRow } from './online-payment-account';
+import { factsFromRow, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountFacts, type PayoutsAccountRow } from './online-payment-account';
 import { canOpen, sponsorCardFee, toDollars, type SponsorCardFee, type SponsorFeePayer } from './online-payment-fee';
-import { createCheckout, expireCheckout, retrieveCheckout } from './stripe-connect';
+import { createCheckout, expireCheckout } from './stripe-connect';
+import { settleOpenPage } from './stripe-page-close';
+import { clubCanTakePayments } from './club-takes-payments';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import { readRefundWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
@@ -45,7 +47,10 @@ export async function sponsorCardFacts(org: EntitlementOrg & { id: string }): Pr
   if (error) throw error;
   const row = data as (PayoutsAccountRow & { sponsor_fee_payer: SponsorFeePayer | null }) | null;
   const account = factsFromRow(row);
-  if (!account || !takesPayments(account)) return null;
+  // The one gate (Stage 5, C1). `feature: false`: a sponsor's door is the sponsorship module, read upstream by
+  // publicClubRefusal; whether it should also need the plan's online payments is an owner question. A cancel is read here
+  // too, though publicClubRefusal already refuses a cancelled club's sponsorship page.
+  if (!account || clubCanTakePayments(org, account, { feature: false })) return null;
   return { account, feePayer: row?.sponsor_fee_payer === 'sponsor' ? 'sponsor' : 'club', refundPolicy: await readRefundWords(org, 'sponsorship', account.refundPolicy) };
 }
 
@@ -143,28 +148,18 @@ async function openPageFor(dealId: string, totalCents: number | null, issues: bo
     .eq('flow', 'sponsorship').eq('sponsor_deal_id', dealId).eq('status', 'open').maybeSingle();
   // A read that fails is never taken for "no open page": the invoice must not go out over one that can still be paid.
   if (error) return { ok: false, error: C.errOpen, status: 503 };
-  if (!data?.stripe_checkout_session_id) return null;
-  const account = data.stripe_account_id as string;
-  const sessionId = data.stripe_checkout_session_id as string;
-  const session = await retrieveCheckout(account, sessionId).catch(() => null);
-  if (!session) return { ok: false, error: C.errOpen, status: 503 };
-  if (session.status === 'complete') return { ok: false, error: C.errOpen, status: 409, code: 'paid' };
+  if (!data) return null;
+  // The one settle (lib/stripe-page-close.ts, Stage 5 C4): a page that completes during the close is "paid", not a failure.
   const young = Date.now() - Date.parse(data.created_at as string) < REUSE_MS;
   const samePurpose = issues !== null && (data.sponsor_invoice != null) === issues;
   const sameWords = words !== null && data.refund_policy === words;
-  if (totalCents != null && samePurpose && session.status === 'open' && young && sameWords && Math.round(Number(data.total_amount) * 100) === totalCents && session.url) {
-    return { ok: true, url: session.url };
-  }
-  if (session.status === 'open') {
-    // A session that completes between the read above and this close makes Stripe refuse the close: that is "paid", not a failure.
-    await expireCheckout(account, sessionId).catch(() => undefined);
-    const still = await retrieveCheckout(account, sessionId).catch(() => null);
-    if (still?.status === 'complete') return { ok: false, error: C.errOpen, status: 409, code: 'paid' };
-    if (still?.status !== 'expired') return { ok: false, error: C.errOpen, status: 503 };
-  }
-  await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
-    .eq('id', data.id as string).eq('status', 'open');
-  return null;
+  const page = await settleOpenPage(data,
+    totalCents != null && samePurpose && young && sameWords && Math.round(Number(data.total_amount) * 100) === totalCents);
+  if (page === null) return null;
+  if (page === 'busy') return { ok: false, error: C.errOpen, status: 503 };
+  // A card page only: 'clearing' cannot happen here, and would be money on its way all the same.
+  if (page === 'paid' || page === 'clearing') return { ok: false, error: C.errOpen, status: 409, code: 'paid' };
+  return { ok: true, url: page.reuse };
 }
 
 /**

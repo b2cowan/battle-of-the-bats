@@ -77,9 +77,11 @@ describe('no second payment while a debit clears (ask 6)', () => {
   });
 
   it('both pay routes refuse a completed-but-unpaid page (a debit clearing) and compare the rail before reusing a page', () => {
+    // Online payments Stage 5 (C4): the read lives in the one settle; each route answers its 'clearing' with the clearing words.
+    assert.match(readCode('lib/stripe-page-close.ts'), /s\.payment_status === 'unpaid' \? 'clearing' : 'paid'/);
     for (const f of ['app/api/pay/team/[token]/route.ts', 'app/api/pay/league/[token]/route.ts']) {
       const src = readCode(f);
-      assert.match(src, /session\.payment_status === 'unpaid' \? B\.errorClearing/, f);
+      assert.match(src, /if \(page === 'clearing'\) return NextResponse\.json\(\{ error: B\.errorClearing\(/, f);
       assert.match(src, /\(open\.rail \?\? 'card'\) === rail/, f);
     }
   });
@@ -161,10 +163,12 @@ describe('the webhook and the landing (§0k)', () => {
   });
 
   it('the status routes reload the page for a clearing or returned debit', () => {
+    // Online payments Stage 5 (C5): the one return holds the list; both status routes answer through it.
+    const ret = readCode('lib/pay-return.ts');
+    assert.match(ret, /'clearing', 'returned', 'reversed'\]/);
+    assert.match(ret, /const LANDED = new Set<LandOutcome>\(\['landed', 'already', 'not_recorded', 'clearing', 'returned'\]\)/);
     for (const f of ['app/api/pay/team/[token]/status/route.ts', 'app/api/pay/league/[token]/status/route.ts']) {
-      const src = readCode(f);
-      assert.match(src, /'clearing', 'returned', 'reversed'\]\.includes\(op\.status/, f);
-      assert.match(src, /result === 'clearing' \|\| result === 'returned'/, f);
+      assert.match(readCode(f), /state: await confirmReturnedPayment\(op, sessionId\)/, f);
     }
   });
 });

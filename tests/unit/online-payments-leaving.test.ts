@@ -135,12 +135,16 @@ describe('every ending, against each kind of money in flight', () => {
 
 describe('the wind-down (ask 4): Pay now stops, nothing else', () => {
   it('both pay facts check the plan LAST, so a clearing debit and receipts still show', () => {
+    // Online payments Stage 5 (C1): the one gate, asked twice — the switch and the account first, the plan and a cancel last.
     for (const f of ['lib/team-pay-facts.ts', 'lib/league-pay-facts.ts']) {
       const src = readCode(f);
-      assert.match(src, /if \(!onlinePaymentsOn\(\)\) refusal = 'switch_off';/, f);
-      // A cancelled club keeps its plan id, so its suspension is read too (/review of Part 3).
-      assert.match(src, /if \(refusal === null && \(!hasPlanFeature\(org\.planId, 'online_payments'\) \|\| isOrgBillingSuspended\(org\)\)\) refusal = 'switch_off';/, f);
+      assert.match(src, /const before = clubCanTakePayments\(org, account, \{ plan: false \}\);/, f);
+      assert.match(src, /if \(before === 'switch_off' \|\| before === 'not_taking_payments'\) refusal = before;/, f);
+      assert.match(src, /if \(refusal === null && (plan|planRefusal\(org\))\) refusal = 'switch_off';/, f);
     }
+    // A cancelled club keeps its plan id, so its suspension is read too (/review of Part 3) — inside the gate, under the plan.
+    const gate = readCode('lib/club-takes-payments.ts');
+    assert.match(gate, /export function planRefusal\([\s\S]*?if \(isOrgBillingSuspended\(org\)\) return 'cancelled';/);
   });
   it('the Payouts card stays for a connected club on a plan without online payments; only setting up needs the plan', () => {
     const route = readCode('app/api/admin/payouts/route.ts');

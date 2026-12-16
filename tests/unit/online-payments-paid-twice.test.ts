@@ -122,8 +122,10 @@ describe('a replayed landing raises the item once', () => {
 describe('the race: the page completes before the desk closes it', () => {
   it('a page is marked expired only when Stripe says so; one that completed is left to the landing, which flags it', () => {
     const close = functionBody(PAGES, 'closeOne');
-    assert.match(close, /await expireCheckout\(r\.stripe_account_id, r\.stripe_checkout_session_id\);\s*const session = await retrieveCheckout\(/);
-    assert.match(close, /if \(session\.status !== 'expired'\) return false;\s*await expireCheckoutSession\(/);
+    // Online payments Stage 5 (C4): the close and its re-read are the one close (lib/stripe-page-close.ts).
+    assert.match(close, /const end = await closeOpenPage\(r\.stripe_account_id, r\.stripe_checkout_session_id\);/);
+    assert.match(close, /if \(end !== 'closed'\) return false;\s*await expireCheckoutSession\(/);
+    assert.match(readCode('lib/stripe-page-close.ts'), /if \(still\?\.status === 'expired'\) return 'closed';/);
     assert.doesNotMatch(PAGES, /landCheckoutSession/, 'the close never lands a payment itself');
     // The landing books a completed page in full and measures the extra under the team's lock, whatever the desk did.
     assert.match(LAND_SQL, /SELECT f\.total INTO v_fee FROM tournament_team_fee\(v_op\.team_id\) f;/);
@@ -136,7 +138,7 @@ describe('the race: the page completes before the desk closes it', () => {
     // Pages close together under one deadline: a slow Stripe never makes a recorded payment look failed (a retry would
     // record it twice).
     const rows = functionBody(PAGES, 'closeRows');
-    assert.match(rows, /Promise\.all\(rows\.map\(r => Promise\.race\(\[\s*closeOne\(r\)\.catch\(/);
+    assert.match(rows, /Promise\.all\(rows\.map\(r => Promise\.race\(\[\s*closeOne\(r, where\)\.catch\(/);
     assert.match(PAGES, /const CLOSE_DEADLINE_MS = 8000;/);
     // The notices' reads never break a screen.
     for (const fn of ['openTeamPayPages', 'openChildPayPages']) assert.match(functionBody(PAGES, fn), /catch \(e\)[\s\S]*return \[\];/);

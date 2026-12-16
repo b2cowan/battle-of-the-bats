@@ -247,7 +247,9 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.equal(eventTermsAgreed('placeholder-counsel-pending', false), false, 'the placeholder is not a dated agreement');
     assert.equal(eventTermsAgreed(null, false), false);
     assert.equal(eventTermsAgreed(null, true), true, 'the local dev server on the dev database (owner ruling 2026-12-01 ask 1)');
-    assert.match(code('lib/club-event-card-server.ts'), /if \(!eventTermsAgreed\(row\.terms_version\)\) return \{ kind: 'card', ready: false, why: 'terms'/);
+    // Online payments Stage 5 (C1): the terms are the one gate's last question for events.
+    assert.match(code('lib/club-event-card-server.ts'), /clubCanTakePayments\(door, facts, \{ termsAgreed: eventTermsAgreed\(row\.terms_version\) \}\)/);
+    assert.match(code('lib/club-event-card-server.ts'), /if \(why === 'terms'\) return \{ kind: 'card', ready: false, why: 'terms'/);
     // Refused, never Hold my spots instead (/legal Session 3 item 7).
     assert.match(code('lib/club-event-money-server.ts'), /if \(way\.kind === 'card' && !way\.ready\) return null;/);
   });

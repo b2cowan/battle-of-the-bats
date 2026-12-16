@@ -1034,7 +1034,7 @@ export async function settleDecisionAfterSave(onlinePaymentId: string): Promise<
  * PAID and numbered, with the reason, and raises "isn't in the team's record" for whoever may refund. Stripe has the
  * money either way; nothing is lost.
  */
-type LandOutcome = 'landed' | 'already' | 'not_paid' | 'unknown' | 'not_recorded' | 'clearing' | 'returned';
+export type LandOutcome = 'landed' | 'already' | 'not_paid' | 'unknown' | 'not_recorded' | 'clearing' | 'returned';
 
 /**
  * Lands a Checkout the payer finished. Our fee record is written by the DATABASE in the same transaction as the paid stamp (mig 604);

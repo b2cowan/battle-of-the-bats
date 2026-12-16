@@ -227,7 +227,9 @@ describe('/review 2026-11-23 — the rail’s edges', () => {
   it('a card page opened to issue the invoice is never handed to "Pay by card" on an invoice that went out another way', () => {
     const code = readCode('lib/sponsor-card-server.ts');
     assert.match(code, /const samePurpose = issues !== null && \(data\.sponsor_invoice != null\) === issues;/);
-    assert.match(code, /if \(totalCents != null && samePurpose && session\.status === 'open'/);
+    // Online payments Stage 5 (C4): the reuse test is handed to the one settle, which offers a page only while it is open.
+    assert.match(code, /totalCents != null && samePurpose && young && sameWords/);
+    assert.match(readCode('lib/stripe-page-close.ts'), /if \(session\.status === 'open'\) \{\s*if \(reusable && session\.url\) return \{ reuse: session\.url \};/);
     // …and keeping the same refund words (refund wording per source, 2026-11-30).
     assert.match(code, /openPageFor\(p\.dealId, p\.fee\.totalCents, issues, words\)/);
   });
@@ -459,8 +461,11 @@ describe('Part 3b after the walk — the smaller items', () => {
   });
 
   it('a page that completes while it is being closed is "paid", never a failure; a record that cannot be written closes the page', () => {
-    assert.match(card, /await expireCheckout\(account, sessionId\)\.catch\(\(\) => undefined\);/);
-    assert.match(card, /if \(still\?\.status === 'complete'\) return \{ ok: false, error: C\.errOpen, status: 409, code: 'paid' \};/);
+    // Online payments Stage 5 (C4): the close and its re-read are the one close, shared by every path.
+    const close = readCode('lib/stripe-page-close.ts');
+    assert.match(close, /if \(await expireCheckout\(accountId, sessionId\)\) return 'closed';\s*const still = await retrieveCheckoutState\(accountId, sessionId\)\.catch\(\(\) => null\);/);
+    assert.match(close, /if \(still\?\.status === 'complete'\) return completedAs\(still\);/);
+    assert.match(card, /if \(page === 'paid' \|\| page === 'clearing'\) return \{ ok: false, error: C\.errOpen, status: 409, code: 'paid' \};/);
     assert.match(card, /\.then\(r => !!r\.error, \(\) => true\);\s+if \(recordFailed\) \{[\s\S]*?expireCheckout\(p\.facts\.account\.stripeAccountId, session\.id\)\.catch/);
   });
 

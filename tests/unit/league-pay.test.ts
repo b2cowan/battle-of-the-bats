@@ -99,7 +99,9 @@ describe('the pay route (Part 2)', () => {
   });
   it('the status route answers from the RECORD and only for the sign-up the link opens', () => {
     assert.match(STATUS, /op\.flow !== 'league_signup' \|\| op\.season_id !== link\.seasonId \|\| op\.signup_key !== link\.signupKey/);
-    assert.match(STATUS, /landCheckoutSession\(op\.stripe_account_id as string, sessionId\)/);
+    // Online payments Stage 5 (C5): the landing is asked through the one return.
+    assert.match(STATUS, /confirmReturnedPayment\(op, sessionId\)/);
+    assert.match(readCode('lib/pay-return.ts'), /landCheckoutSession\(op\.stripe_account_id, sessionId\)/);
   });
   it('only the pay route opens a house-league payment', () => {
     const doors = ['app/api/pay/league/[token]/route.ts'];
