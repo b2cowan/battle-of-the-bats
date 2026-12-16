@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { functionBody, readCode } from './_source-code.ts';
+import { functionBody, readCode, readSource } from './_source-code.ts';
 import { clubCanTakePayments, planRefusal } from '../../lib/club-takes-payments.ts';
 import type { PayoutsAccountFacts } from '../../lib/online-payment-account.ts';
 
@@ -165,5 +165,62 @@ describe('C5 — one return', () => {
     assert.ok(returns.length >= 2, 'the two status routes');
     assert.ok(closes.length >= 2, 'the team and house-league pay routes');
     for (const f of [...returns, ...closes]) assert.match(readCode(f), /onlinePaymentsOn\(/, f);
+  });
+});
+
+/**
+ * Session B: after a landing, a won dispute, the dead branches. The money facts are proved in the database by
+ * scripts/online-payments-stage5-check.sql (B1's booking once and a replay; B2's status after a won dispute); these hold the
+ * code that reaches them.
+ */
+describe('B1 — an event payment reads back the refunds made in Stripe before it landed', () => {
+  const LANDING = readCode('lib/online-payment-landing.ts');
+  const body = functionBody(LANDING, 'landEvent');
+  it('calls the re-read once, after a fresh landing, as the sponsor landing does', () => {
+    assert.match(body, /if \(!res\.already\) await reconcileDashboardRefunds\(op\.stripe_account_id, op\.id\)\.catch\(/);
+  });
+  it('after the late and not-recorded returns, and before a dispute lost before landing is booked', () => {
+    const at = body.indexOf('reconcileDashboardRefunds(');
+    assert.ok(at > body.lastIndexOf("return 'not_recorded';"), 'a late or unrecorded payment is refunded whole: nothing to read back');
+    assert.ok(at < body.indexOf('bookDisputesLostBeforeLanding('), 'a payment already taken back refuses the booking (/accounting B1)');
+  });
+  it('reads them oldest first, as the sponsor\'s, so each is booked against what was left before it', () => {
+    assert.match(functionBody(LANDING, 'reconcileDashboardRefunds'),
+      /data\?\.flow === 'sponsorship' \|\| data\?\.flow === 'event' \? \[\.\.\.refunds\]\.sort\(\(a, b\) => a\.created - b\.created\)/);
+  });
+  it('the unmatched notice it raised is done once the event payment carries the refund', () => {
+    const resolver = readCode('lib/needs-attention.ts');
+    const at = resolver.indexOf('const cardRefundUnmatched');
+    const own = resolver.slice(at, resolver.indexOf('\n};', at));
+    assert.match(own, /rowsIn<[^>]*>\('club_event_refunds', 'stripe_refund_id, status', 'stripe_refund_id', ids\)/);
+    assert.match(own, /onDeal\.has\(id\) \|\| onEvent\.has\(id\)/);
+  });
+});
+
+describe('B2 — a won dispute keeps an event payment\'s refunds (mig 655)', () => {
+  const MIG = readSource('supabase/migrations/655_a_won_dispute_keeps_an_event_refund.sql');
+  it('re-creates the dispute function with an event branch read from club_event_refunds', () => {
+    assert.match(MIG, /CREATE OR REPLACE FUNCTION public\.online_payment_dispute_apply\(/);
+    assert.match(MIG, /IF v_op\.flow = 'event' THEN[\s\S]*?FROM club_event_refunds r\s+WHERE r\.payment_id = v_op\.club_event_payment_id AND r\.status = 'succeeded' AND r\.reason <> 'late_payment'/);
+    assert.match(MIG, /ELSIF v_op\.flow <> 'sponsorship' THEN/);
+  });
+  it('has its production step, ordered after 634', () => {
+    const steps = JSON.parse(readSource('supabase/migrations/MANUAL_PROD_STEPS.json')) as { migrations: Record<string, { prod: string; note: string }> };
+    const step = steps.migrations['655_a_won_dispute_keeps_an_event_refund.sql'];
+    assert.ok(step, 'a MANUAL_PROD_STEPS entry for 655');
+    assert.match(step.note, /ORDER: after 634/);
+  });
+});
+
+describe('B4 — a tournament team is never withdrawn', () => {
+  it('the team statuses hold no withdrawn', () => {
+    assert.doesNotMatch(readCode('lib/team-update-allowlist.ts').match(/TEAM_STATUSES[^;]*;/)?.[0] ?? '', /withdrawn/);
+  });
+  it('the landing\'s carried-out answer and the pay-link sentence read no withdrawn team (house league\'s withdrawn stays)', () => {
+    const landing = readCode('lib/online-payment-landing.ts');
+    assert.doesNotMatch(landing, /t\?\.status === 'withdrawn'/);
+    assert.match(landing, /reg\?\.status === 'withdrawn' \? 'family_left'/, 'a house-league registration really withdraws');
+    const windows = readCode('app/[orgSlug]/admin/tournaments/registrations/components/OnlinePaymentWindows.tsx');
+    assert.doesNotMatch(functionBody(windows, 'payLinkCauseSentence'), /withdrawn/);
   });
 });

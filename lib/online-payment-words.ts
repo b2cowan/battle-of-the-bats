@@ -955,7 +955,6 @@ export const PAY_LINK_LINE_WORDS = {
     nothingOwed: 'Nothing is owed',
     over: 'The tournament is over',
     declined: 'The team was declined',
-    withdrew: 'The team withdrew',
     notAccepted: 'The team hasn’t been accepted yet',
     notTaking: 'The club isn’t taking online payments right now',
     // Online payments Stage 1 (O0-4): it is never recorded later; the record's own group offers the refund.

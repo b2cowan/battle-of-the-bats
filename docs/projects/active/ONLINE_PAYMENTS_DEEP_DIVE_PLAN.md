@@ -1092,9 +1092,38 @@ Internal. No change a customer sees. Starts after the paid-events build has fini
 - Session A follow-ups (not built): four more places still read the plan or a cancel by hand (`staffPayoutsState`, the events
   paid-setup route, `closePagesIfPaymentsEnded`, Needs attention) — for Session C's parity test to list or convert; a losing
   double press whose own page fails to close leaves a payable page with no record (as before) — Session B's L3 check.
-  **Owner question:** should a sponsor's card payment also need the plan's online payments (today the sponsorship module
-  alone opens it)? Recommended: keep it as is (flexible), unless the plan gate is meant to cover every online payment.
-- [ ] C7: events re-check for a refund made in Stripe after a payment lands.
+  **Owner ruling 2026-12-16 (as recommended):** a sponsor's card payment does NOT also need the plan's online payments; the
+  sponsorship module alone opens it, as today (flexible). Nothing to build.
+- [x] C7: events re-check for a refund made in Stripe after a payment lands. Session B built 2026-12-16: `landEvent` calls
+      `reconcileDashboardRefunds` after a fresh in-time landing (the sponsor pattern), before a dispute lost before landing is
+      booked (a payment already taken back refuses the booking: /accounting B1 MUST). Checked first: `club_event_online_land`
+      writes `stripe_payment_intent_id` before it returns, and `club_event_refund_from_stripe` is idempotent on Stripe's id.
+      /accounting B1 MUST 1 also built: the "refund matches no payment" notice now resolves on a `club_event_refunds` row (it
+      read team, league and sponsor refunds only, so it would have stood for good). Not built (/accounting SHOULD, disagreed): a
+      re-read on every replay; a replay of a landed event returns before `landEvent`, as on every path, and the unmatched notice
+      stands for a person until the refund is booked. `/review` (high, 2026-12-16): no Critical/High/Medium; applied: an event's
+      Stripe refunds are read oldest first, as a sponsor's (each books against what was left, so credit-note numbers and `whole`
+      follow the club's order), a tighter prod read-back, the dictionary clause. **Owner ruling 2026-12-16 (as recommended): leave
+      it.** A crash after a payment lands but before the re-read leaves an early dashboard refund to the unmatched notice on every
+      path; closing it would mean a Stripe read on every replay (each return-page visit). The notice holds; nothing to build.
+- Session B, the dispute lead (built 2026-12-16, mig 655): a won dispute put a part-refunded event payment back to `paid`,
+  because the recompute read `online_payment_refunds` only. 655 re-creates `online_payment_dispute_apply` from 634 with an event
+  branch that decides the status exactly as `club_event_refund_done` does (the club's succeeded refunds against the charge).
+  Status only: no book line moves (/accounting: GO). Known, left (same flaw in `club_event_refund_done`, so the two agree): after
+  a hand receipt clears the family-paid fee from the charge, a refund of tickets plus fee can read `refunded` with tickets left.
+- Session B, L3 checked (reported to the owner 2026-12-16, nothing built): a Stripe page with no record behind it (a crash
+  between opening and saving it, or a losing double press whose close fails on any of the four paths) is real but cannot be
+  paid in practice: every path writes the record before it hands the page's address to anyone, so no browser ever holds it,
+  and it dies at its expiry. If one were ever paid, the webhook answers "unknown" and nobody hears it. **Owner ruling
+  2026-12-16 (as recommended):** a platform-staff error report when a completed page carries our `online_payment_id` and has
+  no record (a few lines); no re-find. Ruled, not yet built.
+- Session B, the dead branches (built): a tournament team is never `withdrawn` (no status check on `teams`, but nothing in the
+  code or the database sets it; dev holds none), so the landing's carried-out answer always reads `organizer_ended` and the
+  pay-link sentence lost its "The team withdrew". `team_left` is NOT dead: the desk picks it in the refund window. Left for
+  after the Stage 4 follow-up commit: `TeamPayments.tsx` ~:195 (`setClearFeeOn(data.teamStatus !== 'withdrawn')`) and ~:610
+  (`feeOffWhy` for a withdrawn team), then `feeOffWhy` in `lib/online-payment-words.ts` ~:1024 if nothing else reads it.
+- Session B, the stale comments: Fact 3's and Fact 5's were already right (Stages 1 and 4 fixed them). Two more in `landEvent`'s
+  own notes fixed: our fee is kept on a late payment since S0-6, and the events group is told, not the owners.
 - [ ] C9: one word file for the states staff read.
 - [ ] C10: the guard tests read the current landing functions and include the events' functions; tests for Stripe's
       message door, the gate on each path, and a stuck refund.

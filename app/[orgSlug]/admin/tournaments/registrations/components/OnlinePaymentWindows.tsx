@@ -399,7 +399,7 @@ export function payLinkCauseSentence(cause: PayLinkCause | 'send_failed' | null,
     case 'nothing_owed':
     case 'our_team': return C.nothingOwed;
     case 'tournament_over': return C.over;
-    case 'not_accepted': return teamStatus === 'rejected' ? C.declined : teamStatus === 'withdrawn' ? C.withdrew : C.notAccepted;
+    case 'not_accepted': return teamStatus === 'rejected' ? C.declined : C.notAccepted;
     case 'switch_off':
     case 'not_taking_payments':
     case 'not_tracked': return C.notTaking;

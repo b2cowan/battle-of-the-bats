@@ -971,10 +971,10 @@ async function carryOutDecisions(onlinePaymentId: string): Promise<void> {
         refundId = r.refundId;
         if (r.state === 'failed') throw Object.assign(new Error(r.message ?? 'Stripe refused the refund'), { refundId: r.refundId });
       } else {
-        const { data: team } = await supabaseAdmin.from('online_payments').select('team_id').eq('id', onlinePaymentId).maybeSingle();
-        const { data: t } = team?.team_id ? await supabaseAdmin.from('teams').select('status').eq('id', team.team_id as string).maybeSingle() : { data: null };
+        // A tournament team is never 'withdrawn' (pending / accepted / waitlist / rejected: TEAM_STATUSES), so a desk's answer
+        // carried out here is the organizer's (Stage 5 B4). 'team_left' stays the desk's own pick in the refund window.
         const r = await refundOnlinePayment({
-          onlinePaymentId, feeIncluded: d.fee_back, reason: t?.status === 'withdrawn' ? 'team_left' : 'organizer_ended', note: null,
+          onlinePaymentId, feeIncluded: d.fee_back, reason: 'organizer_ended', note: null,
           actorId: d.decided_by as string,
         });
         refundId = (r as { refundId?: string }).refundId ?? null;
@@ -2029,7 +2029,9 @@ export async function reconcileDashboardRefunds(stripeAccountId: string, onlineP
   if (!intent) return;
   const refunds = await listRefunds(stripeAccountId, intent).catch(() => [] as Stripe.Refund[]);
   // A sponsor's: oldest first (Stripe lists newest first), since the sponsorship goes back first and the fee last (mig 542).
-  const inOrder = data?.flow === 'sponsorship' ? [...refunds].sort((a, b) => a.created - b.created) : refunds;
+  // An event's too (Stage 5 B1 /review): each is booked against what was left before it, so its credit note's number, its
+  // "still paid" figure and which one empties the payment (`whole`) follow the order the club made them.
+  const inOrder = data?.flow === 'sponsorship' || data?.flow === 'event' ? [...refunds].sort((a, b) => a.created - b.created) : refunds;
   for (const r of inOrder) await applyRefundEvent(stripeAccountId, r);
   const { data: org } = await supabaseAdmin.from('online_payments').select('org_id').eq('id', onlinePaymentId).maybeSingle();
   if (refunds.length && org) await clearSettled({ orgIds: [org.org_id as string], kinds: ['card_refund_unmatched'] });
@@ -2279,7 +2281,7 @@ async function landSponsorship(op: OnlineRow, paidAt: string, card: ReturnType<t
  * Land a paid club event's payment (Part 4 Session 3, `club_event_online_land`, mig 581). IN TIME: the record is paid and
  * booked, then the family's copy goes once (a card's "Signed up and paid"; a debit's "Payment cleared" line, its copy having
  * gone at the press). LATE (the hold ran out, the family left, the event was cancelled): no sign-up, and FieldLogicHQ refunds it
- * in full with our fee returned (rulings 7 and 13), telling the payer and the owners once Stripe has accepted. A figure Stripe
+ * in full (rulings 7 and 13; our fee is kept since S0-6), telling the payer and the events group (N1) once Stripe has accepted. A figure Stripe
  * took that the page didn't ask for is stamped "not recorded" for a person, as every flow does. Answers `not_recorded` for a late
  * payment too: the return page reads the record's own state.
  */
@@ -2296,7 +2298,7 @@ async function landEvent(op: OnlineRow, paidAt: string, card: ReturnType<typeof 
       p_last4: card.last4, p_error: error.message,
     });
     console.error('[online-payment-landing] a club event payment was not recorded; it is refunded in full:', op.id, error.message);
-    // /review 2026-12-01 finding 1: no family is left paid with no sign-up — it is refunded in full, the payer and owners told.
+    // /review 2026-12-01 finding 1: no family is left paid with no sign-up — it is refunded in full, the payer and the events group told.
     const { data: refundId, error: refundError } = await supabaseAdmin.rpc('club_event_online_refund_unrecorded', { p_online_payment: op.id });
     if (refundError) throw new Error(`Club event payment not recorded, and its refund didn't open: ${refundError.message}`);
     if (refundId) await refundLatePayment(refundId as string, session.customer_details?.email ?? null);
@@ -2313,6 +2315,11 @@ async function landEvent(op: OnlineRow, paidAt: string, card: ReturnType<typeof 
   // a broken connection leaves it for the daily sweep.
   if (res.clubRefundId) await startWaitingRefund(res.clubRefundId).catch(e =>
     console.error('[online-payment-landing] a cancel refund waiting on a debit was not asked:', e instanceof Error ? e.message : String(e)));
+  // Stage 5 B1 (C7 / L7): a refund made in the club's Stripe dashboard before this payment landed found no payment of ours (the
+  // unmatched notice went up), so it is booked now, as the other landings do. BEFORE a loss is booked: a payment already taken
+  // back refuses it, and a later win would leave the refund off the record (/accounting Stage 5 B1). A failure leaves the
+  // unmatched notice standing for a person.
+  if (!res.already) await reconcileDashboardRefunds(op.stripe_account_id, op.id).catch(e => console.error('[online-payment-landing] a club event payment landed, but the refunds made in Stripe before it were not read:', op.id, e instanceof Error ? e.message : String(e)));
   await recordStripeFee(op.id, session);
   await bookDisputesLostBeforeLanding(op.stripe_account_id, op.id).catch(lostBookingFailed);
   return res.already ? 'already' : 'landed';

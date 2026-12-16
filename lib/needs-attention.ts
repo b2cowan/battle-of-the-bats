@@ -856,10 +856,16 @@ const cardRefundUnmatched: Resolver = async rows => {
     ? (await rowsIn<{ stripe_refund_id: string; status: string }>('club_sponsor_deal_refunds', 'stripe_refund_id, status', 'stripe_refund_id', ids))
       .filter(f => f.status === 'succeeded').map(f => f.stripe_refund_id)
     : []);
+  // A club event's refund made in Stripe before its payment landed is booked on the event payment once it lands (Stage 5 B1,
+  // `reconcileDashboardRefunds`): the event's own record then carries it, so this notice is done.
+  const onEvent = new Set(ids.length
+    ? (await rowsIn<{ stripe_refund_id: string; status: string }>('club_event_refunds', 'stripe_refund_id, status', 'stripe_refund_id', ids))
+      .filter(f => f.status !== 'void').map(f => f.stripe_refund_id)
+    : []);
   for (const r of rows) {
     const id = meta(r, 'unmatchedStripeRefundId');
     if (!id) continue;
-    if (onDeal.has(id)) { out.set(r.id, said(W.refundRecorded)); continue; }
+    if (onDeal.has(id) || onEvent.has(id)) { out.set(r.id, said(W.refundRecorded)); continue; }
     out.set(r.id, recorded.has(id) || waiting.has(id) ? said(W.refundRecorded, { words: () => ({ outcome: W.refundRecorded, then: W.onlineItemRecorded }) }) : 'waiting');
   }
   return out;
