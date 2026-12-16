@@ -477,12 +477,13 @@ first; "R1 goes first to get Apple's answer" (§8.2) now applies to the later iP
   and before the native front (Today, Schedule, Inbox) is built. Those screens exist to answer Apple's 4.2; Android does
   not need them, and written as native Android code they would not carry to the iPhone.
 - **Long lead:** Google's closed test (12 testers for 14 days, §8.4) before the first public Android release. Open the
-  Play account early and decide who the 12 are.
+  Play account early and decide who the 12 are. **Owner, 2026-12-16: the 14 days start when he feels the app is
+  ready; there is no hurry.**
 - **Order of Android sessions (proposed; session 1's build prompt is
   [ONE_APP_ANDROID_S1_BUILD_PROMPT.md](ONE_APP_ANDROID_S1_BUILD_PROMPT.md), written 2026-12-12; the app's code goes in its
   own private repository, ruled 2026-12-12):** (1) the app behaves like an app: opening screen, installed layout, no plans or
   prices, Back, sign-in held; (2) alerts (needs the dropped-sends fix, board "dropped-sends"; build prompt [ONE_APP_ANDROID_S2_BUILD_PROMPT.md](ONE_APP_ANDROID_S2_BUILD_PROMPT.md), written 2026-12-15); (3) pay page, files,
-  branded offline page; then A2's Android items. The container code lives at `C:\flhq-app` in its own repository, with a
+  branded offline page (build prompt [ONE_APP_ANDROID_S3_BUILD_PROMPT.md](ONE_APP_ANDROID_S3_BUILD_PROMPT.md), written 2026-12-16); then A2's Android items. The container code lives at `C:\flhq-app` in its own repository, with a
   private remote `flhq-app` under the owner's account (ruled 2026-12-12; session 1 results below).
 
 **What the iPhone half must cover, from Candidate 2's failures** (the iPhone's container is a WebView): the entry
@@ -685,6 +686,42 @@ Build prompt: [ONE_APP_ANDROID_S2_BUILD_PROMPT.md](ONE_APP_ANDROID_S2_BUILD_PROM
 **What must happen before an alert reaches a real phone from production (each an owner or release step):** the dropped-sends fix promoted; migration 649 applied to production; `FCM_SERVICE_ACCOUNT_JSON` set on staging and on production (the real project's key); the privacy version, the Data Terms line and the subprocessor row published; Firebase's terms accepted and dated in the console and data sharing switched off; the store build made on the real Firebase project (the test app uses `flhq-app-test`); Firebase Analytics confirmed absent from the built app.
 
 **What the iPhone will need that was done only on Android:** the Android channels and `POST_NOTIFICATIONS` (iPhone has its own permission and no groups), `AlertsPlugin` (installation id, settings), the token path through Firebase (an `ios` row and an Apple key uploaded to Firebase; `platform` and the single sender door are ready), the foreground-banner behaviour, and the sign-out token delete. The page code, routes, table, words and close-account removal are shared.
+
+### Session 3 results, Android: paying, files and no connection (built 2026-12-16; staging checks run on the Pixel 9)
+
+Build prompt: [ONE_APP_ANDROID_S3_BUILD_PROMPT.md](ONE_APP_ANDROID_S3_BUILD_PROMPT.md). Rulings taken at the start (all four as recommended): files go to the phone's **share sheet**; print uses **Android's own print screen**; the Stripe payout and dashboard doors open in the **secure tab** and the page refreshes when it closes; on "Plans you pay for" the app **hides "Invoices and card" and "Stop renewing"** and says "Your plan and billing are managed on the web".
+
+**What was built** (web: commit `fe98c5c81`, pushed 2026-12-16, on staging from Amplify job 472; shell: build 7, `FieldLogicHQApp/0.7`, `C:\flhq-app`; the container recipe has the detail)
+- **Paying:** every Stripe door (event, team, house-league and sponsor Checkout; payouts; the dispute page; Bookkeeping's Stripe links) opens in a Chrome Custom Tab inside the app and returns into it; outside the app nothing changes. The shell's `allowNavigation` for Stripe is gone, so Stripe's page no longer gets the app's bridge. A guard test fails a new bare Stripe navigation.
+- **Files:** every made file (CSV, spreadsheet, calendar, every PDF, share cards, the preview-room card) is handed to the share sheet in the app and downloads as before elsewhere; the shell also catches a WebView download and our storage file links. A guard test fails a new bare download. No new Android permission.
+- **Print:** Android's print screen. **Offline:** the shell's own page wears our look, its bars painted cream with dark icons.
+- **Words:** `/marketing` kept every new string (the offline page, "That file couldn't be opened on this phone. Try again.", "Your plan and billing are managed on the web").
+
+**Phone checks, Pixel 9 (2026-12-16, build 7 against staging unless noted)**
+
+| Row | Result |
+|---|---|
+| No connection at a cold start | **Pass.** Our page; Try again opens the app once the connection is back. Defect found and fixed: the status icons were white on cream (the bar script does not run there); the shell now paints the bars itself |
+| No connection mid-use | **Pass.** The product's own offline page. ⚠ Back from it put the app away 2 times in 5 (3 later runs passed); likely timing, left to watch |
+| Payouts, "Open Stripe" | **Pass.** Stripe's dashboard (sandbox) in the secure tab, our cream toolbar; closing it returns to Settings and reloads |
+| Event pay, test card | **Pass.** Back in the app on "You're signed up", Paid, with a reference |
+| Leave without paying: the tab's X, Stripe's back arrow, the phone's Back | **Pass** each: "Nothing was charged" |
+| App killed during payment, then paid | **Pass.** The app relaunched onto the paid page |
+| Bank debit (sandbox) | **Pass.** "You're signed up. Your payment is clearing" |
+| Session 2's open rows (local server, the club owner): Sign out on the computer | **Pass.** The phone stayed signed in and still got an alert |
+| Sign out everywhere else | **Pass.** The phone was signed out and its alert address removed (browser row too) |
+| A house-league sign-up alert | **Pass.** "New sign-up" / "Open the app to see it." under "Your team and club"; it names no one |
+| A schedule change (a coach hands back, then takes back, one practice) | **Pass.** Both alerts under "Your team and club" |
+
+**Not tried on the phone:** the team, house-league and sponsor pay doors (same code path as the event door); the share sheet from each export; camera and file pickers; phone-number links. The owner's walk (27 boxes, 2 calls; ledger §685) covers the offline page, event pay, leaving, payouts, a calendar file, a team document and print: [ONE_APP_ANDROID_S3_WALK.html](ONE_APP_ANDROID_S3_WALK.html), <https://claude.ai/artifact/ThmPQDNodHp1UPYN8FKUSP>.
+
+**Seen, not fixed (for `/plan`):** Back after paying lands on an empty sign-up form; the bank-debit return page's lower line says "Your sign-up is paid" while the payment is clearing; the payouts link's spoken name still says "opens in a new tab".
+
+**Found by `/legal` (2026-12-16):** no gate, no new Data safety row. (1) A handed-over file stays in the app's private storage until the first launch after a day; never promise a clock. Optional sentence for the store-app Privacy draft §4 (owner question). (2) The shell's file-sharing paths are still the template's and include all external storage; narrow to the hand-over folder before the first Play upload (owner question; a recipe note). (3) The in-app Close my account screen should tell a payer what happens to a plan they pay for, since "Stop renewing" is web-only (for the close-my-account project). (4) Note on the store check that the Share and Filesystem plugins brought no new SDK.
+
+**Test data left on dev (all on test clubs):** six event sign-ups on "Card walk banquet 4" (Dev Club Org); Dev Club Org's payments terms agreed during the check (an accidental tap; the owner said keep it); a house-league sign-up "Alertkid Sthree" in R3 Walk (uat-rep-club); the club owner's "House league registration" phone alert switched on.
+
+**What the iPhone will need that was done only on Android:** the file hand-over in the shell (download catch, storage links, the cache and its clean-up), native print, and the offline page's bar paint. The page side (secure tab, share sheet through the plugins, the hidden plan doors) is shared.
 
 ## 10. Asks (all twelve ruled 2026-12-11: eleven as A, Ask 9 as B)
 

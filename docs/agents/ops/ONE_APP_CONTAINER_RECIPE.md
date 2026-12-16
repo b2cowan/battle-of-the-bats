@@ -54,6 +54,10 @@ Two throwaway Android apps that open **staging** (`https://dev.fieldlogichq.ca`)
   failed connection shows the offline page; a relaunch from recents does not replay the first link; the bar colour reads
   any CSS colour format, ignores a transparent one and follows a dark-mode `theme-color`. Marker `FieldLogicHQApp/0.5`.
   Not fixed: the payment pages still get the full shell bridge (`allowNavigation` for `checkout.stripe.com`).
+- **v6 (2026-12-15, session 2):** alerts (below). Marker `FieldLogicHQApp/0.6`.
+- **v7 (2026-12-16, session 3, installed on the Pixel 9 against staging):** `allowNavigation` removed (Stripe opens in a
+  Custom Tab, so the payment pages no longer get the shell bridge), file delivery, native print, the branded offline page
+  and its bar paint (below). Marker `FieldLogicHQApp/0.7`.
 
 ## One-time setup (Windows 11, Git Bash)
 
@@ -114,9 +118,9 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
 | Setting | Value | Why |
 |---|---|---|
 | `server.url` | `https://dev.fieldlogichq.ca/?source=app` | The front door (`app/page.tsx`) sends the app (by `?source=app`, `?source=pwa` or the marker) to the workspace when signed in and to the directory otherwise. Build 1's `?source=app` opened the marketing home because the product did not route it then; since session 1 it does. Capacitor's docs still say `server.url` is "not intended for use in production"; no supported alternative exists for a server-rendered product |
-| `server.allowNavigation` | `["checkout.stripe.com"]` | Build 2 threw Stripe out to full Chrome and the payer ended outside the app. Build 3 keeps Stripe inside the WebView: card pays and returns to `?paid=`, but there is no wallet, no Link and no address bar. The recommended store route is a Custom Tab (not built) |
-| `appendUserAgent` | `FieldLogicHQApp/0.4 (Android; captest)` | The marker the product reads (`lib/app-shell.ts`, token `FieldLogicHQApp/`): installed layout, no install prompts, plan pages sent to the front door, plan links hidden. Not an access decision. The iPhone shell must append the same token |
-| `server.errorPath` | `offline.html` (bundled in `cap\www`) | What shows on a cold start with no signal. It is the wrapper's own page, not the product's branded one, and the service worker does not help here |
+| `server.allowNavigation` | **not set (removed in v7)** | Build 2 threw Stripe out to full Chrome; builds 3 to 6 kept it inside the WebView (no wallet, no address bar, the shell bridge on Stripe's page). Since v7 the page opens every Stripe address in a Chrome Custom Tab (`lib/leave-for-stripe.ts` → `@capacitor/browser`); Stripe returns to our own address, which the app opens (verified links). ⚠ Do not add it back: a Stripe page inside the WebView would get the bridge again |
+| `appendUserAgent` | `FieldLogicHQApp/0.7 (Android; captest)` | The marker the product reads (`lib/app-shell.ts`, token `FieldLogicHQApp/`): installed layout, no install prompts, plan pages sent to the front door, plan links hidden. Not an access decision. The iPhone shell must append the same token |
+| `server.errorPath` | `offline.html` (bundled in `cap\www`) | What shows on a cold start with no signal. Since v7 it wears our look (cream ground, the mark, "You're offline", Try again replaces it); the shell paints the bars cream with dark icons itself, because the page's bar script does not run there. Mid-use, the product's own service-worker offline page shows instead |
 | `androidScheme` | `https` | Capacitor's scheme for its own bundled files (the offline page); the remote page is unaffected |
 | `PushNotifications.presentationOptions` | badge, sound, alert | Show an arriving alert as a banner (iOS; on Android a foreground alert is delivered to the page by the plugin: confirm on the phone) |
 | `android.webContentsDebuggingEnabled` | `true` | Lets the probes reach the page over USB. **Test builds only; remove for a store build** |
@@ -134,8 +138,30 @@ adb install -r C:\flhq-app\out\twatest-signed.apk  # -r keeps data: tests "insta
 
 **Alerts (session 2, 2026-12-15, build 6 / `FieldLogicHQApp/0.6`):** `AlertsPlugin` (`FlhqAlerts`) creates the channels `scores` ("Scores") and `team_club` ("Your team and club") at launch, gives the page the Firebase installation id, the phone model and the phone's notification settings, and refuses any page that is not our own address; `POST_NOTIFICATIONS` is declared; the manifest names `scores` as the default channel and a small white icon. **How a token reaches the server now:** the page (not the shell) asks `@capacitor/push-notifications` for permission and the token through `window.Capacitor.Plugins` (the bridge is on our remote page) and POSTs it, with the installation id, to `/api/notifications/push/native` while signed in; the server sends through FCM HTTP v1 with the key in `FCM_SERVICE_ACCOUNT_JSON`. The token is no longer written to the log. Phone checks use `adb shell dumpsys notification` for the channels and posted alerts; `adb shell pm revoke com.fieldlogichq.app.captest android.permission.POST_NOTIFICATIONS` returns the app to "never asked". **The phone must be unlocked** (PIN) for any check: a locked phone cannot be driven by adb.
 
-Not set, and known to matter for a store build: a download handler, and for payments in a WebView:
-WebView 136+/137+, androidx.webkit 1.14+, `setPaymentRequestEnabled`, the PAY intent queries and Play services 25.18.30+.
+**Paying, files and print (session 3, 2026-12-16, build 7 / `FieldLogicHQApp/0.7`):**
+- **Paying:** every Stripe door (Checkout for events, teams, house league, sponsors; the payout dashboard; the dispute
+  page) goes through `lib/leave-for-stripe.ts`: a Custom Tab in the app, an ordinary navigation elsewhere; a guard test
+  fails a new bare Stripe navigation. Closing the tab without paying returns to the page, which says nothing was charged;
+  the payout/dashboard doors reload the page on close. A killed app relaunches onto the return address. Wallets inside a
+  WebView (the old payment-request route) are no longer needed.
+- **Files:** the page hands a made file (CSV, XLSX, calendar, PDF, share card) to `lib/export/deliver-file.ts`, which in
+  the app writes it to the app's cache with `@capacitor/filesystem` and opens the share sheet with `@capacitor/share`;
+  outside the app it downloads as before. A guard test fails a new bare download. The shell's `MainActivity` also catches
+  a WebView download and a tap on one of our storage file links and hands them to `ShellFiles`, which fetches over https
+  only, keeps the file in the cache under `handed/` (one folder per hand-over; `FileProvider`
+  `${applicationId}.fileprovider`), and opens the share sheet. **At launch** the shell removes hand-over folders more than
+  a day old (the page's and its own): a file stays until the first launch after a day, so never promise a clock. ⚠
+  `res/xml/file_paths.xml` is still Capacitor's template, which also exposes all external storage (`external-path .`);
+  narrow it to `<cache-path path="handed/"/>` before a store build (`/legal`, 2026-12-16). **No new permission.** `savePdf` keeps `doc.save` in a browser so
+  the pre-commit PDF check (which intercepts it) still works.
+- **Print:** `ShellBarsPlugin` overrides `window.print` in the app and opens Android's print screen for the page.
+- **Plans you pay for:** in the app, "Invoices and card" and "Stop renewing" are hidden, with "Your plan and billing are
+  managed on the web" (store rules).
+- **Build guard:** `build-apks.sh cap` refuses when `capacitor.config.json` names `localhost` or a `cap-local` backup is
+  left over (build 6 was once committed with the local address).
+
+Still to check before a store build: WebView wallets are moot now, but the Custom Tab needs Chrome (or another Custom
+Tab browser) on the phone; with none, Capacitor's browser plugin falls back to the default browser.
 
 ## Link verification
 
@@ -208,13 +234,22 @@ page that is not ours.
 - ⚠ The keyboard's autofill shows **the owner's real saved cards: never tap them.** Use Stripe's test card.
   Google Wallet then offers to save the test card: answer "No thanks".
 - A mailto link may leave an empty draft in the phone's mail app; delete it.
+- **Testing "no connection" cuts adb over Wi-Fi** (the Pixel's mobile data has no service). Run the whole test as a
+  script on the phone: `adb shell "nohup sh -c 'svc wifi disable; sleep N; …; svc wifi enable' > /dev/null 2>&1 &"`,
+  then reconnect and read the result.
+- **The local `next dev` skips the paid-events terms check**, so an event that signs up locally can say "Sign-ups are
+  closed" on staging: the club's payments terms version is older than `EVENT_TICKETS_TERMS_VERSION`.
+- When reading the tray, filter `dumpsys notification` to `pkg=com.fieldlogichq.app.captest`: the phone is the owner's
+  and other apps' alerts are his.
 - The owner's safety classifier blocks some phone settings until he approves; ask before any similar change.
 
 ## Temporary changes on the Pixel 9 (reverse all at the end)
 
 Chrome command-line file and flag (above); WebAPK disabled (`pm enable <package>`); stay-awake while plugged in set to USB
-(`adb shell settings put global stay_on_while_plugged_in 0`); both test apps installed (captest at version 4 since session 1, built against the local server: rebuild with `cap` to point it back at staging); the alert permission for `captest`
-was granted from the computer (`pm grant`); Chrome tabs left open by tests (`chrome://flags`, a sponsor link, a tournament page).
+(`adb shell settings put global stay_on_while_plugged_in 0`); both test apps installed (captest at version 7 against staging since 2026-12-16; a `cap-local` build needs `adb reverse
+tcp:3000 tcp:3000`, removed afterwards); the alert permission for `captest` was granted from the computer (`pm grant`,
+again 2026-12-16; it survives an install over); a long screen timeout for unattended checks (`adb shell settings put system
+screen_off_timeout 1800000`, put back to `60000` on 2026-12-16, ask first); Chrome tabs left open by tests (`chrome://flags`, a sponsor link, a tournament page).
 
 ## Where the keys live (names only; contents never leave `C:\flhq-keys`)
 

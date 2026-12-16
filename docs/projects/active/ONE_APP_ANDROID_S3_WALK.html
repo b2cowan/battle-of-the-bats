@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Android session 3 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner runs the WebView test app on a Pixel 9 to check its no-connection page, paying for a club event in the phone's secure tab and coming back paid, leaving the payment without being charged, opening the payouts dashboard, and handing a calendar file, a print and an upload to the phone. Each step has a box to tick, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Android session 3 · 2026-12-16</span>
+    <h1>One app · Android session 3 walk</h1>
+    <p class="lead">One purpose: confirm on your own hand that paying, files and “no connection” behave like an app. Paying opens Stripe in the phone’s secure tab and comes back into the app; a file goes to the phone’s share sheet; print opens Android’s print screen; and with no signal the app shows our own page. Read this page on your desk screen and do each step on the phone.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already proved on the phone</h2>
+    <p class="lead">On the Pixel 9 with this build, against staging. You do not need to re-check these.</p>
+    <ul class="plain">
+      <li>No connection at a cold start: our page, dark status icons, Try again opens the app once the signal is back. Mid-use: the product’s own offline page.</li>
+      <li>Event pay by test card: back in the app on “You’re signed up”, Paid, with a reference. Leaving by the tab’s X, Stripe’s back arrow and the phone’s Back: “Nothing was charged”.</li>
+      <li>The app killed while Stripe was open, then paid: the app reopened on the paid page. Bank debit (sandbox): “You’re signed up. Your payment is clearing.”</li>
+      <li>Payouts: “Open Stripe” opens Stripe’s dashboard in the secure tab; closing it returns to Settings and refreshes it.</li>
+      <li>Session 2’s last four: Sign out on the computer keeps the phone signed in and alerted; Sign out everywhere else signs the phone out and removes its alerts; a house-league sign-up alert reads “New sign-up · Open the app to see it.”; a schedule change lands under “Your team and club”.</li>
+    </ul>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Phone, app and logins</h2>
+    <dl class="kv">
+      <dt>Phone</dt><dd>The <b>Pixel 9</b>, on Wi-Fi. No cable and no link check: this build opens <b>staging</b>.</dd>
+      <dt>App</dt><dd><b>FLHQ Dev · WebView</b> (version 7).</dd>
+      <dt>Club owner</dt><dd><code>owner@dev.local</code>, password <code>devpass123</code> (club <b>Dev Club Org</b>; this fixture keeps its own password)</dd>
+      <dt>Rep coach</dt><dd><code>uat-club-coach-13aaa@uat-rep-club.local</code>, password <code>UATPassword2026!</code> (club <b>UAT Rep Club</b>, team <b>13U AAA</b>)</dd>
+      <dt>Test card</dt><dd><code>4242 4242 4242 4242</code>, any future date such as 12/34, any three digits, any postal code.</dd>
+    </dl>
+    <p class="lead">Test sign-ins only. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Never tap a saved card</b> the keyboard or Google offers: they are your real ones. Type the test card. If Google Wallet offers to save it, tap <b>No thanks</b>.</li>
+      <li><b>Order:</b> A to E. Walk A uses Airplane mode; turn it off before walk B.</li>
+      <li>Payments are Stripe’s test mode on staging: nothing is charged for real.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude. The test sign-ups you make stay on the staging test club.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-android-s3-walk-v1";
+  var PAGE = "One app · Android session 3 walk · 2026-12-16";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "No connection",
+  "job": "Pixel 9 · FLHQ Dev · WebView · Airplane mode on and off",
+  "forText": "With no signal the app shows our own page, not a grey browser error, and comes back by itself once the signal returns.",
+  "passes": "Our cream page with the FieldLogicHQ mark and dark status icons; Try again opens the app once the signal is back; mid-use, Back from the offline page keeps the app open.",
+  "who": "Whoever is signed in; walk B signs in the club owner.",
+  "where": "FLHQ Dev · WebView on the Pixel 9, and the phone’s quick settings.",
+  "steps": [
+   { "who": "Phone", "d": "<b>Close the app</b> (recent apps, swipe it away), then <b>turn on Airplane mode</b> in quick settings.", "s": "The airplane icon in the status bar; no Wi-Fi icon." },
+   { "who": "WebView app", "d": "<b>Open FLHQ Dev · WebView.</b>", "s": "<b>“You’re offline”</b> and “Check your connection, then try again.” on a cream page, a lime <b>Try again</b> button, the FieldLogicHQ mark, and <b>dark</b> status-bar icons." },
+   { "who": "WebView app", "d": "<b>Tap Try again</b> (Airplane mode still on).", "s": "The same page again; no error, no blank screen." },
+   { "who": "WebView app", "d": "<b>Turn off Airplane mode</b>, wait for the Wi-Fi icon, then <b>tap Try again</b>.", "s": "The app opens normally (the directory, or your workspace if someone is signed in)." },
+   { "who": "WebView app", "d": "<b>Turn on Airplane mode again</b>, then in the app <b>tap any tab in the bottom bar</b> that you are not on.", "s": "The product’s own offline page (it mentions that tournament pages you’ve opened before should still open)." },
+   { "who": "WebView app", "d": "<b>Turn off Airplane mode</b>, wait for Wi-Fi, then <b>swipe back once</b>.", "s": "The page you were on before. <b>The app stays open.</b> If it goes away to the home screen, tick nothing and note it: Claude saw that 2 times in 5." }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Paying for an event",
+  "job": "Pixel 9 · the club owner opens the club site · signs up and pays by test card",
+  "forText": "Paying opens Stripe in the phone’s secure tab over the app, and paying brings you back into the app on the paid page.",
+  "passes": "Stripe shows in a tab with a slim cream toolbar and an X (not full Chrome, not inside the page), and paying lands back in the app on “You’re signed up”, Paid, with a reference.",
+  "who": "Club owner: owner@dev.local, password devpass123.",
+  "where": "FLHQ Dev · WebView. The event is <b>Card walk banquet 1</b> on Dev Club Org’s site.",
+  "steps": [
+   { "who": "WebView app", "d": "<b>Sign in as the club owner</b> (if someone else is signed in: Account, Sign out first): owner@dev.local, devpass123.", "s": "The directory, with your admin areas at the top." },
+   { "who": "WebView app", "d": "<b>Tap the “Dev Club Org” admin area.</b>", "s": "Dev Club Org’s admin Overview, with <b>View site</b> at the top." },
+   { "who": "WebView app", "d": "<b>Tap View site.</b>", "s": "Dev Club Org’s public home, inside the app (no browser bar)." },
+   { "who": "WebView app", "d": "<b>Tap “Card walk banquet 1”</b>, then on its page <b>tap Sign up</b>.", "s": "“Sign up — Card walk banquet 1”, with Person 1 and Your contact." },
+   { "who": "WebView app", "d": "<b>Fill in:</b> first name <b>Walk</b>, last name <b>Three</b>, <b>Adult</b>; your name <b>Walk Three</b>, email <b>s3-walk@dev-club-org.local</b>. <b>Tap Check your sign-up.</b>", "s": "A summary of the sign-up, $40.00, and a button <b>“Sign up and pay $40.00 by card”</b>." },
+   { "who": "WebView app", "d": "<b>Tap “Sign up and pay $40.00 by card”.</b>", "s": "Stripe’s payment page in a <b>tab over the app</b>: a slim toolbar at the top in the app’s cream, an <b>X</b> at its left, Stripe’s address. Not full Chrome with its tabs button." },
+   { "who": "Secure tab", "d": "<b>Type the test card</b> 4242 4242 4242 4242, 12/34, 123, your name and any postal code (never a saved card). <b>Tap Pay.</b>", "s": "The tab closes and you are <b>back in the app</b> on <b>“You’re signed up”</b>, marked Paid, with a reference." },
+   { "who": "WebView app", "d": "<b>Swipe back once.</b>", "s": "<b>Note what you see.</b> Claude saw an empty sign-up form (call 1 below)." }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Leaving without paying",
+  "job": "Pixel 9 · the same sign-up page · two ways out of Stripe",
+  "forText": "Closing Stripe without paying brings you back to the app, which says plainly that nothing was charged.",
+  "passes": "Both ways land in the app on “Nothing was charged”.",
+  "who": "Club owner, from walk B.",
+  "where": "FLHQ Dev · WebView, Card walk banquet 1’s sign-up page.",
+  "steps": [
+   { "who": "WebView app", "d": "<b>Fill in the sign-up again</b> with first name <b>Leave</b>, last name <b>Three</b>, Adult, your name <b>Leave Three</b>, email <b>s3-leave@dev-club-org.local</b>, tap Check your sign-up, then <b>“Sign up and pay $40.00 by card”</b>.", "s": "Stripe’s page in the secure tab." },
+   { "who": "Secure tab", "d": "<b>Tap the X</b> at the top left of the tab.", "s": "Back in the app on <b>“Nothing was charged”</b>." },
+   { "who": "WebView app", "d": "<b>Start the payment once more</b> (same way), and when Stripe shows, <b>swipe back</b> with the phone’s Back gesture.", "s": "Back in the app on <b>“Nothing was charged”</b> again." }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The Stripe dashboard",
+  "job": "Pixel 9 · the club owner · Settings, Payouts",
+  "forText": "The club’s payouts door opens Stripe in the same secure tab, and closing it brings you back to a refreshed Settings page.",
+  "passes": "Stripe’s dashboard in the secure tab; X returns to Settings.",
+  "who": "Club owner.",
+  "where": "FLHQ Dev · WebView, Dev Club Org’s admin.",
+  "steps": [
+   { "who": "WebView app", "d": "<b>Go back to the admin</b> (Home, then the Dev Club Org admin area), then <b>tap More, then Settings</b>.", "s": "Dev Club Org’s settings, with a <b>Payouts</b> card (“Payouts go to Your bank account, on Stripe’s schedule”)." },
+   { "who": "WebView app", "d": "<b>Tap Open Stripe</b> on the Payouts card.", "s": "Stripe’s dashboard (test mode) in the secure tab with the cream toolbar." },
+   { "who": "Secure tab", "d": "<b>Tap the X.</b>", "s": "Back on Settings, which <b>reloads</b> (a moment’s blank, then the cards again)." }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Files and print",
+  "job": "Pixel 9 · the rep coach · a calendar file, a team document, a practice sheet",
+  "forText": "Anything that used to download now goes to the phone’s share sheet, and print opens Android’s print screen.",
+  "passes": "The share sheet shows with the file’s name; Android’s print screen shows the practice sheet; backing out of each leaves the app where it was.",
+  "who": "Rep coach: uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "FLHQ Dev · WebView, the 13U AAA team.",
+  "steps": [
+   { "who": "WebView app", "d": "<b>Tap More, then Sign out</b>, and <b>sign in as the rep coach</b>.", "s": "The <b>13U AAA</b> Overview, with the bottom bar." },
+   { "who": "WebView app", "d": "<b>Tap Schedule</b>, then the <b>calendar icon</b> at the top, then <b>“Download a copy (.ics)”</b>.", "s": "The phone’s <b>share sheet</b> slides up, naming a calendar file. No “download started” message, no blank page." },
+   { "who": "Share sheet", "d": "<b>Swipe the share sheet down</b> without choosing anything.", "s": "Back on the schedule, nothing changed." },
+   { "who": "WebView app", "d": "<b>Tap More, then Documents</b>, then <b>Download</b> on any document.", "s": "The share sheet again, with that document’s name. (If the list is empty, tick nothing and note it.)" },
+   { "who": "Share sheet", "d": "<b>Swipe the share sheet down.</b>", "s": "Back on Documents." },
+   { "who": "WebView app", "d": "<b>Tap Practices</b>, open any practice, tap the <b>⋯</b> beside Run practice, then <b>Print the sheet</b>.", "s": "<b>Android’s print screen</b>, with a preview of the practice sheet and a printer choice (Save as PDF works)." },
+   { "who": "Print screen", "d": "<b>Swipe back</b> (or tap the back arrow) without printing.", "s": "Back on the practice, nothing changed." }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "Back after paying lands on an empty sign-up form",
+  "why": "After “You’re signed up”, the Back gesture returns to the sign-up form, emptied. A family could think they must sign up again. As built leaves it; Change it means Back from the paid page goes to the event page instead (a page change, for both the app and the browser)."
+ },
+ {
+  "id": "2",
+  "q": "One sentence in the store app’s privacy wording about files kept on the phone",
+  "why": "A file you share from the app is kept in the app’s private storage until the app is next opened after a day. The legal review says telling people is optional, not owed. Change it adds: “When you save or share a file from the app, the app keeps a copy in its private storage on your phone so you can send it to the app you choose, and removes it the next time you open the app after a day has passed.” As built leaves the wording as it is."
+ }
+];
+  var NOTIN = [
+ "“Plans you pay for” in the app (no Invoices and card, no Stop renewing; “Your plan and billing are managed on the web”): no test login pays for another team’s plan, so it is proved by the build’s tests, not a walk.",
+ "The team, house-league and sponsor pay doors: the same secure-tab path as the event door. Bank debit and an app killed mid-payment: Claude ran both (above).",
+ "Uploads (photos, files) and phone-number links: not reached in this walk.",
+ "The bank-debit return page’s lower line says “Your sign-up is paid” while the payment is clearing; noted for a fix, not walked.",
+ "Everything under “What Claude already proved”."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>
