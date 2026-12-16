@@ -1169,6 +1169,27 @@ gate's new cancel refusals sit behind `publicClubRefusal`, checked by Session A)
   `formatRecordDay`); (6) no Payouts pointer on the Sponsorships screens. Also (7), a pre-existing landing flaw:
   `landCheckoutSessionInner` ignores a database error on its first read, so a blip answers `unknown`, the webhook says
   received and Stripe never retries (the payment never lands; the new report would at least name it).
+  **Owner rulings 2026-12-16, all as recommended:** build (7) let Stripe send it again, (1) the sponsor retry waits on the
+  switch and an open dispute, (2) the sponsor day-on re-read, (3) the tournament alert opens the team (Session A of the
+  follow-up); build (5) the sponsor deal's words, chosen by `/marketing` (Session B); leave (4) no sponsor dispute email or
+  reminder, and (6) no Payouts pointer on Sponsorships (both now `exempt` in the parity test). Build prompt:
+  [ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md).
+  - **Follow-up Session A built on dev 2026-12-16 (calls 7, 1, 2, 3; no migration).** (7) A failed read on the Connect
+    webhook's path throws, so the webhook answers 500 and Stripe sends the event again: the landing's payment read, and the
+    census found the same flaw in `returnDebit`, `reverseDebit`, `applyCardDispute`, `bookDisputeFee`, `expireCheckoutSession`,
+    `applyRefundEvent` ("which of ours", where a blip fell through to recording the club's own refund as a dashboard one),
+    both dashboard-refund writers and the two event refund doors; `landLeague`, `landEvent`, `landSponsorship` had none.
+    `/review` (high) found the tournament and house-league landings ran the Stripe-refund read-back unguarded after the
+    landing, which a redelivery never revisits: now logged, as the sponsor and event landings. (1) The sponsor sweep's re-ask
+    waits on the switch and our own dispute rows (a sponsor's dispute uses the same writer; the press asks Stripe live),
+    counted `waiting`. (2) It re-reads the app's pending sponsor refunds a day old and settles through `settleSponsorRefund`
+    (books once: the book function answers "already", the email claims its stamp), counted `reread`; `/accounting` GO on 7
+    and 2 (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE5_FOLLOWUP_A_REVIEW.md`). (3) Both tournament "refund didn't reach
+    the card" alerts open the team through `recordHref` (a team that is gone keeps the list). Parity cells D5, S4, S5 now
+    `kept`; walk §683 (5 boxes, staging after the push). **Left for later:** `club_sponsor_card_refund_book` answers
+    "already" only for a succeeded row, so a refund failed in the instant between a re-read and its booking would be booked
+    (a migration, not this follow-up's); `disputedPayments` does not block a lost dispute on any path (Stripe refuses the
+    refund then). Session B (call 5, the sponsor deal's words) is next.
 - Follow-up hunks for after the Stage 4 follow-up commit (not Session C's to touch): `TeamPayments.tsx` ~:195 and ~:610 (the two
   dead `'withdrawn'` branches), then `feeOffWhy` in `lib/online-payment-words.ts` if nothing else reads it; an event team bill's
   "Still due" row label (`lib/club-event-team-bill-words.ts` ~:225; `/marketing` glance). Minor, not ruled: the house-league
