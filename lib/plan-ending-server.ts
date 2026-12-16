@@ -257,6 +257,14 @@ export const endingDeps: EndingDeps = {
 
   findPending,
 
+  // `closed` through the 14 days, `wiped` after. A failed read throws: it must never read as "open" and renew a card.
+  async accountClosed(userId) {
+    const { data, error } = await supabaseAdmin.from('account_closures').select('id')
+      .eq('user_id', userId).in('state', ['closed', 'wiped']).limit(1);
+    if (error) throw new Error(`Couldn’t check whether the account is closed: ${error.message}`);
+    return (data ?? []).length > 0;
+  },
+
   async findAppliedFor(orgId, subscriptionId, subscriptionCreatedAt) {
     const { data, error } = await supabaseAdmin
       .from('billing_retention_intents')

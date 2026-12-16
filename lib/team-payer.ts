@@ -29,7 +29,8 @@ export const HANDED_OVER_REASON = 'handed_over';
 export const ACCOUNT_CLOSED_REASON = 'account_closed';
 /**
  * The waiting ending the payer's own Stop renewing writes (Account › Plans you pay for, S3-6). NOT payer-only: the payer chose
- * it, and their page offers no Keep (ask 1), so a payer who wants it back asks support, whose door may keep an ordinary ending.
+ * it, and their page offers no Keep (ask 1), so a payer who wants it back asks support, whose door may keep an ordinary ending
+ * while the payer's account is open (`cardHolderToAsk`).
  * The owner's door is refused anyway (it renews on someone else's card: the rule below).
  */
 export const PAYER_STOPPED_REASON = 'payer_stopped';
@@ -41,6 +42,9 @@ export type KeepDoor = 'owner' | 'operator' | 'stripe_portal' | 'stripe' | 'syst
 /**
  * May this person press Keep my plan on this waiting ending? Only the payer may renew a coach-paid team's plan, because it
  * renews on THEIR card.
+ *  - `closedCard`: the card this would renew belongs to someone who has closed their account (or it has since been wiped):
+ *    refused at every door but Stripe's own (owner 2026-12-16). On a coach team that holds whatever wrote the ending; a club
+ *    records no card holder, so only an ending the person's own close wrote is checked (`cardHolderToAsk`).
  *  - `coachPayerUserId` undefined: not a coach-paid team (a club, a club-paid portal, staff free time): no payer rule.
  *  - Stripe's own doors (the payer at Stripe's portal, Stripe's events) are the payer by definition.
  *  - The payer: always.
@@ -48,7 +52,7 @@ export type KeepDoor = 'owner' | 'operator' | 'stripe_portal' | 'stripe' | 'syst
  *  - Any other ending, pressed as the owner (the owner door, or the system acting for one): refused when the owner is not the
  *    payer. ⚠ This is wider than the review's rule on purpose: a team whose owner set it to end BEFORE handing it over keeps
  *    that ending's own reason (the handover finds nothing new to end), and the new owner must not renew the old card either.
- *  - Staff on an ordinary ending: allowed (a coach who asked support to keep their own plan).
+ *  - Staff on an ordinary ending: allowed (a coach who asked support to keep their own plan) while the payer is someone.
  * A null payer refuses (nobody is the payer, so nobody may charge the card).
  */
 export function keepPlanRefusal(p: {
@@ -56,13 +60,29 @@ export function keepPlanRefusal(p: {
   pendingReason: string | null | undefined;
   door: KeepDoor;
   actorUserId: string | null;
+  closedCard?: boolean;
 }): 'not_the_payer' | null {
-  if (p.coachPayerUserId === undefined) return null;
   if (p.door === 'stripe' || p.door === 'stripe_portal') return null;
+  if (p.closedCard) return 'not_the_payer';
+  if (p.coachPayerUserId === undefined) return null;
   if (p.actorUserId && p.coachPayerUserId && p.actorUserId === p.coachPayerUserId) return null;
+  if (p.coachPayerUserId === null) return 'not_the_payer';
   if (p.pendingReason && PAYER_ONLY_REASONS.has(p.pendingReason)) return 'not_the_payer';
   if (p.door === 'owner' || p.door === 'system') return 'not_the_payer';
   return null;
+}
+
+/**
+ * Whose account Keep must check before it renews a card: a coach team's payer, or, on a club, the person whose close wrote
+ * the ending. `null`: that person is gone (the wipe blanked the id). `undefined`: nobody's account to ask about.
+ */
+export function cardHolderToAsk(p: {
+  coachPayerUserId: string | null | undefined;
+  pending: { reason: string | null; createdBy: string | null } | null;
+}): string | null | undefined {
+  if (p.coachPayerUserId) return p.coachPayerUserId;
+  if (p.pending?.reason === ACCOUNT_CLOSED_REASON) return p.pending.createdBy;
+  return undefined;
 }
 
 /** A coach team's billing facts, as the gates below read them (team_workspaces). */

@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readCode } from './_source-code.ts';
 import {
-  ACCOUNT_CLOSED_REASON, HANDED_OVER_REASON, PAYER_STOPPED_REASON, PLANS_YOU_PAY_FOR_WORDS, TEAM_PAYER_WORDS, firstName, keepPlanRefusal,
+  ACCOUNT_CLOSED_REASON, HANDED_OVER_REASON, PAYER_STOPPED_REASON, PLANS_YOU_PAY_FOR_WORDS, TEAM_PAYER_WORDS, cardHolderToAsk, firstName, keepPlanRefusal,
   payerCardState, payerGateRefusal, teamCheckoutTrialDays, teamWasPaidFor,
 } from '../../lib/team-payer.ts';
 
@@ -47,6 +47,25 @@ describe('Keep my plan is the payer\'s alone on a coach-paid team (must-fix 3)',
     assert.equal(ask({ pendingReason: HANDED_OVER_REASON, door: 'stripe', actorUserId: null }), null);
     assert.equal(ask({ coachPayerUserId: undefined, actorUserId: NEW_OWNER }), null);
     assert.equal(ask({ coachPayerUserId: null }), 'not_the_payer');
+  });
+
+  it('a payer who closed their account: nobody renews their card, however the plan was stopped (owner 2026-12-16)', () => {
+    for (const reason of [PAYER_STOPPED_REASON, 'too expensive', ACCOUNT_CLOSED_REASON]) {
+      assert.equal(ask({ pendingReason: reason, door: 'operator', actorUserId: null, closedCard: true }), 'not_the_payer', `${reason}: staff`);
+    }
+    // A club has no coach payer: the person whose close wrote the ending is the one asked about.
+    assert.equal(ask({ coachPayerUserId: undefined, door: 'operator', actorUserId: null, closedCard: true }), 'not_the_payer');
+    // After the wipe the team's payer is blank: staff may not renew it either.
+    assert.equal(ask({ coachPayerUserId: null, door: 'operator', actorUserId: null }), 'not_the_payer');
+  });
+
+  it('whose account Keep checks: the team’s payer, or on a club whoever’s close stopped the plan', () => {
+    const byClose = { reason: ACCOUNT_CLOSED_REASON, createdBy: PAYER };
+    assert.equal(cardHolderToAsk({ coachPayerUserId: PAYER, pending: null }), PAYER);
+    assert.equal(cardHolderToAsk({ coachPayerUserId: undefined, pending: byClose }), PAYER);
+    assert.equal(cardHolderToAsk({ coachPayerUserId: undefined, pending: { ...byClose, createdBy: null } }), null, 'wiped');
+    assert.equal(cardHolderToAsk({ coachPayerUserId: undefined, pending: { reason: 'too expensive', createdBy: PAYER } }), undefined);
+    assert.equal(cardHolderToAsk({ coachPayerUserId: null, pending: null }), undefined, 'the null-payer rule refuses that one');
   });
 
   it('every door asks it: the rule sits inside keepEnding, before Stripe is touched', () => {

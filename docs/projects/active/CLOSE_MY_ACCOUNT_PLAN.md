@@ -750,7 +750,7 @@ the next free number when it is written.
     through the app, its dates moved back, wiped to `deleted` with the day-14 email claimed and the token cleared; a second run
     did nothing; the same address signed up again. Tests: `tests/unit/account-close-stage6.test.ts` and the Stage 6 describes in
     `tests/unit/account-close.test.ts`.
-- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681; both walked 2026-12-16: A 34 of 34, B 57 of 57 ticked, its legal-page steps F1 to F3 not provable until the words are published). Owner: approve the words from the drafts, rule the carried items. Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
+- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681; both walked 2026-12-16: A 34 of 34, B 57 of 57 ticked, its legal-page steps F1 to F3 not provable until the words are published). Words approved and published on dev as version 2026-12-16; the three carried calls are ruled (§16, 2026-12-16). Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
   (written 2026-12-15). The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
   (`memory/feedback_qa_walkthroughs_as_checkable_artifacts.md`); then it is "built before the first closed-test upload", the
@@ -1244,6 +1244,28 @@ club's card being charged with nobody able to cancel; the request window never s
 - **Left as they are (review):** a Stripe schedule made by hand blocks the close (fail closed, as for teams); an `unpaid`,
   `paused` or `incomplete` club subscription stays open at Stripe with nothing being collected; a subscription Stripe had
   already ended ends at the close.
+
+**2026-12-16 · Words approved, three calls ruled (owner: "all as recommended"), double team fixed.**
+- **Words:** Privacy, Terms and Data Terms published on dev as version 2026-12-16 (upcoming until a release; renamed to the
+  promote day). Release-day count first: paid coach teams with a single staff member (review file).
+- **Keep:** nobody renews the card of a person who has closed their account or been wiped, at any door but Stripe's own, a
+  club's plan stopped by their close included; a coach team with no payer is refused to staff too (`cardHolderToAsk`,
+  `keepPlanRefusal`). The person's own undo is unchanged. `/accounting`: no invoice, tax or books change.
+- **Retention limits:** a small later job, not a release blocker: the closure record 6 years after the wipe, a prune for the
+  sent-email log, a clock for customers' addresses in staff events. The policy says "no set end date today" until then.
+- **privacy@ from a banned person or a lost undo email:** the owner answers by hand. No product change.
+- **Double team:** a free team that is the base of a paid team the close screen already shows is not listed again
+  (`freeTeamsShownAsPaid`), and its "only coach" warning goes with it.
+
+**2026-12-16 · `/review` of that round (high-risk, four lenses).**
+- **Fixed:** a paid team whose deletion waited a night now takes its free base team (players, guardians) with it; the close
+  screen no longer promises to delete a free team under a paid portal; an owner with no staff seat still gets a seat line;
+  the refusal has end-to-end tests; the staff help article says when Keep is refused.
+- **Open, owner:** (a) the wording corrections in `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, **before any promote**; (b) the only
+  coach of a club-linked or free-time team now gets no "only coach" warning (the old one said "deleted", which was false).
+- **Open, small and left:** a club records no card holder, so Keep still works where the closer had cancelled before closing,
+  where a later cancel rewrote the close's row (needs a direct call or a stale screen), or the row failed to write; a club's
+  new owner and staff still see Keep and get the coach-worded refusal.
 
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).

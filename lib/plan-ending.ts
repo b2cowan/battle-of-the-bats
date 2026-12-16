@@ -36,7 +36,7 @@ import { PLAN_BILLING_WORDS as W } from './plan-billing-words';
 import { PLAN_CONFIG } from './plan-config';
 import { formatStoredDate } from './timezone';
 import { FREE_OWN_PLAN, freeTimeCatchesEnd } from './free-time';
-import { TEAM_PAYER_WORDS, keepPlanRefusal } from './team-payer';
+import { TEAM_PAYER_WORDS, cardHolderToAsk, keepPlanRefusal } from './team-payer';
 
 /** Stripe retries a failed webhook for up to three days; a waiting cancel still pending after that has been missed (G3). */
 export const OVERDUE_GRACE_DAYS = 3;
@@ -141,6 +141,8 @@ export interface EndingDeps {
   retentionDays(account: EndingAccount): number;
 
   findPending(orgId: string): Promise<EndingIntent | null>;
+  /** Has this person closed their account (the 14 days, or wiped)? Keep never renews such a person's card. */
+  accountClosed(userId: string): Promise<boolean>;
   /** The applied ending of THIS subscription: its own id on the row, or (older rows, no id) applied after it was created. */
   findAppliedFor(orgId: string, subscriptionId: string, subscriptionCreatedAt: string | null): Promise<EndingIntent | null>;
   /** Resolves 'conflict' when the one-waiting-change index refused it (someone else's row landed first). */
@@ -790,7 +792,11 @@ export async function keepEnding(account: EndingAccount, actor: EndingActor, dep
   const pending = await deps.findPending(account.orgId);
   // Only the payer renews a coach-paid team's plan, at every door (the owner's button, staff, the close's undo): it renews on
   // THEIR card (Close my account Stage 3, S3-1; the rule, and why it is wider than "handed over or closed": team-payer.ts).
-  if (keepPlanRefusal({ coachPayerUserId: account.coachPayerUserId, pendingReason: pending?.reason, door: actor.door, actorUserId: actor.userId })) {
+  // Never on the card of someone who has closed their account (owner 2026-12-16). The person pressing is not asked about:
+  // their own undo keeps their own plan.
+  const holder = cardHolderToAsk({ coachPayerUserId: account.coachPayerUserId, pending });
+  const closedCard = holder === null || (!!holder && holder !== actor.userId && await deps.accountClosed(holder));
+  if (keepPlanRefusal({ coachPayerUserId: account.coachPayerUserId, pendingReason: pending?.reason, door: actor.door, actorUserId: actor.userId, closedCard })) {
     return { outcome: 'refused', error: TEAM_PAYER_WORDS.keepRefused, status: 403 };
   }
   const subscriptionId = pending?.stripeSubscriptionId ?? (account.subscriptionId?.startsWith('sub_') ? account.subscriptionId : null);

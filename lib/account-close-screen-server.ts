@@ -13,7 +13,7 @@ import { hasRealSubscription, stripeIdToStopNow, upcomingDate } from './plan-end
 import { formatStoredDate } from './timezone';
 import { END_STATE_LINKS, type LinkKey } from './account-close-plan';
 import {
-  clubsNeedingHandover, clubsWhosePlanStops, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, planStanding, type Ownership, type PlanStanding,
+  clubsNeedingHandover, clubsWhosePlanStops, freeTeamsShownAsPaid, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, planStanding, type Ownership, type PaidTeamBase, type PlanStanding,
 } from './account-close';
 import { accountCloseDeps, planDeps } from './account-close-server';
 import { accountHasPassword } from './account-password';
@@ -127,6 +127,13 @@ async function orgPeriodEnd(orgId: string): Promise<string | null> {
   return (data?.current_period_end as string | null) ?? null;
 }
 
+async function paidTeamBases(basicTeamIds: string[]): Promise<PaidTeamBase[]> {
+  if (basicTeamIds.length === 0) return [];
+  const { data, error } = await supabaseAdmin.from('team_workspaces').select('basic_coach_team_id, workspace_org_id, rep_team_id').in('basic_coach_team_id', basicTeamIds);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(w => ({ basicTeamId: w.basic_coach_team_id as string, orgId: w.workspace_org_id as string, repTeamId: (w.rep_team_id as string | null) ?? null }));
+}
+
 async function workspaceFacts(orgIds: string[]): Promise<Map<string, { teamId: string | null; periodEnd: string | null }>> {
   if (orgIds.length === 0) return new Map();
   const { data, error } = await supabaseAdmin.from('team_workspaces').select('workspace_org_id, rep_team_id, current_period_end').in('workspace_org_id', orgIds);
@@ -173,11 +180,19 @@ export async function readCloseScreen(user: { id: string; email: string | null }
     : { data: [] as { id: string; name: string }[] };
   const teamName = (id: string) => (teamRows ?? []).find(t => t.id === id)?.name as string | undefined ?? 'Your team';
   for (const id of staffTeamIds) ends.push(W.teamSeat(teamName(id), false));
-  for (const t of freeTeams) ends.push(W.teamSeat(t.name, true));
+  // The paid coach teams the person alone owns (§6.2). A free team under one of these, or under a team they are staff of, is
+  // that same team: listed once.
+  const paidOwned = owned.filter(p => isCoachPaidPlanToEnd(p, userId));
+  const bases = await quiet('the paid teams’ free bases', [] as PaidTeamBase[], () => paidTeamBases(freeTeams.map(t => t.id)));
+  const sameTeam = freeTeamsShownAsPaid(bases, staffTeamIds, paidOwned.map(p => p.orgId));
+  for (const t of freeTeams) {
+    if (!sameTeam.has(t.id)) ends.push(W.teamSeat(t.name, true));
+    // Owner of the paid team with no staff seat on it: no line above says their access ends, so this one does.
+    else if (!bases.some(b => b.basicTeamId === t.id && b.repTeamId && staffTeamIds.includes(b.repTeamId))) ends.push(W.teamSeat(t.name, false));
+  }
   ends.push(W.alerts(children.length > 0));
 
-  // The paid coach teams the person alone owns (§6.2), and the plans on their card elsewhere (Stage 4 ask).
-  const paidOwned = owned.filter(p => isCoachPaidPlanToEnd(p, userId));
+  // And the plans on their card elsewhere (Stage 4 ask).
   const payerPortals = payerPlansToStop(paidForAll, owned, userId);
   const aloneCoachTeams = ownerships.filter(o => o.isCoachTeam && o.activeOwners <= 1).map(o => o.orgId);
   // Not quiet: these decide what the screen promises (a plan that stops, who else coaches, who steps in). A failed read shows
@@ -252,7 +267,11 @@ export async function readCloseScreen(user: { id: string; email: string | null }
   for (const t of paidTeams) {
     if (t.otherCoaches.length === 0) notices.push({ tone: 'amber', ...W.onlyCoachPaid(t.teamName, t.live) });
   }
+  // A free team under a paid team is never "deleted with its players": closing keeps it, or deletes it with the paid team,
+  // whose own block says so.
+  const underPaid = new Set(bases.map(b => b.basicTeamId));
   for (const id of soloFree) {
+    if (underPaid.has(id)) continue;
     const t = freeTeams.find(x => x.id === id);
     if (t) notices.push({ tone: 'amber', ...W.onlyCoachFree(t.name) });
   }

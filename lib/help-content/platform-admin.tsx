@@ -239,7 +239,7 @@ const platformAdminHelp: HelpPageContent = {
               <HelpDef term="Make owner">The Members table on <strong>People &amp; tournaments</strong> (see <em>How to transfer organization ownership</em>).</HelpDef>
               <HelpDef term="Give free time">The Free time block of <strong>Access</strong> (see <em>How to temporarily override billing access</em>).</HelpDef>
               <HelpDef term="Release this address">The Own web address block of <strong>Access</strong>. It frees the name for anyone and cannot be put back.</HelpDef>
-              <HelpDef term="Ending, Keep the plan, End now">While a cancel waits, a yellow <strong>Ending</strong> callout names the end date and who asked. Its doors are <strong>Keep the plan</strong> and a quiet red <strong>End now…</strong>; an overdue ending is a red callout with <strong>Finish this ending now</strong>.</HelpDef>
+              <HelpDef term="Ending, Keep the plan, End now">While a cancel waits, a yellow <strong>Ending</strong> callout names the end date and who asked. Its doors are <strong>Keep the plan</strong> and a quiet red <strong>End now…</strong>; an overdue ending is a red callout with <strong>Finish this ending now</strong>. <strong>Keep the plan</strong> is refused when the person whose card pays has closed their account, or a coach team has no one paying: the plan runs to its date.</HelpDef>
               <HelpDef term="Cancel the subscription, Delete the club">The end of <strong>Access</strong> (see <em>How to cancel a customer subscription</em> and <em>How to delete an organization</em>).</HelpDef>
             </HelpDefs>
           ),

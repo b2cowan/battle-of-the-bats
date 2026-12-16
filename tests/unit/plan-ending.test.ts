@@ -102,6 +102,7 @@ function world(opts: { sub?: Stripe.Subscription; tournaments?: string[]; intent
     async findPending(orgId) {
       return [...intents.values()].find(i => i.orgId === orgId && i.status === 'pending') ?? null;
     },
+    async accountClosed() { return false; },
     async findAppliedFor(orgId, subscriptionId, createdAt) {
       const rows = [...intents.values()].filter(i => i.orgId === orgId && i.status === 'applied');
       return pickAppliedEnding(rows, subscriptionId, createdAt);

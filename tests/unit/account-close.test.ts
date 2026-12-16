@@ -9,10 +9,12 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readCode } from './_source-code.ts';
 import type Stripe from 'stripe';
 import {
   SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, clubsWhosePlanStops, undoClose, undoRefusal, wipeClosure,
   type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type PaidForPortal, type SnapshotRow, type StepInCandidate, type StepInTeam,
+  freeTeamsShownAsPaid,
 } from '../../lib/account-close.ts';
 import { keepEnding } from '../../lib/plan-ending.ts';
 import { CLOSED_EMAIL_WORDS, CLOSED_WORDS, CLOSE_SCREEN_WORDS, REOPEN_WORDS } from '../../lib/account-close-words.ts';
@@ -83,6 +85,7 @@ function world(opts: {
     now: () => state.now,
     retentionDays: () => 365,
     async findPending(orgId) { return [...intents.values()].find(i => i.orgId === orgId && i.status === 'pending') ?? null; },
+    async accountClosed() { return false; },
     findAppliedFor: unexpected('findAppliedFor'),
     async insertIntent(row) {
       calls.push('plan:insert');
@@ -1220,5 +1223,69 @@ describe('wipe, Stage 6: addresses, the coach list and the unsubscribe (S6-2, S6
     const w = await closedWorld({ hasRecords: 'fails' });
     await assert.rejects(wipeClosure(w.only().id, w.deps), /record count/);
     for (const c of ['wipe:historyAddresses', 'wipe:marketingStop', 'wipe:keepNames', 'wipe:signIn']) assert.ok(!w.calls.includes(c), c);
+  });
+});
+
+describe('a paid team and its free base are one team on the close screen (walk B, 2026-12-16)', () => {
+  const bases = [{ basicTeamId: 'free-1', orgId: 'org-1', repTeamId: 'rep-1' }];
+  it('hidden when the paid team is shown: as their own paid team, or as their staff seat', () => {
+    assert.deepEqual([...freeTeamsShownAsPaid(bases, [], ['org-1'])], ['free-1']);
+    assert.deepEqual([...freeTeamsShownAsPaid(bases, ['rep-1'], [])], ['free-1']);
+  });
+  it('kept when the screen shows no paid team for it, so a free team never disappears', () => {
+    assert.equal(freeTeamsShownAsPaid(bases, ['rep-other'], ['org-other']).size, 0);
+    assert.equal(freeTeamsShownAsPaid([{ ...bases[0], repTeamId: null }], [], []).size, 0);
+  });
+});
+
+describe('Keep never renews the card of a person who has closed their account (owner 2026-12-16)', () => {
+  const coachPaid: OwnedPortal = { orgId: TEAM_ORG, billingMode: 'team_direct', workspaceState: 'independent', activeOwners: 1, billingOwnerUserId: USER };
+  const staff = { door: 'operator' as const, userId: null, email: 'support@example.com' };
+  async function closed() {
+    const w = world({ rows: ROWS, portals: [coachPaid], payer: USER });
+    await closeAccount(USER, 'app', w.deps);
+    const account = (await w.deps.plans.readEndingAccount(TEAM_ORG))!;
+    return { w, account, row: [...w.intents.values()][0] };
+  }
+
+  it('staff are refused and Stripe is not touched, whatever wrote the ending on a coach team', async () => {
+    const { w, account, row } = await closed();
+    w.intents.set(row.id, { ...row, reason: 'payer_stopped' });
+    const asked: string[] = [];
+    w.deps.plans.ending.accountClosed = async id => { asked.push(id); return true; };
+    w.calls.length = 0;
+    const r = await keepEnding(account, staff, w.deps.plans.ending);
+    assert.equal(r.outcome, 'refused');
+    assert.deepEqual(asked, [USER]);
+    assert.ok(!w.calls.includes('stripe:clear'));
+  });
+
+  it('a club\'s plan stopped by a close, its closer since wiped: refused without asking anyone', async () => {
+    const { w, account, row } = await closed();
+    w.intents.set(row.id, { ...row, createdBy: null });
+    const r = await keepEnding({ ...account, coachPayerUserId: undefined }, staff, w.deps.plans.ending);
+    assert.equal(r.outcome, 'refused');
+  });
+
+  it('the person\'s own undo keeps their own plan, and is never asked about', async () => {
+    const { w, account } = await closed();
+    w.deps.plans.ending.accountClosed = async () => { throw new Error('the payer pressing is not asked about'); };
+    const r = await keepEnding(account, { door: 'system', userId: USER, email: null }, w.deps.plans.ending, { notifyOwner: false });
+    assert.equal(r.outcome, 'kept');
+  });
+
+  it('production reads both closed states and never reads a failure as open', () => {
+    const code = readCode('lib/plan-ending-server.ts');
+    assert.match(code, /from\('account_closures'\)[\s\S]{0,120}\.in\('state', \['closed', 'wiped'\]\)/);
+    assert.match(code, /if \(error\) throw new Error\(`Couldn’t check whether the account is closed/);
+  });
+
+  it('a paid team\'s free base goes with it, also after a night\'s wait; the screen never promises to delete one otherwise', () => {
+    const server = readCode('lib/account-close-server.ts');
+    assert.match(server, /if \(r\.ok\) return deleted\(\);/);
+    assert.match(server, /deleteFreeTeamIfUnused\(b\.basic_coach_team_id/);
+    const screen = readCode('lib/account-close-screen-server.ts');
+    assert.match(screen, /freeTeamsShownAsPaid\(bases, staffTeamIds, paidOwned\.map\(p => p\.orgId\)\)/);
+    assert.match(screen, /if \(underPaid\.has\(id\)\) continue;/);
   });
 });

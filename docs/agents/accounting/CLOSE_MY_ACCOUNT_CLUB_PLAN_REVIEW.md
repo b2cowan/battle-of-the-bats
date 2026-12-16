@@ -29,3 +29,8 @@ or stop collecting it (then decide bad debt on line 107 or a credit note: see UN
 
 ## Professional sign-off needed?
 No for this change. The bad-debt questions already in UNPAID_SUBSCRIPTION_INVOICES.md stand.
+
+## Addendum 2026-12-16: Keep refuses a closed payer's card
+
+Short build review, no new research. Staff can no longer renew a plan on the card of a person who has closed their account.
+A refused renewal is no new supply: no invoice, credit note, tax or Bookkeeping change; the paid period runs out as before.

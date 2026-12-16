@@ -150,8 +150,8 @@ describe('the one organization delete (S2-1, S6-3)', () => {
   it('the wipe deletes with the plan ended now, no owner email, the Stripe customer and invoices kept; a refusal waits', () => {
     const server = readCode('lib/account-close-server.ts');
     assert.match(server, /notifyOwner: false, deleteStripeCustomer: false, endSubscriptionNow: true,/);
-    assert.match(server, /if \(r\.ok\) return 'deleted';/);
-    assert.match(server, /if \(r\.refusal === 'not_found'\) \{[\s\S]*?return 'deleted';/);
+    assert.match(server, /if \(r\.ok\) return deleted\(\);/);
+    assert.match(server, /if \(r\.refusal === 'not_found'\) \{[\s\S]*?return deleted\(\);/);
     assert.match(server, /return 'waiting';/);
     assert.match(server, /if \(r\.refusal !== 'money_in_flight' && r\.refusal !== 'pages_open'\) \{\s*await captureError\(/);
   });

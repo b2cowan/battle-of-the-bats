@@ -64,6 +64,7 @@ function team(o: {
   const ending: EndingDeps = {
     now: () => NOW, retentionDays: () => 365,
     async findPending(orgId) { return [...intents.values()].find(i => i.orgId === orgId && i.status === 'pending') ?? null; },
+    async accountClosed() { return false; },
     findAppliedFor: unexpected('findAppliedFor'),
     async insertIntent(row) {
       const intent = { ...row, id: `intent-${intents.size + 1}`, appliedAt: null, endedEmailSentAt: null, endsOnEmailSentAt: null, reminderEmailSentAt: null, keptEmailSentAt: null, createdAt: NOW.toISOString() } as EndingIntent;

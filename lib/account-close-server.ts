@@ -147,6 +147,23 @@ export const planDeps: PlanDeps = {
 };
 
 /** The engine's dependencies. `sendClosedEmail` / `sendFinalEmail` come from the caller (Stage 5's emails). */
+/**
+ * Delete a free team nobody is left on. Never one that is a paid team's base (team_workspaces.basic_coach_team_id): those are
+ * the paid team's players, fees and sign-ups, and they go only when the paid team does (`deletePaidTeam`).
+ */
+async function deleteFreeTeamIfUnused(teamId: string): Promise<void> {
+  const { count, error: countError } = await supabaseAdmin.from('basic_coach_team_users')
+    .select('id', { count: 'exact', head: true }).eq('basic_coach_team_id', teamId).eq('status', 'active');
+  if (countError || count == null) throw new Error(`Couldn’t count the free team’s members: ${countError?.message ?? 'no count'}`);
+  if (count > 0) return; // another coach carries on with it
+  const { count: bridged, error: bridgeError } = await supabaseAdmin.from('team_workspaces')
+    .select('id', { count: 'exact', head: true }).eq('basic_coach_team_id', teamId);
+  if (bridgeError || bridged == null) throw new Error(`Couldn’t check the free team’s paid portal: ${bridgeError?.message ?? 'no count'}`);
+  if (bridged > 0) return;
+  const { error: delError } = await supabaseAdmin.from('basic_coach_teams').delete().eq('id', teamId);
+  fail('Couldn’t delete the solo free team', delError);
+}
+
 export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'sendFinalEmail'>): CloseDeps {
   return {
     now: () => new Date(),
@@ -528,20 +545,7 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       if (rowIds.length === 0) return;
       const { data, error } = await supabaseAdmin.from('basic_coach_team_users').select('basic_coach_team_id').in('id', rowIds).eq('user_id', userId);
       fail('Couldn’t read the free teams', error);
-      for (const teamId of new Set((data ?? []).map(r => r.basic_coach_team_id as string))) {
-        const { count, error: countError } = await supabaseAdmin.from('basic_coach_team_users')
-          .select('id', { count: 'exact', head: true }).eq('basic_coach_team_id', teamId).eq('status', 'active');
-        if (countError || count == null) throw new Error(`Couldn’t count the free team’s members: ${countError?.message ?? 'no count'}`);
-        if (count > 0) continue; // another coach carries on with it
-        // A free team that became a paid team's base (team_workspaces.basic_coach_team_id) is the paid team's players, fees
-        // and sign-ups: never deleted here (the paid team's own end is Stage 2 ask S2-1).
-        const { count: bridged, error: bridgeError } = await supabaseAdmin.from('team_workspaces')
-          .select('id', { count: 'exact', head: true }).eq('basic_coach_team_id', teamId);
-        if (bridgeError || bridged == null) throw new Error(`Couldn’t check the free team’s paid portal: ${bridgeError?.message ?? 'no count'}`);
-        if (bridged > 0) continue;
-        const { error: delError } = await supabaseAdmin.from('basic_coach_teams').delete().eq('id', teamId);
-        fail('Couldn’t delete the solo free team', delError);
-      }
+      for (const teamId of new Set((data ?? []).map(r => r.basic_coach_team_id as string))) await deleteFreeTeamIfUnused(teamId);
     },
 
     async deleteSuspendedRows(userId) {
@@ -603,16 +607,24 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
       // read above does not count it, but their undo would find the team gone. The team waits until that closure ends
       // (undone: they count as staff again and it is never deleted; wiped: nobody is left) (/review 2026-12-15).
       if (await anotherPersonIsClosing(orgId, closerUserId)) return 'waiting';
+      // The free team underneath it, read BEFORE the delete (the workspace row goes with the organization). A team that waited
+      // a night is deleted after the person's seats are gone, so nothing else would ever find that free team (/review 2026-12-16).
+      const { data: bases, error: baseError } = await supabaseAdmin.from('team_workspaces').select('basic_coach_team_id').eq('workspace_org_id', orgId);
+      fail('Couldn’t read the paid team’s free base', baseError);
+      const deleted = async (): Promise<'deleted'> => {
+        for (const b of bases ?? []) if (b.basic_coach_team_id) await deleteFreeTeamIfUnused(b.basic_coach_team_id as string);
+        return 'deleted';
+      };
       const r = await deleteOrganization(orgId, { email: WIPE_ACTOR, userId: null, label: 'account close wipe' }, {
         reason: 'Close my account: the 14 days ended and no other staff carries this paid coach team on (S6-3).',
         notifyOwner: false, deleteStripeCustomer: false, endSubscriptionNow: true,
       });
-      if (r.ok) return 'deleted';
+      if (r.ok) return deleted();
       // 'not_found' is also what a failed READ of the organization returns, so it counts as deleted only once the row is
       // confirmed gone; otherwise the team is left ownerless and never retried (/review 2026-12-15).
       if (r.refusal === 'not_found') {
         const { data: still, error: readError } = await supabaseAdmin.from('organizations').select('id').eq('id', orgId).maybeSingle();
-        if (!readError && !still) return 'deleted';
+        if (!readError && !still) return deleted();
       }
       // Nothing changed. The team waits and the next night tries again; the person's own details are wiped regardless, and
       // the nightly report counts it. Money still moving is expected to clear by itself; any other refusal (a read or the

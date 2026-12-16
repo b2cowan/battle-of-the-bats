@@ -170,6 +170,20 @@ export function isCoachPaidPlanToEnd(p: OwnedPortal, closerUserId: string): bool
     && p.billingOwnerUserId === closerUserId;
 }
 
+/** A free team that became a paid coach team's base (`team_workspaces.basic_coach_team_id`). */
+export type PaidTeamBase = { basicTeamId: string; orgId: string; repTeamId: string | null };
+
+/**
+ * The free teams the close screen already shows as a paid team: their base row is the SAME team, so listing it again says
+ * the person has two, and its "only coach" warning is wrong while other coaches carry the paid team on (walk B, 2026-12-16).
+ * Only when the screen really shows the paid one: the person is on its staff, or it is in their own paid-team block.
+ */
+export function freeTeamsShownAsPaid(bases: PaidTeamBase[], staffTeamIds: string[], paidOwnedOrgIds: string[]): Set<string> {
+  return new Set(bases
+    .filter(b => (b.repTeamId !== null && staffTeamIds.includes(b.repTeamId)) || paidOwnedOrgIds.includes(b.orgId))
+    .map(b => b.basicTeamId));
+}
+
 /** A coach team plan billed to a person's card (`team_workspaces.billing_owner_user_id`), whoever owns the team now. */
 export type PaidForPortal = Pick<OwnedPortal, 'orgId' | 'billingMode' | 'billingOwnerUserId'>;
 

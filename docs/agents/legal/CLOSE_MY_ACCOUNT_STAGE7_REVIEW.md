@@ -141,3 +141,40 @@ automated decision under Law 25.
 - Code read on `dev` 2026-12-15: `lib/account-close*.ts`, `lib/account-close-words.ts`, `lib/account-reachable.ts`, `lib/org-audit.ts`, `app/api/account/close-request`.
 - Plan §8, §9, §11, §16; Stage 3 B/C, S3-6 to S3-8 and Stage 4 reviews in this folder.
 - CASL (S.C. 2010, c. 23) ss. 1(2), 6(6) and PIPEDA schedule 1 clauses 4.3.8, 4.5, 4.9: read for earlier reviews in this index, not re-read for this one.
+
+## Approved and frozen (owner 2026-12-16)
+
+The owner approved the words; Terms, Privacy and Data Terms are frozen on dev as version **2026-12-16** (upcoming until a release
+carries it, renamed then to the promote day). The three drafts are retired. What they held that the frozen text does not:
+
+- **Before the promote (counts only, production):** paid coach teams with a single staff member. 0: no notice, `oldestAccepted`
+  stays. More than 0: ask the owner first (a 30-day email under Terms §18 is the cautious route).
+- **HELD for the store-app version**, to add to the first bullet of "When an account is closed": "The app's alert address is
+  removed with the sign-in, and we ask Google to delete the Firebase installation ID, which Google says it clears from its live
+  and backup systems within 180 days."
+- **HELD until the do-not-email clearing is built** (ask 4b), to add to the do-not-email bullet: "If you sign up again later and
+  choose to get our promotional email, that choice removes the address from the list."
+- **The code stays as built:** at day 14 a paid team nobody else coaches is deleted and its plan ended with no refund. Terms §8
+  says so; the two change together or not at all.
+- **Lawyer's eye (advisable, not a gate):** the list above under "Lawyer's eye needed?", plus whether the kept-name field the
+  account holder cannot edit meets a correction request.
+
+## `/review` of the frozen words (2026-12-16): corrections owed before any promote
+
+The three 2026-12-16 files are frozen on dev and in no production build. **They must not be promoted until the owner has ruled
+these** (an unserved version is edited in place and re-hashed). Since the header above was written the drafts were retired and
+the words registered.
+
+| # | Where | What the text says, against what the code does | Proposed |
+|---|---|---|---|
+| 1 | Privacy, "When an account is closed" | "A closed account is not sent family, coach or club emails." Senders that use an address a club or team typed (dues reminders, the house-league coach copy) do not check for a closure. | "A closed account is not sent emails because of the account. A club's or team's own lists may still hold your address and email it, for example a dues reminder; ask them to remove it." (Alternative: build the check.) |
+| 2 | Terms §3 | "The person whose card pays for a plan can stop it…": built for coach teams only; a club's billing is its owners'. | "…for a coach team's plan…" |
+| 3 | Terms §8 | "the plan carries on as before": not if its date passed during the 14 days or its payments had stopped, and a retried payment may still be taken. | Add those three conditions. |
+| 4 | Privacy | "its longest-serving head coach becomes its owner": nobody does when no head coach qualifies. | Add "where one is able to; otherwise write to us". |
+| 5 | Terms §9 | "365 days from the date the plan ended" has no exception for a paid team deleted at 14 days (Privacy and Data Terms have it). | Add the one-line exception. |
+| 6 | Privacy, Terms | Precision: pending invitations and the app's alert address also go at close; the typed address is held "briefly" (no timed sweep); "if an open account uses it"; a co-owner who does not pay closing emails nobody; "close at any time" has the only-owner-of-a-club condition; a paid team's deletion also waits on money still moving. | Reword each. |
+
+**Release instruction (registry):** Terms, Privacy and Data Terms each hold TWO versions production has not served (2026-12-11
+and 2026-12-16; `master` stops at 2026-12-10). The 2026-12-16 text contains 2026-12-11's. On the promote day **drop the three
+2026-12-11 entries and files and rename only 2026-12-16**; renaming both would put two entries on one date. The Payments Terms
+2026-12-11 is a different document and stays.
