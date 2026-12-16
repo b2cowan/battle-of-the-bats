@@ -48,7 +48,7 @@ export async function sponsorCardFacts(org: EntitlementOrg & { id: string }): Pr
   const row = data as (PayoutsAccountRow & { sponsor_fee_payer: SponsorFeePayer | null }) | null;
   const account = factsFromRow(row);
   // The one gate (Stage 5, C1). `feature: false`: a sponsor's door is the sponsorship module, read upstream by
-  // publicClubRefusal; whether it should also need the plan's online payments is an owner question. A cancel is read here
+  // publicClubRefusal, and it does not also need the plan's online payments (owner ruling 2026-12-16). A cancel is read here
   // too, though publicClubRefusal already refuses a cancelled club's sponsorship page.
   if (!account || clubCanTakePayments(org, account, { feature: false })) return null;
   return { account, feePayer: row?.sponsor_fee_payer === 'sponsor' ? 'sponsor' : 'club', refundPolicy: await readRefundWords(org, 'sponsorship', account.refundPolicy) };

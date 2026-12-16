@@ -16,6 +16,7 @@
 import { money } from './club-event-price';
 import { possessive } from './utils';
 import { REFUND_STANDS_WORDS } from './online-payment-words';
+import { PAY_STATE_WORDS as STATE } from './pay-state-words';
 
 export type Rail = 'card' | 'bank_debit';
 
@@ -256,8 +257,8 @@ export const REFUND_WORDS = {
       whyDirect: 'Paid you directly',
       whyFailed: (code: string | null) => refundFailureWords(code),
       onItsWay: (rail: Rail) => (rail === 'bank_debit'
-        ? 'Refund on its way. A bank refund takes about 3 business days. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.'
-        : 'Refund on its way. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.'),
+        ? `${STATE.refundOnItsWay}. A bank refund takes about 3 business days. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.`
+        : `${STATE.refundOnItsWay}. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.`),
       /** Stage 1 Session B (O0-1, H1 ruled 2026-12-11): a refund held while the payer's bank disputes the payment. */
       waitsForDispute: 'The payer’s bank is disputing this payment. If you win, the refund goes out by itself. If you lose, the bank has already paid them back and no refund goes.',
       mark: 'Mark refunded',
@@ -274,9 +275,9 @@ export const REFUND_WORDS = {
       marked: (by: string, on: string, method: 'etransfer' | 'cash' | 'cheque' | 'other') => `Marked refunded by ${by} on ${on}, ${methodWord(method).toLowerCase()}.`,
       close: 'Close',
     },
-    pills: { refunded: 'Refunded', onItsWay: 'Refund on its way', byHand: 'Refund by hand',
+    pills: { refunded: 'Refunded', onItsWay: STATE.refundOnItsWay, byHand: 'Refund by hand',
       /** D8 (Stage 2): one state, two causes, said by the rail — a bank debit returned, or a card payment lost to a dispute. */
-      takenBack: (rail: Rail | null) => (rail === 'bank_debit' ? 'Returned by the bank' : 'Taken back by the bank'),
+      takenBack: (rail: Rail | null) => (rail === 'bank_debit' ? STATE.returnedByBank : STATE.takenBack),
       clearing: 'Refund when it clears',
       /** H1 (ruled 2026-12-11): pending, never asked of Stripe, and a dispute that blocks refunds is open on the payment. */
       waitsForDispute: 'Refund waits for the dispute' },
@@ -378,7 +379,7 @@ export const REFUND_WORDS = {
   /** Your sign-up (the family's page; /legal f, MUST 8; never "Pay now", "receipt" or a last four). */
   mine: {
     /** D8: a bank debit returned; a card payment taken back (/legal SHOULD: "by your card company", the payer's own words). */
-    takenBackTitle: (rail: Rail) => (rail === 'bank_debit' ? 'Returned by the bank' : 'Taken back by your card company'),
+    takenBackTitle: (rail: Rail) => (rail === 'bank_debit' ? STATE.returnedByBank : 'Taken back by your card company'),
     takenBack: (amount: number, day: string, club: string, rail: Rail) =>
       `${rail === 'bank_debit' ? `Your bank returned ${money(amount)} on ${day}, after it cleared.` : `Your ${railCompany(rail)} took back ${money(amount)} on ${day}.`} Your sign-up stays as it is while ${club} decides what happens to it. If you have questions, contact ${club}.`,
     refundedTitle: 'Refunded',

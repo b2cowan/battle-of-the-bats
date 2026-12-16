@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { functionBody, readCode, readSource } from './_source-code.ts';
+import { between, functionBody, readCode, readSource } from './_source-code.ts';
 import { clubCanTakePayments, planRefusal } from '../../lib/club-takes-payments.ts';
 import type { PayoutsAccountFacts } from '../../lib/online-payment-account.ts';
+import { paidPageNoRecordError, paidPageNoRecordMessage, paidPageWithNoRecord } from '../../lib/paid-page-no-record.ts';
+import { fingerprint } from '../../lib/observability/fingerprint.ts';
 
 /**
  * Online payments, one standard — Stage 5: the shared pieces (ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md §2 Stage 5, §3.6 C1, C4, C5;
@@ -17,11 +19,15 @@ const taking: PayoutsAccountFacts = {
   requirementsDue: [], requirementsDeadline: null, feePayer: 'family', refundPolicy: 'Refunds until the first game.', disconnectedAt: null,
 };
 const club = { planId: 'club', subscriptionStatus: 'active' } as const;
+/** Put an environment variable back as it was: an unset one is deleted, never set to the string "undefined". */
+const restore = (name: string, was: string | undefined) => { if (was === undefined) delete process.env[name]; else process.env[name] = was; };
+/** A top-level function's own body, to its closing brace at column 0 (`functionBody` runs an exported one on into the next). */
+const ownBody = (code: string, name: string) => between(code, `function ${name}(`, '\n}\n');
 
 describe('C1 — the one gate: what it answers, in its order', () => {
   const saved = { on: process.env.ONLINE_PAYMENTS_ENABLED, key: process.env.STRIPE_SECRET_KEY };
   before(() => { process.env.ONLINE_PAYMENTS_ENABLED = 'true'; process.env.STRIPE_SECRET_KEY = 'sk_test_x'; });
-  after(() => { process.env.ONLINE_PAYMENTS_ENABLED = saved.on; process.env.STRIPE_SECRET_KEY = saved.key; });
+  after(() => { restore('ONLINE_PAYMENTS_ENABLED', saved.on); restore('STRIPE_SECRET_KEY', saved.key); });
 
   it('a club on a plan with online payments, its account taking payments, takes them', () => {
     assert.equal(clubCanTakePayments(club, taking), null);
@@ -68,7 +74,7 @@ describe('C1 — every pay path asks the one gate, and keeps no copy of its own'
     'lib/tournament-online-payments.ts': [/clubCanTakePayments\(full, factsFromRow\(/],
     // Events, with the terms naming event tickets.
     'lib/club-event-card-server.ts': [/clubCanTakePayments\(door, facts, \{ termsAgreed: /],
-    // Sponsorships: the module is their door (upstream); the plan feature is an owner question, so it is left out here.
+    // Sponsorships: the module is their door (upstream); it does not also need the plan feature (owner ruling 2026-12-16).
     'lib/sponsor-card-server.ts': [/clubCanTakePayments\(org, account, \{ feature: false \}\)/],
   };
   for (const [file, pins] of Object.entries(PATHS)) {
@@ -222,5 +228,132 @@ describe('B4 — a tournament team is never withdrawn', () => {
     assert.match(landing, /reg\?\.status === 'withdrawn' \? 'family_left'/, 'a house-league registration really withdraws');
     const windows = readCode('app/[orgSlug]/admin/tournaments/registrations/components/OnlinePaymentWindows.tsx');
     assert.doesNotMatch(functionBody(windows, 'payLinkCauseSentence'), /withdrawn/);
+  });
+});
+
+/**
+ * Session C (C10, C4): Stripe's message door, the gate on each path, a stuck refund. The webhook and the sweeps reach Stripe and
+ * the database, so they are held by reading the source; the gate and the staff report are pure, so they run.
+ */
+describe('C10 (a) — Stripe\'s message door', () => {
+  const HOOK = readCode('app/api/payments/connect-webhook/route.ts');
+  it('refuses a message with no signature, or a bad one, before it logs or lands anything', () => {
+    assert.match(HOOK, /if \(!sig\) return NextResponse\.json\(\{ error: 'No signature' \}, \{ status: 400 \}\);/);
+    assert.match(HOOK, /try \{\s*event = constructConnectEvent\(rawBody, sig, secret\);\s*\} catch \{\s*return NextResponse\.json\(\{ error: 'Bad signature' \}, \{ status: 400 \}\);\s*\}/);
+    const signed = HOOK.indexOf('constructConnectEvent(');
+    for (const later of ['openConnectEvent(', 'landCheckoutSession(', 'applyRefundEvent(']) assert.ok(HOOK.indexOf(later) > signed, `${later} after the signature`);
+  });
+  it('answers a kind of event it does not handle with "received" (Stripe stops sending it again)', () => {
+    assert.match(HOOK, /default:\s*break;\s*\}/);
+    assert.match(HOOK, /await markConnectEventProcessed\(event\.id\);\s*return NextResponse\.json\(\{ received: true \}\);\s*\}, \{ route: '\/api\/payments\/connect-webhook' \}\);/);
+  });
+  it('never reads the launch switch or the plan: money Stripe already took still lands', () => {
+    assert.doesNotMatch(HOOK, /onlinePaymentsOn\(|ONLINE_PAYMENTS_ENABLED|clubCanTakePayments\(/);
+  });
+});
+
+describe('C4 (L3) — a completed page we opened, with no record, is reported to platform staff (owner ruling 2026-12-16)', () => {
+  const OURS = '6f1c2b8e-1d2a-4c3b-9e4f-0a1b2c3d4e5f';
+  it('reports only a page carrying our record\'s id, and names the flow in the database\'s own words', () => {
+    assert.equal(paidPageWithNoRecord({ id: 'cs_1', metadata: {} }, 'acct_1'), null, 'a club\'s own Checkout page stays silent');
+    assert.equal(paidPageWithNoRecord({ id: 'cs_1', metadata: null }, 'acct_1'), null);
+    assert.equal(paidPageWithNoRecord({ id: 'cs_1', metadata: { online_payment_id: 'order-42' } }, 'acct_1'), null, 'not our id');
+    const flows: [Record<string, string>, string][] = [
+      [{ team_id: 't' }, 'tournament_team'], [{ signup_key: 'k' }, 'league_signup'], [{ sponsor_deal_id: 'd' }, 'sponsorship'], [{ flow: 'event' }, 'event'], [{}, 'unknown'],
+      // The metadata lives on the club's own account: a flow it typed is never copied as text (review 2026-12-16).
+      [{ flow: 'Pat Smith, 555-0100' }, 'unknown'],
+    ];
+    for (const [meta, flow] of flows) assert.equal(paidPageWithNoRecord({ id: 'cs_1', metadata: { online_payment_id: OURS, ...meta } }, 'acct_1')?.flow, flow);
+  });
+  it('carries ids only, never the payer (the Data Terms: no person\'s information to a service)', () => {
+    const lost = paidPageWithNoRecord({ id: 'cs_9', metadata: { online_payment_id: OURS, team_id: 't', payer_name: 'Pat', email: 'p@x.ca' } }, 'acct_9');
+    assert.deepEqual(Object.keys(lost ?? {}).sort(), ['accountId', 'flow', 'onlinePaymentId', 'sessionId']);
+    assert.equal(paidPageNoRecordMessage(lost!), `A completed Stripe page we opened has no record on its account: session cs_9, account acct_9, our payment ${OURS}, flow tournament_team`);
+  });
+  it('each lost page is an error group of its own, so a second one alerts instead of folding into the first', () => {
+    const a = paidPageNoRecordError(paidPageWithNoRecord({ id: 'cs_live_a1Bc', metadata: { online_payment_id: OURS, team_id: 't' } }, 'acct_1Aa')!);
+    const b = paidPageNoRecordError(paidPageWithNoRecord({ id: 'cs_live_z9Yx', metadata: { online_payment_id: OURS, team_id: 't' } }, 'acct_1Aa')!);
+    const group = (e: Error) => fingerprint({ route: '/api/payments/connect-webhook', errorName: e.name, stack: e.stack });
+    assert.notEqual(group(a), group(b));
+    assert.equal(group(a), group(paidPageNoRecordError(paidPageWithNoRecord({ id: 'cs_live_a1Bc', metadata: { online_payment_id: OURS, team_id: 't' } }, 'acct_1Aa')!)), 'the same page again is the same issue');
+  });
+  it('the webhook reports it only on the landing\'s "unknown", as a side issue, and still answers received', () => {
+    const HOOK = readCode('app/api/payments/connect-webhook/route.ts');
+    assert.match(HOOK, /const outcome = await landCheckoutSession\(account, session\.id\);/);
+    assert.match(HOOK, /const lost = outcome === 'unknown' \? paidPageWithNoRecord\(session, account\) : null;/);
+    // Each field named: a field added to the report later is not sent by itself.
+    assert.match(HOOK, /await captureError\(paidPageNoRecordError\(lost\), \{[\s\S]*?marksRequestCaptured: false,[\s\S]*?requestContext: \{ stripeEvent: event\.id, sessionId: lost\.sessionId, accountId: lost\.accountId, onlinePaymentId: lost\.onlinePaymentId, flow: lost\.flow \},/);
+    const report = HOOK.indexOf('paidPageNoRecordError(lost)');
+    assert.match(HOOK.slice(report, HOOK.indexOf("case '", report)), /\}\s*break;/, 'then the case ends');
+    // A report that threw would land in the route's catch: a 500, and Stripe sending the event again. It cannot throw.
+    assert.match(readCode('lib/observability/capture.ts'), /export async function captureError\(err: unknown, opts: CaptureOptions = \{\}\): Promise<void> \{\s*try \{/);
+  });
+});
+
+describe('C10 (b) — the gate under each path\'s options, run (the C1 pins above hold that each path makes this call)', () => {
+  const saved = { on: process.env.ONLINE_PAYMENTS_ENABLED, key: process.env.STRIPE_SECRET_KEY };
+  before(() => { process.env.ONLINE_PAYMENTS_ENABLED = 'true'; process.env.STRIPE_SECRET_KEY = 'sk_test_x'; });
+  after(() => { restore('ONLINE_PAYMENTS_ENABLED', saved.on); restore('STRIPE_SECRET_KEY', saved.key); });
+
+  type Org = Parameters<typeof clubCanTakePayments>[0];
+  /** Each path's call with its options, as the C1 pins above hold it in its source (this runs the gate; it does not run the
+   *  paths, whose own refusals sit between). Team and house league read the plan LAST: a plan or cancel refusal after the
+   *  gate's yes reads as the switch being off to the family (12d-2 ask 4). The tournament's yes/no and the house-league desk ask
+   *  with no options (plan first), as `plain`. */
+  const lastPlan = (org: Org, a: PayoutsAccountFacts | null) => clubCanTakePayments(org, a, { plan: false }) ?? (planRefusal(org) ? 'switch_off' : null);
+  const PATH_GATE: Record<string, (org: Org, a: PayoutsAccountFacts | null) => string | null> = {
+    tournament_team: lastPlan,
+    league_signup: lastPlan,
+    event: (org, a) => clubCanTakePayments(org, a, { termsAgreed: true }),
+    sponsorship: (org, a) => clubCanTakePayments(org, a, { feature: false }),
+    plain: (org, a) => clubCanTakePayments(org, a),
+  };
+  it('every path takes payments for a club on a plan with them and an account taking them', () => {
+    for (const [path, gate] of Object.entries(PATH_GATE)) assert.equal(gate(club, taking), null, path);
+  });
+  it('every path refuses a cancelled club, a switch turned off and an account not taking payments', () => {
+    for (const [path, gate] of Object.entries(PATH_GATE)) {
+      assert.notEqual(gate({ ...club, subscriptionStatus: 'canceled' }, taking), null, `${path}: cancelled`);
+      assert.notEqual(gate(club, null), null, `${path}: no account`);
+      assert.notEqual(gate(club, { ...taking, cardPayments: 'restricted' }), null, `${path}: card payments off`);
+      process.env.ONLINE_PAYMENTS_ENABLED = 'false';
+      try { assert.equal(gate(club, taking), 'switch_off', `${path}: the switch`); } finally { process.env.ONLINE_PAYMENTS_ENABLED = 'true'; }
+    }
+  });
+  it('a plan without online payments: refused on every path but the sponsor\'s (owner ruling 2026-12-16, different on purpose)', () => {
+    const noFeature = { ...club, planId: 'tournament' } as const;
+    for (const path of ['tournament_team', 'league_signup', 'event', 'plain']) assert.notEqual(PATH_GATE[path](noFeature, taking), null, path);
+    assert.equal(PATH_GATE.sponsorship(noFeature, taking), null, 'the sponsorship module alone opens it');
+  });
+});
+
+describe('C10 (c) — a refund left on its way is settled by the daily job, on every path', () => {
+  const DAILY = readCode('app/api/platform-admin/stripe-fees-daily/route.ts');
+  const LANDING = readCode('lib/online-payment-landing.ts');
+  const EVENTS = readCode('lib/club-event-refund-server.ts');
+  const SWEEPS = {
+    tournament_team: { step: /run\('card_refunds', \(\) => sweepStuckCardRefunds\(now\)\)/, body: () => ownBody(LANDING, 'sweepStuckCardRefunds') },
+    league_signup: { step: /run\('card_refunds', \(\) => sweepStuckCardRefunds\(now\)\)/, body: () => ownBody(LANDING, 'sweepStuckCardRefunds') },
+    event: { step: /run\('event_refunds', \(\) => sweepClubRefunds\(now\)\)/, body: () => ownBody(EVENTS, 'sweepClubRefunds') },
+    sponsorship: { step: /run\('sponsor_refunds', \(\) => sweepStuckSponsorRefunds\(now\)\)/, body: () => ownBody(LANDING, 'sweepStuckSponsorRefunds') },
+  };
+  it('each path\'s sweep is a step of the daily job', () => {
+    for (const [path, s] of Object.entries(SWEEPS)) assert.match(DAILY, s.step, path);
+  });
+  it('a refund Stripe was never asked for (a crash between our record and Stripe) is asked again', () => {
+    assert.match(SWEEPS.tournament_team.body(), /\.in\('online_payments\.flow', \['tournament_team', 'league_signup'\]\)/);
+    for (const path of ['tournament_team', 'sponsorship'] as const) {
+      const body = SWEEPS[path].body();
+      assert.match(body, /\.eq\('status', 'pending'\)\.is\('stripe_refund_id', null\)/, path);
+      assert.match(body, /refund = await refundToCard\(\{/, `${path}: asked with our own id, so a refund Stripe already made is returned, never doubled`);
+    }
+    assert.match(SWEEPS.event.body(), /if \(!r\.stripe_refund_id\) \{[\s\S]*?await makeClubRefund\(r\.id\)/);
+  });
+  it('a refund Stripe accepted and has not finished a day on is read again from Stripe: team, house league, events', () => {
+    assert.match(SWEEPS.tournament_team.body(), /const refund = await retrieveRefund\(op\.stripe_account_id, s\.stripe_refund_id\);/);
+    assert.match(SWEEPS.event.body(), /const s = await retrieveRefund\(op\.stripe_account_id as string, r\.stripe_refund_id\);/);
+    // Found 2026-12-16 (Session C), put to the owner: a sponsor's refund Stripe accepted is settled only by Stripe's own event,
+    // so one whose event never arrives stays "on its way". When this is ruled and built, turn this line into the match above.
+    assert.doesNotMatch(SWEEPS.sponsorship.body(), /retrieveRefund\(/);
   });
 });

@@ -5,6 +5,7 @@ import { withObservability, captureError } from '@/lib/observability';
 import { stripeKeyIsLive } from '@/lib/stripe-mode';
 import { connectWebhookSecret, constructConnectEvent } from '@/lib/stripe-connect';
 import { applyCardDispute, applyRefundEvent, bookDisputeFee, expireCheckoutSession, landCheckoutSession, returnDebit, reverseDebit } from '@/lib/online-payment-landing';
+import { paidPageNoRecordError, paidPageWithNoRecord } from '@/lib/paid-page-no-record';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -50,7 +51,19 @@ export const POST = withObservability(async (req: Request) => {
       case 'checkout.session.async_payment_succeeded': {
         // A card lands here (paid). 12c: a bank debit's "completed" arrives unpaid and records it clearing; its
         // async_payment_succeeded lands it. The landing re-reads the session itself, so either order is one result.
-        await landCheckoutSession(account, (event.data.object as Stripe.Checkout.Session).id);
+        const session = event.data.object as Stripe.Checkout.Session;
+        const outcome = await landCheckoutSession(account, session.id);
+        // L3 (owner 2026-12-16): a page WE opened, completed, with no record of ours on this account, is reported to platform
+        // staff, ids only, one error group per page. Still answered "received": a retry would only report it again. A club's own
+        // pages (no id of ours) stay silent.
+        const lost = outcome === 'unknown' ? paidPageWithNoRecord(session, account) : null;
+        if (lost) {
+          await captureError(paidPageNoRecordError(lost), {
+            route: '/api/payments/connect-webhook', method: 'POST', severity: 'critical', marksRequestCaptured: false,
+            title: 'A completed Stripe page we opened has no record',
+            requestContext: { stripeEvent: event.id, sessionId: lost.sessionId, accountId: lost.accountId, onlinePaymentId: lost.onlinePaymentId, flow: lost.flow },
+          });
+        }
         break;
       }
       case 'checkout.session.async_payment_failed': {

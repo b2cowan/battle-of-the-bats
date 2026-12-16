@@ -52,7 +52,18 @@ const LAND_RPCS = ['online_payment_land', 'online_payment_league_land', 'online_
   // Board Ready Stage 6 Part 3b (mig 530): a sponsor's card payment lands on its deal, and its refunds book, through the same module.
   'club_sponsor_card_land', 'club_sponsor_card_refund_open', 'club_sponsor_card_refund_book', 'club_sponsor_card_refund_failed',
   // Mig 531: a payment that could not be recorded and was given back in full from the club's own Stripe dashboard.
-  'club_sponsor_card_unlanded_refunded'];
+  'club_sponsor_card_unlanded_refunded',
+  // Online payments Stage 5 C10: an event's landing side (Board Ready Stage 5 Part 4, migs 581 onward) and the record of a refund
+  // made in Stripe that names no payment yet (Stage 6 fixes Part A).
+  'club_event_online_land', 'club_event_online_refund_unrecorded', 'club_event_online_clearing', 'club_event_online_returned',
+  'club_event_dispute_won', 'online_payment_refund_record_dashboard'];
+/** Stage 5 C10: two money functions with ONE caller of their own outside the landing, each the module that owns that step. */
+const OWN_CALLER: Record<string, string> = {
+  // An event refund the club made in Stripe, booked on the sign-up (the landing's applyRefundEvent routes it here).
+  club_event_refund_from_stripe: 'lib/club-event-refund-server.ts',
+  // A late event payment's whole refund, settled by the events' own late-refund code (when it is sent, and on Stripe's answer).
+  club_event_late_refund_settle: 'lib/club-event-card-server.ts',
+};
 const MIG_12B_REFUNDS = 'supabase/migrations/375_a_house_league_refund_goes_back_to_the_card.sql';
 const fnBody = (sql: string, fn: string) => new RegExp(`FUNCTION public\\.${fn}\\([\\s\\S]*?\\nEND \\$\\$;`).exec(sql)?.[0] ?? '';
 
@@ -67,7 +78,20 @@ describe('the landing is the only way an online payment reaches a team’s recor
       for (const rpc of LAND_RPCS) {
         assert.ok(!new RegExp(`['"\`]${rpc}['"\`]`).test(code), `${f} calls ${rpc} — only ${LANDING} may`);
       }
+      for (const [rpc, owner] of Object.entries(OWN_CALLER)) {
+        if (f !== owner) assert.ok(!new RegExp(`['"\`]${rpc}['"\`]`).test(code), `${f} calls ${rpc} — only ${owner} may`);
+      }
     }
+  });
+
+  it('every database function the landing calls is on the list above (Stage 5 C10: the next one cannot slip past it)', () => {
+    const code = readCode(LANDING);
+    const called = [...code.matchAll(/\.rpc\(\s*['"`]([a-z_]+)['"`]/g)].map(m => m[1]);
+    assert.equal(called.length, (code.match(/\.rpc\b/g) ?? []).length, 'every .rpc call is read by name (a typed or variable call would slip past)');
+    assert.ok(called.length > 20, 'the landing\'s calls were read');
+    const missing = [...new Set(called)].filter(rpc => !LAND_RPCS.includes(rpc));
+    assert.deepEqual(missing, [], `the landing calls ${missing.join(', ')}: add each to LAND_RPCS`);
+    for (const [rpc, owner] of Object.entries(OWN_CALLER)) assert.match(readCode(owner), new RegExp(`\\.rpc\\(\\s*'${rpc}'`), owner);
   });
 
   it('the landing function calls the tournament writer, with no method of its own', () => {

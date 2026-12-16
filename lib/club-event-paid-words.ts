@@ -8,6 +8,7 @@
  */
 import { money } from './club-event-price';
 import { possessive } from './utils';
+import { PAY_STATE_WORDS as STATE } from './pay-state-words';
 
 const count = (n: number) => n.toLocaleString('en-CA');
 const people = (n: number) => `${count(n)} ${n === 1 ? 'person' : 'people'}`;
@@ -214,7 +215,7 @@ export const PAID_WORDS = {
     how: PAID_HOW,
     /** D11 (Stage 2): the How column and export say an online payment as the tournament and house league records do. Never read
      *  into a sentence: the window's "Paid online by …" line keeps `how`. */
-    howCell: { ...PAID_HOW, card: 'Online, card', bank_debit: 'Online, bank debit' } as Record<PaidHow, string>,
+    howCell: { ...PAID_HOW, card: STATE.onlineCard, bank_debit: STATE.onlineBankDebit } as Record<PaidHow, string>,
     clearingPill: 'Clearing', // (not drawn) a bank debit, up to 5 business days
     /** Owner ruling 2026-12-04 (replaces the 12-01 "paying now" line): a family on the card or bank page is a row in Coming. */
     payingPill: 'Paying',

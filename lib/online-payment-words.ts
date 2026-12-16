@@ -11,6 +11,10 @@ import { formatTime, joinWithAnd, pluralize, possessive } from './utils';
 import { isInquiry } from './online-payment-dispute';
 import { FACT_LABELS as L, capFactList, factRow, noticeFacts, type FactRow, type NoticeFacts } from './notification-facts';
 
+// The state and method words every program shows: one home of their own, so a light words file can read them (Stage 5 C9).
+import { PAY_STATE_WORDS } from './pay-state-words';
+export { PAY_STATE_WORDS };
+
 /**
  * ══ THE DESK'S MONEY NOTICES, READ AT A GLANCE (Notifications read at a glance, Stage 2; drawing tabs 2–3, owner rulings
  * Q2, Q6, 2026-11-14). Each kind has ONE words entry that every sender of it calls with facts only, and it returns the
@@ -985,7 +989,7 @@ export const TEAM_ROW_WORDS = {
   method: (receiptNo: string) => `Online, card · receipt ${receiptNo}`,
   // 12c words §3.9: a payment made by bank debit is refunded to the bank account, and every line says so (`bank`).
   refunded: (date: string, bank = false) => `Refunded to ${bank ? 'the bank account' : 'card'}, ${date}`,
-  refundPending: (bank = false) => (bank ? 'Refund on its way to the bank account' : 'Refund on its way to the card'),
+  refundPending: (bank = false) => `${PAY_STATE_WORDS.refundOnItsWay} to the ${bank ? 'bank account' : 'card'}`,
   refundFailed: (bank = false) => `Refund didn’t reach the ${bank ? 'bank account' : 'card'}`,
   // 12c words §1.2: a part refund never strikes the row through; the reason is in View the payment.
   refundedPart: (amount: string, day: string, bank = false) => `${amount} refunded to ${bank ? 'the bank account' : 'card'}, ${day}`,
@@ -1007,11 +1011,11 @@ export const TEAM_ROW_WORDS = {
   linkOvertakenToast: (email: string) => `The pay link went to ${email}, but someone else stopped or replaced it at the same moment, so it doesn’t work.`,
   // 12c Part 6, words §3.7: a bank debit on the team's record.
   methodBank: (receiptNo: string) => `Online, bank debit · receipt ${receiptNo}`,
-  methodBankClearing: 'Online, bank debit',
+  methodBankClearing: PAY_STATE_WORDS.onlineBankDebit,
   clearing: 'Clearing',
   clearingSub: (started: string) => `Started ${started} · up to 5 business days`,
   debitReturned: (day: string, reasonShort: string) => `Bank debit returned ${day}${reasonShort ? ` · ${reasonShort}` : ''}`,
-  debitReversed: (day: string) => `Returned by the bank, ${day}`,
+  debitReversed: (day: string) => `${PAY_STATE_WORDS.returnedByBank}, ${day}`,
   // A team declined or withdrawn while its debit clears (§3.3, a team's version; asked in its record, ask 7).
   clear: {
     lead: (total: string) => `A bank debit of ${total} is still clearing. It isn’t in the tournament’s book yet. When it clears:`,
@@ -1206,7 +1210,7 @@ export const BANK_DEBIT_WORDS = {
   reversedTitle: 'A bank payment was returned',
   reversedBody: (total: string, day: string, reasonFull: string, receiptNo: string, owesAgain: string) =>
     `Your bank returned the ${total} debit after it cleared, on ${day}${reasonFull}. Receipt ${receiptNo} no longer counts, so ${owesAgain}.`,
-  receiptReversedTitle: 'Returned by the bank',
+  receiptReversedTitle: PAY_STATE_WORDS.returnedByBank,
   receiptReversedLine: (day: string) => `Returned ${day}. This receipt no longer counts.`,
   // The pay route's refusal (words §2.6), page and JSON.
   errorClearing: (who: string, club: string) => `A bank debit for ${who} is clearing. You don’t need to pay again: ${club} will email you when it clears.`,
@@ -1394,7 +1398,7 @@ export const DISPUTE_WORDS = {
   wonSub: (day: string) => `dispute won ${day}`,
   lost: (fee: string) => `${fee} owing · dispute lost`,
   lostSub: (day: string, receiptNo: string) => `Taken back by the bank ${day} · receipt ${receiptNo}`,
-  teamRowLost: (day: string) => `Taken back by the bank, ${day}`,
+  teamRowLost: (day: string) => `${PAY_STATE_WORDS.takenBack}, ${day}`,
   // Stage 3 Session B3 (/marketing 2026-12-13): an event's money sits in the club's books ("It’s reversed in your books").
   tip: (held: string, book: 'season' | 'tournament' | 'event') =>
     `The cardholder’s bank is disputing this payment. Stripe is holding ${held} from the club’s Stripe balance until the bank decides. ${book === 'event' ? 'The payment stays in your books until then.' : `The payment stays in the ${book === 'season' ? 'season’s' : 'tournament’s'} book.`}`,
@@ -1508,7 +1512,7 @@ export const DISPUTE_WORDS = {
     ? `1 card payment is disputed. Stripe is holding ${held} from the club’s balance until the bank decides; it stays in Received until then.`
     : `${n} card payments are disputed. Stripe is holding ${held} from the club’s balance until the banks decide; they stay in Received until then.`),
   moneyLine: (receiptNo: string, whyShort: string) => (whyShort ? `Dispute lost · ${whyShort} · receipt ${receiptNo}` : `Dispute lost · receipt ${receiptNo}`),
-  moneyHow: 'Taken back by the bank',
+  moneyHow: PAY_STATE_WORDS.takenBack,
   bulkWhy: 'a dispute was lost',
   // Ruling 5 (owner 2026-10-27): one "Email the pay link" after a lost dispute asks first, never skips; the bulk send
   // still leaves them out. Words: /marketing 2026-10-27 (copy doc §1.5).
@@ -1749,18 +1753,18 @@ export const ONLINE_PAYMENTS_WORDS = {
     clearing: TEAM_ROW_WORDS.clearing,
     partly_refunded: 'Partly refunded',
     refunded: 'Refunded',
-    refund_on_its_way: 'Refund on its way',
+    refund_on_its_way: PAY_STATE_WORDS.refundOnItsWay,
     disputed: DISPUTE_WORDS.chip.disputed,
     bank_asking: DISPUTE_WORDS.chip.inquiry,
-    returned_by_bank: 'Returned by the bank',
-    taken_back: 'Taken back by the bank',
+    returned_by_bank: PAY_STATE_WORDS.returnedByBank,
+    taken_back: PAY_STATE_WORDS.takenBack,
     refund_failed_card: TEAM_ROW_WORDS.refundFailed(false),
     refund_failed_bank: TEAM_ROW_WORDS.refundFailed(true),
     not_recorded: 'Couldn’t be recorded',
   },
   /** An event's payer: its sign-up and the count in the price's units ("Sign-up (2 adults, 1 child)"), never a name. */
   eventPayer: (people: string | null) => (people ? `Sign-up (${people})` : 'Sign-up'),
-  how: { card: 'Online, card', bank_debit: 'Online, bank debit' } as Record<'card' | 'bank_debit', string>,
+  how: { card: PAY_STATE_WORDS.onlineCard, bank_debit: PAY_STATE_WORDS.onlineBankDebit } as Record<'card' | 'bank_debit', string>,
   pager: (n: number, m: number) => `${n} of ${m} shown`,
   more: 'Show more',
   openPayment: 'Open the payment',

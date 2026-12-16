@@ -7,6 +7,7 @@
  * ⚠ A team WAITING FOR A DECISION is never called "Pending review" on Teams: the band says "To review"
  * and the chip "Pending". "Pending review" is the GAME state's name (lib/game-day-words.ts, §245).
  */
+import { PAY_STATE_WORDS } from './pay-state-words';
 
 /** "A", "A and B", "A, B, and C"; past five names, "A, B, C, D, E, and 3 more" (a refusal names the teams, never a wall). */
 function namesList(names: readonly string[]): string {
@@ -269,7 +270,7 @@ export const TEAM_NOT_ACCEPTED_WHY = 'the team isn’t accepted';
 
 export const TEAM_PAYMENT_WORDS = {
   received: 'Received',
-  stillDue: 'Still owing',
+  stillDue: PAY_STATE_WORDS.stillOwing,
   record: 'Mark received',
   recordOther: '+ Mark a different amount received',
   recordTitle: (what: string | null) => (what ? `Mark the ${what.toLowerCase()} received` : 'Mark a payment received'),
@@ -277,7 +278,7 @@ export const TEAM_PAYMENT_WORDS = {
   paidOn: 'Date received',
   how: 'How',
   howNone: 'Not recorded',
-  methods: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', card: 'Card', other: 'Other', online_card: 'Online, card', online_bank: 'Online, bank debit' },
+  methods: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', card: 'Card', other: 'Other', online_card: PAY_STATE_WORDS.onlineCard, online_bank: PAY_STATE_WORDS.onlineBankDebit },
   /** Under the Record form. The date range is the rule; the second sentence says where the money goes. */
   hintBook: 'Any date up to today. Posts one line to the tournament’s book, dated the day you pick.',
   hintTeamOnly: 'Any date up to today. Kept on the team; this club has no Accounting, so nothing posts to a ledger.',

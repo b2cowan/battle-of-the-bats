@@ -1068,7 +1068,13 @@ Books and one new screen. A drawing round first. Build prompt:
 
 ### Stage 5 — Shared pieces and the parity test
 
-Internal. No change a customer sees. Starts after the paid-events build has finished.
+Internal. No change a customer sees. Starts after the paid-events build has finished. Paid events are on production since
+10 Dec; what is still in flight (Board Ready Part 5, the team bill) is not this stage's files.
+Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_BUILD_PROMPT.md)
+(Sessions A, B, C; written 2026-12-15). It corrects three of this stage's premises: C5's missing check already exists (Stage 0
+B17), C9 is mostly done by Stage 2, and the dev-account fee setting is a deliberate keep.
+**Stage 5 built on dev 2026-12-15 to 16 (Sessions A, B, C; ledger §682).** No owner walk: nothing a customer reaches changed (the
+gate's new cancel refusals sit behind `publicClubRefusal`, checked by Session A); the proof is the SQL checks and the tests.
 
 - [x] C1: one "can this club take payments right now" gate. Session A built 2026-12-15: `lib/club-takes-payments.ts`
       (`clubCanTakePayments`, its plan step `planRefusal`), asked by the team and house-league facts, the desk's "Email the pay
@@ -1116,7 +1122,7 @@ Internal. No change a customer sees. Starts after the paid-events build has fini
   paid in practice: every path writes the record before it hands the page's address to anyone, so no browser ever holds it,
   and it dies at its expiry. If one were ever paid, the webhook answers "unknown" and nobody hears it. **Owner ruling
   2026-12-16 (as recommended):** a platform-staff error report when a completed page carries our `online_payment_id` and has
-  no record (a few lines); no re-find. Ruled, not yet built.
+  no record (a few lines); no re-find. Ruled, not yet built: folded into Session C (owner 2026-12-16; build prompt C4).
 - Session B, the dead branches (built): a tournament team is never `withdrawn` (no status check on `teams`, but nothing in the
   code or the database sets it; dev holds none), so the landing's carried-out answer always reads `organizer_ended` and the
   pay-link sentence lost its "The team withdrew". `team_left` is NOT dead: the desk picks it in the refund window. Left for
@@ -1124,10 +1130,51 @@ Internal. No change a customer sees. Starts after the paid-events build has fini
   (`feeOffWhy` for a withdrawn team), then `feeOffWhy` in `lib/online-payment-words.ts` ~:1024 if nothing else reads it.
 - Session B, the stale comments: Fact 3's and Fact 5's were already right (Stages 1 and 4 fixed them). Two more in `landEvent`'s
   own notes fixed: our fee is kept on a late payment since S0-6, and the events group is told, not the owners.
-- [ ] C9: one word file for the states staff read.
-- [ ] C10: the guard tests read the current landing functions and include the events' functions; tests for Stripe's
-      message door, the gate on each path, and a stuck refund.
-- [ ] One parity test that lists every path against every row of §3.5 and fails when a path is missing.
+- [x] C9: one word file for the states staff read. Session C built 2026-12-16: `lib/pay-state-words.ts` (`PAY_STATE_WORDS`:
+      Refund on its way, Returned by the bank, Taken back by the bank, Still owing, Online, card, Online, bank debit), passed on
+      by `lib/online-payment-words.ts` and read by the house-league, tournament-team, event refund, event paid and sponsor deal
+      word files. A file of its own with no imports, so `registration-words` (read by seven staff screens) does not pull in the
+      whole vocabulary. No word changed (`online-payments-stage2-words` passes untouched). A dot-joined record line ("Online,
+      card · receipt 1042") keeps its typed text: the dot-join baseline holds each as typed.
+- [x] C10: the guard tests read the current landing functions and include the events' functions; tests for Stripe's
+      message door, the gate on each path, and a stuck refund. Session C built 2026-12-16: `LAND_RPCS` gains the six
+      event/dashboard functions; `club_event_refund_from_stripe` and `club_event_late_refund_settle` each have ONE allowed
+      caller; a new guard fails when the landing calls a database function the list lacks (and counts every `.rpc` call).
+      `online-payments-stage5-shared` holds the message door (signature refused first, an unknown event answered, never the
+      switch), the gate under each path's options (run), and each path's stuck-refund sweep in the daily job (source-read).
+- [x] One parity test that lists every path against every row of §3.5 and fails when a path is missing. Session C built
+      2026-12-16: `tests/unit/online-payments-parity.test.ts`. Paths are discovered from the `online_payments_flow_chk` check
+      (both snapshots and the newest migration); rows are D1–D29, Stage 5's shared pieces (S1–S9) and the ten "different on
+      purpose" items (P1–P10). Each cell is `kept` (probes), `exempt` (a reason), `accepted` (S8, the after-crash refund gap,
+      owner 2026-12-16) or `gap` (put to the owner; its probe fails the day the gap closes, asking for `kept`). A new flow fails
+      every row, naming the row, the kept form and where it lives. Refund read order (S7): team and house league exempt (each
+      Stripe refund books on its own against what is left, so order changes nothing booked); events and sponsors oldest first.
+- [x] L3, the staff error report (owner ruling 2026-12-16). Session C built 2026-12-16: the Connect webhook reports a
+      completed Stripe page carrying our `online_payment_id` with no record on that account (`lib/paid-page-no-record.ts`),
+      ids only, the flow told by our own metadata keys (never copied text), one error group per page so a second one alerts;
+      still answers received. `/review` (high, 2026-12-16): no Critical/High; applied: the flow allowlist, the per-page group,
+      "completed" not "paid" (a bank debit completes before it clears), named context fields, the shared words in their own
+      file, and five test tightenings (strict function bodies, discovery must find the four flows, every `.rpc` counted, the
+      report can never throw, env restore).
+- Session C, checked and kept: the four places Session A left reading the plan or a cancel by hand (`staffPayoutsState`, the
+  events paid-setup route, `closePagesIfPaymentsEnded`, Needs attention) are readers, not pay paths: they pick a staff line,
+  offer set-up to a club with no account (the gate needs one), or close pages (the switch and the account must not decide
+  that). Two copy `planRefusal` exactly; left as written.
+- **Session C findings, put to the owner 2026-12-16, nothing built** (each is a `gap` cell in the parity test):
+  (1) the sponsor refund sweep re-asks Stripe with no check of the switch or an open dispute (team, house league and events
+  wait on both); (2) a sponsor refund Stripe accepted is never read again a day on (the other three are); (3) a tournament
+  "refund didn't reach the card" alert opens the teams list, not the team; (4) a sponsor's dispute raises the item only, no
+  email or 3-day reminder; (5) the sponsor deal's staff words were never ruled into Stage 2 (chip "Pending", "Taken back",
+  "Record a payment" / "How it was paid", "Card, Visa •••• 4242", the questions line, record days without
+  `formatRecordDay`); (6) no Payouts pointer on the Sponsorships screens. Also (7), a pre-existing landing flaw:
+  `landCheckoutSessionInner` ignores a database error on its first read, so a blip answers `unknown`, the webhook says
+  received and Stripe never retries (the payment never lands; the new report would at least name it).
+- Follow-up hunks for after the Stage 4 follow-up commit (not Session C's to touch): `TeamPayments.tsx` ~:195 and ~:610 (the two
+  dead `'withdrawn'` branches), then `feeOffWhy` in `lib/online-payment-words.ts` if nothing else reads it; an event team bill's
+  "Still due" row label (`lib/club-event-team-bill-words.ts` ~:225; `/marketing` glance). Minor, not ruled: the house-league
+  pay-link hint "Opens their sign-up page to pay by card" (D15) and the help hub's "Let teams pay online by card".
+- Test helper note: `functionBody` (`tests/unit/_source-code.ts`) runs an exported function's body on into the next one;
+  Session C's tests read their own bodies; Session A's and older guards still use it (a separate tidy-up).
 
 ### Ruled for later
 

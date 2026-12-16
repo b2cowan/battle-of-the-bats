@@ -24,7 +24,7 @@ export interface PaymentsGateOptions {
    *  with `planRefusal`. */
   plan?: boolean;
   /** The plan must carry `online_payments` (default true). Sponsorships pass false: their door is the sponsorship module,
-   *  checked upstream (`publicClubRefusal`); whether they should need the feature too is an owner question (Stage 5). A cancel
+   *  checked upstream (`publicClubRefusal`), and they do not also need the feature (owner ruling 2026-12-16). A cancel
    *  is still read. */
   feature?: boolean;
   /** Events: whether the club agreed to terms naming event tickets (Session 1 ruling 11). Absent: the path has no such terms. */

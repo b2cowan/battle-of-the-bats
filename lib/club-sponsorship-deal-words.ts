@@ -6,6 +6,7 @@
  * "donation", "gift", "tax receipt", nor "advertising" for a banner or web placement. Pure and client-safe.
  */
 import { money } from './online-payment-words';
+import { PAY_STATE_WORDS as STATE } from './pay-state-words';
 import { formatStoredDate } from './timezone';
 import { joinWithAnd, possessive } from './utils';
 import type { DealBand, EmailBar, OfferReason } from './club-sponsorship-deals';
@@ -297,7 +298,7 @@ export const DEAL_WORDS = {
     figInvoiced: 'Invoiced',
     figInclTax: (kind: string, tax: number) => `incl. ${kind} ${money(tax)}`,
     figPaid: 'Paid',
-    figOwing: 'Still owing',
+    figOwing: STATE.stillOwing,
     figDue: (due: string) => `due ${day(due)}`,
     cardDelivery: 'Delivery',
     delivered: (done: number, of: number) => `${done} of ${of} delivered`,
@@ -581,7 +582,7 @@ export const DEAL_WORDS = {
     // "Paid by cheque Nov 3, 2026"; a method with no name of its own says only "Paid".
     owingPaid: (method: string | null, on: string) => `Paid${method ? ` by ${method}` : ''} ${dayYear(on)}`,
     owingReversed: 'Card payment reversed by the card issuer',
-    owingLeft: 'Still owing',
+    owingLeft: STATE.stillOwing,
     owingFeeRefund: (fee: number, taxed: boolean) => `Still owing includes the ${money(fee)} processing fee${taxed ? ' (tax included)' : ''} from your refunded card payment.`,
     owingFeeShown: (fee: number, taxed: boolean) => `Still owing includes the ${money(fee)} processing fee${taxed ? ' (tax included)' : ''} shown on this invoice.`,
     refundPolicyOf: (club: string) => `${possessive(club)} refund policy`,
@@ -665,7 +666,7 @@ export const DEAL_WORDS = {
     paidWith: (card: string, when: string, number: string) => `${card} · ${when} · invoice ${number}`,
     feeRow: 'Processing fee',
     refundedRow: (on: string) => `Refunded ${dayYear(on)}`,
-    refundedOnWay: 'Refund on its way to the card',
+    refundedOnWay: `${STATE.refundOnItsWay} to the card`,
     creditNote: (number: string) => `Credit note ${number} (PDF)`,
     // DRAFT for /marketing: a credit note the business was sent for a refund that then did not reach the card (owner 2026-11-24: kept, marked cancelled).
     creditNoteCancelled: (number: string) => `Credit note ${number}, cancelled (PDF)`,

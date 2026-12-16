@@ -6,13 +6,14 @@
 import { DUES_PAYMENT_METHOD_LABEL, paymentMethodInSentence, type DuesPaymentMethod } from './types';
 import { joinWithAnd, pluralize, possessive } from './utils';
 import { FACT_LABELS, factRow, noticeFacts, type NoticeFacts } from './notification-facts';
+import { PAY_STATE_WORDS as STATE } from './pay-state-words';
 
 /** A stored method as staff read it: the label, or "Not recorded". */
 export function paymentMethodWord(m: string | null | undefined): string {
   if (!m) return 'Not recorded';
-  if (m === 'online_card') return 'Online, card';
+  if (m === 'online_card') return STATE.onlineCard;
   // 12c words §3.5: a pre-authorized bank debit, the twin of "Online, card".
-  if (m === 'online_bank') return 'Online, bank debit';
+  if (m === 'online_bank') return STATE.onlineBankDebit;
   return DUES_PAYMENT_METHOD_LABEL[m as DuesPaymentMethod] ?? m;
 }
 
@@ -89,7 +90,7 @@ export const MONEY_PAGE_WORDS = {
   loading: 'Loading the season’s money…',
   failed: 'We couldn’t load the season’s money.',
   band: {
-    owed: 'Owed', received: 'Received', owing: 'Still owing',
+    owed: 'Owed', received: 'Received', owing: STATE.stillOwing,
     players: (n: number) => pluralize(n, 'player'),
     // 13e-8: Received's part-paid, counted and said ("8 players · 1 part-paid").
     inPart: (n: number) => `${n} part-paid`,
@@ -146,7 +147,7 @@ export const MONEY_PAGE_WORDS = {
 /** The season Overview's two money tiles (copy §11). */
 export const TILE_WORDS = {
   owed: 'Owed',
-  owing: 'Still owing',
+  owing: STATE.stillOwing,
   aria: (label: string, amount: string, players: number) =>
     `${label} ${amount}, ${pluralize(players, 'player')}. Open Money.`,
 } as const;
@@ -681,7 +682,7 @@ export const REG_RECORD_WORDS = {
     division: 'Division', team: 'Team', guardian: 'Guardian', email: 'Email', phone: 'Phone',
     born: 'Date of birth', signedUp: 'Signed up', addedByHand: 'Added by hand', accepted: 'Accepted',
     ended: 'Ended', reference: 'Sign-up reference', position: 'Waitlist place',
-    price: 'Price', received: 'Received', owing: 'Still owing', clearing: 'Clearing', refunded: 'Refunded', kept: 'Kept by the club',
+    price: 'Price', received: 'Received', owing: STATE.stillOwing, clearing: 'Clearing', refunded: 'Refunded', kept: 'Kept by the club',
     notes: 'Player notes', adminNotes: 'Notes',
   },
   timeline: {
@@ -740,7 +741,7 @@ export const CARD_REFUND_WORDS = {
   record: {
     heading: (bank: boolean) => (bank ? 'To the bank account' : 'To the card'),
     headingAnother: 'Sent another way',
-    pill: { refunded: 'Refunded', pending: 'Refund on its way', failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}` },
+    pill: { refunded: 'Refunded', pending: STATE.refundOnItsWay, failed: (bank: boolean) => `Refund didn’t reach the ${target(bank)}` },
     tagStripe: 'Made in Stripe',
     amount: 'Amount',
     amountValue: (amount: string, to: string) => `${amount} to ${to}`,
