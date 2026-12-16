@@ -1,5 +1,30 @@
 [
   {
+    "tablename": "account_closures",
+    "indexname": "account_closures_due_idx",
+    "indexdef": "CREATE INDEX account_closures_due_idx ON public.account_closures USING btree (purge_after) WHERE (state = 'closed'::text)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_one_open",
+    "indexdef": "CREATE UNIQUE INDEX account_closures_one_open ON public.account_closures USING btree (user_id) WHERE (state = 'closed'::text)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_pkey",
+    "indexdef": "CREATE UNIQUE INDEX account_closures_pkey ON public.account_closures USING btree (id)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_undo_token",
+    "indexdef": "CREATE UNIQUE INDEX account_closures_undo_token ON public.account_closures USING btree (undo_token_hash) WHERE (undo_token_hash IS NOT NULL)"
+  },
+  {
+    "tablename": "account_closures",
+    "indexname": "account_closures_user_idx",
+    "indexdef": "CREATE INDEX account_closures_user_idx ON public.account_closures USING btree (user_id, closed_at DESC)"
+  },
+  {
     "tablename": "accounting_entries",
     "indexname": "accounting_entries_budget_category_id_idx",
     "indexdef": "CREATE INDEX accounting_entries_budget_category_id_idx ON public.accounting_entries USING btree (budget_category_id) WHERE (budget_category_id IS NOT NULL)"
@@ -570,6 +595,21 @@
     "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
   },
   {
+    "tablename": "club_document_types",
+    "indexname": "club_document_types_name_key",
+    "indexdef": "CREATE UNIQUE INDEX club_document_types_name_key ON public.club_document_types USING btree (org_id, lower(name))"
+  },
+  {
+    "tablename": "club_document_types",
+    "indexname": "club_document_types_org_idx",
+    "indexdef": "CREATE INDEX club_document_types_org_idx ON public.club_document_types USING btree (org_id)"
+  },
+  {
+    "tablename": "club_document_types",
+    "indexname": "club_document_types_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_document_types_pkey ON public.club_document_types USING btree (id)"
+  },
+  {
     "tablename": "club_event_addresses",
     "indexname": "club_event_addresses_one_per_event",
     "indexdef": "CREATE UNIQUE INDEX club_event_addresses_one_per_event ON public.club_event_addresses USING btree (event_id) WHERE (event_id IS NOT NULL)"
@@ -705,6 +745,31 @@
     "indexdef": "CREATE UNIQUE INDEX club_event_payments_signup_id_key ON public.club_event_payments USING btree (signup_id)"
   },
   {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_budget_category_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_budget_category_idx ON public.club_event_payments USING btree (team_budget_category_id) WHERE (team_budget_category_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_budget_item_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_budget_item_idx ON public.club_event_payments USING btree (team_budget_item_id) WHERE (team_budget_item_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_carried_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_carried_idx ON public.club_event_payments USING btree (team_carried_by_program_year_id) WHERE (team_carried_by_program_year_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_idx ON public.club_event_payments USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_team_season_idx",
+    "indexdef": "CREATE INDEX club_event_payments_team_season_idx ON public.club_event_payments USING btree (team_program_year_id) WHERE (team_program_year_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_event_receipts",
     "indexname": "club_event_receipts_org_idx",
     "indexdef": "CREATE INDEX club_event_receipts_org_idx ON public.club_event_receipts USING btree (org_id, issued_on)"
@@ -771,6 +836,11 @@
   },
   {
     "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_list_key",
+    "indexdef": "CREATE UNIQUE INDEX club_event_signup_people_list_key ON public.club_event_signup_people USING btree (signup_id, list_key) WHERE (list_key IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_signup_people",
     "indexname": "club_event_signup_people_org_idx",
     "indexdef": "CREATE INDEX club_event_signup_people_org_idx ON public.club_event_signup_people USING btree (org_id)"
   },
@@ -786,6 +856,11 @@
   },
   {
     "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_request_idx",
+    "indexdef": "CREATE INDEX club_event_signup_people_request_idx ON public.club_event_signup_people USING btree (request_id) WHERE (request_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_signup_people",
     "indexname": "club_event_signup_people_withdraw_idx",
     "indexdef": "CREATE INDEX club_event_signup_people_withdraw_idx ON public.club_event_signup_people USING btree (withdraw_request_id) WHERE (withdraw_request_id IS NOT NULL)"
   },
@@ -793,6 +868,11 @@
     "tablename": "club_event_signups",
     "indexname": "club_event_signups_event_idx",
     "indexdef": "CREATE INDEX club_event_signups_event_idx ON public.club_event_signups USING btree (event_id, created_at)"
+  },
+  {
+    "tablename": "club_event_signups",
+    "indexname": "club_event_signups_one_per_team",
+    "indexdef": "CREATE UNIQUE INDEX club_event_signups_one_per_team ON public.club_event_signups USING btree (event_id, rep_team_id) WHERE ((kind = 'team'::text) AND (rep_team_id IS NOT NULL))"
   },
   {
     "tablename": "club_event_signups",
@@ -813,6 +893,71 @@
     "tablename": "club_event_signups",
     "indexname": "club_event_signups_submission_idx",
     "indexdef": "CREATE INDEX club_event_signups_submission_idx ON public.club_event_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_carried_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_carried_idx ON public.club_event_team_bill_pays USING btree (carried_by_program_year_id) WHERE (carried_by_program_year_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_mark_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_mark_idx ON public.club_event_team_bill_pays USING btree (received_mark_id) WHERE (received_mark_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_org_id_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_org_id_idx ON public.club_event_team_bill_pays USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_payment_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_pays_payment_idx ON public.club_event_team_bill_pays USING btree (payment_id, created_at)"
+  },
+  {
+    "tablename": "club_event_team_bill_pays",
+    "indexname": "club_event_team_bill_pays_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_bill_pays_pkey ON public.club_event_team_bill_pays USING btree (id)"
+  },
+  {
+    "tablename": "club_event_team_bill_versions",
+    "indexname": "club_event_team_bill_versions_org_id_idx",
+    "indexdef": "CREATE INDEX club_event_team_bill_versions_org_id_idx ON public.club_event_team_bill_versions USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_team_bill_versions",
+    "indexname": "club_event_team_bill_versions_payment_id_version_key",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_bill_versions_payment_id_version_key ON public.club_event_team_bill_versions USING btree (payment_id, version)"
+  },
+  {
+    "tablename": "club_event_team_bill_versions",
+    "indexname": "club_event_team_bill_versions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_bill_versions_pkey ON public.club_event_team_bill_versions USING btree (id)"
+  },
+  {
+    "tablename": "club_event_team_notices",
+    "indexname": "club_event_team_notices_org_idx",
+    "indexdef": "CREATE INDEX club_event_team_notices_org_idx ON public.club_event_team_notices USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_team_notices",
+    "indexname": "club_event_team_notices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_notices_pkey ON public.club_event_team_notices USING btree (event_id, rep_team_id)"
+  },
+  {
+    "tablename": "club_event_team_requests",
+    "indexname": "club_event_team_requests_one_open",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_requests_one_open ON public.club_event_team_requests USING btree (signup_id) WHERE (state = 'open'::text)"
+  },
+  {
+    "tablename": "club_event_team_requests",
+    "indexname": "club_event_team_requests_org_idx",
+    "indexdef": "CREATE INDEX club_event_team_requests_org_idx ON public.club_event_team_requests USING btree (org_id, event_id)"
+  },
+  {
+    "tablename": "club_event_team_requests",
+    "indexname": "club_event_team_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_team_requests_pkey ON public.club_event_team_requests USING btree (id)"
   },
   {
     "tablename": "club_event_withdraw_requests",
@@ -1168,6 +1313,136 @@
     "tablename": "club_group_email_sends",
     "indexname": "club_group_email_sends_words_due_idx",
     "indexdef": "CREATE INDEX club_group_email_sends_words_due_idx ON public.club_group_email_sends USING btree (sent_at) WHERE (words_cleared_at IS NULL)"
+  },
+  {
+    "tablename": "club_helper_documents",
+    "indexname": "club_helper_documents_helper_idx",
+    "indexdef": "CREATE INDEX club_helper_documents_helper_idx ON public.club_helper_documents USING btree (helper_id)"
+  },
+  {
+    "tablename": "club_helper_documents",
+    "indexname": "club_helper_documents_org_idx",
+    "indexdef": "CREATE INDEX club_helper_documents_org_idx ON public.club_helper_documents USING btree (org_id)"
+  },
+  {
+    "tablename": "club_helper_documents",
+    "indexname": "club_helper_documents_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_documents_pkey ON public.club_helper_documents USING btree (id)"
+  },
+  {
+    "tablename": "club_helper_documents",
+    "indexname": "club_helper_documents_remove_after_idx",
+    "indexdef": "CREATE INDEX club_helper_documents_remove_after_idx ON public.club_helper_documents USING btree (file_remove_after) WHERE ((file_remove_after IS NOT NULL) AND (file_path IS NOT NULL))"
+  },
+  {
+    "tablename": "club_helper_documents",
+    "indexname": "club_helper_documents_type_idx",
+    "indexdef": "CREATE INDEX club_helper_documents_type_idx ON public.club_helper_documents USING btree (type_id)"
+  },
+  {
+    "tablename": "club_helper_file_removals",
+    "indexname": "club_helper_file_removals_org_created_idx",
+    "indexdef": "CREATE INDEX club_helper_file_removals_org_created_idx ON public.club_helper_file_removals USING btree (org_id, created_at)"
+  },
+  {
+    "tablename": "club_helper_file_removals",
+    "indexname": "club_helper_file_removals_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_file_removals_pkey ON public.club_helper_file_removals USING btree (path)"
+  },
+  {
+    "tablename": "club_helper_match_rejections",
+    "indexname": "club_helper_match_rejections_b_idx",
+    "indexdef": "CREATE INDEX club_helper_match_rejections_b_idx ON public.club_helper_match_rejections USING btree (helper_b_id)"
+  },
+  {
+    "tablename": "club_helper_match_rejections",
+    "indexname": "club_helper_match_rejections_pair_key",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_match_rejections_pair_key ON public.club_helper_match_rejections USING btree (org_id, helper_a_id, helper_b_id)"
+  },
+  {
+    "tablename": "club_helper_match_rejections",
+    "indexname": "club_helper_match_rejections_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_match_rejections_pkey ON public.club_helper_match_rejections USING btree (id)"
+  },
+  {
+    "tablename": "club_helper_reminders",
+    "indexname": "club_helper_reminders_once",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_reminders_once ON public.club_helper_reminders USING btree (document_id, milestone)"
+  },
+  {
+    "tablename": "club_helper_reminders",
+    "indexname": "club_helper_reminders_org_idx",
+    "indexdef": "CREATE INDEX club_helper_reminders_org_idx ON public.club_helper_reminders USING btree (org_id)"
+  },
+  {
+    "tablename": "club_helper_reminders",
+    "indexname": "club_helper_reminders_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_reminders_pkey ON public.club_helper_reminders USING btree (id)"
+  },
+  {
+    "tablename": "club_helper_role_names",
+    "indexname": "club_helper_role_names_org_name_key",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_role_names_org_name_key ON public.club_helper_role_names USING btree (org_id, lower(name))"
+  },
+  {
+    "tablename": "club_helper_role_names",
+    "indexname": "club_helper_role_names_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_role_names_pkey ON public.club_helper_role_names USING btree (id)"
+  },
+  {
+    "tablename": "club_helper_roles",
+    "indexname": "club_helper_roles_helper_idx",
+    "indexdef": "CREATE INDEX club_helper_roles_helper_idx ON public.club_helper_roles USING btree (helper_id)"
+  },
+  {
+    "tablename": "club_helper_roles",
+    "indexname": "club_helper_roles_org_id_idx",
+    "indexdef": "CREATE INDEX club_helper_roles_org_id_idx ON public.club_helper_roles USING btree (org_id)"
+  },
+  {
+    "tablename": "club_helper_roles",
+    "indexname": "club_helper_roles_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_roles_pkey ON public.club_helper_roles USING btree (id)"
+  },
+  {
+    "tablename": "club_helper_roles",
+    "indexname": "club_helper_roles_role_name_idx",
+    "indexdef": "CREATE INDEX club_helper_roles_role_name_idx ON public.club_helper_roles USING btree (role_name_id) WHERE (role_name_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_helper_roles",
+    "indexname": "club_helper_roles_source_key",
+    "indexdef": "CREATE UNIQUE INDEX club_helper_roles_source_key ON public.club_helper_roles USING btree (org_id, source, source_key) WHERE (source_key IS NOT NULL)"
+  },
+  {
+    "tablename": "club_helpers",
+    "indexname": "club_helpers_joined_into_idx",
+    "indexdef": "CREATE INDEX club_helpers_joined_into_idx ON public.club_helpers USING btree (joined_into) WHERE (joined_into IS NOT NULL)"
+  },
+  {
+    "tablename": "club_helpers",
+    "indexname": "club_helpers_org_email_key",
+    "indexdef": "CREATE UNIQUE INDEX club_helpers_org_email_key ON public.club_helpers USING btree (org_id, email)"
+  },
+  {
+    "tablename": "club_helpers",
+    "indexname": "club_helpers_org_user_key",
+    "indexdef": "CREATE UNIQUE INDEX club_helpers_org_user_key ON public.club_helpers USING btree (org_id, user_id) WHERE (user_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_helpers",
+    "indexname": "club_helpers_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_helpers_pkey ON public.club_helpers USING btree (id)"
+  },
+  {
+    "tablename": "club_helpers",
+    "indexname": "club_helpers_user_idx",
+    "indexdef": "CREATE INDEX club_helpers_user_idx ON public.club_helpers USING btree (user_id) WHERE (user_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_people_settings",
+    "indexname": "club_people_settings_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_people_settings_pkey ON public.club_people_settings USING btree (org_id)"
   },
   {
     "tablename": "club_refund_policies",
@@ -1873,6 +2148,16 @@
     "tablename": "club_trophies",
     "indexname": "club_trophies_source_tournament_idx",
     "indexdef": "CREATE INDEX club_trophies_source_tournament_idx ON public.club_trophies USING btree (source_tournament_id) WHERE (source_tournament_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_line_dismissals",
+    "indexname": "club_trophy_line_dismissals_org_idx",
+    "indexdef": "CREATE INDEX club_trophy_line_dismissals_org_idx ON public.club_trophy_line_dismissals USING btree (org_id)"
+  },
+  {
+    "tablename": "club_trophy_line_dismissals",
+    "indexname": "club_trophy_line_dismissals_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_trophy_line_dismissals_pkey ON public.club_trophy_line_dismissals USING btree (tournament_id)"
   },
   {
     "tablename": "club_trophy_offer_skips",
@@ -3305,6 +3590,21 @@
     "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
   },
   {
+    "tablename": "native_push_devices",
+    "indexname": "native_push_devices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX native_push_devices_pkey ON public.native_push_devices USING btree (id)"
+  },
+  {
+    "tablename": "native_push_devices",
+    "indexname": "native_push_devices_registration_token_key",
+    "indexdef": "CREATE UNIQUE INDEX native_push_devices_registration_token_key ON public.native_push_devices USING btree (registration_token)"
+  },
+  {
+    "tablename": "native_push_devices",
+    "indexname": "native_push_devices_user_idx",
+    "indexdef": "CREATE INDEX native_push_devices_user_idx ON public.native_push_devices USING btree (user_id)"
+  },
+  {
     "tablename": "news_instagram_staff_requests",
     "indexname": "news_instagram_staff_requests_one_open",
     "indexdef": "CREATE UNIQUE INDEX news_instagram_staff_requests_one_open ON public.news_instagram_staff_requests USING btree (org_id, instagram_code) WHERE (put_back_at IS NULL)"
@@ -3417,7 +3717,7 @@
   {
     "tablename": "notifications",
     "indexname": "notifications_org_needs_attention_idx",
-    "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+    "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
   },
   {
     "tablename": "notifications",
@@ -3427,7 +3727,7 @@
   {
     "tablename": "notifications",
     "indexname": "notifications_user_needs_attention_idx",
-    "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+    "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_team_take_off_request'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
   },
   {
     "tablename": "notifications",
@@ -7758,6 +8058,31 @@
     "tablename": "tournament_team_entry_adjustments",
     "indexname": "tournament_team_entry_adjustments_tournament_idx",
     "indexdef": "CREATE INDEX tournament_team_entry_adjustments_tournament_idx ON public.tournament_team_entry_adjustments USING btree (tournament_id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_entry_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_entry_idx ON public.tournament_team_payment_refunds USING btree (entry_id) WHERE (entry_id IS NOT NULL)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_org_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_org_idx ON public.tournament_team_payment_refunds USING btree (org_id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_payment_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_payment_idx ON public.tournament_team_payment_refunds USING btree (payment_id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_pkey",
+    "indexdef": "CREATE UNIQUE INDEX tournament_team_payment_refunds_pkey ON public.tournament_team_payment_refunds USING btree (id)"
+  },
+  {
+    "tablename": "tournament_team_payment_refunds",
+    "indexname": "tournament_team_payment_refunds_team_idx",
+    "indexdef": "CREATE INDEX tournament_team_payment_refunds_team_idx ON public.tournament_team_payment_refunds USING btree (team_id)"
   },
   {
     "tablename": "tournament_team_payments",
