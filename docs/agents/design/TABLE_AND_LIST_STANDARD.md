@@ -388,6 +388,8 @@ a gap; then the **right finds and narrows in it**: Search (the ONE rounded field
 **page actions at the far right** (Export · Tools · [lime add] on the money screens). Rounded picks which list,
 square-cornered narrows or acts. **Exception (register):** three or more kinds of filter **and** a running figure they
 change → the filters take a row of their own under the toolbar, the figure at its right end (the two Ledgers).
+**On that row the Search sits at the right end, under the Add button, with the figure just before it** (owner 2026-12-15;
+it used to follow the filters).
 *(Was, 2026-08-23: "filters and search left, the arrangement centre-left, Export pinned right".)*
 A pager sits under the table, right. The notes stack sits under the table in caption type. A create
 button belongs to the nearest chrome that names what it creates — the tab's toolbar, never the hub

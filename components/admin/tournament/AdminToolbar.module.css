@@ -40,6 +40,8 @@
    later in this file and would win at one). */
 .divisionField > .divisionPanel { right: 0; min-width: 0; }
 .deskFilters { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex-wrap: wrap; }
+/* A ledger strip's right end: the running figure (Balance / Cash on hand), then the search under the Add button (owner 2026-12-15). */
+.stripEnd { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 .toolbarSpacer { flex: 1 1 auto; }
 /* A toolbar tool — worded at a desk (the admin's control height, K-18), a 44×44 icon on a phone (K-18 never covered width).
    Two classes deep on purpose: the Tools trigger is `CoachToolbarMenu`'s button wearing this class, and

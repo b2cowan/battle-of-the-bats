@@ -7612,8 +7612,7 @@ function MoneyRecordsPanel({
         {/* ⚖ THE KEYWORD SEARCH (owner 2026-11-24, both Ledgers): on the Ledger face only. At a desk it sits after the
             pills; on a phone it is NOT in this strip (its own full-width row would push Cash on hand to a third line of
             a sticky toolbar) — it has its own row under the strip, below. */}
-        {!onPayables && <div className={tb.deskFilters}><SearchField room="coach" value={ledgerQuery} onChange={setLedgerQuery} label="Search entries" /></div>}
-
+        <div className={tb.stripEnd}>
           {/* ⚖ CASH ON HAND rides the FILTER STRIP's right edge (owner amendment 2026-09-02,
               second look on the 08-19 "next to Add" call now taken): the figure answers the same
               question the filters shape — what am I looking at — so it sits with them, right-
@@ -7626,6 +7625,9 @@ function MoneyRecordsPanel({
               Cash on hand <b>{fmt(book.cashOnHand)}</b>
             </span>
           )}
+          {/* The search closes the strip at its right end, under the Add button (owner 2026-12-15, both Ledgers). */}
+          {!onPayables && <div className={tb.deskFilters}><SearchField room="coach" value={ledgerQuery} onChange={setLedgerQuery} label="Search entries" /></div>}
+        </div>
         </div>)}
         {!onBank && !onPayables && (
           <div className={tb.phoneSearchRow}><SearchField room="coach" layout="fill" value={ledgerQuery} onChange={setLedgerQuery} label="Search entries" /></div>

@@ -385,11 +385,14 @@ export default function LedgerTab() {
               }}
             />
           </FilterGroup>
-          {/* The search: on the strip at a desk; its own full-width row under it on a phone (as Families, Deals). */}
-          <div className={tb.deskFilters}><SearchField value={query} onChange={setQuery} label="Search entries" /></div>
-          {showBalance && read && (
-            <span className={moneyKit.balance}>Balance <b>{money(read.balance)}</b></span>
-          )}
+          {/* The search: at the strip's right end at a desk, under the Add entry button (owner 2026-12-15), with Balance
+              just before it; its own full-width row under the strip on a phone (as Families, Deals). */}
+          <div className={tb.stripEnd}>
+            {showBalance && read && (
+              <span className={moneyKit.balance}>Balance <b>{money(read.balance)}</b></span>
+            )}
+            <div className={tb.deskFilters}><SearchField value={query} onChange={setQuery} label="Search entries" /></div>
+          </div>
         </div>
         <div className={tb.phoneSearchRow}><SearchField value={query} onChange={setQuery} label="Search entries" layout="fill" /></div>
       </CoachListToolbar>
