@@ -15,8 +15,9 @@ import type { OrgPlan, SubscriptionStatus } from './types';
 /** Which "What is deleted" an organization reads. */
 export type DeletionWorkspace = 'premium' | 'tournament' | 'club';
 
-/** Where the payments part sends the owner to export (`LEAVING_WORDS.delete.export`, the build check on "from Accounting"). */
-export type DeletionExportFrom = 'accounting' | 'tournament_payouts' | 'settings_payouts';
+/** Where the payments part sends the owner to export (`LEAVING_WORDS.delete.export`, the build check on "from Accounting").
+ *  `cancelled`: nowhere — the plan's tools are closed, so both export sentences say to ask us for a copy. */
+export type DeletionExportFrom = 'accounting' | 'tournament_payouts' | 'settings_payouts' | 'cancelled';
 
 export const PRIVACY_EMAIL = 'privacy@fieldlogichq.ca';
 
@@ -48,6 +49,8 @@ export const ORG_DELETION_WORDS = {
       club: 'The organization and everything in it: its seasons and teams, players’ and families’ contact details, registrations, money records, documents, and its tournaments.',
     } satisfies Record<DeletionWorkspace, string>,
     keepFirst: 'Download or print anything you need to keep first.',
+    // /legal 2026-12-16: a cancelled account can't download, so it is told to ask (Data Terms §11 gives a copy on request).
+    keepFirstCancelled: 'Your downloads are closed while your plan is inactive. If you want a copy of your records, ask us when we reply, before you confirm.',
     keptHeading: 'What isn’t',
     people: { premium: 'your coaches’', tournament: 'your staff’s', club: 'your staff’s and coaches’' } satisfies Record<DeletionWorkspace, string>,
     signIns: (people: string, name: string) =>

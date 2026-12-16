@@ -14,10 +14,13 @@ import {
  *       to, the online-payments part (12d-2, words §4.4) and which page its export line names.
  * POST — records the request, emails privacy@, acknowledges it to every active owner. A second request while one is open
  *       returns the open one (200, `alreadyOpen`), never a second record or a second email.
+ *
+ * Both stay open while the plan is cancelled (`allowSuspendedOrg`, owner 2026-12-16): someone who has just cancelled must
+ * still be able to ask us to delete. Owner only; nothing else about the workspace opens.
  */
 export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
-  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
+  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true, allowSuspendedOrg: true });
   if (!ctx) return unauthorized();
   if (ctx.role !== 'owner') return forbidden();
   const [open, ownerCount, onlinePayments] = await Promise.all([
@@ -36,7 +39,7 @@ export const GET = withObservability(async (req: Request) => {
 
 export const POST = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
-  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
+  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true, allowSuspendedOrg: true });
   if (!ctx) return unauthorized();
   if (ctx.role !== 'owner') return forbidden();
 

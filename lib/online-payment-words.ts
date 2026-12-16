@@ -738,6 +738,7 @@ export const LEAVING_WORDS = {
       accounting: 'Your payment records here are deleted with everything else. Export them first from Accounting.',
       tournament_payouts: 'Your payment records here are deleted with everything else. Export them first from Payouts to your bank, on the Payouts tab.',
       settings_payouts: 'Your payment records here are deleted with everything else. Export them first from Payouts to your bank, under Payouts on your Settings page.',
+      cancelled: 'Your payment records here are deleted with everything else. Ask us for a copy before you confirm.',
     },
   },
   ending: {

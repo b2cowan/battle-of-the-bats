@@ -45,7 +45,8 @@ export default function PaymentsEndingSection({ section, ending }: { section: En
     );
   }
   const waiting = L.delete.waiting(o.openDisputes, o.debitsClearing, o.openInquiries);
-  const owing = L.delete.owe(owe);
+  // A cancelled organization's pay pages closed when its plan ended: the count alone, no "close when we disconnect".
+  const owing = ending.exportFrom === 'cancelled' ? owe : L.delete.owe(owe);
   return (
     <section aria-label={L.delete.heading}>
       <h3 className={ck.label}>{L.delete.heading}</h3>

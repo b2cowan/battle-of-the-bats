@@ -14,6 +14,7 @@ import { orgOwnerEmails, orgOwnerUserIds } from './notify-recipients';
 import { PLAN_CONFIG } from './plan-config';
 import { ownPlanOf } from './entitlement-grants';
 import { hasModuleEntitlement } from './module-entitlements';
+import { isOrgBillingSuspended } from './org-billing-access';
 import { teamWorkspaceDisplayName } from './coaches-portal-routes';
 import { ORG_DELETION_WORDS as W, PRIVACY_EMAIL, type DeletionExportFrom, type OpenDeletionRequest } from './org-deletion-words';
 import type { Organization, OrgPlan } from './types';
@@ -44,8 +45,10 @@ export async function deletionOwnerCount(orgId: string): Promise<number> {
   return (await orgOwnerUserIds(orgId)).length;
 }
 
-/** The payments part's export line names a page the organization has (the build check on "from Accounting"). */
+/** The payments part's export line names a page the organization has (the build check on "from Accounting"); a cancelled
+ *  plan has none open. `org` is the effective one, so running free time never reads as cancelled. */
 export function deletionExportFrom(org: Organization): DeletionExportFrom {
+  if (isOrgBillingSuspended(org)) return 'cancelled';
   if (hasModuleEntitlement(org, 'module_accounting')) return 'accounting';
   const plan = ownPlanOf(org);
   return plan === 'tournament' || plan === 'tournament_plus' ? 'tournament_payouts' : 'settings_payouts';

@@ -14,7 +14,7 @@ import { PLAN_BILLING_WORDS as W } from '@/lib/plan-billing-words';
 import { PLAN_ARTICLE_CONTENT } from '@/lib/plan-article-content';
 import { PLAN_CONFIG, formatPriceAmount, gatedPlanTag } from '@/lib/plan-config';
 import { teamWorkspaceReactivatePath, teamWorkspaceDisplayName, COACHES_START_PATH, COACHES_TOURNAMENTS_PATH } from '@/lib/coaches-portal-routes';
-import { ORG_DELETION_WORDS as DW, deletionPaidUntil, deletionPlanName } from '@/lib/org-deletion-words';
+import { ORG_DELETION_WORDS as DW, deletionPaidUntil, deletionPlanName, type DeletionWorkspace } from '@/lib/org-deletion-words';
 import { DeletionRequestWindow, DeletionSentLine, useDeletionRequest, type DeletionRead } from './DeletionRequest';
 import type { Organization, OrgPlan } from '@/lib/types';
 import type { BillingCycle } from '@/lib/plan-config';
@@ -99,15 +99,21 @@ function Section({ id, title, children }: { id: string; title: string; children:
   </section>;
 }
 
+/** Which "What is deleted" the page's last section reads; null = the plan asks from its Settings page. A cancelled club is
+ *  held on Plan & billing (`CancellationGuard`), so it can't reach that page and asks from here (owner 2026-12-16). */
+function deletionWorkspaceFor(ownProfile: BillingBodyViewProps['ownProfile'], org: { subscriptionStatus?: string }): DeletionWorkspace | null {
+  return ownProfile.deletionWorkspace ?? (org.subscriptionStatus === 'canceled' ? 'club' : null);
+}
+
 /** The name the deletion request says: a Premium workspace by its team's name ("Riverdale Ridge 13U", not "… Coaches Portal"). */
-export function deletionName(org: { name: string }, workspace: 'premium' | 'tournament'): string {
+export function deletionName(org: { name: string }, workspace: DeletionWorkspace): string {
   return workspace === 'premium' ? teamWorkspaceDisplayName(org.name) : org.name;
 }
 
 /** "Delete {name}" — the LAST section of Plan & billing, in every state of the plan (drawing tabs 3 and 5, marks 11, 12, 17):
  *  after Reduce or cancel when paid, after the plans shelf on the free plan, after Basic records once Premium is cancelled.
  *  The door wears the Cancel door's look (white, red words); once sent, the olive line holds its place until staff close it. */
-function DeletionSection({ org, workspace, deletion }: { org: { name: string }; workspace: 'premium' | 'tournament'; deletion: NonNullable<BillingBodyViewProps['deletion']> }) {
+function DeletionSection({ org, workspace, deletion }: { org: { name: string }; workspace: DeletionWorkspace; deletion: NonNullable<BillingBodyViewProps['deletion']> }) {
   const name = deletionName(org, workspace);
   const read = deletion.read;
   return <Section id="billing-delete" title={DW.section.title(name)}>
@@ -212,8 +218,9 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
 }: BillingBodyViewProps) {
   const org = s.org;
   if (!s.canManageBilling) return <LockedCard orgName={org.name} />;
-  const deletionSection = ownProfile.deletionWorkspace && deletion
-    ? <DeletionSection org={org} workspace={ownProfile.deletionWorkspace} deletion={deletion} /> : null;
+  const workspace = deletionWorkspaceFor(ownProfile, org);
+  const deletionSection = workspace && deletion
+    ? <DeletionSection org={org} workspace={workspace} deletion={deletion} /> : null;
 
   const sale = (key: string) => s.gating.status === 'ready' && s.gating.data[key as OrgPlan] === false;
   const ft = s.freeTime.status === 'ready' ? s.freeTime.data : null;
@@ -391,7 +398,7 @@ export function BillingBodyView({ snapshot: s, profile, ownProfile, profiles = P
       {premium && <CoachCard className={styles.section}>
         <h2 className={styles.sectionTitle}>{W.reactivate.basicTitle}</h2>
         <p className={styles.hint}>{W.reactivate.basicBody}</p>
-        <a href={COACHES_TOURNAMENTS_PATH} className="btn btn-outline">{W.reactivate.basicDoor}</a>
+        <a href={COACHES_TOURNAMENTS_PATH} className={`btn btn-outline ${styles.basicDoorButton}`}>{W.reactivate.basicDoor}</a>
       </CoachCard>}
       {readRecovery}
       {deletionSection}
@@ -690,9 +697,9 @@ function BillingPlanBody({ org, refresh, billingBase, teamsHref }: BillingOwnerP
   const [keepError, setKeepError] = useState<string | null>(null);
   const [waitNotice, setWaitNotice] = useState<string | null>(null);
   // Settings in both workspaces Session 1: the deletion request (owner only — this whole body is). Read only for a plan
-  // whose last section it is; the club asks from its Settings card.
-  const deletionWorkspace = ownProfile.deletionWorkspace ?? null;
-  const deletion = useDeletionRequest(deletionWorkspace ? org.slug : '');
+  // whose last section it is; the club asks from its Settings card, and from here only once cancelled.
+  const deletionWorkspace = deletionWorkspaceFor(ownProfile, org);
+  const deletion = useDeletionRequest(deletionWorkspace ? org.slug : '', org.subscriptionStatus);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deletionPaid = deletionPaidUntil(org, ownProfile.key as OrgPlan);
   const scope = `orgSlug=${encodeURIComponent(org.slug)}`;

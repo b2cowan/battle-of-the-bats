@@ -82,6 +82,18 @@ describe('Delete {name} is the last section of Plan & billing', () => {
       assert.doesNotMatch(html(fixture(key)), /Request deletion…|Delete Maple Creek/, key);
     }
   });
+  it('a cancelled League or Club asks from here: Settings is closed to it', () => {
+    for (const key of ['league', 'club', 'club_large'] as const) {
+      const props = fixture(key); props.snapshot.org.subscriptionStatus = 'canceled';
+      assert.match(lastSection(html(props)), /Delete Maple Creek Tournaments[\s\S]*Request deletion…/, key);
+    }
+  });
+  it('the live page hands that door its read, and re-reads when the plan changes', () => {
+    const body = readCode('components/billing/BillingBody.tsx');
+    assert.match(body, /const deletionWorkspace = deletionWorkspaceFor\(ownProfile, org\);/);
+    assert.match(body, /useDeletionRequest\(deletionWorkspace \? org\.slug : '', org\.subscriptionStatus\)/);
+    assert.match(readCode('components/billing/DeletionRequest.tsx'), /\[orgSlug, planStatus\]/);
+  });
   it('once sent, the olive line replaces the door until staff close it; several owners read as the owners', () => {
     const one = html(fixture('tournament', facts({ id: 'r1', sentAt: '2026-11-20T15:00:00Z', requesterEmail: 'sam@maplecreek.ca' })));
     assert.match(one, /Request sent Nov 20, 2026\. We’ll reply to sam@maplecreek\.ca within 30 days\./);
@@ -155,6 +167,19 @@ describe('the window is /legal v0.2, one text for every workspace', () => {
     const server = readCode('lib/org-deletion-requests.ts');
     assert.match(server, /hasModuleEntitlement\(org, 'module_accounting'\)\) return 'accounting'/);
   });
+  it('a cancelled plan is told to ask for a copy, never to download one', () => {
+    assert.match(readCode('lib/org-deletion-requests.ts'), /DeletionExportFrom \{\s*if \(isOrgBillingSuspended\(org\)\) return 'cancelled';/);
+    assert.match(src, /facts\.exportFrom === 'cancelled' \? W\.window\.keepFirstCancelled : W\.window\.keepFirst/);
+    assert.doesNotMatch(DW.window.keepFirstCancelled + LEAVING_WORDS.delete.export.cancelled, /Export them|Download or print/);
+  });
+  it('a cancelled plan’s pay pages already closed: what is still owed, and no promise to close them', () => {
+    const { default: Payments } = load('components/billing/PaymentsEndingSection.tsx') as { default: ComponentType<Record<string, unknown>> };
+    const section = { counted: true, outstanding: { familiesOwing: 3, teamsOwing: 0, openDisputes: 0, debitsClearing: 0, openInquiries: 0 } };
+    const render = (exportFrom: string) => renderToStaticMarkup(createElement(Payments, { section, ending: { kind: 'delete', exportFrom } }));
+    assert.match(render('accounting'), /3 families still owe today\. Their pay pages close when we disconnect\./);
+    assert.match(render('cancelled'), /3 families still owe today\./);
+    assert.doesNotMatch(render('cancelled'), /pay pages close|Export them/);
+  });
   it('the club’s card opens the same window, keeps its place, and drops the old "for good" window', () => {
     const club = readCode('components/admin/kit/club/SettingsKit.tsx');
     assert.match(club, /<DeletionRequestWindow [^>]*workspace="club"/);
@@ -175,6 +200,9 @@ describe('the record and the route', () => {
   const migration = readCode('supabase/migrations/514_a_deletion_request_is_recorded.sql');
   it('owner only, both ways', () => {
     assert.equal(route.match(/if \(ctx\.role !== 'owner'\) return forbidden\(\);/g)?.length, 2);
+  });
+  it('both stay open while the plan is cancelled', () => {
+    assert.equal(route.match(/requireOrgSlug: true, allowSuspendedOrg: true/g)?.length, 2);
   });
   it('one open request: the index, the read first, and a lost race returns the open one', () => {
     assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS org_deletion_requests_one_open\s+ON public\.org_deletion_requests \(org_id\) WHERE status = 'sent'/);

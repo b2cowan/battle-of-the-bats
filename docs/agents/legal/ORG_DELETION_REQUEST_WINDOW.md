@@ -155,3 +155,32 @@ No new outside source opened (CASL text already read; see `CASL_PURCHASE_DETAILS
    is deleted until the owner confirms. The window corrects it, so not a defect, but the card is where the customer first reads it.
    Recommended: reuse the ruled section line, "Ask us to delete {name} and everything in it. Nothing is deleted until you confirm by
    email." (`ORG_DELETION_WORDS.section.body`), the same as the other two workspaces.
+
+## Addendum 2026-12-16 — the window now reaches cancelled accounts
+Change (owner 2026-12-16): an owner whose plan is cancelled can send the request (Premium, Tournament, Tournament Plus;
+League and Club from the bottom of Plan & billing). Read: `lib/org-deletion-words.ts`, `lib/online-payment-words.ts`
+(`delete.export`), Terms 2026-12-11 §9, Data Terms 2026-12-11 §11, Privacy Policy 2026-12-11 §9.
+
+1. **Opening the door is right.** Data Terms §11 already says we delete a lapsed organization's information sooner "if your
+   owner asks". No policy text needs to change.
+2. **Two sentences can't be followed by a cancelled account**, whose tools are closed (a cancelled organization is held on
+   Plan & billing; a Premium coach keeps only Basic tournament records): "Download or print anything you need to keep first."
+   and "… Export them first from {Accounting | Payouts …}." Not a false statement about deletion, but the owner could
+   confirm believing no copy is to be had. Recommended, **cancelled accounts only**:
+   - "Your downloads are closed while your plan is cancelled. If you want a copy of your records, ask us when we reply,
+     before you confirm."
+   - "Your payment records here are deleted with everything else. Ask us for a copy before you confirm." (in place of the
+     export line).
+3. **Promise it creates:** staff must be able to produce that copy. Data Terms §11 already commits to one "within 30 days"
+   on an owner's written request (its bullet opens "While you use FieldLogicHQ"; the Data Terms apply for as long as we
+   hold the data). **Not checked:** whether platform admin has a tool that produces it.
+4. **Unchanged:** "They lose access to {name}", the owner-reply lines, "What isn't", and the paid line (never shown once
+   cancelled).
+
+**Lawyer's eye needed?** No.
+
+**Ruled and built 2026-12-16 (owner), two changes to the words above:**
+- The keep-first sentence reads "while your plan is **inactive**", not "cancelled": a Premium coach whose free time ended
+  cancelled nothing and reads it too.
+- On a cancelled account the owed line is the count alone ("3 families still owe today."), without "Their pay pages close
+  when we disconnect.": the pages closed when the plan ended.

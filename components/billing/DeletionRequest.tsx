@@ -30,8 +30,9 @@ export type DeletionRead = { status: 'loading' } | { status: 'error' } | { statu
 
 const route = (orgSlug: string) => `/api/admin/org/request-deletion?orgSlug=${encodeURIComponent(orgSlug)}`;
 
-/** The owner's read of the request route. `sent` puts the new (or already-open) request in place without a reload. */
-export function useDeletionRequest(orgSlug: string) {
+/** The owner's read of the request route. `sent` puts the new (or already-open) request in place without a reload.
+ *  `planStatus` re-reads when the plan changes under an open page: the window's export words follow it. */
+export function useDeletionRequest(orgSlug: string, planStatus?: string) {
   // Keyed by the organization, as the billing reads are: another organization's answer never paints.
   const [state, setState] = useState<{ slug: string; read: DeletionRead } | null>(null);
   useEffect(() => {
@@ -42,7 +43,7 @@ export function useDeletionRequest(orgSlug: string) {
       .then(data => { if (!abort.signal.aborted) setState({ slug: orgSlug, read: { status: 'ready', data } }); })
       .catch(() => { if (!abort.signal.aborted) setState({ slug: orgSlug, read: { status: 'error' } }); });
     return () => abort.abort();
-  }, [orgSlug]);
+  }, [orgSlug, planStatus]);
   const sent = useCallback((request: OpenDeletionRequest) =>
     setState(s => s && s.read.status === 'ready' ? { slug: s.slug, read: { status: 'ready', data: { ...s.read.data, request } } } : s), []);
   const read: DeletionRead = state?.slug === orgSlug ? state.read : { status: 'loading' };
@@ -109,7 +110,7 @@ export function DeletionRequestWindow({ orgSlug, orgName, workspace, facts, paid
         <div className={`${styles.deletePart} ${styles.deleteGone}`}>
           <h3 className={styles.deletePartHeading}>{W.window.deletedHeading}</h3>
           <p>{W.window.deleted[workspace]}</p>
-          <p className={styles.muted}>{W.window.keepFirst}</p>
+          <p className={styles.muted}>{facts.exportFrom === 'cancelled' ? W.window.keepFirstCancelled : W.window.keepFirst}</p>
         </div>
         <div className={`${styles.deletePart} ${styles.deleteKept}`}>
           <h3 className={styles.deletePartHeading}>{W.window.keptHeading}</h3>

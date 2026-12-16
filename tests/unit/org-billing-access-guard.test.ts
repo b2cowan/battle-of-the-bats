@@ -55,6 +55,7 @@ const ALLOWED_SUSPENDED_ORG_FILES: Record<string, string> = {
 
   // ── A cancelled customer must still be able to reach us. ──────────────────────────────────
   'app/api/feedback/route.ts': 'support door — never close the way to contact us',
+  'app/api/admin/org/request-deletion/route.ts': 'asking us to delete the account (owner 2026-12-16): owner only; records the request and emails privacy@, deletes nothing, opens no program',
 
   // ── Page layers: render the cancelled state instead of a 500. No data granted. ────────────
   // (the coaches LAYOUT is not listed: it opts out via getCoachPortalAuth below, not directly)
