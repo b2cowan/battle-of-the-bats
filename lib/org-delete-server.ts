@@ -15,6 +15,7 @@ import { closeClubPayPages } from './online-pay-pages';
 import { readOrgLegacyResourceKeys } from './resource-file-server';
 import { purgeOrgFiles } from './org-files-purge-server';
 import { readEndingAccount } from './plan-ending-server';
+import type { EndingAccount } from './plan-ending';
 import { forgetClubKeptNames } from './kept-names-server';
 
 /**
@@ -48,7 +49,7 @@ export type OrgDeleteOptions = {
 };
 
 export type OrgDeleteRefusal =
-  | 'not_found' | 'subscription' | 'payments_unread' | 'money_in_flight' | 'files_unread' | 'pages_open' | 'subscription_end_failed' | 'delete_failed';
+  | 'not_found' | 'subscription' | 'subscription_unread' | 'subscription_not_ours' | 'payments_unread' | 'money_in_flight' | 'files_unread' | 'pages_open' | 'subscription_end_failed' | 'delete_failed';
 
 export type OrgDeleteResult =
   | {
@@ -70,9 +71,9 @@ const refuse = (refusal: OrgDeleteRefusal, status: number, error: string, inFlig
  *  invoice already due runs the bad-debt road). */
 type EndedSubscription = { subscriptionId: string; status: string; paidThrough: string | null; openInvoice: string | null } | null;
 
-/** Ends the organization's subscription now (a coach team's id may sit only on its workspace row). Already ended = done. */
-async function endSubscriptionNow(orgId: string): Promise<EndedSubscription> {
-  const account = await readEndingAccount(orgId);
+/** Ends the account's subscription now (the one the plan read found, on the org row or the workspace row). Already ended =
+ *  done. Only ever reached for a subscription the team itself pays (deleteOrganization refuses a club's first). */
+async function endSubscriptionNow(account: EndingAccount | null): Promise<EndedSubscription> {
   const id = account?.subscriptionId;
   if (!id) return null;
   try {
@@ -102,10 +103,25 @@ export async function deleteOrganization(id: string, actor: OrgDeleteActor, opts
     .single<OrgRow>();
   if (orgError || !org) return refuse('not_found', 404, 'Organization not found.');
 
-  if (!opts.endSubscriptionNow && org.stripe_subscription_id && org.subscription_status !== 'canceled') {
+  // The plan, read ONCE the way every plan ending reads it (/review 2026-12-15, the staff delete gap): a coach team's
+  // subscription id may sit only on its workspace row, as a retired club add-on's did by design and a coach purchase's does
+  // for a moment between its two writes. Staff and the wipe both decide from this one read; a read that fails refuses.
+  let account: EndingAccount | null;
+  try {
+    account = await readEndingAccount(id);
+  } catch (e) {
+    return refuse('subscription_unread', 503, `Couldn’t read this organization’s plan. Nothing was deleted. Try again. (${e instanceof Error ? e.message : String(e)})`);
+  }
+  const liveSubscription = !!account?.subscriptionId && account.subscriptionStatus !== 'canceled';
+  if (!opts.endSubscriptionNow && liveSubscription) {
     return refuse('subscription', 400,
       'This organization has an active Stripe subscription. Cancel it first using ' +
       'Cancel Subscription in the Billing & Access tab, then return here to delete.');
+  }
+  // The wipe ends only a plan the team pays for itself: never a club's subscription on a coach team's workspace row (a club
+  // add-on). `coachPayerUserId` is present exactly when the team is coach-paid (team_direct).
+  if (opts.endSubscriptionNow && liveSubscription && account?.isCoachesPortal && account.coachPayerUserId === undefined) {
+    return refuse('subscription_not_ours', 409, 'This team’s plan is paid by a club, not by the team, so the account-close wipe never ends it.');
   }
 
   // 12d-2 (owner ruling 2, 2026-10-27): money in flight waits — an open card dispute, a bank debit clearing. (The Stripe fees
@@ -140,7 +156,7 @@ export async function deleteOrganization(id: string, actor: OrgDeleteActor, opts
   let ended: EndedSubscription = null;
   if (opts.endSubscriptionNow) {
     try {
-      ended = await endSubscriptionNow(id);
+      ended = await endSubscriptionNow(account);
     } catch (e) {
       return refuse('subscription_end_failed', 502, `Couldn’t end the subscription: ${e instanceof Error ? e.message : String(e)}`);
     }

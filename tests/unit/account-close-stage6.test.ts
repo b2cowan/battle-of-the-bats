@@ -119,13 +119,27 @@ describe('the one organization delete (S2-1, S6-3)', () => {
   const lib = readCode('lib/org-delete-server.ts');
   const del = functionBody(lib, 'deleteOrganization');
   it('staff keep their refusal of a live subscription; only the wipe ends it, and only after the money checks pass', () => {
-    assert.match(del, /if \(!opts\.endSubscriptionNow && org\.stripe_subscription_id && org\.subscription_status !== 'canceled'\)/);
-    const end = del.indexOf('await endSubscriptionNow(id)');
+    assert.match(del, /if \(!opts\.endSubscriptionNow && liveSubscription\) \{/);
+    const end = del.indexOf('await endSubscriptionNow(account)');
     assert.ok(end > del.lastIndexOf("refuse('money_in_flight'"), 'a team that must wait keeps running to its paid date');
     assert.ok(end > del.indexOf("refuse('pages_open'"));
     assert.ok(end < del.indexOf("'delete_organization',"), 'before the audit line and the delete');
     const route = readCode('app/api/platform-admin/orgs/[id]/delete/route.ts');
     assert.doesNotMatch(route, /endSubscriptionNow/, 'the console never ends a subscription from Delete');
+  });
+  it('/review 2026-12-15: staff and the wipe decide from ONE plan read, which finds a subscription on the workspace row too', () => {
+    assert.match(del, /account = await readEndingAccount\(id\);/);
+    assert.match(del, /const liveSubscription = !!account\?\.subscriptionId && account\.subscriptionStatus !== 'canceled';/);
+    assert.ok(del.indexOf('readEndingAccount(id)') < del.indexOf("refuse('subscription', 400"), 'read before the staff refusal');
+    assert.match(del, /refuse\('subscription_unread', 503/, 'a plan that cannot be read refuses; it never reads as "no plan"');
+    assert.doesNotMatch(del, /org\.stripe_subscription_id/, 'never the organization row alone');
+    assert.doesNotMatch(lib.slice(lib.indexOf('async function endSubscriptionNow('), lib.indexOf('export async function deleteOrganization(')), /readEndingAccount/, 'the same read, not a second one');
+  });
+  it('the wipe never ends a club\'s subscription: a live plan on a coach team that is not coach-paid refuses (the team waits)', () => {
+    assert.match(del, /if \(opts\.endSubscriptionNow && liveSubscription && account\?\.isCoachesPortal && account\.coachPayerUserId === undefined\) \{\s*return refuse\('subscription_not_ours', 409/);
+    assert.ok(del.indexOf("refuse('subscription_not_ours'") < del.indexOf('await endSubscriptionNow(account)'));
+    // coachPayerUserId is set exactly for a coach-paid (team_direct) workspace.
+    assert.match(readCode('lib/plan-ending-server.ts'), /if \(ws\?\.billing_mode === 'team_direct'\) coachPayerUserId = ws\.billing_owner_user_id \?\? null;/);
   });
   it('ends the plan with Stripe\'s plain cancel (no refund, no proration), an already-ended one counting as done', () => {
     const end = functionBody(lib, 'endSubscriptionNow');

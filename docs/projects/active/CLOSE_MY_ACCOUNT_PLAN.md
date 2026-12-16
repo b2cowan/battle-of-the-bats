@@ -1184,9 +1184,11 @@ rows (`club_site_staff_requests`, `photo_staff_requests`, `news_instagram_staff_
 
 **`/simplify` (2026-12-15).** Applied: the history clear is one paged read instead of five passes over an unindexed table
 (the quoted, escaped address proved on dev to match only itself, by id rules unchanged); one shared LIKE escape, link-key split,
-address-stop write and closure-line type; support's callout is one wrapper. **Skipped, recorded:** staff's live-subscription
-refusal reads only the organization row, not the coach workspace row the wipe also reads (moved code; a behaviour change for
-staff, a `/review` item); the remembered-team empty-payer rule (the deeper fix keeps the payer column while a team waits: a
+address-stop write and closure-line type; support's callout is one wrapper. **Fixed after a targeted `/review` (2026-12-15, owner: fix now, own commit):** staff's
+live-subscription refusal read only the organization row; a coach team's subscription may sit only on its workspace row (the
+retired club add-on by design, none on dev or prod; a coach purchase for a moment between its two writes). The delete now reads
+the plan once, the way every plan ending does: staff are refused whenever a live plan exists anywhere, a read that fails
+refuses, and the wipe refuses (the team waits) rather than end a plan that is not coach-paid. **Skipped, recorded:** the remembered-team empty-payer rule (the deeper fix keeps the payer column while a team waits: a
 behaviour change); kept names in their own table with a cascade (wide, Stage 4 storage); Ban/Delete gated on the server rather
 than the page (works today); indexes on `org_audit_log.target_id`/`actor_id` (a migration, if the table grows); the unsubscribe
 page's own stop write (a guard test pins its text).
