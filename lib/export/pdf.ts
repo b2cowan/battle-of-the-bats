@@ -1,4 +1,5 @@
 import { tournamentToday } from '../timezone';
+import { canDeliverFilesInApp, deliverFile } from './deliver-file';
 // ⚠ The call-up word comes from its ONE definition, not a literal. The doc-block on `isCallUp`
 // argues the mark must never drift between surfaces — and this is the surface whose own comment
 // says it must be unambiguous, so hardcoding it here was the first place it would have.
@@ -6,6 +7,19 @@ import { CALL_UP_LABEL } from '../coach-roster-name';
 import { FAMILY_FILE_WORDS as FAMILY_FILE_DOC_WORDS } from '../families-words';
 import { familyFileLines } from '../family-file';
 import type { ReceiptLayout } from '../club-event-receipt-words';
+
+/**
+ * Hand a finished jsPDF document to the person: the share sheet in the store app (lib/export/deliver-file.ts; One app,
+ * Android session 3), jsPDF's own download everywhere else. Every PDF the page makes ends here and nowhere else calls
+ * `.save()`, which does nothing in the app (tests/unit/deliver-file-guard.test.ts).
+ * ⚠ The browser branch stays jsPDF's own save on purpose: the rendered document check (scripts/check-pdf-documents.mjs,
+ * run by the commit hook) reads every PDF by catching that call, and a browser's download is unchanged by it.
+ */
+export function savePdf(doc: { output(type: 'blob'): Blob; save(filename: string): unknown }, filename: string): void {
+  if (canDeliverFilesInApp()) void deliverFile(doc.output('blob'), filename);
+  else doc.save(filename);
+}
+
 /**
  * lib/export/pdf.ts
  * PDF report builder — jsPDF + jspdf-autotable, lazy-loaded client-side.
@@ -1038,7 +1052,7 @@ export async function downloadPDF(
   ]);
 
   const doc = buildTablePDF(jsPDF, autoTable, { title, subtitle, headers, rows, settings, ...report });
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 /**
@@ -1983,7 +1997,7 @@ export function buildPracticeRunSheetDoc(jsPDFClass: any, opts: PracticeSheetOpt
 /** Lazy-loaded download wrapper, same shape as every export entry point here. */
 export async function downloadPracticeSheet(filename: string, opts: PracticeSheetOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildPracticeRunSheetDoc(jsPDF, opts).save(filename);
+  savePdf(buildPracticeRunSheetDoc(jsPDF, opts), filename);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -2279,7 +2293,7 @@ export async function downloadDevelopmentSummary(filename: string, opts: Develop
 
   // Footer on every page, with TRUE page numbers — the shared post-pass (D3).
   stampFooters(doc, settings);
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -2484,7 +2498,7 @@ export async function downloadTryoutBoardSummary(filename: string, opts: TryoutB
   // Footer on every page, with TRUE page numbers — the shared post-pass (D3).
   stampFooters(doc, settings);
 
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -2796,7 +2810,7 @@ export async function downloadFamilyDuesStatements(filename: string, opts: Famil
     import('jspdf-autotable'),
   ]);
   const doc = buildFamilyDuesStatementsDoc(jsPDF, autoTable, opts);
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -3113,7 +3127,7 @@ export async function downloadSponsorInvoice(filename: string, opts: SponsorInvo
     import('jspdf-autotable'),
   ]);
   const doc = buildSponsorInvoiceDoc(jsPDF, autoTable, opts);
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -4022,13 +4036,13 @@ export function buildBattingOrderCardDoc(jsPDFClass: any, opts: LineupPosterOpti
 /** Lazy-load jsPDF and save the dugout-wall positions-by-inning poster. */
 export async function downloadLineupPoster(filename: string, opts: LineupPosterOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildLineupPosterDoc(jsPDF, opts).save(filename);
+  savePdf(buildLineupPosterDoc(jsPDF, opts), filename);
 }
 
 /** Lazy-load jsPDF and save the stripped batting-order card. */
 export async function downloadBattingOrderCard(filename: string, opts: LineupPosterOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildBattingOrderCardDoc(jsPDF, opts).save(filename);
+  savePdf(buildBattingOrderCardDoc(jsPDF, opts), filename);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -4136,5 +4150,5 @@ export function buildFamilyFileDoc(jsPDFClass: any, opts: FamilyFileDocOptions):
 /** Lazy-loaded download wrapper, same shape as every export entry point here. */
 export async function downloadFamilyFile(filename: string, opts: FamilyFileDocOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildFamilyFileDoc(jsPDF, opts).save(filename);
+  savePdf(buildFamilyFileDoc(jsPDF, opts), filename);
 }

@@ -1,5 +1,7 @@
 import 'server-only';
+import { headers } from 'next/headers';
 import { permanentRedirect } from 'next/navigation';
+import { isAppShellUserAgent } from './app-shell';
 import { clubHosts } from './club-host';
 import { usesOwnAddress } from './club-domain';
 import { isOwnHost } from './own-hosts';
@@ -32,6 +34,10 @@ export async function forwardToOwnAddress(orgSlug: string, path: string, query?:
   const club = await clubHosts.forSlug(orgSlug);
   if (!club || club === 'unavailable' || !usesOwnAddress(club.status)) return;
   if (await hasSupabaseSessionCookie()) return; // a signed-in visitor stays
+  // The store app stays too (One app, Android session 3): it can only ever hold our main address (a club's address cannot be
+  // verified for an app, plan §9), so a forward would throw the person out of the app into the phone's browser, a payer
+  // coming back from Stripe included. Not a search or access matter: crawlers and browsers never carry the marker.
+  if (isAppShellUserAgent((await headers()).get('user-agent'))) return;
   const kept = new URLSearchParams(Object.entries(query ?? {}).filter((e): e is [string, string] => typeof e[1] === 'string')).toString();
   permanentRedirect(`https://${club.host}${path || '/'}${kept ? `?${kept}` : ''}`);
 }

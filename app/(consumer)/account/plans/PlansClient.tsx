@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { PLANS_YOU_PAY_FOR_WORDS as W, type PlanYouPayFor } from '@/lib/team-payer';
+import { STORE_APP_WORDS } from '@/lib/store-app-words';
 import security from '../security/security.module.css';
 import styles from './plans.module.css';
 
@@ -97,7 +98,10 @@ export default function PlansClient({ cards }: { cards: PlanCard[] }) {
           </dl>
           {card.state === 'wont_renew' && <p className={security.fine}>{card.stoppedOn ? W.stopped(card.stoppedOn) : W.wontRenew(card.ownerName, card.date)}</p>}
           {card.state === 'payment_failed' && <p className={security.fine}>{W.failed}</p>}
-          <div className={security.acts}>
+          {/* Inside the store app the plan is a fact with no door (ruled 2026-12-14): Stripe's billing page and the stop are
+              on the web. The stylesheet swaps the two, so nothing flashes (app/globals.css [data-store-hidden]). */}
+          <p className={security.fine} data-store-only="">{STORE_APP_WORDS.managedOnWeb}</p>
+          <div className={security.acts} data-store-hidden="">
             <button type="button" className={security.btn} disabled={busy !== null} onClick={() => openStripe(card)}>
               {busy === `portal:${card.orgId}` ? W.opening : card.state === 'ended' ? W.invoices : W.invoicesAndCard}
             </button>

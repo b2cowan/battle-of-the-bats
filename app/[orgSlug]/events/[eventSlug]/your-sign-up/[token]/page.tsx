@@ -112,7 +112,11 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
       </PublicPage>
     );
   }
-  if (sp.left === '1' && paidEventsOpen()) {
+  // ?left=1 is a claim the address makes, not a fact: a sign-up the record already counts as paid or clearing never reads
+  // "Nothing was charged" (One app S3, 2026-12-16: the store app lands here when the family closes Stripe's tab, which can be
+  // after paying). The record wins and the ordinary page, which says Paid, is shown.
+  const settled = !!found?.mine.ok && (found.mine.signup.money?.state === 'paid' || found.mine.signup.money?.state === 'clearing');
+  if (sp.left === '1' && paidEventsOpen() && !settled) {
     const href = await orgLinks(orgSlug);
     const live = !!found?.mine.ok && found.mine.signup.money?.state === 'held' && !!found.mine.signup.money.rail;
     return (

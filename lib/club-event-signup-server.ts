@@ -169,7 +169,9 @@ export type PlaceResult =
   | { ok: true; ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null }
   | { ok: 'check'; check: CheckView }
   /** Session 3: the spots are held and Stripe's page is open — the browser goes there. */
-  | { ok: 'pay'; url: string }
+  /** `back`: the family's own sign-up page as Stripe's "back" link opens it (`?left=1`), where the store app sends a family
+   *  that closes Stripe's tab (lib/leave-for-stripe.ts): the spots are held, so the form must not be offered again. */
+  | { ok: 'pay'; url: string; back: string }
   | { ok: false; status: number; error: string; errors?: SignupDraftErrors & { answers?: Record<string, string> }; spotsLeft?: number; form?: Pick<SignupFormView, 'questions' | 'stamp'>; check?: CheckView;
     /** The refund words changed since the family read them (with `check`, which carries the new ones). */
     refundChanged?: boolean };
@@ -278,7 +280,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
       return { ok: false, status: 503, error: PW.online.check.couldntOpen };
     }
     const page = await openEventPage({ org, eventSlug, signupId, token, origin });
-    return page.ok ? { ok: 'pay', url: page.url } : { ok: false, status: 503, error: page.error };
+    return page.ok ? { ok: 'pay', url: page.url, back: `${eventSignupPath(org.slug, eventSlug, token)}?left=1` } : { ok: false, status: 503, error: page.error };
   }
   // A sign-up that holds spots has a money record (mig 578); one that totals $0.00 is free and has none (ruling 6).
   const money = terms ? (await readSignupMoney(org.id, [signupId])).get(signupId) ?? null : null;

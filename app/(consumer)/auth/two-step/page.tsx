@@ -5,6 +5,7 @@ import { Field, StartColumn, StartHead, accountForm } from '@/components/auth/Ac
 import StartSteps from '@/components/auth/StartSteps';
 import LoadingState from '@/components/shared/LoadingState';
 import { safeNextPath } from '@/lib/safe-redirect';
+import { deliverFile } from '@/lib/export/deliver-file';
 import { twoStepStepUrl } from '@/lib/two-step-paths';
 import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 import styles from './two-step.module.css';
@@ -218,12 +219,8 @@ function SetUp() {
       ...codes,
       '',
     ].join('\r\n');
-    const url = URL.createObjectURL(new Blob([body], { type: 'text/plain' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'fieldlogichq-backup-codes.txt';
-    a.click();
-    URL.revokeObjectURL(url);
+    // A download in a browser, the share sheet in the store app (lib/export/deliver-file.ts).
+    void deliverFile(new Blob([body], { type: 'text/plain' }), 'fieldlogichq-backup-codes.txt');
   }
 
   async function turnOn(e: React.FormEvent, enrolment: Enrolment) {

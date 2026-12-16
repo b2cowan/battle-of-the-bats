@@ -21,6 +21,7 @@
 
 import type { EventAttributes } from 'ics';
 import { addCalendarDays } from '../timezone';
+import { deliverFile } from './deliver-file';
 
 export interface ICSEventInput {
   /** Stable unique identifier — used to build the event UID */
@@ -237,17 +238,7 @@ export async function downloadICSFromInstants(
   saveICSFile(filename, value);
 }
 
-/** The one blob-and-anchor path both downloads end in. */
+/** The one path both downloads end in: a download in a browser, the share sheet in the store app (deliver-file.ts). */
 function saveICSFile(filename: string, value: string): void {
-  const blob = new Blob([value], { type: 'text/calendar;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: filename,
-    style: 'visibility:hidden',
-  });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  void deliverFile(new Blob([value], { type: 'text/calendar;charset=utf-8;' }), filename);
 }

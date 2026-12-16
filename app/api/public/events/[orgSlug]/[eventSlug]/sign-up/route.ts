@@ -39,7 +39,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   // Part 4: a priced event's "Check your sign-up" press — proved and totalled, nothing placed.
   if (placed.ok === 'check') return NextResponse.json({ check: placed.check });
   // Part 4 Session 3: the spots are held and the payment page is open (a club that takes cards).
-  if (placed.ok === 'pay') return NextResponse.json({ pay: placed.url });
+  if (placed.ok === 'pay') return NextResponse.json({ pay: placed.url, back: placed.back });
   if (!placed.ok) {
     return NextResponse.json({ error: placed.error, errors: placed.errors, spotsLeft: placed.spotsLeft, form: placed.form, check: placed.check, refundChanged: placed.refundChanged }, { status: placed.status });
   }

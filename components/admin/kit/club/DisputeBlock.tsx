@@ -20,6 +20,7 @@ import { DISPUTE_WORDS as D, PAYOUTS_WORDS, disputeDue, disputeWhyFull, money } 
 import { CARD_REFUND_WORDS } from '@/lib/house-league-money-words';
 import { REFUND_WORDS as EVENT_REFUND_WORDS } from '@/lib/club-event-refund-words';
 import { formatStoredDate } from '@/lib/timezone';
+import { leaveForStripe, opensInSecureTab } from '@/lib/leave-for-stripe';
 import { childList } from '@/lib/league-pay-words';
 import css from './DisputeBlock.module.css';
 
@@ -94,7 +95,8 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAg
     setOpenFailed(false);
     // Stripe opens in its own tab so the answerer never leaves the record (owner 2026-12-14). The tab is reserved during the
     // click, before any await, or Safari and phone pop-up blockers refuse it. If a blocker refuses anyway, fall back to this tab.
-    const stripeTab = window.open('about:blank', '_blank');
+    // Inside the store app the phone's secure tab opens Stripe instead (no browser tab to reserve; lib/leave-for-stripe.ts).
+    const stripeTab = opensInSecureTab() ? null : window.open('about:blank', '_blank');
     if (stripeTab) stripeTab.opener = null;
     try {
       // org-slug-ok: sent in the body
@@ -113,7 +115,7 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false, paidAg
         stripeTab.document.body.appendChild(link);
         link.click();
       } else if (!stripeTab) {
-        window.location.assign(json.url);
+        void leaveForStripe(json.url);
         return; // leaving this page; the button stays "Opening Stripe…"
       }
       setOpening(false);

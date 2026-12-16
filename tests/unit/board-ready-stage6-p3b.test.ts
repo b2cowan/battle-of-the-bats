@@ -640,7 +640,8 @@ describe('Part 3b — the phone check at 390', () => {
   });
 
   it('the business\u2019s page: the card button stays disabled while the browser leaves; an owing-again invoice shows its refunds and credit notes', () => {
-    assert.match(page, /leaving\.current = true; window\.location\.assign\(data\.url\)/);
+    // One app S3: Stripe opens through lib/leave-for-stripe.ts (this tab in a browser, the secure tab in the app).
+    assert.match(page, /leaving\.current = true; void leaveForStripe\(data\.url\)/);
     assert.match(page, /if \(!leaving\.current\) setSubmitting\(false\);/);
     assert.match(page, /\) : left && !view\.received && \(/);
     const inv = page.slice(page.indexOf('{inv && !view.paid && ('));

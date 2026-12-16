@@ -23,6 +23,7 @@ import LoadingState from '@/components/shared/LoadingState';
 import { LoadFailed, RepChip, repKit, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { day, money, signed } from '@/components/admin/kit/club/money/MoneyKit';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { leaveForStripe, opensInSecureTab } from '@/lib/leave-for-stripe';
 import { addCalendarDays, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { resolveDateRangePreset, type DateRangeSelection } from '@/lib/coach-date-range';
 import { buildFilename, downloadCSVBlob, downloadXLSX, generateCSV } from '@/lib/export';
@@ -214,7 +215,8 @@ function StatusCell({ p, read, orgSlug }: { p: PayoutRow; read: Read; orgSlug: s
     setOpening(true);
     // Stripe opens in its own tab so the owner keeps the payout list (owner 2026-12-14). The tab is reserved during the click,
     // before any await, or Safari and phone pop-up blockers refuse it; if one refuses anyway, fall back to this tab.
-    const stripeTab = window.open('about:blank', '_blank');
+    // Inside the store app the phone's secure tab opens Stripe instead (no browser tab to reserve; lib/leave-for-stripe.ts).
+    const stripeTab = opensInSecureTab() ? null : window.open('about:blank', '_blank');
     if (stripeTab) stripeTab.opener = null;
     // org-slug-ok: sent in the body
     const res = await fetch('/api/admin/payouts', {
@@ -235,7 +237,7 @@ function StatusCell({ p, read, orgSlug }: { p: PayoutRow; read: Read; orgSlug: s
         link.click();
       }
       setOpening(false);
-    } else window.location.assign(url);
+    } else void leaveForStripe(url);
   }
   return (
     <button type="button" className={s.failPill} aria-label={W.fail.ownerAria} title={W.fail.tip} onClick={e => void openStripe(e)} disabled={opening}>

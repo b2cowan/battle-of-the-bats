@@ -60,6 +60,7 @@ import Link from 'next/link';
 import type { FamilyFile } from '@/lib/family-file';
 import type { FamilyChildLine } from '@/lib/families-read';
 import { fetchResolvedPdfSettings, DEFAULT_PDF_SETTINGS, downloadFamilyFile } from '@/lib/export/pdf';
+import { deliverFile } from '@/lib/export/deliver-file';
 import fam from './Families.module.css';
 
 const cents = (n: number) => money(n / 100);
@@ -134,10 +135,7 @@ export default function FamilyRecordWindow({ q, personId, listName, list, addres
       const res = await fetch(`/api/admin/families/${encodeURIComponent(personId)}/export?${q}&format=json`);
       if (!res.ok) { setSaid(FW.failed); return; }
       const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'family-file.json';
-      const href = URL.createObjectURL(await res.blob());
-      const a = document.createElement('a');
-      a.href = href; a.download = name; a.click();
-      URL.revokeObjectURL(href);
+      await deliverFile(await res.blob(), name);
     } catch {
       setSaid(FW.failed);
     }

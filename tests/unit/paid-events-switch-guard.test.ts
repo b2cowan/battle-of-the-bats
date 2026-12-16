@@ -232,7 +232,9 @@ describe('every paid door asks the one question (source holds)', () => {
   it('Session 3: every card and bank door asks the one question', () => {
     const page = code('app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx');
     assert.match(page, /const back = paidEventsOpen\(\) && onlinePaymentsOn\(\) \? await readEventReturn\(sp, orgSlug, eventSlug, token\) : null;/);
-    assert.match(page, /if \(sp\.left === '1' && paidEventsOpen\(\)\)/);
+    // One app S3: a sign-up the record counts as paid or clearing never reads "Nothing was charged" (`settled`).
+    assert.match(page, /if \(sp\.left === '1' && paidEventsOpen\(\) && !settled\)/);
+    assert.match(page, /const settled = !!found\?\.mine\.ok && \(found\.mine\.signup\.money\?\.state === 'paid' \|\| found\.mine\.signup\.money\?\.state === 'clearing'\);/);
     assert.match(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /if \(body\?\.action === 'left'\) \{\s+if \(!paidEventsOpen\(\)\) return /);
     // A payment page opens only on a record the press held, and that press reads a card club only while open (above).
     assert.match(code('lib/club-event-signup-server.ts'), /if \(charge && !check\?\.free\) \{/);

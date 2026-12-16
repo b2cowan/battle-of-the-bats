@@ -12,6 +12,7 @@ import css from './ClubEventSignup.module.css';
 import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
 import { REFUND_PAY_WORDS } from '@/lib/refund-words';
 import { money } from '@/lib/club-event-price';
+import { leaveForStripe } from '@/lib/leave-for-stripe';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import type { PublicPrice } from '@/lib/club-event-signup';
 import type { CheckView } from '@/lib/club-event-signup-server';
@@ -138,8 +139,15 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
       const res = await fetch(p.postUrl, { method: create ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({})) as Record<string, unknown>;
       if (res.ok && data.check) { setCheck(data.check as CheckView); window.scrollTo({ top: 0 }); return; }
-      // The spots are held and Stripe's page is open: the browser goes there (the button stays busy).
-      if (res.ok && typeof data.pay === 'string') { leaving = true; window.location.assign(data.pay); return; }
+      // The spots are held and Stripe's page is open: the browser goes there (the button stays busy). In the store app Stripe
+      // opens in the phone's secure tab; closing it lands on the family's own sign-up page as "not finished" (`back`), never
+      // this form again, whose spots are already held.
+      if (res.ok && typeof data.pay === 'string') {
+        leaving = true;
+        const back = typeof data.back === 'string' ? data.back : null;
+        void leaveForStripe(data.pay, back ? { onBack: () => window.location.assign(back) } : {});
+        return;
+      }
       if (res.ok) { p.onDone(data); return; }
       // The price, the tax or the refund words changed between the check and the press: shown as they are now, said, never
       // held unread.

@@ -6,6 +6,7 @@
  * download fallback. No server image infra — every shared score is org-branded.
  */
 import { teamColor, teamInitials } from './team-color';
+import { canDeliverFilesInApp, deliverFile, shareLinkInApp } from './export/deliver-file';
 
 export interface ScoreCardData {
   tournamentName: string;
@@ -272,6 +273,9 @@ export async function generateScoreCardBlob(data: ScoreCardData): Promise<Blob> 
  * clipboard. Returns what happened so the button can show the right state.
  */
 export async function shareLink(url: string, title: string, text: string): Promise<'shared' | 'copied' | 'idle'> {
+  // The store app: the phone's share sheet (its web view has no navigator.share; lib/export/deliver-file.ts).
+  const inApp = await shareLinkInApp(url, title, text);
+  if (inApp) return inApp;
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share({ url, title, text });
@@ -295,6 +299,7 @@ export async function shareLink(url: string, title: string, text: string): Promi
  * computers share a picture and some phones cannot).
  */
 export function canShareImageFiles(): boolean {
+  if (canDeliverFilesInApp()) return true; // the store app hands a picture to the phone's share sheet
   if (typeof navigator === 'undefined' || typeof File === 'undefined') return false;
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (typeof nav.canShare !== 'function' || typeof nav.share !== 'function') return false;
@@ -308,6 +313,8 @@ export function canShareImageFiles(): boolean {
 /** Open the native share sheet with the image; fall back to a download. Says which happened ('cancelled' = the person
  *  closed the share sheet). Older callers ignore the answer. */
 export async function shareScoreImage(blob: Blob, filename: string, text: string): Promise<'shared' | 'saved' | 'cancelled'> {
+  // The store app: the picture goes to the phone's share sheet (save, send), never a download that does nothing.
+  if (canDeliverFilesInApp()) { await deliverFile(blob, filename); return 'shared'; }
   const file = new File([blob], filename, { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.canShare && nav.canShare({ files: [file] })) {
@@ -319,13 +326,6 @@ export async function shareScoreImage(blob: Blob, filename: string, text: string
       // otherwise fall through to download
     }
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  await deliverFile(blob, filename);
   return 'saved';
 }

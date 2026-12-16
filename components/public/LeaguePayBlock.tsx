@@ -14,6 +14,7 @@ const heldLine = (d: LeaguePayDebit) =>
 import { useState } from 'react';
 import { BANK_DEBIT_WORDS as B, PAY_WORDS as W } from '@/lib/online-payment-words';
 import { possessive } from '@/lib/utils';
+import { leaveForStripe } from '@/lib/leave-for-stripe';
 import { LEAGUE_PAY_WORDS as LW, childList } from '@/lib/league-pay-words';
 import type { LeaguePayDebit, LeaguePayView } from '@/lib/league-pay-view';
 import {
@@ -98,7 +99,7 @@ function Owing({ pay, sectionHead }: { pay: LeaguePayView; sectionHead: boolean 
     refund.clearNote();
     // The field opens on the masked address on file; left as it is, no address is sent and the receipt goes to that one.
     const r = await openCheckout(`/api/pay/league/${pay.token}`, { rail, totalCents, refundWords: refund.words, email: email === pay.payerEmail ? '' : email });
-    if ('url' in r) { window.location.assign(r.url); return; }
+    if ('url' in r) { void leaveForStripe(r.url); return; }
     if ('policyChanged' in r) { refund.changed(r.policyChanged); setOpening(null); return; }
     if ('changed' in r) { window.location.reload(); return; }
     setError(r.error);

@@ -9,6 +9,7 @@
  * with jsPDF in node; the window passes the QR and the logo as data URLs.
  */
 import { CARD_WORDS, formatClaimCode, previewAddress } from './preview-claim';
+import { deliverFile } from './export/deliver-file';
 
 export type RoomCardInput = {
   clubName: string;
@@ -168,5 +169,5 @@ export function buildRoomCardDoc(jsPDFClass: any, input: RoomCardInput): any {
 /** The window's "Room card (PDF)": builds the card and hands it to the browser. */
 export async function downloadRoomCard(input: RoomCardInput): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildRoomCardDoc(jsPDF, input).save(`${input.slug}-room-card.pdf`);
+  await deliverFile(buildRoomCardDoc(jsPDF, input).output('blob'), `${input.slug}-room-card.pdf`);
 }

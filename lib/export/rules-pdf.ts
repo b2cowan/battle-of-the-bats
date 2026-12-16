@@ -15,7 +15,7 @@
  * least two points on each side, or moves whole; a heading never ends a page; every later page carries the compact
  * continuation band, and a continued section repeats its title with "(continued)" and no icon.
  */
-import { MARGIN, RUN_HAIRLINE, RUN_INK, drawIdentityBand, hexToRgb, stampFooters, type OrgPdfSettings } from './pdf';
+import { MARGIN, RUN_HAIRLINE, RUN_INK, drawIdentityBand, hexToRgb, savePdf, stampFooters, type OrgPdfSettings } from './pdf';
 import { contrastRatio } from '../color-contrast';
 import { CLUB_NEAR_BLACK } from '../club-colour-roles';
 import { formatOrgShortWeekdayDay, utcToZonedInputs } from '../timezone';
@@ -421,5 +421,5 @@ export function buildRulesPdfDoc(jsPDFClass: any, rawOpts: RulesPdfOptions): any
 /** The browser-shaped entry, the same as every document in the kit (the PDF check renders through it). */
 export async function downloadRulesPdf(filename: string, opts: RulesPdfOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildRulesPdfDoc(jsPDF, opts).save(filename);
+  savePdf(buildRulesPdfDoc(jsPDF, opts), filename);
 }

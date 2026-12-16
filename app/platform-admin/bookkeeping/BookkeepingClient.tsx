@@ -17,6 +17,7 @@ import ReportsGstReturn from './ReportsGstReturn';
 import ReportsSales from './ReportsSales';
 import type { OwnerMovementRevision } from '@/lib/bookkeeping-owner-movements';
 import { downloadCSVBlob } from '@/lib/export';
+import { deliverFile } from '@/lib/export/deliver-file';
 import OwnerLedger from './OwnerLedger';
 import ExpenseFormWindow from './ExpenseFormWindow';
 import ExpensesRegister from './ExpensesRegister';
@@ -251,14 +252,7 @@ export default function BookkeepingClient({ initialExpenses, initialRevisions, i
       }
       if (kind === 'csv') downloadCSVBlob('fieldlogichq-expenses.csv', await response.text());
       else {
-        const url = URL.createObjectURL(await response.blob());
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'fieldlogichq-accountant-package.zip';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        await deliverFile(await response.blob(), 'fieldlogichq-accountant-package.zip');
       }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to export expenses'); }
     finally { setExporting(null); }

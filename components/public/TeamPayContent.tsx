@@ -23,6 +23,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, CreditCard } from 'lucide-react';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
+import { leaveForStripe } from '@/lib/leave-for-stripe';
 import { BANK_DEBIT_WORDS as B, PAY_WORDS as W, payerQuestions } from '@/lib/online-payment-words';
 import { possessive } from '@/lib/utils';
 import { formatStoredDate } from '@/lib/timezone';
@@ -167,7 +168,7 @@ function Owing({ token, view }: { token: string; view: PayPageView }) {
     refund.clearNote();
     // The field opens on the masked address on file: left as it is, send none and the route uses the one on file.
     const r = await openCheckout(`/api/pay/team/${token}`, { scope: chosen.scope, rail, totalCents, refundWords: refund.words, email: email === view.payerEmail ? '' : email });
-    if ('url' in r) { window.location.assign(r.url); return; }
+    if ('url' in r) { void leaveForStripe(r.url); return; }
     if ('policyChanged' in r) { refund.changed(r.policyChanged); setOpening(null); return; }
     if ('changed' in r) { window.location.reload(); return; }
     setError(r.error);

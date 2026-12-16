@@ -17,7 +17,7 @@
 // Relative imports, deliberately — the unit-test resolver maps relative TS paths but not `@/`
 // (same reason resolve-pdf-settings.ts uses them). Until the Posters pass this file had no
 // tests at all, which is how it shipped a squashed crest on every square club logo for months.
-import { DEFAULT_PDF_SETTINGS, MARGIN, drawIdentityBand, footerParts, type OrgPdfSettings } from './pdf';
+import { DEFAULT_PDF_SETTINGS, MARGIN, drawIdentityBand, footerParts, savePdf, type OrgPdfSettings } from './pdf';
 import { bracketRoundInfo, computeBracketColumns, displayBracketRefs, displayRoundTitle, groupGamesByBracketId } from '../playoff-bracket';
 import type { Game, Team } from '../types';
 
@@ -486,5 +486,5 @@ export async function downloadBracketPDF(
   blank: boolean = false,
 ): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
-  buildBracketDoc(jsPDF, title, subtitle, games, teams, settings, blank).save(filename);
+  savePdf(buildBracketDoc(jsPDF, title, subtitle, games, teams, settings, blank), filename);
 }

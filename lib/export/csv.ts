@@ -4,6 +4,8 @@
  * Normalizes the existing downloadCSV() in lib/utils.ts into the shared layer.
  */
 
+import { deliverFile } from './deliver-file';
+
 /**
  * Serialize headers + rows into a RFC 4180-compliant CSV string.
  * Cells containing commas, double-quotes, or line breaks (a bare carriage return counts) are quoted.
@@ -27,18 +29,9 @@ export function generateCSV(
 }
 
 /**
- * Trigger a browser download of a CSV string as a .csv file.
+ * Hand the person a CSV string as a .csv file: a download in a browser, the share sheet in the store app
+ * (lib/export/deliver-file.ts).
  */
 export function downloadCSVBlob(filename: string, content: string): void {
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: filename,
-    style: 'visibility:hidden',
-  });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  void deliverFile(new Blob([content], { type: 'text/csv;charset=utf-8;' }), filename);
 }

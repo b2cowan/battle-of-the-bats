@@ -13,6 +13,7 @@
  */
 
 import ExcelJS from 'exceljs';
+import { deliverFile } from './deliver-file';
 
 /**
  * Presentation hints for one data row. All optional — an absent style is a plain row, so a caller
@@ -708,14 +709,6 @@ export async function downloadXLSX(
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: filename,
-    style: 'visibility:hidden',
-  });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // A download in a browser, the share sheet in the store app (lib/export/deliver-file.ts).
+  await deliverFile(blob, filename);
 }

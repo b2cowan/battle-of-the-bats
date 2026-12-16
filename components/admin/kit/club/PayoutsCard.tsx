@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check, ExternalLink, Pencil, Unplug } from 'lucide-react';
 import { formatStoredDate } from '@/lib/timezone';
+import { leaveForStripe, opensInSecureTab } from '@/lib/leave-for-stripe';
 import { LEAVING_WORDS, PAYMENTS_TERMS_SUMMARY, PAYMENTS_TERMS_VERSION, PAYOUTS_ADDRESS_WORDS, TERMS_WORDS, money, payoutsWords, type PayoutsHome } from '@/lib/online-payment-words';
 import { BILLING_ADDRESS_FORM_WORDS } from '@/lib/billing-location';
 import { isAddressRefusal, useBillingAddressGate } from '@/components/billing/BillingAddressDialog';
@@ -187,7 +188,8 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
     setCodeTaken(false);
     let stripeTab: Window | null = null;
     try {
-      if (action === 'dashboard') {
+      // Inside the store app the phone's secure tab opens Stripe (no browser tab to reserve; lib/leave-for-stripe.ts).
+      if (action === 'dashboard' && !opensInSecureTab()) {
         // Reserve the tab during the click, before any await (Safari/mobile popup blockers).
         // Keep its handle for failure cleanup; window.open's noopener feature would return null.
         stripeTab = window.open('about:blank', '_blank');
@@ -222,7 +224,7 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial, policySa
           stripeTab.document.body.appendChild(link);
           link.click();
         }
-      } else if (url) window.location.assign(url);
+      } else if (url) void leaveForStripe(url);
       else { openingRef.current = false; setOpening(false); await reload(); }
     } catch (e) {
       stripeTab?.close();
@@ -666,7 +668,7 @@ function BeforeWindow({ orgSlug, home, clubName, view, onClose }: { orgSlug: str
     try {
       // The version this window showed: the server refuses the connect if the payments terms moved meanwhile (6.3 A6).
       const { url } = await post(orgSlug, { action: 'connect', feePayer, refundPolicy: policy.trim(), agreeToTerms: true, termsVersion: PAYMENTS_TERMS_VERSION });
-      if (url) window.location.assign(url);
+      if (url) void leaveForStripe(url);
       else window.location.reload();
     } catch (e) {
       inFlight.current = false;

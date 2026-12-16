@@ -5,6 +5,7 @@ import { UserPlus, AlertCircle, ChevronDown, RefreshCw, CreditCard, CheckCircle,
 import { useParams, useRouter } from 'next/navigation';
 import { useOrgHref, usePublicPathname, useWwwHref } from '@/lib/use-public-pathname';
 import { isPublicPageEnabled } from '@/lib/public-pages';
+import { deliverFile } from '@/lib/export/deliver-file';
 import { getRegistrationState } from '@/lib/registration-state';
 import { Division, TournamentRegistrationField } from '@/lib/types';
 import { registerShowsFees, type PublicTournament } from '@/lib/public-tournament-shape';
@@ -266,15 +267,8 @@ function downloadTournamentCalendar(tournament: PublicTournament, url: string) {
     'END:VEVENT',
     'END:VCALENDAR',
   ];
-  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-  const href = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = href;
-  a.download = `${tournament.slug || 'tournament'}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(href);
+  // A download in a browser, the share sheet in the store app (lib/export/deliver-file.ts).
+  void deliverFile(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), `${tournament.slug || 'tournament'}.ics`);
 }
 
 /**

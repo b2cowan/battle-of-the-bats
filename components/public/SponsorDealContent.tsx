@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CreditCard } from 'lucide-react';
 import { sponsorCardFee } from '@/lib/online-payment-fee';
+import { leaveForStripe } from '@/lib/leave-for-stripe';
 import { formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { clockOf } from '@/lib/league-card-refunds';
 import formKit from '@/components/public/ClubForm.module.css';
@@ -223,7 +224,7 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
       const data = await res.json().catch(() => ({})) as { view?: SponsorPageView; url?: string; errors?: Record<string, string>; missing?: string[]; error?: string; code?: string };
       // By card: the details are kept and the secure card page opens (the invoice is issued when the payment lands).
       // The page is leaving for the card page: the button stays disabled until it has (a second tap would open a second checkout).
-      if (res.ok && data.url) { leaving.current = true; window.location.assign(data.url); return; }
+      if (res.ok && data.url) { leaving.current = true; void leaveForStripe(data.url); return; }
       if (res.ok && data.view) { onView(data.view); return; }
       if (res.status === 400 && data.errors) { setErrors(data.errors); setMissing(data.missing ?? []); setRefusals(n => n + 1); return; }
       if (res.status === 409 && data.view) {
@@ -551,7 +552,7 @@ function PayInvoiceByCard({ club, token, owing, policy }: { club: string; token:
   async function pay() {
     setOpening(true); setError(null); refund.clearNote();
     const out = await openCheckout(`/api/public/sponsorship/${token}/pay`, { expectedTotal: owing, refundWords: refund.words });
-    if ('url' in out) { window.location.assign(out.url); return; }
+    if ('url' in out) { void leaveForStripe(out.url); return; }
     if ('policyChanged' in out) { refund.changed(out.policyChanged); setOpening(false); return; }
     if ('changed' in out) { window.location.reload(); return; }
     setError(out.error);
