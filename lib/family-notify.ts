@@ -208,6 +208,11 @@ export async function notifyFamiliesOfGameUpdate(params: {
     }
     const coachRecipients  = userIds.filter(id => coachIds.has(id));
     const familyRecipients = userIds.filter(id => !coachIds.has(id));
+    // Google can read the store app's alert: a calendar entry with no opponent is called by the coach's typed name, which
+    // can name a child, so the phone says what kind of entry it is instead (day, time and place stay).
+    const phone = event.opponent
+      ? undefined
+      : describe({ ...event, name: event.eventType === 'practice' ? 'Practice' : event.eventType === 'game' ? 'Game' : 'Team event' }, team.name, params.kind, params.untilWords);
     const sends: Promise<void>[] = [];
     if (familyRecipients.length > 0) {
       sends.push(notify({
@@ -215,6 +220,7 @@ export async function notifyFamiliesOfGameUpdate(params: {
         eventType: 'family_game_update',
         title,
         body,
+        phone,
         link,
         userIds: familyRecipients,
       }));
@@ -225,6 +231,7 @@ export async function notifyFamiliesOfGameUpdate(params: {
         eventType: 'family_game_update',
         title,
         body,
+        phone,
         link: `/${org.slug}/coaches/teams/${event.teamId}/schedule`,
         userIds: coachRecipients,
       }));

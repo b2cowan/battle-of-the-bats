@@ -23,6 +23,7 @@ import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability }    from '@/lib/observability';
 import { sendWebPush, isPushConfigured } from '@/lib/web-push';
 import { sendNativePush, isNativePushConfigured } from '@/lib/native-push';
+import { markNativeUsed, removeDeadNative } from '@/lib/native-push-send';
 import { STORE_APP_ALERT_WORDS } from '@/lib/store-app-words';
 
 type TestStatus = 'delivered' | 'not_configured' | 'mismatch' | 'gone' | 'error';
@@ -75,15 +76,12 @@ export const POST = withObservability(async (req: Request) => {
         link:  '/',
         channel: 'team_club',
       });
-      await supabaseAdmin
-        .from('native_push_devices')
-        .update({ last_used_at: new Date().toISOString() })
-        .eq('id', phone.id);
+      await markNativeUsed(phone.id);
       return respond('delivered', STORE_APP_ALERT_WORDS.testDelivered);
     } catch (err: unknown) {
       const statusCode = (err as { statusCode?: number })?.statusCode;
       if (statusCode === 410) {
-        await supabaseAdmin.from('native_push_devices').delete().eq('id', phone.id);
+        await removeDeadNative(phone.registration_token);
         return respond('gone', STORE_APP_ALERT_WORDS.testGone);
       }
       // 401/403 = Firebase refused the sending key (a wrong or other project's key): the owner's to fix, not the person's.

@@ -193,7 +193,7 @@ function sendToTargets(
   const sendable = isNativePushConfigured() ? targets : targets.filter(t => t.table !== 'native_push_devices');
   return dispatchFanPush(sendable, {
     send: sub => sub.table === 'native_push_devices'
-      ? sendNativePush(sub.endpoint, { title: payload.title, body: payload.body, link: payload.link, channel: 'scores' })
+      ? sendNativePush(sub.endpoint, { title: payload.title, body: payload.body, link: payload.link, channel: label === 'schedule-change' || label === 'announcement' ? 'team_club' : 'scores' })
       : sendWebPush(
           { endpoint: sub.endpoint, keys: { p256dh: sub.keys_p256dh, auth: sub.keys_auth } },
           payload,

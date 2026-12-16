@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase-server';
 import { provedWithin } from '@/lib/two-step-session';
 import { TWO_STEP_FRESH_MINUTES } from '@/lib/two-step-rule';
 import { passwordChangedEmail, sendTwoStepEmail } from '@/lib/two-step-emails';
+import { removeOtherAlertAddresses } from '@/lib/account-alert-addresses';
 
 /**
  * Save a new password for a reset that a BACKUP CODE let through (Board Ready · two-step sign-in, Part 1). The forgot-
@@ -35,6 +36,8 @@ export const POST = withObservability(async (req: Request) => {
     const { error: outErr } = await (await createClient()).auth.signOut({ scope: 'others' });
     if (outErr) othersSignedOut = false;
   } catch { othersSignedOut = false; /* the password is saved either way */ }
+  // The admin-door save ends EVERY session, this device's included, so every alert address goes.
+  await removeOtherAlertAddresses(state.user.id, null);
   // Part 4 (owner ruling 2026-11-12): the account is told. Best effort.
   if (state.user.email) {
     await sendTwoStepEmail(state.user.email, passwordChangedEmail({ atIso: new Date().toISOString(), othersSignedOut }), 'password_changed', {

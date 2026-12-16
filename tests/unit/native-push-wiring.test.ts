@@ -13,10 +13,10 @@ describe('phone alerts are wired beside every web alert', () => {
     assert.match(src, /await sendNativeToUser\(recipient\.userId,[\s\S]{0,160}channel: 'team_club'/);
   });
 
-  it('followers\' score alerts merge phone rows into the same batch and send them in the "scores" group, only with a key', () => {
+  it('followers\' score alerts merge phone rows into the same batch and send them in the right group (scores for games; team and club for a moved game or an announcement), only with a key', () => {
     const src = readCode('lib/fan-notify.ts');
     assert.match(src, /nativeTargetsForUsers\(optedIn\)/);
-    assert.match(src, /channel: 'scores'/);
+    assert.match(src, /label === 'schedule-change' \|\| label === 'announcement' \? 'team_club' : 'scores'/);
     assert.match(src, /isNativePushConfigured\(\) \? targets : targets\.filter/);
     assert.doesNotMatch(src, /console\.error\([^)]*sub\.endpoint/, 'a phone\'s token is a device id: never logged');
   });

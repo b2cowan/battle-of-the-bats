@@ -1,4 +1,5 @@
 import { supabaseAdmin } from './supabase-admin';
+import { removeOtherAlertAddresses } from './account-alert-addresses';
 import { REPLACING_AUTHENTICATOR_FLAG } from './two-step-session';
 
 /**
@@ -82,6 +83,8 @@ export async function signOutEverywhere(userId: string): Promise<boolean> {
       console.error('[two-step-reset] sign_out_everywhere failed:', error.message);
       return false;
     }
+    // Signed out means no alerts (owner 2026-12-16): every door through here stops alerting the person's devices.
+    await removeOtherAlertAddresses(userId, null);
     return true;
   } catch {
     return false;

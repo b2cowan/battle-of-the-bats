@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import PasswordInput from '@/components/auth/PasswordInput';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
+import { alertAddressToKeep } from '@/lib/push-client';
 import { CLOSE_CARD_WORDS } from '@/lib/account-close-words';
 import styles from './security.module.css';
 
@@ -39,14 +40,15 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
 
-  async function run(url: string, body: unknown, done: string): Promise<boolean> {
+  async function run(url: string, body: Record<string, unknown>, done: string, endsOtherSessions = false): Promise<boolean> {
     setBusy(true);
     setNotice(null);
     try {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body ?? {}),
+        // Signing the other devices out removes their alerts, so the server is told which one is this device's.
+        body: JSON.stringify(endsOtherSessions ? { ...body, keepAlerts: await alertAddressToKeep() } : body),
       });
       const data = await res.json().catch(() => ({})) as { error?: string; othersSignedOut?: boolean; signedBackIn?: boolean; needsCode?: boolean };
       if (!res.ok) {
@@ -79,7 +81,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
   }
 
   async function signOutOthers() {
-    if (await run('/api/auth/sign-out-others', {}, 'Your other devices are signed out. This one stays signed in.')) setAsk(null);
+    if (await run('/api/auth/sign-out-others', {}, 'Your other devices are signed out. This one stays signed in.', true)) setAsk(null);
   }
 
   return (
@@ -200,7 +202,7 @@ export default function SecurityClient({ view }: { view: SecurityView }) {
       )}
 
       {ask === 'password' && <ChangePasswordWindow busy={busy} onClose={() => setAsk(null)} onSave={async (current, next) => {
-        if (await run('/api/auth/password', { current, next }, 'Your password is changed. Your other devices were signed out.')) setAsk(null);
+        if (await run('/api/auth/password', { current, next }, 'Your password is changed. Your other devices were signed out.', true)) setAsk(null);
       }} error={notice?.tone === 'bad' ? notice.text : null} />}
       </div>
     </div>

@@ -18,7 +18,7 @@ import { NextResponse }         from 'next/server';
 import { getAuthenticatedUser } from '@/lib/api-auth';
 import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability }    from '@/lib/observability';
-import { removeOwnPhone }       from '@/lib/native-push-send';
+import { removeOwnPhone, trimPhones } from '@/lib/native-push-send';
 
 /** Firebase registration tokens are a couple of hundred characters; the cap only refuses nonsense. */
 const MAX_TOKEN = 4096;
@@ -52,9 +52,11 @@ export const POST = withObservability(async (req: Request) => {
         user_id:         user.id,
         platform,
         registration_token: token,
-        installation_id: installationId,
-        device_label:    short(body.deviceLabel, 120),
-        app_version:     short(body.appVersion, 60),
+        // A value the phone could not read this time is left out, so a refresh never blanks what an earlier call saved
+        // (a blank installation id would stop account close from asking Firebase to delete it).
+        ...(installationId ? { installation_id: installationId } : {}),
+        ...(short(body.deviceLabel, 120) ? { device_label: short(body.deviceLabel, 120) } : {}),
+        ...(short(body.appVersion, 60) ? { app_version: short(body.appVersion, 60) } : {}),
         last_used_at:    new Date().toISOString(),
       },
       { onConflict: 'registration_token', ignoreDuplicates: false },
@@ -75,6 +77,8 @@ export const POST = withObservability(async (req: Request) => {
       .neq('registration_token', token);
     if (staleErr) console.error('[push/native] Stale-token clean-up failed (ignored):', staleErr.message);
   }
+
+  await trimPhones(user.id);
 
   return NextResponse.json({ success: true });
 }, { route: '/api/notifications/push/native' });

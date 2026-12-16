@@ -4,6 +4,8 @@ import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { withObservability } from '@/lib/observability';
 import { personActionContext, personAuditValue } from '@/lib/platform-person-action';
 import { hasOpenClosure } from '@/lib/account-close-server';
+import { removeOtherAlertAddresses } from '@/lib/account-alert-addresses';
+import { signOutEverywhere } from '@/lib/two-step-reset';
 
 /** Ban a person, or lift the ban (the person record's Account tab; through the one front door, Support console Stage 2). */
 export const POST = withObservability(async (req: NextRequest,
@@ -39,6 +41,10 @@ export const POST = withObservability(async (req: NextRequest,
     console.error(`[platform-admin] ${action} user error:`, error);
     return NextResponse.json({ error: action === 'ban' ? 'The ban did not go through.' : 'The ban could not be lifted.' }, { status: 500 });
   }
+
+  // A banned account is signed out now, not when its token runs out, so nothing keeps alerting (or re-registers) its
+  // devices. Signing out removes the alert addresses; if it fails they are still removed.
+  if (action === 'ban' && !(await signOutEverywhere(id))) await removeOtherAlertAddresses(id, null);
 
   await writePlatformAuditLog(auth.user.email!, null, action === 'ban' ? 'ban_user' : 'unban_user', 'user_id',
     action === 'ban' ? 'active' : 'banned', personAuditValue(person), { reason });

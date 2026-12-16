@@ -80,6 +80,7 @@ export function openPhoneNotificationSettings(): Promise<void> {
 // ── The token: one listener for the life of the page, so a refresh from Firebase is never missed ──────────────────────
 
 let currentToken: string | null = null;
+let turnedOff = false;              // this phone's alerts were turned off in this launch: a plain read must not quietly register again
 let wantRows = false;               // a signed-in registration succeeded this launch: refreshed tokens go to the server
 let listening = false;
 const waiters = new Set<(token: string | null) => void>();
@@ -130,9 +131,9 @@ async function obtainToken(): Promise<string | null> {
 /** This phone's current token if alerts are on here (permission granted), else null. Used to flag "this device". */
 export async function getCurrentNativeToken(): Promise<string | null> {
   if (!isNativePushAvailable()) return null;
-  if (currentToken && (await nativePermission()) === 'granted') return currentToken;
   if ((await nativePermission()) !== 'granted') return null;
-  return obtainToken();
+  if (!currentToken && turnedOff) return null;
+  return currentToken ?? obtainToken();
 }
 
 /** Register THIS phone for the signed-in person: permission already granted. Returns the token. Throws 'save'/'signedOut'. */
@@ -141,6 +142,7 @@ export async function registerNativeDevice(): Promise<string> {
   if (!token) throw new Error('failed');
   await sendToServer(token);
   wantRows = true;
+  turnedOff = false;
   window.dispatchEvent(new CustomEvent<boolean>('fl-push-device-change', { detail: true }));
   return token;
 }
@@ -177,6 +179,7 @@ export async function detachThisPhone(): Promise<void> {
 export async function removeNativeToken(): Promise<void> {
   currentToken = null;
   wantRows = false;
+  turnedOff = true;
   await plugins()?.push.unregister().catch(() => {});
 }
 

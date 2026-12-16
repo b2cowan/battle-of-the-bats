@@ -1,5 +1,5 @@
 import { createClient } from './supabase-browser';
-import { getCurrentPushEndpoint, detachAccountPushOnSignOut } from './push-client';
+import { getCurrentPushEndpoint, detachAccountPushOnSignOut, detachAllAccountPush } from './push-client';
 import { isNativePushAvailable, detachThisPhone } from './native-push-client';
 import { clearConsoleRecent } from './console-recent';
 import { clearLegacyDrafts } from './bank-check-draft';
@@ -115,6 +115,9 @@ export async function signOut(opts: { scope?: 'local' } = {}): Promise<void> {
       // so even if it's abandoned by the timeout and lands late, it can't clobber a later sign-in.
       await raceTimeout(detachAccountPushOnSignOut(endpoint).catch(() => {}), 3000, undefined);
     }
+    // The ordinary "Sign out" ends the person's sessions on EVERY device, so every device's alerts go too (owner
+    // 2026-12-16: signed out on a device = no alerts there). 'local' ends only this browser, so it keeps the others.
+    if (!opts.scope) await raceTimeout(detachAllAccountPush().catch(() => {}), 3000, undefined);
   } catch {
     // Push teardown is best-effort; a leftover server row is 410-pruned or re-pointed on next sign-in.
   }

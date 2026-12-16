@@ -6,6 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { createClient } from '@/lib/supabase-server';
 import { freshCodeRefusal, hasFreshCode } from '@/lib/two-step-fresh';
 import { passwordChangedEmail, sendTwoStepEmail } from '@/lib/two-step-emails';
+import { keepAlertsFrom, removeOtherAlertAddresses } from '@/lib/account-alert-addresses';
 
 const MIN_LENGTH = 8;
 
@@ -27,7 +28,7 @@ export const POST = withObservability(async (req: Request) => {
   const { user } = state;
   if (!user.email) return NextResponse.json({ error: 'This account signs in without a password.' }, { status: 409 });
 
-  const body = await req.json().catch(() => ({})) as { current?: unknown; next?: unknown };
+  const body = await req.json().catch(() => ({})) as { current?: unknown; next?: unknown; keepAlerts?: unknown };
   const current = typeof body.current === 'string' ? body.current : '';
   const next = typeof body.next === 'string' ? body.next : '';
   if (!current) return NextResponse.json({ error: 'Type your current password.', code: 'wrong_password' }, { status: 400 });
@@ -79,6 +80,9 @@ export const POST = withObservability(async (req: Request) => {
     const { data: back, error: backErr } = await supabase.auth.signInWithPassword({ email: user.email, password: next });
     signedBackIn = !backErr && !!back?.session;
   } catch { signedBackIn = false; }
+  // Saving the password ended every other session, so their alerts go too. This device keeps its own only if it is
+  // signed back in.
+  await removeOtherAlertAddresses(user.id, signedBackIn ? keepAlertsFrom(body) : null);
   let othersSignedOut = true;
   if (signedBackIn) {
     try {

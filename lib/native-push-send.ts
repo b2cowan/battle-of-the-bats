@@ -11,12 +11,19 @@
  */
 import { supabaseAdmin } from './supabase-admin';
 import { captureError } from './observability';
+import { inBatches } from './in-batches';
+import { FAN_PUSH_CONCURRENCY } from './fan-push-dispatch';
 import { deleteFirebaseInstallation, isNativePushConfigured, sendNativePush, type NativePushPayload } from './native-push';
 
 export interface NativeDeviceRow {
   id: string;
   /** The Firebase registration token. Named `endpoint` so the shared batch dispatcher (dedupe by address) treats it as one. */
   endpoint: string;
+}
+
+/** The phones table is not on this database yet (the code reached an environment before migration 649): nothing to read or remove. */
+export function isMissingPhonesTable(error: { code?: string } | null | undefined): boolean {
+  return error?.code === '42P01' || error?.code === 'PGRST205';
 }
 
 /** Every phone row of these people (one query). */
@@ -73,7 +80,9 @@ export async function sendNativeToUser(
       await reportNativeNotConfigured(ctx.route, devices.length);
       return;
     }
-    for (const d of devices) {
+    // One person's phones together, a batch at a time (each send has its own time-box; a person who has registered many
+    // junk tokens must not open a connection for every one at once).
+    await inBatches(devices, FAN_PUSH_CONCURRENCY, async d => {
       try {
         await sendNativePush(d.endpoint, payload);
         await markNativeUsed(d.id);
@@ -95,9 +104,66 @@ export async function sendNativeToUser(
           });
         }
       }
-    }
+    });
   } catch (err) {
     console.error('[native-push] sendNativeToUser failed (ignored):', err);
+  }
+}
+
+/**
+ * Ask Firebase to delete one installation, best-effort: a failure is recorded (with the installation id, the only way to
+ * retry once the row is gone) and never thrown, because a person signing out or closing an account must not be held up by it.
+ */
+export async function deleteInstallationBestEffort(installationId: string, userId: string, route: string, when: string): Promise<void> {
+  try {
+    // One phone can carry a stale row of another account (a sign-out whose request was lost): never delete an
+    // installation someone else is still alerted through.
+    const { data: others } = await supabaseAdmin
+      .from('native_push_devices')
+      .select('id')
+      .eq('installation_id', installationId)
+      .neq('user_id', userId)
+      .limit(1);
+    if (others?.length) return;
+    await deleteFirebaseInstallation(installationId);
+  } catch (err) {
+    await captureError(err, {
+      route,
+      severity: 'warning',
+      title: `Firebase installation delete failed at ${when}`,
+      user: { id: userId },
+      requestContext: { installationId },
+    }).catch(() => {});
+  }
+}
+
+/** The most phones one person keeps (owner ruling 2026-12-16): past it, the longest unused goes. */
+export const MAX_PHONES_PER_PERSON = 10;
+
+/** Drop a person's phones past the cap, oldest first. Best-effort: registering must not fail over it. */
+export async function trimPhones(userId: string): Promise<void> {
+  const { data: rows, error } = await supabaseAdmin
+    .from('native_push_devices')
+    .select('id, installation_id')
+    .eq('user_id', userId)
+    .order('last_used_at', { ascending: false, nullsFirst: false });
+  if (error) {
+    console.error('[native-push] Phone cap check failed (ignored):', error.message);
+    return;
+  }
+  const extra = (rows ?? []).slice(MAX_PHONES_PER_PERSON);
+  if (extra.length === 0) return;
+  const { error: delError } = await supabaseAdmin.from('native_push_devices').delete().in('id', extra.map(r => r.id));
+  if (delError) {
+    console.error('[native-push] Phone cap removal failed (ignored):', delError.message);
+    return;
+  }
+  if (!isNativePushConfigured()) return;
+  const kept = new Set((rows ?? []).slice(0, MAX_PHONES_PER_PERSON).map(r => r.installation_id));
+  for (const r of extra) {
+    if (r.installation_id && !kept.has(r.installation_id)) {
+      await deleteInstallationBestEffort(r.installation_id, userId, 'lib/native-push-send (Firebase installation delete)', 'the phone cap');
+    }
   }
 }
 
@@ -115,23 +181,13 @@ export async function removeOwnPhone(userId: string, token: string): Promise<boo
     .eq('user_id', userId)
     .eq('registration_token', token)
     .maybeSingle();
+  if (isMissingPhonesTable(readError)) return false;
   if (readError) throw new Error(`Couldn't read the phone: ${readError.message}`);
   if (!row) return false;
   const { error } = await supabaseAdmin.from('native_push_devices').delete().eq('id', row.id);
   if (error) throw new Error(`Couldn't remove the phone: ${error.message}`);
   if (row.installation_id && isNativePushConfigured()) {
-    try {
-      await deleteFirebaseInstallation(row.installation_id);
-    } catch (err) {
-      await captureError(err, {
-        route: 'lib/native-push-send (Firebase installation delete)',
-        severity: 'warning',
-        title: 'Firebase installation delete failed at sign-out',
-        user: { id: userId },
-        // The id is the only way to retry the delete once the row is gone; error records are cleared on their own schedule.
-        requestContext: { installationId: row.installation_id },
-      }).catch(() => {});
-    }
+    await deleteInstallationBestEffort(row.installation_id, userId, 'lib/native-push-send (Firebase installation delete)', 'sign-out');
   }
   return true;
 }

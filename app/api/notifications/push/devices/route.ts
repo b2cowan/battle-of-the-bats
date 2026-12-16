@@ -17,6 +17,7 @@ import { NextResponse }         from 'next/server';
 import { getAuthenticatedUser } from '@/lib/api-auth';
 import { supabaseAdmin }        from '@/lib/supabase-admin';
 import { withObservability }    from '@/lib/observability';
+import { isMissingPhonesTable } from '@/lib/native-push-send';
 
 export const GET = withObservability(async () => {
   const user = await getAuthenticatedUser();
@@ -40,25 +41,21 @@ export const GET = withObservability(async () => {
     .from('native_push_devices')
     .select('id, registration_token, device_label, last_used_at, created_at')
     .eq('user_id', user.id);
-  if (phonesError) {
+  // A missing phones table (code reached the database before mig 649) means no phones, not a broken device list.
+  if (phonesError && !isMissingPhonesTable(phonesError)) {
     return NextResponse.json({ error: 'Failed to load devices.' }, { status: 500 });
   }
 
+  const toDevice = (row: { id: string; device_label: string | null; last_used_at: string | null; created_at: string }, endpoint: string) => ({
+    id:          row.id,
+    endpoint,
+    deviceLabel: row.device_label,
+    lastUsedAt:  row.last_used_at,
+    createdAt:   row.created_at,
+  });
   const devices = [
-    ...(data ?? []).map(row => ({
-      id:          row.id,
-      endpoint:    row.endpoint,
-      deviceLabel: row.device_label,
-      lastUsedAt:  row.last_used_at,
-      createdAt:   row.created_at,
-    })),
-    ...(phones ?? []).map(row => ({
-      id:          row.id,
-      endpoint:    row.registration_token,
-      deviceLabel: row.device_label,
-      lastUsedAt:  row.last_used_at,
-      createdAt:   row.created_at,
-    })),
+    ...(data ?? []).map(row => toDevice(row, row.endpoint)),
+    ...(phones ?? []).map(row => toDevice(row, row.registration_token)),
   ].sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''));
 
   return NextResponse.json({ devices });

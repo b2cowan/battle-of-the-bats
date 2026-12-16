@@ -89,14 +89,11 @@ const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.g
 const b64url = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 
 let cached: { value: string; expiresAt: number } | null = null;
+// A mint already in flight: a batch of sends on a cold instance shares one Google round-trip instead of signing one each.
+let minting: Promise<string> | null = null;
 
-/** A Google access token for the service account (signed-JWT bearer grant), reused until a minute before it expires. */
-export async function googleAccessToken(signal: AbortSignal): Promise<string> {
-  const sa = serviceAccount();
-  if (!sa) throw new NativePushError('not configured');
+async function mintAccessToken(sa: ServiceAccount): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  if (cached && cached.expiresAt - 60 > now) return cached.value;
-
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(JSON.stringify({ iss: sa.client_email, scope: SCOPES, aud: GOOGLE_TOKEN_URL, iat: now, exp: now + 3600 }));
   const signature = createSign('RSA-SHA256').update(`${head}.${claims}`).sign(sa.private_key);
@@ -106,7 +103,8 @@ export async function googleAccessToken(signal: AbortSignal): Promise<string> {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
-    signal,
+    // Its own time-box, not a caller's: one caller giving up must not fail everyone waiting on the same mint.
+    signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
   });
   if (!res.ok) throw new NativePushError(`Google sign-in for the alert service failed (${res.status})`, res.status);
   const j = await res.json() as { access_token?: string; expires_in?: number };
@@ -115,12 +113,22 @@ export async function googleAccessToken(signal: AbortSignal): Promise<string> {
   return j.access_token;
 }
 
+/** A Google access token for the service account (signed-JWT bearer grant), reused until a minute before it expires. */
+async function googleAccessToken(): Promise<string> {
+  const sa = serviceAccount();
+  if (!sa) throw new NativePushError('not configured');
+  if (cached && cached.expiresAt - 60 > Math.floor(Date.now() / 1000)) return cached.value;
+  minting ??= mintAccessToken(sa).finally(() => { minting = null; });
+  return minting;
+}
+
 /** Firebase's answers that mean "this token will never work again": delete the row. */
 function tokenIsDead(status: number, body: unknown): boolean {
   const err = (body as { error?: { status?: string; message?: string; details?: Array<{ errorCode?: string }> } } | null)?.error;
   const code = err?.details?.find(d => d.errorCode)?.errorCode;
   if (code === 'UNREGISTERED') return true;
-  if (status === 404) return true;
+  // A bare 404 is NOT a dead token (a wrong project key or a disabled Firebase API answers 404 too, and treating that as dead
+  // would delete every phone it touches): only Firebase's own UNREGISTERED answer, handled above, says the token is gone.
   // INVALID_ARGUMENT is also what a malformed message gets; only a complaint about the token itself is a dead address.
   return status === 400 && err?.status === 'INVALID_ARGUMENT' && /registration token/i.test(err.message ?? '');
 }
@@ -132,9 +140,9 @@ function tokenIsDead(status: number, body: unknown): boolean {
 export async function sendNativePush(token: string, payload: NativePushPayload): Promise<void> {
   const sa = serviceAccount();
   if (!sa) return;
-  // One time-box for the whole send (the token exchange included): see PUSH_TIMEOUT_MS.
+  const access = await googleAccessToken();
+  // The send's own time-box: see PUSH_TIMEOUT_MS.
   const signal = AbortSignal.timeout(PUSH_TIMEOUT_MS);
-  const access = await googleAccessToken(signal);
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(sa.project_id)}/messages:send`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${access}` },
@@ -144,7 +152,8 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
         // A display message: Android draws it itself with the app closed (the shell's code is not running then), and the
         // tap hands `data` to the shell as extras, which opens `link` (MainActivity.openFromIntent).
         notification: { title: payload.title, ...(payload.body ? { body: payload.body } : {}) },
-        data: { link: payload.link ?? '/' },
+        // Always a path on our own address (one leading slash): the shell opens it inside the app, never another site.
+        data: { link: payload.link && /^\/(?!\/)/.test(payload.link) ? payload.link : '/' },
         android: {
           priority: 'HIGH',
           ttl: '86400s', // 24 hours, as the web path: survives a phone that is off for a while
@@ -155,6 +164,7 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
     signal,
   });
   if (res.ok) return;
+  if (res.status === 401) cached = null; // Google revoked it early: mint a fresh one next time instead of failing until expiry
   const body = await res.json().catch(() => null);
   if (tokenIsDead(res.status, body)) throw new NativePushError('token is no longer valid', 410);
   throw new NativePushError(`Firebase refused the alert (${res.status})`, res.status);
@@ -168,8 +178,8 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
 export async function deleteFirebaseInstallation(installationId: string): Promise<void> {
   const sa = serviceAccount();
   if (!sa || !installationId) return;
+  const access = await googleAccessToken();
   const signal = AbortSignal.timeout(PUSH_TIMEOUT_MS);
-  const access = await googleAccessToken(signal);
   const res = await fetch(
     // The endpoint Firebase's own Admin SDK uses for installations().deleteInstallation() (firebase-admin-node,
     // installations-request-handler.ts, read 2026-12-15): Firebase documents only the SDK call, not this REST address, so

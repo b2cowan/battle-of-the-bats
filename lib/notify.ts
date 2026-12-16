@@ -15,6 +15,7 @@ import { sendEmail, escapeHtml } from './email';
 import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph } from './email-envelope-warm';
 import { sendWebPush, isPushConfigured } from './web-push';
 import { sendNativeToUser } from './native-push-send';
+import { phoneAlertWords } from './phone-alert-words';
 import { captureError } from './observability';
 import { hasPlanFeature, type PlanFeature } from './plan-features';
 import { PUSH_DEFAULT_ON_EVENTS, NOTIFICATION_CATEGORY } from './notification-labels';
@@ -33,6 +34,8 @@ export interface NotifyOptions {
   eventType: NotificationEventType;
   title: string;
   body?: string;
+  /** Words for the store app's phone alert when a sender knows its own are not safe there (lib/phone-alert-words.ts). */
+  phone?: { title: string; body?: string };
   /** Relative path for deep-link, e.g. /slug/admin/tournaments/registrations */
   link?: string;
   metadata?: Record<string, unknown>;
@@ -375,7 +378,8 @@ export async function notify(opts: NotifyOptions): Promise<void> {
       // phone's "Your team and club" group. A person with a browser row AND a phone row is sent both (no guessing they
       // are one phone). Awaited, time-boxed and never throws (lib/native-push-send.ts).
       if (prefs.push) {
-        await sendNativeToUser(recipient.userId, { title: opts.title, body: opts.body, link: opts.link, channel: 'team_club' }, {
+        // Google can read this road, so a notice naming a person shows a plain line here (lib/phone-alert-words.ts).
+        await sendNativeToUser(recipient.userId, { ...(opts.phone ?? phoneAlertWords(opts.eventType, opts.title, opts.body)), link: opts.link, channel: 'team_club' }, {
           route: 'lib/notify (push dispatch)',
           orgId: opts.orgId,
           eventType: opts.eventType,

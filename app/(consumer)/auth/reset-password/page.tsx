@@ -8,6 +8,7 @@ import { PasswordField, StartColumn, StartHead, accountForm } from '@/components
 import LegalFootLinks from '@/components/legal/LegalFootLinks';
 import LoadingState from '@/components/shared/LoadingState';
 import TwoStepCodeStep from '@/components/auth/TwoStepCodeStep';
+import { alertAddressToKeep } from '@/lib/push-client';
 
 // A fifth state, 'error', was declared and never set; a save the provider refuses is the ready form with its notice
 // (The first look 2c).
@@ -159,6 +160,8 @@ export default function ResetPasswordPage() {
     setLoading(true);
     setFailure(null);
     const supabase = createClient();
+    // Asked for now, so the notice after an ordinary save does not wait on it (it goes the moment the save lands).
+    const keepPromise = viaBackupCode ? null : alertAddressToKeep();
     const { error } = viaBackupCode ? await saveAfterBackupCode(password) : await supabase.auth.updateUser({ password });
     if (error) {
       if (error.name === 'AuthSessionMissingError' || SESSION_GONE.has(error.code ?? '')) {
@@ -171,7 +174,16 @@ export default function ResetPasswordPage() {
       setPageState('success');
       // The "your password was changed" email. The backup-code save is mailed by its own route; the ordinary save goes
       // straight to the sign-in service, so we ask for the notice here. Fire and forget: it never holds up the redirect.
-      if (!viaBackupCode) void fetch('/api/auth/password-reset-notice', { method: 'POST' }).catch(() => {});
+      if (!viaBackupCode) {
+        void keepPromise!
+          .then(keepAlerts => fetch('/api/auth/password-reset-notice', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keepAlerts }),
+            keepalive: true,
+          }))
+          .catch(() => {});
+      }
       // Determine the role-aware destination before redirecting. Platform admins keep
       // their dedicated check; everyone else goes through the same resolver login uses
       // (/api/auth/destination), which knows every context kind — including org-less

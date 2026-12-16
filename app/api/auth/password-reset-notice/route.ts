@@ -3,6 +3,7 @@ import { withObservability } from '@/lib/observability';
 import { createClient } from '@/lib/supabase-server';
 import { passwordChangedEmail, sendTwoStepEmail } from '@/lib/two-step-emails';
 import { getSignedInUser } from '@/lib/two-step-session';
+import { keepAlertsFrom, removeOtherAlertAddresses } from '@/lib/account-alert-addresses';
 
 /** The password must have been saved this recently, by the service's own clock, for the notice to go out. */
 const FRESH_MS = 5 * 60_000;
@@ -30,7 +31,7 @@ const ONCE_MS = 10 * 60_000;
  * Signs the other devices out first, as the other two password routes do, so the email's claim about them is true.
  * This device keeps its session (a signed-out-others call spares the current one).
  */
-export const POST = withObservability(async () => {
+export const POST = withObservability(async (req: Request) => {
   const supabase = await createClient();
   const user = await getSignedInUser(supabase);
   if (!user?.email) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 });
@@ -45,6 +46,7 @@ export const POST = withObservability(async () => {
     const { error } = await supabase.auth.signOut({ scope: 'others' });
     if (error) othersSignedOut = false;
   } catch { othersSignedOut = false; /* the password is saved either way */ }
+  if (othersSignedOut) await removeOtherAlertAddresses(user.id, keepAlertsFrom(await req.json().catch(() => null)));
 
   const sent = await sendTwoStepEmail(user.email, passwordChangedEmail({ atIso: new Date().toISOString(), othersSignedOut }), 'password_changed', {
     orgId: null, askedBy: user.id, timeoutMs: 5_000,

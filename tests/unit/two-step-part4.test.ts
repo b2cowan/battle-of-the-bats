@@ -194,7 +194,7 @@ describe('6 · the account alarms', () => {
     assert.ok(code.indexOf("signOut({ scope: 'others' })") < code.indexOf('passwordChangedEmail('));
   });
   it('the ordinary reset page asks for the notice (it saves straight with the sign-in service), and only outside the backup-code save', () => {
-    assert.match(readCode('app/(consumer)/auth/reset-password/page.tsx'), /if \(!viaBackupCode\) void fetch\('\/api\/auth\/password-reset-notice'/);
+    assert.match(readCode('app/(consumer)/auth/reset-password/page.tsx'), /if \(!viaBackupCode\) \{\s*void keepPromise!\s*\.then\(keepAlerts => fetch\('\/api\/auth\/password-reset-notice'/);
   });
   it('the reset notice goes only to a person signed in with both steps, within the freshness window, after the others are signed out', () => {
     const code = readCode('app/api/auth/password-reset-notice/route.ts');

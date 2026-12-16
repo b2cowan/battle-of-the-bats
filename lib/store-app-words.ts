@@ -74,6 +74,10 @@ export const STORE_APP_ALERT_WORDS = {
   blockedTitle: 'Alerts are turned off in this phone’s settings',
   blockedBody: 'Android won’t ask again. To get alerts, open this phone’s settings, choose Notifications, and turn them on for FieldLogicHQ.',
   openSettings: 'Open phone settings',
+  /** Turning alerts on did not work (owner-approved 2026-12-16): the phone's own words, never "open it in your browser". */
+  turnOnFailed: 'Couldn’t turn on alerts on this phone. Check you’re online, then try again.',
+  saveFailed: 'Couldn’t save this phone. Please try again in a minute.',
+  signedOut: 'You’re signed out. Sign in again, then turn alerts on.',
   /** The switch's states (follow star, Account, Notifications). */
   switchOn: 'Alerts on',
   switchOff: 'Alerts off',

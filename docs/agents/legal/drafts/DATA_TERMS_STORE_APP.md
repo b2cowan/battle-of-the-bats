@@ -134,7 +134,9 @@ We will not move where Customer Data is stored without telling you first, as in 
   copy of any document you can't replace.
 - Card and bank details are entered on Stripe's own page and never reach us.
 - **Alerts to the FieldLogicHQ app** pass through Google's Firebase Cloud Messaging and are protected in transit. Unlike
-  an alert from a web browser, an alert to the app is not locked so that only the phone can read it.
+  an alert from a web browser, an alert to the app is not locked so that only the phone can read it. A notice about a person,
+  or one that repeats a typed message or a person's payment, therefore says only what kind of notice it is on the app's
+  alert; the detail stays behind sign-in. Scores, schedule changes and announcements show their own words.
 
 
 ## 9. If something goes wrong (a breach)
