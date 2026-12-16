@@ -46,6 +46,57 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
+    // Everything since 12-10. /marketing 2026-12-16; announced on the owner's yes (lib/release-announcements.ts).
+    date: "2026-12-16",
+    title: "Close your account, team sign-ups for club events, and People for clubs",
+    highlights: [
+      {
+        category: 'new',
+        text: "You can close your own account from Sign-in & security, or from a web page if you can't sign in. You have 14 days to reopen it.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, People lists everyone who helps run your club, keeps their documents and reminds them before one expires.",
+      },
+      {
+        category: 'new',
+        text: "On Club, a head coach can send one list for a club event, and a priced event bills the team. The list can change until sign-ups close, with your yes for any name taken off a billed list, and the team hears if the event moves or is cancelled.",
+      },
+      {
+        category: 'new',
+        text: "When you move a paid club event, you choose whether to refund in full anyone who asks to withdraw. For families who pay your club directly, you can also hold their spots until you release them yourself.",
+      },
+      {
+        category: 'new',
+        text: "An owner can make an admin a co-owner, and the owner of a paid coach team can hand it to one of its coaches. A coach team's owner is now always a head coach.",
+      },
+      {
+        category: 'improved',
+        text: "Sign out now signs out only the device you're using. Use Sign out everywhere else to end the others.",
+      },
+      {
+        category: 'improved',
+        text: "A cancelled house league practice can be put back, and families get practice and game changes in one email.",
+      },
+      {
+        category: 'improved',
+        text: "Renaming a rep team now keeps the name each past season was played under. On Club, you can say a finished tournament's winner was your own team, and anyone who can seal a tournament can take its record off your public site and put it back.",
+      },
+      {
+        category: 'improved',
+        text: "A tournament team with payments on its record can no longer be deleted, but you can reject it or clear its personal details. You can also record a refund on a hand payment, even after the tournament ends.",
+      },
+      {
+        category: 'fixed',
+        text: "Some alerts and emails could fail to send, including score alerts to followers, score notices to staff, and some house league, staff access and tryout emails.",
+      },
+      {
+        category: 'fixed',
+        text: "Undoing a playoff score now takes the winner and loser back out of any later game that hasn't been played.",
+      },
+    ],
+  },
+  {
     // The paid-events switch (Board Ready Stage 5 Part 4). Dated its promote day; /marketing 2026-12-09. No ANNOUNCEMENTS entry
     // unless the owner approves one.
     date: "2026-12-10",
