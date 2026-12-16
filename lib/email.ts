@@ -1991,7 +1991,7 @@ export function teamHandedOverToYouHtml(p: { teamName: string; byName: string | 
       : '';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">You now own ${team}</h2>
-    <p>${p.bySupport ? `Our support team made you the owner of ${team}.` : `${by} handed ${team} over to you.`} You’re its owner now, with Plan &amp; billing, and you keep your place on the staff.</p>
+    <p>${p.bySupport ? `Our support team made you the owner of ${team}.` : `${by} handed ${team} over to you.`} You’re its owner now, with Plan &amp; billing, and a head coach on it.</p>
     ${planLine}
     ${warmEmailButton(`Open ${team}`, p.openUrl)}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you didn’t expect this, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
@@ -2012,7 +2012,7 @@ export function teamHandedOverByYouHtml(p: { teamName: string; toName: string | 
       : '';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">${p.bySupport ? `${team} has a new owner` : `You handed ${team} over`}</h2>
-    <p>${p.bySupport ? `Our support team made ${to} the owner of ${team}. You stay on its staff as a coach, and you’re no longer an owner.` : `${to} owns ${team} now. You stay on its staff as you were, and you’re no longer an owner.`}</p>
+    <p>${p.bySupport ? `Our support team made ${to} the owner of ${team} and a head coach on it. You stay on its staff as a coach, and you’re no longer an owner.` : `${to} owns ${team} now, and is a head coach on it. You stay on its staff as you were, and you’re no longer an owner.`}</p>
     ${planLine}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">${p.bySupport ? 'If you didn’t ask for this' : 'If you didn’t do this'}, write to us at ${FIELDLOGICHQ_CONTACT_EMAIL}.</p>
   `);

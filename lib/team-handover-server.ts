@@ -7,7 +7,7 @@ import { requireFreshCode } from './two-step-fresh';
 import { writeOrgAudit } from './org-audit';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
 import { LEVEL_LIMIT_CLEARED } from './member-access';
-import { getTeamStaffMembershipById } from './coach-membership';
+import { getTeamStaffMembershipById, setStaffMemberRole, updateStaffMemberAccess } from './coach-membership';
 import type { HandoverDeps, HandoverWorkspace } from './team-handover';
 
 /**
@@ -51,7 +51,10 @@ export const handoverDeps: HandoverDeps = {
       .eq('organization_id', orgId).eq('user_id', seat.userId)
       .maybeSingle<{ id: string; role: string; status: string }>();
     fail('Couldn’t read their place in the team', memberError);
-    return { seat: { userId: seat.userId, status: seat.status }, membership: member ?? null };
+    return {
+      seat: { userId: seat.userId, status: seat.status, coachRole: seat.coachRole, staffKind: seat.staffKind },
+      membership: member ?? null,
+    };
   },
 
   hasOpenClosure,
@@ -78,6 +81,11 @@ export const handoverDeps: HandoverDeps = {
   // Handing someone a team asks for a code (Board Ready two-step, Part 2): every check above, every write below.
   freshCode: () => requireFreshCode(),
 
+  async makeHeadCoach(teamId, staffMemberId) {
+    // The staff module's own door, so the live season's staff row and the tournament right follow the role.
+    return (await setStaffMemberRole(staffMemberId, teamId, 'head_coach')).ok;
+  },
+
   async promote(orgId, membershipId) {
     // An owner is never limited to some levels (mig 605's CHECK) and a waiting board role is moot once they own the team.
     const { data, error } = await supabaseAdmin.from('organization_members')
@@ -96,7 +104,7 @@ export const handoverDeps: HandoverDeps = {
   },
 
   async demote(orgId, userId) {
-    // Their staff seat is untouched (S3-4): only the organization role changes, so Plan & billing closes to them.
+    // Their own staff seat is untouched (S3-4): only the organization role changes, so Plan & billing closes to them.
     const { data, error } = await supabaseAdmin.from('organization_members').update({ role: 'coach' })
       .eq('organization_id', orgId).eq('user_id', userId).eq('role', 'owner').eq('status', 'active')
       .select('id');
@@ -105,6 +113,20 @@ export const handoverDeps: HandoverDeps = {
   },
 
   plans: planDeps,
+
+  async undoHeadCoach(orgId, teamId, staffMemberId, staffKind) {
+    const seat = await getTeamStaffMembershipById(staffMemberId);
+    if (!seat) return;
+    // Another handover may have made them the owner meanwhile: an owner stays a head coach.
+    const { data, error } = await supabaseAdmin.from('organization_members').select('id')
+      .eq('organization_id', orgId).eq('user_id', seat.userId).eq('role', 'owner').maybeSingle<{ id: string }>();
+    fail('Couldn’t read their place in the team', error);
+    if (data) return;
+    // `restoring`: this puts the team back as it was, even when that leaves it with no head coach. Not ok = they have
+    // left the staff, so there is nothing to put back.
+    const result = await setStaffMemberRole(staffMemberId, teamId, 'assistant_coach', { restoring: true });
+    if (result.ok && staffKind) await updateStaffMemberAccess(staffMemberId, teamId, { staffKind });
+  },
 
   async unpromote(orgId, membershipId) {
     const { error } = await supabaseAdmin.from('organization_members').update({ role: 'coach' })

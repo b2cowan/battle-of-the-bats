@@ -930,6 +930,13 @@ card") is therefore rejected: it would put the new owner inside the old owner's 
 - **S3-4, the old owner after handing over (B).** **RULED:** they stay on the team's staff with their coaching role
   unchanged, and stop being an owner (no plan & billing). *Alternative:* they stay a co-owner too (then closing must end a plan
   they pay for even with two owners, a change to the close engine's "alone owns" rule).
+- **⚖ S3-4 widened (owner 2026-12-16, binding): on a Coaches Portal the OWNER IS ALWAYS A HEAD COACH.** Found when Olive
+  handed a team to an assistant: the new owner could not open Staff, and losing Olive would have left no head coach. So a
+  hand-over (support's Make owner too) makes the target a head coach; the owner cannot be demoted or removed from the staff
+  (portal Staff page and the club staff tool); the owner's row says "Owner" and offers "Hand the team over", and any other
+  head coach's row offers "Hand over head coach". The old owner's seat still doesn't change. Legal check, same day: no
+  Terms, Privacy or CASL edit needed. Unchanged: a sole owner who closes their account on a team with only assistants still
+  leaves no head coach, and support acts (S3-3).
 - **S3-5, tell the club's other owners (`/legal` recommended).** Only the new owner is emailed today; the other owners see an
   audit line. An owner can therefore quietly add someone who can ask for the club's deletion. A short notice to
   every other active owner ("{owner} made {admin} a co-owner"), a new logged email kind. **RULED: email the other owners**

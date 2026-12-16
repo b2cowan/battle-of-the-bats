@@ -82,7 +82,7 @@ for (const vp of WIDTHS) {
 
     test('the list is the page: your row first, a door on every other row, one invite button, no lede', async ({ page }) => {
       // The head coach's own row: "(you)" and no "Edit access" door, but the hand-over link.
-      await expect(page.getByRole('button', { name: /Hand over to someone else/ })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Hand (over head coach|the team over)/ })).toBeVisible();
       // Every other person has a door.
       const doors = page.getByRole('button', { name: /^Edit access for / });
       expect(await doors.count()).toBeGreaterThanOrEqual(1);

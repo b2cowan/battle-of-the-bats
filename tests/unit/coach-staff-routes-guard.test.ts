@@ -133,7 +133,7 @@ test('the role branch is head-only and a delegate can never resolve a head-coach
   assert.match(resolver, /target\.userId === ctx\.user\.id/, 'nobody may target their own row');
   // The sheet hides the buttons too, but the route is the wall.
   const sheet = read('components/coaches/CoachStaffSheet.tsx');
-  assert.match(sheet, /actorIsHead && \([\s\S]{0,200}?changeRole\(/, 'the sheet must render the role buttons only for a head coach');
+  assert.match(sheet, /actorIsHead && (!\(member\.isOwner && isHeadRow\) && )?\([\s\S]{0,200}?changeRole\(/,'the sheet must render the role buttons only for a head coach');
 });
 
 // ── 4. Plan, drill and template writes follow "Schedule: View + edit" ──────────────────────────

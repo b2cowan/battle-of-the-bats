@@ -1,12 +1,10 @@
 import { NextResponse } from 'next/server';
 import { resolveCoachCapabilities, sanitizeAssistantGrants } from '@/lib/coach-capabilities';
-import { requireStaffManagerMembership, getTeamStaffPanelList } from '@/lib/coach-membership';
+import { requireStaffManagerMembership, getTeamStaffPanelList, listCoachPortalOwnerIds } from '@/lib/coach-membership';
 import { listOpenAssistantInvitesForTeam } from '@/lib/assistant-invites';
 import { withObservability } from '@/lib/observability';
 import { listVerifiedFamilyEmails } from '@/lib/family-access';
 import { normalizeGuardianEmail } from '@/lib/guardian-email';
-import { getAcceptedMember } from '@/lib/api-auth';
-import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 
 // GET /api/coaches/[orgSlug]/teams/[teamId]/staff — THE team's staff (M1: one list, no season
 // dimension) + each member's effective capabilities and stored kind, plus the team's outstanding
@@ -49,16 +47,16 @@ export const GET = withObservability(async (_req: Request,
    * ⚠ Runs ALONGSIDE the staff and invite reads, not after them: the three are independent, and
    * serialising them charged every open of this panel extra round trips for a label.
    */
-  const [staff, pending, familyEmails, viewerMember] = await Promise.all([
+  const [staff, pending, familyEmails, ownerIds] = await Promise.all([
     getTeamStaffPanelList(teamId, ctx.org.id),
     listOpenAssistantInvitesForTeam(teamId),
     listVerifiedFamilyEmails(teamId).catch((err) => {
       console.error('[staff] family-connection lookup failed; labels omitted for this load', err);
       return new Set<string>();
     }),
-    // Close my account Stage 3 B: the team's OWNER (a coach team's own organization) sees "Hand the team over…" in a coach's
-    // access window. The route it calls checks again; this only decides whether the door is drawn.
-    isTeamWorkspaceOrg(ctx.org) ? getAcceptedMember(ctx.org.id, ctx.user.id) : null,
+    // A coach team's own OWNER (empty for a club): the row's "Owner" label, and the "Hand the team over" doors (Close my
+    // account Stage 3 B). The routes check again; this only decides what is drawn.
+    listCoachPortalOwnerIds(ctx.org),
   ]);
 
   const alsoFollows = (email: string | null): boolean => {
@@ -68,7 +66,7 @@ export const GET = withObservability(async (_req: Request,
 
   return NextResponse.json({
     // Who is looking — the sheet's ceiling and its read-only rows are drawn from this, not guessed.
-    viewer: { userId: ctx.user.id, capabilities: gate.capabilities, isTeamOwner: viewerMember?.role === 'owner' },
+    viewer: { userId: ctx.user.id, capabilities: gate.capabilities, isTeamOwner: ownerIds.has(ctx.user.id) },
     staff: staff.map(m => ({
       memberId: m.id,
       userId: m.userId,
@@ -81,6 +79,7 @@ export const GET = withObservability(async (_req: Request,
       staffKind: m.staffKind,
       joinedAt: m.createdAt,
       isSelf: m.userId === ctx.user.id,
+      isOwner: ownerIds.has(m.userId),
       alsoFollowsTeam: alsoFollows(m.email),
     })),
     // Outstanding invites, with the access each one will hand over when accepted. The grants are

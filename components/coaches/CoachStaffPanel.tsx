@@ -19,6 +19,7 @@ import {
 import { formatStoredDate } from '@/lib/timezone';
 import { useOrg } from '@/lib/org-context';
 import HandOverTeamDialog, { handOverCandidates } from '@/components/coaches/HandOverTeamDialog';
+import { HANDOVER_WORDS } from '@/lib/team-handover-words';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './CoachStaffPanel.module.css';
 
@@ -42,7 +43,10 @@ import css from './CoachStaffPanel.module.css';
  * Manage staff (owner ruling 2026-09-13): the same list renders for a non-head holder of the grant.
  * What differs is drawn from `viewer` (the list route says who is looking): a head coach's row and
  * their own row open the sheet READ-ONLY ("View access ›" / "Your access ›"), and the sheet locks
- * what they may not hand out. The head coach's own row keeps its "Hand over" disclosure.
+ * what they may not hand out. The head coach's own row keeps its "Hand over head coach" disclosure.
+ *
+ * ⚖ On a coaches portal the OWNER is always a head coach (owner 2026-12-16): their row carries an "Owner" label and
+ * "Hand the team over" (the one way they stop being head coach), and nobody can demote or remove them.
  */
 
 type Caps = CoachCapabilities;
@@ -111,8 +115,9 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
   const [handOverOpen, setHandOverOpen] = useState(false);
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null);
-  // Close my account Stage 3 B: the handover window, opened from a coach's access window with that coach chosen.
-  const [handOverTo, setHandOverTo] = useState<string | null>(null);
+  // Close my account Stage 3 B: the handover window. From a coach's access window that coach is chosen; from the owner's
+  // own row nobody is.
+  const [handOver, setHandOver] = useState<{ memberId: string | null } | null>(null);
   const { refresh: refreshOrg } = useOrg();
   const router = useRouter();
   const confirm = useConfirm();
@@ -243,7 +248,10 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
                   {member.email && member.displayName && <span className={css.email}>{member.email}</span>}
                   {member.alsoFollowsTeam && <span className={css.fam}>Also connected to this team as a family member</span>}
                 </div>
-                <div className={css.role}><span className={`${css.roleChip} ${chip.cls}`}>{chip.label}</span></div>
+                <div className={css.role}>
+                  {member.isOwner && <span className={css.roleChip}>Owner</span>}
+                  <span className={`${css.roleChip} ${chip.cls}`}>{chip.label}</span>
+                </div>
                 <div className={css.caps}>
                   {chips.map(c => (
                     <span key={c.label} className={c.sensitive ? `${css.chip} ${css.chipSens}` : css.chip}>
@@ -263,10 +271,15 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
                   {chips.length === 0 && note}
                 </p>
                 <div className={css.act}>
-                  {member.isSelf && viewerIsHead ? (
+                  {member.isSelf && viewerIsHead && viewer?.isTeamOwner ? (
+                    // The owner stays a head coach until the team is handed over, so theirs is that door.
+                    <button type="button" className={css.quietLink} onClick={() => setHandOver({ memberId: null })}>
+                      {HANDOVER_WORDS.title} <span aria-hidden>›</span>
+                    </button>
+                  ) : member.isSelf && viewerIsHead ? (
                     <button type="button" className={css.quietLink} aria-expanded={handOverOpen}
                       onClick={() => setHandOverOpen(o => !o)}>
-                      Hand over to someone else <span aria-hidden>›</span>
+                      Hand over head coach <span aria-hidden>›</span>
                     </button>
                   ) : member.isSelf ? (
                     // A delegate's own row: their sheet opens read-only — "ask a head coach" (D5).
@@ -281,12 +294,10 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
                     </button>
                   )}
                 </div>
-                {member.isSelf && viewerIsHead && handOverOpen && (
+                {member.isSelf && viewerIsHead && !viewer?.isTeamOwner && handOverOpen && (
                   <p className={css.handOver}>
                     Open the other person’s access and choose <strong>Make head coach</strong>. Once they’re a head coach they
                     can make you an assistant coach, or remove you — the team always keeps at least one head coach.
-                    {/* Close my account Stage 3 B: the owner also hands over the TEAM, from the other person's access. */}
-                    {viewer?.isTeamOwner && <> To hand over the team itself, as its owner, open their access and choose <strong>Hand the team over</strong>.</>}
                   </p>
                 )}
               </div>
@@ -374,19 +385,19 @@ export default function CoachStaffPanel({ orgSlug, teamId, teamName, inviteOpen,
           onInviteCreated={note => { setNotice({ tone: 'good', text: note }); void load(); }}
           onResendInvite={resendInvite}
           onCancelInvite={cancelInvite}
-          onHandOver={viewer.isTeamOwner ? (m => { setSheet(null); setHandOverTo(m.memberId); }) : undefined}
+          onHandOver={viewer.isTeamOwner ? (m => { setSheet(null); setHandOver({ memberId: m.memberId }); }) : undefined}
         />
       )}
-      {handOverTo && viewer && (
+      {handOver && viewer && (
         <HandOverTeamDialog
           orgSlug={orgSlug}
           teamId={teamId}
           teamName={teamName}
           staff={handOverCandidates(staff ?? [], viewer.userId)}
-          initialMemberId={handOverTo}
-          onClose={() => setHandOverTo(null)}
+          initialMemberId={handOver.memberId}
+          onClose={() => setHandOver(null)}
           onDone={async note => {
-            setHandOverTo(null);
+            setHandOver(null);
             setNotice({ tone: 'good', text: note });
             // The viewer is no longer the owner: the list (its doors) and the portal's role (Plan & billing) are read again.
             // The server-drawn nav (Plan & billing) is drawn again too.

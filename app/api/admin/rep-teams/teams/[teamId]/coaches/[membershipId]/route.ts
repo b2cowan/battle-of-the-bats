@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { resolveClubTeam } from '@/lib/club-team-route';
 import { auditClubTeam } from '@/lib/club-team-audit';
 import { memberDisplayName } from '@/lib/member-names';
-import { countActiveHeadCoaches, getTeamStaffMembershipById, removeStaffMember } from '@/lib/coach-membership';
+import { countActiveHeadCoaches, getTeamStaffMembershipById, removeStaffMember, listCoachPortalOwnerIds } from '@/lib/coach-membership';
+import { OWNER_STAYS_HEAD_COACH } from '@/lib/team-handover-words';
 import { wouldLeaveNoHeadCoach } from '@/lib/coach-capabilities';
 import { revokeStaleChatMembershipsForCoach } from '@/lib/chat-service';
 import { withObservability } from '@/lib/observability';
@@ -34,6 +35,12 @@ export const DELETE = withObservability(async (req: Request,
   const member = await getTeamStaffMembershipById(membershipId);
   if (!member || member.teamId !== team.id || member.status !== 'active') {
     return NextResponse.json({ error: 'They’re no longer on this team’s staff — refresh to see its coaches.' }, { status: 404 });
+  }
+
+  // ⚖ A coaches portal's owner is always a head coach (owner 2026-12-16). This club tool reaches a portal only when it
+  // has been given the rep teams module; a club's own teams have no owner here (the list is empty for a club).
+  if ((await listCoachPortalOwnerIds(ctx.org)).has(member.userId)) {
+    return NextResponse.json({ error: OWNER_STAYS_HEAD_COACH }, { status: 409 });
   }
 
   if (member.coachRole === 'head_coach' && !confirmLastHeadCoach

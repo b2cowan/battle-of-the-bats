@@ -37,11 +37,17 @@ export const HANDOVER_STATUS: Record<HandoverRefusal, number> = {
   already_owner: 409, account_closed: 409, account_unreachable: 409, owns_paid_team: 409, free_time_portal: 409, changed: 409,
 };
 
+/** ⚖ On a coaches portal the owner is always a head coach (owner 2026-12-16): what a demote or remove of the owner answers. */
+export const OWNER_STAYS_HEAD_COACH = 'They own this team, so they stay a head coach. The team has to be handed over first.';
+
+/** An owner who is still an assistant (data from before the rule): the same fact, without saying they are one already. */
+export const OWNER_SHOULD_BE_HEAD_COACH = 'They own this team, and a team’s owner is always a head coach. A head coach can make them one.';
+
 /** The window's words (drawing 6b's handover row, corrected: the billing owner does NOT move, S3-1) and the page's notice. */
 export const HANDOVER_WORDS = {
   door: 'Hand the team over…',
   title: 'Hand the team over',
-  lead: (teamName: string) => `Pick a coach on ${teamName} to become its owner. You stay on the staff as you are, and stop being an owner.`,
+  lead: (teamName: string) => `Pick a coach on ${teamName} to become its owner. A team’s owner is always a head coach, so they become one, with everything on the team: staff, money and family contacts. You stay on the staff as you are, and stop being an owner.`,
   plan: 'If you pay for the team’s plan, it won’t renew. It stays paid through its date and the time already paid isn’t refunded. Your card won’t be charged again. To keep the plan after that, the new owner takes it up with their own card.',
   since: (when: string) => `On the staff since ${when}`,
   onlyActive: 'Only active staff are listed.',
@@ -53,8 +59,8 @@ export const HANDOVER_WORDS = {
   failed: 'It didn’t go through. Nothing changed. Try again.',
   planRefused: 'We couldn’t stop the plan renewing, so nothing changed. Try again in a moment.',
   done: (name: string, emailed: boolean) => emailed
-    ? `${name} owns the team now. We’ve emailed you both.`
-    : `${name} owns the team now. We couldn’t email them, so let them know yourself.`,
+    ? `${name} owns the team now, as a head coach. We’ve emailed you both.`
+    : `${name} owns the team now, as a head coach. We couldn’t email them, so let them know yourself.`,
 } as const;
 
 /**
@@ -83,10 +89,10 @@ export type SupportTransferPlan =
 
 export const SUPPORT_TRANSFER_WORDS = {
   sentence: (newOwner: string, team: string, outgoing: string[]) => outgoing.length === 0
-    ? `${newOwner} becomes the owner of ${team}.`
+    ? `${newOwner} becomes the owner of ${team} and a head coach on it.`
     : outgoing.length === 1
-      ? `${newOwner} becomes the owner of ${team}. ${outgoing[0]}, the owner now, stays on the team as a coach.`
-      : `${newOwner} becomes the owner of ${team}. ${outgoing.slice(0, -1).join(', ')} and ${outgoing[outgoing.length - 1]}, the owners now, stay on the team as coaches.`,
+      ? `${newOwner} becomes the owner of ${team} and a head coach on it. ${outgoing[0]}, the owner now, stays on the team as a coach.`
+      : `${newOwner} becomes the owner of ${team} and a head coach on it. ${outgoing.slice(0, -1).join(', ')} and ${outgoing[outgoing.length - 1]}, the owners now, stay on the team as coaches.`,
   plan: (plan: SupportTransferPlan, newOwner: string): string => {
     switch (plan.kind) {
       case 'ends': return `The plan stops renewing: ${plan.payerName} pays for it. It stays paid through ${plan.paidThrough ?? 'its date'} and isn’t refunded; ${newOwner} takes it up then with their own card.`;

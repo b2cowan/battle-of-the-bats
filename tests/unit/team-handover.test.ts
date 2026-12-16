@@ -14,7 +14,7 @@ import type Stripe from 'stripe';
 import { readCode } from './_source-code.ts';
 import {
   HANDOVER_REFUSAL, HANDOVER_STATUS, handOverTeam, handoverCallerRefusal, handoverEndsPlan, handoverTargetRefusal,
-  type HandoverDeps, type HandoverWorkspace,
+  type HandoverDeps, type HandoverTarget, type HandoverWorkspace,
 } from '../../lib/team-handover.ts';
 import type { EndingAccount, EndingDeps, EndingIntent } from '../../lib/plan-ending.ts';
 
@@ -27,10 +27,13 @@ const NOW = new Date('2026-12-14T15:00:00.000Z');
 const unix = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
 
 type Member = { id: string; userId: string; role: string; status: string };
+type Seat = NonNullable<HandoverTarget['seat']>;
 
 function team(o: {
   ws?: Partial<HandoverWorkspace>;
   seat?: { userId: string; status: string } | null;
+  /** The target's coaching role before the handover (their seat changes with it). */
+  coachRole?: Seat['coachRole']; staffKind?: Seat['staffKind']; seatGone?: boolean;
   members?: Member[];
   closing?: boolean; unreachable?: boolean; ownsLive?: boolean; ownsFreeTime?: boolean;
   codeNeeded?: boolean; stripeRefuses?: boolean; failAt?: string;
@@ -44,6 +47,7 @@ function team(o: {
     { id: 'om-owner', userId: OWNER, role: 'owner', status: 'active' },
     { id: 'om-coach', userId: COACH, role: 'coach', status: 'active' },
   ]).map(m => [m.id, { ...m }]));
+  const coaching: Pick<Seat, 'coachRole' | 'staffKind'> = { coachRole: o.coachRole ?? 'assistant_coach', staffKind: o.staffKind ?? null };
   const intents = new Map<string, EndingIntent>();
   let sub = { id: 'sub_1', status: 'active', cancel_at_period_end: false, cancel_at: null, trial_end: null, schedule: null, metadata: {}, items: { data: [{ current_period_end: unix(RENEWAL) }] } } as unknown as Stripe.Subscription;
   const audits: Array<Record<string, unknown>> = [];
@@ -106,8 +110,15 @@ function team(o: {
       const seat = o.seat === undefined ? { userId: COACH, status: 'active' } : o.seat;
       if (!seat) return { seat: null, membership: null };
       const m = [...members.values()].find(x => x.userId === seat.userId);
-      return { seat, membership: m ? { id: m.id, role: m.role, status: m.status } : null };
+      return { seat: { ...seat, ...coaching }, membership: m ? { id: m.id, role: m.role, status: m.status } : null };
     },
+    async makeHeadCoach() {
+      step('write:headcoach');
+      if (o.seatGone) return false;
+      coaching.coachRole = 'head_coach'; coaching.staffKind = null;
+      return true;
+    },
+    async undoHeadCoach(_orgId, _teamId, _id, staffKind) { calls.push('undo:headcoach'); coaching.coachRole = 'assistant_coach'; coaching.staffKind = staffKind; },
     async hasOpenClosure() { return !!o.closing; },
     async reachableEmail() { return o.unreachable ? null : 'coach@example.com'; },
     async ownsAnotherLivePortal() { return !!o.ownsLive; },
@@ -154,7 +165,7 @@ function team(o: {
   };
   const run = (staffMemberId = 'seat-coach', caller = OWNER) =>
     handOverTeam({ orgId: ORG, teamId: TEAM, staffMemberId, callerUserId: caller, callerEmail: 'owner@example.com' }, deps);
-  return { deps, calls, ws, members, intents, audits, ownerCounts, owners, run, sub: () => sub, account };
+  return { deps, calls, ws, members, coaching, intents, audits, ownerCounts, owners, run, sub: () => sub, account };
 }
 
 describe('B · who may hand over, and to whom (every refusal changes nothing)', () => {
@@ -167,10 +178,10 @@ describe('B · who may hand over, and to whom (every refusal changes nothing)', 
   });
 
   it('the target, pure: on the team, active, an active coach member, never the caller', () => {
-    const seat = { userId: COACH, status: 'active' };
+    const seat: Seat = { userId: COACH, status: 'active', coachRole: 'assistant_coach', staffKind: null };
     const coach = { id: 'om', role: 'coach', status: 'active' };
     assert.equal(handoverTargetRefusal({ seat: null, membership: null }, OWNER), 'not_on_team');
-    assert.equal(handoverTargetRefusal({ seat: { userId: OWNER, status: 'active' }, membership: coach }, OWNER), 'self');
+    assert.equal(handoverTargetRefusal({ seat: { ...seat, userId: OWNER }, membership: coach }, OWNER), 'self');
     assert.equal(handoverTargetRefusal({ seat: { ...seat, status: 'revoked' }, membership: coach }, OWNER), 'seat_revoked');
     assert.equal(handoverTargetRefusal({ seat, membership: null }, OWNER), 'not_a_member');
     assert.equal(handoverTargetRefusal({ seat, membership: { ...coach, status: 'suspended' } }, OWNER), 'not_a_member');
@@ -225,8 +236,10 @@ describe('B · the writes: promote, move the owner column, step down, end the pl
     const r = await t.run();
     assert.equal(r.outcome, 'handed_over');
     if (r.outcome !== 'handed_over') return;
-    const order = ['code', 'write:promote', 'write:primary', 'write:demote', 'stripe:schedule', 'audit'];
-    assert.deepEqual(t.calls.filter(c => order.includes(c)), order);
+    // Head coach before owner, and asked again once they are the owner.
+    const order = ['code', 'write:headcoach', 'write:promote', 'write:headcoach', 'write:primary', 'write:demote', 'stripe:schedule', 'audit'];
+    const expected = new Set(order);
+    assert.deepEqual(t.calls.filter(c => expected.has(c)), order);
     assert.ok(t.ownerCounts.every(n => n >= 1), `owners after each write: ${t.ownerCounts.join(', ')}`);
     assert.deepEqual(t.owners(), [COACH]);
     assert.equal(t.members.get('om-owner')!.role, 'coach', 'the old owner stays a member, now a coach (S3-4)');
@@ -237,6 +250,61 @@ describe('B · the writes: promote, move the owner column, step down, end the pl
     assert.deepEqual(r.plan, { kind: 'ends', paidThrough: RENEWAL });
     assert.ok(t.calls.includes('billing:coaches_portal_cancellation_scheduled'));
     assert.ok(!t.calls.includes('plan:email'), 'no "ends on" email: the handover\'s own emails carry the date');
+  });
+
+  it('the new owner is a head coach (owner 2026-12-16: on a coaches portal the owner always is one)', async () => {
+    const t = team();
+    await t.run();
+    assert.equal(t.coaching.coachRole, 'head_coach');
+    assert.equal(t.audits[0].madeHeadCoach, true);
+  });
+
+  it('a target who is already a head coach keeps that seat, and a failed handover never demotes them', async () => {
+    const t = team({ coachRole: 'head_coach', stripeRefuses: true });
+    assert.equal((await t.run()).outcome, 'plan_refused');
+    assert.ok(!t.calls.includes('undo:headcoach'));
+    assert.equal(t.coaching.coachRole, 'head_coach');
+  });
+
+  it('a seat write that lands and then fails is still undone ("nothing changed" has to be true)', async () => {
+    const t = team();
+    const real = t.deps.makeHeadCoach;
+    t.deps.makeHeadCoach = async (...a) => { await real(...a); throw new Error('the season row could not be written'); };
+    await assert.rejects(t.run(), /season row/);
+    assert.equal(t.coaching.coachRole, 'assistant_coach');
+    assert.ok(!t.calls.includes('write:promote'));
+  });
+
+  it('the undo leaves an owner alone and ignores the last-head guard (structure)', () => {
+    const server = readCode('lib/team-handover-server.ts');
+    assert.match(server, /eq\('role', 'owner'\)\.maybeSingle[\s\S]{0,160}?if \(data\) return;[\s\S]{0,400}?\{ restoring: true \}/);
+    const membership = readCode('lib/coach-membership.ts');
+    assert.match(membership, /const guarded = demoting && !opts\?\.restoring;/);
+    assert.match(membership, /export async function listCoachPortalOwnerIds[\s\S]{0,200}?if \(!isTeamWorkspaceOrg\(org\)\) return new Set\(\);/, 'a club owner is never held to the rule');
+  });
+
+  it('a failed handover puts their coaching role and its word back (a treasurer stays a treasurer)', async () => {
+    const t = team({ staffKind: 'treasurer', failAt: 'write:promote' });
+    await assert.rejects(t.run(), /crash at write:promote/);
+    assert.deepEqual(t.coaching, { coachRole: 'assistant_coach', staffKind: 'treasurer' });
+    assert.deepEqual(t.owners(), [OWNER]);
+  });
+
+  it('a target who left the staff after the read is "changed", before anyone is made owner', async () => {
+    const t = team({ seatGone: true });
+    assert.deepEqual(await t.run(), { outcome: 'refused', reason: 'changed' });
+    assert.ok(!t.calls.includes('write:promote'));
+  });
+
+  it('the staff doors refuse to demote or remove the owner, and the window offers neither', () => {
+    const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/staff/[coachId]/route.ts');
+    const guard = /listCoachPortalOwnerIds\([\s\S]{0,40}?\)\)\.has\([\s\S]{0,140}?OWNER_STAYS_HEAD_COACH/g;
+    assert.equal(route.match(guard)?.length, 2);
+    assert.equal(readCode('app/api/admin/rep-teams/teams/[teamId]/coaches/[membershipId]/route.ts').match(guard)?.length, 1);
+    assert.match(readCode('app/api/admin/rep-teams/assistant-coaches/route.ts'), /listCoachPortalOwnerIds\(ctx!\.org\)\)\.has\(target\.userId\)/);
+    const sheet = readCode('components/coaches/CoachStaffSheet.tsx');
+    assert.match(sheet, /member\.isOwner \? \(/);
+    assert.match(sheet, /actorIsHead && !\(member\.isOwner && isHeadRow\)/);
   });
 
   it('the audit keeps the old Stripe customer and subscription (/accounting recommendation 5)', async () => {
@@ -260,7 +328,8 @@ describe('B · the writes: promote, move the owner column, step down, end the pl
     const t = team({ stripeRefuses: true });
     const r = await t.run();
     assert.equal(r.outcome, 'plan_refused');
-    assert.deepEqual(t.calls.filter(c => c.startsWith('undo:')), ['undo:demote', 'undo:primary', 'undo:promote']);
+    assert.deepEqual(t.calls.filter(c => c.startsWith('undo:')), ['undo:demote', 'undo:primary', 'undo:promote', 'undo:headcoach']);
+    assert.equal(t.coaching.coachRole, 'assistant_coach');
     assert.deepEqual(t.owners(), [OWNER]);
     assert.equal(t.ws.primaryOwnerUserId, OWNER);
     assert.ok(t.ownerCounts.every(n => n >= 1), 'never ownerless while it is put back either');
@@ -336,7 +405,7 @@ describe('B · the route and the window (structure)', () => {
     const sheet = readCode('components/coaches/CoachStaffSheet.tsx');
     assert.match(sheet, /member && !isOwnRow && viewer\.isTeamOwner && onHandOver/);
     const list = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/staff/route.ts');
-    assert.match(list, /isTeamOwner: viewerMember\?\.role === 'owner'/);
+    assert.match(list, /isTeamOwner: ownerIds\.has\(ctx\.user\.id\)/);
   });
 });
 

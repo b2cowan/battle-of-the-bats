@@ -597,6 +597,18 @@ export async function addStaffMember(input: AddStaffMemberInput): Promise<TeamSt
   return membership;
 }
 
+/**
+ * The owners of a coach's own portal. ⚖ On a coaches portal the owner is always a head coach (owner 2026-12-16), so the
+ * staff doors refuse to demote or remove one of these. A club's owner is not a team's coach: empty for a club.
+ */
+export async function listCoachPortalOwnerIds(org: Pick<Organization, 'id' | 'accountKind' | 'planId'>): Promise<Set<string>> {
+  if (!isTeamWorkspaceOrg(org)) return new Set();
+  const { data, error } = await supabaseAdmin.from('organization_members').select('user_id')
+    .eq('organization_id', org.id).eq('role', 'owner').eq('status', 'active');
+  if (error) throw error;
+  return new Set((data ?? []).map((r: { user_id: string }) => r.user_id));
+}
+
 /** Active head coaches on the team — the number the last-head-coach guard reads. */
 export async function countActiveHeadCoaches(teamId: string): Promise<number> {
   const { count, error } = await supabaseAdmin
@@ -635,13 +647,17 @@ export async function setStaffMemberRole(
   membershipId: string,
   teamId: string,
   coachRole: 'head_coach' | 'assistant_coach',
+  /** `restoring`: undoing a promotion this same request made (a failed handover), so the last-head-coach guard does not
+   *  apply: the team goes back to how it was. */
+  opts?: { restoring?: boolean },
 ): Promise<SetStaffRoleResult> {
   const current = await getTeamStaffMembershipById(membershipId);
   if (!current || current.teamId !== teamId || current.status !== 'active') return { ok: false, reason: 'gone' };
   if (current.coachRole === coachRole) return { ok: true, membership: current };
 
   const demoting = coachRole === 'assistant_coach';
-  if (demoting && wouldLeaveNoHeadCoach(await countActiveHeadCoaches(teamId), true)) {
+  const guarded = demoting && !opts?.restoring;
+  if (guarded && wouldLeaveNoHeadCoach(await countActiveHeadCoaches(teamId), true)) {
     return { ok: false, reason: 'last_head' };
   }
 
@@ -659,7 +675,7 @@ export async function setStaffMemberRole(
   if (error) throw error;
   if (!data) return { ok: false, reason: 'gone' };
 
-  if (demoting && (await countActiveHeadCoaches(teamId)) === 0) {
+  if (guarded && (await countActiveHeadCoaches(teamId)) === 0) {
     // Lost the race with another demotion — put this row back and refuse.
     const { error: restoreError } = await supabaseAdmin
       .from('rep_team_staff_memberships')

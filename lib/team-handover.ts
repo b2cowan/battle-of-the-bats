@@ -4,15 +4,18 @@
  * S3-1 and S3-4; the /accounting review CLOSE_MY_ACCOUNT_STAGE3_HANDOVER_BILLING_REVIEW.md).
  *
  * A coach team is its own organization (`team_workspace`). Its staff are already members of it (role `coach`,
- * lib/assistant-invites.ts), so a handover changes ROLES and never adds a membership:
+ * lib/assistant-invites.ts), so a handover changes ROLES and never adds a membership.
+ * ⚖ ON A COACHES PORTAL THE OWNER IS ALWAYS A HEAD COACH (owner 2026-12-16): otherwise removing the old head coach, or
+ * closing their account, leaves an owner who cannot run the team and nobody who can.
+ *   0. the target's staff seat → head coach (nothing to do when they already are one),
  *   1. the target `coach` → `owner` (conditional on the row still being an active coach),
  *   2. `team_workspaces.primary_owner_user_id` → the target (conditional on it still naming the caller; left alone when it
  *      names another owner, who is still one),
- *   3. the caller `owner` → `coach` (their staff seat is untouched: S3-4),
+ *   3. the caller `owner` → `coach` (their own staff seat is untouched: S3-4),
  *   4. the plan ends, when the caller is the one who PAID for it: set not to renew by the plan page's own path, paid through
  *      its date, no refund (S3-1). `billing_owner_user_id` is never moved here: it moves when the new owner pays with their
  *      own card. A club-paid portal, a staff-comped one, or one someone else pays for changes hands with nothing to end.
- * The team always has an owner: the target is one before the caller stops being one. A refusal or a failure after step 1
+ * The team always has an owner: the target is one before the caller stops being one. A refusal or a failure after step 0
  * puts back every step already taken, in reverse, and nothing is said to have happened.
  *
  * SUPPORT'S MAKE OWNER on a coach team runs this same handover (S3-8, owner 2026-12-14): every active owner is outgoing (not
@@ -27,6 +30,7 @@
  */
 import { endCoachPlan, type CoachPlanEnd, type PlanDeps, type PlanEndOutcome } from './account-close.ts';
 import { HANDED_OVER_REASON } from './team-payer.ts';
+import type { StaffKind } from './coach-capabilities.ts';
 import type { HandoverRefusal } from './team-handover-words.ts';
 
 export { HANDOVER_REFUSAL, HANDOVER_STATUS, HANDOVER_WORDS, type HandoverRefusal } from './team-handover-words.ts';
@@ -41,7 +45,7 @@ export function handoverCallerRefusal(callerRole: string | null | undefined, isC
 
 /** The target as the route reads it: their staff seat on THIS team (null when they have none) and their membership here. */
 export type HandoverTarget = {
-  seat: { userId: string; status: string } | null;
+  seat: { userId: string; status: string; coachRole: 'head_coach' | 'assistant_coach'; staffKind: StaffKind | null } | null;
   membership: { id: string; role: string; status: string } | null;
 };
 
@@ -108,12 +112,17 @@ export interface HandoverDeps {
   freshCode(): Promise<unknown | null>;
 
   // act, each conditional on what it read
+  /** Their staff seat → head coach (the season's staff row follows it). False: they left the staff meanwhile. */
+  makeHeadCoach(teamId: string, staffMemberId: string): Promise<boolean>;
   promote(orgId: string, membershipId: string): Promise<boolean>;
   movePrimaryOwner(orgId: string, from: string, to: string): Promise<boolean>;
   demote(orgId: string, userId: string): Promise<boolean>;
   plans: PlanDeps;
 
   // put back, in reverse (each conditional on the step's own result still being there)
+  /** Back to assistant, with the word their row carried before (a treasurer stays a treasurer). Does nothing when they
+   *  own the team by then (another handover got there) or have left the staff. */
+  undoHeadCoach(orgId: string, teamId: string, staffMemberId: string, staffKind: StaffKind | null): Promise<void>;
   unpromote(orgId: string, membershipId: string): Promise<void>;
   restorePrimaryOwner(orgId: string, from: string, to: string): Promise<void>;
   repromote(orgId: string, userId: string): Promise<void>;
@@ -176,15 +185,25 @@ export async function handOverTeam(
   if (code) return { outcome: 'code_needed', response: code };
 
   // ACT — in this order, so the team is never without an owner; any failure puts back what was done.
-  const done = { promoted: false, primary: false, demoted: [] as string[] };
+  const done = { headCoach: false, promoted: false, primary: false, demoted: [] as string[] };
   const putBack = async () => {
     for (const userId of [...done.demoted].reverse()) await deps.repromote(p.orgId, userId);
     if (done.primary && primaryFrom) await deps.restorePrimaryOwner(p.orgId, targetUserId, primaryFrom);
     if (done.promoted) await deps.unpromote(p.orgId, membershipId);
+    if (done.headCoach) await deps.undoHeadCoach(p.orgId, p.teamId, p.staffMemberId, target.seat!.staffKind);
   };
   try {
-    if (!(await deps.promote(p.orgId, membershipId))) return refused('changed');
+    // Head coach first, so there is no moment with an owner who is not one. Marked BEFORE the call: the seat write can
+    // land and a later mirror write still fail, and the undo is harmless when nothing changed.
+    if (target.seat!.coachRole !== 'head_coach') {
+      done.headCoach = true;
+      if (!(await deps.makeHeadCoach(p.teamId, p.staffMemberId))) return refused('changed');
+    }
+    if (!(await deps.promote(p.orgId, membershipId))) { await putBack(); return refused('changed'); }
     done.promoted = true;
+    // Asked again now that they are the owner: a demotion that slipped in before the promotion is reversed here, and
+    // from here on the staff doors refuse one.
+    if (!(await deps.makeHeadCoach(p.teamId, p.staffMemberId))) { await putBack(); return refused('changed'); }
     if (primaryFrom) {
       if (!(await deps.movePrimaryOwner(p.orgId, primaryFrom, targetUserId))) { await putBack(); return refused('changed'); }
       done.primary = true;
@@ -209,6 +228,7 @@ export async function handOverTeam(
     // a reason to put the owners back over a plan still ending (/review 2026-12-14).
     await deps.writeAudit(p.orgId, p.callerUserId, targetUserId, {
       primaryMoved: primaryMoves,
+      madeHeadCoach: done.headCoach,
       ...(door === 'operator' ? { door, outgoingUserIds: outgoing } : {}),
       plan,
       // /accounting recommendation 5: the billing record as it stood, findable after the new owner's checkout replaces it.

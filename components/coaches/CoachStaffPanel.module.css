@@ -72,7 +72,7 @@
 /* ⚠ A LABEL, not a control (owner ruling 2026-08-03 — the two records stay separate). */
 .fam { font-size: var(--type-support); color: var(--text-tertiary); font-style: italic; }
 
-.role { grid-area: role; }
+.role { grid-area: role; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 
 .caps {
   grid-area: caps;

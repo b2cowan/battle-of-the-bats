@@ -5,7 +5,8 @@ import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import {
   getOrgAssistantCoaches, getRepTeamCoachById,
 } from '@/lib/db';
-import { removeStaffMember, getActiveTeamMembership, getTeamStaffMembershipById, listActiveStaffKindsForOrg } from '@/lib/coach-membership';
+import { removeStaffMember, getActiveTeamMembership, getTeamStaffMembershipById, listActiveStaffKindsForOrg, listCoachPortalOwnerIds } from '@/lib/coach-membership';
+import { OWNER_SHOULD_BE_HEAD_COACH } from '@/lib/team-handover-words';
 import {
   listOpenAssistantInvitesForOrg, getAssistantInviteById, approveAssistantInvite, revokeAssistantInvite,
   orgRequiresAssistantApproval, sendAssistantInviteEmail,
@@ -153,6 +154,11 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
     if (!membership) return NextResponse.json({ error: 'Assistant not found' }, { status: 404 });
     if (membership.coachRole !== 'assistant_coach') {
       return NextResponse.json({ error: 'Only assistant coaches can be removed here.' }, { status: 400 });
+    }
+    // ⚖ A coaches portal's owner is never removed (owner 2026-12-16). Only an owner from before the rule is still an
+    // assistant, and only on a portal holding the rep teams module; the list is empty for a club.
+    if ((await listCoachPortalOwnerIds(ctx!.org)).has(target.userId)) {
+      return NextResponse.json({ error: OWNER_SHOULD_BE_HEAD_COACH }, { status: 409 });
     }
 
     // M1 (2026-08-16): oversight removal revokes the TEAM membership — every screen, every

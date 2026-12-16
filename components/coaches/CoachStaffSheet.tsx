@@ -25,7 +25,7 @@ import { useOrg } from '@/lib/org-context';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './CoachStaffPanel.module.css';
 import { possessive } from '@/lib/utils';
-import { HANDOVER_WORDS } from '@/lib/team-handover-words';
+import { HANDOVER_WORDS, OWNER_SHOULD_BE_HEAD_COACH, OWNER_STAYS_HEAD_COACH } from '@/lib/team-handover-words';
 
 /**
  * ═══ ONE SHEET, THREE DOORS (pass 2 of the staff access plan, owner-approved 2026-09-10) ═══
@@ -79,6 +79,8 @@ export interface StaffMember {
   staffKind: StaffKind | null;
   joinedAt: string;
   isSelf: boolean;
+  /** Owns this coach team: labelled on the list, and never demoted or removed (the owner is always a head coach). */
+  isOwner: boolean;
 }
 
 export interface PendingInvite {
@@ -473,7 +475,7 @@ export default function CoachStaffSheet({
     const ok = await confirm(promoting
       ? {
           title: `Make ${who} a head coach?`,
-          message: `${who} will be able to do everything on this team — including manage staff, money and settings. You will both be head coaches until one of you steps down.`,
+          message: `${who} will be able to do everything on this team — including manage staff, money and settings. ${viewer.isTeamOwner ? 'You will both be head coaches.' : 'You will both be head coaches until one of you steps down.'}`,
           confirmText: 'Make head coach', cancelText: 'Cancel', tone: 'warning',
         }
       : {
@@ -785,13 +787,18 @@ export default function CoachStaffSheet({
           )}
           {member && !readOnly && (
             <>
-              <button type="button" className={shared.btnDanger} disabled={busy} onClick={() => void removeMember()}>
-                <Trash2 size={14} aria-hidden /> Remove from team
-              </button>
+              {/* ⚖ The owner is always a head coach (owner 2026-12-16): no Remove, no demote, and the reason instead. */}
+              {member.isOwner ? (
+                <span className={css.footNote}>{isHeadRow ? OWNER_STAYS_HEAD_COACH : OWNER_SHOULD_BE_HEAD_COACH}</span>
+              ) : (
+                <button type="button" className={shared.btnDanger} disabled={busy} onClick={() => void removeMember()}>
+                  <Trash2 size={14} aria-hidden /> Remove from team
+                </button>
+              )}
               <span className={css.footSpacer} />
               {/* Roles stay with the head coach (D4) — the button is absent for a delegate, and the
                   server refuses the request regardless of what a client sends. */}
-              {actorIsHead && (
+              {actorIsHead && !(member.isOwner && isHeadRow) && (
                 <button type="button" className={shared.btnSecondary} disabled={busy}
                   onClick={() => void changeRole(isHeadRow ? 'assistant_coach' : 'head_coach')}>
                   {isHeadRow ? 'Make assistant coach' : 'Make head coach'}

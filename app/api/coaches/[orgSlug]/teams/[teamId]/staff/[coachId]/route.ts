@@ -14,7 +14,9 @@ import {
   updateStaffMemberAccess,
   setStaffMemberRole,
   removeStaffMember,
+  listCoachPortalOwnerIds,
 } from '@/lib/coach-membership';
+import { OWNER_STAYS_HEAD_COACH } from '@/lib/team-handover-words';
 import { revokeStaleChatMembershipsForCoach } from '@/lib/chat-service';
 import { withObservability } from '@/lib/observability';
 
@@ -87,6 +89,10 @@ export const PATCH = withObservability(async (req: Request,
   if (body.coachRole === 'head_coach' || body.coachRole === 'assistant_coach') {
     const resolved = await resolveHeadCoachTarget(orgSlug, teamId, coachId, { allowHeadCoach: true, headOnly: true });
     if ('error' in resolved) return resolved.error!;
+    // ⚖ A coaches portal's owner is always a head coach (owner 2026-12-16).
+    if (body.coachRole === 'assistant_coach' && (await listCoachPortalOwnerIds(resolved.ctx.org)).has(resolved.target.userId)) {
+      return NextResponse.json({ error: OWNER_STAYS_HEAD_COACH }, { status: 409 });
+    }
     const result = await setStaffMemberRole(resolved.target.id, teamId, body.coachRole);
     if (!result.ok) {
       return result.reason === 'last_head'
@@ -182,6 +188,11 @@ export const DELETE = withObservability(async (_req: Request,
   const resolved = await resolveHeadCoachTarget(orgSlug, teamId, coachId, { allowHeadCoach: true });
   if ('error' in resolved) return resolved.error!;
   const { ctx, target } = resolved;
+
+  // ⚖ A coaches portal's owner is always a head coach, so never removed (owner 2026-12-16).
+  if ((await listCoachPortalOwnerIds(ctx.org)).has(target.userId)) {
+    return NextResponse.json({ error: OWNER_STAYS_HEAD_COACH }, { status: 409 });
+  }
 
   const removed = await removeStaffMember(ctx.org.id, teamId, target.userId, ctx.user.id, { refuseLastHeadCoach: true });
   if (removed === 'last_head') {
