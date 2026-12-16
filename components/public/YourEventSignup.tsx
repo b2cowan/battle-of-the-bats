@@ -15,7 +15,7 @@ import { YOUR_SIGNUP_FORM_WORDS as YS } from '@/lib/club-form-family-words';
 import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
 import type { MySignup } from '@/lib/club-event-signup-server';
 import css from './ClubEventSignup.module.css';
-import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
+import { PAID_WORDS as PW, keptFixedRefundLine, linePromisesMoveRefund } from '@/lib/club-event-paid-words';
 import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, questionsOnPage } from '@/lib/club-event-refund-words';
 import reg from '@/components/league/register.module.css';
@@ -117,8 +117,10 @@ export default function YourEventSignup(p: {
   });
   const lines = m.money ? partLines(m.money.parts, m.money.chargeCents, m.money.leftCents) : [];
   const paidCardShown = coming && !refund && m.money?.state === 'paid';
-  // Session 2 (/legal 4B M2): the club moved the event since this was paid — the club refunds, and a no from before is behind it.
-  const movedAt = m.money?.movedAt ?? null;
+  // Session 2 (/legal 4B M2): the club moved the event since this was paid, so a no from before is behind it. Mig 648 ("A move is the
+  // club's choice"): the club refunds only when a move promised it (ticked, or this payment read the old "cancels or moves" line).
+  const movedAt = m.money?.movedAt ?? m.money?.movePromisedAt ?? null;
+  const promised = !!m.money?.movePromisedAt;
   const saidNo = request?.state === 'declined' && request.answeredAt && !(movedAt && request.answeredAt < movedAt)
     ? WD.mine.saidNo(p.clubName, formatShortWeekdayDate(orgDayKey(request.answeredAt)), p.contactEmail) : null;
   // After the event starts the door is gone, and the money card says whom to write to (/legal S2).
@@ -229,7 +231,7 @@ export default function YourEventSignup(p: {
       {requestOpen && request && (
         <div className={`${kit.card} ${css.person} ${css.asked}`} role="status">
           <p className={css.personName}>{WD.mine.askedTitle(askedNames(m.people, request.people), request.everyone)}</p>
-          <p className={css.small}>{(request.kind === 'moved' ? WD.mine.askedMoved : WD.mine.asked)(formatShortWeekdayDate(orgDayKey(request.askedAt)), p.clubName)}</p>
+          <p className={css.small}>{(request.kind === 'moved' && promised ? WD.mine.askedMoved : WD.mine.asked)(formatShortWeekdayDate(orgDayKey(request.askedAt)), p.clubName)}</p>
         </div>
       )}
       <p className={css.small}>{SW.mine.reference(m.ref)}</p>
@@ -295,9 +297,12 @@ export default function YourEventSignup(p: {
               {x.firstName}
             </label>
           ))}
-          {/* After a move (/legal 4B M2.1): the fixed line every payer agreed to stands in for the policy, and the club refunds. */}
-          {movedAt ? (
-            <p className={css.policyText}>{p.refundFixedLine ?? fixedRefundLine(p.clubName)}</p>
+          {/* After a move that promised a refund (/legal 4B M2.1, mig 648) the club refunds, said once under the buttons. The old
+              "cancels or moves" line this payer kept stands in for the policy; today's line ("…decides under the refund policy above")
+              would contradict it with no policy above, so a ticked move on today's line shows no line here. After an unticked move
+              the box is the policy's, as before any move (/legal M3). */}
+          {promised ? (linePromisesMoveRefund(p.refundFixedLine)
+            && <p className={css.policyText}>{keptFixedRefundLine(p.refundFixedLine, p.clubName)}</p>
           ) : p.refundPolicy != null && (
             <div>
               <p className={css.personName}>{WD.mine.policy}</p>
@@ -305,7 +310,7 @@ export default function YourEventSignup(p: {
               {p.refundFixedLine && <p className={css.policyText}>{p.refundFixedLine}</p>}
             </div>
           )}
-          <p className={css.small}>{movedAt ? WD.mine.moved(p.clubName, p.eventName) : WD.mine.decides(p.clubName, tickedNames(ticks, ticked), p.eventName)}</p>
+          <p className={css.small}>{promised ? WD.mine.moved(p.clubName, p.eventName) : WD.mine.decides(p.clubName, tickedNames(ticks, ticked), p.eventName)}</p>
           {error && <p className={css.boxLine} role="alert">{error}</p>}
           <div className={css.doors}>
             <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => { setMode('view'); setTicked([]); setError(''); }}>{WD.mine.keep}</button>
