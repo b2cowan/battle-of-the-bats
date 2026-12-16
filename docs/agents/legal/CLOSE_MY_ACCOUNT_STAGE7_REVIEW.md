@@ -159,11 +159,13 @@ carries it, renamed then to the promote day). The three drafts are retired. What
 - **Lawyer's eye (advisable, not a gate):** the list above under "Lawyer's eye needed?", plus whether the kept-name field the
   account holder cannot edit meets a correction request.
 
-## `/review` of the frozen words (2026-12-16): corrections owed before any promote
+## `/review` of the frozen words (2026-12-16): corrections, ruled and applied the same day
 
-The three 2026-12-16 files are frozen on dev and in no production build. **They must not be promoted until the owner has ruled
-these** (an unserved version is edited in place and re-hashed). Since the header above was written the drafts were retired and
-the words registered.
+**Owner 2026-12-16: all as recommended. Applied to the three 2026-12-16 files in place and re-hashed (dev only; production has
+never served them), so they no longer hold a promote.** One more of the same kind was found while applying row 3 and corrected
+with it: Terms §8 said "you will not be charged for the plan again"; it now says "unless you reopen your account, you will not be
+charged for a new period", and that a payment that had not gone through may still be taken. Row 1 took the wording, not the build.
+Since the header above was written the drafts were retired and the words registered.
 
 | # | Where | What the text says, against what the code does | Proposed |
 |---|---|---|---|

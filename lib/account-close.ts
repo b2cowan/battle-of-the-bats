@@ -143,6 +143,16 @@ export function pickStepIn(team: StepInTeam, closerUserId: string): StepIn | nul
   return first ? { orgId: team.orgId, userId: first.userId, membershipId: first.membershipId!, previousPrimaryOwnerUserId: team.primaryOwnerUserId } : null;
 }
 
+/** Who can put a coach back on a team closing keeps with nobody on it: its club, or (a coach team this person alone owns)
+ *  only us. Null: a coach team someone else owns, who is still there to run it. */
+export function keptTeamHelper(
+  org: { id: string; isCoachTeam: boolean } | undefined, aloneCoachTeams: readonly string[],
+): 'club' | 'support' | null {
+  if (!org) return null;
+  if (!org.isCoachTeam) return 'club';
+  return aloneCoachTeams.includes(org.id) ? 'support' : null;
+}
+
 // ── The plans closing may end (§6.2 item 3) ──────────────────────────────────────────────────────
 
 /** A coach team's organization this person is an active owner of, with its workspace's billing facts. */

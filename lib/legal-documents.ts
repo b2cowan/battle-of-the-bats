@@ -112,7 +112,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // UPCOMING — the carrier of the 2026-12-11 Data Terms (text unchanged, the 2026-12-10 text word for word). Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; draft docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md): who is told about event money. PROVISIONAL date, never ahead of a promote day: the release renames it (same text, same sha256) to its promote day until production serves it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
       { version: '2026-12-11', sha256: 'ee7fef25737dec8c4e24401a0340c33b73885166e7b40f4a181c1ef824c8bef0' },
       // UPCOMING until a release carries it. Close my account (owner approved the words 2026-12-16; /legal: docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md). PROVISIONAL date, renamed to the promote day. MINOR: oldestAccepted stays 2026-11-22; no notice email.
-      { version: '2026-12-16', sha256: '0243381501fbb81239999f1f02b648754b69c1cd16e304944cbcedccc3113b5d' },
+      { version: '2026-12-16', sha256: '547fd3a8265d18825a1866972d9e589449b59fe03d3d1cf9c4d81f587bbcc44c' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -137,7 +137,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // UPCOMING — a request to withdraw tells the staff who open Events and the owners. Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; draft docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md): who is told about event money. PROVISIONAL date, never ahead of a promote day: the release renames it (same text, same sha256) to its promote day until production serves it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
       { version: '2026-12-11', sha256: '0cb678ce9adf1939ad07bfa7956204f9457b3d2743214bc6b68172604533610a' },
       // UPCOMING until a release carries it. Close my account (owner approved the words 2026-12-16; /legal: docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md). PROVISIONAL date, renamed to the promote day. MINOR: oldestAccepted stays 2026-11-22; no notice email.
-      { version: '2026-12-16', sha256: '649ab0d6048cc1879d677091e28902e01118ee5c29d9d77df6f032c98c3968d9' },
+      { version: '2026-12-16', sha256: 'b28c4efaff3f059fcfb516c9e9e88269b21870b716c1fd67ca04d370c6eb497d' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -182,7 +182,7 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-12-10', sha256: '9815c3614402f1df148da6d65fa6bb04ba90a58c82e3966adab1f1bb5d476b06' }, // paid club events (a payer's record, the emails, notices, books); the Terms' date; on production 2026-12-10 (job 304): frozen
   { version: '2026-12-11', sha256: '18d6342f0bd557548198e4a269de576fd1671ba1ebe1d3f280be19091d6e61df' }, // UPCOMING: §12's notices go to the people who open Events and the owners, a dispute's answerer is emailed and reminded (Online payments Stage 1, L1); the Terms' date, provisional
   // UPCOMING until a release carries it. Close my account (owner approved the words 2026-12-16; /legal: docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md). PROVISIONAL date, renamed to the promote day. MINOR: oldestAccepted stays 2026-11-22; no notice email.
-  { version: '2026-12-16', sha256: '735b01b3b7d77c308a2f59163ca0f47d81e4f802d9fbbf9a9e3051b1c22d3399' },
+  { version: '2026-12-16', sha256: '36b6c3292168581bede7ebc96cefe2f0b00177aff7fb852486a9de84bd7fb455' },
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },

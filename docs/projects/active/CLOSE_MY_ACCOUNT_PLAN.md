@@ -1267,6 +1267,14 @@ club's card being charged with nobody able to cancel; the request window never s
   where a later cancel rewrote the close's row (needs a direct call or a stale screen), or the row failed to write; a club's
   new owner and staff still see Keep and get the coach-worded refusal.
 
+**2026-12-16 · The two open items ruled and built (owner: "yes, all as recommended").**
+- **Words:** the corrections applied to the 2026-12-16 Terms, Privacy and Data Terms (review file). No promote hold left on them.
+- **Only coach, team kept:** the close screen now warns (`keptTeamHelper`). A coach team that is theirs alone: "The team is
+  kept, but nobody will be able to open it until we add a coach. Write to us first if someone else should run it." A club’s
+  team reads "…and {club} can add another coach. Tell them before you close…", because the ruled sentence is not true where a
+  club can add one. Help article updated. Read on dev for both cases; not walked in a browser.
+- **Keep on a club:** left as it is (no card holder is recorded for a club).
+
 ## 17. Open questions (answered at build, recorded here)
 - [x] Where a record resolves its "who" name: the club's display name while the membership exists, else the **email** (§6.4).
 - [x] What the sign-in service's admin interface can remove on a kept account (§6.4; identities have no admin method, a `/dba` call in Stage 2 if wanted).

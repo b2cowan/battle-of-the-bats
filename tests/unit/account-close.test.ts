@@ -14,7 +14,7 @@ import type Stripe from 'stripe';
 import {
   SOLE_OWNER_WAYS_OUT, UNDO_DAYS, WIPE_GRACE_MS, clubsNeedingHandover, closeAccount, hashUndoToken, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, clubsWhosePlanStops, undoClose, undoRefusal, wipeClosure,
   type CloseDeps, type ClosureRow, type OwnedPortal, type Ownership, type PaidForPortal, type SnapshotRow, type StepInCandidate, type StepInTeam,
-  freeTeamsShownAsPaid,
+  freeTeamsShownAsPaid, keptTeamHelper,
 } from '../../lib/account-close.ts';
 import { keepEnding } from '../../lib/plan-ending.ts';
 import { CLOSED_EMAIL_WORDS, CLOSED_WORDS, CLOSE_SCREEN_WORDS, REOPEN_WORDS } from '../../lib/account-close-words.ts';
@@ -1235,6 +1235,24 @@ describe('a paid team and its free base are one team on the close screen (walk B
   it('kept when the screen shows no paid team for it, so a free team never disappears', () => {
     assert.equal(freeTeamsShownAsPaid(bases, ['rep-other'], ['org-other']).size, 0);
     assert.equal(freeTeamsShownAsPaid([{ ...bases[0], repTeamId: null }], [], []).size, 0);
+  });
+});
+
+describe('the only coach of a team closing keeps is told who can add one (owner 2026-12-16)', () => {
+  it('their club, or us when the coach team is theirs alone; nothing when its owner is still there', () => {
+    assert.equal(keptTeamHelper({ id: 'club', isCoachTeam: false }, []), 'club');
+    assert.equal(keptTeamHelper({ id: 'own', isCoachTeam: true }, ['own']), 'support');
+    assert.equal(keptTeamHelper({ id: 'theirs', isCoachTeam: true }, ['own']), null);
+    assert.equal(keptTeamHelper(undefined, ['own']), null);
+  });
+  it('the screen says the team is kept, never that it is deleted', () => {
+    for (const band of [CLOSE_SCREEN_WORDS.onlyCoachKeptOwn('U11'), CLOSE_SCREEN_WORDS.onlyCoachKeptClub('U11', 'Milton Softball')]) {
+      assert.equal(band.lead, 'You are the only coach on U11.');
+      assert.match(band.text, /^The team is kept/);
+      assert.doesNotMatch(band.text, /delet/i);
+    }
+    assert.match(CLOSE_SCREEN_WORDS.onlyCoachKeptClub('U11', 'Milton Softball').text, /Milton Softball can add another coach/);
+    assert.match(readCode('lib/account-close-screen-server.ts'), /keptTeamHelper\(org, aloneCoachTeams\)/);
   });
 });
 

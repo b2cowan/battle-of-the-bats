@@ -101,6 +101,16 @@ export const CLOSE_SCREEN_WORDS = {
     lead: `You are the only coach on ${team}, a paid team.${live ? ' Its season is live.' : ''}`,
     text: 'When your 14 days end, the team is deleted with its season, roster, money and families’ records. Download or print anything you need first.',
   }),
+  /** The only coach of a team closing keeps (owner 2026-12-16): no card paid by them, so nothing is deleted. A club can add a
+   *  coach itself; on a coach's own team nobody is left who can, so we do. */
+  onlyCoachKeptOwn: (team: string): Band => ({
+    lead: `You are the only coach on ${team}.`,
+    text: 'The team is kept, but nobody will be able to open it until we add a coach. Write to us first if someone else should run it.',
+  }),
+  onlyCoachKeptClub: (team: string, club: string): Band => ({
+    lead: `You are the only coach on ${team}.`,
+    text: `The team is kept, and ${club} can add another coach. Tell them before you close if someone else should run it.`,
+  }),
   carriesOn: (team: string): Band => ({ lead: `${team} carries on.`, text: 'Its other coaches keep the team, its season and its records. Only your seat ends.' }),
   unsettled: (team: string, families: number): Band => ({
     lead: `${team} has unsettled money.`,

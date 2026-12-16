@@ -13,7 +13,7 @@ import { hasRealSubscription, stripeIdToStopNow, upcomingDate } from './plan-end
 import { formatStoredDate } from './timezone';
 import { END_STATE_LINKS, type LinkKey } from './account-close-plan';
 import {
-  clubsNeedingHandover, clubsWhosePlanStops, freeTeamsShownAsPaid, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, planStanding, type Ownership, type PaidTeamBase, type PlanStanding,
+  clubsNeedingHandover, clubsWhosePlanStops, freeTeamsShownAsPaid, keptTeamHelper, isCoachPaidPlanToEnd, payerPlansToStop, pickStepIn, planStanding, type Ownership, type PaidTeamBase, type PlanStanding,
 } from './account-close';
 import { accountCloseDeps, planDeps } from './account-close-server';
 import { accountHasPassword } from './account-password';
@@ -176,8 +176,8 @@ export async function readCloseScreen(user: { id: string; email: string | null }
 
   // Team seats.
   const { data: teamRows } = staffTeamIds.length > 0
-    ? await supabaseAdmin.from('rep_teams').select('id, name').in('id', staffTeamIds)
-    : { data: [] as { id: string; name: string }[] };
+    ? await supabaseAdmin.from('rep_teams').select('id, name, org_id').in('id', staffTeamIds)
+    : { data: [] as { id: string; name: string; org_id: string }[] };
   const teamName = (id: string) => (teamRows ?? []).find(t => t.id === id)?.name as string | undefined ?? 'Your team';
   for (const id of staffTeamIds) ends.push(W.teamSeat(teamName(id), false));
   // The paid coach teams the person alone owns (§6.2). A free team under one of these, or under a team they are staff of, is
@@ -257,12 +257,25 @@ export async function readCloseScreen(user: { id: string; email: string | null }
     notices.push({ tone: 'olive', ...W.clubPlanBand(c.orgName, longDay(upcomingDate(await orgPeriodEnd(c.orgId), new Date())), preview.standing) });
   }
 
-  // Team warnings (§6.2, §6.3, §9.1): other staff carry on; the only coach of a paid team; unsettled money.
+  // Whose team each is: it decides who can add a coach to one left with none. Quiet: a failed read drops that warning.
+  const teamOrgs = await quiet('the teams’ clubs', new Map<string, { id: string; name: string; isCoachTeam: boolean }>(), async () => {
+    const ids = [...new Set((teamRows ?? []).map(t => t.org_id as string))];
+    if (ids.length === 0) return new Map();
+    const { data, error } = await supabaseAdmin.from('organizations').select('id, name, account_kind').in('id', ids);
+    if (error) throw new Error(error.message);
+    return new Map((data ?? []).map(o => [o.id as string, { id: o.id as string, name: o.name as string, isCoachTeam: o.account_kind === 'team_workspace' }]));
+  });
+
+  // Team warnings (§6.2, §6.3, §9.1): other staff carry on; the only coach of a team (deleted or kept); unsettled money.
   const paidTeamIds = new Set(paidTeams.map(t => t.teamId).filter(Boolean));
   for (const id of staffTeamIds) {
     if (paidTeamIds.has(id)) continue; // the paid team's own block says it
     const others = staff.filter(s => s.teamId === id && s.userId !== userId);
-    if (others.length > 0) notices.push({ tone: 'olive', ...W.carriesOn(teamName(id)) });
+    if (others.length > 0) { notices.push({ tone: 'olive', ...W.carriesOn(teamName(id)) }); continue; }
+    const org = teamOrgs.get((teamRows ?? []).find(t => t.id === id)?.org_id as string);
+    const helper = keptTeamHelper(org, aloneCoachTeams);
+    if (helper === 'support') notices.push({ tone: 'amber', ...W.onlyCoachKeptOwn(teamName(id)) });
+    if (helper === 'club') notices.push({ tone: 'amber', ...W.onlyCoachKeptClub(teamName(id), org!.name) });
   }
   for (const t of paidTeams) {
     if (t.otherCoaches.length === 0) notices.push({ tone: 'amber', ...W.onlyCoachPaid(t.teamName, t.live) });
