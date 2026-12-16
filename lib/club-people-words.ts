@@ -174,7 +174,7 @@ export const PEOPLE_WORDS = {
     remindersLabel: 'Send reminders',
     remindersHint: 'Email each person when a document becomes Due soon and on the day it expires. Nothing is sent if the date has already passed when the document is recorded. You can turn reminders off for one person on their page.',
     clockLabel: 'Keep saved files',
-    clockHint: 'How long a saved file is kept once the person has stopped helping the club. You can delete a file yourself at any time.',
+    clockHint: 'How long a saved file is kept once the person has stopped helping the club. A shorter wait applies to everyone who has already stopped helping that long: their files are deleted at the next morning run. You can delete a file yourself at any time.',
     clock: { when_stopped: '30 days after they stop helping', '12_months': '12 months after they stop', '36_months': '36 months after they stop', until_deleted: 'Until I delete the files' },
     ownerAdmin: 'The club’s owner and admins change these.',
     saved: 'Saved',

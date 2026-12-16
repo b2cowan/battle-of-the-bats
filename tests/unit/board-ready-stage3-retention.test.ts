@@ -86,6 +86,23 @@ describe('the sweep and its wiring', () => {
     assert.match(src, /readPeopleSettings\(orgId\)/);
     assert.ok(!/remindersOn/.test(src), 'the reminders switch has nothing to do with deleting a file');
   });
+  it('a lapsed club is brought up to date from its seats like any other, so the notice\'s promise holds (walk §679 call 1)', () => {
+    const src = read('lib/club-people-retention-server.ts');
+    assert.match(src, /await syncPeople\(orgId\)/);
+    assert.ok(!/readStoredPeople|peopleClubs|entitled/.test(src), 'no plan check decides whether a club is synced');
+  });
+  it('a club whose deletions cannot run is counted, and its removal queue still drains (/review 2026-12-15)', () => {
+    const src = read('lib/club-people-retention-server.ts');
+    const sweep = src.slice(src.indexOf('async function sweepClub'));
+    const caught = sweep.indexOf('catch (err)');
+    const drained = sweep.indexOf('await drainFileRemovals(orgId)');
+    assert.ok(caught > 0 && drained > caught, 'the drain comes after the guarded deletions, not inside them');
+    assert.match(sweep.slice(caught, drained), /clubErrors\+\+/);
+  });
+  it('the file-clock setting and the help say a shorter wait reaches people already gone that long (walk §679 call 2)', () => {
+    assert.match(read('lib/club-people-words.ts'), /A shorter wait applies to everyone who has already stopped helping that long/);
+    assert.match(read('lib/help-content/org.tsx'), /A shorter wait applies to everyone who has already stopped helping that long/);
+  });
   it('the route takes the scheduler or the run-jobs power, and the job is registered', () => {
     const route = read('app/api/platform-admin/people-retention/route.ts');
     assert.match(route, /scheduledCall\(req\)/);
