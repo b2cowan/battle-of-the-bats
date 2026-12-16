@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Version** | draft 0.4 |
-| **Status** | draft, not owner-approved, not reviewed by a lawyer |
+| **Status** | **2026-12-16: P1 to P5 and D1, D2 are registered, reworded, in `lib/legal-documents/{privacy,data-terms}/2026-12-16.md` (D2 moved to §8; D3 is no change), which are the only text: do not merge from this file again.** Kept for "Before this can be published" (the build conditions the sentences stand on) and "For a lawyer's eye". Not reviewed by a lawyer |
 | **Effective date** | none yet |
 | **Last reviewed** | 2026-12-15 (`/legal` recheck of the walk §675 calls and the Session 4 retention sweep; earlier 2026-12-14 and 2026-12-09, `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md`) |
 | **Starts from** | `lib/legal-documents/privacy/2026-12-09.md` and `data-terms/2026-12-09.md` (frozen; never edit them) |

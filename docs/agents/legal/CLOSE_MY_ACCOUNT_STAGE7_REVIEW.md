@@ -149,6 +149,8 @@ carries it, renamed then to the promote day). The three drafts are retired. What
 
 - **Before the promote (counts only, production):** paid coach teams with a single staff member. 0: no notice, `oldestAccepted`
   stays. More than 0: ask the owner first (a 30-day email under Terms §18 is the cautious route).
+  **Counted 2026-12-16: 1, its plan cancelled. Owner ruled 2026-12-16: no advance email.** Same day, for the online payments
+  release condition: 0 clubs connected live, so no Payments Terms notice (count again if the promote slips far).
 - **HELD for the store-app version**, to add to the first bullet of "When an account is closed": "The app's alert address is
   removed with the sign-in, and we ask Google to delete the Firebase installation ID, which Google says it clears from its live
   and backup systems within 180 days."
@@ -180,3 +182,5 @@ Since the header above was written the drafts were retired and the words registe
 and 2026-12-16; `master` stops at 2026-12-10). The 2026-12-16 text contains 2026-12-11's. On the promote day **drop the three
 2026-12-11 entries and files and rename only 2026-12-16**; renaming both would put two entries on one date. The Payments Terms
 2026-12-11 is a different document and stays.
+**Done 2026-12-16:** the three 2026-12-11 entries and files are dropped; 2026-12-16 is the promote day, and the Payments Terms
+2026-12-11 is renamed to 2026-12-16 (same text).

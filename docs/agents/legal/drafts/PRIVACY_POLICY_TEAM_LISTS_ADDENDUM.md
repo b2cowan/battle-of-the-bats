@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Version** | draft 0.2 |
-| **Status** | draft, not owner-approved, not reviewed by a lawyer |
+| **Status** | **2026-12-16: T1 to T3 are registered, T1 reworded, in `lib/legal-documents/privacy/2026-12-16.md`, which is the only text: do not merge from this file again.** Kept for the build conditions the sentences stand on and "Not in this addendum" (the invited-team and offers sentences still wait). Not reviewed by a lawyer |
 | **Effective date** | none yet |
 | **Last reviewed** | 2026-12-09 (`/legal`, `BOARD_READY_STAGE5_P5_S1_DRAWING_REVIEW.md` M7, M5, S6, S9, S13; re-checked against the Session 2 build the same day) |
 | **Starts from** | `lib/legal-documents/privacy/2026-12-09.md` (frozen; never edit it) |
