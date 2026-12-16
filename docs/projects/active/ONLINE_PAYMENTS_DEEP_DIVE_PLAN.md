@@ -1196,7 +1196,7 @@ gate's new cancel refusals sit behind `publicClubRefusal`, checked by Session A)
     (books once: the book function answers "already", the email claims its stamp), counted `reread`; `/accounting` GO on 7
     and 2 (`docs/agents/accounting/ONLINE_PAYMENTS_STAGE5_FOLLOWUP_A_REVIEW.md`). (3) Both tournament "refund didn't reach
     the card" alerts open the team through `recordHref` (a team that is gone keeps the list). Parity cells D5, S4, S5 now
-    `kept`; walk §683 (5 boxes, staging after the push). **Left for later:** `club_sponsor_card_refund_book` answers
+    `kept`; walk §683 passed 5 of 5 on staging (owner 2026-12-16). **Left for later:** `club_sponsor_card_refund_book` answers
     "already" only for a succeeded row, so a refund failed in the instant between a re-read and its booking would be booked
     (a migration, not this follow-up's); `disputedPayments` does not block a lost dispute on any path (Stripe refuses the
     refund then). Session B (call 5, the sponsor deal's words) is next.
@@ -1214,7 +1214,8 @@ gate's new cancel refusals sit behind `publicClubRefusal`, checked by Session A)
     line keeps "Reply to this email" (its Reply-To is the club's contact) and reads "or write to {name} at {email}" (no
     `/legal`: the promise is unchanged). Also the two drifting "by card" lines: the house-league pay-link hint reads "to pay
     online", and the Tournaments help article is now "Let teams pay online" (hub links and its three cross-references,
-    `/docs`). Parity cells D7, D8, D9, D11, D13, D19 (sponsorship) now `kept`; walk §684 (8 boxes, 2 calls, this computer).
+    `/docs`). Parity cells D7, D8, D9, D11, D13, D19 (sponsorship) now `kept`; walk §684 passed 8 of 8 on the owner's
+    computer (2026-12-16); both calls ruled A, as built (the sponsor's side keeps the year; the row stays "Online, card").
     `/review` (standard): nothing above Low. **Not in it:** the deal's "Returned twice" chip (a refund made in Stripe that
     the bank already had back) keeps its word; a sponsor payment's Void is not "Undo".
 - Follow-up hunks for after the Stage 4 follow-up commit (not Session C's to touch): `TeamPayments.tsx` ~:195 and ~:610 (the two

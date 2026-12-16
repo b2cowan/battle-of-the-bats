@@ -1,6 +1,6 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-15 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-16 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
 **⚠️ 526 divergence(s)** across dev/prod.
 

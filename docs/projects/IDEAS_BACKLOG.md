@@ -159,7 +159,7 @@ Each was an open TODO line with no plan and no owner ruling to build it. Status 
 
 The owner agreed these go to the backlog rather than the board. Each has a plan file; it graduates by going on the board.
 
-- **📋📱 Practice plans on a phone** · [COACH_PRACTICE_PLANS_PHONE_PLAN.md](docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md)
+- **📋📱 Practice plans on a phone** — on the board since 2026-12-16 (built, walked and live).
 - **🏷 Tagging across the coaches portal** · [COACH_TAGGING_PLAN.md](docs/projects/active/COACH_TAGGING_PLAN.md)
 - **Codebase Cleanup Execution** · [CODEBASE_CLEANUP_PLAN.md](docs/projects/active/CODEBASE_CLEANUP_PLAN.md)
 - **Coach Chat program — owner GREENLIT 2026-07-29** · [PROGRAM_COACH_CHAT.md](docs/projects/active/PROGRAM_COACH_CHAT.md)

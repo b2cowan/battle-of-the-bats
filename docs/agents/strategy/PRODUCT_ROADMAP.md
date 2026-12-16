@@ -50,9 +50,9 @@ column names, keep one item per row, and change a row's **Status** in the same u
 | Technology | Security | Public Security page | Small | Live | |
 | Technology | Reliability | Backups documented, first restore rehearsed | Small | Live | |
 | Technology | Reliability | Uptime monitoring and a public status page | Small | Not started | |
-| Technology | Quality and infrastructure | The whole-product layout check, back in every release | Small | In progress | |
+| Technology | Quality and infrastructure | The whole-product layout check, back in every release | Small | Live | |
 | Technology | Privacy, data ownership, continuity | Privacy policy and terms published | Small | Live | |
-| Technology | Privacy, data ownership, continuity | Data terms and the supplier list | Small | Not started | |
+| Technology | Privacy, data ownership, continuity | Data terms and the supplier list | Small | Live | |
 | Technology | Privacy, data ownership, continuity | Deleting a club removes its files | Small | Live | |
 
 ### Q1 2027 (planned)
@@ -352,6 +352,9 @@ Every ask on the 2026-11-14 review page and every conflict it raised was ruled b
   next published" lines. **NOT done: this record's own §2 Status column still lags those two releases** (another
   session was editing it; the drawing took its marks from the deck, not from §2), and the §7 snapshot is still owed
   before the version is shown to anyone.
+- 2026-12-16 — Two §2 rows marked Live on the owner's word ("yes, mark both live"): **Data terms and the supplier list**
+  (first on production 2026-11-23, job 293) and **The whole-product layout check, back in every release** (a required
+  step of the release gate; it ran on the 2026-12-10 paid-events release, 1,196 pairs, nothing new).
 
 ## 7. Versions shown
 
