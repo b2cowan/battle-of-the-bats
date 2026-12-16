@@ -30,7 +30,7 @@
 .stayLine { margin: 0; color: var(--home-ink-soft, var(--home-ink)); font-size: 0.9rem; line-height: 1.45; }
 .fine { margin: 0; color: var(--home-ink-soft, var(--home-ink)); font-size: 0.82rem; line-height: 1.4; }
 
-/* "What ends" and "Your clubs": one line each, hairlines between. */
+/* "What ends": one line each, hairlines between. */
 .rows { list-style: none; margin: 0; padding: 0; display: grid; }
 .row {
   display: flex;
@@ -46,9 +46,28 @@
 
 .rowIcon { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
 .tickOn { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
-.tickOff { color: var(--home-dim); flex: 0 0 auto; display: inline-flex; margin-top: 0.1rem; }
 
-/* The ways out (6a) and the optional hand-over (6b): the Profile row's own card edge, an icon, a chevron. */
+/* A club's card (6a): its name and state, then its ways out as hairline rows straight in the card (no box in a box). */
+.clubHead { display: flex; align-items: flex-start; gap: 0.65rem; }
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.65rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--home-line);
+  font: inherit;
+  color: var(--home-ink);
+  cursor: pointer;
+}
+.actionRow:last-child { padding-bottom: 0.15rem; }
+.actionRow:hover:not(:disabled) .rowLabel, .actionRow:hover:not(:disabled) .chevron { color: var(--home-olive); }
+.actionRow:disabled { opacity: 0.6; cursor: default; }
+
+/* The optional hand-over (6b): the Profile row's own card edge, an icon, a chevron. */
 .ways { display: grid; gap: 0.5rem; }
 .wayIcon { color: var(--home-olive); flex: 0 0 auto; display: inline-flex; }
 .wayRow {

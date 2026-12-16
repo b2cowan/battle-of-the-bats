@@ -31,7 +31,9 @@ export default function AccountRail({ signedIn, paysForPlans = false }: { signed
   return (
     <nav className={styles.rail} aria-label="Account sections">
       {SECTIONS.filter(s => (signedIn || !s.signedInOnly) && (paysForPlans || !('payerOnly' in s))).map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        // A page under a section (Close account, under Sign-in & security) keeps its section lit. Profile is every page's
+        // parent, so it matches itself only.
+        const active = pathname === href || (href !== '/account' && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}

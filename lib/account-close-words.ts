@@ -106,8 +106,7 @@ export const CLOSE_SCREEN_WORDS = {
     lead: clubs.length === 1 ? `Hand over ${clubs[0]} before you close.` : 'Hand over each club below before you close.',
     text: 'Make an admin a co-owner, or ask us to delete the club.',
   }),
-  clubsHeading: 'Your clubs',
-  clubNeeds: 'You are the only owner. Needs a co-owner, or a deletion request.',
+  clubNeeds: 'You are the only owner.',
   clubFine: 'Has other owners. Nothing to do.',
   clubRequested: 'Deletion request sent. You can close.',
   makeCoOwner: 'Make an admin a co-owner',
@@ -115,7 +114,7 @@ export const CLOSE_SCREEN_WORDS = {
   listFailed: 'We couldn’t load who you can choose. Try again.',
   askToDelete: 'Ask us to delete the club',
   askToDeleteSub: 'We reply within 30 days. Nothing is deleted until you confirm.',
-  closeOff: 'Off until every club above has a tick.',
+  closeOff: 'Off until each club above has a co-owner or a deletion request.',
 
   paidTeamLead: (team: string, coaches: string[]) => coaches.length > 0
     ? `You own ${team}, a paid team. ${nameList(coaches)} coach${coaches.length === 1 ? 'es' : ''} it with you.`

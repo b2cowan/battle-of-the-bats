@@ -954,7 +954,7 @@ const orgHelp: HelpPageContent = {
       heading: 'Closing your account, and when a member closes theirs',
       summary: 'What a club owner has to do before closing their own account, and what your club sees when an admin, coach or parent closes theirs.',
       keywords: ['close account', 'close my account', 'delete my account', 'delete my data', 'remove my data', 'owner leaves', 'only owner', 'hand over the club', 'make a co-owner', 'ask us to delete the club', 'member closed their account', 'closed account', 'who did this', 'kept name'],
-      searchText: 'close my account delete my account owner closes their account only owner of a club hand over each club before you close make an admin a co-owner ask us to delete the club close is off until every club has a tick deletion request we reply within 30 days nothing is deleted until you confirm a member closes their account seat ends at once removed from members and teams records keep only the name the club knew them by money entries documents emails sent to families a child records stay with the club write to the club to have them deleted 14 days undo',
+      searchText: 'close my account delete my account owner closes their account only owner of a club hand over each club before you close make an admin a co-owner ask us to delete the club close is off until each club has a co-owner or a deletion request we reply within 30 days nothing is deleted until you confirm a member closes their account seat ends at once removed from members and teams records keep only the name the club knew them by money entries documents emails sent to families a child records stay with the club write to the club to have them deleted 14 days undo',
       content: (
         <p>Anyone can close their own account from <strong>Account</strong>, then <strong>Sign-in &amp; security</strong>. A club&rsquo;s only owner has to deal with the club first; everyone else can just close.</p>
       ),
@@ -964,7 +964,7 @@ const orgHelp: HelpPageContent = {
           title: 'If you are a club’s only owner',
           content: (
             <>
-              <p>The close screen lists <strong>Your clubs</strong>. Each club you own alone says <em>You are the only owner. Needs a co-owner, or a deletion request.</em> and <strong>Close my account</strong> stays off until every club has a tick.</p>
+              <p>The close screen has a card for each club you own. A club you own alone says <em>You are the only owner.</em> and shows the two choices below. <strong>Close my account</strong> stays off until each of those clubs has a co-owner or a deletion request.</p>
               <HelpDefs>
                 <HelpDef term="Make an admin a co-owner">Pick an admin; they own the club with you. We ask for your two-step code if it&rsquo;s on. The club then reads <em>Has other owners. Nothing to do.</em></HelpDef>
                 <HelpDef term="Ask us to delete the club">We reply within 30 days. Nothing is deleted until you confirm. Once the request is sent, the club reads <em>Deletion request sent. You can close.</em></HelpDef>

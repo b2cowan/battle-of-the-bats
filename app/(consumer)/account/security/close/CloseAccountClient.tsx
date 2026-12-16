@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, ChevronRight, Circle, FileText, TriangleAlert, Users } from 'lucide-react';
+import { CheckCircle2, ChevronRight, FileText, TriangleAlert, Users } from 'lucide-react';
 import CodeAgainWindow, { type CodeAgainCheck } from '@/components/shared/CodeAgainWindow';
 import { CODE_AGAIN_ROUTE, type CodeAgainProof, type CodeAgainRefusal } from '@/lib/code-again';
 import { CODE_AGAIN_MANUAL_HEADER } from '@/components/shared/CodeAgainProvider';
@@ -136,48 +136,46 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
     <div className={styles.stack}>
       <p className={styles.lead}>{W.lead}</p>
 
-      {/* Frame 6a: a club this person alone owns. Close stays off, with its reason, until each has a tick. */}
+      {/* Frame 6a: a club this person alone owns. Close stays off, with its reason, until each is sorted. */}
       {view.clubs.length > 0 && blockedByClubs && (
         <Callout tone="amber" icon={TriangleAlert} role="status" lead={ownerBand.lead}>{ownerBand.text}</Callout>
       )}
-      {view.clubs.length > 0 && (
-        <section className={styles.card} aria-labelledby="close-clubs">
-          <h3 id="close-clubs" className={styles.head}>{W.clubsHeading}</h3>
-          <ul className={styles.rows}>
-            {view.clubs.map(c => (
-              <li key={c.orgId} className={styles.row}>
-                <span className={c.state === 'needs' ? styles.tickOff : styles.tickOn} aria-hidden>
-                  {c.state === 'needs' ? <Circle size={18} /> : <CheckCircle2 size={18} />}
-                </span>
-                <span className={styles.rowText}>
-                  <span className={styles.rowLabel}>{c.orgName}</span>
-                  <span className={styles.rowSub}>{c.state === 'needs' ? W.clubNeeds : c.state === 'requested' ? W.clubRequested : W.clubFine}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {view.clubs.filter(c => c.state === 'needs').map(c => (
-            <div key={`ways-${c.orgId}`} className={styles.ways}>
-              <button type="button" className={styles.wayRow} disabled={loading} onClick={() => void openCoOwner(c.orgSlug, c.orgName)}>
-                <span className={styles.wayIcon} aria-hidden><Users size={18} /></span>
-                <span className={styles.rowText}>
-                  <span className={styles.rowLabel}>{W.makeCoOwner}{view.clubs.filter(x => x.state === 'needs').length > 1 ? ` · ${c.orgName}` : ''}</span>
-                  <span className={styles.rowSub}>{W.makeCoOwnerSub(view.twoStep)}</span>
-                </span>
-                <ChevronRight size={18} aria-hidden className={styles.chevron} />
-              </button>
-              <button type="button" className={styles.wayRow} disabled={loading} onClick={() => setOpen({ kind: 'delete', orgSlug: c.orgSlug, orgName: c.orgName })}>
-                <span className={styles.wayIcon} aria-hidden><FileText size={18} /></span>
-                <span className={styles.rowText}>
-                  <span className={styles.rowLabel}>{W.askToDelete}{view.clubs.filter(x => x.state === 'needs').length > 1 ? ` · ${c.orgName}` : ''}</span>
-                  <span className={styles.rowSub}>{W.askToDeleteSub}</span>
-                </span>
-                <ChevronRight size={18} aria-hidden className={styles.chevron} />
-              </button>
+      {/* One card per club, named once. A club that needs the person carries its two ways out; a sorted one carries a tick.
+          Never an empty circle for "not yet": it reads as a radio button nobody can press (owner 2026-12-16). */}
+      {view.clubs.map(c => {
+        const headId = `close-club-${c.orgId}`;
+        return (
+          <section key={c.orgId} className={styles.card} aria-labelledby={headId}>
+            <div className={styles.clubHead}>
+              {c.state !== 'needs' && <span className={styles.tickOn} aria-hidden><CheckCircle2 size={18} /></span>}
+              <div className={styles.rowText}>
+                <h3 id={headId} className={styles.head}>{c.orgName}</h3>
+                <span className={styles.rowSub}>{c.state === 'needs' ? W.clubNeeds : c.state === 'requested' ? W.clubRequested : W.clubFine}</span>
+              </div>
             </div>
-      ))}
+            {c.state === 'needs' && (
+              <div>
+                <button type="button" className={styles.actionRow} disabled={loading} onClick={() => void openCoOwner(c.orgSlug, c.orgName)}>
+                  <span className={styles.wayIcon} aria-hidden><Users size={18} /></span>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowLabel}>{W.makeCoOwner}</span>
+                    <span className={styles.rowSub}>{W.makeCoOwnerSub(view.twoStep)}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden className={styles.chevron} />
+                </button>
+                <button type="button" className={styles.actionRow} disabled={loading} onClick={() => setOpen({ kind: 'delete', orgSlug: c.orgSlug, orgName: c.orgName })}>
+                  <span className={styles.wayIcon} aria-hidden><FileText size={18} /></span>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowLabel}>{W.askToDelete}</span>
+                    <span className={styles.rowSub}>{W.askToDeleteSub}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden className={styles.chevron} />
+                </button>
+              </div>
+            )}
+          </section>
+        );
+      })}
 
       {/* Frame 6b: a paid coach team the person alone owns. Never a block; handing over is optional. */}
       {view.paidTeams.map(t => (
