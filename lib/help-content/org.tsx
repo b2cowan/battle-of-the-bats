@@ -4342,7 +4342,7 @@ const orgHelp: HelpPageContent = {
       // audit kinds are lib/member-audit.ts. Plan: League Plus and both Club bands (lib/plan-config.ts, module_people).
       id: 'club-people',
       heading: 'People — everyone who helps run the club, and their documents',
-      summary: 'The People place lists everyone who helps run your club, keeps the documents you hold for them (a screening check, a first-aid certificate), shows who is missing one, reminds people before one expires, and deletes saved files when you tell it to.',
+      summary: 'The People place lists everyone who helps run your club, keeps the documents you hold for them (a screening check, a first-aid certificate), shows who is missing one, reminds people as one comes due or expires, and deletes a saved file on the schedule you choose.',
       keywords: [
         'people', 'people place', 'who helps run the club', 'volunteers', 'board', 'staff', 'coaches', 'house league coaches', 'invited', 'not helping now',
         'add a person', 'add people from a file', 'import people', 'csv', 'excel', 'first name last name email role team', '500 rows', 'check', 'held rows', 'role', 'add a role', 'end this role', 'new role', 'where', 'ends with the season',
@@ -4372,7 +4372,7 @@ const orgHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="Who is listed">Your board, <strong>Staff</strong> and <strong>Volunteer</strong> seats in <strong>Members</strong>, rep team staff and the coaches you have invited (marked <strong>Invited</strong>), house-league coaches, and anyone you add by hand. A person with several roles is one row. The list follows Members, Rep teams and House league by itself.</HelpDef>
                 <HelpDef term="Who opens it">The owner and admins, the league admin and the registrar. Anyone else can be given <strong>People</strong> by name in <strong>Members</strong> › <strong>Manage member</strong>. Coaches are never given it, and neither is a member limited to some teams, because People lists the whole club.</HelpDef>
-                <HelpDef term="Open saved files">A second switch, in the same place, for the sensitive part. The owner and admins have it by default. It opens nothing without People. It is what lets someone open a saved file, delete a saved file, or delete a person.</HelpDef>
+                <HelpDef term="Open saved files">A second switch in <strong>Manage member</strong>, for opening what is inside a saved file. The owner and admins have it by default. It opens nothing without People. It is what lets someone open a saved file, delete a saved file, or delete a person.</HelpDef>
                 <HelpDef term="Your plan">People comes with League Plus and Club. On a plan without it, the place doesn&rsquo;t show.</HelpDef>
               </HelpDefs>
               <HelpNote variant="info" title="Two switches, two jobs">Someone with <strong>People</strong> alone sees names, roles, dates and statuses, and can add people and record documents. Only <strong>Open saved files</strong> reaches what is inside a saved file.</HelpNote>
@@ -4397,10 +4397,10 @@ const orgHelp: HelpPageContent = {
               <HelpSteps>
                 <li>Choose a CSV or Excel file with the columns First name, Last name, Email, Role and Team. Team can be left empty.</li>
                 <li>Press <strong>Check</strong>. Each row reads <strong>Ready</strong> or says what is wrong, such as <strong>Needs an email</strong> or <strong>No team called</strong> a name.</li>
-                <li>Press <strong>Add</strong> and the number of people. Rows with a problem are held and are not added. A file holds up to 500 rows.</li>
+                <li>Press the button that reads <strong>Add</strong> and a number, such as <strong>Add 12 people</strong>. Rows with a problem are held and are not added. A file holds up to 500 rows.</li>
               </HelpSteps>
               <p>A person&rsquo;s <strong>Roles</strong> card says where each role comes from: <strong>Members</strong>, <strong>Rep teams</strong>, <strong>House league</strong> or <strong>Added by</strong> a name. <strong>Add a role</strong> gives someone another one. <strong>End this role</strong> appears only on a role the club added by hand; a seat ends where it lives (remove the member, or end the coach&rsquo;s seat on their team). An ended role stays on the page, and someone with no live role reads <strong>Not helping now</strong> and is never deleted by itself.</p>
-              <p>Two rows become one person on a fact: the same sign-in account or the same email. A merely close name waits on the <strong>Duplicates</strong> tab, <strong>Are these the same person?</strong>, and nothing changes until you answer. <strong>Join as one person</strong> keeps every role (<strong>Undo</strong> splits them again); <strong>Not the same person</strong> keeps them apart for good. If both rows sign in with their own account, the join is refused: press <strong>Not the same person</strong>.</p>
+              <p>Two rows are one person when they share a sign-in account or an email. A merely close name waits on the <strong>Duplicates</strong> tab, <strong>Are these the same person?</strong>, and nothing changes until you answer. <strong>Join as one person</strong> keeps every role (<strong>Undo</strong> splits them again); <strong>Not the same person</strong> keeps them apart for good. If both rows sign in with their own account, the join is refused: press <strong>Not the same person</strong>.</p>
             </>
           ),
         },
@@ -4442,10 +4442,10 @@ const orgHelp: HelpPageContent = {
               </HelpDefs>
               <p><strong>Export</strong> saves the list as Excel or CSV: names, documents, status and dates, never a file.</p>
               <p><strong>Email everyone who needs a document</strong> writes to the people the list names. Choose <strong>Missing, expired or due soon</strong>, <strong>Missing or expired</strong>, or <strong>People I pick</strong>, then add your message. Each person gets their own email with their own documents listed under it. Anyone with <strong>Reminders</strong> off is left out. It needs <strong>Communications</strong> as well as People: without it the button is gone and a line says why. The email is recorded in Communications, where those who open it can read it and see who it reached.</p>
-              <p>Separately, FieldLogicHQ <strong>reminds people by itself</strong>. Each morning it emails a person helping now when a document a live role of theirs needs reaches one of two days: the first day of the Due soon window, and the day it expires. Each happens once per document, and a person gets one email a day listing everything that reached a day. Nothing goes if the date had already passed when the document was recorded, and reminders stop when the document is renewed, the role ends, or the person&rsquo;s switch is off. The email has no link; a reply goes to the club.</p>
+              <p>Separately, FieldLogicHQ <strong>reminds people by itself</strong>. Each morning it emails a person helping now when a document a live role of theirs needs reaches one of two dates: the first day of the Due soon window, or the day it expires. Each reminder goes once per document, and a person gets one email a day listing everything that reached a date. Reminders are on, and the Due soon window is 60 days, until you change them. Nothing goes if the date had already passed when the document was recorded, and reminders stop when the document is renewed, the role ends, or the person&rsquo;s switch is off. The email has no link; a reply goes to the club.</p>
               <HelpDefs>
                 <HelpDef term="Send reminders">The club&rsquo;s switch, with <strong>Due soon</strong> beside it, in <strong>Organization</strong> › <strong>Settings</strong> › <strong>People and documents</strong> (owner and admins).</HelpDef>
-                <HelpDef term="Send {name} reminders">One person&rsquo;s switch, on their page. Off also leaves them out of the email above. Turn it off if they ask.</HelpDef>
+                <HelpDef term="Send reminders (one person)">The switch on their page, with their first name beside it. Off also leaves them out of the email above. Turn it off if they ask.</HelpDef>
                 <HelpDef term="A club contact">Reminders need a contact email for people to reply to, from your public site. Without one the tab says <strong>Reminders aren&rsquo;t going out</strong> and offers <strong>Add one on the public site</strong>.</HelpDef>
               </HelpDefs>
             </>
@@ -4456,10 +4456,10 @@ const orgHelp: HelpPageContent = {
           title: 'Keeping, deleting and showing what the club holds',
           content: (
             <>
-              <p>A saved file is the sensitive part, so you decide how long it is kept. In <strong>Settings</strong> › <strong>People and documents</strong>, <strong>Keep saved files</strong> offers:</p>
+              <p>You decide how long the club keeps a saved file. In <strong>Settings</strong> › <strong>People and documents</strong>, <strong>Keep saved files</strong> offers:</p>
               <HelpDefs>
                 <HelpDef term="30 days after they stop helping">The shortest wait.</HelpDef>
-                <HelpDef term="12 months after they stop">Kept a year after their last role ended. This is what a club has until it chooses.</HelpDef>
+                <HelpDef term="12 months after they stop">Kept a year after their last role ended. This is the setting until you change it.</HelpDef>
                 <HelpDef term="36 months after they stop">Kept three years.</HelpDef>
                 <HelpDef term="Until I delete the files">Nothing deletes a file but you.</HelpDef>
               </HelpDefs>

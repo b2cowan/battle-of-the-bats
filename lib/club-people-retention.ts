@@ -29,16 +29,10 @@ function addMonthsUtc(from: Date, months: number): Date {
   return d;
 }
 
-/** The latest end among a person's roles, or null while any role is live (or when they have none). */
-export function lastRoleEnd(roles: readonly { endedAt: string | null }[]): string | null {
-  if (roles.length === 0 || roles.some(r => !r.endedAt)) return null;
-  return roles.map(r => r.endedAt as string).reduce((a, b) => (Date.parse(a) >= Date.parse(b) ? a : b));
-}
-
 export interface RetentionPerson {
   /** Any role live now. */
   live: boolean;
-  /** The latest end of their roles when none is live (`lastRoleEnd`); null when none has ever been recorded. */
+  /** The latest end of their roles when none is live (`PersonView.notHelpingSince`); null when none has ever been recorded. */
   lastEndedAt: string | null;
 }
 export interface RetentionFile {

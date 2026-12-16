@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<title>People Walk · The file clock, the help and file delete (Session 4)</title>
+<meta name="claude:search" content="A checkable QA walk for a sports club admin's People place: saved files deleted by the club's file clock, who may open or delete a saved file, the Keep saved files setting, and the new People help.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Board Ready Stage 3 · Session 4 · the legal close · 2026-12-16</span>
+    <h1>Saved files go on the club’s clock, and only the right people can delete one</h1>
+    <p class="lede">8 short walks, 34 steps, then three calls. Tick a step when it does what “You see” says, or type a note in its box when it doesn’t. Walk them in order. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 34</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, at <code>http://localhost:3000</code> (dev data). Every password is <code>UATPassword2026!</code>. Restart the dev server first (<code>npm run dev</code>): this session added files and the screens need the new code.</li>
+      <li><b>Windows:</b> your normal window is the club owner, <code>uat-club-owner@uat-rep-club.local</code> (Morgan Ellis, UAT Rep Club). Walks C, D and H each use a private window for another login, named in the step.</li>
+      <li><b>I added two people to UAT Rep Club for this walk:</b> Casey Lowe (stopped helping over a year ago) and Robin Vale (still helps). Each has a First aid certificate with a small PDF. I take them and everything else back afterwards.</li>
+      <li><b>What the walk changes:</b> the treasurer gets People and saved files for a moment, and the file clock goes to 30 days and back to 12 months. Nothing reaches a real inbox.</li>
+      <li><b>Not walked, proven by the probe:</b> the daily job itself (it runs at 4:53 a.m.). On dev I checked 30 days, 12 months, 36-month maths, “Until I delete the files” never deleting, a person with a live role never touched, a file added recently waiting from its own date, a renewal’s earlier copy going 30 days on, a removal that hadn’t finished being retried, and a second run doing nothing. All passed.</li>
+      <li><b>Not in this walk:</b> the privacy policy and Data Terms sentences. They are drafted, and join the release’s one dated version with the release session. The breach-procedure line is yours to write.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The file the clock took (club owner) <span class="cnt">5 steps</span></h2>
+    <p class="muted">Casey stands for the daily job. I ran it on dev just before handing this over: Casey stopped helping over a year ago and the club’s clock is 12 months, so the file went. The job itself runs at 4:53 a.m. and can’t be pressed.</p>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window sign in at <code>http://localhost:3000/login</code> as <code>uat-club-owner@uat-rep-club.local</code>, open the <b>UAT Rep Club</b> admin, and press <b>People</b>.</span><span class="see">Two new people in the list: <b>Casey Lowe</b> (marked <b>Not helping now</b>) and <b>Robin Vale</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Casey Lowe</b>.</span><span class="see">Casey’s page. Under <b>Roles</b> one ended <b>Volunteer</b> role, and a line giving the date it ended, over a year ago.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Under <b>Documents</b>, press the <b>First aid certificate</b> row.</span><span class="see">A window. The line <b>File</b> reads <b>No file</b>, with no <b>Open the file</b> button. The <b>Received</b> date is still there.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Close the window, then open <b>Organization</b> and press <b>Audit log</b>.</span><span class="see">The newest People line reads <b>A document file was deleted when its time ran out</b>. No file name or address in it.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Read the note above the log.</span><span class="see">It says the log records when a document file is opened, added or deleted (by hand, or when its time runs out), when two people are joined, split again or kept apart, when a person is deleted or exported, when their document reminders are turned on or off, and when people are emailed about their documents.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Robin Vale, who still helps (club owner) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>People</b>, then <b>Robin Vale</b>.</span><span class="see">Robin’s page. One <b>Volunteer</b> role, current, and no “not helping” line.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press the <b>First aid certificate</b> row.</span><span class="see">The <b>File</b> line shows <b>Open the file</b> and <b>Delete the file</b> side by side. Robin’s file is over a year old and was not touched, because Robin still helps.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>Open the file</b>.</span><span class="see">A small PDF opens in a new tab.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Back in the first tab, close the window and open <b>Organization</b>, then <b>Audit log</b>.</span><span class="see">The newest line reads <b>Opened a document file</b>.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · The registrar: People, but not saved files <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Open a private window, sign in as <code>uat-club-registrar@uat-rep-club.local</code>, press <b>People</b>, then <b>Robin Vale</b>.</span><span class="see">Robin’s page opens.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press the <b>First aid certificate</b> row.</span><span class="see">The <b>File</b> line reads <b>A file is kept.</b> There is no <b>Open the file</b>, no <b>Delete the file</b>, and no <b>Delete this document</b> at the foot.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Close it. Press <b>People</b>, then <b>Casey Lowe</b>, then Casey’s <b>First aid certificate</b> row.</span><span class="see"><b>No file</b>, and <b>Delete this document</b> is offered at the foot (a document with no file is People’s alone). Don’t press it.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Close it and look at the foot of Casey’s page.</span><span class="see">No <b>Delete this person</b>. Deleting a person deletes their files, so it needs the saved files switch too.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Close the private window.</span><span class="see">Nothing changed.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · A member given saved files by name (the treasurer) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">As owner, open <b>Members</b>, press the treasurer (<code>uat-club-treasurer@uat-rep-club.local</code>), press <b>Manage member</b>, turn on <b>People</b> and <b>Open saved files</b>, and save.</span><span class="see">Both read <b>Yes</b> for the treasurer.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Open a private window, sign in as <code>uat-club-treasurer@uat-rep-club.local</code>, press <b>People</b>, <b>Robin Vale</b>, then the <b>First aid certificate</b> row.</span><span class="see"><b>Open the file</b> and <b>Delete the file</b> are both there.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Delete the file</b>.</span><span class="see">A question, <b>Delete the file?</b>: “The document’s dates stay. The file can’t be brought back, because there is no backup of it.”</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press <b>Cancel</b>, then close the private window.</span><span class="see">Robin’s file is still there. Don’t delete it: later steps use it.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">As owner, open the treasurer in <b>Manage member</b> again, turn <b>People</b> off, and save.</span><span class="see"><b>People</b> and <b>Open saved files</b> read <b>No</b>.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · How long saved files are kept (club owner) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Open <b>Organization</b>, then <b>Settings</b>, and find <b>People and documents</b>.</span><span class="see"><b>Keep saved files</b> with the hint “How long a saved file is kept once the person has stopped helping the club. You can delete a file yourself at any time.” It reads <b>12 months after they stop</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Open the <b>Keep saved files</b> list.</span><span class="see">Four choices: <b>30 days after they stop helping</b>, <b>12 months after they stop</b>, <b>36 months after they stop</b>, <b>Until I delete the files</b>.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Choose <b>30 days after they stop helping</b>.</span><span class="see"><b>Saved</b>.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Open <b>People</b>, <b>Jordan Reyes</b>, and press <b>Add a document</b>. Look under the file picker.</span><span class="see">A notice: “It is deleted 30 days after Jordan stops helping the club, unless you change that in Settings.” Close the window without adding.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Back in <b>Settings</b>, choose <b>12 months after they stop</b> again.</span><span class="see"><b>Saved</b>. Leaving it on 30 days would take the file of everyone who stopped helping a month ago at the next morning run.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · The help (club owner) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Open <b>Organization</b>, then <b>Help</b>.</span><span class="see">Among the quick links: <b>Keep the club’s people and their documents</b>.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Press that link.</span><span class="see">The Organization guide opens at <b>People — everyone who helps run the club, and their documents</b>, with five answers listed: <b>Who is listed and who can open People</b>; <b>Adding people, their roles, and joining duplicates</b>; <b>Document types, and recording a document</b>; <b>Chasing documents: the Documents tab, the email and reminders</b>; <b>Keeping, deleting and showing what the club holds</b>.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press the last answer.</span><span class="see">It starts “You decide how long the club keeps a saved file”, lists the four choices, and says the daily job deletes only the file: the record and its dates stay.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">Go to <b>People</b> and press the <b>?</b> beside the page title.</span><span class="see">The help opens on <b>Who is listed and who can open People</b>.</span></div>
+    <div class="step" data-id="F5"><input type="checkbox" aria-label="F5 done"><span class="id">F5</span><span class="do">Press the <b>Document types</b> tab, then its <b>?</b>.</span><span class="see">The help opens on <b>Document types, and recording a document</b>.</span></div>
+    <div class="step" data-id="F6"><input type="checkbox" aria-label="F6 done"><span class="id">F6</span><span class="do">In the Organization help search box type <b>file clock</b>.</span><span class="see">The People guide is among the results.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Jordan Reyes: one person, three roles (the standing test person) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Press <b>People</b>, then <b>Jordan Reyes</b>.</span><span class="see">One row in the list. Jordan’s page shows three roles, each with where it comes from.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Press <b>What the club holds about Jordan Reyes</b>.</span><span class="see">A page to print or save as a PDF: the record and the documents, never the files themselves.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · A plan without People <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">Open a private window, sign in as <code>uat-owner@uat-test-org.local</code> and open the <b>UAT Test Org</b> admin (a Tournament Plus club).</span><span class="see">No <b>People</b> in the sidebar.</span></div>
+    <div class="step" data-id="H2"><input type="checkbox" aria-label="H2 done"><span class="id">H2</span><span class="do">Open <b>Organization</b>, then <b>Help</b>.</span><span class="see">No <b>Keep the club’s people and their documents</b> link among the quick links.</span></div>
+    <div class="verdict" data-verdict="H"><div class="row"><span class="lab">Walk H</span><label><input type="radio" name="v-H" value="pass"> Pass</label><label><input type="radio" name="v-H" value="issue"> Issue</label><label><input type="radio" name="v-H" value="call"> Needs a call</label></div><textarea aria-label="Walk H note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Three things to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · A club whose plan has lapsed</b><p>A club that no longer has People is still swept every morning, so its files go on a clock. But its people are read as last saved: someone who still had a live role when the plan lapsed keeps their file until the club deletes it. That errs toward keeping, but the notice promises the file goes. <b>Recommend:</b> bring a lapsed club’s people up to date from its seats first, so the promise holds. The cost is that we write into a club’s data after its plan ended.</p><div class="pick"><label><input type="radio" name="c-1" value="Bring them up to date first"> Bring them up to date first (recommended)</label><label><input type="radio" name="c-1" value="Keep as read"> Keep as it is: lapsed clubs keep the files of anyone who looked live</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · Choosing a shorter wait</b><p>When the club changes <b>Keep saved files</b> to a shorter wait (say 12 months to 30 days), the next morning run deletes the file of everyone who has already been gone that long. The Settings screen says nothing about it. <b>Recommend:</b> a line under the list that says a shorter wait applies to everyone who has already stopped helping, at the next morning run.</p><div class="pick"><label><input type="radio" name="c-2" value="Add the warning line"> Add the warning line (recommended)</label><label><input type="radio" name="c-2" value="No warning"> No warning, as now</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · Who sees the People help link</b><p>The Organization help shows its People link to every club whose plan includes People, like every other guide there. The People place itself shows only to those who may open it, so a member without People sees a link to a place they can’t open. <b>Recommend:</b> leave it by plan, like the rest of the help.</p><div class="pick"><label><input type="radio" name="c-3" value="By plan"> By plan, as now (recommended)</label><label><input type="radio" name="c-3" value="By who may open it"> Only to those who may open People</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "br3-people-s4-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["People walk (Board Ready Stage 3, Session 4, the file clock, the help and file delete): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

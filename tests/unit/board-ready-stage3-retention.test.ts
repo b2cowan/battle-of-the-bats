@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { fileRemovalDeadline, fileRemovalDue, lastRoleEnd, WHEN_STOPPED_DAYS } from '../../lib/club-people-retention.ts';
+import { fileRemovalDeadline, fileRemovalDue, WHEN_STOPPED_DAYS } from '../../lib/club-people-retention.ts';
 
 /**
  * Board Ready Stage 3, Session 4: THE RETENTION SWEEP'S RULE (/legal B2; walk §675 call 3). The rule is pure, so each promise the
@@ -61,16 +61,14 @@ describe('the earlier copy of a renewal', () => {
   });
 });
 
-describe('lastRoleEnd', () => {
-  it('the latest end when every role has ended; null while any is live or none exists', () => {
-    assert.equal(lastRoleEnd([{ endedAt: '2026-01-01T00:00:00Z' }, { endedAt: '2026-05-01T00:00:00Z' }]), '2026-05-01T00:00:00Z');
-    assert.equal(lastRoleEnd([{ endedAt: '2026-01-01T00:00:00Z' }, { endedAt: null }]), null);
-    assert.equal(lastRoleEnd([]), null);
-  });
-});
-
 describe('the sweep and its wiring', () => {
   const read = (p: string) => readFileSync(p, 'utf8');
+  it('pages the files, reads a person from the list'+'s own end, and never strands a helper the list no longer shows', () => {
+    const src = read('lib/club-people-retention-server.ts');
+    assert.match(src, /fetchAll<FileRow>/, 'one club can hold more than 1,000 files');
+    assert.match(src, /lastEndedAt: person\?\.notHelpingSince \?\? null/);
+    assert.match(src, /live: person\?\.live \?\? false/);
+  });
   it('writes the Audit line first, by the clock, and clears only a file that is still there', () => {
     const src = read('lib/club-people-retention-server.ts');
     const line = src.indexOf("writeOrgAuditFirst(orgId, null, f.helper_id, 'people_file_deleted', { documentId: f.id, by: 'clock' })");
