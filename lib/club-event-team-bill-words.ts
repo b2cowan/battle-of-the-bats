@@ -327,6 +327,8 @@ export const TEAM_BILL_WORDS = {
     open: 'Answer the request',
     /** The amber count beside the Teams view pill, read aloud: how many requests wait for an answer. */
     waitingAria: (n: number) => `${n} ${n === 1 ? 'request' : 'requests'} to answer`,
+    /** The band's amber door tile while a team's take-off request waits: its figure is how many, and it opens Teams. */
+    waitingTile: 'Team requests',
     title: (team: string, n: number) => `${team} asked to take ${n} ${n === 1 ? 'person' : 'people'} off`,
     sub: (by: string, day: string) => `Asked by ${by} on ${day}`,
     lowers: (amount: string) => `Lowers the bill by ${amount}`,

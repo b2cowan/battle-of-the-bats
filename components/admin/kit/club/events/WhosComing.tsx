@@ -56,7 +56,7 @@ import type { SignupRefund } from '@/lib/club-event-money-server';
 import type { WithdrawQuote } from '@/lib/club-event-refund-server';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
-import { DayField, FormError } from '../money/MoneyKit';
+import { DayField, FormError, WaitingCount } from '../money/MoneyKit';
 import { PAID_WORDS as PW, PAY_METHODS, keptFixedRefundLine, linePromisesMoveRefund, type PayMethod } from '@/lib/club-event-paid-words';
 import { heldUntilDay, holdDay, money } from '@/lib/club-event-price';
 import { paidEventsOpen } from '@/lib/paid-events-open';
@@ -78,8 +78,6 @@ import {
   openRequests, sentTeams, teamComing, teamMatches, type BothName,
 } from './TeamLists';
 import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
-import { kitCountText } from '@/lib/admin-kit-nav';
-import frame from '../../AdminKitFrame.module.css';
 
 const W = EVENTS_WORDS.whosComing;
 const TW = TEAM_SIGNUP_WORDS.whos;
@@ -198,7 +196,10 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   const endedOwed = ended.reduce((n, t) => n + endedTeamOwed(t), 0);
   const endedWaiting = ended.reduce((n, t) => n + (t.bill?.waitingCents ?? 0), 0);
   const signedUpSplit = ended.length ? TBW.cancelled.bandSplit(data.signups.length + ended.length, ended.length) : undefined;
-  const tiles: { key: string; label: string; value: ReactNode; caption?: string; phoneValue?: string }[] = cancelled ? [
+  // A team's take-off request waits for the club's answer: an amber tile that opens Teams, only while one waits (the band's
+  // Bill tile is the shipped door tile). The event's figure, so a search does not hide it.
+  const requestsWaiting = openRequests(teams);
+  const tiles: { key: string; label: string; value: ReactNode; caption?: string; phoneValue?: string; amber?: boolean; onOpen?: () => void }[] = cancelled ? [
     { key: 'signed', label: W.cancelledBand.signedUp,
       value: signedUpSplit
         ? <>{W.signedUpPeople((data.cancel?.signedUp ?? 0) + endedPeople)}<span className={wc.split}>{signedUpSplit}</span></>
@@ -226,6 +227,8 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
       { key: 'paid', label: PW.whosComing.paid, value: money(paidCents) },
       { key: 'held', label: PW.whosComing.held, value: money(heldCents) },
     ] : []),
+    ...(requestsWaiting > 0 ? [{ key: 'requests', label: AW.waitingTile, value: count(requestsWaiting), amber: true,
+      onOpen: () => { setQuery(''); setPicked('teams'); } }] : []),
   ];
   const passed = today > e.endsOn;
   // The removal's record only while nothing newer is on the list: sign-ups taken after a put-back have their own date.
@@ -255,14 +258,17 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   const teamRows = searching ? [...sent, ...ended].filter(t => teamMatches(t, query))
     : cancelled ? ended.filter(t => view === 'everyone' || endedTeamView(t) === view)
       : view === 'coming' ? sent : [];
-  // A team's take-off request waits for the club's answer: Teams carries an amber count, in the menu and (like Registrations'
-  // To review) on the pill whichever view is open, so it is seen from Coming without opening the menu.
+  // A team's take-off request waits for the club's answer: Teams carries an amber count, beside its name in the menu (as the
+  // club's Team pill does, so the menu's figures stay in one column) and (like Registrations' To review) on the pill
+  // whichever view is open, so it is seen from Coming without opening the menu.
   const waiting = searching ? 0 : openRequests(teams);
-  const waitingChip = waiting > 0 ? <span className={frame.count} aria-label={AW.waitingAria(waiting)}>{kitCountText(waiting)}</span> : null;
+  const waitingChip = waiting > 0 ? <WaitingCount n={waiting} label={AW.waitingAria(waiting)} /> : null;
   const pillOptions = options.map(o => ({
     id: o.view, label: o.view === 'teams' ? TW.teamsView : viewLabel(o.view, cancelled),
-    detail: o.view === 'teams' && waitingChip ? <>{count(o.count)} {waitingChip}</> : count(o.count),
-    pillMark: <><span className={repKit.dim}>&nbsp;{count(o.count)}</span>{waitingChip && <>&nbsp;{waitingChip}</>}</>,
+    detail: count(o.count),
+    rowMark: o.view === 'teams' ? waitingChip : undefined,
+    // The face says what is open and how many; the waiting request is the band's amber tile, so it is seen on every view.
+    pillMark: <span className={repKit.dim}>&nbsp;{count(o.count)}</span>,
   }));
   const columns = searching ? searchColumns(at, query) : familyView === 'coming' ? comingColumns(at, cols) : viewColumns(familyView, at);
 
@@ -298,10 +304,12 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
       )}>
       {exportError && <p className={css.fieldError} role="alert">{exportError}</p>}
       {/* The figures describe the event, never the view (ruling 2): they stay put whatever the pill or the search shows. */}
-      <div className={`${repKit.deskOnly} ${wc.band}`}><JoinedBand across label={title} tiles={tiles} /></div>
+      <div className={`${repKit.deskOnly} ${wc.band} ${wc.bandFull}`}><JoinedBand across label={title} tiles={tiles} /></div>
       <div className={`${repKit.phoneOnly} ${wc.band} ${wc.rows}`}>
         <ClubRowList inset label={title}>
-          {tiles.map(t => <ClubRow key={t.key} title={t.label} caption={t.caption} trail={<span className={wc.figure}>{t.phoneValue ?? t.value}</span>} />)}
+          {tiles.map(t => (t.onOpen
+            ? <ClubRow key={t.key} as="button" onClick={t.onOpen} title={t.label} caption={t.caption} trail={<span className={t.amber ? `${wc.figure} ${wc.amberFigure}` : wc.figure}>{t.phoneValue ?? t.value}</span>} chevron />
+            : <ClubRow key={t.key} title={t.label} caption={t.caption} trail={<span className={wc.figure}>{t.phoneValue ?? t.value}</span>} />))}
         </ClubRowList>
       </div>
 
@@ -395,8 +403,8 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
                   <td>
                     <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                       onClick={ev => { ev.stopPropagation(); setOpenTeam(t); }}>{t.teamName}</button>
-                    {/* While searching the Status column carries the same chip: not twice on a row. */}
-                    {!searching && <AskedChip team={t} className={wc.askedChip} />}
+                    {/* A Status or Payment column carries the same chip: beside the name only when the view has neither (a free event's Coming view). */}
+                    {!columns.some(c => c.key === 'status' || c.key === 'payment') && <AskedChip team={t} className={wc.askedChip} />}
                     <span className={wc.names}>{teamComing(t).map(p => `${p.first} ${p.last}`).join(', ')}</span>
                   </td>
                   {columns.map(c => <td key={c.key} className={c.num ? repKit.num : wc.nowrap}>{teamCell(t, c.key)}</td>)}
@@ -555,6 +563,8 @@ function teamCell(t: ClubTeamList, key: string): ReactNode {
     case 'people': return count(teamComing(t).length);
     case 'signedUp': case 'on': return t.sentAt ? day(t.sentAt) : dash;
     case 'by': return t.sentByName ?? dash;
+    // The Coming view has no Status column: the open request sits in Payment, where a family's "Asked to withdraw" does.
+    case 'payment': return t.request ? <AskedChip team={t} /> : '';
     case 'status': return t.request ? <AskedChip team={t} /> : <span className={repKit.chip}>{TW.onList(t.teamName)}</span>;
     default: return '';
   }

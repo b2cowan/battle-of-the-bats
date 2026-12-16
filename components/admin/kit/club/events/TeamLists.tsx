@@ -57,9 +57,9 @@ export const openRequests = (side: ClubTeamSide | null) => (side?.teams ?? []).f
 /** The amber "Asked to take 1 off" a team's row wears in the Coming view and the search, as a family's "Asked to withdraw" does. */
 export function AskedChip({ team: t, className }: { team: ClubTeamList; className?: string }) {
   if (!t.request) return null;
-  const chip = <span className={`${repKit.chip} ${repKit.chipWarn}${className ? ` ${className}` : ''}`}>{AW.rowAsked(t.request.people.length)}</span>;
-  // Part 4 (drawing tab 2): a request on a list the club moved after it was sent says so under the chip.
-  return t.request.afterMove ? <>{chip} <span className={repKit.dim}>{TBW.moved.rowSub}</span></> : chip;
+  // Part 4 (drawing tab 2): a request on a list the club moved after it was sent says so. It rides on the chip as a tooltip, not as a
+  // sentence beside it: the row stays one short chip (the window it opens says it in full).
+  return <span className={`${repKit.chip} ${repKit.chipWarn}${className ? ` ${className}` : ''}`} title={t.request.afterMove ? TBW.moved.rowSub : undefined}>{AW.rowAsked(t.request.people.length)}</span>;
 }
 /** The teams whose list was sent, in the Teams view's order. */
 export const sentTeams = (side: ClubTeamSide | null) => (side?.teams ?? []).filter(t => t.answer === 'sent');
@@ -105,8 +105,8 @@ function coachLine(t: ClubTeamList): string {
   return head ?? T.noHeadCoach;
 }
 
+/** A team's answer in words. An open request is drawn apart: the amber chip at a desk, its own line on a phone. */
 function answerWords(t: ClubTeamList): string {
-  if (t.request) return AW.rowAsked(t.request.people.length);
   if (t.answer === 'sent') return T.answer.sent;
   // dot-join-ok: the drawing's Answer cell, "Not coming as a team · Apr 10" (two items).
   if (t.answer === 'not_coming') return t.notComingAt ? `${T.answer.notComing} · ${day(t.notComingAt)}` : T.answer.notComing;
@@ -169,7 +169,7 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
         <div className={`${wc.rows} ${wc.ruled}`}>
           <ClubRowList inset label={T.teamsView}>
             {side.teams.map(t => {
-              const caption = t.request ? AW.rowAskedPhone(t.request.people.length, day(t.request.askedAt))
+              const caption = t.request ? <span className={wc.amber}>{AW.rowAskedPhone(t.request.people.length, day(t.request.askedAt))}</span>
                 : t.answer === 'sent' ? T.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '') : answerWords(t);
               // A phone row opens the list, whose foot holds the bill's action; the caption says where the bill stands.
               const billWords = t.request ? null : t.bill ? (billSettled(t.bill) && t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.bill(money(t.bill.totalCents))) : null;
@@ -203,7 +203,7 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill
                         : <span className={wc.nameStill}>{t.teamName}</span>}
                       <span className={wc.names}>{coachLine(t)}</span>
                     </td>
-                    <td className={`${wc.nowrap}${t.request ? ` ${wc.amber}` : ''}`}>{answerWords(t)}</td>
+                    <td className={wc.nowrap}>{t.request ? <AskedChip team={t} /> : answerWords(t)}</td>
                     <td className={repKit.num}>{sent ? count(teamComing(t).length) : '—'}</td>
                     <td className={wc.nowrap}>{doorOf(t)}</td>
                   </tr>

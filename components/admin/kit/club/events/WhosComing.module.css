@@ -2,6 +2,12 @@
    the shipped kit's (JoinedBand, repKit.table, Events' .facts); only what is the card's own is here. */
 
 .band { margin-bottom: 1rem; }
+/* The figures run the card's full width, edge to edge with the table under them: equal columns, however many tiles. */
+.bandFull > div { display: grid; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+/* A button centres its content in a stretched cell: the door tile's label and figure stay top-aligned like its neighbours'. */
+.bandFull > div > button { display: flex; flex-direction: column; justify-content: flex-start; }
+/* The amber door row's figure on a phone: the waiting count in the warning ink, as the desktop tile's. */
+.amberFigure { color: var(--badge-warning-ink); }
 
 /* A phone figure row's value, and the phone sign-up row's count: read as a figure, not a note. */
 .figure { font-size: var(--type-body); font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
