@@ -150,7 +150,7 @@ describe('the "?" in the strip (owner 2026-11-12)', () => {
   it('a hosted "?" is never the row’s at any width; an unhosted page keeps drawing its own', () => {
     assert.match(header, /const helpOnRow = showHelp && !helpHosted;/);
     // (Phase 6b, updated in the open: an off-team page's copy carries the phone-only class — the strip draws it above 900.)
-    assert.match(header, /\{helpOnRow && \(\s*<span className=\{`\$\{styles\.pageHeaderHelp\}\$\{helpPhoneOnly \? ` \$\{styles\.pageHeaderHelpPhone\}` : ''\}`\}>/, 'the own-"?" fallback survives: drawn only when unhosted (or off a team’s pages, for the phone)');
+    assert.match(header, /\{helpOnRow && \(\s*<span className=\{`\$\{styles\.pageHeaderHelp\}\$\{helpPhoneOnly \? ` \$\{styles\.pageHeaderHelpPhone\}` : ''\}`\} data-store-hidden=\{help\.hideInApp \? '' : undefined\}>/, 'the own-"?" fallback survives: drawn only when unhosted (or off a team’s pages, for the phone)');
     assert.doesNotMatch(css, /pageHeaderHelpDesk/, 'the hide-it class is gone');
     // The phone’s own end: the team bar draws the published "?" (F3 A), holding its width until it arrives.
     assert.ok(readCode('components/coaches/CoachTeamHeader.tsx').includes('<CoachPageHelpSlot reserve />'));

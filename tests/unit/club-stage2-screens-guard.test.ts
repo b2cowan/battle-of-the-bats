@@ -442,7 +442,7 @@ describe('a rep team\'s page is current when a season window closes (Stage 13 fi
       assert.ok(h.indexOf('await load();') >= 0 && h.indexOf('await load();') < h.indexOf('setWindowOpen(null);'), h);
       assert.ok(h.indexOf('setWindowOpen(null);') < h.indexOf('setNotice('), h);
     }
-    const t = tryouts.match(/onStarted=\{async name => \{([\s\S]*?)\n {10}\}\}/)![1];
+    const t = tryouts.match(/onStarted=\{async [^=]*=> \{([\s\S]*?)\n {10}\}\}/)![1];
     assert.ok(t.indexOf('await load();') < t.indexOf('setStarting(false);') && t.indexOf('setStarting(false);') < t.indexOf('setNotice('));
   });
 });

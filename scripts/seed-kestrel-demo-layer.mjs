@@ -258,7 +258,7 @@ async function teardown() {
   const dome = await one('dome', db.from('org_venues').select('id, notes').eq('org_id', ORG).eq('name', DOME.name).maybeSingle());
   const [permitsLeft, schedulesLeft] = await Promise.all([
     one('permits', db.from('org_permits').select('id').eq('org_id', ORG).limit(1)),
-    one('schedules', db.from('club_schedules').select('name').eq('org_id', ORG)),
+    one('schedules', db.from('club_schedules').select('name').eq('org_id', ORG)), // parts-ok: any leftover row, part or not, keeps the dome
   ]);
   if (dome && (permitsLeft.length || schedulesLeft.some(s => s.name !== BASE_SCHEDULE))) warn(`${DOME.name} stays: a demo run's permit or schedule is still there. Run --reset-run, then --teardown.`);
   else if (dome && String(dome.notes ?? '').includes(LAYER_MARK)) {
@@ -498,7 +498,7 @@ async function counts() {
     one('rep seasons', db.from('rep_program_years').select('id, team_id, status').eq('org_id', ORG).in('status', ['draft', 'active'])),
     one('head coaches', db.from('rep_team_coaches').select('team_id, program_year_id, user_id').eq('org_id', ORG).eq('coach_role', 'head_coach')),
     one('rosters', db.from('rep_roster_players').select('team_id').eq('org_id', ORG).eq('status', 'active')),
-    one('schedules', db.from('club_schedules').select('name, state').eq('org_id', ORG)),
+    one('schedules', db.from('club_schedules').select('name, state').eq('org_id', ORG)), // parts-ok: an added part means the demo is not at its start state
     findUserByEmail(db, REP_COACH.email),
     houseLeague(),
   ]);

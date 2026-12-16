@@ -169,7 +169,8 @@ describe('6 · the dropdown’s groups and its list-only mark are opt-in', () =>
       }
     }
     const marks = callers.filter(f => /\browMark: /.test(readCode(f))).map(f => f.replace(/\\/g, '/')).sort();
-    assert.deepEqual(marks, [ACCOUNT]);
+    // Who's coming: the waiting take-off count beside "Teams", drawn in the open menu only (093988ddc).
+    assert.deepEqual(marks, [ACCOUNT, 'components/admin/kit/club/events/WhosComing.tsx']);
     // The season switch moved to the two-line row's opt-in chip (a1f6b049f): it alone passes `trail` and `roomy`.
     const FRAME = 'components/admin/kit/club/SeasonFrame.tsx';
     // A `<SublinedChoice>`'s own trail (the Record money form's "Which bill" amount, walk 662 call 2) is that picker's, not the dropdown's.
