@@ -26,6 +26,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECTS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
@@ -36,6 +37,7 @@ for (const line of (fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSy
   const eq = t.indexOf('=');
   if (eq > 0 && !process.env[t.slice(0, eq).trim()]) process.env[t.slice(0, eq).trim()] = t.slice(eq + 1).trim();
 }
+// The dev key. Production is read with its own READ key (one key per database, Release safety Stage 7: keyFor).
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
 
@@ -73,7 +75,7 @@ function logsQuery(ref, sql) {
     https.get({
       hostname: 'api.supabase.com',
       path: `/v1/projects/${ref}/analytics/endpoints/logs?${qs}`,
-      headers: { Authorization: `Bearer ${TOKEN}` },
+      headers: { Authorization: `Bearer ${keyFor(ref)}` },
     }, (res) => {
       let d = '';
       res.on('data', (c) => { d += c; });

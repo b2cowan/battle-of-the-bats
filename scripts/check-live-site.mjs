@@ -13,7 +13,8 @@
  *   npm run check:live-site                                      production (https://www.fieldlogichq.ca)
  *   npm run check:live-site -- --base=https://dev.fieldlogichq.ca   staging, for a trial (skips the deploy line)
  *
- * Needs in .env.local: SUPABASE_ACCESS_TOKEN (to look up the project's PUBLIC sign-in key, the one every visitor's
+ * Needs in .env.local: that database's key (the production READ key, or the dev key for staging:
+ * scripts/lib/supabase-keys.mjs; to look up the project's PUBLIC sign-in key, the one every visitor's
  * browser already holds; the rest of the host's answer is dropped unread and nothing is printed or saved),
  * LIVE_CHECK_EMAIL and LIVE_CHECK_PASSWORD (the test account). Reads no row about a person: the only account it reads
  * is its own test account.
@@ -22,6 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROD = { base: 'https://www.fieldlogichq.ca', ref: 'qcttcboqysynwcdyghil' };
@@ -44,7 +46,7 @@ const isProd = target === PROD;
  * Only the three settings this check needs. ⚠ Loading the whole file once put a bookkeeping-only AWS key in front of the
  * AWS CLI's own profile, and the deploy line was refused (2026-12-16).
  */
-const NEEDED = ['SUPABASE_ACCESS_TOKEN', 'LIVE_CHECK_EMAIL', 'LIVE_CHECK_PASSWORD'];
+const NEEDED = ['LIVE_CHECK_EMAIL', 'LIVE_CHECK_PASSWORD'];
 function loadEnvFile() {
   const f = path.join(ROOT, '.env.local');
   if (!existsSync(f)) return;
@@ -114,7 +116,7 @@ async function checkPages() {
 /** The project's PUBLIC (anon) key: the one the site hands every visitor's browser. Everything else is dropped. */
 async function publicKey() {
   const r = await fetch(`https://api.supabase.com/v1/projects/${target.ref}/api-keys`, {
-    headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}` }, signal: AbortSignal.timeout(30_000),
+    headers: { Authorization: `Bearer ${keyFor(target.ref)}` }, signal: AbortSignal.timeout(30_000),
   });
   if (!r.ok) throw new Error(`the host answered ${r.status} for the public key`);
   const key = (await r.json()).find((k) => k.name === 'anon')?.api_key;
@@ -132,7 +134,6 @@ async function checkSignedIn() {
   let anon = null;
   const supa = `https://${target.ref}.supabase.co`;
   try {
-    if (!process.env.SUPABASE_ACCESS_TOKEN) throw new Error('SUPABASE_ACCESS_TOKEN not set in .env.local');
     anon = await publicKey();
     const s = await fetch(`${supa}/auth/v1/token?grant_type=password`, {
       method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' },

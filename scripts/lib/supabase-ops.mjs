@@ -1,7 +1,7 @@
 /**
  * supabase-ops.mjs — read-only Supabase Management API helpers for the ops checks
- * (scripts/stack-health.mjs). One account token (SUPABASE_ACCESS_TOKEN in .env.local) reaches both
- * projects.
+ * (scripts/stack-health.mjs). One key per database (scripts/lib/supabase-keys.mjs): the dev key for
+ * dev, the production READ key for production.
  *
  *   sql(env, query)              → rows. SELECT/WITH only; anything else is refused before it is sent.
  *   logs(env, query, day)        → rows from the log service (ClickHouse SQL over the unified `logs`
@@ -14,6 +14,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PROJECTS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
@@ -43,8 +44,11 @@ const release = () => { const next = waiting.shift(); if (next) next(); else inF
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function requestOnce(method, apiPath, data, timeoutMs) {
-  const token = process.env.SUPABASE_ACCESS_TOKEN;
-  if (!token) return Promise.reject(new Error('SUPABASE_ACCESS_TOKEN not set in .env.local'));
+  // One key per database (Release safety Stage 7): the project in the path picks the key; production is read with its
+  // READ key, so these checks cannot change production even by mistake.
+  const ref = apiPath.match(/^\/v1\/projects\/([a-z0-9]+)\//)?.[1];
+  let token;
+  try { token = keyFor(ref ?? 'dev'); } catch (e) { return Promise.reject(e); }
   return new Promise((resolve, reject) => {
     const req = https.request({
       hostname: 'api.supabase.com', path: apiPath, method,

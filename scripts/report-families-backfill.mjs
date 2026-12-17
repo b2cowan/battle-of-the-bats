@@ -23,7 +23,7 @@
  *   node scripts/report-families-backfill.mjs --prod     # production (read-only)
  *   node scripts/report-families-backfill.mjs --json     # machine-readable
  *
- * Requires SUPABASE_ACCESS_TOKEN in .env.local (one account PAT reaches both projects).
+ * Needs the database's key (scripts/lib/supabase-keys.mjs; --prod reads with the production READ key).
  * Requires migration 251 to have been applied to the target environment.
  */
 
@@ -31,6 +31,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -51,16 +52,12 @@ function loadEnv() {
 loadEnv();
 
 const PROJECT_REFS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) {
-  console.error('SUPABASE_ACCESS_TOKEN not set in .env.local');
-  process.exit(1);
-}
-
 const ARGS = process.argv.slice(2);
 const TARGET = ARGS.includes('--prod') ? 'prod' : 'dev';
 const AS_JSON = ARGS.includes('--json');
 const PROJECT_REF = PROJECT_REFS[TARGET];
+let TOKEN;
+try { TOKEN = keyFor(TARGET); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 
 // The one email-shape rule, mirrored from lib/guardian-email.ts. An address that would not
 // be SENDABLE is an address we do not mint a person from — "we made a record for them" and

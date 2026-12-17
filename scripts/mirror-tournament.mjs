@@ -26,6 +26,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -36,6 +37,7 @@ for (const line of fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8').split(
   const k = t.slice(0, eq).trim(); const v = t.slice(eq + 1).trim();
   if (!process.env[k]) process.env[k] = v;
 }
+// The dev key. Production is read with its own READ key (one key per database, Release safety Stage 7: keyFor).
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set'); process.exit(1); }
 
@@ -60,7 +62,7 @@ function apiQuery(ref, query) {
       path: `/v1/projects/${ref}/database/query`,
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${TOKEN}`,
+        'Authorization': `Bearer ${keyFor(ref)}`,
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(body),
       },

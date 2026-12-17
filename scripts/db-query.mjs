@@ -6,13 +6,15 @@
  *   node scripts/db-query.mjs --prod -q "select 1"          # inline SQL
  *   node scripts/db-query.mjs --dev  -f path/to/query.sql   # from a file
  *
- * Reads SUPABASE_ACCESS_TOKEN from .env.local (one PAT reaches both projects).
+ * Keys (scripts/lib/supabase-keys.mjs): dev = the dev key; --prod = the production READ key, so the host refuses a
+ * write on production whatever the statement says.
  * Default target is dev. Intended for ad-hoc introspection / data ops.
  */
 import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -33,8 +35,6 @@ function loadEnv() {
 loadEnv();
 
 const PROJECT_REFS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
 
 let target = 'dev';
 let inlineSql = null;
@@ -52,6 +52,10 @@ const sql = inlineSql ?? (fileSql ? fs.readFileSync(path.resolve(fileSql), 'utf8
 if (!sql) { console.error('Provide -q "<sql>" or -f <file>'); process.exit(1); }
 
 const PROJECT_REF = PROJECT_REFS[target];
+// One key per database (Release safety Stage 7): production is read with the production READ key, so the host itself
+// runs the statement read-only. The first-word check below stays as the early, plain refusal.
+let TOKEN;
+try { TOKEN = keyFor(target); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 
 function apiQuery(query) {
   return new Promise((resolve, reject) => {

@@ -16,7 +16,7 @@
  *   node scripts/check-prod-migration-drift.mjs           # exit 1 if prod is behind dev
  *   node scripts/check-prod-migration-drift.mjs --json     # machine-readable output
  *
- * Requires SUPABASE_ACCESS_TOKEN in .env.local (one account PAT reaches both projects).
+ * Keys (scripts/lib/supabase-keys.mjs): the dev key for dev, the production READ key for production.
  * "Can't verify" (missing token / query failure) is treated as a FAILURE — a release must never
  * proceed on an unverified DB state.
  */
@@ -25,6 +25,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -44,6 +45,7 @@ function loadEnv() {
 loadEnv();
 
 const PROJECTS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
+// The dev key. Production is read with its own READ key (one key per database, Release safety Stage 7: keyFor).
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 const JSON_OUT = process.argv.includes('--json');
 
@@ -62,7 +64,7 @@ function apiQuery(ref, sql) {
         path: `/v1/projects/${ref}/database/query`,
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${TOKEN}`,
+          Authorization: `Bearer ${keyFor(ref)}`,
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(body),
         },

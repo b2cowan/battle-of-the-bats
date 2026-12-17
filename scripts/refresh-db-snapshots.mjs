@@ -18,9 +18,9 @@
  *   node scripts/refresh-db-snapshots.mjs --no-markdown   # skip the dev markdown refresh
  *   node scripts/refresh-db-snapshots.mjs --fail-on-drift # exit non-zero if dev != prod (post-migration gate)
  *
- * Requires SUPABASE_ACCESS_TOKEN in .env.local (a Supabase Management API personal access
- * token, scoped to the account — it reaches BOTH projects; the project is chosen by the
- * {ref} path segment, so no per-project credentials are needed).
+ * Keys, one per database (Release safety Stage 7, scripts/lib/supabase-keys.mjs): the dev key
+ * (SUPABASE_ACCESS_TOKEN) for dev, the production READ key (SUPABASE_PROD_READ_TOKEN) for prod,
+ * both in .env.local. Each request carries the key of the project in its {ref} path segment.
  *
  * ACCESS RULES (Release process hardening Stage 3, owner yes 2026-12-16): every rule itself is written to
  * schema-dump-policies-{dev,prod}.json and compared dev vs prod in the drift report (`policy:*` items, which the parity
@@ -39,6 +39,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 import { execFileSync } from 'child_process';
 import { POLICIES_SQL, policyDriftItems, shapePolicies } from './lib/access-rules-core.mjs';
 
@@ -95,6 +96,7 @@ loadEnv();
 
 // The offline parity gate must run credential-free (no network), so the token is only required
 // when this file is the entrypoint, never merely on import.
+// The dev key. Production is read with its own READ key (one key per database, Release safety Stage 7: keyFor).
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 if (isEntrypoint && !TOKEN) {
   console.error('SUPABASE_ACCESS_TOKEN not set in .env.local');
@@ -111,7 +113,7 @@ function apiQuery(sql, ref) {
         path: `/v1/projects/${ref}/database/query`,
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${TOKEN}`,
+          Authorization: `Bearer ${keyFor(ref)}`,
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(body),
         },

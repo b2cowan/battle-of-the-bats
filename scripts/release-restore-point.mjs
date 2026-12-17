@@ -14,13 +14,15 @@
  *   npm run release:restore-point -- --from=<ref> --ref=<ref>   a TRIAL over another range: prints, writes nothing
  *
  * Exit 0 = restore point confirmed. Exit 1 = it is not (no finished backup, or the newest is late): do not change the
- * production database, and say so on the release sheet. Needs SUPABASE_ACCESS_TOKEN in .env.local.
+ * production database, and say so on the release sheet. Needs the production READ key in .env.local
+ * (scripts/lib/supabase-keys.mjs).
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyMigration, pickRestorePoint } from './lib/restore-point-core.mjs';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROD_REF = 'qcttcboqysynwcdyghil';
@@ -36,21 +38,10 @@ const git = (args) => {
   return r.stdout;
 };
 
-/** Only the one setting this script needs: the whole file once put a bookkeeping AWS key in front of the CLI's profile. */
-function loadEnvFile() {
-  const f = path.join(ROOT, '.env.local');
-  if (!existsSync(f)) return;
-  for (const line of readFileSync(f, 'utf8').split('\n')) {
-    const t = line.trim();
-    const i = t.indexOf('=');
-    const k = t.slice(0, i).trim();
-    if (i > 0 && !t.startsWith('#') && k === 'SUPABASE_ACCESS_TOKEN' && !process.env[k]) process.env[k] = t.slice(i + 1).trim();
-  }
-}
+/** The key comes from scripts/lib/supabase-keys.mjs, which reads only that one setting from .env.local. */
 
 async function main() {
-  loadEnvFile();
-  if (!process.env.SUPABASE_ACCESS_TOKEN) throw new Error('SUPABASE_ACCESS_TOKEN not set in .env.local');
+  const token = keyFor('prod'); // the production READ key: the backup list is a read (Release safety Stage 7)
   git(['fetch', 'origin', '--quiet']);
   const tip = git(['rev-parse', ref]).trim();
   const prodSha = git(['rev-parse', fromArg ?? 'origin/master']).trim();
@@ -58,7 +49,7 @@ async function main() {
 
   // 1. The restore point: the host's backup list, times and status only.
   const res = await fetch(`https://api.supabase.com/v1/projects/${PROD_REF}/database/backups`, {
-    headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}` }, signal: AbortSignal.timeout(30_000),
+    headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`the host answered ${res.status} for the backup list`);
   const list = await res.json();

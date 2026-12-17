@@ -21,13 +21,15 @@
  *                                                            what a reviewer reads.
  *   --json                                                   machine output only
  *
- * Reads schema only (pg_policies, pg_class), never a row. A live read needs SUPABASE_ACCESS_TOKEN in .env.local.
+ * Reads schema only (pg_policies, pg_class), never a row. A live read needs that database's key in .env.local (the dev
+ * key, or the production READ key: scripts/lib/supabase-keys.mjs).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { POLICIES_SQL, RLS_STATE_SQL, diffPolicies, judgeDatabase, toAccepted } from './lib/access-rules-core.mjs';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SNAP = path.join(ROOT, 'docs/agents/db/schema-snapshots');
@@ -74,8 +76,7 @@ async function query(env, sql) {
   // This check reads schema only, and it holds production's key: it sends its two fixed reads and nothing else.
   if (sql !== POLICIES_SQL && sql !== RLS_STATE_SQL) throw new Error('refusing to send anything but the two schema reads');
   loadEnvFile();
-  const token = process.env.SUPABASE_ACCESS_TOKEN;
-  if (!token) throw new Error('SUPABASE_ACCESS_TOKEN not set in .env.local');
+  const token = keyFor(env); // one key per database: production is read with its READ key (Release safety Stage 7)
   const r = await fetch(`https://api.supabase.com/v1/projects/${PROJECTS[env]}/database/query`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

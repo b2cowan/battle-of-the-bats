@@ -159,6 +159,6 @@ describe('wired where the stage says', () => {
   it('the restore-point script counts a renumbered migration, and loads only its one setting', () => {
     const src = readFileSync('scripts/release-restore-point.mjs', 'utf8');
     assert.match(src, /'--no-renames', '--diff-filter=A'/);
-    assert.match(src, /k === 'SUPABASE_ACCESS_TOKEN'/);
+    assert.match(src, /keyFor\('prod'\)/);
   });
 });
