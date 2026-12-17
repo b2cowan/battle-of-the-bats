@@ -19,7 +19,7 @@
  * Without it, the desktop notification is the alert.
  *
  * Cost per run: about 0.2 s of database work per project (one vitals read, one pg_stat_statements
- * read); everything else reads Supabase's log and advisor services, AWS Amplify, git and local
+ * read, two catalog reads for the access rules: schema only); everything else reads Supabase's log and advisor services, AWS Amplify, git and local
  * files. Read-only everywhere; the only writes are .health/ and the email.
  *
  * Every check returns ✅ green / 🟡 amber / 🔴 red / ❔ unknown with one line of detail, and a
@@ -36,6 +36,7 @@ import { fileURLToPath } from 'url';
 import { sql, logs, advisors } from './lib/supabase-ops.mjs';
 import { automationChanges } from './check-agent-automation.mjs';
 import { buildDashboard } from './stack-health-dashboard.mjs';
+import { POLICIES_SQL, RLS_STATE_SQL, judgeDatabase } from './lib/access-rules-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENVS = ['dev', 'prod'];
@@ -318,6 +319,40 @@ function checkDrift() {
   }
 }
 
+// ── DBA: access rules stay on every table (live; Release safety Stage 3, owner yes 2026-12-16) ──
+// Between releases, nothing else would notice a table switched off or a rule changed by hand on the host's dashboard.
+// Production is held to the accepted list as of origin/master (what production's code accepted); dev to the working
+// tree's list. Rules switched off is red on either database. The verdict is scripts/lib/access-rules-core.mjs.
+function acceptedRules(atRef) {
+  try {
+    const text = atRef
+      ? execFileSync('git', ['show', `${atRef}:scripts/.access-rules-accepted.json`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 })
+      : fs.readFileSync(path.join(ROOT, 'scripts', '.access-rules-accepted.json'), 'utf8');
+    return { rules: JSON.parse(text).rules ?? {}, from: atRef ?? 'this checkout' };
+  } catch { return null; }
+}
+
+async function checkAccessRules(env) {
+  const area = 'Database';
+  let rlsRows; let policies;
+  try { [rlsRows, policies] = [await sql(env, RLS_STATE_SQL), await sql(env, POLICIES_SQL)]; } catch (e) { return unknown(area, env, 'Access rules', e); }
+  // Production: the list production's code carries; before that list first reaches production, this checkout's.
+  const list = (env === 'prod' && acceptedRules('origin/master')) || acceptedRules(null);
+  if (!list) return unknown(area, env, 'Access rules', new Error('scripts/.access-rules-accepted.json is unreadable'));
+  const v = judgeDatabase({ env, rlsRows, policies, accepted: list.rules, held: true });
+  const status = v.off.length ? 'red' : v.drift ? (env === 'prod' ? 'red' : 'amber') : 'green';
+  const detail = v.off.length
+    ? `${v.off.length} table(s) with access rules SWITCHED OFF: ${v.off.slice(0, 4).join(', ')}`
+    : v.drift
+      ? `${v.drift} rule(s) differ from the accepted list (${list.from}): ${[...v.diff.added.map((k) => `+${k}`), ...v.diff.removed.map((k) => `-${k}`), ...v.diff.changed.map((c) => `~${c.key}`)].slice(0, 3).join(', ')}`
+      : `${policies.length} rules on ${rlsRows.length} tables, every table switched on, matching the accepted list (${list.from})`;
+  add(area, env, 'Access rules', status, detail, v.off.length
+    ? 'Switch the table\'s access rules back on today (a migration: ALTER TABLE … ENABLE ROW LEVEL SECURITY), then find out how it went off.'
+    : env === 'prod'
+      ? 'A rule on production differs from what production\'s code accepted: changed by hand, or a migration applied ahead of its release. Run `node scripts/check-access-rules.mjs --live=prod --against=origin/master`.'
+      : 'Dev differs from the accepted list: a rule migration without `node scripts/check-access-rules.mjs --accept`, or a change made by hand.');
+}
+
 // ── DevOps: traffic, errors, slow endpoints (log service; replayable) ──────────────────────────
 const EDGE_SQL = `
   select count() as requests,
@@ -453,7 +488,7 @@ const t0 = Date.now();
 const jobs = [];
 for (const env of ENVS) {
   jobs.push(checkPostgresLogs(env), checkTraffic(env));
-  if (!REPLAY) jobs.push(checkVitals(env), checkHeavyQueries(env), checkAdvisors(env));
+  if (!REPLAY) jobs.push(checkVitals(env), checkHeavyQueries(env), checkAdvisors(env), checkAccessRules(env));
 }
 await Promise.all(jobs);
 if (!REPLAY) { checkDrift(); checkDeploys(); }

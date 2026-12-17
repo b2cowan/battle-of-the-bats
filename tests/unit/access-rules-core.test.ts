@@ -80,6 +80,11 @@ describe('the check is wired where the ruling says', () => {
     const src = readFileSync('scripts/release-gate.mjs', 'utf8');
     assert.match(src, /id: 'access-rules'[\s\S]{0,400}check-access-rules\.mjs --live=prod/);
   });
+  it('the daily stack health check reads both databases\' rules live', () => {
+    const src = readFileSync('scripts/stack-health.mjs', 'utf8');
+    assert.match(src, /checkAccessRules\(env\)/);
+    assert.match(src, /acceptedRules\('origin\/master'\)/);
+  });
   it('is on the shared-automation watch-list', () => {
     const src = readFileSync('scripts/check-agent-automation.mjs', 'utf8');
     assert.match(src, /'scripts\/check-access-rules\.mjs'/);
