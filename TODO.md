@@ -17,6 +17,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Release checks on GitHub** (Release safety's Stage 2) — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
+- [ ] **Lighter page loads** — status on the board · plan [PAGE_LOAD_COST_PLAN.md](docs/projects/active/PAGE_LOAD_COST_PLAN.md)
 - [ ] **Shrink the deployed build** — status on the board · plan [DEPLOY_SIZE_PLAN.md](docs/projects/active/DEPLOY_SIZE_PLAN.md)
 - [ ] **One board (this page)** — status on the board · plan [ONE_BOARD_PLAN.md](docs/projects/active/ONE_BOARD_PLAN.md)
 - [ ] **Product roadmap (the version shown to the board)** — status on the board · record [PRODUCT_ROADMAP.md](docs/agents/strategy/PRODUCT_ROADMAP.md)
