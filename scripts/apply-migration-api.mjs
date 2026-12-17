@@ -8,7 +8,9 @@
  *   node scripts/apply-migration-api.mjs <path-to-migration.sql>            # dev (default)
  *   node scripts/apply-migration-api.mjs <path-to-migration.sql> --prod     # PRODUCTION
  *
- * Requires SUPABASE_ACCESS_TOKEN in .env.local (one account PAT reaches BOTH projects).
+ * Keys (one per database, Release safety Stage 7, scripts/lib/supabase-keys.mjs): dev = SUPABASE_ACCESS_TOKEN in
+ * .env.local; PRODUCTION = the release's write key (SUPABASE_PROD_WRITE_TOKEN in .env.prod-write.local), which exists
+ * only for a release's production database change. Without it, `--prod` is refused before anything is sent.
  * Targets:  dev = npgnrxaitgbtbtvvykto   |   prod = qcttcboqysynwcdyghil
  *
  * NOTE: nothing runs migrations automatically — not the Amplify build, not the /release agent.
@@ -22,6 +24,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { appliedStampPath } from './lib/migration-refresh-gate.mjs';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -42,11 +45,6 @@ function loadEnv() {
 loadEnv();
 
 const PROJECT_REFS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) {
-  console.error('SUPABASE_ACCESS_TOKEN not set in .env.local');
-  process.exit(1);
-}
 
 // Parse args: an optional target flag (--prod | --dev | --target <env> | --env <env>) plus the
 // single positional .sql path. Default target is dev (backward-compatible with existing usage).
@@ -67,6 +65,8 @@ if (!PROJECT_REF) {
   console.error(`Invalid target "${target}" — use --dev (default) or --prod.`);
   process.exit(1);
 }
+let TOKEN;
+try { TOKEN = keyFor(target, { write: true }); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 const migrationFile = positionals[0];
 if (!migrationFile) {
   console.error('Usage: node scripts/apply-migration-api.mjs <path-to-migration.sql> [--prod]');

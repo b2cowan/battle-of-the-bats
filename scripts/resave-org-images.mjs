@@ -19,11 +19,13 @@
  * Sponsor logos (already re-saved at upload) and made stock logos (our own PNGs) are not touched.
  *
  * The same steps as lib/org-image-resave.ts, repeated because an .mjs cannot import it: keep these boxes in step with it.
- * Needs SUPABASE_ACCESS_TOKEN in .env.local (the Management API: SQL reads, and the project's service key for storage).
+ * Needs the database's key (scripts/lib/supabase-keys.mjs; on production, the release's write key): the Management
+ * API's SQL reads, and the project's service key for storage.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 for (const line of fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8').split('\n') : []) {
@@ -33,13 +35,14 @@ for (const line of fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSyn
   const k = t.slice(0, eq).trim();
   if (k === 'SUPABASE_ACCESS_TOKEN' && !process.env[k]) process.env[k] = t.slice(eq + 1).trim();
 }
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
-
 const argv = process.argv.slice(2);
 const prod = argv.includes('--prod');
 const write = argv.includes('--write');
 const REF = prod ? 'qcttcboqysynwcdyghil' : 'npgnrxaitgbtbtvvykto';
+// One key per database (Release safety Stage 7). Even a dry run reads the project's SERVICE key (to list storage),
+// which the production read key may not reveal: so on production this always needs the release's write key.
+let TOKEN;
+try { TOKEN = keyFor(REF, { write: prod }); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 const STORAGE = `https://${REF}.supabase.co/storage/v1`;
 
 // The boxes in lib/org-image-resave.ts.

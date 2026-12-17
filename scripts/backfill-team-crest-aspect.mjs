@@ -14,13 +14,14 @@
  *
  * Reads every team with a crest and no recorded version, decodes the picture locally (no fetch), and writes both facts
  * with `jsonb_set` — only while the picture is still the one measured. A crest that cannot be read keeps no shape (the tile
- * shows the colour) and is listed. Re-runnable. Needs SUPABASE_ACCESS_TOKEN in .env.local.
+ * shows the colour) and is listed. Re-runnable. Needs the database's key (scripts/lib/supabase-keys.mjs).
  */
 import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 for (const line of fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8').split('\n') : []) {
@@ -29,13 +30,13 @@ for (const line of fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSyn
   if (!t || t.startsWith('#') || eq === -1) continue;
   if (!process.env[t.slice(0, eq).trim()]) process.env[t.slice(0, eq).trim()] = t.slice(eq + 1).trim();
 }
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
-
 const argv = process.argv.slice(2);
 const prod = argv.includes('--prod');
 const write = argv.includes('--write');
 const REF = prod ? 'qcttcboqysynwcdyghil' : 'npgnrxaitgbtbtvvykto';
+// One key per database (Release safety Stage 7): a production --write needs the release's write key.
+let TOKEN;
+try { TOKEN = keyFor(REF, { write }); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 
 function query(sql) {
   return new Promise((resolve, reject) => {

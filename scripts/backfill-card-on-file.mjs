@@ -20,7 +20,8 @@
  *   node scripts/backfill-card-on-file.mjs --prod          # dry run against production
  *   node scripts/backfill-card-on-file.mjs --prod --apply  # WRITES (owner-approved runs only)
  *
- * Reads SUPABASE_ACCESS_TOKEN + STRIPE_SECRET_KEY from .env.local. The Stripe key decides which
+ * Reads the database's key (scripts/lib/supabase-keys.mjs: a production --apply needs the release's write key) +
+ * STRIPE_SECRET_KEY from .env.local. The Stripe key decides which
  * Stripe environment is read, so pair `--prod` with the live key and `--dev` with the sandbox one —
  * the script prints which key mode it is using and refuses to apply on a mismatch it can detect.
  */
@@ -29,6 +30,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { stripeEnvironment } from '../lib/stripe-mode.ts';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -59,9 +61,10 @@ for (const a of process.argv.slice(2)) {
   else { console.error(`Unknown arg: ${a}`); process.exit(1); }
 }
 
-const SUPABASE_TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
+// One key per database (Release safety Stage 7): a production --apply needs the release's write key; a dry run reads.
+let SUPABASE_TOKEN;
+try { SUPABASE_TOKEN = keyFor(target, { write: apply }); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 const STRIPE_KEY = process.env.STRIPE_SECRET_KEY;
-if (!SUPABASE_TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
 if (!STRIPE_KEY) { console.error('STRIPE_SECRET_KEY not set in .env.local'); process.exit(1); }
 
 const stripeMode = stripeEnvironment(STRIPE_KEY);

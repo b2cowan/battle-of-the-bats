@@ -10,12 +10,13 @@
  * Reads every organization and every event that has a logo and no stored shape, measures it (sharp, EXIF turn applied — the same
  * arithmetic as lib/org-logo-measure.ts) and writes `logo_aspect`. A made stock logo is always 512 x 512 (aspect 1) and
  * costs no fetch. A logo that cannot be fetched or read is left NULL (the tile then shows initials) and listed.
- * Re-runnable: it only ever touches rows whose `logo_aspect` is still NULL. Needs SUPABASE_ACCESS_TOKEN in .env.local.
+ * Re-runnable: it only ever touches rows whose `logo_aspect` is still NULL. Needs the database's key (scripts/lib/supabase-keys.mjs).
  */
 import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 for (const line of fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8').split('\n') : []) {
@@ -24,13 +25,13 @@ for (const line of fs.existsSync(path.join(ROOT, '.env.local')) ? fs.readFileSyn
   if (!t || t.startsWith('#') || eq === -1) continue;
   if (!process.env[t.slice(0, eq).trim()]) process.env[t.slice(0, eq).trim()] = t.slice(eq + 1).trim();
 }
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
-
 const argv = process.argv.slice(2);
 const prod = argv.includes('--prod');
 const write = argv.includes('--write');
 const REF = prod ? 'qcttcboqysynwcdyghil' : 'npgnrxaitgbtbtvvykto';
+// One key per database (Release safety Stage 7): a production --write needs the release's write key.
+let TOKEN;
+try { TOKEN = keyFor(REF, { write }); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 
 function query(sql) {
   return new Promise((resolve, reject) => {

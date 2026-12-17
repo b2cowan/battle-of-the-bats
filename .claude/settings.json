@@ -321,7 +321,17 @@
       "PowerShell(git push *master*)",
       "PowerShell(git -C * push *master*)",
       "Bash(node scripts/apply-migration-api.mjs *--prod*)",
-      "PowerShell(node scripts/apply-migration-api.mjs *--prod*)"
+      "PowerShell(node scripts/apply-migration-api.mjs *--prod*)",
+      "Bash(node scripts/backfill-card-on-file.mjs *--prod*)",
+      "PowerShell(node scripts/backfill-card-on-file.mjs *--prod*)",
+      "Bash(node scripts/backfill-org-logo-aspect.mjs *--prod*)",
+      "PowerShell(node scripts/backfill-org-logo-aspect.mjs *--prod*)",
+      "Bash(node scripts/backfill-team-crest-aspect.mjs *--prod*)",
+      "PowerShell(node scripts/backfill-team-crest-aspect.mjs *--prod*)",
+      "Bash(node scripts/resave-org-images.mjs *--prod*)",
+      "PowerShell(node scripts/resave-org-images.mjs *--prod*)",
+      "Bash(node scripts/set-team-plan-gating.mjs *--prod*)",
+      "PowerShell(node scripts/set-team-plan-gating.mjs *--prod*)"
     ],
     "additionalDirectories": [
       "\\tmp",

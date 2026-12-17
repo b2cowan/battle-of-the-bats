@@ -13,13 +13,14 @@
  *   node scripts/set-team-plan-gating.mjs --dev  --set ...            # dev mirror
  *
  * Prints the row before and after; refuses unknown statuses; no-ops (exit 0)
- * if the row already has the requested status. Reads SUPABASE_ACCESS_TOKEN
- * from .env.local (same Management API pattern as db-query.mjs).
+ * if the row already has the requested status. Reads the database's key
+ * (scripts/lib/supabase-keys.mjs; production needs the release's write key).
  */
 import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { keyFor } from './lib/supabase-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -41,8 +42,6 @@ loadEnv();
 
 const PROJECT_REFS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
 const ALLOWED_STATUSES = ['live', 'early_access'];
-const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
-if (!TOKEN) { console.error('SUPABASE_ACCESS_TOKEN not set in .env.local'); process.exit(1); }
 
 let target = null;
 let setStatus = null;
@@ -65,6 +64,9 @@ if (!target || !setStatus) {
   console.error('Usage: node scripts/set-team-plan-gating.mjs --prod|--dev --set live|early_access');
   process.exit(1);
 }
+// One key per database (Release safety Stage 7): changing production needs the release's write key.
+let TOKEN;
+try { TOKEN = keyFor(target, { write: true }); } catch (e) { console.error(`✖ ${e.message}`); process.exit(1); }
 if (!ALLOWED_STATUSES.includes(setStatus)) {
   console.error(`Refusing status "${setStatus}" — allowed: ${ALLOWED_STATUSES.join(', ')}`);
   process.exit(1);
