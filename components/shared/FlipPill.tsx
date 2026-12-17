@@ -7,7 +7,7 @@
  *   • server-fed (shells): the caller resolves the twin from client context and passes `resolution`;
  *   • client-fed (public, P2): same prop, resolved from the anonymous tournament-viewer flow.
  *
- * Presentational + same-tab only. A `single` resolution is a plain <Link>; a `multi` resolution
+ * Presentational + same-tab only. A `single` resolution is one link (a menu's link: it loads its page ahead on intent); a `multi` resolution
  * (e.g. admin Results → Public Schedule/Standings, or a future multi-hat popover) is a button that
  * opens a compact anchored popover of same-tab rows. Neutral "system control" styling via semantic
  * tokens (never the event brand) so it adapts to the admin HUD now and the warm coach shell later.
@@ -23,7 +23,7 @@
  */
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { Building2, ChevronDown, Globe } from 'lucide-react';
 import { flipDoorRows, flipLandsOnPublic, type FlipResolution } from '@/lib/flip-twins';
 import { useFlipReturn } from '@/lib/hooks/useFlipReturn';
@@ -97,9 +97,9 @@ export default function FlipPill({ resolution, variant = 'inline', compact = fal
   if (back && resolution.kind === 'single') {
     return (
       <div className={rootClass}>
-        <Link href={back.href} className={pillClass} aria-label={ariaLabel ?? back.label} title={tip(back.label)} onClick={stampReturn} data-flip-door="">
+        <IntentPrefetchLink href={back.href} className={pillClass} aria-label={ariaLabel ?? back.label} title={tip(back.label)} onClick={stampReturn} data-flip-door="">
           {inner(back.label, flipLandsOnPublic({ kind: 'single', target: back }))}
-        </Link>
+        </IntentPrefetchLink>
       </div>
     );
   }
@@ -107,9 +107,9 @@ export default function FlipPill({ resolution, variant = 'inline', compact = fal
   if (resolution.kind === 'single') {
     return (
       <div className={rootClass}>
-        <Link href={resolution.target.href} className={pillClass} aria-label={ariaLabel ?? resolution.target.label} title={tip(resolution.target.label)} onClick={stampReturn} data-flip-door="">
+        <IntentPrefetchLink href={resolution.target.href} className={pillClass} aria-label={ariaLabel ?? resolution.target.label} title={tip(resolution.target.label)} onClick={stampReturn} data-flip-door="">
           {inner(resolution.target.label, flipLandsOnPublic(resolution))}
-        </Link>
+        </IntentPrefetchLink>
       </div>
     );
   }
@@ -141,7 +141,7 @@ export default function FlipPill({ resolution, variant = 'inline', compact = fal
       {open && (
         <div className={styles.popover} role="menu">
           {rows.map(target => (
-            <Link
+            <IntentPrefetchLink
               key={target.href}
               href={target.href}
               className={styles.row}
@@ -150,7 +150,7 @@ export default function FlipPill({ resolution, variant = 'inline', compact = fal
             >
               <span className={styles.rowLabel}>{target.label}</span>
               {target.sublabel && <span className={styles.rowSub}>{target.sublabel}</span>}
-            </Link>
+            </IntentPrefetchLink>
           ))}
         </div>
       )}

@@ -83,7 +83,7 @@ describe('3. the rule is not restated beside the admin’s own', () => {
     assert.match(code, /\{adminHome && \([\s\S]{0,200}id="coaches-mob-back-to-admin"/);
   });
   it('the desktop sidebar carries the door', () => {
-    assert.match(readCode('components/coaches/CoachesSidebar.tsx'), /\{adminHome && \(\s*<Link href=\{adminHome\.href\}/);
+    assert.match(readCode('components/coaches/CoachesSidebar.tsx'), /\{adminHome && \(\s*<IntentPrefetchLink href=\{adminHome\.href\}/);
   });
 });
 

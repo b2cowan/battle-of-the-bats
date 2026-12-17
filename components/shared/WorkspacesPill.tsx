@@ -15,7 +15,7 @@
  */
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { ChevronDown } from 'lucide-react';
 import { useDismissable } from '@/lib/overlay-hooks';
@@ -70,7 +70,7 @@ export default function WorkspacesPill({
       {open && (
         <div className={styles.popover} role="menu">
           {workspaces.map(w => (
-            <Link
+            <IntentPrefetchLink
               key={`${w.kind}:${w.href}`}
               href={w.href}
               className={styles.row}
@@ -79,13 +79,13 @@ export default function WorkspacesPill({
             >
               <span className={styles.rowCap}>{w.label}</span>
               <span className={styles.rowTitle}>{w.title}</span>
-            </Link>
+            </IntentPrefetchLink>
           ))}
           {/* The canonical list is Today's "Your places" since One app R1 (2026-12-17; Home's before) — the popover is
               doors, never a second list. */}
-          <Link href="/today" className={styles.footerRow} role="menuitem" onClick={() => setOpen(false)}>
+          <IntentPrefetchLink href="/today" className={styles.footerRow} role="menuitem" onClick={() => setOpen(false)}>
             All workspaces
-          </Link>
+          </IntentPrefetchLink>
         </div>
       )}
     </div>

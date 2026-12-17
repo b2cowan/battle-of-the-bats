@@ -35,7 +35,7 @@
  * and Organization menus retired with the pages under the rows). Inside a tournament the cell folds to the event's 40px
  * tile, which opens the same switch list beside it (T3); its name is in the bubble.
  */
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState, type ElementType } from 'react';
 import {
@@ -72,7 +72,7 @@ function RailRow({ href, label, active, icon: Icon, count = 0, countLabel, chatU
   count?: number; countLabel?: string; chatUnread?: number;
 }) {
   return (
-    <Link
+    <IntentPrefetchLink
       href={href}
       className={`${styles.item}${active ? ` ${styles.itemActive}` : ''}`}
       aria-current={active ? 'page' : undefined}
@@ -81,7 +81,7 @@ function RailRow({ href, label, active, icon: Icon, count = 0, countLabel, chatU
       <span className={strip.rowLabel}>{label}</span>
       <WaitingCount count={count} label={countLabel ?? `${count} need attention`} className={strip.cornerCount} />
       {chatUnread !== undefined && <ChatUnreadBadge count={chatUnread} className={strip.cornerCount} />}
-    </Link>
+    </IntentPrefetchLink>
   );
 }
 
@@ -106,10 +106,10 @@ function CellName({ name }: { name: string }) {
 /** The club cell: the one logo tile and the name on up to two lines, a link to Overview. */
 function ClubCell({ href, name, logoUrl, logoAspect }: { href: string; name: string; logoUrl?: string; logoAspect?: number }) {
   return (
-    <Link href={href} className={styles.clubCell}>
+    <IntentPrefetchLink href={href} className={styles.clubCell}>
       <SidebarLogoTile source={logoUrl} aspect={logoAspect} name={name} />
       <CellName name={name} />
-    </Link>
+    </IntentPrefetchLink>
   );
 }
 
@@ -322,30 +322,30 @@ export default function AdminKitRail() {
               `settingsAccess` is null for a club (its settings are in Organization) and for someone who holds none of its tabs. */}
           {/* Sponsors, the organization's other screen (Part 3), keeps the event's sidebar the same way, one row above it. */}
           {inEvent && tournamentSponsorsLink && (
-            <Link href={tournamentSponsorsLink.href} className={`${styles.item} ${styles.footItem}${sponsorsLit ? ` ${styles.itemActive}` : ''}`}
+            <IntentPrefetchLink href={tournamentSponsorsLink.href} className={`${styles.item} ${styles.footItem}${sponsorsLit ? ` ${styles.itemActive}` : ''}`}
               aria-current={sponsorsLit ? 'page' : undefined}>
               {tournamentSponsorsLink.icon && <tournamentSponsorsLink.icon size={14} aria-hidden />} <span className={strip.rowLabel}>{tournamentSponsorsLink.label}</span>
-            </Link>
+            </IntentPrefetchLink>
           )}
           {inEvent && settingsAccess && (
             // Lit on its own tabs (the sidebar stays the event's there, owner 2026-11-11); Plan & billing's page sits under its
             // address, so that row takes the light there.
-            <Link href={settingsAccess.href} className={`${styles.item} ${styles.footItem}${settingsLit ? ` ${styles.itemActive}` : ''}`}
+            <IntentPrefetchLink href={settingsAccess.href} className={`${styles.item} ${styles.footItem}${settingsLit ? ` ${styles.itemActive}` : ''}`}
               aria-current={settingsLit ? 'page' : undefined}>
               {settingsAccess.icon && <settingsAccess.icon size={14} aria-hidden />} <span className={strip.rowLabel}>{settingsAccess.label}</span>
-            </Link>
+            </IntentPrefetchLink>
           )}
-          {billingLink && <Link href={billingLink.href} className={`${styles.item} ${styles.footItem}${isKitLinkActive(pathname, billingLink) ? ` ${styles.itemActive}` : ''}`} aria-current={isKitLinkActive(pathname, billingLink) ? 'page' : undefined}>
+          {billingLink && <IntentPrefetchLink href={billingLink.href} className={`${styles.item} ${styles.footItem}${isKitLinkActive(pathname, billingLink) ? ` ${styles.itemActive}` : ''}`} aria-current={isKitLinkActive(pathname, billingLink) ? 'page' : undefined}>
             {billingLink.icon && <billingLink.icon size={14} aria-hidden />} <span className={strip.rowLabel}>{billingLink.label}</span>
             {/* Fee invoice alerts, Part 2 (Ask 7): a plan payment that didn't go through (amber). */}
             {billingAlert && <WaitingCount count={billingAlert.count} label={billingAlert.label} tone={billingAlert.tone} className={strip.cornerCount} />}
-          </Link>}
+          </IntentPrefetchLink>}
           {(billingLink || (inEvent && (settingsAccess || tournamentSponsorsLink))) && portalDoors.length > 0 && <div className={styles.footSep} aria-hidden />}
           {/* A door leaves for another portal and never lights: Tournaments opens an event's Dashboard (owner 2026-11-10). */}
           {portalDoors.map(door => (
-            <Link key={door.key} href={door.href} className={`${styles.item} ${styles.footItem}`}>
+            <IntentPrefetchLink key={door.key} href={door.href} className={`${styles.item} ${styles.footItem}`}>
               {door.icon && <door.icon size={14} aria-hidden />} <span className={strip.rowLabel}>{door.label}</span>
-            </Link>
+            </IntentPrefetchLink>
           ))}
         </div>
         {/* ⚖ The last row (Ask 2). */}

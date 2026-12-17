@@ -32,7 +32,7 @@ describe('Part B · the event’s sidebar on a computer is the event’s pages o
     const rail = readCode('components/admin/kit/AdminKitRail.tsx');
     assert.match(rail, /\{inEvent && settingsAccess && \(/, 'in the event’s shell, when the person holds a settings tab (null for a club)');
     const row = rail.indexOf('{inEvent && settingsAccess && (');
-    assert.ok(row > rail.indexOf('<div className={styles.railFoot}>') && row < rail.indexOf('{billingLink && <Link'), 'it is the foot’s first row, above Plan & billing');
+    assert.ok(row > rail.indexOf('<div className={styles.railFoot}>') && row < rail.indexOf('{billingLink && <IntentPrefetchLink'), 'it is the foot’s first row, above Plan & billing');
     assert.match(rail, /\(billingLink \|\| \(inEvent && \(settingsAccess \|\| tournamentSponsorsLink\)\)\) && portalDoors\.length > 0/, 'the hairline before the doors follows it');
   });
   it('⚖ Public tournament pages Part 3: a tournament-only organization’s Sponsors is an organization row — between Tournaments and Settings & access in its short sidebar, above Settings & access in the event’s foot, in the More sheet only where it opens', () => {

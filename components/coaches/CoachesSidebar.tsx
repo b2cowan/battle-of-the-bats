@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname } from 'next/navigation';
 import { Shield, Trophy, CreditCard } from 'lucide-react';
 import { useCoaches, resolveLiveSeason, resolveClosedSeason } from '@/lib/coaches-context';
@@ -84,7 +84,7 @@ export default function CoachesSidebar({ orgSlug }: { orgSlug: string }) {
   const renderNavItem = ({ label, href, icon: Icon }: CoachNavItem) => {
     const lit = isCoachNavItemLit(pathname, teamBase, href);
     return (
-      <Link
+      <IntentPrefetchLink
         key={label}
         href={`${teamBase}${href}`}
         className={`${styles.sidebarItem}${lit ? ` ${styles.sidebarItemActive}` : ''}`}
@@ -93,7 +93,7 @@ export default function CoachesSidebar({ orgSlug }: { orgSlug: string }) {
         <Icon size={14} />
         <span className={strip.rowLabel}>{label}</span>
         {label === 'Chat' && <ChatUnreadBadge count={chatUnread} className={strip.cornerCount} />}
-      </Link>
+      </IntentPrefetchLink>
     );
   };
 
@@ -141,24 +141,24 @@ export default function CoachesSidebar({ orgSlug }: { orgSlug: string }) {
       <div className={styles.sidebarDivider} />
       <div className={styles.sidebarSection}>
         {billingHref && (
-          <Link href={billingHref} id="coaches-billing" className={`${styles.sidebarItem} ${styles.sidebarFootItem}${pathname === billingHref ? ` ${styles.sidebarItemActive}` : ''}`}>
+          <IntentPrefetchLink href={billingHref} id="coaches-billing" className={`${styles.sidebarItem} ${styles.sidebarFootItem}${pathname === billingHref ? ` ${styles.sidebarItemActive}` : ''}`}>
             <CreditCard size={14} />
             <span className={strip.rowLabel}>{PLAN_BILLING_TITLE}</span>
-          </Link>
+          </IntentPrefetchLink>
         )}
         {billingHref && (adminHome || tournamentsHref) && <div className={styles.sidebarFootSep} aria-hidden />}
         {adminHome && (
           // The club's door, named "Club" as the admin's foot names it (was "Admin" — the owner's strip words, 2026-11-09).
-          <Link href={adminHome.href} className={`${styles.sidebarItem} ${styles.sidebarFootItem}`}>
+          <IntentPrefetchLink href={adminHome.href} className={`${styles.sidebarItem} ${styles.sidebarFootItem}`}>
             <Shield size={14} />
             <span className={strip.rowLabel}>Club</span>
-          </Link>
+          </IntentPrefetchLink>
         )}
         {tournamentsHref && (
-          <Link href={tournamentsHref} id="coaches-tournaments" className={`${styles.sidebarItem} ${styles.sidebarFootItem}`}>
+          <IntentPrefetchLink href={tournamentsHref} id="coaches-tournaments" className={`${styles.sidebarItem} ${styles.sidebarFootItem}`}>
             <Trophy size={14} />
             <span className={strip.rowLabel}>Tournaments you run</span>
-          </Link>
+          </IntentPrefetchLink>
         )}
         {/* Sign out retired into the top strip's account menu 2026-09-01 (one door per
             destination — `COACH_ACCOUNT_MENU_PLAN.md`). The phone More sheet keeps its own:

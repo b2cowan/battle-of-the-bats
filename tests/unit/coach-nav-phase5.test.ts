@@ -132,7 +132,7 @@ describe('4. the "?" has one door per width', () => {
 
   it('More → Help stays the full guide in a new tab — a different door, not a second copy of the page’s', () => {
     const foot = readCode('components/coaches/MoreSheetFoot.tsx');
-    assert.match(foot, /<Link className=\{styles\.dropItem\} href=\{helpHref\} role="menuitem" id=\{`\$\{idPrefix\}-help`\} target=\{inApp \? undefined : '_blank'\}/);
+    assert.match(foot, /<IntentPrefetchLink className=\{styles\.dropItem\} href=\{helpHref\} role="menuitem" id=\{`\$\{idPrefix\}-help`\} target=\{inApp \? undefined : '_blank'\}/);
     // Inside the store app the same link opens in place (2026-12-14: "nothing happens").
     assert.match(foot, /const inApp = useInStoreApp\(\);/);
     // …and there the sheet closes IN the tap. A close deferred past the click makes the sheet's Back step run

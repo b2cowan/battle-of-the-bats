@@ -168,7 +168,7 @@ describe('the billing row is the owner\'s on every plan (the demo sandbox\'s "no
     const sheet = readCode('components/admin/kit/AdminKitBottomNav.tsx');
     // What's new sits in the You group (owner 2026-11-07), so the group always has a row; Account and Home are plain rows.
     assert.match(sheet, /<WhatsNewSheetRow itemClass=\{styles\.dropItem\} id="admin-mob-whats-new"/);
-    assert.match(sheet, /<Link className=\{styles\.dropItem\} href="\/account"/);
+    assert.match(sheet, /<IntentPrefetchLink className=\{styles\.dropItem\} href="\/account"/);
     assert.doesNotMatch(sheet, /isSandbox/);
     assert.doesNotMatch(sheet, /coachDoor\.show \|\| billingLink/);
   });

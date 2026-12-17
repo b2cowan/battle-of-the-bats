@@ -29,7 +29,7 @@
  * Identity resolves in the browser after the page loads, never on the server, so the page a service worker caches for
  * an anonymous visitor carries no one's doors (the anonymous-public invariant).
  */
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { useOrgHref, usePublicPathname, useSignInHref } from '@/lib/use-public-pathname';
 import { Shirt, User } from 'lucide-react';
 import { useClientSignedIn } from '@/lib/use-client-signed-in';
@@ -65,7 +65,7 @@ export default function ClubBar({ club, preview = false }: { club: ClubFrameClub
     // data-club-chrome: the club refusal steps this bar aside (components/public/ClubNotFound.module.css).
     <header className={styles.bar} data-club-bar="" data-club-chrome="" {...siteEdit('look')}>
       {/* The way home from any depth. Named "{club} home": the visible name is in it, so voice control still finds it. */}
-      <Link href={href()} className={styles.identity} aria-label={`${club.name} home`}>
+      <IntentPrefetchLink href={href()} className={styles.identity} aria-label={`${club.name} home`}>
         {club.logoUrl ? (
           <img src={club.logoUrl} alt="" className={styles.logo} />
         ) : (
@@ -75,7 +75,7 @@ export default function ClubBar({ club, preview = false }: { club: ClubFrameClub
           <span className={styles.nameText}>{club.name}</span>
           {club.tagline && <span className={styles.tagline} {...siteEdit('about')}>{club.tagline}</span>}
         </span>
-      </Link>
+      </IntentPrefetchLink>
 
       {showTabs && (
         <OrgSectionTabs
@@ -95,7 +95,7 @@ export default function ClubBar({ club, preview = false }: { club: ClubFrameClub
         ) : (
           // On a club's own address sign-in lives on FieldLogicHQ (host-only cookies), and returns the visitor to this same page there.
           // pathname is the club-named path, which is exactly the page's address on fieldlogichq.ca.
-          <Link href={signInHref(pathname)} className={styles.word}>Sign in</Link>
+          <IntentPrefetchLink href={signInHref(pathname)} className={styles.word}>Sign in</IntentPrefetchLink>
         )}
         {/* On a phone the account sheet carries this door ("Go to"), so the bar's own icon steps aside — only where the menu is. */}
         {door && <FlipPill resolution={door} variant="inline" className={`${flipStyles.clubLook} ${signedIn ? styles.doorInSheet : ''}`} />}
@@ -110,9 +110,9 @@ type MyTeam = { teamName: string; href: string; current: boolean };
  *  same row. */
 function MyTeamDoor({ team }: { team: MyTeam }) {
   return (
-    <Link href={team.href} className={`${styles.mine} ${team.current ? styles.mineOn : ''}`} aria-current={team.current ? 'page' : undefined}>
+    <IntentPrefetchLink href={team.href} className={`${styles.mine} ${team.current ? styles.mineOn : ''}`} aria-current={team.current ? 'page' : undefined}>
       <Shirt className={styles.mineIcon} strokeWidth={1.8} aria-hidden />
       My team
-    </Link>
+    </IntentPrefetchLink>
   );
 }

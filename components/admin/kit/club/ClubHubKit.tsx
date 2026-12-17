@@ -503,7 +503,7 @@ export default function ClubHubKit() {
                 </>
               );
               return (
-                <CoachDoorCard key={p.key} href={p.href} className={styles.programCard}>
+                <CoachDoorCard key={p.key} href={p.href} className={styles.programCard} menu>
                   {/* The chip rides INSIDE the title group so it sits right after the program's name (owner 2026-11-07);
                       passed as the eyebrow's `chip` it landed mid-row, between the title and the arrow. */}
                   <CoachEyebrow icon={<Icon size={14} aria-hidden />} arrow>{p.label}{chip}</CoachEyebrow>

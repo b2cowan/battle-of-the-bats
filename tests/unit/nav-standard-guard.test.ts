@@ -181,7 +181,7 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
       'id="admin-mob-account"', 'id="admin-mob-today"', '{portalDoors.map(door =>', 'id="admin-mob-billing"', '<MoreSheetFoot',
     ], ADMIN_SHEET);
     assert.ok(sheet.indexOf('{moreOpen && (') < sheet.indexOf('id="admin-mob-notifications"'));
-    assert.doesNotMatch(sheet.slice(sheet.indexOf('<span className={styles.sheetGrab}'), sheet.indexOf('{currentOrg?.id && (')), /<Link/, 'nothing above Notifications');
+    assert.doesNotMatch(sheet.slice(sheet.indexOf('<span className={styles.sheetGrab}'), sheet.indexOf('{currentOrg?.id && (')), /<(?:Link|IntentPrefetchLink)\b/, 'nothing above Notifications');
   });
 
   it('the Premium coach sheet: Notifications, the tiles, the groups, You (Account, Today, Club, Tournaments you run, Plan & billing), then the foot', () => {
@@ -206,7 +206,7 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     const rail = readCode(ADMIN_RAIL);
     const foot = rail.slice(rail.indexOf('<div className={styles.foot}>'), rail.indexOf('<CollapseSidebarRow'));
     order(foot, ['billingLink.href', 'styles.footSep', 'portalDoors.map'], ADMIN_RAIL);
-    assert.match(foot, /billingLink && <Link/);
+    assert.match(foot, /billingLink && <IntentPrefetchLink/);
     assert.match(foot, /styles\.footItem/);
     assert.match(foot, /<billingLink\.icon size=\{14\}/);
     // Help was the demo sandbox's sidebar row only (it had no account menu); with the sandbox retired the sidebar has none.
@@ -215,7 +215,7 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     // + a tournament-only organization's Sponsors above it (Public tournament pages Part 3).
     assert.match(foot, /\{\(billingLink \|\| \(inEvent && \(settingsAccess \|\| tournamentSponsorsLink\)\)\) && portalDoors\.length > 0 && <div className=\{styles\.footSep\} aria-hidden \/>\}/);
     assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /const portalDoors = kitPortalDoors\(\{ base, onTournaments, tournamentOnly, isCanceled, tournamentsDoor: order\.door, canUse, coachDoor \}\);/);
-    assert.match(readCode(ADMIN_SHEET), /billingLink && <Link[\s\S]*?<billingLink\.icon size=\{17\}/);
+    assert.match(readCode(ADMIN_SHEET), /billingLink && <IntentPrefetchLink[\s\S]*?<billingLink\.icon size=\{17\}/);
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');
     assert.match(hook, /const billingLink = kitBillingLink\(\{ orgSlug, planId: currentOrg\?\.planId, accountKind: currentOrg\?\.accountKind, role: userRole, capabilities: userCapabilities \}\)/);
     assert.doesNotMatch(rail, /Sign out|<FeedbackLauncher|signOut/);

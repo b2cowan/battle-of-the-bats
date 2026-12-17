@@ -28,7 +28,7 @@
  * rules the computer's left menu reads.
  */
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname } from 'next/navigation';
 import {
   LayoutGrid, Trophy, MessageSquare, MoreHorizontal, X, Bell, Compass, Sun, Radio, User,
@@ -101,7 +101,7 @@ export default function CoachFreeBottomNav({
         const active = freeSectionActive(pathname, team, sub);
         const isChat = key === 'chat';
         return (
-          <Link
+          <IntentPrefetchLink
             key={key}
             href={`${base}${sub}`}
             className={`${styles.tab}${active ? ` ${styles.active}` : ''}`}
@@ -115,7 +115,7 @@ export default function CoachFreeBottomNav({
               {isChat && chatUnread > 0 && <span aria-hidden className={styles.tabCount}>{badge(chatUnread)}</span>}
             </span>
             <span className={styles.label}>{label}</span>
-          </Link>
+          </IntentPrefetchLink>
         );
       })}
 
@@ -147,7 +147,7 @@ export default function CoachFreeBottomNav({
             <div className={styles.dropdown} role="menu">
               <span className={styles.sheetGrab} aria-hidden />
 
-              <Link
+              <IntentPrefetchLink
                 className={`${styles.dropItem}${onNotifications ? ` ${styles.dropActive}` : ''}`}
                 href={COACHES_NOTIFICATIONS_PATH}
                 onClick={close}
@@ -159,7 +159,7 @@ export default function CoachFreeBottomNav({
                 {notifUnread > 0 && (
                   <span className={styles.dropCount} aria-label={`${badge(notifUnread)} unread`}>{badge(notifUnread)}</span>
                 )}
-              </Link>
+              </IntentPrefetchLink>
               <div className={styles.dropDivider} />
 
               {/* The team's tools — what the bar does not carry. Explore last, always: the door to the rest. */}
@@ -167,7 +167,7 @@ export default function CoachFreeBottomNav({
                 {tools.map(({ key, label, Icon }) => {
                   const active = freeSectionActive(pathname, team, coachTeamToolSub(key));
                   return (
-                    <Link
+                    <IntentPrefetchLink
                       key={key}
                       href={coachTeamToolPath(team.id, key)}
                       className={`${styles.hotTile}${active ? ` ${styles.dropActive}` : ''}`}
@@ -177,10 +177,10 @@ export default function CoachFreeBottomNav({
                     >
                       <Icon size={20} aria-hidden />
                       <span>{label}</span>
-                    </Link>
+                    </IntentPrefetchLink>
                   );
                 })}
-                <Link
+                <IntentPrefetchLink
                   href={`${base}${exploreSub}`}
                   className={`${styles.hotTile} ${styles.hotTileAdd}${freeSectionActive(pathname, team, exploreSub) ? ` ${styles.dropActive}` : ''}`}
                   role="menuitem"
@@ -189,20 +189,20 @@ export default function CoachFreeBottomNav({
                 >
                   <Compass size={20} aria-hidden />
                   <span>Explore</span>
-                </Link>
+                </IntentPrefetchLink>
               </div>
 
               <div className={styles.dropSection}>
                 <div className={styles.dropSectionLabel}>You</div>
                 <div className={styles.dropGrid} data-cols="2">
-                  <Link className={styles.dropItem} href="/today" role="menuitem" id="free-mob-today" onClick={close}>
+                  <IntentPrefetchLink className={styles.dropItem} href="/today" role="menuitem" id="free-mob-today" onClick={close}>
                     <Sun size={17} aria-hidden /><span>Today</span>
-                  </Link>
-                  <Link className={styles.dropItem} href="/scores" role="menuitem" id="free-mob-scores" onClick={close}>
+                  </IntentPrefetchLink>
+                  <IntentPrefetchLink className={styles.dropItem} href="/scores" role="menuitem" id="free-mob-scores" onClick={close}>
                     <Radio size={17} aria-hidden /><span>Scores</span>
-                  </Link>
+                  </IntentPrefetchLink>
                   {/* `?back=` pins "Back to your Coaches Portal" over the account pages (AccountReturnBar). */}
-                  <Link
+                  <IntentPrefetchLink
                     className={styles.dropItem}
                     href={`/account?back=${encodeURIComponent(pathname)}`}
                     role="menuitem"
@@ -210,7 +210,7 @@ export default function CoachFreeBottomNav({
                     onClick={close}
                   >
                     <User size={17} aria-hidden /><span>Account</span>
-                  </Link>
+                  </IntentPrefetchLink>
                   <WhatsNewSheetRow itemClass={styles.dropItem} id="free-mob-whats-new" onClose={close} />
                 </div>
               </div>

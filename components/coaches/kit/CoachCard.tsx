@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import clsx from 'clsx';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import kit from './CoachKit.module.css';
@@ -45,12 +46,15 @@ export default function CoachCard({ alert, accent, className, children, ...rest 
   );
 }
 
-/** The door role: the whole card is the link. */
-export function CoachDoorCard({ href, alert, accent, className, children, ...rest }: Common & LinkProps & { href: string }) {
+/** The door role: the whole card is the link. `menu`: the card is one of a hub's doors (the club hub's Your programs), so
+ *  it loads its page ahead only on intent, like the big menus (Lighter page loads Stage 1); an in-page card keeps the
+ *  ordinary link. */
+export function CoachDoorCard({ href, alert, accent, className, children, menu, ...rest }: Common & LinkProps & { href: string; menu?: boolean }) {
+  const Door = menu ? IntentPrefetchLink : Link;
   return (
-    <Link href={href} className={clsx(kit.card, kit.cardDoor, alert && kit.cardAlert, accent && kit.cardAccent, className)} {...rest}>
+    <Door href={href} className={clsx(kit.card, kit.cardDoor, alert && kit.cardAlert, accent && kit.cardAccent, className)} {...rest}>
       {children}
-    </Link>
+    </Door>
   );
 }
 

@@ -13,7 +13,7 @@
  * `children` follow Sign out: the admin's live-site door, where its nav has no Public site program (N4).
  */
 import { useSyncExternalStore, type ReactNode } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { useRouter } from 'next/navigation';
 import { HelpCircle, MessageSquarePlus, Download, LogOut } from 'lucide-react';
 import { signOut } from '@/lib/auth';
@@ -50,9 +50,9 @@ export default function MoreSheetFoot({ idPrefix, helpHref, onClose, onFeedback,
           The sheet holds a Back step (`useBackStep`): closed during the click, it sees the link leaving and lets the
           navigation push over its entry; closed a beat later it cannot, so it runs `history.back()` while the guide is still
           loading and cancels it (owner, 2026-12-14, twice: "More → Help, nothing happens"). */}
-      <Link className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener noreferrer'} onClick={inApp ? onClose : () => window.setTimeout(onClose)}>
+      <IntentPrefetchLink className={styles.dropItem} href={helpHref} role="menuitem" id={`${idPrefix}-help`} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener noreferrer'} onClick={inApp ? onClose : () => window.setTimeout(onClose)}>
         <HelpCircle size={17} aria-hidden /><span>Help</span>
-      </Link>
+      </IntentPrefetchLink>
       <button type="button" className={styles.dropItem} role="menuitem" id={`${idPrefix}-feedback`} onClick={() => { onClose(); onFeedback(); }}>
         <MessageSquarePlus size={17} aria-hidden /><span>Send feedback</span>
       </button>

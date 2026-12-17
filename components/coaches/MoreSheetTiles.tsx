@@ -6,7 +6,7 @@
  * sheets cannot grow two kinds of tile. The free portal's tiles are its TOOLS (an exception in the standard) and keep
  * their own row.
  */
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import type { ElementType } from 'react';
 import styles from './CoachesBottomNav.module.css';
 
@@ -22,7 +22,7 @@ export default function MoreSheetTiles({ tiles, onPick }: {
   return (
     <div className={styles.hotTiles} role="group" aria-label="Most used">
       {tiles.map(({ key, href, label, icon: Icon, active, count = 0 }) => (
-        <Link
+        <IntentPrefetchLink
           key={key}
           href={href}
           className={`${styles.hotTile}${active ? ` ${styles.dropActive}` : ''}`}
@@ -33,7 +33,7 @@ export default function MoreSheetTiles({ tiles, onPick }: {
           <Icon size={20} aria-hidden />
           <span>{label}</span>
           {count > 0 && <span className={styles.tileCount} aria-label={`${count > 9 ? '9+' : count} waiting`}>{count > 9 ? '9+' : count}</span>}
-        </Link>
+        </IntentPrefetchLink>
       ))}
     </div>
   );

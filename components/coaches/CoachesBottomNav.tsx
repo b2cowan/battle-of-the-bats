@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname } from 'next/navigation';
 import {
   LayoutGrid, Archive, Calendar, MessageSquare, Trophy,
@@ -203,7 +203,7 @@ export default function CoachesBottomNav() {
         const active = tabIsActive(key);
         const isChat = key === '/chat';
         return (
-          <Link
+          <IntentPrefetchLink
             key={key || 'overview'}
             href={`${teamBase}${key}`}
             className={`${styles.tab} ${active ? styles.active : ''}`}
@@ -222,7 +222,7 @@ export default function CoachesBottomNav() {
               )}
             </span>
             <span className={styles.label}>{label}</span>
-          </Link>
+          </IntentPrefetchLink>
         );
       })}
 
@@ -267,7 +267,7 @@ export default function CoachesBottomNav() {
                 page carries its own "Notification settings" link, so one row reaches both. */}
             {currentOrg?.id && (
               <>
-                <Link
+                <IntentPrefetchLink
                   className={`${styles.dropItem} ${isOnNotifications ? styles.dropActive : ''}`}
                   href={`${base}/notifications`}
                   onClick={() => setMoreOpen(false)}
@@ -281,7 +281,7 @@ export default function CoachesBottomNav() {
                       {badgeText(notifUnread)}
                     </span>
                   )}
-                </Link>
+                </IntentPrefetchLink>
                 <div className={styles.dropDivider} />
               </>
             )}
@@ -302,7 +302,7 @@ export default function CoachesBottomNav() {
                 const href   = `${teamBase}${key}`;
                 const active = pathname.startsWith(href);
                 return (
-                  <Link
+                  <IntentPrefetchLink
                     key={key}
                     href={href}
                     className={`${styles.dropItem} ${active ? styles.dropActive : ''}`}
@@ -314,7 +314,7 @@ export default function CoachesBottomNav() {
                     <Icon size={17} aria-hidden />
                     <span>{label}</span>
                     <ChevronRight size={14} className={styles.dropChevron} />
-                  </Link>
+                  </IntentPrefetchLink>
                 );
               };
               // A1: the hot three as tiles, then each group with its remaining rows. A group left
@@ -380,7 +380,7 @@ export default function CoachesBottomNav() {
             <div className={styles.dropSectionLabel}>You</div>
             <div className={styles.dropGrid} data-cols="2">
               {/* `?back=` pins "Back to your Coaches Portal" over the account pages (AccountReturnBar), as the free bar does. */}
-              <Link
+              <IntentPrefetchLink
                 href={`/account?back=${encodeURIComponent(pathname)}`}
                 className={styles.dropItem}
                 role="menuitem"
@@ -389,17 +389,17 @@ export default function CoachesBottomNav() {
               >
                 <User size={17} aria-hidden />
                 <span>Account</span>
-              </Link>
+              </IntentPrefetchLink>
               <WhatsNewSheetRow itemClass={styles.dropItem} id="coaches-mob-whats-new" onClose={() => setMoreOpen(false)} />
-              <Link href="/today" className={styles.dropItem} role="menuitem" id="coaches-mob-today" onClick={() => setMoreOpen(false)}>
+              <IntentPrefetchLink href="/today" className={styles.dropItem} role="menuitem" id="coaches-mob-today" onClick={() => setMoreOpen(false)}>
                 <Sun size={17} aria-hidden />
                 <span>Today</span>
-              </Link>
+              </IntentPrefetchLink>
               {/* ⚖ The other portals, then Plan & billing — the one You order (N7, navigation Phase 1, owner 2026-11-09):
                   the sidebar foot's doors in its order (Club · Tournaments you run). The club's door says "Club" as the
                   admin's does (was "Admin"). */}
               {adminHome && (
-                <Link
+                <IntentPrefetchLink
                   href={adminHome.href}
                   className={styles.dropItem}
                   role="menuitem"
@@ -408,19 +408,19 @@ export default function CoachesBottomNav() {
                 >
                   <Shield size={17} aria-hidden />
                   <span>Club</span>
-                </Link>
+                </IntentPrefetchLink>
               )}
               {tournamentsHref && (
-                <Link href={tournamentsHref} className={styles.dropItem} role="menuitem" id="coaches-mob-tournaments" onClick={() => setMoreOpen(false)}>
+                <IntentPrefetchLink href={tournamentsHref} className={styles.dropItem} role="menuitem" id="coaches-mob-tournaments" onClick={() => setMoreOpen(false)}>
                   <Trophy size={17} aria-hidden />
                   <span>Tournaments you run</span>
-                </Link>
+                </IntentPrefetchLink>
               )}
               {billingHref && (
-                <Link href={billingHref} className={`${styles.dropItem} ${isOnBilling ? styles.dropActive : ''}`} role="menuitem" id="coaches-mob-billing" onClick={() => setMoreOpen(false)}>
+                <IntentPrefetchLink href={billingHref} className={`${styles.dropItem} ${isOnBilling ? styles.dropActive : ''}`} role="menuitem" id="coaches-mob-billing" onClick={() => setMoreOpen(false)}>
                   <CreditCard size={17} aria-hidden />
                   <span>{PLAN_BILLING_TITLE}</span>
-                </Link>
+                </IntentPrefetchLink>
               )}
             </div>
             <div className={styles.dropDivider} />

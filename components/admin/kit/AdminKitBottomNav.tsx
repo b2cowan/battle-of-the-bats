@@ -21,7 +21,7 @@
  *     (M6, the free tournament tier, 2026-10-16).
  */
 import { useEffect, useRef, useState, type ElementType } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname } from 'next/navigation';
 import {
   LayoutGrid, MoreHorizontal, X, ChevronRight, Bell, Globe, Sun, User,
@@ -182,7 +182,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
     const chat = l.key === 'chat';
     const countText = chat ? badge(count) : kitCountText(count);
     return (
-      <Link
+      <IntentPrefetchLink
         key={l.key}
         href={l.href}
         className={`${styles.dropItem}${active ? ` ${styles.dropActive}` : ''}`}
@@ -193,7 +193,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
         <span>{l.label}</span>
         {count > 0 && <span className={styles.dropCount} aria-label={`${countText} ${chat ? 'unread' : 'waiting'}`}>{countText}</span>}
         <ChevronRight size={14} className={styles.dropChevron} aria-hidden />
-      </Link>
+      </IntentPrefetchLink>
     );
   };
   // A tile in the shared row: its nav row's icon, lit as that row lights.
@@ -219,7 +219,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
       {tournamentBar && <AdminContextStrip />}
 
       {tabs.map(t => (
-        <Link
+        <IntentPrefetchLink
           key={t.key}
           href={t.href}
           className={`${styles.tab}${t.active ? ` ${styles.active}` : ''}`}
@@ -234,7 +234,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
             {t.chat && chatUnread > 0 && <span aria-hidden className={styles.tabCount}>{badge(chatUnread)}</span>}
           </span>
           <span className={styles.label}>{t.label}</span>
-        </Link>
+        </IntentPrefetchLink>
       ))}
 
       <div ref={moreRef} className={styles.moreWrap}>
@@ -269,7 +269,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
                   (5) Help, Send feedback, Download app, Sign out. "Club overview" left the top of a tournament's sheet: the
                   way back to the club is You's "Club" door (E4). */}
               {currentOrg?.id && (
-                <Link
+                <IntentPrefetchLink
                   className={`${styles.dropItem}${pathname === `${base}/notifications` ? ` ${styles.dropActive}` : ''}`}
                   href={`${base}/notifications`}
                   role="menuitem"
@@ -279,7 +279,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
                   <Bell size={17} aria-hidden />
                   <span>Notifications</span>
                   {notifUnread > 0 && <span className={styles.dropCount} aria-label={`${badge(notifUnread)} unread`}>{badge(notifUnread)}</span>}
-                </Link>
+                </IntentPrefetchLink>
               )}
 
 
@@ -311,23 +311,23 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
               <div className={styles.dropDivider} />
               <div className={styles.dropSectionLabel}>You</div>
               <div className={styles.dropGrid} data-cols="2">
-                <Link className={styles.dropItem} href="/account" role="menuitem" id="admin-mob-account" onClick={close}>
+                <IntentPrefetchLink className={styles.dropItem} href="/account" role="menuitem" id="admin-mob-account" onClick={close}>
                   <User size={17} aria-hidden /><span>Account</span>
-                </Link>
+                </IntentPrefetchLink>
                 <WhatsNewSheetRow itemClass={styles.dropItem} id="admin-mob-whats-new" onClose={close} />
-                <Link className={styles.dropItem} href="/today" role="menuitem" id="admin-mob-today" onClick={close}>
+                <IntentPrefetchLink className={styles.dropItem} href="/today" role="menuitem" id="admin-mob-today" onClick={close}>
                   <Sun size={17} aria-hidden /><span>Today</span>
-                </Link>
+                </IntentPrefetchLink>
                 {/* The other portals, the sidebar foot's doors in its order (N4): Club · Tournaments · Coaches Portal. */}
                 {portalDoors.map(door => (
-                  <Link key={door.key} className={styles.dropItem} href={door.href} role="menuitem" id={`admin-mob-${door.key}`} onClick={close}>
+                  <IntentPrefetchLink key={door.key} className={styles.dropItem} href={door.href} role="menuitem" id={`admin-mob-${door.key}`} onClick={close}>
                     {door.icon && <door.icon size={17} aria-hidden />}<span>{door.label}</span>
-                  </Link>
+                  </IntentPrefetchLink>
                 ))}
-                {billingLink && <Link className={styles.dropItem} href={billingLink.href} role="menuitem" id="admin-mob-billing" onClick={close} aria-current={isKitLinkActive(pathname, billingLink) ? 'page' : undefined}>
+                {billingLink && <IntentPrefetchLink className={styles.dropItem} href={billingLink.href} role="menuitem" id="admin-mob-billing" onClick={close} aria-current={isKitLinkActive(pathname, billingLink) ? 'page' : undefined}>
                   {billingLink.icon && <billingLink.icon size={17} aria-hidden />}<span>{billingLink.label}</span>
                   {billingAlert && <span className={`${styles.dropCount} ${billingTone}`} aria-label={billingAlert.label}>{kitCountText(billingAlert.count)}</span>}
-                </Link>}
+                </IntentPrefetchLink>}
               </div>
 
               <div className={styles.dropDivider} />

@@ -18,7 +18,7 @@
  */
 import { useRef } from 'react';
 import { useActiveTabInView } from '@/lib/use-active-tab-in-view';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import type { OrgSection } from '@/lib/org-public-sections';
 import styles from './OrgSectionTabs.module.css';
@@ -40,14 +40,14 @@ export default function OrgSectionTabs({ sections, orgSlug, activeKey, className
       {sections.map(({ key, label }) => {
         const active = activeKey === key;
         return (
-          <Link
+          <IntentPrefetchLink
             key={key || 'home'}
             href={key ? href(`/${key}`) : href()}
             className={`${styles.tab} ${active ? styles.active : ''}`}
             aria-current={active ? 'page' : undefined}
           >
             {label}
-          </Link>
+          </IntentPrefetchLink>
         );
       })}
     </nav>

@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { Home, LayoutGrid, Trophy, Compass, ChevronDown, Check, MessageSquare, HelpCircle } from 'lucide-react';
 import {
@@ -433,10 +433,10 @@ export default function CoachPortalShell({
           coach with NO team has back to the portal's front page — the fan app's bar has none (B3). */}
       {!contextsLoading && teamContexts.length === 0 && (
         <nav className={styles.tabRow} aria-label="Team sections">
-          <Link href={COACHES_HOME_PATH} className={styles.tabPill}>
+          <IntentPrefetchLink href={COACHES_HOME_PATH} className={styles.tabPill}>
             <Home size={15} strokeWidth={1.9} aria-hidden />
             <span>Get started</span>
-          </Link>
+          </IntentPrefetchLink>
         </nav>
       )}
     </header>
@@ -545,24 +545,24 @@ export default function CoachPortalShell({
               .filter(s => s.key !== 'explore')
               .map(({ key, label, icon: Icon, sub }) => (
                 <Fragment key={key}>
-                  <Link
+                  <IntentPrefetchLink
                     href={sectionHref(currentTeam, sub)}
                     className={`${styles.railLink}${sectionActive(currentTeam, sub) ? ` ${styles.railLinkActive}` : ''}`}
                     aria-current={sectionActive(currentTeam, sub) ? 'page' : undefined}
                   >
                     <Icon size={14} aria-hidden /><span className={strip.rowLabel}>{label}</span>
-                  </Link>
+                  </IntentPrefetchLink>
                   {/* Chat under Tournaments, as in the paid sidebar, with its unread count (DC1). It opens
                       INSIDE the portal — the paid portal's chat screen (owner A1). */}
                   {key === 'tournaments' && showChat && (
-                    <Link
+                    <IntentPrefetchLink
                       href={sectionHref(currentTeam, '/chat')}
                       className={`${styles.railLink}${sectionActive(currentTeam, '/chat') ? ` ${styles.railLinkActive}` : ''}`}
                       aria-current={sectionActive(currentTeam, '/chat') ? 'page' : undefined}
                     >
                       <MessageSquare size={14} aria-hidden /><span className={strip.rowLabel}>Chat</span>
                       <ChatUnreadBadge count={chatUnread} className={strip.cornerCount} />
-                    </Link>
+                    </IntentPrefetchLink>
                   )}
                 </Fragment>
               ))}
@@ -571,13 +571,13 @@ export default function CoachPortalShell({
               const explore = sections.find(s => s.key === 'explore')!;
               const active = sectionActive(currentTeam, explore.sub);
               return (
-                <Link
+                <IntentPrefetchLink
                   href={sectionHref(currentTeam, explore.sub)}
                   className={`${styles.railLink}${active ? ` ${styles.railLinkActive}` : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   <Compass size={14} aria-hidden /><span className={strip.rowLabel}>{explore.label}</span>
-                </Link>
+                </IntentPrefetchLink>
               );
             })()}
           </nav>
@@ -585,17 +585,17 @@ export default function CoachPortalShell({
 
         {/* Zero-team coaches: a single CTA instead of an empty nav. */}
         {!contextsLoading && teamContexts.length === 0 && (
-          <Link href={COACHES_HOME_PATH} className={styles.railLink}>
+          <IntentPrefetchLink href={COACHES_HOME_PATH} className={styles.railLink}>
             <Home size={14} aria-hidden /><span className={strip.rowLabel}>Get started</span>
-          </Link>
+          </IntentPrefetchLink>
         )}
 
         <div className={styles.railFooter}>
           {/* Help at the foot, as in the paid sidebar (owner A3): the coaches guide in a new tab, in this menu's own
               link style (DC3). No release dot: What's new lives in the account menu (owner 2026-11-07). */}
-          <Link href={COACHES_HELP_PATH} className={styles.railLink} target="_blank" rel="noopener noreferrer">
+          <IntentPrefetchLink href={COACHES_HELP_PATH} className={styles.railLink} target="_blank" rel="noopener noreferrer">
             <HelpCircle size={14} aria-hidden /><span className={strip.rowLabel}>Help</span>
-          </Link>
+          </IntentPrefetchLink>
           <span className={`${styles.railLive} ${strip.fullOnly}`}>Live on FieldLogicHQ</span>
           {/* ⚖ The last row (Sidebar Strip Ask 2): a rare door ends the body. */}
           <CollapseSidebarRow className={styles.railLink} iconSize={14} />

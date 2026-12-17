@@ -24,7 +24,7 @@
  * (about 3:1), so Dark never shows an olive mark.
  */
 
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { BRAND_NAME, BRAND_NAME_HQ, MARK_BARE_VIEWBOX, MARK_PATH_MAIN } from '@/lib/brand-mark';
 import styles from './BrandLockup.module.css';
 
@@ -65,8 +65,8 @@ export default function BrandLockup({
     return <span className={cls} style={style}>{inner}</span>;
   }
   return (
-    <Link href={href} className={cls} style={style} aria-label={label}>
+    <IntentPrefetchLink href={href} className={cls} style={style} aria-label={label}>
       {inner}
-    </Link>
+    </IntentPrefetchLink>
   );
 }
