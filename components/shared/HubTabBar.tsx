@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useActiveTabInView } from '@/lib/use-active-tab-in-view';
-import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useIsPhoneNav } from '@/lib/hooks/useIsPhoneNav';
@@ -9,7 +9,7 @@ import { useBandEmptyReport, useHubBandSlot } from './HubBandSlot';
 import styles from './HubTabBar.module.css';
 
 /**
- * THE ONE TAB ROW — one scrollable line of `<Link>` tabs with measured edge arrows. The coaches
+ * THE ONE TAB ROW — one scrollable line of link tabs with measured edge arrows. The coaches
  * portal's hubs (Money, Insights, Development, Lineups, Practice plans, a player's page, the tryout
  * flow) and the club's Accounting page (Club Tier Stage 3a, Ask 2 option B) all render it.
  *
@@ -192,7 +192,7 @@ export default function HubTabBar<Id extends string>({
         aria-label={ariaLabel}
       >
         {tabs.map(t => (
-          <Link
+          <IntentPrefetchLink
             key={t.id}
             href={t.href}
             className={`${styles.tab} ${activeId === t.id ? styles.active : ''}`}
@@ -203,7 +203,7 @@ export default function HubTabBar<Id extends string>({
               ? <><span className={styles.long} aria-hidden>{t.label}</span><span className={styles.short} aria-hidden>{t.short}</span></>
               : t.label}
             {t.mark}
-          </Link>
+          </IntentPrefetchLink>
         ))}
       </nav>
       {scroll.right && (

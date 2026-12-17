@@ -133,6 +133,8 @@ the More sheet (tiles and foot), the free portal's rail and tab row, the admin p
 switcher, the FieldLogicHQ logo (the coach and admin top strips), the public/staff flip pill ("View site"), the public
 club site's header (club name, section tabs, Sign in, a family's own team links) and the club hub's "Your programs"
 door cards. Guard: `tests/unit/intent-prefetch-link-guard.test.ts`.
+*Added by /simplify (2026-12-17):* the one tab row (the admin top bar's section tabs and the coach hubs' tabs), a menu
+the four probe pages do not show, so tracing from the prefetch list missed it.
 
 *Left as in-page links (still load ahead on sight, by the ruling):* the club hub's "This morning" attention cards, the
 "club today" band's figure tiles and its "Needs someone" lines, the hub's organization links and setup steps; the coach

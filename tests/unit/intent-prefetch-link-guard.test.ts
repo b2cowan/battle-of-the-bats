@@ -10,11 +10,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
-const ROOT = path.resolve(import.meta.dirname, '../..');
-const read = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+import { readSource as read } from './_source-code.ts';
 
 /** Every file whose links are all menu links. */
 const MENU_FILES = [
@@ -28,6 +24,8 @@ const MENU_FILES = [
   // the club admin: phone bar and sidebar
   'components/admin/kit/AdminKitBottomNav.tsx',
   'components/admin/kit/AdminKitRail.tsx',
+  // the one tab row: the admin's top bar and the coach hubs
+  'components/shared/HubTabBar.tsx',
   // shared headers: the workspace switcher, the FieldLogicHQ logo, the public/staff flip pill
   'components/shared/WorkspacesPill.tsx',
   'components/shared/BrandLockup.tsx',
@@ -53,7 +51,7 @@ describe('menus load a page ahead only on intent', () => {
 
   it('the link waits for intent — pointer, touch and focus — then loads ahead as a plain link would', () => {
     const src = read('components/shared/IntentPrefetchLink.tsx');
-    assert.match(src, /prefetch=\{intent \? \(prefetch === undefined \? null : prefetch\) : false\}/);
+    assert.match(src, /prefetch=\{intent \? prefetch : false\}/);
     for (const handler of ['onMouseEnter', 'onTouchStart', 'onFocus']) {
       assert.match(src, new RegExp(`${handler}=\\{\\(e\\) => \\{ setIntent\\(true\\); ${handler}\\?\\.\\(e\\); \\}\\}`), handler);
     }

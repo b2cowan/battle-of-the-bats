@@ -24,7 +24,7 @@ export default function IntentPrefetchLink({ prefetch, onMouseEnter, onTouchStar
     <Link
       {...rest}
       // Before intent: no load ahead. After: the caller's own choice, or the framework default (null).
-      prefetch={intent ? (prefetch === undefined ? null : prefetch) : false}
+      prefetch={intent ? prefetch : false}
       onMouseEnter={(e) => { setIntent(true); onMouseEnter?.(e); }}
       onTouchStart={(e) => { setIntent(true); onTouchStart?.(e); }}
       onFocus={(e) => { setIntent(true); onFocus?.(e); }}

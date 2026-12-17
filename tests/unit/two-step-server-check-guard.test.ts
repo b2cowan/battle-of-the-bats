@@ -104,7 +104,8 @@ describe('2 · the shared helpers apply the rule', () => {
   it('the proxy and the cached page reader use the same check', () => {
     assert.match(readCode('proxy.ts'), /const user = await getSignedInUser\(supabase\)/);
     // The cached page reader shares getAuthContext's one session read (Lighter page loads Stage 2): a passed session only.
-    assert.match(readCode('lib/supabase-server.ts'), /export const getAuthUserCached = cache\(async \(\) => \{\s*const state = await getSessionTwoStep\(\);\s*return state\?\.passed \? state\.user : null;/);
+    assert.match(readCode('lib/supabase-server.ts'), /export \{ getAuthenticatedUser as getAuthUserCached \} from '\.\/api-auth';/);
+    assert.match(readCode('lib/api-auth.ts'), /export const getAuthenticatedUser = cache\(async \(\): Promise<User \| null> => \{\s*const state = await getSessionTwoStep\(\);\s*return state\?\.passed \? state\.user : null;/);
     assert.match(readCode('lib/api-auth.ts'), /export const getSessionTwoStep = cache\([\s\S]{0,600}return readSessionTwoStep\(supabase\);/);
   });
 

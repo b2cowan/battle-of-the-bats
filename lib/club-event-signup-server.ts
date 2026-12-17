@@ -73,7 +73,7 @@ export async function readPeopleComing(eventId: string): Promise<number> {
 export async function readPeopleComingMany(eventIds: readonly string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (eventIds.length === 0) return out;
-  const { data, error } = await supabaseAdmin.rpc('club_event_people_coming_many', { p_events: [...new Set(eventIds)] });
+  const { data, error } = await supabaseAdmin.rpc('club_event_people_coming_many', { p_events: eventIds });
   if (error) throw error;
   for (const row of (data ?? []) as { event_id: string; coming: number }[]) out.set(row.event_id, Number(row.coming ?? 0));
   return out;

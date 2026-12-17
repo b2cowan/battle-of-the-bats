@@ -2,23 +2,15 @@
  * ONE LOOKUP PER SERVER PASS (Lighter page loads Stage 2; docs/projects/active/PAGE_LOAD_COST_PLAN.md). A page's layouts
  * and the page each ask who is signed in, which club, its membership and its plan; before Stage 2 each asked the database
  * again (the 2026-12-17 probe: 25–95 sign-in checks and 30–65 club reads for one page open). These reads go through React
- * `cache()`: once per request, read fresh on the next. ⚖ Per request ONLY: the answers are one person's access and one
+ * `cache()`: once per request, read fresh on the next (the sign-in check's one shared read is pinned by
+ * two-step-server-check-guard.test.ts). ⚖ Per request ONLY: the answers are one person's access and one
  * club's plan (money correctness), so a module-level or cross-request cache is refused here.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
-const ROOT = path.resolve(import.meta.dirname, '../..');
-const read = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+import { between, readSource as read } from './_source-code.ts';
 
 describe('Stage 2 — each per-render read is once per request', () => {
-  it('the sign-in check: both page readers share getSessionTwoStep', () => {
-    assert.match(read('lib/api-auth.ts'), /export const getSessionTwoStep = cache\(/);
-    assert.match(read('lib/supabase-server.ts'), /export const getAuthUserCached = cache\(async \(\) => \{\s*const state = await getSessionTwoStep\(\);/);
-  });
-
   it('memberships, the accepted member, the club by address and its grants are request-cached', () => {
     const auth = read('lib/api-auth.ts');
     assert.match(auth, /const readMemberOrgRows = cache\(async \(userId: string\)/);
@@ -40,7 +32,7 @@ describe('Stage 2 — each per-render read is once per request', () => {
 describe('Stage 3 — the club home counts its open events in one read', () => {
   it('Open now reads the counts once for all its events, and the boxes use them', () => {
     const door = read('lib/club-event-public-server.ts');
-    const openNow = door.slice(door.indexOf('export async function readOpenNowEvents'), door.indexOf('export type ComingUpEvent'));
+    const openNow = between(door, 'export async function readOpenNowEvents', 'export type ComingUpEvent');
     assert.match(openNow, /const counted = await readPeopleComingMany\(events\.map\(\(\{ event \}\) => event\.id\)\);/);
     assert.match(openNow, /readSignupBox\(event, org\.id, now, counted\)/);
   });

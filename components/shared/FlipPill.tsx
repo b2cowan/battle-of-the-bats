@@ -7,7 +7,7 @@
  *   • server-fed (shells): the caller resolves the twin from client context and passes `resolution`;
  *   • client-fed (public, P2): same prop, resolved from the anonymous tournament-viewer flow.
  *
- * Presentational + same-tab only. A `single` resolution is one link (a menu's link: it loads its page ahead on intent); a `multi` resolution
+ * Presentational + same-tab only. A `single` resolution is a plain link; a `multi` resolution
  * (e.g. admin Results → Public Schedule/Standings, or a future multi-hat popover) is a button that
  * opens a compact anchored popover of same-tab rows. Neutral "system control" styling via semantic
  * tokens (never the event brand) so it adapts to the admin HUD now and the warm coach shell later.
