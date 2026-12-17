@@ -169,7 +169,8 @@ const steps = [
   // this release adds. No migration in the release: nothing to record.
   { id: 'restore-point', title: 'database: restore point and way back', run: async () => {
     if (!ctx.sha) return { ok: false, detail: 'no commit known (scope failed)' };
-    const d = run(`git diff --diff-filter=A --name-only origin/master..${ctx.sha} -- "supabase/migrations/*.sql"`);
+    // --no-renames: a renumbered migration is still a change this release adds (review 2026-12-17).
+    const d = run(`git diff --no-renames --diff-filter=A --name-only origin/master..${ctx.sha} -- "supabase/migrations/*.sql"`);
     if (d.code !== 0) return { ok: false, detail: `cannot verify: ${lastLine(d.out)}` };
     const migrations = d.out.split('\n').map((l) => l.trim()).filter(Boolean).map((f) => path.basename(f));
     const probe = path.join(ROOT, '.probe');
@@ -178,6 +179,12 @@ const steps = [
       : [];
     const newest = recs.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
     const record = newest ? JSON.parse(readFileSync(newest, 'utf8')) : null;
+    // The record must be THIS release's: it starts from what production holds now (review 2026-12-17). A record of an
+    // earlier release, or one written before a promote moved production, does not count however well it covers names.
+    const prodNow = git('rev-parse origin/master');
+    if (migrations.length && record && record.range?.from !== prodNow) {
+      return { ok: false, detail: `the restore-point record starts from ${String(record.range?.from ?? '?').slice(0, 9)}, but production holds ${prodNow.slice(0, 9)}: run npm run release:restore-point again [${path.relative(ROOT, newest)}]` };
+    }
     const v = evaluateRestorePoint({ record, migrations, nowMs: Date.now() });
     return { ok: v.ok, detail: `${v.detail}${newest && migrations.length ? ` [${path.relative(ROOT, newest)}]` : ''}` };
   } },

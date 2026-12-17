@@ -191,6 +191,8 @@ sweep, or the build and the sweep it reads are of an older commit.
 2. **The release note (§1d-3)**, committed and pushed to `dev` first. Then wait for the staging build of that final commit.
    **Say the release freeze has begun** (AGENCY_RULES: no session pushes to `dev` until the production build succeeds), and say when it ends.
    **Apply the production migrations BEFORE that final push** (or fold their applied marks into it): a records commit after the sweep is carried by the gate (below), but costs a staging rebuild.
+   **Two exceptions:** the restore point comes first (sheet item 4: no production database change without it), and an
+   **`after-deploy` step is NOT applied here**: it waits for Phase 2b, after the production build succeeds (§1d).
 3. **Deploy-only verification (§1d-2)**, when the release touches build config or a native module. Not in the gate: it needs a person's eye on deployed staging.
 4. **The layout sweep, on staging (§1d-5)**, for that final build. Writes `.probe/release-<date>/warm.json`.
 5. **Stack health (§1c-1)**: a monitor, never a blocker.
@@ -221,6 +223,13 @@ sweep, or the build and the sweep it reads are of an older commit.
    step's `logUrl` from `aws amplify get-job --app-id d3ld0l2bgmmlga --branch-name dev --job-id <N> --region us-east-2`), so the
    owner sees how much room this release leaves under Amplify's cap. Under 10 MB the dev build has already failed; the method and
    the trend are in `docs/projects/active/DEPLOY_SIZE_PLAN.md`. A reading, not a gate step.
+
+**A red `restore-point`:** no record, a record for another release (it must start from what production holds now), a
+change added since it was written, or a late backup. Re-run `npm run release:restore-point`; if the backup is late, no
+production database change this release (tell the owner; the host's dashboard shows why). **A red `access-rules`:**
+production's rules differ from the list in this commit, or a table is switched off. Never `--accept` to make it pass: read
+the line it names, find which change made it (a migration not yet applied, one applied by hand, one another session
+accepted), and bring it to the owner.
 
 The sections that follow explain each check and how to repair a red one. For `master` and `promote` the gate runs them; run one by
 hand only to repair or re-check it.
@@ -271,9 +280,12 @@ standing example: it rescheduled a nightly job, and applying it before the match
 would have broken the surface that job served until the code caught up. **That class has its own status,
 `after-deploy`** (Stage 3, 2026-12-16): the session that writes the migration records it so. The check passes
 it while it is NEW in the release being promoted and lists it under "apply after the deploy" (no waiver);
-Phase 2b applies it right after the production build succeeds and marks it `applied`. Once its file is on
-`origin/master` it is overdue and the check blocks the next promote. Never record that class as `held`
-(that hides that it is owed) or `pending` (that blocks the promote shipping its own code).
+Phase 2b applies it right after the production build succeeds and marks it `applied`. Once its file is in a
+successful release (the newest `release/*` tag, made only after the build succeeded, so a failed build and a re-run
+of the gate never read it "overdue: apply now") it is overdue and the check blocks the next promote. Never record
+that class as `held` (that hides that it is owed) or `pending` (that blocks the promote shipping its own code).
+**An access-rule change can never be `after-deploy`** (the check refuses it): the gate's `access-rules` step reads
+production's rules before the deploy, so it is `pending` and applied before the final push.
 
 ### 1d-2 — Deploy-only / native-dependency verification (master / promote targets only)
 
