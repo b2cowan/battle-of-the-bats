@@ -1,6 +1,6 @@
 /**
  * Scheduling simplicity pass, stage 5 = Session C: the club's own screens (owner rulings 2026-12-07 asks 9, 11 and 12; open
- * points P1–P6 ruled 2026-12-09 as recommended). Plan: docs/projects/active/SCHEDULING_SIMPLICITY_PASS_PLAN.md §5.
+ * points P1–P6 ruled 2026-12-09 as recommended). Plan: docs/projects/archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md §5.
  *
  * Pins: the one word home; the calendar's per-booking date-off words (the day chip gone); one count for the Permits list
  * and the permit's window; the schedule's facts row, tiles and marks; Add permit's order, More and the unchanged body; house

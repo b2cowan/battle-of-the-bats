@@ -18,7 +18,6 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Release checks on GitHub** (Release safety's Stage 2) — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Shrink the deployed build** — status on the board · plan [DEPLOY_SIZE_PLAN.md](docs/projects/active/DEPLOY_SIZE_PLAN.md)
-- [ ] **Morning stack health check** — status on the board · plan [STACK_HEALTH_CHECK_PLAN.md](docs/projects/active/STACK_HEALTH_CHECK_PLAN.md)
 - [ ] **One board (this page)** — status on the board · plan [ONE_BOARD_PLAN.md](docs/projects/active/ONE_BOARD_PLAN.md)
 - [ ] **Product roadmap (the version shown to the board)** — status on the board · record [PRODUCT_ROADMAP.md](docs/agents/strategy/PRODUCT_ROADMAP.md)
 - [ ] **Business email addresses** — status on the board · plan [BUSINESS_EMAIL_ADDRESSES_PLAN.md](docs/projects/active/BUSINESS_EMAIL_ADDRESSES_PLAN.md)
@@ -37,7 +36,6 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **The public face, warm** — status on the board · plan [PUBLIC_FACE_WARM_PLAN.md](docs/projects/active/PUBLIC_FACE_WARM_PLAN.md)
 - [ ] **Every tournament game on a real venue** — status on the board · plan [TOURNAMENT_REAL_VENUES_ONLY_PLAN.md](docs/projects/active/TOURNAMENT_REAL_VENUES_ONLY_PLAN.md)
 - [ ] **Club Website Enhancements** — status on the board · plan [CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md)
-- [ ] **Scheduling, end to end: building a house league schedule** — status on the board · plan [SCHEDULING_END_TO_END_PLAN.md](docs/projects/active/SCHEDULING_END_TO_END_PLAN.md)
 - [ ] **Alerts and emails that never leave (hosting drops un-awaited sends)** — status on the board · plan [HOSTING_DROPPED_SENDS_FIX_PLAN.md](docs/projects/active/HOSTING_DROPPED_SENDS_FIX_PLAN.md)
 - [ ] **One app: families, fans and staff, in the app stores** — status on the board · plan [ONE_APP_PLAN.md](docs/projects/active/ONE_APP_PLAN.md)
 - [ ] **Coach awards and goals leftovers (project closed 2026-12-09)** — the owner's browser look at "Who is it for?" on a test or skill · plan [COACH_AWARDS_GOALS_PLAN.md](docs/projects/archive/COACH_AWARDS_GOALS_PLAN.md)
@@ -60,7 +58,6 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 - [ ] **Retired tournament branding settings** — drop the settings no page reads any more (six on a tournament, the club card style) and stop accepting the card style; no visible change (`/db`; plan [PUBLIC_TOURNAMENT_STAGE8_PLAN.md](docs/projects/archive/PUBLIC_TOURNAMENT_STAGE8_PLAN.md))
 
-- [ ] **Installed app: no copies of private pages or files** — the phone app must keep no copy of a private page, a club photo or a sponsor's file; the fix has to be on production before club photos are switched on (owner 2026-11-30; plan [INSTALLED_APP_PRIVATE_COPIES_PLAN.md](docs/projects/active/INSTALLED_APP_PRIVATE_COPIES_PLAN.md)).
 
 - [ ] **Every PDF's footer date in the house form** — the shared PDF footer prints "Exported: 2026-11-18"; move it to the house date form for every document (owner 2026-11-18, Stage 10 A11; run it through `/plan` as one small item, the PDF check matches on the footer wording).
 

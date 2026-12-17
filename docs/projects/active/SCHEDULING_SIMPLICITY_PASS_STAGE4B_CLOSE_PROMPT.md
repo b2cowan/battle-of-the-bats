@@ -72,7 +72,7 @@ Stage the new files whole. For the files below, stage **only this change's hunks
 | File | This change | Not this change (leave unstaged) |
 |---|---|---|
 | `lib/db.ts` | the `updateRepTeamEventSeries` hunks (around line 6300) | the line-5 import, the `renameRepTeam` hunks and the coaching-assignment hunks (Club Website Session 6) |
-| `docs/projects/active/SCHEDULING_SIMPLICITY_PASS_PLAN.md` | all of it: row 4 and §6b (the drawing session's §6b text belongs to this same project) | none found |
+| `docs/projects/archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md` | all of it: row 4 and §6b (the drawing session's §6b text belongs to this same project) | none found |
 | `docs/projects/active/OWNER_QA_LEDGER.md` | §660, and §657's "calls ruled by §6b" line | the §651 "PASSED 45 of 45" line and the blank-line churn around §654 (ask whose; commit them only if they are this project's and the owner agrees) |
 | `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json` | line 430 (the files list) and line 433 (next) of `scheduling-end-to-end` | line 186 (the release-fit youOwe) and line 417 (Club Website Session 6) |
 | `docs/agents/legal/LEGAL_INDEX.md` | the one new row for this review | the "FROZEN 2026-12-10" line and the other added row |

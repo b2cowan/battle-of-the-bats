@@ -1,5 +1,7 @@
 # Installed app: no copies of private pages or files — Implementation Plan
 
+> **Closed by the owner 2026-12-16** (live on production since 2026-12-01).
+
 > **Status:** Built and reviewed on dev 2026-11-30 (owner: "A, build it now"); on prod 2026-12-01 (`2b23de380`, in job 298), before club photos were switched on.
 > **Branch:** dev
 > **Origin:** `docs/agents/legal/BOARD_READY_STAGE5_P3_S3B_BUILD_RECHECK.md`, owner question 2.

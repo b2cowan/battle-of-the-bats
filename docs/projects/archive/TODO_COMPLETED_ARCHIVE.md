@@ -6,6 +6,11 @@ Everything below was moved out of TODO.md verbatim on 2026-10-26. Add new comple
 
 (Newest additions go here.)
 
+- [x] **Scheduling, end to end: building a house league schedule** — closed by the owner 2026-12-16; everything built is on production; what was not built or asked is in the ideas backlog · [plan](SCHEDULING_END_TO_END_PLAN.md)
+
+- [x] **Installed app: no copies of private pages or files** — closed by the owner 2026-12-16; on production since 2026-12-01 · [plan](INSTALLED_APP_PRIVATE_COPIES_PLAN.md)
+- [x] **Morning stack health check** — closed by the owner 2026-12-16; built 2026-09-26 and still runs every morning · [plan](../active/STACK_HEALTH_CHECK_PLAN.md)
+
 - [x] **Online payments, one standard on every path** — closed by the owner 2026-12-16; Stages 0 to 5 and both follow-ups walked (last: §684) and on production 2026-12-16; leftovers are one line under Chores · [plan](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md)
 - [x] **Close my account** — closed by the owner 2026-12-16; on production 2026-12-16 with the nightly wipe on; leftovers are one line under Chores · [plan](CLOSE_MY_ACCOUNT_PLAN.md)
 - [x] **Practice plans on a phone** — closed by the owner 2026-12-16; stages 1 to 4 walked 24 to 28 Sep and on production; nothing left to build · [plan](COACH_PRACTICE_PLANS_PHONE_PLAN.md)

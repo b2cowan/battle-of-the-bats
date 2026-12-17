@@ -17,8 +17,8 @@ them. **A game length per division** is **Session I**, in its own file:
 [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md) (its twelve asks ruled all as
 recommended 2026-12-06; "go ahead and get me the build prompt" is the go). The other two Stage 8 items (rep home games, a
 Schedules permission) have no go.
-**Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
-are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
+**Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
+are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](../archive/SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
 `SCHEDULING_END_TO_END_WALK.html` beside this file. It is a large page: open only the screens your stage names (search the
 source for `data-draw-show="b"` for Stage 1, and `data-bdraw-show="e"` and `data-bdraw-show="g"` for Stage 2).
@@ -244,7 +244,7 @@ new — `lib/league-team-facts.ts`, `lib/league-by-team-words.ts`, `lib/league-s
 `lib/league-schedule-health.ts`, `lib/league-season-calendar.ts`, `lib/league-time-server.ts`, `lib/league-time.ts`,
 `lib/calendar-recipe.ts`, `tests/unit/league-schedule-health.test.ts`, `tests/unit/house-league-game-window-guard.test.ts`,
 and this file; the close's records — new `docs/projects/active/SCHEDULING_END_TO_END_STAGE2_WALK.html`; changed
-`docs/projects/active/SCHEDULING_END_TO_END_PLAN.md`, and Stage 2's hunks only of `lib/help-content/house-league.tsx`,
+`docs/projects/archive/SCHEDULING_END_TO_END_PLAN.md`, and Stage 2's hunks only of `lib/help-content/house-league.tsx`,
 `docs/projects/active/OWNER_QA_LEDGER.md` (§584) and `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json` (the
 `scheduling-end-to-end` line). Before staging a changed file, read its diff: drop any hunk that is not Stage 2's.
 

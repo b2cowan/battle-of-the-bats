@@ -242,7 +242,7 @@ Carried here when the project closed (2026-12-01, closed without the browser wal
 ## House league: game length per division (2026-12-06)
 
 Ruled "not now" on the game-length drawing (`SCHEDULING_STAGE8_GAME_LENGTH_DRAWINGS.html`, ask 12, S8·GL12 C). Plan of
-record: [SCHEDULING_END_TO_END_PLAN.md](active/SCHEDULING_END_TO_END_PLAN.md) § Stage 8.
+record: [SCHEDULING_END_TO_END_PLAN.md](archive/SCHEDULING_END_TO_END_PLAN.md) § Stage 8.
 
 - **A break between games in one slot.** Two 45-minute games in a 90-minute slot run back to back on one diamond (9:00 a.m.
   and 9:45 a.m.) with no time between for the field or the umpires; the club's changeover sits between slots, not inside one.
@@ -257,3 +257,17 @@ record: [SCHEDULING_END_TO_END_PLAN.md](active/SCHEDULING_END_TO_END_PLAN.md) §
 - **Two head coaches editing one draft list overwrite each other's ticks** (Board Ready Stage 5 Part 5, part 4 carried item
   C6, left by the owner 2026-12-13). The draft is one per team, saved whole, so the second save wins. It is rare, and part 3's
   "someone else just sent it" words already catch it at the send. If a club hits it, save each tick on its own instead.
+
+## From the scheduling project at its close (owner, 2026-12-16)
+
+Plans of record: [SCHEDULING_END_TO_END_PLAN.md](archive/SCHEDULING_END_TO_END_PLAN.md) and
+[SCHEDULING_SIMPLICITY_PASS_PLAN.md](archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md). Nothing here has a date or a go.
+
+- **Events book field time like everything else.** Saving an event on open club time takes the time; the separate list of
+  time boxes to tick goes away. Ruled in direction; needs its own drawing (simplicity pass stage 7).
+- **A "Schedules" permission** the owner can give a member, the way Accounting is given. Ruled in principle; needs a drawing.
+- **Five questions never put to the owner:** (1) when a field closes for weather, should its practices be handled too?
+  (2) warn about a coach with two teams clashing, or a team’s practice hitting its game? (3) swap two games in one step?
+  (4) let a team adjust a practice the club handed out? (5) copy the house league coach when a schedule is published?
+- **Small known limits:** "Changed since sent" stays after a change is undone (needs a database change); phones have no
+  New schedule button; two admins saving at once can overlap two games when one lengthens a game by its end time only.

@@ -13,7 +13,7 @@ report it** as an owner question; do not work around a database check, a trigger
 
 ## Read first
 
-1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e** (the paper walk's verdict and the eight
+1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e** (the paper walk's verdict and the eight
    rulings) and §7 (the six beats).
 2. The paper walk page: [SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html)
    (artifact https://claude.ai/artifact/VCUgAuZS3VztWiQ4Ra9awD). Its tabs **"What Kestrel Bay must hold"** and **"Stage 6 cut"**

@@ -8,7 +8,7 @@ prompt ("i agree all as recommended … get me the prompt to start the 4d build"
 Stages 6 and 7 still have no go.
 
 **Plans of record, read before anything else:**
-- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): **§6c (findings and the ten calls as ruled, binding)**,
+- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): **§6c (findings and the ten calls as ruled, binding)**,
   §5 stage 4 row, §8, §9.
 - **Drawing (binding):** https://claude.ai/artifact/T4F5gQhoPkgQdcM9YJw9MP, source
   [SCHEDULING_SIMPLICITY_PASS_STAGE4D_DRAWINGS.html](SCHEDULING_SIMPLICITY_PASS_STAGE4D_DRAWINGS.html). Tab 1 answers the four

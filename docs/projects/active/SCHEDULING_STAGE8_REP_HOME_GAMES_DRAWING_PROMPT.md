@@ -3,9 +3,9 @@
 **Where things stand (2026-12-07):** Stages 1 to 7 and Stage 8 item 1 (rep families told of a club practice change) are on
 production (job 300). The game length for each division (ruling 13) is complete on the owner's word and waits for the next
 release. **Rep home games (ruling 15) has not been drawn.** Nothing is built and no migration is written. **Plan of record:**
-[SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md): read ruling 15 (§2, row 15), ask 15a (§2.2), the §2.1 row "Only the
+[SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md): read ruling 15 (§2, row 15), ask 15a (§2.2), the §2.1 row "Only the
 club can move or remove this practice.", walk findings F10, F20 and F21 (§3.2), and §5 Stage 8 "Rep home games" first. **PM brief:**
-[SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
+[SCHEDULING_END_TO_END_PM_BRIEF.md](../archive/SCHEDULING_END_TO_END_PM_BRIEF.md).
 
 **This is a DRAWING session, not a build.** It ends with a `/dba` finding, one drawing (phone and computer) and a list of asks for
 the owner, each with a recommendation. The build prompt is written only after he rules them, and agreeing the drawing is not a go to

@@ -7,7 +7,7 @@
 rules call 4. Stage 4d, 6 and 7 still have no go.
 
 **Plans of record, read before anything else:**
-- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): **§6b (the rulings, binding)**, §5 stage 4 row, §8, §9.
+- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): **§6b (the rulings, binding)**, §5 stage 4 row, §8, §9.
 - **Drawing (binding):** https://claude.ai/artifact/MsNhJG48gGKhYbpYnf8haz, source
   [SCHEDULING_SIMPLICITY_PASS_STAGE4B_TELL_FAMILIES_DRAWINGS.html](SCHEDULING_SIMPLICITY_PASS_STAGE4B_TELL_FAMILIES_DRAWINGS.html).
   Seven tabs; tab 5 ("Every sentence") is the working list of words, tab 6 the design check (read it: it lists what the

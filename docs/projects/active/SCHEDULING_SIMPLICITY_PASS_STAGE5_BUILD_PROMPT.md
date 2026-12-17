@@ -7,11 +7,11 @@ All 14 asks were ruled 2026-12-07 as recommended; stage 5 is asks **9, 11 and 12
 nothing else: stages 4, 6 and 7 have no go.
 
 **Plans of record, read before anything else:**
-- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 findings **9, 10, 11, 12**
+- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 findings **9, 10, 11, 12**
   and the "Also seen on the walk" paragraph, §4 tab 6, §5 (stages), §6 asks 7, 9, 11, 12, **§6a (ruled after Session A;
   it changes one sentence of the drawing, see "Where the drawing is out of date" below)**, §8, §9.
-- [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md) §2.1a (what the pass changed in earlier rulings).
-- PM brief: [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md).
+- [SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md) §2.1a (what the pass changed in earlier rulings).
+- PM brief: [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](../archive/SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md).
 - Earlier prompt, for how Sessions A and B were run and closed: [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md).
 
 **Drawing (binding):** the hub, https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT, source

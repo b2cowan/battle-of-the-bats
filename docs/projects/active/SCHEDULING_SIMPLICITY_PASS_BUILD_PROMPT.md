@@ -5,12 +5,12 @@ recommendations here"), agreed to build stages 1 to 3 as two sessions, and said 
 That is the go for what follows, and for nothing past stage 3.
 
 **Plans of record, read before anything else:**
-- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 (findings, with code
+- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 (findings, with code
   leads), §5 (stages and sessions), §6 (the 14 rulings), §8 (what the reviews require of a build), §9.
-- [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md): §2.1a (what the pass changes in earlier rulings), §5
+- [SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md): §2.1a (what the pass changes in earlier rulings), §5
   Stage 6 (S6·1 to S6·4a, the house league refusals Session A reworks) and §5 Stage 8, the bullet "Rep home games" (its
   17 rulings, the `/dba` read, the census and one open defect; Session B is that build).
-- PM brief: [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md).
+- PM brief: [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](../archive/SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md).
 
 **Drawings (binding):**
 - The hub, https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT, source

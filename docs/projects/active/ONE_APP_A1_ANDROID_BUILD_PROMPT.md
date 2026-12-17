@@ -151,7 +151,7 @@ from a one-off script. Run the whole test list.
 - **J. Speed.** Time from tap to a usable screen, cold and warm, beside the installed web app on the same phone.
 - **K. What stays on the phone.** After sign-out, and after removing the app: what each candidate leaves behind (the
   session, the service worker's saved pages, downloaded files). Hold it against the rule that a signed-in person's
-  pages are never kept on the device ([INSTALLED_APP_PRIVATE_COPIES_PLAN.md](INSTALLED_APP_PRIVATE_COPIES_PLAN.md)).
+  pages are never kept on the device ([INSTALLED_APP_PRIVATE_COPIES_PLAN.md](../archive/INSTALLED_APP_PRIVATE_COPIES_PLAN.md)).
   The plan gives this stage the question of keeping a signed-in person's next two days for use at a field with no
   signal (plan §7, idea 13; §13, risk 9): bring a recommendation for the owner and `/legal`. Do not build it.
 

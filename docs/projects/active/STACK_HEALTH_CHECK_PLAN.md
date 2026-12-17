@@ -1,5 +1,7 @@
 # Stack health check — a part-time devops team and DBA, every morning
 
+> **Project closed by the owner 2026-12-16.** The check keeps running every morning; this stays here as its manual.
+
 **Status (2026-09-26):** owner said go 2026-09-26 ("yes go ahead, include the daily schedule").
 **BUILT the same day, all three stages; the task is installed and was proven end to end** (§8).
 Owed from the owner: a Resend key for the email channel (§4). The desktop notification is live

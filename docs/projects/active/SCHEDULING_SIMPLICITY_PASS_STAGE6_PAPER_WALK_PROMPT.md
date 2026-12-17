@@ -18,11 +18,11 @@ a public door, a shared login, or words in the product that exist only for the d
 
 ## Read first, in this order
 
-1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): §3 finding 5 ("the demo cannot run on one
+1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): §3 finding 5 ("the demo cannot run on one
    club"), §5 (every stage row: what each built, and its walk), §6 ask 13 (Kestrel Bay, seeded), **§7 (the six beats and
    what blocked each on 2026-12-07)**, §9 (rules for a build session).
 2. The hub's five-minute demo script tab: [SCHEDULING_SIMPLICITY_PASS_HUB.html](SCHEDULING_SIMPLICITY_PASS_HUB.html).
-3. [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md): the success line ("the six-beat
+3. [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](../archive/SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md): the success line ("the six-beat
    script runs in five minutes on one club, and the presenter says six sentences").
 4. The demo club machinery: `scripts/seed-prospect-demo.mjs` (its header; `--club=kestrel` builds Kestrel Bay) and
    `scripts/on-sale-pictures.kestrel.config.mjs`. Also `SCHEDULING_END_TO_END_PLAN.md` ~760: Kestrel Bay's U11 gets

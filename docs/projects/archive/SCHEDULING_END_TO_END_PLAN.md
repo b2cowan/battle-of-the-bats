@@ -1,7 +1,9 @@
 # Scheduling, end to end — plan
 
+> **Closed by the owner 2026-12-16.** Everything built is live. What was not built or asked is in `docs/projects/IDEAS_BACKLOG.md`.
+
 **Owner rulings 2026-11-27** (all binding; §2). Walk, findings and drawings:
-[SCHEDULING_END_TO_END_WALK.html](SCHEDULING_END_TO_END_WALK.html), artifact
+[SCHEDULING_END_TO_END_WALK.html](../active/SCHEDULING_END_TO_END_WALK.html), artifact
 https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G (round 2, after the /design check). PM brief:
 [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md). Status lives on the board (`scheduling-end-to-end`).
 **Production:** Stages 1 to 6 on prod 2026-12-01 (`15eee28dc`, job 298), with their migrations (570, 575, 577 among them);
@@ -718,7 +720,7 @@ Walk §620 (`SCHEDULING_END_TO_END_STAGE7_WALK.html`). No migration.
 ### Stage 8 — Wider
 Each item is its own drawing and asks before any build.
 - **A game length per division** (13): `/dba` first, since a division then cuts its own game time the way Practice time
-  cuts practice time. **Gated and drawn 2026-12-06; all twelve asks ruled as recommended the same day (S8·GL1 to S8·GL12); build prompt [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md).** Drawing
+  cuts practice time. **Gated and drawn 2026-12-06; all twelve asks ruled as recommended the same day (S8·GL1 to S8·GL12); build prompt [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](../active/SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md).** Drawing
   https://claude.ai/artifact/7XwEYSDFyY9nWRfdyWdSaP (source `SCHEDULING_STAGE8_GAME_LENGTH_DRAWINGS.html`); `/dba` Finding #64
   in `docs/agents/db/DB_ARCHITECTURE_REVIEW.md`. What the gate found, from the code: (1) the planner places games on a list of
   slots and never looks inside one, so cutting each slot into game-length pieces BEFORE it runs, as Practice time does
@@ -737,7 +739,7 @@ Each item is its own drawing and asks before any build.
   views (9 A), no rep or coach change (10 A), each slot cut on its own as Practice time does (11 A, `/ux` leans B), no break
   between games in one slot for now, an idea logged (12 C). `/legal` and `/accounting` not needed (no person's information, no
   email, house league is never billed).
-  **Built on dev 2026-12-06 (Session I), committed `3666ba0c1`** from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md):
+  **Built on dev 2026-12-06 (Session I), committed `3666ba0c1`** from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](../active/SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md):
   `league_divisions.game_minutes` (null = the whole slot), slots cut into game slots before the unchanged planner, Each game in
   Generate games step 1 and Generate the rest, "taken" an overlap and "linked" containment everywhere, Add game's end, the time
   line, Start next season. Migration **607** applied to dev (the production step is in `MANUAL_PROD_STEPS.json`; migration before
@@ -754,7 +756,7 @@ Each item is its own drawing and asks before any build.
   this work); the database reads a game with no end as its start instant where the app gives it the default length (the app is
   the stricter); Generate the rest's door is offered by the saved length, so a division with none and no whole slot free does
   not show it, though a shorter length would fit. **Owner's walk:** §633 ([walk](https://claude.ai/artifact/CYCA3s2zkg6KUduqKVN7sH),
-  [repository HTML](SCHEDULING_STAGE8_GAME_LENGTH_WALK.html)), published 2026-12-06 with four calls.
+  [repository HTML](../active/SCHEDULING_STAGE8_GAME_LENGTH_WALK.html)), published 2026-12-06 with four calls.
   **Calls ruled 2026-12-06 (owner):** (1) the time line reads “Its game length is 45 minutes. U12’s time comes from …”;
   (2) Generate the rest reads “No new game is played …”; both made on dev that day. (3) The screen-layout check of these
   windows is left to the next release’s staging check. (4) Kestrel Bay’s U11 gets 90-minute games in the sales demo, once
@@ -779,17 +781,17 @@ Each item is its own drawing and asks before any build.
   (warn is the flexible one); families told through the notice a coach's own change already sends; where the setting lives.
   Away games are on another club's field and stay free. The row "Only the club can move or remove this practice." (§2.1)
   stays true for the time and place; its word "practice" becomes whatever the coach chose. **Drawing prompt:**
-  [SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWING_PROMPT.md](SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWING_PROMPT.md) (2026-12-07).
+  [SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWING_PROMPT.md](../active/SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWING_PROMPT.md) (2026-12-07).
   **Drawn 2026-12-07; all 17 asks ruled the same day, NOT a go to build.** The other 15 (1, 2, 5 to 17) ruled as recommended
   (A) (owner: "I agree with your recommendations, before implementing anything, give me a prompt to do one final pass on the
   overall solution"). **The build prompt waits for that pass:**
-  [SCHEDULING_SIMPLICITY_PASS_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_PROMPT.md) (simplicity and ease of use across every
+  [SCHEDULING_SIMPLICITY_PASS_PROMPT.md](../active/SCHEDULING_SIMPLICITY_PASS_PROMPT.md) (simplicity and ease of use across every
   booking surface; permits kept apart from what is booked on them). **The pass was drawn 2026-12-07 and all 14 of its
   asks ruled the same day, as recommended (owner: "i agree with your recommendations here"); nothing is built; the go for its stages 1 to 3 came the same day:** plan
   [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md), hub https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT (saved copy
   `SCHEDULING_SIMPLICITY_PASS_HUB.html`). Its stages 2 and 3 ARE this build with the pass's changes (one rule and one
   switch for coaches and league admins alike; three doors on a practice where asks 11 and 12 drew five; the coach never
-  reads "permit"), so this build has no prompt of its own: one prompt, written from both plans, [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md)
+  reads "permit"), so this build has no prompt of its own: one prompt, written from both plans, [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](../active/SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md)
   (**go 2026-12-07**, owner: "commit, then give me the build prompt"; Session A = the pass's stages 1 and 2, Session B = its
   stage 3, which is this item). What the pass changes in the 17 rulings below is in §2.1a. Six of its asks touch
   an earlier ruling and say so: ruling 10 and the 2026-11-30 whole-venue ruling, rep asks 9, 11, 12 and 17 here, two
@@ -849,7 +851,7 @@ Each item is its own drawing and asks before any build.
   found) and `c7320a8e1` (the cleanup: one shared family-email sample, `FamilyEnvelopeSample` in `SendParts.tsx`, now drawn by Email
   families, Message a family and Send the changes alike). **The owner skipped the on-screen look at both on 2026-12-06**: they are
   proved by the unit tests and the review, not seen. Stage 8 item 1 is closed. **Still owed:** the three other items. **A game length
-  per division** has its gate prompt written: [SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md)
+  per division** has its gate prompt written: [SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md](../active/SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md)
   (`/dba` first; the code gives a game the whole slot, so the first ask is whether a length cuts a slot or only shortens a game).
 - **Simplicity pass Session A, "Picking a place" (the pass's stages 1 and 2), built and closed on dev 2026-12-07.** One
   answer to "whose time is it" (`lib/club-time.ts`, `lib/club-time-server.ts`) and one words module

@@ -382,7 +382,7 @@ otherwise. when in doubt, bring decisions like this to me and I will opine."*)
 **First application:** Scheduling end to end ruling 15 (rep home games), widened the same day: time a club gives a rep team
 is field time (the coach decides practice or home game); a home game on a permitted field is checked against the team's
 given time, warned or refused by one club setting; a club with no permits entered is unchanged. Plan
-`docs/projects/active/SCHEDULING_END_TO_END_PLAN.md` §5 Stage 8 "Rep home games" (committed `b98ebfa2e`).
+`docs/projects/archive/SCHEDULING_END_TO_END_PLAN.md` §5 Stage 8 "Rep home games" (committed `b98ebfa2e`).
 **Affects:** how every drawing, plan and ask is framed (`/plan`, `/design`, `/ux`). No price, gate, band, limit or SKU.
 `lib/plan-config.ts` does not change.
 **Handoff:**

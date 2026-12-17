@@ -8,13 +8,13 @@ and 4c**. **4d (practices through the one door "Changes to send") has no go**: i
 drawing. Stages 6 and 7 have no go either.
 
 **Plans of record, read before anything else:**
-- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 census items 4 and 8, §5
+- [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 census items 4 and 8, §5
   stage 4, §6 asks 7 and 8, §8, §9.
 - **Drawing (binding):** https://claude.ai/artifact/A6qTfAApgsTUag3ymhsUZy, source
   [SCHEDULING_SIMPLICITY_PASS_STAGE4_DRAWINGS.html](SCHEDULING_SIMPLICITY_PASS_STAGE4_DRAWINGS.html). Nine tabs; tab 6
   ("Every sentence") and tab 7 ("Stages") are the working lists. The pictures are real screenshots of the shipped windows
   with the proposed words patched into the live page; the "Show only what differs" view frames what changes.
-- [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md) and, for how earlier sessions ran and
+- [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](../archive/SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md) and, for how earlier sessions ran and
   closed: [SCHEDULING_SIMPLICITY_PASS_STAGE5_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE5_BUILD_PROMPT.md).
 
 One session, in a fresh chat. It builds 4a to 4c in one pass, obvious polish included (phone widths, empty and edge states),

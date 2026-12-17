@@ -3,8 +3,8 @@
 **Where things stand (2026-12-06):** Stages 1 to 7 are built and walked (1 to 6 on production, job 298). Stage 8 item 1 (a rep team's
 families told when the club changes a practice) is built, walked (§627, 28 of 28, all six calls ruled as recommended) and committed
 (`3443e9d8c`, `c7320a8e1`). **A game length for each division (ask 13) has not been drawn.** Nothing is built for it and no migration
-is written. **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md): read ask 13 (§ the asks table, row 13) and
-"Stage 8 — Wider" first. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
+is written. **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md): read ask 13 (§ the asks table, row 13) and
+"Stage 8 — Wider" first. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](../archive/SCHEDULING_END_TO_END_PM_BRIEF.md).
 
 **This is a GATE session, not a build.** It ends with a `/dba` finding, one drawing and a list of asks for the owner. The build prompt
 is written only after he rules them (gate, rulings, then build: the way every stage here has gone).

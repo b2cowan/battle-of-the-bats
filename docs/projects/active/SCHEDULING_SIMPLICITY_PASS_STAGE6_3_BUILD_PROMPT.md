@@ -13,7 +13,7 @@ already exist (6-2's, on the paper walk page).
 
 ## Read first
 
-1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e**, all of "6-2 run": the timing table, the
+1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e**, all of "6-2 run": the timing table, the
    five open points answered, what `--reset-run` can't take back, what the run queued, **the five questions as ruled**, and
    **"What 6-3 must say"**. §7 (the six beats and the rule: if the presenter must explain a screen, the screen failed).
 2. The paper walk page [SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html)

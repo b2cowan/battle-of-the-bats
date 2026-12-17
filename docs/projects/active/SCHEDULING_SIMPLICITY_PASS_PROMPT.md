@@ -4,7 +4,7 @@
 before implementing anything, give me a prompt to do one final pass on the overall solution including the proposed changes").
 **This is a REVIEW-AND-DRAW session, not a build.** It ends with one published hub (the walk, the end state drawn, a five-minute
 demo script, the asks) and a plan with stages. Agreeing it is not a go to build (memory: feedback_agreement_is_not_a_build_go).
-**Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md) (§2 the 17 rulings, §5 Stage 8 "Rep home
+**Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md) (§2 the 17 rulings, §5 Stage 8 "Rep home
 games" with its 17 ruled asks). **The rep home games build prompt is not written until this pass is ruled.**
 
 ## The owner's brief, in his words (read it twice; it is the acceptance test)
@@ -138,6 +138,6 @@ candidates, and the build-or-not question. **Do not write any build prompt until
 - [x] End state drawn, one publish (https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT); `/ux`, `/design`, `/marketing`,
   `/legal`; 5 cleanup candidates
 - [x] Ladder and asks handed to the owner; plan + PM brief written; plan §5 and board line updated
-  ([SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md)). **All 14 asks ruled 2026-12-07, as recommended ("i agree
+  ([SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md)). **All 14 asks ruled 2026-12-07, as recommended ("i agree
   with your recommendations here"). Go for stages 1 to 3 the same day ("commit, then give me the build prompt"):
   [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md).**

@@ -1,6 +1,6 @@
 /**
  * THE INSTALLED APP KEEPS NO COPY OF A PRIVATE PAGE OR FILE
- * (plan docs/projects/active/INSTALLED_APP_PRIVATE_COPIES_PLAN.md).
+ * (plan docs/projects/archive/INSTALLED_APP_PRIVATE_COPIES_PLAN.md).
  *
  * Three private pages were found stored after the fact (a team's pay page, a sponsorship, a house league family's sign-up
  * on a club's own web address), and every /api/public/ answer — club photos among them — was stored whatever it said. So

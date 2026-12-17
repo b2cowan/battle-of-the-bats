@@ -2,8 +2,8 @@
 
 **The go:** the owner ruled all twelve asks on the game-length drawing "all as recommended" on 2026-12-06 and said "go ahead
 and get me the build prompt". That is the go to build what follows. **Plan of record:**
-[SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md): read §2 (ruling 13), §6 and the Stage 8 bullet "A game length
-per division" before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
+[SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md): read §2 (ruling 13), §6 and the Stage 8 bullet "A game length
+per division" before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](../archive/SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawing (binding):** https://claude.ai/artifact/7XwEYSDFyY9nWRfdyWdSaP, source `SCHEDULING_STAGE8_GAME_LENGTH_DRAWINGS.html`
 beside this file (tabs 1 to 7; tab 8 holds the asks as ruled). **Database review:** Finding #64 in
 `docs/agents/db/DB_ARCHITECTURE_REVIEW.md`. **Gate prompt (history only):** `SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md`.

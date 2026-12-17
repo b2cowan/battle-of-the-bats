@@ -3,7 +3,7 @@
 **What this is:** the close of Session I. The build is done on dev and not committed. Everything left is review, words, help,
 the owner's walk and the records, then a commit the owner says yes to. **Build prompt (read its rulings first):**
 [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md). **Plan of record:**
-[SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md) §2 ruling 13 and the Stage 8 bullet "A game length per
+[SCHEDULING_END_TO_END_PLAN.md](../archive/SCHEDULING_END_TO_END_PLAN.md) §2 ruling 13 and the Stage 8 bullet "A game length per
 division". **Drawing (binding):** https://claude.ai/artifact/7XwEYSDFyY9nWRfdyWdSaP (source
 `SCHEDULING_STAGE8_GAME_LENGTH_DRAWINGS.html` beside this file). **Database review:** Finding #64 in
 `docs/agents/db/DB_ARCHITECTURE_REVIEW.md` (its migration review, 2026-12-06: sound).

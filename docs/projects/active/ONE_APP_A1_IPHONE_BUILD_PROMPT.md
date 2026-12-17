@@ -15,7 +15,7 @@ published, sold or released, and nothing is submitted to App Review.
 Then [ONE_APP_A1_ANDROID_BUILD_PROMPT.md](ONE_APP_A1_ANDROID_BUILD_PROMPT.md) (this prompt keeps its rules and test
 list shape) and `docs/agents/ops/ONE_APP_CONTAINER_RECIPE.md` (the Android recipe; this stage adds an iPhone section to
 it). Also [PUSH_DELIVERY_TEST_PLAN.md](PUSH_DELIVERY_TEST_PLAN.md) and
-[INSTALLED_APP_PRIVATE_COPIES_PLAN.md](INSTALLED_APP_PRIVATE_COPIES_PLAN.md).
+[INSTALLED_APP_PRIVATE_COPIES_PLAN.md](../archive/INSTALLED_APP_PRIVATE_COPIES_PLAN.md).
 
 ## What the Android half settled (cited, not restated)
 

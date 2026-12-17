@@ -14,7 +14,7 @@ check, trigger or constraint, and do not fix product code on the way past.
 
 ## Read first
 
-1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e** (the eight rulings, "6-1 built", what was
+1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e** (the eight rulings, "6-1 built", what was
    not proved, the review notes) and §7 (the six beats).
 2. The paper walk page [SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html](SCHEDULING_SIMPLICITY_PASS_STAGE6_PAPER_WALK.html)
    (artifact https://claude.ai/artifact/VCUgAuZS3VztWiQ4Ra9awD): tab **"Run sheet (draft)"** (the six sentences with their time

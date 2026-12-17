@@ -8,7 +8,7 @@ nothing**. Its output is a drawing (a Claude Artifact), a list of owner calls wi
 records. The build prompt comes only after the owner rules the calls and says go.
 
 **Read first, in this order:**
-1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 census item 8 ("families are
+1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md): §2 (the model), §3 census item 8 ("families are
    told, and the window sometimes says so"; house league games and practices leave by two doors), §5 stage 4, §6 asks 7 and 8.
 2. [SCHEDULING_SIMPLICITY_PASS_STAGE4_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE4_BUILD_PROMPT.md): what 4a to 4c built, and its
    "Out of scope" line that names 4d. [SCHEDULING_SIMPLICITY_PASS_STAGE4B_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_STAGE4B_BUILD_PROMPT.md)

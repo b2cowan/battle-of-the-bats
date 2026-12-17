@@ -1,7 +1,7 @@
 # Scheduling simplicity pass — PM brief
 
 **Drawn 2026-12-07; all 14 asks ruled the same day, as recommended. Stages 1 to 3 have a go (2026-12-07), in two sessions; nothing is built yet.** Plan: [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md).
-The drawings and the asks: [SCHEDULING_SIMPLICITY_PASS_HUB.html](SCHEDULING_SIMPLICITY_PASS_HUB.html) (artifact https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT).
+The drawings and the asks: [SCHEDULING_SIMPLICITY_PASS_HUB.html](../active/SCHEDULING_SIMPLICITY_PASS_HUB.html) (artifact https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT).
 Status lives on the board.
 
 ## What it is

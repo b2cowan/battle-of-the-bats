@@ -126,7 +126,7 @@ them. For the files below, stage **only this change's hunks** (`git diff -U0 <fi
 
 | File | This change | Not this change (leave unstaged) |
 |---|---|---|
-| `docs/projects/active/SCHEDULING_SIMPLICITY_PASS_PLAN.md` | all of it: lines 122 and 129 and the new §6c (the drawing session's text is this same project) | none found |
+| `docs/projects/archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md` | all of it: lines 122 and 129 and the new §6c (the drawing session's text is this same project) | none found |
 | `docs/projects/active/OWNER_QA_LEDGER.md` | the whole §663 entry (drawn, ruled and built: it is uncommitted in full) and the new §666 entry at the end | the §651 "PASSED 45 of 45" line, the blank-line churn around §654, and the "PASSED 34 of 34 on 2026-12-11" entry with its owner-calls line (other projects) |
 | `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json` | the `scheduling-end-to-end` hunks (files list ~437, stage/next/remains ~439-441) | line ~193 (release-fit youOwe), ~461-462 (online payments), the two new closed coach-money projects (~472) |
 | `docs/agents/legal/LEGAL_INDEX.md` | the one new row "House league practice changes join Changes to send" | the changed "Online payments, one standard, Stage 1 Session A read" row |

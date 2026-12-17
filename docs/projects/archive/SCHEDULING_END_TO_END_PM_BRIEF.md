@@ -1,7 +1,7 @@
 # Scheduling, end to end — PM brief
 
 **Plan:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md) · **Walk and drawings:**
-[SCHEDULING_END_TO_END_WALK.html](SCHEDULING_END_TO_END_WALK.html) (https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G)
+[SCHEDULING_END_TO_END_WALK.html](../active/SCHEDULING_END_TO_END_WALK.html) (https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G)
 · owner rulings 2026-11-27.
 
 ## What changes

@@ -20,7 +20,7 @@ it waits for the next words pass (ask 7).
 
 ## Read first
 
-1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e**: "6-2 run" (the owner questions as found, with
+1. [SCHEDULING_SIMPLICITY_PASS_PLAN.md](../archive/SCHEDULING_SIMPLICITY_PASS_PLAN.md) **§6e**: "6-2 run" (the owner questions as found, with
    the numbers) and "The five questions, ruled"; "6-3 run sheet". **§9** (rules for a build session): note rule 3 says no stage
    changes "a team's share"; ruling 1 is the owner's exception, kept to the measure as above.
 2. The run sheet [SCHEDULING_SIMPLICITY_PASS_STAGE6_RUN_SHEET.html](SCHEDULING_SIMPLICITY_PASS_STAGE6_RUN_SHEET.html) (artifact

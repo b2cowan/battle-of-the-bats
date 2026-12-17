@@ -163,7 +163,7 @@ one-line reason, checked per CLAUDE.md's cleanup rules.
 - **The board line `scheduling-end-to-end`** in `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`:
   - replace its text: next step up to 200 characters, the other notes up to 400;
   - the file is hand-formatted, so edit the line and never re-stringify it.
-- **`docs/projects/active/SCHEDULING_END_TO_END_PLAN.md` §5:** what was built, the commit, the date, mig 613 (prod
+- **`docs/projects/archive/SCHEDULING_END_TO_END_PLAN.md` §5:** what was built, the commit, the date, mig 613 (prod
   pending), and rulings A1–A4.
 - **The build prompt's Progress list:** tick "Close" when done.
 
