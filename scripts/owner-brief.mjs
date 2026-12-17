@@ -105,15 +105,20 @@ function readProduction() {
   const lastRelease = (tags[tags.length - 1] || '').replace('release/', '') || null;
   let ahead = null;
   try { ahead = Number(git('rev-list --count origin/master..dev')); } catch { /* no remote ref */ }
+  // Every database step production still owes. `after-deploy` counts too (owner yes 2026-12-17, Release safety Stage 3
+  // review): applied right after a deploy, it is the one a release can forget, and the brief is where that shows. So
+  // does `unverified`, which blocks a promote like `pending`.
   let pendingSteps = null;
+  let afterDeploySteps = null;
   try {
-    const steps = JSON.parse(read(STEPS)).migrations || {};
-    pendingSteps = Object.values(steps).filter((s) => s && s.prod === 'pending').length;
+    const steps = Object.values(JSON.parse(read(STEPS)).migrations || {});
+    afterDeploySteps = steps.filter((s) => s && s.prod === 'after-deploy').length;
+    pendingSteps = steps.filter((s) => s && ['pending', 'unverified'].includes(s.prod)).length + afterDeploySteps;
   } catch { /* leave null */ }
   const dirty = git('status --porcelain').split(/\r?\n/).filter(Boolean).length;
   const since = lastRelease ? `--since="${lastRelease} 00:00"` : '--since="60 days ago"';
   const releases90 = tags.filter((t) => daysSince(t.replace('release/', '')) <= 90).length;
-  return { ahead, lastRelease, daysSinceRelease: lastRelease ? daysSince(lastRelease) : null, pendingSteps,
+  return { ahead, lastRelease, daysSinceRelease: lastRelease ? daysSince(lastRelease) : null, pendingSteps, afterDeploySteps,
     uncommittedFiles: dirty, releasesLast90Days: releases90, commitsLast7Days: Number(git('rev-list --count --since="7 days ago" dev')), since };
 }
 
@@ -301,7 +306,7 @@ write('board', board);
 // compact summary for the session that writes the day's priorities
 const line = (s) => console.log(s);
 line(`OWNER BRIEF FACTS ${todayIso}`);
-line(`not live: ${production.ahead} changes, ${production.pendingSteps} database steps, last release ${production.lastRelease} (${production.daysSinceRelease}d ago); ${production.uncommittedFiles} uncommitted files; ${production.commitsLast7Days} commits in 7d`);
+line(`not live: ${production.ahead} changes, ${production.pendingSteps} database steps${production.afterDeploySteps ? ` (${production.afterDeploySteps} to apply AFTER the deploy)` : ''}, last release ${production.lastRelease} (${production.daysSinceRelease}d ago); ${production.uncommittedFiles} uncommitted files; ${production.commitsLast7Days} commits in 7d`);
 line(`walks owed (${walks.length}): ${walks.map((w) => `§${w.section}${w.paused ? ' paused' : ''}${w.recorded ? '' : ' (no result recorded)'} ${w.title.slice(0, 34)}`).join(' | ')}`);
 line(`projects: ${JSON.stringify(meta.projectCounts)}`);
 line(`settled and not shown (quiet, no open task-list line): ${meta.settledNotShown}`);
