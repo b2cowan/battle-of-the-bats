@@ -6,6 +6,10 @@ Everything below was moved out of TODO.md verbatim on 2026-10-26. Add new comple
 
 (Newest additions go here.)
 
+- [x] **Online payments, one standard on every path** — closed by the owner 2026-12-16; Stages 0 to 5 and both follow-ups walked (last: §684) and on production 2026-12-16; leftovers are one line under Chores · [plan](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md)
+- [x] **Close my account** — closed by the owner 2026-12-16; on production 2026-12-16 with the nightly wipe on; leftovers are one line under Chores · [plan](CLOSE_MY_ACCOUNT_PLAN.md)
+- [x] **Practice plans on a phone** — closed by the owner 2026-12-16; stages 1 to 4 walked 24 to 28 Sep and on production; nothing left to build · [plan](COACH_PRACTICE_PLANS_PHONE_PLAN.md)
+
 - [x] **Team structure (levels, age groups, who runs each)** — closed by the owner 2026-12-08, Stages 0 to 4 walked (last: §643, 34/34); Stages 1 and 2 on production, 3 and 4 committed and awaiting release; leftovers are one line under Chores · [plan](TEAM_STRUCTURE_PLAN.md)
 
 - [x] **Our fee record (the tax inside every online-payment fee)** — closed by the owner 2026-12-08; committed `682bdcfb1`, migration 604 on production 2026-12-05; leftovers are one line under Chores · [plan](OUR_FEE_RECORD_PLAN.md)

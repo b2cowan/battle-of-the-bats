@@ -5,7 +5,7 @@ import { functionBody, readCode, splitPhoneCss } from './_source-code.ts';
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * PRACTICE PLANS ON A PHONE · THE ROTATION TABLE (owner ruling T1 = A · T2 = A, 2026-09-24;
- * plan docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6d)
+ * plan docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6d)
  *
  *   T1 **THE SAME TABLE, MADE TO FIT.** The desk's way round (D6) is kept on a phone — the drawing
  *      of the table TURNED fitted one station fewer, because a station name's longest word needs a

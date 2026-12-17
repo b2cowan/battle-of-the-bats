@@ -1,11 +1,11 @@
 # Close my account — Stage 5: the public request page and the emailed link (the close Google needs)
 
-Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md). Read §2 (the
+Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md). Read §2 (the
 rulings), §8 (the 14 days), **§9.4 (the public request page)**, §9.5 (the emails), §10 test 8 (no-tell) and test 11 (a closed
 account is sent nothing), §11 (/legal (f): the retention line), §12 and its D1 to D5 rulings, the §13 Stage 4 line (what Stage 4
 already built, and its /review, /legal and /accounting notes), and in §16: ask 6 (a code or a backup code), ask 8 (the link lives
 1 hour) and the line that the public page must not close a banned account. PM brief:
-[CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md).
+[CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md).
 
 **The approved drawing:** [Close my account · drawing brief](https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr) (source
 [CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html](CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html)). Stage 5 builds frames **10** (the request page),

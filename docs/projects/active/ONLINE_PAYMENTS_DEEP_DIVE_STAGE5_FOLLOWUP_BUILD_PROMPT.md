@@ -18,7 +18,7 @@ plan §2 Stage 5 "Session C findings"):
 | 6 | No Payouts pointer on the Sponsorships screens | **Leave** | done: parity cell `exempt` |
 | 7 | A database blip while a payment lands loses it silently | Build: let Stripe send it again | Session A |
 
-**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md) §2 Stage 5, §3.5 (D4, D7 to D11,
+**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md) §2 Stage 5, §3.5 (D4, D7 to D11,
 D13, D19, D22, D23, D28). Board: `payments-one-standard`. **The parity test** (`tests/unit/online-payments-parity.test.ts`)
 already holds each of calls 1, 2, 3 and 5 as a `gap` cell whose probe fails the day the gap closes: when a call is built, that
 test goes red and asks for the cell to become `kept` with a probe. That is the definition of done for each.

@@ -7,7 +7,7 @@
 amount format, and help to the tournament standard on all three paths. Stage 3 is the first stage with **screens**, so it
 **draws first**: nothing is built until the owner has ruled the drawing.
 
-**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): §1 (rulings), §2 Stage 3, §3.7 (U1 to U8),
+**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): §1 (rulings), §2 Stage 3, §3.7 (U1 to U8),
 §3.5 (D28). Rules for every session are the same as Stage 2's prompt ("What every session keeps to"): one shared working copy,
 explicit paths, ask before any commit, no production rows, words through `/marketing`, notices and emails through `/legal`.
 

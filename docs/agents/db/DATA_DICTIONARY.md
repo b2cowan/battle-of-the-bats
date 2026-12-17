@@ -1020,7 +1020,7 @@ Publish and a club team's rep Send invitation refuse until the club has both thi
 ## `account_closures`
 <!-- dict:table:account_closures -->
 
-**Purpose:** **one row per "close my account"** (**mig 645**, Close my account Stage 1; plan `docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md` §7). The close engine (Stage 2, `lib/account-close.ts`) writes it **before** it changes anything, so a close that fails part-way leaves a row the nightly wipe can finish or the person can undo. Nothing reads or writes it until Stage 2. What closing does to every other link from an account is decided in `lib/account-close-plan.ts` (held equal to these snapshots by `tests/unit/account-close-plan.test.ts`).
+**Purpose:** **one row per "close my account"** (**mig 645**, Close my account Stage 1; plan `docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md` §7). The close engine (Stage 2, `lib/account-close.ts`) writes it **before** it changes anything, so a close that fails part-way leaves a row the nightly wipe can finish or the person can undo. Nothing reads or writes it until Stage 2. What closing does to every other link from an account is decided in `lib/account-close-plan.ts` (held equal to these snapshots by `tests/unit/account-close-plan.test.ts`).
 
 **Gotchas (read first):**
 1. **No foreign key on `user_id`, on purpose:** the row is the dated record ("closed on, wiped on") that outlives a deleted account. Never add one.

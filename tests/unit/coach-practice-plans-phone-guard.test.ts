@@ -19,7 +19,7 @@ describe('blockWalk — the sheet’s walk through the plan', () => {
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * PRACTICE PLANS ON A PHONE · STAGE 1 — the block on its own screen (owner ruling K1–K4 = A,
- * 2026-09-23; plan docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6)
+ * 2026-09-23; plan docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6)
  *
  *   K1 **ON A PHONE THE PLAN IS A LIST.** A shut block is its title and ONE line of facts that fit
  *      (length · who runs it · the count) with a chevron — never the two cut sentences a 234px

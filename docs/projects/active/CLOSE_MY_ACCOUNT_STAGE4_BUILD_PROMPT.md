@@ -1,11 +1,11 @@
 # Close my account — Stage 4: the in-app screens (the Close account card, the close screen per case, re-confirm, "closed")
 
-Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md). Read §2 (the six
+Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md). Read §2 (the six
 rulings), §4 and §4.1 (what close does; what each kind of person sees), §6.1 to §6.4, §9.1 (money: warn, never block), §9.2
 (two-step and the **ruled set-a-password route**), §10 test 10, §12 (the drawing brief and the D1 to D5 rulings under it), the
 §13 Stage 4 line (with the ⚠ 6b correction), and in §16: "Stage 2 asks" (S2-3), "Stage 4 words", and the close-window line in
 the Stage 3 B/C review block (/legal: the window must say the head coach becomes owner). PM brief:
-[CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md).
+[CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md).
 
 **The approved drawing:** [Close my account · drawing brief](https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr) (source
 [CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html](CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html)). Stage 4 builds frames **1b, 2, 3, 4, 5, 6 (6a, 6b;

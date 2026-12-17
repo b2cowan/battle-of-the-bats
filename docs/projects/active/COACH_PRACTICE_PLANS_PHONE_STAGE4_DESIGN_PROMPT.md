@@ -23,11 +23,11 @@ drawing anything. Stage 3's asks were re-framed that way once measured, and it w
 
 ## Read first
 
-- `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md`: §0–§5 (what this is, the method, the
+- `docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PLAN.md`: §0–§5 (what this is, the method, the
   findings, the standing rulings in §4, the ladder in §5), §6.5 (stage 1 as built: the head drawn
   unchanged), **§6b (stage 1b: read first, edit on purpose; this changed the head)**, and §6f–§6g for
   the method this project uses (measure → re-frame → draw → rule → build).
-- `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PM_BRIEF.md`.
+- `docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PM_BRIEF.md`.
 - The hub, **one artifact for the project's life**: (deleted 2026-12-13 on the owner's yes; the saved copy COACH_PRACTICE_PLANS_PHONE_HUB.html is the record, republish it for a new link)
   (source `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_HUB.html`). Read it with the Artifact tool
   before changing it. Add a tab **"4 · The head of the page"** and republish to the **same URL**. Never

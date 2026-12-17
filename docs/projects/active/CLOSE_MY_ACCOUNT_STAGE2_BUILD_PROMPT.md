@@ -1,7 +1,7 @@
 # Close my account — Stage 2 build: the close engine
 
-Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md) (read §4, §6, §8,
-§9.1, §9.3, §10 and §13 whole; §5 is the table this stage acts on). PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md).
+Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md) (read §4, §6, §8,
+§9.1, §9.3, §10 and §13 whole; §5 is the table this stage acts on). PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md).
 Approved drawing (the words and screens of later stages): https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr.
 Stage 1 is commit `a85d042da` (2026-12-14): `lib/account-close-plan.ts` (every link's verdict, `END_STATE_LINKS`,
 `STATUS_AT_CLOSE`, `SCRUB_COPIES`, the `AccountClosureSnapshot` type, `wipeEndState`), its guard test, and migration 645

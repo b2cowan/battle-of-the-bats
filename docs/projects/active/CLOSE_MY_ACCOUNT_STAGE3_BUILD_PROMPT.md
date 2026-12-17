@@ -1,8 +1,8 @@
 # Close my account — Stage 3 build: the sole-owner handover
 
-Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md) (read §2 rulings 1
+Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md) (read §2 rulings 1
 and 6 and the two ⚠ paragraphs under them, §6.1, §6.2 whole including "Settled at Stage 1 — where a coach team's owner is
-checked", §10 test 7, §13 and §16 whole). PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md).
+checked", §10 test 7, §13 and §16 whole). PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md).
 Approved drawing (the spec): https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr, frames **6a** (sole club owner), **6b** (paid
 coach team owner, "Hand over to a coach"), **6c** (the "make an admin a co-owner" window), **7b** (the code window) and
 email **13c** (the new co-owner's notice). The local copy is `CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html`.

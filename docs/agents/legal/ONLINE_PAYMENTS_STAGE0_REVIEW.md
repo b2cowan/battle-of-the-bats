@@ -4,7 +4,7 @@
 **Depends on facts:** Payments Terms 2026-12-10 not yet served on production (production on 2026-12-10: 0 connected clubs, 0 agreements, per `PAYMENTS_TERMS_EVENTS_ADDENDUM.md` item 4); sender is the owner trading as FieldLogicHQ.
 
 Research and recommendation, not legal advice. Read against the working tree (uncommitted Stage 0 diff), plan
-`docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md` §1.0, rulings S0-1..S0-6. No law re-read at primary sources:
+`docs/projects/archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md` §1.0, rulings S0-1..S0-6. No law re-read at primary sources:
 nothing here turns on a statute, it turns on the published text matching what the code does.
 
 ## Must-fix

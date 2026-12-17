@@ -70,7 +70,7 @@ Also in the Play Console: **Health apps** declaration and **Financial features**
 | Question | Answer | From the built app / plan |
 |---|---|---|
 | Does the app let people create an account? | **Yes**, treat it as yes (the shell's "Create an account"; Google counts being directed to create one elsewhere). | ☐ |
-| Is account deletion offered **inside the app**? | **Yes**, "Close my account": in-app path: **TBD from the Close my account plan and the drawings** (`docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md`, being written in parallel; the path is a screen name such as Account → Close my account) | ☐ |
+| Is account deletion offered **inside the app**? | **Yes**, "Close my account": in-app path: **TBD from the Close my account plan and the drawings** (`docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md`, being written in parallel; the path is a screen name such as Account → Close my account) | ☐ |
 | Public **web address** to request deletion (Google) | **TBD from the Close my account plan.** A plain address on our site, no sign-in, for someone who can no longer sign in. Shown on Play as the app or developer is named there. | ☐ URL: ____________________ |
 | Is a phone call, email or chat required? (Apple 5.1.1(v)) | **No** (the email is a confirmation with an undo link, not a request step) | ☐ |
 | Delay before it is final | A **14-day** undo window; sign-in and club memberships end at once; contact details are wiped for good after 14 days. Apple allows "a reasonable time"; Google allows retention that is disclosed. | ☐ reconcile with the plan |

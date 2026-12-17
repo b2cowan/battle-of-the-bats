@@ -12,7 +12,7 @@ bill. Stage 5 starts now because it touches the landing, the pay routes, the gat
 team-bill screens. **Internal: no change a customer sees**, with the three exceptions named below, each of which stops for an
 owner call or is a rare-race fix.
 
-**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md) §2 Stage 5, §3.2 (L3, L7), §3.4 (the
+**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md) §2 Stage 5, §3.2 (L3, L7), §3.4 (the
 two "reported, not re-checked" items), §3.5 (the parity rows), §3.6 (C1 to C10, "the shape of the fix"), §4 Fact 4.
 Board: `payments-one-standard`.
 

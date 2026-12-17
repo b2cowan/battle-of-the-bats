@@ -1,8 +1,8 @@
 # Close my account — Stage 1 build: the classification and the table
 
-Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md) (read it whole
+Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md) (read it whole
 first: §2 rulings, §3 census, §5 classification, §6 the hard cases, §7 data model, §10 tests, §13 the ladder, §16 the
-asks, all ruled 2026-12-14). PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md). Approved drawing (the
+asks, all ruled 2026-12-14). PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md). Approved drawing (the
 spec for later stages, not this one): https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr.
 
 ## What Stage 1 is

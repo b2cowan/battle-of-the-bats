@@ -8,7 +8,7 @@ in the plan, §2 Stage 1, and are not repeated here. Stage 2 changes **words and
 not change any amount, any rule about who is told, or any database object. If a session finds it needs a migration or a
 money rule, stop and tell the owner.
 
-**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): §1 (rulings, A8 binding), §2 Stage 2,
+**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): §1 (rulings, A8 binding), §2 Stage 2,
 §3.4 (the gaps), §3.5 (D7 to D21, each with its "kept" form), §3.7 (U9), §4 fact 2. Order, from the plan: **`/marketing`
 first, then the mechanical changes, then `/docs`.**
 

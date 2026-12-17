@@ -5,7 +5,7 @@ import { functionBody, readCode, splitPhoneCss } from './_source-code.ts';
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * PRACTICE PLANS ON A PHONE · THE GROUPS ROOM (owner rulings G1 = A · G2 = A · G3 = A, 2026-09-24;
- * plan docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6c)
+ * plan docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6c)
  *
  *   G1 **ONCE GROUPS EXIST, THE DRAW FOLDS TO ONE LINE** on a phone — "⤮ 3 groups · from who
  *      replied · Change ›" — that opens today's controls in place. The line NEVER draws: a stray

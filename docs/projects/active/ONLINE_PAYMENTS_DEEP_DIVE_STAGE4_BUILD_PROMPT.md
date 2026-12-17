@@ -10,7 +10,7 @@ Drawing: https://claude.ai/artifact/8edP3LVSSPr9rkv35Nuiwg, saved copy
 [ONLINE_PAYMENTS_STAGE4_DRAWING.html](ONLINE_PAYMENTS_STAGE4_DRAWING.html). **Build to the drawing**: open its tab beside the
 screen you are changing. The plan carries every proposal and ruling in words, so it reads without the page.
 
-**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md) §2 Stage 4 ("Drawing round" and
+**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md) §2 Stage 4 ("Drawing round" and
 "RULED 2026-12-14"), §3.1 B10 and B18, §3.2 L5 and L6, §3.4 gaps, §3.5 D25 to D27, §4 Fact 3. Design decisions log entry
 2026-12-14 ("The treasurer's view").
 

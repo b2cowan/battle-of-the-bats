@@ -7,7 +7,7 @@
 ran on 2026-12-11. It did the research, `/legal`'s draft and the O0-4 drawing, and brought the owner's questions. Nothing
 was built. Its results are recorded in the plan, §2 Stage 1, "Prepared 2026-12-11". **Read that block first.**
 
-**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): §1 and §1.0 (rulings, binding),
+**Plan of record:** [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): §1 and §1.0 (rulings, binding),
 §2 Stage 0 and Stage 1, §3.1 (B12, B13, B14, B16), §3.4 (D1 to D6), §3.6 (C6), §4 fact 5.
 
 ## Before any session builds: the rulings it needs

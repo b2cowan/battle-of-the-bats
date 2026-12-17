@@ -1,14 +1,16 @@
 # Online payments, one standard on every path — Implementation Plan
 
+> **Closed by the owner 2026-12-16** (live on production). This plan is a record; anything left over is a Chores line in `TODO.md`.
+
 > **Status:** on the board (project `payments-one-standard`). This file holds the rulings, the findings and the stage list.
 > **Branch:** dev
 > **Origin:** the owner's request of 2026-12-11 for a deep dive into how the product takes money for clubs, from set-up to
 > payment to the club's books to a refund and back to the books.
 > **Findings page (what the owner ruled on):** https://claude.ai/artifact/Dv2AwKvD25pTpsJjxCo5fj, saved copy
-> [ONLINE_PAYMENTS_DEEP_DIVE.html](ONLINE_PAYMENTS_DEEP_DIVE.html). This plan carries every finding and every ruling in
+> [ONLINE_PAYMENTS_DEEP_DIVE.html](../active/ONLINE_PAYMENTS_DEEP_DIVE.html). This plan carries every finding and every ruling in
 > words, so it reads on its own without the page.
 > **PM brief:** [ONLINE_PAYMENTS_DEEP_DIVE_PM_BRIEF.md](ONLINE_PAYMENTS_DEEP_DIVE_PM_BRIEF.md)
-> **Stage 0 build prompt:** [ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md)
+> **Stage 0 build prompt:** [ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md)
 
 ## 0. What was looked at
 
@@ -120,7 +122,7 @@ the working tree first, and stages only its own hunks.
 ### Stage 0 — Money safety
 
 Server work, no drawing. Each fix arrives with a test, then `/review`. Build prompt:
-[ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md).
+[ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md).
 
 - [x] B1 with A6: a team with recorded or in-flight money cannot be deleted; the refusal points to Reject and Refund.
 - [x] B2: the "a bank debit is still clearing" check moves into the one place that writes a hand payment, on both paths.
@@ -209,7 +211,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
       action, drawn first; built in Stage 3 Session B2 as Clear personal details, walked §670 G 2026-12-14).
 
 **Prepared 2026-12-11 (part 1, nothing built).** Research, `/legal`'s draft and the O0-4 drawing; the build is
-[ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md)
+[ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md)
 (Sessions A, B, C).
 
 - **Finding F1 (`/legal`):** production has served Payments Terms 2026-12-10 since 2026-12-10 (master job 304). Stage 0's
@@ -217,7 +219,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
   condition. Draft and fix: `docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md`. Consequence: Stage 0's code
   must not reach production before a new Payments Terms version.
 - **The O0-4 drawing:** https://claude.ai/artifact/31Lv6xpHh4978bXTd2v5Yn, saved copy
-  [ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html](ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html).
+  [ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html](../active/ONLINE_PAYMENTS_STAGE1_O04_DRAWING.html).
 - **RULED 2026-12-11 (owner: "I agree to the drawings as recommended"):** R1 the payment sits in its own group, "Not in
   the record", shown for a team no longer accepted too; R2 a quiet "To refund" chip on the team list until refunded;
   R3 the alert opens the record at the row with the confirm window open; R4 a deleted team's payment gets the same confirm
@@ -242,7 +244,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
   - **P2:** owners and admins get "Clear contact details" on a team that can no longer be deleted, also after the
     tournament is finished, drawn first; or we clear it on request. **RULED 2026-12-12 (owner, at the start of Session C):
     the staff action, drawn first.** Drawing https://claude.ai/artifact/ApgUGBc4AG2eqmXMMztbyH, saved copy
-    [ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html](ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html). **Its eight asks RULED 2026-12-12 (owner:
+    [ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html](../active/ONLINE_PAYMENTS_STAGE1_P2_DRAWING.html). **Its eight asks RULED 2026-12-12 (owner:
     "I agree with your recommendations"), each as the drawing recommends:** clear the coach, both emails, answers, files,
     roster players and the payer's email (card last four, notes, name and amounts stay; the field list goes to `/legal`
     before the build); a linked coach team is allowed with a line, "Our team" has no door; the team name is never cleared;
@@ -291,7 +293,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
     table, so a part-refunded event payment reads `paid` (`/accounting`: no amount reads it; at worst a refund press refuses
     over the switch or a dispute with nothing to send, until the next refund settles it).
   - **RULED 2026-12-12 (owner: "I agree with your recommendations"), all four as recommended; built in Session B2**
-    ([ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md)):
+    ([ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md)):
     (1) `/legal` SHOULD 1–3: three sentences of the unserved `2026-12-11` Payments Terms (Cancel
     refunds everything; a lost event dispute leaves the sign-up on the list; "no refund while disputed" without the Cancel
     exception) need the held-refund exception, sha recomputed, no new version. (2) `/accounting` SHOULD 1: a dispute LOST, then
@@ -372,7 +374,7 @@ Words through `/marketing`, emails through `/legal`. No drawing.
       (§3.4). Session C, 2026-12-12; see "Session C built".
 - [x] Unused words removed from the events word file (§3.4).
 
-Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md) (Sessions A, B, C).
+Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE2_BUILD_PROMPT.md) (Sessions A, B, C).
 
 - **RULED 2026-12-12 (owner, Session A, all as recommended):**
   - **W1 (D17):** house league keeps "Your sign-up" (the button opens the whole sign-up, which can hold several children;
@@ -576,10 +578,10 @@ Visible changes, so `/design` draws them first and the owner rules the drawing.
 - [x] U1 to U8 as listed in §3.7 (Sessions B, B2, B3; help in Session C).
 - [x] D28: a pointer to Payouts on the Events screens (Session B).
 
-Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md) (Session A draws first).
+Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE3_BUILD_PROMPT.md) (Session A draws first).
 
 - **Session A drawn 2026-12-12** (no code): https://claude.ai/artifact/4pQxntAj462Re83DDFzBVu, saved copy
-  [ONLINE_PAYMENTS_STAGE3_DRAWING.html](ONLINE_PAYMENTS_STAGE3_DRAWING.html). Nine tabs; `/design` pass applied (one chip in
+  [ONLINE_PAYMENTS_STAGE3_DRAWING.html](../active/ONLINE_PAYMENTS_STAGE3_DRAWING.html). Nine tabs; `/design` pass applied (one chip in
   place of Paid on a disputed sign-up; specimens re-laid so none clips). Every new sentence is a DRAFT owed to `/marketing`,
   and the terms notice (U4) and the events-terms staff line to `/legal`, at the start of Session B.
   - **What the drawing proposes, in words** (so this plan reads without the page):
@@ -780,7 +782,7 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
     Settings, the tournament Teams page, Event settings and the house league ledger, at 361, 768 and 1440. One new finding, fixed:
     the Fees & payments hint's Payouts door was 15px tall at 361 (Session B, U6); it now takes the status line's 44px rule on a
     phone and a tablet. Re-run clean.
-  - **Walk §670** ([ONLINE_PAYMENTS_STAGE3_WALK.html](ONLINE_PAYMENTS_STAGE3_WALK.html), https://claude.ai/artifact/8M57rA8APN71ZLWPD27gUP):
+  - **Walk §670** ([ONLINE_PAYMENTS_STAGE3_WALK.html](../active/ONLINE_PAYMENTS_STAGE3_WALK.html), https://claude.ai/artifact/8M57rA8APN71ZLWPD27gUP):
     41 boxes in seven walks, carrying Stage 2's steps as ruled. Before writing it, the staff state read was probed on dev as nine
     logins (the disconnected, never-set-up and taking clubs answer as the walk says) and every login was signed in. Three calls:
     (1) Stage 2's part-refund email and the price correction across payments are proven by the tests, not walked (no club on dev
@@ -794,7 +796,7 @@ change). "P" = a payer reads it, "S" = staff, "O" = the owner.
 ### Stage 4 — The treasurer's view
 
 Books and one new screen. A drawing round first. Build prompt:
-[ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md).
+[ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE4_BUILD_PROMPT.md).
 
 - [x] B10 with A4 and D25: every refund lowers Collected (Session A).
 - [x] B18: the Overview's "owed by teams" and Coming due agree. Hand to the session building team bills if it is still
@@ -808,7 +810,7 @@ Books and one new screen. A drawing round first. Build prompt:
       below); the late event fee-return door can record "kept" (platform admin only). (Session A.)
 
 - **Drawing round, 2026-12-14 (no code):** https://claude.ai/artifact/8edP3LVSSPr9rkv35Nuiwg, saved copy
-  [ONLINE_PAYMENTS_STAGE4_DRAWING.html](ONLINE_PAYMENTS_STAGE4_DRAWING.html). Nine tabs; `/design` pass applied (the Type
+  [ONLINE_PAYMENTS_STAGE4_DRAWING.html](../active/ONLINE_PAYMENTS_STAGE4_DRAWING.html). Nine tabs; `/design` pass applied (the Type
   pill's shipped label, the date pill's "This month", a wider payment window). New words are drafts for `/marketing`; the
   books changes go through `/accounting` before the build.
   - **Two premises corrected from the code.** (1) Collected · Spent · Off-plan · Cash on hand is the **Budget vs.
@@ -1061,7 +1063,7 @@ Books and one new screen. A drawing round first. Build prompt:
     session's uncommitted work at the time). Schema parity lists `tournament_team_payment_refunds` as dev-only until 647
     reaches production. `check:layout` NOT run: the test sign-ins had expired and renewing them signs everyone out.
     **Walk** §677 (50 boxes, 3 calls): https://claude.ai/artifact/6KDt6LJMbABd7CkenXQ9Sr, saved copy
-    [ONLINE_PAYMENTS_STAGE4_WALK.html](ONLINE_PAYMENTS_STAGE4_WALK.html). Writing it turned up one more wrong sentence, fixed: an
+    [ONLINE_PAYMENTS_STAGE4_WALK.html](../active/ONLINE_PAYMENTS_STAGE4_WALK.html). Writing it turned up one more wrong sentence, fixed: an
     online payment’s Ledger line said it was marked received (or to void it on the deal); it now says an online payment wrote it
     and to open the payment. **Left, small:** the closed-year sentence also shows under a date that Save then refuses as earlier
     than the payment (house league, events).
@@ -1080,7 +1082,7 @@ Books and one new screen. A drawing round first. Build prompt:
 
 Internal. No change a customer sees. Starts after the paid-events build has finished. Paid events are on production since
 10 Dec; what is still in flight (Board Ready Part 5, the team bill) is not this stage's files.
-Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_BUILD_PROMPT.md)
+Build prompt: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_BUILD_PROMPT.md)
 (Sessions A, B, C; written 2026-12-15). It corrects three of this stage's premises: C5's missing check already exists (Stage 0
 B17), C9 is mostly done by Stage 2, and the dev-account fee setting is a deliberate keep.
 **Stage 5 built on dev 2026-12-15 to 16 (Sessions A, B, C; ledger §682).** No owner walk: nothing a customer reaches changed (the
@@ -1183,7 +1185,7 @@ gate's new cancel refusals sit behind `publicClubRefusal`, checked by Session A)
   switch and an open dispute, (2) the sponsor day-on re-read, (3) the tournament alert opens the team (Session A of the
   follow-up); build (5) the sponsor deal's words, chosen by `/marketing` (Session B); leave (4) no sponsor dispute email or
   reminder, and (6) no Payouts pointer on Sponsorships (both now `exempt` in the parity test). Build prompt:
-  [ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md).
+  [ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md](../active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE5_FOLLOWUP_BUILD_PROMPT.md).
   - **Follow-up Session A built on dev 2026-12-16 (calls 7, 1, 2, 3; no migration).** (7) A failed read on the Connect
     webhook's path throws, so the webhook answers 500 and Stripe sends the event again: the landing's payment read, and the
     census found the same flaw in `returnDebit`, `reverseDebit`, `applyCardDispute`, `bookDisputeFee`, `expireCheckoutSession`,

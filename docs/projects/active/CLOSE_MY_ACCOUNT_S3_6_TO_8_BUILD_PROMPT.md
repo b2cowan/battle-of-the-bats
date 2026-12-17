@@ -1,13 +1,13 @@
 # Close my account — S3-6, S3-7 and S3-8: the payer keeps their own billing, no second trial, support's transfer ends the plan
 
-Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md). Read §2 ruling 6,
+Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md). Read §2 ruling 6,
 §6.2, the §13 Stage 3 lines, and in §16: "Stage 3 B and C build", "Stage 3 B/C review", "Owner asks from the Stage 3 B/C
 review" (S3-6 to S3-8, **ruled as recommended 2026-12-14**) and "Carried, low". Then read the three reviews these rest on:
 - `/legal`: [CLOSE_MY_ACCOUNT_STAGE3_BC_REVIEW.md](../../agents/legal/CLOSE_MY_ACCOUNT_STAGE3_BC_REVIEW.md) (the must-fix S3-6 answers)
 - `/accounting`: [CLOSE_MY_ACCOUNT_STAGE3_BUILD_REVIEW.md](../../agents/accounting/CLOSE_MY_ACCOUNT_STAGE3_BUILD_REVIEW.md) and
   [CLOSE_MY_ACCOUNT_STAGE3_HANDOVER_BILLING_REVIEW.md](../../agents/accounting/CLOSE_MY_ACCOUNT_STAGE3_HANDOVER_BILLING_REVIEW.md)
 
-PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md). Commits so far: Stage 1 `a85d042da`, Stage 2 `a60e722b0`,
+PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md). Commits so far: Stage 1 `a85d042da`, Stage 2 `a60e722b0`,
 Stage 3 A and D `c33ec54a3`, **Stage 3 B and C `20d6f707d`** (the hand-over, the step-in, the payer gate). Copy B/C's shapes —
 `lib/team-payer.ts` / `lib/team-payer-server.ts` (who pays, the gate), `lib/team-handover.ts` / `-server.ts` (the hand-over's
 write order and checks), `lib/plan-ending.ts` (`scheduleEnding`, `HANDED_OVER_REASON`) — don't reinvent them.

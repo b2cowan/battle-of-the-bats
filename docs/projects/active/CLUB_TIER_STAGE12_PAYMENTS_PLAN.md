@@ -425,7 +425,7 @@ What moved here, with its decision IDs:
   stores none), so its warning goes **the day the subscription first goes past due**, without a date: an item, the card's
   notice and one email (derived words, owed to `/marketing`). A comp ending keeps the drawn "seven days before" (free
   time's `expires_at`; the Founding comp's `FOUNDING_SEASON_END` for a club that chose no plan).
-  **Builder's facts:** a Checkout page expires at Stripe 24 hours after it opens (we set no `expires_at`). _Superseded for tournaments and house league: 2 hours since Online payments Stage 0 (ruling A7, [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md))._ A downgrade
+  **Builder's facts:** a Checkout page expires at Stripe 24 hours after it opens (we set no `expires_at`). _Superseded for tournaments and house league: 2 hours since Online payments Stage 0 (ruling A7, [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md))._ A downgrade
   reaches its date through the billing webhook's plan write, which closes the club's open pages there; an ending with no
   event (free time running out) is swept by the daily job (ruling 4). Deleting a club with invoiced fees is safe on dev:
   `online_payments` cascades first (constraint order), taking its fees before `platform_fee_invoices` meets its

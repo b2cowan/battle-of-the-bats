@@ -5,7 +5,7 @@ import { functionBody, readCode, splitPhoneCss } from './_source-code.ts';
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * PRACTICE PLANS ON A PHONE · STAGE 3 — the field (owner ruling M1–M4 = A, 2026-09-25, with the
- * station's Back asked for the same day; plan docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6f)
+ * station's Back asked for the same day; plan docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PLAN.md §6f)
  *
  *   M1 **THE BUTTONS AT THE FOOT OF THE SCREEN** on a phone, on every stop AND every station, in one
  *      place; a station carries the STOP's own moves, back-a-round included; every tap opens its

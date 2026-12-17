@@ -10,7 +10,7 @@
 
 ### 2026-12-14 — A handed-over coach team is never a second free trial; the person who paid keeps their invoices and card and can stop renewing, but cannot keep the plan (Decided; Close my account Stage 3, S3-6 and S3-7)
 **Status:** **Decided** (owner, 2026-12-14: S3-6 asks 1 to 4 and S3-7 *"as recommended"*). **Built on dev 2026-12-14,
-committed `05eb78386`.** Plan of record: `docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md` §16.
+committed `05eb78386`.** Plan of record: `docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md` §16.
 **Decision:**
 1. **No trial on a coach team that was already paid for.** When a new owner takes up the plan of a team handed to them
    (by its owner, or by support's Make owner), their checkout carries no trial: they are charged from day one. It sits

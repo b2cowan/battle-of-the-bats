@@ -57,7 +57,7 @@ people may be named in by a club's records. The owner ruled a **minimal** versio
 **Deliver, in this order:**
 
 1. The PM summary and the questions below, in the chat.
-2. A dedicated plan `docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md` and a short `CLOSE_MY_ACCOUNT_PM_BRIEF.md` (the
+2. A dedicated plan `docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md` and a short `CLOSE_MY_ACCOUNT_PM_BRIEF.md` (the
    repo's plan-plus-brief pair), through `/plan`. Add the one-line TODO entry and the board line (replace, never add).
 3. A **drawing brief** for the owner's drawing session: the screens at true phone size, drawn from the shipped
    components, run through `/design` before hand-off, published as a Claude Artifact and opened for him. **No code until

@@ -12,7 +12,7 @@ product gaps 1, 6 and 9), §9 "Session 1 results" ("Still open" items 4 to 7), �
 rules). Then `docs/agents/ops/ONE_APP_CONTAINER_RECIPE.md` (how to build, sign, install, probe; the alert notes near its
 line 135), [HOSTING_DROPPED_SENDS_FIX_PLAN.md](HOSTING_DROPPED_SENDS_FIX_PLAN.md) (why a send must be awaited),
 `docs/agents/legal/APP_STORE_DUTIES_STAGE_A0.md` ("What the product does today" and the recommendation on Firebase) and
-[CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md) §9.3 (alert addresses at account close).
+[CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md) §9.3 (alert addresses at account close).
 
 **What this session is.** Today the store app cannot receive an alert from the product. A1 proved the phone side with a
 one-off message sent by hand from the owner's computer; the product itself has no way to store a phone's alert address or

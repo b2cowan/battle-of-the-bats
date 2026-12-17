@@ -11,7 +11,7 @@ owner to rule on. You do not build anything in this session.
 
 ## Read first (in this order, and only these)
 
-1. `docs/projects/active/COACH_PRACTICE_PLANS_PHONE_PLAN.md`: §2 findings (station D), §5 the stage
+1. `docs/projects/archive/COACH_PRACTICE_PLANS_PHONE_PLAN.md`: §2 findings (station D), §5 the stage
    ladder (row 2), §6.6 and §6b (what the §227 walk changed), §6c (the Groups room, ruled G1–G3 = A; another
    session is building it now), §6d (the rotation table, BUILT and walked as §229, so it's not yours).
 2. The project hub, one artifact for the whole project: (deleted 2026-12-13 on the owner's yes; the saved copy COACH_PRACTICE_PLANS_PHONE_HUB.html is the record, republish it for a new link)

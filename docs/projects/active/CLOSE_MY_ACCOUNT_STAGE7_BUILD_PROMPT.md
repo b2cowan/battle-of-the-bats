@@ -1,10 +1,10 @@
 # Close my account — Stage 7: the words, help, the last review and the walk
 
-Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md). Read §8 (the 14 days),
+Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md). Read §8 (the 14 days),
 §9.2–9.3 (the 180 days for the phone's alert address), **§11 (the `/legal` list, items a–k)**, the §13 Stage 5, 6 and **7** lines
 (the Stage 7 line holds the walk list for Stages 3 B/C, S3-6 to S3-8, 4, 5 and 6), and in §16: the Stage 6 asks, **"Stage 6
 reviews"** (fixed, owner asks ruled, Carried) and the `/simplify` note. PM brief:
-[CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md).
+[CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md).
 
 Commits so far: Stage 1 `a85d042da`, Stage 2 `a60e722b0`, Stage 3 `c33ec54a3` / `20d6f707d` / `05eb78386`, Stage 4 `41514a18c` +
 `05d1f652e`, Stage 5 `b977dac06`, **Stage 6** migrations `d2bc942d8` (652) and `c7b91f255` (653, both applied to dev 2026-12-15),

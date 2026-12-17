@@ -1,7 +1,7 @@
 # Online payments, one standard — Stage 1 Session A: simplify, review, docs, commit
 
 > Paste this into a fresh session. **The owner's paste is the go to commit to `dev` (never push).** Plan of record:
-> [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md), Stage 1, the "Session A built on dev 2026-12-11"
+> [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md), Stage 1, the "Session A built on dev 2026-12-11"
 > block. Build prompt that produced the work: [ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md).
 
 ## What is on dev, uncommitted (2026-12-11)
@@ -86,7 +86,7 @@ names "owners only" for event money, fix it in the same pass.
   docs/agents/legal/LEGAL_INDEX.md
   docs/agents/legal/ONLINE_PAYMENTS_STAGE1_SESSION_A_REVIEW.md
   docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md
-  docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md
+  docs/projects/archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md
   docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PROMPT.md
   docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md
   docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_A_FINISH_PROMPT.md

@@ -1,11 +1,11 @@
 # Close my account — Stage 6: the nightly wipe (the 14 days end)
 
-Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md). Read §5 (the per-table
+Written 2026-12-15 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md). Read §5 (the per-table
 classification), §6.2 and §6.4 (the end states), §7 (data model: the `(state, purge_after)` index is already in mig 645),
 **§8 (the 14 days: undo and the nightly wipe)**, §11 (/legal), the §13 Stage 2, 4, 5 and 6 lines, and in §16: the Stage 2 asks
 (**S2-1** is this stage's), ask 7 (the day-14 email: yes), and "Carried from the review to later stages" (two Stage 6 items).
 Also [CLOSE_MY_ACCOUNT_STAGE4_REVIEW.md](../../agents/legal/CLOSE_MY_ACCOUNT_STAGE4_REVIEW.md) (its open MUST and its CASL NOTE).
-PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md).
+PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md).
 
 **The approved drawing:** [Close my account · drawing brief](https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr) (source
 [CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html](CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html)). Stage 6 builds **email 13b** (day 14: closed for good;

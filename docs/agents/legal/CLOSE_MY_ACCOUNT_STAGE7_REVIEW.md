@@ -2,7 +2,7 @@
 
 **Last verified:** 2026-12-15
 **Re-verify by:** the promote day (release-day counts); the first Québec install or club; the store-app version (Firebase sentence); the do-not-email clearing build
-**Depends on facts:** `LEGAL_FACTS.md` (Ontario sole proprietor, Canada only, Québec not offered); Terms, Privacy and Data Terms `2026-12-11` (the latest registered); plan `docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md` §8, §9, §11, §16
+**Depends on facts:** `LEGAL_FACTS.md` (Ontario sole proprietor, Canada only, Québec not offered); Terms, Privacy and Data Terms `2026-12-11` (the latest registered); plan `docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md` §8, §9, §11, §16
 **Status:** code read on `dev` (Stages 1 to 6), report and drafts only. Not reviewed by a lawyer. Nothing frozen, registered, or published.
 
 ## Question(s) this answers

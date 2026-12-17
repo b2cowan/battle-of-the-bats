@@ -1,11 +1,11 @@
 # Close my account — Stage 3 B and C build: a paid coach team changes hands
 
-Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](CLOSE_MY_ACCOUNT_PLAN.md). Read §2 ruling 6,
+Written 2026-12-14 for a fresh session. Plan of record: [CLOSE_MY_ACCOUNT_PLAN.md](../archive/CLOSE_MY_ACCOUNT_PLAN.md). Read §2 ruling 6,
 §6.2 whole (including both "Settled at Stage 1" parts), the §13 Stage 3 lines, and in §16 "Stage 3 asks — ALL RULED",
 "Stage 3 A review" and "Found, not asked". Also read the `/accounting` review it rests on,
 [CLOSE_MY_ACCOUNT_STAGE3_HANDOVER_BILLING_REVIEW.md](../../agents/accounting/CLOSE_MY_ACCOUNT_STAGE3_HANDOVER_BILLING_REVIEW.md),
 and the Stage 3 prompt's §B and §C ([CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE3_BUILD_PROMPT.md)).
-PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md). Drawing: https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr
+PM brief: [CLOSE_MY_ACCOUNT_PM_BRIEF.md](../archive/CLOSE_MY_ACCOUNT_PM_BRIEF.md). Drawing: https://claude.ai/artifact/F6TcVYaNjU9LHhDSnjXtkr
 (frame **6b**; local copy `CLOSE_MY_ACCOUNT_DRAWING_BRIEF.html`).
 
 Commits so far: Stage 1 `a85d042da`, Stage 2 `a60e722b0` (the close engine), **Stage 3 A and D `c33ec54a3`** (an owner makes an

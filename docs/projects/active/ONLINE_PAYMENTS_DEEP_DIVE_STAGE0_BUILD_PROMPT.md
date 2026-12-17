@@ -7,7 +7,7 @@ Stage 0 **"Go"**, and ruled "Write it up as a plan of record with a board line, 
 5 are ruled Go as well; each gets its own prompt when Stage 0 closes. Build nothing from them here.
 
 **Plan of record, read before anything else:**
-[ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): **§1 (the rulings, binding)**, **§1.1 (what they
+[ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): **§1 (the rulings, binding)**, **§1.1 (what they
 did not say)**, §2 Stage 0, §3.1 (the evidence for each bug), §4 (records that state the old rule), §5.
 
 Stage 0 is server work with no drawing. It runs as **two parts, in this order**, and may be two sessions:

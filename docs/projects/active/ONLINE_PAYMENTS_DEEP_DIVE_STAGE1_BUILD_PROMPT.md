@@ -10,7 +10,7 @@ raised calls were ruled the same day (plan §2, Stage 0, "Owner calls Stage 0 ra
 and O0-4. Build nothing from Stages 2 to 5 here.
 
 **Plan of record, read before anything else:**
-[ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): **§1 and §1.0 (the rulings, binding)**, §1.1
+[ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md): **§1 and §1.0 (the rulings, binding)**, §1.1
 point 6, §2 Stage 0 (what was built and what was recorded, not fixed) and Stage 1, §3.1 (B12, B13, B14, B16), §3.4 (D1 to
 D6), §3.6 (C6), §4 fact 5 (the three published documents), §5.
 

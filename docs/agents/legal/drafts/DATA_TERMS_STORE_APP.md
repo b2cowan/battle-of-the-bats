@@ -12,7 +12,7 @@
 - **D1 · §6** names the new supplier in the text: alerts to the FieldLogicHQ app pass through Google's Firebase Cloud Messaging.
 - **D2 · §7** adds Google's alert service to where information is handled.
 - **D3 · §8** one bullet: an alert's text is protected in transit but, unlike a web browser's alert, is not locked so that only the phone can read it. It states a fact about the supplier and promises no rule about alert content (see the note).
-- **D4 · §10** one bullet: what happens to a club's records when a person closes their own FieldLogicHQ account (a bare name stays on the club's record; the club's records are not deleted). **Marked subject to the Close my account plan** (`docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md`, being written in parallel) — reconcile before publishing.
+- **D4 · §10** one bullet: what happens to a club's records when a person closes their own FieldLogicHQ account (a bare name stays on the club's record; the club's records are not deleted). **Marked subject to the Close my account plan** (`docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md`, being written in parallel) — reconcile before publishing.
 - **The supplier-list row** (for `lib/legal-documents/subprocessors/`, a new dated copy) is in the owner-only tail, with the two edits to the list's "not on this list" bullet that the push correction forces. The list is its own document; its row is drafted here because §6 points at it.
 - Unchanged: everything else, including §4 ("never given to an AI service"), §9 (breach), §11 (getting your information out) and §12.
 
@@ -165,7 +165,7 @@ of a failure in our safeguards or a company on our list:
   record stays and shows a bare name, with no contact details behind it. [what happens when the person is your
   organization's only owner: as the close-my-account rules say]
 
-> NOTE — D4. **SUBJECT TO THE CLOSE MY ACCOUNT PLAN** (`docs/projects/active/CLOSE_MY_ACCOUNT_PLAN.md`, being written in parallel; absent on 2026-12-14): reconcile before publishing. Why a Data Terms line at all: a close changes what a club's records show, and the club is the one responsible for them (§2), so it should hear it from the contract, not first from a missing name. The owner's ruling of 2026-12-14 (relayed in the brief): records that need a "who" keep a bare name. The bracket is the club-owner rule (the A2 prompt asks the plan to recommend one, for example hand over or request the club's deletion first; the owner decides). Note the Data Terms are a promise **to the organization**; the Privacy Policy says the same to the person.
+> NOTE — D4. **SUBJECT TO THE CLOSE MY ACCOUNT PLAN** (`docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md`, being written in parallel; absent on 2026-12-14): reconcile before publishing. Why a Data Terms line at all: a close changes what a club's records show, and the club is the one responsible for them (§2), so it should hear it from the contract, not first from a missing name. The owner's ruling of 2026-12-14 (relayed in the brief): records that need a "who" keep a bare name. The bracket is the club-owner rule (the A2 prompt asks the plan to recommend one, for example hand over or request the club's deletion first; the owner decides). Note the Data Terms are a promise **to the organization**; the Privacy Policy says the same to the person.
 
 - **A demand from a court or authority** for Customer Data: we tell you before we answer, unless the law forbids it,
   and we give only what the law requires.

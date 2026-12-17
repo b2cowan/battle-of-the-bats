@@ -6,7 +6,7 @@
 2. "Execute docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md, part 2" — build B2. Its own commit
    is asked for at its end.
 
-Plan of record: [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md), Stage 1, the "Session B built on dev
+Plan of record: [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](../archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md), Stage 1, the "Session B built on dev
 2026-12-11" block (and its RULED 2026-12-12 line). Build prompt that produced the work:
 [ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_BUILD_PART2_PROMPT.md), Session B.
 
@@ -84,7 +84,7 @@ docs/agents/legal/ONLINE_PAYMENTS_STAGE1_SESSION_B_REVIEW.md
 docs/agents/legal/LEGAL_INDEX.md                      ★ (only its Session B row)
 docs/agents/accounting/ONLINE_PAYMENTS_STAGE1_SESSION_B_REVIEW.md
 docs/agents/accounting/ACCOUNTING_INDEX.md            ★ (only its Session B row)
-docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md
+docs/projects/archive/ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md
 docs/projects/active/ONLINE_PAYMENTS_DEEP_DIVE_STAGE1_SESSION_B_FINISH_PROMPT.md
 docs/agents/strategy/OWNER_BRIEF_PROJECTS.json        ★ (only the payments-one-standard line; hand-edited, never re-stringified)
 ```

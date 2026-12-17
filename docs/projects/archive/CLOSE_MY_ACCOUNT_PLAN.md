@@ -1,10 +1,12 @@
 # Close my account — Implementation Plan
 
+> **Closed by the owner 2026-12-16** (live on production). This plan is a record; anything left over is a Chores line in `TODO.md`.
+
 > **Status:** on the board (`close-my-account`). The drawing was approved and every ask ruled 2026-12-14 (§2, §16); the
 > stage list is §13.
 > **Created:** 2026-12-14 · **Branch:** dev · **Board:** `close-my-account` · **PM brief:** [CLOSE_MY_ACCOUNT_PM_BRIEF.md](CLOSE_MY_ACCOUNT_PM_BRIEF.md)
-> **Spawned by:** the One app plan ([ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, §10) and the A2 prompt
-> ([ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md](ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md), Part A). The go is the owner's ruling of
+> **Spawned by:** the One app plan ([ONE_APP_PLAN.md](../active/ONE_APP_PLAN.md) §9, §10) and the A2 prompt
+> ([ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md](../active/ONE_APP_A2_ACCOUNT_AND_PLANS_PROMPT.md), Part A). The go is the owner's ruling of
 > 2026-12-14 ("Store app, Stage A0 reads ruled", top entry of `docs/agents/strategy/BUSINESS_DECISIONS.md`, item 2): a
 > minimal "close my account", built **before the first Google Play closed-test upload**.
 
@@ -679,7 +681,7 @@ the next free number when it is written.
     payer-stopped plan renewing, that team's owners get `team_plan_renews_again` (no reason given; the snapshot marks such
     plans `byPayer`). Best effort, after the plan is kept; it never fails an undo.
 - [x] **Stage 5 — The public page and the emailed link.** Build prompt:
-  [CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md); the three asks ruled 2026-12-15 (§16
+  [CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md](../active/CLOSE_MY_ACCOUNT_STAGE5_BUILD_PROMPT.md); the three asks ruled 2026-12-15 (§16
   "Stage 5 asks"). **Built 2026-12-15 on dev, no migration:** `/auth/close-account` (frames 10 and 11: one field, "What happens
   next", the kept line with the Privacy link, the foot naming the real door); `POST /api/account/close-request` (no-tell, test 8:
   forgot-password's three limiters and 2-second floor, one answer; the sign-in service's RECOVERY link, which refuses an unknown
@@ -718,7 +720,7 @@ the next free number when it is written.
   the limiters count per server instance (the global one is the ceiling). **Known, small:** the code step keeps its sign-in
   wording ("Sign in"); a sole owner who forgot their password reaches the in-app close, which asks for it (reset it first).
 - [x] **Stage 6 — The nightly wipe** (built 2026-12-15, the four asks of §16 "Stage 6 asks" ruled first). Build prompt:
-  [CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md).
+  [CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md](../active/CLOSE_MY_ACCOUNT_STAGE6_BUILD_PROMPT.md).
   - [x] The due list and batch (`lib/account-closures-nightly.ts`, `runNightlyWipeNow`): `closed` past `purge_after` + 1 hour,
     oldest first, 25 a night, each in its own try; the report counts wiped kept / wiped deleted / waiting / not due / lost race /
     skipped / failed (closure ids only).
@@ -750,7 +752,7 @@ the next free number when it is written.
     through the app, its dates moved back, wiped to `deleted` with the day-14 email claimed and the token cleared; a second run
     did nothing; the same address signed up again. Tests: `tests/unit/account-close-stage6.test.ts` and the Stage 6 describes in
     `tests/unit/account-close.test.ts`.
-- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681; both walked 2026-12-16: A 34 of 34, B 57 of 57 ticked, its legal-page steps F1 to F3 not provable until the words are published). Words approved and published on dev as version 2026-12-16; the three carried calls are ruled (§16, 2026-12-16). Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
+- **Stage 7 — Words, docs, review, walk.** ✅ **Built on dev 2026-12-15 (uncommitted; nothing frozen):** drafts for Privacy, Terms and a Data Terms bullet in `docs/agents/legal/drafts/`, review file `CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md`, help articles, the whole-project review with five fixes, walks A and B (ledger §680, §681; both walked 2026-12-16: A 34 of 34, B 57 of 57 ticked, its legal-page steps F1 to F3 not provable until the words are published). Words approved and published on dev as version 2026-12-16; the three carried calls are ruled (§16, 2026-12-16). Build prompt: [CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md](../active/CLOSE_MY_ACCOUNT_STAGE7_BUILD_PROMPT.md)
   (written 2026-12-15). The `/legal` review (§11) and Part B2's privacy draft (names "close my account"
   and the 180 days); `/docs` help articles; `/review`; the owner's checkable walk with a Copy-summary button
   (`memory/feedback_qa_walkthroughs_as_checkable_artifacts.md`); then it is "built before the first closed-test upload", the
@@ -990,7 +992,7 @@ rec. 5); the four refusals that told the owner about another person's account (c
 packaging change; safe to hand off.
 
 **Owner asks from the Stage 3 B/C review — S3-6, S3-7 and S3-8 RULED as recommended by the owner 2026-12-14 (all three built
-on dev 2026-12-14, the build block below; S3-6 before Stage 3 B/C reaches production; build prompt [CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md](CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md)):**
+on dev 2026-12-14, the build block below; S3-6 before Stage 3 B/C reaches production; build prompt [CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md](../active/CLOSE_MY_ACCOUNT_S3_6_TO_8_BUILD_PROMPT.md)):**
 - **S3-6 (/legal must-fix before PRODUCTION), the Terms against a handed-over team.** *Ruled: the recommended option* — the
   payer gets their own invoices and a way to cancel back in the product; no Terms change. The Terms in force say only owners buy,
   change or cancel (§3), invoices are always on your billing page (§6), and renewal notices go to the account owner (§8). After a
