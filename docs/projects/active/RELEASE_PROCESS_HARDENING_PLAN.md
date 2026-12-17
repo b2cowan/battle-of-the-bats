@@ -218,7 +218,7 @@ because the runner calls the same gate steps. 3 is independent of 2.
 | **1A · The sweep finishes** | §5.1 | none | items 1–10 BUILT 2026-11-15; COMMITTED 2026-11-18 on the owner's approval ("Yes, commit it (Recommended)", in conversation, after the 15 unit tests passed and every script loaded); slice acceptance tests passed (§5.1 "Measured"); whole-product run owed after the prefetch-loop fix reaches staging and the test sign-ins are refreshed |
 | **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
 | **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
-| **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `stack-health.mjs` | needs A4 |
+| **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Owed: the live-check test account (owner), the first real release that uses it, the monitor (owner asked what it buys) |
 | **4 · Smaller releases** | §6.3 | none (a release-agent habit) | A7 RULED 2026-12-16; written into the release instructions and the brief method the same day |
 | **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | A8 RULED 2026-12-16; written in as `/release prepare` |
 | **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | A9 RULED 2026-12-16; written in as the release sheet |
@@ -454,6 +454,36 @@ Kick-off prompt: `RELEASE_PROCESS_HARDENING_STAGE3_PROMPT.md`. No public status 
   outside uptime monitor.
 - ~~The demo re-seed moves to after the deploy is live, and a failed re-seed is reported, not swallowed.~~ Dropped 2026-11-26: the public demos are retired.
 - A check that every table keeps its access policies (the snapshots learn the policies, not only on/off).
+
+**Built 2026-12-16** (owner yes to each shared-automation group in the session; one commit per group):
+- **Measured first:** both databases hold 373 tables, every one with access rules switched on, 300 rules on 91 tables,
+  dev and production identical. **282 tables are switched on with no rule** (only the server reads them, the tightest
+  setting). So "a table lost a policy" mostly breaks a screen; the leaks are a table switched off and a rule added or
+  widened. **Owner ruling 2026-12-16 ("All three"):** the check fails on all three: rules off, any rule added / removed /
+  changed without `--accept`, and dev ≠ production. 14 tables are readable without signing in (public tournament and
+  public-site data: games, schedules, rules, announcements); they are on the accepted list as they stand.
+- **After-deploy status** (`check-manual-prod-migrations.mjs`, `scripts/lib/manual-steps-core.mjs`): passes the promote
+  that ships it (its file not yet on `origin/master`), listed under "apply after the deploy"; blocks once overdue, and
+  when `origin/master` cannot be read. Proved on the real list both ways.
+- **Access rules:** the snapshots record every rule (`schema-dump-policies-{dev,prod}.json`, drift items `policy:*` the
+  parity check ratchets on); `check-access-rules.mjs` (in `verify:changed`; `--live=prod` is the gate's new
+  `access-rules` step; `--accept` writes `scripts/.access-rules-accepted.json`); the daily stack health reads both
+  databases (production held to the list as of `origin/master`). **Proved failing** on doctored snapshot copies: a lost
+  rule, a table switched off, a widened rule; a rule missing from production failed the parity check.
+- **Restore point and way back** (`npm run release:restore-point`, `scripts/lib/restore-point-core.mjs`): reads the
+  host's backup list (times only), confirms the newest finished backup is under 26 h old, writes one way-back line per
+  migration (a dropped, renamed or newly-required column is flagged: old code cannot run on it) and the code way back.
+  The gate's new `restore-point` step needs that record for any release that adds migrations. Replayed on the 12-10 →
+  12-16 release (31 migrations; function bodies are set aside, or 21 read as data changes) and found 599's SET NOT NULL
+  in the 12-09 → 12-10 release.
+- **Live-site check** (`npm run check:live-site`, Phase 2b): the newest master build SUCCEEDED for `origin/master`;
+  nine public pages answer 200; one signed-in read as the live-check test account (owner ruling 2026-12-16: a new plain
+  account on a plus-address of the admin inbox, in no club), signing out only its own session. Ran on production
+  2026-12-16: deploy (job 305) and nine pages pass; the signed-in read waits on the account. Passed on staging with a
+  fixture login; a wrong password fails it.
+- **Owed for "done when":** the owner creates the test account and puts its address and password in `.env.local`; the
+  next real release runs the restore point, an `after-deploy` step if it has one, and the live check; the outside
+  monitor (the owner asked on 2026-12-16 what it buys over the after-deploy look; awaiting his answer).
 
 ### 6.3 Stage 4 — smaller releases (A7 RULED 2026-12-16)
 

@@ -11,7 +11,8 @@
 >   database change) is the **Release safety** project: `docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md`,
 >   finding **T3** and its Stage 1B (item 4: undo covers a many-commit release; item 7: ask before a push to master or a
 >   production migration) and Stage 3 (a restore point and a written way back per release; an outside uptime monitor).
->   When those stages ship, their procedure replaces §3 below — do not keep two.
+>   When those stages ship, their procedure replaces §3 below — do not keep two. (Stage 3 built 2026-12-16: §3a step 3
+>   and §3b now point at its record; the procedure itself lives in `.claude/commands/release.md`.)
 > - **Database backups and restore** are `docs/agents/ops/BACKUPS_AND_RESTORE.md` (daily, kept 7 days, no
 >   point-in-time recovery, uploaded files not included, the rehearsal and its trap). Numbers live there only.
 > - **The release steps** are `.claude/commands/release.md`; the release record is the release-history memory.
@@ -76,13 +77,16 @@ capped by an invitation list. This page's by-hand posture holds while the owner 
 1. **Decide fast whether it is the release.** If the problem started at the promote and reproduces on more than one
    club, it is.
 2. **Undo the code, not the database** (§3b says why).
-3. **Today's undo** is `/release undo` (`.claude/commands/release.md`, "undo" — it prints the steps, never runs them).
-   ⚠ **Known gap (Release safety T3):** it reverts **one commit**, and a promote carries many. Until Release safety
-   Stage 1B item 4 ships, take the release back to the **previous release** as a whole — the release-history record
-   names its commit — and ask `/release` for the exact steps for that release. Do not revert commits one at a time
-   on a live incident.
-4. **After the undo:** the site is on the previous release; check the screen that broke and one screen that didn't.
-   Then write a line in the release-history record (what broke, what was undone, when).
+3. **The undo for THIS release is already written down** (Release safety Stage 3, 2026-12-16): every release that
+   changes the database records a "Way back for this release" block before its first production change
+   (`.probe/release-<date>/restore-point.md`, pasted on the release sheet; the release-history record says where). It names
+   the release production held before (its `release/*` tag), the fastest undo (Amplify → master → that build → "Redeploy
+   this version"), and one line per database change saying whether the old code still runs on it. `/release undo` prints
+   the commands (option A2 takes a many-commit release back as a whole). Do not revert commits one at a time on a live
+   incident.
+4. **After the undo:** the site is on the previous release; run `npm run check:live-site` (the same look every release
+   gets after its deploy), check the screen that broke, then write a line in the release-history record (what broke,
+   what was undone, when).
 
 ### 3b. The database
 
@@ -98,8 +102,11 @@ capped by an invitation list. This page's by-hand posture holds while the owner 
   back only those rows on production with a reviewed script — then delete the copy (and handle the copy's scheduled
   jobs and keys exactly as that page's "trap" section says). Restoring over production is the last resort, an owner
   decision, and every club must then be told what they lost (§5).
-- The written way back **per release**, and a confirmed restore point before every production database change, are
-  Release safety **Stage 3** — not built yet.
+- **Per release (Release safety Stage 3, built 2026-12-16):** before its first production database change, a release
+  confirms the newest nightly backup finished and is under 26 hours old (`npm run release:restore-point`; the release
+  gate stays red without it) and writes the way back per change (see §3a step 3). That backup is the restore point to
+  name if data has to come back. Which changes a code undo cannot reverse (a dropped, renamed or newly-required column)
+  is on that line, so the choice between undo and fix forward is made from the record, not from memory.
 
 ### 3c. A club hits a blocker mid-season that is not a bad release
 

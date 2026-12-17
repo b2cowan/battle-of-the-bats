@@ -57,7 +57,13 @@ one sitting:
 1. Layout findings still open: fix or accept, each.
 2. The release note's wording, and announce or don't.
 3. Any policy (legal) wording.
-4. The production database changes to apply, by name, saying which go before the deploy and which after.
+4. The production database changes to apply, by name, saying which go before the deploy and which after, **with the way
+   back beneath them**: run `npm run release:restore-point` while gathering the sheet (it reads production's backup times
+   only) and paste its "Way back for this release" block here. It confirms the newest nightly backup finished and is under
+   26 hours old, says what each change means for putting the old code back (most only add; a dropped, renamed or
+   newly-required column cannot be undone by old code), and names the code way back. **Not confirmed → no production
+   database change this release** (say so on the sheet; the gate's `restore-point` step stays red). Re-run it if a database
+   change is added to the release afterwards: the gate checks the record covers every one.
 5. Anything already known that needs the owner's word (a waiver with its reason, an advisory to accept).
 6. **"Push when everything is green."**
 
@@ -194,8 +200,12 @@ sweep, or the build and the sweep it reads are of an older commit.
    npm run release:gate -- --route=master    # the master route
    ```
    It prints ONE table, runs every step even after a failure, writes `.probe/release-<date>/gate.json`, and exits non-zero on
-   any hard failure. Its ten steps: **scope** (what is promoted; no sweep running) · **staging-build** (Amplify built this exact commit, SUCCEED) ·
-   **typecheck** · **tests** (the whole unit suite) · **pdf** (§1d-4) · **migrations** and **manual-steps** (§1d, both unchanged) ·
+   any hard failure. Its twelve steps: **scope** (what is promoted; no sweep running) · **staging-build** (Amplify built this exact commit, SUCCEED) ·
+   **typecheck** · **tests** (the whole unit suite) · **pdf** (§1d-4) · **restore-point** (Stage 3: a release that adds migrations needs
+   `npm run release:restore-point`'s record, confirmed, under 2 days old, covering every one; none → passes) · **migrations** and
+   **manual-steps** (§1d; an `after-deploy` step new in this release passes and is listed, see §1d) · **access-rules** (Stage 3:
+   production itself, read live, every table's access rules switched on and every rule matching `scripts/.access-rules-accepted.json`
+   in this commit; a red here is a finding, never something to accept on the spot) ·
    **audit** (high and critical advisories fail unless accepted in `scripts/release-audit-accepted.json`, on the owner's word) ·
    **secrets** (a scan of every line the release adds) · **sweep** (§1d-5's result is complete, read after this commit's staging build, and nothing NEW; **or a clean sweep of an EARLIER staging build when every commit since touches only records, docs and the checks' accepted lists** (`NO_SCREEN_PATHS` in `scripts/lib/release-gate-core.mjs`, owner 2026-12-09): the step says "carried from staging job N" and needs no waiver).
    - It runs the type check, the unit tests, the document check and both database checks in a **clean copy of the commit**, not in this
@@ -258,8 +268,12 @@ node scripts/check-manual-prod-migrations.mjs --promote
 
 ⚠ **Some of these must travel WITH their code and must not be applied early.** Migration 273 was the
 standing example: it rescheduled a nightly job, and applying it before the matching code was deployed
-would have broken the surface that job served until the code caught up. Apply that class *immediately
-after* the deploy lands, not before it. Each entry's `note` says which kind it is.
+would have broken the surface that job served until the code caught up. **That class has its own status,
+`after-deploy`** (Stage 3, 2026-12-16): the session that writes the migration records it so. The check passes
+it while it is NEW in the release being promoted and lists it under "apply after the deploy" (no waiver);
+Phase 2b applies it right after the production build succeeds and marks it `applied`. Once its file is on
+`origin/master` it is overdue and the check blocks the next promote. Never record that class as `held`
+(that hides that it is owed) or `pending` (that blocks the promote shipping its own code).
 
 ### 1d-2 — Deploy-only / native-dependency verification (master / promote targets only)
 
@@ -443,12 +457,23 @@ Deployment state is written down in several places, and none of them update them
 is not finished at SUCCEED; this checklist is part of it (same session, right after verifying the
 Amplify job):
 
+**Before the records, the live site (Stage 3, 2026-12-16), straight after SUCCEED:**
+- **Apply every `after-deploy` step** the gate listed (`node scripts/apply-migration-api.mjs supabase/migrations/<file>.sql --prod`,
+  one at a time; the push lock asks at each), then mark each `applied` with its date in `MANUAL_PROD_STEPS.json`.
+- **Look at the live site:** `npm run check:live-site`. It confirms the newest master build SUCCEEDED for `origin/master`, opens
+  nine public pages, and does one signed-in read as the live-check test account (`LIVE_CHECK_EMAIL` / `LIVE_CHECK_PASSWORD` in
+  `.env.local`; a plain account on a plus-address of the admin inbox, in no club; it signs out only its own session). It writes
+  `.probe/release-<date>/live-site.json`. **A red line → `/release undo` territory:** decide with the owner whether to undo the
+  code (the way back on the release sheet) or fix forward; never call the release finished on a red live check.
+- The release-history record (item 3 below) carries the restore point, the way back block and the live check's verdict.
+
 1. **TODO.md** — tick `[x]` every line this release ships; move fully-verified items to
    `docs/projects/archive/TODO_COMPLETED_ARCHIVE.md` (one line each; keep TODO.md an index).
 2. **`docs/projects/active/OWNER_QA_LEDGER.md`** — any "on dev / unshipped" population notes now
    describe LIVE behaviour; update the framing.
 3. **Auto-memory `reference_prod_release_history`** — record the promote: new prod HEAD hash,
-   Amplify job number + final status, migrations applied.
+   Amplify job number + final status, migrations applied, **the restore point (the backup's time) and where the way back
+   is (`.probe/release-<date>/restore-point.md`), and the live check's verdict**.
 4. **Plan headers** — any plan whose work just shipped gets its status line updated
    ("committed `<hash>`, on prod <date> job N"), and moves to archive if complete + verified.
 
@@ -655,7 +680,10 @@ Option A2 — Undo a MANY-COMMIT release (master / promote). `git revert HEAD` w
                                git push origin HEAD:master
   Or, fastest, no code change: Amplify console → the app → master → the previous successful build → "Redeploy this version".
   ⚠ Neither undoes a database change. A migration applied to production for this release stays applied; say which ones, and
-    check whether the previous code still runs against them BEFORE choosing a way back.
+    check whether the previous code still runs against them BEFORE choosing a way back. The release's own answer is written
+    already: .probe/release-<date>/restore-point.md ("Way back for this release", on the release sheet), one line per
+    database change. A restore from the backup is for lost DATA, never for bad code: restore to a NEW project first
+    (docs/agents/ops/BACKUPS_AND_RESTORE.md; the support runbook §3b).
 
 Option B — Force reset to previous commit (destructive):
   # Find the previous SHA first:
@@ -678,6 +706,7 @@ Option B — Force reset to previous commit (destructive):
 - **Never release to master / promote when `check-manual-prod-migrations.mjs --promote` fails** — and never treat a green `check:migrations` as covering it. That check compares tables and columns; a cron schedule, a data-only write, a dropped column or a function change is invisible to it and will report "in sync" whether or not prod ever got it. This one is the only thing that will tell you. ⚠ Note which entries must be applied *after* the deploy rather than before (their note says so) — applying a schedule change ahead of its code can break a live surface.
 - **Always show the Amplify console URL** after a successful push
 - **A master/promote release is not finished at build SUCCEED** — the Phase 2b truth-up (the record catches up) is part of the release
+- **Never change the production database for a release without a confirmed restore point** (`npm run release:restore-point`, release sheet item 4), and never call a release finished before `npm run check:live-site` has run on it (Phase 2b)
 - **Always use `--force-with-lease`** if a force push is ever needed — never bare `--force`
 - **Extra confirmation for master** — always show the PRODUCTION warning prominently in the summary
 

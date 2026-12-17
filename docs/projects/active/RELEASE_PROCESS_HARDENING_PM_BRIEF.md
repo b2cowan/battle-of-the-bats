@@ -27,7 +27,13 @@ releases.
   code by accident.
 - **Later: the heavy checks move to a cloud machine.** They run by themselves after every staging build, so on
   release day the answer is already waiting and the PC is left alone.
-- **Later: a safety net.** A way back for the database, and a look at the live site after each release.
+- **A safety net (built 16 Dec).** Before any production database change, the release confirms last night's backup
+  finished and writes down the way back for that release, change by change. Database steps that must follow their
+  code have their own status and no longer need an override. After each deploy, the release opens the live site's
+  main pages and signs in once as a test account. Every table's access rules are now checked rule by rule, every
+  day and at every release: a table switched off, or a rule added, removed or widened without being accepted, turns
+  the check red. Still owed: the test account (owner), the first release that uses all of it, and the decision on an
+  outside uptime monitor.
 
 ## Why it matters
 
