@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { assertSafeSupabaseServerEnvironment } from './supabase-safety';
 import { isSupabaseAuthCookieName } from './supabase-auth-cookie';
-import { getSignedInUser } from './two-step-session';
+import { getSessionTwoStep } from './api-auth';
 
 export async function createClient() {
   assertSafeSupabaseServerEnvironment('Supabase server client');
@@ -40,11 +40,17 @@ export async function createClient() {
  * React cache() collapses those to one call per request. Use this wherever a server component
  * only needs to know WHO the user is; keep calling createClient() directly when you need the
  * client itself (auth flows, RLS-scoped queries).
+ *
+ * ONE sign-in check per server pass (Lighter page loads Stage 2): this reads through `getSessionTwoStep`
+ * (lib/api-auth.ts), the same request cache `getAuthContext` reads, so a page whose layout asks both
+ * (the admin layout does) checks the session once, not twice. Same answer as before: null too when
+ * two-step is on and this session has not typed the code (lib/two-step-session.ts). Only server
+ * components call this, where a refreshed session's cookies cannot be written anyway (the proxy
+ * refreshes them).
  */
 export const getAuthUserCached = cache(async () => {
-  const supabase = await createClient();
-  // Null too when two-step is on and this session has not typed the code (lib/two-step-session.ts).
-  return getSignedInUser(supabase);
+  const state = await getSessionTwoStep();
+  return state?.passed ? state.user : null;
 });
 
 /**

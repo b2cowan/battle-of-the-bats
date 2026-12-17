@@ -228,6 +228,24 @@ function pickHomeMembership(rows: AuthMemberOrgRow[]): AuthMemberOrgRow | undefi
 }
 
 /**
+ * The person's memberships, each with its club, ONCE PER SERVER PASS (Lighter page loads Stage 2). A page's layouts and the
+ * page itself each ask `getAuthContext`; before this every one of them re-read the same rows. React `cache()` is per
+ * request: a new request reads fresh, and a route handler (no render scope) reads every time, as before. Never a module or
+ * cross-request cache — the rows are one person's access. Callers only read the rows (`find`, a sorted COPY).
+ * Uses the admin client (the anon client can't read organization_members under RLS). Suspended members are treated as
+ * unauthenticated — all routes return 401.
+ */
+const readMemberOrgRows = cache(async (userId: string): Promise<AuthMemberOrgRow[] | null> => {
+  const { data } = await supabaseAdmin
+    .from('organization_members')
+    .select('status, role, organizations(*)')
+    .eq('user_id', userId)
+    .neq('status', 'suspended')
+    .returns<AuthMemberOrgRow[]>();
+  return data;
+});
+
+/**
  * Extracts the authenticated user and their organization from the request session cookie.
  * Returns null if the request is unauthenticated or the user has no org.
  * Use in all /api/admin/* route handlers before touching the database.
@@ -237,14 +255,7 @@ export async function getAuthContext(options: AuthContextOptions = {}): Promise<
   const user = state?.passed ? state.user : null;
   if (!state || !user) return null;
 
-  // Use admin client — anon client can't read organization_members under RLS
-  // Suspended members are treated as unauthenticated — all routes return 401.
-  const { data: memberData } = await supabaseAdmin
-    .from('organization_members')
-    .select('status, role, organizations(*)')
-    .eq('user_id', user.id)
-    .neq('status', 'suspended')
-    .returns<AuthMemberOrgRow[]>();
+  const memberData = await readMemberOrgRows(user.id);
 
   // Fail closed (J3-012): when the caller requires an explicit org and didn't pass one,
   // resolve to NO org rather than the arbitrary first membership. Otherwise (orgless
@@ -355,7 +366,8 @@ export interface AuthContextWithRole extends AuthContext {
  * their coaching assignment gives them.) A new role-aware gate reads through this, so it cannot
  * forget the filter.
  */
-export async function getAcceptedMember(orgId: string, userId: string) {
+export const getAcceptedMember = cache(async function getAcceptedMember(orgId: string, userId: string) {
+  // Once per server pass (Lighter page loads Stage 2): per request only, as `readMemberOrgRows` above.
   const { data } = await supabaseAdmin
     .from('organization_members')
     .select('id, role, capabilities')
@@ -364,7 +376,7 @@ export async function getAcceptedMember(orgId: string, userId: string) {
     .eq('status', 'active')
     .maybeSingle();
   return data;
-}
+});
 
 /** The roles a team-group limit never narrows. ONE list — the club-money recipients and the Members screen read it too;
  *  it lives in the client-safe lib/member-access.ts (Club Tier Stage 5b) and is re-exported here for the server. */

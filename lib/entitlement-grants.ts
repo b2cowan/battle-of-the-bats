@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { supabaseAdmin } from './supabase-admin';
 import {
   DOOR_COLUMNS,
@@ -83,6 +84,15 @@ async function runningGrantsFor(orgIds: string[]): Promise<Map<string, GrantRow[
 }
 
 /**
+ * One club's running grants, ONCE PER SERVER PASS (Lighter page loads Stage 2): every org builder folds the grants in, and a
+ * page's layouts and the page each build the same club. React `cache()` is per request: plan gating reads fresh on every
+ * request, and a route handler (no render scope) reads every time, as before. Never a module or cross-request cache. The
+ * rows are only read (`foldGrants` compares them with the moment of folding).
+ */
+const runningGrantsForOrg = cache(async (orgId: string): Promise<GrantRow[]> =>
+  (await runningGrantsFor([orgId])).get(orgId) ?? []);
+
+/**
  * The org with its running grants folded in. `stored` is the raw limit columns (the builders have them; the org's
  * own `tournamentLimit`/`teamLimit` are already computed from the stored plan and cannot be un-computed).
  * Sets `ownPlanId` always, so billing actions can read the plan the club holds.
@@ -94,7 +104,7 @@ export async function applyEntitlementGrants(
   const withOwn: Organization = { ...org, ownPlanId: org.planId };
   const enabled = grantsEnabled();
   // A preview club (Track P) is folded even with no grant and the switch off: its public-site sections come from the door.
-  const rows = enabled ? (await runningGrantsFor([org.id])).get(org.id) ?? [] : [];
+  const rows = enabled ? await runningGrantsForOrg(org.id) : [];
   if (rows.length === 0 && !org.isPreview) return withOwn;
 
   const effective = foldGrants(
@@ -128,7 +138,11 @@ export async function effectiveOrgFacts(rows: DoorRow[]): Promise<Map<string, Ef
   const out = new Map<string, EffectiveFacts>();
   if (rows.length === 0) return out;
   const enabled = grantsEnabled();
-  const grants = enabled ? await runningGrantsFor([...new Set(rows.map(r => r.id))]) : new Map<string, GrantRow[]>();
+  const ids = [...new Set(rows.map(r => r.id))];
+  // One club (the common case: a gate asking about the club it is on) shares the per-request read above.
+  const grants = !enabled ? new Map<string, GrantRow[]>()
+    : ids.length === 1 ? new Map([[ids[0], await runningGrantsForOrg(ids[0])]])
+    : await runningGrantsFor(ids);
   const now = new Date();
   for (const row of rows) out.set(row.id, foldGrants(ownFactsOf(row), grants.get(row.id) ?? [], now, enabled));
   return out;

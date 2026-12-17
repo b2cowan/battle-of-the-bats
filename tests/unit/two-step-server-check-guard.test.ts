@@ -82,7 +82,10 @@ describe('2 · the shared helpers apply the rule', () => {
     const check = body.indexOf('await assertTwoStepForSeat(orgRow, membership, state)');
     assert.ok(check > 0, 'the seat check is gone from getAuthContext');
     assert.ok(check < body.indexOf('const org: Organization'), 'the seat is checked before the org is built');
-    assert.match(body, /select\('status, role, organizations\(\*\)'\)/, 'the seat (role) is read with the membership');
+    // The membership read is once per server pass (Lighter page loads Stage 2), and still carries the seat (role).
+    assert.match(body, /const memberData = await readMemberOrgRows\(user\.id\);/, 'the memberships are read for this user');
+    const rows = readCode('lib/api-auth.ts');
+    assert.match(rows.slice(rows.indexOf('const readMemberOrgRows = cache(')), /^const readMemberOrgRows = cache\([\s\S]{0,300}select\('status, role, organizations\(\*\)'\)/, 'the seat (role) is read with the membership');
     assert.match(body, /const user = state\?\.passed \? state\.user : null;/, 'the user comes from the same two-step read the seat check uses');
     const seat = functionBody(readCode('lib/api-auth.ts'), 'assertTwoStepForSeat');
     assert.match(seat, /seatTwoStepRequirement\(/);
@@ -100,7 +103,9 @@ describe('2 · the shared helpers apply the rule', () => {
 
   it('the proxy and the cached page reader use the same check', () => {
     assert.match(readCode('proxy.ts'), /const user = await getSignedInUser\(supabase\)/);
-    assert.match(readCode('lib/supabase-server.ts'), /export const getAuthUserCached = cache\(async \(\) => \{\s*const supabase = await createClient\(\);\s*return getSignedInUser\(supabase\);/);
+    // The cached page reader shares getAuthContext's one session read (Lighter page loads Stage 2): a passed session only.
+    assert.match(readCode('lib/supabase-server.ts'), /export const getAuthUserCached = cache\(async \(\) => \{\s*const state = await getSessionTwoStep\(\);\s*return state\?\.passed \? state\.user : null;/);
+    assert.match(readCode('lib/api-auth.ts'), /export const getSessionTwoStep = cache\([\s\S]{0,600}return readSessionTwoStep\(supabase\);/);
   });
 
   it('the refusal is a 401 in a route and a redirect in a page', async () => {

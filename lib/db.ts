@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { seasonDuesBand, type DuesCreditKind } from './coach-dues-actual';
 import { goalDatePatchAfterReviewEdit } from './development-goal-review-dates';
 import { LIVE_SEASON_STATUSES, liveSeasonOf, publicTryoutSeasonOf } from './season-live';
@@ -1626,7 +1627,10 @@ export async function uploadResourceFile(file: File, tournamentId: string, orgSl
 
 // ── Organizations ─────────────────────────────────────────────────────────────
 
-export async function getOrganizationBySlug(slug: string): Promise<Organization | null> {
+/** Once per server pass (Lighter page loads Stage 2): a layout's title and its page each ask for the same club. React
+ *  `cache()` is per request on the server (a route handler, and the browser, read every time); never across requests —
+ *  the club's plan is read fresh on each one. Callers only read the org. */
+export const getOrganizationBySlug = cache(async (slug: string): Promise<Organization | null> => {
   const { data, error } = await readClient()
     .from('organizations')
     .select('*')
@@ -1634,7 +1638,7 @@ export async function getOrganizationBySlug(slug: string): Promise<Organization 
     .single();
   if (error || !data) return null;
   return applyEntitlementGrants(mapOrg(data), { tournamentLimit: data.tournament_limit ?? null, teamLimit: data.team_limit ?? null });
-}
+});
 
 /** `strict`: a failed read throws rather than reading as "no tournaments" — for a page that would otherwise tell
  *  families the club hosts none (the club's Tournaments page, Stage 4f). */
