@@ -219,9 +219,9 @@ because the runner calls the same gate steps. 3 is independent of 2.
 | **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
 | **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
 | **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `stack-health.mjs` | needs A4 |
-| **4 · Smaller releases** | §6.3 | none (a release-agent habit) | PROPOSED 2026-12-09; needs A7 |
-| **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | PROPOSED 2026-12-09; needs A8 |
-| **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | PROPOSED 2026-12-09; needs A9; works best after 5 |
+| **4 · Smaller releases** | §6.3 | none (a release-agent habit) | A7 RULED 2026-12-16; written into the release instructions and the brief method the same day |
+| **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | A8 RULED 2026-12-16; written in as `/release prepare` |
+| **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | A9 RULED 2026-12-16; written in as the release sheet |
 
 Stages 4–6 are independent of 2 and 3 and cost no machinery. Order among them: 5 before 6, because a sheet asked at the
 start cannot hold sweep findings that are only found mid-release. 4 can start at any release.
@@ -453,19 +453,23 @@ names every check `/release master` names.
 - ~~The demo re-seed moves to after the deploy is live, and a failed re-seed is reported, not swallowed.~~ Dropped 2026-11-26: the public demos are retired.
 - A check that every table keeps its access policies (the snapshots learn the policies, not only on/off).
 
-### 6.3 Stage 4 — smaller releases (PROPOSED 2026-12-09, needs A7)
+### 6.3 Stage 4 — smaller releases (A7 RULED 2026-12-16)
 
 Answers §2.7 cause 3. No build: a habit of the release agent and the owner.
-- **Target:** a promote every 2–3 days, as October ran, rather than when a large piece of work finishes. Work not ready
-  stays dark behind its existing switch (paid events already work this way) instead of holding the batch.
-- **The nudge:** when a session runs `/release` or the morning brief is refreshed, it says how far dev has drifted from
-  production (commits and production migrations owed) and recommends a release past a threshold. Proposed thresholds:
-  ~40 commits or ~8 migrations or 3 days, whichever first. The owner sets the numbers (A7).
+- **The ruling (2026-12-16): size only, no time trigger.** A release is recommended at **100 commits or 15 new
+  migrations**, whichever first. The owner, on the proposed 3 days: "what if I have a quiet week? why even have the
+  3 day part of it if our goal is just to have releases of certain sizes, frequency at that point is irrelevent." The
+  proposal (~40 commits, ~8 migrations, 3 days) was also too small for the pace: 12-10 → 12-16 ran about 33 commits and
+  5 migrations a day.
+- **The nudge:** when a session runs `/release` or the morning brief is refreshed, it gives both numbers and recommends
+  a release at the threshold. Nothing releases by itself. Work not ready stays dark behind its existing switch (paid
+  events already work this way) instead of holding the batch.
 - **Cost:** more releases, each with a fixed overhead (the gate, one sweep, a promote, records): ~1 h of machine time
   each when nothing is found. The trade is several short releases for one long one.
-- **Done when:** three releases in a row carry fewer than ~50 commits each and finish within a sitting.
+- **Done when:** three releases in a row carry no more than about 100 commits and 15 migrations each and finish within
+  a sitting.
 
-### 6.4 Stage 5 — release day starts clean (PROPOSED 2026-12-09, needs A8)
+### 6.4 Stage 5 — release day starts clean (A8 RULED 2026-12-16, as written)
 
 Answers §2.7 cause 2 without waiting for Stage 2's cloud runner.
 - **A pre-release pass, the day before (or the morning of) a release:** a session runs the whole-product sweep and the
@@ -479,7 +483,7 @@ Answers §2.7 cause 2 without waiting for Stage 2's cloud runner.
 - **Guard:** the pass never runs beside another sweep or on a busy PC (the existing memory guard holds).
 - **Done when:** a release's own sweep finds zero new findings, and no fix commits land in the release window.
 
-### 6.5 Stage 6 — your answers in one sitting (PROPOSED 2026-12-09, needs A9)
+### 6.5 Stage 6 — your answers in one sitting (A9 RULED 2026-12-16, as written)
 
 Answers §2.7 cause 1. A change to the release agent's procedure only.
 - **One release sheet, asked once at the start:** the agent gathers every decision before it begins: findings to fix or
@@ -507,9 +511,9 @@ agency rules the yes counts only when given in the session that builds them: the
 | **A4** | Confirm in the Supabase account whether point-in-time recovery is on for production. | **RULED off, 2026-11-16, re-confirmed 2026-11-22**: off ("daily is enough before a first customer"); the 2026-11-18 rehearsal found it off and restored from a daily backup. Stage 3's safety net leans on the daily backups (7 days kept). | Stage 3 |
 | **A5** | Also run the secret scan at every commit, not only at release? | Yes. **RULED yes 2026-12-01, confirmed in the 1B session ("Yes, build it (Recommended)")**; own commit | Stage 1B item 8 |
 | **A6** | The dependency audit found 5 critical and 22 high advisories (§5.2 "Measured"), 5 critical in `next` itself. Upgrade, or accept one by one? | **RULED 2026-12-01 (owner, in the 1B session: "A"): upgrade Next as its own project, soon.** Nothing is accepted, so the gate's audit step stays red until it lands. | Stage 1B item 3.7; a new project, not part of 1B |
-| **A7** | Release smaller and more often: a promote every 2–3 days, with the agent recommending one past a threshold? Which numbers (proposed ~40 commits, ~8 production migrations or 3 days)? | Yes, with the proposed numbers. **OPEN (proposed 2026-12-09)** | Stage 4 |
-| **A8** | Run the whole-product sweep and gate on staging the day before a release, and fix its findings as ordinary work, so release day starts clean? | Yes, run by a session, not scheduled. **OPEN (proposed 2026-12-09)** | Stage 5 |
-| **A9** | Answer every release decision on one sheet at the start, then let the release run to the end (the push lock still asks at the push and each production database change)? | Yes. **OPEN (proposed 2026-12-09)** | Stage 6 |
+| **A7** | Release smaller and more often: a promote every 2–3 days, with the agent recommending one past a threshold? Which numbers (proposed ~40 commits, ~8 production migrations or 3 days)? | **RULED 2026-12-16: size only, no days: 100 commits or 15 new migrations, whichever first** (owner: "yes, and write them in now") | Stage 4 |
+| **A8** | Run the whole-product sweep and gate on staging the day before a release, and fix its findings as ordinary work, so release day starts clean? | **RULED yes, 2026-12-16**, as written: run by a session, the day before or the morning of, not scheduled ("the other 2 i agree as written") | Stage 5 |
+| **A9** | Answer every release decision on one sheet at the start, then let the release run to the end (the push lock still asks at the push and each production database change)? | **RULED yes, 2026-12-16** ("the other 2 i agree as written") | Stage 6 |
 
 ## 8. Risks
 

@@ -30,6 +30,10 @@ tracker points here.
    `.probe/owner-brief/out/<name>.json` as `path`. **Leave `index.html` out**, so the page itself is untouched.
 4. Tell the owner, in a few lines: what changed since the last brief that matters, every ⚠ line, and the link. **If the
    publish did not happen, say that first, before anything else.**
+   **Release size (owner 2026-12-16):** count the database changes not yet live with
+   `git diff --diff-filter=A --name-only origin/master..dev -- 'supabase/migrations/*.sql'`; the script already printed
+   the changes. At **100 changes or 15 database changes**, add one line: a release is due, with both numbers. Below that,
+   say nothing about it. Size only, never days since the last release.
 
 **Change `index.html` only when the page's layout changes.** News is the five data files.
 

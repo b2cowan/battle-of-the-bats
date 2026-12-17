@@ -44,9 +44,9 @@ releases.
 | 1B | One release check for both routes; the type check, tests and scans are stops |
 | 2 | The checks run on a cloud machine after every staging build |
 | 3 | A way back for the database; the live site is checked after a release |
-| 4 *(proposed 2026-12-09)* | Smaller releases, every 2–3 days, so each carries less to check and less to fix |
-| 5 *(proposed 2026-12-09)* | The layout check and gate run the day before, so findings are fixed as ordinary work and release day starts clean |
-| 6 *(proposed 2026-12-09)* | Every release decision answered on one sheet at the start; the release then runs to the end |
+| 4 *(ruled 2026-12-16)* | Smaller releases: one is recommended at 100 changes or 15 database changes, never by the calendar |
+| 5 *(ruled 2026-12-16)* | The layout check and gate run the day before or that morning, so findings are fixed first and release day starts clean |
+| 6 *(ruled 2026-12-16)* | Every release decision answered on one sheet at the start; the release then runs to the end |
 
 **Why Stages 4–6 (2026-12-09):** releases had started taking a whole day, sometimes two. Measured, the checks
 themselves take about 40 minutes. The hours are the release waiting for each separate owner decision (2–4 hours a
@@ -55,9 +55,8 @@ larger batches (about 20 commits a release in July, 120–180 since October). Pl
 
 ## Decisions needed
 
-A1–A6 are ruled (see the plan). Open: A7–A9, one per proposed stage — release every 2–3 days with a nudge past a
-threshold (A7), run the checks the day before (A8), and answer every release decision in one sitting (A9). All three
-are recommended yes.
+None open. A1–A9 are ruled (see the plan). A7–A9 (2026-12-16) are written into the release instructions; they are
+proven once three releases in a row finish in one sitting.
 
 ## Priority
 

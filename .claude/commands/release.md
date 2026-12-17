@@ -15,6 +15,60 @@ aws sts get-caller-identity 2>$null
 Note the result internally — do not error out if it fails.
 
 Confirm: _"Release agent ready. Target: [dev / master / not specified]. AWS CLI: [available / not configured]."_
+Then give the release size in one line (next section).
+
+---
+
+## Release size and release day (owner rulings 2026-12-16; plan §6.3–6.5 of RELEASE_PROCESS_HARDENING_PLAN.md)
+
+The aim is a release that finishes in one sitting.
+
+### When a release is due: size only, never the calendar
+
+```bash
+git fetch origin
+git rev-list --count origin/master..dev                                                  # changes
+git diff --diff-filter=A --name-only origin/master..dev -- 'supabase/migrations/*.sql' | wc -l   # database changes
+```
+At **100 changes or 15 database changes**, whichever comes first, say a release is due and give both numbers. Below
+that, say the numbers and nothing more. There is **no time trigger**: a quiet week prompts nothing, and the owner may
+ask for a release at any size. This is a recommendation only; nothing releases by itself. Work that is not ready stays
+dark behind its existing switch instead of holding the batch.
+
+### `/release prepare`: the pass before release day (the day before, or the morning of)
+
+So release day starts clean. A session runs it when asked; it is **never scheduled**.
+1. The newest staging build succeeded and is the commit at the tip of `origin/dev`.
+2. Run the whole-product sweep (§1d-5, same command and guards) and then the gate (§1d-0 step 6) against it. Red steps
+   are expected here: each is work to do, not a stop.
+3. **Fix the findings as ordinary work** (the owner's ruling is the approval for this pass's fixes): normal repo rules,
+   explicit pathspecs. Push the fixes to `dev` on the owner's word, asked once for the pass. What cannot or should not
+   be fixed goes on the release sheet. Accepting a finding (`--init`) stays the owner's word only.
+4. Draft what can be drafted early: the release note (§1d-3, marketing-reviewed, with the announce verdict), any
+   policy version wording and date, the numbered list of production database changes with how each is read back, and a
+   snapshot refresh.
+
+A pass does not replace release day's sweep: the gate still needs one for the build being promoted.
+
+### The release sheet: every decision, asked once, at the start (master / promote)
+
+Before the first push or production change, gather every decision into **one numbered list** and ask for the answers in
+one sitting:
+1. Layout findings still open: fix or accept, each.
+2. The release note's wording, and announce or don't.
+3. Any policy (legal) wording.
+4. The production database changes to apply, by name, saying which go before the deploy and which after.
+5. Anything already known that needs the owner's word (a waiver with its reason, an advisory to accept).
+6. **"Push when everything is green."**
+
+Then run to the end without stopping for anything on the sheet.
+- **A yes covers exactly the numbered items**, never anything added later. Don't stretch it.
+- A yes on the note covers committing it and pushing it to `dev` (§1d-0 step 2).
+- A yes on item 6 is the owner's "push": show the summary (§1e or the Promote Summary) and push **without waiting**,
+  only if the gate table has no red step and no waiver that was not on the sheet.
+- **Anything new stops and asks** (a red gate step, a new finding, a failed build, another database change); the rest of
+  the sheet stands.
+- The push lock still asks at the push and at each production database change. That is by design; never work around it.
 
 ---
 
@@ -28,6 +82,7 @@ Confirm: _"Release agent ready. Target: [dev / master / not specified]. AWS CLI:
 /release preflight         → pre-flight checks only, no push, no target required
 /release preflight dev     → pre-flight checks scoped to dev target
 /release preflight master  → pre-flight checks scoped to master target
+/release prepare           → the pass before release day: sweep, gate, fix findings, draft the records
 /release promote           → promote origin/dev → master (safe: uses remote ref, ignores local branch)
 /release fix               → analyse pasted error output and propose fixes
 /release fix logs          → fetch CloudWatch logs for last deployment target, then propose fixes
@@ -125,6 +180,7 @@ databases from 06-01 to 09-25, and nobody looked until dev's CPU hit 99%.
 commit at the tip of `origin/dev`, so anything that adds a commit (the release note) comes BEFORE the staging build and the
 sweep, or the build and the sweep it reads are of an older commit.
 
+0. **The release sheet** ("Release size and release day", above), answered before anything below changes anything.
 1. **Sync (§1b).** The release is `origin/master..origin/dev`. For `master`, local `dev` must equal `origin/dev` (push first).
 2. **The release note (§1d-3)**, committed and pushed to `dev` first. Then wait for the staging build of that final commit.
    **Say the release freeze has begun** (AGENCY_RULES: no session pushes to `dev` until the production build succeeds), and say when it ends.
@@ -150,7 +206,7 @@ sweep, or the build and the sweep it reads are of an older commit.
    - **A WAIVER** is `--skip=<step> --reason="…"` (the reason is required, 10+ characters, repeatable). It is shown as WAIVED in the table, under it,
      and in gate.json, and it is never a pass. **Use one only on the owner's explicit word in this conversation, and quote their word in the reason.**
      Waiving a step is the owner's call, never the agent's. The owner's own acceptance of an advisory goes in the accepted file, not in a waiver.
-7. **The summary (§1e or the Promote Summary)** shows the gate table and every waiver, then waits for "push".
+7. **The summary (§1e or the Promote Summary)** shows the gate table and every waiver, then waits for "push" (no wait when the release sheet's item 6 covers it).
    It also quotes the staging build's **`Deployed size:`** line (the reading amplify.yml prints after the `rm` lines; the BUILD
    step's `logUrl` from `aws amplify get-job --app-id d3ld0l2bgmmlga --branch-name dev --job-id <N> --region us-east-2`), so the
    owner sees how much room this release leaves under Amplify's cap. Under 10 MB the dev build has already failed; the method and
@@ -325,13 +381,13 @@ If target is **master**, add a prominent warning:
 ⚠️  PRODUCTION RELEASE — this will update the live site for all customers.
 ```
 
-**STOP. Do not commit or push until the user replies "push".**
+**STOP. Do not commit or push until the user replies "push"** (master: the release sheet's item 6 counts, on its terms).
 
 ---
 
 ## Phase 2 — Commit (if needed) then Push
 
-Only execute after explicit "push" confirmation.
+Only execute after explicit "push" confirmation (the reply, or the release sheet's item 6).
 
 **If the working tree was dirty (dev target):**
 Run the commit first using a PowerShell here-string so the multi-line message is passed correctly:
@@ -452,7 +508,7 @@ Amplify console (to monitor after push):
 https://console.aws.amazon.com/amplify/home#/apps/d3ld0l2bgmmlga/deployments
 ```
 
-**STOP. Do not push until the user replies "push".**
+**STOP. Do not push until the user replies "push"** (or the release sheet's item 6 covers it, on its terms).
 
 After confirmation, run:
 ```powershell
@@ -614,7 +670,7 @@ Option B — Force reset to previous commit (destructive):
 
 ## Rules that can never be broken
 
-- **Never push without the user explicitly typing "push"** after seeing the release summary
+- **Never push without the user explicitly typing "push"** after seeing the release summary. The one exception, master / promote only: the release sheet's "push when everything is green", on the terms in "Release size and release day"
 - **Never call Edit, Write, or any file-modifying tool before fix approval**
 - **Never push to master / promote with a red release gate** (§1d-0), and never with a waiver the owner did not say in this conversation. The gate includes the type check, the whole unit suite, the dependency audit and the secret scan; the build skips its own type check, so the gate is the only one.
 - **Never push with TypeScript errors** — preflight must be clean (dev: §1c; master / promote: the gate's `typecheck` step)
