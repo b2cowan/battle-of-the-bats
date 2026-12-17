@@ -115,6 +115,7 @@ describe('every paid door asks the one question (source holds)', () => {
       'app/api/admin/org-settings/gst-hst/route.ts',
       'app/api/admin/payouts/route.ts',
       'app/api/admin/payouts/state/route.ts',
+      'app/api/admin/public-site/route.ts',
       'app/api/coaches/[orgSlug]/teams/[teamId]/allocations/route.ts',
       'app/api/coaches/[orgSlug]/teams/[teamId]/event-bills/[paymentId]/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',

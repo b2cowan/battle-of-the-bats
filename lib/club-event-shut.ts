@@ -36,7 +36,7 @@ export const PAID_SHUT_WORDS = {
   /** The Overview's Needs someone line (desk, then the phone's short form). */
   line: (reason: ClubShutReason, isOwner: boolean) => `Paid event sign-ups are closed: ${({
     terms: isOwner ? 'agree to the new terms' : 'the owner has new terms to agree to',
-    paused: 'online payments are paused',
+    paused: 'Stripe can’t take payments yet',
     policy: 'there’s no refund policy',
     address: 'there’s no mailing address',
     tax: 'there’s no GST/HST rate',
@@ -45,7 +45,7 @@ export const PAID_SHUT_WORDS = {
   /** The sentence under the title: what has to happen, and by whom. */
   until: (reason: PaidShutReason, isOwner: boolean) => `Paid sign-ups are closed until ${({
     terms: isOwner ? 'you agree to the new payments terms' : 'the club owner agrees to the new payments terms',
-    paused: isOwner ? 'you give Stripe what it needs (online payments are paused)' : 'the club owner gives Stripe what it needs (online payments are paused)',
+    paused: 'Stripe can take payments for your club', // also setup unfinished or in review, so never "paused"
     policy: isOwner ? 'your club has a refund policy' : 'the club owner writes a refund policy',
     address: 'your public site has a mailing address',
     tax: 'your club’s billing address has a province (it sets the GST/HST rate)',

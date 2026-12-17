@@ -6,6 +6,8 @@ import { parsePublicSitePatch } from '@/lib/public-site-patch';
 import { PUBLIC_SITE_WORDS as W } from '@/lib/public-site-words';
 import { withObservability } from '@/lib/observability';
 import { GUARDIAN_TIER_ENABLED } from '@/lib/family-guardian';
+import { hasModuleEntitlement, isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
+import { paidEventsOpen } from '@/lib/paid-events-open';
 
 export const GET = withObservability(async (req: Request) => {
   const r = await publicSiteEditor(req, { write: false });
@@ -20,9 +22,11 @@ export const GET = withObservability(async (req: Request) => {
       publicSiteEditorFacts(org, contentRead),
       getLiveClubNotice(org.id),
     ]);
-    // Signed-in family accounts Stage 4a (O3): the Mailing address box shows only while the guardian tier is on (tier off =
-    // nothing changes for anyone).
-    return NextResponse.json({ content: content ?? null, ...editor, notice, asksMailingAddress: GUARDIAN_TIER_ENABLED });
+    // The Mailing address box: while the guardian tier is on (Stage 4a, O3: family invitations print it), and for a club that
+    // has Events while paid events are open (owner 2026-12-16: a priced event takes no sign-up without it).
+    const asksMailingAddress = GUARDIAN_TIER_ENABLED
+      || (paidEventsOpen() && !isTournamentOnlyWorkspace(org) && hasModuleEntitlement(org, 'module_events'));
+    return NextResponse.json({ content: content ?? null, ...editor, notice, asksMailingAddress });
   }
   const content = await getOrgPublicSiteContent(org.id);
   return NextResponse.json(content ?? {});

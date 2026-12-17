@@ -33,6 +33,7 @@ test('only the event’s own gap has no page to go to', () => {
   assert.equal(paidShutHref('terms', org), '/club/admin/org/settings#payouts');
   assert.equal(paidShutHref('tax', org), '/club/admin/org/billing');
   assert.match(PAID_SHUT_WORDS.until('terms', false), /the club owner agrees/);
+  assert.equal(PAID_SHUT_WORDS.until('paused', true), 'Paid sign-ups are closed until Stripe can take payments for your club.');
 });
 
 test('a family reads "not open", never "closed by the club", when money set-up is in the way', () => {

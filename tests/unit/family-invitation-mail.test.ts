@@ -210,8 +210,9 @@ describe('Part 9 guard (a) — with the tier off, the placement email is today�
     const P = readCode('app/api/admin/house-league/seasons/[seasonId]/publish/route.ts');
     assert.match(P, /if \(GUARDIAN_TIER_ENABLED && !\(await invitationSenderOf\(ctx!\.org\.id\)\)\.ready\)/);
   });
-  it('the public site’s Mailing address box shows only while the tier is on', () => {
-    assert.match(readCode('app/api/admin/public-site/route.ts'), /asksMailingAddress: GUARDIAN_TIER_ENABLED/);
+  it('the public site’s Mailing address box shows while the tier is on, or for a club that can price an event', () => {
+    const ROUTE = readCode('app/api/admin/public-site/route.ts');
+    assert.match(ROUTE, /const asksMailingAddress = GUARDIAN_TIER_ENABLED\s*\|\| \(paidEventsOpen\(\) && !isTournamentOnlyWorkspace\(org\) && hasModuleEntitlement\(org, 'module_events'\)\);/);
     assert.match(readCode('app/[orgSlug]/admin/public-site/page.tsx'), /\{asksMailingAddress && textField\('mailingAddress'/);
   });
   it('every new route answers 404 while the tier is off', () => {
