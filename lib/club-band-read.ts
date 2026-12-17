@@ -20,6 +20,9 @@ import { listTeamsWithActiveHeadCoach } from './coach-membership';
 import { clubFormsMissing } from './families-read';
 import { addCalendarDays, tournamentToday } from './timezone';
 import { planCarriesModule } from './module-entitlements';
+import { opensEvents } from './club-events-place';
+import { readSignupEvents } from './club-events-server';
+import { readClubShut } from './club-event-shut-server';
 import type { ClubBand, ClubBandPart } from './club-band-view';
 
 /**
@@ -85,7 +88,9 @@ export async function readClubBand(ctx: AuthContextWithRole, assignedTournamentI
   // House league's money is read once, for whichever of its two lines the reader can open.
   const wantsLeagueMoney = (seesBooks || seesLeagueMoney) && planCarriesModule(org, 'module_house_league');
 
-  const [cash, teamsOwed, league, week, coachGaps, forms] = await Promise.all([
+  const seesEvents = opensEvents({ role: ctx.role, capabilities: ctx.capabilities }, org);   // Events
+
+  const [cash, teamsOwed, league, week, coachGaps, forms, paidShut] = await Promise.all([
     seesBooks ? settle('cash', failed, async () => {
       const ledgers = await getClubOwnedLedgers(org.id);
       const totals = await getBookTotals(ledgers.map(l => l.id));
@@ -121,6 +126,7 @@ export async function readClubBand(ctx: AuthContextWithRole, assignedTournamentI
       return { count: without.length, firstTeamId: (without[0]?.id as string) ?? null, firstTeamName: (without[0]?.name as string) ?? null };
     }) : undefined,
     seesForms ? settle('needs', failed, () => clubFormsMissing(org.id)) : undefined,
+    seesEvents ? settle('needs', failed, async () => readClubShut(org.id, (await readSignupEvents(org, today)).map(r => r.event), today)) : undefined,
   ]);
 
   if (cash) band.cash = cash;
@@ -134,6 +140,7 @@ export async function readClubBand(ctx: AuthContextWithRole, assignedTournamentI
   }
   if (week) band.week = week;
   const needs: NonNullable<ClubBand['needs']> = {};
+  if (paidShut) needs.paidShut = paidShut;
   if (coachGaps) needs.noHeadCoach = coachGaps;
   if (league && seesLeagueMoney) needs.leagueOwing = { players: league.players, seasonId: league.firstSeasonId };
   if (forms) needs.formsMissing = forms;

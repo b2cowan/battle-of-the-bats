@@ -13,6 +13,7 @@
 import { fmt } from './coach-money-summary';
 import { CARRIED_WORDS } from './club-money-words';
 import type { CarriedIn } from './club-team-needs';
+import type { ClubShutReason } from './club-event-shut';
 
 export type ClubBandPart = 'cash' | 'owed' | 'week' | 'needs';
 
@@ -33,6 +34,8 @@ export interface ClubBand {
   week?: { count: number; next: { day: string; who: string } | null };
   /** Needs someone: only what "This morning" does not already say. Each line is absent where the reader cannot open its page. */
   needs?: {
+    /** Why priced events are refusing families now (owner 2026-12-16). */
+    paidShut?: ClubShutReason;
     noHeadCoach?: { count: number; firstTeamId: string | null; firstTeamName: string | null };
     /** Registrations (players, never households) with a house-league balance, and the season the door opens. */
     leagueOwing?: { players: number; seasonId: string | null };

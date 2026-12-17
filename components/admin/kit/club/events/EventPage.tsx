@@ -43,6 +43,8 @@ import { LISTING_WORDS as L } from '@/lib/club-event-listing';
 import { eventStillEmails, signupByDay, signupSpotsLeft, signupTakesChanges } from '@/lib/club-event-signup';
 import { formatStoredDate, tournamentToday } from '@/lib/timezone';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import { PAID_SHUT_WORDS } from '@/lib/club-event-shut';
+import PaidShutCard from './PaidShutCard';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import { money } from '@/lib/club-event-price';
 import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
@@ -180,10 +182,14 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const questions = data?.signupQuestions ?? [];
   // Part 3 Session 3 (ruling 5): the Sign-up half, while the event takes sign-ups or has questions; a Club staff event has one
   // only when its teams send lists (Part 5 Session 2).
+  // Owner rulings 2026-12-16: an event a family would be refused from says so here, with the reason. Where teams sign up too
+  // the card speaks for the families and the sign-up facts stay as they are (the teams can still send lists).
+  const shut = data?.shut ?? null;
+  const familyShut = !!shut && e.signup.who === 'family';
   const signupHalf = listed && (e.signup.on || questions.length > 0)
-    ? <SignupFacts slug={slug} eventId={eventId} event={e} questions={questions} now={readAt} />
+    ? <SignupFacts slug={slug} eventId={eventId} event={e} questions={questions} now={readAt} shut={familyShut} />
     : null;
-  const signupRowLine = !signupTakesChanges(e, readAt)
+  const signupRowLine = familyShut ? W.signupCard.rowNotTaking : !signupTakesChanges(e, readAt)
     ? (e.cancelledAt ? W.signupCard.rowCancelled : W.signupCard.rowClosed)
     : W.signupCard.rowTaking(who.data ? signupSpotsLeft(e.signup.spots, who.data.coming) : null);
   const pencil = (label: string) => (
@@ -246,6 +252,10 @@ export default function EventPage({ eventId }: { eventId: string }) {
         </Callout>
       )}
       {cancelError && !cancelAsking && <p className={css.fieldError} role="alert">{cancelError}</p>}
+      {shut && (
+        <PaidShutCard slug={slug} reason={shut} title={PAID_SHUT_WORDS.eventTitle}
+          onFixed={() => { void reload(); }} onEdit={() => setEditing(true)} />
+      )}
       {/* The layout of 2026-12-02 (ruling 1; drawing tabs 1 and 4): at a desk a grid, Who's coming the wide left column and the
           event's setup one narrow card on the right; narrower (a tablet, a phone) the setup is two rows that open a read window
           of each half, then the list. Both forms are rendered and the stylesheet picks one (the page renders on the server). An
@@ -270,7 +280,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
               <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={cardRefunds}
                 onDone={text => { setNotice({ tone: 'good', text }); void who.reload(); }} />
             )}
-            <WhosComingCard slug={slug} event={e} data={who.data} teams={who.teams} both={who.both} error={who.error} today={today}
+            <WhosComingCard slug={slug} event={e} shut={familyShut} data={who.data} teams={who.teams} both={who.both} error={who.error} today={today}
               onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
           </div>
         )}
@@ -411,11 +421,13 @@ export default function EventPage({ eventId }: { eventId: string }) {
  * the questions page (which still says how each is asked). Its pencil opens the event's window, where the tick, Spots and
  * Sign up by live. Never an answer, a name or an email here (Who's coming is 3B's).
  */
-function SignupFacts({ slug, eventId, event: e, questions, now }: {
+function SignupFacts({ slug, eventId, event: e, questions, now, shut }: {
   slug: string; eventId: string; event: ClubEvent; questions: NonNullable<EventRead['signupQuestions']>; now: string;
+  /** A family would be refused (the card above says why): Taking reads No. */
+  shut: boolean;
 }) {
   const S = W.signupCard;
-  const open = signupTakesChanges(e, now);
+  const open = signupTakesChanges(e, now) && !shut;
   const labels = questions.map(q => (q.health ? `${q.label} (${S.health})` : q.label));
   const edit = <Link className={css.factDoor} href={`/${slug}/admin/events/${eventId}/questions`} aria-label={S.editQuestions}>{S.edit}</Link>;
   return (

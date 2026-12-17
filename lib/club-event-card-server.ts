@@ -28,6 +28,7 @@ import { canOpen, toDollars, type OnlineFeePayer } from './online-payment-fee';
 import { createCheckout, expireCheckout, listRefunds, readApplicationFeeReturn, refundToCard, retrieveChargeWithFee } from './stripe-connect';
 import { stripeFeeCents } from './online-payment-stripe-fees';
 import { disputedPayments } from './refund-guard';
+import { EVENT_SIGNUP_WORDS as SW } from './club-event-signup';
 import { eventCharge, eventTermsAgreed, lateBecauseCancelled, stripeLine, type PayRail } from './club-event-card';
 import { eventSignupPath, eventSignupToken } from './club-event-signup-link';
 import { PAID_WORDS as PW, keptFixedRefundLine } from './club-event-paid-words';
@@ -124,7 +125,7 @@ export async function openEventPage(p: {
   if (!m?.rail || !m.fee_payer) return { ok: false, error: OW.check.couldntOpen };
   const unpaid = () => supabaseAdmin.rpc('club_event_online_unpaid', { p_org: p.org.id, p_payment: m.id });
   const club = await readEventCardClub(p.org.id);
-  if (club.kind !== 'card' || !club.ready) { await unpaid(); return { ok: false, error: OW.notOpenYet }; }
+  if (club.kind !== 'card' || !club.ready) { await unpaid(); return { ok: false, error: SW.box.notOpen }; }
   const c = eventCharge(m.total_cents, m.tax_cents, m.tax_rate_bp, m.fee_payer, m.rail);
   // The fee the database froze is the one the button showed (both worked by the same rule); a page never opens at another.
   if (c.feeCents !== m.fee_cents || c.chargeCents !== chargeOf(m) || !canOpen({ feeCents: c.feeCents, totalCents: c.chargeCents, applicationFeeCents: c.applicationFeeCents })) {

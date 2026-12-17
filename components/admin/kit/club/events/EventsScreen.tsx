@@ -21,13 +21,15 @@ import { useClubEvents, withVenue } from './api';
 import { useOrg } from '@/lib/org-context';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import PayoutsStatusLine from '../PayoutsStatusLine';
+import PaidShutCard from './PaidShutCard';
+import { PAID_SHUT_WORDS } from '@/lib/club-event-shut';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
 // House league's Past seasons shelf, worn as is (ask 13: past events fold into House league's shipped shelf).
 import hl from '../HouseLeagueHome.module.css';
 
 export default function EventsScreen() {
-  const { slug, data, error, setData } = useClubEvents();
+  const { slug, data, error, setData, reload } = useClubEvents();
   const { currentOrg } = useOrg();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
@@ -83,6 +85,11 @@ export default function EventsScreen() {
           paid events are open. The treasurer's own line lives on Accounting. */}
       {currentOrg && paidEventsOpen() && (
         <PayoutsStatusLine orgSlug={currentOrg.slug} planId={currentOrg.planId} home="club" treasurerLine={false} program="event" />
+      )}
+      {/* Owner ruling 2026-12-16 (changes 2026-12-12's "the owner reads the card and its notices"): while an upcoming priced
+          event is shut, the owner reads why here, once. The server sends it to the owner alone; staff keep their line above. */}
+      {data?.shut && (
+        <PaidShutCard slug={slug} reason={data.shut} title={PAID_SHUT_WORDS.listTitle} onFixed={() => { void reload(); }} />
       )}
       {nothing ? (
         <ClubSection even>

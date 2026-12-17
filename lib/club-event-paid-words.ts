@@ -376,8 +376,6 @@ export const PAID_WORDS = {
     },
     /** The event's box when only families still paying fill it (/legal MUST 7, SHOULD 4). */
     fullForNow: 'Full for now. A spot opens if a family doesn’t finish paying.',
-    /** A connected club that hasn't agreed (/legal item 7): the public page. */
-    notOpenYet: 'Sign-ups for this event aren’t open yet.',
   },
   /** The Mark received window: house league's shipped window, with the event's words (not drawn beyond its title). */
   receive: {

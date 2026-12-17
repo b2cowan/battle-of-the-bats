@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paid sign-ups closed: telling the club</title>
+<meta name="claude:search" content="A drawing of how a club is told that families cannot sign up for its paid events, shown on the event page, Events list, Overview and the family's page, with a Today and Proposed switch and four questions to answer.">
+<!-- The screen pictures (img/…) are published beside this page as the artifact's own files. -->
+<style>
+  :root{--ground:#e9ebee;--card:#fff;--ink:#17191c;--soft:#565b63;--line:#cfd3da;--accent:#2f4bc4;--frame:#8d939c}
+  @media (prefers-color-scheme:dark){:root{--ground:#14161a;--card:#1d2025;--ink:#eceef1;--soft:#a5abb5;--line:#343942;--accent:#8ea2ff;--frame:#626873}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{padding:18px 20px 6px;max-width:1100px;margin:0 auto}
+  h1{font-size:21px;margin:0 0 4px}
+  h2{font-size:17px;margin:0 0 6px}
+  p{margin:0 0 10px}
+  .soft{color:var(--soft)}
+  .bar{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line)}
+  .bar>div{max-width:1100px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  .tabs{display:flex;flex-wrap:wrap;gap:4px}
+  .tabs button{font:inherit;border:0;background:none;color:var(--soft);padding:8px 10px;border-bottom:3px solid transparent;cursor:pointer;min-height:40px}
+  .tabs button[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+  .seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{font:inherit;font-size:13.5px;border:0;background:none;color:var(--soft);padding:5px 13px;border-radius:999px;cursor:pointer;min-height:32px}
+  .seg button[aria-pressed="true"]{background:var(--ground);color:var(--ink);font-weight:600}
+  main{max-width:1100px;margin:0 auto;padding:16px 20px 60px}
+  [hidden]{display:none!important}
+  .frame{display:inline-block;max-width:100%;margin-top:6px}
+  .label{font-size:12.5px;color:var(--soft);margin:0 0 4px}
+  @media (max-width:480px){.frame{display:block;max-width:none;margin:6px -20px 0}.label{padding:0 20px}.scroll{border-left:0;border-right:0;border-radius:0}.shot{margin:0 auto}}
+  .scroll{overflow-x:auto;border:2px solid var(--frame);border-radius:10px;background:#fff}
+  .shot{position:relative;line-height:0}
+  .shot img{display:block;max-width:none}
+  .mk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;background:#2f4bc4;color:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+  .notes{margin:12px 0 0;padding:0;list-style:none;max-width:70ch}
+  .notes li{display:flex;gap:10px;margin:0 0 8px}
+  .notes b.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--card);font-size:12px;display:grid;place-items:center}
+  dialog{max-width:min(380px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:16px}
+  dialog::backdrop{background:rgba(0,0,0,.35)}
+  .btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+  .ask{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;max-width:76ch}
+  .ask label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+  .ask input[type=radio]{margin-top:4px}
+  textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--ground);color:var(--ink);padding:8px;margin-top:6px}
+  #out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:76ch;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Paid sign-ups closed: telling the club</h1>
+  <p class="soft">Today a club can be shut out of paid sign-ups while its own event page says it is taking them. These drawings put the reason and the fix where the owner looks. The pictures are true size, built on the screens as they are on staging today.</p>
+</header>
+<div class="bar">
+  <div><nav class="tabs" role="tablist" id="tabs"></nav></div>
+  <div id="view">
+    <div class="seg" id="segWhen" aria-label="Today or proposed"></div>
+    <div class="seg" id="segSize" aria-label="Screen size"></div>
+    <div class="seg" id="segCase" aria-label="Which case"></div>
+  </div>
+</div>
+<main>
+  <section id="screenHost">
+    <h2 id="sTitle"></h2>
+    <p id="sLead" style="max-width:76ch"></p>
+    <div class="frame">
+      <p class="label" id="sLabel"></p>
+      <div class="scroll"><div class="shot" id="shot"><img id="img" alt=""></div></div>
+    </div>
+    <ul class="notes" id="notes"></ul>
+  </section>
+  <section id="askHost" hidden>
+    <h2>Four things to decide</h2>
+    <div id="asks"></div>
+    <p><button class="btn" type="button" id="copy">Copy the summary</button> <span class="soft" id="copied" aria-live="polite"></span></p>
+    <div id="out" tabindex="0"></div>
+  </section>
+</main>
+<dialog id="dlg"><h2 id="dTitle"></h2><p id="dBody"></p><button class="btn" type="button" id="dClose">Close</button></dialog>
+
+<script>
+var MARKS = /*MARKS*/{};
+(function(){
+  "use strict";
+  var KEY="paid-signups-closed-drawing-v1";
+  var NOTE={
+    event:{
+      card:["The reason and the fix","New. It says what families are hitting and why. The owner’s button opens the same agreement window the Payouts card opens. Other staff read who has to act and get no button."],
+      taking:["Sign-up state","Changed. Today this says the event is taking sign-ups while families can’t."],
+      tile:["Sign-ups figure","Changed. Today it reads “Sign-ups close Dec 31”."]
+    },
+    list:{card:["One warning for all paid events","New for the owner. Other staff already get a one-line version of this. It shows only while an upcoming paid event is actually shut, so a club with none sees nothing."]},
+    overview:{
+      line:["A line in Needs someone","New. It sits with the other things waiting on the club and opens the agreement. It is the one red line in that box."],
+      card:["A card across the top","New. Harder to miss, but it pushes the day’s figures down, about a third of a phone screen."]
+    },
+    family:{words:["What a family reads","Changed. “Closed” sounds like the club chose it. The new words say it may open again and give away nothing about the club’s setup."]}
+  };
+  var TABS=[
+    {id:"event",t:"1 · Event page",title:"The event page says what is wrong, and fixes it",
+     lead:"This is where an owner goes to find out why nobody can sign up. The warning covers every money reason a paid event can be shut, not only new terms: use the case switch.",
+     cases:[["new","Owner, new terms"],["staff","Other staff"],["paused","Payouts paused"],["policy","No refund policy"]]},
+    {id:"list",t:"2 · Events list",title:"The owner gets the warning on the Events list",
+     lead:"One card above the list, not a flag on every row. On December 12 you chose that the owner relies on the Payouts card and the notices here, so this changes that choice (question 2)."},
+    {id:"overview",t:"3 · Overview",title:"The Overview stops saying nothing",
+     lead:"The first screen an owner opens. Two ways to draw it: compare them with the case switch.",
+     cases:[["new","A · A line in Needs someone"],["top","B · A card across the top"]]},
+    {id:"family",t:"4 · Family page",title:"Families are told it isn’t open, not that it closed",
+     lead:"A family still gets no reason. A club that closes sign-ups itself keeps “Sign-ups are closed.”"},
+    {id:"asks",t:"5 · Asks"}
+  ];
+  var ASKS=[
+    {id:"1",q:"Warn on the event page, for every money reason?",o:[["yes","Yes, as drawn (recommended)"],["terms","Only for new payments terms"],["no","No"]]},
+    {id:"2",q:"Show the owner the warning on the Events list too?",why:"This changes your December 12 choice.",o:[["yes","Yes, add it (recommended)"],["no","Keep it as today"]]},
+    {id:"3",q:"What should the Overview show?",o:[["A","A · the line in Needs someone (recommended)"],["B","B · the card across the top"],["no","Nothing new"]]},
+    {id:"4",q:"What should a family read?",o:[["new","“Sign-ups aren’t open right now.” (recommended)"],["old","Keep “Sign-ups are closed.”"]]}
+  ];
+  var S={tab:"event",when:"new",size:window.innerWidth>=900?"d":"m",cas:"new",pick:{},note:{}};
+  try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){S.pick=saved.pick||{};S.note=saved.note||{};}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({pick:S.pick,note:S.note}));}catch(e){}}
+  function $(i){return document.getElementById(i);}
+  function el(tag,text){var e=document.createElement(tag);if(text!=null)e.textContent=text;return e;}
+  function seg(host,opts,cur,set){
+    host.textContent="";
+    opts.forEach(function(o){
+      var b=el("button",o[1]);b.type="button";b.setAttribute("aria-pressed",String(o[0]===cur));
+      b.onclick=function(){set(o[0]);render();};host.appendChild(b);
+    });
+  }
+  function explain(tab,id){
+    var n=NOTE[tab][id];$("dTitle").textContent=n[0];$("dBody").textContent=n[1];$("dlg").showModal();
+  }
+  function render(){
+    var tab=TABS.filter(function(t){return t.id===S.tab;})[0];
+    var nav=$("tabs");nav.textContent="";
+    TABS.forEach(function(t){
+      var b=el("button",t.t);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(t.id===S.tab));
+      b.onclick=function(){S.tab=t.id;S.cas="new";render();window.scrollTo(0,0);};nav.appendChild(b);
+    });
+    var asks=S.tab==="asks";
+    $("view").hidden=asks;$("screenHost").hidden=asks;$("askHost").hidden=!asks;
+    if(asks){out();return;}
+    seg($("segWhen"),[["today","Today"],["new","Proposed"]],S.when,function(v){S.when=v;});
+    seg($("segSize"),[["m","Phone"],["d","Desktop"]],S.size,function(v){S.size=v;});
+    var cases=S.when==="new"?tab.cases:null;
+    $("segCase").hidden=!cases;
+    if(cases)seg($("segCase"),cases,S.cas,function(v){S.cas=v;});
+    var state=S.when==="today"?"today":(cases?S.cas:"new");
+    var name=S.tab+"-"+state+"-"+S.size, m=MARKS[name]||{w:390,h:844,marks:[]};
+    $("sTitle").textContent=tab.title;$("sLead").textContent=tab.lead;
+    $("sLabel").textContent=(S.tab==="family"?"Public club page":"Club admin")+" · "+(S.size==="m"?"phone, 390 wide":"desktop, side menu trimmed off")+" · "+(S.when==="today"?"today":"proposed");
+    var img=$("img");img.src="img/"+name+".png";img.width=m.w;img.height=m.h;
+    img.alt=tab.title+" ("+(S.when==="today"?"today":"proposed")+")";
+    var shot=$("shot");shot.style.width=m.w+"px";
+    Array.prototype.slice.call(shot.querySelectorAll(".mk")).forEach(function(x){x.remove();});
+    var notes=$("notes");notes.textContent="";
+    if(S.when==="today"){
+      var li=el("li");
+      li.appendChild(el("span",S.tab==="family"
+        ?"The closed box is recreated: the test club has since agreed, so the live page is open again."
+        :"Captured from staging. This screen looks the same while sign-ups are shut: nothing on it changes."));
+      notes.appendChild(li);return;
+    }
+    var i=0;
+    m.marks.forEach(function(k){
+      if(!NOTE[S.tab][k.id]||k.y>m.h-10)return;
+      i++;
+      var b=el("button",String(i));b.type="button";b.className="mk";
+      b.setAttribute("aria-label","What is marker "+i+"?");
+      var dx={card:14,tile:Math.min(k.w,72)+14,taking:Math.min(k.w,140)+16}[k.id];
+      b.style.left=Math.max(14,Math.min(m.w-14,k.x+(dx===undefined?k.w-6:dx)))+"px";
+      b.style.top=Math.max(14,k.y+(k.id==="card"?2:k.h/2))+"px";
+      b.onclick=function(){explain(S.tab,k.id);};shot.appendChild(b);
+      var row=el("li"),num=el("b",String(i));num.className="n";row.appendChild(num);
+      row.appendChild(el("span",NOTE[S.tab][k.id][1]));notes.appendChild(row);
+    });
+  }
+  function out(){
+    var lines=["Paid sign-ups closed: telling the club"];
+    ASKS.forEach(function(a){
+      var p=a.o.filter(function(o){return o[0]===S.pick[a.id];})[0];
+      lines.push(a.id+". "+a.q+" → "+(p?p[1]:"not answered")+(S.note[a.id]?" · Note: "+S.note[a.id]:""));
+    });
+    $("out").textContent=lines.join("\n");
+  }
+  ASKS.forEach(function(a){
+    var d=el("div");d.className="ask";d.appendChild(el("h2",a.id+". "+a.q));
+    if(a.why){var w=el("p",a.why);w.className="soft";d.appendChild(w);}
+    a.o.forEach(function(o){
+      var l=el("label"),r=document.createElement("input");r.type="radio";r.name="ask"+a.id;r.id="ask"+a.id+o[0];r.checked=S.pick[a.id]===o[0];
+      r.onchange=function(){S.pick[a.id]=o[0];save();out();};
+      l.appendChild(r);l.appendChild(el("span",o[1]));d.appendChild(l);
+    });
+    var t=document.createElement("textarea");t.id="note"+a.id;t.rows=1;t.placeholder="Note (optional)";t.value=S.note[a.id]||"";
+    t.setAttribute("aria-label","Note for question "+a.id);
+    t.oninput=function(){S.note[a.id]=t.value;save();out();};d.appendChild(t);
+    $("asks").appendChild(d);
+  });
+  $("copy").onclick=function(){
+    out();
+    var done=function(){$("copied").textContent="Copied.";};
+    var fail=function(){$("copied").textContent="Couldn’t copy: select the text below.";};
+    try{navigator.clipboard.writeText($("out").textContent).then(done,fail);}catch(e){fail();}
+  };
+  $("dClose").onclick=function(){$("dlg").close();};
+  render();
+})();
+</script>
+</body>
+</html>

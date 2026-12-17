@@ -86,7 +86,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
       )}
       {shut && (
         <div className={styles.box}>
-          <p className={styles.boxBig}>{box.kind === 'full' ? (box.forNow ? PAID_WORDS.online.fullForNow : box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : box.onDay ? SW.box.closedOn(box.onDay) : SW.box.closed}</p>
+          <p className={styles.boxBig}>{box.kind === 'full' ? (box.forNow ? PAID_WORDS.online.fullForNow : box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : box.onDay ? SW.box.closedOn(box.onDay) : box.notOpen ? SW.box.notOpen : SW.box.closed}</p>
           {questions}
         </div>
       )}

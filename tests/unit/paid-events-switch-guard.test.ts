@@ -68,7 +68,8 @@ describe('if it is ever closed again, a priced event refuses sign-up and never f
     paid: { ...FREE_EVENT, kind: 'adult_child', adultCents: 4000, childCents: 1500, howToPay: 'E-transfer' },
   };
   it('the box reads closed, never open', () => {
-    assert.deepEqual(signupBox(event, 0, '2027-06-01T12:00:00.000Z', false, 'closed'), { kind: 'closed', onDay: null });
+    // `notOpen` (2026-12-16): the page words it "aren't open right now" rather than as a closing the club chose.
+    assert.deepEqual(signupBox(event, 0, '2027-06-01T12:00:00.000Z', false, 'closed'), { kind: 'closed', onDay: null, notOpen: true });
   });
   it('the server asks the switch before it reads a price (the box, the press, the list)', () => {
     const money = code('lib/club-event-money-server.ts');
@@ -77,7 +78,7 @@ describe('if it is ever closed again, a priced event refuses sign-up and never f
     // Session 3: how the club is paid is read only while open; with no way there are no terms, and a priced event is closed.
     assert.match(signup, /const way = priced && paidEventsOpen\(\) \? await readEventCardClub\(org\.id\) : null;/);
     assert.match(signup, /const terms = way \? await readPublicPaidTerms\(org\.id, event, way\) : null;/);
-    assert.match(signup, /if \(priced && !terms\) return \{ ok: false, status: 409, error: way\?\.kind === 'card' \? PW\.online\.notOpenYet : SW\.form\.nowClosed \};/);
+    assert.match(signup, /if \(priced && !terms\) return \{ ok: false, status: 409, error: SW\.box\.notOpen \};/);
     assert.match(signup, /const moneyOf = paidEventsOpen\(\) \? await readSignupMoney/);
   });
   it('the database holds it too: the six-argument place (older code, staging) refuses a priced event as closed', () => {
@@ -88,6 +89,11 @@ describe('if it is ever closed again, a priced event refuses sign-up and never f
 });
 
 describe('every paid door asks the one question (source holds)', () => {
+  it('the club’s "families can’t sign up" reads say nothing while paid events are closed', () => {
+    const shut = code('lib/club-event-shut-server.ts');
+    assert.match(shut, /if \(!paidEventsOpen\(\) \|\| !meantOpen\(event\)\) return null;/);
+    assert.match(shut, /if \(!paidEventsOpen\(\)\) return null;/);
+  });
   it('the census: exactly these files ask the switch (a new door is added here on purpose, with its own check below)', () => {
     const askers = ['app', 'components', 'lib'].flatMap(d => walk(d))
       .filter(f => /\.(ts|tsx)$/.test(f) && f !== 'lib/paid-events-open.ts' && /paidEventsOpen\(\)/.test(code(f)))
@@ -121,6 +127,7 @@ describe('every paid door asks the one question (source holds)', () => {
       'components/admin/kit/club/events/WhosComing.tsx',
       'lib/admin-kit-nav.ts',
       'lib/club-event-money-server.ts',
+      'lib/club-event-shut-server.ts',
       'lib/club-event-signup-server.ts',
       'lib/club-event-team-bill-server.ts',
       'lib/club-event-team-list-server.ts',

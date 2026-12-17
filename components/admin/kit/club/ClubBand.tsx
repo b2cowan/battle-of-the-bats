@@ -18,8 +18,10 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { fmt } from '@/lib/coach-money-summary';
 import { formatShortWeekdayDate } from '@/lib/timezone';
+import { PAID_SHUT_WORDS, paidShutHref } from '@/lib/club-event-shut';
 import { kit } from '@/components/coaches/kit';
 import { CLUB_BAND_WORDS as W, owedToTheClub, type ClubBand as Band, type ClubBandPart } from '@/lib/club-band-view';
+import { useOrg } from '@/lib/org-context';
 import ck from './ClubKit.module.css';
 import styles from './ClubBand.module.css';
 
@@ -35,6 +37,7 @@ export default function ClubBand({ slug, base, ready, action, refresh = 0 }: {
   /** Bumped when the page changed something the band counts: it reads again, keeping what it shows meanwhile. */
   refresh?: number;
 }) {
+  const { currentOrg, userRole } = useOrg();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [revision, setRevision] = useState(0);
   const retry = useCallback(() => { setLoad({ state: 'loading' }); setRevision(n => n + 1); }, []);
@@ -121,7 +124,19 @@ export default function ClubBand({ slug, base, ready, action, refresh = 0 }: {
 
   // ── Needs someone: only what "This morning" does not already say ──
   const n = band.needs;
-  const lines: { key: string; desk: string; phone: string; href: string }[] = [];
+  const lines: { key: string; desk: string; phone: string; href: string; shut?: boolean }[] = [];
+  // First, and in red: families are being turned away (owner 2026-12-16). The owner goes to the fix; anyone else to Events.
+  if (n?.paidShut) {
+    const reason = n.paidShut;
+    const isOwner = userRole === 'owner';
+    lines.push({
+      key: 'paid-shut',
+      desk: PAID_SHUT_WORDS.line(reason, isOwner),
+      phone: PAID_SHUT_WORDS.lineShort,
+      href: (isOwner && currentOrg && paidShutHref(reason, currentOrg)) || `${base}/events`,
+      shut: true,
+    });
+  }
   if (n?.noHeadCoach && n.noHeadCoach.count > 0) {
     lines.push({
       key: 'coach',
@@ -148,7 +163,7 @@ export default function ClubBand({ slug, base, ready, action, refresh = 0 }: {
       {lines.length > 0 ? (
         <ul className={styles.lines}>
           {lines.map(l => (
-            <li key={l.key} className={styles.line}>
+            <li key={l.key} className={l.shut ? `${styles.line} ${styles.lineShut}` : styles.line}>
               <Link href={l.href}>
                 <span className={styles.capDesk}>{l.desk}</span>
                 <span className={styles.capPhone}>{l.phone}</span>

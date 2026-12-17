@@ -14,6 +14,7 @@ import type { EventListing, ListingOptions } from '@/lib/club-event-listing';
 import type { ClubVenueOption } from '@/lib/types';
 import type { MoveDraft } from '@/lib/club-event-move';
 import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
+import type { ClubShutReason, PaidShutReason } from '@/lib/club-event-shut';
 
 export type EventVenue = ClubVenueOption;
 
@@ -28,12 +29,12 @@ export const eventsQuery = (slug: string) => `orgSlug=${encodeURIComponent(slug)
 export function useClubEvents() {
   const { currentOrg } = useOrg();
   const slug = currentOrg?.slug ?? '';
-  const [data, setData] = useState<{ events: ClubEvent[]; venues: EventVenue[]; today: string } | null>(null);
+  const [data, setData] = useState<{ events: ClubEvent[]; venues: EventVenue[]; today: string; shut?: ClubShutReason | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!slug) return;
     try {
-      const r = await moneyFetch<{ events: ClubEvent[]; venues: EventVenue[]; today: string }>(eventsApi(slug));
+      const r = await moneyFetch<{ events: ClubEvent[]; venues: EventVenue[]; today: string; shut?: ClubShutReason | null }>(eventsApi(slug));
       if (!r.ok) { setError(W.list.loadFailed); return; }
       setError(null);
       setData(r.data);
@@ -55,6 +56,8 @@ export type EventRead = {
   publicPath?: string | null;
   /** Part 3 Session 3: the Sign-up card's question names (never an answer). */
   signupQuestions?: { label: string; asked: 'per_subject' | 'once'; health: boolean }[];
+  /** Why a family would be refused now (lib/club-event-shut.ts), or null. */
+  shut?: PaidShutReason | null;
   /** Session 4B Session 2 (ruling 1): the sign-ups a move would tell (paid events open, a live Everyone event), or null. */
   standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number; teams: number; teamsNotAnswered: string[]; promised: number; teamsPromised: number } | null;
 };

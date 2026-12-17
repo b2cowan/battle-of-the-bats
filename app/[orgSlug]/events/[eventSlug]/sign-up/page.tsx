@@ -45,7 +45,8 @@ export default async function ClubEventSignupPage({ params }: Params) {
   const eventHref = href(eventPagePath(eventSlug));
   if (box.kind !== 'open') {
     // Part 4 ruling 24: a priced event reads "Sold out"; a free one keeps "This event is full."
-    const line = box.kind === 'full' ? (box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : SW.form.nowClosed;
+    const line = box.kind === 'full' ? (box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full)
+      : box.kind === 'closed' && box.notOpen ? SW.box.notOpen : SW.form.nowClosed;
     return (
       <PublicPage frame="club" width="form">
         <LeaveSpentSignupForm eventHref={eventHref} />

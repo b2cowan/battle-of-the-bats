@@ -20,6 +20,7 @@ import { MANUAL_HOLD_END, holdDay, holdEndsAt, isPriced, unitPrices } from './cl
 import { signupClosesAt, type BoxPricing, type PublicPrice } from './club-event-signup';
 import { paidEventsOpen } from './paid-events-open';
 import { disputedPayments } from './refund-guard';
+import { paidShutReason } from './club-event-shut';
 import { ownRefundWords } from './refund-words';
 import { readRefundSourceWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
@@ -118,14 +119,10 @@ export async function readPublicPaidTerms(orgId: string, event: ClubEvent, way: 
   if (!isPriced(event.paid)) return null;
   const units = unitPrices(event.paid);
   if (way.kind === 'card' && !way.ready) return null;
-  if (!units || (way.kind === 'records' && !event.paid.howToPay)) return null;
+  if (!units) return null;
   const club = await readClubPaidFacts(orgId, today);
-  if (!club.policy || !club.address) return null;
-  let tax: PublicPaidTerms['tax'] = null;
-  if (club.registered && event.paid.taxClass === 'taxable') {
-    if (!club.rate) return null;
-    tax = { name: club.rate.name, bp: club.rate.bp };
-  }
+  if (paidShutReason(event, way, club) || !club.policy) return null;
+  const tax: PublicPaidTerms['tax'] = club.registered && event.paid.taxClass === 'taxable' && club.rate ? { name: club.rate.name, bp: club.rate.bp } : null;
   // Release by hand (mig 644): the hold never ends, so no day is told.
   const heldUntil = event.paid.holdManual ? MANUAL_HOLD_END : holdEndsAt(today, event.paid.holdDays, signupClosesAt(event));
   return {

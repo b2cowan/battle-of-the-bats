@@ -7,6 +7,7 @@ import { FIELD_TIME_WORDS as F, parseSlotIds } from '@/lib/club-event-field-time
 import type { ClubEventDraft } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { tournamentToday } from '@/lib/timezone';
+import { readClubShut } from '@/lib/club-event-shut-server';
 import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 /**
@@ -26,7 +27,11 @@ export const GET = withObservability(async (req: Request) => {
   try {
     const orgId = gate.ctx.org.id;
     const [events, venues] = await Promise.all([readClubEvents(orgId), readEventVenues(orgId)]);
-    return NextResponse.json({ events, venues, today: tournamentToday() });
+    // The owner's warning on the list (ruled 2026-12-16 for the owner alone). Staff keep their own line, which speaks only
+    // while cards are off; the event's page and the Overview tell them the other reasons. A failed read costs the warning,
+    // never the list.
+    const shut = gate.ctx.role === 'owner' ? await readClubShut(orgId, events).catch(() => null) : null;
+    return NextResponse.json({ events, venues, today: tournamentToday(), shut });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }

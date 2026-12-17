@@ -792,7 +792,7 @@ function TermsRow({ terms, onTerms }: { terms: NonNullable<PayoutsView['terms']>
 
 /** "The new payments terms" (words §5.3): the terms' own summary (left out while empty), the link to the version being agreed
  *  to (a new tab; the published page, never a copy), the box — and Agree, ABSENT until the box is ticked (ask 6). */
-function TermsWindow({ orgSlug, clubName, termsHref, onClose, onAgreed }: {
+export function TermsWindow({ orgSlug, clubName, termsHref, onClose, onAgreed }: {
   orgSlug: string; clubName: string; termsHref: string; onClose: () => void; onAgreed: () => void;
 }) {
   const W = payoutsWords('club');

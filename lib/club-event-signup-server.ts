@@ -200,7 +200,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
   // Session 3 (ruling 3): a club whose payouts are connected takes the money at the press; one that can't now is closed.
   const way = priced && paidEventsOpen() ? await readEventCardClub(org.id) : null;
   const terms = way ? await readPublicPaidTerms(org.id, event, way) : null;
-  if (priced && !terms) return { ok: false, status: 409, error: way?.kind === 'card' ? PW.online.notOpenYet : SW.form.nowClosed };
+  if (priced && !terms) return { ok: false, status: 409, error: SW.box.notOpen };
   // The refund words are the events' own where the club has them, else the club policy (lib/refund-words.ts).
   const check = terms ? checkView(event, terms, await eventWords(org, terms), people.people, people.contact) : null;
   if (check && body.check === true) return { ok: 'check', check };
@@ -253,7 +253,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
     if (error.code === 'ES014' || error.code === 'ES015' || error.code === 'ES016') {
       const freshEvent = (await readClubEvent(org.id, event.id)) ?? event;
       const fresh = await readPublicPaidTerms(org.id, freshEvent, way ?? { kind: 'records' });
-      if (!fresh) return { ok: false, status: 409, error: SW.form.nowClosed };
+      if (!fresh) return { ok: false, status: 409, error: SW.box.notOpen };
       const now = checkView(freshEvent, fresh, await eventWords(org, fresh), people.people, people.contact);
       if (error.code === 'ES016') return { ok: false, status: 409, error: 'event_moved', check: now };
       const wordsMoved = !!check && !check.free && !now.free && now.policy !== check.policy;

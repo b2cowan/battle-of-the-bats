@@ -75,6 +75,8 @@ a.tile:focus-visible { outline: 2px solid var(--accent, currentColor); outline-o
   color: var(--text-secondary);
 }
 .line a { color: inherit; text-decoration: none; }
+/* The one red line: priced event sign-ups families are being refused from (owner 2026-12-16). */
+.lineShut { color: var(--home-live); font-weight: 600; }
 .line a:hover { text-decoration: underline; }
 .line a:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
 

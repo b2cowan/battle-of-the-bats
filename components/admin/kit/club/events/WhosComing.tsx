@@ -119,8 +119,10 @@ export function useWhosComing(slug: string, eventId: string, on: boolean) {
   return { data, refunds, teams, both, error, reload };
 }
 
-export default function WhosComingCard({ slug, event: e, data, teams, both, error, today, onChanged, onSaid }: {
+export default function WhosComingCard({ slug, event: e, shut, data, teams, both, error, today, onChanged, onSaid }: {
   slug: string; event: ClubEvent; data: WhosComingData | null; error: string | null;
+  /** A family would be refused now (the page's card says why): the sign-ups figure reads Closed, never a closing day. */
+  shut?: boolean;
   /** Part 5 Session 2: the teams offered and their lists (null: the event takes none), and the both-lists names. */
   teams: ClubTeamSide | null; both: readonly BothName[];
   /** The club's day, for the clean-up line. */
@@ -220,7 +222,7 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
     { key: 'coming', label: W.coming, value: hasTeams ? <>{count(data.coming)}<span className={wc.split}>{TW.split(data.coming - onTeamLists, onTeamLists)}</span></> : count(data.coming),
       caption: hasTeams ? TW.splitPhone(data.coming - onTeamLists, onTeamLists) : undefined, phoneValue: count(data.coming) },
     ...(e.signup.spots != null ? [{ key: 'left', label: W.spotsLeft, value: count(signupSpotsLeft(e.signup.spots, data.coming)!) }] : []),
-    closedEarly ? { key: 'closes', label: W.closedEarlyLabel, value: W.closedEarly }
+    closedEarly || (shut && taking) ? { key: 'closes', label: W.closedEarlyLabel, value: W.closedEarly }
       : { key: 'closes', label: taking ? W.closes : W.closedFigure, value: day(signupByDay(e)) },
     // Part 4 (drawing tab 4): what the sign-ups coming have paid, and what they hold unpaid.
     ...(data.money ? [

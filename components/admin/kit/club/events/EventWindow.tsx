@@ -562,7 +562,7 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
           <span className={css.footLines}>
             {takes && <span className={css.footLine}>{takes}</span>}
             {listedLine && <span className={css.footLine}>{listedLine}</span>}
-            {signupLine && !(takes && listedLine) && <span className={css.footLine}>{signupLine}</span>}
+            {signupLine && !notReady && !(takes && listedLine) && <span className={css.footLine}>{signupLine}</span>}
             {priceLine && !takes && !listedLine && <span className={css.footLine}>{priceLine}</span>}
           </span>
         ) : undefined}

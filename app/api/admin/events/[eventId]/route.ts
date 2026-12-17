@@ -10,6 +10,7 @@ import { teamsSignUp, type ClubEventDraft } from '@/lib/club-events';
 import { readMoveTeams } from '@/lib/club-event-team-list-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import { readEventShut } from '@/lib/club-event-shut-server';
 import { readMoveStanding } from '@/lib/club-event-move-server';
 
 /**
@@ -37,7 +38,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const orgId = gate.ctx.org.id;
     const [event, venues] = await Promise.all([readClubEvent(orgId, eventId), readEventVenues(orgId)]);
     if (!event) return notFound();
-    const [facts, listedOn, pages, form, standing] = await Promise.all([
+    const [facts, listedOn, pages, form, standing, shut] = await Promise.all([
       eventSideFacts(orgId, event), eventListedOnLines(orgId, event), readEventPagePaths(orgId, [event.id]),
       event.shownTo === 'everyone' ? readEventSignupForm(event.id) : Promise.resolve(null),
       // Session 4B Session 2 (ruling 1): who a move would tell — once anyone is paid or held, the window's day, start time and
@@ -46,11 +47,12 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       // with a notice; the page never offers Move on a cancelled event (EventPage `standing`).
       // Part 4: a team-only event (team lists, no public page) is counted too: its team bills lock the day the same way.
       paidEventsOpen() && (event.shownTo === 'everyone' || teamsSignUp(event.signup)) ? readMoveStanding(event.id) : Promise.resolve(null),
+      readEventShut(orgId, event).catch(() => null),
     ]);
     // Part 4 (drawing tab 2): the offered teams that haven't sent a list, named in the Move window.
     if (standing && standing.priced > 0) standing.teamsNotAnswered = await readMoveTeams(orgId, event);
     const signupQuestions = (form?.questions ?? []).map(q => ({ label: q.label, asked: q.asked, health: q.health }));
-    return NextResponse.json({ event, venues, ...facts, listedOn, publicPath: pages.get(event.id) ?? null, signupQuestions, standing });
+    return NextResponse.json({ event, venues, ...facts, listedOn, publicPath: pages.get(event.id) ?? null, signupQuestions, standing, shut });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }

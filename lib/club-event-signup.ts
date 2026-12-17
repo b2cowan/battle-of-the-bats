@@ -98,7 +98,8 @@ export type SignupBox =
   | { kind: 'full'; soldOut: boolean;
     /** Session 3 (/legal MUST 7): full only because families are on the card page — "Full for now", never "Sold out". */
     forNow?: boolean }
-  | { kind: 'closed'; onDay: string | null };
+  /** `notOpen`: the club means to take sign-ups and can't yet (money set-up) — the page says so, never "closed". */
+  | { kind: 'closed'; onDay: string | null; notOpen?: true };
 
 /** A priced event's price on its page (Part 4 drawing tab 3): the unit prices (One price is both), and whether tax is inside
  *  ("Tax included." only when taxed). */
@@ -115,7 +116,7 @@ export function signupBox(e: SignupEvent, peopleComing: number, now: string, eve
   if (e.shownTo !== 'everyone' || e.cancelledAt || e.signup.who === 'team') return { kind: 'none' };
   if (!e.signup.on) return everSignedUp ? { kind: 'closed', onDay: null } : { kind: 'none' };
   if (now >= signupClosesAt(e)) return { kind: 'closed', onDay: signupByDay(e) };
-  if (pricing === 'closed') return { kind: 'closed', onDay: null };
+  if (pricing === 'closed') return { kind: 'closed', onDay: null, notOpen: true };
   const spotsLeft = signupSpotsLeft(e.signup.spots, peopleComing);
   if (spotsLeft === 0) return { kind: 'full', soldOut: pricing !== null };
   return { kind: 'open', spotsLeft, byDay: signupByDay(e), byTime: signupByTime(e), price: pricing };
@@ -198,6 +199,8 @@ export const EVENT_SIGNUP_WORDS = {
     full: 'This event is full.',
     closedOn: (d: string) => `Sign-ups closed on ${day(d)}.`,
     closed: 'Sign-ups are closed.', // (not drawn) the club closed it early
+    /** Money set-up is in the way, not the club's choice (owner 2026-12-16): no reason given to a family. */
+    notOpen: 'Sign-ups aren’t open right now.',
   },
   form: {
     back: (event: string) => `Back to ${event}`,

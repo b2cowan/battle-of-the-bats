@@ -30875,3 +30875,9 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls ANSWERED 2026-12-15:** (1) **Keep the ruled label**: the tick stays "until the new day" (the ruled wording; the refund itself runs until the event starts). (2) **Accept for now**: the unticked-move, undone-and-redone Mark received limit stays a known limit. (3) **Leave it**: the family's sign-up page does not name the venue. No change to build from this walk.
 <!-- /§678 -->
+
+<!-- §686 -->
+## §686 · Club events · Paid sign-ups shut: the club is told — **The event page, the Events list and the Overview now say when families can't sign up and why; families read "Sign-ups aren't open right now."** 🔲 walk owed
+
+Built 2026-12-16 from the drawing (PAID_SIGNUPS_CLOSED_DRAWING.html, four answers as recommended). Checked on dev by feeding the screens a shut answer (a local server always treats the terms as agreed): the three club screens and the agreement window draw as approved; the family wording and the reasons are covered by tests. **Owed:** a walk on staging, where new terms or a missing refund policy really do shut sign-ups.
+<!-- /§686 -->

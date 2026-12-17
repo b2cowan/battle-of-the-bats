@@ -174,6 +174,8 @@ export const EVENTS_WORDS = {
     rowTaking: (spotsLeft: number | null) =>
       (spotsLeft == null ? 'Taking sign-ups' : `Taking sign-ups, ${count(spotsLeft)} ${spotsLeft === 1 ? 'spot' : 'spots'} left`),
     rowClosed: 'Sign-ups closed', // (not drawn)
+    /** A priced event a family would be refused from (owner 2026-12-16): the page's card says why. */
+    rowNotTaking: 'Not taking sign-ups',
     rowCancelled: 'Closed by the cancel',
   },
   /** Part 3 Session 3B (drawing tab 7, rulings 5 and 6): Who's coming, its export, and a sign-up's window. */

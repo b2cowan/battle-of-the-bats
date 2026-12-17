@@ -35,7 +35,7 @@ export type PayRail = 'card' | 'bank_debit';
 /** How a club is paid for its events (ruling 3), as the family's side reads it: by the club directly, or at the press. */
 export type EventPayWay =
   | { kind: 'records' }
-  | { kind: 'card'; ready: boolean; feePayer: OnlineFeePayer; bank: boolean };
+  | { kind: 'card'; ready: boolean; why?: 'paused' | 'terms'; feePayer: OnlineFeePayer; bank: boolean };
 
 /** What one button charges: the fee (whoever pays it), its tax inside it, what the family pays, and our part. */
 export type EventCharge = {

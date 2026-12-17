@@ -93,8 +93,8 @@ describe('the box (drawing tab 3; ruling 24)', () => {
     assert.deepEqual(signupBox(event(), 120, '2027-06-01T12:00:00.000Z', true, price), { kind: 'full', soldOut: true });
     assert.deepEqual(signupBox(event(), 120, '2027-06-01T12:00:00.000Z', true, null), { kind: 'full', soldOut: false });
   });
-  it('a priced event that isn’t ready reads closed', () => {
-    assert.deepEqual(signupBox(event(), 0, '2027-06-01T12:00:00.000Z', false, 'closed'), { kind: 'closed', onDay: null });
+  it('a priced event that isn’t ready reads not open, never closed by the club', () => {
+    assert.deepEqual(signupBox(event(), 0, '2027-06-01T12:00:00.000Z', false, 'closed'), { kind: 'closed', onDay: null, notOpen: true });
   });
 });
 
