@@ -14,7 +14,7 @@ import { eventReaches } from './club-event-team-row';
 import { eventPagePath } from './club-event-public';
 import type { OpenNowEvent } from './club-open-now';
 import { comingUpWhen, type ClubEvent } from './club-events';
-import { openEventSignup, readEventSignupForm, readSignupBox, type OpenedSignup } from './club-event-signup-server';
+import { openEventSignup, readEventSignupForm, readPeopleComingMany, readSignupBox, type OpenedSignup } from './club-event-signup-server';
 import type { SignupBox } from './club-event-signup';
 import type { SignupFormView } from './club-form-signup';
 import type { TeamClubEvent } from './club-event-team-row';
@@ -44,7 +44,11 @@ export const readEventPageBox = (event: ClubEvent, orgId: string): Promise<Signu
  */
 export async function readOpenNowEvents(org: Organization, today: string): Promise<OpenNowEvent[]> {
   const events = await readSignupEvents(org, today);
-  const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event, org.id)));
+  // One count read for the page's events (Lighter page loads Stage 3; was one per event), still at this request. The
+  // club card is read once per request already (`readEventCardClub`, cached). The event page's own box reads its own.
+  const now = new Date().toISOString();
+  const counted = await readPeopleComingMany(events.map(({ event }) => event.id));
+  const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event, org.id, now, counted)));
   return events.flatMap(({ event, slug }, i) => {
     const box = boxes[i];
     return box.kind === 'open' ? [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: box.byDay }] : [];

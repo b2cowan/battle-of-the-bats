@@ -68,6 +68,17 @@ export async function readPeopleComing(eventId: string): Promise<number> {
   return Number(data ?? 0);
 }
 
+/** People coming on many events in ONE read (mig 659 `club_event_people_coming_many`, which wraps the count above), for a
+ *  page that shows a box per event (the club home's Open now; Lighter page loads Stage 3). Counted at this request. */
+export async function readPeopleComingMany(eventIds: readonly string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (eventIds.length === 0) return out;
+  const { data, error } = await supabaseAdmin.rpc('club_event_people_coming_many', { p_events: [...new Set(eventIds)] });
+  if (error) throw error;
+  for (const row of (data ?? []) as { event_id: string; coming: number }[]) out.set(row.event_id, Number(row.coming ?? 0));
+  return out;
+}
+
 async function anySignup(eventId: string): Promise<boolean> {
   const { count, error } = await supabaseAdmin.from('club_event_signups').select('id', { count: 'exact', head: true }).eq('event_id', eventId);
   if (error) throw error;
@@ -75,8 +86,10 @@ async function anySignup(eventId: string): Promise<boolean> {
 }
 
 /** The event page's box, counted now (ruling 5: "spots computed live"). An event with no sign-up reads nothing. A priced event
- *  (Part 4) carries its price, or reads closed while paid events are closed or it isn't ready — never free. */
-export async function readSignupBox(event: ClubEvent, orgId: string, now = new Date().toISOString()): Promise<SignupBox> {
+ *  (Part 4) carries its price, or reads closed while paid events are closed or it isn't ready — never free.
+ *  `counted`: the page's counts, read together at this request (`readPeopleComingMany`); without it the box reads its own. */
+export async function readSignupBox(event: ClubEvent, orgId: string, now = new Date().toISOString(),
+  counted?: ReadonlyMap<string, number>): Promise<SignupBox> {
   // Part 5 (ruling 34): an event only teams sign up for has no family box.
   if (event.shownTo !== 'everyone' || event.cancelledAt || event.signup.who === 'team') return { kind: 'none' };
   // Unticked, the box only says whether anyone ever signed up; ticked, it counts the people.
@@ -86,7 +99,9 @@ export async function readSignupBox(event: ClubEvent, orgId: string, now = new D
   const priced = isPriced(event.paid) && paidEventsOpen();
   const pricing = await readBoxPricing(orgId, event, priced ? await readEventCardClub(orgId) : { kind: 'records' });
   if (event.signup.spots == null) return signupBox(event, 0, now, false, pricing);
-  const box = signupBox(event, await readPeopleComing(event.id), now, undefined, pricing);
+  // An event the page's read did not answer counts on its own: never a guessed 0 (that would read a full event as open).
+  const coming = counted?.get(event.id) ?? await readPeopleComing(event.id);
+  const box = signupBox(event, coming, now, undefined, pricing);
   // Session 3 (/legal MUST 7): full only while families are on the card page reads "Full for now", never "Sold out".
   if (box.kind === 'full' && priced && (await readPayingNow(orgId, event.id)).people > 0) return { ...box, forNow: true };
   return box;

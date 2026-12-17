@@ -115,6 +115,36 @@ numbers from after stages 1–3.
 **Stage 5 — Re-measure and record.** Re-run the probe against the same four pages; record before/after here. At the
 next release, record the sweep's request total from the stack health report next to 12-16's 735,000.
 
+*Before (2026-12-17 ~13:50 UTC, staging on `7aaca3305`, `.probe/sweep-cost/before.json` + `before-server.txt`; the probe
+now also saves each page's full prefetch list):*
+
+| Page | Prefetches (distinct) | `/api` calls | Database requests | `GET /auth/v1/user` | People-coming calls |
+|---|---|---|---|---|---|
+| Club public home, 1440 | 24 (12) | 1 | 154 | 0 | 41 |
+| Coach home, 1440 | 38 (17) | 18 | 436 | 25 | — |
+| Coach home, 361 | 22 (9) | 18 | 419 | 25 | — |
+| Club admin hub, 1440 | 63 (28) | 18 | 661 | 95 | — |
+
+*After:* owed — after the push and the staging build, `node .probe/sweep-cost/probe.mjs .probe/sweep-cost/after.json`
+then `server.mjs` on it.
+
+*What Stage 1 made wait for intent (traced from the before list):* the coach desktop sidebar, both coach phone bars,
+the More sheet (tiles and foot), the free portal's rail and tab row, the admin phone bar and sidebar, the workspace
+switcher, the FieldLogicHQ logo (the coach and admin top strips), the public/staff flip pill ("View site"), the public
+club site's header (club name, section tabs, Sign in, a family's own team links) and the club hub's "Your programs"
+door cards. Guard: `tests/unit/intent-prefetch-link-guard.test.ts`.
+
+*Left as in-page links (still load ahead on sight, by the ruling):* the club hub's "This morning" attention cards, the
+"club today" band's figure tiles and its "Needs someone" lines, the hub's organization links and setup steps; the coach
+Overview's "one thing" card and its at-a-glance tiles (the 361 list's schedule, practice, roster, history, tournaments,
+photos, accounting); the public home's Open now event rows, news rows and "All news / All teams" heads. The fan app's
+top bar and the public tournament band are menus not on the four probe pages: not converted in this pass.
+
+*Stage 2 also covered* `getAcceptedMember` (the role read behind every role-aware gate, the admin hub's
+`organization_members`) and the single-club path of `effectiveOrgFacts`, the same per-request cache. Guard:
+`tests/unit/page-load-cost-lookups-guard.test.ts`. *Stage 3* is migration 659 (`club_event_people_coming_many`, wraps the
+one count; dev 2026-12-17; prod `pending` in MANUAL_PROD_STEPS.json).
+
 **Estimate, to be proven by Stage 5:** coach home ~433 → ~100, admin hub ~623 → ~120 database requests per open; a
 release sweep from ~735,000 to ~150,000.
 

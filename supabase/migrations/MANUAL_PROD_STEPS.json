@@ -1415,6 +1415,10 @@
     "655_a_won_dispute_keeps_an_event_refund.sql": {
       "prod": "applied",
       "note": "Applied to prod 2026-12-16 (release promote prep, owner: \"yes, fix them, apply the updates and push\"), in numeric order, read back ok; prod and dev snapshots show 0 divergences. Online payments, one standard, Stage 5 Session B (B2, the dispute lead). RE-CREATES online_payment_dispute_apply from mig 634, same signature: a won dispute on a club event payment now sets its status from club_event_refunds (the club's succeeded refunds, never the late-payment one, against the charge club_event_refund_done uses), so a part-refunded event payment reads partly_refunded after lost -> won instead of paid. Status only: no book line, table or column changes, so the check:migrations drift gate cannot see it. ORDER: after 634 (and with the release that carries 631-654). Applied to dev 2026-12-16; check scripts/online-payments-stage5-check.sql passes. Read back on prod after applying: select prosrc like '%v_event_charge%' from pg_proc where proname = 'online_payment_dispute_apply' -> true."
+    },
+    "659_the_club_home_counts_its_open_events_once.sql": {
+      "prod": "pending",
+      "note": "Lighter page loads Stage 3 (PAGE_LOAD_COST_PLAN.md, owner go 2026-12-17). ADDS club_event_people_coming_many(uuid[]): the club home's Open now counts all its events in one read, by calling club_event_people_coming per id (never its own count). Function only, so the drift check can't see it. ORDER: before the Stage 3 code is served on production (until then the home's Open now reads no events; the read is caught). Applied to dev 2026-12-17; all 101 dev events count the same through it as through the single read. Read back on prod: select count(*) from pg_proc where proname = 'club_event_people_coming_many' -> 1."
     }
   }
 }
