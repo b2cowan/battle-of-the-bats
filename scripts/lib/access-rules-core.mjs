@@ -85,9 +85,16 @@ export function tablesSwitchedOff(rlsRows) {
 /**
  * The verdict for one database. `held` = true when the accepted list is the yardstick for this database (dev when
  * authoring; production at the release gate and in the daily read). Rules off fails everywhere, always.
- * @returns {{ ok: boolean, off: string[], diff: ReturnType<typeof diffPolicies>|null, lines: string[] }}
+ * @returns {{ ok: boolean, unreadable?: boolean, off: string[], diff: ReturnType<typeof diffPolicies>|null, drift: number, lines: string[] }}
  */
 export function judgeDatabase({ env, rlsRows, policies, accepted, held }) {
+  // An empty answer is "cannot verify", never a pass (review 2026-12-17): a snapshot without the table list, or a query
+  // that came back with nothing, would otherwise read "every table switched on". Production has 373 tables.
+  const tables = (rlsRows ?? []).filter((r) => (r.kind ?? 'RLS') === 'RLS');
+  if (!tables.length || !Array.isArray(policies)) {
+    const what = !tables.length ? 'no tables' : 'no list of rules';
+    return { ok: false, unreadable: true, off: [], diff: null, drift: 0, lines: [`${env}: cannot verify — the database answered with ${what}`] };
+  }
   const off = tablesSwitchedOff(rlsRows);
   const diff = policies ? diffPolicies(policies, accepted) : null;
   const drift = diff ? diff.added.length + diff.removed.length + diff.changed.length : 0;

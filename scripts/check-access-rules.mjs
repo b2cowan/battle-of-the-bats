@@ -36,14 +36,16 @@ const ACCEPTED = path.join(ROOT, ACCEPTED_REL);
 const PROJECTS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil' };
 
 const argv = process.argv.slice(2);
-const live = argv.find((a) => a.startsWith('--live='))?.slice(7) ?? null;
+const liveArg = argv.find((a) => a.startsWith('--live='));
+const live = liveArg === undefined ? null : liveArg.slice(7);
 const against = argv.find((a) => a.startsWith('--against='))?.slice(10) ?? null;
 const acceptMode = argv.includes('--accept');
 const jsonMode = argv.includes('--json');
 const known = ['--live=', '--against=', '--accept', '--json'];
 const unknown = argv.filter((a) => !known.some((k) => a === k || a.startsWith(k)));
 if (unknown.length) { console.error(`✖ Unknown flag(s): ${unknown.join(' ')}`); process.exit(2); }
-if (live && !PROJECTS[live]) { console.error(`✖ --live must be dev or prod, not "${live}"`); process.exit(2); }
+// `--live=` with nothing after it must not fall back to the offline read (review 2026-12-17).
+if (live !== null && !PROJECTS[live]) { console.error(`✖ --live must be dev or prod, not "${live}"`); process.exit(2); }
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const snap = (f) => path.join(SNAP, f);
@@ -69,6 +71,8 @@ function loadEnvFile() {
 }
 
 async function query(env, sql) {
+  // This check reads schema only, and it holds production's key: it sends its two fixed reads and nothing else.
+  if (sql !== POLICIES_SQL && sql !== RLS_STATE_SQL) throw new Error('refusing to send anything but the two schema reads');
   loadEnvFile();
   const token = process.env.SUPABASE_ACCESS_TOKEN;
   if (!token) throw new Error('SUPABASE_ACCESS_TOKEN not set in .env.local');
@@ -139,7 +143,7 @@ try {
   if (live) {
     const [rlsRows, policies] = [await query(live, RLS_STATE_SQL), await query(live, POLICIES_SQL)];
     const j = judgeDatabase({ env: live, rlsRows, policies, accepted, held: true });
-    results.push({ ...j, env: live, held: true, policyCount: policies.length, tableCount: rlsRows.length });
+    results.push({ ...j, env: live, held: true, policyCount: policies?.length, tableCount: rlsRows?.length ?? 0 });
   } else {
     for (const env of ['dev', 'prod']) {
       const { rlsRows, policies } = fromSnapshot(env);
