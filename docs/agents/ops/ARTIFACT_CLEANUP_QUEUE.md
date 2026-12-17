@@ -50,8 +50,12 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-10-18 [Feedback Window](https://claude.ai/artifact/6GmRQkQ6HgdCKKwEPMwGmU) — kept 2026-12-15 (owner, by deleting only the other four): the board project "Feedback window wears the portal that opens it" is still open, and its build prompt, ONE_WINDOW_PLAN.md, the Stage 1 prompt and the Claude memory note `project_feedback_window_theme.md` all name this hub. Saved copy: `docs/projects/active/FEEDBACK_WINDOW_THEME_HUB.html`.
 - 2026-10-19 [Timeline Game Cards](https://claude.ai/artifact/SF4D8qkaJMukr5r3hnopeL) — kept 2026-12-16 (owner, by deleting only the other four): the Claude memory note `project_timeline_game_cards.md` still owes the owner browser check, and the design decisions log calls the drawing "round 2 = as built"; offer again once that check is recorded.
 - 2026-10-25 [House League Sign-up Walk](https://claude.ai/artifact/Xu8GGG49uf7FfFk6mvu9YM) — kept 2026-12-16 (owner): the family email check (§375 G1) is still owed; deletable once it is recorded passed.
+- 2026-10-19 [Chat Consistency Hub](https://claude.ai/artifact/HsTsarRgc4fxjtLZ8Z3DVQ) — kept 2026-12-16 (owner, taking the recommendation): the reference for the future Messages screens, with 13 unruled drawings; free to delete once the Messages plan writes the standard out (saved copy `docs/projects/active/CHAT_CONSISTENCY_HUB.html`).
+- 2026-10-19 [Club Tier Readiness](https://claude.ai/artifact/K4MPu4ni53Ct7yrDcmWJd9) — kept 2026-12-16 (owner, taking the recommendation): the hub of the open Club release plan, cited by about 100 live files; re-point those at the saved copy `docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_HUB.html` to free it.
 
 ## Queue
+
+(2026-12-16, Club website Stage 9 build prompt: three deleted on the owner’s yes — Verify Every Sign-up (saved copy `SIGNUP_EMAIL_VERIFICATION_HUB.html`), Register Your Existing Team (saved copy `COACH_REGISTER_EXISTING_TEAM_HUB.html`), Search & Filter Rules (saved copy in `docs/projects/archive/`); each ruling is written out in its ledger, plan or the design decisions log. Chat Consistency Hub and Club Tier Readiness moved to Kept.)
 
 (2026-12-16, paid sign-ups closed drawing: four deleted on the owner’s yes — Payouts Card Payment Walk, Support Console Stage 2, Payouts Settings Walk, Support Console Stage 2 Walk (saved copies in docs/projects). House League Sign-up Walk moved to Kept.)
 
@@ -189,6 +193,7 @@ gone from the account when the delete ran (not found; a known-live entry looked 
 (2026-12-15, refilled: 20 oldest remaining, 2026-10-19 to 2026-10-25, from the account listing.)
 (2026-12-15, later: four deleted on the owner’s yes — Manage Member on a Phone, Families 5c Walk, Type Sweep Stage 2, Type Sweep Stage 2 Walk (each ledger walk passed; the rulings are written out in the design decisions log and the Claude memory notes; no long-form id found anywhere). Feedback Window moved to Kept.)
 (2026-12-16, refilled: 9 next oldest, 2026-10-25 to 2026-10-26, from the account listing.)
+(2026-12-16, later: the five oldest not under Kept, all 2026-10-19, from a full walk of the account listing; they sit above the 2026-10-25 entries because they are older.)
 
 - 2026-10-25 [Audit Log Entry Window](https://claude.ai/artifact/2MSm4vf6oMxm4dnQrcU1KU) — recommend delete: built (the Audit log opens an entry in a window); the design decisions log entry of 2026-10-25 writes the whole ruling out in words, and only that entry links it. Saved copy `PLATFORM_AUDIT_ENTRY_WINDOW_MOCKUP.html`. No ledger walk of the entry window found.
 - 2026-10-25 [Support Console Stage 4](https://claude.ai/artifact/5eawvGUPwQVPoWiAV7vQY5) — recommend delete: the free-time drawings, built and walked (§379); the design decisions log writes Q1–Q11 out in words (its rationale line points at "the drawings' reasons", which the saved copy `PLATFORM_ADMIN_SUPPORT_CONSOLE_STAGE4_DRAWINGS.html` keeps). The support-console plan, PM brief, two later drawings prompts and the Stage 4 build prompt link it; those go dead.

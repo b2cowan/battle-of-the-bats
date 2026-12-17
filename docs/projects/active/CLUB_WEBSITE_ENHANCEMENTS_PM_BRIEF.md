@@ -143,3 +143,14 @@ approval of us and upkeep by every club. Success looks like: a club with no Inst
 with one never posts twice; and no child's picture shows unless every family on that team has agreed. Five calls of
 the owner's come with it (Instagram: how far; who sends and who publishes; a "can post, nothing else" permission; a
 recognizable child in a win photo; how much a club may keep).
+
+**Stage 9, the share kit (drawn and ruled 2026-12-16, all ten calls as recommended; build prompt written, nothing built).** A
+club admin gets a printable fence poster and a ready-made picture for Instagram from the screens they already use: a house league
+season's Overview and a rep team's Tryouts (a club team's coach gets the tryout ones too). The poster carries the season's or the
+tryout's own dates and a QR code to the exact sign-up page, so a parent at the fence is one scan from signing up; it can go up
+before registration opens. A parent who finds a season or a tryout not open yet can leave an email and get exactly one email from
+the club when it opens: nothing else, no confirmation, an unsubscribe in it, and a way to take the address off before then. The
+admin sees only how many are waiting. A rep team's win and a trophy case row each become a portrait picture to post, team-level,
+with no names or photos. It is part of the club website as sold, with no new price. Before "Email me" is used on production, a new
+dated privacy and data terms version names this list and how long it is kept. Success looks like: clubs put the poster up and post
+the pictures without asking us for help; families sign up from a scan; nobody gets a second email.

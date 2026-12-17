@@ -8,6 +8,41 @@
 
 ---
 
+### 2026-12-16 — The share kit is part of the club website as sold: no new key, never an upgrade lever; club-made posters and pictures carry the plain "Made with FieldLogicHQ" credit and never a link, address, code or offer (Decided; Club website Stage 9, asks q2 and q6)
+**Status:** **Decided** (owner, 2026-12-16: Stage 9's ten asks all A, *"yes log them"* for q2 and q6).
+**Decision:**
+1. **The share kit rides the modules that already exist. No new feature key, price, band, limit or SKU; never an upgrade
+   lever.** House league items (the fence poster, the portrait picture, "Email me when it opens") follow `module_public_site` +
+   `module_house_league` (League Plus, Club, Club · Association). Tryout items and the rep-win picture follow
+   `module_rep_teams` (Club, Club · Association). The championship picture rides the trophy case (`module_public_site`).
+   A **standalone Premium Coaches Portal team's** public tryout page carries its poster and picture (the public-page door lets
+   a team workspace through for team pages, `lib/public-club-access.ts` :101; the team's rep entitlement is per team). **"Email me
+   when it opens" for a standalone team is not in this stage.** **Tournament plans are out of scope** (they keep the built score
+   picture).
+2. **Club-made posters and pictures carry the plain credit "Made with FieldLogicHQ"** — never a link, web address, QR code or
+   offer (the rule in `lib/share-picture-look.ts`, from the Data Terms' "never used to advertise"). On the poster it is one small
+   line under the sponsor tiles. **No plan turns the credit off.** It is not the tournament score picture's "Live results on
+   FieldLogicHQ" offer-style line, which stays as built.
+**Rationale:** the lean-flexible ruling (2026-12-07) — no stated reason to restrict (no legal, money or data reason).
+Precedent: News (2026-12-01), the photo shelf (2026-11-27) and the trophy case (2026-12-08) ride the public site with no key.
+The credit is the one honest mark of where the picture came from, kept plain so it never reads as FieldLogicHQ advertising on a
+club's own material.
+**Affects:** nothing to change in code or plan config. `lib/plan-config.ts` does not change: `module_public_site` and
+`module_house_league` sit on `league`, `club` and `club_large`; `module_rep_teams` on `club` and `club_large`; the `team` plan
+carries `CORE_MODULES` only, its rep team per team (`team_entitlements`) (verified 2026-12-16). `PLAN_PRICING_FACTS.md` updated
+the same day.
+**Where the record lives:** `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7 "Stage 9 (Share kit) … RULED 2026-12-16" (asks q2, q6);
+drawing https://claude.ai/artifact/4bdSc811LsNupvBT2rvZvm; build prompt `CLUB_WEBSITE_STAGE9_BUILD_PROMPT.md`.
+**Handoff:**
+```
+HANDOFF → /marketing
+- Nothing to claim until the share kit is on production. With its release: the poster and pictures are part of the club
+  website on the plans that carry the item, never presented as a reason to move up; the credit line is not copy to vary.
+HANDOFF → /billing, /plan
+- Nothing (no key, no gate). /plan: Stage 9's sessions 9A-9D already hold the build.
+```
+**Supersedes:** nothing.
+
 ### 2026-12-14 — A handed-over coach team is never a second free trial; the person who paid keeps their invoices and card and can stop renewing, but cannot keep the plan (Decided; Close my account Stage 3, S3-6 and S3-7)
 **Status:** **Decided** (owner, 2026-12-14: S3-6 asks 1 to 4 and S3-7 *"as recommended"*). **Built on dev 2026-12-14,
 committed `05eb78386`.** Plan of record: `docs/projects/archive/CLOSE_MY_ACCOUNT_PLAN.md` §16.

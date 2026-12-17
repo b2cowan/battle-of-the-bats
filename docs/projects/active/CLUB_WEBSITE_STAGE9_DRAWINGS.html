@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share kit drawings</title>
+<meta name="claude:search" content="Design drawings for a sports club website share kit: a printable fence poster with a QR code, a registration-open picture for social media, an email-me-when-it-opens sign-up with the email it sends, and a win picture for Instagram. Tabs switch between house league and tryouts, open and not-yet-open, and picture shapes, and end with decisions to tick. Also called a mockup or design review sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Page chrome: cool grey so the club's teal/gold frames read as specimens. Product frames keep the product's light colours in both page themes. */
+:root{
+  color-scheme:light dark;
+  --pg:#eef0f2;--pg-card:#fff;--pg-ink:#1a1e24;--pg-soft:#566070;--pg-line:#d6dbe2;--pg-acc:#2f5bd3;--desk:#d9dde3;--pg-rec:#e7edfb;--pg-warn:#9a3412;--pg-ok:#1f6b33;--pg-okbg:#eaf6ec;
+  --card:#fff;--paper:#F8F4ED;--ink:#241E15;--sec:#4A4235;--ter:#615A54;--olive:#57651E;--olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12);--line2:rgba(70,55,30,.20);--warn:#835006;--lime:#D9F99D;
+  --cg:#F6F5F2;--cc:#fff;--ct:#1F1B16;--cd:#6F675B;--cl:#E4E0D8;--club:#1F5F6B;--gold:#C9A227;--onclub:#fff;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--fc:"Barlow Condensed","Arial Narrow",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;--pg-ok:#86d39a;--pg-okbg:#17281c}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;--pg-ok:#86d39a;--pg-okbg:#17281c}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pg);color:var(--pg-ink);font:15px/1.55 var(--f);overflow-x:clip}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--pg-acc);outline-offset:2px}
+.top{max-width:1240px;margin:0 auto;padding:22px max(16px,3vw) 0}
+.top h1{margin:0 0 4px;font-size:24px;line-height:1.15;text-wrap:balance}
+.top p{margin:0;color:var(--pg-soft);max-width:82ch}
+.bar{position:sticky;top:0;z-index:20;background:var(--pg);border-bottom:1px solid var(--pg-line);margin-top:12px}
+.bar .in{max-width:1240px;margin:0 auto;padding:8px max(16px,3vw)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;font:600 14px var(--f);padding:9px 12px;border-radius:8px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:8px;font-size:13px;color:var(--pg-soft)}
+.viewrow[hidden]{display:none}
+.vg{display:flex;align-items:center;gap:8px}
+.vg[hidden]{display:none}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:999px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 13px var(--f);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 80px}
+.panel[hidden]{display:none}
+h2{font-size:19px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:15px;margin:26px 0 8px}
+.say{max-width:80ch;margin:0 0 12px}
+.soft{color:var(--pg-soft)}
+.note{max-width:84ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.note ul{margin:4px 0 0;padding-left:18px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-bottom:18px}
+.spec{max-width:100%}
+.cap{font-size:13px;font-weight:700;color:var(--pg-soft);margin:0 0 6px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mk{appearance:none;cursor:pointer;font:700 11px/1 var(--f);padding:4px 7px;border-radius:4px;border:1px solid currentColor;background:none}
+.mk.new{color:#1f7a3a}.mk.chg{color:#9a5b00}.mk.same{color:var(--pg-soft)}.mk.flag{color:#b42318}
+:root[data-theme="dark"] .mk.new{color:#86d39a}:root[data-theme="dark"] .mk.chg{color:#f5b96b}:root[data-theme="dark"] .mk.flag{color:#ff8a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk.new{color:#86d39a}:root:not([data-theme="light"]) .mk.chg{color:#f5b96b}:root:not([data-theme="light"]) .mk.flag{color:#ff8a7a}}
+.desk{background:var(--desk);border-radius:10px;padding:14px;overflow-x:auto;max-width:100%}
+.side-note{flex:1 1 300px;max-width:520px}
+.side-note p{margin:0 0 10px}
+.side-note ul{margin:0 0 10px;padding-left:18px}
+.side-note li{margin-bottom:4px}
+.tblwrap{overflow-x:auto;max-width:100%;margin:0 0 16px}
+table.facts{border-collapse:collapse;width:100%;min-width:720px;background:var(--pg-card);border:1px solid var(--pg-line);font-size:14px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:9px 12px;border-top:1px solid var(--pg-line)}
+table.facts th{font-size:12px;font-weight:700;color:var(--pg-soft);border-top:0;background:var(--pg)}
+.yes{color:var(--pg-ok);font-weight:700}.no{color:var(--pg-warn);font-weight:700}
+
+/* ── the poster: US letter at 50 px an inch (425 × 550) ── */
+.poster{width:425px;height:550px;background:#fff;color:#1d1a15;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.18);font-family:var(--f);overflow:hidden}
+.pt-band{background:var(--club);color:#fff;border-bottom:6px solid var(--gold);display:flex;align-items:center;gap:12px;padding:16px 22px}
+.logo{width:42px;height:42px;border-radius:50%;border:2.5px solid rgba(255,255,255,.85);display:grid;place-items:center;flex:none}
+.logo i{width:15px;height:15px;border:2.5px solid #fff;transform:rotate(45deg);display:block}
+.pt-band b{font:800 22px/1.05 var(--fc);letter-spacing:.01em}
+.pt-body{flex:1;padding:20px 26px 0;display:flex;flex-direction:column}
+.pt-kick{margin:0;font-size:13px;font-weight:700;color:var(--club)}
+.pt-h{margin:4px 0 12px;font:800 50px/0.95 var(--fc);color:#14110d;text-wrap:balance}
+.pt-facts{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;font-size:19px;line-height:1.25}
+.pt-facts li{display:grid;grid-template-columns:120px 1fr;gap:8px}
+.pt-facts b{color:#5d554a;font-weight:600}
+.pt-facts span{font-weight:700}
+.pt-qr{display:flex;gap:16px;align-items:center;margin-top:auto;padding:14px 0 16px;border-top:1px solid #e6e1d8}
+.pt-qr svg{flex:none;width:150px;height:150px}
+.pt-qr strong{display:block;font:800 26px/1.05 var(--fc);color:#14110d;text-wrap:balance}
+.pt-qr span{display:block;font-size:12px;color:#5d554a;margin-top:6px}
+.pt-qr em{display:block;font-style:normal;font-weight:700;font-size:13px;color:var(--club);margin-top:6px;word-break:break-all}
+.pt-sp{background:#f6f4ef;padding:10px 22px 8px;border-top:1px solid #e6e1d8}
+.pt-sp p{margin:0 0 6px;font-size:11px;font-weight:600;color:#6f675b}
+.pt-sp .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pt-sp .t{height:38px;border:1px solid #e2ddd3;background:#fff;border-radius:4px;display:grid;place-items:center;font:700 11px/1.1 var(--f);color:#3d372e;text-align:center;padding:0 4px}
+.pt-sp .cr{margin:7px 0 0;font-size:9.5px;color:#8a8275;text-align:center;font-weight:500}
+
+/* ── the pictures: drawn at 30% (portrait 324×405, square 324×324, wide 360×189) ── */
+.pic{position:relative;background:var(--club);color:#fff;overflow:hidden;font-family:var(--f);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.pic.portrait{width:324px;height:405px}
+.pic.square{width:324px;height:324px}
+.pic.wide{width:360px;height:189px}
+.pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--gold)}
+.pic .ph{display:flex;align-items:center;gap:9px;padding:16px 18px 0}
+.pic .ph .logo{width:30px;height:30px;border-width:2px}
+.pic .ph .logo i{width:11px;height:11px;border-width:2px}
+.pic .ph b{font:800 15px/1.05 var(--fc)}
+.pic .pb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.pic .chip{align-self:flex-start;background:var(--gold);color:#1d1a15;font:800 12px/1 var(--fc);letter-spacing:.04em;padding:5px 8px;border-radius:3px;margin-bottom:8px}
+.pic .big{font:800 42px/0.95 var(--fc);margin:0 0 8px;text-wrap:balance}
+.pic .mid{font:700 17px/1.2 var(--f);margin:0 0 4px}
+.pic .small{font-size:12.5px;opacity:.92;margin:0}
+.pic .score{font:800 64px/0.9 var(--fc);margin:6px 0 6px;letter-spacing:.01em}
+.pic .pf{padding:0 18px 17px;font-size:10.5px;display:flex;justify-content:space-between;gap:10px;opacity:.95}
+.pic .pf .cr{opacity:.75}
+.pic.portrait .pb{justify-content:flex-end;padding-bottom:30px}
+.pic.portrait .big{font-size:58px}.pic.portrait .mid{font-size:22px}.pic.portrait .small{font-size:15px}.pic.portrait .score{font-size:84px}
+.pic.portrait .ph .logo{width:38px;height:38px}.pic.portrait .ph b{font-size:18px}
+.pic.square .big{font-size:36px}.pic.square .score{font-size:54px}
+.pic.wide .ph{padding:12px 14px 0}.pic.wide .pb{padding:0 16px}.pic.wide .big{font-size:30px;margin-bottom:4px}.pic.wide .mid{font-size:14px}.pic.wide .score{font-size:40px;margin:2px 0}.pic.wide .pf{padding:0 14px 12px}.pic.wide .small{font-size:11px}
+.trophy{width:44px;height:44px;margin-bottom:6px}
+.pic.wide .trophy{display:none}
+
+/* ── the club's public site, on a phone ── */
+.phone{width:390px;border-radius:26px;border:7px solid #20242b;overflow:hidden;background:var(--cg);color:var(--ct);font:15px/1.45 var(--f);position:relative}
+.ph-head{background:var(--club);color:#fff;border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:10px;padding:12px 16px}
+.ph-head .logo{width:34px;height:34px;border-width:2px}
+.ph-head .logo i{width:12px;height:12px;border-width:2px}
+.ph-head b{font:700 19px/1.1 var(--fc)}
+.ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.ptabs span{padding:12px 0 10px}
+.ptabs span.on{border-bottom:3px solid var(--club)}
+.pbody{padding:16px}
+.tname{font:700 28px/1.1 var(--fc);margin:2px 0 6px}
+.chipc{display:inline-block;font:650 12px var(--f);border-radius:999px;padding:2px 10px;border:1px solid var(--cl);background:var(--cc);color:var(--cd)}
+.chipc.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.pcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin:12px 0}
+.pcard p{margin:0 0 8px}.pcard p:last-child{margin:0}
+.grey{background:#efede8;border-color:#e2ded6}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:8px;border:1.5px solid var(--club);background:#fff;color:var(--club);font:700 15px var(--f);margin:10px 0 6px}
+.pbtn.solid{background:var(--club);color:#fff}
+.tiny{font-size:13px;color:var(--cd);margin:0}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px;margin:0}
+.dl dt{color:var(--cd)}.dl dd{margin:0;font-weight:600}
+.dim{opacity:.42}
+.sheet{position:absolute;inset:auto 0 0 0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:18px 16px 20px}
+.scrim{position:absolute;inset:0;background:rgba(15,17,20,.45)}
+.sheet h4{margin:0 0 12px;font:700 19px var(--f)}
+.lbl{display:block;font-size:13px;font-weight:700;margin:0 0 5px}
+.inp{width:100%;min-height:46px;border:1px solid #cfc9bd;border-radius:8px;padding:10px 12px;font:16px var(--f);color:#2b261f;background:#fff}
+.consent{font-size:13.5px;color:#3d372e;margin:12px 0 14px;line-height:1.45}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts2 .pbtn{margin:0}
+.toast{position:absolute;left:16px;right:16px;bottom:18px;background:#1f2329;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.trap{font-size:11px;color:#9a3412;margin:6px 0 0}
+
+/* ── the email ── */
+.mail{width:600px;background:#fff;color:#222;font:15px/1.5 var(--f);border:1px solid #d9d9d9;border-radius:8px;overflow:hidden}
+.mh{background:#f4f5f7;border-bottom:1px solid #e1e3e6;padding:10px 16px;font-size:13px;color:#444}
+.mh b{color:#111}
+.mhead{background:var(--club);color:#fff;border-bottom:4px solid var(--gold);padding:14px 22px;display:flex;align-items:center;gap:10px}
+.mhead b{font:800 19px var(--fc)}
+.mbody{padding:20px 24px}
+.mbody h4{margin:0 0 8px;font-size:22px;line-height:1.2}
+.mbody p{margin:0 0 12px}
+.mbtn{display:inline-block;background:var(--club);color:#fff;font-weight:700;padding:11px 20px;border-radius:6px;margin:4px 0 14px}
+.mfoot{border-top:1px solid #e6e6e6;padding:14px 24px 18px;font-size:12.5px;color:#666}
+.mfoot p{margin:0 0 6px}
+.mfoot u{color:#333}
+
+/* ── the club admin (paper ground), drawn at 1200 ── */
+.adm{display:grid;grid-template-columns:220px minmax(0,1fr);width:1100px;background:var(--paper);color:var(--sec);font:14px/1.5 var(--f)}
+.sidebar{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14px}
+.sidebar .brand{display:flex;gap:8px;align-items:center;padding:0 16px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13px;line-height:1.2}
+.sidebar .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:none}
+.sidebar .grp{font:700 11.5px var(--fc);letter-spacing:.09em;color:var(--ter);padding:14px 18px 5px;text-transform:uppercase}
+.sidebar .it{padding:6px 18px}
+.sidebar .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.atop{padding:16px 28px 0;background:var(--card);border-bottom:1px solid var(--line)}
+.atop .crumb{font-size:12.5px;color:var(--ter)}
+.atop .tl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 10px}
+.atop h3{margin:0;font-size:22px;color:var(--ink)}
+.atabs{display:flex;gap:20px;font-weight:600;font-size:14px}
+.atabs span{padding:8px 0 10px;color:var(--ter)}
+.atabs span.on{color:var(--ink);border-bottom:3px solid var(--olive)}
+.ab{padding:20px 28px 26px}
+.btn{font:650 14px/1.25 var(--f);padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn.hl{box-shadow:0 0 0 3px rgba(31,122,58,.35)}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.bh b{font-size:16px;color:var(--ink)}
+.bb{padding:12px 16px}
+.fld{display:grid;grid-template-columns:repeat(2,minmax(0,240px));gap:14px}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.fld .v{border:1px solid var(--line2);border-radius:6px;background:var(--paper);padding:7px 10px;color:var(--sec)}
+.wait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.wait b{color:var(--ink);font-size:15px}
+.wait.newrow{box-shadow:0 0 0 2px rgba(31,122,58,.35)}
+.pill{display:inline-block;font:650 12px var(--f);border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.pill.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.ghost{border:1px dashed var(--line2);border-radius:8px;padding:14px 16px;color:var(--ter);margin-bottom:14px;font-size:13px}
+.win{width:860px;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:14px/1.45 var(--f);box-shadow:0 6px 24px rgba(40,30,10,.12)}
+.win .wh{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px 10px}
+.win .wh h4{margin:0;font-size:19px}
+.win .wh small{display:block;color:var(--ter);font-size:13px;font-weight:400;margin-top:2px}
+.win .wb{display:flex;gap:26px;padding:6px 22px 16px;align-items:flex-start;flex-wrap:wrap}
+.win .wcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.win .wcol .k{font-size:12px;font-weight:700;color:var(--ter)}
+.win .wf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.win .wf p{margin:0;color:var(--ter);font-size:13px;max-width:60ch}
+.scaled{transform-origin:top left}
+.slot{position:relative}
+.wnote{font-size:13px;color:var(--sec);max-width:300px;margin:0}
+
+/* asks */
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:0 0 14px;max-width:96ch}
+.ask h3{margin:0 0 6px;font-size:16px}
+.ask>p{margin:0 0 10px;color:var(--pg-soft)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--pg-line);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.opt input{margin-top:4px;width:18px;height:18px;flex:none}
+.opt.rec{border-color:var(--pg-ok);background:var(--pg-okbg)}
+.opt b{font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--pg-ok);border:1px solid var(--pg-ok);border-radius:4px;padding:1px 6px;margin-left:6px}
+.ask textarea{width:100%;min-height:44px;margin-top:4px;border:1px solid var(--pg-line);border-radius:8px;padding:8px 10px;font:16px var(--f);background:var(--pg);color:var(--pg-ink)}
+.copybar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.copybtn{font:700 15px var(--f);padding:10px 18px;border-radius:8px;border:0;background:var(--pg-acc);color:var(--pg-card);cursor:pointer;min-height:44px}
+#copied{color:var(--pg-ok);font-weight:600}
+#note{position:fixed;inset:auto 16px 16px auto;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--pg-card);color:var(--pg-ink);border:1px solid var(--pg-line);border-radius:12px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:16px 18px;z-index:50}
+#note[hidden]{display:none}
+#note h4{margin:0 0 6px;font-size:15px;padding-right:60px}
+#note p{margin:0 0 8px;font-size:14px}
+#note .x{position:absolute;top:10px;right:12px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:6px;padding:4px 10px;font-weight:600;cursor:pointer;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Share kit: the fence poster, the pictures, and “Email me when it opens”</h1>
+  <p>Club Website Enhancements, Stage 9 (idea 10 with option E). Drawn for Kestrel Bay Softball Association; dates, the tryout team’s days and the waiting counts are samples. Real proportions: the poster is US letter at 50 px an inch, pictures at 30% of their pixel size, phones at 390 wide, the admin at 1100. Every coloured tag opens its note.</p>
+</header>
+
+<nav class="bar" aria-label="Sections"><div class="in">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-exists" aria-selected="true" data-tab="exists">1 · What already exists</button>
+    <button role="tab" id="t-poster" aria-selected="false" data-tab="poster">2 · Fence poster</button>
+    <button role="tab" id="t-image" aria-selected="false" data-tab="image">3 · Picture + where to get it</button>
+    <button role="tab" id="t-email" aria-selected="false" data-tab="email">4 · Email me when it opens</button>
+    <button role="tab" id="t-win" aria-selected="false" data-tab="win">5 · Win picture</button>
+    <button role="tab" id="t-asks" aria-selected="false" data-tab="asks">6 · Asks</button>
+  </div>
+  <div class="viewrow" id="viewrow" hidden>
+    <div class="vg" id="vg-src"><span>For</span><div class="track" data-k="src"><button data-v="hl" aria-pressed="true">House league</button><button data-v="try" aria-pressed="false">Tryouts</button></div></div>
+    <div class="vg" id="vg-state"><span>State</span><div class="track" data-k="state"><button data-v="open" aria-pressed="true">Open</button><button data-v="soon" aria-pressed="false">Not open yet</button></div></div>
+    <div class="vg" id="vg-shape"><span>Picture shape (ask 1)</span><div class="track" data-k="shape"><button data-v="portrait" aria-pressed="true">Portrait 1080 × 1350</button><button data-v="square" aria-pressed="false">Square 1080 × 1080</button><button data-v="wide" aria-pressed="false">Wide 1200 × 630</button></div></div>
+  </div>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section class="panel" id="p-exists">
+  <h2>Checked against the code on 16 Dec: what is already built, and what this stage adds</h2>
+  <p class="say">Read from the code as it stands, not from the plan. Nothing in this drawing redraws a built thing; where a built thing is reused it is tagged <b>UNCHANGED</b>.</p>
+  <div class="tblwrap"><table class="facts">
+    <thead><tr><th>Item</th><th>Built today</th><th>What Stage 9 adds</th></tr></thead>
+    <tbody>
+      <tr><td>Link previews</td><td><span class="yes">Built.</span> 1200 × 630 cards for the club, a team, a team’s tryouts (with a green “Tryouts open” badge), an event, tournaments and games. House league pages use the club’s card.</td><td>Nothing. The wide shape stays the link preview, made by itself.</td></tr>
+      <tr><td>Score pictures</td><td><span class="yes">Built, tournaments only.</span> A tournament game with a score has <i>Share › Share image</i>: a 1080 × 1080 square in the tournament’s colour. Three more square pictures exist in the coaches portal and family app (award, Season Wrapped, keepsake).</td><td>A picture for a <b>club</b> win or championship, in the club’s look, from News and the trophy case (tab 5).</td></tr>
+      <tr><td>QR codes</td><td><span class="yes">Built, not for clubs.</span> The tournament staff kit (print page), the public rules PDF, and the platform owner’s Track P room card (a half-letter PDF with a QR code: the nearest thing to a poster).</td><td>A club poster with a QR code to the season or tryout page (tab 2).</td></tr>
+      <tr><td>“Opens on a date”</td><td><span class="yes">Built for house league.</span> The season page shows “Opens Mon, Mar 1” and “Registration opens Mon, Mar 1.” The date is the season’s existing <b>Form opens</b> field.</td><td>The “Email me” button on that card (tab 4). <b>No new date field.</b></td></tr>
+      <tr><td>Tryout sign-ups</td><td><span class="yes">Built, switched by hand.</span> “Sign-ups … aren’t open yet” shows when tryout days are set and sign-ups are off. There is <b>no opening date</b>: a person presses Open sign-ups.</td><td>“Email me when sign-ups open” on that page; the email goes the moment someone opens sign-ups (tab 4).</td></tr>
+      <tr><td>Registration picture, poster, “Email me”</td><td><span class="no">Not built anywhere.</span> No club page has a share button, by design.</td><td>All three, from the admin’s season and tryout screens.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn">
+    <p><b>Three things the 24 Nov drawing got wrong, corrected here:</b></p>
+    <ul>
+      <li>It drew a new <b>“Registration opens”</b> date on the season. The season already has <b>Form opens</b>, and the public page already reads it. A second date would be the same fact twice. This drawing uses Form opens.</li>
+      <li>It drew only house league. Tryouts have <b>no date</b> to send on, so their email goes when sign-ups are opened, and their poster says “Sign-ups open soon” without a date.</li>
+      <li>It drew the social picture <b>wide (1200 × 630)</b>. That is the link preview, which already exists. A downloaded picture is for Instagram, so it is drawn tall or square here (ask 1).</li>
+    </ul>
+  </div>
+  <div class="note">
+    <p><b>Rules every specimen follows</b> (published Privacy Policy and Stage 0’s legal read): no player photo and no child’s name on any poster or picture, even when the club’s News post has photos. A Track P preview club and a club whose site is offline get no kit. Posting straight to Instagram stays parked; the admin saves the picture and posts it themselves.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="panel" id="p-poster" hidden>
+  <h2>The fence poster: one letter page, printed at home or at a copy shop</h2>
+  <p class="say soft">Use <b>For</b> and <b>State</b> above. The words come from the page the code opens, as it reads on the day the admin downloads it.</p>
+  <div class="row">
+    <div class="spec"><p class="cap" id="poster-cap"></p><div class="desk"><div id="poster"></div></div></div>
+    <div class="side-note">
+      <p><b>What a parent at the fence needs:</b> what it is, when, and the one thing to do. The headline is the state; the facts are the two or three dates the page already holds; the code is the action.</p>
+      <ul>
+        <li><b>The code opens the exact page</b> <button class="mk new" data-n="qr">NEW</button>: the season page or the team’s tryout page. A printed poster outlives its words, so the page it opens is always current: after the close date it says “Registration is closed”.</li>
+        <li><b>The printed address is the club’s home</b>, short enough to type, and true for as long as the club exists. A club with its own web address prints that.</li>
+        <li><b>The dates go stale on paper; that’s why they’re printed.</b> “Sign up by Thu, Apr 15” tells a reader in May the poster is old.</li>
+        <li><b>Not open yet</b> is a poster you can put up early: the code leads to the page with “Email me when it opens”.</li>
+        <li><b>Sponsors</b> <button class="mk chg" data-n="spons">ASK 5</button>: up to three same-size tiles at the foot, as drawn 24 Nov. The tryout poster draws none until ask 5 is ruled.</li>
+        <li><b>Credit</b> <button class="mk chg" data-n="credit">ASK 6</button>: one small plain line under the tiles, never a link or a code.</li>
+        <li>No photo, ever. No player name, ever.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="panel" id="p-image" hidden>
+  <h2>The picture, and the one place the admin gets both</h2>
+  <p class="say soft">Use <b>For</b>, <b>State</b> and <b>Picture shape</b> above. The same words as the poster, with no code and no sponsors (a picture on Instagram can’t be scanned from a phone that is showing it).</p>
+  <div class="row">
+    <div class="spec"><p class="cap">The picture, at 30% <button class="mk new" data-n="pic">NEW</button></p><div class="desk"><div id="pic"></div></div></div>
+    <div class="side-note">
+      <p><b>Shapes, side by side for ask 1.</b> Portrait fills the most of an Instagram feed and loses least when the profile grid crops it; square matches the four pictures already built; wide is the link preview that already exists, which Instagram crops hard.</p>
+      <p>The picture says the club’s web address at the foot (it can’t be tapped on Instagram, so it is words, not a link).</p>
+    </div>
+  </div>
+
+  <h3 class="sub" id="where-h"></h3>
+  <p class="say soft" id="where-say"></p>
+  <div class="desk"><div id="adm"></div></div>
+
+  <h3 class="sub">The window that opens: see it before you print it</h3>
+  <div class="desk"><div id="kitwin"></div></div>
+  <div class="note"><p><b>Who sees the button:</b> the people who can already change that season or that team’s tryouts. <b>When it’s greyed:</b> the site is offline (“Your site is offline, so the code would open nothing”) or, for tryouts, there are no tryout days yet. The coach’s door to the tryout poster is ask 8.</p></div>
+</section>
+
+<!-- 4 -->
+<section class="panel" id="p-email" hidden>
+  <h2>“Email me when it opens”: one email, from the club, and nothing else</h2>
+  <p class="say soft">Use <b>For</b> above. Ruled 24 Nov (A10 = A): built to anti-spam law, no confirmation email. The button shows only while something is known to be coming (a house league season with a future Form opens date, or a team with tryout days and sign-ups off), and only when the club has both a mailing address and a contact email on its site.</p>
+
+  <h3 class="sub">The parent’s side, on a phone</h3>
+  <div class="row" id="parent"></div>
+
+  <h3 class="sub">The one email they get</h3>
+  <div class="row">
+    <div class="spec"><div class="desk"><div id="mail"></div></div></div>
+    <div class="side-note" id="mail-note"></div>
+  </div>
+
+  <h3 class="sub">The admin’s waiting count</h3>
+  <div class="row">
+    <div class="spec"><div class="desk"><div id="waitbox"></div></div></div>
+    <div class="side-note">
+      <p><b>A count, never a list</b> <button class="mk chg" data-n="list">ASK 4</button>. The addresses were given for one email; a list the club could export becomes a mailing list nobody agreed to.</p>
+      <p>It sits under the date that triggers it (house league) or beside the switch that triggers it (tryouts), so the admin reads the cause and the count together.</p>
+      <p>After it goes: “Sent to 38 on Mon, Mar 1 at 8:00 a.m.” The addresses are then kept as proof of the yes for 3 years after it went, then deleted. An address that unsubscribed stays only as an “unsubscribed” entry while the club exists.</p><p><b>Remove an address</b> <button class="mk new" data-n="remove">NEW</button>: when a parent writes to the club to be taken off, the admin types that address to remove it. With no list on screen, this is the only way a club can act on a withdrawal.</p>
+    </div>
+  </div>
+  <div class="note" id="legal-note"><p><b>/legal checked this tab against the 24 Nov conditions: they hold</b>, with the fixes already drawn here: the email names who sends it through us, the 3-year proof clock is stated, and the club has a way to act on a withdrawal. Two things it adds to the build: the button stays hidden until the club has both a mailing address and a contact email, and each address gets the email at most once, even after a retry. <b>Before production</b>, a new dated Privacy and Data Terms version names this list and its clocks (a minor one, no notice email). Ask 3 and ask 10.</p></div>
+</section>
+
+<!-- 5 -->
+<section class="panel" id="p-win" hidden>
+  <h2>The win picture: made from a result the club already posts</h2>
+  <p class="say soft">Use <b>Picture shape</b> above. Never drawn before. It starts where the product already writes a win in words: News’ <b>Ready to post</b> (a rep team’s win, headline written by the site) and a row in the <b>trophy case</b>.</p>
+  <div class="row">
+    <div class="spec"><p class="cap">A rep team’s win <button class="mk new" data-n="win">NEW</button></p><div class="desk"><div id="pwin"></div></div></div>
+    <div class="spec"><p class="cap">A championship, from the trophy case <button class="mk new" data-n="champ">NEW</button></p><div class="desk"><div id="pchamp"></div></div></div>
+  </div>
+  <div class="note"><p><b>Team-level only.</b> No player name, no number, no photo, even when the News post shows the team’s photo: the published policy says a photo is never used in a download. The words are the News headline’s own fixed sentence (“beat” is the only verb), so a lost game or a game whose opponent names a player never becomes a picture.</p></div>
+
+  <h3 class="sub">Where the admin gets it</h3>
+  <div class="desk"><div id="newswin"></div></div>
+  <div class="row" style="margin-top:16px">
+    <div class="side-note"><p><b>In the trophy case</b>, each row’s menu gains <b>Picture for Instagram</b>, the same window with the championship picture. Who sees it: the people who can already post News or edit the trophy case. House league games and losses: ask 7.</p></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="panel" id="p-asks" hidden>
+  <h2>Asks: ruled 16 Dec 2026, all ten as recommended (A)</h2>
+  <div class="note"><p><b>Ruled.</b> The owner took every recommendation (“i agree with your recommendations in the drawings”). The build follows <b>CLUB_WEBSITE_STAGE9_BUILD_PROMPT.md</b>, four sessions 9A to 9D. The tick boxes below are kept as the record of what was asked.</p></div>
+  <div id="asks"></div>
+  <div class="copybar"><button class="copybtn" id="copy" type="button">Copy my answers</button><span id="copied" role="status"></span></div>
+  <div class="note"><p><b>What is not asked because it is already ruled:</b> no player photo on any poster or picture (Stage 0 legal read, published Privacy); “Email me” built to anti-spam law with no confirmation email (A10 = A, 24 Nov); posting straight to Instagram parked (option C).</p></div>
+</section>
+
+</main>
+
+<div id="note" role="dialog" aria-labelledby="note-t" hidden>
+  <button class="x" type="button" id="note-x">Close</button>
+  <h4 id="note-t"></h4>
+  <div id="note-b"></div>
+</div>
+
+<script>
+{
+const CLUB = 'Kestrel Bay Softball Association';
+const HOME = 'fieldlogichq.ca/kestrel-bay';
+const MAIL = 'info@kestrel-bay.example.test';
+const POST = 'PO Box 120, Kestrel Bay, ON';
+const S = {src:'hl', state:'open', shape:'portrait', tab:'exists'};
+
+const logo = '<span class="logo"><i></i></span>';
+
+/* a stand-in QR pattern: three finder squares and a seeded scatter (not scannable) */
+function qr(seed){
+  const n = 25; let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  let cells = '';
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+  const inF = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!inF(x, y) && rnd() > 0.52) cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`;
+  return `<svg viewBox="-2 -2 29 29" aria-label="QR code (stand-in pattern)"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/>${cells}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`;
+}
+
+const W = {
+  hl: {
+    kick: '2027 House League · ages 6 to 15',
+    open: {h:'Registration is open', facts:[['Sign up by','Thu, Apr 15'],['Early bird','$20 off until Sun, Mar 21']], scan:'Scan to sign up', pmid:'2027 House League', psmall:'Ages 6 to 15 · sign up by Thu, Apr 15'},
+    soon: {h:'Registration opens Mon, Mar 1', facts:[['Sign up','Mon, Mar 1 to Thu, Apr 15'],['Early bird','$20 off until Sun, Mar 21']], scan:'Scan to get one email when it opens', pmid:'2027 House League', psmall:'Ages 6 to 15 · sign up Mar 1 to Apr 15'}
+  },
+  try: {
+    kick: 'U13 Ospreys · for the 2027 season',
+    open: {h:'Tryouts are open', facts:[['Tryout days','Sat, Sep 11 to Mon, Sep 13'],['Where','Lakeshore Dome']], scan:'Scan to sign up for tryouts', pmid:'U13 Ospreys tryouts', psmall:'Sat, Sep 11 to Mon, Sep 13 · Lakeshore Dome'},
+    soon: {h:'Tryouts are coming', facts:[['Tryout days','Sat, Sep 11 to Mon, Sep 13'],['Where','Lakeshore Dome']], scan:'Scan to get one email when sign-ups open', pmid:'U13 Ospreys tryouts', psmall:'Sat, Sep 11 to Mon, Sep 13 · sign-ups open soon'}
+  }
+};
+
+function poster(src, state){
+  const w = W[src], s = w[state];
+  const sp = src === 'hl'
+    ? `<div class="pt-sp"><p>Thank you to our sponsors</p><div class="tiles"><span class="t">Main Street Physio</span><span class="t">Harbour Credit Union</span><span class="t">Alder Fields Pizza</span></div><p class="cr">Made with FieldLogicHQ</p></div>`
+    : `<div class="pt-sp"><p class="cr" style="margin:0">Made with FieldLogicHQ</p></div>`;
+  return `<div class="poster">
+    <div class="pt-band">${logo}<b>${CLUB}</b></div>
+    <div class="pt-body">
+      <p class="pt-kick">${w.kick}</p>
+      <p class="pt-h">${s.h}</p>
+      <ul class="pt-facts">${s.facts.map(f => `<li><b>${f[0]}</b><span>${f[1]}</span></li>`).join('')}</ul>
+      <div class="pt-qr">${qr(src === 'hl' ? 7 : 19)}<div><strong>${s.scan}</strong><span>Or go to</span><em>${HOME}</em></div></div>
+    </div>${sp}</div>`;
+}
+
+const trophySvg = '<svg class="trophy" viewBox="0 0 48 48" fill="none" stroke="#E3C14F" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M14 6h20v12a10 10 0 0 1-20 0z"/><path d="M14 10H7a6 6 0 0 0 7 8M34 10h7a6 6 0 0 1-7 8M24 28v8M16 42h16M18 36h12"/></svg>';
+
+function pic(kind, shape){
+  let body;
+  if (kind === 'win') body = `<span class="chip">FINAL</span><p class="mid">U13 Ospreys beat Port Ellery</p><p class="score">6–2</p><p class="small">Kestrel Bay Fall Classic · Sun, Oct 4</p>`;
+  else if (kind === 'champ') body = `${trophySvg}<span class="chip">CHAMPIONS</span><p class="big">U13 Ospreys</p><p class="small">Kestrel Bay Fall Classic · 2026</p>`;
+  else { const [src, state] = kind.split('-'); const s = W[src][state];
+    body = `<p class="big">${s.h}</p><p class="mid">${s.pmid}</p><p class="small">${s.psmall}</p>`; }
+  return `<div class="pic ${shape}"><div class="ph">${logo}<b>${CLUB}</b></div><div class="pb">${body}</div><div class="pf"><span>${HOME}</span><span class="cr">Made with FieldLogicHQ</span></div></div>`;
+}
+
+/* ── the admin frames ── */
+function sidebar(on){
+  const g = (name, items) => `<div class="grp">${name}</div>` + items.map(i => `<div class="it${i === on ? ' on' : ''}">${i}</div>`).join('');
+  return `<aside class="sidebar"><div class="brand"><i></i>${CLUB}</div>${g('Club', ['Home', 'Public site', 'Sponsorships'])}${g('Programs', ['House league', 'Rep teams', 'Events'])}${g('People', ['Families', 'Staff'])}</aside>`;
+}
+function admHL(){
+  return `<div class="adm">${sidebar('House league')}<div><div class="atop"><div class="crumb">House league › Seasons</div>
+    <div class="tl"><h3>2027 House League</h3><div style="display:flex;gap:8px"><span class="btn">${ico.ext} View season page</span><span class="btn hl">${ico.img} Poster and picture</span></div></div>
+    <div class="atabs"><span class="on">Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span>Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div></div>
+    <div class="ab">
+      <div class="box"><div class="bh"><b>Registration</b><span class="pill">Opens Mon, Mar 1</span></div><div class="bb">
+        <div class="fld"><div><label>Form opens</label><div class="v">Mon, Mar 1, 2027 · 8:00 a.m.</div></div><div><label>Form closes</label><div class="v">Thu, Apr 15, 2027 · 11:59 p.m.</div></div></div>
+        <div class="wait newrow"><b>38 waiting for the opening email</b><span>It goes to them when the form opens, Mon, Mar 1 at 8:00 a.m.</span></div>
+      </div></div>
+      <div class="ghost">Early bird, how families pay and the rest of the season’s blocks: unchanged</div>
+    </div></div></div>`;
+}
+const ico = {
+  ext:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  img:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>'
+};
+/* the shipped Sign-ups section while closed: Copy link shows only while open; Open sign-ups is an outline button */
+function signups(after){
+  return `<div class="box" style="margin:0 0 14px"><div class="bh"><b>Sign-ups <span class="pill" style="margin-left:6px">Closed</span></b><div style="display:flex;gap:8px"><span class="btn hl">${ico.img} Poster and picture</span><span class="btn">Open sign-ups</span></div></div><div class="bb">
+    <div style="color:var(--ink)">fieldlogichq.ca/kestrel-bay/teams/u13-ospreys/tryouts</div>
+    <p style="margin:4px 0 0;font-size:13px;color:var(--ter)">While sign-ups are closed, this address tells families they aren’t open.</p>
+    <div class="wait newrow"><b>12 waiting for an email</b><span>It goes to them the moment you open sign-ups. Opening again later sends nothing more.</span></div>
+    ${after ? '<p style="margin:10px 0 0"><span class="btn" style="min-height:32px">Remove an address</span></p>' : ''}
+    ${after ? `<p style="margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--ter)">After it goes, this row reads:</p><div class="wait" style="margin-top:0"><span>Sent to 12 on Thu, Aug 19 at 7:42 p.m.</span></div>` : ''}
+  </div></div>`;
+}
+function admTry(){
+  return `<div class="adm">${sidebar('Rep teams')}<div><div class="atop"><div class="crumb">Rep teams › U13 Ospreys</div>
+    <div class="tl"><h3>U13 Ospreys</h3></div>
+    <div class="atabs"><span>Team page</span><span>Roster</span><span>Schedule</span><span class="on">Tryouts</span><span>Coaches</span></div></div>
+    <div class="ab">
+      <div class="ghost">Tryout days (Sat, Sep 11 to Mon, Sep 13 at Lakeshore Dome) and questions from families: unchanged</div>
+      ${signups()}
+      <div class="ghost">Export and the sign-ups list: unchanged</div>
+    </div></div></div>`;
+}
+function kitWin(src, state){
+  const t = src === 'hl' ? '2027 House League' : 'U13 Ospreys tryouts';
+  const sp = src === 'hl' ? 'Sponsors at the foot: the three your season page shows.' : 'No sponsors on this poster (ask 5).';
+  return `<div class="win"><div class="wh"><div><h4>Poster and picture</h4><small>${t} · made from the page as it reads now (${state === 'open' ? 'open' : 'not open yet'})</small></div><span class="btn">Close</span></div>
+    <div class="wb">
+      <div class="wcol"><span class="k">Poster · letter, PDF</span><div class="slot" style="width:213px;height:275px"><div class="scaled" style="transform:scale(.5)">${poster(src, state)}</div></div><span class="btn lime">Download poster</span></div>
+      <div class="wcol"><span class="k">Picture · ${S.shape === 'wide' ? '1200 × 630' : S.shape === 'square' ? '1080 × 1080' : '1080 × 1350'}</span>${pic(src + '-' + state, S.shape)}<span class="btn">Save picture</span></div>
+    </div>
+    <div class="wf"><p>${sp} When the page changes, these change with it: download again for the new words. On a phone, Save picture opens the share sheet, so it can go straight to Instagram from there.</p></div></div>`;
+}
+
+/* ── the parent's side ── */
+function phoneHL(mode){
+  const sheet = mode === 'sheet' ? `<div class="scrim"></div><div class="sheet"><h4>Email me when it opens</h4><label class="lbl" for="pe1">Your email</label><input class="inp" id="pe1" value="sam.p@example.com" readonly><p class="consent">${CLUB}, ${POST}, will email this address once, when 2027 House League registration opens. Nothing else. The email has an unsubscribe link; to withdraw before then, write to ${MAIL}.</p><div class="acts2"><span class="pbtn">Cancel</span><span class="pbtn solid">Email me</span></div></div>` : '';
+  const toast = mode === 'done' ? `<div class="toast">Done. We’ll email you once, when registration opens.</div>` : '';
+  return `<div class="phone" style="height:700px"><div class="ph-head">${logo}<b>${CLUB}</b></div><div class="ptabs"><span>Home</span><span class="on">House league</span><span>Teams</span><span>News</span></div>
+    <div class="pbody"><div class="tname">2027 House League</div><span class="chipc">Opens Mon, Mar 1</span>
+      <div class="pcard"><dl class="dl"><dt>Ages</dt><dd>6 to 15</dd><dt>Sign up</dt><dd>Mon, Mar 1 to Thu, Apr 15</dd><dt>Early bird</dt><dd>$20 off until Sun, Mar 21</dd></dl></div>
+      <div class="pcard grey"><p><b>Registration opens Mon, Mar 1.</b></p>${mode==='done'?'<p style="margin:8px 0 0;font-weight:600;color:#2f6b1f">We’ll email you once, when registration opens.</p>':'<span class="pbtn solid">Email me when it opens</span><p class="tiny">One email from the club when it opens. Nothing else.</p>'}</div>
+      <div class="dim"><div class="pcard"><b>Age groups</b><p class="tiny">U7 · U9 · U11 · U13 · U15</p></div></div>
+    </div>${sheet}${toast}</div>`;
+}
+function phoneTry(mode){
+  const sheet = mode === 'sheet' ? `<div class="scrim"></div><div class="sheet"><h4>Email me when sign-ups open</h4><label class="lbl" for="pe2">Your email</label><input class="inp" id="pe2" value="sam.p@example.com" readonly><p class="consent">${CLUB}, ${POST}, will email this address once, when sign-ups open for U13 Ospreys tryouts (2027 season). Nothing else. The email has an unsubscribe link; to withdraw before then, write to ${MAIL}.</p><div class="acts2"><span class="pbtn">Cancel</span><span class="pbtn solid">Email me</span></div></div>` : '';
+  const toast = mode === 'done' ? `<div class="toast">Done. We’ll email you once, when sign-ups open.</div>` : '';
+  return `<div class="phone" style="height:700px"><div class="ph-head">${logo}<b>${CLUB}</b></div><div class="ptabs"><span>Home</span><span>House league</span><span class="on">Teams</span><span>News</span></div>
+    <div class="pbody"><div class="tname">U13 Ospreys tryouts</div><span class="chipc">For the 2027 season</span>
+      <div class="pcard"><dl class="dl"><dt>Sat, Sep 11</dt><dd>9:00 a.m. · Lakeshore Dome</dd><dt>Sun, Sep 12</dt><dd>9:00 a.m. · Lakeshore Dome</dd><dt>Mon, Sep 13</dt><dd>6:00 p.m. · Lakeshore Dome</dd></dl></div>
+      <div class="pcard grey"><p><b>Sign-ups for U13 Ospreys tryouts aren’t open yet.</b></p>${mode==='done'?'<p style="margin:8px 0 0;font-weight:600;color:#2f6b1f">We’ll email you once, when sign-ups open.</p>':'<span class="pbtn solid">Email me when sign-ups open</span><p class="tiny">One email from the club when they open. Nothing else.</p>'}</div>
+      <div class="dim"><div class="pcard"><b>Questions? Contact the club</b><p class="tiny">${MAIL}</p></div></div>
+    </div>${sheet}${toast}</div>`;
+}
+function mail(src){
+  const hl = src === 'hl';
+  return `<div class="mail"><div class="mh"><b>${CLUB}</b> &lt;no-reply@fieldlogichq.ca&gt; · reply goes to ${MAIL}<br>Subject: <b>${hl ? '2027 House League registration is open' : 'U13 Ospreys tryout sign-ups are open'}</b></div>
+    <div class="mhead">${logo}<b>${CLUB}</b></div>
+    <div class="mbody"><h4>${hl ? '2027 House League registration is open' : 'Sign-ups for U13 Ospreys tryouts are open'}</h4>
+      <p>${hl ? 'Sign up by Thu, Apr 15. Early bird: $20 off until Sun, Mar 21.' : 'Tryouts are Sat, Sep 11 to Mon, Sep 13 at Lakeshore Dome.'}</p>
+      <span class="mbtn">${hl ? 'Sign up' : 'Sign up for tryouts'}</span>
+      <p style="font-size:13px;color:#666">The button opens ${hl ? 'the season page' : 'the team’s tryout page'} on our website.</p></div>
+    <div class="mfoot"><p>You asked for this one email on our website on Sat, Dec 12, 2026. You won’t get it again, and your address is used for nothing else.</p><p>${CLUB} · ${POST} · ${MAIL}</p><p><u>Unsubscribe</u></p><p>Sent through FieldLogicHQ, the software ${CLUB} uses.</p></div></div>`;
+}
+function waitbox(src){
+  return src === 'hl'
+    ? `<div style="width:620px;background:var(--paper);padding:14px;font:14px/1.5 var(--f);color:var(--sec)"><div class="box" style="margin:0"><div class="bh"><b>Registration</b><span class="pill">Opens Mon, Mar 1</span></div><div class="bb"><div class="fld"><div><label>Form opens</label><div class="v">Mon, Mar 1, 2027 · 8:00 a.m.</div></div><div><label>Form closes</label><div class="v">Thu, Apr 15, 2027 · 11:59 p.m.</div></div></div><div class="wait newrow"><b>38 waiting for the opening email</b><span>It goes to them when the form opens, Mon, Mar 1 at 8:00 a.m.</span></div><p style="margin:10px 0 0"><span class="btn" style="min-height:32px">Remove an address</span></p><p style="margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--ter)">After it goes, this row reads:</p><div class="wait" style="margin-top:0"><span>Sent to 38 on Mon, Mar 1 at 8:00 a.m.</span></div></div></div></div>`
+    : `<div style="width:660px;background:var(--paper);padding:14px;font:14px/1.5 var(--f);color:var(--sec)">${signups(true)}</div>`;
+}
+function newsWin(){
+  return `<div class="win" style="width:900px"><div class="wh"><div><h4>Post this win</h4><small>News › Ready to post · waits 14 days</small></div><span class="btn">Close</span></div>
+    <div class="wb"><div class="wcol" style="flex:1 1 380px"><span class="k">Headline, written by the site</span><div style="font-size:17px;font-weight:700">Kestrel Bay U13 Ospreys beat Port Ellery 6–2</div><div style="color:var(--ter)">At Kestrel Bay Fall Classic.</div><p style="margin:6px 0 0;font-size:13px;color:var(--ter)">From the game’s result. If the score changes, this changes with it; if it stops being a win, the post comes down.</p><span class="k" style="margin-top:12px">Add a line (optional)</span><div style="width:100%;border:1px solid var(--line2);border-radius:6px;background:var(--paper);padding:8px 10px;color:var(--ter)">A line under the headline</div><span class="k" style="margin-top:10px">Photos from this game</span><div style="width:100%;border:1px dashed var(--line2);border-radius:6px;padding:10px;color:var(--ter);font-size:13px">The game’s photos grid: unchanged</div>
+      <div style="margin-top:16px;width:100%;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--paper);display:flex;gap:14px;align-items:flex-start;box-shadow:0 0 0 2px rgba(31,122,58,.35)"><div class="slot" style="width:162px;height:${S.shape === 'wide' ? 95 : S.shape === 'square' ? 162 : 203}px"><div class="scaled" style="transform:scale(.5)">${pic('win', S.shape)}</div></div><div><b style="color:var(--ink)">Picture for Instagram</b><p class="wnote" style="margin:4px 0 10px">The score, the teams and the tournament, in your club’s look. No names and no photos, even when this post has photos.</p><span class="btn">Save picture</span></div></div>
+    </div></div>
+    <div class="wf"><p>The picture can be saved before or after the win is posted.</p><div style="display:flex;gap:8px"><span class="btn">Skip this win</span><span class="btn lime">Post this win</span></div></div></div>`;
+}
+
+/* ── notes behind the tags ── */
+const NOTES = {
+  qr:['The code opens the exact page','The QR code carries the full address of the season page or the team’s tryout page, so a scan lands on the sign-up, not the club home. The printed address under it is the club home, because a reader types the short one. The code is the plain page address with no tracking tag, and the poster claims no scan counts. The pattern drawn here is a stand-in and will not scan.'],
+  spons:['Sponsors on the poster (ask 5)','Drawn as on 24 Nov: up to three same-size tiles, the club’s 10-19 rule. Recommended: the sponsors the page the code opens already shows, first three, and no foot when there are none. Tryout pages’ sponsors are to be checked at build; the drawing shows none.'],
+  credit:['Credit line (ask 6)','“Made with FieldLogicHQ” in the same plain form the award, Season Wrapped and keepsake pictures already carry: never a link, a web address, a code or an offer. /strategy recommends keeping it; on the poster it sits under the sponsor tiles so it never reads as a fourth sponsor.'],
+  pic:['The picture','Made from the same words as the poster. No code (nobody can scan the phone they are holding), no sponsors, no photo. Saved on the admin’s own device; we keep no copy and post nothing.'],
+  signup:['The parent’s sign-up','A button on the card that already says when it opens. The window asks for one thing, an email address, and says who will write, from where, how often (once) and how to say no. The sign-up is kept as proof of the yes: the address, the time, the words shown, the club and the page.'],
+  remove:['Remove an address','A small window: type the address a parent asked to take off; it is removed if it is waiting. The same answer either way, so it never confirms who signed up. The removal is kept as an “unsubscribed” entry so the address is never emailed by this list.'],
+  list:['A count, never a list (ask 4)','The admin sees how many are waiting and, afterwards, how many it went to. Recommended: no names or addresses on screen and no export, because the consent was for one email from the club about one thing.'],
+  win:['A rep team’s win','From a win in News › Ready to post, or one already posted. The words are the site’s own headline sentence, split onto the picture: team, “beat”, opponent, score, tournament or place, date.'],
+  champ:['A championship','From a trophy case row: the team, “Champions”, the event and the year. The same rules: no names, no photo.']
+};
+
+/* ── the asks ── */
+const ASKS = [
+  {id:'q1', t:'1 · The shape of a downloaded picture', p:'The 24 Nov drawing was link-preview wide. Instagram shows a tall post largest in the feed and, since early 2025, crops the profile grid to a tall rectangle (Meta changes this often: re-check at build). Wide stays the automatic link preview either way.', o:[
+    ['A','Portrait 1080 × 1350 for every picture this stage makes.', 'Largest in the feed, loses least in the grid, fine on Facebook and in a Story. The four square pictures already built stay as they are.', true],
+    ['B','Square 1080 × 1080.', 'Matches the four built pictures; the grid trims its sides a little.'],
+    ['C','A choice in the window: portrait, square or wide.', 'Three layouts to design and check per picture, for no place the portrait does not already work.'],
+    ['D','Wide 1200 × 630, as drawn 24 Nov.', 'The link preview already is this; Instagram crops it hard.']]},
+  {id:'q2', t:'2 · Which plans get each item (/strategy)', p:'/strategy: it is all part of the club website as sold, like News, Photos and the trophy case: no new plan key and no upgrade lever. House league items follow house league (League Plus, Club, Club · Association); tryout items and the rep-win picture follow rep teams (Club, Club · Association); the championship picture follows the trophy case (League Plus up). The tournament plans have no club site and keep their own built score picture. A standalone Premium coach team has a public tryout page, so it can have that page’s poster and picture.', o:[
+    ['A','As above, including the standalone coach team’s tryout poster and picture.', 'No restriction without a reason; the page exists, so its poster can.', true],
+    ['B','As above, but nothing for a standalone coach team.', 'Simpler; leaves a real page without its poster.'],
+    ['C','A paid add-on or Club-only kit.', 'No stated reason to restrict, and it breaks the News, Photos and trophy case precedent.']]},
+  {id:'q3', t:'3 · The email sign-up against its ruled conditions (/legal)', p:'/legal: the 24 Nov conditions hold (consent names the club, its mailing address and how to withdraw; one email with an unsubscribe; proof kept 3 years; no box, no second purpose; no confirmation email). Its fixes are drawn on tab 4: the email’s “Sent through FieldLogicHQ” line; a stated 3-year clock; a Remove an address box for the admin; the button hidden until the club has a mailing address and contact email; one email per address even after a retry. A PO Box is a valid mailing address. Before production: a minor dated Privacy and Data Terms version that names this list and its clocks (no notice email). Flag for a lawyer some day, as with the sponsor emails: whether FieldLogicHQ also counts as a sender.', o:[
+    ['A','Take the fixes as drawn, and the new dated policy version before the first production use.','Keeps the build inside what our policies say.',true],
+    ['B','Take the fixes, and ship without the policy version.','Nothing published becomes false, but we would keep a kind of address with a clock no document states.']]},
+  {id:'q4', t:'4 · What the admin sees of the waiting list', p:'The people waiting gave an address for one email from the club about one thing.', o:[
+    ['A','A count only, before and after it goes. No names, no export.','The yes was for one email; a list the club can export becomes a mailing list nobody agreed to.',true],
+    ['B','The count, and the addresses on screen (no export).','Lets a club answer “did my sign-up work?”, but puts the addresses in front of every admin.']]},
+  {id:'q5', t:'5 · Sponsors on the poster', p:'The poster is a sponsor place (Stage 0 drew up to three same-size tiles; F5).', o:[
+    ['A','The sponsors the page the code opens already shows, first three; no foot when there are none.','The sponsor already paid for that page; nothing new to pick.',true],
+    ['B','The admin ticks up to three in the window.','Flexible, but a poster becomes a place a sponsor can be left off without a record.'],
+    ['C','No sponsors on the poster.','Cleanest page; drops a place the club can offer.']]},
+  {id:'q6', t:'6 · Our credit line on the club’s poster and pictures (/strategy)', p:'The built pictures carry a plain “Made with FieldLogicHQ”; no plan turns it off today.', o:[
+    ['A','Keep the plain credit, never a link or code; on the poster under the sponsor tiles.','The shipped look; the one place our name travels outward from a club.',true],
+    ['B','No credit on anything a club makes.','Reads as fully the club’s own; differs from the four built pictures.']]},
+  {id:'q7', t:'7 · Which results become a picture', p:'News posts rep teams’ wins only, and house league games never post (Stage 4, N17; no public house league team page, 2026-11-22).', o:[
+    ['A','A rep team’s win from News, and any trophy case row.','Uses the two places the product already writes a result in words.',true],
+    ['B','As A, plus any final score, losses included.','A picture of a loss is rarely posted, and it starts from a game screen, not News.'],
+    ['C','As A, plus house league division champions.','Brushes the 2026-11-22 ruling (no public house league team page).']]},
+  {id:'q8', t:'8 · The coach’s door to the tryout poster', p:'A club team’s coach runs tryouts in the coaches portal (Tryouts › Set up).', o:[
+    ['A','The club admin’s Tryouts tab and the coach’s Set up checklist both get “Poster and picture”.','The coach is the one at the fence; same window, same words.',true],
+    ['B','The club admin only.','One door; the coach asks the club.']]},
+  {id:'q9', t:'9 · “Email me” for a standalone coach’s team', p:'The email is sent by the club, and a standalone team has no club.', o:[
+    ['A','Not in this stage.','Who the sender is, and what address the email carries, needs its own legal read.',true],
+    ['B','Yes, sent in the coach’s name with the team’s address.','Needs /legal on a coach as the sender first.']]},
+  {id:'q10', t:'10 · A parent taking their own address off before it goes', p:'/legal: writing to the club is a lawful way to withdraw, and the Remove an address box lets the club act on it. A self-serve way removes the risk of a club that never reads its inbox.', o:[
+    ['A','A quiet “Take my address off” link on the same card: type the address, same answer whether or not it was waiting.','Flexible, needs no one at the club, and changes nothing for anyone else.',true],
+    ['B','Write to the club only (the consent sentence says so); the admin removes it.','One fewer thing on the card; depends on the club’s inbox.']]}
+];
+
+function renderAsks(){
+  document.getElementById('asks').innerHTML = ASKS.map(a => `<div class="ask" id="ask-${a.id}"><h3>${a.t}</h3><p>${a.p}</p>${a.o.map(o => `<label class="opt${o[3] ? ' rec' : ''}"><input type="radio" name="${a.id}" id="${a.id}-${o[0]}" value="${o[0]}"><span><b>${o[0]}.</b> ${o[1]}${o[3] ? '<span class="tag">Recommended</span>' : ''}${o[2] ? `<br><span class="soft">${o[2]}</span>` : ''}</span></label>`).join('')}<label class="lbl" for="${a.id}-note" style="margin-top:8px">Your note (optional)</label><textarea id="${a.id}-note"></textarea></div>`).join('');
+}
+
+function render(){
+  const s = S.src, st = S.state;
+  document.getElementById('poster-cap').innerHTML = `${s === 'hl' ? '2027 House League' : 'U13 Ospreys tryouts'} · ${st === 'open' ? 'open' : 'not open yet'} · letter, 8.5 × 11 in <button class="mk new" data-n="qr">NEW</button>`;
+  document.getElementById('poster').innerHTML = poster(s, st);
+  document.getElementById('pic').innerHTML = pic(s + '-' + st, S.shape);
+  document.getElementById('where-h').textContent = s === 'hl' ? 'Where the admin gets it: House league › the season › Overview' : 'Where the admin gets it: Rep teams › the team › Tryouts';
+  document.getElementById('where-say').textContent = s === 'hl' ? 'One new button beside View season page, and the waiting count under the Form opens date (tab 4). Nothing else on the season moves.' : 'One new button beside Open sign-ups, and the waiting count under the address (tab 4). Nothing else on the team moves. On a phone both new buttons keep the 44 px floor; the season one goes icon-only, like View season page.';
+  document.getElementById('adm').innerHTML = s === 'hl' ? admHL() : admTry();
+  document.getElementById('kitwin').innerHTML = kitWin(s, st);
+  const ph = s === 'hl' ? phoneHL : phoneTry;
+  document.getElementById('parent').innerHTML = [['The page, before it opens','page'],['Tap: the sign-up window','sheet'],['After Email me','done']].map(x => `<div class="spec"><p class="cap">${x[0]} <button class="mk new" data-n="signup">NEW</button></p><div class="desk">${ph(x[1])}</div></div>`).join('') + `<div class="side-note"><p><b>The yes is the typed address plus the button.</b> No box to tick, nothing ticked for them, no second purpose.</p><p><b>Only the email address.</b> No name, no child, no phone number.</p><p><b>The same answer every time</b>, even for an address already waiting, so the window never tells a stranger who signed up.</p><p>Behind it: a hidden field robots fill, and a limit on how often one device can sign up.</p><p><b>No confirmation email</b> (ruled A10 = A).</p></div>`;
+  document.getElementById('mail').innerHTML = mail(s);
+  document.getElementById('mail-note').innerHTML = s === 'hl'
+    ? '<p><b>Sent when the form opens</b>: at the Form opens time (8:00 a.m. here). If the admin moves the date, it goes at the new time. If the admin clears the date, or the season is closed or deleted, the button leaves the page and the waiting addresses are deleted 60 days after the last date shown, unsent. The email always names the season the parent signed up for.</p><p>From the club, in the club’s look, like every family email. Replies go to the club.</p><p><b>The unsubscribe</b> is in it although it is the only email: the law asks for one in every such message.</p>'
+    : '<p><b>Sent the moment someone opens sign-ups.</b> There is no date to wait for. Closing and opening sign-ups again sends nothing more: each address is used once.</p><p>If sign-ups are never opened, the waiting addresses are deleted unsent once the last tryout day has passed.</p><p><b>The unsubscribe</b> is in it although it is the only email.</p>';
+  document.getElementById('waitbox').innerHTML = waitbox(s);
+  document.getElementById('pwin').innerHTML = pic('win', S.shape);
+  document.getElementById('pchamp').innerHTML = pic('champ', S.shape);
+  document.getElementById('newswin').innerHTML = newsWin();
+}
+
+function show(tab){
+  S.tab = tab;
+  document.querySelectorAll('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'p-' + tab);
+  const vr = document.getElementById('viewrow');
+  const need = {poster:['src','state'], image:['src','state','shape'], email:['src'], win:['shape']}[tab] || [];
+  vr.hidden = need.length === 0;
+  ['src','state','shape'].forEach(k => document.getElementById('vg-' + k).hidden = !need.includes(k));
+  try { localStorage.setItem('s9-tab', tab); } catch (e) {}
+  if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+}
+
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { show(b.dataset.tab); window.scrollTo({top:0}); } });
+document.getElementById('viewrow').addEventListener('click', e => {
+  const b = e.target.closest('.track button'); if (!b) return;
+  const tr = b.parentElement; S[tr.dataset.k] = b.dataset.v;
+  tr.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+});
+document.addEventListener('click', e => {
+  const m = e.target.closest('.mk[data-n]'); if (!m) return;
+  const n = NOTES[m.dataset.n]; if (!n) return;
+  document.getElementById('note-t').textContent = n[0];
+  document.getElementById('note-b').innerHTML = `<p>${n[1]}</p>`;
+  document.getElementById('note').hidden = false;
+});
+document.getElementById('note-x').addEventListener('click', () => document.getElementById('note').hidden = true);
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = ['Share kit drawings (Stage 9) · my answers'];
+  ASKS.forEach(a => {
+    const c = document.querySelector(`input[name="${a.id}"]:checked`);
+    const note = document.getElementById(a.id + '-note').value.trim();
+    lines.push(`${a.t.split(' · ')[0]} ${c ? c.value : '(no answer)'}${note ? ' · ' + note : ''}`);
+  });
+  const out = lines.join('\n');
+  try { await navigator.clipboard.writeText(out); document.getElementById('copied').textContent = 'Copied.'; }
+  catch (err) { document.getElementById('copied').textContent = 'Copy was blocked; select and copy this: ' + out.replace(/\n/g, ' / '); }
+});
+
+renderAsks();
+render();
+let start = (location.hash || '').slice(1);
+if (!document.getElementById('p-' + start)) { try { start = localStorage.getItem('s9-tab') || 'exists'; } catch (e) { start = 'exists'; } }
+show(document.getElementById('p-' + start) ? start : 'exists');
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (document.getElementById('p-' + h)) show(h); });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

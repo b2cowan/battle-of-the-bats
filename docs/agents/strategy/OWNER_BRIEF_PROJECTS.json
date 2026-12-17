@@ -420,7 +420,7 @@
       "roadmap": ["Game day on the club's home page","Club news, photos and a trophy case on the club's website","Sponsors on game day with a season report","A prospect's own club website, made before the first meeting (on our version only, not the board's)"],
       "goals": ["after"], "lane": "later", "order": 35, "phase": "Planning",
       "stage": "Now: Stages 0 to 6, 8 and Track P closed (4, 6 and 8 on 8 Dec); 7 closed without a build. Stages 1 to 5, scores 6A to 6D, the trophy case, the Instagram post and Phase E are live (last: 16 Dec, job 305) → Next: Stage 9",
-      "next": "E5 (one row per tournament) went live 16 Dec with its walk owed. Then Stage 9. The two finished live tournaments can now be sealed.",
+      "next": "Stage 9 (share kit) ruled 16 Dec, build prompt written: run Session 9A. E5's walk is still owed. The two finished live tournaments can now be sealed.",
       "remains": "Yours: check the photo “From” list, send Milton’s answers, say when to make demo pictures. The prospect email needs a privacy sentence published, then a mailing address. The Instagram post is live but still owes the stricter frame setting and a re-walk of the box.",
       "waitsOn": [], "finishesAfter": ["team-structure"],
       "youOwe": ["Paste Milton Bats' answers to the three website questions into the kick-off prompt's feedback slot (what they would miss, what families ask for, who updates the site)","A mailing address for FieldLogicHQ (a PO box is enough): the one email to a prospect cannot send without it", "Check the new photo From list in a browser: the coach's send and the club's upload (built and committed 29 Nov)"] },
