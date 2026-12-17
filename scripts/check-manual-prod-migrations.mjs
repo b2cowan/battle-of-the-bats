@@ -41,6 +41,11 @@
  *   pending     — must be applied to prod at or before the next promote. BLOCKS a promote.
  *   held        — deliberately NOT applied, as an owner decision. Does not block; stays visible.
  *   unverified  — nobody has checked. BLOCKS a promote — resolving it is a one-minute lookup.
+ *   after-deploy — must be applied right AFTER its code is live (a schedule change ahead of its code breaks the surface
+ *               it serves; migration 273 was the example). Stage 3, owner yes 2026-12-16. Passes a promote while the
+ *               migration is NEW in that release (not yet on origin/master) and is listed under "apply after the
+ *               deploy"; the release applies it in Phase 2b and marks it `applied`. Once its file is on origin/master
+ *               it is OVERDUE and BLOCKS a promote. The rule is scripts/lib/manual-steps-core.mjs (unit-tested).
  *
  * ── Modes ───────────────────────────────────────────────────────────────────────────────────
  *
@@ -57,9 +62,11 @@
  *
  * Run: node scripts/check-manual-prod-migrations.mjs [--promote] [--json]
  */
+import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { judgeAfterDeploy, VALID_STATUSES as STATUS_LIST } from './lib/manual-steps-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIGRATIONS_DIR = path.join(ROOT, 'supabase', 'migrations');
@@ -181,7 +188,8 @@ if (typeof watermark !== 'number') {
   process.exit(1);
 }
 
-const VALID_STATUSES = new Set(['applied', 'pending', 'held', 'unverified']);
+const VALID_STATUSES = new Set(STATUS_LIST);
+const STATUS_WORDS = STATUS_LIST.join(' | ');
 const declared = new Map(Object.entries(manifest.migrations ?? {}));
 
 const files = fs.readdirSync(MIGRATIONS_DIR)
@@ -192,6 +200,7 @@ const undeclared = [];
 const outstanding = [];   // pending / unverified
 const held = [];
 const applied = [];
+const afterDeployRows = [];
 const badStatus = [];
 
 for (const file of files) {
@@ -210,19 +219,28 @@ for (const file of files) {
   const row = { file, ops, status, note: entry.note ?? '' };
   if (status === 'applied') applied.push(row);
   else if (status === 'held') held.push(row);
+  else if (status === 'after-deploy') afterDeployRows.push(row);
   else outstanding.push(row);
 }
 
 // An entry that outlives the migration it describes is how a list quietly stops meaning anything.
 const stale = [...declared.keys()].filter(f => !files.includes(f));
 
+// Is the migration's file already on production's branch? Read from git, never from memory. null = cannot tell.
+const gitOk = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).status === 0;
+const masterReadable = afterDeployRows.length > 0 && gitOk(['rev-parse', '--verify', '--quiet', 'origin/master']);
+const onProduction = (file) => (masterReadable
+  ? gitOk(['cat-file', '-e', `origin/master:supabase/migrations/${file}`])
+  : null);
+const afterDeploy = judgeAfterDeploy(afterDeployRows, onProduction);
+
 const blocking = undeclared.length > 0 || badStatus.length > 0 || stale.length > 0
-  || (promoteMode && outstanding.length > 0);
+  || (promoteMode && (outstanding.length > 0 || afterDeploy.overdue.length > 0 || afterDeploy.unknown.length > 0));
 
 if (jsonMode) {
   // Machine mode is machine-ONLY — a consumer piping this must not also receive the prose report.
   console.log(JSON.stringify(
-    { watermark, promoteMode, blocking, undeclared, outstanding, held, applied, stale, badStatus },
+    { watermark, promoteMode, blocking, undeclared, outstanding, afterDeploy, held, applied, stale, badStatus },
     null, 2,
   ));
   process.exit(blocking ? 1 : 0);
@@ -244,13 +262,13 @@ if (undeclared.length > 0) {
   console.log(`\n  These cannot be seen by \`npm run check:migrations\`, so nothing else will ever`);
   console.log(`  tell you whether prod has them. Add each to supabase/migrations/MANUAL_PROD_STEPS.json:`);
   console.log(`      "<file>.sql": { "prod": "pending", "note": "what it does / where it stands" }`);
-  console.log(`  Statuses: applied | pending | held | unverified\n`);
+  console.log(`  Statuses: ${STATUS_WORDS}\n`);
 }
 
 if (badStatus.length > 0) {
   failed = true;
   console.log(`✖ ${badStatus.length} entr(y/ies) carry an unknown status:`);
-  badStatus.forEach(r => console.log(`    ${r.file} → "${r.status}" (expected: applied | pending | held | unverified)`));
+  badStatus.forEach(r => console.log(`    ${r.file} → "${r.status}" (expected: ${STATUS_WORDS})`));
   console.log('');
 }
 
@@ -275,14 +293,35 @@ if (outstanding.length > 0) {
   }
 }
 
+if (afterDeploy.thisRelease.length > 0) {
+  console.log(`● ${afterDeploy.thisRelease.length} migration(s) to APPLY AFTER THE DEPLOY (new in this release, so not blocking):`);
+  afterDeploy.thisRelease.forEach(r => console.log(line(r)));
+  console.log(`  Apply each to prod right after the production build succeeds (release.md Phase 2b), then mark it "applied".\n`);
+}
+
+if (afterDeploy.overdue.length > 0) {
+  console.log(`${promoteMode ? '✖' : '⚠'} ${afterDeploy.overdue.length} "after-deploy" migration(s) are OVERDUE: their code is already on production's branch:`);
+  afterDeploy.overdue.forEach(r => console.log(line(r)));
+  if (promoteMode) failed = true;
+  console.log(`  Apply each to prod now, then mark it "applied" with its date (or "held" with the owner's reason).\n`);
+}
+
+if (afterDeploy.unknown.length > 0) {
+  console.log(`${promoteMode ? '✖' : '⚠'} ${afterDeploy.unknown.length} "after-deploy" migration(s) cannot be judged: origin/master is not readable here (run git fetch origin):`);
+  afterDeploy.unknown.forEach(r => console.log(line(r)));
+  if (promoteMode) failed = true;
+  console.log('');
+}
+
 if (held.length > 0) {
   console.log(`● ${held.length} migration(s) deliberately held back from prod:`);
   held.forEach(r => console.log(line(r)));
   console.log('');
 }
 
-if (!failed && outstanding.length === 0) {
-  console.log(`✓ Manual prod steps: ${applied.length} applied, ${held.length} held, nothing outstanding.`);
+if (!failed && outstanding.length === 0 && afterDeploy.overdue.length === 0 && afterDeploy.unknown.length === 0) {
+  const later = afterDeploy.thisRelease.length ? `, ${afterDeploy.thisRelease.length} to apply after the deploy` : '';
+  console.log(`✓ Manual prod steps: ${applied.length} applied, ${held.length} held${later}, nothing outstanding.`);
 }
 
 process.exit(failed ? 1 : 0);
