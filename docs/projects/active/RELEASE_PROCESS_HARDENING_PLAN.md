@@ -218,7 +218,7 @@ because the runner calls the same gate steps. 3 is independent of 2.
 | **1A · The sweep finishes** | §5.1 | none | items 1–10 BUILT 2026-11-15; COMMITTED 2026-11-18 on the owner's approval ("Yes, commit it (Recommended)", in conversation, after the 15 unit tests passed and every script loaded); slice acceptance tests passed (§5.1 "Measured"); whole-product run owed after the prefetch-loop fix reaches staging and the test sign-ins are refreshed |
 | **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
 | **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
-| **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Owed: the live-check test account (owner), the first real release that uses it, the monitor (owner asked what it buys) |
+| **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Review fixes 2026-12-17 in six commits (§6.2). The live-check test account exists; the live check, signed-in read included, passed on production 2026-12-17. Owed: the first real release that uses it, the monitor decision (owner) |
 | **4 · Smaller releases** | §6.3 | none (a release-agent habit) | A7 RULED 2026-12-16; written into the release instructions and the brief method the same day |
 | **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | A8 RULED 2026-12-16; written in as `/release prepare` |
 | **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | A9 RULED 2026-12-16; written in as the release sheet |
@@ -481,9 +481,18 @@ Kick-off prompt: `RELEASE_PROCESS_HARDENING_STAGE3_PROMPT.md`. No public status 
   account on a plus-address of the admin inbox, in no club), signing out only its own session. Ran on production
   2026-12-16: deploy (job 305) and nine pages pass; the signed-in read waits on the account. Passed on staging with a
   fixture login; a wrong password fails it.
-- **Owed for "done when":** the owner creates the test account and puts its address and password in `.env.local`; the
-  next real release runs the restore point, an `after-deploy` step if it has one, and the live check; the outside
-  monitor (the owner asked on 2026-12-16 what it buys over the after-deploy look; awaiting his answer).
+- **Review fixes 2026-12-17** (`/review`, owner yes to each, one commit per behaviour): the way-back classifier reads
+  `DO` blocks and every destructive form (24 of 655 migrations now "tighten", 48 in all that a code undo cannot reverse);
+  an empty database answer is "cannot verify" in the access-rules check; the daily health check reads a release in
+  progress as amber; an `after-deploy` step is judged by the newest release tag (never `origin/master`) and refused for
+  an access-rule change; the gate takes only this release's restore-point record; the live check gives a slow page a
+  second look and keeps its secrets from child programs; the morning brief counts `after-deploy` and `unverified`
+  steps. Owner ruling the same day: the 781 layout-baseline entries at the retired 390 width were dropped.
+- **The test account exists (2026-12-17)**, made through Get started → Join a team, in no club; the live check passed on
+  production that day, signed-in read included.
+- **Owed for "done when":** the next real release runs the restore point, an `after-deploy` step if it has one, and the
+  live check; the outside monitor (the owner asked on 2026-12-16 what it buys; answered: between-release outages, low
+  value before the first paying club; awaiting his decision).
 
 ### 6.3 Stage 4 — smaller releases (A7 RULED 2026-12-16)
 
