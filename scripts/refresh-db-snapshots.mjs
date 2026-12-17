@@ -206,6 +206,8 @@ const SQL = {
     WHERE schemaname = 'public'
     ORDER BY tablename, indexname
   `,
+  // CHECK rules come from pg_constraint, not information_schema: that view lists a CHECK only to the table's OWNER, so
+  // the read-only production key would get none, with no error. pg_get_expr gives the text the view gave.
   rls: `
     (SELECT 'RLS' AS kind, c.relname AS table_name,
             CASE WHEN c.relrowsecurity THEN 'ENABLED' ELSE 'DISABLED' END AS detail,
@@ -214,12 +216,13 @@ const SQL = {
      JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public' AND c.relkind = 'r')
     UNION ALL
-    (SELECT 'CHECK' AS kind, tc.table_name, tc.constraint_name AS detail, cc.check_clause
-     FROM information_schema.table_constraints tc
-     JOIN information_schema.check_constraints cc
-       ON cc.constraint_name = tc.constraint_name AND cc.constraint_schema = tc.table_schema
-     WHERE tc.table_schema = 'public' AND tc.constraint_type = 'CHECK'
-       AND tc.constraint_name NOT LIKE '%_not_null')
+    (SELECT 'CHECK' AS kind, c.relname AS table_name, con.conname AS detail,
+            pg_get_expr(con.conbin, con.conrelid) AS check_clause
+     FROM pg_constraint con
+     JOIN pg_class c ON c.oid = con.conrelid
+     JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public' AND con.contype = 'c'
+       AND con.conname NOT LIKE '%_not_null')
     ORDER BY table_name, kind, detail
   `,
   // Every access rule itself, not only "rules on/off" (Release process hardening Stage 3, owner yes 2026-12-16). The

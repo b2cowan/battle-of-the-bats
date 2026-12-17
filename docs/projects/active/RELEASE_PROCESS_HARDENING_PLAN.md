@@ -590,6 +590,16 @@ day; the two load-bearing claims checked in the code):
   script that can reach production stops using the key-picker. The release steps gain the write key (release.md §1d item
   2 and Phase 2b); NEW_MACHINE_SETUP.md no longer copies `.env.production.local`.
 
+**Fixed after review, 2026-12-17** (owner "go ahead and fix 2, 3 and 5"):
+- **Ask first** matches the script's name and the production flag however the command is typed (`./scripts/…`,
+  `--env-file=…`, `--env prod`), and `apply-migration-api` refuses `PROD` in capitals.
+- **The structure snapshot** reads value rules from `pg_constraint`: the old view listed them only to the table's owner,
+  so a read-only key would have got none. Same 1,686 rows in the same order on dev.
+- **The keys check** also proves the dev key works on dev, counts only a read-only or permission refusal as a refused
+  write, fails a read key that can reveal a secret key, and probes each cross-database key with a query too.
+- **Still open from that review:** the master-key file (your step 4) is a production write route with no write key and no
+  ask; `resave-org-images --prod` needs API-key-secrets permission that the release write key is not given (owner call).
+
 **Your steps** (the owner, in the host's dashboard, Account → Access Tokens; about 15 minutes):
 1. **Dev key:** a new token scoped to the DEV project only, every permission read and write, expiry one year. Replace the
    value of `SUPABASE_ACCESS_TOKEN` in `.env.local` with it.

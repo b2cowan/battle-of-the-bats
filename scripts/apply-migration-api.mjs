@@ -48,6 +48,7 @@ const PROJECT_REFS = { dev: 'npgnrxaitgbtbtvvykto', prod: 'qcttcboqysynwcdyghil'
 
 // Parse args: an optional target flag (--prod | --dev | --target <env> | --env <env>) plus the
 // single positional .sql path. Default target is dev (backward-compatible with existing usage).
+// Lowercase only: the ask rules in .claude/settings.json match the text "prod", so "PROD" is refused, not run.
 let target = 'dev';
 const positionals = [];
 const argv = process.argv.slice(2);
@@ -55,8 +56,8 @@ for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--prod' || a === '--production') target = 'prod';
   else if (a === '--dev') target = 'dev';
-  else if (a === '--target' || a === '--env') target = (argv[++i] || '').toLowerCase();
-  else if (a.startsWith('--target=') || a.startsWith('--env=')) target = a.slice(a.indexOf('=') + 1).toLowerCase();
+  else if (a === '--target' || a === '--env') target = argv[++i] || '';
+  else if (a.startsWith('--target=') || a.startsWith('--env=')) target = a.slice(a.indexOf('=') + 1);
   else if (a.startsWith('-')) { console.error(`Unknown flag: ${a}`); process.exit(1); }
   else positionals.push(a);
 }
