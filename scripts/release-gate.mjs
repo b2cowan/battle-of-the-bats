@@ -14,7 +14,8 @@
  *   npm run release:gate -- --ref=<commit>                 gate another commit than origin/dev (acceptance plants only)
  *
  * Steps, serial, every one runs even after a failure (one run = the whole table):
- *   scope · staging-build · typecheck · tests · pdf · migrations · manual-steps · access-rules · audit · secrets · sweep
+ *   scope · staging-build · typecheck · tests · pdf · restore-point · migrations · manual-steps · access-rules · audit ·
+ *   secrets · sweep
  *
  * ⚠ IT GATES THE COMMIT, NOT THE SHARED WORKING TREE. Several sessions share this checkout, and their unfinished files
  * made the unit tests and the type check fail on 2026-12-01 for work that is not in the release at all. So the gate
@@ -41,6 +42,7 @@ import {
   buildIdFromHtml, evaluateAudit, evaluateSweep, parseAudit, parseWaivers, renderTable, runSteps, STEP_IDS, summarize, sweepCarries,
   sweptJob,
 } from './lib/release-gate-core.mjs';
+import { evaluateRestorePoint } from './lib/restore-point-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AMPLIFY = { app: 'd3ld0l2bgmmlga', region: 'us-east-2' };
@@ -161,6 +163,23 @@ const steps = [
   { id: 'pdf', title: 'documents a customer prints', run: async () => {
     const r = run('npm run check:pdf', { cwd: cleanTree() });
     return { ok: r.code === 0, detail: verdictLine(r.out, r.code === 0) };
+  } },
+  // A way back before any production database change (Stage 3, owner yes 2026-12-16): `npm run release:restore-point`,
+  // run before the first production change, recorded a finished, recent backup and the way back for every migration
+  // this release adds. No migration in the release: nothing to record.
+  { id: 'restore-point', title: 'database: restore point and way back', run: async () => {
+    if (!ctx.sha) return { ok: false, detail: 'no commit known (scope failed)' };
+    const d = run(`git diff --diff-filter=A --name-only origin/master..${ctx.sha} -- "supabase/migrations/*.sql"`);
+    if (d.code !== 0) return { ok: false, detail: `cannot verify: ${lastLine(d.out)}` };
+    const migrations = d.out.split('\n').map((l) => l.trim()).filter(Boolean).map((f) => path.basename(f));
+    const probe = path.join(ROOT, '.probe');
+    const recs = existsSync(probe)
+      ? readdirSync(probe).filter((x) => x.startsWith('release-')).map((x) => path.join(probe, x, 'restore-point.json')).filter((f) => existsSync(f))
+      : [];
+    const newest = recs.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+    const record = newest ? JSON.parse(readFileSync(newest, 'utf8')) : null;
+    const v = evaluateRestorePoint({ record, migrations, nowMs: Date.now() });
+    return { ok: v.ok, detail: `${v.detail}${newest && migrations.length ? ` [${path.relative(ROOT, newest)}]` : ''}` };
   } },
   { id: 'migrations', title: 'database: prod not behind dev', run: async () => {
     const r = run('npm run check:migrations', { cwd: cleanTree() });

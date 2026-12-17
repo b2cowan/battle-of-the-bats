@@ -35,6 +35,10 @@ export const WATCHED_PATHS = [
   // the tools that write to or read from production
   'scripts/apply-migration-api.mjs',
   'scripts/db-query.mjs',
+  // the release's reads of production (Release safety Stage 3, owner yes 2026-12-16)
+  'scripts/release-restore-point.mjs',
+  'scripts/lib/restore-point-core.mjs',
+  'scripts/check-live-site.mjs',
   // the database checks and the safety nets themselves
   'scripts/check-prod-migration-drift.mjs',
   'scripts/check-schema-parity.mjs',

@@ -15,8 +15,8 @@
 
 /** The gate's steps, in the order they run (serial: the type check takes several GB). */
 export const STEP_IDS = [
-  'scope', 'staging-build', 'typecheck', 'tests', 'pdf', 'migrations', 'manual-steps', 'access-rules', 'audit', 'secrets',
-  'sweep',
+  'scope', 'staging-build', 'typecheck', 'tests', 'pdf', 'restore-point', 'migrations', 'manual-steps', 'access-rules',
+  'audit', 'secrets', 'sweep',
 ];
 
 export const MIN_REASON = 10;

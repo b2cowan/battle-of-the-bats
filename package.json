@@ -35,6 +35,8 @@
     "check:migrations": "node scripts/check-prod-migration-drift.mjs",
     "check:secrets": "node scripts/check-secrets.mjs --working",
     "release:gate": "node scripts/release-gate.mjs",
+    "release:restore-point": "node scripts/release-restore-point.mjs",
+    "check:live-site": "node scripts/check-live-site.mjs",
     "check:manual-migrations": "node scripts/check-manual-prod-migrations.mjs",
     "check:lockfile": "node scripts/check-lockfile-sync.mjs",
     "refresh:snapshots": "node scripts/refresh-db-snapshots.mjs",

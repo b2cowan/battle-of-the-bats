@@ -99,7 +99,7 @@ describe('the table and the verdict', () => {
     assert.equal(summarize([...rs, { id: 'pdf', title: 'p', status: 'fail', detail: '', ms: 1 }]).ok, false);
   });
   it('every step the gate runs has an id a waiver can name', () => {
-    assert.deepEqual(STEP_IDS, ['scope', 'staging-build', 'typecheck', 'tests', 'pdf', 'migrations', 'manual-steps', 'access-rules', 'audit', 'secrets', 'sweep']);
+    assert.deepEqual(STEP_IDS, ['scope', 'staging-build', 'typecheck', 'tests', 'pdf', 'restore-point', 'migrations', 'manual-steps', 'access-rules', 'audit', 'secrets', 'sweep']);
   });
 });
 
