@@ -215,12 +215,13 @@ because the runner calls the same gate steps. 3 is independent of 2.
 
 | Stage | Covers | Shared automation touched | State |
 |---|---|---|---|
-| **1A · The sweep finishes** | §5.1 | none | items 1–10 BUILT 2026-11-15; COMMITTED 2026-11-18 on the owner's approval ("Yes, commit it (Recommended)", in conversation, after the 15 unit tests passed and every script loaded); slice acceptance tests passed (§5.1 "Measured"); whole-product run owed after the prefetch-loop fix reaches staging and the test sign-ins are refreshed |
-| **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
+| **1A · The sweep finishes** | §5.1 | none | items 1–10 BUILT 2026-11-15; COMMITTED 2026-11-18 on the owner's approval ("Yes, commit it (Recommended)", in conversation, after the 15 unit tests passed and every script loaded); slice acceptance tests passed (§5.1 "Measured"); the whole-product sweep now runs in every release (`/release` §1d-5), so nothing is owed |
+| **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01; used in every release since. **CLOSED by the owner's word 2026-12-17** ("yes to all three") |
 | **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
 | **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Review fixes 2026-12-17 in six commits (§6.2). The live-check test account exists; the live check, signed-in read included, passed on production 2026-12-17. Owed: the first real release that uses it. The outside monitor is set up at the first paying club (owner ruling 2026-12-17, A10) |
 | **4 · Smaller releases** | §6.3 | none (a release-agent habit) | A7 RULED 2026-12-16; written into the release instructions and the brief method the same day |
 | **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | A8 RULED 2026-12-16; written in as `/release prepare` |
+| **7 · One key per database** | §6.6 | every script that reads the access token (18), `.claude/settings.json` (the prod ask), the daily health check, the hosted status page's token | PROPOSED 2026-12-17 (owner asked for the look, "yes to all three"); A12 awaits his ruling. Answers S5, which no stage held |
 | **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | A9 RULED 2026-12-16; written in as the release sheet |
 
 Stages 4–6 are independent of 2 and 3 and cost no machinery. Order among them: 5 before 6, because a sheet asked at the
@@ -540,6 +541,41 @@ Answers §2.7 cause 1. A change to the release agent's procedure only.
 - **Done when:** a release runs with at most one owner sitting plus the push-lock clicks, and idle time waiting on the
   owner falls under 30 min.
 
+### 6.6 Stage 7 — one key per database (PROPOSED 2026-12-17, A12 awaits the owner)
+
+Answers S5, which no stage held. **Measured 2026-12-17** (census of the repo, the host's documentation read the same
+day; the two load-bearing claims checked in the code):
+- **One account-wide access token** in `.env.local` reaches both databases. 18 scripts read it; whether one touches
+  production is its own `--prod` flag. 6 can WRITE production with it (`apply-migration-api`, two image-aspect
+  backfills, `backfill-card-on-file`, `resave-org-images`, `set-team-plan-gating`); only `apply-migration-api --prod`
+  asks first (`.claude/settings.json` 323–324). `db-query --prod` refuses anything whose FIRST WORD is not a read, so
+  `with … delete` or a `select` calling a writing function gets through. 11 read production, five of them with no flag.
+- **The production service-role key** sits in `.env.production.local`. It is not a token the host can scope: it
+  bypasses every access rule, and 4 one-off repair scripts write production with it (`--apply`).
+- **The hosted status page** carries its own token (`STATUS_SUPABASE_TOKEN`, `amplify.yml` 92) and only reads with
+  it. If it is a full-access ("Legacy") token, anyone who reads the hosting settings holds both databases.
+- **The host now scopes tokens** (generally available 2026-10-06, supabase.com/changelog/scoped-personal-access-tokens-ga):
+  per project, read or read-write per permission (Database, Backups, API keys, Migrations, …), an expiry up to a year.
+  Existing tokens keep working ("Legacy"). No paid plan is named. With Database read-only, SQL runs read-only on the
+  host's side.
+
+**Proposed shape:**
+1. **A dev key**, scoped to the dev project, read-write: the everyday key in `.env.local`.
+2. **A production read key**, scoped to production, read-only (Database, Backups, API keys, logs): what the release
+   checks, the daily health check and the live check use. The host refuses a write, whatever the script does.
+3. **A production write key**, scoped to production, Migrations and Database read-write, short expiry, kept OUT of
+   `.env.local` (a password manager) and supplied only for the production database change of a release, under the A1
+   ask. Every prod-writing script takes it explicitly.
+4. **The status page's token** replaced by a read-only scoped one.
+5. **The production service-role key** off the PC: in the password manager, supplied only for a reviewed repair.
+- **What it does not do:** a read key still reads rows. The ruling that an assistant reads production only as counts
+  and schema (owner 2026-11-18) stays a rule of behaviour; the checks keep their fixed queries.
+- **Cost:** the owner creates 3–4 tokens in the host's dashboard (~15 min) and stores two in a password manager; the
+  build changes which key each script loads (shared automation, each group its own commit); the release steps gain
+  "supply the write key" at the production database change.
+- **Done when:** the legacy token is deleted, a dev-key run against production is refused by the host, and a release
+  applies its migrations with the write key.
+
 ## 7. Owner asks
 
 Answered on the Wave 1 owner checklist, pasted back 2026-11-22. A1 and A5 change shared agent automation, so under the
@@ -558,6 +594,7 @@ agency rules the yes counts only when given in the session that builds them: the
 | **A9** | Answer every release decision on one sheet at the start, then let the release run to the end (the push lock still asks at the push and each production database change)? | **RULED yes, 2026-12-16** ("the other 2 i agree as written") | Stage 6 |
 | **A10** | An outside uptime monitor (a free service that checks the site every few minutes and emails when it is down), now or later? It covers outages between releases; the after-deploy live check covers release day. | **RULED 2026-12-17: at the first paying club** ("at the first paying club"); carried on the board's First club line | Stage 3 |
 | **A11** | Drop the layout findings accepted at the retired 390 width? | **RULED yes, 2026-12-17** ("drop the 390 findings"): 781 dropped, 641 of them stale | Stage 1A follow-up |
+| **A12** | Split the one access key into a dev key, a production read key and a production write key kept off the PC; replace the status page's token; move the production service-role key off the PC? Build now, or as a later stage? | Recommended: yes to all five, built as Stage 7 before the first paying club. **Awaiting the owner** | Stage 7 (§6.6) |
 
 ## 8. Risks
 
