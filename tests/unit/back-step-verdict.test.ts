@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { addressOf, clickLeavesPage, createPressGate, homeOf, popVerdict, PRESS_CLICK_GRACE_MS, reentryLanding, stepOf } from '../../components/coaches/backStep.ts';
+import { addressOf, clickLeavesPage, createPressGate, homeOf, popVerdict, PRESS_CLICK_GRACE_MS, reentryLanding, stepOf, arrivedByLink } from '../../components/coaches/backStep.ts';
 import { readCode } from './_source-code.ts';
 
 describe('popVerdict — what a Back landing means', () => {
@@ -117,7 +117,7 @@ describe('the schedule\'s game sheet names its address', () => {
       'the address is the one the deep link below already answers',
     );
     assert.match(sheet, /useDialogFloor\(true, slideOverRef, \{[\s\S]*?address: sheetAddress,/);
-    assert.match(sheet, /useBackStep\(!!openView && viewStepArmed, closeView, openView \? sheetAddressFor\(base, ev\.id, openView\) : null\);/);
+    assert.match(sheet, /useBackStep\(!!openView && viewStepArmed && !arrivalView, closeView, openView \? sheetAddressFor\(base, ev\.id, openView\) : null\);/);
     // ⚠ ORDER IS THE CONTRACT: a deep link opens the sheet and the room at once — the view's step
     // must stand ABOVE the sheet's, or Back closes the whole event. Declared after the sheet's floor
     // in the same component, AND armed one commit after mount: under React's strict mode (dev) two
@@ -350,5 +350,24 @@ describe('the hook wires the gate — five listeners, and the marker kept while 
   it('the Settings page\'s unsaved-changes guard leaves a landing on a window\'s entry to the Back stack', () => {
     const settings = readCode('components/admin/kit/club/SettingsKit.tsx');
     assert.match(settings, /if \(\(e\.state as \{ settingsGuard\?: boolean \} \| null\)\?\.settingsGuard\) return;\s*if \(stepOf\(e\.state\) !== null\) return;/);
+  });
+});
+
+describe('a link that drops the coach onto an event takes one Back to leave (owner, 2026-12-17)', () => {
+  const at = (path: string) => `https://x${path}`;
+  const team = '/org/coaches/teams/t1';
+
+  it('arrived: Today, the Inbox, the team Overview', () => {
+    for (const from of ['/today', '/inbox', team]) assert.equal(arrivedByLink(null, at(from), 'e1'), true, from);
+  });
+
+  it('not arrived: a way back UP from one of the event\'s own pages keeps Back going to the schedule', () => {
+    for (const from of ['lineups/e1', 'practice/e1', 'game/e1']) assert.equal(arrivedByLink(null, at(`${team}/${from}`), 'e1'), false, from);
+  });
+
+  it('not arrived: a level\'s own entry, nothing behind it, or the sign-in page behind it', () => {
+    assert.equal(arrivedByLink({ __step: 2 }, at('/today'), 'e1'), false);
+    assert.equal(arrivedByLink(null, null, 'e1'), false);
+    assert.equal(arrivedByLink(null, at('/auth/login'), 'e1'), false);
   });
 });

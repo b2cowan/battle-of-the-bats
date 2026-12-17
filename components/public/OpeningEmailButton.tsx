@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { X } from 'lucide-react';
 import { isValidEmail } from '@/lib/auth-errors';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -8,6 +8,12 @@ import { OPENING_EMAIL_WORDS as W, type OpeningEmailKind } from '@/lib/opening-e
 import kit from './ClubKit.module.css';
 import formKit from './ClubForm.module.css';
 import styles from './OpeningEmailButton.module.css';
+
+/** Nothing to listen for: the remembered yes only changes here, and `changed` below carries that. */
+const noSubscribe = () => () => {};
+function readRemembered(key: string) {
+  try { return window.localStorage.getItem(key) === '1'; } catch { return false; /* storage refused: show the button */ }
+}
 
 /**
  * "EMAIL ME WHEN IT OPENS" ON A CLUB'S PUBLIC PAGE (Club Website Stage 9, Session 9A; drawing tab 4; q10; /legal MUSTs 2–5).
@@ -32,16 +38,16 @@ export default function OpeningEmailButton({ kind, orgSlug, slug, targetId, cons
   consent: string;
 }) {
   const storeKey = `fl-opening-email:${kind}:${targetId}`;
-  const [done, setDone] = useState(false);
+  // The server can't know whether this browser already signed up, so it says null and the area stays blank until the browser
+  // answers: the page never shows the button and then swaps it for the done line.
+  const remembered = useSyncExternalStore(noSubscribe, () => readRemembered(storeKey), () => null);
+  const [changed, setChanged] = useState<boolean | null>(null);
+  const done = changed ?? remembered;
   const [open, setOpen] = useState<null | 'signup' | 'takeOff'>(null);
   const [toast, setToast] = useState<string | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const takeOffOpener = useRef<HTMLButtonElement | null>(null);
 
-  // Read after mount: the server renders the button, this browser may remember it already signed up.
-  useEffect(() => {
-    try { if (window.localStorage.getItem(storeKey) === '1') setDone(true); } catch { /* storage refused: show the button */ }
-  }, [storeKey]);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 4000);
@@ -53,7 +59,7 @@ export default function OpeningEmailButton({ kind, orgSlug, slug, targetId, cons
       if (mode === 'signup') window.localStorage.setItem(storeKey, '1');
       else window.localStorage.removeItem(storeKey);
     } catch { /* storage refused: the line shows for this visit only */ }
-    setDone(mode === 'signup');
+    setChanged(mode === 'signup');
     setOpen(null);
     setToast(mode === 'signup' ? W.doneToast[kind] : W.takeOffDone);
     // The window and (after a sign-up) its opener are gone: focus lands on the take-off link, never on the page's body.
@@ -62,12 +68,12 @@ export default function OpeningEmailButton({ kind, orgSlug, slug, targetId, cons
   // A mistyped address has a way back (/review 9A): the button returns and the window opens again.
   const useDifferent = () => {
     try { window.localStorage.removeItem(storeKey); } catch { /* storage refused */ }
-    setDone(false);
+    setChanged(false);
     setOpen('signup');
   };
 
   return (
-    <div className={styles.wrap}>
+    <div className={done === null ? `${styles.wrap} ${styles.checking}` : styles.wrap}>
       {done ? (
         <>
           <p className={styles.done}>{W.done[kind]}</p>
@@ -75,7 +81,7 @@ export default function OpeningEmailButton({ kind, orgSlug, slug, targetId, cons
         </>
       ) : (
         <>
-          <button ref={opener} type="button" className={`${kit.btn} ${kit.btnPrimary} ${styles.cta}`} onClick={() => setOpen('signup')}>
+          <button ref={opener} type="button" className={`${kit.btn} ${kit.btnPrimary} ${kit.btnPhoneFull}`} onClick={() => setOpen('signup')}>
             {W.button[kind]}
           </button>
           <p className={styles.under}>{W.under[kind]}</p>

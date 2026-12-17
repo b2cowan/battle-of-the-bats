@@ -8,6 +8,19 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-17 — A LINK THAT DROPS A COACH ONTO AN EVENT TAKES ONE BACK TO LEAVE (owner, One app R1 walk step 7: "yes, make one Back return to Today")
+**Decision:** When a link from elsewhere in the app (Today, the Inbox, the team Overview, a report) opens an event or its attendance on the coaches Schedule, one Back returns to the page the coach came from. The on-screen arrow and close still step up to the event and the schedule. Levels the coach opens by hand keep "Back goes up one level" (2026-09-21).
+**Why:** the coach made one tap; Back walked them through two screens they never saw.
+**Exceptions:** a way back up from one of the event’s own pages (lineup builder, practice plan, Game day), a cold open with no page in the app behind (a push notification), sign-in behind, and a browser that cannot name the page behind (older iPhones) keep the step-by-step behaviour.
+**Applies to:** the coaches Schedule’s event window. Other windows that open from an address are unchanged.
+
+---
+
+### 2026-12-16 — One app release 1: Today, the Inbox and the signed-in bottom bar (owner ruled the six asks on the drawing, https://claude.ai/artifact/1KeGSMgQZEfM75FnkVxkor)
+**Decision:** (1) The signed-in bar is Today · Schedule · Inbox · Account; Scores loses its tab to Schedule (the recommendation was to keep Scores). (2) The app opens on Today for everyone signed in, including someone with one team; the browser keeps landing as it does now. (3) Followers' alerts are saved and listed in the Inbox. (4) The signed-out bar stays Home · Scores · Sign in. (5) The red number on Inbox counts everything unread, not only what needs you (the recommendation was needs-you only). (6) Someone with two hats sees one "Needs you" list, then what is next by time, not a block per team or club.
+**Rationale:** ruled by the owner from the phone-size drawing. Schedule and the new home for Scores are not drawn yet.
+**Applies to:** the consumer app shell (release 1). (5) is this bar's Inbox badge only; the portals' own counts are unchanged.
+
 ### 2026-12-16 — A priced event families are refused from says so where the club looks: a red-edged card on the event and (for the owner) the Events list, one red line in the Overview's Needs someone, "Sign-ups aren't open right now." to families (owner: "go ahead with your recommendations", drawing https://claude.ai/artifact/8tYwVhbxBdcNhbdv9omzut)
 **Decision:** (1) The event page carries the kit's red-edged callout, "Families can't sign up for this event", one sentence naming what has to happen and by whom, and for the owner a button straight to the fix (new payments terms open the agreement window in place). It covers every money reason: new terms, payouts paused, no refund policy, no mailing address, no GST/HST rate, no "How families pay". Taking reads No and the sign-ups figure reads Closed; where teams sign up too, only the card shows. (2) The owner gets one such card on the Events list while an upcoming priced event is shut, which changes 2026-12-12's "the owner reads the card and its notices"; staff keep their one line. (3) The Overview gets one red line at the top of Needs someone (not a card across the top). (4) A family reads "Sign-ups aren't open right now.", with no reason; "Sign-ups are closed." stays for a club that closed them itself.
 **Rationale:** the owner could not find why the walk's banquet was gone: the event page said it was taking sign-ups while the public page said they were closed, and the only explanation sat low in Settings or in a once-a-day notice.

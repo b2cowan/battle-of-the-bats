@@ -3600,8 +3600,8 @@ const orgHelp: HelpPageContent = {
         'part refund', 'refund one person', 'processing fee', 'fee share', 'share of the processing fee', 'stripe balance',
         'credit note', 'credit notes', 'receipt', 'receipt for event tickets', 'receipt version', 'reissued receipt', 'email the receipt',
         'move this event', 'move an event', 'change the day', 'change the time', 'change the venue', 'new day', 'event moved', 'moved event',
-        'moved from', 'the end time changed', 'end time', 'who is told', 'move email', 'venue library refuses', 'rename a venue',
         'refund anyone who asks', 'refund anyone who asks in full until the new day', 'a move is the club’s choice', 'moved event refund', 'refund after a move', 'can i say no after a move', 'you moved this event on', 'cancels or moves', 'if the club moves it',
+        'moved from', 'the end time changed', 'end time', 'who is told', 'move email', 'venue library refuses', 'rename a venue',
         'email me my link', 'lost my link', 'lost link', 'send my link again', 'link no longer works', 'this sign-up has ended',
         'needs attention', 'reminder', 'seven days', 'refund by hand', 'pending refunds', 'mark refunded', 'refund in a closed year', 'online payments tab', 'refund policy',
         'dispute', 'card dispute', 'chargeback', 'bank asking', 'disputed chip', 'disputed pill', 'copy the facts', 'answer in stripe', 'dispute on the sign-up', 'facts for stripe', 'refund waits for the dispute', 'taken back by the bank', 'returned by the bank', 'dispute lost', 'dispute won',
@@ -3858,8 +3858,8 @@ const orgHelp: HelpPageContent = {
               <ol>
                 <li>Press <strong>Move this event</strong>.</li>
                 <li>Set the new day (or several days), the time (or <strong>All day</strong>) and the venue. A day or start time that has already passed is refused.</li>
-                <li>Read who is told: each sign-up that is paid, clearing, held or taken back gets one email in wording that fits it.</li>
                 <li>Decide the one choice, <strong>Refund anyone who asks, in full, until the new day</strong>. It starts unticked.</li>
+                <li>Read who is told: each sign-up that is paid, clearing, held or taken back gets one email in wording that fits it.</li>
                 <li>Press <strong>Move it and tell them</strong>. A notice across the top says how many were emailed.</li>
               </ol>
               <ul>

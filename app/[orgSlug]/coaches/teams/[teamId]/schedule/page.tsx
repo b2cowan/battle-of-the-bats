@@ -55,6 +55,7 @@ import {
   type ScheduleRowDecor, type ScheduleViewData,
 } from '@/components/coaches/ScheduleCalendarViews';
 import ScheduleEventSheet, { deleteEventRequest } from '@/components/coaches/ScheduleEventSheet';
+import { addressPageEntry, arrivedOnEvent } from '@/components/coaches/useBackStep';
 import ClubEventSheet from '@/components/coaches/ClubEventSheet';
 import TeamListWindow from '@/components/coaches/TeamListWindow';
 import { clubEventDayRows, type TeamClubEvent } from '@/lib/club-event-team-row';
@@ -195,6 +196,8 @@ export default function CoachesSchedulePage({
   const [selectedEvent, setSelectedEvent] = useState<RepTeamEvent | null>(null);
   /** The view the sheet opens with — the deep link's `?tab=` (the room, the book) — or none. */
   const [sheetView, setSheetView] = useState<SheetView | null>(null);
+  /** The event a link dropped the coach onto, until they close it (`arrivedByLink`). */
+  const [arrivalEventId, setArrivalEventId] = useState<string | null>(null);
   // Mobile month view: a tapped day with >1 event opens this bottom-sheet day list (a single
   // event opens its detail directly). Desktop keeps the in-cell text chips, so this stays null.
   const [daySheet, setDaySheet] = useState<{ dateKey: string; events: RepTeamEvent[]; offers: PracticeOfferRow[] } | null>(null);
@@ -525,7 +528,11 @@ export default function CoachesSchedulePage({
       // three taps from a saved answer; `?tab=scouting` opens the book's panel; `?tab=lineup` (the
       // builder's way home, §222) and no tab open the sheet itself, the Lineup row on screen one.
       // A view this coach's grants do not open is simply not opened — the sheet shows.
+      const arrived = arrivedOnEvent(ev.id);
       openEvent(ev, sheetViewFromTab(sp.get('tab')));
+      // Arrived by link from elsewhere, the sheet takes no Back level and this entry keeps the address.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the one-shot deep link, beside the open it goes with
+      if (arrived) { setArrivalEventId(ev.id); return; }
       // ⚠ THE ADDRESS BELONGS TO THE SHEET, NOT TO THE PAGE UNDER IT. A commit from now the
       // sheet's floor puts `?event=…` on an entry of its OWN (`sheetAddress`), and gives it back
       // when the coach closes the game. This entry — the one the link, the builder's arrow or a
@@ -659,6 +666,13 @@ export default function CoachesSchedulePage({
           : null,
       },
     });
+  }
+
+  /** The coach closed the event they arrived on: the page's own entry is the schedule's again. */
+  function leaveArrival() {
+    if (arrivalEventId === null) return;
+    setArrivalEventId(null);
+    addressPageEntry(`${base}/schedule`, true);
   }
 
   /** The game the open edit form returns to when it closes — see `openEditForm`. */
@@ -1133,6 +1147,7 @@ export default function CoachesSchedulePage({
           base={base}
           event={selectedEvent}
           initialView={sheetView}
+          arrival={arrivalEventId === selectedEvent.id}
           isPhone={isPhone}
           nowMs={nowMs}
           sportPack={sportPack}
@@ -1166,10 +1181,11 @@ export default function CoachesSchedulePage({
           trophyQuestion={trophyQuestions[selectedEvent.id] ?? null}
           onTrophyAnswered={q => setTrophyQuestions(cur => ({ ...cur, [selectedEvent.id]: q }))}
           onHandedBack={text => setImportToast(text)}
-          onClose={() => setSelectedEvent(null)}
+          onClose={() => { setSelectedEvent(null); leaveArrival(); }}
           onEdit={openEditForm}
           onAddGame={ev => {
             setSelectedEvent(null);
+            leaveArrival();
             // Seed the game on the tournament's start day so it lands inside the span.
             const start = `${ev.startsAt ? dayStr(ev.startsAt) : cursorDate}T${DEFAULT_EVENT_HOUR}`;
             openAddForm('tournament_game', {
@@ -1182,7 +1198,7 @@ export default function CoachesSchedulePage({
           // Only the event still open takes the fresh record: a cancel or score that lands after the coach closed
           // the sheet must not reopen it (/review 2026-10-09 — the ✕ never waited on the save).
           onEventChanged={ev => setSelectedEvent(cur => (cur?.id === ev.id ? ev : cur))}
-          onDeleted={() => setSelectedEvent(null)}
+          onDeleted={() => { setSelectedEvent(null); leaveArrival(); }}
           refresh={fetchEvents}
           onBookChanged={() => { void loadBook(); }}
           onAwardsChanged={() => { void fetchAwardData(); }}

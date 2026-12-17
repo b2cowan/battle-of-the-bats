@@ -445,6 +445,10 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   email goes, or 60 days after the expected date (a tryout list: once the last tryout day passes) if it never does. An unsubscribe
   entry stays while the organization exists." Build prompt: [CLUB_WEBSITE_STAGE9_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE9_BUILD_PROMPT.md)
   (sessions 9A–9D). /strategy logged q2 and q6 the same day (BUSINESS_DECISIONS 2026-12-16 "The share kit is part of the club website as sold…"; PLAN_PRICING_FACTS updated).
+  **Session 9A walked 2026-12-17, 24 of 24 (ledger §687); both walk calls ruled A:** a taken-off or removed address stays off
+  that club's "Email me" lists for good, the same answer either way (9B and later sessions keep it); the words the drawing
+  didn't cover stand as built. Consent words shortened by the owner the same day
+  ([OPENING_EMAIL_CONSENT_WORDS.md](../../agents/legal/OPENING_EMAIL_CONSENT_WORDS.md)).
   **Session 9B built on dev 2026-12-17 (walk §689 owed):** the email (tryout at Open sign-ups, season by a 5-minute job; owner
   yes to one job every 5 minutes), the unsubscribe and the deletion clocks; migrations 657 and 658 on dev. Owner ruling the same
   day: a parent's earlier family-email unsubscribe does not block this email; FieldLogicHQ's own list still does. Production

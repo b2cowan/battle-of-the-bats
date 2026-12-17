@@ -3600,6 +3600,48 @@ Asks 11–18, all as recommended (A), as ruled:
     issue date and the issuer, and the club's GST/HST number when taxable. One line leaves the claim to the family and the
     CRA. The link lasts 30 days past the camp; "Email me my link" gives a fresh one at tax time.
 
+**Session 1 DRAWN 2026-12-17** (prompt `BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`): https://claude.ai/artifact/4HZSdZAextbw5hqjNZ2pa2,
+source `BOARD_READY_STAGE7_CAMPS_S1_DRAWINGS.html`. Reviewed before hand-off by `/legal`
+(`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`), `/accounting`
+(`docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`), `/billing`, `/ux`, `/marketing` and `/design`; their changes are
+on the drawing (tab 10). **25 asks, C1 to C25 (C12 split a to d); awaiting the owner's rulings.** Every recommendation is A.
+**Junior helpers added to the drawing 2026-12-17** (owner: clubs use high school players at camps): C12a now also covers a
+**Helper** of any age, a name on a session with no invite, sign-in or children's information; instructors stay 18 or older
+(ruling 15). C12d covers helpers as their own document group. Not yet ruled.
+Code facts the census found (2026-12-17, read from the code; the prompt's census held, with these corrections and additions):
+- Event sign-up states are coming / not_coming / taken_off / released / ended / saved (mig 625); no accept step, no waitlist.
+  `hold_days` is mig 578 (644 added `hold_manual`, "Release spots by hand"); `held_until` sits on the event payment record.
+- Event payments are whole-amount ("Part payments can't be recorded."); only a team bill takes several payments (mig 638).
+  House league is whole-balance too (the pay route refuses any other amount; Mark received never takes a typed amount).
+- **House league has no offer-and-hold:** `league_waitlist_promote` (mig 362, never replaced) places the next child straight to
+  Accepted. Rulings 13 and 14 ask for more than "the house-league path" does; the offer and a family's part payment are new
+  everywhere.
+- Event people carry no date of birth and the sign-up no phone (mig 569); house league stores a full date of birth and an optional
+  guardian phone, the phone also shown to the team's house-league coach.
+- The event clean-up (mig 644 version) deletes the whole sign-up 90 days after the event, 30 after a cancel; a family's withdrawal
+  clears answers at once (mig 589); paid payment records keep the payer for as long as the club exists. A camp receipt naming the
+  child would therefore be gone before tax time unless the paid record keeps the name (C13).
+- The plan's note that production's clean-up "failed on 48 of 48 runs" is stale: mig 602 fixed it 2026-12-05, on production.
+- People (`club_helpers`) is mig 626, not 642/643; no date of birth; no invite to sign in for a hand-added person; roles point at a
+  rep team, league team or season only. The house-league coach invite makes no club membership and never meets the one-home-club
+  check (`checkCrossOrgJoin`, which blocks only scorekeepers). Attendance exists only for rep teams. Reading one sign-up's health
+  answers is not recorded for events or house league (only exports are, fail-closed).
+- The photo question is built (mig 559, `lib/club-photo-words.ts`) with an unused camp wording ("Photos that include {child}, at
+  {camp}"), so the "no photo question if Stage 7 builds first" condition of E9 no longer applies.
+- `club_events.kind` already allows camp, clinic, champs_day (mig 556); `OFFERED_EVENT_KINDS` offers banquet, agm, other; every
+  event starts Taxable with no default by kind; no Camps heading exists; our fee record already reserves source `camp` (mig 604);
+  the online payment flows are tournament_team, league_signup, sponsorship, event.
+- Field time: `club_schedule_slot_events` (mig 562) fits by venue and a day in the event's range; `club_schedule_slot_programs`
+  allows house_league only.
+- The card-fee payer is one club choice ("Processing fee on registrations") shared by house league and events.
+- Paid events' family words already own "held" ("Hold my spots", "Held until"), so the drawing words a camp offer "Spot offered
+  until …" (C9 A amends ruling 19's "Spot held until …").
+- The plan gate is settled: business decision 2026-11-10 item 3 puts camps and clinics on League Plus and both Club bands with
+  no new price, band or key; C17 only confirms it.
+Recommendations that would change an earlier ruling if ruled as drawn: C5 A (ruling 12: a year of birth, not a date), C9 A
+(ruling 19's offer words), C10 A (ruling 14: a deposit, not any part), C11 A (ruling 14: an unpaid child withdraws at once),
+C13 A (ruling 16: a family's withdrawal clears answers at once).
+
 ## 6. Architectural decisions (proposed, for the owner)
 
 - **Three foundations, then assembly** (People, Forms, Club events). **Rationale:** items 5–8 share one shape; four
@@ -3651,7 +3693,7 @@ parallel.
 | 9 | **Stage 4** Custom forms (house-league sign-up first) | 3 | nothing | yes | **✅ COMPLETE 2026-11-22 (owner's word): Parts 1–3 and 4.P built and walked; the production promote of Parts 1–3 is what remains.** History: **Drawn 2026-11-20** (round 2 after `/legal`, `/ux`, `/design`): https://claude.ai/artifact/THVuyR2zxwU8ezeFti5of9, source `BOARD_READY_STAGE4_FORMS_DRAWINGS.html`; **all 20 asks ruled 2026-11-20 as recommended** (§5 Stage 4); build prompt `BOARD_READY_STAGE4_FORMS_BUILD_PROMPT.md` (three parts) and the tournament fixes `BOARD_READY_TOURNAMENT_QUESTION_FIXES_PROMPT.md` written 2026-11-20; nothing built. **First in the owner's order of 2026-11-20** (prompt `BOARD_READY_STAGE4_FORMS_DRAWING_PROMPT.md`) |
 | 10 | **Stage 5** Club events | 3 | ~~Q7~~ (ruled yes 2026-11-15) | yes | **Drawn 2026-11-24** with Stage 7 (https://claude.ai/artifact/RdoaEjuySmXcVLyEQc6RtD); its asks 1–10 and 19 **ruled 2026-11-24, all as recommended** (§5 Stage 5). Round 2, paid events (https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA), drawn 2026-11-25, **asks 20–33 ruled 2026-11-25, all as recommended**; it builds as Part 4, after the free sign-up and before camps. Round 3, team sign-ups (https://claude.ai/artifact/PYZ1ewhJmPQNBQ1v18v3oB), drawn 2026-11-25, **asks 34–49 ruled 2026-11-25, all as recommended**; it builds as Part 5, after paid events. Not built; no build prompt yet |
 | 11 | **Stage 6** Sponsorships | 4 | 9 (10 no longer, owner 2026-11-20: a club event joins later); live card pay waits on Club Tier Stage 12 | yes | Drawn 2026-11-22 (round 1) and all 15 asks ruled the same day (§5 Stage 6); round 2 (the "sponsor pays the fee" case) and the build prompt next. Not built. Sponsors on the public tournament pages wait for this stage (owner 2026-11-20); their drawing can now start |
-| 12 | **Stage 7** Camps & clinics | 4 | 9, 10; live card pay waits on Club Tier Stage 12 | yes | **Drawn 2026-11-24** with Stage 5; its asks 11–18 **ruled 2026-11-24, all as recommended** (§5 Stage 7). Not built; no build prompt yet |
+| 12 | **Stage 7** Camps & clinics | 4 | 9, 10; live card pay waits on Club Tier Stage 12 | yes | **Drawn 2026-11-24** with Stage 5; its asks 11–18 **ruled 2026-11-24, all as recommended** (§5 Stage 7). **Build prompt written 2026-12-17** (owner: "yes, write the build prompt"): `BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 1 a gap drawing (asks C1 onward) against the shipped product, starting with the shape underneath: the code shows events are first come and paid at the press, while camps were ruled accept-first with a waitlist and part payments. **Session 1 drawn 2026-12-17** (https://claude.ai/artifact/4HZSdZAextbw5hqjNZ2pa2): 25 asks C1 to C25, awaiting the owner's rulings. Nothing built |
 | — | **0d** Continuity message points + `/legal` + write-up | when the owner calls it; **not in the pack (owner 2026-11-16)** | — | no |
 | — | ~~**Q5** Penetration test~~ | ruled out of scope 2026-11-15 | — | — |
 

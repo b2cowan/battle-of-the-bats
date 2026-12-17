@@ -135,6 +135,9 @@ export function useDialogFloor(
   panelRef: RefObject<HTMLElement | null>,
   opts: {
     onClose: () => void; onBack?: () => void; busy?: boolean; walk?: DialogWalk | null; focusKey?: string | null; address?: string | null;
+    /** `false`: no history entry, so Back LEAVES the page — a panel a link dropped the reader onto
+     *  (`arrivedByLink`). Escape, the trap and focus all stand. */
+    backStep?: boolean;
     /**
      * What opened the panel, when the caller KNOWS — focus goes back to it on close. Without it the floor
      * reads its focus history, which is right for a keyboard and for a mouse, and can be wrong for a TAP:
@@ -166,7 +169,7 @@ export function useDialogFloor(
   // a page the coach walked out to through one of the panel's own doors returns to the PANEL and
   // not to the page underneath it (`useBackStep`). A floor that names an address must be
   // reopenable from it on a cold load — that is the whole contract.
-  useBackStep(open, () => {
+  useBackStep(open && opts.backStep !== false, () => {
     const { onClose, onBack, busy } = optsRef.current;
     if (busy) return;
     if (document.querySelector('[role="alertdialog"]')) return;

@@ -8,8 +8,8 @@
  *   - a house league season whose Form opens is still ahead (`registrationState` = 'opensAhead'); or
  *   - a club team's tryout page with tryout days and sign-ups off (`TryoutState` = 'notOpenYet'). Never a standalone coach's
  *     team (q9 = A, not in this stage).
- * The button shows only when the club has BOTH a mailing address and a contact email on its site (MUST 1: the consent words
- * name both), and only while the policy switch is on (MUST 13, `lib/opening-email-switch.ts`).
+ * The button shows only when the club has BOTH a mailing address and a contact email on its site (MUST 1), and only while the
+ * policy switch is on (MUST 13, `lib/opening-email-switch.ts`).
  *
  * The consent words are /legal's (MUST 2) and are STORED with every sign-up, with `OPENING_EMAIL_WORDS_VERSION` (MUST 4):
  * change a word and the version changes with it, in the same commit. Pure and client-safe: the public button, the sign-up
@@ -21,7 +21,7 @@ import { clubDay } from './league-registration-state';
 import { formatTime } from './utils';
 
 /** The words' version, stored with each sign-up. A changed consent sentence needs a new date here. */
-export const OPENING_EMAIL_WORDS_VERSION = '2026-12-16';
+export const OPENING_EMAIL_WORDS_VERSION = '2026-12-17';
 
 export type OpeningEmailKind = 'season' | 'tryout';
 
@@ -30,7 +30,7 @@ export type OpeningEmailTarget =
   | { kind: 'season'; seasonName: string }
   | { kind: 'tryout'; teamName: string; seasonLabel: string };
 
-/** The club's two identity facts the words name (MUST 1). Both come from the club's public-site row, never the org row. */
+/** The club's two identity facts the button needs (MUST 1); the words name the mailing address. Both come from the club's public-site row, never the org row. */
 export type OpeningEmailClub = { name: string; mailingAddress: string | null; contact: string | null };
 
 /** "2027 season" — a tryout's season as the words name it: its year, else its own name. */
@@ -39,9 +39,12 @@ export function tryoutSeasonLabel(season: { year: number | null; name: string })
 }
 
 /**
- * The consent sentence (MUST 2, the drawing's words): who writes (the club and its mailing address), how often (once), for
- * what (this season's registration / this team's tryout sign-ups), nothing else, and how to say no. Null when the club lacks
- * either identity fact, so no caller can show the button without them.
+ * The consent sentence (MUST 2): who writes (the club and its mailing address), how often (once), and for what (this season's
+ * registration / this team's tryout sign-ups). Null when the club lacks either identity fact, so no caller can show the
+ * button without them.
+ *
+ * No "Nothing else", no unsubscribe mention, no how-to-withdraw (owner 2026-12-17: it is one email the visitor asked for).
+ * The reading that allows it: docs/agents/legal/OPENING_EMAIL_CONSENT_WORDS.md.
  */
 export function openingEmailConsent(club: OpeningEmailClub, target: OpeningEmailTarget): string | null {
   const address = club.mailingAddress?.trim();
@@ -50,8 +53,7 @@ export function openingEmailConsent(club: OpeningEmailClub, target: OpeningEmail
   const when = target.kind === 'season'
     ? `when ${target.seasonName} registration opens`
     : `when sign-ups open for ${target.teamName} tryouts (${target.seasonLabel})`;
-  return `${club.name}, ${address}, will email this address once, ${when}. Nothing else. The email has an unsubscribe link; `
-    + `to withdraw before then, write to ${contact}.`;
+  return `${club.name}, ${address}, will email this address once, ${when}.`;
 }
 
 /**
@@ -71,8 +73,8 @@ export function openingEmailOffered(o: {
 export const OPENING_EMAIL_WORDS = {
   button: { season: 'Email me when it opens', tryout: 'Email me when sign-ups open' },
   under: {
-    season: 'One email from the club when it opens. Nothing else.',
-    tryout: 'One email from the club when they open. Nothing else.',
+    season: 'One email from the club when it opens.',
+    tryout: 'One email from the club when they open.',
   },
   label: 'Your email',
   cancel: 'Cancel',

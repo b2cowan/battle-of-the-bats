@@ -88,6 +88,8 @@
   font: 400 1rem/1.5 var(--club-text-face);
   color: var(--club-soft);
 }
+/* The card's one action keeps the sentence's left edge. */
+.statusAction { padding: 0 16px 14px; }
 /* Words on the left, Copy on the right, centred across BOTH lines (the label and the address). Copy never sits under a
    line of words, so the label can run to any length without ending on the button's corner. */
 .contact {

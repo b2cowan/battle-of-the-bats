@@ -69,6 +69,22 @@ export function homeOf(state: unknown): string | null {
 }
 
 /**
+ * DID A LINK DROP THE COACH ONTO THIS EVENT? (owner, 2026-12-17 — Today's Attendance button took three
+ * Backs to get out of: "make one Back return to Today".) Such an event opens with no level of its own, so
+ * Back leaves to the page behind it. NOT when the entry is already a level's own (a Back or a reload onto
+ * an event the coach opened by hand), when nothing in the app is behind it (a push notification, or a
+ * browser that cannot say), when what is behind is the sign-in page, or when it is one of this event's own
+ * pages (the builder, the practice plan, Game day) — their way back to the event is a way UP, and Back
+ * from the event must go on to the schedule rather than bounce into the page just left.
+ */
+export function arrivedByLink(entryState: unknown, previousUrl: string | null, eventId: string): boolean {
+  if (stepOf(entryState) !== null || previousUrl === null) return false;
+  let parts: string[];
+  try { parts = new URL(previousUrl).pathname.split('/'); } catch { return false; }
+  return parts[1] !== 'auth' && !parts.includes(eventId);
+}
+
+/**
  * Does this click LEAVE the page — a link to somewhere else, opened in this tab?
  *
  * ⚠ WHY A STEP ASKS (§239 walk, 2026-09-25). A menu that holds a step closes on an outside

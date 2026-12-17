@@ -1,6 +1,6 @@
 # PM Brief — One app: families, fans and staff, in the app stores
 
-> Plan: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) · Status: on the board (`one-app`) · Written 2026-12-11 · All twelve asks ruled on 2026-12-11 (plan §10): eleven as recommended, and the seller's name (Ask 9) as "start under the owner's own name".
+> Plan: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) · Status: on the board (`one-app`) · Next for Android: [store-ready](ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md) · Written 2026-12-11 · All twelve asks ruled on 2026-12-11 (plan §10): eleven as recommended, and the seller's name (Ask 9) as "start under the owner's own name".
 
 **What it does.** One FieldLogicHQ app in the App Store and Google Play. A parent, a fan, a coach or a club volunteer
 downloads it, signs in once, and sees what belongs to them: every child, every team, every club and every tournament.

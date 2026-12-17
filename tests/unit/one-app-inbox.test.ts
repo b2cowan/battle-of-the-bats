@@ -88,6 +88,17 @@ describe('the Inbox bell', () => {
   });
 });
 
+describe('the opened notice on a phone', () => {
+  // The notice is a portal sheet, and a sheet stands on --coach-foot-clear. Without it the Inbox's opened notice
+  // landed below the list, out of sight: the tap only cleared the unread dot (owner, 2026-12-17).
+  const shell = readCode('components/consumer/ConsumerShell.module.css');
+
+  it('has its foot: the app’s frame says how much room its tab bar takes', () => {
+    assert.match(shell, /--coach-foot-clear: 0px;/);
+    assert.match(shell, /@media \(max-width: 900px\) \{\s*\.shell \{ --coach-foot-clear: var\(--consumer-bottom-h\); \}/);
+  });
+});
+
 describe('the Inbox route', () => {
   const route = readCode('app/api/notifications/route.ts');
 

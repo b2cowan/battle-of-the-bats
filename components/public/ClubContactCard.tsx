@@ -50,7 +50,7 @@ export default function ClubContactCard({
   return (
     <div className={`${kit.list} ${styles.statusCard}`}>
       <p className={styles.statusText}>{sentence}</p>
-      {children}
+      {children && <div className={styles.statusAction}>{children}</div>}
       {email && (
         <div className={styles.contact}>
           <span>{lead}</span>

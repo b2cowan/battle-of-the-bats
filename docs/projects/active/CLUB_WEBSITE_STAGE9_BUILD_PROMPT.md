@@ -110,9 +110,9 @@ All ten were A:
 
 1. The "Email me" button shows only when the club has **both** a mailing address and a contact email, **and** only while something
    is known to be coming (a season with a future Form opens; a team with tryout days and sign-ups off).
-2. The consent words are the drawing's: "{Club}, {mailing address}, will email this address once, when {2027 House League}
-   registration opens / when sign-ups open for {U13 Ospreys} tryouts ({2027} season). Nothing else. The email has an unsubscribe
-   link; to withdraw before then, write to {club contact}." (/marketing may polish; the four facts stay.)
+2. The consent words (**amended by the owner 2026-12-17**, see `docs/agents/legal/OPENING_EMAIL_CONSENT_WORDS.md`): "{Club}, {mailing address}, will email this address once, when {2027 House League}
+   registration opens / when sign-ups open for {U13 Ospreys} tryouts ({2027} season)." No "Nothing else", unsubscribe mention or
+   how-to-withdraw in the window; the email itself still carries MUST 7's foot and unsubscribe. (/marketing may polish.)
 3. The yes is the typed address plus the button: no box, nothing pre-ticked, no second purpose, no name, no child, no phone.
 4. Store with each sign-up: the address (normalized), the time, **the exact words shown** (or a words version that reproduces them),
    the club, the page and the season or program year by id. **No IP address.**

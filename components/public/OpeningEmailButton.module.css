@@ -10,8 +10,8 @@
   margin-top: 12px;
 }
 
-/* The card's one action, full width as drawn. */
-.cta { width: 100%; }
+/* Until this browser says whether it already signed up: hold the space, show nothing. */
+.checking { visibility: hidden; }
 
 .under {
   margin: 0;

@@ -2,7 +2,7 @@
 // only, q9 no standalone team, q10 a parent's own take-off) and /legal's MUSTs in
 // docs/projects/active/CLUB_WEBSITE_STAGE9_BUILD_PROMPT.md:
 //   · MUST 1  the button's show/hide rule: both identity facts, something coming, the policy switch;
-//   · MUST 2  the consent words name the club, its mailing address, once, the target, and how to withdraw;
+//   · MUST 2  the consent words name the club, its mailing address, once, and the target (owner 2026-12-17: no more);
 //   · MUST 4  the record keeps the words and their version, and NO IP address (the migration has no such column);
 //   · MUST 5  both public routes answer ONE body ({ ok: true }) on every path, a throttle included;
 //   · MUST 13 production stays off until a registered Privacy + Data Terms version is in force;
@@ -47,16 +47,16 @@ describe('MUST 1: the button shows only when every condition holds', () => {
 });
 
 describe('MUST 2: the consent words', () => {
-  it('a season: the club, its mailing address, once, the season, nothing else, how to withdraw', () => {
+  it('a season: the club, its mailing address, once, the season, and no more', () => {
     assert.equal(
       openingEmailConsent(CLUB, { kind: 'season', seasonName: '2027 House League' }),
       'Kestrel Bay Softball Association, PO Box 120, Kestrel Bay, ON, will email this address once, when 2027 House League '
-        + 'registration opens. Nothing else. The email has an unsubscribe link; to withdraw before then, write to info@kestrel-bay.example.test.',
+        + 'registration opens.',
     );
   });
   it('a tryout: the team and its season', () => {
     const words = openingEmailConsent(CLUB, { kind: 'tryout', teamName: 'U13 Ospreys', seasonLabel: tryoutSeasonLabel({ year: 2027, name: '2027' }) });
-    assert.match(words ?? '', /will email this address once, when sign-ups open for U13 Ospreys tryouts \(2027 season\)\. Nothing else\./);
+    assert.match(words ?? '', /will email this address once, when sign-ups open for U13 Ospreys tryouts \(2027 season\)\.$/);
   });
   it('no words, so no button, without either identity fact', () => {
     assert.equal(openingEmailConsent({ ...CLUB, mailingAddress: null }, { kind: 'season', seasonName: 'S' }), null);

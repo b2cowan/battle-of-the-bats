@@ -21,6 +21,13 @@
      spare 1px sits at the bottom edge. Descendants that must stop flush above
      the nav (e.g. the Chat tab's fixed conversation view) offset by this. */
   --consumer-bottom-h: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  /* THE PORTAL'S PHONE SHEETS STAND ON THIS (SheetFrame.module.css): the room under them that the bar takes.
+     The Inbox's opened notice is one of those sheets. With no value here the sheet had no foot to stand on and
+     opened far below the list, so a tap only cleared the unread dot (owner, 2026-12-17). 0 where there is no bar. */
+  --coach-foot-clear: 0px;
+}
+@media (max-width: 900px) {
+  .shell { --coach-foot-clear: var(--consumer-bottom-h); }
 }
 
 /* ── Top bar (all sizes): wordmark left; inline links right on desktop ─────────── */

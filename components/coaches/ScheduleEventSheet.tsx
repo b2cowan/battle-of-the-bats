@@ -12,7 +12,7 @@ import { scoreSaved, type ClubTimeKind } from '@/lib/club-time-event';
 import { eventWhenWords } from '@/lib/calendar-recipe';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import { useDialogFloor } from '@/components/coaches/useDialogFloor';
-import { useBackStep } from '@/components/coaches/useBackStep';
+import { addressPageEntry, useBackStep } from '@/components/coaches/useBackStep';
 import { CoachRowList, CoachRow } from '@/components/coaches/CoachRowList';
 import GiveAwardModal from '@/components/coaches/GiveAwardModal';
 import OpponentScoutingPanel from '@/components/coaches/OpponentScoutingPanel';
@@ -169,7 +169,7 @@ export async function deleteEventRequest(orgSlug: string, teamId: string, eventI
 }
 
 export default function ScheduleEventSheet({
-  orgSlug, teamId, base, event: ev, initialView, isPhone, nowMs, sportPack, capabilities, drawerDoors,
+  orgSlug, teamId, base, event: ev, initialView, arrival = false, isPhone, nowMs, sportPack, capabilities, drawerDoors,
   places, teamTags, tagIds, teamAwards, awardTypes, awardPlayers, awardShareLook = null, moved: selectedMoved, mirroredGameSource,
   bookEntry, gameDayLive, familiesSeeSchedule, connectedFamilies, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
   trophyQuestion = null, onTrophyAnswered,
@@ -182,6 +182,9 @@ export default function ScheduleEventSheet({
   event: RepTeamEvent;
   /** The view the sheet opens with — the deep link's `?tab=` (`sheetViewFromTab`) — or none. */
   initialView: SheetView | null;
+  /** A link from elsewhere in the app dropped the coach here (`arrivedByLink`): neither the event nor the
+   *  view it opened on is a Back level — one Back returns to where they came from. */
+  arrival?: boolean;
   /** ≤640 — the page's own reading, settled before any sheet opens. */
   isPhone: boolean;
   /** The page's minute clock. */
@@ -350,7 +353,9 @@ export default function ScheduleEventSheet({
     view === 'attendance' && drawerDoors.attendanceTab ? 'attendance'
       : view === 'scouting' && scoutingKey ? 'scouting'
         : null;
-  const closeView = () => setView(null);
+  /** The view the link itself opened, until it is closed. One the coach taps open is a level as usual. */
+  const [arrivalView, setArrivalView] = useState(arrival && initialView !== null);
+  const closeView = () => { setArrivalView(false); setView(null); };
 
   // The slide-over is declared a modal dialog (role + aria-modal, stage 0 · A4) — so it stands on
   // the same floor as RoomShell and QuestionShell (/review 2026-09-20): Escape closes through the
@@ -372,6 +377,7 @@ export default function ScheduleEventSheet({
   useDialogFloor(true, slideOverRef, {
     onClose: () => { if (openView) closeView(); else void requestCloseSlideOver(); },
     address: sheetAddress,
+    backStep: !arrival,
     // A view swapping in or out unmounts the control that had focus; re-seat it on the panel.
     focusKey: openView ?? 'sheet',
   });
@@ -398,11 +404,26 @@ export default function ScheduleEventSheet({
   const [viewStepArmed, setViewStepArmed] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a deliberate one-commit deferral (above)
   useEffect(() => { setViewStepArmed(true); }, []);
-  useBackStep(!!openView && viewStepArmed, closeView, openView ? sheetAddressFor(base, ev.id, openView) : null);
+  useBackStep(!!openView && viewStepArmed && !arrivalView, closeView, openView ? sheetAddressFor(base, ev.id, openView) : null);
+  // Arrived by link, the page's own entry IS the event: keep it naming what is on screen, so a door out
+  // of the sheet and Back returns here.
+  useEffect(() => {
+    if (arrival) addressPageEntry(sheetAddressFor(base, ev.id, view));
+  }, [arrival, base, ev.id, view]);
   // A view opens at its top, and the event reads from its top again when the view closes.
   useLayoutEffect(() => {
     if (slideOverRef.current) slideOverRef.current.scrollTop = 0;
   }, [openView]);
+
+  // ⚠ THE PAGE CAN GO WHILE A TAP IS STILL WAITING TO SAVE (Back from an arrived-at room, a bar link): the
+  // timer below dies with the sheet, so the sheet saves on its way out. Closing through its own × has
+  // already saved, or asked to discard — neither is saved again.
+  const closedRef = useRef(false);
+  const unsavedRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    unsavedRef.current = attendanceDirty ? () => { void handleAttendanceSave(); } : null;
+  });
+  useEffect(() => () => { if (!closedRef.current) unsavedRef.current?.(); }, []);
 
   // A confirming tap (same mark, `confirmed`) is a change too: it must not be read as "nothing new" by a save already in flight.
   const attendanceSig = () => JSON.stringify(attendanceRows.map(r => [r.player.id, r.status, r.note, !!r.confirmed]));
@@ -563,6 +584,7 @@ export default function ScheduleEventSheet({
     // The schedule row's "9 of 13 in" reads the book: when families can answer and this window saved attendance, the row
     // re-reads on the way out (not while the window is open: that would reload the rows under the coach's hands).
     if (familyAnswersOn && attendanceSavedRef.current) refresh();
+    closedRef.current = true;
     onClose();
   }
 

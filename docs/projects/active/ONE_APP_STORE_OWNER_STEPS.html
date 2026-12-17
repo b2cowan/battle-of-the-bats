@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Your store steps</title>
+<meta name="claude:search" content="A checklist for a sports club product owner getting an Android app ready for Google Play: opening the developer account, setting up the phone alert service, and approving the icon, store listing and privacy wording. Each step has a tick box and some have a fill-in field, with a button that copies the whole summary to paste back.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+blockquote.words { margin: 6px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--bg); overflow-wrap: anywhere; }
+details summary { cursor: pointer; font-weight: 600; }
+.icons { display: flex; gap: 16px; align-items: center; margin-top: 8px; }
+.icons img { width: 96px; height: 96px; }
+.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.field input { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Your steps · One app · Android store · 2026-12-16</span>
+    <h1>One app · Your store steps</h1>
+    <p class="lead">Three jobs only you can do: open the Google Play developer account, set up the store version of the phone alert service, and approve the words and icon. Tick each step, fill in the fields, then press <b>Copy the summary</b> at the bottom and paste it to Claude.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="read-h">
+    <h2 id="read-h">Read this first</h2>
+    <p class="redflag"><b>One risk to accept or change (decision 1).</b> Google’s guidance says a business should open an <b>organization</b> account. You ruled a <b>personal</b> account under your own name. Google only <i>requires</i> organization for finance, health, VPN and government apps, and we are none of those, so I still recommend personal. The risk is that Google questions it later.</p>
+    <ul class="plain">
+      <li><b>Public on Google Play</b> with a personal account: your legal name, your country and the developer email.</li>
+      <li><b>Organization instead</b> would need a D-U-N-S business number (up to 30 days) and would publish your legal address and phone.</li>
+      <li>A personal account needs <b>12 testers for 14 days</b> before the app can go public. Google’s page names personal accounts only.</li>
+    </ul>
+    <p class="note">Google does not publish its sign-up screens in order. The steps below follow its help pages as read on 16 Dec; if a screen differs, say so in that job’s notes.</p>
+  </section>
+
+  <section class="card signin" aria-labelledby="need-h">
+    <h2 id="need-h">What to have beside you</h2>
+    <dl class="kv">
+      <dt>Google account</dt><dd><code>fieldlogichq@gmail.com</code>, used for both the store account and the alert service</dd>
+      <dt>Phone</dt><dd>The Pixel 9</dd>
+      <dt>Photo ID</dt><dd>Passport, driver’s licence or ID card, not expired</dd>
+      <dt>Proof of address</dt><dd>A utility bill, insurance, bank or card statement from the last 90 days, same name and address as you type</dd>
+      <dt>Card</dt><dd>Mastercard, Visa or Amex in your legal name, not prepaid (US$25, once)</dd>
+      <dt>Keys folder</dt><dd><code>C:\flhq-keys</code></dd>
+    </dl>
+    <p class="redflag">Never paste a key file’s contents, a card number or an ID image into Claude or this page.</p>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The three jobs</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Not on this page</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Your decisions (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude. It becomes the starting point for the store-ready sessions.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-store-owner-steps-v1";
+  var PAGE = "One app · Your store steps · 2026-12-16";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Google Play developer account",
+  "job": "Computer and Pixel 9 · about US$25 · Google’s identity check is a wait we don’t control",
+  "forText": "Without this account there is no closed test and no store listing. Start it first.",
+  "passes": "The account is paid for, your identity documents are sent, and the Pixel 9 and your phone number are verified (or Google says it is still reviewing).",
+  "who": "Google account fieldlogichq@gmail.com.",
+  "where": "A computer browser, then the Pixel 9.",
+  "steps": [
+   {
+    "d": "<b>Put your photo ID and proof of address in one place<\/b> as colour photos or scans.",
+    "s": "Name and address match what you will type, exactly."
+   },
+   {
+    "d": "<b>Open the developer sign-up<\/b> signed in as fieldlogichq@gmail.com: <a href=\"https://play.google.com/apps/publish/signup\" target=\"_blank\" rel=\"noopener\">play.google.com/apps/publish/signup<\/a>",
+    "s": "The sign-up’s first screen."
+   },
+   {
+    "d": "<b>Choose the personal account type<\/b> (unless you change decision 1).",
+    "s": "The personal sign-up continues."
+   },
+   {
+    "d": "<b>Enter the developer name FieldLogicHQ.<\/b> This name is public and can be changed.",
+    "s": "Accepted."
+   },
+   {
+    "d": "<b>Create the payments profile as an Individual<\/b>, with your legal name and address as on your documents. It can’t be changed later.",
+    "s": "The profile shows your name and address."
+   },
+   {
+    "d": "<b>Enter the contact email (private): fieldlogichq@gmail.com.<\/b>",
+    "s": "A six-digit code if Google asks you to verify it."
+   },
+   {
+    "d": "<b>Enter the developer email (public): support@fieldlogichq.ca<\/b>, and verify it with its code.",
+    "s": "Verified. Never a personal inbox."
+   },
+   {
+    "d": "<b>Enter your contact phone (private)<\/b>, starting with +1.",
+    "s": "Accepted."
+   },
+   {
+    "d": "<b>Accept the Developer Distribution Agreement.<\/b>",
+    "s": "The payment step."
+   },
+   {
+    "d": "<b>Add our GST/HST number<\/b> if the payment screen or pay.google.com offers “Canada tax info”. It may only appear after paying.",
+    "s": "The number saved, or no place to put it.",
+    "f": "Where you found the tax setting, or “not offered”"
+   },
+   {
+    "d": "<b>Pay US$25<\/b> and keep the email receipt.",
+    "s": "A receipt email.",
+    "f": "Does the receipt show GST/HST? Which Google company is on it?"
+   },
+   {
+    "d": "<b>Upload your ID and proof of address<\/b> when the console asks (Manage account, then Account details).",
+    "s": "Status shows submitted or verified.",
+    "f": "What the status says now"
+   },
+   {
+    "d": "<b>Open the task “Verify that you have access to an Android mobile device”<\/b> on the console Home page and tap View details.",
+    "s": "A QR code."
+   },
+   {
+    "who": "Pixel 9",
+    "d": "<b>Scan the code and install the Play Console app.<\/b>",
+    "s": "The app opens."
+   },
+   {
+    "who": "Pixel 9",
+    "d": "<b>Sign in as fieldlogichq@gmail.com, choose the account and tap Verify.<\/b>",
+    "s": "The device task shows done."
+   },
+   {
+    "d": "<b>Verify your phone number<\/b> (Manage account, Account details, Contact details).",
+    "s": "Verified. Google holds this back until identity and device are done.",
+    "f": "Done, or what it is waiting on"
+   },
+   {
+    "d": "<b>Look at the console Home page for any other open task.<\/b>",
+    "s": "A list of tasks, or none.",
+    "f": "Open tasks, if any"
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The phone alert service",
+  "job": "Computer · free · Google’s Firebase console",
+  "forText": "The test version of the alert service is separate. The store app needs its own, under the business account.",
+  "passes": "A project named FieldLogicHQ holds the app with its permanent ID, two files are saved in the keys folder, and data sharing is off.",
+  "who": "Google account fieldlogichq@gmail.com.",
+  "where": "A computer browser.",
+  "steps": [
+   {
+    "d": "<b>Create a new project named FieldLogicHQ<\/b> at <a href=\"https://console.firebase.google.com\" target=\"_blank\" rel=\"noopener\">console.firebase.google.com<\/a>",
+    "s": "A project ID under the name. It can’t be changed after.",
+    "f": "Project ID"
+   },
+   {
+    "d": "<b>Accept the Firebase terms<\/b> if asked. They include Google’s data processing terms and say the use is for business.",
+    "s": "The next screen.",
+    "f": "Date accepted"
+   },
+   {
+    "d": "<b>Leave “Gemini” help turned off.<\/b>",
+    "s": "Off."
+   },
+   {
+    "d": "<b>Turn Google Analytics off, then Create project.<\/b>",
+    "s": "The project overview."
+   },
+   {
+    "d": "<b>Click Add app, then the Android icon.<\/b>",
+    "s": "A form asking for a package name."
+   },
+   {
+    "d": "<b>Enter the package name com.fieldlogichq.app exactly, then Register app.<\/b> This is the app’s permanent ID, already set aside for the store. It can never change once uploaded.",
+    "s": "A download button. If you want a different ID, stop and tell me first."
+   },
+   {
+    "d": "<b>Download google-services.json<\/b>, then skip the remaining setup screens.",
+    "s": "The file in Downloads."
+   },
+   {
+    "d": "<b>Move it into C:\\flhq-keys and rename it google-services-store.json.<\/b> A test file with the old name is already there: do not replace it.",
+    "s": "Both files side by side."
+   },
+   {
+    "d": "<b>Open Project settings, Service accounts, Generate new private key<\/b>, then Generate key.",
+    "s": "A second file downloads."
+   },
+   {
+    "d": "<b>Move that file into C:\\flhq-keys without opening it.<\/b>",
+    "s": "It sits beside the others. Nothing of it left in Downloads."
+   },
+   {
+    "d": "<b>Open Project settings, Cloud Messaging<\/b> and check that the V1 messaging API reads enabled.",
+    "s": "Enabled.",
+    "f": "What it says"
+   },
+   {
+    "d": "<b>Turn off sharing Firebase service data with other Google services<\/b> on the data privacy page: <a href=\"https://console.firebase.google.com/project/_/settings/privacy\" target=\"_blank\" rel=\"noopener\">open it<\/a>, then pick the project.",
+    "s": "Off.",
+    "f": "The switch’s wording, and the date"
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Read what you are approving",
+  "job": "At your desk · icon, store listing, privacy and Data Terms",
+  "forText": "These are read-only steps. You give your answers in the decisions below.",
+  "passes": "You have read each one and answered its decision.",
+  "who": "No sign-in.",
+  "where": "This page.",
+  "steps": [
+   {
+    "d": "<b>Look at the icon.<\/b> It is the one the installed web app uses today, so people see no change. The opening screen would match it.<div class=\"icons\"><img alt=\"The icon in a circle\" style=\"border-radius:50%\" src=\"data:image/png;base64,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ALIXjaq3BytWPFmOHXdw+pxSjQAAgQAwnMPOMwD5C0fV14NfPzLH7O3rnRDiBKCCi1BLOQEQALIXjKq/BzOuPCp9VqlGAIBAABiuIecEIH/RqDp7sG7tsnLsWD8FRA8EEScAFVyEWsoJgACQvVxUO3rgGwFN+rwWACpoYC+VACAAZC8W1Y4ebFj7Shk1+rPpM0s1g+qBEwCIBIC9DDg/AeQvGVV3D6Ze+j0LuK/dIUQAqOAi1FJOAASA7KWi2tMDbwQ06TNbAKigib1SAoAAkL1UVLseBsyeWaoZVA+cAEAkAOxluPkJIH/BqPp7MHriYZZwX3uDiABQwUWopZwACADZC0W1qwdTL/l++txSjQAAgQAwlIPNCUD+clH19+C6fx1v9va1N4Q4AajgItRSTgAEgOyFotrVg1vumJI+t1QjAEAgAAzlYHMCkL9cVP09uPPun5i9fe0NIU4AKrgItZQTAAEge6GodvXgrrunp88t1QgAEAgAQznYnADkLxdVfw8EgKbVu8cJQAUXoZZyAiAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpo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\"><img alt=\"The icon in a rounded square\" style=\"border-radius:22%\" src=\"data:image/png;base64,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ALIXjaq3BytWPFmOHXdw+pxSjQAAgQAwnMPOMwD5C0fV14NfPzLH7O3rnRDiBKCCi1BLOQEQALIXjKq/BzOuPCp9VqlGAIBAABiuIecEIH/RqDp7sG7tsnLsWD8FRA8EEScAFVyEWsoJgACQvVxUO3rgGwFN+rwWACpoYC+VACAAZC8W1Y4ebFj7Shk1+rPpM0s1g+qBEwCIBIC9DDg/AeQvGVV3D6Ze+j0LuK/dIUQAqOAi1FJOAASA7KWi2tMDbwQ06TNbAKigib1SAoAAkL1UVLseBsyeWaoZVA+cAEAkAOxluPkJIH/BqPp7MHriYZZwX3uDiABQwUWopZwACADZC0W1qwdTL/l++txSjQAAgQAwlIPNCUD+clH19+C6fx1v9va1N4Q4AajgItRSTgAEgOyFotrVg1vumJI+t1QjAEAgAAzlYHMCkL9cVP09uPPun5i9fe0NIU4AKrgItZQTAAEge6GodvXgrrunp88t1QgAEAgAQznYnADkLxdVfw8EgKbVu8cJQAUXoZZyAiAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpoZC+UACAAZC8U1a4eCABN+twWACpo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\"><\/div>",
+    "s": "A cream FL on olive green."
+   },
+   {
+    "d": "<b>Read the store name and the one-line description.<\/b><blockquote class=\"words\"><b>FieldLogicHQ<\/b><br>Tournament scores and schedules for fans. Tools for coaches and club staff.<\/blockquote>Alternative name: “FieldLogicHQ: Scores &amp; Teams”.",
+    "s": "Within Google’s limits of 30 and 80 characters."
+   },
+   {
+    "d": "<b>Read the full description.<\/b><details><summary>Show the description<\/summary><blockquote class=\"words\">FieldLogicHQ puts tournament schedules, scores and team tools on your phone.<br><br><b>FOR FAMILIES AND FANS<\/b><br>• Find a tournament, team or club.<br>• Check schedules, standings, playoffs and announcements.<br>• Follow your teams and see their scores in one place.<br>• Get score and schedule-change alerts at tournaments that offer them.<br><br>You can look around without signing in. Alerts need an account.<br><br><b>FOR COACHES AND CLUB STAFF<\/b><br>Sign in with your FieldLogicHQ account and your workspace opens.<br>• Coaches: schedule, roster, attendance and lineups.<br>• Club and tournament staff: registrations, schedules, scores and announcements.<br>• Scorekeepers: enter scores from the field.<br><br>What you see depends on your role and what your organization uses.<br><br>The app is free to download and has no in-app purchases. Accounts are for people 18 and older. Not offered in Québec.<\/blockquote><\/details>",
+    "s": "Nothing about a child’s schedule: family accounts are not switched on."
+   },
+   {
+    "d": "<b>Read the eight screenshot captions.<\/b><details><summary>Show the captions<\/summary><ol><li>Find a tournament, team or club<\/li><li>Schedules and standings for every division<\/li><li>Follow your teams with one tap<\/li><li>Your teams’ scores in one place<\/li><li>A score alert, even with the app closed<\/li><li>Coaches: take attendance at the field<\/li><li>Coaches: build your lineup on your phone<\/li><li>Club staff: see what needs attention<\/li><\/ol><\/details>",
+    "s": "The pictures themselves come to you later, taken from the store build."
+   },
+   {
+    "d": "<b>Read the new privacy sentences.<\/b><details><summary>1 · What the app is<\/summary><blockquote class=\"words\">FieldLogicHQ is software that sports clubs, leagues, tournaments and coaches use to run their organizations. You use it in a web browser, or in the <b>FieldLogicHQ app<\/b> for Android phones. The app shows the same FieldLogicHQ you use on the web, so everything in this policy applies to what you do in it. That means we hold personal information in <b>two different roles<\/b>, and this policy keeps them apart:<\/blockquote><\/details><details><summary>2 · What we hold for alerts (new table row)<\/summary><blockquote class=\"words\">If you turn on alerts in the <b>FieldLogicHQ app<\/b>: the app’s alert address (a registration token) and its Firebase installation ID, your phone’s model, the app’s version, and when the phone was added and last received an alert, held against your account. <i>Why:<\/i> to send your alerts to this phone, and to let you see and remove the phones that get them. Signing out of the app or turning alerts off removes them.<\/blockquote><\/details><details><summary>3 · Score alerts on the web<\/summary><blockquote class=\"words\">Score alerts need an account: when you turn notifications on in a web browser, your browser gives us a notification address, and we send alerts for the teams you follow to it. (The app works differently: see the next bullet.)<\/blockquote><\/details><details><summary>4 · The app (new paragraph)<\/summary><blockquote class=\"words\"><b>The FieldLogicHQ app.<\/b> The app is FieldLogicHQ in a window on your phone. We do not sell anything inside it, and we add no advertising, tracking or analytics tools to it. What the app adds is <b>alerts<\/b> to your phone, for which you need to be signed in. If you turn them on, the app gets an <b>alert address<\/b> (a registration token) and a <b>Firebase installation ID<\/b> from Google’s Firebase Cloud Messaging, the service that delivers alerts to Android phones, and we hold them with your account. <b>We remove them when you sign out of the app or turn alerts off<\/b>, when you sign out your other devices or change or reset your password from another device, and when your account is closed. We keep at most ten phones for one person, dropping the one unused longest. When we remove a phone for any of these reasons, we also ask Google to delete the installation ID, which Google says it clears from its live and backup systems <b>within 180 days<\/b> of that request. We also remove an address Google tells us no longer works. If you delete the app without signing out, we keep the address until an alert to it fails. An alert’s text passes through Google’s service on the way to your phone. It is protected while it travels, but, <b>unlike an alert from a web browser, it is not locked so that only your phone can read it<\/b>. So a notice about a person, one that repeats a typed message, or one about a person’s payment shows only what kind of notice it is, and you read the rest after you sign in. Scores, schedule changes and announcements show their own words, which can include a team, a place or what an organizer wrote.<\/blockquote><\/details><details><summary>5 · Who else handles it (two table rows)<\/summary><blockquote class=\"words\"><b>Your web browser’s push service<\/b> (for example Google, Apple or Mozilla): delivers the notifications you turn on in a web browser. A notification address, and the alert, encrypted so that only your device can read it.<\/blockquote><blockquote class=\"words\"><b>Google Firebase Cloud Messaging<\/b> (Google LLC): delivers the alerts you turn on in the FieldLogicHQ app. The app’s alert address and Firebase installation ID, and the text of each alert. The text is protected in transit; it is not locked so that only your phone can read it. The United States and other countries.<\/blockquote><\/details><details><summary>6 · How we hold Google to it, and closing an account<\/summary><blockquote class=\"words\">Google handles the app’s alert addresses and alert text under its Firebase data processing terms, which we have accepted.<\/blockquote><blockquote class=\"words\">We also ask Google to delete the app’s Firebase installation ID, which Google says it clears from its live and backup systems within 180 days of that request.<\/blockquote><\/details>",
+    "s": "Plain statements you are content to stand behind."
+   },
+   {
+    "d": "<b>Read the Data Terms sentences and the supplier list row.<\/b><details><summary>Show them<\/summary><blockquote class=\"words\"><b>Alerts to the FieldLogicHQ app<\/b> are delivered through <b>Google’s Firebase Cloud Messaging<\/b>. It handles the app’s alert address and the text of each alert, which can name a team, a game, a place or a score, or carry the words of an announcement. It is on our list from [date of publication].<\/blockquote><blockquote class=\"words\">The companies on our list handle it mainly in the United States; Stripe also in Canada and other countries, mail sent to our own addresses passes through France on its way to our inbox, and an alert to the FieldLogicHQ app passes through Google’s Firebase Cloud Messaging in the United States and other countries.<\/blockquote><blockquote class=\"words\"><b>Alerts to the FieldLogicHQ app<\/b> pass through Google’s Firebase Cloud Messaging and are protected in transit. Unlike an alert from a web browser, an alert to the app is not locked so that only the phone can read it. For that reason, the app’s alert for a notice about a person, one that repeats a typed message, or one about a person’s payment says only what kind of notice it is; the detail stays behind sign-in. Scores, schedule changes and announcements show their own words.<\/blockquote><blockquote class=\"words\"><b>Supplier list, new row:<\/b> Google Firebase Cloud Messaging (Google LLC). Delivers the alerts people turn on in the FieldLogicHQ app to their phones. Anyone who turns on alerts in the app: the app’s alert address and Firebase installation ID, and the text of each alert. The United States and other countries.<\/blockquote><\/details>",
+    "s": "The same facts as the privacy wording, said to organizations."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "Account type",
+  "why": "Recommended: <b>personal<\/b>, as you ruled. See the red box at the top.",
+  "opts": [
+   "Personal",
+   "Organization"
+  ]
+ },
+ {
+  "id": "2",
+  "q": "Icon",
+  "why": "Recommended: today’s icon.",
+  "opts": [
+   "Use it",
+   "Change it"
+  ]
+ },
+ {
+  "id": "3",
+  "q": "Store name",
+  "why": "Recommended: <b>FieldLogicHQ<\/b>.",
+  "opts": [
+   "FieldLogicHQ",
+   "FieldLogicHQ: Scores & Teams",
+   "Something else"
+  ]
+ },
+ {
+  "id": "4",
+  "q": "Store listing words",
+  "why": "The description and captions in job C.",
+  "opts": [
+   "Approve",
+   "Change"
+  ]
+ },
+ {
+  "id": "5",
+  "q": "Google asks “Does your app contain ads?”",
+  "why": "Club sponsors’ logos show on public pages inside the app. Recommended: <b>Yes<\/b>, to be safe. The cost is a “Contains ads” label on the listing.",
+  "opts": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "id": "6",
+  "q": "Privacy sentences",
+  "why": "My read: a minor update, so nobody has to accept again. They are checked against the app once more before publishing.",
+  "opts": [
+   "Approve",
+   "Change"
+  ]
+ },
+ {
+  "id": "7",
+  "q": "Data Terms sentences and supplier row",
+  "why": "One point a lawyer should look at: even with sharing switched off, Google says it may use the data to improve Firebase, and our terms say a supplier uses it only to provide its part.",
+  "opts": [
+   "Approve",
+   "Change"
+  ]
+ },
+ {
+  "id": "8",
+  "q": "30 days’ notice to organizations",
+  "why": "Our Data Terms promise owners 30 days’ notice before a new company handles their information. The real organizations on the live site are counted first. Recommended: if there is any, <b>email them as soon as the wording is approved<\/b>, so the 30 days run while the app is built.",
+  "opts": [
+   "Send if any exist",
+   "Talk to me first"
+  ]
+ }
+];
+  var NOTIN = [
+ "The 12 testers (each needs an Android phone and a Google account). Start a list when convenient.",
+ "Putting the alert key on the live site: it can’t take it yet. The first store-ready session fixes that and walks you through it.",
+ "The store signing key, screenshots and Google’s data forms: the two store-ready sessions make these and bring them to you."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, fields: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.fields = got.fields || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Done", issue: "Stuck", call: "Question" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Done · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Job " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Job " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this is for", w.forText], ["Done when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("div", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.f) {
+          var fl = el("label", "field"); fl.appendChild(el("span", null, s.f));
+          var fi = el("input"); fi.type = "text"; fi.id = "f-" + id; fi.value = state.fields[id] || "";
+          fi.addEventListener("input", function () { state.fields[id] = fi.value; save(); refresh(); });
+          fl.appendChild(fi); body.appendChild(fl);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Where this job stands"));
+      var vs = el("div", "verdict");
+      [["pass", "Done"], ["issue", "Stuck"], ["call", "I have a question"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this job’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: job " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+    function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Decision " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "Anything to change or add"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "Comment on decision " + c.id);
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      var CALL_OPTS = c.opts.map(function (t) { return [t, t]; });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the decisions</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything else";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    var lines = ["Decisions"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id] || "NOT ANSWERED", how = (state.how[c.id] || "").trim();
+      lines.push("  " + c.id + " (" + c.q + "): " + a + (how ? " · " + how : ""));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function short(html) { var m = html.match(/<b>[\s\S]*?<\/b>/); return plain(m ? m[0] : html); }
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + short(s.d)); if (s.f) lines.push("      " + s.f + ": " + ((state.fields[sid(w, i)] || "").trim() || "(blank)")); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, fields: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

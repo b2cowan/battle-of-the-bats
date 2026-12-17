@@ -13,6 +13,16 @@ This app depends on Supabase during request handling, including `proxy.ts` sessi
 
 After starting the dev server, verify `http://localhost:3000/platform-admin/login?next=%2Fplatform-admin` returns HTTP 200 and check the server log for no Supabase `EACCES` fetch failures.
 
+## Start it in its own window, never inside a chat
+
+An AI assistant starts the server in a separate window, **not** as a background task of its own chat:
+
+```powershell
+Start-Process cmd.exe -ArgumentList '/c','title FieldLogicHQ dev server && npm run dev' -WorkingDirectory '<repo root>' -WindowStyle Minimized
+```
+
+A server started inside a chat keeps serving after that chat ends, but Windows then refuses every new helper process it tries to start (exit `0xC0000142`). Pages fail with **"Jest worker encountered 2 child process exceptions"** while some pages (such as the platform-admin login) still load, so the 200 check above does not catch it. The fix for that error is the restart sequence below, ending with the command above. The server's output is in `.next/dev/logs/next-development.log`.
+
 ## Restart rule - keep the dev server running unless a restart is required
 
 Do not restart the dev server after routine page, component, style, or copy edits. Prefer leaving the existing `npm run dev` process up and relying on Next.js hot reload so the user can keep testing without avoidable downtime.
@@ -26,7 +36,7 @@ Batch restart-required changes and restart once near handoff whenever possible.
 Correct sequence:
 1. Stop the dev server (Ctrl+C in the terminal, or kill the `node` process)
 2. Delete the cache: `rm -rf .next`
-3. Restart: `npm run dev`
+3. Restart: `npm run dev` (an assistant uses the own-window command above)
 4. Wait for "✓ Ready" before testing in the browser
 
 Symptoms of a stale cache — page never loads, "compiling → rendering → compiling" loop in the terminal, or 500 Internal Server Error on all routes — are always fixed by this sequence. Do not ask the user to debug these symptoms; just stop, clear, and restart proactively.

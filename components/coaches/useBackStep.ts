@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useLatestRef } from './useLatestRef';
-import { addressOf, clickLeavesPage, createPressGate, homeOf, popVerdict, reentryLanding, stepOf, type PressGate } from './backStep';
+import { addressOf, arrivedByLink, clickLeavesPage, createPressGate, homeOf, popVerdict, reentryLanding, stepOf, type PressGate } from './backStep';
 
 /**
  * BACK GOES UP ONE LEVEL (owner, 2026-09-21 — "when I hit the back button it brings me back to
@@ -335,6 +335,27 @@ function listen(reg: Registry): void {
     }
     return prevReplace(data, unused, url);
   };
+}
+
+/** `arrivedByLink` asked of this browser. Only the Navigation API names the page behind; without it, no. */
+export function arrivedOnEvent(eventId: string): boolean {
+  const nav = (window as unknown as { navigation?: { currentEntry?: { index: number } | null; entries(): { url: string | null }[] } }).navigation;
+  const at = nav?.currentEntry?.index ?? 0;
+  const previous = at > 0 ? nav!.entries()[at - 1]?.url ?? null : null;
+  return arrivedByLink(window.history.state, previous, eventId);
+}
+
+/**
+ * Re-address the PAGE's own entry — silently (the state carries Next's internals). While a level's entry
+ * is on top it does nothing, or, with `whenLanded`, waits for that level's `back()` to land first.
+ */
+export function addressPageEntry(address: string, whenLanded = false): void {
+  const write = () => window.history.replaceState(window.history.state, '', address);
+  if (stepOf(window.history.state) === null) { write(); return; }
+  if (!whenLanded) return;
+  window.addEventListener('popstate', () => window.setTimeout(() => {
+    if (stepOf(window.history.state) === null) write();
+  }), { once: true });
 }
 
 export function useBackStep(active: boolean, onBack: () => void, address?: string | null): void {

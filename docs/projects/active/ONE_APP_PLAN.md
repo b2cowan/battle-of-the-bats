@@ -413,9 +413,22 @@ check on the screens it touched, and a checkable walk. A release that changes wh
 are told or what they are emailed runs `/legal` before hand-off; one that changes what we charge or collect runs
 `/accounting`.
 
-**Session 1 · Today and the Inbox — built on dev 2026-12-17, walk owed (§688, [ONE_APP_R1_S1_WALK.html](ONE_APP_R1_S1_WALK.html)).** What it does: the signed-in bar reads Today · Scores · Inbox · Account (Scores becomes Schedule in Session 3); the store app and the installed web app open on Today; the coach, free-coach and admin phone sheets' Home door reads Today. Today = one request: "Needs you" (pending invitations; each club's This-morning counts by its own role gate; an organizer's events to finalize and teams to review; a scorekeeper's games to score; a coach's lineup and attendance on game day), then Next (a live followed game first, the coach's next events with attendance as marked, today's tournament days, followed games), then Your places and Following (Home's own cards, including lapsed and hidden workspaces). The Inbox = every club bell the person holds plus the free coach's bell, each row naming its sender, Needs attention pinned, opened in place. Proof: two-club, two-role tests (tests/unit/one-app-today.test.ts, one-app-inbox.test.ts), all 24,016 unit tests, layout check clean on both screens and the four phone sheets. Measured on dev, a coach in four clubs: Today about 1.3 to 1.6 s, the Inbox 0.35 to 0.9 s.
+**R1 drawing, Today and the Inbox (2026-12-16):** [ONE_APP_R1_TODAY_INBOX_DRAWING.html](ONE_APP_R1_TODAY_INBOX_DRAWING.html),
+also at https://claude.ai/artifact/1KeGSMgQZEfM75FnkVxkor. **All six asks ruled by the owner the same day:**
+1. Signed-in bar: **Today · Schedule · Inbox · Account** (B). Schedule and a new home for Scores must be drawn and ruled before that bar can be built.
+2. The app opens on **Today** for everyone signed in; the browser keeps landing as now.
+3. **Keep followers' alerts** in the Inbox. They are not stored today, so `/legal` reviews it before it is built.
+4. Visitors' bar unchanged: Home · Scores · Sign in.
+5. The red number on Inbox **counts everything unread**.
+6. **One "Needs you" list**, then what is next.
 
-Session 1 open items for the owner: (a) the tray glyph is now both the support console's Today and the app's Inbox (built as drawn); (b) one Following section instead of the drawing's Your teams + Following; (c) desktop shows the same four destinations in the top bar, one column; (d) the Inbox's pinned zone keeps the portals' word "Needs attention" while Today says "Needs you"; (e) not on Today because no phone door or no read fills it: house-league asks for time (New schedule is computer-only), a date off a permit, places closed, a house-league coach's and a free coach's next games; (f) a club bell route never checked membership (found while building; the Inbox checks it; the portal bells still do not).
+**Build prompt** (written 2026-12-16): [ONE_APP_R1_BUILD_PROMPT.md](ONE_APP_R1_BUILD_PROMPT.md), three build sessions and a Schedule drawing before the third.
+
+**Session 1 · Today and the Inbox — built on dev 2026-12-17, walked and passed 31/31 the same day (§688, [ONE_APP_R1_S1_WALK.html](ONE_APP_R1_S1_WALK.html)).** What it does: the signed-in bar reads Today · Scores · Inbox · Account (Scores becomes Schedule in Session 3); the store app and the installed web app open on Today; the coach, free-coach and admin phone sheets' Home door reads Today. Today = one request: "Needs you" (pending invitations; each club's This-morning counts by its own role gate; an organizer's events to finalize and teams to review; a scorekeeper's games to score; a coach's lineup and attendance on game day), then Next (a live followed game first, the coach's next events with attendance as marked, today's tournament days, followed games), then Your places and Following (Home's own cards, including lapsed and hidden workspaces). The Inbox = every club bell the person holds plus the free coach's bell, each row naming its sender, Needs attention pinned, opened in place. Proof: two-club, two-role tests (tests/unit/one-app-today.test.ts, one-app-inbox.test.ts), all 24,016 unit tests, layout check clean on both screens and the four phone sheets. Measured on dev, a coach in four clubs: Today about 1.3 to 1.6 s, the Inbox 0.35 to 0.9 s.
+
+Session 1 calls, **all ruled "As built" by the owner 2026-12-17** (the walk's calls 7 to 10, from the review, included): (a) the tray glyph is now both the support console's Today and the app's Inbox (built as drawn); (b) one Following section instead of the drawing's Your teams + Following; (c) desktop shows the same four destinations in the top bar, one column; (d) the Inbox's pinned zone keeps the portals' word "Needs attention" while Today says "Needs you"; (e) not on Today because no phone door or no read fills it: house-league asks for time (New schedule is computer-only), a date off a permit, places closed, a house-league coach's and a free coach's next games; (f) a club bell route never checked membership (found while building; the Inbox checks it; the portal bells still do not).
+
+Read in the code while drawing: Today can't yet show families who haven't answered or dues received, so neither is in release 1's Today.
 
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
@@ -752,7 +765,7 @@ differs from the legal name [V]; whether the legal name also shows on the listin
 (asks 1, 2, 3, 9, 10, 11, 12; supersedes 2026-07-28 and the 2026-07-11 triggers), families (asks 4, 5, 8), Messages
 (ask 6) and the moved-or-cancelled alert (ask 7). `PLAN_PRICING_FACTS.md` carries asks 5 and 7 as decided, not built.
 No plan configuration value moved: neither gate is a plan key today, so `/billing` changes the checks when each is built.
-**A ruling is not a go to build:** no stage has started, and the owner sets when A0 begins.
+**A ruling is not a go to build.** Since then Android A1, A2’s account and plans work and sessions 1 to 3 have been built and walked (§9). **Next for Android: store-ready**, two sessions in [ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md](ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md) (written 2026-12-16), with the owner’s own steps on [ONE_APP_STORE_OWNER_STEPS.html](ONE_APP_STORE_OWNER_STEPS.html).
 
 **A0's legal and accounting reads, ruled 2026-12-14** (owner: "I agree with your recommendations"; logged by `/strategy` as
 one entry in `BUSINESS_DECISIONS.md`; the reads: [APP_STORE_DUTIES_STAGE_A0.md](../../agents/legal/APP_STORE_DUTIES_STAGE_A0.md),
