@@ -340,12 +340,24 @@ async function checkAccessRules(env) {
   const list = (env === 'prod' && acceptedRules('origin/master')) || acceptedRules(null);
   if (!list) return unknown(area, env, 'Access rules', new Error('scripts/.access-rules-accepted.json is unreadable'));
   const v = judgeDatabase({ env, rlsRows, policies, accepted: list.rules, held: true });
-  const status = v.off.length ? 'red' : v.drift ? (env === 'prod' ? 'red' : 'amber') : 'green';
+  if (v.unreadable) return unknown(area, env, 'Access rules', new Error(v.lines[0]));
+  // A release in progress (review 2026-12-17): a rule migration is applied to production BEFORE the final push, so for
+  // those hours production holds the list of the release being shipped, not origin/master's. Amber, not a red email.
+  let shipping = null;
+  if (env === 'prod' && v.drift && !v.off.length) {
+    for (const ref of ['origin/dev', null]) {
+      const next = acceptedRules(ref);
+      if (next && judgeDatabase({ env, rlsRows, policies, accepted: next.rules, held: true }).ok) { shipping = next; break; }
+    }
+  }
+  const status = v.off.length ? 'red' : v.drift ? (env === 'prod' && !shipping ? 'red' : 'amber') : 'green';
   const detail = v.off.length
     ? `${v.off.length} table(s) with access rules SWITCHED OFF: ${v.off.slice(0, 4).join(', ')}`
-    : v.drift
-      ? `${v.drift} rule(s) differ from the accepted list (${list.from}): ${[...v.diff.added.map((k) => `+${k}`), ...v.diff.removed.map((k) => `-${k}`), ...v.diff.changed.map((c) => `~${c.key}`)].slice(0, 3).join(', ')}`
-      : `${policies.length} rules on ${rlsRows.length} tables, every table switched on, matching the accepted list (${list.from})`;
+    : shipping
+      ? `a release is under way: production already holds the rules of ${shipping.from} (${v.drift} ahead of ${list.from})`
+      : v.drift
+        ? `${v.drift} rule(s) differ from the accepted list (${list.from}): ${[...v.diff.added.map((k) => `+${k}`), ...v.diff.removed.map((k) => `-${k}`), ...v.diff.changed.map((c) => `~${c.key}`)].slice(0, 3).join(', ')}`
+        : `${policies.length} rules on ${rlsRows.length} tables, every table switched on, matching the accepted list (${list.from})`;
   add(area, env, 'Access rules', status, detail, v.off.length
     ? 'Switch the table\'s access rules back on today (a migration: ALTER TABLE … ENABLE ROW LEVEL SECURITY), then find out how it went off.'
     : env === 'prod'

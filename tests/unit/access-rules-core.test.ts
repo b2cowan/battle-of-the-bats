@@ -70,6 +70,19 @@ describe('the three ways a database can go wrong', () => {
   it('the shape is stable whatever order the database returns rules in', () => {
     assert.deepEqual(shapePolicies([...base].reverse()), shapePolicies(base));
   });
+
+  // Review 2026-12-17: an empty answer read "every table switched on".
+  it('an answer with no tables, or no list of rules, is "cannot verify" and fails, held or not', () => {
+    for (const v of [
+      judgeDatabase({ env: 'prod', rlsRows: [], policies: base, accepted, held: true }),
+      judgeDatabase({ env: 'prod', rlsRows: undefined as unknown as [], policies: base, accepted, held: false }),
+      judgeDatabase({ env: 'prod', rlsRows: allOn, policies: null as unknown as [], accepted, held: true }),
+    ]) {
+      assert.equal(v.ok, false);
+      assert.equal(v.unreadable, true);
+      assert.match(v.lines[0], /cannot verify/);
+    }
+  });
 });
 
 describe('the check is wired where the ruling says', () => {
@@ -84,6 +97,12 @@ describe('the check is wired where the ruling says', () => {
     const src = readFileSync('scripts/stack-health.mjs', 'utf8');
     assert.match(src, /checkAccessRules\(env\)/);
     assert.match(src, /acceptedRules\('origin\/master'\)/);
+    // A release in progress reads amber, not a red email (review 2026-12-17).
+    assert.match(src, /for \(const ref of \['origin\/dev', null\]\)/);
+    assert.match(src, /if \(v\.unreadable\) return unknown/);
+  });
+  it('sends nothing but its two schema reads', () => {
+    assert.match(readFileSync('scripts/check-access-rules.mjs', 'utf8'), /sql !== POLICIES_SQL && sql !== RLS_STATE_SQL/);
   });
   it('is on the shared-automation watch-list', () => {
     const src = readFileSync('scripts/check-agent-automation.mjs', 'utf8');
