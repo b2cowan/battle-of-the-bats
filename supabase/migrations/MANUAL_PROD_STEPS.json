@@ -19,7 +19,9 @@
     "       unverified  nobody has checked — BLOCKS a promote; resolving it is a one-minute lookup",
     "       after-deploy  apply right AFTER its code is live (a schedule change ahead of its code breaks it) —",
     "                   passes the promote that ships it, listed under 'apply after the deploy'; applied in",
-    "                   release.md Phase 2b, then marked applied. BLOCKS once its file is on origin/master (overdue)",
+    "                   release.md Phase 2b, then marked applied. BLOCKS once its file is in a successful release",
+    "                   (the newest release/* tag: overdue). Never for an access-rule change: the gate reads",
+    "                   production's rules BEFORE the deploy, so that one stays pending.",
     "",
     "grandfatheredThrough: migrations at or below this number predate the gate and are not audited.",
     "Raising it is a deliberate act; lowering it means auditing more history."

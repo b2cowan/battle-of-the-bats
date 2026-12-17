@@ -44,8 +44,10 @@
  *   after-deploy — must be applied right AFTER its code is live (a schedule change ahead of its code breaks the surface
  *               it serves; migration 273 was the example). Stage 3, owner yes 2026-12-16. Passes a promote while the
  *               migration is NEW in that release (not yet on origin/master) and is listed under "apply after the
- *               deploy"; the release applies it in Phase 2b and marks it `applied`. Once its file is on origin/master
- *               it is OVERDUE and BLOCKS a promote. The rule is scripts/lib/manual-steps-core.mjs (unit-tested).
+ *               deploy"; the release applies it in Phase 2b and marks it `applied`. Once its file is in a successful
+ *               release (the newest `release/*` tag) it is OVERDUE and BLOCKS a promote. An access-rule change may not
+ *               be after-deploy (the gate reads production's rules before the deploy): refused in every mode. The rule
+ *               is scripts/lib/manual-steps-core.mjs (unit-tested).
  *
  * ── Modes ───────────────────────────────────────────────────────────────────────────────────
  *
@@ -66,7 +68,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { judgeAfterDeploy, VALID_STATUSES as STATUS_LIST } from './lib/manual-steps-core.mjs';
+import { afterDeployRefusal, judgeAfterDeploy, VALID_STATUSES as STATUS_LIST } from './lib/manual-steps-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIGRATIONS_DIR = path.join(ROOT, 'supabase', 'migrations');
@@ -217,6 +219,8 @@ for (const file of files) {
   if (!VALID_STATUSES.has(status)) { badStatus.push({ file, status }); continue; }
 
   const row = { file, ops, status, note: entry.note ?? '' };
+  const refusal = status === 'after-deploy' ? afterDeployRefusal(ops) : null;
+  if (refusal) { badStatus.push({ file, status, why: refusal }); continue; }
   if (status === 'applied') applied.push(row);
   else if (status === 'held') held.push(row);
   else if (status === 'after-deploy') afterDeployRows.push(row);
@@ -226,11 +230,14 @@ for (const file of files) {
 // An entry that outlives the migration it describes is how a list quietly stops meaning anything.
 const stale = [...declared.keys()].filter(f => !files.includes(f));
 
-// Is the migration's file already on production's branch? Read from git, never from memory. null = cannot tell.
-const gitOk = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).status === 0;
-const masterReadable = afterDeployRows.length > 0 && gitOk(['rev-parse', '--verify', '--quiet', 'origin/master']);
-const onProduction = (file) => (masterReadable
-  ? gitOk(['cat-file', '-e', `origin/master:supabase/migrations/${file}`])
+// Did the migration's file ship in a SUCCESSFUL release? The newest release/* tag, made only after the production build
+// succeeded (never origin/master, which moves at the push). Read from git, never from memory. null = cannot tell.
+const git = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+const releaseTag = afterDeployRows.length > 0
+  ? (git(['for-each-ref', '--sort=-creatordate', '--count=1', '--format=%(refname:short)', 'refs/tags/release/']).stdout ?? '').trim() || null
+  : null;
+const onProduction = (file) => (releaseTag
+  ? git(['cat-file', '-e', `${releaseTag}:supabase/migrations/${file}`]).status === 0
   : null);
 const afterDeploy = judgeAfterDeploy(afterDeployRows, onProduction);
 
@@ -267,8 +274,10 @@ if (undeclared.length > 0) {
 
 if (badStatus.length > 0) {
   failed = true;
-  console.log(`✖ ${badStatus.length} entr(y/ies) carry an unknown status:`);
-  badStatus.forEach(r => console.log(`    ${r.file} → "${r.status}" (expected: ${STATUS_WORDS})`));
+  console.log(`✖ ${badStatus.length} entr(y/ies) carry an unknown or refused status:`);
+  badStatus.forEach(r => console.log(r.why
+    ? `    ${r.file} → "${r.status}" is not allowed here: ${r.why}`
+    : `    ${r.file} → "${r.status}" (expected: ${STATUS_WORDS})`));
   console.log('');
 }
 
@@ -300,14 +309,14 @@ if (afterDeploy.thisRelease.length > 0) {
 }
 
 if (afterDeploy.overdue.length > 0) {
-  console.log(`${promoteMode ? '✖' : '⚠'} ${afterDeploy.overdue.length} "after-deploy" migration(s) are OVERDUE: their code is already on production's branch:`);
+  console.log(`${promoteMode ? '✖' : '⚠'} ${afterDeploy.overdue.length} "after-deploy" migration(s) are OVERDUE: their code shipped in a successful release (${releaseTag}):`);
   afterDeploy.overdue.forEach(r => console.log(line(r)));
   if (promoteMode) failed = true;
   console.log(`  Apply each to prod now, then mark it "applied" with its date (or "held" with the owner's reason).\n`);
 }
 
 if (afterDeploy.unknown.length > 0) {
-  console.log(`${promoteMode ? '✖' : '⚠'} ${afterDeploy.unknown.length} "after-deploy" migration(s) cannot be judged: origin/master is not readable here (run git fetch origin):`);
+  console.log(`${promoteMode ? '✖' : '⚠'} ${afterDeploy.unknown.length} "after-deploy" migration(s) cannot be judged: no release tag is readable here (run git fetch origin --tags):`);
   afterDeploy.unknown.forEach(r => console.log(line(r)));
   if (promoteMode) failed = true;
   console.log('');
