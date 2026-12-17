@@ -218,7 +218,7 @@ because the runner calls the same gate steps. 3 is independent of 2.
 | **1A · The sweep finishes** | §5.1 | none | items 1–10 BUILT 2026-11-15; COMMITTED 2026-11-18 on the owner's approval ("Yes, commit it (Recommended)", in conversation, after the 15 unit tests passed and every script loaded); slice acceptance tests passed (§5.1 "Measured"); whole-product run owed after the prefetch-loop fix reaches staging and the test sign-ins are refreshed |
 | **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
 | **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
-| **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Review fixes 2026-12-17 in six commits (§6.2). The live-check test account exists; the live check, signed-in read included, passed on production 2026-12-17. Owed: the first real release that uses it, the monitor decision (owner) |
+| **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Review fixes 2026-12-17 in six commits (§6.2). The live-check test account exists; the live check, signed-in read included, passed on production 2026-12-17. Owed: the first real release that uses it. The outside monitor is set up at the first paying club (owner ruling 2026-12-17, A10) |
 | **4 · Smaller releases** | §6.3 | none (a release-agent habit) | A7 RULED 2026-12-16; written into the release instructions and the brief method the same day |
 | **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | A8 RULED 2026-12-16; written in as `/release prepare` |
 | **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | A9 RULED 2026-12-16; written in as the release sheet |
@@ -492,7 +492,8 @@ Kick-off prompt: `RELEASE_PROCESS_HARDENING_STAGE3_PROMPT.md`. No public status 
   production that day, signed-in read included.
 - **Owed for "done when":** the next real release runs the restore point, an `after-deploy` step if it has one, and the
   live check; the outside monitor (the owner asked on 2026-12-16 what it buys; answered: between-release outages, low
-  value before the first paying club; awaiting his decision).
+  value before the first paying club). **RULED 2026-12-17 (A10): set it up when the first paying club signs up**, carried on
+  the board's "First club, watched" line.
 
 ### 6.3 Stage 4 — smaller releases (A7 RULED 2026-12-16)
 
@@ -555,6 +556,8 @@ agency rules the yes counts only when given in the session that builds them: the
 | **A7** | Release smaller and more often: a promote every 2–3 days, with the agent recommending one past a threshold? Which numbers (proposed ~40 commits, ~8 production migrations or 3 days)? | **RULED 2026-12-16: size only, no days: 100 commits or 15 new migrations, whichever first** (owner: "yes, and write them in now") | Stage 4 |
 | **A8** | Run the whole-product sweep and gate on staging the day before a release, and fix its findings as ordinary work, so release day starts clean? | **RULED yes, 2026-12-16**, as written: run by a session, the day before or the morning of, not scheduled ("the other 2 i agree as written") | Stage 5 |
 | **A9** | Answer every release decision on one sheet at the start, then let the release run to the end (the push lock still asks at the push and each production database change)? | **RULED yes, 2026-12-16** ("the other 2 i agree as written") | Stage 6 |
+| **A10** | An outside uptime monitor (a free service that checks the site every few minutes and emails when it is down), now or later? It covers outages between releases; the after-deploy live check covers release day. | **RULED 2026-12-17: at the first paying club** ("at the first paying club"); carried on the board's First club line | Stage 3 |
+| **A11** | Drop the layout findings accepted at the retired 390 width? | **RULED yes, 2026-12-17** ("drop the 390 findings"): 781 dropped, 641 of them stale | Stage 1A follow-up |
 
 ## 8. Risks
 
