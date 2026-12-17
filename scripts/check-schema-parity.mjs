@@ -46,6 +46,9 @@ function loadEnv(env) {
     constraints: readJson(`${SNAP}/schema-dump-constraints-${env}.json`),
     indexes: readJson(`${SNAP}/schema-dump-indexes-${env}.json`),
     rls: combined?.[env]?.rls ?? [],
+    // Each access rule (Stage 3, 2026-12-16): dev and prod must hold the same rules, compared by what they do.
+    policies: existsSync(join(ROOT, `${SNAP}/schema-dump-policies-${env}.json`))
+      ? readJson(`${SNAP}/schema-dump-policies-${env}.json`) : [],
   };
 }
 

@@ -1,0 +1,2110 @@
+{
+  "_readme": [
+    "The access rules every database must hold (Release process hardening Stage 3, owner ruling 2026-12-16).",
+    "scripts/check-access-rules.mjs fails when a database differs from this list, or when a table has its rules",
+    "switched off. Change it only with --accept, in the same commit as the migration that changes a rule: the diff of",
+    "this file is the review of what the change lets people read or write."
+  ],
+  "rules": {
+    "accounting_entries.org members can read entries": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(ledger_id IN ( SELECT al.id\n   FROM accounting_ledgers al\n  WHERE (al.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "accounting_ledgers.org members can read ledgers": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "announcements.announcements_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "announcements.announcements_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "announcements.announcements_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament(tournament_id)"
+    },
+    "announcements.announcements_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "billing_retained_records.org_owners_select_billing_retained_records": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'owner'::text) AND (COALESCE(organization_members.status, 'active'::text) <> 'suspended'::text))))",
+      "check": null
+    },
+    "billing_retention_intents.org_owners_select_billing_retention_intents": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'owner'::text) AND (COALESCE(organization_members.status, 'active'::text) <> 'suspended'::text))))",
+      "check": null
+    },
+    "budget_categories.read budget_categories": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((org_id IS NULL) OR (org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid()))))",
+      "check": null
+    },
+    "budget_categories.write budget_categories": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'treasurer'::text])))))",
+      "check": null
+    },
+    "budget_items.read budget_items": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((org_id IS NULL) OR (org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid()))))",
+      "check": null
+    },
+    "budget_items.write budget_items": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'treasurer'::text, 'coach'::text])))))",
+      "check": null
+    },
+    "chat_message_reactions.chat_message_reactions_select_member": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM (chat_room_members m\n     JOIN chat_messages msg ON ((msg.id = chat_message_reactions.message_id)))\n  WHERE ((m.room_id = chat_message_reactions.room_id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text) AND (msg.room_id = chat_message_reactions.room_id) AND ((m.history_visible_from IS NULL) OR (msg.sent_at >= m.history_visible_from)))))",
+      "check": null
+    },
+    "chat_message_reactions.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "chat_messages.chat_messages_insert_member": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "((sender_user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM (chat_room_members m\n     JOIN chat_rooms r ON ((r.id = m.room_id)))\n  WHERE ((m.room_id = chat_messages.room_id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text) AND (r.is_archived = false)))))"
+    },
+    "chat_messages.chat_messages_select_member": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM chat_room_members m\n  WHERE ((m.room_id = chat_messages.room_id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text) AND ((m.history_visible_from IS NULL) OR (chat_messages.sent_at >= m.history_visible_from)))))",
+      "check": null
+    },
+    "chat_messages.chat_messages_update_moderator": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM chat_room_members m\n  WHERE ((m.room_id = chat_messages.room_id) AND (m.user_id = auth.uid()) AND (m.member_role = 'moderator'::text) AND (m.status = 'active'::text) AND ((m.history_visible_from IS NULL) OR (chat_messages.sent_at >= m.history_visible_from)))))",
+      "check": "(EXISTS ( SELECT 1\n   FROM chat_room_members m\n  WHERE ((m.room_id = chat_messages.room_id) AND (m.user_id = auth.uid()) AND (m.member_role = 'moderator'::text) AND (m.status = 'active'::text) AND ((m.history_visible_from IS NULL) OR (chat_messages.sent_at >= m.history_visible_from)))))"
+    },
+    "chat_messages.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "chat_poll_votes.chat_poll_votes_select_member": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM (chat_room_members m\n     JOIN chat_messages msg ON ((msg.id = chat_poll_votes.message_id)))\n  WHERE ((m.room_id = chat_poll_votes.room_id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text) AND (msg.room_id = chat_poll_votes.room_id) AND ((m.history_visible_from IS NULL) OR (msg.sent_at >= m.history_visible_from)))))",
+      "check": null
+    },
+    "chat_poll_votes.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "chat_room_members.chat_room_members_select_own": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(user_id = auth.uid())",
+      "check": null
+    },
+    "chat_room_members.chat_room_members_update_own": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(user_id = auth.uid())",
+      "check": "(user_id = auth.uid())"
+    },
+    "chat_room_members.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "chat_rooms.chat_rooms_select_member": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM chat_room_members m\n  WHERE ((m.room_id = chat_rooms.id) AND (m.user_id = auth.uid()) AND (m.status = 'active'::text))))",
+      "check": null
+    },
+    "chat_rooms.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "diamonds.diamonds_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "diamonds.diamonds_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "diamonds.diamonds_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament(tournament_id)"
+    },
+    "diamonds.diamonds_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "divisions.age_groups_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "divisions.age_groups_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "divisions.age_groups_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament(tournament_id)"
+    },
+    "divisions.age_groups_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "games.games_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "games.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "league_divisions.org members can read divisions": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "league_divisions.public can read divisions of non-draft seasons": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.status = ANY (ARRAY['registration_open'::text, 'registration_closed'::text, 'active'::text, 'completed'::text]))))",
+      "check": null
+    },
+    "league_games.org members can read games": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "league_games.public can read games of active seasons": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.status = ANY (ARRAY['active'::text, 'completed'::text]))))",
+      "check": null
+    },
+    "league_notification_log.org members can read notification log": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "league_practices.org members can read practices": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "league_registrations.org members can read registrations": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "league_registrations.public can submit registrations": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.status = 'registration_open'::text)))"
+    },
+    "league_seasons.org members can read seasons": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "league_seasons.public can read non-draft seasons": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(status = ANY (ARRAY['registration_open'::text, 'registration_closed'::text, 'active'::text, 'completed'::text]))",
+      "check": null
+    },
+    "league_teams.org members can read teams": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "league_teams.public can read teams of active seasons": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(season_id IN ( SELECT league_seasons.id\n   FROM league_seasons\n  WHERE (league_seasons.status = ANY (ARRAY['active'::text, 'completed'::text]))))",
+      "check": null
+    },
+    "notifications.own notifications select": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(auth.uid() = user_id)",
+      "check": null
+    },
+    "notifications.own notifications update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(auth.uid() = user_id)",
+      "check": null
+    },
+    "notifications.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "org_audit_log.owners_select_own_org_audit_log": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": "is_org_owner(org_id)",
+      "check": null
+    },
+    "org_budget_lines.read org_budget_lines": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "org_budget_lines.write org_budget_lines": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'treasurer'::text])))))",
+      "check": null
+    },
+    "org_budget_periods.read org_budget_periods": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(budget_line_id IN ( SELECT org_budget_lines.id\n   FROM org_budget_lines\n  WHERE (org_budget_lines.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "org_budget_periods.write org_budget_periods": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(budget_line_id IN ( SELECT org_budget_lines.id\n   FROM org_budget_lines\n  WHERE (org_budget_lines.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'treasurer'::text])))))))",
+      "check": null
+    },
+    "org_member_tournament_assignments.assignments_org_members_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_member_id IN ( SELECT organization_members.id\n   FROM organization_members\n  WHERE (organization_members.organization_id IN ( SELECT get_my_org_ids() AS get_my_org_ids))))",
+      "check": null
+    },
+    "org_payees.org admins insert org-wide payees": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "((team_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM organization_members om\n  WHERE ((om.organization_id = org_payees.org_id) AND (om.user_id = auth.uid()) AND (om.role = ANY (ARRAY['owner'::text, 'treasurer'::text, 'admin'::text])) AND (om.accepted_at IS NOT NULL)))))"
+    },
+    "org_payees.org admins update org-wide payees": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((team_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM organization_members om\n  WHERE ((om.organization_id = org_payees.org_id) AND (om.user_id = auth.uid()) AND (om.role = ANY (ARRAY['owner'::text, 'treasurer'::text, 'admin'::text])) AND (om.accepted_at IS NOT NULL)))))",
+      "check": null
+    },
+    "org_payees.org members read org-wide payees": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((team_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM organization_members om\n  WHERE ((om.organization_id = org_payees.org_id) AND (om.user_id = auth.uid()) AND (om.accepted_at IS NOT NULL)))))",
+      "check": null
+    },
+    "org_payees.team coaches insert team payees": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "((team_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM rep_team_coaches rc\n  WHERE ((rc.team_id = org_payees.team_id) AND (rc.user_id = auth.uid())))))"
+    },
+    "org_payees.team coaches read team payees": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((team_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM rep_team_coaches rc\n  WHERE ((rc.team_id = org_payees.team_id) AND (rc.user_id = auth.uid())))))",
+      "check": null
+    },
+    "org_payees.team coaches update team payees": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((team_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM rep_team_coaches rc\n  WHERE ((rc.team_id = org_payees.team_id) AND (rc.user_id = auth.uid())))))",
+      "check": null
+    },
+    "org_public_site_content.org members can read public site content": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "org_public_site_content.public can read public site content": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon}",
+      "using": "true",
+      "check": null
+    },
+    "org_venue_facilities.org_members_read_org_venue_facilities": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "is_org_member(org_id)",
+      "check": null
+    },
+    "org_venue_facilities.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "org_venues.org_members_read_org_venues": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "is_org_member(org_id)",
+      "check": null
+    },
+    "org_venues.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "organization_members.org_members_read_peers": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(organization_id IN ( SELECT get_my_org_ids() AS get_my_org_ids))",
+      "check": null
+    },
+    "organization_members.owners_manage_members": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "is_org_owner(organization_id)",
+      "check": "is_org_owner(organization_id)"
+    },
+    "organizations.org_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "is_org_member(id)",
+      "check": null
+    },
+    "organizations.org_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(is_org_member(id) OR (is_public = true))",
+      "check": null
+    },
+    "pools.pools_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "pools.pools_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament_for_pool(division_id)",
+      "check": null
+    },
+    "pools.pools_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament_for_pool(division_id)"
+    },
+    "pools.pools_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament_for_pool(division_id)",
+      "check": null
+    },
+    "rep_allocation_installments.coaches can read their team's allocation_installments": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_allocation_installments.org members can read allocation_installments": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_allocation_splits.coaches can read their team's allocation_splits": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_allocation_splits.org members can read allocation_splits": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_budget_lines.read rep_budget_lines": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_budget_lines.write rep_budget_lines": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))) OR (team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid()))))",
+      "check": null
+    },
+    "rep_budget_periods.read rep_budget_periods": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(budget_line_id IN ( SELECT rep_budget_lines.id\n   FROM rep_budget_lines\n  WHERE (rep_budget_lines.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "rep_budget_periods.write rep_budget_periods": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(budget_line_id IN ( SELECT rep_budget_lines.id\n   FROM rep_budget_lines\n  WHERE ((rep_budget_lines.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))) OR (rep_budget_lines.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_cost_allocations.org members can read cost_allocations": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_development_goal_reviews.coaches can read assigned team goal reviews": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_development_goal_reviews.development writers can delete rep_development_goal_reviews": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_development_goal_reviews.development writers can insert rep_development_goal_reviews": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_development_goal_reviews.development writers can update rep_development_goal_reviews": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_development_goal_reviews.org members can read rep_development_goal_reviews": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_document_templates.coaches can read assigned team templates": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid()))) OR ((team_id IS NULL) AND (org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))))",
+      "check": null
+    },
+    "rep_document_templates.org members can read document_templates": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_dues_credits.coaches_delete_rep_dues_credits": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN rep_team_coaches c ON ((c.team_id = t.id)))\n  WHERE (c.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_dues_credits.coaches_insert_rep_dues_credits": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN rep_team_coaches c ON ((c.team_id = t.id)))\n  WHERE (c.user_id = auth.uid())))"
+    },
+    "rep_dues_credits.coaches_select_rep_dues_credits": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN rep_team_coaches c ON ((c.team_id = t.id)))\n  WHERE (c.user_id = auth.uid()))) OR (program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN organization_members om ON ((om.organization_id = t.org_id)))\n  WHERE ((om.user_id = auth.uid()) AND (om.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))))",
+      "check": null
+    },
+    "rep_evaluation_not_assessed.coaches can read assigned team session not assessed": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_evaluation_not_assessed.development writers can delete rep_evaluation_not_assessed": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_evaluation_not_assessed.development writers can insert rep_evaluation_not_assessed": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_evaluation_not_assessed.org members can read rep_evaluation_not_assessed": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_fundraiser_credit_plan.read rep_fundraiser_credit_plan": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_fundraiser_credit_plan.write rep_fundraiser_credit_plan": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))) OR (team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid()))))",
+      "check": null
+    },
+    "rep_fundraiser_entries.read rep_fundraiser_entries": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_fundraiser_entries.write rep_fundraiser_entries": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))) OR (team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid()))))",
+      "check": null
+    },
+    "rep_fundraisers.read rep_fundraisers": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_fundraisers.write rep_fundraisers": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))) OR (team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid()))))",
+      "check": null
+    },
+    "rep_player_awards.coaches can delete rep_player_awards": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_awards.coaches can insert rep_player_awards": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_player_awards.coaches can read assigned team player awards": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_awards.coaches can update rep_player_awards": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_player_awards.org admins can delete rep_player_awards": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": null
+    },
+    "rep_player_awards.org admins can insert rep_player_awards": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_player_awards.org admins can update rep_player_awards": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_player_awards.org members can read rep_player_awards": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_continuity_links.coaches can read assigned team continuity links": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_continuity_links.development writers can delete rep_player_continuity_links": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_player_continuity_links.development writers can insert rep_player_continuity_links": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_continuity_links.development writers can update rep_player_continuity_links": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_continuity_links.org members can read rep_player_continuity_links": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_development_goals.coaches can read assigned team development goals": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_development_goals.development writers can delete rep_player_development_goals": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_player_development_goals.development writers can insert rep_player_development_goals": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_development_goals.development writers can update rep_player_development_goals": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_development_goals.org members can read rep_player_development_goals": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_dues_installments.coaches can read their team's dues_installments": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_dues_installments.org members can read dues_installments": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_dues_schedules.coaches can read their team's dues_schedules": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_dues_schedules.org members can read dues_schedules": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_measurables.coaches can read assigned team measurables": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_measurables.development writers can delete rep_player_measurables": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_player_measurables.development writers can insert rep_player_measurables": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_measurables.development writers can update rep_player_measurables": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_measurables.org members can read rep_player_measurables": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_notes.coaches can read assigned team player notes": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_notes.development writers can delete rep_player_notes": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_player_notes.development writers can insert rep_player_notes": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_notes.development writers can update rep_player_notes": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_notes.org members can read rep_player_notes": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_observations.coaches can read assigned team observations": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_player_observations.development writers can delete rep_player_observations": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_player_observations.development writers can insert rep_player_observations": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_observations.development writers can update rep_player_observations": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_player_observations.org members can read rep_player_observations": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_program_years.org members can read rep_program_years": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_season_surplus.coaches_insert_rep_season_surplus": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN rep_team_coaches c ON ((c.team_id = t.id)))\n  WHERE (c.user_id = auth.uid())))"
+    },
+    "rep_season_surplus.coaches_select_rep_season_surplus": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN rep_team_coaches c ON ((c.team_id = t.id)))\n  WHERE (c.user_id = auth.uid()))) OR (program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN organization_members om ON ((om.organization_id = t.org_id)))\n  WHERE ((om.user_id = auth.uid()) AND (om.role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))))",
+      "check": null
+    },
+    "rep_season_surplus.coaches_update_rep_season_surplus": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(program_year_id IN ( SELECT py.id\n   FROM ((rep_program_years py\n     JOIN rep_teams t ON ((t.id = py.team_id)))\n     JOIN rep_team_coaches c ON ((c.team_id = t.id)))\n  WHERE (c.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_award_types.coaches can delete rep_team_award_types": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_award_types.coaches can insert rep_team_award_types": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_award_types.coaches can read assigned team award types": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_award_types.coaches can update rep_team_award_types": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_award_types.org admins can delete rep_team_award_types": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": null
+    },
+    "rep_team_award_types.org admins can insert rep_team_award_types": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_award_types.org admins can update rep_team_award_types": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_award_types.org members can read rep_team_award_types": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_call_up_appearances.coaches can delete rep_team_call_up_appearances": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_call_up_appearances.coaches can insert rep_team_call_up_appearances": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "((team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid()))) AND (EXISTS ( SELECT 1\n   FROM rep_team_events e\n  WHERE ((e.id = rep_team_call_up_appearances.event_id) AND (e.team_id = rep_team_call_up_appearances.team_id) AND (e.org_id = rep_team_call_up_appearances.org_id) AND (e.program_year_id = rep_team_call_up_appearances.program_year_id)))) AND (EXISTS ( SELECT 1\n   FROM rep_roster_players p\n  WHERE ((p.id = rep_team_call_up_appearances.player_id) AND (p.team_id = rep_team_call_up_appearances.team_id) AND (p.program_year_id = rep_team_call_up_appearances.program_year_id) AND (p.status = 'callup'::text)))))"
+    },
+    "rep_team_call_up_appearances.coaches can read assigned team call-up appearances": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_call_up_appearances.org admins can manage rep_team_call_up_appearances": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_call_up_appearances.org members can read rep_team_call_up_appearances": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_circuit_tags.coaches can read assigned team circuit tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_circuits c\n  WHERE ((c.id = rep_team_circuit_tags.circuit_id) AND (c.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_circuit_tags.head coaches can delete rep_team_circuit_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_circuits c\n  WHERE ((c.id = rep_team_circuit_tags.circuit_id) AND (c.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text)))))))",
+      "check": null
+    },
+    "rep_team_circuit_tags.head coaches can insert rep_team_circuit_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_circuits c\n  WHERE ((c.id = rep_team_circuit_tags.circuit_id) AND (c.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text)))))))"
+    },
+    "rep_team_circuit_tags.org members can read rep_team_circuit_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_circuits c\n  WHERE ((c.id = rep_team_circuit_tags.circuit_id) AND (c.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_circuits.coaches can read assigned team circuits": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_circuits.head coaches can insert rep_team_circuits": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))"
+    },
+    "rep_team_circuits.head coaches can update rep_team_circuits": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))"
+    },
+    "rep_team_circuits.org admins can update rep_team_circuits": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_circuits.org members can read rep_team_circuits": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_coaches.org members can read rep_team_coaches": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_drill_tags.coaches can delete rep_team_drill_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_drills d\n  WHERE ((d.id = rep_team_drill_tags.drill_id) AND (d.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_drill_tags.coaches can insert rep_team_drill_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_drills d\n  WHERE ((d.id = rep_team_drill_tags.drill_id) AND (d.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))"
+    },
+    "rep_team_drill_tags.coaches can read assigned team drill tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_drills d\n  WHERE ((d.id = rep_team_drill_tags.drill_id) AND ((d.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))) OR ((d.team_id IS NULL) AND (d.org_id IN ( SELECT r.org_id\n           FROM (rep_teams r\n             JOIN rep_team_coaches c ON ((c.team_id = r.id)))\n          WHERE (c.user_id = auth.uid()))))))))",
+      "check": null
+    },
+    "rep_team_drill_tags.org admins can delete rep_team_drill_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_drills d\n  WHERE ((d.id = rep_team_drill_tags.drill_id) AND (d.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))",
+      "check": null
+    },
+    "rep_team_drill_tags.org admins can insert rep_team_drill_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_drills d\n  WHERE ((d.id = rep_team_drill_tags.drill_id) AND (d.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))"
+    },
+    "rep_team_drill_tags.org members can read rep_team_drill_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_drills d\n  WHERE ((d.id = rep_team_drill_tags.drill_id) AND (d.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_drills.coaches can read assigned team drills": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_drills.coaches can read org shared drills": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "((team_id IS NULL) AND (org_id IN ( SELECT t.org_id\n   FROM (rep_team_coaches c\n     JOIN rep_teams t ON ((t.id = c.team_id)))\n  WHERE (c.user_id = auth.uid()))))",
+      "check": null
+    },
+    "rep_team_drills.head coaches can insert rep_team_drills": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))"
+    },
+    "rep_team_drills.head coaches can update rep_team_drills": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))"
+    },
+    "rep_team_drills.org admins can insert rep_team_drills": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_drills.org admins can update rep_team_drills": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_drills.org members can read rep_team_drills": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_evaluation_sessions.coaches can read assigned team evaluation sessions": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_evaluation_sessions.development writers can delete rep_team_evaluation_sessions": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_team_evaluation_sessions.development writers can insert rep_team_evaluation_sessions": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_team_evaluation_sessions.development writers can update rep_team_evaluation_sessions": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_team_evaluation_sessions.org members can read rep_team_evaluation_sessions": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_event_tags.coaches can delete rep_team_event_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_tags tag\n  WHERE ((tag.id = rep_team_event_tags.tag_id) AND (tag.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_event_tags.coaches can insert rep_team_event_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_tags tag\n  WHERE ((tag.id = rep_team_event_tags.tag_id) AND (tag.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))"
+    },
+    "rep_team_event_tags.coaches can read assigned team event tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_tags tag\n  WHERE ((tag.id = rep_team_event_tags.tag_id) AND (tag.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_event_tags.org admins can delete rep_team_event_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_tags tag\n  WHERE ((tag.id = rep_team_event_tags.tag_id) AND (tag.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))",
+      "check": null
+    },
+    "rep_team_event_tags.org admins can insert rep_team_event_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_tags tag\n  WHERE ((tag.id = rep_team_event_tags.tag_id) AND (tag.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))"
+    },
+    "rep_team_event_tags.org members can read rep_team_event_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_tags tag\n  WHERE ((tag.id = rep_team_event_tags.tag_id) AND (tag.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_events.coaches can read assigned team events": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_events.org members can read rep_team_events": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_expense_tags.coaches can delete rep_team_expense_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_expenses ex\n  WHERE ((ex.id = rep_team_expense_tags.expense_id) AND (ex.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_expense_tags.coaches can insert rep_team_expense_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_expenses ex\n  WHERE ((ex.id = rep_team_expense_tags.expense_id) AND (ex.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))"
+    },
+    "rep_team_expense_tags.coaches can read assigned team expense tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_expenses ex\n  WHERE ((ex.id = rep_team_expense_tags.expense_id) AND (ex.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_expense_tags.org admins can delete rep_team_expense_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_expenses ex\n  WHERE ((ex.id = rep_team_expense_tags.expense_id) AND (ex.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))",
+      "check": null
+    },
+    "rep_team_expense_tags.org admins can insert rep_team_expense_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_expenses ex\n  WHERE ((ex.id = rep_team_expense_tags.expense_id) AND (ex.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))"
+    },
+    "rep_team_expense_tags.org members can read rep_team_expense_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_expenses ex\n  WHERE ((ex.id = rep_team_expense_tags.expense_id) AND (ex.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_expenses.coaches can read their team's expenses": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_expenses.org members can read team_expenses": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_fundraiser_tags.coaches can delete rep_team_fundraiser_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_fundraisers fr\n  WHERE ((fr.id = rep_team_fundraiser_tags.fundraiser_id) AND (fr.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_fundraiser_tags.coaches can insert rep_team_fundraiser_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_fundraisers fr\n  WHERE ((fr.id = rep_team_fundraiser_tags.fundraiser_id) AND (fr.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))"
+    },
+    "rep_team_fundraiser_tags.coaches can read assigned team fundraiser tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_fundraisers fr\n  WHERE ((fr.id = rep_team_fundraiser_tags.fundraiser_id) AND (fr.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_fundraiser_tags.org admins can delete rep_team_fundraiser_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_fundraisers fr\n  WHERE ((fr.id = rep_team_fundraiser_tags.fundraiser_id) AND (fr.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))",
+      "check": null
+    },
+    "rep_team_fundraiser_tags.org admins can insert rep_team_fundraiser_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_fundraisers fr\n  WHERE ((fr.id = rep_team_fundraiser_tags.fundraiser_id) AND (fr.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))"
+    },
+    "rep_team_fundraiser_tags.org members can read rep_team_fundraiser_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_fundraisers fr\n  WHERE ((fr.id = rep_team_fundraiser_tags.fundraiser_id) AND (fr.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_groups.org members can read groups": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_groups.owner admin can manage groups": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = ANY (ARRAY['owner'::text, 'admin'::text])))))",
+      "check": null
+    },
+    "rep_team_lineup_entries.coaches can delete rep_team_lineup_entries": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_lineup_entries.coaches can insert rep_team_lineup_entries": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))"
+    },
+    "rep_team_lineup_entries.coaches can read assigned team lineup entries": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_lineup_entries.coaches can update rep_team_lineup_entries": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))"
+    },
+    "rep_team_lineup_entries.org admins can delete rep_team_lineup_entries": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))",
+      "check": null
+    },
+    "rep_team_lineup_entries.org admins can insert rep_team_lineup_entries": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))"
+    },
+    "rep_team_lineup_entries.org admins can update rep_team_lineup_entries": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))",
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text)))))))"
+    },
+    "rep_team_lineup_entries.org members can read rep_team_lineup_entries": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_lineups lineup\n  WHERE ((lineup.id = rep_team_lineup_entries.lineup_id) AND (lineup.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_lineup_templates.coaches can delete rep_team_lineup_templates": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_lineup_templates.coaches can insert rep_team_lineup_templates": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_lineup_templates.coaches can read assigned team lineup templates": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_lineup_templates.coaches can update rep_team_lineup_templates": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_lineup_templates.org admins can delete rep_team_lineup_templates": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": null
+    },
+    "rep_team_lineup_templates.org admins can insert rep_team_lineup_templates": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_lineup_templates.org admins can update rep_team_lineup_templates": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_lineup_templates.org members can read rep_team_lineup_templates": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_lineups.coaches can delete rep_team_lineups": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_lineups.coaches can insert rep_team_lineups": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_lineups.coaches can read assigned team lineups": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_lineups.coaches can update rep_team_lineups": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_lineups.org admins can delete rep_team_lineups": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": null
+    },
+    "rep_team_lineups.org admins can insert rep_team_lineups": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_lineups.org admins can update rep_team_lineups": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_lineups.org members can read rep_team_lineups": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_measurable_types.coaches can read assigned team measurable types": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_measurable_types.development writers can delete rep_team_measurable_types": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": null
+    },
+    "rep_team_measurable_types.development writers can insert rep_team_measurable_types": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_team_measurable_types.development writers can update rep_team_measurable_types": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND ((rep_team_coaches.coach_role = 'head_coach'::text) OR ((rep_team_coaches.capabilities ->> 'development'::text) = 'true'::text)))))"
+    },
+    "rep_team_measurable_types.org members can read rep_team_measurable_types": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_payment_requests.org members read payment_requests": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_payment_requests.org members write payment_requests": {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_places.coaches can delete rep_team_places": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_places.coaches can insert rep_team_places": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_places.coaches can read assigned team places": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_places.coaches can update rep_team_places": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_places.org admins can delete rep_team_places": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": null
+    },
+    "rep_team_places.org admins can insert rep_team_places": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_places.org admins can update rep_team_places": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_places.org members can read rep_team_places": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_plan_template_tags.coaches can read assigned team template tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_plan_templates t\n  WHERE ((t.id = rep_team_plan_template_tags.template_id) AND (t.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE (rep_team_coaches.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_plan_template_tags.head coaches can delete rep_team_plan_template_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_plan_templates t\n  WHERE ((t.id = rep_team_plan_template_tags.template_id) AND (t.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text)))))))",
+      "check": null
+    },
+    "rep_team_plan_template_tags.head coaches can insert rep_team_plan_template_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM rep_team_plan_templates t\n  WHERE ((t.id = rep_team_plan_template_tags.template_id) AND (t.team_id IN ( SELECT rep_team_coaches.team_id\n           FROM rep_team_coaches\n          WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text)))))))"
+    },
+    "rep_team_plan_template_tags.org members can read rep_team_plan_template_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM rep_team_plan_templates t\n  WHERE ((t.id = rep_team_plan_template_tags.template_id) AND (t.org_id IN ( SELECT organization_members.organization_id\n           FROM organization_members\n          WHERE (organization_members.user_id = auth.uid()))))))",
+      "check": null
+    },
+    "rep_team_plan_templates.coaches can read assigned team plan templates": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_plan_templates.head coaches can insert rep_team_plan_templates": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))"
+    },
+    "rep_team_plan_templates.head coaches can update rep_team_plan_templates": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE ((rep_team_coaches.user_id = auth.uid()) AND (rep_team_coaches.coach_role = 'head_coach'::text))))"
+    },
+    "rep_team_plan_templates.org admins can update rep_team_plan_templates": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_plan_templates.org members can read rep_team_plan_templates": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_tags.coaches can delete rep_team_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_tags.coaches can insert rep_team_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_tags.coaches can read assigned team tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_team_tags.coaches can update rep_team_tags": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))",
+      "check": "(team_id IN ( SELECT rep_team_coaches.team_id\n   FROM rep_team_coaches\n  WHERE (rep_team_coaches.user_id = auth.uid())))"
+    },
+    "rep_team_tags.org admins can delete rep_team_tags": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": null
+    },
+    "rep_team_tags.org admins can insert rep_team_tags": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_tags.org admins can update rep_team_tags": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))",
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE ((organization_members.user_id = auth.uid()) AND (organization_members.role = 'admin'::text))))"
+    },
+    "rep_team_tags.org members can read rep_team_tags": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_teams.org members can read rep_teams": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_tryout_registrations.org members can read rep_tryout_registrations": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))",
+      "check": null
+    },
+    "rep_tryout_registrations.public can submit tryout registrations": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(program_year_id IN ( SELECT rep_program_years.id\n   FROM rep_program_years\n  WHERE (rep_program_years.tryout_open = true)))"
+    },
+    "resources.resources_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "resources.resources_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "resources.resources_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament(tournament_id)"
+    },
+    "resources.resources_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "resources.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "rule_items.rule_items_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "rule_items.rule_items_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament_for_rule_item(rule_id)",
+      "check": null
+    },
+    "rule_items.rule_items_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament_for_rule_item(rule_id)"
+    },
+    "rule_items.rule_items_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament_for_rule_item(rule_id)",
+      "check": null
+    },
+    "rule_items.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "rules.rules_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "rules.rules_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "rules.rules_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "can_access_tournament(tournament_id)"
+    },
+    "rules.rules_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "rules.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "schedule_facility_lanes.anon_read_schedule_facility_lanes": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "schedule_facility_lanes.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "teams.teams_member_read_for_live_feed": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": "can_access_tournament(tournament_id)",
+      "check": null
+    },
+    "teams.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
+    "tournament_archives.anon_read_archives": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "tournament_archives.archives_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "tournament_archives.org_members_insert_archives": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT organization_members.organization_id\n   FROM organization_members\n  WHERE (organization_members.user_id = auth.uid())))"
+    },
+    "tournament_registration_field_answers.org members can read registration answers": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM (tournament_registration_fields f\n     JOIN organization_members m ON ((m.organization_id = f.org_id)))\n  WHERE ((f.id = tournament_registration_field_answers.field_id) AND (m.user_id = auth.uid()) AND (COALESCE(m.status, 'active'::text) <> 'suspended'::text))))",
+      "check": null
+    },
+    "tournament_registration_fields.org members can read registration fields": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "(EXISTS ( SELECT 1\n   FROM organization_members m\n  WHERE ((m.organization_id = tournament_registration_fields.org_id) AND (m.user_id = auth.uid()) AND (COALESCE(m.status, 'active'::text) <> 'suspended'::text))))",
+      "check": null
+    },
+    "tournaments.tournaments_anon_read": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "tournaments.tournaments_member_delete": {
+      "cmd": "DELETE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(id)",
+      "check": null
+    },
+    "tournaments.tournaments_member_insert": {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": null,
+      "check": "(org_id IN ( SELECT get_my_org_ids() AS get_my_org_ids))"
+    },
+    "tournaments.tournaments_member_update": {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "can_access_tournament(id)",
+      "check": null
+    },
+    "venue_facilities.anon_read_venue_facilities": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "using": "true",
+      "check": null
+    },
+    "venue_facilities.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    }
+  }
+}

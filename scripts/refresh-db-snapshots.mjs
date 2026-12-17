@@ -22,6 +22,10 @@
  * token, scoped to the account — it reaches BOTH projects; the project is chosen by the
  * {ref} path segment, so no per-project credentials are needed).
  *
+ * ACCESS RULES (Release process hardening Stage 3, owner yes 2026-12-16): every rule itself is written to
+ * schema-dump-policies-{dev,prod}.json and compared dev vs prod in the drift report (`policy:*` items, which the parity
+ * gate ratchets on). The rule set is held to scripts/.access-rules-accepted.json by scripts/check-access-rules.mjs.
+ *
  * NOTE: fk_constraints_prod.json is an ad-hoc legacy-FK-name artifact and is intentionally
  * NOT regenerated here.
  *
@@ -36,6 +40,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
+import { POLICIES_SQL, policyDriftItems, shapePolicies } from './lib/access-rules-core.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -215,6 +220,9 @@ const SQL = {
        AND tc.constraint_name NOT LIKE '%_not_null')
     ORDER BY table_name, kind, detail
   `,
+  // Every access rule itself, not only "rules on/off" (Release process hardening Stage 3, owner yes 2026-12-16). The
+  // on/off state above cannot see a rule that was dropped, added or widened; scripts/check-access-rules.mjs reads these.
+  policies: POLICIES_SQL,
 };
 
 // ── shaping helpers (emit the EXACT existing file shapes) ──────────────────────
@@ -403,12 +411,15 @@ export function buildDrift(raw) {
   }
   chkChanged.sort((a, b) => a.key.localeCompare(b.key));
 
+  const policyItems = policyDriftItems(dev.policies, prod.policies);
   const counts = {
     tables: tbl.onlyDev.length + tbl.onlyProd.length,
     columns: col.onlyDev.length + col.onlyProd.length + colChanged.length,
     indexes: idx.onlyDev.length + idx.onlyProd.length + idxChanged.length,
     constraints: con.onlyDev.length + con.onlyProd.length + fkChanged.length,
     rls: rlsChanged.length + chk.onlyDev.length + chk.onlyProd.length + chkChanged.length,
+    // Each access rule, compared by what it DOES (Stage 3, owner 2026-12-16). Absent from an old snapshot = none counted.
+    policies: policyItems.length,
   };
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
@@ -434,6 +445,7 @@ export function buildDrift(raw) {
   for (const c of chk.onlyDev) add(`check:only-dev:${c}`);
   for (const c of chk.onlyProd) add(`check:only-prod:${c}`);
   for (const c of chkChanged) add(`check:changed:${c.key}`, `${c.dev} :: ${c.prod}`);
+  for (const p of policyItems) add(p.key, p.sig);
   items.sort((a, b) => a.key.localeCompare(b.key));
 
   // markdown
@@ -451,6 +463,8 @@ export function buildDrift(raw) {
   L.push(`| Indexes | ${idx.onlyDev.length} | ${idx.onlyProd.length} | ${idxChanged.length} |`);
   L.push(`| Constraints | ${con.onlyDev.length} | ${con.onlyProd.length} | — |`);
   L.push(`| RLS / CHECK | ${chk.onlyDev.length} | ${chk.onlyProd.length} | ${rlsChanged.length} (RLS state) |`);
+  const polOf = (kind) => policyItems.filter((p) => p.key.startsWith(`policy:${kind}:`)).map((p) => p.key.slice(`policy:${kind}:`.length));
+  L.push(`| Access rules | ${polOf('only-dev').length} | ${polOf('only-prod').length} | ${polOf('changed').length} |`);
   L.push('');
 
   const section = (title, items, render = (x) => `- \`${x}\``) => {
@@ -483,6 +497,11 @@ export function buildDrift(raw) {
   section('CHECK only in DEV', chk.onlyDev);
   section('CHECK only in PROD', chk.onlyProd);
 
+  L.push(`## Access rules (each rule, by what it does)`);
+  section('Only in DEV', polOf('only-dev'));
+  section('Only in PROD', polOf('only-prod'));
+  section('Rule changed', polOf('changed'));
+
   return { md: L.join('\n') + '\n', total, counts, items };
 }
 
@@ -495,7 +514,8 @@ async function fetchEnv(env) {
   const constraints = await apiQuery(SQL.constraints, ref);
   const indexes = await apiQuery(SQL.indexes, ref);
   const rls = await apiQuery(SQL.rls, ref);
-  return { columns, constraints, indexes, rls };
+  const policies = await apiQuery(SQL.policies, ref);
+  return { columns, constraints, indexes, rls, policies };
 }
 
 async function main() {
@@ -524,7 +544,7 @@ async function main() {
     console.log(`Querying ${env} (${PROJECTS[env]})...`);
     raw[env] = await fetchEnv(env);
     const t = new Set(raw[env].columns.map((c) => c.table_name)).size;
-    console.log(`  ${t} tables, ${raw[env].columns.length} columns, ${raw[env].constraints.length} constraint-rows, ${raw[env].indexes.length} indexes, ${raw[env].rls.length} rls/check rows`);
+    console.log(`  ${t} tables, ${raw[env].columns.length} columns, ${raw[env].constraints.length} constraint-rows, ${raw[env].indexes.length} indexes, ${raw[env].rls.length} rls/check rows, ${raw[env].policies.length} access rules`);
   }
 
   // All fetches succeeded — write the per-env split files.
@@ -532,6 +552,7 @@ async function main() {
     writeJson(`schema-dump-columns-${env}.json`, shapeColumnsSplit(raw[env].columns));
     writeJson(`schema-dump-constraints-${env}.json`, shapeConstraintsSplit(raw[env].constraints));
     writeJson(`schema-dump-indexes-${env}.json`, shapeIndexes(raw[env].indexes));
+    writeJson(`schema-dump-policies-${env}.json`, shapePolicies(raw[env].policies));
   }
 
   // combined canonical file — only (re)write when BOTH envs were fetched, so we

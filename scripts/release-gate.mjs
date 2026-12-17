@@ -14,7 +14,7 @@
  *   npm run release:gate -- --ref=<commit>                 gate another commit than origin/dev (acceptance plants only)
  *
  * Steps, serial, every one runs even after a failure (one run = the whole table):
- *   scope · staging-build · typecheck · tests · pdf · migrations · manual-steps · audit · secrets · sweep
+ *   scope · staging-build · typecheck · tests · pdf · migrations · manual-steps · access-rules · audit · secrets · sweep
  *
  * ⚠ IT GATES THE COMMIT, NOT THE SHARED WORKING TREE. Several sessions share this checkout, and their unfinished files
  * made the unit tests and the type check fail on 2026-12-01 for work that is not in the release at all. So the gate
@@ -168,6 +168,12 @@ const steps = [
   } },
   { id: 'manual-steps', title: 'database: manual prod steps', run: async () => {
     const r = run('node scripts/check-manual-prod-migrations.mjs --promote', { cwd: cleanTree() });
+    return { ok: r.code === 0, detail: verdictLine(r.out, r.code === 0) };
+  } },
+  // Production itself, held to the accepted list in the commit being promoted: every table switched on, no rule added,
+  // removed or changed that the commit did not accept (Stage 3, owner ruling 2026-12-16). Schema only, never a row.
+  { id: 'access-rules', title: 'database: access rules on production', run: async () => {
+    const r = run('node scripts/check-access-rules.mjs --live=prod', { cwd: cleanTree(), timeout: 180_000 });
     return { ok: r.code === 0, detail: verdictLine(r.out, r.code === 0) };
   } },
   { id: 'audit', title: 'dependency audit (high and critical)', run: async () => {

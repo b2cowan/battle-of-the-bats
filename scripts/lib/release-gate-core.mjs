@@ -15,7 +15,8 @@
 
 /** The gate's steps, in the order they run (serial: the type check takes several GB). */
 export const STEP_IDS = [
-  'scope', 'staging-build', 'typecheck', 'tests', 'pdf', 'migrations', 'manual-steps', 'audit', 'secrets', 'sweep',
+  'scope', 'staging-build', 'typecheck', 'tests', 'pdf', 'migrations', 'manual-steps', 'access-rules', 'audit', 'secrets',
+  'sweep',
 ];
 
 export const MIN_REASON = 10;
@@ -295,6 +296,7 @@ export const NO_SCREEN_PATHS = [
   /^supabase\/migrations\/MANUAL_PROD_STEPS\.json$/,
   /^scripts\/\.layout-baseline(-dark)?\.json$/,
   /^scripts\/\.schema-parity-baseline\.json$/,
+  /^scripts\/\.access-rules-accepted\.json$/,
   /^scripts\/release-audit-accepted\.json$/,
 ];
 

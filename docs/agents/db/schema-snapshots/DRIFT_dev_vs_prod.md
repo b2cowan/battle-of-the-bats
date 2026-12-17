@@ -11,6 +11,7 @@
 | Indexes | 0 | 0 | 0 |
 | Constraints | 0 | 0 | — |
 | RLS / CHECK | 0 | 0 | 0 (RLS state) |
+| Access rules | 0 | 0 | 0 |
 
 ## Tables
 ### Only in DEV (0)
@@ -54,5 +55,15 @@ _none_
 _none_
 
 ### CHECK only in PROD (0)
+_none_
+
+## Access rules (each rule, by what it does)
+### Only in DEV (0)
+_none_
+
+### Only in PROD (0)
+_none_
+
+### Rule changed (0)
 _none_
 
