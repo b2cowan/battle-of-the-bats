@@ -171,7 +171,7 @@
       "files": ["PRODUCT_ROADMAP.md"], "ledger": [],
       "goals": ["board"], "lane": "later", "order": 12, "phase": "Asks to rule",
       "stage": "Now: drawn and ruled, not yet shown; the /legal read of the four data promises is done (21 Nov) and the 90-day number is ruled (24 Nov) → Next: republish the public drawing with the ruled words, then a snapshot of the version shown",
-      "next": "Republish the public drawing with the words already ruled (two product lines, the four data promises as /legal reworded them, the access-review line), then take a snapshot of the version shown.",
+      "next": "Republish the public drawing with the ruled words (two product lines, /legal’s four data promises, the access-review line) and no status page, then take a snapshot of the version shown.",
       "remains": "Republishing the public drawing and the snapshot of the version shown. Also open: the comparison behind any \"top of the market\" claim has no owner yet, and the first restore rehearsal. The group-email row stays this year (your ruling, 18 Nov).",
       "waitsOn": [], "finishesAfter": ["club-communications"],
       "youOwe": [] },

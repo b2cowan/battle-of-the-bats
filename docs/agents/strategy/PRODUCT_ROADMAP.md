@@ -49,7 +49,7 @@ column names, keep one item per row, and change a row's **Status** in the same u
 | Technology | Security | Access review fixes, live | Small | Live | |
 | Technology | Security | Public Security page | Small | Live | |
 | Technology | Reliability | Backups documented, first restore rehearsed | Small | Live | |
-| Technology | Reliability | Uptime monitoring and a public status page | Small | Not started | |
+| Technology | Reliability | Uptime monitoring | Small | Not started | |
 | Technology | Quality and infrastructure | The whole-product layout check, back in every release | Small | Live | |
 | Technology | Privacy, data ownership, continuity | Privacy policy and terms published | Small | Live | |
 | Technology | Privacy, data ownership, continuity | Data terms and the supplier list | Small | Live | |
@@ -111,11 +111,10 @@ Proposals, not yet discussed. **No second person, hire or support-cover goal app
 
 | Track | Lane | Item | Size | Status | Ruled |
 |---|---|---|---|---|---|
-| Technology | Reliability | Status page on our own web address, when clubs see it | Small | Not started | Yes |
 | Technology | Security | Bot challenge on public forms, if automated sign-ups appear (not on the board's version) | Small | Not started | Yes |
 
-The independent security test is **off the roadmap** (owner, 2026-11-16, ask 6B), so its row is removed. The status
-page on our own address (about US$10 a month) is ruled "Later".
+The independent security test is **off the roadmap** (owner, 2026-11-16, ask 6B), so its row is removed. There is **no
+public status page** (owner, 2026-12-16), so that trigger row is removed too.
 
 **Minute-level database recovery (about US$100 a month): Later, with no date and no trigger, and not on the board's
 version** (owner, 2026-11-16: "this is a real cost and I need many customers before I start to think about this
@@ -171,7 +170,7 @@ Every ask on the 2026-11-14 review page and every conflict it raised was ruled b
 
 | Tool | Free option | Paid option | Recommendation |
 |---|---|---|---|
-| Uptime monitor and status page (UptimeRobot) | 50 monitors, 5-minute checks, one status page, commercial use allowed | $10 a month: own web address, 1-minute checks | Start free |
+| Uptime monitor (UptimeRobot; no public status page, owner 2026-12-16) | 50 monitors, 5-minute checks, one status page, commercial use allowed | $10 a month: own web address, 1-minute checks | Start free |
 | Bot challenge (Cloudflare Turnstile) | Unlimited; works without moving our web address | None needed | Yes, after `/legal` (a new supplier that sees visitors' browser signals) |
 | Database backups (Supabase) | Daily, kept 7 days, included in the current plan | $100 a month for minute-level recovery, 7 days | At the first live club |
 | Hosted checks (GitHub Actions) | About 2,000 minutes a month; component alerts free | $0.006 a minute beyond that | Free tier |
@@ -219,6 +218,8 @@ Every ask on the 2026-11-14 review page and every conflict it raised was ruled b
     T8 accessibility and page-speed checks Later.
   - Three answers conflict with placements already ruled or drafted (T5, T3 and T7, T4): see §4. Setting up hosted
     checks or the uptime monitor is still a separate go in the building session.
+- 2026-12-16 — **No public status page** (owner: "you can remove the public status page from the list of items, we
+  don't need that for our app especially at this time"). Replaces T2. The outside uptime monitor stays (T1).
 - 2026-11-16 — Follow-ups on the conflicts: **T5 = set up within Q1** (the Q1 placement stands). **Minute-level
   recovery: Later, no date, no trigger, not on the board's version** ("this is a real cost and I need many customers
   before I start to think about this feature"); the trigger row is removed. Harder public forms: recommendation given

@@ -446,6 +446,8 @@ names every check `/release master` names.
 
 ### 6.2 Stage 3 — the safety net
 
+Kick-off prompt: `RELEASE_PROCESS_HARDENING_STAGE3_PROMPT.md`. No public status page (owner 2026-12-16).
+
 - Before any production database change: a confirmed restore point, and a written way back per release. Needs A4.
 - A status for "apply after the deploy" in the manual-steps list, so that class passes the gate without an override.
 - After each deploy: a smoke check of the live site against a short list of pages and one signed-in read; an
