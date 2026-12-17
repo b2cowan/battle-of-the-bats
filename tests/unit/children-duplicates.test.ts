@@ -215,7 +215,8 @@ describe('the routes and screens', () => {
     assert.match(readCode('components/admin/kit/club/ClubBriefProvider.tsx'), /programKey === 'families'\) return familyDuplicatesTotal\(brief\)/);
     assert.match(readCode('components/admin/kit/club/families/FamiliesFrame.tsx'), /familyDuplicatesTotal\(brief\)/);
     assert.match(readCode('components/admin/kit/club/families/DuplicatesHub.tsx'), /ViewSwitch/);
-    assert.match(readCode('app/api/admin/club-brief/route.ts'), /counts\.familyChildDuplicates = \(await buildChildProposals/);
+    // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)
+    assert.match(readCode('lib/club-brief.ts'), /counts\.familyChildDuplicates = \(await buildChildProposals/);
   });
   it('the words are the drawn ones', () => {
     assert.equal(W.confirmTitle('Maya Chen'), 'Join Maya Chen’s records?');

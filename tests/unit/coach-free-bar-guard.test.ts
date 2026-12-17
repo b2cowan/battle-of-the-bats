@@ -98,8 +98,8 @@ describe('the bar (CoachFreeBottomNav)', () => {
 
   // The foot (Help, Send feedback, Download app, Sign out) is the one every sheet wears since the nav standard's N7
   // (2026-10-17): `MoreSheetFoot`, its order held in nav-standard-guard.test.ts.
-  it('More, in order: Notifications first, the tools as tiles with Explore LAST, "You" (Home · Scores · Account — the admin sheet\'s label for that group), then the one foot', () => {
-    const order = ['id="free-mob-notifications"', 'styles.hotTiles', 'tools.map(', 'id="free-mob-explore"', '>You</div>', 'id="free-mob-home"', 'id="free-mob-scores"', 'id="free-mob-account"', '<MoreSheetFoot idPrefix="free-mob"'];
+  it('More, in order: Notifications first, the tools as tiles with Explore LAST, "You" (Today · Scores · Account — the admin sheet\'s label for that group), then the one foot', () => {
+    const order = ['id="free-mob-notifications"', 'styles.hotTiles', 'tools.map(', 'id="free-mob-explore"', '>You</div>', 'id="free-mob-today"', 'id="free-mob-scores"', 'id="free-mob-account"', '<MoreSheetFoot idPrefix="free-mob"'];
     const at = order.map(s => code.indexOf(s));
     at.forEach((i, n) => assert.ok(i > -1, `${order[n]} is in the sheet`));
     for (let n = 1; n < at.length; n++) assert.ok(at[n - 1] < at[n], `${order[n - 1]} comes before ${order[n]}`);
@@ -179,7 +179,9 @@ describe('found by /design on the built bar (owner: "go ahead and fix", 2026-10-
     assert.equal((feed.match(/announceNotificationsChanged\(bell\)/g) ?? []).length, 4, 'mark read, Done, Mark all read, delete');
     assert.match(feed, /await Promise\.all\(unreadIds\.map\(id => postAction\(\{ action: 'mark-read', id \}\)\)\);\s*if \(bell\) announceNotificationsChanged\(bell\);/, 'once, after every mark-read has landed');
     assert.ok(unread.includes('window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);'));
-    assert.ok(unread.includes('if ((e as CustomEvent<BellSource>).detail === bell) void refresh();'), 'only the bell that changed re-reads');
+    // Only the bell that changed re-reads — and the Inbox (One app R1, 2026-12-17), which holds every bell's rows: a change
+    // in any bell moves its count, and a change made in the Inbox can move any bell's.
+    assert.ok(unread.includes('if (changed === bell || changed === ALL_BELL || bell === ALL_BELL) void refresh();'), 'only the bell that changed re-reads, and the Inbox');
   });
 });
 

@@ -114,7 +114,8 @@ export default function NotificationMessage({
         {/* The stamp is NOT uppercased: the eyebrow's caps would turn "7:00 p.m." into "P.M." on
             screen, a second spelling of the house clock that no source-text gate can see. It takes its own line
             (owner 2026-11-30): beside a long kind it wrapped and led with a stray dot. */}
-        <span className={styles.stamp}>{notificationStamp(lead.createdAt)}</span>
+        {/* The Inbox names who sent it (One app R1); a portal's notice has no sender and reads as before. */}
+        <span className={styles.stamp}>{lead.senderName ? `${lead.senderName}, ` : ''}{notificationStamp(lead.createdAt)}</span>
       </p>
       <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
 

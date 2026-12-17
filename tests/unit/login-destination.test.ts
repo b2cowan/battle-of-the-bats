@@ -58,7 +58,8 @@ describe('signing in with a next', () => {
 
   it('the sign-in page decides through this one function, so the workspace rule cannot be dropped by accident', () => {
     const page = readCode('app/(consumer)/auth/login/page.tsx');
-    assert.match(page, /chooseLoginDestination\(\{ next, destination, hasWorkspace \}\)/);
+    // `inApp` (One app R1, 2026-12-17): the app opens on Today when nothing more specific was asked for.
+    assert.match(page, /chooseLoginDestination\(\{ next, destination, hasWorkspace, inApp: isStandalonePWA\(\) \}\)/);
     assert.doesNotMatch(page, /safeNext && hasWorkspace/);
   });
 });

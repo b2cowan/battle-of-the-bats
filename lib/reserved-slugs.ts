@@ -18,6 +18,8 @@
 export const RESERVED_ORG_SLUGS: ReadonlySet<string> = new Set([
   // Consumer shell + logged-out front door
   'discover', 'scores', 'chat', 'following', 'account', 'family', 'documents',
+  // The signed-in app's own pages (One app R1, 2026-12-17; no club held either name, counted on production and dev)
+  'today', 'inbox',
   // Auth / entry / workspace switcher
   'auth', 'home', 'start', 'my', 'login', 'logout', 'signup', 'onboarding',
   // Platform / admin / API

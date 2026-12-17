@@ -92,6 +92,9 @@ export function useNotificationFeed(
   // takes rows out of `items`: read off the list, the cursor moved, and once every loaded row was
   // deleted there was no row left to read it from and Load more did nothing (/review 2026-10-05).
   const cursorRef = useRef<string | null>(null);
+  // The list as it stands, for Load more's duplicate check without making it re-create on every change.
+  const itemsRef = useRef<AppNotification[]>([]);
+  useEffect(() => { itemsRef.current = items; }, [items]);
 
   // A row deleted but not yet sent stays gone when the list is fetched again inside its window.
   const withoutPending = useCallback((rows: AppNotification[]) => {
@@ -111,10 +114,15 @@ export function useNotificationFeed(
       if (!res.ok) throw new Error(`notifications ${res.status}`);
       const data = await res.json();
       const rows: AppNotification[] = data.notifications ?? [];
+      // The cursor is the PAGE's last row, never a pinned one: those are older rows sent ahead (the Inbox, below).
       cursorRef.current = rows.length > 0 ? rows[rows.length - 1].createdAt : null;
-      setItems(withoutPending(rows));
+      // The Inbox's first page also carries every open Needs-attention row older than the page (`pinned`, One app R1),
+      // so the zone holds all of them, not only what is loaded. Merged in date order; Load more skips them later.
+      const pinned: AppNotification[] = data.pinned ?? [];
+      const all = pinned.length > 0 ? [...rows, ...pinned].sort(byNewest) : rows;
+      setItems(withoutPending(all));
       setHasMore(Boolean(data.hasMore));
-      setUnreadBeyond(Math.max(0, (data.unreadCount ?? 0) - unreadIn(rows)));
+      setUnreadBeyond(Math.max(0, (data.unreadCount ?? 0) - unreadIn(all)));
     } catch {
       setError(true);
     } finally {
@@ -135,8 +143,11 @@ export function useNotificationFeed(
       );
       if (!res.ok) throw new Error(`notifications ${res.status}`);
       const data = await res.json();
-      const rows: AppNotification[] = data.notifications ?? [];
-      if (rows.length > 0) cursorRef.current = rows[rows.length - 1].createdAt;
+      const page: AppNotification[] = data.notifications ?? [];
+      if (page.length > 0) cursorRef.current = page[page.length - 1].createdAt;
+      // A row already on the list (a pinned one the first page sent ahead) is not added twice.
+      const have = new Set(itemsRef.current.map(x => x.id));
+      const rows = page.filter(r => !have.has(r.id));
       setItems(prev => [...prev, ...withoutPending(rows)]);
       setHasMore(Boolean(data.hasMore));
       // The page's unread rows were counted as not loaded; they are on the list now.

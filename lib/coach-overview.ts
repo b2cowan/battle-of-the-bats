@@ -187,6 +187,19 @@ export interface AnchorDecision {
 }
 
 /**
+ * Of the preparation THIS coach can do for the next event, what is still undone: a lineup (a coach with lineup access,
+ * the lineup not known to be ready) and attendance (a coach with attendance access, nobody marked yet). The Overview's
+ * card and Today's "Needs you" (One app R1, 2026-12-17) both ask it here, so "Lineup not set" means the same on both.
+ * ⚠ `!== true` rather than `=== false`: an unfinished read must fall on the OFFER-THE-WORK side.
+ */
+export function prepOutstanding(
+  caps: Pick<CoachCapabilities, 'lineups' | 'attendance'>,
+  prep: { lineupReady: boolean | null; attendanceTaken: boolean },
+): { lineup: boolean; attendance: boolean } {
+  return { lineup: caps.lineups && prep.lineupReady !== true, attendance: caps.attendance && !prep.attendanceTaken };
+}
+
+/**
  * The event-shaped action chain, shared by game day and the next-event card so the two can never
  * diverge. Two questions in order, never one:
  *
@@ -207,9 +220,7 @@ function eventActions(
   // half that adds and cancels events. Both are true for every coach invited before the split, so
   // this changes no behaviour; it stops the wrong one being inherited by the next reader.
   const canSchedule = canViewSchedule(caps);
-  // ⚠ `!== true` rather than `=== false`: an unfinished read must fall on the OFFER-THE-WORK side.
-  const lineupOutstanding = caps.lineups && prep.lineupReady !== true;
-  const attendanceOutstanding = caps.attendance && !prep.attendanceTaken;
+  const { lineup: lineupOutstanding, attendance: attendanceOutstanding } = prepOutstanding(caps, prep);
 
   if (!nextIsGame) {
     // A PRACTICE (D7): the plan is the preparation, and the card says which of its three doors is

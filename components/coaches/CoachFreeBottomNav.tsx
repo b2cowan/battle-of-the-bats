@@ -16,7 +16,7 @@
  *
  * ⚖ MORE, in order: Notifications first, with the free bell's unread count (the paid sheet's first row and
  * `dropCount`); the team's turned-on tools as tiles in the tools' own order, Explore ALWAYS the last tile
- * (P3); "You" — Home, Scores, Account (the fan app's doors, two taps away by the owner's accepted cost; the
+ * (P3); "You" — Today, Scores, Account (Today was Home until One app R1, 2026-12-17) (the fan app's doors, two taps away by the owner's accepted cost; the
  * label is the admin More sheet's for the same kind of group — owner, on /marketing's recommendation, 2026-10-16);
  * then the paid foot, Help · Sign out. The count rides More while the sheet is shut (the paid bar's place).
  *
@@ -31,7 +31,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutGrid, Trophy, MessageSquare, MoreHorizontal, X, Bell, Compass, Home, Radio, User,
+  LayoutGrid, Trophy, MessageSquare, MoreHorizontal, X, Bell, Compass, Sun, Radio, User,
 } from 'lucide-react';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import MoreSheetFoot from './MoreSheetFoot';
@@ -195,8 +195,8 @@ export default function CoachFreeBottomNav({
               <div className={styles.dropSection}>
                 <div className={styles.dropSectionLabel}>You</div>
                 <div className={styles.dropGrid} data-cols="2">
-                  <Link className={styles.dropItem} href="/discover" role="menuitem" id="free-mob-home" onClick={close}>
-                    <Home size={17} aria-hidden /><span>Home</span>
+                  <Link className={styles.dropItem} href="/today" role="menuitem" id="free-mob-today" onClick={close}>
+                    <Sun size={17} aria-hidden /><span>Today</span>
                   </Link>
                   <Link className={styles.dropItem} href="/scores" role="menuitem" id="free-mob-scores" onClick={close}>
                     <Radio size={17} aria-hidden /><span>Scores</span>

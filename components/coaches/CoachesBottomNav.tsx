@@ -6,7 +6,7 @@ import {
   LayoutGrid, Archive, Calendar, MessageSquare, Trophy,
   Users,
   MoreHorizontal, X, NotebookPen, Shield, Bell,
-  User, Home, ChevronRight, CreditCard,
+  User, Sun, ChevronRight, CreditCard,
 } from 'lucide-react';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import MoreSheetTiles from './MoreSheetTiles';
@@ -372,7 +372,7 @@ export default function CoachesBottomNav() {
               );
             })()}
 
-            {/* ⚖ YOU, then the foot (the nav standard's N7, Ask B2, 2026-10-17): Account and Home, which the top strip
+            {/* ⚖ YOU, then the foot (the nav standard's N7, Ask B2, 2026-10-17): Account and Today (Home until One app R1, 2026-12-17), which the top strip
                 carries on a computer and a phone never had (the strip is hidden at 900px and below), and Admin beside the
                 other ways out. Account chrome, NOT a nav group: it stays out of MORE_SECTIONS, which the nav-groups guard
                 pins to the sidebar. A closed season's sheet keeps these too — they are no live instrument. */}
@@ -391,9 +391,9 @@ export default function CoachesBottomNav() {
                 <span>Account</span>
               </Link>
               <WhatsNewSheetRow itemClass={styles.dropItem} id="coaches-mob-whats-new" onClose={() => setMoreOpen(false)} />
-              <Link href="/discover" className={styles.dropItem} role="menuitem" id="coaches-mob-home" onClick={() => setMoreOpen(false)}>
-                <Home size={17} aria-hidden />
-                <span>Home</span>
+              <Link href="/today" className={styles.dropItem} role="menuitem" id="coaches-mob-today" onClick={() => setMoreOpen(false)}>
+                <Sun size={17} aria-hidden />
+                <span>Today</span>
               </Link>
               {/* ⚖ The other portals, then Plan & billing — the one You order (N7, navigation Phase 1, owner 2026-11-09):
                   the sidebar foot's doors in its order (Club · Tournaments you run). The club's door says "Club" as the

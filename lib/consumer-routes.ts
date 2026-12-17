@@ -25,7 +25,8 @@ import { safeNextPath } from './safe-redirect';
 // group chat; landing them on a marketing header would be the wrong product entirely.
 // /documents (Board Ready Stage 3 Session 3, "Your documents", ruling 12) joins for the same reason as /family: a person's own
 // page reached from the account menu, not a tab.
-export const CONSUMER_SHELL_PREFIXES = ['/discover', '/scores', '/chat', '/following', '/account', '/auth', '/family', '/documents'] as const;
+// /today and /inbox (One app R1, 2026-12-17) are the signed-in bar's own tabs.
+export const CONSUMER_SHELL_PREFIXES = ['/discover', '/scores', '/chat', '/following', '/account', '/auth', '/family', '/documents', '/today', '/inbox'] as const;
 
 export function isConsumerShellPath(pathname: string): boolean {
   return CONSUMER_SHELL_PREFIXES.some(p => pathname === p || pathname.startsWith(p + '/'));

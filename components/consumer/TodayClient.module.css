@@ -1,0 +1,247 @@
+/* Today (One app R1, Session 1). Phone first: one column, every door at the 44px touch floor. Warm by default, dark through
+   the same --home-* tokens as Home and the Inbox. Places and follows wear Home's own card styles
+   (HomePersonalization.module.css); this file draws the frame, the "Needs you" and "Next" rows, and the next-event card. */
+
+.ground {
+  width: 100%;
+  min-height: 100%;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--type-title, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--home-ink);
+}
+
+.date {
+  margin: 0.15rem 0 0;
+  font-size: var(--type-body);
+  color: var(--home-ink-soft);
+}
+
+.iconDoor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min, 44px);
+  height: var(--tap-min, 44px);
+  border-radius: 999px;
+  color: var(--home-ink-soft);
+  border: 1px solid var(--home-line);
+  background: var(--home-card);
+  flex-shrink: 0;
+}
+.iconDoor:hover { color: var(--home-ink); background: var(--home-olive-soft); }
+.iconDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.kicker {
+  font-family: var(--font-data);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--home-dim);
+  margin: 0;
+}
+
+/* The section head's door reaches the touch floor on a phone. */
+.headLink { min-height: var(--tap-min, 44px); }
+
+.quiet {
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--home-ink-soft);
+}
+
+.retry {
+  min-height: var(--tap-min, 44px);
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--home-olive);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── Rows: a "Needs you" item, or a later event under the card ─────────────────────────────── */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--home-card);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  overflow: hidden;
+}
+.rows > li + li { border-top: 1px solid var(--home-line); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--tap-min, 44px);
+  padding: 0.7rem 0.9rem;
+  color: var(--home-ink);
+  text-decoration: none;
+}
+.row:hover { background: var(--home-olive-soft); }
+.row:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
+
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.rowTitle {
+  font-weight: 700;
+  font-size: var(--type-body);
+  color: var(--home-ink);
+}
+
+.rowSub {
+  font-size: var(--type-small, 0.8125rem);
+  color: var(--home-ink-soft);
+}
+
+.chevron { color: var(--home-dim); flex-shrink: 0; }
+
+/* ── The next event: one card ──────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--home-card);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  box-shadow: var(--home-shadow-sm);
+  overflow: hidden;
+}
+.card[data-live='true'] { border-color: var(--home-live); }
+
+.cardMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  color: var(--home-ink);
+  text-decoration: none;
+}
+.cardMain:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
+
+.cardWhen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--type-small, 0.8125rem);
+  font-weight: 700;
+  color: var(--home-olive);
+}
+.card[data-live='true'] .cardWhen { color: var(--home-live); }
+
+.cardTitle {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.cardWho,
+.cardPlace {
+  font-size: var(--type-body);
+  color: var(--home-ink-soft);
+}
+
+.cardScore {
+  font-family: var(--font-data);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--home-ink);
+}
+
+.cardFact {
+  margin-top: 0.3rem;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--home-ink);
+}
+
+.dayFacts {
+  margin-top: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  font-size: var(--type-small, 0.8125rem);
+  color: var(--home-ink-soft);
+}
+.dayFacts strong { display: block; font-size: 1.05rem; color: var(--home-ink); }
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 1rem 0.9rem;
+}
+
+.action,
+.actionPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min, 44px);
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: var(--type-body);
+  text-decoration: none;
+  flex: 1 1 8rem;
+}
+.actionPrimary { background: var(--home-olive); color: var(--home-paper); border: 1px solid var(--home-olive); }
+.action { background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); }
+.action:hover { background: var(--home-olive-soft); }
+.action:focus-visible,
+.actionPrimary:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+
+/* A new account's one way forward: find something to follow. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: var(--tap-min, 44px);
+  padding: 0 1rem;
+  border-radius: 8px;
+  background: var(--home-olive);
+  color: var(--home-paper);
+  font-weight: 700;
+  text-decoration: none;
+  align-self: flex-start;
+}
+.cta:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }

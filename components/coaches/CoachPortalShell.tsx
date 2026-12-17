@@ -414,7 +414,7 @@ export default function CoachPortalShell({
                     <span>{t.name}</span>
                   </button>
                 ))}
-                <p className={styles.switchFoot}>All your workspaces live on Home</p>
+                <p className={styles.switchFoot}>All your workspaces live on Today</p>
               </div>
             )}
           </div>

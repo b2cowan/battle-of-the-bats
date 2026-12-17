@@ -60,7 +60,8 @@ describe('the logo tile is decided on the server and built once', () => {
     assert.match(readSource('app/[orgSlug]/admin/AdminChrome.tsx'), /<ClubBriefProvider seedShape=\{clubShape\}>/);
     assert.match(readSource('components/admin/kit/club/ClubBriefProvider.tsx'), /seedShape \?\?/);
     // The brief's route reads the same shape, so the two can never disagree.
-    assert.match(readSource('app/api/admin/club-brief/route.ts'), /readClubShape\(/);
+    // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)
+    assert.match(readSource('lib/club-brief.ts'), /readClubShape\(/);
   });
 
   it('the back link has ONE look: no bar hover on --white-8, no stretched --home-line rule', () => {

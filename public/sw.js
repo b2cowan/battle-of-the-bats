@@ -80,6 +80,9 @@ const NEVER_CACHE_PREFIXES = [
   // shape of the /coaches PII leak this list exists to prevent. Added in the SAME commit
   // that created the route.
   '/family',
+  // One app R1 (2026-12-17): Today and the Inbox are one person's own — what needs them, what they were sent. Added in
+  // the same commit that created the routes.
+  '/today', '/inbox',
   // Pages opened by a private link outside any club: a volunteer evaluator's tryout scoring link, and the three "stop these
   // emails" pages (their key travels in the query; named so they don't depend on being one segment long).
   '/tryout-score', '/unsubscribe', '/second-parent-stop', '/invitation-stop',

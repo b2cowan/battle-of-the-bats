@@ -39,10 +39,24 @@ export function startDoorNext(next: string | null | undefined): string | null {
  * Where a signed-in person goes: their own `next` if they hold a workspace, a start door's `next` even if they do not,
  * otherwise the resolved destination.
  */
-export function chooseLoginDestination(p: { next: string | null | undefined; destination: string; hasWorkspace: boolean }): string {
+export function chooseLoginDestination(p: {
+  next: string | null | undefined;
+  destination: string;
+  hasWorkspace: boolean;
+  /** Signing in inside the app (the store app or the installed web app — `isStandalonePWA()`), not a browser. */
+  inApp?: boolean;
+}): string {
   const safeNext = safeNextPath(p.next ?? null, null);
   if (safeNext && p.hasWorkspace) return safeNext;
   const door = startDoorNext(p.next);
   if (door && !RECOVERY_DESTINATIONS.has(p.destination)) return door;
+  // ⚖ In the app, signing in with nowhere specific to go lands on Today (One app R1, ruling 2, owner 2026-12-16): the
+  // app opens there for everyone signed in. A person heading somewhere specific was handled above; a recovery page
+  // still wins. A browser keeps landing where it always has.
+  if (p.inApp && !RECOVERY_DESTINATIONS.has(p.destination) && !p.destination.startsWith('/auth/')) return APP_TODAY_PATH;
   return p.destination;
 }
+
+/** Today's address: where the app opens for a signed-in person (lib/app-front-door.ts) and where signing in inside the
+ *  app lands with nowhere specific to go. Here because this file is client-safe and the sign-in page reads it. */
+export const APP_TODAY_PATH = '/today';

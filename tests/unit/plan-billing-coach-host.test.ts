@@ -322,7 +322,7 @@ describe('workspace billing stays outside the team nav and season gates', () => 
     assert.ok(rail.indexOf('id="coaches-tournaments"') > rail.indexOf('>Club</span>'));
     assert.ok(rail.indexOf('>Club</span>') > rail.indexOf('styles.sidebarFootSep'));
     assert.ok(rail.indexOf('<CollapseSidebarRow') > rail.indexOf('id="coaches-tournaments"'));
-    const ids = ['id="coaches-mob-account"', 'id="coaches-mob-home"', 'id="coaches-mob-back-to-admin"', 'id="coaches-mob-tournaments"', 'id="coaches-mob-billing"', '<MoreSheetFoot'];
+    const ids = ['id="coaches-mob-account"', 'id="coaches-mob-today"', 'id="coaches-mob-back-to-admin"', 'id="coaches-mob-tournaments"', 'id="coaches-mob-billing"', '<MoreSheetFoot'];
     for (let index = 1; index < ids.length; index++) assert.ok(phone.indexOf(ids[index - 1]) < phone.indexOf(ids[index]));
     assert.match(phone, /const isOnBilling = pathname === `\$\{base\}\/billing`/);
     assert.match(phone, /const isOnTeamMore = isOnNotifications \|\| isOnBilling/);

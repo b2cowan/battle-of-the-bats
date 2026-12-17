@@ -1,0 +1,77 @@
+/* The Inbox (One app R1, Session 1). The list below the toolbar is the portals' own (notifications-page.module.css); this
+   file draws only the frame: the title row with the settings gear, and the toolbar with the read switch and Mark all
+   read, at the 44px touch floor (phone first). Tokens only. */
+
+/* Full-bleed warm ground, the column centred inside it (as Following and Scores do), so no dark gutter shows beside it. */
+.ground {
+  width: 100%;
+  min-height: 100%;
+}
+
+.page {
+  /* The shared page's 720px measure, with the consumer shell's own top room. */
+  padding-top: 1rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--type-title, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--home-ink);
+}
+
+/* A bare glyph door at the touch floor, the settings gear (the coach page's door, made 44px everywhere here). */
+.iconDoor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min, 44px);
+  height: var(--tap-min, 44px);
+  border-radius: 999px;
+  color: var(--home-ink-soft);
+  flex-shrink: 0;
+}
+.iconDoor:hover { color: var(--home-ink); background: var(--home-olive-soft); }
+.iconDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+/* The read switch's halves reach the touch floor here (the shared toggle is sized for a desktop drawer). */
+.tap {
+  min-height: var(--tap-min, 44px);
+}
+
+.markAll {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--tap-min, 44px);
+  padding: 0 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--home-line-strong);
+  background: var(--home-card);
+  color: var(--home-ink-soft);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--type-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.markAll:hover { color: var(--home-ink); background: var(--home-olive-soft); }
+.markAll:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }

@@ -95,7 +95,9 @@ describe('a club money row is checked again when the notice is read (/legal)', (
   });
   it('the bell applies it to every list it returns, and fails closed', () => {
     const route = readCode('app/api/notifications/route.ts');
-    assert.match(route, /const rows = await withoutMoneyFacts\(data \?\? \[\], user\.id\);/);
+    // the Inbox path added a pinned list; both lists go through it (One app R1, 2026-12-17)
+    assert.match(route, /withoutMoneyFacts\(data \?\? \[\], user\.id\)/);
+    assert.match(route, /withoutMoneyFacts\(pinnedRaw as never\[\], user\.id\)/);
     const lib = readCode('lib/notification-money-facts.ts');
     assert.match(lib, /canMoveClubMoney\(/);
     assert.match(lib, /catch \(e\) \{[\s\S]*return new Set\(\);/, 'a failed read drops every money row');

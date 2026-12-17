@@ -81,8 +81,9 @@ export default function WorkspacesPill({
               <span className={styles.rowTitle}>{w.title}</span>
             </Link>
           ))}
-          {/* The canonical list stays on Home — the popover is doors, never a second list. */}
-          <Link href="/discover" className={styles.footerRow} role="menuitem" onClick={() => setOpen(false)}>
+          {/* The canonical list is Today's "Your places" since One app R1 (2026-12-17; Home's before) — the popover is
+              doors, never a second list. */}
+          <Link href="/today" className={styles.footerRow} role="menuitem" onClick={() => setOpen(false)}>
             All workspaces
           </Link>
         </div>

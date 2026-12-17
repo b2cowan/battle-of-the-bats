@@ -2431,6 +2431,13 @@ export const SCREENS = [
   { id: 'account-plans', session: 'coach', path: () => '/account/plans', ready: 'h2:has-text("Plans you pay for")',
     route: 'app/(consumer)/account/plans/page' },
 
+  // ── ONE APP R1 · TODAY AND THE INBOX (Session 1, 2026-12-17). The coach fixture coaches a team with a live season, so Today
+  // draws its Next card with attendance and the Inbox its club rows with their senders.
+  { id: 'one-app-today', session: 'coach', path: () => '/today', ready: 'h1:has-text("Today")', widths: ['320'],
+    route: 'app/(consumer)/today/page' },
+  { id: 'one-app-inbox', session: 'coach', path: () => '/inbox', ready: 'h1:has-text("Inbox")', widths: ['320'],
+    route: 'app/(consumer)/inbox/page' },
+
   // ── ACCOUNT › CLOSE MY ACCOUNT (Stage 4, 2026-12-15). The coach fixture is a head coach on a paid team, so the page draws
   // the paid-team block, What ends and What stays. Nothing is clicked: the Close button would close the fixture's account.
   // The reopen page is measured in its spent state (no token); the ask and done states need a real closed email, walked by hand.

@@ -22,7 +22,8 @@ import type { OrgRole } from '../../lib/types.ts';
 
 const read = readCode('lib/club-band-read.ts');
 const route = readCode('app/api/admin/club-band/route.ts');
-const brief = readCode('app/api/admin/club-brief/route.ts');
+// The brief's body was lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17): both are read.
+const brief = readCode('app/api/admin/club-brief/route.ts') + readCode('lib/club-brief.ts');
 const screen = readCode('components/admin/kit/club/ClubBand.tsx');
 const hub = readCode('components/admin/kit/club/ClubHubKit.tsx');
 

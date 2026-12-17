@@ -24,7 +24,7 @@ import { useEffect, useRef, useState, type ElementType } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutGrid, MoreHorizontal, X, ChevronRight, Bell, Globe, Home, User,
+  LayoutGrid, MoreHorizontal, X, ChevronRight, Bell, Globe, Sun, User,
 } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
@@ -265,7 +265,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
                   owner 2026-11-09; item 1 by Phase 3, 2026-11-11): (1) Notifications — no event picker: the bar's small
                   line changes event; (2) the tiles;
                   (3) the sidebar's groups, under the sidebar's names, in its order, an icon on every row; (4) You — Account,
-                  What's new, Home, the other portals you hold (Club · Tournaments · Coaches Portal), Plan & billing;
+                  What's new, Today (Home until One app R1, 2026-12-17), the other portals you hold (Club · Tournaments · Coaches Portal), Plan & billing;
                   (5) Help, Send feedback, Download app, Sign out. "Club overview" left the top of a tournament's sheet: the
                   way back to the club is You's "Club" door (E4). */}
               {currentOrg?.id && (
@@ -315,8 +315,8 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
                   <User size={17} aria-hidden /><span>Account</span>
                 </Link>
                 <WhatsNewSheetRow itemClass={styles.dropItem} id="admin-mob-whats-new" onClose={close} />
-                <Link className={styles.dropItem} href="/discover" role="menuitem" id="admin-mob-home" onClick={close}>
-                  <Home size={17} aria-hidden /><span>Home</span>
+                <Link className={styles.dropItem} href="/today" role="menuitem" id="admin-mob-today" onClick={close}>
+                  <Sun size={17} aria-hidden /><span>Today</span>
                 </Link>
                 {/* The other portals, the sidebar foot's doors in its order (N4): Club · Tournaments · Coaches Portal. */}
                 {portalDoors.map(door => (

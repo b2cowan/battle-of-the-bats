@@ -1,7 +1,7 @@
 import { forbidden, getAuthContextWithScope, scopeGuard, unauthorized } from '@/lib/api-auth';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { hasCapability } from '@/lib/roles';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+import { tournamentWorklistCounts } from '@/lib/tournament-worklist';
 import { withObservability } from '@/lib/observability';
 
 /**
@@ -33,27 +33,11 @@ export const GET = withObservability(async (req: Request) => {
   const denied = scopeGuard(ctx, tournamentId);
   if (denied) return denied;
 
-  const [pendingRes, finalizeRes] = await Promise.all([
-    supabaseAdmin
-      .from('teams')
-      .select('id', { count: 'exact', head: true })
-      .eq('tournament_id', tournamentId)
-      .eq('status', 'pending'),
-    supabaseAdmin
-      .from('games')
-      .select('id', { count: 'exact', head: true })
-      .eq('tournament_id', tournamentId)
-      .eq('status', 'submitted'),
-  ]);
-
-  const err = pendingRes.error ?? finalizeRes.error;
-  if (err) {
+  try {
+    // The counts themselves are lib/tournament-worklist.ts — Today's "Needs you" reads the same (One app R1).
+    return Response.json(await tournamentWorklistCounts(tournamentId));
+  } catch (err) {
     console.error('[tournament-worklist] query failed', err);
-    return Response.json({ error: err.message }, { status: 500 });
+    return Response.json({ error: (err as Error).message }, { status: 500 });
   }
-
-  return Response.json({
-    registrations: pendingRes.count ?? 0,
-    results: finalizeRes.count ?? 0,
-  });
 }, { route: '/api/admin/tournament-worklist' });

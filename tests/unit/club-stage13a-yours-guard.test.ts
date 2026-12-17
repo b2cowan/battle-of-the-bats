@@ -19,8 +19,9 @@ import { kitCountText } from '../../lib/admin-kit-nav.ts';
  */
 
 const WAITING = 'lib/league-registrations-waiting.ts';
-const SUMMARY = 'app/api/admin/attention-summary/route.ts';
-const BRIEF = 'app/api/admin/club-brief/route.ts';
+// lifted to lib/attention-summary.ts and lib/club-brief.ts unchanged (One app R1, 2026-12-17)
+const SUMMARY = 'lib/attention-summary.ts';
+const BRIEF = 'lib/club-brief.ts';
 const PROVIDER = 'components/admin/kit/club/ClubBriefProvider.tsx';
 const HUB = 'components/admin/kit/club/ClubHubKit.tsx';
 

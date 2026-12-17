@@ -1,7 +1,7 @@
 import 'server-only';
 import { getPublicTournamentPageData } from './public-tournament-data';
 import { selectTeamGames, publicGameStatus, DEFAULT_GAME_DURATION_MINUTES, opponentNameFor, teamScoreFor } from './game-status';
-import { tournamentToday } from './timezone';
+import { tournamentToday, zonedWallClockToUtc } from './timezone';
 import { formatTime, relativeDayLabel } from './utils';
 
 /**
@@ -45,6 +45,9 @@ export interface FollowFeedEntry {
   dateLabel: string | null;
   timeLabel: string | null;
   location: string | null;
+  /** 'upcoming' only: when the game starts, as an instant (the tournament's wall clock read in the org's zone), so a
+   *  screen that merges games from several places can order them (Today's "Next", One app R1). Null without a time. */
+  startsAt?: string | null;
 }
 
 export interface FollowFeedInput {
@@ -133,6 +136,7 @@ export async function getFollowFeed(entries: FollowFeedInput[]): Promise<FollowF
         dateLabel: relativeDayLabel(next.date, today),
         timeLabel: next.time ? formatTime(next.time) : null,
         location: next.location || null,
+        startsAt: zonedWallClockToUtc(next.date, next.time),
       });
     } else if (lastResult) {
       const s = teamScoreFor(lastResult, entry.teamId);

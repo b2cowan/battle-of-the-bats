@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Release 1 · Session 1 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks the new signed-in Today screen and the Inbox at phone width in a browser and on the Android app, as a coach in several clubs, an owner in three clubs, an assistant coach and a visitor. Each step has a box to tick, and a button copies the summary to paste back.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Release 1 · Session 1 · 2026-12-17</span>
+    <h1>Today and the Inbox</h1>
+    <p class="lead">One purpose: confirm that a signed-in person now has a Today screen (what needs them, what is next, their places) and one Inbox for every club, that the new bar reads Today · Scores · Inbox · Account, and that nobody sees more than their role allows. Do walks A to E in a browser at phone width; walk F waits until this is on staging.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already proved</h2>
+    <ul class="plain">
+      <li>All 24,016 unit tests pass, including new ones for whose bells the Inbox reads and which places Today asks, across two clubs and two roles, and that a person with no place gets nothing.</li>
+      <li>The layout check is clean on Today and the Inbox at 320, 361, 768 and 1440 wide, and on the coach, free-coach, club and tournament phone sheets.</li>
+      <li>On dev, one request fills Today: about 1.3 to 1.6 seconds for a coach in four clubs and an owner in three; the Inbox about 0.35 to 0.9 seconds.</li>
+      <li>An assistant without attendance gets the event but no count; the owner’s rows come from two of their clubs, each through that club’s own permissions.</li>
+    </ul>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Browser and logins</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><b>http://localhost:3000</b> in Chrome, DevTools device toolbar on a phone size (390 wide). The dev server was restarted for this session.</dd>
+      <dt>Coach in four clubs</dt><dd><code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>Owner in three clubs</dt><dd><code>uat-owner@uat-test-org.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>Assistant coach</dt><dd><code>uat-helper@uat-test-org.local</code>, password <code>UATPassword2026!</code> (no attendance)</dd>
+    </dl>
+    <p class="lead">Test sign-ins only. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li>Walk B’s last step marks the coach’s notices read on dev. That is fine; nothing else depends on them.</li>
+      <li>Times depend on today’s date: where a step names a day or time, the shape matters more than the exact value.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude. Nothing here sends an email or charges anything.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-r1-s1-walk-v1";
+  var PAGE = "One app · Release 1 · Session 1 walk · 2026-12-17";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Today, as a coach in several clubs",
+  "job": "Browser at phone width · the coach who coaches in four clubs",
+  "forText": "Today is one screen with what needs you, what is next and your places, and it is reached from the coach’s phone sheet.",
+  "passes": "Today shows its date, a search button, Needs you, a Next card for the team’s next event with its attendance count, and four place cards; every door opens the place it names.",
+  "who": "uat-coach@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000 in Chrome, DevTools device toolbar set to a phone (390 wide).",
+  "steps": [
+   {
+    "who": "Browser",
+    "d": "<b>Open</b> http://localhost:3000/auth/login and <b>sign in</b> as the coach.",
+    "s": "You land where a browser landed before (the coach’s team), <b>not</b> on Today. A browser lands as before (ruling 2)."
+   },
+   {
+    "who": "Coach portal",
+    "d": "<b>Tap More</b> in the bottom bar and look under <b>You</b>.",
+    "s": "A row <b>Today</b> with a sun icon where <b>Home</b> used to be."
+   },
+   {
+    "who": "Coach portal",
+    "d": "<b>Tap Today.</b>",
+    "s": "The <b>Today</b> page: today’s date under the title, a round <b>search</b> button at the right, and the bar at the bottom reads <b>Today · Scores · Inbox · Account</b>."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Read the Needs you section.</b>",
+    "s": "<b>“Nothing needs you today.”</b> (the team has no game today, so no lineup or attendance row)."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Read the Next card.</b>",
+    "s": "A card for <b>UAT Test Team</b>’s next event (a practice, Saturday, 9:30 a.m.), the place on its own line, a line like “0 in, 0 out, 12 not marked”, and an <b>Attendance</b> button. Times read “9:30 a.m.” style."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Tap Attendance</b> on the card.",
+    "s": "The team’s schedule with that event open on its attendance tab."
+   },
+   {
+    "who": "Browser",
+    "d": "<b>Go back.</b>",
+    "s": "Today again."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Scroll to Your places.</b>",
+    "s": "Four place cards, the same cards Home shows (UAT Test Team and the coach’s other teams and portals)."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Tap the search button</b> at the top.",
+    "s": "Home (the directory) with its search, unchanged."
+   },
+   {
+    "who": "Browser",
+    "d": "<b>Go back</b>, then switch the phone theme: <b>Account → Appearance → Dark</b>, and open Today again.",
+    "s": "Today in the dark theme: readable text, cards on a dark ground, nothing white left over. Switch back to <b>Warm</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The Inbox",
+  "job": "Browser at phone width · the same coach",
+  "forText": "One list of every club’s notices, each naming its sender; a tapped row opens in place and is marked read; going there is a second tap.",
+  "passes": "Rows name their sender; Needs attention is pinned on top; opening a row marks it read and drops the red count by one; the gear opens alert settings and comes back.",
+  "who": "uat-coach@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000/inbox, phone width.",
+  "steps": [
+   {
+    "who": "Today",
+    "d": "<b>Look at the Inbox tab</b> in the bottom bar.",
+    "s": "A red <b>9+</b> on its icon, inside the tab (not cut off at its edge)."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Tap Inbox.</b>",
+    "s": "The title <b>Inbox</b> with a gear at its right, an <b>Unread / All</b> switch, <b>Mark all read</b>, and rows grouped by day. A <b>Needs attention</b> group sits on top."
+   },
+   {
+    "who": "Inbox",
+    "d": "<b>Read the small line under any row.</b>",
+    "s": "It starts with the club that sent it, then the time: “UAT Test Org, 2:15 p.m.”"
+   },
+   {
+    "who": "Inbox",
+    "d": "<b>Tap a row</b> that is not in Needs attention.",
+    "s": "The notice opens <b>in place</b> (over the list), with a named button to go to its page. The red count on the tab goes down by one."
+   },
+   {
+    "who": "Notice",
+    "d": "<b>Tap the named button</b> (for example “Open schedule”).",
+    "s": "The page in the club’s portal that the notice is about."
+   },
+   {
+    "who": "Browser",
+    "d": "<b>Go back</b> to the Inbox and <b>tap All</b>.",
+    "s": "The row you opened is there, shown as read. Tap <b>Unread</b> again."
+   },
+   {
+    "who": "Inbox",
+    "d": "<b>Tap the gear.</b>",
+    "s": "Your alert settings page. Its back link returns to the <b>Inbox</b>."
+   },
+   {
+    "who": "Inbox",
+    "d": "<b>Tap Mark all read.</b>",
+    "s": "The red count leaves the Inbox tab. The <b>Needs attention</b> rows stay pinned on top: read, but still waiting for you."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "An owner in three clubs",
+  "job": "Browser at phone width · the owner of UAT Test Org, UAT Plus Org and UAT Club Org",
+  "forText": "Needs you gathers every club’s work into one list, each row opening the exact page it is done on.",
+  "passes": "Three “teams to review” rows from two clubs, each opening that tournament’s Teams page; the admin phone sheet’s Today row opens Today; the Inbox names both clubs.",
+  "who": "uat-owner@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000, phone width.",
+  "steps": [
+   {
+    "who": "Browser",
+    "d": "<b>Account → Sign out</b>, then sign in as the owner, then open http://localhost:3000/today.",
+    "s": "Today."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Read Needs you.</b>",
+    "s": "Three rows: <b>2 teams to review</b> (UAT Phase 2C Plus Championship 2026), <b>1 team to review</b> (UAT Stage 5 Draft), <b>1 team to review</b> (UAT Import Smoke Tournament)."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Tap “1 team to review”</b> for UAT Import Smoke Tournament.",
+    "s": "The <b>Teams</b> page of that tournament in UAT Test Org’s admin, with the waiting team listed."
+   },
+   {
+    "who": "Admin",
+    "d": "<b>Tap More</b> in the admin bottom bar and look under <b>You</b>.",
+    "s": "A <b>Today</b> row with a sun icon where Home used to be."
+   },
+   {
+    "who": "Admin",
+    "d": "<b>Tap Today</b>, then <b>tap Inbox</b>.",
+    "s": "Rows from <b>UAT Test Org</b> and <b>UAT Plus Org</b>, each line starting with its club’s name."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Nobody sees more than their role",
+  "job": "Browser at phone width · an assistant coach without attendance",
+  "forText": "An assistant who cannot mark attendance sees the event but not its count or its buttons.",
+  "passes": "The Next card shows the event with no attendance line and no Attendance button.",
+  "who": "uat-helper@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000/today, phone width.",
+  "steps": [
+   {
+    "who": "Browser",
+    "d": "<b>Sign out</b>, sign in as the helper, open http://localhost:3000/today.",
+    "s": "Today."
+   },
+   {
+    "who": "Today",
+    "d": "<b>Read the Next card.</b>",
+    "s": "UAT Test Team’s next event, its time and place, and <b>no</b> “in, out, not marked” line and <b>no</b> buttons."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Signed out",
+  "job": "Browser at phone width · nobody signed in",
+  "forText": "Visitors keep their bar, and Today and the Inbox ask them to sign in.",
+  "passes": "The bar reads Home · Scores · Sign in; /today sends you to sign in and back.",
+  "who": "Nobody, then uat-coach@uat-test-org.local to come back.",
+  "where": "http://localhost:3000, phone width.",
+  "steps": [
+   {
+    "who": "Browser",
+    "d": "<b>Account → Sign out</b>, then open http://localhost:3000/discover.",
+    "s": "The bottom bar reads <b>Home · Scores · Sign in</b>."
+   },
+   {
+    "who": "Browser",
+    "d": "<b>Open</b> http://localhost:3000/today.",
+    "s": "The sign-in page."
+   },
+   {
+    "who": "Sign in",
+    "d": "<b>Sign in as the coach.</b>",
+    "s": "Back on <b>Today</b>."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "On the Android app (once this is on staging)",
+  "job": "Pixel 9 · FLHQ Dev · WebView · after the commit is pushed and staging has built",
+  "forText": "The app opens on Today for anyone signed in, and its bar is the new one.",
+  "passes": "Opening the app signed in lands on Today; the bar reads Today · Scores · Inbox · Account; an Inbox row opens in place.",
+  "who": "uat-coach@uat-test-org.local, password UATPassword2026! (staging reads the dev database).",
+  "where": "FLHQ Dev · WebView on the Pixel 9. Skip this walk until I tell you staging has it.",
+  "steps": [
+   {
+    "who": "WebView app",
+    "d": "<b>Close the app</b> (swipe it away), then <b>open it</b> with the coach signed in.",
+    "s": "<b>Today</b>, not the team’s Overview."
+   },
+   {
+    "who": "WebView app",
+    "d": "<b>Look at the bottom bar.</b>",
+    "s": "<b>Today · Scores · Inbox · Account</b>, with the red count on Inbox."
+   },
+   {
+    "who": "WebView app",
+    "d": "<b>Tap Inbox</b>, then <b>tap a row</b>.",
+    "s": "The notice opens in place; the count goes down by one."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "One glyph, two meanings: the tray",
+  "why": "The drawing gives the tray icon to the app’s Inbox, and the support console already uses the tray for its own Today. Built as drawn. As built keeps both; Change it picks another icon for one of them."
+ },
+ {
+  "id": "2",
+  "q": "One Following section, not two",
+  "why": "The drawing shows “Your teams” and “Following” on the follower’s Today. Built as one Following section holding Home’s follow cards (tournaments, then clubs), because Home’s cards already group a fan’s teams by tournament. As built keeps one; Change it splits them."
+ },
+ {
+  "id": "3",
+  "q": "Desktop: the same four, one column",
+  "why": "On a computer, Today and the Inbox sit in one centred column under the same top bar destinations. As built keeps that; Change it asks for a wider desktop layout (its own drawing)."
+ },
+ {
+  "id": "4",
+  "q": "“Needs attention” in the Inbox, “Needs you” on Today",
+  "why": "The Inbox’s pinned group keeps the portals’ name, Needs attention, because it is the portals’ own list. Today’s section says Needs you, as drawn. As built keeps both words; Change it makes them one."
+ },
+ {
+  "id": "5",
+  "q": "Four things the club’s This morning shows that Today does not",
+  "why": "Not on Today, because there is no phone door or no read for them: house league asks for time (New schedule is a computer page), a date off a permit, places closed, and a house-league coach’s or a free coach’s next games. As built leaves them on the club’s Overview; Change it says which should come to Today (each needs a door or a read first)."
+ },
+ {
+  "id": "6",
+  "q": "A club’s bell never checks that you still belong",
+  "why": "Found while building: the portals’ bells read a club’s notices for anyone who asks by its id. Only the screens hide it. The Inbox checks membership, so a removed person gets nothing there. As built leaves the portal bells as they are; Change it adds the same check to them (a small separate fix, recommended)."
+ }
+];
+  var NOTIN = [
+ "A coach’s game-day rows (Build lineup, Take attendance): no test team has a game today. The rule is the Overview’s own, and the tests prove it.",
+ "A removed person seeing nothing: proved by the tests (two clubs, two roles). Removing a test login would break other walks.",
+ "A follower’s live score first in Next, and a tournament day card: no live game or tournament day on the dev database today.",
+ "The free coach’s phone sheet (its Home row now reads Today): measured by the layout check, not walked.",
+ "Followers’ alerts in the Inbox: Session 2."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

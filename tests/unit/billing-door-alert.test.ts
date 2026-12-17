@@ -29,7 +29,8 @@ describe('the pill', () => {
   it('there is no red and no fee-invoice count left on the pill or the brief', () => {
     const code = readCode('lib/billing-door-alert.ts');
     assert.doesNotMatch(code, /'red'|overdue|feesOwed|platform_fee_invoices/);
-    assert.doesNotMatch(readCode('app/api/admin/club-brief/route.ts'), /feesOwed/);
+    // The brief's body was lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17): both are read.
+    assert.doesNotMatch(readCode('app/api/admin/club-brief/route.ts') + readCode('lib/club-brief.ts'), /feesOwed/);
   });
 });
 

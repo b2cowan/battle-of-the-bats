@@ -172,22 +172,22 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
   });
 
   // 13i (N7): the groups are the sidebar's places, drawn from one list (Programs · Also on your plan · Club).
-  // ⚖ N7 (navigation Phase 1): You = Account, What's new, Home, the other portals (Club · Tournaments · Coaches Portal),
+  // ⚖ N7 (navigation Phase 1): You = Account, What's new, Today (Home until One app R1), the other portals (Club · Tournaments · Coaches Portal),
   // Plan & billing. A tournament's sheet opens on Notifications ("Club overview" left its top).
-  it('the admin sheet: Notifications, the places, You (Account, Home, Club, Tournaments, Coaches Portal, Plan & billing), then the foot', () => {
+  it('the admin sheet: Notifications, the places, You (Account, Today, Club, Tournaments, Coaches Portal, Plan & billing), then the foot', () => {
     const sheet = readCode(ADMIN_SHEET);
     order(sheet, [
       'id="admin-mob-notifications"', '{sheetGroups.map(group)}', '>You</div>',
-      'id="admin-mob-account"', 'id="admin-mob-home"', '{portalDoors.map(door =>', 'id="admin-mob-billing"', '<MoreSheetFoot',
+      'id="admin-mob-account"', 'id="admin-mob-today"', '{portalDoors.map(door =>', 'id="admin-mob-billing"', '<MoreSheetFoot',
     ], ADMIN_SHEET);
     assert.ok(sheet.indexOf('{moreOpen && (') < sheet.indexOf('id="admin-mob-notifications"'));
     assert.doesNotMatch(sheet.slice(sheet.indexOf('<span className={styles.sheetGrab}'), sheet.indexOf('{currentOrg?.id && (')), /<Link/, 'nothing above Notifications');
   });
 
-  it('the Premium coach sheet: Notifications, the tiles, the groups, You (Account, Home, Club, Tournaments you run, Plan & billing), then the foot', () => {
+  it('the Premium coach sheet: Notifications, the tiles, the groups, You (Account, Today, Club, Tournaments you run, Plan & billing), then the foot', () => {
     order(readCode(COACH_SHEET), [
       'id="coaches-mob-notifications"', '<MoreSheetTiles', '>You</div>',
-      'id="coaches-mob-account"', 'id="coaches-mob-home"', 'id="coaches-mob-back-to-admin"', 'id="coaches-mob-tournaments"', 'id="coaches-mob-billing"', '<MoreSheetFoot',
+      'id="coaches-mob-account"', 'id="coaches-mob-today"', 'id="coaches-mob-back-to-admin"', 'id="coaches-mob-tournaments"', 'id="coaches-mob-billing"', '<MoreSheetFoot',
     ], COACH_SHEET);
   });
 
@@ -314,10 +314,10 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     assert.doesNotMatch(code, /inSandbox|isSandbox/);
   });
 
-  it('Account and Home are plain rows under You on both sheets, and Download app asks only for an installable browser', () => {
+  it('Account and Today are plain rows under You on both sheets, and Download app asks only for an installable browser', () => {
     for (const [f, prefix] of [[ADMIN_SHEET, 'admin'], [COACH_SHEET, 'coaches']] as const) {
       const code = readCode(f);
-      for (const id of [`id="${prefix}-mob-account"`, `id="${prefix}-mob-home"`]) {
+      for (const id of [`id="${prefix}-mob-account"`, `id="${prefix}-mob-today"`]) {
         assert.ok(code.indexOf(id) > code.indexOf('>You</div>'), `${f}: ${id} sits under You`);
       }
       assert.doesNotMatch(code, /inSandbox|isSandbox/, `${f}: no sandbox gate left`);
@@ -581,7 +581,7 @@ describe('13i · places in the sidebar, pages on the page', () => {
     const groups = clubSheetGroups(n.groups, n.phone);
     assert.deepEqual(groups.map(g => [placeGroupHeading(g), g.places.map(p => p.key)]), [['Programs', ['events']], ['Club', ['club-emails', 'sponsorships', 'public-site', 'org']]]);
     assert.equal(n.tournamentsDoor, true);
-    // Notifications 1 + tiles 3 + place rows 5 + You (Account, Home, Tournaments, Plan & billing) 4 + the foot (Help, Send
+    // Notifications 1 + tiles 3 + place rows 5 + You (Account, Today, Tournaments, Plan & billing) 4 + the foot (Help, Send
     // feedback, Download app, Sign out) 4 = 17.
     assert.equal(1 + n.phone.tiles!.length + groups.flatMap(g => g.places).length + 4 + 4, 17);
   });

@@ -90,22 +90,26 @@ export async function scheduleHeadcounts(params: {
   const now = params.now ?? new Date();
   const open = params.events.filter(e => familyAnswerState(setting, e, now) === 'open');
   if (open.length === 0) return {};
-  const ids = open.map(e => e.id);
+  const all = await eventHeadcounts(params.programYearId, open.map(e => e.id));
+  return Object.fromEntries(Object.entries(all).filter(([, c]) => c.in + c.out + c.maybe > 0));
+}
 
+/**
+ * ONE count per player for each of these events, from the one record (whoever set it); `total` = the active roster, no call-ups.
+ * The schedule's count above and Today's next-event card (One app R1, 2026-12-17: "9 in, 3 out, 2 not marked") both read it, so
+ * the two never count differently. COUNTS ONLY. Not gated on the family switch: the schedule's count is (above); Today's card
+ * reads it only for a coach who holds the `attendance` capability, the same coaches the Overview's count shows to.
+ */
+export async function eventHeadcounts(programYearId: string, eventIds: readonly string[]): Promise<Record<string, Headcount>> {
+  if (eventIds.length === 0) return {};
   const [roster, marks] = await Promise.all([
-    activeRoster(params.programYearId),
-    fetchAllIn<{ event_id: string; player_id: string; status: RepAttendanceStatus }>(ids, (chunk, from, to) =>
+    activeRoster(programYearId),
+    fetchAllIn<{ event_id: string; player_id: string; status: RepAttendanceStatus }>([...eventIds], (chunk, from, to) =>
       supabaseAdmin.from('rep_team_event_attendance').select('event_id, player_id, status').in('event_id', chunk)
         .order('event_id').order('player_id').range(from, to)),
   ]);
   const mark = new Map(marks.map(m => [`${m.event_id}|${m.player_id}`, m.status]));
-
-  const out: Record<string, Headcount> = {};
-  for (const id of ids) {
-    const c = headcountOf(roster.map(p => ({ status: mark.get(`${id}|${p.id}`) ?? 'unknown' })));
-    if (c.in + c.out + c.maybe > 0) out[id] = c;
-  }
-  return out;
+  return Object.fromEntries(eventIds.map(id => [id, headcountOf(roster.map(p => ({ status: mark.get(`${id}|${p.id}`) ?? 'unknown' })))]));
 }
 
 /** The record's columns the attendance room's who/when lines read (the caller holds the `attendance` capability). */

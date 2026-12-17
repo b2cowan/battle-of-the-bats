@@ -3,8 +3,10 @@ import { getAuthContextWithScope, unauthorized } from '@/lib/api-auth';
 import { canScore, scoreHeldForReview } from '@/lib/volunteer-jobs';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import type { ScorekeeperFlipTournament } from '@/lib/flip-twins';
-import type { Division, Venue, Game, GameStatus } from '@/lib/types';
+import type { Division, Venue, Game } from '@/lib/types';
 import { tournamentToday } from '@/lib/timezone';
+import { scorekeeperTournamentsQuery } from '@/lib/scorekeeper-scope';
+import { toGameStatus } from '@/lib/scorekeeper-buckets';
 import { typedLocationKey } from '@/lib/venue-identity';
 import { gameLengthMinutes } from '@/lib/booking-length';
 
@@ -140,13 +142,6 @@ function accessDeniedResponse(message: string) {
   }, { status: 403 });
 }
 
-// `forfeit` is a final result. Left off this list it fell through to `scheduled`, so a forfeited game
-// sat in the field's "To score" bucket with an "Enter final score" sheet that could overwrite it.
-function toGameStatus(value: string | null): GameStatus {
-  if (value === 'submitted' || value === 'completed' || value === 'cancelled' || value === 'forfeit') return value;
-  return 'scheduled';
-}
-
 function mapGame(row: GameRow): Game {
   return {
     id: row.id,
@@ -218,32 +213,19 @@ export async function getScore(req: Request, { params }: Params) {
     return NextResponse.json({ error: 'Invalid scorekeeper date.' }, { status: 400 });
   }
 
-  let tournamentQuery = supabaseAdmin
-    .from('tournaments')
-    .select('id, name, slug, year, status, require_score_finalization, settings')
-    .eq('org_id', ctx.org.id)
-    .neq('status', 'archived')
-    .order('year', { ascending: false })
-    .order('name', { ascending: true });
-
-  if (ctx.assignedTournamentIds !== null) {
-    if (ctx.assignedTournamentIds.length === 0) {
-      return NextResponse.json(emptyPayload(
-        date,
-        [],
-        emptyState(
-          'no_tournament_access',
-          'No tournament access',
-          'No tournaments are available for your scorekeeper account. Contact your organization admin for access.',
-        ),
-      ));
-    }
-    tournamentQuery = tournamentQuery.in('id', ctx.assignedTournamentIds);
-  } else {
-    tournamentQuery = tournamentQuery.eq('status', 'active');
+  // Which events this person scores (lib/scorekeeper-scope.ts — Today's "Needs you" reads the same, One app R1).
+  if (ctx.assignedTournamentIds !== null && ctx.assignedTournamentIds.length === 0) {
+    return NextResponse.json(emptyPayload(
+      date,
+      [],
+      emptyState(
+        'no_tournament_access',
+        'No tournament access',
+        'No tournaments are available for your scorekeeper account. Contact your organization admin for access.',
+      ),
+    ));
   }
-
-  const { data: tournamentRows, error: tournamentError } = await tournamentQuery;
+  const { data: tournamentRows, error: tournamentError } = await scorekeeperTournamentsQuery(ctx);
   if (tournamentError) {
     return NextResponse.json({ error: tournamentError.message }, { status: 500 });
   }

@@ -40,6 +40,7 @@ import { gameWindowState } from '@/lib/game-live-state';
 import { gameLengthMinutes } from '@/lib/booking-length';
 import { tournamentToday } from '@/lib/timezone';
 import { typedLocationKey } from '@/lib/venue-identity';
+import { isToScore } from '@/lib/scorekeeper-buckets';
 import styles from './scorekeeper.module.css';
 
 type ScoreState = 'idle' | 'entering' | 'saving';
@@ -438,7 +439,7 @@ export default function ScorekeeperPage() {
   }, [cards, loading, date, orgSlug]);
 
   const counts = useMemo(() => ({
-    open: cards.filter(card => card.game.status === 'scheduled').length,
+    open: cards.filter(card => isToScore(card.game.status)).length,
     pending: cards.filter(card => card.game.status === 'submitted').length,
     final: cards.filter(card => isFinal(card.game)).length,
     cancelled: cards.filter(card => card.game.status === 'cancelled').length,
@@ -460,7 +461,7 @@ export default function ScorekeeperPage() {
       }
       if (divisionFilter && card.game.divisionId !== divisionFilter) return false;
 
-      if (statusFilter === 'open' && card.game.status !== 'scheduled') return false;
+      if (statusFilter === 'open' && !isToScore(card.game.status)) return false;
       if (statusFilter === 'pending' && card.game.status !== 'submitted') return false;
       if (statusFilter === 'final' && !isFinal(card.game)) return false;
 

@@ -6,6 +6,7 @@ import { signIn, getUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase-browser';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { chooseLoginDestination } from '@/lib/login-destination';
+import { isStandalonePWA } from '@/lib/device';
 import { SIGN_IN_REASON, signInErrorCopy } from '@/lib/auth-errors';
 import ResendLink from '@/components/auth/ResendLink';
 import { EmailField, PasswordField, StartColumn, StartFoot, StartHead, accountForm } from '@/components/auth/AccountForm';
@@ -104,7 +105,8 @@ async function resolveLoginDestination(next: string | null): Promise<string> {
   }
   // A workspace holder gets their own `next`; a person with none still gets a start door's (Start a club, a league…),
   // by an explicit list — never an admin page they could not open (lib/login-destination.ts).
-  return chooseLoginDestination({ next, destination, hasWorkspace });
+  // Inside the app (store or installed), nowhere specific to go means Today (One app R1, ruling 2).
+  return chooseLoginDestination({ next, destination, hasWorkspace, inApp: isStandalonePWA() });
 }
 
 /** The one loading line while the page checks who is signed in (and while the URL is read). */

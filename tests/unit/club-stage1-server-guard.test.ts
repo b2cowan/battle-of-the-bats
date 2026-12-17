@@ -277,7 +277,8 @@ describe('/review 2026-09-26 — what the adversarial review found, pinned', () 
   });
 
   it('the attention counts ask the plan too, not the capability alone (D8 gave admins the program capabilities)', () => {
-    const src = read('app/api/admin/attention-summary/route.ts');
+    // lifted to lib/attention-summary.ts unchanged (One app R1, 2026-12-17)
+    const src = read('lib/attention-summary.ts');
     for (const cap of ['module_tournaments', 'module_rep_teams']) {
       assert.ok(src.includes(`canOpenModule(ctx, ctx.org, '${cap}')`), cap);
     }

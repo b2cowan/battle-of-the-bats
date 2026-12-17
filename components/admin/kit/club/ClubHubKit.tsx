@@ -69,6 +69,7 @@ import { permitDoor } from '@/lib/permit-dates-off-view';
 import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
+import { MORNING_BRIEF_DOORS, MORNING_REGISTRATION_DOORS, type MorningBriefDoor } from '@/lib/club-morning-doors';
 
 /** The org's own word for itself on its hub: a Club is a club; a League Plus org, a league. */
 function orgNoun(planId: string | undefined): string {
@@ -77,36 +78,27 @@ function orgNoun(planId: string | undefined): string {
   return 'organization';
 }
 
-type BriefCardSpec = {
+// The name and the door of each card are lib/club-morning-doors.ts — shared with Today's "Needs you" (One app R1), so
+// the two say the same word and open the same page. The line under the figure stays here.
+type BriefCardSpec = MorningBriefDoor & {
   key: BriefKey;
-  label: string;
   /** The line under the figure — facts only (a count of teams, an age), never an amount. */
   sub: (n: number, brief: ClubBrief) => ReactNode;
-  /** Where the card opens, or null when this person cannot open that page. */
-  href: (base: string, brief: ClubBrief, can: { repTeams: boolean; accounting: boolean }) => string | null;
 };
 
 const BRIEF_CARDS: BriefCardSpec[] = [
   {
     key: 'tryoutApplications',
-    label: 'Tryout applications',
+    ...MORNING_BRIEF_DOORS.tryoutApplications,
     sub: (n, b) => {
       if (n === 0) return 'nothing waiting';
       const teams = b.detail.tryoutApplications?.teams ?? 0;
       return teams > 0 ? `waiting on a decision · ${pluralize(teams, 'team')}` : 'waiting on a decision';
     },
-    // Opens the tryouts of the team with the OLDEST application (specimen 1's note).
-    href: (base, b, can) => {
-      if (!can.repTeams) return null;
-      const oldest = b.detail.tryoutApplications?.oldest;
-      return oldest
-        ? `${base}/rep-teams/teams/${oldest.teamId}/program-years/${oldest.programYearId}/tryouts`
-        : `${base}/rep-teams`;
-    },
   },
   {
     key: 'paymentRequests',
-    label: 'Payment requests',
+    ...MORNING_BRIEF_DOORS.paymentRequests,
     sub: (n, b) => {
       if (n === 0) return 'nothing waiting';
       const days = b.detail.paymentRequests?.oldestDays;
@@ -116,13 +108,10 @@ const BRIEF_CARDS: BriefCardSpec[] = [
       // waiting on the club that holds up families' money, so the door names it.
       return held > 0 ? `${age} · ${held} holding up a payout` : age;
     },
-    // ⚖ A DOOR since Club Tier Stage 3a (Stage 1's ruling held them as plain counts until the treasurer
-    // had the screens): the Payment requests tab.
-    href: (base, _b, can) => (can.accounting ? `${base}/accounting/payment-requests` : null),
   },
   {
     key: 'installmentsDue',
-    label: 'Installments due',
+    ...MORNING_BRIEF_DOORS.installmentsDue,
     /* 13e B6 (F-O6-2): "7 overdue · 5 more in the next 14 days" — the 7 are INSIDE the 12 (it read as 12 coming up plus 7
        late). Overdue first, in red: it is the call to act. Derived from the counts the brief already sends. */
     sub: (n, b) => {
@@ -131,15 +120,11 @@ const BRIEF_CARDS: BriefCardSpec[] = [
         ? <><span className={moneyKit.owedLate}>{w.overdue}</span>{w.rest ? ` · ${w.rest}` : ''}</>
         : w.rest;
     },
-    // Allocations on Coming due: the same 14-day window with the overdue band, so the count and the
-    // bands agree (the one definition, S3A-05).
-    href: (base, _b, can) => (can.accounting ? `${base}/accounting/allocations?view=coming-due` : null),
   },
   {
     key: 'assistantCoaches',
-    label: 'Assistant coaches',
+    ...MORNING_BRIEF_DOORS.assistantCoaches,
     sub: n => (n === 0 ? 'nothing waiting' : 'awaiting your approval'),
-    href: (base, _b, can) => (can.repTeams ? `${base}/rep-teams/assistant-coaches` : null),
   },
 ];
 
@@ -284,15 +269,17 @@ export default function ClubHubKit() {
   const briefCards = brief ? BRIEF_CARDS.filter(c => brief.counts[c.key] !== undefined) : [];
   const extraCards: { key: string; label: string; n: number; sub: string; href: string | null }[] = [];
   if (attention && canOpen('module_house_league') && attention.pendingLeagueCount > 0) {
+    const door = MORNING_REGISTRATION_DOORS.league;
     extraCards.push({
-      key: 'league', label: 'League registrations', n: attention.pendingLeagueCount, sub: 'waiting for review',
-      href: attention.openLeagueSeasonId ? `${base}/house-league/seasons/${attention.openLeagueSeasonId}/registrations` : `${base}/house-league`,
+      key: 'league', label: door.label, n: attention.pendingLeagueCount, sub: door.sub,
+      href: door.href(base, attention.openLeagueSeasonId),
     });
   }
   if (attention && canOpen('module_tournaments') && attention.pendingTournamentCount > 0) {
+    const door = MORNING_REGISTRATION_DOORS.tournament;
     extraCards.push({
-      key: 'tournament', label: 'Tournament registrations', n: attention.pendingTournamentCount, sub: 'waiting for review',
-      href: `${base}/tournaments/registrations`,
+      key: 'tournament', label: door.label, n: attention.pendingTournamentCount, sub: door.sub,
+      href: door.href(base),
     });
   }
   // "On a date off" (Club Tier 13c Session B, C3 = A; worded by the simplicity pass, stage 5): only while true, after the cards that exist (a fifth wraps).
@@ -444,7 +431,7 @@ export default function ClubHubKit() {
             <div className={styles.brief}>
               {briefCards.map(c => {
                 const n = brief.counts[c.key] ?? 0;
-                const href = c.href(base, brief, { repTeams: canOpenRepTeams, accounting: canOpen('module_accounting') });
+                const href = c.href(base, brief.detail, { repTeams: canOpenRepTeams, accounting: canOpen('module_accounting') });
                 const body = (
                   <>
                     <CoachEyebrow arrow={!!href}>{c.label}</CoachEyebrow>

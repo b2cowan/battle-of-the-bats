@@ -74,8 +74,12 @@ export default function NotificationFeedBody({
   emptyCopy = DEFAULT_EMPTY,
   toolbar,
   onOpen,
+  senders = false,
 }: {
   feed: NotificationFeed;
+  /** Each row names who sent it, and a bundle holds one sender's rows only — the Inbox (One app R1), which gathers every
+   *  club's bell into one list. A portal's list is one club's and names none. */
+  senders?: boolean;
   emptyCopy?: FeedEmptyCopy;
   /**
    * The row above the list, when the frame draws its own. The coach page does (one-row ruling,
@@ -107,6 +111,9 @@ export default function NotificationFeedBody({
   const openOne = (n: AppNotification, from: HTMLElement) => onOpen({ kind: 'item', notification: n }, from);
   const openBundle = (eventType: string, members: AppNotification[], from: HTMLElement) => onOpen({ kind: 'bundle', eventType, members }, from);
 
+  // The sender, ahead of the time, where the list names one ("Cedar Valley Minor Ball, 9:05 a.m.").
+  const from = (n: AppNotification, time: string) => (senders && n.senderName ? `${n.senderName}, ${time}` : time);
+
   // ── Row renderers ─────────────────────────────────────────────────────────────
   function row(n: AppNotification, isAct: boolean) {
     const isUnread = !n.readAt;
@@ -131,7 +138,7 @@ export default function NotificationFeedBody({
                handlers stop propagation — the row itself is a button that opens the notification,
                and finishing with something is not the same gesture as opening it. */
             <div className={styles.meta}>
-              <span className={styles.itemTime}>{notificationTime(n.createdAt, groupedAt, { withDay: true })}</span>
+              <span className={styles.itemTime}>{from(n, notificationTime(n.createdAt, groupedAt, { withDay: true }))}</span>
               {canMarkDone(n.eventType) && (
               <button
                 type="button"
@@ -145,7 +152,7 @@ export default function NotificationFeedBody({
               )}
             </div>
           ) : (
-            <p className={styles.itemTime}>{notificationTime(n.createdAt, groupedAt)}</p>
+            <p className={styles.itemTime}>{from(n, notificationTime(n.createdAt, groupedAt))}</p>
           )}
         </div>
         {isUnread && <span className={styles.dot} aria-label="Unread" />}
@@ -169,7 +176,7 @@ export default function NotificationFeedBody({
         <span className={styles.icon}>{iconFor(eventType)}</span>
         <div className={styles.content}>
           <p className={styles.itemTitle}>{members.length} {BUNDLE_NOUN[eventType] ?? 'notifications'}</p>
-          <p className={styles.itemTime}>{notificationTime(newest.createdAt, groupedAt)}</p>
+          <p className={styles.itemTime}>{from(newest, notificationTime(newest.createdAt, groupedAt))}</p>
         </div>
         <ChevronRight size={16} className={styles.bundleChevron} aria-hidden />
         {anyMemberUnread && <span className={styles.dot} aria-label="Unread" />}
@@ -273,7 +280,7 @@ export default function NotificationFeedBody({
             {showActivity && activityGroups.map(g => (
               <div key={g.label}>
                 <div className={styles.dateHeader}>{g.label}</div>
-                {groupActivityItems(g.items).map(entry =>
+                {groupActivityItems(g.items, senders).map(entry =>
                   entry.kind === 'bundle'
                     ? bundleRow(entry.eventType, entry.members)
                     : row(entry.notification, false),

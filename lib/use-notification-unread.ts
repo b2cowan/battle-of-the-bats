@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase-browser';
-import { bellQuery, rowBelongsToBell, type BellSource } from '@/lib/notification-bell-scope';
+import { ALL_BELL, bellQuery, rowBelongsToBell, type BellSource } from '@/lib/notification-bell-scope';
 
 /**
  * Unread notification count for the signed-in user in ONE bell — drives the sidebar/bell badge AND, since
@@ -59,8 +59,11 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
   // A list on this page read, finished or deleted a notice of THIS bell: re-read the true count.
   useEffect(() => {
     if (!bell) return;
+    // The Inbox (`ALL_BELL`, One app R1) holds every bell's rows, so a change in any bell moves its count, and a
+    // change made in the Inbox can move any bell's.
     const onChanged = (e: Event) => {
-      if ((e as CustomEvent<BellSource>).detail === bell) void refresh();
+      const changed = (e as CustomEvent<BellSource>).detail;
+      if (changed === bell || changed === ALL_BELL || bell === ALL_BELL) void refresh();
     };
     window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);
@@ -82,9 +85,11 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
           'postgres_changes',
           { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
           (payload) => {
-            if (rowBelongsToBell(bell, payload.new as { org_id?: string; event_type?: string } | null)) {
-              setCount(prev => prev + 1);
-            }
+            if (!rowBelongsToBell(bell, payload.new as { org_id?: string; event_type?: string } | null)) return;
+            // The browser cannot tell whether the Inbox lists a new row (the person may have left that club), so the
+            // Inbox asks the server; a portal's bell knows from the row alone.
+            if (bell === ALL_BELL) void refresh();
+            else setCount(prev => prev + 1);
           },
         )
         .subscribe();
@@ -94,7 +99,7 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
       cancelled = true;
       if (channel) supabase.removeChannel(channel);
     };
-  }, [bell, instanceId]);
+  }, [bell, instanceId, refresh]);
 
   return { count: bell ? count : 0, setCount };
 }

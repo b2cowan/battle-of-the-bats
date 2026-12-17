@@ -24,7 +24,8 @@ describe('B1 · "Outside the permit · N": owner and admin only, its own read af
   const hub = read('components/admin/kit/club/ClubHubKit.tsx');
 
   it('the measured gate: never inside the brief — the brief route reads no permit', () => {
-    assert.doesNotMatch(read('app/api/admin/club-brief/route.ts'), /permit/i);
+    // The brief's body was lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17): both are read.
+    assert.doesNotMatch(read('app/api/admin/club-brief/route.ts') + read('lib/club-brief.ts'), /permit/i);
   });
   it('the provider asks only after the brief has answered, and only for the owner and an admin on a plan with permits', () => {
     assert.match(provider, /\(userRole === 'owner' \|\| \(userRole === 'admin' && opensEveryTournament\)\)\s*&& hasOrgVenueLibrary\(currentOrg\.planId\)/, 'an admin limited by tournament ticks never asks (Team Structure Stage 2a)');

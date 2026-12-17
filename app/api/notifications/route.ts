@@ -3,10 +3,13 @@ import { getAuthenticatedUser } from '@/lib/api-auth';
 import { withObservability } from '@/lib/observability';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import type { AppNotification } from '@/lib/types';
-import { bellFromRequest, bellReadFilter, type BellSource } from '@/lib/notification-bell-scope';
+import { ALL_BELL, allBellOrFilter, bellFromRequest, bellReadFilter, type BellSource } from '@/lib/notification-bell-scope';
 import { NOTIFICATION_DELETE_MAX_IDS } from '@/lib/notification-view';
 import { clearSettledForReader, settledLines, type NoticeRow } from '@/lib/needs-attention';
 import { withoutMoneyFacts } from '@/lib/notification-money-facts';
+import { NEEDS_ATTENTION_KINDS } from '@/lib/notification-labels';
+import { getUserAccessContextsCached } from '@/lib/user-contexts';
+import { inboxReach } from '@/lib/inbox-reach';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -20,13 +23,33 @@ import { withoutMoneyFacts } from '@/lib/notification-money-facts';
  */
 // Loose on purpose: the count and the list are different builder types, and both carry these three.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function scopeToBell<Q extends { eq: any; in: any; not: any }>(query: Q, bell: BellSource): Q {
+function scopeToBell<Q extends { eq: any; in: any; not: any; or: any }>(query: Q, bell: BellSource, inbox: string | null = null): Q {
   const { orgId, only, exclude } = bellReadFilter(bell);
   let q = query;
   if (orgId) q = q.eq('org_id', orgId);
   if (only) q = q.in('event_type', only);
   if (exclude.length > 0) q = q.not('event_type', 'in', `(${exclude.map(e => `"${e}"`).join(',')})`);
+  // The Inbox (One app R1): only the clubs the person can open today, plus their free coach's bell (`allBellOrFilter`).
+  if (bell === ALL_BELL && inbox) q = q.or(inbox);
   return q;
+}
+
+/**
+ * The Inbox's filter for this person, or null when they hold no bell at all (then it reads nothing). Read from the same
+ * access contexts that draw their workspace cards, so a club they were removed from is gone from it at once.
+ */
+async function inboxFilterFor(user: { id: string; email?: string | null }): Promise<string | null> {
+  const contexts = await getUserAccessContextsCached(user.id, user.email ?? '');
+  return allBellOrFilter(inboxReach(contexts));
+}
+
+/** Each row's sender, by the name of the club (or organizer) it is filed under — the Inbox's rows only. */
+async function senderNames(orgIds: readonly string[]): Promise<Map<string, string>> {
+  const ids = [...new Set(orgIds)].filter(Boolean);
+  if (ids.length === 0) return new Map();
+  const { data, error } = await supabaseAdmin.from('organizations').select('id, name').in('id', ids);
+  if (error) console.error('[notifications GET senders]', error.message);
+  return new Map((data ?? []).map(o => [o.id as string, o.name as string]));
 }
 
 // Every id must be a uuid, so a malformed one is a 400 here rather than a failed cast (a 500) below.
@@ -66,6 +89,9 @@ export const GET = withObservability(async (req: Request) => {
   const before     = url.searchParams.get('before');
 
   if (!bell) return NextResponse.json({ notifications: [], unreadCount: 0, hasMore: false });
+  const isInbox = bell === ALL_BELL;
+  const inbox = isInbox ? await inboxFilterFor(user) : null;
+  if (isInbox && !inbox) return NextResponse.json({ notifications: [], unreadCount: 0, hasMore: false });
 
   // NEEDS ATTENTION CLEARS ITSELF (owner 2026-10-16): anything this reader was asked to do that is no longer
   // waiting leaves Needs attention and stops counting as unread — BEFORE the count and the list are read, so neither
@@ -80,6 +106,7 @@ export const GET = withObservability(async (req: Request) => {
       .eq('user_id', user.id)
       .is('read_at', null),
     bell,
+    inbox,
   );
 
   // Notification list — the same bell rule as the count (single source → no divergence).
@@ -89,6 +116,7 @@ export const GET = withObservability(async (req: Request) => {
       .select('*')
       .eq('user_id', user.id),
     bell,
+    inbox,
   )
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -104,18 +132,50 @@ export const GET = withObservability(async (req: Request) => {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  // EVERYTHING STILL WAITING ON THE PERSON, on the Inbox's first page (One app R1): the list pins every open Needs-
+  // attention row, but it can only pin what it has loaded, and an old one sat past the first page until Load more found
+  // it. The Inbox gathers many clubs, so it asks for them all up front (the list merges them without duplicates). The
+  // portals' bells are unchanged.
+  let pinnedRaw: Record<string, unknown>[] = [];
+  if (isInbox && !before && !unreadOnly) {
+    const { data: open, error: openError } = await scopeToBell(
+      supabaseAdmin
+        .from('notifications')
+        .select('*')
+        .eq('user_id', user.id)
+        .is('cleared_at', null)
+        .in('event_type', NEEDS_ATTENTION_KINDS),
+      bell,
+      inbox,
+    )
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (openError) console.error('[notifications GET pinned]', openError.message);
+    const onPage = new Set((data ?? []).map(r => r.id));
+    pinnedRaw = (open ?? []).filter(r => !onPage.has(r.id));
+  }
+
   // A club's money in an opened notice is checked again at this read (Club schedules Stage 5, Session 5D; /legal).
-  const rows = await withoutMoneyFacts(data ?? [], user.id);
+  const [rows, pinnedRows] = await Promise.all([
+    withoutMoneyFacts(data ?? [], user.id),
+    pinnedRaw.length > 0 ? withoutMoneyFacts(pinnedRaw as never[], user.id) : Promise.resolve([]),
+  ]);
   // A settled Needs-attention notification says what happened (A2), read live from its record for this reader. Only a
   // CLEARED row can be settled — the pass above just cleared every settled one — so the rest (and the count call, whose
   // unread rows are never cleared) cost nothing here.
   const lines = await settledLines((rows as NoticeRow[]).filter(r => r.cleared_at), user.id);
+  const senders = isInbox
+    ? await senderNames([...rows, ...pinnedRows].map(r => (r as { org_id: string }).org_id))
+    : null;
+  const shape = (row: unknown): AppNotification => {
+    const n = mapRow(row);
+    const settled = lines.get(n.id);
+    const withSettled = settled ? { ...n, settled } : n;
+    return senders ? { ...withSettled, senderName: senders.get(n.orgId) ?? null } : withSettled;
+  };
   return NextResponse.json({
-    notifications: rows.map(row => {
-      const n = mapRow(row);
-      const settled = lines.get(n.id);
-      return settled ? { ...n, settled } : n;
-    }),
+    notifications: rows.map(shape),
+    ...(isInbox && !before && !unreadOnly ? { pinned: pinnedRows.map(shape) } : {}),
     unreadCount:   count ?? 0,
     // A full page back suggests there may be older rows to fetch next.
     hasMore:       rows.length === limit,
@@ -160,6 +220,9 @@ export const POST = withObservability(async (req: Request) => {
     // coach's notices filed under the club, nor the reverse (B1/B3).
     const bell = bellFromRequest(body.scope, body.orgId);
     if (!bell) return NextResponse.json({ error: 'Missing orgId.' }, { status: 400 });
+    // The Inbox's Mark all read marks what the Inbox lists, and nothing it does not (a club the person has left).
+    const inbox = bell === ALL_BELL ? await inboxFilterFor(user) : null;
+    if (bell === ALL_BELL && !inbox) return NextResponse.json({ success: true });
 
     const { error } = await scopeToBell(
       supabaseAdmin
@@ -168,6 +231,7 @@ export const POST = withObservability(async (req: Request) => {
         .eq('user_id', user.id)
         .is('read_at', null),
       bell,
+      inbox,
     );
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

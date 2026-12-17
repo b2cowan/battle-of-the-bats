@@ -151,7 +151,8 @@ describe('the hide route and its storage', () => {
     assert.match(home, /if \(plain\) \{\s*return <div className=\{styles\.wsCard\} data-paused="true" data-plain="true">/, 'no link, no arrow');
     assert.match(home, /Your teams and records are kept\./);
     assert.match(home, /Ask \$\{ctx\.pausedFor\.ownerName\} about the plan\./);
-    const route = readFileSync('app/api/consumer/home/route.ts', 'utf8');
+    // lifted to lib/consumer-home.ts unchanged (One app R1, 2026-12-17)
+    const route = readFileSync('lib/consumer-home.ts', 'utf8');
     assert.match(route, /const viewerIsOwner = ownedOrgIds\.has\(c\.orgId\);/);
     assert.match(route, /viewerIsOwner \? null : await orgOwnerDisplayName\(c\.orgId\)/, 'the owner is never told to ask themselves');
     // The owner's name is read for Home only — never inside the library that sign-in and the menu share.

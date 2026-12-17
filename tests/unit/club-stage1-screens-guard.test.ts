@@ -141,7 +141,8 @@ describe('Members — J10-012, J10-021, J10-018, J10-022', () => {
 });
 
 describe('the morning brief (J4-041) — counts, never money (C04)', () => {
-  const route = readCode('app/api/admin/club-brief/route.ts');
+  // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)
+  const route = readCode('lib/club-brief.ts');
 
   it('reads no amount column anywhere', () => {
     assert.doesNotMatch(route, /amount|_cents|balance|total/i, 'a money column crept into the brief');
@@ -167,7 +168,9 @@ describe('the morning brief (J4-041) — counts, never money (C04)', () => {
   });
 
   it('a failed read is an error, never a calm zero', () => {
-    assert.match(route, /if \(fail\.error\) return captureAndJson/);
+    assert.match(route, /if \(fail\.error\) return \{ error: fail\.error \};/);
+    // the route turns that error into a 500, never a calm zero
+    assert.match(readCode('app/api/admin/club-brief/route.ts'), /if \('error' in read\) return captureAndJson/);
   });
 });
 
@@ -177,9 +180,11 @@ describe('the hub — a door only where it opens', () => {
   it('every brief card is a door only for someone who can open where it leads', () => {
     // Club Tier Stage 3a: the treasurer's two money cards became DOORS into Accounting (Stage 1 held
     // them as counts until the screens existed); assistant coaches and tryouts still lead to Rep Teams.
-    assert.equal((hub.match(/can\.accounting \? `\$\{base\}\/accounting\//g) ?? []).length, 2, 'payment requests and installments due');
-    assert.equal((hub.match(/can\.repTeams \? `\$\{base\}\/rep-teams/g) ?? []).length, 1, 'assistant coaches');
-    assert.match(hub, /if \(!can\.repTeams\) return null;/, 'tryout applications');
+    // the cards' labels and doors lifted to lib/club-morning-doors.ts unchanged (One app R1, 2026-12-17)
+    const doors = readCode('lib/club-morning-doors.ts');
+    assert.equal((doors.match(/can\.accounting \? `\$\{base\}\/accounting\//g) ?? []).length, 2, 'payment requests and installments due');
+    assert.equal((doors.match(/can\.repTeams \? `\$\{base\}\/rep-teams/g) ?? []).length, 1, 'assistant coaches');
+    assert.match(doors, /if \(!can\.repTeams\) return null;/, 'tryout applications');
     assert.match(hub, /return href\s*\? <CoachDoorCard[\s\S]*?: <CoachCard/, 'no href → a plain card, not a link');
   });
 

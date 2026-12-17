@@ -3714,6 +3714,9 @@ export interface AppNotification {
   /** A Needs-attention notification whose request is SETTLED: what happened, read live from the record
    *  by the list route (absent while it still waits, and on every other kind). */
   settled?: SettledNotice;
+  /** Who sent it — the club or organizer the row is filed under, by name. Only the Inbox's read (every bell at once,
+   *  One app R1) fills it: a portal's bell is one club's, so it names no sender. */
+  senderName?: string | null;
 }
 
 /**

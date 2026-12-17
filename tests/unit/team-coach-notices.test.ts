@@ -207,7 +207,8 @@ describe('two bells that never overlap (B1/B3)', () => {
   it('the route reads, counts and marks all read through the one bell rule — no raw org filter left', () => {
     const code = readCode('app/api/notifications/route.ts');
     assert.match(code, /bellReadFilter\(bell\)/);
-    assert.equal((code.match(/scopeToBell\(/g) ?? []).length, 3, 'the count, the list and Mark all read');
+    // The fourth is the Inbox's pinned "Needs attention" read (One app R1, 2026-12-17), through the same rule.
+    assert.equal((code.match(/scopeToBell\(/g) ?? []).length, 4, 'the count, the list, the Inbox’s pinned rows and Mark all read');
     assert.equal((code.match(/\.eq\('org_id'/g) ?? []).length, 1, 'the org filter lives in the one helper only');
   });
 

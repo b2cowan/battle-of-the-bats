@@ -78,7 +78,8 @@ describe('every road into the Calendar read passes the scope', () => {
 
 describe('the attention summary counts only a limited member\'s levels\' tryouts', () => {
   it('the team list the tryout count starts from is narrowed by repGroupIds', () => {
-    const route = readCode('app/api/admin/attention-summary/route.ts');
+    // lifted to lib/attention-summary.ts unchanged (One app R1, 2026-12-17)
+    const route = readCode('lib/attention-summary.ts');
     const count = between(route, 'if (!canSeeRepTeams) return 0;', '.from(\'rep_tryout_registrations\')', 'the tryout count');
     assert.match(count, /if \(ctx\.repGroupIds\) teamsQ = teamsQ\.in\('group_id', ctx\.repGroupIds\);/);
     assert.match(count, /\.from\('rep_teams'\)/);

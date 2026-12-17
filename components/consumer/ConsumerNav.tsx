@@ -6,6 +6,9 @@
  * Renders an app-like top bar and a mobile bottom tab bar — the same responsive
  * pattern the rest of the site uses (top links ≥900px, bottom nav below).
  *
+ * ⚖ Since One app R1 (owner 2026-12-16) the SIGNED-IN tabs are Today / Scores / Inbox / Account (ALL_TABS below); the
+ * visitor's stay Home / Scores / Sign in. The history below describes how Home came to be the visitor's front page.
+ *
  * Tabs: Home / Scores / Chat / Account — STATE-BASED since Desktop Public UX Phase 1
  * (WI-4/WI-5): anonymous visitors see the browsable tabs (Home, Scores) with Chat +
  * Account collapsed into one Sign In door; the full four-tab row is signed-in chrome.
@@ -22,10 +25,12 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePublicPathname, useSignInHref } from '@/lib/use-public-pathname';
-import { Home, Radio, MessageCircle, User, LogIn } from 'lucide-react';
+import { Home, Radio, MessageCircle, User, LogIn, Sun, Inbox } from 'lucide-react';
 import { useChatUnread } from '@/lib/use-chat-unread';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import { usePendingInviteCount } from '@/lib/use-pending-invites';
+import { useNotificationUnread } from '@/lib/use-notification-unread';
+import { ALL_BELL } from '@/lib/notification-bell-scope';
 import { useClientSignedIn } from '@/lib/use-client-signed-in';
 import { useRoleSummary, resolveOperatorDoor, type OperatorDoor } from '@/lib/use-role-summary';
 import { usePublicFlip } from '@/lib/use-public-flip';
@@ -41,14 +46,25 @@ import warm from './warmTheme.module.css';
 import BrandLockup from '@/components/shared/BrandLockup';
 import { useOrgNav } from '@/components/OrgNavContext';
 
+// ⚖ THE SIGNED-IN BAR (One app R1, owner rulings 2026-12-16): Today · Scores · Inbox · Account, in the browser and the
+// app alike. Today replaces Home there — Home (`/discover`, find a tournament, team or club) stays at its address and is
+// reached from Today's search button. ⚠ INTERIM: Session 3 swaps Scores for Schedule once Schedule is drawn, ruled and
+// built (ruling 1 = B); until then this bar never shows a half-built Schedule. Chat, while paused, is not drawn.
 const ALL_TABS = [
-  { href: '/discover', label: 'Home', icon: Home },
+  { href: '/today', label: 'Today', icon: Sun },
   { href: '/scores', label: 'Scores', icon: Radio },
   { href: '/chat', label: 'Chat', icon: MessageCircle },
+  { href: '/inbox', label: 'Inbox', icon: Inbox },
   { href: '/account', label: 'Account', icon: User },
 ] as const;
 // While chat is paused its tab is not drawn, and nothing takes its place (ruling P2).
 const TABS = ALL_TABS.filter(t => !(CHAT_PAUSED && t.href === '/chat'));
+
+// The visitor's bar is unchanged (ruling 4): Home · Scores, then the Sign in tab drawn below.
+const SIGNED_OUT_TABS = [
+  { href: '/discover', label: 'Home', icon: Home },
+  { href: '/scores', label: 'Scores', icon: Radio },
+] as const;
 
 // The nav skin follows the content. Warm surfaces = the four consumer-shell tabs PLUS the coach
 // sign-up journey (/start + /coaches/start + the post-provision success screen), via `isWarmSkinPath`
@@ -145,6 +161,9 @@ export default function ConsumerNav({
   // Signed-out visitors fetch neither. Keyed by href so both nav loops read `badges[href]`.
   const chatUnread = useChatUnread(signedIn && !CHAT_PAUSED);
   const pendingInvites = usePendingInviteCount(signedIn);
+  // Inbox: every unread notice across every bell the person holds (ruling 5, "counts everything unread"). A Needs-
+  // attention notice read but not yet done stays pinned in the Inbox and no longer counts — the portals' own rule.
+  const { count: inboxUnread } = useNotificationUnread(signedIn ? ALL_BELL : null);
 
   // WI-3/WI-4: the tournament strip resolves the operator doors + chat membership
   // CLIENT-side (same rule as identity — never SSR'd into SW-cached tournament HTML).
@@ -184,20 +203,20 @@ export default function ConsumerNav({
   // matching keys off `pathname`, so the query never affects highlight state).
   const tabHref = (href: string) =>
     href === '/chat' && chatBackPath ? `/chat?back=${encodeURIComponent(chatBackPath)}` : href;
+  // Invitations moved with the signed-in front page: Home's badge is Today's (One app R1) — Today lists them first.
   const badges: Record<string, string | null> = {
-    '/discover': pendingInvites > 0 ? cap(pendingInvites) : null,
+    '/today': pendingInvites > 0 ? cap(pendingInvites) : null,
+    '/inbox': inboxUnread > 0 ? cap(inboxUnread) : null,
     '/chat': chatUnread > 0 ? cap(chatUnread) : null,
   };
   // Distinct screen-reader phrasing per badge so the count stays meaningful (invites vs unread).
-  const badgeNoun: Record<string, string> = { '/discover': 'pending invitations', '/chat': 'unread' };
+  const badgeNoun: Record<string, string> = { '/today': 'pending invitations', '/inbox': 'unread', '/chat': 'unread' };
 
   // State-based chrome (Phase 1, WI-5): anonymous visitors get the browsable tabs only —
   // Chat and Account are sign-in walls for them, so both collapse into the single Sign In
   // door appended below. The full four-tab row is signed-in chrome. (On the tournament
   // variant `signedIn` is client-resolved, so SW-cached HTML correctly ships anonymous.)
-  const visibleTabs = signedIn
-    ? TABS
-    : TABS.filter(t => t.href === '/discover' || t.href === '/scores');
+  const visibleTabs: readonly { href: string; label: string; icon: typeof Home }[] = signedIn ? TABS : SIGNED_OUT_TABS;
   // The phone tab STAYS on the auth pages and renders as the CURRENT tab there (below) — it is
   // the only tab that represents the sign-in screen, and hiding it left that screen as the one
   // surface in the shell with no tab of its own: two dim tabs, nothing highlighted, no answer to

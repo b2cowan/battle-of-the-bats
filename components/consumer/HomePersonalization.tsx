@@ -18,7 +18,7 @@ import {
   type TournamentFollowCard,
   type OrgFollowCard,
 } from '@/lib/home-following';
-import type { UserAccessContext, UserAccessContextKind } from '@/lib/user-contexts';
+import type { UserAccessContext, UserAccessContextKind, LapsedWorkspace } from '@/lib/user-contexts';
 import { WORKSPACE_KIND_LABEL } from '@/lib/workspace-labels';
 import { WAITING_WORKSPACE, START_DOOR_PATH, type StartDoor } from '@/lib/start-door';
 import { teamColor, teamInitials } from '@/lib/team-color';
@@ -207,18 +207,7 @@ export default function HomePersonalization() {
           <div className={styles.cardList}>
             {lapsed.map(l => (
               <div key={l.orgId} className={styles.pausedItem}>
-                <Link
-                  href={l.destination}
-                  className={styles.lapsedCard}
-                  onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'lapsed' })}
-                >
-                  <span className={styles.lapsedIcon} aria-hidden><RotateCcw size={18} strokeWidth={1.9} /></span>
-                  <span style={{ minWidth: 0 }}>
-                    <span className={styles.lapsedTitle} style={{ display: 'block' }}>{l.orgName}</span>
-                    <span className={styles.lapsedMeta}>{l.planLabel} · Subscription lapsed</span>
-                  </span>
-                  <span className={styles.lapsedCta} data-store-hidden="">Reactivate →</span>
-                </Link>
+                <LapsedCard workspace={l} />
                 <HideRow name={l.orgName} busy={busyOrg === l.orgId} onHide={() => setWorkspaceHidden(l.orgId, true)} />
               </div>
             ))}
@@ -308,16 +297,34 @@ export default function HomePersonalization() {
   );
 }
 
+/** A workspace whose subscription lapsed: an explicit Reactivate card, never a silent omission. Home and Today both draw it. */
+export function LapsedCard({ workspace: l }: { workspace: LapsedWorkspace }) {
+  return (
+    <Link
+      href={l.destination}
+      className={styles.lapsedCard}
+      onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'lapsed' })}
+    >
+      <span className={styles.lapsedIcon} aria-hidden><RotateCcw size={18} strokeWidth={1.9} /></span>
+      <span style={{ minWidth: 0 }}>
+        <span className={styles.lapsedTitle} style={{ display: 'block' }}>{l.orgName}</span>
+        <span className={styles.lapsedMeta}>{l.planLabel} · Subscription lapsed</span>
+      </span>
+      <span className={styles.lapsedCta} data-store-hidden="">Reactivate →</span>
+    </Link>
+  );
+}
+
 /** The one quiet control under a paused card: it hides that workspace from THIS person's Home only. */
-function HideRow({ name, busy, onHide }: { name: string; busy: boolean; onHide: () => void }) {
+export function HideRow({ name, busy, onHide }: { name: string; busy: boolean; onHide: () => void }) {
   return (
     <div className={styles.hideRow}>
       <button
         type="button"
         className={styles.hideBtn}
         disabled={busy}
-        aria-label={`Hide ${name} from Home`}
-        title="Only hides it from your Home. Nothing changes for the club."
+        aria-label={`Hide ${name}`}
+        title="Only hides it for you. Nothing changes for the club."
         onClick={onHide}
       >
         Hide
@@ -332,7 +339,7 @@ function HideRow({ name, busy, onHide }: { name: string; busy: boolean; onHide: 
  * step left in the meta line's place. It stays until the thing is made; there is nothing to dismiss. Nothing is made
  * until that step's Create (V1), so it is drawn from what the account came to start, never from a nameless row.
  */
-function WaitingWorkspaceCard({ door }: { door: StartDoor }) {
+export function WaitingWorkspaceCard({ door }: { door: StartDoor }) {
   const card = WAITING_WORKSPACE[door];
   const Icon = KIND_ICON[card.kind];
   return (
@@ -360,7 +367,7 @@ function WaitingWorkspaceCard({ door }: { door: StartDoor }) {
   );
 }
 
-function WorkspaceCard({ ctx }: { ctx: UserAccessContext }) {
+export function WorkspaceCard({ ctx }: { ctx: UserAccessContext }) {
   const Icon = KIND_ICON[ctx.kind];
   const accent = KIND_ACCENT[ctx.kind];
   // A paused card is a plain card, not a door: the page it opened held only "your teams are kept" and who to ask, and both
@@ -406,7 +413,7 @@ function WorkspaceCard({ ctx }: { ctx: UserAccessContext }) {
   );
 }
 
-function FollowCard({ card, past }: { card: TournamentFollowCard; past?: boolean }) {
+export function FollowCard({ card, past }: { card: TournamentFollowCard; past?: boolean }) {
   // Whole-event follows (F2) carry no team line — a fan following the event, not a roster.
   const teamLine = card.teamNames.length === 0
     ? null
@@ -435,7 +442,7 @@ function FollowCard({ card, past }: { card: TournamentFollowCard; past?: boolean
   );
 }
 
-function OrgCard({ card }: { card: OrgFollowCard }) {
+export function OrgCard({ card }: { card: OrgFollowCard }) {
   return (
     <Link
       href={card.href}

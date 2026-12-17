@@ -241,7 +241,8 @@ describe('This morning: "House league asks for time" (A4)', () => {
     assert.match(readCode('app/api/admin/house-league/seasons/[seasonId]/route.ts'), /seasonTimeFacts\(ctx!\.org\.id, season\)/);
   });
   it('goes to owners and admins only (the schedule builders), Accounting or not', () => {
-    const route = readCode('app/api/admin/club-brief/route.ts');
+    // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)
+    const route = readCode('lib/club-brief.ts');
     assert.match(route, /if \(canOpenClubSchedules\(\{ planId: org\.planId, role: ctx\.role \}\)\) \{\s*reads\.push\(\(async \(\) => \{\s*try \{ timeAsks = await readTimeAsksCard/);
     const block = route.slice(route.indexOf('let timeAsks'), route.indexOf('const [shape]'));
     assert.doesNotMatch(block, /accounting|Accounting\b|canMoveClubMoney/, 'giving time isn’t money');

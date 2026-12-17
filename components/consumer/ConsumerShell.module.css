@@ -413,7 +413,9 @@
   .tabBadge {
     position: absolute;
     top: -3px;
-    left: calc(50% + 7px);
+    /* Anchored to the icon cell's right edge (was `left: calc(50% + 7px)`): a one-digit count sits exactly where it did, and
+       "9+" (the Inbox's count, One app R1) grows inward instead of spilling 4px past the 44px cell. */
+    right: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;

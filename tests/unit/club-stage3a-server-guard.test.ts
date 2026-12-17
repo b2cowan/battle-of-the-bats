@@ -337,7 +337,8 @@ describe('"holding up the payout" is the coach\'s own rule, shared (Ask 5b, S3A-
   });
   it('the request list, the brief and the payout sheet all read it; the club is told once per request', () => {
     assert.match(readCode('lib/club-money-reads.ts'), /clubRequestsHoldPayout\(closeOutBlockers\(sheet\)\)/);
-    assert.match(readCode('app/api/admin/club-brief/route.ts'), /holdingPayout: rows\.filter\(r => held\.has\(r\.program_year_id\)\)/,
+    // lifted to lib/club-brief.ts unchanged (One app R1, 2026-12-17)
+    assert.match(readCode('lib/club-brief.ts'), /holdingPayout: rows\.filter\(r => held\.has\(r\.program_year_id\)\)/,
       'the brief counts held payouts through the same seasonsHoldingPayout read');
     assert.match(readCode(R.coachSurplus), /holdsPayout: clubRequestsHoldPayout\(closeOutBlockers\(sheet\)\)/);
     const tell = functionBody(readCode('lib/club-money-moves.ts'), 'tellClubIfRequestsHoldPayout');

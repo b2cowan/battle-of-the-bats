@@ -343,7 +343,8 @@ describe('a creation clears the door it fulfils', () => {
 });
 
 describe('Home’s waiting workspace (A4 revised 2026-10-19)', () => {
-  const route = readCode('app/api/consumer/home/route.ts');
+  // lifted to lib/consumer-home.ts unchanged (One app R1, 2026-12-17) — the route is now a thin wrapper, so read both
+  const route = readCode('lib/consumer-home.ts') + readCode('app/api/consumer/home/route.ts');
   const home = readCode('components/consumer/HomePersonalization.tsx');
   it('for an account with a remembered door, beside any other workspace, with nothing to dismiss', () => {
     assert.match(route, /const waitingWorkspace = start && stepOpens \? \{ door: start\.door \} : null;/);

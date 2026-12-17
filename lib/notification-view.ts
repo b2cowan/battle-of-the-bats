@@ -220,18 +220,25 @@ export type ActivityEntry =
  * the newest member's position; everything else stays an individual item. Order preserved.
  * The SAME function drives the dropdown and the "See all" page so they never diverge.
  */
-export function groupActivityItems(items: AppNotification[]): ActivityEntry[] {
+export function groupActivityItems(
+  items: AppNotification[],
+  /** Bundle only rows from the same sender too (the Inbox, One app R1, which holds many clubs: one bundle row names one
+   *  sender). Off for a portal's bell, which is one club's already. */
+  bySender = false,
+): ActivityEntry[] {
+  const keyOf = (n: AppNotification) => (bySender ? `${n.eventType}|${n.orgId}` : n.eventType);
   const counts: Record<string, number> = {};
   for (const n of items) {
-    if (BUNDLE_NOUN[n.eventType]) counts[n.eventType] = (counts[n.eventType] ?? 0) + 1;
+    if (BUNDLE_NOUN[n.eventType]) counts[keyOf(n)] = (counts[keyOf(n)] ?? 0) + 1;
   }
   const bundled = new Set<string>();
   const out: ActivityEntry[] = [];
   for (const n of items) {
-    if (counts[n.eventType] >= 2) {
-      if (!bundled.has(n.eventType)) {
-        bundled.add(n.eventType);
-        out.push({ kind: 'bundle', eventType: n.eventType, members: items.filter(m => m.eventType === n.eventType) });
+    const key = keyOf(n);
+    if (counts[key] >= 2) {
+      if (!bundled.has(key)) {
+        bundled.add(key);
+        out.push({ kind: 'bundle', eventType: n.eventType, members: items.filter(m => keyOf(m) === key) });
       }
       // else: already represented by the bundle at its newest position
     } else {
@@ -311,6 +318,25 @@ export const FEED_EMPTY_COPY: Record<'admin' | 'coach', FeedEmptyCopy> = {
     ...(CHAT_PAUSED ? {} : { note: 'Chat has its own badge on the Chat tab.' }),
   },
 };
+
+/**
+ * The Inbox's empty list (One app R1, Session 1; the drawing's empty state). ⚠ The note goes when Session 2 ships:
+ * followers' alerts are then kept here, and the sentence would be untrue (ONE_APP_R1_BUILD_PROMPT.md, Session 1).
+ */
+export const INBOX_FEED_EMPTY: FeedEmptyCopy = {
+  headline: 'Nothing here yet',
+  description: 'What your teams, clubs and tournaments send you lands here.',
+  note: 'Alerts for the teams you follow arrive on your phone. They aren’t kept here.',
+};
+
+/**
+ * Whose words name a notice's onward page in the Inbox (One app R1): the Inbox holds every bell, so it decides per row,
+ * from where the notice leads — a club's admin page is named as the admin names it, everything else as the Coaches
+ * Portal does (the two portals name a coach's own pages alike). The link itself is the notice's, unchanged.
+ */
+export function inboxPortalFor(link: string | null | undefined): 'coach' | 'admin' {
+  return link && /^\/[^/]+\/admin(\/|$|\?)/.test(link) ? 'admin' : 'coach';
+}
 
 /** The free coach's bell (Free coach header parity, 2026-10-13): what an organizer's notices about their
  *  team are, in place of the paid coach's assistants and weekly review a free team never has. */

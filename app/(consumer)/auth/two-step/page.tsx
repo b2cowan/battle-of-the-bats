@@ -8,6 +8,8 @@ import { safeNextPath } from '@/lib/safe-redirect';
 import { deliverFile } from '@/lib/export/deliver-file';
 import { twoStepStepUrl } from '@/lib/two-step-paths';
 import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
+import { chooseLoginDestination } from '@/lib/login-destination';
+import { isStandalonePWA } from '@/lib/device';
 import styles from './two-step.module.css';
 
 /**
@@ -132,6 +134,8 @@ function SetUp() {
     let dest = next && !next.startsWith('/auth/two-step') ? next : null;
     if (!dest) {
       try { dest = (await (await fetch('/api/auth/destination')).json()).destination ?? '/discover'; } catch { dest = '/discover'; }
+      // Inside the app, nowhere specific to go means Today (One app R1, ruling 2) — the sign-in page's own rule.
+      dest = chooseLoginDestination({ next: null, destination: dest ?? '/discover', hasWorkspace: false, inApp: isStandalonePWA() });
     }
     window.location.assign(dest ?? '/discover');
   }, [next]);
