@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readCode } from './_source-code.ts';
 import {
-  bulkActions, bulkResult, feeCell, parsePrice, receiveDayError, refundDayError, rowActions, tallyWhy, whyOf, matchesFee, regTab,
+  bulkActions, bulkPayLinkWhy, bulkResult, feeCell, parsePrice, receiveDayError, refundDayError, rowActions, tallyWhy, whyOf, matchesFee, regTab,
   registrationHistory, regFilterOffer, regFlags, matchesPicks, regFilterCounts, NO_PICKS, NOT_PLACED,
 } from '../../lib/house-league-registrations.ts';
 import type { CardRefund } from '../../lib/league-card-refunds.ts';
@@ -162,6 +162,14 @@ describe('who sees which action (copy §1.4, §1.5, §2)', () => {
     assert.ok(!actions(reg(), [line({ method: 'online_card' })], cards).all.includes('undo'));
     assert.ok(actions(reg(), [line({ method: 'etransfer' })], cards).all.includes('undo'));
     assert.deepEqual(bulkActions('active', cards, true), ['markReceived', 'payLink', 'waitlist', 'move', 'email']);
+  });
+  it('emailing several families: a missing address is named, never given another reason', () => {
+    const P = REGS_WORDS.payLink;
+    const none = { noEmail: 0, clearing: 0, dispute: 0, failed: 0 };
+    assert.equal(P.bulkPartial(2, 1, bulkPayLinkWhy(1, { ...none, noEmail: 1 })), '2 pay links sent; 1 skipped: no family email address.');
+    assert.equal(bulkPayLinkWhy(5, { ...none, noEmail: 1 }), '1 with no family email address, 4 with nothing owing');
+    assert.equal(bulkPayLinkWhy(3, { ...none, noEmail: 2, failed: 1 }), '2 with no family email address, 1 that couldn’t be sent');
+    assert.equal(P.bulkPartial(2, 1, bulkPayLinkWhy(1, none)), '2 pay links sent; 1 skipped: There’s nothing owing to send a pay link for.');
   });
   it('12b: the Fee cell reads a card payment’s receipt, and when an owing row was sent its pay link', () => {
     const card = feeCell(reg(), SEASON, [line({ method: 'online_card', receiptNo: 1043 })], TODAY, []);

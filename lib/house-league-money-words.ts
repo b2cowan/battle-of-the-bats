@@ -330,7 +330,16 @@ export const REGS_WORDS = {
     clearingReceive: (name: string) => `A bank debit for ${name} is clearing, so there’s nothing to mark received yet. If the family also paid another way, record it after the debit clears or comes back.`,
     bulk: 'Email the pay link',
     bulkDone: (n: number) => `${pluralize(n, 'pay link')} sent.`,
-    bulkPartial: (n: number, m: number, why: string) => `${pluralize(n, 'pay link')} sent; ${m} skipped: ${why}.`,
+    bulkPartial: (n: number, m: number, why: string) => `${pluralize(n, 'pay link')} sent; ${m} skipped: ${why.replace(/\.$/, '')}.`,
+    // A family with no address (owner 2026-12-16): said alone, or counted beside the others so none is told another's reason.
+    bulkNoEmail: 'no family email address',
+    bulkCount: {
+      noEmail: (n: number) => `${n} with no family email address`,
+      nothingOwed: (n: number) => `${n} with nothing owing`,
+      clearing: (n: number) => `${n} with a bank debit clearing`,
+      dispute: (n: number) => `${n} with a lost dispute`,
+      failed: (n: number) => `${n} that couldn’t be sent`,
+    },
   },
   sheetSub: (division: string, fee: string | null) => [division, fee].filter(Boolean).join(' · '),
   empty: {

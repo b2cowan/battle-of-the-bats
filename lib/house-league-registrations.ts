@@ -453,6 +453,20 @@ export function bulkActions(tab: RegTab, rights: RegRights, charges: boolean): B
   return out;
 }
 
+/** Why "Email the pay link" left some of a selection out (`left` of them). A missing address is never worded as
+ *  another reason: alone it is named, and beside other reasons every one is counted. */
+export function bulkPayLinkWhy(left: number, n: { noEmail: number; clearing: number; dispute: number; failed: number }): string {
+  const P = REGS_WORDS.payLink;
+  if (!n.noEmail) return n.failed ? P.failed : n.clearing === left ? P.clearingWhy : n.dispute === left ? DISPUTE_WORDS.bulkWhy : P.nothingOwed;
+  if (n.noEmail === left) return P.bulkNoEmail;
+  const C = P.bulkCount;
+  const parts: [number, (k: number) => string][] = [
+    [n.noEmail, C.noEmail], [left - n.noEmail - n.clearing - n.dispute - n.failed, C.nothingOwed],
+    [n.clearing, C.clearing], [n.dispute, C.dispute], [n.failed, C.failed],
+  ];
+  return parts.filter(([k]) => k > 0).map(([k, say]) => say(k)).join(', ');
+}
+
 // ── Narrowing the list ──────────────────────────────────────────────────────────────────────────
 
 export function matchesSearch(r: LeagueRegistration, query: string): boolean {

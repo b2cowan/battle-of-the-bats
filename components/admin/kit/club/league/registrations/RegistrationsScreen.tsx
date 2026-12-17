@@ -58,7 +58,7 @@ import {
   priceOn, REG_TABS, regDay, regTab, regFilterCounts, regFilterOffer, rowActions, seasonHasFees, signupChildren, tallyWhy, whyOf, isRegTab,
   NO_PICKS, NOT_PLACED,
   type BulkKey, type PriceChange, type RegFilterGroup, type RegFilterPicks, type RegRights, type RegTab, type RegsDivision, type RegsRead, type RegsSeason,
-  type RowActionKey, type Why, howOf,
+  type RowActionKey, type Why, howOf, bulkPayLinkWhy,
 } from '@/lib/house-league-registrations';
 import type { LeagueRegistration } from '@/lib/types';
 import { joinWithAnd } from '@/lib/utils';
@@ -658,6 +658,7 @@ export default function RegistrationsScreen() {
     const skipped: string[] = [];
     let clearingSkipped = 0;
     let disputeSkipped = 0;
+    let noEmailSkipped = 0;
     for (const id of ids) {
       const reg = regById.get(id);
       if (!reg) continue;
@@ -667,6 +668,7 @@ export default function RegistrationsScreen() {
       // 12d-1 Part 3 (words §1.5): a family that took its money back through its bank hears from a person, not a reminder.
       const lost = read?.disputes?.[id];
       if (lost?.status === 'lost' && lost.lostBookedAt) { skipped.push(id); disputeSkipped += 1; continue; }
+      if (!reg.guardianEmail?.trim()) { skipped.push(id); noEmailSkipped += 1; continue; }
       const key = reg.signupRef ?? reg.id;
       if (!families.has(key)) families.set(key, reg);
     }
@@ -683,8 +685,7 @@ export default function RegistrationsScreen() {
     markBusy(ids, false);
     const P = REGS_WORDS.payLink;
     present(stayed.length
-      ? { text: P.bulkPartial(sent, stayed.length, failed ? P.failed : clearingSkipped === stayed.length ? P.clearingWhy
-        : disputeSkipped === stayed.length ? DISPUTE_WORDS.bulkWhy : P.nothingOwed), partial: true }
+      ? { text: P.bulkPartial(sent, stayed.length, bulkPayLinkWhy(stayed.length, { noEmail: noEmailSkipped, clearing: clearingSkipped, dispute: disputeSkipped, failed })), partial: true }
       : { text: P.bulkDone(sent), partial: false }, stayed, false);
   }
 
