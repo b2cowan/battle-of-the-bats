@@ -53,8 +53,10 @@ describe('menus load a page ahead only on intent', () => {
     const src = read('components/shared/IntentPrefetchLink.tsx');
     assert.match(src, /prefetch=\{intent \? prefetch : false\}/);
     for (const handler of ['onMouseEnter', 'onTouchStart', 'onFocus']) {
-      assert.match(src, new RegExp(`${handler}=\\{\\(e\\) => \\{ setIntent\\(true\\); ${handler}\\?\\.\\(e\\); \\}\\}`), handler);
+      assert.match(src, new RegExp(`${handler}=\\{\\(e\\) => \\{ setIntentFor\\(to\\); ${handler}\\?\\.\\(e\\); \\}\\}`), handler);
     }
+    // Intent is held per address, so a link whose address changes waits again.
+    assert.match(src, /const intent = intentFor === to;/);
     // Every other prop reaches the link untouched, so a menu's markup does not change.
     assert.match(src, /<Link\s+\{\.\.\.rest\}/);
   });

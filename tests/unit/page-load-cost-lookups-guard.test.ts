@@ -22,7 +22,7 @@ describe('Stage 2 — each per-render read is once per request', () => {
   });
 
   it('never a module-level or cross-request store for access or plan answers', () => {
-    for (const f of ['lib/api-auth.ts', 'lib/supabase-server.ts', 'lib/entitlement-grants.ts']) {
+    for (const f of ['lib/api-auth.ts', 'lib/supabase-server.ts', 'lib/entitlement-grants.ts', 'lib/db.ts']) {
       assert.doesNotMatch(read(f), /^(?:const|let) \w+ = new (?:Map|WeakMap)\b/m, `${f} holds a module-level cache`);
       assert.doesNotMatch(read(f), /unstable_cache|'use cache'/, `${f} caches across requests`);
     }

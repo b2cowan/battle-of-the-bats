@@ -18,16 +18,21 @@ import { useState, type ComponentProps } from 'react';
 
 type Props = ComponentProps<typeof Link>;
 
-export default function IntentPrefetchLink({ prefetch, onMouseEnter, onTouchStart, onFocus, ...rest }: Props) {
-  const [intent, setIntent] = useState(false);
+export default function IntentPrefetchLink({ href, prefetch, onMouseEnter, onTouchStart, onFocus, ...rest }: Props) {
+  // Intent belongs to an address: a link that stays on screen while its address changes (the club header's Sign in
+  // carries the current page) waits again, instead of loading each new address on sight.
+  const to = typeof href === 'string' ? href : JSON.stringify(href);
+  const [intentFor, setIntentFor] = useState<string | null>(null);
+  const intent = intentFor === to;
   return (
     <Link
       {...rest}
+      href={href}
       // Before intent: no load ahead. After: the caller's own choice, or the framework default (null).
       prefetch={intent ? prefetch : false}
-      onMouseEnter={(e) => { setIntent(true); onMouseEnter?.(e); }}
-      onTouchStart={(e) => { setIntent(true); onTouchStart?.(e); }}
-      onFocus={(e) => { setIntent(true); onFocus?.(e); }}
+      onMouseEnter={(e) => { setIntentFor(to); onMouseEnter?.(e); }}
+      onTouchStart={(e) => { setIntentFor(to); onTouchStart?.(e); }}
+      onFocus={(e) => { setIntentFor(to); onFocus?.(e); }}
     />
   );
 }
