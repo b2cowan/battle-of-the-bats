@@ -501,7 +501,7 @@
       "goals": ["after"], "lane": "later", "order": 62, "phase": "Planning",
       "stage": "Now: Android session 3 (paying, files, no connection) built 16 Dec and checked on the Pixel 9 against staging: Stripe opens in the phone's secure tab and comes back paid, files go to the share sheet, print opens Android's print screen, our own offline page. Session 2's last four checks passed. Sessions 1, 2, A1, A2 walked → Next: your session 3 walk",
       "next": "Walk session 3 on the Pixel 9 (27 boxes, 2 calls; ledger §685). Then A2's Android items. The 14-day Google test starts when you feel the app is ready.",
-      "remains": "The owner steps before a real phone gets an alert (migration 649, the sending key on staging and production, privacy and Data Terms, Firebase terms), narrow the app's file-sharing folder, build \"close my account\" (before the first closed-test upload), widen the plan-name build check to the wording files, prove it on Google Play's closed test. Then the iPhone half, then seven releases.",
+      "remains": "The owner steps before a real phone gets an alert (the sending key on staging and production, the store-app privacy and Data Terms words, Firebase terms), narrow the app's file-sharing folder, widen the plan-name build check to the wording files, prove it on Google Play's closed test. Then the iPhone half, then seven releases.",
       "waitsOn": [], "finishesAfter": ["family-accounts"],
       "youOwe": [] },
     { "id": "close-my-account", "name": "Close my account: a person closes their own account, in the app and on the web", "track": "product", "state": "closed", "checked": true,
