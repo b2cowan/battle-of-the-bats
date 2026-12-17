@@ -12,7 +12,9 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { LeagueDivision } from '@/lib/types';
 import { bornFactsOf } from '@/lib/club-born-public';
 import { formatStoredDate, tournamentToday } from '@/lib/timezone';
-import { clubDay, promotesEarlyBird, publicRegistrationLine, seasonPageShape, takesSignups } from '@/lib/league-registration-state';
+import { clubDay, promotesEarlyBird, publicRegistrationLine, registrationState, seasonPageShape, takesSignups } from '@/lib/league-registration-state';
+import { seasonOpeningPage } from '@/lib/opening-email-server';
+import OpeningEmailButton from '@/components/public/OpeningEmailButton';
 import { NEXT_SEASON_WORDS, dollarsLine, isOldSeason, nextSeasonDoor, publicSeasonState, saveWords, seasonDatesLine } from '@/lib/house-league-season';
 import { earlyBirdOffer, leaguePrice, seasonPriceRange } from '@/lib/league-price';
 import { STANDINGS_WORDS as W, recordWords, standingsTitle, type LeagueStandingsRow } from '@/lib/league-standings';
@@ -230,6 +232,11 @@ export default async function LeagueSeasonPage({
 
   // The dates and the status together (9b-1 Part 4, lib/league-registration-state.ts): the form, the chip and the line agree.
   const regLine = publicRegistrationLine(season);
+  // "Email me when it opens" (Club Website Stage 9, Session 9A): only while the Form opens is ahead, and only when the one
+  // rule (both identity facts, the policy switch) offers it. The same reader the sign-up route asks, so they never disagree.
+  const opening = registrationState(season) === 'opensAhead'
+    ? await seasonOpeningPage(orgSlug, seasonSlug).catch(() => null)
+    : null;
   const priceRange = seasonPriceRange(divisions, season);
   // The early bird while it runs (owner 2026-10-25): the price a family pays today leads, with what it saves and until when.
   const offer = promotesEarlyBird(season) ? earlyBirdOffer(divisions, season, today) : null;
@@ -404,6 +411,9 @@ export default async function LeagueSeasonPage({
             }}
           >
             {regLine}
+            {opening && (
+              <OpeningEmailButton kind="season" orgSlug={orgSlug} slug={seasonSlug} targetId={season.id} consent={opening.words} />
+            )}
           </div>
         </div>
       )}

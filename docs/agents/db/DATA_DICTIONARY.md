@@ -812,7 +812,7 @@ country is NOT copied here: it is read live from `org_payment_accounts.country`.
 Signed-in family accounts Stage 4a, owner O3 2026-11-08) — the club's **mailing address**, typed on the public site's About row
 (the box shows only while the guardian tier is on). **Since mig 525 (Board Ready Stage 6) Sponsorships › Setup › Invoice details
 also edits it, for every club** (owner, admins, treasurer): the sponsorship offer email's foot and every sponsorship invoice read it,
-and an offer can't be sent until it is set. **Shown on no public page.** Read only by `clubContactAndMailingAddress`
+and an offer can't be sent until it is set. **Shown on one public surface since Club Website Stage 9 (mig 656):** inside the consent words of "Email me when it opens" on a house league season page and a club team's tryout page (/legal MUST 2 names the club's mailing address in the yes; the button shows only when this and `contact_email` are both set). Otherwise on no public page. Read only by `clubContactAndMailingAddress`
 ([lib/club-email-context.ts](../../../lib/club-email-context.ts)) for the sender line of a family invitation (the second parent's
 copy of the placement email and the rep coach's invitation, /legal draft (c), the commercial-message standard). With the tier on,
 Publish and a club team's rep Send invitation refuse until the club has both this and `contact_email`. ⚠ **Never** filled from
@@ -8664,6 +8664,40 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:news_instagram_staff_requests.put_back_by_email -->
 <!-- dict:col:news_instagram_staff_requests.put_back_reason -->
 **`id`** / **`org_id`** (FK CASCADE) / **`instagram_code`** (`^[A-Za-z0-9_-]{1,64}$`) / **`news_post_id`** (FK → `news_posts` SET NULL: the post the request was about) / **`parent_wrote_on`** (date) / **`told_at`** + **`told_by_email`** (our staff) + **`told_reason`** (1–1000) / **`urgent`** (bool) / **`taken_off_at`** + **`taken_off_by_email`** + **`taken_off_reason`** (together: the box switched off) / **`put_back_at`** + **`put_back_by_email`** + **`put_back_reason`** (together, only after a switch-off: switched back on).
+
+## `club_opening_email_signups`
+<!-- dict:table:club_opening_email_signups -->
+
+**Purpose:** **A visitor's yes to ONE email from the club when sign-ups open** (Club Website Stage 9, Session 9A, mig 656; rulings q4, q10; /legal MUSTs 3–11 in `CLUB_WEBSITE_STAGE9_BUILD_PROMPT.md`). Written by "Email me when it opens" on a house league season page whose Form opens is ahead (`kind` `season`) and "Email me when sign-ups open" on a club team's tryout page with days set and sign-ups off (`kind` `tryout`; never a standalone coach's team, q9). Each row is the **proof of consent**: the address, the time, the exact words shown and their version, the page and the target. Written, deleted and counted only through [lib/opening-email-server.ts](../../../lib/opening-email-server.ts).
+
+**Gotchas (read first):** (1) **No IP address, no name, no device**, by design (MUST 4): nothing here says who the visitor was beyond the address typed. (2) **The admin sees a COUNT, never a list or an export** (q4): no route returns an address. (3) **One row per (target, address)** via two partial unique indexes (`season_id, email` / `program_year_id, email`): a repeat insert raises 23505, treated as a no-op, and the visitor gets the same answer (MUST 5). (4) `claimed_at` / `sent_at` are Session 9B's: a row is claimed atomically before its one email goes, so nothing sends twice (MUST 6; CHECK sent ⇒ claimed). (5) The target ids are **SET NULL** on delete, so a sent row (proof kept 3 years after the send) outlives its season or program year; the words shown still name it. (6) A take-off or Remove an address **deletes** the waiting (unclaimed, unsent) rows and writes a stop in `club_opening_email_stops`; a sent row stays as proof. (7) Clocks (9B, MUST 9): proof 3 years after the send; unsent 60 days after the last Form opens shown (season cleared, closed or deleted counts as cleared); a tryout list unsent once its last tryout day passes.
+
+<!-- dict:col:club_opening_email_signups.id -->
+<!-- dict:col:club_opening_email_signups.org_id -->
+<!-- dict:col:club_opening_email_signups.kind -->
+<!-- dict:col:club_opening_email_signups.season_id -->
+<!-- dict:col:club_opening_email_signups.program_year_id -->
+<!-- dict:col:club_opening_email_signups.email -->
+<!-- dict:col:club_opening_email_signups.words_version -->
+<!-- dict:col:club_opening_email_signups.words_shown -->
+<!-- dict:col:club_opening_email_signups.page -->
+<!-- dict:col:club_opening_email_signups.created_at -->
+<!-- dict:col:club_opening_email_signups.claimed_at -->
+<!-- dict:col:club_opening_email_signups.sent_at -->
+**`id`** (uuid PK) · **`org_id`** (FK organizations CASCADE) · **`kind`** (`season` | `tryout`; CHECK a season row never names a program year and a tryout row never names a season) · **`season_id`** (FK league_seasons SET NULL) · **`program_year_id`** (FK rep_program_years SET NULL) · **`email`** (lower-case, trimmed, 3–254) · **`words_version`** (`OPENING_EMAIL_WORDS_VERSION` in lib/opening-email.ts, a date) · **`words_shown`** (the consent sentence exactly as shown, rebuilt by the server, never taken from the visitor) · **`page`** (the page's platform path, `/{org}/league/{season}` or `/{org}/teams/{team}/tryouts`) · **`created_at`** (the yes) · **`claimed_at`** (9B: claimed before the send) · **`sent_at`** (9B: when its one email went).
+
+## `club_opening_email_stops`
+<!-- dict:table:club_opening_email_stops -->
+
+**Purpose:** **An address the club's "Email me when it opens" list must never email again** (mig 656; MUSTs 8, 10). **`source`** `visitor` (the parent's own "Take my address off" on the public card, q10), `club` (the admin's "Remove an address", for a parent who wrote to the club) or `unsubscribe` (the email's unsubscribe link, Session 9B). Per club, per address, **this list only**: family email and every other list are untouched.
+
+**Gotchas (read first):** **Insert-only — nothing clears one** (the service role holds SELECT and INSERT only, as with `club_sponsor_offer_stops`). It outlives the proof rows and goes only with the club. A later sign-up from a stopped address is answered the same and kept nowhere (`keepOpeningEmailSignup` checks this first; a failed read counts as stopped).
+
+<!-- dict:col:club_opening_email_stops.org_id -->
+<!-- dict:col:club_opening_email_stops.email -->
+<!-- dict:col:club_opening_email_stops.source -->
+<!-- dict:col:club_opening_email_stops.stopped_at -->
+**`org_id`** (FK CASCADE) + **`email`** (lower-case, trimmed) (PK) · **`source`** (CHECK `unsubscribe` | `club` | `visitor`) · **`stopped_at`**.
 
 ## `club_site_staff_requests`
 <!-- dict:table:club_site_staff_requests -->

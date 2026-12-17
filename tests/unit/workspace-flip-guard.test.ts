@@ -545,6 +545,9 @@ const LIVE_ROW_FILES: string[] = [
   'lib/org-membership-policy.ts',
   'lib/platform-people-lookup.ts',
   'lib/public-club-access.ts',
+  // Club Website Stage 9A: "Email me when sign-ups open" is never offered on a standalone coach's team (q9); a team that joined a
+  // club reads as a club team at once and is offered it.
+  'lib/opening-email-server.ts',
   'lib/public-team-schedule.ts',
   'lib/season-doors.ts',
   'lib/server-organizations.ts',

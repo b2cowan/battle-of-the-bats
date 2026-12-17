@@ -11,6 +11,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { teamTryoutPageMeta } from './tryout-metadata';
 import { getPublicTryoutContact } from '@/lib/coach-tryout-contact';
 import { tryoutStateShowsCoachContact } from '@/lib/tryout-contact-rules';
+import { tryoutOpeningPage } from '@/lib/opening-email-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,6 +48,9 @@ export default async function TeamTryoutsPage({
     team.isArchived ? Promise.resolve(null) : getPublicTryoutContact(org.id, team.id, org.coachNamesPolicy).catch(() => null),
   ]);
   const coachContact = tryoutStateShowsCoachContact(standing.state) ? contact : null;
+  // "Email me when sign-ups open" (Club Website Stage 9, Session 9A): the same reader the sign-up route asks (a club team,
+  // not open yet, both identity facts, the policy switch), so the page and the route never disagree.
+  const opening = standing.state === 'notOpenYet' ? await tryoutOpeningPage(orgSlug, teamSlug).catch(() => null) : null;
   return (
     <TryoutLandingView
       orgSlug={orgSlug}
@@ -62,6 +66,7 @@ export default async function TeamTryoutsPage({
       contactEmail={contactEmail}
       coachContact={coachContact}
       registerHref={href(`/teams/${teamSlug}/tryouts/register`)}
+      openingEmail={opening?.programYearId ? { targetId: opening.programYearId, consent: opening.words } : null}
     />
   );
 }

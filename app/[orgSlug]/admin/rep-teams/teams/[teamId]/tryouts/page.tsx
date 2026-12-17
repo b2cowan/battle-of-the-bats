@@ -55,6 +55,8 @@ import { pluralize, possessive } from '@/lib/utils';
 import type { ClubBoardRow } from '@/lib/club-team-board';
 import type { RepProgramYear, RepTeam, RepTryoutRegistration, RepTryoutRegistrationStatus } from '@/lib/types';
 import { useClubTeamAccess } from '@/lib/use-club-team-access';
+import OpeningEmailWaiting from '@/components/admin/kit/club/OpeningEmailWaiting';
+import { OPENING_EMAIL_ADMIN_WORDS as OEW } from '@/lib/opening-email';
 import NotYourLevel, { teamLoadError, type TeamLoadError } from '@/components/admin/kit/club/NotYourLevel';
 
 const ApplicantDialog = dynamic(() => import('@/components/admin/kit/club/TryoutDialogs').then(m => m.ApplicantDialog));
@@ -377,6 +379,18 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
           <span className={repKit.readonlyValue}>{address}</span>
           {!season.tryoutOpen && (
             <p className={repKit.windowNote}>While sign-ups are closed, this address tells families they aren’t open.</p>
+          )}
+          {/* Club Website Stage 9 (drawing tab 4): "Email me when sign-ups open" — a count beside the switch that sends it,
+              read again when the switch moves. */}
+          {yearApi && (
+            <OpeningEmailWaiting
+              key={String(season.tryoutOpen)}
+              kind="tryout"
+              api={`${yearApi}/opening-email?${q}`}
+              identity={read!.team.name}
+              canRemove={canWrite}
+              goes={season.tryoutOpen ? null : OEW.goesTryout}
+            />
           )}
           {yearApi && (
             <TryoutBlurb

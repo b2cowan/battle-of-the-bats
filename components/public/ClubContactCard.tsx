@@ -41,11 +41,16 @@ export function ContactCopyRow({ email, copyLabel }: { email: string; copyLabel:
  * address (Club Tier 4c-2 Part B, I3): "Questions about these tryouts? Email the head coach".
  */
 export default function ClubContactCard({
-  sentence, email, lead = 'Questions? Email the club', copyLabel = COPY_CLUB_EMAIL,
-}: { sentence: string; email: string | null; lead?: string; copyLabel?: string }) {
+  sentence, email, lead = 'Questions? Email the club', copyLabel = COPY_CLUB_EMAIL, children,
+}: {
+  sentence: string; email: string | null; lead?: string; copyLabel?: string;
+  /** The card's one action under its sentence (Club Website Stage 9: "Email me when sign-ups open"), above the hairline. */
+  children?: React.ReactNode;
+}) {
   return (
     <div className={`${kit.list} ${styles.statusCard}`}>
       <p className={styles.statusText}>{sentence}</p>
+      {children}
       {email && (
         <div className={styles.contact}>
           <span>{lead}</span>

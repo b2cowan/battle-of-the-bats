@@ -7,7 +7,7 @@ import DateTimeInput from '@/components/shared/DateTimeInput';
 import { ClubSection, SavePill, repKit } from '../RepKit';
 import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import { registrationDay, seasonDates } from '@/lib/house-league-season';
-import { clubDay, registrationDatesRow } from '@/lib/league-registration-state';
+import { clubDay, registrationDatesRow, registrationState } from '@/lib/league-registration-state';
 import type { LeagueSeason } from '@/lib/types';
 import { OWING_WORDS } from '@/lib/house-league-money-words';
 import { FRIEND_SETTING_WORDS as FS } from '@/lib/league-friends';
@@ -15,6 +15,8 @@ import Link from 'next/link';
 import { FORM_WORDS, formFactLine } from '@/lib/club-form-words';
 import type { FormFacts } from '@/lib/club-form';
 import s from './LeagueSeason.module.css';
+import OpeningEmailWaiting from '../OpeningEmailWaiting';
+import { OPENING_EMAIL_ADMIN_WORDS as OEW } from '@/lib/opening-email';
 
 /**
  * THE SEASON'S TWO RECORDS ON ITS PAGE (Club Tier Stage 9a, Part 4; frame B): Season (name, dates, description) and
@@ -235,6 +237,14 @@ export function RegistrationBlock({ season, canEdit, orgSlug, onSaved, door, cha
             {dates.value}
             {dates.sub && <Sub>{dates.sub}</Sub>}
             {dates.door === 'set' && canEdit && <button type="button" className={repKit.inlineLink} onClick={start}>Set dates</button>}
+            {/* Club Website Stage 9 (drawing tab 4): "Email me when it opens" — a count under the date that sends it. */}
+            <OpeningEmailWaiting
+              kind="season"
+              api={`/api/admin/house-league/seasons/${season.id}/opening-email?orgSlug=${encodeURIComponent(orgSlug)}`}
+              identity={season.name}
+              canRemove={canEdit}
+              goes={registrationState(season) === 'opensAhead' ? OEW.goesSeason(season.registrationOpenAt) : null}
+            />
           </Fact>
           <Fact label="Early bird">
             {early ? `Through ${clubDay(early)}.` : 'Not set.'}

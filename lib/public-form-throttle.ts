@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { FixedWindowRateLimiter, clientIpFrom } from '@/lib/rate-limit';
+import { trustedClientIp } from '@/lib/trusted-client-ip';
 
 /**
  * One throttle for the PUBLIC family forms — house-league registration, the registration status
@@ -88,6 +89,20 @@ export function throttleInvitationAttempt(token: string): NextResponse | null {
     return NextResponse.json({ error: TOO_MANY }, { status: 429 });
   }
   return null;
+}
+
+// "Email me when it opens" and "Take my address off" (Club Website Stage 9, /legal MUST 5): their own buckets, and NOT a
+// 429 — a refused try answers the same `{ ok: true }` as every other, so the window never tells a stranger anything.
+// Because a refusal is SILENT, the budget is the family forms' (30 an hour): a registration-night crowd on one school or
+// community-centre network must not be dropped while being told it worked.
+const openingEmailIpLimiter = new FixedWindowRateLimiter(60 * MINUTE, 30);
+// The backstop is PER CLUB (/review 9A): a flood aimed at one club's page can't drop real sign-ups at every other club. The
+// device is read from the address our own edge wrote (`trustedClientIp`), not the one a caller can declare.
+const openingEmailClubLimiter = new FixedWindowRateLimiter(5 * MINUTE, 150);
+
+/** In the two "Email me" routes, once the club is read: true when this try is over budget (the route keeps nothing, same answer). */
+export function openingEmailThrottled(req: Request, orgSlug: string): boolean {
+  return !openingEmailIpLimiter.take(trustedClientIp(req)) || !openingEmailClubLimiter.take(`club:${orgSlug.slice(0, 64)}`);
 }
 
 // Board Ready Stage 4 Part 2 (ruling 9): a family's file goes up the moment it is chosen, one per request, on a public

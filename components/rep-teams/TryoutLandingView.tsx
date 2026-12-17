@@ -5,6 +5,7 @@ import TryoutDays from '@/components/public/TryoutDays';
 import ClubContactCard, { COPY_CLUB_EMAIL } from '@/components/public/ClubContactCard';
 import TryoutQuestionsLine from '@/components/public/TryoutQuestionsLine';
 import TryoutChip from '@/components/public/TryoutChip';
+import OpeningEmailButton from '@/components/public/OpeningEmailButton';
 import PublicPage from '@/components/public/PublicPage';
 import PublicSectionHead from '@/components/public/PublicSectionHead';
 import {
@@ -33,7 +34,7 @@ import { possessive } from '@/lib/utils';
  */
 export default function TryoutLandingView({
   orgSlug, teamSlug, team, state, season, born = null, upcoming, lastDay, today, contactEmail, coachContact = null, registerHref, teamHref: teamHrefProp,
-  preview = false,
+  preview = false, openingEmail = null,
 }: {
   orgSlug: string;
   teamSlug: string;
@@ -60,6 +61,11 @@ export default function TryoutLandingView({
   teamHref?: string;
   /** The admin's "How families see it" box (the tryout blurb): the same page minus its way back, which is the page's own. */
   preview?: boolean;
+  /**
+   * "Email me when sign-ups open" (Club Website Stage 9, Session 9A): passed by the team-named tryout page alone, and only
+   * when the one rule offers it (`tryoutOpeningPage`: a club team, not open yet, both identity facts, the policy switch).
+   */
+  openingEmail?: { targetId: string; consent: string } | null;
 }) {
   const teamHref = teamHrefProp ?? `/${orgSlug}/teams/${teamSlug}`;
   // The closed frame names no season (there is nothing to sign up for); the others say which season the tryouts are for.
@@ -111,7 +117,11 @@ export default function TryoutLandingView({
         <ClubContactCard
           sentence={tryoutStateSentence(state, team.name, seasonName, lastDay, today)}
           {...(coachAsk ?? { email: contactEmail })}
-        />
+        >
+          {openingEmail && state === 'notOpenYet' && !preview && (
+            <OpeningEmailButton kind="tryout" orgSlug={orgSlug} slug={teamSlug} targetId={openingEmail.targetId} consent={openingEmail.consent} />
+          )}
+        </ClubContactCard>
       )}
     </PublicPage>
   );

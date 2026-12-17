@@ -203,6 +203,8 @@ const STAYS: Record<string, string> = {
   club_sponsor_deal_places: 'where a club deal shows, one row per place (Sponsorship deals on several places, mig 599); the club’s deal, never a team’s',
   club_sponsor_offers: 'the club’s CASL record of every offer it emailed, insert-only (Board Ready Stage 6 mig 526)',
   club_sponsor_offer_stops: 'addresses that asked the club to stop sponsorship offers, insert-only (Board Ready Stage 6 mig 526)',
+  club_opening_email_signups: 'a visitor’s yes to one email when a club season’s registration or a club team’s tryout sign-ups open (Club Website Stage 9 mig 656); a Coaches Portal has no "Email me" (q9), so it holds none, and a yes to ONE club never moves to another',
+  club_opening_email_stops: 'addresses a club’s "Email me when it opens" list must never email again, insert-only (Club Website Stage 9 mig 656); the club’s, never a team’s',
   club_sponsor_invoice_counters: 'the club’s sponsorship invoice numbers, never reused (Board Ready Stage 6 mig 526)',
   club_sponsor_deal_payments: 'the payments a club recorded on its sponsorship deals, and their General-ledger lines (Board Ready Stage 6 mig 528)',
   // The club's photo shelf (Club Website Stage 3 mig 559) rides module_public_site, which no Coaches Portal plan carries, so a

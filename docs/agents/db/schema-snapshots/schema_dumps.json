@@ -8606,6 +8606,150 @@
         "column_default": null
       },
       {
+        "table_name": "club_opening_email_signups",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 3,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 4,
+        "column_name": "season_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 5,
+        "column_name": "program_year_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 6,
+        "column_name": "email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 7,
+        "column_name": "words_version",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 8,
+        "column_name": "words_shown",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 9,
+        "column_name": "page",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 10,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 11,
+        "column_name": "claimed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "pos": 12,
+        "column_name": "sent_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_stops",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_stops",
+        "pos": 2,
+        "column_name": "email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_stops",
+        "pos": 3,
+        "column_name": "source",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_opening_email_stops",
+        "pos": 4,
+        "column_name": "stopped_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_people_settings",
         "pos": 1,
         "column_name": "org_id",
@@ -45157,6 +45301,34 @@
         "constraint_name": "club_helpers_user_id_fkey"
       },
       {
+        "table_name": "club_opening_email_signups",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_opening_email_signups_org_id_fkey"
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "column_name": "program_year_id",
+        "foreign_table": "rep_program_years",
+        "foreign_column": "id",
+        "constraint_name": "club_opening_email_signups_program_year_id_fkey"
+      },
+      {
+        "table_name": "club_opening_email_signups",
+        "column_name": "season_id",
+        "foreign_table": "league_seasons",
+        "foreign_column": "id",
+        "constraint_name": "club_opening_email_signups_season_id_fkey"
+      },
+      {
+        "table_name": "club_opening_email_stops",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_opening_email_stops_org_id_fkey"
+      },
+      {
         "table_name": "club_people_settings",
         "column_name": "org_id",
         "foreign_table": "organizations",
@@ -53660,6 +53832,31 @@
         "tablename": "club_helpers",
         "indexname": "club_helpers_user_idx",
         "indexdef": "CREATE INDEX club_helpers_user_idx ON public.club_helpers USING btree (user_id) WHERE (user_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_opening_email_signups",
+        "indexname": "club_opening_email_signups_org_email",
+        "indexdef": "CREATE INDEX club_opening_email_signups_org_email ON public.club_opening_email_signups USING btree (org_id, email)"
+      },
+      {
+        "tablename": "club_opening_email_signups",
+        "indexname": "club_opening_email_signups_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_pkey ON public.club_opening_email_signups USING btree (id)"
+      },
+      {
+        "tablename": "club_opening_email_signups",
+        "indexname": "club_opening_email_signups_season_email",
+        "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_season_email ON public.club_opening_email_signups USING btree (season_id, email) WHERE (season_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_opening_email_signups",
+        "indexname": "club_opening_email_signups_year_email",
+        "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_year_email ON public.club_opening_email_signups USING btree (program_year_id, email) WHERE (program_year_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_opening_email_stops",
+        "indexname": "club_opening_email_stops_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_opening_email_stops_pkey ON public.club_opening_email_stops USING btree (org_id, email)"
       },
       {
         "tablename": "club_people_settings",
@@ -62783,6 +62980,72 @@
       {
         "kind": "RLS",
         "table_name": "club_helpers",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_email_check",
+        "check_clause": "((email = lower(btrim(email))) AND ((char_length(email) >= 3) AND (char_length(email) <= 254)) AND (POSITION(('@'::text) IN (email)) > 1))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['season'::text, 'tryout'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_page_check",
+        "check_clause": "(((char_length(page) >= 1) AND (char_length(page) <= 300)) AND (\"left\"(page, 1) = '/'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_sent_claimed",
+        "check_clause": "((sent_at IS NULL) OR (claimed_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_target",
+        "check_clause": "(((kind = 'season'::text) AND (program_year_id IS NULL)) OR ((kind = 'tryout'::text) AND (season_id IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_words_shown_check",
+        "check_clause": "((char_length(btrim(words_shown)) >= 1) AND (char_length(btrim(words_shown)) <= 2000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_signups",
+        "detail": "club_opening_email_signups_words_version_check",
+        "check_clause": "((char_length(btrim(words_version)) >= 1) AND (char_length(btrim(words_version)) <= 40))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_opening_email_signups",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_stops",
+        "detail": "club_opening_email_stops_email_check",
+        "check_clause": "((email = lower(btrim(email))) AND ((char_length(email) >= 3) AND (char_length(email) <= 254)) AND (POSITION(('@'::text) IN (email)) > 1))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_opening_email_stops",
+        "detail": "club_opening_email_stops_source_check",
+        "check_clause": "(source = ANY (ARRAY['unsubscribe'::text, 'club'::text, 'visitor'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_opening_email_stops",
         "detail": "ENABLED",
         "check_clause": null
       },

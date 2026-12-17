@@ -1,0 +1,168 @@
+/* "Email me when it opens" (Club Website Stage 9, Session 9A; drawing tab 4). It renders only inside the club's frame, on
+   the club's light ground: the club's own tokens (ClubFrame.module.css), the public layout standard's scale
+   (12 · 14 · 16 · 18, weight 600, 8 px corners), a 44 px floor on every tap target. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+/* The card's one action, full width as drawn. */
+.cta { width: 100%; }
+
+.under {
+  margin: 0;
+  font: 400 0.75rem/1.5 var(--club-text-face);
+  color: var(--club-soft);
+}
+
+.done {
+  margin: 0;
+  font: 600 0.875rem/1.5 var(--club-text-face);
+  color: var(--club-ok);
+}
+
+/* Quiet: a text link, not a second button; still a 44 px target. */
+.quiet {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 0 0 -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 0.875rem var(--club-text-face);
+  color: var(--club-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.quiet:hover { color: var(--club-text); }
+.quiet:focus-visible { outline: 2px solid var(--club-ink); outline-offset: 2px; }
+
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* At a desk: a small window in the middle of the page. */
+.window {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 901;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  padding: 18px 20px 20px;
+  border: 1px solid var(--club-line);
+  border-radius: 8px;
+  background: var(--club-card);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  color: var(--club-text);
+  text-align: left;
+}
+
+/* On a phone: a sheet rising from the foot. */
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 901;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+  background: var(--club-card);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  color: var(--club-text);
+  text-align: left;
+}
+.grab {
+  width: 40px;
+  height: 4px;
+  margin: 2px auto 10px;
+  border-radius: 2px;
+  background: var(--club-field);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.title {
+  margin: 0;
+  font: var(--club-title-weight, 700) 1.125rem/1.2 var(--club-title-face, var(--club-text-face));
+  color: var(--club-text);
+}
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--club-soft);
+  cursor: pointer;
+}
+.close:focus-visible { outline: 2px solid var(--club-ink); outline-offset: 2px; }
+
+.consent {
+  margin: 0 0 16px;
+  font: 400 0.875rem/1.5 var(--club-text-face);
+  color: var(--club-soft);
+}
+
+/* Cancel | Email me, two equal columns as drawn. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toastSlot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 950;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.toast {
+  max-width: 440px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  /* Dark on the club's light ground: the club's own text colour as the fill, its card colour as the words. */
+  background: var(--club-text);
+  color: var(--club-card);
+  font: 600 0.875rem/1.4 var(--club-text-face);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}

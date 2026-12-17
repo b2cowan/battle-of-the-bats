@@ -1,0 +1,18 @@
+/* "Email me when it opens" on the admin side (Club Website Stage 9, Session 9A; drawing tab 4): the count under the date or
+   the switch that sends it, and Remove an address. On the kit's scale; the button keeps the 44 px floor on a phone. */
+.wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 10px;
+}
+.count {
+  margin: 0;
+  font-weight: 600;
+  color: var(--white-90);
+}
+.remove { margin-top: 6px; }
+@media (max-width: 640px) {
+  .remove { min-height: 44px; }
+}

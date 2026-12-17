@@ -1440,6 +1440,31 @@
     "indexdef": "CREATE INDEX club_helpers_user_idx ON public.club_helpers USING btree (user_id) WHERE (user_id IS NOT NULL)"
   },
   {
+    "tablename": "club_opening_email_signups",
+    "indexname": "club_opening_email_signups_org_email",
+    "indexdef": "CREATE INDEX club_opening_email_signups_org_email ON public.club_opening_email_signups USING btree (org_id, email)"
+  },
+  {
+    "tablename": "club_opening_email_signups",
+    "indexname": "club_opening_email_signups_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_pkey ON public.club_opening_email_signups USING btree (id)"
+  },
+  {
+    "tablename": "club_opening_email_signups",
+    "indexname": "club_opening_email_signups_season_email",
+    "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_season_email ON public.club_opening_email_signups USING btree (season_id, email) WHERE (season_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_opening_email_signups",
+    "indexname": "club_opening_email_signups_year_email",
+    "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_year_email ON public.club_opening_email_signups USING btree (program_year_id, email) WHERE (program_year_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_opening_email_stops",
+    "indexname": "club_opening_email_stops_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_opening_email_stops_pkey ON public.club_opening_email_stops USING btree (org_id, email)"
+  },
+  {
     "tablename": "club_people_settings",
     "indexname": "club_people_settings_pkey",
     "indexdef": "CREATE UNIQUE INDEX club_people_settings_pkey ON public.club_people_settings USING btree (org_id)"

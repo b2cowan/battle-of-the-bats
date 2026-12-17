@@ -158,6 +158,40 @@ and 470 (cron pattern), `lib/cron-auth.ts`. For 9C/9D: `lib/share-picture-look.t
 5. Close the session: `/simplify` if a new shared helper appeared, `/review`, `/legal` on what was built, `check:layout -- --changed`,
    the walk (checkable artifact, Owner QA Ledger section, exact fixture logins), commit at the owner's word.
 
+### 9A built (2026-12-17) — what 9B inherits; read before 9B starts
+
+Walk §687 (owner QA ledger), https://claude.ai/artifact/MS4VmPxkzZHZVHKAZK9x6K. Migration 656 on dev (2026-12-17); prod before the code.
+- **Where 9A differs from item 1 above (said out loud in 9A):** no `removed_at` — a take-off or Remove an address DELETES the
+  waiting (unclaimed, unsent) rows and writes a stop; sent rows stay as proof. The stops table's time column is `stopped_at`.
+  Stop sources: `visitor` (Take my address off), `club` (Remove an address), `unsubscribe` (9B). No `MANUAL_PROD_STEPS` entry:
+  `check:manual-migrations` does not ask for one for a table-only migration, and the drift gate sees the tables.
+- **The shipped Registration block has no read-mode "Form opens" row:** the count sits under "Registration dates".
+- **One helper owns both tables:** `lib/opening-email-server.ts` (a guard pins that no other file touches them). Words and the
+  show rule: `lib/opening-email.ts` (`OPENING_EMAIL_WORDS_VERSION` is stored with each row). Policy switch:
+  `lib/opening-email-switch.ts` (`OPENING_EMAIL_POLICY_VERSION = null`: on with a test Stripe key, off in production; the
+  take-off and the admin Remove write nothing while it is off).
+- **9B must (from /legal's and /review's 9A reads):**
+  1. Claim the row atomically, then **re-check the stops after the claim** (a take-off can land between a sign-up's stop check
+     and its insert, and take-off leaves claimed-but-unsent rows). Never send a claimed row whose address is stopped; clear
+     claimed-never-sent rows by clock.
+  2. Unsubscribe: a new token kind that works at least 60 days (the sponsor tokens never expire: copy that), acts at once and
+     writes a stop with source `unsubscribe`. Foot per MUST 7, Reply-To the club contact, one-click headers, no offer.
+  3. **Clock gaps in the schema:** an unsent row whose season or program year was deleted has a NULL target (delete it at once,
+     or from `created_at`); a cleared Form opens leaves no "cleared at" stamp (add a column or a fixed fallback). Plus the 3-year
+     proof clock and the tryout "last day passed" clock.
+  4. The policy version (Privacy + Data Terms) says: the list and its clocks; the stop list kept while the club exists (the one
+     thing kept after a take-off, and that neither the club nor we can clear it); the 3-year proof; no IP kept; "your browser
+     remembers, on your device only, that you asked"; keep Privacy §12's unsubscribe sentence true. Then set
+     `OPENING_EMAIL_POLICY_VERSION`.
+  5. A platform-staff reader of the proof rows is logged; the tables stay out of every export.
+  6. Fill the "Sent to N on {day} at {time}" line (it already reads `sent_at`); the admin "It goes to them…" line already hides
+     once the opening has happened.
+- **Owed outside Stage 9:** /legal SHOULD 3 → `/plan`: the public site's Mailing address box needs a hint that it is shown in
+  sign-up words and emails ("a PO box is fine"). The house league season switcher overflows on a phone with a long row (found by
+  the 9A layout check on the walk season; a shared control, not changed here).
+- **Owner call open from the walk (call 1):** a taken-off address stays off for good, even typed in again (built that way, per
+  MUST 8; /legal recommends keeping it).
+
 ## Session 9B — the sends, the email, the unsubscribe and the clocks (drawing tab 4)
 
 1. **Ask the owner first** for the scheduled job (start condition 6): a new pg_cron tick every 5 minutes calling a new
