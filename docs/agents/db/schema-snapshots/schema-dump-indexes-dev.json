@@ -1456,6 +1456,11 @@
   },
   {
     "tablename": "club_opening_email_signups",
+    "indexname": "club_opening_email_signups_unsent_clock",
+    "indexdef": "CREATE INDEX club_opening_email_signups_unsent_clock ON public.club_opening_email_signups USING btree (last_date_shown) WHERE (sent_at IS NULL)"
+  },
+  {
+    "tablename": "club_opening_email_signups",
     "indexname": "club_opening_email_signups_year_email",
     "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_year_email ON public.club_opening_email_signups USING btree (program_year_id, email) WHERE (program_year_id IS NOT NULL)"
   },

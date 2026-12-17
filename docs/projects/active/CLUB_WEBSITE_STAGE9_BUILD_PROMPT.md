@@ -206,6 +206,39 @@ Walk §687 (owner QA ledger), https://claude.ai/artifact/MS4VmPxkzZHZVHKAZK9x6K.
    policy release with its own owner go; until it is in force in production, the button stays off there (the gate goes live here).
 6. Close as 9A (walk includes a real email to a test inbox on dev, an unsubscribe, a re-open that sends nothing, a moved date).
 
+### 9B built (2026-12-17) — what 9C inherits
+
+Walk §689 (owner QA ledger). Migrations on dev 2026-12-17: 657 (`last_date_shown`, the clocks' date) and 658 (the job). Prod
+order in `MANUAL_PROD_STEPS`: 657 before the code (the sign-up insert writes the column), 658 after the deploy.
+- **The job (owner yes 2026-12-17, "every 5 minutes"):** ONE pg_cron job, `opening-emails`, every 5 minutes, calls
+  `/api/platform-admin/opening-emails`: the house league sends whose Form opens has passed (plus a safety net for a team season
+  whose sign-ups are open), then the clocks. The owner asked whether 5 minutes was heavy-handed; kept because the admin line
+  promises the opening time and an idle run is a few small reads of the waiting rows. Logged only when it did something.
+- **⚠ On dev the scheduled job calls STAGING**, which has no such route until staging is built (seven "not found" answers on
+  2026-12-17, none reached the code). Dev walks run it by hand: `node --env-file=.env.local .probe/stage9b-run-job.mjs`
+  (`.probe/` is not committed: on another computer, POST the route as the `run_jobs` platform login).
+- **Send at most once over delivered:** claim a batch atomically, re-check both stop lists AFTER the claim (FieldLogicHQ's
+  "no more email" list and the club's list; a list that can't be read gives the claim back), send in batches of 100, stamp
+  `sent_at` only on "sent". A sure no (preview club, no mail key, too busy, never asked) gives the claim back; a refused batch
+  is tried one address at a time (a refused address stays claimed, never re-sent); an unclear answer stays claimed, never
+  re-sent. A time budget per run (20 s at Open sign-ups, 75 s for the job); what is left goes on the next run.
+- **Owner ruling 2026-12-17:** a parent's earlier family-email unsubscribe does NOT block this email (the new yes wins);
+  FieldLogicHQ's own "no more email" list still does.
+- **The clocks (MUST 9):** `last_date_shown` follows the target while it shows a date (the season's Form opens day; the team's
+  last tryout day); unsent season rows go 60 days after it, unsent tryout rows once it has passed; sent rows go after 3 years.
+  A row claimed in the last hour is left alone. The stop list is never touched. A deleted season or team season leaves its
+  last date, so its rows age out on the same clock (9A's item 3 gap).
+- **Unsubscribe:** a new token kind (`:unsubscribe-opening`, never expires like the sponsor kind), the confirm page asks and
+  writes nothing, the POST writes a stop with source `unsubscribe` and deletes the waiting rows.
+- **9A's item 5:** no platform-staff reader of the proof rows was built, so there is nothing to log yet; the tables stay out of
+  every export.
+- **The policy release is NOT done:** /legal's draft is `docs/agents/legal/drafts/OPENING_EMAIL_POLICY_VERSION_DRAFT.md`
+  (Privacy §4, §5, §9, §12 and Data Terms §11, plus a Terms carrier file under the same date). Freezing it is its own owner go;
+  production stays off until then (`OPENING_EMAIL_POLICY_VERSION = null`).
+- **Open owner questions from 9B:** an admin "could not be sent" count (a held row is invisible today; recommended yes, still a
+  count only); /legal Q1 (a by-hand full data copy includes the waiting addresses; recommended yes); /legal Q2 (the stop entry
+  can't be cleared, said in the policy).
+
 ## Session 9C — the poster and the picture (q1, q2, q5, q6, q8; drawing tabs 2, 3)
 
 1. **Poster PDF route** per kind (season, tryout): US letter; band in the club colour with the logo; the state headline ("Registration

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Club website · Stage 9B walk · The opening email · §689</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: a parent asks to be emailed once when a team’s tryout sign-ups or a house league season’s registration opens, the email arrives in the club’s look, the parent unsubscribes, and a moved date moves the email. Thirty-three steps with a box to tick, a verdict per walk, two owner calls and a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .as { font-size: 14px; }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §689 · Club website Stage 9 · Session 9B</span>
+    <h1>The opening email: one email, from the club, once</h1>
+    <p class="lead">One purpose: a parent who asked to be told gets exactly one email when sign-ups open, in the club’s look, from the club, with one button to the page, and can unsubscribe from it. Opening again sends nothing; a moved date moves the email.</p>
+    <p class="lead">Three short walks, 33 steps, on <b>this computer</b> (the email’s links point here on dev). Written Dec 17, 2026.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Parent</dt><dd>Nobody: a <b>private window</b>, signed out.</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>, at <code>http://localhost:3000/auth/login</code>.</dd>
+      <dt>Inbox</dt><dd><code>fieldlogichq@gmail.com</code>. The walk signs up two plus-tagged copies of it, <code>fieldlogichq+tryout1217@gmail.com</code> and <code>fieldlogichq+season1217@gmail.com</code>, which arrive there.</dd>
+      <dt>Terminal</dt><dd>One in the project folder, for walk C (or ask me to run the job).</dd>
+    </dl>
+    <p class="lead">Dev data. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li>The dev server on this computer is running this change.</li>
+      <li>14U AA’s 2027 season has sign-ups <b>closed</b> and one tryout day; the walk season <b>Email me walk 2027</b> opens Mar 1, 2027 at 8:00 a.m. and nobody is waiting on it.</li>
+      <li>Do the walks in order: walk B unsubscribes from walk A’s email.</li>
+      <li>A plus-tagged address can be used once per walk: an address that unsubscribed stays off the club’s list for good. To walk again, change <code>1217</code> to something new.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walk</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+  </section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out (held by the tests, not walked)</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Walks A and C leave both fixtures as they found them. The two plus-tagged addresses stay on dev: the tryout one unsubscribed, the season one sent.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage9b-689-walk-v1";
+  var PAGE = "Club website · Stage 9B walk · The opening email · §689";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The tryout email arrives once, and opening again sends nothing",
+  "job": "Parent, then club owner, then your inbox · this computer",
+  "forText": "A parent asks on the team’s tryout page; the club owner presses Open sign-ups; one email arrives in the club’s look, from the club, replying to the club, with one button to the tryout page. Closing and opening again sends nothing more.",
+  "passes": "Exactly one email arrives, every line reads as written, and the second Open sign-ups sends nothing.",
+  "notIn": "The email on a phone: on dev its links point to this computer, so it is read here.",
+  "who": "Parent: a private window, signed out. Club owner: uat-club-owner@uat-rep-club.local, password UATPassword2026!. Inbox: fieldlogichq@gmail.com.",
+  "where": "http://localhost:3000/uat-rep-club/teams/14u-aa/tryouts and the admin’s 14U AA tryouts page.",
+  "data": "14U AA’s 2027 season: sign-ups closed, one tryout day (Sat, Jan 16 at Stage 9A walk field), and two sends from my test run earlier today.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Parent",
+    "d": "In a private window, open <code>http://localhost:3000/uat-rep-club/teams/14u-aa/tryouts</code>.",
+    "s": "The page is headed <b>14U AA tryouts</b>, and the contact card offers <b>Email me when sign-ups open</b> with “One email from the club when they open.” under it."
+   },
+   {
+    "d": "Press <b>Email me when sign-ups open</b>, type <code>fieldlogichq+tryout1217@gmail.com</code> and press <b>Email me</b>.",
+    "s": "“We’ll email you once, when sign-ups open.” and a <b>Use a different address</b> link."
+   },
+   {
+    "who": "Club owner",
+    "as": "Sign in as <code>uat-club-owner@uat-rep-club.local</code>",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/b1f759c7-d039-470e-96fa-c691f9b51a41/tryouts</code>.",
+    "s": "Under <b>Sign-ups</b> (chip <b>Closed</b>): <b>1 waiting for an email</b>, “It goes to them the moment you open sign-ups. Opening again later sends nothing more.”, then <b>Sent to 2 on Thu, Dec 17 at 9:35 a.m.</b> (my test run), and <b>Remove an address</b>."
+   },
+   {
+    "d": "Press <b>Open sign-ups</b>.",
+    "s": "The notice “Sign-ups are open. Families can use the link.” The waiting line and Remove an address go; the line now reads <b>Sent to 3 on Thu, Dec 17 at</b> the time you pressed."
+   },
+   {
+    "who": "Inbox",
+    "d": "Open <code>fieldlogichq@gmail.com</code> (look in Spam and Promotions too).",
+    "s": "One new email from <b>UAT Rep Club via FieldLogicHQ</b>, subject <b>14U AA tryout sign-ups are open</b>."
+   },
+   {
+    "d": "Open the email.",
+    "s": "The club’s band at the top; the heading <b>Sign-ups for 14U AA tryouts are open</b>; “Tryouts are on Sat, Jan 16 at Stage 9A walk field.”; one button <b>Sign up for tryouts</b>; “The button opens the team’s tryout page on our website.” No photo, no player, no offer."
+   },
+   {
+    "d": "Read the bottom of the email.",
+    "s": "“You asked for this one email on our website on Thu, Dec 17, 2026. You won’t get it again, and your address is used for nothing else.”, then the line <b>UAT Rep Club · 1 Walk Street Toronto ON M1M 1M1 ·</b> the club’s contact email, an <b>Unsubscribe</b> link, and “Sent through FieldLogicHQ, the software UAT Rep Club uses.”"
+   },
+   {
+    "d": "Press <b>Reply</b> (don’t send).",
+    "s": "The reply goes to the club’s contact email, not to FieldLogicHQ."
+   },
+   {
+    "d": "Press <b>Sign up for tryouts</b> in the email.",
+    "s": "The 14U AA tryout page opens on this computer with a <b>Sign up for tryouts</b> button; no Email me button now that sign-ups are open."
+   },
+   {
+    "who": "Club owner",
+    "d": "Back on the admin tryouts page, press <b>Close sign-ups</b>.",
+    "s": "“Sign-ups are closed. The link says so until you open them again.” The <b>Sent to 3</b> line stays as it was."
+   },
+   {
+    "d": "Press <b>Open sign-ups</b> again.",
+    "s": "Sign-ups open; the line still reads <b>Sent to 3</b> at the same time as before."
+   },
+   {
+    "who": "Inbox",
+    "d": "Wait two minutes and look at the inbox again.",
+    "s": "Still one tryout email: opening again sent nothing."
+   },
+   {
+    "who": "Club owner",
+    "d": "Press <b>Close sign-ups</b> to leave 14U AA as it was.",
+    "s": "The chip reads <b>Closed</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The parent unsubscribes from the email",
+  "job": "Parent, from the email · this computer",
+  "forText": "The email’s Unsubscribe link asks first, writes nothing until the button is pressed, and then stops the club’s “Email me” emails to that address for good.",
+  "passes": "Opening the link changes nothing; pressing the button does; the address stays off even when typed in again.",
+  "notIn": "Gmail’s own Unsubscribe button beside the sender (the one-click header): Gmail shows it only for some senders. A probe on dev pressed it for real and it works.",
+  "who": "Parent: the email from walk A, then a private window. Club owner as in walk A.",
+  "where": "The Unsubscribe link at the bottom of the walk A email.",
+  "data": "fieldlogichq+tryout1217@gmail.com, sent to in walk A.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Parent",
+    "d": "In the walk A email, press <b>Unsubscribe</b>.",
+    "s": "A page on this computer, headed <b>Unsubscribe from these emails?</b>: “Press the button so UAT Rep Club never emails <i>[your address, partly hidden]</i> when its registration or tryout sign-ups open. Other emails from the club still come.”, “Nothing changes until you press the button. If you opened this by mistake, just close the page.” and an <b>Unsubscribe</b> button."
+   },
+   {
+    "d": "Close that tab without pressing anything, then press <b>Unsubscribe</b> in the email again.",
+    "s": "The same question page: nothing changed."
+   },
+   {
+    "d": "Press <b>Unsubscribe</b>.",
+    "s": "<b>You’re unsubscribed</b>, “You won’t get these emails again.”"
+   },
+   {
+    "d": "Press <b>Unsubscribe</b> in the email once more.",
+    "s": "It goes straight to <b>You’re unsubscribed</b>, without asking again."
+   },
+   {
+    "d": "In a private window, open <code>http://localhost:3000/uat-rep-club/teams/14u-aa/tryouts</code>, press <b>Email me when sign-ups open</b>, type <code>fieldlogichq+tryout1217@gmail.com</code> and press <b>Email me</b>.",
+    "s": "The same answer as ever: “We’ll email you once, when sign-ups open.” (the 9A ruling: the page never says who is on the list)."
+   },
+   {
+    "who": "Club owner",
+    "d": "Reload the admin 14U AA tryouts page.",
+    "s": "No waiting line: only <b>Sent to 3 on Thu, Dec 17 at …</b>. The unsubscribed address was not taken back onto the list."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A moved date moves the email, and the job sends it once",
+  "job": "Parent, club owner, a terminal and your inbox · this computer",
+  "forText": "A season’s email follows its Form opens date when the club moves it, and goes out once, within a run of the 5-minute job after the form opens.",
+  "passes": "The moved date shows under Registration dates, nothing goes before the form opens, one email goes after, and a second run sends nothing.",
+  "notIn": "Waiting five minutes for the scheduled job: on dev it calls staging, which doesn’t have this change until staging is built, so this walk runs the job by hand.",
+  "who": "Parent: a private window. Club owner: uat-club-owner@uat-rep-club.local, password UATPassword2026!. Inbox: fieldlogichq@gmail.com. A terminal in the project folder.",
+  "where": "http://localhost:3000/uat-rep-club/league/email-me-walk-2027 and its admin season page.",
+  "data": "The walk season Email me walk 2027: live, form opens Mar 1, 2027 at 8:00 a.m., closes Apr 15, 2027. Nobody waiting.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Parent",
+    "d": "In a private window, open <code>http://localhost:3000/uat-rep-club/league/email-me-walk-2027</code>.",
+    "s": "<b>Registration opens Mar 1, 2027.</b> and <b>Email me when it opens</b>."
+   },
+   {
+    "d": "Press <b>Email me when it opens</b>, type <code>fieldlogichq+season1217@gmail.com</code> and press <b>Email me</b>.",
+    "s": "“We’ll email you once, when registration opens.”"
+   },
+   {
+    "who": "Club owner",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/6fa09ce6-f926-40e8-b74e-2782a3e6a52b</code>.",
+    "s": "In <b>Registration</b>, under <b>Registration dates</b>: <b>1 waiting for the opening email</b>, “It goes to them when the form opens, Mar 1, 2027 at 8:00 a.m.” and <b>Remove an address</b>."
+   },
+   {
+    "d": "Press the pencil on <b>Registration</b>, set <b>Form opens</b> to Mar 8, 2027 at 8:00 a.m., and click outside the field.",
+    "s": "<b>Saved</b>."
+   },
+   {
+    "d": "Press the ✓ to finish editing.",
+    "s": "“It goes to them when the form opens, Mar 8, 2027 at 8:00 a.m.”"
+   },
+   {
+    "who": "Terminal",
+    "d": "Run the job: in a terminal in the project folder, paste <code>node --env-file=.env.local .probe/stage9b-run-job.mjs</code> (or tell me “run the job” and wait for my answer).",
+    "s": "“The job ran.” <b>Emails sent: 0</b>, and <b>Waiting dates moved</b> 1 or more (your sign-up now waits for Mar 8). No email in the inbox."
+   },
+   {
+    "who": "Club owner",
+    "d": "Press the pencil, set <b>Form opens</b> to today, Dec 17, 2026 at 8:00 a.m. (already past), click outside the field, then press the ✓.",
+    "s": "<b>1 waiting for the opening email</b> and no “It goes to them…” line: the form is open now."
+   },
+   {
+    "who": "Terminal",
+    "d": "Run the job: in a terminal in the project folder, paste <code>node --env-file=.env.local .probe/stage9b-run-job.mjs</code> (or tell me “run the job” and wait for my answer). Again.",
+    "s": "<b>Emails sent: 1</b>, <b>Seasons sent for: 1</b>."
+   },
+   {
+    "who": "Inbox",
+    "d": "Look at <code>fieldlogichq@gmail.com</code>.",
+    "s": "One email from <b>UAT Rep Club via FieldLogicHQ</b>, subject <b>Email me walk 2027 registration is open</b>."
+   },
+   {
+    "d": "Open it.",
+    "s": "The heading <b>Email me walk 2027 registration is open</b>, “Sign up by Apr 15, 2027.”, one button <b>Sign up</b>, “The button opens the season page on our website.”, and “You asked for this one email on our website on Thu, Dec 17, 2026…”."
+   },
+   {
+    "d": "Press <b>Sign up</b>.",
+    "s": "The walk season’s page opens on this computer, with registration open."
+   },
+   {
+    "who": "Club owner",
+    "d": "Reload the admin season page.",
+    "s": "Under Registration dates: <b>Sent to 1 on Thu, Dec 17 at</b> the time the job ran. No waiting line, no Remove an address."
+   },
+   {
+    "who": "Terminal",
+    "d": "Run the job: in a terminal in the project folder, paste <code>node --env-file=.env.local .probe/stage9b-run-job.mjs</code> (or tell me “run the job” and wait for my answer). A third time.",
+    "s": "<b>Emails sent: 0</b>. The inbox still has one season email."
+   },
+   {
+    "who": "Club owner",
+    "d": "Press the pencil, set <b>Form opens</b> back to Mar 1, 2027 at 8:00 a.m., click outside the field, then press the ✓.",
+    "s": "<b>Saved</b>; the <b>Sent to 1</b> line stays."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "When an email can’t be sent (the mail service refused it, or it failed halfway), should the club admin see a count of it?",
+  "why": "Today such an address just leaves the waiting count and never shows again: the club can’t tell 40 went and 2 didn’t. The record is in the server log only. A line like “2 could not be sent” under the Sent line stays a count, never who. The review recommends it; it is small and would be built in 9C.",
+  "opts": [
+   [
+    "A",
+    "Yes: add a “could not be sent” count under the Sent line (recommended)"
+   ],
+   [
+    "B",
+    "No: the server log is enough for now"
+   ]
+  ]
+ },
+ {
+  "id": "2",
+  "q": "When we hand a club a full copy of its information by hand, does it include the addresses still waiting for an “Email me” email?",
+  "why": "/legal’s question 1 for the policy draft. The waiting addresses are the club’s information held for one job; a club asking for everything we hold should get them. The stop list and the sent proof would come too. The policy wording follows your answer.",
+  "opts": [
+   [
+    "A",
+    "Yes, everything we hold for the club, the waiting addresses included (recommended, /legal)"
+   ],
+   [
+    "B",
+    "No, leave the waiting addresses out"
+   ]
+  ]
+ }
+];
+  var NOTIN = [
+ "Production: the button, the email and the unsubscribe stay off until a new dated Privacy and Data Terms version is in force. /legal has drafted it; freezing it is its own go from you.",
+ "The 5-minute schedule itself: on dev the scheduled job calls staging, so this walk runs it by hand. The schedule is in place on dev and goes to production after the code (the production steps list says so).",
+ "A refused address, a busy mail service, a failure halfway: held by the tests (an unclear send is never sent twice; a sure “no” is tried again on the next run).",
+ "The clocks: an unsent tryout address goes once the last tryout day passes, an unsent season address 60 days after its form opens, the record of a sent email after 3 years. A probe on dev proved each one.",
+ "A parent who unsubscribed from the club’s other family emails still gets this one (your ruling today: the new yes wins). FieldLogicHQ’s own “no more email” list still stops it."
+];
+  
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.pick = got.pick || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        if (s.opts) { li.appendChild(el("span")); } else {
+          var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+          cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+          cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+          li.appendChild(cb);
+        }
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        if (s.as) body.appendChild(el("p", "as", s.as));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var og = el("div", "opts"), bx = [];
+          s.opts.forEach(function (t, k) {
+            var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.pick[id] === k; bx.push(r);
+            r.addEventListener("change", function () {
+              if (r.checked) { state.pick[id] = k; state.ticks[id] = true; } else { delete state.pick[id]; state.ticks[id] = false; }
+              bx.forEach(function (x, j) { x.checked = state.pick[id] === j; });
+              li.className = "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""); save(); refresh();
+            });
+            lb.appendChild(r); lb.appendChild(el("span", null, t)); og.appendChild(lb);
+          });
+          body.appendChild(og);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id)); card.appendChild(el("p", null, "<b>" + c.q + "</b>")); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts"), boxes = {};
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          c.opts.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[0] + ". " + op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      c.opts.forEach(function (op) { if (op[0] === a) label = op[0] + ". " + op[1]; });
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d) + (s.opts ? " — " + (state.pick[sid(w, i)] != null ? s.opts[state.pick[sid(w, i)]] : "NOT ANSWERED") : "")); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

@@ -2,13 +2,13 @@
 
 **Generated:** 2026-12-17 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 38 divergence(s)** across dev/prod.
+**⚠️ 40 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 2 | 0 | — |
-| Columns | 16 | 0 | 0 |
-| Indexes | 5 | 0 | 0 |
+| Columns | 17 | 0 | 0 |
+| Indexes | 6 | 0 | 0 |
 | Constraints | 6 | 0 | — |
 | RLS / CHECK | 9 | 0 | 0 (RLS state) |
 | Access rules | 0 | 0 | 0 |
@@ -22,12 +22,13 @@
 _none_
 
 ## Columns
-### Only in DEV (16)
+### Only in DEV (17)
 - `club_opening_email_signups.claimed_at`
 - `club_opening_email_signups.created_at`
 - `club_opening_email_signups.email`
 - `club_opening_email_signups.id`
 - `club_opening_email_signups.kind`
+- `club_opening_email_signups.last_date_shown`
 - `club_opening_email_signups.org_id`
 - `club_opening_email_signups.page`
 - `club_opening_email_signups.program_year_id`
@@ -47,10 +48,11 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (5)
+### Only in DEV (6)
 - `club_opening_email_signups_org_email`
 - `club_opening_email_signups_pkey`
 - `club_opening_email_signups_season_email`
+- `club_opening_email_signups_unsent_clock`
 - `club_opening_email_signups_year_email`
 - `club_opening_email_stops_pkey`
 

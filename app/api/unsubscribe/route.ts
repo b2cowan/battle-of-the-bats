@@ -12,6 +12,7 @@
  *   address             → that ADDRESS gets no more promotional email from FieldLogicHQ (the preview email, Track P P4)
  *   user                → that PERSON opts out (coach campaigns); never the org the email was attributed to
  *   org + guardian      → that family address opts out of that club's emails; never the whole organization
+ *   org + opening       → that address leaves that club's "Email me when it opens" list for good (Stage 9 9B)
  *   org                 → the organization's marketing opt-out
  * The branch order is the old route's: user, then guardian (a guardian link carries `org` too), then org. The three
  * token families are non-interchangeable (distinct HMAC).
@@ -21,7 +22,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { verifyUnsubscribeToken, verifyUserUnsubscribeToken, verifyGuardianUnsubscribeToken, verifySponsorUnsubscribeToken, verifyAddressUnsubscribeToken } from '@/lib/unsubscribe-token';
+import { verifyUnsubscribeToken, verifyUserUnsubscribeToken, verifyGuardianUnsubscribeToken, verifySponsorUnsubscribeToken, verifyAddressUnsubscribeToken, verifyOpeningUnsubscribeToken } from '@/lib/unsubscribe-token';
+import { stopOpeningEmailAddress } from '@/lib/opening-email-server';
 import { withObservability } from '@/lib/observability/with-observability';
 
 export const runtime = 'nodejs';
@@ -52,6 +54,7 @@ export const POST = withObservability(async (request: NextRequest) => {
   const userId = field('user');
   const guardianEmail = field('guardian').trim().toLowerCase();
   const sponsorEmail = field('sponsor').trim().toLowerCase();
+  const openingEmail = field('opening').trim().toLowerCase();
   const address = field('address').trim().toLowerCase();
   const token = field('token');
 
@@ -93,6 +96,20 @@ export const POST = withObservability(async (request: NextRequest) => {
       .upsert({ org_id: orgId, email: sponsorEmail, source: 'unsubscribe' }, { onConflict: 'org_id,email', ignoreDuplicates: true });
     if (error) {
       console.error('[unsubscribe] sponsor offer stop error:', error.code, error.message);
+      return go('?error=db');
+    }
+    return go();
+  }
+
+  // ── One club's "EMAIL ME WHEN IT OPENS" list, for one address (Club Website Stage 9 9B, mig 656) ──────────────
+  // Before the guardian and org branches: an opening link carries `org` too. It stops that club's opening emails only (never
+  // family email), deletes anything still waiting for the address, and the stop is insert-only (a repeat finds it written).
+  if (openingEmail) {
+    if (!orgId || !token || !verifyOpeningUnsubscribeToken(orgId, openingEmail, token)) return go('?error=invalid');
+    try {
+      await stopOpeningEmailAddress(orgId, openingEmail, 'unsubscribe');
+    } catch (e) {
+      console.error('[unsubscribe] opening email stop error:', e instanceof Error ? e.message : String(e));
       return go('?error=db');
     }
     return go();

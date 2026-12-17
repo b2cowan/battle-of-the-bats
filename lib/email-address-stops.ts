@@ -17,6 +17,22 @@ export async function stopAddress(email: string, source: 'preview_link' | 'accou
   if (error) throw new Error(`Couldn’t keep the unsubscribe at the address: ${error.message}`);
 }
 
+/**
+ * Which of these addresses are stopped, in a few reads (slices of 25: an address can be 254 characters, and the list rides
+ * in the request's address). THROWS on a failed read rather than guessing, so a caller that holds work (a claimed batch)
+ * can put it back and try later instead of treating everyone as stopped (Club Website Stage 9 9B review).
+ */
+export async function stoppedAmong(emails: readonly string[]): Promise<Set<string>> {
+  const keys = [...new Set(emails.map(e => e.trim().toLowerCase()).filter(Boolean))];
+  const out = new Set<string>();
+  for (let i = 0; i < keys.length; i += 25) {
+    const { data, error } = await supabaseAdmin.from('email_address_stops').select('email').in('email', keys.slice(i, i + 25));
+    if (error) throw new Error(`the address stops could not be read: ${error.message}`);
+    for (const r of (data ?? []) as { email: string }[]) out.add(r.email);
+  }
+  return out;
+}
+
 export async function isAddressStopped(email: string): Promise<boolean> {
   const key = email.trim().toLowerCase();
   if (!key) return true;

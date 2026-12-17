@@ -4,6 +4,7 @@
  * /unsubscribe?org=<orgId>&guardian=<email>&token=<token>     — per-family opt-out ("Email families")
  * /unsubscribe?org=<orgId>&sponsor=<email>&token=<token>      — one club's sponsorship offers to one address (Board Ready Stage 6)
  * /unsubscribe?address=<email>&token=<token>                  — every FieldLogicHQ promotional email to one address (Track P P4)
+ * /unsubscribe?org=<orgId>&opening=<email>&token=<token>      — one club's "Email me when it opens" list for one address (Stage 9 9B)
  *
  * Where the unsubscribe link in an email lands (CASL). A short confirm page with ONE button.
  * ⚠ THIS PAGE WRITES NOTHING. Mail scanners prefetch links, so a plain visit must never opt anyone out (sweep 3, finding 7):
@@ -23,10 +24,11 @@ import SystemScreen, { SystemAction } from '@/components/shared/SystemScreen';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { UNSUBSCRIBE_WORDS as WORDS } from '@/lib/unsubscribe-words';
 import { maskEmail } from '@/lib/family-invitation-rules';
-import { verifyUnsubscribeToken, verifyUserUnsubscribeToken, verifyGuardianUnsubscribeToken, verifySponsorUnsubscribeToken, verifyAddressUnsubscribeToken } from '@/lib/unsubscribe-token';
+import { verifyUnsubscribeToken, verifyUserUnsubscribeToken, verifyGuardianUnsubscribeToken, verifySponsorUnsubscribeToken, verifyAddressUnsubscribeToken, verifyOpeningUnsubscribeToken } from '@/lib/unsubscribe-token';
+import { openingEmailAddressStopped } from '@/lib/opening-email-server';
 
 interface Props {
-  searchParams: Promise<{ org?: string | string[]; user?: string | string[]; guardian?: string | string[]; sponsor?: string | string[]; address?: string | string[]; token?: string | string[] }>;
+  searchParams: Promise<{ org?: string | string[]; user?: string | string[]; guardian?: string | string[]; sponsor?: string | string[]; address?: string | string[]; opening?: string | string[]; token?: string | string[] }>;
 }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
@@ -38,8 +40,9 @@ type View =
   | { state: 'db' };
 
 // Cached per request on primitives: the metadata and the page both ask, and the reads are paid once.
-const viewOf = cache(async (orgId: string, userId: string, guardianRaw: string, sponsorRaw: string, addressRaw: string, token: string): Promise<View> => {
+const viewOf = cache(async (orgId: string, userId: string, guardianRaw: string, sponsorRaw: string, addressRaw: string, openingRaw: string, token: string): Promise<View> => {
   const guardian = guardianRaw.trim().toLowerCase();
+  const opening = openingRaw.trim().toLowerCase();
   const sponsor = sponsorRaw.trim().toLowerCase();
   const address = addressRaw.trim().toLowerCase();
 
@@ -71,6 +74,18 @@ const viewOf = cache(async (orgId: string, userId: string, guardianRaw: string, 
     return stop.data ? { state: 'done' } : { state: 'confirm', sentence: WORDS.sponsor(club.data.name, maskEmail(sponsor)), fields: { org: orgId, sponsor, token } };
   }
 
+  // A club's "Email me when it opens" list (Stage 9 9B, mig 656): before the guardian and org links, which it never is.
+  if (opening) {
+    if (!orgId || !token || !verifyOpeningUnsubscribeToken(orgId, opening, token)) return { state: 'invalid' };
+    const [club, stopped] = await Promise.all([
+      supabaseAdmin.from('organizations').select('name').eq('id', orgId).maybeSingle(),
+      openingEmailAddressStopped(orgId, opening).catch(() => null),
+    ]);
+    if (club.error || stopped === null) return { state: 'db' };
+    if (!club.data?.name) return { state: 'invalid' };
+    return stopped ? { state: 'done' } : { state: 'confirm', sentence: WORDS.opening(club.data.name, maskEmail(opening)), fields: { org: orgId, opening, token } };
+  }
+
   if (guardian) {
     if (!orgId || !token || !verifyGuardianUnsubscribeToken(orgId, guardian, token)) return { state: 'invalid' };
     const [club, optout] = await Promise.all([
@@ -91,7 +106,7 @@ const viewOf = cache(async (orgId: string, userId: string, guardianRaw: string, 
 
 const viewOfParams = async (searchParams: Props['searchParams']) => {
   const sp = await searchParams;
-  return viewOf(one(sp.org), one(sp.user), one(sp.guardian), one(sp.sponsor), one(sp.address), one(sp.token));
+  return viewOf(one(sp.org), one(sp.user), one(sp.guardian), one(sp.sponsor), one(sp.address), one(sp.opening), one(sp.token));
 };
 
 // The tab says what the page says. (The root title template adds the brand.)

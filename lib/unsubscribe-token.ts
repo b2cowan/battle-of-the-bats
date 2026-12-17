@@ -226,6 +226,35 @@ export function buildSponsorUnsubscribeUrl(orgId: string, email: string): string
   return `${base}/unsubscribe?org=${encodeURIComponent(orgId)}&sponsor=${encodeURIComponent(normalized)}&token=${encodeURIComponent(token)}`;
 }
 
+// ── A club's "EMAIL ME WHEN IT OPENS" list, for one address (Club Website Stage 9, Session 9B; /legal MUSTs 7, 8) ─────
+// The one email a visitor asked for when a house league season's registration or a club team's tryout sign-ups open carries
+// this link although it is the only email: the law asks for one in every such message. It stops THAT club's opening emails
+// to THAT address — anything else it is waiting for, and any later sign-up — and nothing else (the club's family email is
+// untouched). Keyed on (club, normalized address) with its own HMAC suffix, so it is never interchangeable with any other
+// family's token. Like the rest of the file it is deterministic and never expires (MUST 8 asks for at least 60 days after
+// the send). It writes `club_opening_email_stops` (mig 656, insert-only) through lib/opening-email-server.ts.
+
+function openingKey(orgId: string, email: string): string {
+  return `${orgId}:${email.trim().toLowerCase()}:unsubscribe-opening`;
+}
+
+export function generateOpeningUnsubscribeToken(orgId: string, email: string): string | null {
+  return sign(openingKey(orgId, email));
+}
+
+export function verifyOpeningUnsubscribeToken(orgId: string, email: string, token: string): boolean {
+  if (!orgId || !email || !token) return false;
+  return sameToken(generateOpeningUnsubscribeToken(orgId, email), token);
+}
+
+export function buildOpeningUnsubscribeUrl(orgId: string, email: string): string | null {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
+  const normalized = email.trim().toLowerCase();
+  const token = generateOpeningUnsubscribeToken(orgId, normalized);
+  if (!token) return null;
+  return `${base}/unsubscribe?org=${encodeURIComponent(orgId)}&opening=${encodeURIComponent(normalized)}&token=${encodeURIComponent(token)}`;
+}
+
 // ── An ADDRESS, from every FieldLogicHQ promotional email (Club Website Track P, Session P4; /legal Track P review §3) ─────
 // The one email to the person met about a preview carries this link. It is keyed to the normalized address alone (no club:
 // the preview is deleted 30 days after the meeting and the stop must outlive it, CASL s. 11(2)) with its own HMAC suffix,

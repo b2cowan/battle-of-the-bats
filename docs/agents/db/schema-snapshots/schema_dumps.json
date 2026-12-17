@@ -8714,6 +8714,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_opening_email_signups",
+        "pos": 13,
+        "column_name": "last_date_shown",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
         "table_name": "club_opening_email_stops",
         "pos": 1,
         "column_name": "org_id",
@@ -53847,6 +53856,11 @@
         "tablename": "club_opening_email_signups",
         "indexname": "club_opening_email_signups_season_email",
         "indexdef": "CREATE UNIQUE INDEX club_opening_email_signups_season_email ON public.club_opening_email_signups USING btree (season_id, email) WHERE (season_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_opening_email_signups",
+        "indexname": "club_opening_email_signups_unsent_clock",
+        "indexdef": "CREATE INDEX club_opening_email_signups_unsent_clock ON public.club_opening_email_signups USING btree (last_date_shown) WHERE (sent_at IS NULL)"
       },
       {
         "tablename": "club_opening_email_signups",

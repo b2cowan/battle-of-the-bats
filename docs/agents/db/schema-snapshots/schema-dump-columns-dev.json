@@ -8712,6 +8712,15 @@
     "ordinal_position": 12
   },
   {
+    "table_name": "club_opening_email_signups",
+    "column_name": "last_date_shown",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 13
+  },
+  {
     "table_name": "club_opening_email_stops",
     "column_name": "org_id",
     "data_type": "uuid",

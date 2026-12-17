@@ -73,6 +73,8 @@ export type SendEmailResult = {
   throttled?: boolean;
   /** With `skipped`: the club is a preview, so nothing went (Track P, T1). (Could not tell: `provider_error`, see below.) */
   preview?: boolean;
+  /** With `provider_error` from a batch: the mail service was never asked (the preview check could not be read), so nothing went. */
+  notTried?: boolean;
 };
 
 /**
@@ -217,7 +219,8 @@ export async function sendEmailBatch(
   if (emails.length === 0) return { status: 'sent' };
   if (emails.length > EMAIL_BATCH_SIZE) throw new Error(`sendEmailBatch: ${emails.length} emails exceeds the batch limit of ${EMAIL_BATCH_SIZE}`);
   const previewRefusal = await refusedForPreview(orgId);
-  if (previewRefusal) return previewRefusal;
+  // A preview check that could not be read asked nothing of the mail service: said, so a caller holding work can put it back.
+  if (previewRefusal) return previewRefusal.status === 'provider_error' ? { ...previewRefusal, notTried: true } : previewRefusal;
   // Reserved addresses never reach the mail service (lib/email-undeliverable.ts); a batch of only those is "sent" without a request.
   const going = emails.filter(e => !isUndeliverableAddress(e.to));
   if (going.length === 0) return { status: 'sent' };
@@ -245,7 +248,9 @@ export async function sendEmailBatch(
   if (!res.ok) {
     const err = await res.text();
     console.error('[email] Resend batch error:', err);
-    return { status: 'provider_error' };
+    // The same reading as `sendEmail`: a definite refusal (a 4xx about the request) or a still-too-busy 429 means nothing
+    // went; anything else may yet have gone. Callers that never read these keep their behaviour.
+    return { status: 'provider_error', refused: DEFINITE_REFUSALS.has(res.status), ...(res.status === 429 ? { throttled: true } : {}) };
   }
   return { status: 'sent' };
 }

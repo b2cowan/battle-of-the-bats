@@ -1005,6 +1005,13 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_id (uuid) → clu
 id (uuid), org_id (uuid) → organizations.id NOT NULL, user_id (uuid), email NOT NULL, first_name, last_name, joined_into (uuid) → club_helpers.id, joined_by (uuid), joined_at, reminders_on (boolean), created_by (uuid), added_by_name, created_at, updated_at, first_mail_at
 - Indexes: club_helpers_joined_into_idx, club_helpers_org_email_key, club_helpers_org_user_key, club_helpers_user_idx
 
+### club_opening_email_signups
+id (uuid), org_id (uuid) → organizations.id NOT NULL, kind NOT NULL, season_id (uuid) → league_seasons.id, program_year_id (uuid) → rep_program_years.id, email NOT NULL, words_version NOT NULL, words_shown NOT NULL, page NOT NULL, created_at, claimed_at, sent_at, last_date_shown NOT NULL
+- Indexes: club_opening_email_signups_org_email, club_opening_email_signups_season_email, club_opening_email_signups_unsent_clock, club_opening_email_signups_year_email
+
+### club_opening_email_stops
+org_id (uuid) → organizations.id NOT NULL, email NOT NULL, source NOT NULL, stopped_at
+
 ### club_people_settings
 org_id (uuid) → organizations.id NOT NULL, due_soon_days (integer), reminders_on (boolean), file_clock, updated_by (uuid), updated_at
 
@@ -1504,7 +1511,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **373 tables** across 10 modules.
+Total: **375 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1515,4 +1522,4 @@ Total: **373 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 186 tables
+- Other: 188 tables

@@ -11,6 +11,7 @@ import { refuseUnlessLiveSeason, refuseUnlessMayChangeTeam } from '@/lib/club-te
 import { auditClubTeam } from '@/lib/club-team-audit';
 import { forgetClubNews } from '@/lib/club-news-server';
 import { loadRosterCounts } from '@/lib/club-team-board';
+import { sendTryoutOpeningEmails } from '@/lib/opening-email-server';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -202,6 +203,19 @@ export const PATCH = withObservability(async (req: Request,
       // What the season now reads, so the log says what a Change made it (null = today's name).
       ...(changed.includes('teamNameThatSeason') ? { teamNameThatSeason: fields.teamName ?? null } : {}),
     });
+  }
+
+  // "Email me when sign-ups open" (Club Website Stage 9, Session 9B): the moment sign-ups open — false → true, and only
+  // then — the waiting addresses get their one email, awaited (Amplify drops work after the answer). Each row is claimed
+  // before its send, so closing and opening again finds nothing left. A failure never undoes the opening: it is logged, and
+  // the 5-minute job picks up any row the press could not reach.
+  if (changed.includes('tryoutsOpen') && fields.tryoutOpen === true) {
+    try {
+      const sent = await sendTryoutOpeningEmails(programYear.id);
+      if (sent.failed > 0) console.error('[program-years] opening emails not clearly taken:', sent.failed);
+    } catch (e) {
+      console.error('[program-years] opening emails failed:', e instanceof Error ? e.message : String(e));
+    }
   }
 
   // Club Repackaging (2026-06-22): the per-team "$19/team beyond 3" meter is retired,

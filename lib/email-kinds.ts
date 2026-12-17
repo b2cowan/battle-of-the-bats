@@ -164,6 +164,9 @@ export const EMAIL_KINDS = {
   club_sponsorship_receipt:             { klass: 'family', label: 'Sponsorship receipt to a business' },
   // Part 3b: a refund to the card on a deal (not an offer either: a transaction's own message).
   club_sponsorship_refund:              { klass: 'family', label: 'Sponsorship refund to a business' },
+  // Club Website Stage 9 (9B): the ONE email a visitor asked for on a club's page ("Email me when it opens"). Never logged:
+  // the club's own count ("Sent to 38 on …") is its record, and the address must not land in a second store (q4, MUST 11).
+  club_opening_email:                   { klass: 'family', label: 'Registration or tryouts are open' },
   house_league_placement:               { klass: 'family', label: 'House league placement' },
   house_league_practice_change:         { klass: 'family', label: 'House league practice change' },
   // House League 9d-2b Part 4: Publish schedule's email and a division's Changes to send (service notices, as above).

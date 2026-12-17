@@ -37,6 +37,8 @@ const NO_REASON = new Set([
   'people_reminders_sweep',
   // Board Ready Stage 3 Session 4: the daily deletion of saved People files by their club's file clock.
   'people_retention_sweep',
+  // Club Website Stage 9 Session 9B: the 5-minute "Email me when it opens" job (its sends and its clocks; counts only).
+  'opening_emails_tick',
   // Plans & pricing Stage 2 Part 4: the Renewals export (a work tool; the entry is its own record).
   'export_renewals',
   // Stage 0 Part 10: sign in again and the owner's email. Each sits beside the change that carries the reason.

@@ -23,5 +23,8 @@ export const UNSUBSCRIBE_WORDS = {
   // promotional email we send to it; what is not promotional (a receipt, a sign-in link) is not ours to stop here.
   // Board Ready 5 P5 (ruling 59; /legal S6): club sponsorship offers honour this stop too, so the page says so.
   address: (email: string) => `Press the button to stop every promotional email from FieldLogicHQ, and offers and invitations that clubs send through FieldLogicHQ, to ${email}. Receipts and sign-in emails for an account you hold with us still come.`,
+  // Club Website Stage 9 (9B): the one "Email me when it opens" email. It stops that club's opening emails to the address —
+  // any it is still waiting for, and any later sign-up — and nothing else. DRAFT for the /marketing pass.
+  opening: (club: string, email: string) => `Press the button so ${club} never emails ${email} when its registration or tryout sign-ups open. Other emails from the club still come.`,
   sponsor: (club: string, email: string) => `Press the button to stop sponsorship offers from ${club} to ${email}. Invoices and receipts for a sponsorship you have already agreed to still come.`,
 } as const;
