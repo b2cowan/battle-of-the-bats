@@ -2504,8 +2504,11 @@ export const SCREENS = [
  * width every screen is swept at WHEN IT IS NAMED (`--width=390`), and that no default run includes. The evidence: of
  * the 785 baseline entries ever recorded at 390, every one was also recorded at 361 (2026-11-15), and the half-product
  * run that day found the same 105 findings at both. Both widths sit under every portal breakpoint (640 content, 900
- * shell), and 361 is the narrower, so 390 caught nothing 361 did not, at a quarter of the sweep's cost. Its baseline
- * entries are kept: a `--width=390` run reads, writes and prunes them; a default run never touches them.
+ * shell), and 361 is the narrower, so 390 caught nothing 361 did not, at a quarter of the sweep's cost.
+ * ⚠ ITS BASELINE ENTRIES WERE DROPPED (owner ruling 2026-12-17, Release safety): all 781 of them. A default run never
+ * prunes a 390 entry, so they only went stale: 641 no longer had a 361 twin (fixed at 361 since, still "accepted" at
+ * 390). A `--width=390` run therefore starts from nothing, and every finding it makes reads as NEW: judge each against
+ * 361 before accepting it, do not re-accept the lot.
  */
 export const WIDTHS = [
   { name: '320', width: 320, height: 780, optIn: true },
