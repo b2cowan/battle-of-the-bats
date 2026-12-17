@@ -49,6 +49,9 @@ export const WATCHED_PATHS = [
   'scripts/lib/manual-steps-core.mjs',
   'scripts/check-access-rules.mjs',
   'scripts/lib/access-rules-core.mjs',
+  // the accepted access rules: what each kind of user may read and write. A change to this list is a decision about
+  // who sees what, so it shows here like a change to the check itself (owner yes 2026-12-17).
+  'scripts/.access-rules-accepted.json',
   'scripts/check-db-load.mjs',
   'scripts/check-agent-automation.mjs',
   'scripts/stack-health.mjs',
