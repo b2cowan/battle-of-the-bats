@@ -36,13 +36,15 @@ const git = (args) => {
   return r.stdout;
 };
 
+/** Only the one setting this script needs: the whole file once put a bookkeeping AWS key in front of the CLI's profile. */
 function loadEnvFile() {
   const f = path.join(ROOT, '.env.local');
   if (!existsSync(f)) return;
   for (const line of readFileSync(f, 'utf8').split('\n')) {
     const t = line.trim();
     const i = t.indexOf('=');
-    if (i > 0 && !t.startsWith('#') && !process.env[t.slice(0, i)]) process.env[t.slice(0, i)] = t.slice(i + 1).trim();
+    const k = t.slice(0, i).trim();
+    if (i > 0 && !t.startsWith('#') && k === 'SUPABASE_ACCESS_TOKEN' && !process.env[k]) process.env[k] = t.slice(i + 1).trim();
   }
 }
 
@@ -63,7 +65,8 @@ async function main() {
   const restorePoint = pickRestorePoint(list.backups, Date.now());
 
   // 2. The migrations this release adds, and what each means for the way back.
-  const files = git(['diff', '--diff-filter=A', '--name-only', `${prodSha}..${tip}`, '--', 'supabase/migrations/*.sql'])
+  // --no-renames: a migration renumbered on the way (git would call it a rename) is still a change production lacks.
+  const files = git(['diff', '--no-renames', '--diff-filter=A', '--name-only', `${prodSha}..${tip}`, '--', 'supabase/migrations/*.sql'])
     .split('\n').map((l) => l.trim()).filter(Boolean).sort();
   let manifest = {};
   try { manifest = JSON.parse(git(['show', `${tip}:supabase/migrations/MANUAL_PROD_STEPS.json`])).migrations ?? {}; } catch { /* none */ }

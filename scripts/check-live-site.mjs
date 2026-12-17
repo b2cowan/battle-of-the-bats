@@ -56,16 +56,19 @@ function loadEnvFile() {
   }
 }
 
+/** A child program's settings WITHOUT this check's secrets: the AWS CLI and git need none of them (review 2026-12-17). */
+const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !NEEDED.includes(k)));
+
 const lines = [];
-const note = (ok, what, detail) => { lines.push({ ok, what, detail }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${what.padEnd(46)} ${detail}`); };
+const note =(ok, what, detail) => { lines.push({ ok, what, detail }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${what.padEnd(46)} ${detail}`); };
 
 async function checkDeploy() {
   if (!isProd) return;
-  const git = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+  const git = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', env: childEnv() });
   git(['fetch', 'origin', '--quiet']);
   const sha = git(['rev-parse', 'origin/master']).stdout.trim();
   const r = spawnSync(`aws amplify list-jobs --app-id ${AMPLIFY.app} --branch-name master --max-results 5 --region ${AMPLIFY.region} --output json`,
-    { shell: true, encoding: 'utf8', timeout: 90_000 });
+    { shell: true, encoding: 'utf8', timeout: 90_000, env: childEnv() });
   let jobs = null;
   try { jobs = JSON.parse(r.stdout).jobSummaries ?? []; } catch { /* below */ }
   if (r.status !== 0 || !jobs) return note(false, 'deploy: newest master build', `cannot verify: ${(r.stderr || r.stdout || '').trim().split('\n').pop()}`);
@@ -83,15 +86,28 @@ async function fetchPage(url, init = {}) {
   return { res, text, ms: Date.now() - t0 };
 }
 
+/** One look at a page: { ok, detail }. */
+async function lookAt(p) {
+  try {
+    const { res, text, ms } = await fetchPage(`${target.base}${p}`);
+    const bad = RENDER_FAILURE.test(text);
+    return { ok: res.status === 200 && !bad, detail: `${res.status}${bad ? ' with a render-failure marker' : ''}, ${ms} ms` };
+  } catch (e) {
+    return { ok: false, detail: `no answer: ${e.name === 'TimeoutError' ? 'over 20 s' : e.message}` };
+  }
+}
+
 async function checkPages() {
   for (const p of LIVE_PAGES) {
-    try {
-      const { res, text, ms } = await fetchPage(`${target.base}${p}`);
-      const bad = RENDER_FAILURE.test(text);
-      note(res.status === 200 && !bad, `page ${p}`, `${res.status}${bad ? ' with a render-failure marker' : ''}, ${ms} ms`);
-    } catch (e) {
-      note(false, `page ${p}`, `no answer: ${e.name === 'TimeoutError' ? 'over 20 s' : e.message}`);
+    let v = await lookAt(p);
+    // One second look after a miss (review 2026-12-17): the first visit to a page after a deploy can be slow while the
+    // host warms it, and one slow answer is not a broken release. A page that fails twice is the finding.
+    if (!v.ok) {
+      await new Promise((r) => setTimeout(r, 5_000));
+      const again = await lookAt(p);
+      v = again.ok ? { ok: true, detail: `${again.detail} (second look; the first: ${v.detail})` } : { ok: false, detail: `${again.detail} (twice)` };
     }
+    note(v.ok, `page ${p}`, v.detail);
   }
 }
 
@@ -144,7 +160,7 @@ async function checkSignedIn() {
     // Sign THIS session out, so each run leaves nothing behind. ⚠ scope=local: the default ("global") would sign the
     // account out on every device, including a browser where the owner is signed in as it.
     if (session?.access_token && anon) {
-      await fetch(`${supa}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: anon, Authorization: `Bearer ${session.access_token}` } }).catch(() => {});
+      await fetch(`${supa}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: anon, Authorization: `Bearer ${session.access_token}` }, signal: AbortSignal.timeout(20_000) }).catch(() => {});
     }
   }
 }
