@@ -1953,7 +1953,8 @@ export const SCREENS = [
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`,
     interact: async (page) => {
       const door = page.locator('button[aria-label^="Schedule health"]:visible').first();
-      if (!(await door.count())) return;
+      // Waited for, never skipped: a door not drawn yet at the ready mark left the page behind to be measured as the window.
+      await door.waitFor({ state: 'visible', timeout: 15_000 });
       await door.click();
       await page.locator('[role="dialog"]').first().waitFor({ state: 'attached', timeout: 15_000 });
       await page.waitForTimeout(300);
