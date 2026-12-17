@@ -34,7 +34,7 @@ files where possible.
 | From the old machine | What it is |
 | --- | --- |
 | `Documents\tournament-website\.env.local` | Dev secrets (Supabase, Stripe test, Resend, VAPID, UAT logins). **Gitignored — does not travel via git.** |
-| `Documents\tournament-website\.env.production.local` | Prod Supabase service-role + live Stripe key. **Gitignored.** |
+| `Documents\tournament-website\.env.production.local` | **Not on the PC since Release safety Stage 7 (2026-12-17).** The production service-role key (and the live Stripe key) live in the owner's password manager and are put back only for a reviewed repair, then removed. A local production build without it reads the dev database, which is the safe default. |
 | `C:\Users\<you>\.aws\` (whole folder) | AWS CLI credentials + config — **may not exist.** On this setup the creds live in **User-level env vars** (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_DEFAULT_REGION=us-east-2`), not a file. If `.aws\` is absent there is nothing to copy — re-auth on the new machine (Stage 3). |
 | `C:\Users\<you>\.claude\projects\c--Users-Robert-Cowan-Documents-tournament-website\` | Claude chat history + project memory for this repo |
 | `C:\Users\<you>\.claude\settings.json`, `commands\`, `plans\` | Claude global settings, custom slash-commands, saved plans |
@@ -101,10 +101,11 @@ Hand these to Claude in the VS Code terminal:
 
 ## Stage 3 — Secrets & auth (you provide values)
 
-1. **Env files** — drop the copied `.env.local` and `.env.production.local`
-   into the repo root. Do not rebuild by hand. `.env.local` keys for reference:
+1. **Env files** — drop the copied `.env.local` into the repo root (`.env.production.local` stays in the password
+   manager, see above). Do not rebuild by hand. `.env.local` keys for reference:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN`, `RESEND_API_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN` (the DEV key only), `SUPABASE_PROD_READ_TOKEN` (production,
+   read-only: one key per database, Release safety Stage 7), `RESEND_API_KEY`,
    `NEXT_PUBLIC_APP_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
    `PLATFORM_ADMIN_EMAILS`, `UNSUBSCRIBE_SECRET`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
    `VAPID_PRIVATE_KEY`, `VAPID_EMAIL`, the `NEXT_PUBLIC_*` feature toggles, and

@@ -221,7 +221,7 @@ because the runner calls the same gate steps. 3 is independent of 2.
 | **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `check-schema-parity.mjs`, `stack-health.mjs`, the release gate, `check-agent-automation.mjs`; new `check-access-rules.mjs`, `release-restore-point.mjs`, `check-live-site.mjs` (owner yes to all four groups in the session, 2026-12-16) | BUILT 2026-12-16 in four commits, one per yes (§6.2 "Built"). Review fixes 2026-12-17 in six commits (§6.2). The live-check test account exists; the live check, signed-in read included, passed on production 2026-12-17. Owed: the first real release that uses it. The outside monitor is set up at the first paying club (owner ruling 2026-12-17, A10) |
 | **4 · Smaller releases** | §6.3 | none (a release-agent habit) | A7 RULED 2026-12-16; written into the release instructions and the brief method the same day |
 | **5 · Release day starts clean** | §6.4 | none if run by a session; a scheduled run would be shared automation and needs its own yes | A8 RULED 2026-12-16; written in as `/release prepare` |
-| **7 · One key per database** | §6.6 | every script that reads the access token (18), `.claude/settings.json` (the prod ask), the daily health check, the hosted status page's token | PROPOSED 2026-12-17 (owner asked for the look, "yes to all three"); A12 awaits his ruling. Answers S5, which no stage held |
+| **7 · One key per database** | §6.6 | every script that reads the access token (18), `.claude/settings.json` (the prod ask), the daily health check, the hosted status page's token | BUILT 2026-12-17 in three commits (owner "build it now", A12). The changeover fallback stays on until the owner's new keys exist. Owed: the owner's keys (§6.6 "Your steps"), then the fallback goes off and `npm run check:keys` passes. Answers S5, which no stage held |
 | **6 · Your answers in one sitting** | §6.5 | none (`.claude/commands/release.md` only; the A1 push lock stays) | A9 RULED 2026-12-16; written in as the release sheet |
 
 Stages 4–6 are independent of 2 and 3 and cost no machinery. Order among them: 5 before 6, because a sheet asked at the
@@ -541,7 +541,7 @@ Answers §2.7 cause 1. A change to the release agent's procedure only.
 - **Done when:** a release runs with at most one owner sitting plus the push-lock clicks, and idle time waiting on the
   owner falls under 30 min.
 
-### 6.6 Stage 7 — one key per database (PROPOSED 2026-12-17, A12 awaits the owner)
+### 6.6 Stage 7 — one key per database (A12 RULED 2026-12-17, "build it now"; BUILT the same day)
 
 Answers S5, which no stage held. **Measured 2026-12-17** (census of the repo, the host's documentation read the same
 day; the two load-bearing claims checked in the code):
@@ -576,6 +576,34 @@ day; the two load-bearing claims checked in the code):
 - **Done when:** the legacy token is deleted, a dev-key run against production is refused by the host, and a release
   applies its migrations with the write key.
 
+**Built 2026-12-17** (three commits, each its own behaviour):
+- **The key-picker** (`scripts/lib/supabase-keys.mjs`): dev key `SUPABASE_ACCESS_TOKEN` (.env.local), production read key
+  `SUPABASE_PROD_READ_TOKEN` (.env.local), production write key `SUPABASE_PROD_WRITE_TOKEN` (`.env.prod-write.local`, only
+  during a release). The environment wins over the files. **Changeover fallback ON** (`OLD_KEY_FALLBACK`): a missing
+  production key uses the old account-wide key with a warning, so sessions sharing the tree keep working.
+- **Writers:** the six production writers take the write key; the five that did not ask first now do
+  (`.claude/settings.json` ask list).
+- **Readers:** every production read (db-query, the drift, parity, snapshot and access-rules checks, the daily health
+  check, the live check, the restore point, the mirrors, the families report) uses the read key.
+- **The proof:** `npm run check:keys` asks the host: dev key refused on production; read key reads production, is refused
+  a write (`create temporary table`) and is refused on dev; no write key left; fallback off. A unit guard fails when a
+  script that can reach production stops using the key-picker. The release steps gain the write key (release.md §1d item
+  2 and Phase 2b); NEW_MACHINE_SETUP.md no longer copies `.env.production.local`.
+
+**Your steps** (the owner, in the host's dashboard, Account → Access Tokens; about 15 minutes):
+1. **Dev key:** a new token scoped to the DEV project only, every permission read and write, expiry one year. Replace the
+   value of `SUPABASE_ACCESS_TOKEN` in `.env.local` with it.
+2. **Production read key:** a new token scoped to the PRODUCTION project only, every permission READ ONLY, and NOT "API
+   key secrets", expiry one year. Add `SUPABASE_PROD_READ_TOKEN=<key>` to `.env.local`.
+3. **Status page key:** a new token scoped to BOTH projects, every permission read only, no "API key secrets". Put it in the
+   hosting settings (Amplify → the app → Environment variables → `STATUS_SUPABASE_TOKEN`); it takes effect at the next
+   production build.
+4. **The master-key file:** copy `.env.production.local` into the password manager, then delete the file.
+5. Then the session switches the fallback off and runs `npm run check:keys`. When it passes, **delete the old "Legacy"
+   token** in the dashboard.
+6. At each release: the write key, as release.md §1d item 2 says (production only, Database and Migrations read-write,
+   expiring tomorrow; deleted after).
+
 ## 7. Owner asks
 
 Answered on the Wave 1 owner checklist, pasted back 2026-11-22. A1 and A5 change shared agent automation, so under the
@@ -594,7 +622,7 @@ agency rules the yes counts only when given in the session that builds them: the
 | **A9** | Answer every release decision on one sheet at the start, then let the release run to the end (the push lock still asks at the push and each production database change)? | **RULED yes, 2026-12-16** ("the other 2 i agree as written") | Stage 6 |
 | **A10** | An outside uptime monitor (a free service that checks the site every few minutes and emails when it is down), now or later? It covers outages between releases; the after-deploy live check covers release day. | **RULED 2026-12-17: at the first paying club** ("at the first paying club"); carried on the board's First club line | Stage 3 |
 | **A11** | Drop the layout findings accepted at the retired 390 width? | **RULED yes, 2026-12-17** ("drop the 390 findings"): 781 dropped, 641 of them stale | Stage 1A follow-up |
-| **A12** | Split the one access key into a dev key, a production read key and a production write key kept off the PC; replace the status page's token; move the production service-role key off the PC? Build now, or as a later stage? | Recommended: yes to all five, built as Stage 7 before the first paying club. **Awaiting the owner** | Stage 7 (§6.6) |
+| **A12** | Split the one access key into a dev key, a production read key and a production write key kept off the PC; replace the status page's token; move the production service-role key off the PC? Build now, or as a later stage? | **RULED 2026-12-17: yes to all five, "build it now"** | Stage 7 (§6.6) |
 
 ## 8. Risks
 

@@ -53,7 +53,7 @@ releases.
 | 4 *(ruled 2026-12-16)* | Smaller releases: one is recommended at 100 changes or 15 database changes, never by the calendar |
 | 5 *(ruled 2026-12-16)* | The layout check and gate run the day before or that morning, so findings are fixed first and release day starts clean |
 | 6 *(ruled 2026-12-16)* | Every release decision answered on one sheet at the start; the release then runs to the end |
-| 7 *(proposed 2026-12-17)* | One key per database: everyday work can no longer reach the live database at all; the release checks read it with a key the host keeps read-only; changing it needs a separate key kept off the PC |
+| 7 *(ruled and built 2026-12-17)* | One key per database: everyday work can no longer reach the live database at all; the release checks read it with a key the host keeps read-only; changing it needs a separate key kept off the PC |
 
 **Why Stages 4–6 (2026-12-09):** releases had started taking a whole day, sometimes two. Measured, the checks
 themselves take about 40 minutes. The hours are the release waiting for each separate owner decision (2–4 hours a
@@ -62,8 +62,8 @@ larger batches (about 20 commits a release in July, 120–180 since October). Pl
 
 ## Decisions needed
 
-One open: **A12**, whether to split the one access key that reaches both databases (Stage 7, recommended before the
-first paying club). A1–A11 are ruled (see the plan). A7–A9 (2026-12-16) are written into the release instructions;
+None open. A1–A12 are ruled (see the plan). Stage 7 is built; it finishes when the owner has created the new keys
+(plan §6.6 "Your steps") and the keys check passes. A7–A9 (2026-12-16) are written into the release instructions;
 they are proven once three releases in a row finish in one sitting.
 
 **Why Stage 7 (2026-12-17):** one key on the PC opens both the test and the live database. Six scripts can change live

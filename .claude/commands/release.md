@@ -193,6 +193,13 @@ sweep, or the build and the sweep it reads are of an older commit.
    **Apply the production migrations BEFORE that final push** (or fold their applied marks into it): a records commit after the sweep is carried by the gate (below), but costs a staging rebuild.
    **Two exceptions:** the restore point comes first (sheet item 4: no production database change without it), and an
    **`after-deploy` step is NOT applied here**: it waits for Phase 2b, after the production build succeeds (§1d).
+   **The write key (Stage 7, 2026-12-17).** A production change needs the release's own write key; no other key on the PC
+   can change production. Ask the owner to create it in the host's dashboard (Account → Access Tokens → new token,
+   scoped to the PRODUCTION project only, Database and Migrations read-write, expiring tomorrow) and save it as
+   `SUPABASE_PROD_WRITE_TOKEN=<key>` in `.env.prod-write.local` at the repo root. The release session never sees or
+   prints the value. After the last production change (Phase 2b's after-deploy steps included): delete
+   `.env.prod-write.local`, and ask the owner to delete the key in the dashboard (it expires by itself either way).
+   `npm run check:keys` at the end of the release confirms no write key is left lying around.
 3. **Deploy-only verification (§1d-2)**, when the release touches build config or a native module. Not in the gate: it needs a person's eye on deployed staging.
 4. **The layout sweep, on staging (§1d-5)**, for that final build. Writes `.probe/release-<date>/warm.json`.
 5. **Stack health (§1c-1)**: a monitor, never a blocker.
@@ -471,7 +478,8 @@ Amplify job):
 
 **Before the records, the live site (Stage 3, 2026-12-16), straight after SUCCEED:**
 - **Apply every `after-deploy` step** the gate listed (`node scripts/apply-migration-api.mjs supabase/migrations/<file>.sql --prod`,
-  one at a time; the push lock asks at each), then mark each `applied` with its date in `MANUAL_PROD_STEPS.json`.
+  one at a time; the push lock asks at each; it needs the release's write key, §1d item 2), then mark each `applied` with
+  its date in `MANUAL_PROD_STEPS.json`. Then delete `.env.prod-write.local` and run `npm run check:keys`.
 - **Look at the live site:** `npm run check:live-site`. It confirms the newest master build SUCCEEDED for `origin/master`, opens
   nine public pages, and does one signed-in read as the live-check test account (`LIVE_CHECK_EMAIL` / `LIVE_CHECK_PASSWORD` in
   `.env.local`; a plain account on a plus-address of the admin inbox, in no club; it signs out only its own session). It writes
