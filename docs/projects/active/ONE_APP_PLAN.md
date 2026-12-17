@@ -715,7 +715,9 @@ Build prompt: [ONE_APP_ANDROID_S3_BUILD_PROMPT.md](ONE_APP_ANDROID_S3_BUILD_PROM
 
 **Not tried on the phone:** the team, house-league and sponsor pay doors (same code path as the event door); the share sheet from each export; camera and file pickers; phone-number links. The owner's walk (27 boxes, 2 calls; ledger §685) covers the offline page, event pay, leaving, payouts, a calendar file, a team document and print: [ONE_APP_ANDROID_S3_WALK.html](ONE_APP_ANDROID_S3_WALK.html), <https://claude.ai/artifact/ThmPQDNodHp1UPYN8FKUSP>.
 
-**Seen, not fixed (for `/plan`):** Back after paying lands on an empty sign-up form; the bank-debit return page's lower line says "Your sign-up is paid" while the payment is clearing; the payouts link's spoken name still says "opens in a new tab".
+**Owner’s walk ✅ PASSED 2026-12-16, 27 of 27.** Call 1 ruled **change it** (built the same day: Back from the paid page goes to the event page, `lib/event-paid-back.ts`; in a browser on a club’s own web address it behaves as before; a phone check is owed once it is on staging). Call 2 ruled **as built** (no privacy sentence about files kept on the phone).
+
+**Seen, not fixed (for `/plan`):** the bank-debit return page's lower line says "Your sign-up is paid" while the payment is clearing; the payouts link's spoken name still says "opens in a new tab".
 
 **Found by `/legal` (2026-12-16):** no gate, no new Data safety row. (1) A handed-over file stays in the app's private storage until the first launch after a day; never promise a clock. Optional sentence for the store-app Privacy draft §4 (owner question). (2) The shell's file-sharing paths are still the template's and include all external storage; narrow to the hand-over folder before the first Play upload (owner question; a recipe note). (3) The in-app Close my account screen should tell a payer what happens to a plan they pay for, since "Stop renewing" is web-only (for the close-my-account project). (4) Note on the store check that the Share and Filesystem plugins brought no new SDK.
 

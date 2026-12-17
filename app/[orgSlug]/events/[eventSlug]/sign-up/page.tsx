@@ -11,6 +11,7 @@ import { EVENT_SIGNUP_WORDS as SW, signupWhenLine } from '@/lib/club-event-signu
 import { eventWhenLine } from '@/lib/club-events';
 import { eventPagePath } from '@/lib/club-event-public';
 import PublicPage from '@/components/public/PublicPage';
+import { LeaveSpentSignupForm } from '@/components/public/ClubEventPaidBack';
 import kit from '@/components/public/ClubKit.module.css';
 import ClubEventSignupScreen from '@/components/public/ClubEventSignupScreen';
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
@@ -47,6 +48,7 @@ export default async function ClubEventSignupPage({ params }: Params) {
     const line = box.kind === 'full' ? (box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : SW.form.nowClosed;
     return (
       <PublicPage frame="club" width="form">
+        <LeaveSpentSignupForm eventHref={eventHref} />
         <Link href={eventHref} className={css.back}>← {SW.form.back(event.name)}</Link>
         <div className={kit.nameBlock}>
           <h1 className={kit.pageName}>{SW.form.title(event.name)}</h1>
@@ -57,6 +59,7 @@ export default async function ClubEventSignupPage({ params }: Params) {
   }
   return (
     <PublicPage frame="club" width="form">
+      <LeaveSpentSignupForm eventHref={eventHref} />
       <ClubEventSignupScreen
         clubName={org.name} eventName={event.name}
         whenLine={eventWhenLine(event)}

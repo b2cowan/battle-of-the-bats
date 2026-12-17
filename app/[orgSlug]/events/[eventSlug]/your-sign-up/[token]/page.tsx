@@ -11,6 +11,7 @@ import kit from '@/components/public/ClubKit.module.css';
 import parts from '@/components/public/PublicParts.module.css';
 import YourEventSignup from '@/components/public/YourEventSignup';
 import LeftPage from '@/components/public/ClubEventLeftPage';
+import { EventPaidNote } from '@/components/public/ClubEventPaidBack';
 import EventEmailMyLinkForm from '@/components/public/EventEmailMyLinkForm';
 import { EVENT_LINK_WORDS as LW } from '@/lib/club-event-move-words';
 import { PAID_WORDS as PW, keptFixedRefundLine } from '@/lib/club-event-paid-words';
@@ -169,8 +170,12 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
       : m.state === 'clearing' ? (back.copySent ? PW.online.back.bank(back.email) : `${PW.online.back.bankNoCopy} ${PW.online.back.noEmail}`)
       : m.state === 'held' ? PW.online.back.confirming(back.email) : null)
     : null;
+  // Back from this page goes to the event page, not the emptied form (owner 2026-12-16). `left` + settled is the store app
+  // closing Stripe's tab after the family paid.
+  const justPaid = !!backLine || (sp.left === '1' && settled);
   return (
     <PublicPage frame="club" width="form">
+      {justPaid && <EventPaidNote eventHref={href(eventPagePath(eventSlug))} />}
       {backLine && (
         <div className={kit.nameBlock}>
           <h1 className={kit.pageName}>{m?.state === 'clearing' ? PW.online.back.bankTitle : PW.online.back.paidTitle}</h1>
