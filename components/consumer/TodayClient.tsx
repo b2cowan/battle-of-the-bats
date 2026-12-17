@@ -9,13 +9,15 @@ import { formatTime } from '@/lib/utils';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { fireConsumerEvent } from '@/lib/consumer-events-client';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
-import { WorkspaceCard, WaitingWorkspaceCard, FollowCard, OrgCard, HideRow, LapsedCard } from './HomePersonalization';
+import {
+  useHideWorkspace, PastFollows, HiddenWorkspaces, HideRow, LapsedCard, WorkspaceCard, WaitingWorkspaceCard, FollowCard, OrgCard,
+} from './HomePersonalization';
 import home from './HomePersonalization.module.css';
 import warm from './warmTheme.module.css';
 import styles from './TodayClient.module.css';
 
 /** "Tonight, 7:30 p.m.", "Tomorrow, 9:00 a.m.", "Saturday, 10:00 a.m.", "Dec 28, 6:00 p.m." — in the club's zone. */
-export function whenWords(iso: string | null | undefined): string {
+function whenWords(iso: string | null | undefined): string {
   if (!iso) return '';
   const { date, time } = utcToZonedInputs(iso);
   if (!date) return '';
@@ -54,26 +56,8 @@ export default function TodayClient() {
 
   useEffect(() => { void load(); }, [load]);
 
-  // Hide / Show a paused workspace — the same write Home makes; then Today re-reads, so what shows is what the server says.
-  const [busyOrg, setBusyOrg] = useState<string | null>(null);
-  const [hideError, setHideError] = useState<string | null>(null);
-  async function setWorkspaceHidden(orgId: string, hidden: boolean) {
-    setBusyOrg(orgId);
-    setHideError(null);
-    try {
-      const res = await fetch('/api/consumer/hidden-workspaces', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orgId, hidden }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      await load();
-    } catch {
-      setHideError(hidden ? 'Couldn’t hide that just now. Try again.' : 'Couldn’t show that just now. Try again.');
-    } finally {
-      setBusyOrg(null);
-    }
-  }
+  // Today re-reads after a Hide / Show, so what shows is what the server says.
+  const { busyOrg, hideError, setWorkspaceHidden } = useHideWorkspace(load);
 
   const todayLabel = formatInOrgZone(new Date().toISOString(), { weekday: 'long', month: 'long', day: 'numeric' });
   const h = data?.home;
@@ -182,14 +166,7 @@ export default function TodayClient() {
             {followsButEmpty && organizations.length === 0 && (
               <p className={home.quietEmpty}>Game info for your followed teams isn&rsquo;t available right now — try again shortly.</p>
             )}
-            {following.past.length > 0 && (
-              <details className={home.pastGroup}>
-                <summary className={home.pastSummary}>Past events ({following.past.length})</summary>
-                <div className={home.pastList}>
-                  {following.past.map(card => <FollowCard key={card.key} card={card} past />)}
-                </div>
-              </details>
-            )}
+            <PastFollows cards={following.past} />
           </section>
         )}
 
@@ -202,23 +179,7 @@ export default function TodayClient() {
           </section>
         )}
 
-        {/* Paused workspaces this person hid: the quietest thing on the screen, closed by default, at the very bottom. */}
-        {hidden.length > 0 && (
-          <details className={home.pastGroup}>
-            <summary className={home.pastSummary}>Hidden workspaces ({hidden.length})</summary>
-            <div className={home.pastList}>
-              {hidden.map(w => (
-                <div key={w.orgId} className={home.hiddenRow}>
-                  <span className={home.hiddenName}>{w.orgName}</span>
-                  <button type="button" className={home.hideBtn} disabled={busyOrg === w.orgId}
-                    aria-label={`Show ${w.orgName} again`} onClick={() => setWorkspaceHidden(w.orgId, false)}>
-                    Show
-                  </button>
-                </div>
-              ))}
-            </div>
-          </details>
-        )}
+        <HiddenWorkspaces rows={hidden} busyOrg={busyOrg} setHidden={setWorkspaceHidden} />
         {hideError && <p className={home.hideError} role="status">{hideError}</p>}
       </div>
     </div>
@@ -240,6 +201,12 @@ function NeedRow({ need }: { need: TodayNeed }) {
   );
 }
 
+/** An event's "when": live, then a tournament day, then the clock. */
+function eventWhen(e: TodayEvent): string {
+  if (e.live) return 'Playing now';
+  return e.day ? 'Tournament today' : whenWords(e.startsAt);
+}
+
 function attendanceWords(a: NonNullable<TodayEvent['attendance']>): string {
   // Attendance as staff and families marked it; nobody's answer is "not marked", never "hasn't answered" (ask 9's word).
   const parts = [`${a.in} in`, `${a.out} out`];
@@ -253,7 +220,7 @@ function EventCard({ event: e }: { event: TodayEvent }) {
     <article className={styles.card} data-live={e.live ? 'true' : undefined}>
       <Link href={e.href} className={styles.cardMain} onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'today_next', event: e.kind })}>
         <span className={styles.cardWhen}>
-          {e.live ? <><Radio size={14} aria-hidden /> Playing now</> : (e.day ? 'Tournament today' : whenWords(e.startsAt))}
+          {e.live && <><Radio size={14} aria-hidden /> </>}{eventWhen(e)}
         </span>
         <span className={styles.cardTitle}>{e.title}</span>
         <span className={styles.cardWho}>{e.who}</span>
@@ -284,7 +251,7 @@ function EventCard({ event: e }: { event: TodayEvent }) {
 }
 
 function EventRow({ event: e }: { event: TodayEvent }) {
-  const when = e.live ? 'Playing now' : e.day ? 'Tournament today' : whenWords(e.startsAt);
+  const when = eventWhen(e);
   return (
     <li>
       <Link href={e.href} className={styles.row} onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'today_next', event: e.kind })}>

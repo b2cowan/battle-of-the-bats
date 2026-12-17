@@ -24,6 +24,10 @@ export const START_DOOR_NEXT_PATHS: readonly string[] = [
  *  like the doors above, and reached with no workspace by definition (the claim is what makes one). */
 const CLAIM_DOOR = /^\/start\/claim\/[a-z0-9-]{1,100}$/;
 
+/** The signed-in tabs (One app R1): like the start doors, every signed-in person can open them, so a follower who was asked
+ *  to sign in there comes back. */
+const SIGNED_IN_TABS: ReadonlySet<string> = new Set(['/today', '/inbox']);
+
 /** A recovery destination wins over any `next`: a suspended member is shown why, not sent on to a start door. */
 const RECOVERY_DESTINATIONS = new Set(['/auth/suspended', '/auth/login']);
 
@@ -35,9 +39,14 @@ export function startDoorNext(next: string | null | undefined): string | null {
   return START_DOOR_NEXT_PATHS.includes(pathname) || CLAIM_DOOR.test(pathname) ? safe : null;
 }
 
+function signedInTabNext(next: string | null | undefined): string | null {
+  const safe = safeNextPath(next ?? null, null);
+  return safe && SIGNED_IN_TABS.has(safe.split(/[?#]/)[0]) ? safe : null;
+}
+
 /**
- * Where a signed-in person goes: their own `next` if they hold a workspace, a start door's `next` even if they do not,
- * otherwise the resolved destination.
+ * Where a signed-in person goes: their own `next` if they hold a workspace, a start door's or a signed-in tab's `next`
+ * even if they do not, otherwise the resolved destination.
  */
 export function chooseLoginDestination(p: {
   next: string | null | undefined;
@@ -48,7 +57,7 @@ export function chooseLoginDestination(p: {
 }): string {
   const safeNext = safeNextPath(p.next ?? null, null);
   if (safeNext && p.hasWorkspace) return safeNext;
-  const door = startDoorNext(p.next);
+  const door = startDoorNext(p.next) ?? signedInTabNext(p.next);
   if (door && !RECOVERY_DESTINATIONS.has(p.destination)) return door;
   // ⚖ In the app, signing in with nowhere specific to go lands on Today (One app R1, ruling 2, owner 2026-12-16): the
   // app opens there for everyone signed in. A person heading somewhere specific was handled above; a recovery page

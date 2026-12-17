@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Building2, ClipboardCheck, Trophy, Users, Star, ChevronRight,
@@ -103,29 +103,11 @@ export default function HomePersonalization() {
     return () => { cancelled = true; };
   }, []);
 
-  // Hide / Show a paused workspace (migration 456). HIDE, NOT LEAVE: it changes only this person's Home. The page then
-  // re-reads Home so what shows is what the server says, never a guess.
-  const [busyOrg, setBusyOrg] = useState<string | null>(null);
-  const [hideError, setHideError] = useState<string | null>(null);
-  async function setWorkspaceHidden(orgId: string, hidden: boolean) {
-    setBusyOrg(orgId);
-    setHideError(null);
-    try {
-      const res = await fetch('/api/consumer/hidden-workspaces', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orgId, hidden }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      const home = await fetch('/api/consumer/home');
-      if (home.ok) setPayload(await home.json());
-      fireConsumerEvent('home_card_tapped', { kind: hidden ? 'workspace_hide' : 'workspace_show' });
-    } catch {
-      setHideError(hidden ? 'Couldn’t hide that just now. Try again.' : 'Couldn’t show that just now. Try again.');
-    } finally {
-      setBusyOrg(null);
-    }
-  }
+  const reread = useCallback(async () => {
+    const home = await fetch('/api/consumer/home');
+    if (home.ok) setPayload(await home.json());
+  }, []);
+  const { busyOrg, hideError, setWorkspaceHidden } = useHideWorkspace(reread);
 
   const signedIn = payload?.signedIn ?? false;
   const useDevice = loaded && !signedIn;
@@ -228,14 +210,7 @@ export default function HomePersonalization() {
               <div className={styles.cardList}>
                 {following.current.map(card => <FollowCard key={card.key} card={card} />)}
               </div>
-              {following.past.length > 0 && (
-                <details className={styles.pastGroup}>
-                  <summary className={styles.pastSummary}>Past events ({following.past.length})</summary>
-                  <div className={styles.pastList}>
-                    {following.past.map(card => <FollowCard key={card.key} card={card} past />)}
-                  </div>
-                </details>
-              )}
+              <PastFollows cards={following.past} />
             </>
           ) : (
             // Follows exist but every card's game info dropped out — never mislabel as "nothing yet".
@@ -269,31 +244,81 @@ export default function HomePersonalization() {
         </>
       )}
 
-      {/* Paused workspaces this person hid — the quietest thing on Home, closed by default, at the very bottom. A Show
-          puts the card back. If the club comes back, the card returns by itself and this row disappears. */}
-      {hiddenWorkspaces.length > 0 && (
-        <details className={styles.pastGroup}>
-          <summary className={styles.pastSummary}>Hidden workspaces ({hiddenWorkspaces.length})</summary>
-          <div className={styles.pastList}>
-            {hiddenWorkspaces.map(h => (
-              <div key={h.orgId} className={styles.hiddenRow}>
-                <span className={styles.hiddenName}>{h.orgName}</span>
-                <button
-                  type="button"
-                  className={styles.hideBtn}
-                  disabled={busyOrg === h.orgId}
-                  aria-label={`Show ${h.orgName} on Home again`}
-                  onClick={() => setWorkspaceHidden(h.orgId, false)}
-                >
-                  Show
-                </button>
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
+      <HiddenWorkspaces rows={hiddenWorkspaces} busyOrg={busyOrg} setHidden={setWorkspaceHidden} where="on Home " />
       {hideError && <p className={styles.hideError} role="status">{hideError}</p>}
     </div>
+  );
+}
+
+/** Hide / Show a paused workspace (migration 456), for Home and Today. HIDE, NOT LEAVE: it changes only this person's own
+ *  screens. The screen then re-reads (`reread`) so what shows is what the server says, never a guess. */
+export function useHideWorkspace(reread: () => Promise<void>) {
+  const [busyOrg, setBusyOrg] = useState<string | null>(null);
+  const [hideError, setHideError] = useState<string | null>(null);
+  async function setWorkspaceHidden(orgId: string, hidden: boolean) {
+    setBusyOrg(orgId);
+    setHideError(null);
+    try {
+      const res = await fetch('/api/consumer/hidden-workspaces', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orgId, hidden }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      await reread();
+      fireConsumerEvent('home_card_tapped', { kind: hidden ? 'workspace_hide' : 'workspace_show' });
+    } catch {
+      setHideError(hidden ? 'Couldn’t hide that just now. Try again.' : 'Couldn’t show that just now. Try again.');
+    } finally {
+      setBusyOrg(null);
+    }
+  }
+  return { busyOrg, hideError, setWorkspaceHidden };
+}
+
+interface HideControls {
+  busyOrg: string | null;
+  setHidden: (orgId: string, hidden: boolean) => void;
+}
+
+/** Followed events that are over, closed by default. */
+export function PastFollows({ cards }: { cards: TournamentFollowCard[] }) {
+  if (cards.length === 0) return null;
+  return (
+    <details className={styles.pastGroup}>
+      <summary className={styles.pastSummary}>Past events ({cards.length})</summary>
+      <div className={styles.pastList}>
+        {cards.map(card => <FollowCard key={card.key} card={card} past />)}
+      </div>
+    </details>
+  );
+}
+
+/** Paused workspaces this person hid: the quietest thing on the screen, closed by default, at the very bottom. A Show
+ *  puts the card back. If the club comes back, the card returns by itself and this row disappears. `where` names the
+ *  screen in the Show button's spoken label. */
+export function HiddenWorkspaces({ rows, busyOrg, setHidden, where = '' }: HideControls & { rows: { orgId: string; orgName: string }[]; where?: string }) {
+  if (rows.length === 0) return null;
+  return (
+    <details className={styles.pastGroup}>
+      <summary className={styles.pastSummary}>Hidden workspaces ({rows.length})</summary>
+      <div className={styles.pastList}>
+        {rows.map(h => (
+          <div key={h.orgId} className={styles.hiddenRow}>
+            <span className={styles.hiddenName}>{h.orgName}</span>
+            <button
+              type="button"
+              className={styles.hideBtn}
+              disabled={busyOrg === h.orgId}
+              aria-label={`Show ${h.orgName} ${where}again`}
+              onClick={() => setHidden(h.orgId, false)}
+            >
+              Show
+            </button>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 

@@ -26,6 +26,7 @@ export interface MorningBriefDoor {
   href: (base: string, detail: MorningBriefDetail, can: MorningCan) => string | null;
 }
 
+/** Written in the order the Overview draws them; Today lists them in this order. */
 export const MORNING_BRIEF_DOORS: Record<MorningBriefKey, MorningBriefDoor> = {
   tryoutApplications: {
     label: 'Tryout applications',
@@ -53,9 +54,6 @@ export const MORNING_BRIEF_DOORS: Record<MorningBriefKey, MorningBriefDoor> = {
     href: (base, _d, can) => (can.repTeams ? `${base}/rep-teams/assistant-coaches` : null),
   },
 };
-
-/** The order the Overview draws them in. */
-export const MORNING_BRIEF_ORDER: readonly MorningBriefKey[] = ['tryoutApplications', 'paymentRequests', 'installmentsDue', 'assistantCoaches'];
 
 /** The registration cards the Overview adds from the attention summary, by the same names and doors. */
 export const MORNING_REGISTRATION_DOORS = {

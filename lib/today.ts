@@ -15,8 +15,8 @@
  *                               readiness the schedule reads, eventHeadcounts (lib/family-availability-coach.ts)
  * A row is here only where one of those reads fills it (build prompt: no "Families haven't answered", no "dues received").
  *
- * ⚠ NOBODY SEES MORE THAN THEIR ROLE SHOWS. Each club is read through that club's own role gate (getAuthContextWithRole /
- * getAuthContextWithScope — accepted, unsuspended members only, two-step honoured), and a coach's teams through
+ * ⚠ NOBODY SEES MORE THAN THEIR ROLE SHOWS. Each club is read through that club's own gate (getAuthContextWithRole /
+ * getAuthContextWithScope, and getAuthContext for a coach — members only, two-step honoured), and a coach's teams through
  * getCoachingAssignmentsForUser (live coaching seats only). A club whose gate refuses adds nothing; one that fails adds
  * nothing and the rest still answer. A removed person has no context, so they get nothing. A team with no live season is
  * not a coaching assignment, so it adds nothing.
@@ -24,26 +24,28 @@
 import 'server-only';
 import type { User } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { getAuthContextWithRole, getAuthContextWithScope } from '@/lib/api-auth';
+import { getAuthContext, getAuthContextWithRole, getAuthContextWithScope } from '@/lib/api-auth';
 import { getUserAccessContextsCached } from '@/lib/user-contexts';
 import { todayReach } from '@/lib/today-reach';
 import { readConsumerHomeAndFeed } from '@/lib/consumer-home';
 import type { ConsumerHomePayload } from '@/lib/home-following';
 import { readClubBrief } from '@/lib/club-brief';
 import { readAttentionSummary } from '@/lib/attention-summary';
-import { MORNING_BRIEF_DOORS, MORNING_BRIEF_ORDER, MORNING_REGISTRATION_DOORS } from '@/lib/club-morning-doors';
+import { MORNING_BRIEF_DOORS, MORNING_REGISTRATION_DOORS, type MorningBriefKey } from '@/lib/club-morning-doors';
 import { canOpenModule } from '@/lib/member-access';
 import { tournamentWorklistCounts } from '@/lib/tournament-worklist';
 import { scorekeeperTournamentsQuery } from '@/lib/scorekeeper-scope';
 import { isToScore, toGameStatus } from '@/lib/scorekeeper-buckets';
 import { canScore } from '@/lib/volunteer-jobs';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
-import { getCoachingAssignmentsForUser, getRepTeamEvents, getRepTeamLineupReadinessByEvent, type CoachingAssignment } from '@/lib/db';
+import { getActiveRepProgramYear, getCoachingAssignmentsForUser, getRepTeamEvents, getRepTeamLineupReadinessByEvent, type CoachingAssignment } from '@/lib/db';
 import { nextOpenEvent, eventWindowOpen } from '@/lib/coach-next-event';
 import { prepOutstanding } from '@/lib/coach-overview';
 import { COACH_GAME_EVENT_TYPES } from '@/lib/coach-tournament-games';
 import { canViewSchedule } from '@/lib/coach-capabilities';
 import { lineupBuilderHref } from '@/lib/lineups-address';
+import { opponentPhrase } from '@/lib/family-schedule-format';
+import { syncTournamentGameMirrorSafely } from '@/lib/rep-tournament-game-mirror';
 import { eventHeadcounts } from '@/lib/family-availability-coach';
 import { getSportPack, eventSurfaceLabel } from '@/lib/sports';
 import { tournamentToday, zonedWallClockToUtc, orgDayKey } from '@/lib/timezone';
@@ -113,19 +115,22 @@ async function quietly<T>(label: string, read: () => Promise<T>, fallback: T): P
 async function clubNeeds(orgSlug: string): Promise<TodayNeed[]> {
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   if (!ctx) return [];
-  const [read, attention] = await Promise.all([readClubBrief(ctx), readAttentionSummary(ctx)]);
+  const [read, attention] = await Promise.all([
+    readClubBrief(ctx, { countsForToday: true }),
+    readAttentionSummary(ctx, { leagueOnly: true }),
+  ]);
   const base = orgBase(orgSlug);
   const can = { repTeams: canOpenModule(ctx, ctx.org, 'module_rep_teams'), accounting: canOpenModule(ctx, ctx.org, 'module_accounting') };
   const rows: TodayNeed[] = [];
   // A failed brief is not a zero (the club's own screen says so): Today drops its rows rather than print a calm nothing.
   if (!('error' in read)) {
-    for (const key of MORNING_BRIEF_ORDER) {
+    for (const key of Object.keys(MORNING_BRIEF_DOORS) as MorningBriefKey[]) {
       const n = read.brief.counts[key] ?? 0;
       const href = n > 0 ? MORNING_BRIEF_DOORS[key].href(base, read.brief.detail, can) : null;
       if (href) rows.push({ key: `club:${ctx.org.id}:${key}`, title: `${n} ${MORNING_BRIEF_DOORS[key].label.toLowerCase()}`, place: ctx.org.name, href });
     }
   }
-  if (attention.can.houseLeague && attention.pendingLeagueCount > 0) {
+  if (attention.pendingLeagueCount > 0) {
     const door = MORNING_REGISTRATION_DOORS.league;
     rows.push({
       key: `club:${ctx.org.id}:league`, title: `${attention.pendingLeagueCount} ${door.label.toLowerCase()} ${door.sub}`,
@@ -211,14 +216,20 @@ interface CoachRead { needs: TodayNeed[]; events: TodayEvent[] }
 const isGame = (e: RepTeamEvent) => (COACH_GAME_EVENT_TYPES as readonly string[]).includes(e.eventType);
 
 function eventTitle(e: RepTeamEvent): string {
-  if (isGame(e)) return e.opponent ? `vs ${e.opponent}` : (e.name || 'Game');
+  if (isGame(e)) return e.opponent ? opponentPhrase(e.opponent, e.homeAway ?? null) : (e.name || 'Game');
   return e.name || 'Practice';
 }
 
-async function teamWork(orgSlug: string, a: CoachingAssignment, nowMs: number): Promise<CoachRead> {
+async function teamWork(orgId: string, orgSlug: string, a: CoachingAssignment, nowMs: number): Promise<CoachRead> {
   // A coach who cannot see the schedule is shown none of it here either.
   if (!canViewSchedule(a.capabilities)) return { needs: [], events: [] };
-  const all = await getRepTeamEvents(a.programYearId, {
+  // The season the team's own screens read, so a row here opens the event it names.
+  const season = await getActiveRepProgramYear(a.teamId);
+  if (!season) return { needs: [], events: [] };
+  // As the portal's schedule does before it reads: bring the team's tournament games up to date (debounced, never throws).
+  // Nothing on the tournament side writes them, so without this a moved or newly placed game is missed.
+  await syncTournamentGameMirrorSafely({ repTeamId: a.teamId, programYearId: season.id, programYearCreatedAt: season.createdAt, orgId });
+  const all = await getRepTeamEvents(season.id, {
     from: new Date(nowMs - 12 * HOUR_MS).toISOString(),
     to: new Date(nowMs + LOOKAHEAD_MS).toISOString(),
   });
@@ -232,18 +243,19 @@ async function teamWork(orgSlug: string, a: CoachingAssignment, nowMs: number): 
   const sport = getSportPack(a.teamSport);
   const attendanceHref = `${base}/schedule?event=${next.id}&tab=attendance`;
   const nextIsGame = isGame(next);
+  const playsToday = nextIsGame && orgDayKey(next.startsAt) === tournamentToday();
 
   const [counts, lineupReady] = await Promise.all([
-    a.capabilities.attendance ? eventHeadcounts(a.programYearId, [next.id]) : Promise.resolve(null),
-    a.capabilities.lineups && nextIsGame
-      ? getRepTeamLineupReadinessByEvent(a.programYearId, sport.fieldPositions).then(r => r.statusByEvent[next.id] === 'ready')
+    a.capabilities.attendance ? eventHeadcounts(season.id, [next.id]) : Promise.resolve(null),
+    a.capabilities.lineups && nextIsGame && playsToday
+      ? getRepTeamLineupReadinessByEvent(season.id, sport.fieldPositions).then(r => r.statusByEvent[next.id] === 'ready')
       : Promise.resolve(null),
   ]);
   const c = counts?.[next.id] ?? null;
 
   const needs: TodayNeed[] = [];
   // Game day (the Overview's phase: the next event is a game, today, and the team has players): what this coach can still do.
-  const gameDay = nextIsGame && orgDayKey(next.startsAt) === tournamentToday() && (c === null || c.total > 0);
+  const gameDay = playsToday && (c === null || c.total > 0);
   if (gameDay) {
     const left = prepOutstanding(a.capabilities, { lineupReady, attendanceTaken: !!c && c.in + c.out > 0 });
     if (left.lineup) needs.push({ key: `coach:${next.id}:lineup`, title: 'Build lineup', place: a.teamName, href: lineupBuilderHref(base, next.id, { returnTo: base }), at: next.startsAt });
@@ -264,14 +276,14 @@ async function teamWork(orgSlug: string, a: CoachingAssignment, nowMs: number): 
 }
 
 async function coachWork(orgId: string, orgSlug: string, userId: string, nowMs: number): Promise<CoachRead> {
+  // The portal's own gate first: it holds the club's two-step requirement (a required coach without it reads nothing),
+  // which the assignment lookup does not.
+  if (!(await getAuthContext({ orgSlug, requireOrgSlug: true }))) return { needs: [], events: [] };
   const assignments = await getCoachingAssignmentsForUser(orgId, userId);
-  // One seat per team: a team holding a draft season beside its active one is coached once, on the active one.
+  // One seat per team, the first, as the team's own routes take it: a team holding two seasons is coached once.
   const byTeam = new Map<string, CoachingAssignment>();
-  for (const a of assignments) {
-    const held = byTeam.get(a.teamId);
-    if (!held || (held.programYearStatus !== 'active' && a.programYearStatus === 'active')) byTeam.set(a.teamId, a);
-  }
-  const reads = await Promise.all([...byTeam.values()].map(a => quietly(`team ${a.teamId}`, () => teamWork(orgSlug, a, nowMs), { needs: [], events: [] })));
+  for (const a of assignments) if (!byTeam.has(a.teamId)) byTeam.set(a.teamId, a);
+  const reads = await Promise.all([...byTeam.values()].map(a => quietly(`team ${a.teamId}`, () => teamWork(orgId, orgSlug, a, nowMs), { needs: [], events: [] })));
   return { needs: reads.flatMap(r => r.needs), events: reads.flatMap(r => r.events) };
 }
 
@@ -289,12 +301,8 @@ export async function readToday(user: User & { email: string }): Promise<TodayPa
     Promise.all(coaches.map(c => quietly(`coaching ${c.orgSlug}`, () => coachWork(c.orgId, c.orgSlug, user.id, nowMs), { needs: [], events: [] }))),
   ]);
 
-  // An organizer who is also the club's scorekeeper reads one card per tournament day, not two.
-  const days = new Map<string, TodayEvent>();
-  for (const d of [...tournaments, ...scorekeeping].flatMap(t => t.days)) {
-    const held = days.get(d.key);
-    days.set(d.key, held ? { ...held, actions: [...held.actions, ...d.actions.filter(x => !held.actions.some(h => h.label === x.label))] } : d);
-  }
+  // One membership per club, so a club is read as staff or as scorekeeper, never both: no tournament day arrives twice.
+  const days = [...tournaments, ...scorekeeping].flatMap(t => t.days);
 
   const followed: TodayEvent[] = homeRead.feed
     .filter(f => f.group === 'live' || (f.group === 'upcoming' && f.startsAt && new Date(f.startsAt).getTime() - nowMs < LOOKAHEAD_MS))
@@ -306,7 +314,7 @@ export async function readToday(user: User & { email: string }): Promise<TodayPa
 
   const startMs = (e: TodayEvent) => (e.startsAt ? new Date(e.startsAt).getTime() : Number.MAX_SAFE_INTEGER);
   // A live followed game shows first with its score (build prompt); then everything else by when it starts.
-  const next = [...followed.filter(e => e.live), ...[...coaching.flatMap(c => c.events), ...days.values(), ...followed.filter(e => !e.live)].sort((a, b) => startMs(a) - startMs(b))]
+  const next = [...followed.filter(e => e.live), ...[...coaching.flatMap(c => c.events), ...days, ...followed.filter(e => !e.live)].sort((a, b) => startMs(a) - startMs(b))]
     .slice(0, NEXT_MAX);
 
   const needs = [
@@ -315,7 +323,5 @@ export async function readToday(user: User & { email: string }): Promise<TodayPa
     ...scorekeeping.flatMap(t => t.needs),
     ...coaching.flatMap(c => c.needs).sort((a, b) => (a.at ?? '').localeCompare(b.at ?? '')),
   ];
-  // One row per thing: the same event's worklist read through two hats says it once.
-  const seen = new Set<string>();
-  return { home: homeRead.home, needs: needs.filter(n => (seen.has(n.key) ? false : (seen.add(n.key), true))), next };
+  return { home: homeRead.home, needs, next };
 }

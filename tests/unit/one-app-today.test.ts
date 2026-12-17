@@ -52,6 +52,19 @@ describe('each place is asked through its own gate', () => {
     assert.match(functionBody(today, 'tournamentWork'), /if \(!ctx\) return \{ needs: \[\], days: \[\] \};/);
   });
 
+  it('a coach’s teams wait behind the portal’s own gate, so a required two-step is honoured there too', () => {
+    const coach = functionBody(today, 'coachWork');
+    const gate = coach.indexOf('getAuthContext({ orgSlug, requireOrgSlug: true })');
+    assert.ok(gate > 0 && gate < coach.indexOf('getCoachingAssignmentsForUser('), 'gate asked before anything is read');
+  });
+
+  it('a coach’s events are read as the portal reads them: its season, with tournament games brought up to date first', () => {
+    const team = functionBody(today, 'teamWork');
+    assert.match(team, /getActiveRepProgramYear\(a\.teamId\)/);
+    const sync = team.indexOf('syncTournamentGameMirrorSafely(');
+    assert.ok(sync > 0 && sync < team.indexOf('getRepTeamEvents('), 'synced before the events are read');
+  });
+
   it('a coach’s teams are their live coaching seats, and a coach who cannot see the schedule is shown none of it', () => {
     assert.match(functionBody(today, 'coachWork'), /getCoachingAssignmentsForUser\(orgId, userId\)/);
     assert.match(functionBody(today, 'teamWork'), /if \(!canViewSchedule\(a\.capabilities\)\) return/);

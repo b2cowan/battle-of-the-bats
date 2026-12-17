@@ -69,6 +69,8 @@ import type { AuthContextWithRole } from '@/lib/api-auth';
  *
  * Lifted out of GET /api/admin/club-brief unchanged (One app R1, Session 1, 2026-12-17) so Today's "Needs you" reads the
  * club's own counts by the club's own rules: the route and Today both call `readClubBrief`, nothing else decides them.
+ * Today passes `countsForToday`: the same four counts, without the reads only the club's screens draw (Duplicates, Photos,
+ * News, house league, time asks, payouts held), which then stay absent.
  */
 
 /** Who may act, per count — copied from the route that performs the action, never widened. ⚖ The two
@@ -97,7 +99,7 @@ export type ClubBriefRead = { brief: { asOf: string; counts: ClubBriefCounts; sh
 
 /** The brief for the person in `ctx` (their role, capabilities and rep-group scope decide every count). Never throws for
  *  a failed count: it answers `{ error }`, because a count that failed is not a zero. */
-export async function readClubBrief(ctx: AuthContextWithRole): Promise<ClubBriefRead> {
+export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday = false } = {}): Promise<ClubBriefRead> {
   const org = ctx.org;
   const actsAs = (key: keyof typeof ACTING_ROLES) => (ACTING_ROLES[key] as readonly string[]).includes(ctx.role);
   const repTeams = canOpenModule(ctx, org, 'module_rep_teams');
@@ -181,7 +183,7 @@ export async function readClubBrief(ctx: AuthContextWithRole): Promise<ClubBrief
         try {
           // Waiting requests whose season's payout the club's answer is holding up (Ask 5b) — the
           // coach's own closeOutBlockers, read once per season with one waiting.
-          const held = await seasonsHoldingPayout(rows.map(r => r.program_year_id));
+          const held = countsForToday ? new Set<string>() : await seasonsHoldingPayout(rows.map(r => r.program_year_id));
           detail.paymentRequests = {
             // Whole days since the oldest request was sent — an age, never an amount (C04).
             oldestDays: rows[0] ? Math.max(0, Math.floor((Date.now() - Date.parse(rows[0].created_at)) / DAY_MS)) : null,
@@ -221,7 +223,7 @@ export async function readClubBrief(ctx: AuthContextWithRole): Promise<ClubBrief
   // ── Families' Duplicates (Club Tier Stage 5b, Ask 14): the proposals waiting, for someone who can open Families —
   // the rail's Families row and the Duplicates tab wear this one number. The rule's own read (no attach: the area's
   // entry runs it). Independent of the rep teams in reach: a family spans teams, and a team-limited member never sees it.
-  if (canOpenFamilies(ctx, org)) {
+  if (!countsForToday && canOpenFamilies(ctx, org)) {
     reads.push((async () => {
       // A failure leaves the count ABSENT (no pill), never a calm 0 — and never takes the rest of the brief down with it.
       try { counts.familyDuplicates = (await buildDuplicatePairs(org.id)).length; } catch (e) { console.error('[club-brief] the Duplicates count failed:', e); }
@@ -235,7 +237,7 @@ export async function readClubBrief(ctx: AuthContextWithRole): Promise<ClubBrief
   // ── People's Duplicates (Board Ready Stage 3, ruling 3): the questions waiting, for someone who opens People — the rail's
   // People row and the Duplicates tab wear this one number. Read from what People already holds (no seat sync on every page:
   // the place's own reads sync, and re-ask the brief when their count differs). A failure leaves it ABSENT (no pill).
-  if (opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, org)) {
+  if (!countsForToday && opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, org)) {
     reads.push((async () => {
       try { counts.peopleDuplicates = await countStoredPeopleDuplicates(org.id); } catch (e) { console.error('[club-brief] the People Duplicates count failed:', e); }
     })());
@@ -245,7 +247,7 @@ export async function readClubBrief(ctx: AuthContextWithRole): Promise<ClubBrief
   // switch on, and the one door's own question, lib/club-photos-route.ts), so the rail's Public site row and the Photos tab
   // appear exactly where the routes answer. The count is what To look at holds: waiting photos, take-offs the club decides,
   // our staff's notices. A failed count leaves the number ABSENT (no pill), and the tab stays.
-  const sitePhotos = clubPhotosOn() && opensClubPhotos(ctx, org);
+  const sitePhotos = !countsForToday && clubPhotosOn() && opensClubPhotos(ctx, org);
   if (sitePhotos) {
     reads.push((async () => {
       try { counts.clubPhotos = await clubPhotoInboxCount(org.id); } catch (e) { console.error('[club-brief] the Photos count failed:', e); }
@@ -257,20 +259,22 @@ export async function readClubBrief(ctx: AuthContextWithRole): Promise<ClubBrief
     })());
   }
 
-  // ── House league's waiting registrations (Stage 13a, B2): the desk's one number, read once per brief.
-  if (canHouseLeague(ctx, org, 'register')) {
-    reads.push((async () => {
-      try { counts.leagueRegistrations = await countLeagueRegistrationsWaiting(org.id); } catch (e) { console.error('[club-brief] the house league waiting count failed:', e); }
-    })());
-  }
-
-  // ── House league asks for time (Stage 13d, A4): an owner or an admin — Accounting or not, giving time isn't money — on a
-  // plan with the club's schedule. Present only while a live season asks with no time given; a failed read leaves it ABSENT.
   let timeAsks: TimeAsksCard | null = null;
-  if (canOpenClubSchedules({ planId: org.planId, role: ctx.role })) {
-    reads.push((async () => {
-      try { timeAsks = await readTimeAsksCard(org.id); } catch (e) { console.error('[club-brief] the house league asks read failed:', e); }
-    })());
+  if (!countsForToday) {
+    // ── House league's waiting registrations (Stage 13a, B2): the desk's one number, read once per brief.
+    if (canHouseLeague(ctx, org, 'register')) {
+      reads.push((async () => {
+        try { counts.leagueRegistrations = await countLeagueRegistrationsWaiting(org.id); } catch (e) { console.error('[club-brief] the house league waiting count failed:', e); }
+      })());
+    }
+
+    // ── House league asks for time (Stage 13d, A4): an owner or an admin — Accounting or not, giving time isn't money — on a
+    // plan with the club's schedule. Present only while a live season asks with no time given; a failed read leaves it ABSENT.
+    if (canOpenClubSchedules({ planId: org.planId, role: ctx.role })) {
+      reads.push((async () => {
+        try { timeAsks = await readTimeAsksCard(org.id); } catch (e) { console.error('[club-brief] the house league asks read failed:', e); }
+      })());
+    }
   }
 
   const [shape] = await Promise.all([shapeRead, ...reads]);

@@ -9,6 +9,5 @@ export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   if (!ctx) return unauthorized();
-  const { pendingTournamentCount, pendingLeagueCount, openLeagueSeasonId, pendingTryoutCount } = await readAttentionSummary(ctx);
-  return NextResponse.json({ pendingTournamentCount, pendingLeagueCount, openLeagueSeasonId, pendingTryoutCount });
+  return NextResponse.json(await readAttentionSummary(ctx));
 }, { route: '/api/admin/attention-summary' });

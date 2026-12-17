@@ -33,6 +33,12 @@ describe('signing in with a next', () => {
     }
   });
 
+  it('a follower asked to sign in at Today or the Inbox comes back to it; a recovery page still wins (One app R1)', () => {
+    for (const next of ['/today', '/inbox']) assert.equal(chooseLoginDestination({ next, ...noWorkspace }), next, next);
+    assert.equal(chooseLoginDestination({ next: '/inbox', destination: '/auth/suspended', hasWorkspace: false }), '/auth/suspended');
+    assert.equal(chooseLoginDestination({ next: '/todayx', ...noWorkspace }), '/discover');
+  });
+
   it('a suspended member is shown why, not sent on to a start door', () => {
     assert.equal(chooseLoginDestination({ next: '/start/club', destination: '/auth/suspended', hasWorkspace: false }), '/auth/suspended');
   });

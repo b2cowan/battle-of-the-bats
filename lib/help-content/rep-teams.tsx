@@ -455,7 +455,7 @@ const repTeamsHelp: HelpPageContent = {
           <ol>
             <li>Open the team and go to <strong>Coaches</strong>, then press <strong>Invite a coach</strong>.</li>
             <li>Enter their email and choose <strong>Who are they?</strong> — <strong>Head coach</strong> (everything in the team&apos;s Coaches Portal) or <strong>Assistant coach</strong> (the portal&apos;s everyday tools; the head coach can change what they open). Press <strong>Send invite</strong>.</li>
-            <li>They get an email with a link that works for 7 days. When they accept, they land on the team. Someone who already has a FieldLogicHQ account can also accept from their home page.</li>
+            <li>They get an email with a link that works for 7 days. When they accept, they land on the team. Someone who already has a FieldLogicHQ account can also accept it on <strong>Today</strong>.</li>
           </ol>
           <p>It works between seasons, because coaches belong to the team, not to a season. A waiting invitation shows <strong>Resend</strong> and <strong>Cancel</strong>. Open a person to see their role and what they can open, and to <strong>Remove</strong> them — it asks first, and says so when the team would be left with no head coach. Team managers, treasurers and helpers are added by the head coach from the team&apos;s Staff page. There is no Coach role on the Members page. Someone who runs the team&apos;s level can invite and remove coaches too.</p>
         </>

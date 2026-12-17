@@ -23,14 +23,15 @@ import { inboxReach } from '@/lib/inbox-reach';
  */
 // Loose on purpose: the count and the list are different builder types, and both carry these three.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function scopeToBell<Q extends { eq: any; in: any; not: any; or: any }>(query: Q, bell: BellSource, inbox: string | null = null): Q {
+function scopeToBell<Q extends { eq: any; in: any; not: any; or: any }>(query: Q, bell: BellSource, inbox: string | null): Q {
   const { orgId, only, exclude } = bellReadFilter(bell);
   let q = query;
   if (orgId) q = q.eq('org_id', orgId);
   if (only) q = q.in('event_type', only);
   if (exclude.length > 0) q = q.not('event_type', 'in', `(${exclude.map(e => `"${e}"`).join(',')})`);
   // The Inbox (One app R1): only the clubs the person can open today, plus their free coach's bell (`allBellOrFilter`).
-  if (bell === ALL_BELL && inbox) q = q.or(inbox);
+  // With no filter it reads NOTHING, never everything: both callers answer early, and this holds if one forgets.
+  if (bell === ALL_BELL) q = q.or(inbox ?? 'id.is.null');
   return q;
 }
 
@@ -99,7 +100,7 @@ export const GET = withObservability(async (req: Request) => {
   await clearSettledForReader(user.id, bell);
 
   // Unread count (always returned regardless of unreadOnly flag) — the same rows the list reads.
-  const { count } = await scopeToBell(
+  const countQuery = scopeToBell(
     supabaseAdmin
       .from('notifications')
       .select('id', { count: 'exact', head: true })
@@ -110,7 +111,7 @@ export const GET = withObservability(async (req: Request) => {
   );
 
   // Notification list — the same bell rule as the count (single source → no divergence).
-  let query = scopeToBell(
+  let listQuery = scopeToBell(
     supabaseAdmin
       .from('notifications')
       .select('*')
@@ -120,40 +121,38 @@ export const GET = withObservability(async (req: Request) => {
   )
     .order('created_at', { ascending: false })
     .limit(limit);
-  if (unreadOnly) {
-    query = query.is('read_at', null);
-  }
-  if (before) query = query.lt('created_at', before);
-
-  const { data, error } = await query;
-
-  if (error) {
-    console.error('[notifications GET]', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
+  if (unreadOnly) listQuery = listQuery.is('read_at', null);
+  if (before) listQuery = listQuery.lt('created_at', before);
 
   // EVERYTHING STILL WAITING ON THE PERSON, on the Inbox's first page (One app R1): the list pins every open Needs-
   // attention row, but it can only pin what it has loaded, and an old one sat past the first page until Load more found
   // it. The Inbox gathers many clubs, so it asks for them all up front (the list merges them without duplicates). The
   // portals' bells are unchanged.
-  let pinnedRaw: Record<string, unknown>[] = [];
-  if (isInbox && !before && !unreadOnly) {
-    const { data: open, error: openError } = await scopeToBell(
-      supabaseAdmin
-        .from('notifications')
-        .select('*')
-        .eq('user_id', user.id)
-        .is('cleared_at', null)
-        .in('event_type', NEEDS_ATTENTION_KINDS),
-      bell,
-      inbox,
-    )
-      .order('created_at', { ascending: false })
-      .limit(100);
-    if (openError) console.error('[notifications GET pinned]', openError.message);
-    const onPage = new Set((data ?? []).map(r => r.id));
-    pinnedRaw = (open ?? []).filter(r => !onPage.has(r.id));
+  const sendsPinned = isInbox && !before && !unreadOnly;
+  const pinnedQuery = sendsPinned
+    ? scopeToBell(
+        supabaseAdmin
+          .from('notifications')
+          .select('*')
+          .eq('user_id', user.id)
+          .is('cleared_at', null)
+          .in('event_type', NEEDS_ATTENTION_KINDS),
+        bell,
+        inbox,
+      )
+        .order('created_at', { ascending: false })
+        .limit(100)
+    : null;
+
+  const [{ count }, { data, error }, open] = await Promise.all([countQuery, listQuery, pinnedQuery]);
+
+  if (error) {
+    console.error('[notifications GET]', error.message);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  if (open?.error) console.error('[notifications GET pinned]', open.error.message);
+  const onPage = new Set((data ?? []).map(r => r.id));
+  const pinnedRaw = (open?.data ?? []).filter(r => !onPage.has(r.id));
 
   // A club's money in an opened notice is checked again at this read (Club schedules Stage 5, Session 5D; /legal).
   const [rows, pinnedRows] = await Promise.all([
@@ -175,7 +174,7 @@ export const GET = withObservability(async (req: Request) => {
   };
   return NextResponse.json({
     notifications: rows.map(shape),
-    ...(isInbox && !before && !unreadOnly ? { pinned: pinnedRows.map(shape) } : {}),
+    ...(sendsPinned ? { pinned: pinnedRows.map(shape) } : {}),
     unreadCount:   count ?? 0,
     // A full page back suggests there may be older rows to fetch next.
     hasMore:       rows.length === limit,

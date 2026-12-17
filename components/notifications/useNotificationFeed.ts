@@ -148,7 +148,8 @@ export function useNotificationFeed(
       // A row already on the list (a pinned one the first page sent ahead) is not added twice.
       const have = new Set(itemsRef.current.map(x => x.id));
       const rows = page.filter(r => !have.has(r.id));
-      setItems(prev => [...prev, ...withoutPending(rows)]);
+      // In date order, not appended: the Inbox's pinned rows are older than the page that follows them.
+      setItems(prev => [...prev, ...withoutPending(rows)].sort(byNewest));
       setHasMore(Boolean(data.hasMore));
       // The page's unread rows were counted as not loaded; they are on the list now.
       const fresh = unreadIn(rows);
