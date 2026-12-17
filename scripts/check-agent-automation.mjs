@@ -39,6 +39,9 @@ export const WATCHED_PATHS = [
   'scripts/release-restore-point.mjs',
   'scripts/lib/restore-point-core.mjs',
   'scripts/check-live-site.mjs',
+  // one key per database: which key reaches which database, and the check that proves it (Stage 7, 2026-12-17)
+  'scripts/lib/supabase-keys.mjs',
+  'scripts/check-keys.mjs',
   // the database checks and the safety nets themselves
   'scripts/check-prod-migration-drift.mjs',
   'scripts/check-schema-parity.mjs',

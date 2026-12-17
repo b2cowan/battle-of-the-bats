@@ -37,6 +37,7 @@
     "release:gate": "node scripts/release-gate.mjs",
     "release:restore-point": "node scripts/release-restore-point.mjs",
     "check:live-site": "node scripts/check-live-site.mjs",
+    "check:keys": "node scripts/check-keys.mjs",
     "check:manual-migrations": "node scripts/check-manual-prod-migrations.mjs",
     "check:lockfile": "node scripts/check-lockfile-sync.mjs",
     "refresh:snapshots": "node scripts/refresh-db-snapshots.mjs",
