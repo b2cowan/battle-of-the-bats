@@ -2,7 +2,10 @@
 import { use, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, ImageIcon } from 'lucide-react';
+import ShareKitWindow from '@/components/shared/ShareKitWindow';
+import kitCss from '@/components/shared/ShareKitWindow.module.css';
+import { SHARE_KIT_WORDS as KIT } from '@/lib/share-kit';
 import { useTryoutAccess } from '@/components/coaches/useTryoutAccess';
 import KitDialog from '@/components/shared/KitDialog';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
@@ -93,6 +96,7 @@ export default function CoachTryoutsPage({
   // refetches with names instead of bibs.
   const [revealBump, setRevealBump] = useState(0);
   const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [kitOpen, setKitOpen] = useState(false);
   // Memoized: this handler flows into every card's data-loading effect chain, and the focus-driven
   // overview refresh re-renders this page — an unstable identity here re-armed those loaders on
   // every window focus (the visible refetch flash).
@@ -200,7 +204,17 @@ export default function CoachTryoutsPage({
           managers are its row bodies now. Status changes refresh the flow overview so the guide,
           tab checks, and peek-ahead prompts stay honest. */}
       <div className={hidden('setup')} data-tryout-stage="setup">
-        <PanelIntro text="Before tryout day: set your dates, build a scorecard of what you'll rate, and (optionally) invite helpers to score." />
+        {/* Club Website Stage 9, Session 9C (q8 = A): the same "Poster and picture" window as the club admin's Tryouts tab.
+            Whoever reaches this panel can manage tryouts (the one gate above); the window says why when there is no poster. */}
+        <PanelIntro
+          text="Before tryout day: set your dates, build a scorecard of what you'll rate, and (optionally) invite helpers to score."
+          action={
+            <button type="button" className={`btn btn-outline ${kitCss.door}`} onClick={() => setKitOpen(true)}>
+              <ImageIcon size={14} aria-hidden /> {KIT.button}
+            </button>
+          }
+        />
+        {kitOpen && <ShareKitWindow api={`${base}/share-kit`} onClose={() => setKitOpen(false)} />}
         <TryoutSetupChecklist apiBase={base} canWrite sport={assignment?.teamSport} onError={fail} onChanged={loadOverview} blind={overview?.stats.blind} />
       </div>
 

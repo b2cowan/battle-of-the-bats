@@ -502,6 +502,18 @@ async function openVenueList(page) {
 }
 /** Club Tier Stage 6a: house league's Add Game window, opened from the header's Add Event menu (the field and its
  *  line). Absent while the picked division has fewer than two teams, so the entry then measures the page. */
+/** Club Website Stage 9C: "Poster and picture" opened from its door, measured once the page's words have been read. */
+async function openShareKit(page) {
+  const door = page.locator('button:visible', { hasText: 'Poster and picture' })
+    .or(page.locator('button[aria-label="Poster and picture"]:visible')).first();
+  await door.waitFor({ state: 'visible', timeout: 20_000 });
+  await door.click();
+  // The window by its title: the coaches portal keeps another modal dialog in the page.
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]', { hasText: 'Poster and picture' }).first();
+  await dialog.waitFor({ state: 'attached', timeout: 15_000 });
+  await dialog.getByText('Reading the page…').waitFor({ state: 'detached', timeout: 20_000 }).catch(() => {});
+  await page.waitForTimeout(400);
+}
 async function openLeagueAddGame(page) {
   const menu = page.locator('button[aria-haspopup="menu"][aria-label="Add Event"]:visible')
     .or(page.locator('button[aria-haspopup="menu"]:visible', { hasText: 'Add Event' })).first();
@@ -1469,6 +1481,8 @@ export const SCREENS = [
      rows expanding into the manager list — and collapsed it is invisible per the rule above. */
   { id: 'coach-settings-tags',    session: 'coach', path: (c) => `${team(c)}/settings?section=tags`,         ready: 'h1' },
   { id: 'coach-tryouts',       session: 'coach', path: (c) => `${team(c)}/tryouts`,       ready: 'h1' },
+  // Club Website Stage 9C: the same window from Tryouts › Set up (q8).
+  { id: 'coach-tryouts-share-kit', session: 'coach', path: (c) => `${team(c)}/tryouts?stage=setup`, ready: 'h1', interact: openShareKit },
 
   /**
    * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -1776,6 +1790,8 @@ export const SCREENS = [
   { id: 'admin-rep-team-coach-invite', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/coaches`,
     interact: (page) => openKitDialogBy(page, page.locator('button[aria-label="Invite a coach"]:visible')), scope: '[data-kit-dialog]' },
   { id: 'admin-rep-team-tryouts',      area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/tryouts` },
+  // Club Website Stage 9C: the "Poster and picture" window from the Sign-ups box.
+  { id: 'admin-rep-team-tryouts-share-kit', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/tryouts`, interact: openShareKit },
   { id: 'admin-rep-team-tryouts-closed', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubClosedTeamId}/tryouts` },
   { id: 'admin-rep-team-roster',       area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/roster` },
   { id: 'admin-rep-team-schedule',     area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/schedule` },
@@ -1967,6 +1983,8 @@ export const SCREENS = [
   // ── House league (the 2026 Fall season, registration open) ──
   { id: 'admin-house-league',          area: 'house-league', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/house-league` },
   { id: 'admin-hl-season',             area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}` },
+  // Club Website Stage 9C: the "Poster and picture" window from the season's header.
+  { id: 'admin-hl-season-share-kit',   area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}`, interact: openShareKit },
   { id: 'admin-hl-ledger',             area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/money` },
   { id: 'admin-hl-notifications',      area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/notifications` },
   { id: 'admin-hl-registrations',      area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/registrations` },

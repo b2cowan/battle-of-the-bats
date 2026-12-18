@@ -148,8 +148,8 @@ export function tryoutDayParts(d: TryoutDay, sport: string | null | undefined): 
 
 const COUNT_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
-/** The one place every remaining day shares, or null. */
-function sharedPlace(days: readonly TryoutDay[]): string | null {
+/** The one place every remaining day shares, or null (the share kit's poster asks it too). */
+export function sharedPlace(days: readonly TryoutDay[]): string | null {
   const first = days[0]?.location?.trim();
   return first && days.every(d => d.location?.trim() === first) ? first : null;
 }

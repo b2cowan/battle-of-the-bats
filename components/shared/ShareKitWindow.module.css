@@ -1,0 +1,149 @@
+/* "Poster and picture" (Club Website Stage 9, Session 9C; drawing tab 3): the two previews side by side, each with its one
+   button under it; stacked on a phone. The poster preview is paper — white, the club's band — whatever the portal's theme;
+   the picture preview IS the PNG that goes, shown as an image, never redrawn. */
+.panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.paneHead {
+  margin: 0;
+  align-self: stretch;
+  font-size: var(--type-support, 0.8125rem);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.posterFrame,
+.pictureFrame {
+  width: min(306px, 100%);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 30px rgba(0, 0, 0, 0.16);
+  background: var(--surface-2, var(--bg-elevated));
+  display: grid;
+  place-items: center;
+}
+.posterFrame { aspect-ratio: 8.5 / 11; }
+.pictureFrame { aspect-ratio: 1080 / 1350; width: min(264px, 100%); }
+.greyed { opacity: 0.45; box-shadow: none; border: 1px dashed var(--border-subtle, var(--border)); }
+.blank { width: 100%; height: 100%; }
+.picture { display: block; width: 100%; height: 100%; }
+.waiting { margin: 0; padding: 1rem; text-align: center; font-size: var(--type-support, 0.8125rem); color: var(--text-tertiary); }
+.reason {
+  margin: 0 0 1rem;
+  font-size: var(--type-body, 0.875rem);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.notes {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle, var(--border));
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.notes p { margin: 0; font-size: var(--type-support, 0.8125rem); color: var(--text-tertiary); }
+
+/* ── The poster preview: a letter page 306 px wide (36 px to the inch), the printed file's layout in small ── */
+.poster {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff; /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+  color: #16181d; /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+  font-family: Helvetica, Arial, sans-serif;
+  text-align: left;
+}
+.band {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 53px;
+  padding: 0 16px;
+  background: var(--kit-colour);
+  color: var(--kit-ink);
+  border-bottom: 4px solid var(--kit-accent);
+}
+.bandLogo {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 3px;
+  border-radius: 5px;
+  background: #fff; /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+  object-fit: contain;
+}
+.bandName {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.12;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.body { flex: 1; padding: 16px 19px 8px; min-height: 0; overflow: hidden; }
+.kicker { margin: 0 0 4px; font-size: 7px; font-weight: 700; color: var(--kit-colour); }
+.headline { margin: 0 0 10px; font-size: 22px; font-weight: 800; line-height: 1.05; }
+.facts { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.fact { display: grid; grid-template-columns: 83px 1fr; font-size: 9px; line-height: 1.25; }
+.fact dt { color: #5d554a; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+.fact dd { margin: 0; font-weight: 700; }
+.code {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 19px;
+  padding: 10px 0;
+  border-top: 1px solid #dcd8d0; /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+}
+.qr { width: 96px; height: 96px; flex: none; background: #eee; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+img.qr { background: none; }
+.codeWords { min-width: 0; }
+.scan { margin: 0 0 6px; font-size: 11px; font-weight: 800; line-height: 1.12; }
+.orGoTo { margin: 0; font-size: 6px; color: #5d554a; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+.address { margin: 0; font-size: 7px; font-weight: 700; color: var(--kit-colour); overflow-wrap: anywhere; }
+.foot { flex: none; padding: 4px 19px 8px; }
+.footSponsors { background: #f6f4ef; padding-top: 8px; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+.footHead { margin: 0 0 4px; font-size: 5px; font-weight: 700; color: #5d554a; text-align: center; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+/* Three same-size tiles (q5); a shorter list keeps the size and sits in the middle, as the printed file does. */
+.tiles { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
+.tile {
+  flex: none;
+  width: calc((100% - 10px) / 3);
+  height: 27px;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  background: #fff; /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+  border: 1px solid #e1ddd4; /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+  border-radius: 2px;
+  font-size: 5px;
+  font-weight: 700;
+  text-align: center;
+  overflow: hidden;
+}
+.tile img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* #6b6458, not the drawing's #8a8275 (3.45:1 on the foot): the same grey the printed poster uses. */
+.credit { margin: 0; font-size: 4.5px; color: #6b6458; text-align: center; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
+
+/* Touch widths (to 768, the layout check's tap floor): the window's buttons and a door that has no floor of its own. */
+@media (max-width: 768px) {
+  .pane :global(.btn), .door { min-height: var(--tap-min, 44px); }
+}
+@media (max-width: 640px) {
+  .panes { grid-template-columns: 1fr; }
+  .pane :global(.btn) { align-self: stretch; }
+}

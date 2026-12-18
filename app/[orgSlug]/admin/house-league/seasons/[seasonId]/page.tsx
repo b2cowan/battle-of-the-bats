@@ -20,7 +20,9 @@
  */
 import { useCallback, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Check, ExternalLink, Minus } from 'lucide-react';
+import { Check, ExternalLink, ImageIcon, Minus } from 'lucide-react';
+import ShareKitWindow from '@/components/shared/ShareKitWindow';
+import { SHARE_KIT_WORDS as KIT } from '@/lib/share-kit';
 import { useOrg } from '@/lib/org-context';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { friendRequestsOn } from '@/lib/league-friends';
@@ -100,6 +102,7 @@ export default function SeasonOverviewPage() {
   const [adding, setAdding] = useState(false);
   const [openRegistration, setOpenRegistration] = useState(0);
   const [startingNext, setStartingNext] = useState(false);
+  const [kitOpen, setKitOpen] = useState(false);
 
   const access = useHouseLeagueAccess(detail?.season ?? null);
 
@@ -128,21 +131,31 @@ export default function SeasonOverviewPage() {
   const season = detail?.season;
   // ⚖ The season's frame names the season (Club Tier Stage 13i, A4: "← Seasons", its name and switch, the status pill),
   // so the Overview tab keeps only its own action, View season page — on the dates line, not a row of its own.
-  const seasonPage = (
-    <>
-      {season && season.status !== 'draft' && orgSlug ? (
-        <a
-          href={`/${orgSlug}/league/${season.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
+  // Club Website Stage 9, Session 9C (drawing tab 3): "Poster and picture" beside it, exactly its button — outline, an icon,
+  // icon-only on a phone, absent while the season is a draft — for whoever can change the season.
+  const seasonPage = season && season.status !== 'draft' && orgSlug ? (
+    <span className={s.subActions}>
+      <a
+        href={`/${orgSlug}/league/${season.slug}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`btn btn-outline ${ck.iconOnlyPhone}`}
+        aria-label="View season page"
+      >
+        <ExternalLink size={14} aria-hidden /><span className={ck.btnWord}>View season page</span>
+      </a>
+      {access?.run ? (
+        <button
+          type="button"
           className={`btn btn-outline ${ck.iconOnlyPhone}`}
-          aria-label="View season page"
+          aria-label={KIT.button}
+          onClick={() => setKitOpen(true)}
         >
-          <ExternalLink size={14} aria-hidden /><span className={ck.btnWord}>View season page</span>
-        </a>
+          <ImageIcon size={14} aria-hidden /><span className={ck.btnWord}>{KIT.button}</span>
+        </button>
       ) : null}
-    </>
-  );
+    </span>
+  ) : null;
 
   if (orgLoading || loading) return <PageLoading label="Loading the season…" />;
   if (access && !access.read) {
@@ -252,6 +265,12 @@ export default function SeasonOverviewPage() {
         <span>{[dates ?? 'Dates not set', sport].join(' · ')}</span>
         {seasonPage}
       </p>
+      {kitOpen && (
+        <ShareKitWindow
+          api={`/api/admin/house-league/seasons/${season.id}/share-kit?orgSlug=${encodeURIComponent(orgSlug)}`}
+          onClose={() => setKitOpen(false)}
+        />
+      )}
       {startedFrom && (
         <p className={s.startedLine}>
           <span className={s.deskOnly}>{startedLine(startedFrom, false)}</span>

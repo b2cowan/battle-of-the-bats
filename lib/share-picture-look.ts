@@ -86,13 +86,17 @@ export function inkAt(look: PictureLook, alpha: number): string {
   return `rgba(${(n >> 16) & 0xff},${(n >> 8) & 0xff},${n & 0xff},${alpha})`;
 }
 
-/** Paint the whole canvas in the team's colour: the drawing's 155° gradient from the colour to a touch deeper. */
-export function paintGround(ctx: CanvasRenderingContext2D, size: number, look: PictureLook): void {
-  const g = ctx.createLinearGradient(0, 0, size * 0.4, size);
+/**
+ * Paint the whole canvas in the team's colour: the drawing's 155° gradient from the colour to a touch deeper.
+ * `height` (Club Website Stage 9, q1: the portrait 1080 × 1350 pictures) defaults to the width, so the four square
+ * pictures (score, award, Season Wrapped, keepsake) draw exactly what they drew before — a guard pins that call.
+ */
+export function paintGround(ctx: CanvasRenderingContext2D, size: number, look: PictureLook, height: number = size): void {
+  const g = ctx.createLinearGradient(0, 0, size * 0.4, height);
   g.addColorStop(0, look.colour);
   g.addColorStop(1, look.colourDeep);
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, size, height);
 }
 
 /** The thin rule above "Made with FieldLogicHQ" and the credit itself — a plain line, never a link. */

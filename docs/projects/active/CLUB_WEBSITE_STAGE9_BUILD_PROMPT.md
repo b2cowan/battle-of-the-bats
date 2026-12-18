@@ -254,6 +254,28 @@ order in `MANUAL_PROD_STEPS`: 657 before the code (the sign-up insert writes the
    change that season or those tryouts.
 4. Close as 9A.
 
+### 9C built (2026-12-18) — what 9D inherits
+
+Walk §690 (owner QA ledger), 29 boxes, 2 calls. No migration, no job. Sponsors: owner ruling 2026-12-18, **option B**: the house
+league poster shows the season's own sponsors (its age groups' sponsor places, the ones the schedule and standings pages show),
+first three in age-group order; a tryout poster shows none (team sponsors stay on About).
+- **One set of words, three makers:** `lib/share-kit.ts` (pure words, refusals, `SHARE_KIT_WORDS`), `lib/share-kit-server.ts`
+  (reads the page through the public page's own rules: `publicClubRefusal`, `registrationState`, `readTeamTryout`; a preview club is
+  refused here because public pages DO render for one), `lib/share-kit-poster.ts` (jsPDF, Helvetica, one letter page; the body
+  shrinks to fit above the code), `lib/share-kit-picture.ts` (canvas 1080 × 1350). The window is
+  `components/shared/ShareKitWindow.tsx` (both portals); the routes are `share-kit` under the house league season, the admin rep
+  team and the coaches team (GET = the words as JSON; `?format=pdf` = the file, rate-limited per person).
+- **The gate question:** the poster and picture need no policy gate. Only the "not open yet" scan line follows the Email me button
+  (`seasonOpeningPage` / `tryoutOpeningPage`); elsewhere it reads "Scan for the details" / "Scan for the tryout days".
+- **Addresses:** the code opens the exact page, on the club's own web address only while it is connected; the printed address is the
+  club home when the club has a public site, else the page's own address.
+- **The shared look:** `paintGround(ctx, size, look, height = size)`; the four square pictures call it unchanged (guarded).
+- **Departures from the drawing:** Helvetica; the season kicker is the season name (no "· ages 6 to 15": no age-span rule, walk
+  call 2); the early bird reads as the page does ("Save $20 through Sun, Mar 21"); the picture's credit sits in the foot row; the
+  credit grey is #6b6458 (the drawing's #8a8275 failed contrast on the sponsor foot); a preview club's reason was written here.
+- **For 9D:** the win picture can reuse `share-kit-picture.ts`'s layout pieces and `paintGround`'s height; the credit words are
+  `SHARE_KIT_CREDIT`. The standalone-team door shares the coach route; no quiet standalone fixture login exists for a walk.
+
 ## Session 9D — the win picture, then the Stage 9 close (q7; drawing tab 5)
 
 1. "Picture for Instagram" as the last block of `WinWindow` (before or after posting) and of `TrophyWindow` (finding 6). Words: the

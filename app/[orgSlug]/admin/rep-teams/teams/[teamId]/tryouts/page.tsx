@@ -21,7 +21,9 @@
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ChevronRight, Copy, Lock, Plus } from 'lucide-react';
+import { ChevronRight, Copy, ImageIcon, Lock, Plus } from 'lucide-react';
+import ShareKitWindow from '@/components/shared/ShareKitWindow';
+import { SHARE_KIT_WORDS as KIT } from '@/lib/share-kit';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
@@ -117,6 +119,7 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
   const [starting, setStarting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [kitOpen, setKitOpen] = useState(false);
   const [pdfSettings, setPdfSettings] = useState<OrgPdfSettings | null>(null);
   const [notice, setNotice] = useNotice();
 
@@ -358,6 +361,12 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
       {header}
       <TwoOpenNote teamName={read!.team.name} seasons={read!.programYears} showingName={season.name} teamHref={teamBase} />
       {notice && <PageNotice notice={notice} />}
+      {kitOpen && (
+        <ShareKitWindow
+          api={`/api/admin/rep-teams/teams/${teamId}/share-kit?${q}`}
+          onClose={() => setKitOpen(false)}
+        />
+      )}
 
       {isLive ? (
         <ClubSection
@@ -370,6 +379,10 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
                   <Copy size={14} aria-hidden /> {copied ? 'Copied' : 'Copy link'}
                 </button>
               )}
+              {/* Club Website Stage 9, Session 9C (drawing tab 3): the poster and the picture, beside the switch. */}
+              <button type="button" className="btn btn-outline" onClick={() => setKitOpen(true)}>
+                <ImageIcon size={14} aria-hidden /> {KIT.button}
+              </button>
               <button type="button" className="btn btn-outline" onClick={() => void toggleSignups(!season.tryoutOpen)} disabled={busy}>
                 {season.tryoutOpen ? 'Close sign-ups' : 'Open sign-ups'}
               </button>
