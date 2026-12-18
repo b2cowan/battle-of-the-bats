@@ -136,6 +136,18 @@ export async function fetchClubHosts(): Promise<ClubHostEntry[]> {
 /** The one cache of this bundle. */
 export const clubHosts: ClubHostCache = createClubHostCache({ load: fetchClubHosts });
 
+/**
+ * The club's public home, no gate and no reachability check: its own web address only while CONNECTED (a "needs attention"
+ * one may already be broken), else `ourOrigin` with the club's name. The one rule for Stripe's sign-up address
+ * (lib/online-payment-profile.ts, which adds its gate) and the share kit's printed address (lib/share-kit-server.ts).
+ */
+export async function clubHomeOrigin(slug: string, ourOrigin: string): Promise<string> {
+  const host = await clubHosts.forSlug(slug).catch(() => 'unavailable' as const);
+  return host && host !== 'unavailable' && host.status === 'connected'
+    ? `https://${host.host}`
+    : `${ourOrigin.replace(/\/$/, '')}/${slug}`;
+}
+
 // ── What a path on a club's own host means ──────────────────────────────────────────────────────────────
 
 /** The club's public sections (the same list the consumer chrome knows): the only reserved words that are NOT off-limits here. */

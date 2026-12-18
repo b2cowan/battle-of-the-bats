@@ -17,7 +17,7 @@
  * (tests/unit/club-stage4b2b.test.ts); the reads are lib/club-tryouts.ts.
  */
 import { addCalendarDays, formatEventDateRange, formatShortWeekdayDate, orgDayKey, utcToZonedInputs } from './timezone';
-import { formatTimeRange, joinWithAnd } from './utils';
+import { formatTimeRange, joinWithAnd, spelledCount } from './utils';
 import { surfaceLabel } from './sports';
 import { directionsHref, scheduleDayLabel as dayLabel } from './family-schedule-format';
 import { OTHER_TEAMS_BAND } from './club-site-home';
@@ -146,8 +146,6 @@ export function tryoutDayParts(d: TryoutDay, sport: string | null | undefined): 
   };
 }
 
-const COUNT_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-
 /** The one place every remaining day shares, or null (the share kit's poster asks it too). */
 export function sharedPlace(days: readonly TryoutDay[]): string | null {
   const first = days[0]?.location?.trim();
@@ -163,7 +161,7 @@ export function tryoutDaysLine(upcoming: readonly TryoutDay[]): string | null {
   if (upcoming.length === 0) return null;
   const first = dayLabel(upcoming[0].startsAt);
   const n = upcoming.length;
-  const when = n === 1 ? first : `${n < 10 ? COUNT_WORDS[n] : n} days from ${first}`;
+  const when = n === 1 ? first : `${spelledCount(n)} days from ${first}`;
   const place = sharedPlace(upcoming);
   return place ? `${when} · ${place}` : when;
 }

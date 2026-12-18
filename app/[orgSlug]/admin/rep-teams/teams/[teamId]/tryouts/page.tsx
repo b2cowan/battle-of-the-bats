@@ -380,8 +380,9 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
                 </button>
               )}
               {/* Club Website Stage 9, Session 9C (drawing tab 3): the poster and the picture, beside the switch. */}
-              <button type="button" className="btn btn-outline" onClick={() => setKitOpen(true)}>
-                <ImageIcon size={14} aria-hidden /> {KIT.button}
+              {/* Icon-only on a phone, as the season's own door is: the box's main action, the switch, stays first in the row. */}
+              <button type="button" className={`btn btn-outline ${ck.iconOnlyPhone}`} aria-label={KIT.button} onClick={() => setKitOpen(true)}>
+                <ImageIcon size={14} aria-hidden /><span className={ck.btnWord}>{KIT.button}</span>
               </button>
               <button type="button" className="btn btn-outline" onClick={() => void toggleSignups(!season.tryoutOpen)} disabled={busy}>
                 {season.tryoutOpen ? 'Close sign-ups' : 'Open sign-ups'}

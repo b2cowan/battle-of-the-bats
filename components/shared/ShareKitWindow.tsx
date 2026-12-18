@@ -1,9 +1,11 @@
 'use client';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import own from './ShareKitWindow.module.css';
-import { SHARE_KIT_CREDIT, SHARE_KIT_WORDS as W, type ShareKitAnswer, type ShareKitWords } from '@/lib/share-kit';
-import { generateKitPictureBlob, kitPictureFileName, KIT_PICTURE } from '@/lib/share-kit-picture';
+import {
+  SHARE_KIT_CREDIT, SHARE_KIT_WORDS as W, kitPictureFileName, kitPosterFileName, type ShareKitAnswer, type ShareKitWords,
+} from '@/lib/share-kit';
+import { generateKitPictureBlob, KIT_PICTURE } from '@/lib/share-kit-picture';
 import { loadPictureLogo, pictureLook } from '@/lib/share-picture-look';
 import { shareScoreImage } from '@/lib/share-card';
 import { deliverFile } from '@/lib/export/deliver-file';
@@ -55,7 +57,7 @@ export default function ShareKitWindow({ api, onClose }: {
         const data = await res.json().catch(() => ({})) as { error?: string };
         throw new Error(data.error || W.downloadFailed);
       }
-      await deliverFile(await res.blob(), `${words.fileStem}-poster.pdf`);
+      await deliverFile(await res.blob(), kitPosterFileName(words));
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : W.downloadFailed);
     } finally {
@@ -102,7 +104,7 @@ export default function ShareKitWindow({ api, onClose }: {
                 {busy === 'poster' ? W.downloading : W.download}
               </button>
             </section>
-            <section className={own.pane} aria-labelledby="kit-picture-head">
+            <section className={`${own.pane} ${own.picturePane}`} aria-labelledby="kit-picture-head">
               <h3 id="kit-picture-head" className={own.paneHead}>{W.pictureHead}</h3>
               <div className={`${own.pictureFrame}${words ? '' : ` ${own.greyed}`}`}>
                 {words && picture.png ? (
@@ -135,15 +137,14 @@ export default function ShareKitWindow({ api, onClose }: {
 function useKitPicture(words: ShareKitWords | null) {
   const [png, setPng] = useState<{ blob: Blob; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
-  const look = useMemo(() => (words ? pictureLook(words.colour) : null), [words]);
   useEffect(() => {
-    if (!words || !look) return;
+    if (!words) return;
     let off = false;
     let made: string | null = null;
     (async () => {
       try {
         const logo = await loadPictureLogo(words.logoUrl);
-        const blob = await generateKitPictureBlob(words, look, logo);
+        const blob = await generateKitPictureBlob(words, pictureLook(words.colour), logo);
         if (off) return;
         made = URL.createObjectURL(blob);
         setPng({ blob, url: made });
@@ -152,13 +153,14 @@ function useKitPicture(words: ShareKitWords | null) {
       }
     })();
     return () => { off = true; if (made) URL.revokeObjectURL(made); };
-  }, [words, look]);
+  }, [words]);
   return { png, failed };
 }
 
 /** The poster at a third of its size, from the words the server prints: band, body, the code, the foot. */
 function PosterPreview({ words }: { words: ShareKitWords }) {
   const look = pictureLook(words.colour);
+  const hasSponsors = words.sponsors.length > 0;
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     let off = false;
@@ -194,8 +196,8 @@ function PosterPreview({ words }: { words: ShareKitWords }) {
           <p className={own.address}>{words.address}</p>
         </div>
       </div>
-      <div className={`${own.foot}${words.sponsors.length ? ` ${own.footSponsors}` : ''}`}>
-        {words.sponsors.length > 0 && (
+      <div className={`${own.foot}${hasSponsors ? ` ${own.footSponsors}` : ''}`}>
+        {hasSponsors && (
           <>
             <p className={own.footHead}>{W.sponsorsHead}</p>
             <div className={own.tiles}>

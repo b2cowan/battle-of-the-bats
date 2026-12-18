@@ -256,7 +256,7 @@ order in `MANUAL_PROD_STEPS`: 657 before the code (the sign-up insert writes the
 
 ### 9C built (2026-12-18) — what 9D inherits
 
-Walk §690 (owner QA ledger), 29 boxes, 2 calls. No migration, no job. Sponsors: owner ruling 2026-12-18, **option B**: the house
+Walk §690 (owner QA ledger), 31 boxes, 2 calls. No migration, no job. Sponsors: owner ruling 2026-12-18, **option B**: the house
 league poster shows the season's own sponsors (its age groups' sponsor places, the ones the schedule and standings pages show),
 first three in age-group order; a tryout poster shows none (team sponsors stay on About).
 - **One set of words, three makers:** `lib/share-kit.ts` (pure words, refusals, `SHARE_KIT_WORDS`), `lib/share-kit-server.ts`

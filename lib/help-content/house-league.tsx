@@ -531,6 +531,75 @@ const houseLeagueHelp: HelpPageContent = {
       ],
     },
     {
+      id: 'recipe-poster-and-picture',
+      group: 'How-to recipes',
+      heading: 'How to make a poster and a picture for registration',
+      summary: 'Press Poster and picture on the season page for a letter poster with a scan code and a picture for social media, both made from what your season page says right now.',
+      keywords: ['poster and picture', 'poster', 'picture', 'download poster', 'save picture', 'scan code', 'qr code', 'fence poster', 'flyer', 'print a poster', 'picture for instagram', 'social media picture', 'share sheet', 'registration poster', 'sign-up poster', 'poster for the fence', 'poster for the rink', 'poster for the school', 'instagram', 'facebook', 'made with fieldlogichq', 'sponsors on the poster', 'nothing to print', 'no poster', 'registration opens poster', 'download again'],
+      searchText: 'poster and picture button beside view season page picture icon on a phone letter poster pdf scan code opens the season page picture 1080 x 1350 instagram facebook share sheet save picture download poster club colours logo club name season name registration dates early bird sponsors at the foot first three age groups no sponsors no foot made with fieldlogichq plain credit no photo no player name no tracking tag nothing counts scans address under the code own web address connected club home site offline preview site draft season closed registration your site is offline this page isn’t on your public site open registration first registration has closed twenty posters a minute made from the page as it reads now download again after the page changes nothing is stored we post nothing you post it yourself',
+      links: [
+        { label: 'House league', href: '../house-league' },
+      ],
+      content: (
+        <>
+          <p>Press <strong>Poster and picture</strong> at the top of the season&apos;s page, beside <strong>View season page</strong> (it is a picture icon on a phone), to make two things from what the season page says right now.</p>
+          <ul>
+            <li><strong>A letter poster (PDF).</strong> It has a large scan code that opens the season page, for a fence, a rink board or the school office. Press <strong>Download poster</strong>.</li>
+            <li><strong>A picture (1080 &times; 1350)</strong> for Instagram or Facebook. Press <strong>Save picture</strong>. On a phone it opens the share sheet, so it can go straight to Instagram from there.</li>
+          </ul>
+          <p>Both use your club&apos;s colours, logo and name, the season&apos;s name and its sign-up dates. The poster also carries the early bird line when the page shows one. A season that opens ahead reads <strong>Registration opens</strong> and the date.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'recipe-poster-and-picture-whats-on-it',
+          title: 'What is on it, and what never is',
+          content: (
+            <>
+              <ul>
+                <li><strong>The scan code</strong> opens the exact season page. It carries no tracking tag, and nothing counts scans.</li>
+                <li><strong>The address under the code</strong> is your club&apos;s own web address while it is connected, otherwise your club&apos;s home on FieldLogicHQ. A club with no public site prints the season page&apos;s own address instead, so what is printed always opens something.</li>
+                <li><strong>Sponsors</strong> appear on the poster only: the first three of the season&apos;s own sponsors, taken from its age groups in age-group order, the same ones the schedule and standings pages show. With none, the poster has no sponsor strip. The picture never carries sponsors or a code.</li>
+                <li><strong>Never</strong> a photo, a player&apos;s name or a number. The only credit is the plain line <em>Made with FieldLogicHQ</em>, never a link.</li>
+              </ul>
+              <p>Nothing is stored, and FieldLogicHQ posts nothing: you save the picture and post it yourself.</p>
+            </>
+          ),
+        },
+        {
+          id: 'recipe-poster-and-picture-when-it-changes',
+          title: 'When the page changes',
+          content: (
+            <>
+              <p>The poster and the picture are made from the page as it reads when you open the window. If the dates, the early bird or the sponsors change, <strong>download again</strong>: a poster already on a fence stays as it was printed.</p>
+              <p>Each person can make 20 posters a minute, which is far more than a person needs.</p>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-poster-and-picture-nothing-to-print',
+          question: 'Poster and picture says there is nothing to print. Why?',
+          answerText: 'The window gives one plain reason and nothing to download when a poster would send families somewhere that does not open. Your site is offline, so the code would open nothing: switch the public site on. This page is not on your club\'s public site: the plan or the site does not include the page. This season is not on your public site yet: open registration first. Registration has closed, so a poster would send families to a closed form: reopen registration if you still want sign-ups. A preview site has no poster or picture until the club takes it over. The Poster and picture button is not shown while a season is a draft, and only people who can run the season see it.',
+          keywords: ['nothing to print', 'no poster', 'poster greyed', 'cannot download poster', 'your site is offline', 'registration has closed', 'preview site', 'draft season', 'poster and picture missing', 'no poster and picture button'],
+          answer: (
+            <>
+              <p>The window gives one plain reason and nothing to download when a poster would send families somewhere that does not open.</p>
+              <ul>
+                <li><strong>Your site is offline</strong>, so the code would open nothing. Switch your public site on.</li>
+                <li><strong>This page isn&apos;t on your club&apos;s public site.</strong> The plan or the site does not include the page.</li>
+                <li><strong>This season isn&apos;t on your public site yet.</strong> Open registration first.</li>
+                <li><strong>Registration has closed</strong>, so a poster would send families to a closed form. Reopen registration if you still want sign-ups.</li>
+                <li><strong>A preview site</strong> has no poster or picture until the club takes it over.</li>
+              </ul>
+              <p>The <strong>Poster and picture</strong> button is not shown while a season is a draft, and only people who can run the season see it.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       id: 'recipe-build-teams',
       group: 'How-to recipes',
       heading: 'How to build teams and run a draft',

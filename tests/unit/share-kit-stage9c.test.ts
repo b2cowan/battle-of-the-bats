@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  SHARE_KIT_CREDIT, SHARE_KIT_REASONS, SHARE_KIT_WORDS, kitRefusal, posterDayRange, seasonKitWords, tryoutKitWords,
+  SHARE_KIT_CREDIT, SHARE_KIT_REASONS, SHARE_KIT_WORDS, kitRefusal, posterDayRange, posterTryoutDays, seasonKitWords, tryoutKitWords,
   type ShareKitWords,
 } from '../../lib/share-kit.ts';
 import { buildSharePosterDoc, POSTER_SIZE } from '../../lib/share-kit-poster.ts';
@@ -34,7 +34,7 @@ function seasonWords(over: Partial<Parameters<typeof seasonKitWords>[0]> = {}): 
 }
 function tryoutWords(over: Partial<Parameters<typeof tryoutKitWords>[0]> = {}): ShareKitWords {
   return tryoutKitWords({ ...look, ...where, clubName: 'Kestrel Bay Softball Association', state: 'open', teamName: 'U13 Ospreys',
-    season: { year: 2027, name: '2027 Season' }, firstDay: '2027-09-11', lastDay: '2027-09-13', place: 'Lakeshore Dome',
+    season: { year: 2027, name: '2027 Season' }, days: ['2027-09-11', '2027-09-12', '2027-09-13'], place: 'Lakeshore Dome',
     emailOffered: false, ...over });
 }
 
@@ -69,6 +69,23 @@ describe('1. the words', () => {
     assert.deepEqual(soon.facts.map(f => f.label), ['Tryout days'], 'days split across places name no place');
     assert.equal(soon.pictureLine, 'Sat, Sep 11 to Mon, Sep 13 · sign-ups open soon');
     assert.equal(posterDayRange('2027-09-11', '2027-09-11'), 'Sat, Sep 11');
+  });
+
+  it('tryout days never imply a day with no tryout: a range only when the days run one after another', () => {
+    assert.equal(posterTryoutDays(['2027-09-11']), 'Sat, Sep 11');
+    assert.equal(posterTryoutDays(['2027-09-11', '2027-09-12', '2027-09-13']), 'Sat, Sep 11 to Mon, Sep 13');
+    // The 11th and the 13th only: the page says "Two days from …", so the poster does too (not a range over the 12th).
+    assert.equal(posterTryoutDays(['2027-09-11', '2027-09-13']), 'Two days from Sat, Sep 11');
+    assert.equal(posterTryoutDays(['2027-09-11', '2027-09-18', '2027-09-25']), 'Three days from Sat, Sep 11');
+    // Two sessions on one day are one day; month ends and year ends still run on.
+    assert.equal(posterTryoutDays(['2027-09-11', '2027-09-11', '2027-09-12']), 'Sat, Sep 11 to Sun, Sep 12');
+    assert.equal(posterTryoutDays(['2027-12-31', '2028-01-01']), 'Fri, Dec 31 to Sat, Jan 1');
+    // Ten or more is said in digits, as the page says it.
+    assert.equal(posterTryoutDays(['2027-09-01', '2027-09-03', '2027-09-04', '2027-09-05', '2027-09-06', '2027-09-07', '2027-09-08', '2027-09-09', '2027-09-10', '2027-09-11']),
+      '10 days from Wed, Sep 1');
+    const gap = tryoutWords({ days: ['2027-09-11', '2027-09-13'] });
+    assert.deepEqual(gap.facts[0], { label: 'Tryout days', value: 'Two days from Sat, Sep 11' });
+    assert.equal(gap.pictureLine, 'Two days from Sat, Sep 11 · Lakeshore Dome');
   });
 
   it('"not open yet" promises one email only where the page offers "Email me"', () => {
@@ -127,6 +144,57 @@ describe('3. the poster file', () => {
   });
 });
 
+describe('3b. the poster never prints off the page or over the code', () => {
+  // Every text the poster draws, with where it starts and how wide it is (jsPDF puts `text` on the instance, so wrap it there).
+  async function drawn(words: ShareKitWords, assets = { logoDataUrl: null, qrDataUrl: null, sponsorLogos: [] as (string | null)[] }) {
+    const { jsPDF } = await import('jspdf');
+    const seen: { text: string; x: number; y: number; right: number }[] = [];
+    class Spy extends jsPDF {
+      constructor(o: ConstructorParameters<typeof jsPDF>[0]) {
+        super(o);
+        const real = this.text.bind(this) as (...a: unknown[]) => unknown;
+        (this as unknown as { text: unknown }).text = (t: string | string[], x: number, y: number, ...rest: unknown[]) => {
+          for (const line of Array.isArray(t) ? t : [t]) {
+            const w = this.getTextWidth(line);
+            const align = (rest[0] as { align?: string } | undefined)?.align;
+            seen.push({ text: line, x, y, right: align === 'center' ? x + w / 2 : x + w });
+          }
+          return real(t, x, y, ...rest);
+        };
+      }
+    }
+    const doc = buildSharePosterDoc(Spy, words, assets);
+    return { doc, seen };
+  }
+  const RIGHT_MARGIN = POSTER_SIZE.width - 0.52;
+
+  it('a long unbroken web address is broken by letters, never run off the page', async () => {
+    const { doc, seen } = await drawn({ ...seasonWords(), address: `www.${'a'.repeat(60)}.com` });
+    assert.equal(doc.getNumberOfPages(), 1);
+    for (const t of seen) assert.ok(t.right <= RIGHT_MARGIN + 0.01, `"${t.text.slice(0, 20)}" stays inside the margin (${t.right.toFixed(2)}in)`);
+  });
+
+  it('long facts at the smallest size keep one line each and stay above the code', async () => {
+    const long = 'a very long place name that goes on and on '.repeat(5).trim();
+    const words = { ...seasonWords({ sponsors }), facts: [{ label: 'Sign up by', value: long }, { label: 'Where', value: long }] };
+    const { doc, seen } = await drawn(words);
+    assert.equal(doc.getNumberOfPages(), 1);
+    const codeTop = POSTER_SIZE.height - 1.85 - 0.3 - 3; // the code's top edge with sponsors at the foot
+    const factLines = seen.filter(t => t.y > 1.7 && /place name|\.\.\./.test(t.text));
+    assert.ok(factLines.length > 0 && factLines.every(t => t.y < codeTop - 0.05), 'no fact text lands on the code');
+  });
+
+  it('only three sponsor tiles are drawn, even if handed more', async () => {
+    const { seen } = await drawn({ ...seasonWords(), sponsors }, { logoDataUrl: null, qrDataUrl: null, sponsorLogos: [null, null, null, null] });
+    assert.ok(!seen.some(t => t.text.includes('Fourth One')));
+  });
+
+  it('a missing colour never throws', async () => {
+    const { doc } = await drawn({ ...seasonWords(), colour: undefined as unknown as string, accent: undefined as unknown as string });
+    assert.equal(doc.getNumberOfPages(), 1);
+  });
+});
+
 describe('4. the four square pictures are unchanged', () => {
   it('paintGround with no height paints the square it always painted', () => {
     const calls: unknown[][] = [];
@@ -156,14 +224,17 @@ describe('5. the doors', () => {
     assert.match(src, /houseLeagueRefusal\(ctx, 'run', season\)/);
   });
   it('the club admin\'s route needs the team\'s change right, inside the caller\'s level', () => {
-    const src = read('app/api/admin/rep-teams/teams/[teamId]/share-kit/route.ts');
-    assert.match(src, /repGroupScopeGuard\(ctx, team\.groupId\)/);
-    assert.match(src, /refuseUnlessMayChangeTeam\(ctx, team\)/);
-    assert.match(src, /hasModuleEntitlement\(ctx\.org, 'module_rep_teams'\)/);
+    // The club's one team gate (lib/club-team-route.ts) holds the module, the level scope and the change right.
+    assert.match(read('app/api/admin/rep-teams/teams/[teamId]/share-kit/route.ts'), /resolveClubTeam\(req, teamId, \{ write: true \}\)/);
+    const gate = read('lib/club-team-route.ts');
+    assert.match(gate, /hasModuleEntitlement\(ctx\.org, 'module_rep_teams'\)/);
+    assert.match(gate, /repGroupScopeGuard\(ctx, team\.groupId\)/);
+    assert.match(gate, /refuseUnlessMayChangeTeam\(ctx, t\.team\)/);
   });
   it('the coach\'s route needs the tryouts capability (head coach, or an assistant given it)', () => {
     const src = read('app/api/coaches/[orgSlug]/teams/[teamId]/share-kit/route.ts');
-    assert.match(src, /denyUnless\(assignment\.capabilities\.tryouts/);
+    assert.match(src, /resolveCoachTeamAssignment\(orgSlug, teamId\)/); // sign-in, this club, this team, a live seat
+    assert.match(src, /denyUnless\(gate\.assignment\.capabilities\.tryouts/);
   });
   it('the kit refuses a preview club and asks the public page\'s own rule', () => {
     const src = read('lib/share-kit-server.ts');
@@ -171,8 +242,9 @@ describe('5. the doors', () => {
     assert.match(src, /publicClubRefusal\(org, page\)/);
   });
   it('the code and the address use the club\'s own web address only while it is connected, and print a home only when there is one', () => {
+    assert.match(read('lib/club-host.ts'), /host\.status === 'connected'\s*\? `https:\/\/\$\{host\.host\}`/);
     const src = read('lib/share-kit-server.ts');
-    assert.match(src, /host\.status === 'connected' \? `https:\/\/\$\{host\.host\}` : null/);
+    assert.match(src, /clubHomeOrigin\(org\.slug, canonicalAppOrigin\(\)\)/);
     assert.match(src, /const hasHome = isPublicClubSiteOpen\(org\) && hasModuleEntitlement\(org, 'module_public_site'\)/);
     assert.match(src, /address: \(hasHome \? home : pageUrl\)/);
   });

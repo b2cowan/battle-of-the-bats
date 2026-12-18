@@ -1,7 +1,4 @@
-import { NextResponse } from 'next/server';
-import { getAuthContext, unauthorized, forbidden } from '@/lib/api-auth';
-import { getRepTeam, getCoachingAssignmentsForUser } from '@/lib/db';
-import { refuseWithoutLiveSeat } from '@/lib/coach-season-refusal';
+import { resolveCoachTeamAssignment } from '@/lib/coach-route-context';
 import { denyUnless } from '@/lib/coach-capabilities';
 import { withObservability } from '@/lib/observability';
 import { shareKitResponse, tryoutShareKit } from '@/lib/share-kit-server';
@@ -20,14 +17,9 @@ export const dynamic = 'force-dynamic';
 export const GET = withObservability(async (req: Request,
   { params }: { params: Promise<{ orgSlug: string; teamId: string }> }) => {
   const { orgSlug, teamId } = await params;
-  const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
-  if (!ctx) return unauthorized();
-  if (ctx.org.slug !== orgSlug) return forbidden();
-  const team = await getRepTeam(teamId);
-  if (!team || team.orgId !== ctx.org.id) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  const assignment = (await getCoachingAssignmentsForUser(ctx.org.id, ctx.user.id)).find(a => a.teamId === teamId);
-  if (!assignment) return refuseWithoutLiveSeat(ctx.org, ctx.user.id, teamId);
-  const denied = denyUnless(assignment.capabilities.tryouts, 'Only the head coach manages tryouts.');
+  const gate = await resolveCoachTeamAssignment(orgSlug, teamId);
+  if ('error' in gate) return gate.error;
+  const denied = denyUnless(gate.assignment.capabilities.tryouts, 'Only the head coach manages tryouts.');
   if (denied) return denied;
-  return shareKitResponse(req, ctx.user.id, () => tryoutShareKit(ctx.org, team));
+  return shareKitResponse(req, gate.ctx.user.id, () => tryoutShareKit(gate.ctx.org, gate.team));
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/share-kit' });

@@ -99,12 +99,18 @@ export function paintGround(ctx: CanvasRenderingContext2D, size: number, look: P
   ctx.fillRect(0, 0, size, height);
 }
 
+/** The type stacks and the credit's rule and face every share picture draws with (the portrait kit reads them here). */
+export const PICTURE_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const PICTURE_MONO = 'ui-monospace, "SFMono-Regular", Menlo, monospace';
+export const CREDIT_RULE_FILL = 'rgba(127,127,127,0.35)';
+export const CREDIT_FONT = `700 28px ${PICTURE_MONO}`;
+
 /** The thin rule above "Made with FieldLogicHQ" and the credit itself — a plain line, never a link. */
 export function drawCredit(ctx: CanvasRenderingContext2D, size: number, pad: number, look: PictureLook, ruleY = 950): void {
-  ctx.fillStyle = 'rgba(127,127,127,0.35)';
+  ctx.fillStyle = CREDIT_RULE_FILL;
   ctx.fillRect(pad, ruleY, size - pad * 2, 2);
   ctx.fillStyle = look.ink;
-  ctx.font = '700 28px ui-monospace, "SFMono-Regular", Menlo, monospace';
+  ctx.font = CREDIT_FONT;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('Made with FieldLogicHQ', size / 2, ruleY + 56);
@@ -126,6 +132,16 @@ export function loadPictureLogo(src: string | null | undefined): Promise<HTMLIma
     img.onerror = () => { window.clearTimeout(timer); resolve(null); };
     img.src = src;
   });
+}
+
+/**
+ * The width `drawLogoTile` gives a logo's tile at `height` (for a header that sits on the left edge and needs to know where
+ * the tile ends). ⚠ The same rule as `drawLogoTile` below: change one, change the other.
+ */
+export function logoTileWidth(img: HTMLImageElement, height: number, maxWidth: number): number {
+  const aspect = (img.naturalWidth || img.width || 1) / (img.naturalHeight || img.height || 1);
+  if (aspect <= 1.15) return height;
+  return Math.min(height * 0.75 * aspect, maxWidth - height * 0.28) + height * 0.28;
 }
 
 /**

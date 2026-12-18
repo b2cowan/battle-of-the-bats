@@ -13,7 +13,7 @@ import { siteOriginForHost } from '@/lib/own-hosts';
 import { resolveSameHostOrigin } from '@/lib/app-origin';
 import { FixedWindowRateLimiter, clientIpFrom } from '@/lib/rate-limit';
 import { resourceKeyFromUrl } from '@/lib/resource-file-storage';
-import { deriveLogoDataUrl } from '@/lib/export/resolve-pdf-settings';
+import { cachedLogoDataUrl } from '@/lib/export/resolve-pdf-settings';
 import { DEFAULT_PDF_SETTINGS } from '@/lib/export/pdf';
 import { buildRulesPdfDoc, rulesPdfFilename } from '@/lib/export/rules-pdf';
 import { rulesQrDataUrl, rulesViewAllUrl } from '@/lib/export/rules-qr';
@@ -37,28 +37,6 @@ export const dynamic = 'force-dynamic';
  */
 const perVisitor = new FixedWindowRateLimiter(60_000, 30);
 const everyone = new FixedWindowRateLimiter(60_000, 600);
-
-/** The event's logo as a PNG data URL, derived once per logo per server (sharp; jsPDF draws neither SVG nor webp).
- *  `deriveLogoDataUrl` never throws: a logo that fails to derive is null and prints no logo, never a failed download.
- *  ⚠ A failure is kept for a MINUTE only: a slow fetch or storage blip must not print that event's file without its
- *  logo until the server restarts, and a logo that can never derive (undecodable, too large) must not be re-fetched
- *  and re-decoded on every download. */
-const LOGO_FAILURE_MS = 60_000;
-const logoCache = new Map<string, Promise<string | null>>();
-function logoDataUrl(url: string): Promise<string | null> {
-  let hit = logoCache.get(url);
-  if (!hit) {
-    hit = deriveLogoDataUrl(url);
-    logoCache.set(url, hit);
-    const mine = hit;
-    void mine.then(v => {
-      if (v !== null) return;
-      setTimeout(() => { if (logoCache.get(url) === mine) logoCache.delete(url); }, LOGO_FAILURE_MS).unref?.();
-    });
-    if (logoCache.size > 100) logoCache.delete(logoCache.keys().next().value!);
-  }
-  return hit;
-}
 
 const HEADERS = { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
 const notFound = () => new Response('Not found', { status: 404, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -110,7 +88,7 @@ export const GET = withObservability(async (req: Request,
   const rulesPage = `${origin}${href(`/${tournamentSlug}/rules`)}`;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const [logo, qr, { default: jsPDF }] = await Promise.all([
-    band.logoUrl ? logoDataUrl(band.logoUrl) : Promise.resolve(null),
+    band.logoUrl ? cachedLogoDataUrl(band.logoUrl) : Promise.resolve(null),
     rulesQrDataUrl(rulesViewAllUrl(rulesPage)),
     import('jspdf'),
   ]);

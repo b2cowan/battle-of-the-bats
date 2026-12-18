@@ -154,7 +154,7 @@ function harness(o: { org?: Record<string, unknown> | null; tournament?: Tournam
     '@/lib/module-entitlements': { resolveOrgHomeHref: async () => null },
     '@/lib/org-links': { orgLinks: async () => (path: string) => `/club${path}` },
     '@/lib/request-host': { requestHost: async () => 'www.fieldlogichq.ca' },
-    '@/lib/export/resolve-pdf-settings': { deriveLogoDataUrl: async () => null },
+    '@/lib/export/resolve-pdf-settings': { deriveLogoDataUrl: async () => null, cachedLogoDataUrl: async () => null },
   });
   const { GET } = load('app/[orgSlug]/[tournamentSlug]/rules/pdf/route.ts') as {
     GET: (req: Request, ctx: { params: Promise<{ orgSlug: string; tournamentSlug: string }> }) => Promise<Response> };

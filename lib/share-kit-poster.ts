@@ -17,7 +17,7 @@ import { printableText } from './export/rules-pdf';
 import { contrastRatio, INK_DARK, INK_WHITE } from './color-contrast';
 import { SHARE_KIT_CREDIT, SHARE_KIT_WORDS as W, type ShareKitWords } from './share-kit';
 
-export type PosterAssets = {
+type PosterAssets = {
   logoDataUrl: string | null;
   qrDataUrl: string | null;
   /** One per sponsor in `words.sponsors`, same order; null = its name in the tile. */
@@ -36,7 +36,7 @@ const FOOT_GROUND: Rgb = [246, 244, 239];
 type Rgb = [number, number, number];
 
 function rgb(hex: string, fallback: Rgb): Rgb {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  const m = /^#([0-9a-f]{6})$/i.exec((hex ?? '').trim());
   if (!m) return fallback;
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -67,7 +67,13 @@ function addressLines(doc: any, address: string, width: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const piece of address.split(/(?<=[/.-])/)) {
-    if (line && doc.getTextWidth(line + piece) > width) { lines.push(line); line = piece; } else line += piece;
+    if (line && doc.getTextWidth(line + piece) > width) { lines.push(line); line = ''; }
+    if (doc.getTextWidth(piece) <= width) { line += piece; continue; }
+    // One unbroken word wider than the column (a long domain name): break it by letters so it never runs off the page.
+    for (const ch of piece) {
+      if (line && doc.getTextWidth(line + ch) > width) { lines.push(line); line = ''; }
+      line += ch;
+    }
   }
   if (line) lines.push(line);
   return lines;
@@ -82,9 +88,10 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
   const colW = W_ - 2 * M;
   const band = rgb(words.colour, [30, 58, 138]);
   const bar = rgb(words.accent, [201, 162, 39]);
-  const bandInk: Rgb = contrastRatio(hexOf(band), INK_WHITE) >= contrastRatio(hexOf(band), INK_DARK) ? [255, 255, 255] : INK;
+  const bandHex = hexOf(band);
+  const bandInk: Rgb = contrastRatio(bandHex, INK_WHITE) >= contrastRatio(bandHex, INK_DARK) ? [255, 255, 255] : INK;
   // The club's colour as text on white only where it reads; a pale colour prints in ink.
-  const onWhite: Rgb = contrastRatio(hexOf(band), '#ffffff') >= 3 ? band : INK;
+  const onWhite: Rgb = contrastRatio(bandHex, '#ffffff') >= 3 ? band : INK;
 
   // ── The band ──
   const bandH = 1.48;
@@ -118,7 +125,8 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
 
   // ── The foot, from the bottom up ──
   const creditY = H - 0.4;
-  const hasSponsors = words.sponsors.length > 0;
+  const sponsors = words.sponsors.slice(0, 3); // three same-size tiles, whatever the caller hands in
+  const hasSponsors = sponsors.length > 0;
   const footTop = hasSponsors ? H - 1.85 : H - 0.75;
   if (hasSponsors) {
     doc.setFillColor(...FOOT_GROUND);
@@ -131,10 +139,10 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
     const gap = 0.16;
     const tileW = (colW - 2 * gap) / 3;
     const tileH = 0.76;
-    const n = words.sponsors.length;
+    const n = sponsors.length;
     const startX = M + ((3 - n) * (tileW + gap)) / 2;
     const tilesY = footTop + 0.48;
-    words.sponsors.forEach((s, i) => {
+    sponsors.forEach((s, i) => {
       const x = startX + i * (tileW + gap);
       doc.setFillColor(255, 255, 255);
       doc.setDrawColor(225, 221, 212);
@@ -196,7 +204,7 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
   const labelW = 2.3;
   const KICK = 18;
   type Line = { text: string; x: number; y: number; size: number; bold: boolean; color: Rgb };
-  const layout = (scale: number): { lines: Line[]; bottom: number } => {
+  const layout = (scale: number, valueLines = 3): { lines: Line[]; bottom: number } => {
     const headSize = Math.round(68 * scale);
     const factSize = Math.round(25 * Math.max(scale, 0.8));
     const factStep = factSize * PT * 1.25;
@@ -222,7 +230,11 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
     let baseline = bottom + 0.3 + factSize * PT * 0.8;
     for (const f of words.facts) {
       const label = split(f.label, factSize, false, labelW - 0.15, 2);
-      const value = split(f.value, factSize, true, colW - labelW, 3);
+      let value = split(f.value, factSize, true, colW - labelW, valueLines);
+      // Cut short (never over the code): the last line that fits says so.
+      if (value.length === valueLines && (doc.splitTextToSize(p(f.value), colW - labelW) as string[]).length > valueLines) {
+        value = [...value.slice(0, -1), `${value[value.length - 1].replace(/\s*\S{0,3}$/, '')}...`];
+      }
       label.forEach((t, i) => lines.push({ text: t, x: M, y: baseline + i * factStep, size: factSize, bold: false, color: SOFT }));
       value.forEach((t, i) => lines.push({ text: t, x: M + labelW, y: baseline + i * factStep, size: factSize, bold: true, color: INK }));
       const rows = Math.max(label.length, value.length);
@@ -234,6 +246,8 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
   let k = 1;
   let body = layout(k);
   while (body.bottom > floor && k > 0.55) { k -= 0.05; body = layout(k); }
+  // Long words of the club's own, still too tall at the smallest size: each fact keeps one line rather than print over the code.
+  if (body.bottom > floor) body = layout(k, 1);
   for (const l of body.lines) {
     doc.setFont('helvetica', l.bold ? 'bold' : 'normal');
     doc.setFontSize(l.size);

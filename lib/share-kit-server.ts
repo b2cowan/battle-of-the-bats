@@ -2,9 +2,9 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { getDivisionsForSeason } from './db';
 import { FixedWindowRateLimiter } from './rate-limit';
-import { isPublicClubSiteOpen, publicClubRefusal, type PublicClubRefusal } from './public-club-access';
+import { isPublicClubSiteOpen, publicClubRefusal } from './public-club-access';
 import { hasModuleEntitlement } from './module-entitlements';
-import { clubHosts } from './club-host';
+import { clubHomeOrigin } from './club-host';
 import { canonicalAppOrigin } from './app-origin';
 import { isPublicLeagueSeason } from './league-game-changes-server';
 import { promotesEarlyBird, registrationState } from './league-registration-state';
@@ -18,11 +18,11 @@ import { orgDayKey, tournamentToday } from './timezone';
 import { seasonOpeningPage, tryoutOpeningPage } from './opening-email-server';
 import { publicTryoutHref } from './public-tryout-links';
 import { resolveTheme } from './themes';
-import { deriveLogoDataUrl } from './export/resolve-pdf-settings';
+import { cachedLogoDataUrl } from './export/resolve-pdf-settings';
 import { rulesQrDataUrl } from './export/rules-qr';
 import { buildSharePosterDoc } from './share-kit-poster';
 import {
-  kitRefusal, posterDay, seasonKitWords, tryoutKitWords,
+  kitPosterFileName, kitRefusal, posterDay, seasonKitWords, tryoutKitWords,
   type ShareKitAnswer, type ShareKitRefusal, type ShareKitSponsor, type ShareKitWords,
 } from './share-kit';
 import type { LeagueSeason, Organization, RepTeam } from './types';
@@ -42,9 +42,7 @@ import type { LeagueSeason, Organization, RepTeam } from './types';
 
 /** The club's home and the page's exact address: its own web address while CONNECTED, else ours with the club's name. */
 async function addressesFor(org: Organization, path: string): Promise<{ pageUrl: string; address: string }> {
-  const host = await clubHosts.forSlug(org.slug).catch(() => 'unavailable' as const);
-  const own = host && host !== 'unavailable' && host.status === 'connected' ? `https://${host.host}` : null;
-  const home = own ?? `${canonicalAppOrigin().replace(/\/$/, '')}/${org.slug}`;
+  const home = await clubHomeOrigin(org.slug, canonicalAppOrigin());
   // A club with no public site of its own (a standalone team, a plan without the site module) has no home to print: the
   // poster prints the page's own address instead, so the words under the code always open something.
   const hasHome = isPublicClubSiteOpen(org) && hasModuleEntitlement(org, 'module_public_site');
@@ -59,26 +57,23 @@ function lookOf(org: Organization) {
 
 function pageRefusal(org: Organization, page: 'league' | 'teams'): ShareKitRefusal | null {
   if (org.isPreview) return 'preview';
-  const r: PublicClubRefusal | null = publicClubRefusal(org, page);
+  const r = publicClubRefusal(org, page);
   if (r === 'site-closed' || r === 'no-club') return 'offline';
   if (r === 'not-in-plan') return 'notInPlan';
   return null;
 }
 
 /** The season's own sponsors (q5 = B): the places on its age groups the schedule and standings pages show, in age-group
- *  order, each once, first three. A failed read prints no foot rather than no poster. */
+ *  order, each once (the words keep the first three). A failed read prints no foot rather than no poster. */
 async function seasonSponsors(orgId: string, divisionIds: readonly string[]): Promise<ShareKitSponsor[]> {
-  const by: Awaited<ReturnType<typeof divisionSponsorsFor>> = await divisionSponsorsFor(orgId, divisionIds).catch(() => ({}));
-  const out: ShareKitSponsor[] = [];
-  const seen = new Set<string>();
-  for (const id of divisionIds) {
-    for (const s of by[id] ?? []) {
-      if (seen.has(s.id)) continue;
-      seen.add(s.id);
-      out.push({ name: s.name, logoUrl: s.logoUrl ?? null });
-    }
-  }
-  return out.slice(0, 3);
+  const by = await divisionSponsorsFor(orgId, divisionIds).catch(() => ({} as Awaited<ReturnType<typeof divisionSponsorsFor>>));
+  const once = new Map(divisionIds.flatMap(id => by[id] ?? []).map(s => [s.id, s] as const));
+  return [...once.values()].map(s => ({ name: s.name, logoUrl: s.logoUrl ?? null }));
+}
+
+/** Does the page's own "Email me" reader offer it right now? Only asked while the page is not open yet. */
+function emailOfferedOn(state: 'open' | 'soon', read: () => Promise<unknown>): Promise<boolean> {
+  return state === 'soon' ? read().then(Boolean, () => false) : Promise.resolve(false);
 }
 
 /** A house league season's kit, or why it has none. */
@@ -88,18 +83,18 @@ export async function seasonShareKit(org: Organization, season: LeagueSeason): P
   if (refused) return kitRefusal(refused, identity);
   if (!isPublicLeagueSeason(season)) return kitRefusal('draft', identity);
   const reg = registrationState(season);
-  if (reg !== 'open' && reg !== 'opensAhead') return kitRefusal('closed', season.name);
+  if (reg !== 'open' && reg !== 'opensAhead') return kitRefusal('closed', identity);
   const state = reg === 'open' ? 'open' as const : 'soon' as const;
 
   const today = tournamentToday();
-  const divisions = await getDivisionsForSeason(season.id);
-  // The page's own early-bird words, the date with its weekday (paper outlives the week it went up).
-  const offer = promotesEarlyBird(season) ? earlyBirdOffer(divisions, season, today) : null;
-  const [sponsors, opening, where] = await Promise.all([
-    seasonSponsors(org.id, divisions.map(d => d.id)),
-    state === 'soon' ? seasonOpeningPage(org.slug, season.slug).catch(() => null) : Promise.resolve(null),
+  const [divisions, emailOffered, where] = await Promise.all([
+    getDivisionsForSeason(season.id),
+    emailOfferedOn(state, () => seasonOpeningPage(org.slug, season.slug)),
     addressesFor(org, `/league/${season.slug}`),
   ]);
+  // The page's own early-bird words, the date with its weekday (paper outlives the week it went up).
+  const offer = promotesEarlyBird(season) ? earlyBirdOffer(divisions, season, today) : null;
+  const sponsors = await seasonSponsors(org.id, divisions.map(d => d.id));
   return {
     ok: true,
     words: seasonKitWords({
@@ -108,7 +103,7 @@ export async function seasonShareKit(org: Organization, season: LeagueSeason): P
       state,
       season,
       earlyBird: offer ? `${saveWords(offer)} through ${posterDay(offer.until)}` : null,
-      emailOffered: !!opening,
+      emailOffered,
       sponsors,
     }),
   };
@@ -123,17 +118,15 @@ export async function tryoutShareKit(org: Organization, team: Pick<RepTeam, 'slu
   if (!resolved) return kitRefusal('notInPlan', identity);
   const today = tournamentToday();
   const { season, standing } = await readTeamTryout(resolved.team, resolved.seasons, today);
-  if (!season) return kitRefusal('over', identity);
+  if (!season) return kitRefusal('noSeason', identity);
   if (standing.upcoming.length === 0) return kitRefusal(standing.heldDays.length > 0 ? 'over' : 'noDays', identity);
   const state = standing.state === 'open' ? 'open' as const : 'soon' as const;
 
-  const [opening, where] = await Promise.all([
-    state === 'soon' ? tryoutOpeningPage(org.slug, team.slug).catch(() => null) : Promise.resolve(null),
+  const [emailOffered, where] = await Promise.all([
+    emailOfferedOn(state, () => tryoutOpeningPage(org.slug, team.slug)),
     // The page's own path as an own web address spells it (no club name): addressesFor puts the club's home in front.
     addressesFor(org, publicTryoutHref(org.slug, team.slug, { ownHost: true })),
   ]);
-  const first = standing.upcoming[0];
-  const last = standing.upcoming.at(-1)!;
   return {
     ok: true,
     words: tryoutKitWords({
@@ -142,10 +135,9 @@ export async function tryoutShareKit(org: Organization, team: Pick<RepTeam, 'slu
       state,
       teamName: resolved.team.name,
       season,
-      firstDay: orgDayKey(first.startsAt),
-      lastDay: orgDayKey(last.startsAt),
+      days: standing.upcoming.map(d => orgDayKey(d.startsAt)),
       place: sharedPlace(standing.upcoming),
-      emailOffered: !!opening,
+      emailOffered,
     }),
   };
 }
@@ -173,43 +165,24 @@ export async function shareKitResponse(req: Request, personId: string, read: () 
 
 // ── The poster file ─────────────────────────────────────────────────────────────────────────────
 
-/** A logo as a PNG data URL, derived once per logo per server (sharp; jsPDF draws neither SVG nor webp). A failure is kept
- *  for a minute only, as the rules PDF keeps it. `deriveLogoDataUrl` never throws and fetches only our own storage. */
-const LOGO_FAILURE_MS = 60_000;
-const logoCache = new Map<string, Promise<string | null>>();
-function logoDataUrl(url: string | null): Promise<string | null> {
-  if (!url) return Promise.resolve(null);
-  let hit = logoCache.get(url);
-  if (!hit) {
-    hit = deriveLogoDataUrl(url);
-    logoCache.set(url, hit);
-    const mine = hit;
-    void mine.then(v => {
-      if (v !== null) return;
-      setTimeout(() => { if (logoCache.get(url) === mine) logoCache.delete(url); }, LOGO_FAILURE_MS).unref?.();
-    });
-    if (logoCache.size > 200) logoCache.delete(logoCache.keys().next().value!);
-  }
-  return hit;
-}
-
 /** The poster as a PDF response (US letter). The words were already read by the caller, behind its own gate. */
-export async function sharePosterResponse(words: ShareKitWords): Promise<Response> {
+async function sharePosterResponse(words: ShareKitWords): Promise<Response> {
   const [logo, qr, sponsorLogos, { default: jsPDF }] = await Promise.all([
-    logoDataUrl(words.logoUrl),
+    words.logoUrl ? cachedLogoDataUrl(words.logoUrl) : null,
     rulesQrDataUrl(words.pageUrl),
-    Promise.all(words.sponsors.map(s => logoDataUrl(s.logoUrl))),
+    Promise.all(words.sponsors.map(s => (s.logoUrl ? cachedLogoDataUrl(s.logoUrl) : null))),
     import('jspdf'),
   ]);
+  // A poster that says "scan" over a blank square is worse than none: say so and let them try again.
+  if (!qr) return NextResponse.json({ error: 'The scan code could not be made for this page’s address, so there is no poster to download.' }, { status: 503 });
   const doc = buildSharePosterDoc(jsPDF, words, { logoDataUrl: logo, qrDataUrl: qr, sponsorLogos });
   const bytes = doc.output('arraybuffer') as ArrayBuffer;
-  const filename = `${words.fileStem}-poster.pdf`;
   return new Response(bytes, {
     status: 200,
     headers: {
       'Cache-Control': 'no-store',
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Disposition': `attachment; filename="${kitPosterFileName(words)}"`,
     },
   });
 }

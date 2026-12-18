@@ -18,15 +18,16 @@
  * is the plain "Made with FieldLogicHQ" line (q6): never a link, a web address, a code or an offer.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-import { formatShortWeekdayDate } from './timezone';
+import { addCalendarDays, formatShortWeekdayDate } from './timezone';
+import { spelledCount } from './utils';
 
-export type ShareKitKind = 'season' | 'tryout';
+type ShareKitKind = 'season' | 'tryout';
 export type ShareKitState = 'open' | 'soon';
 
 /** Why a season or a team's tryouts get no poster or picture right now. The window greys both and says the reason. */
-export type ShareKitRefusal = 'preview' | 'offline' | 'notInPlan' | 'draft' | 'closed' | 'over' | 'noDays';
+export type ShareKitRefusal = 'preview' | 'offline' | 'notInPlan' | 'draft' | 'closed' | 'over' | 'noSeason' | 'noDays';
 
-export interface ShareKitFact { label: string; value: string }
+interface ShareKitFact { label: string; value: string }
 export interface ShareKitSponsor { name: string; logoUrl: string | null }
 
 export interface ShareKitWords {
@@ -96,7 +97,8 @@ export const SHARE_KIT_REASONS: Record<ShareKitRefusal, string> = {
   notInPlan: 'This page isn’t on your club’s public site, so the code would open nothing.',
   draft: 'This season isn’t on your public site yet. Open registration first.',
   closed: 'Registration has closed, so a poster would send families to a closed form.',
-  over: 'These tryouts are over, so there is nothing to put up.',
+  over: 'These tryouts are over, so there is nothing to put up. If you are holding more, add the new days first.',
+  noSeason: 'This team has no tryouts running, so there is nothing to put up.',
   noDays: 'Add your tryout days first: the poster prints them.',
 };
 
@@ -105,18 +107,41 @@ export function posterDay(v: string): string {
   return formatShortWeekdayDate(v.slice(0, 10));
 }
 
+/**
+ * The tryout days, said as the page says them and never more: one day is that day; days that run one after another read as
+ * a range ("Sat, Sep 11 to Mon, Sep 13"); anything with a gap in it reads as the page's own count ("Two days from Sat, Sep 11"),
+ * because a range would send families to a day with no tryout. `days`: each tryout day once, `YYYY-MM-DD`.
+ */
+export function posterTryoutDays(days: readonly string[]): string {
+  const sorted = [...new Set(days.map(d => d.slice(0, 10)))].sort();
+  if (sorted.length <= 1) return posterDay(sorted[0] ?? '');
+  const runsOn = sorted.every((d, i) => i === 0 || addCalendarDays(sorted[i - 1], 1) === d);
+  return runsOn ? posterDayRange(sorted[0], sorted.at(-1)!) : `${spelledCount(sorted.length)} days from ${posterDay(sorted[0])}`;
+}
+
 /** "Sat, Sep 11 to Mon, Sep 13", or the one day. */
 export function posterDayRange(first: string, last: string | null): string {
   return !last || last.slice(0, 10) === first.slice(0, 10) ? posterDay(first) : `${posterDay(first)} to ${posterDay(last)}`;
 }
 
+/** The poster's and the picture's file names: `2027-house-league-poster.pdf`, `…-picture.png`. One home, so the server's
+ *  download header and the window's saved file cannot drift. */
+export const kitPosterFileName = (words: Pick<ShareKitWords, 'fileStem'>) => `${words.fileStem}-poster.pdf`;
+export const kitPictureFileName = (words: Pick<ShareKitWords, 'fileStem'>) => `${words.fileStem}-picture.png`;
+
 /** A file-name stem: lower case, letters and digits joined by "-". */
-export function kitFileStem(text: string): string {
+function kitFileStem(text: string): string {
   return text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
 }
 
 type Look = { colour: string; accent: string; logoUrl: string | null };
 type Where = { pageUrl: string; address: string };
+
+/** The words both kinds carry the same way: the club, the look and the exact page (a new look field lands once). */
+function sameFor(input: Look & Where & { clubName: string; state: ShareKitState }) {
+  const { clubName, state, pageUrl, address, colour, accent, logoUrl } = input;
+  return { clubName, state, pageUrl, address, colour, accent, logoUrl };
+}
 
 /** A house league season's words. `earlyBird` is the page's own early-bird phrase ("Save $20 through Sun, Mar 21"). */
 export function seasonKitWords(input: Look & Where & {
@@ -140,23 +165,17 @@ export function seasonKitWords(input: Look & Where & {
   if (input.earlyBird) facts.push({ label: 'Early bird', value: input.earlyBird });
   const short = (v: string) => posterDay(v).replace(/^\w+, /, '');
   return {
+    ...sameFor(input),
     kind: 'season',
-    state,
-    clubName: input.clubName,
     identity: season.name,
     kicker: season.name,
     headline: state === 'open' ? 'Registration is open' : `Registration opens ${opens ? posterDay(opens) : 'soon'}`,
     facts,
     scanLine: state === 'open' ? 'Scan to sign up' : input.emailOffered ? 'Scan to get one email when it opens' : 'Scan for the details',
-    pageUrl: input.pageUrl,
-    address: input.address,
     pictureLine: state === 'open'
       ? (closes ? `Sign up by ${posterDay(closes)}` : 'Sign up now')
       : (opens && closes ? `Sign up ${short(opens)} to ${short(closes)}` : opens ? `Sign up from ${short(opens)}` : 'Sign-ups open soon'),
     sponsors: input.sponsors.slice(0, 3),
-    colour: input.colour,
-    accent: input.accent,
-    logoUrl: input.logoUrl,
     fileStem: kitFileStem(season.name),
   };
 }
@@ -167,20 +186,18 @@ export function tryoutKitWords(input: Look & Where & {
   state: ShareKitState;
   teamName: string;
   season: { year: number | null; name: string };
-  /** The first and last day still ahead (`YYYY-MM-DD`), and the one place every remaining day shares (or null). */
-  firstDay: string;
-  lastDay: string;
+  /** Every day still ahead (`YYYY-MM-DD`, each once), and the one place every remaining day shares (or null). */
+  days: readonly string[];
   place: string | null;
   emailOffered: boolean;
 }): ShareKitWords {
-  const days = posterDayRange(input.firstDay, input.lastDay);
+  const days = posterTryoutDays(input.days);
   const facts: ShareKitFact[] = [{ label: 'Tryout days', value: days }];
   if (input.place) facts.push({ label: 'Where', value: input.place });
   const identity = `${input.teamName} tryouts`;
   return {
+    ...sameFor(input),
     kind: 'tryout',
-    state: input.state,
-    clubName: input.clubName,
     identity,
     kicker: `${input.teamName} · ${input.season.year != null ? `for the ${input.season.year} season` : input.season.name}`,
     headline: input.state === 'open' ? 'Tryouts are open' : 'Tryouts are coming',
@@ -188,15 +205,10 @@ export function tryoutKitWords(input: Look & Where & {
     scanLine: input.state === 'open'
       ? 'Scan to sign up for tryouts'
       : input.emailOffered ? 'Scan to get one email when sign-ups open' : 'Scan for the tryout days',
-    pageUrl: input.pageUrl,
-    address: input.address,
     pictureLine: input.state === 'open'
       ? [days, input.place].filter(Boolean).join(' · ')
       : `${days} · sign-ups open soon`,
     sponsors: [],
-    colour: input.colour,
-    accent: input.accent,
-    logoUrl: input.logoUrl,
     fileStem: kitFileStem(identity),
   };
 }

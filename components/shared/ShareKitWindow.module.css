@@ -86,7 +86,7 @@
 }
 .bandName {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 800; /* type-ok: poster preview — the printed poster's bold Helvetica */
   line-height: 1.12;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -95,7 +95,7 @@
 }
 .body { flex: 1; padding: 16px 19px 8px; min-height: 0; overflow: hidden; }
 .kicker { margin: 0 0 4px; font-size: 7px; font-weight: 700; color: var(--kit-colour); }
-.headline { margin: 0 0 10px; font-size: 22px; font-weight: 800; line-height: 1.05; }
+.headline { margin: 0 0 10px; font-size: 22px; font-weight: 800; line-height: 1.05; } /* type-ok: poster preview — the printed headline */
 .facts { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .fact { display: grid; grid-template-columns: 83px 1fr; font-size: 9px; line-height: 1.25; }
 .fact dt { color: #5d554a; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
@@ -112,7 +112,7 @@
 .qr { width: 96px; height: 96px; flex: none; background: #eee; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
 img.qr { background: none; }
 .codeWords { min-width: 0; }
-.scan { margin: 0 0 6px; font-size: 11px; font-weight: 800; line-height: 1.12; }
+.scan { margin: 0 0 6px; font-size: 11px; font-weight: 800; line-height: 1.12; } /* type-ok: poster preview — the printed scan line */
 .orGoTo { margin: 0; font-size: 6px; color: #5d554a; } /* token-exempt: printed paper in the poster preview, matches the PDF in every theme */
 .address { margin: 0; font-size: 7px; font-weight: 700; color: var(--kit-colour); overflow-wrap: anywhere; }
 .foot { flex: none; padding: 4px 19px 8px; }
@@ -145,5 +145,9 @@ img.qr { background: none; }
 }
 @media (max-width: 640px) {
   .panes { grid-template-columns: 1fr; }
+  /* On a phone the picture comes first: it is what gets posted from there, and the letter poster is a printing job. */
+  .picturePane { order: -1; }
+  /* Nothing to print: on a phone the reason stands alone, not above two empty frames a thousand pixels tall. */
+  .greyed { display: none; }
   .pane :global(.btn) { align-self: stretch; }
 }

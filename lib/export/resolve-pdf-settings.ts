@@ -203,3 +203,30 @@ export async function resolveTeamPdfSettings(
   const canCustomize = hasPlanFeature(org.planId, 'pdf_template_settings');
   return applyTeamLook(base, team.name, team.pdfLook, canCustomize);
 }
+
+/**
+ * A logo as a PNG data URL, derived once per logo per server (sharp; jsPDF draws neither SVG nor webp). The one cache the
+ * rules PDF and the share-kit poster both use.
+ *
+ * `deriveLogoDataUrl` never throws: a logo that fails to derive is null and prints no logo, never a failed download.
+ * ⚠ A failure is kept for a MINUTE only: a slow fetch or storage blip must not print that file without its logo until
+ * the server restarts, and a logo that can never derive (undecodable, too large) must not be re-fetched and re-decoded on
+ * every download. A page prints at most a handful of logos, so the cache holds the newest 50.
+ */
+const LOGO_FAILURE_MS = 60_000;
+const LOGO_CACHE_MAX = 50;
+const logoCache = new Map<string, Promise<string | null>>();
+export function cachedLogoDataUrl(url: string): Promise<string | null> {
+  let hit = logoCache.get(url);
+  if (!hit) {
+    hit = deriveLogoDataUrl(url);
+    logoCache.set(url, hit);
+    const mine = hit;
+    void mine.then(v => {
+      if (v !== null) return;
+      setTimeout(() => { if (logoCache.get(url) === mine) logoCache.delete(url); }, LOGO_FAILURE_MS).unref?.();
+    });
+    if (logoCache.size > LOGO_CACHE_MAX) logoCache.delete(logoCache.keys().next().value!);
+  }
+  return hit;
+}

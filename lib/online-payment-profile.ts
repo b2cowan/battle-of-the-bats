@@ -1,5 +1,5 @@
 import 'server-only';
-import { clubHosts } from './club-host';
+import { clubHomeOrigin } from './club-host';
 import { hasModuleEntitlement } from './module-entitlements';
 import { isPublicClubSiteOpen } from './public-club-access';
 import { PAYOUTS_WORDS } from './online-payment-words';
@@ -22,9 +22,7 @@ export type StripeProfile = { businessUrl: string | null; productDescription: st
  */
 export async function clubSiteUrl(org: Organization, ourOrigin: string): Promise<string | null> {
   if (!isPublicClubSiteOpen(org) || !hasModuleEntitlement(org, 'module_public_site')) return null;
-  const host = await clubHosts.forSlug(org.slug).catch(() => 'unavailable' as const);
-  if (host && host !== 'unavailable' && host.status === 'connected') return reachableSiteUrl(`https://${host.host}`);
-  return reachableSiteUrl(`${ourOrigin.replace(/\/$/, '')}/${org.slug}`);
+  return reachableSiteUrl(await clubHomeOrigin(org.slug, ourOrigin));
 }
 
 export async function stripeProfileFor(org: Organization, ourOrigin: string): Promise<StripeProfile> {

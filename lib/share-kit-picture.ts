@@ -8,7 +8,8 @@
  * photo (the rule for every picture: lib/share-picture-look.ts).
  */
 import {
-  canvasToPng, drawLogoTile, inkAt, paintGround, type PictureLook,
+  CREDIT_FONT, CREDIT_RULE_FILL, PICTURE_SANS as SANS, canvasToPng, drawLogoTile, inkAt, logoTileWidth, normalizeHexColor,
+  paintGround, type PictureLook,
 } from './share-picture-look';
 import { SHARE_KIT_CREDIT, type ShareKitWords } from './share-kit';
 
@@ -18,56 +19,31 @@ const PAD = 72;
 const TEXT_W = KIT_PICTURE.width - PAD * 2;
 const BAR = 24;                                   // the bar in the club's second colour along the bottom edge
 const FOOT_RULE = KIT_PICTURE.height - BAR - 128; // the thin rule above the address and the credit
-const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const MONO = 'ui-monospace, "SFMono-Regular", Menlo, monospace';
 
-/** `2027-house-league-picture.png`. */
-export function kitPictureFileName(words: Pick<ShareKitWords, 'fileStem'>): string {
-  return `${words.fileStem}-picture.png`;
-}
-
-/** Greedy wrap to at most `max` lines, measured at the context's font; `null` when it does not fit. */
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: number): string[] | null {
+/** Greedy wrap at the context's font. A word wider than the line stands alone on its own (over-wide) line. */
+function greedy(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/).filter(Boolean)) {
     const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width <= width) { line = next; continue; }
-    if (!line || ctx.measureText(word).width > width) return null;
+    if (!line || ctx.measureText(next).width <= width) { line = next; continue; }
     lines.push(line);
     line = word;
   }
   if (line) lines.push(line);
-  return lines.length <= max ? lines : null;
+  return lines;
 }
 
-/** The largest size from `start` down to `min` (step 4) at which the text wraps into `max` lines; at `min` it is cut. */
+/** The largest size from `start` down to `min` (step 4) at which the text wraps into `max` lines that all fit; at `min` it is cut. */
 function fitLines(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => string, start: number, min: number,
   width: number, max: number): { px: number; lines: string[] } {
   for (let px = start; px >= min; px -= 4) {
     ctx.font = font(px);
-    const lines = wrap(ctx, text, width, max);
-    if (lines) return { px, lines };
+    const lines = greedy(ctx, text, width);
+    if (lines.length <= max && lines.every(l => ctx.measureText(l).width <= width)) return { px, lines };
   }
   ctx.font = font(min);
-  const lines: string[] = [];
-  let line = '';
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width <= width || !line) { line = next; continue; }
-    lines.push(line);
-    line = word;
-    if (lines.length === max) break;
-  }
-  if (lines.length < max && line) lines.push(line);
-  return { px: min, lines: lines.slice(0, max) };
-}
-
-/** The logo tile's width for a height (drawLogoTile's own rule), so the header can sit on the left edge. */
-function tileWidth(img: HTMLImageElement, height: number, maxWidth: number): number {
-  const aspect = (img.naturalWidth || img.width || 1) / (img.naturalHeight || img.height || 1);
-  if (aspect <= 1.15) return height;
-  return Math.min(height * 0.75 * aspect, maxWidth - height * 0.28) + height * 0.28;
+  return { px: min, lines: greedy(ctx, text, width).slice(0, max) };
 }
 
 /** Draw the portrait picture and return it as a PNG. `logo` is already loaded (`loadPictureLogo`), or null for none. */
@@ -80,15 +56,14 @@ export async function generateKitPictureBlob(words: ShareKitWords, look: Picture
   if (!ctx) throw new Error('Canvas unavailable');
 
   paintGround(ctx, Wd, look, Ht);
-  ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(words.accent) ? words.accent : look.accent;
+  ctx.fillStyle = normalizeHexColor(words.accent) ?? look.accent;
   ctx.fillRect(0, Ht - BAR, Wd, BAR);
-  ctx.textBaseline = 'alphabetic';
 
   // ── The header: the logo on its white tile at the left, the club's name beside it ──
   const tileH = 128;
   let nameX = PAD;
   if (logo) {
-    const tw = tileWidth(logo, tileH, 420);
+    const tw = logoTileWidth(logo, tileH, 420);
     drawLogoTile(ctx, logo, PAD + tw / 2, PAD, tileH, 420, look);
     nameX = PAD + tw + 32;
   }
@@ -121,10 +96,10 @@ export async function generateKitPictureBlob(words: ShareKitWords, look: Picture
   for (const line of small.lines) { y += smallStep; ctx.fillText(line, PAD, y - small.px * 0.3); }
 
   // ── The foot: a thin rule, the club's address (words: it can't be tapped on Instagram) and the plain credit ──
-  ctx.fillStyle = 'rgba(127,127,127,0.35)';
+  ctx.fillStyle = CREDIT_RULE_FILL;
   ctx.fillRect(PAD, FOOT_RULE, TEXT_W, 2);
   const footY = FOOT_RULE + 70;
-  ctx.font = `700 28px ${MONO}`;
+  ctx.font = CREDIT_FONT;
   const creditW = ctx.measureText(SHARE_KIT_CREDIT).width;
   const address = fitLines(ctx, words.address, px => `700 ${px}px ${SANS}`, 34, 22, TEXT_W - creditW - 40, 1);
   ctx.textAlign = 'left';
@@ -132,7 +107,7 @@ export async function generateKitPictureBlob(words: ShareKitWords, look: Picture
   ctx.fillStyle = look.ink;
   ctx.fillText(address.lines[0] ?? '', PAD, footY);
   ctx.textAlign = 'right';
-  ctx.font = `700 28px ${MONO}`;
+  ctx.font = CREDIT_FONT;
   ctx.fillStyle = inkAt(look, 0.75);
   ctx.fillText(SHARE_KIT_CREDIT, Wd - PAD, footY);
 

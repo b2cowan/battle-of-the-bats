@@ -28,12 +28,12 @@ export function possessive(name: string): string {
   return /s$/i.test(n) ? `${n}’` : `${n}’s`;
 }
 
-/** "a", "a and b", "a, b and c" — a list read as a sentence. */
 /** A count at the start of a phrase, the way the public tryout page says it: "One" to "Nine" spelled, then digits. */
 export function spelledCount(n: number): string {
   return n >= 1 && n <= 9 ? ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n - 1] : String(n);
 }
 
+/** "a", "a and b", "a, b and c" — a list read as a sentence. */
 export function joinWithAnd(items: readonly string[]): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;

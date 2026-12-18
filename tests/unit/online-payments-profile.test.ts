@@ -49,7 +49,9 @@ describe('what Stripe’s form is handed', () => {
 
   it('only an open public site on a plan that carries it, and a club address only while connected', () => {
     assert.match(profile, /if \(!isPublicClubSiteOpen\(org\) \|\| !hasModuleEntitlement\(org, 'module_public_site'\)\) return null;/);
-    assert.match(profile, /host\.status === 'connected'/);
+    // The one home rule (shared with the share kit's printed address) lives beside the club-host cache.
+    assert.match(profile, /clubHomeOrigin\(org\.slug, ourOrigin\)/);
+    assert.match(read('lib/club-host.ts'), /host\.status === 'connected'/);
   });
 
   it('our own address comes from the app setting, never the request', () => {
