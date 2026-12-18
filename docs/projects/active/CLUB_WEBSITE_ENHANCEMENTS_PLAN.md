@@ -444,7 +444,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   photo ourselves. Offered: only what the season page shows (price, season dates, divisions with birth years, the
   description); the window copies the coach's Preview development handout (choices left, paper right) with a Poster/Picture
   switch at the top, and opens on Picture on a phone. **Not decided:** the tryout poster's list (draw it, checked against the
-  tryout page, before building). **Ask 1 built 2026-12-18** (preview drawn from the PDF's plan); the choices window is not built.
+  tryout page, before building). **Ask 1 built 2026-12-18** (preview drawn from the PDF's plan); the choices window is not built. Build prompt: [CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md](CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md) (session 9E, before 9D).
 - [x] **Stage 9 (Share kit) — 10 asks q1–q10, drawn 2026-12-16; RULED 2026-12-16, all A** (owner: *"i agree with your
   recommendations in the drawings, get me the build prompt"*; page [CLUB_WEBSITE_STAGE9_DRAWINGS.html](CLUB_WEBSITE_STAGE9_DRAWINGS.html),
   https://claude.ai/artifact/4bdSc811LsNupvBT2rvZvm, tab 6). **q1** every picture this stage makes is portrait 1080 × 1350 (the
