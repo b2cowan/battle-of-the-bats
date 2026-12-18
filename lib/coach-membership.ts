@@ -1,4 +1,5 @@
 import 'server-only';
+import { sharedRead } from './batch-shared-reads';
 import { supabaseAdmin } from './supabase-admin';
 import { chunked } from './supabase-paging';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
@@ -189,8 +190,19 @@ export async function getActiveTeamMembership(
  * Same question, with the standalone-workspace entitlement posture applied (a lapsed Team
  * workspace serves no portal — the identical filter `loadCoachAssignmentRows` applies to
  * assignment lookups, so membership can't become a back door around a lapsed plan).
+ *
+ * Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads.
  */
 export async function getEntitledTeamMembership(
+  org: Pick<Organization, 'id' | 'planId' | 'accountKind'>,
+  teamId: string,
+  userId: string,
+): Promise<TeamStaffMembership | null> {
+  const key = `getEntitledTeamMembership:${org.id}:${org.planId}:${org.accountKind}:${teamId}:${userId}`;
+  return sharedRead(key, () => readEntitledTeamMembership(org, teamId, userId));
+}
+
+async function readEntitledTeamMembership(
   org: Pick<Organization, 'id' | 'planId' | 'accountKind'>,
   teamId: string,
   userId: string,

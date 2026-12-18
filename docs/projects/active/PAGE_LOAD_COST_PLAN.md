@@ -351,17 +351,86 @@ gate's one extra hop.
   The five guards the prompt names were not edited and pass.
 - New guard: `tests/unit/page-load-cost-4a.test.ts`.
 
-**Stage 4b — One call for the coach overview's panels (option B).**
-- [ ] One GET under `app/api/coaches/[orgSlug]/teams/[teamId]/overview/route.ts`: resolves the coach once
-  (`resolveLiveCoachTeamContext`, `requireOrgSlug: true`), then runs the panel readers in parallel with that context and
-  answers each part with its own `{ data } | { error }` (a failed panel never blanks the others, as today).
-- [ ] Each part calls the **same** lib reader its own route calls; where a reader resolves auth itself, split a
-  context-taking variant out of it (the per-part routes then call that variant too — one reader, two doors).
-- [ ] The overview reads the one answer on open; its post-change refreshes keep using the per-part routes.
-- [ ] Guard: the overview page does not fetch the per-part paths on mount; the overview route's parts import the shared readers.
-- *Risk:* medium — a 2,500-line client page's loading paths change; the guard lists (`RAILS`, `requireOrgSlug`) are
-  satisfied, not edited. Not A: folding into the server render would make first paint wait for the slowest panel. *Done
-  when:* the overview fires ≤ 5 calls on open; coach home ~285 ± 30 and ≤ 12 sign-in checks (median of 3, both widths).
+**Stage 4b — One call for the coach overview's panels (option B).** Build prompt:
+[PAGE_LOAD_COST_STAGE4B_BUILD_PROMPT.md](PAGE_LOAD_COST_STAGE4B_BUILD_PROMPT.md) (2026-12-18). ⚠ It adds two rules this
+checklist lacked: the overview's routes resolve and gate the coach in four different ways, so each part must carry its
+own route's gate and redaction (a census first, not "resolve once"); and one reply waits for its slowest part, so no
+panel may land later than today (measure each panel's timing first; slow parts stay separate or stream).
+
+*Measured before building (2026-12-18, staging serving `0a07e1de5` (4c done), the returning coach at 1440, three opens;
+`.probe/sweep-cost/timing-4b.mjs` then `server-apicost-4b.mjs`, raw `timing-4b-before.json`, `apicost-4b-before.json`).*
+Run 1 met a cold server (every call 9–10 s) and run 3's next-event calls stalled ~9 s, so run 2 is the clean read; the
+median column is all three. Every first-wave call starts at the same moment (~3.0 s after navigation); "takes" is from
+that moment. Database requests are one replay of the call alone (staging traffic only); rows that caught the background
+`rep_allocation_installments`/`rep_tryouts` pattern are upper bounds.
+
+| Part | Who fires it | Resolver → gate → redaction (census, helper-read; opened again before each change) | Takes, run 2 · median | Alone | DB |
+|---|---|---|---|---|---|
+| team | page `:571`, fail-silent | own (membership + closed-year fallback) → none; money block nulled without `canViewMoney`, other fields by plan/tier | 1.02 · 1.02 s | 0.82 | 13 |
+| roster | `loadSetup` `:350` | `resolveCoachTeamRead` → `hasRecordAccess` → `redactRoster` | 1.50 · 2.06 | 0.81 | 10 |
+| events | `loadSetup` `:351` | `resolveCoachTeamRead` → `canViewSchedule` → club money stripped without `canViewMoney`; ⚠ syncs the tournament-game mirror (a write) before reading | 2.26 · 3.13 | 1.68 | 41 |
+| money-summary | `loadSetup` `:352` | `resolveCoachTeamRead` → `canViewMoney` | 2.05 · 2.23 | 1.25 | 29 |
+| dues | `loadSetup` `:353` (best-effort) | `resolveCoachTeamRead` → `canViewMoney` → `redactRosterPlayer` | 1.10 · 1.68 | 1.00 | 13 |
+| milestones | page `:609` | `resolveCoachTeamRead` → none; keys nulled by capability | 1.11 · 1.56 | 0.95 | 14 |
+| tournament-history | page `:721` | own (`getAuthContext` + team-scoped access) → `canOpenTournaments`; `amountDue` nulled when money is redacted | 1.46 · 1.68 | 0.83 | 12 |
+| upgrade-summary | `UpgradeSummaryBanner` | hand-rolled live chain → head coach only | 2.02 · 2.02 | 1.16 | 13 |
+| club-arrival | `CoachClubArrivalCard` | `resolveCoachTeamRead` → soft (empty when the club runs its own seasons) | 0.92 · 1.12 | 0.86 | 8 |
+| club-schedules | `ClubReviewCard` | `resolveCoachTeamRead` → soft (empty unless head coach + scheduler on) | 1.40 · 2.34 | 1.59 | 25 |
+| photos | `useTeamPhotoShelf` (both glance rows, one shared fetch) | `resolveLiveCoachTeamContext` → soft (`canSend` by `canSendPhotos`) | 1.64 · 3.19 | 1.78 | 18 |
+| next event's lineup | page `:625`, after events lands | `resolveCoachTeamRead` → `lineups` → `redactRoster` | 0.73 · 0.73 | 0.77 | 14 |
+| next event's attendance | page `:653`, after events lands | hand-rolled live chain + event check → `attendance` → `redactRoster` | 1.41 · 1.41 | 1.62 | 17 |
+| lineup-analytics (`?armCareForEvent=`) | page `:805`, after setup settles | hand-rolled live chain → `lineups` | 1.47 · 1.47 | 1.83 | 18 |
+
+**Read:** the fourteen cost ~245 database requests together; each repeats ~5–6 of sign-in and team lookup, which is what a
+batch can save. The panels land over a spread of more than a second (club arrival and the team ~0.9–1.0 s, events
+~2.3 s), and the next-event three cannot start until events lands. The setup strip already waits for all four of its
+calls together (`loadSetup` sets nothing until `Promise.all` settles), and the next-up card waits for lineup and
+attendance (`eventPrepSettled`).
+
+**⚠ Our hosting does not stream** (2026-12-18, `.probe/sweep-cost/stream-check-family.mjs`): the family page, which has a
+loading screen, was rendered in two steps by the server (its HTML carries React's fill-in markers) but staging delivered
+every byte in the same millisecond, four times out of four. A part-by-part streamed reply would arrive whole, so one reply
+lands when its slowest part does: folding all fourteen would hold the fastest panels back ~1.5–2 s, far past the 0.3 s rule.
+**Owner ask — RULED 2026-12-18: fold only where nothing waits.** The setup strip's four calls (roster, events, money
+summary, dues — already shown together) become one call, and the next event's three (lineup, attendance, playing time —
+already started together) another; the seven small panels keep their own calls, so no panel appears later. Expected:
+~15 → ~10 calls, ~350 → ~320 database requests, ~16 → ~11 sign-in checks. The plan's ≤ 5 calls / ~285 is **not** this
+stage's done-when any more (it assumed a streaming host); not taken: folding the seven small panels too (~285, but the
+fastest of them ~1 s later) or everything in one call (every panel waits for the next-event step).
+- [x] One GET, `app/api/coaches/[orgSlug]/teams/[teamId]/overview/route.ts` (`?part=…`, at most 8): signs in once
+  (`getAuthContext({ orgSlug, requireOrgSlug: true })`) and answers each part `{ status, data } | { status, error }` with its
+  route's own status and body (lossless, so a coded refusal such as the 409 keeps its fields); a part that throws is
+  reported and answers 500 alone.
+- [x] **One reader, two doors — the route itself.** Each part is answered by calling its route's own `GET` (imported), so
+  sign-in, gate, redaction and refusal are the route's by construction and cannot drift. *Deviation from the prompt, on
+  purpose:* not a new lib reader per route — ~29 unit tests pin these seven routes' source, and moving the bodies would
+  have edited them; calling the handler keeps every byte and every test. The saving comes from `lib/batch-shared-reads.ts`:
+  inside one overview call the sign-in (`getAuthContext`), the team (`getRepTeam`), the live season
+  (`getActiveRepProgramYear`), the coaching seats (`getCoachingAssignmentsForUser`, which also counts overdue
+  installments, upcoming events and tryout signals) and the membership (`getEntitledTeamMembership`) are read once —
+  per call only, a pass-through everywhere else. React `cache()` would be the usual tool, but it does nothing in a route
+  handler. ⚠ The share takes `AsyncLocalStorage` from `globalThis` (Next's server sets it), never `node:async_hooks`:
+  `lib/db.ts` is reachable from browser code and a Node import there panicked Turbopack on every page.
+- [x] The page asks through `overviewFetch` (`lib/coach-overview-batch.ts`) at its seven call sites, unchanged otherwise:
+  calls for the overview's parts (`lib/coach-overview-parts.ts`) made in the same instant go as one call and each caller
+  gets a `Response` with its route's status and body. A lone call (every refresh: "Try again", a lone effect re-run) goes
+  to its own route; the one call failing (nobody signed in, a stopped plan, network) or missing a part falls back to the
+  part's own call — the worst case is today's plus one call.
+- [x] Guard `tests/unit/page-load-cost-4b.test.ts` (16): the overview answers each part with that route's GET and has no
+  gate of its own; the gated routes still gate and redact; the part list takes no year or other query; the share is per
+  call (shared within, fresh across, a pass-through outside, a throw shared like an answer); the page's seven calls go
+  through the batcher; the batcher passes a refusal through with its status and body and falls back on failure.
+- *Verified on dev 2026-12-18:* both doors, same person (`.probe/sweep-cost/both-doors-4b.mjs`): the head coach, an
+  assistant with no money and no contact details, the treasurer and a helper, seven parts each, on a practice and on a
+  game — **every one of the 56 answers identical** through both doors, refusals included (403s for money, schedule,
+  lineups and attendance where the route refuses; lineup's 400 on a practice; the redacted roster). One call shares its
+  sign-in (`share-check-4b.mjs`, head coach, setup four): one call 74–75 database requests and 1 sign-in check, the four
+  on their own 93 and 4. The guards the prompt names pass unedited (180 tests); typecheck clean; the whole unit suite
+  green; `check:layout --changed` clean on the five screens it touches.
+- *Risk:* medium — a new door to gated reads (each part is its route, by construction) and five shared lookups that now
+  share an answer within one call. *Done when (as ruled):* no panel appears later than before (timing, median of 3); the
+  overview's open fires ~10 calls; coach home ~320 ± 30 and ~11 sign-in checks (median of 3, both widths); every gated
+  part refuses the same people its route refuses (done on dev, above).
 
 **Stage 4c — The club brief's own cost (measure first).**
 - [ ] Measure each count in `readClubBrief` (`lib/club-brief.ts:102`) on staging: money counts (`briefMoneyCounts`,

@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { sharedRead } from './batch-shared-reads';
 import { seasonDuesBand, type DuesCreditKind } from './coach-dues-actual';
 import { goalDatePatchAfterReviewEdit } from './development-goal-review-dates';
 import { LIVE_SEASON_STATUSES, liveSeasonOf, publicTryoutSeasonOf } from './season-live';
@@ -3300,7 +3301,12 @@ export async function getOpenTryoutsByOrg(orgId: string): Promise<OpenTryout[]> 
   return out;
 }
 
+/** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads. */
 export async function getRepTeam(teamId: string): Promise<RepTeam | null> {
+  return sharedRead(`getRepTeam:${teamId}`, () => readRepTeam(teamId));
+}
+
+async function readRepTeam(teamId: string): Promise<RepTeam | null> {
   const { data, error } = await supabaseAdmin
     .from('rep_teams')
     .select('*, rep_team_groups(name)')
@@ -4347,6 +4353,16 @@ export async function getCoachingAssignmentsForUser(
   userId: string,
   opts?: CoachAssignmentLookupOpts,
 ): Promise<CoachingAssignment[]> {
+  // Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads.
+  const key = `getCoachingAssignmentsForUser:${orgId}:${userId}:${String(opts?.isTeamWorkspace)}`;
+  return sharedRead(key, () => readCoachingAssignmentsForUser(orgId, userId, opts));
+}
+
+async function readCoachingAssignmentsForUser(
+  orgId: string,
+  userId: string,
+  opts?: CoachAssignmentLookupOpts,
+): Promise<CoachingAssignment[]> {
   const accessible = await loadCoachAssignmentRows(orgId, userId, ['draft', 'active'], opts);
 
   const programYearIds = accessible.map(r => r.program_year_id);
@@ -4455,7 +4471,12 @@ export async function getClosedCoachingAssignmentsForUser(
     .sort((a, b) => (b.programYearYear ?? 0) - (a.programYearYear ?? 0));
 }
 
+/** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads. */
 export async function getActiveRepProgramYear(teamId: string): Promise<RepProgramYear | null> {
+  return sharedRead(`getActiveRepProgramYear:${teamId}`, () => readActiveRepProgramYear(teamId));
+}
+
+async function readActiveRepProgramYear(teamId: string): Promise<RepProgramYear | null> {
   const { data, error } = await supabaseAdmin
     .from('rep_program_years')
     .select('*')

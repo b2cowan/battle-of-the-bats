@@ -32,11 +32,14 @@ what is unchanged: every access and plan check still runs fresh on every request
 ## Proposed stages
 - **4a — Ask once per page.** Remove the duplicate requests and hand over what the server already knows when it draws
   the page. Low risk.
-- **4b — One request for the coach's team overview** instead of a dozen. Medium risk; the coach's most-opened page.
+- **4b — Fewer requests for the coach's team overview.** Ruled 18 Dec: our hosting sends a reply all at once, so only
+  panels already shown together are asked for together (the setup strip's four, the next event's three), and no panel
+  appears later. Each answer is still its own panel's, refusals included. Medium risk; the coach's most-opened page.
 - **4c — The club summary.** Measure which counts are expensive, then bring a choice with numbers. Counts stay live.
 
 ## Success
-- Coach home: about 285 database requests per open (from 393) and about 12 sign-in checks (from 25), on desktop and phone.
+- Coach home: about 320 database requests per open (from 393) and about 11 sign-in checks (from 25), on desktop and phone
+  (about 285 was the aim before we learned the hosting does not stream; reaching it would show some panels a second later).
 - Admin hub: about 490 after 4a; the final number is set once 4c's measurement is in (aim: about 400 or less).
 - No request asked twice on either page; the coach home opens its team without the extra hop.
 - No change to what anyone can see or do.

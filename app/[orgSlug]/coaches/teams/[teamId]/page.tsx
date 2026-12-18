@@ -65,6 +65,7 @@ import { CoachCard, CoachDoorCard, CoachEyebrow, CoachFigure, CoachBar, kit } fr
 import type { RepRosterPlayer, RepTeamEvent, RepEventType } from '@/lib/types';
 import type { Headcount } from '@/lib/family-availability-rules';
 import { CoachPhotosGlanceDesk, CoachPhotosGlancePhone } from '@/components/coaches/photos/CoachPhotosGlance';
+import { overviewFetch } from '@/lib/coach-overview-batch';
 
 
 /**
@@ -346,11 +347,13 @@ export default function TeamOverviewPage({
       // the tiles that depend on the answer hide themselves (see `visible` on the snapshot cards).
       const canRoster = !!a && hasRecordAccess(a.capabilities);
       const canSchedule = !!a && a.capabilities.schedule;
+      // Asked in the same instant, so they go as ONE call and each answer is its own route's (Lighter page loads
+      // Stage 4b, lib/coach-overview-batch.ts); the next event's lineup, attendance and playing time do the same.
       const [rosterRes, eventsRes, budgetRes, duesRes] = await Promise.all([
-        canRoster ? fetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster`) : Promise.resolve(null),
-        canSchedule ? fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`) : Promise.resolve(null),
-        canMoney ? fetch(`/api/coaches/${orgSlug}/teams/${teamId}/money-summary`) : Promise.resolve(null),
-        canMoney ? fetch(`/api/coaches/${orgSlug}/teams/${teamId}/dues`) : Promise.resolve(null),
+        canRoster ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster`) : Promise.resolve(null),
+        canSchedule ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`) : Promise.resolve(null),
+        canMoney ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/money-summary`) : Promise.resolve(null),
+        canMoney ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/dues`) : Promise.resolve(null),
       ]);
 
       if ((canRoster && !rosterRes!.ok) || (canSchedule && !eventsRes!.ok) || (canMoney && !budgetRes!.ok)) {
@@ -622,7 +625,7 @@ export default function TeamOverviewPage({
     const eventId = nextEvent.id;
     const sportPack = getSportPack(assignments.find(a => a.teamId === teamId)?.teamSport ?? DEFAULT_SPORT);
     let cancelled = false;
-    fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${nextEvent.id}/lineup`)
+    overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${nextEvent.id}/lineup`)
       .then(res => (res.ok ? res.json() : null))
       .then(json => {
         if (cancelled || !json) return;
@@ -650,7 +653,7 @@ export default function TeamOverviewPage({
     if (!nextEvent) return;
     const eventId = nextEvent.id;
     let cancelled = false;
-    fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${nextEvent.id}/attendance`)
+    overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${nextEvent.id}/attendance`)
       .then(res => (res.ok ? res.json() : null))
       .then(json => {
         if (cancelled || !json) return;
@@ -802,7 +805,7 @@ export default function TeamOverviewPage({
     const armCareParam = nextEvent && GAME_EVENT_TYPES.includes(nextEvent.eventType)
       ? `?armCareForEvent=${encodeURIComponent(nextEvent.id)}`
       : '';
-    fetch(`/api/coaches/${orgSlug}/teams/${teamId}/lineup-analytics${armCareParam}`)
+    overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/lineup-analytics${armCareParam}`)
       .then(res => (res.ok ? res.json() : null))
       .then(json => {
         if (cancelled) return;

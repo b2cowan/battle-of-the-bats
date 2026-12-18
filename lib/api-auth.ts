@@ -19,6 +19,7 @@ import { sanitizeTournamentLookPolicy } from './tournament-look';
 import { readSessionTwoStep, type SessionTwoStep } from './two-step-session';
 import { requiredSeatNeed, seatTwoStepRequirement, type OrgTwoStepFacts, type SeatRequirement } from './two-step-rule';
 import { TwoStepRequiredError } from './two-step-gate';
+import { sharedRead } from './batch-shared-reads';
 
 export interface AuthContext {
   user: User;
@@ -249,95 +250,101 @@ const readMemberOrgRows = cache(async (userId: string): Promise<AuthMemberOrgRow
  * Extracts the authenticated user and their organization from the request session cookie.
  * Returns null if the request is unauthenticated or the user has no org.
  * Use in all /api/admin/* route handlers before touching the database.
+ *
+ * Inside the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`) the parts share one answer per set of
+ * options — the same answer, refusal or throw; everywhere else every call reads, as before.
  */
 export async function getAuthContext(options: AuthContextOptions = {}): Promise<AuthContext | null> {
-  const state = await getSessionTwoStep();
-  const user = state?.passed ? state.user : null;
-  if (!state || !user) return null;
+  const key = `getAuthContext:${options.orgSlug ?? ''}:${options.requireOrgSlug === true}:${options.allowSuspendedOrg === true}`;
+  return sharedRead(key, async () => {
+    const state = await getSessionTwoStep();
+    const user = state?.passed ? state.user : null;
+    if (!state || !user) return null;
 
-  const memberData = await readMemberOrgRows(user.id);
+    const memberData = await readMemberOrgRows(user.id);
 
-  // Fail closed (J3-012): when the caller requires an explicit org and didn't pass one,
-  // resolve to NO org rather than the arbitrary first membership. Otherwise (orgless
-  // callers like billing / auth/me) fall back to the user's deterministic HOME org — a real
-  // organization is preferred over their own Coaches Portal stub, then earliest-created — so a
-  // multi-membership user always resolves to the same workspace ("home org", decision 2026-06-19).
-  const membership = options.orgSlug
-    ? memberData?.find(row => row.organizations?.slug === options.orgSlug)
-    : options.requireOrgSlug
-      ? undefined
-      : pickHomeMembership(memberData ?? []);
+    // Fail closed (J3-012): when the caller requires an explicit org and didn't pass one,
+    // resolve to NO org rather than the arbitrary first membership. Otherwise (orgless
+    // callers like billing / auth/me) fall back to the user's deterministic HOME org — a real
+    // organization is preferred over their own Coaches Portal stub, then earliest-created — so a
+    // multi-membership user always resolves to the same workspace ("home org", decision 2026-06-19).
+    const membership = options.orgSlug
+      ? memberData?.find(row => row.organizations?.slug === options.orgSlug)
+      : options.requireOrgSlug
+        ? undefined
+        : pickHomeMembership(memberData ?? []);
 
-  const orgRow = membership?.organizations;
-  if (!orgRow) return null;
+    const orgRow = membership?.organizations;
+    if (!orgRow) return null;
 
-  await assertTwoStepForSeat(orgRow, membership, state);
+    await assertTwoStepForSeat(orgRow, membership, state);
 
-  const org: Organization = {
-    id: orgRow.id,
-    name: orgRow.name,
-    slug: orgRow.slug,
-    logoUrl: orgRow.logo_url ?? undefined,
-    logoAspect: orgRow.logo_aspect ?? undefined,
-    planId: orgRow.plan_id as OrgPlan,
-    tournamentLimit: getEffectiveTournamentLimit(orgRow.plan_id as OrgPlan, orgRow.tournament_limit),
-    teamLimit: getEffectiveTeamLimit(orgRow.plan_id as OrgPlan, orgRow.team_limit),
-    subscriptionStatus: orgRow.subscription_status ?? 'active',
-    stripeCustomerId: orgRow.stripe_customer_id ?? undefined,
-    stripeSubscriptionId: orgRow.stripe_subscription_id ?? undefined,
-    // Plan & billing prints "Trial ends …" / "Renews …" from this; it was never copied here, so the line never showed.
-    currentPeriodEnd: orgRow.current_period_end ?? null,
-    // Stage 0 Part 6: never copied before, so Plan & billing read every yearly plan as monthly; now its price line reads
-    // the cycle and what the subscription actually charges.
-    subscriptionPeriod: orgRow.subscription_period ?? undefined,
-    subscriptionAmountCents: orgRow.subscription_amount_cents ?? null,
-    subscriptionCurrency: orgRow.subscription_currency ?? null,
-    isPublic: orgRow.is_public ?? true,
-    createdAt: orgRow.created_at,
-    requireScoreFinalization: orgRow.require_score_finalization ?? false,
-    onboardingCompletedAt: orgRow.onboarding_completed_at ?? null,
-    enabledAddons: orgRow.enabled_addons ?? [],
-    contactEmail: orgRow.contact_email ?? null,
-    accountKind: orgRow.account_kind ?? 'organization',
-    teamWorkspaceStatus: orgRow.team_workspace_status ?? null,
-    // A preview club (Track P) is never listed, whatever is stored.
-    isDiscoverable: (orgRow.is_discoverable ?? true) && orgRow.is_preview !== true,
-    isPreview: orgRow.is_preview === true,
-    clubBookSharingEnabled: orgRow.club_book_sharing_enabled === true,
-    // When birthdays count from (mig 349) — read through cutoffFor(); absent = January 1.
-    birthdayCutoffs: storedCutoffs(orgRow.birthday_cutoffs),
-    // The club checked its age list (mig 596). Copied here by hand like every field: without it every admin and coach
-    // route reads the club as unchecked (Team Structure Stage 1 review, 2026-12-04).
-    ageGroupsCheckedAt: orgRow.age_groups_checked_at ?? null,
-    // Who the club lists as a coach (mig 352) — fails closed to 'coaches_choose' if the column is unreadable.
-    coachNamesPolicy: sanitizeCoachNamesPolicy(orgRow.coach_names_policy),
-    tournamentLookPolicy: sanitizeTournamentLookPolicy(orgRow.tournament_look_policy),
-    // The public site editor reads the saved look from here (and re-reads it after every pick); without these
-    // it saw "no colour chosen" and always showed the default, whatever had been saved.
-    themePreset: orgRow.theme_preset ?? undefined,
-    themePrimary: orgRow.theme_primary ?? undefined,
-    themeAccent: orgRow.theme_accent ?? undefined,
-    themeFont: orgRow.theme_font ?? undefined,
-    themeCardStyle: orgRow.theme_card_style ?? undefined,
-    heroBannerUrl: orgRow.hero_banner_url ?? undefined,
-  };
+    const org: Organization = {
+      id: orgRow.id,
+      name: orgRow.name,
+      slug: orgRow.slug,
+      logoUrl: orgRow.logo_url ?? undefined,
+      logoAspect: orgRow.logo_aspect ?? undefined,
+      planId: orgRow.plan_id as OrgPlan,
+      tournamentLimit: getEffectiveTournamentLimit(orgRow.plan_id as OrgPlan, orgRow.tournament_limit),
+      teamLimit: getEffectiveTeamLimit(orgRow.plan_id as OrgPlan, orgRow.team_limit),
+      subscriptionStatus: orgRow.subscription_status ?? 'active',
+      stripeCustomerId: orgRow.stripe_customer_id ?? undefined,
+      stripeSubscriptionId: orgRow.stripe_subscription_id ?? undefined,
+      // Plan & billing prints "Trial ends …" / "Renews …" from this; it was never copied here, so the line never showed.
+      currentPeriodEnd: orgRow.current_period_end ?? null,
+      // Stage 0 Part 6: never copied before, so Plan & billing read every yearly plan as monthly; now its price line reads
+      // the cycle and what the subscription actually charges.
+      subscriptionPeriod: orgRow.subscription_period ?? undefined,
+      subscriptionAmountCents: orgRow.subscription_amount_cents ?? null,
+      subscriptionCurrency: orgRow.subscription_currency ?? null,
+      isPublic: orgRow.is_public ?? true,
+      createdAt: orgRow.created_at,
+      requireScoreFinalization: orgRow.require_score_finalization ?? false,
+      onboardingCompletedAt: orgRow.onboarding_completed_at ?? null,
+      enabledAddons: orgRow.enabled_addons ?? [],
+      contactEmail: orgRow.contact_email ?? null,
+      accountKind: orgRow.account_kind ?? 'organization',
+      teamWorkspaceStatus: orgRow.team_workspace_status ?? null,
+      // A preview club (Track P) is never listed, whatever is stored.
+      isDiscoverable: (orgRow.is_discoverable ?? true) && orgRow.is_preview !== true,
+      isPreview: orgRow.is_preview === true,
+      clubBookSharingEnabled: orgRow.club_book_sharing_enabled === true,
+      // When birthdays count from (mig 349) — read through cutoffFor(); absent = January 1.
+      birthdayCutoffs: storedCutoffs(orgRow.birthday_cutoffs),
+      // The club checked its age list (mig 596). Copied here by hand like every field: without it every admin and coach
+      // route reads the club as unchecked (Team Structure Stage 1 review, 2026-12-04).
+      ageGroupsCheckedAt: orgRow.age_groups_checked_at ?? null,
+      // Who the club lists as a coach (mig 352) — fails closed to 'coaches_choose' if the column is unreadable.
+      coachNamesPolicy: sanitizeCoachNamesPolicy(orgRow.coach_names_policy),
+      tournamentLookPolicy: sanitizeTournamentLookPolicy(orgRow.tournament_look_policy),
+      // The public site editor reads the saved look from here (and re-reads it after every pick); without these
+      // it saw "no colour chosen" and always showed the default, whatever had been saved.
+      themePreset: orgRow.theme_preset ?? undefined,
+      themePrimary: orgRow.theme_primary ?? undefined,
+      themeAccent: orgRow.theme_accent ?? undefined,
+      themeFont: orgRow.theme_font ?? undefined,
+      themeCardStyle: orgRow.theme_card_style ?? undefined,
+      heroBannerUrl: orgRow.hero_banner_url ?? undefined,
+    };
 
-  // Grants are applied FIRST so a platform-admin `subscription_status: 'active'` override can still
-  // rescue an account — that is the intended way to reinstate someone without touching Stripe.
-  const effectiveOrg = await applyEntitlementGrants(org, {
-    tournamentLimit: orgRow.tournament_limit,
-    teamLimit: orgRow.team_limit,
+    // Grants are applied FIRST so a platform-admin `subscription_status: 'active'` override can still
+    // rescue an account — that is the intended way to reinstate someone without touching Stripe.
+    const effectiveOrg = await applyEntitlementGrants(org, {
+      tournamentLimit: orgRow.tournament_limit,
+      teamLimit: orgRow.team_limit,
+    });
+
+    // ── Billing rail (owner ruling 2026-08-06) ───────────────────────────────────────────────────
+    // A cancelled subscription stops working immediately. Fails CLOSED: every route is gated unless
+    // it explicitly opted out, so a route added tomorrow is covered by doing nothing. `past_due` is
+    // deliberately untouched — dunning gets its grace window there. See lib/org-billing-access.ts.
+    if (!options.allowSuspendedOrg && isOrgBillingSuspended(effectiveOrg)) {
+      throw new OrgBillingSuspendedError(effectiveOrg.slug);
+    }
+
+    return { user, org: effectiveOrg };
   });
-
-  // ── Billing rail (owner ruling 2026-08-06) ───────────────────────────────────────────────────
-  // A cancelled subscription stops working immediately. Fails CLOSED: every route is gated unless
-  // it explicitly opted out, so a route added tomorrow is covered by doing nothing. `past_due` is
-  // deliberately untouched — dunning gets its grace window there. See lib/org-billing-access.ts.
-  if (!options.allowSuspendedOrg && isOrgBillingSuspended(effectiveOrg)) {
-    throw new OrgBillingSuspendedError(effectiveOrg.slug);
-  }
-
-  return { user, org: effectiveOrg };
 }
 
 export interface AuthContextWithRole extends AuthContext {
