@@ -110,6 +110,9 @@ export const OPENING_EMAIL_ADMIN_WORDS = {
   },
   goesTryout: 'It goes to them the moment you open sign-ups. Opening again later sends nothing more.',
   sent: (n: number, when: string) => `Sent to ${n} on ${when}.`,
+  /** Under the Sent line (walk §689 call 1 = A): a count of addresses the mail service didn’t take. Never who. */
+  failed: (n: number) => `${n} couldn’t be sent.`,
+  failedHint: 'They won’t be tried again.',
   remove: 'Remove an address',
   removeTitle: 'Remove an address',
   removeLabel: 'Email address',

@@ -449,7 +449,8 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   that club's "Email me" lists for good, the same answer either way (9B and later sessions keep it); the words the drawing
   didn't cover stand as built. Consent words shortened by the owner the same day
   ([OPENING_EMAIL_CONSENT_WORDS.md](../../agents/legal/OPENING_EMAIL_CONSENT_WORDS.md)).
-  **Session 9B built on dev 2026-12-17 (walk §689 owed):** the email (tryout at Open sign-ups, season by a 5-minute job; owner
+  **Session 9B built on dev 2026-12-17, walked 33 of 33 the same day (§689; both calls ruled A: an admin "could not be sent"
+  count, and a by-hand data copy includes the waiting addresses; the count built 17 Dec, the data-copy ruling is a procedure item):** the email (tryout at Open sign-ups, season by a 5-minute job; owner
   yes to one job every 5 minutes), the unsubscribe and the deletion clocks; migrations 657 and 658 on dev. Owner ruling the same
   day: a parent's earlier family-email unsubscribe does not block this email; FieldLogicHQ's own list still does. Production
   waits on the dated Privacy and Data Terms version (/legal's draft; its own owner go). What 9C inherits: the build prompt's

@@ -200,3 +200,19 @@ describe('the 5-minute job (owner yes 2026-12-17)', () => {
     assert.doesNotMatch(route, /supabaseAdmin|\bemail:/, 'counts only, never an address: the route reads no row');
   });
 });
+
+describe('walk §689 call 1: the admin sees a "could not be sent" count', () => {
+  const server = readCode('lib/opening-email-server.ts');
+  const counts = server.slice(server.indexOf('export async function openingEmailCounts'));
+  it('counts rows claimed, never stamped, and past the hour a send in flight can take; a count only', () => {
+    assert.match(counts, /\.not\('claimed_at', 'is', null\)\.is\('sent_at', null\)\.lt\('claimed_at', heldBefore\)/);
+    assert.match(counts, /failed: failed\.count \?\? 0/);
+    assert.match(counts, /heldBefore = new Date\(Date\.now\(\) - MID_SEND_MS\)/);
+  });
+  it('the admin line draws it under the Sent line, and nothing else shows when it is the only figure', () => {
+    const ui = readCode('components/admin/kit/club/OpeningEmailWaiting.tsx');
+    assert.match(ui, /failed === 0 && !done/);
+    assert.match(ui, /AW\.failed\(failed\)/);
+    assert.ok(ui.indexOf('AW.sent(') < ui.indexOf('AW.failed('));
+  });
+});

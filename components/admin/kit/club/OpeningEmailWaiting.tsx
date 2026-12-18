@@ -19,7 +19,7 @@ import { formatTime } from '@/lib/utils';
 import { formatInOrgZone } from '@/lib/timezone';
 import { OPENING_EMAIL_ADMIN_WORDS as AW, type OpeningEmailKind } from '@/lib/opening-email';
 
-type Counts = { waiting: number; sent: { count: number; at: string } | null };
+type Counts = { waiting: number; sent: { count: number; at: string } | null; failed?: number };
 
 /** "Mon, Mar 1 at 8:00 a.m." — a real moment (the send's), in the club's zone. */
 function sentWhen(iso: string): string {
@@ -56,7 +56,8 @@ export default function OpeningEmailWaiting({ kind, api, identity, canRemove, go
     return () => window.clearTimeout(t);
   }, [done]);
 
-  if (!counts || (counts.waiting === 0 && !counts.sent && !done)) return null;
+  const failed = counts?.failed ?? 0;
+  if (!counts || (counts.waiting === 0 && !counts.sent && failed === 0 && !done)) return null;
   return (
     <div className={styles.wait}>
       {counts.waiting > 0 && (
@@ -66,6 +67,12 @@ export default function OpeningEmailWaiting({ kind, api, identity, canRemove, go
         </>
       )}
       {counts.sent && <p className={styles.count}>{AW.sent(counts.sent.count, sentWhen(counts.sent.at))}</p>}
+      {failed > 0 && (
+        <>
+          <p className={styles.count}>{AW.failed(failed)}</p>
+          <p className={ck.hint}>{AW.failedHint}</p>
+        </>
+      )}
       {canRemove && counts.waiting > 0 && (
         <button type="button" className={`btn btn-outline btn-sm ${styles.remove}`} onClick={() => setRemoving(true)}>{AW.remove}</button>
       )}

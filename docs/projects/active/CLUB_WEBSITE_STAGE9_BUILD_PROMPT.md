@@ -235,9 +235,9 @@ order in `MANUAL_PROD_STEPS`: 657 before the code (the sign-up insert writes the
 - **The policy release is NOT done:** /legal's draft is `docs/agents/legal/drafts/OPENING_EMAIL_POLICY_VERSION_DRAFT.md`
   (Privacy §4, §5, §9, §12 and Data Terms §11, plus a Terms carrier file under the same date). Freezing it is its own owner go;
   production stays off until then (`OPENING_EMAIL_POLICY_VERSION = null`).
-- **Open owner questions from 9B:** an admin "could not be sent" count (a held row is invisible today; recommended yes, still a
-  count only); /legal Q1 (a by-hand full data copy includes the waiting addresses; recommended yes); /legal Q2 (the stop entry
-  can't be cleared, said in the policy).
+- **Walked 2026-12-17, 33 of 33 (§689); the two walk calls ruled A:** an admin "could not be sent"
+  count under the Sent line (BUILT 2026-12-17: rows claimed and never stamped, past an hour; a count only, never who); /legal Q1 (a by-hand full data copy
+  includes the waiting addresses). Still open: /legal Q2 (the stop entry can't be cleared, said in the policy).
 
 ## Session 9C — the poster and the picture (q1, q2, q5, q6, q8; drawing tabs 2, 3)
 

@@ -515,22 +515,29 @@ export async function runOpeningEmailClocks(today: string = tournamentToday(), n
   return { moved, unsentDeleted: (seasonGone.count ?? 0) + (tryoutGone.count ?? 0), proofDeleted: proofGone.count ?? 0 };
 }
 
-/** The admin's two figures (q4): how many wait, and — once it went (Session 9B) — how many it went to and when. */
-export type OpeningEmailCounts = { waiting: number; sent: { count: number; at: string } | null };
+/**
+ * The admin's figures (q4): how many wait, and — once it went (Session 9B) — how many it went to and when; and (owner
+ * 2026-12-17, walk §689 call 1 = A) how many COULD NOT be sent. A count only, never who.
+ */
+export type OpeningEmailCounts = { waiting: number; sent: { count: number; at: string } | null; failed: number };
 
 export async function openingEmailCounts(orgId: string, target: { seasonId: string } | { programYearId: string }): Promise<OpeningEmailCounts> {
   const column = 'seasonId' in target ? 'season_id' : 'program_year_id';
   const id = 'seasonId' in target ? target.seasonId : target.programYearId;
   const base = () => supabaseAdmin.from(SIGNUPS).select('id', { count: 'exact', head: true }).eq('org_id', orgId).eq(column, id);
-  const [waiting, sent, last] = await Promise.all([
+  // Could not be sent = claimed for a send that never stamped `sent_at`, and past the hour a send in flight can take (the same
+  // window the clocks leave alone). Such a row is never re-sent (MUST 6), so the figure stays until the clock clears the row.
+  const heldBefore = new Date(Date.now() - MID_SEND_MS).toISOString();
+  const [waiting, sent, last, failed] = await Promise.all([
     // Waiting = not yet claimed (9B): a row whose send was claimed and failed is not going anywhere, so it is not counted.
     base().is('claimed_at', null).is('sent_at', null),
     base().not('sent_at', 'is', null),
     supabaseAdmin.from(SIGNUPS).select('sent_at').eq('org_id', orgId).eq(column, id).not('sent_at', 'is', null)
       .order('sent_at', { ascending: false }).limit(1).maybeSingle(),
+    base().not('claimed_at', 'is', null).is('sent_at', null).lt('claimed_at', heldBefore),
   ]);
-  for (const r of [waiting, sent, last]) if (r.error) throw new Error(`opening email count failed: ${r.error.message}`);
+  for (const r of [waiting, sent, last, failed]) if (r.error) throw new Error(`opening email count failed: ${r.error.message}`);
   const sentCount = sent.count ?? 0;
   const at = (last.data as { sent_at: string } | null)?.sent_at ?? null;
-  return { waiting: waiting.count ?? 0, sent: sentCount > 0 && at ? { count: sentCount, at } : null };
+  return { waiting: waiting.count ?? 0, sent: sentCount > 0 && at ? { count: sentCount, at } : null, failed: failed.count ?? 0 };
 }
