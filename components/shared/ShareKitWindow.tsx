@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import own from './ShareKitWindow.module.css';
 import {
-  SHARE_KIT_WORDS as W, kitPictureFileName, kitPosterFileName, type ShareKitAnswer, type ShareKitWords,
+  SHARE_KIT_WORDS as W, kitPictureFileName, kitPosterFileName, type ShareKitReply, type ShareKitWords,
 } from '@/lib/share-kit';
 import { generateKitPictureBlob, KIT_PICTURE } from '@/lib/share-kit-picture';
-import { JSPDF_LINE_HEIGHT, type PosterText, type Rgb, type SharePosterPlan } from '@/lib/share-kit-poster';
+import { hexOf as colour, JSPDF_LINE_HEIGHT, JSPDF_MIDDLE_DROP, PT, type PosterText, type SharePosterPlan } from '@/lib/share-kit-plan';
 import { loadPictureLogo, pictureLook } from '@/lib/share-picture-look';
 import { shareScoreImage } from '@/lib/share-card';
 import { deliverFile } from '@/lib/export/deliver-file';
@@ -27,7 +27,7 @@ export default function ShareKitWindow({ api, onClose }: {
   api: string;
   onClose: () => void;
 }) {
-  const [answer, setAnswer] = useState<ShareKitAnswer | null>(null);
+  const [answer, setAnswer] = useState<ShareKitReply | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState<'poster' | 'picture' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export default function ShareKitWindow({ api, onClose }: {
     fetch(api)
       .then(async res => {
         if (!res.ok) throw new Error(String(res.status));
-        const data = await res.json() as ShareKitAnswer;
+        const data = await res.json() as ShareKitReply;
         if (!off) setAnswer(data);
       })
       .catch(() => { if (!off) setLoadFailed(true); });
@@ -45,7 +45,7 @@ export default function ShareKitWindow({ api, onClose }: {
   }, [api]);
 
   const words = answer?.ok ? answer.words : null;
-  const poster = answer?.ok ? answer.poster ?? null : null;
+  const poster = answer?.ok ? answer.poster : null;
   const picture = useKitPicture(words);
   const identity = answer ? (answer.ok ? answer.words.identity : answer.identity) : null;
 
@@ -180,7 +180,7 @@ function PosterPreview({ words, plan }: { words: ShareKitWords; plan: SharePoste
       {plan.marks.map((m, i) => {
         if (m.kind === 'rect') {
           return <rect key={i} x={m.x} y={m.y} width={m.w} height={m.h} rx={m.radius} fill={colour(m.fill)}
-            stroke={m.stroke ? colour(m.stroke) : undefined} strokeWidth={m.stroke ? m.strokeWidth : undefined} />;
+            stroke={m.outline && colour(m.outline.color)} strokeWidth={m.outline?.width} />;
         }
         if (m.kind === 'line') return <line key={i} x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} stroke={colour(m.stroke)} strokeWidth={m.width} />;
         if (m.kind === 'text') return <PlanText key={i} t={m} />;
@@ -188,23 +188,23 @@ function PosterPreview({ words, plan }: { words: ShareKitWords; plan: SharePoste
           return qr ? <image key={i} href={qr} x={m.x} y={m.y} width={m.w} height={m.h} />
             : <rect key={i} x={m.x} y={m.y} width={m.w} height={m.h} fill="#eee" />; // token-exempt: printed paper in the poster preview
         }
-        const url = m.role === 'logo' ? words.logoUrl : words.sponsors[m.index ?? 0]?.logoUrl;
+        // A logo the printed poster can't draw is in the plan as no tile (the club's) or as the name (a sponsor's).
+        const url = m.role === 'sponsor' ? (m.logo ? words.sponsors[m.index]?.logoUrl : null) : words.logoUrl;
         if (url) return <image key={i} href={url} x={m.x} y={m.y} width={m.w} height={m.h} preserveAspectRatio="xMidYMid meet" />;
-        return m.fallback ? <PlanText key={i} t={m.fallback} /> : null;
+        return m.role === 'sponsor' ? <PlanText key={i} t={m.fallback} /> : null;
       })}
     </svg>
   );
 }
 
-const colour = ([r, g, b]: Rgb) => `rgb(${r},${g},${b})`;
-
-/** One of the plan's text calls: jsPDF stacks a list of lines itself, 1.15 × the size apart, so the preview does too. */
+/** One of the plan's text calls: jsPDF stacks a list of lines itself, 1.15 × the size apart, so the preview does too; a
+ *  `middle` text's baseline is moved down by jsPDF's own rule, never the browser's font metrics. */
 function PlanText({ t }: { t: PosterText }) {
   const lines = Array.isArray(t.text) ? t.text : [t.text];
-  const size = t.size / 72;
+  const size = t.size * PT;
   return (
-    <text x={t.x} y={t.y} fontSize={size} fontWeight={t.bold ? 700 : 400} fill={colour(t.color)}
-      textAnchor={t.align === 'center' ? 'middle' : undefined} dominantBaseline={t.middle ? 'central' : undefined}>
+    <text x={t.x} y={t.middle ? t.y + size * JSPDF_MIDDLE_DROP : t.y} fontSize={size} fontWeight={t.bold ? 700 : 400} fill={colour(t.color)}
+      textAnchor={t.align === 'center' ? 'middle' : undefined}>
       {lines.map((line, i) => <tspan key={i} x={t.x} dy={i === 0 ? 0 : size * JSPDF_LINE_HEIGHT}>{line}</tspan>)}
     </text>
   );

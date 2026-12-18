@@ -20,10 +20,10 @@ import { publicTryoutHref } from './public-tryout-links';
 import { resolveTheme } from './themes';
 import { cachedLogoDataUrl } from './export/resolve-pdf-settings';
 import { rulesQrDataUrl } from './export/rules-qr';
-import { buildSharePosterDoc, planSharePoster } from './share-kit-poster';
+import { buildSharePosterDoc, planSharePoster, type PosterLogos } from './share-kit-poster';
 import {
   kitPosterFileName, kitRefusal, posterDay, seasonKitWords, tryoutKitWords,
-  type ShareKitAnswer, type ShareKitRefusal, type ShareKitSponsor, type ShareKitWords,
+  type ShareKitAnswer, type ShareKitRefusal, type ShareKitReply, type ShareKitSponsor, type ShareKitWords,
 } from './share-kit';
 import type { LeagueSeason, Organization, RepTeam } from './types';
 
@@ -158,28 +158,42 @@ export async function shareKitResponse(req: Request, personId: string, read: () 
   if (pdf && (!perPerson.take(personId) || !everyone.take('all'))) {
     return NextResponse.json({ error: 'Too many posters at once. Try again in a minute.' }, { status: 429, headers: { 'Retry-After': '60' } });
   }
-  const answer = await read();
   if (!pdf) {
-    const body = answer.ok ? { ...answer, poster: planSharePoster((await import('jspdf')).default, answer.words) } : answer;
+    // jsPDF (to measure the poster's words) loads while the page is read. The logos are fetched as the PDF fetches them
+    // (cached), so a logo that won't print shows in the preview as the tile or the name the printed poster has.
+    const jspdf = import('jspdf');
+    jspdf.catch(() => { /* awaited below only when there are words; a refusal never needs it */ });
+    const answer = await read();
+    if (!answer.ok) return NextResponse.json(answer satisfies ShareKitReply, { headers: { 'Cache-Control': 'no-store' } });
+    // A preview that cannot be drawn leaves its frame blank; the words, the picture and the download still come.
+    const poster = await Promise.all([jspdf, posterLogos(answer.words)])
+      .then(([{ default: jsPDF }, logos]) => planSharePoster(jsPDF, answer.words, logos))
+      .catch(() => null);
+    const body: ShareKitReply = { ...answer, poster };
     return NextResponse.json(body, { headers: { 'Cache-Control': 'no-store' } });
   }
+  const answer = await read();
   if (!answer.ok) return NextResponse.json({ error: answer.reason, refusal: answer.refusal }, { status: 409 });
   return sharePosterResponse(answer.words);
+}
+
+/** The logos the poster draws, fetched once (cached) for the preview and the file alike. */
+async function posterLogos(words: ShareKitWords): Promise<PosterLogos> {
+  const [logoDataUrl, sponsorLogos] = await Promise.all([
+    words.logoUrl ? cachedLogoDataUrl(words.logoUrl) : null,
+    Promise.all(words.sponsors.map(s => (s.logoUrl ? cachedLogoDataUrl(s.logoUrl) : null))),
+  ]);
+  return { logoDataUrl, sponsorLogos };
 }
 
 // ── The poster file ─────────────────────────────────────────────────────────────────────────────
 
 /** The poster as a PDF response (US letter). The words were already read by the caller, behind its own gate. */
 async function sharePosterResponse(words: ShareKitWords): Promise<Response> {
-  const [logo, qr, sponsorLogos, { default: jsPDF }] = await Promise.all([
-    words.logoUrl ? cachedLogoDataUrl(words.logoUrl) : null,
-    rulesQrDataUrl(words.pageUrl),
-    Promise.all(words.sponsors.map(s => (s.logoUrl ? cachedLogoDataUrl(s.logoUrl) : null))),
-    import('jspdf'),
-  ]);
+  const [logos, qr, { default: jsPDF }] = await Promise.all([posterLogos(words), rulesQrDataUrl(words.pageUrl), import('jspdf')]);
   // A poster that says "scan" over a blank square is worse than none: say so and let them try again.
   if (!qr) return NextResponse.json({ error: 'The scan code could not be made for this page’s address, so there is no poster to download.' }, { status: 503 });
-  const doc = buildSharePosterDoc(jsPDF, words, { logoDataUrl: logo, qrDataUrl: qr, sponsorLogos });
+  const doc = buildSharePosterDoc(jsPDF, words, { ...logos, qrDataUrl: qr });
   const bytes = doc.output('arraybuffer') as ArrayBuffer;
   return new Response(bytes, {
     status: 200,

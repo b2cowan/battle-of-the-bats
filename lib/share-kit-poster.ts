@@ -22,18 +22,21 @@
 import { printableText } from './export/rules-pdf';
 import { contrastRatio, INK_DARK, INK_WHITE } from './color-contrast';
 import { SHARE_KIT_CREDIT, SHARE_KIT_WORDS as W, type ShareKitWords } from './share-kit';
+import { hexOf, PT, type PosterMark, type PosterText, type Rgb, type SharePosterPlan } from './share-kit-plan';
 
-type PosterAssets = {
+export type { PosterMark, PosterText, Rgb, SharePosterPlan } from './share-kit-plan';
+
+/** The logos as the PDF will draw them (data URLs, fetched once by the server for the preview and the file alike). */
+export type PosterLogos = {
   logoDataUrl: string | null;
-  qrDataUrl: string | null;
   /** One per sponsor in `words.sponsors`, same order; null = its name in the tile. */
   sponsorLogos: (string | null)[];
 };
+type PosterAssets = PosterLogos & { qrDataUrl: string | null };
 
 /** Letter, portrait, in inches. */
 export const POSTER_SIZE = { width: 8.5, height: 11 } as const;
 
-const PT = 1 / 72;
 const INK: Rgb = [22, 24, 29];
 const SOFT: Rgb = [93, 85, 74];   // the drawing's #5d554a: labels
 // The credit. The drawing's #8a8275 reads 3.45:1 on the sponsor foot (#f6f4ef), under 4.5:1; #6b6458 is ~5.3:1.
@@ -42,32 +45,6 @@ const FOOT_GROUND: Rgb = [246, 244, 239];
 const TILE_LINE: Rgb = [225, 221, 212];
 const RULE: Rgb = [220, 216, 208];
 const WHITE: Rgb = [255, 255, 255];
-export type Rgb = [number, number, number];
-
-/** One text call, as the PDF makes it: a line, or lines jsPDF stacks itself (`lineStep` apart, its 1.15 line height). */
-export interface PosterText {
-  kind: 'text';
-  text: string | string[];
-  x: number;
-  /** The baseline; with `middle`, the vertical middle of the first line (jsPDF's `baseline: 'middle'`). */
-  y: number;
-  size: number;
-  bold: boolean;
-  color: Rgb;
-  align?: 'center';
-  middle?: boolean;
-}
-/** Everything the poster draws, in inches, in the order it is drawn. Plain data: it travels to the window as JSON. */
-export type PosterMark =
-  | { kind: 'rect'; x: number; y: number; w: number; h: number; fill: Rgb; radius?: number; stroke?: Rgb; strokeWidth?: number }
-  | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: Rgb; width: number }
-  | PosterText
-  /** A picture contained in its box (the logo, a sponsor's logo) or filling it (the code). A sponsor's falls back to its name. */
-  | { kind: 'image'; role: 'logo' | 'qr' | 'sponsor'; index?: number; x: number; y: number; w: number; h: number; fallback?: PosterText };
-export interface SharePosterPlan { width: number; height: number; marks: PosterMark[] }
-
-/** jsPDF stacks a string[] with lines this far apart (its default line height, 1.15 × the size). */
-export const JSPDF_LINE_HEIGHT = 1.15;
 
 function rgb(hex: string, fallback: Rgb): Rgb {
   const m = /^#([0-9a-f]{6})$/i.exec((hex ?? '').trim());
@@ -75,7 +52,6 @@ function rgb(hex: string, fallback: Rgb): Rgb {
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-const hexOf = ([r, g, b]: Rgb) => `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
 
 function imageKind(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' {
   return dataUrl.startsWith('data:image/jpeg') ? 'JPEG' : dataUrl.startsWith('data:image/webp') ? 'WEBP' : 'PNG';
@@ -115,10 +91,11 @@ function addressLines(doc: any, address: string, width: number): string[] {
 
 /**
  * Where everything goes. `doc` is a jsPDF page used only to measure (Helvetica's widths); nothing is drawn on it here.
- * `hasLogo`: the band keeps a white tile for the logo and moves the name over.
+ * With a club logo the band keeps a white tile for it and moves the name over; a sponsor with no logo gets its name.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- jsPDF's doc
-function layoutPoster(doc: any, words: ShareKitWords, hasLogo: boolean): SharePosterPlan {
+function layoutPoster(doc: any, words: ShareKitWords, logos: PosterLogos): SharePosterPlan {
+  const hasLogo = !!logos.logoDataUrl;
   const p = printableText;
   const marks: PosterMark[] = [];
   const text = (t: Omit<PosterText, 'kind'>) => marks.push({ kind: 'text', ...t });
@@ -175,13 +152,13 @@ function layoutPoster(doc: any, words: ShareKitWords, hasLogo: boolean): SharePo
     const tilesY = footTop + 0.48;
     sponsors.forEach((s, i) => {
       const x = startX + i * (tileW + gap);
-      marks.push({ kind: 'rect', x, y: tilesY, w: tileW, h: tileH, fill: WHITE, radius: 0.06, stroke: TILE_LINE, strokeWidth: 0.01 });
+      marks.push({ kind: 'rect', x, y: tilesY, w: tileW, h: tileH, fill: WHITE, radius: 0.06, outline: { color: TILE_LINE, width: 0.01 } });
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       const lines = (doc.splitTextToSize(p(s.name), tileW - 0.2) as string[]).slice(0, 2);
       const fallback: PosterText = { kind: 'text', text: lines, x: x + tileW / 2, y: tilesY + tileH / 2 - ((lines.length - 1) * 0.09),
         size: 12, bold: true, color: INK, align: 'center', middle: true };
-      marks.push({ kind: 'image', role: 'sponsor', index: i, x: x + 0.1, y: tilesY + 0.08, w: tileW - 0.2, h: tileH - 0.16, fallback });
+      marks.push({ kind: 'image', role: 'sponsor', index: i, logo: !!logos.sponsorLogos[i], x: x + 0.1, y: tilesY + 0.08, w: tileW - 0.2, h: tileH - 0.16, fallback });
     });
   }
   text({ text: SHARE_KIT_CREDIT, x: W_ / 2, y: creditY, size: 11, bold: false, color: QUIET, align: 'center' });
@@ -265,10 +242,13 @@ function layoutPoster(doc: any, words: ShareKitWords, hasLogo: boolean): SharePo
   return { width: W_, height: H, marks };
 }
 
-/** The poster's plan alone, for the window's preview (the server sends it with the words). */
+/**
+ * The poster's plan alone, for the window's preview (the server sends it with the words). `logos` are the ones the PDF
+ * gets (fetched, not just addresses), or the preview shows a logo where the printed poster prints a name.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- jsPDF's class, passed in so node and a test share one builder
-export function planSharePoster(jsPDFClass: any, words: ShareKitWords, hasLogo = !!words.logoUrl): SharePosterPlan {
-  return layoutPoster(new jsPDFClass({ orientation: 'portrait', unit: 'in', format: 'letter' }), words, hasLogo);
+export function planSharePoster(jsPDFClass: any, words: ShareKitWords, logos: PosterLogos): SharePosterPlan {
+  return layoutPoster(new jsPDFClass({ orientation: 'portrait', unit: 'in', format: 'letter' }), words, logos);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- jsPDF's doc
@@ -285,12 +265,12 @@ function drawText(doc: any, t: PosterText) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- jsPDF's class, passed in so node and a test share one builder
 export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, assets: PosterAssets): any {
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'in', format: 'letter' });
-  const plan = layoutPoster(doc, words, !!assets.logoDataUrl);
+  const plan = layoutPoster(doc, words, assets);
   for (const m of plan.marks) {
     if (m.kind === 'rect') {
       doc.setFillColor(...m.fill);
-      if (m.stroke) { doc.setDrawColor(...m.stroke); doc.setLineWidth(m.strokeWidth ?? 0.01); }
-      if (m.radius) doc.roundedRect(m.x, m.y, m.w, m.h, m.radius, m.radius, m.stroke ? 'FD' : 'F');
+      if (m.outline) { doc.setDrawColor(...m.outline.color); doc.setLineWidth(m.outline.width); }
+      if (m.radius) doc.roundedRect(m.x, m.y, m.w, m.h, m.radius, m.radius, m.outline ? 'FD' : 'F');
       else doc.rect(m.x, m.y, m.w, m.h, 'F');
     } else if (m.kind === 'line') {
       doc.setDrawColor(...m.stroke);
@@ -304,9 +284,9 @@ export function buildSharePosterDoc(jsPDFClass: any, words: ShareKitWords, asset
       if (assets.qrDataUrl) {
         try { doc.addImage(assets.qrDataUrl, 'PNG', m.x, m.y, m.w, m.h); } catch { /* the address is printed beside it */ }
       }
-    } else {
-      const logo = assets.sponsorLogos[m.index ?? 0];
-      if ((!logo || !containImage(doc, logo, m.x, m.y, m.w, m.h)) && m.fallback) drawText(doc, m.fallback);
+    } else if (m.role === 'sponsor') {
+      const logo = assets.sponsorLogos[m.index];
+      if (!m.logo || !logo || !containImage(doc, logo, m.x, m.y, m.w, m.h)) drawText(doc, m.fallback);
     }
   }
   return doc;

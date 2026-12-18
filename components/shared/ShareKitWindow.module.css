@@ -56,7 +56,9 @@
 /* ── The poster preview: the printed file's own layout, drawn as a picture (lib/share-kit-poster.ts). Paper in every theme. ── */
 .posterPlan { display: block; width: 100%; height: 100%; }
 /* A drawing clips to its own frame; saying so on its parts too tells the layout check that the poster's lines (which have
-   no box width of their own) are not page content spilling sideways. It changes nothing on screen. */
+   no box width of their own) are not page content spilling sideways. It changes nothing on screen. Remove it if the layout
+   check learns to skip what sits inside an <svg> (its content-overflow rule measures SVG parts as boxes; changing the check
+   is the owner's call). */
 .posterPlan, .posterPlan * { overflow: hidden; }
 
 /* Touch widths (to 768, the layout check's tap floor): the window's buttons and a door that has no floor of its own. */

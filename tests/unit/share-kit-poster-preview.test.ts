@@ -14,7 +14,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { seasonKitWords, type ShareKitWords } from '../../lib/share-kit.ts';
-import { buildSharePosterDoc, planSharePoster, type PosterText } from '../../lib/share-kit-poster.ts';
+import { buildSharePosterDoc, planSharePoster, type PosterLogos, type PosterText } from '../../lib/share-kit-poster.ts';
+import { JSPDF_MIDDLE_DROP } from '../../lib/share-kit-plan.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -31,7 +32,7 @@ function words(over: Partial<Parameters<typeof seasonKitWords>[0]> = {}): ShareK
 }
 
 /** Every text call the PDF makes: its text, place and size. */
-async function printed(w: ShareKitWords) {
+async function printed(w: ShareKitWords, logos: PosterLogos = noLogos(w)) {
   const { jsPDF } = await import('jspdf');
   const seen: { text: string; x: number; y: number; size: number }[] = [];
   class Spy extends jsPDF {
@@ -44,18 +45,22 @@ async function printed(w: ShareKitWords) {
       };
     }
   }
-  buildSharePosterDoc(Spy, w, { logoDataUrl: null, qrDataUrl: null, sponsorLogos: w.sponsors.map(() => null) });
+  buildSharePosterDoc(Spy, w, { ...logos, qrDataUrl: null });
   return seen;
 }
 
-/** The plan's text calls, in order (a sponsor with no logo draws its fallback name, as the PDF does). */
-async function planned(w: ShareKitWords) {
+const noLogos = (w: ShareKitWords): PosterLogos => ({ logoDataUrl: null, sponsorLogos: w.sponsors.map(() => null) });
+/** A real 1 × 1 PNG: a logo that draws. */
+const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+/** The plan's text calls, in order (a sponsor whose logo won't draw prints its fallback name, as the PDF does). */
+async function planned(w: ShareKitWords, logos: PosterLogos = noLogos(w)) {
   const { jsPDF } = await import('jspdf');
-  const plan = planSharePoster(jsPDF, w, false);
+  const plan = planSharePoster(jsPDF, w, logos);
   const texts: PosterText[] = [];
   for (const m of plan.marks) {
     if (m.kind === 'text') texts.push(m);
-    else if (m.kind === 'image' && m.role === 'sponsor' && m.fallback) texts.push(m.fallback);
+    else if (m.kind === 'image' && m.role === 'sponsor' && !m.logo) texts.push(m.fallback);
   }
   return { plan, texts: texts.map(t => ({ text: ([] as string[]).concat(t.text).join(' / '), x: t.x, y: t.y, size: t.size })) };
 }
@@ -81,9 +86,45 @@ describe('2. the plan carries the printed sizes', () => {
   });
 });
 
+describe('2b. logos: the plan shows a logo only where the PDF draws one', () => {
+  it('a sponsor whose logo won’t draw is its name in both; one that draws is a logo in both', async () => {
+    const w = words();
+    const logos: PosterLogos = { logoDataUrl: DOT, sponsorLogos: [DOT, null] };
+    const { plan, texts } = await planned(w, logos);
+    const tiles = plan.marks.filter(m => m.kind === 'image' && m.role === 'sponsor');
+    assert.deepEqual(tiles.map(m => m.kind === 'image' && m.role === 'sponsor' && m.logo), [true, false]);
+    assert.deepEqual(texts, await printed(w, logos));
+    assert.ok(texts.some(t => t.text === 'Walk Gold Dental') && !texts.some(t => t.text === 'Walk Dental'));
+  });
+  it('the club’s tile is there only when its logo will draw', async () => {
+    const w = words({ logoUrl: 'https://example.supabase.co/x.png' });
+    const tile = (p: { marks: { kind: string; role?: string }[] }) => p.marks.some(m => m.kind === 'image' && m.role === 'logo');
+    assert.equal(tile((await planned(w, { ...noLogos(w), logoDataUrl: DOT })).plan), true);
+    assert.equal(tile((await planned(w)).plan), false); // an address whose logo would not draw: no tile, as printed
+  });
+  it('a centred line sits where jsPDF puts it: 0.35 of its size below the point given', () => {
+    assert.ok(Math.abs(JSPDF_MIDDLE_DROP - 0.35) < 1e-9);
+    assert.match(read('components/shared/ShareKitWindow.tsx'), /y=\{t\.middle \? t\.y \+ size \* JSPDF_MIDDLE_DROP : t\.y\}/);
+    assert.doesNotMatch(read('components/shared/ShareKitWindow.tsx'), /dominantBaseline/);
+  });
+});
+
 describe('3. the window draws the plan, never a layout of its own', () => {
   it('the server sends the plan with the words', () => {
-    assert.match(read('lib/share-kit-server.ts'), /poster: planSharePoster\(/);
+    assert.match(read('lib/share-kit-server.ts'), /\.then\(\(\[\{ default: jsPDF \}, logos\]\) => planSharePoster\(/);
+  });
+  it('the window reads the plan’s shape from its own small file, never the PDF code (which would load on three pages)', () => {
+    const src = read('components/shared/ShareKitWindow.tsx');
+    assert.match(src, /from '@\/lib\/share-kit-plan'/);
+    assert.doesNotMatch(src, /share-kit-poster'/);
+    assert.doesNotMatch(read('lib/share-kit-plan.ts'), /^import /m);
+  });
+  it('the preview and the file fetch their logos the one way, and a preview that fails costs only its frame', () => {
+    const src = read('lib/share-kit-server.ts');
+    assert.match(src, /planSharePoster\(jsPDF, answer\.words, logos\)/);
+    assert.match(src, /posterLogos\(answer\.words\)/);
+    assert.match(src, /Promise\.all\(\[posterLogos\(words\), rulesQrDataUrl/);
+    assert.match(src, /\.catch\(\(\) => null\);\s*const body: ShareKitReply = \{ \.\.\.answer, poster \}/);
   });
   it('the window’s preview is the plan, and its styles hold no poster type sizes', () => {
     const src = read('components/shared/ShareKitWindow.tsx');

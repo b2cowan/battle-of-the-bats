@@ -20,7 +20,7 @@
  */
 import { addCalendarDays, formatShortWeekdayDate } from './timezone';
 import { spelledCount } from './utils';
-import type { SharePosterPlan } from './share-kit-poster';
+import type { SharePosterPlan } from './share-kit-plan';
 
 type ShareKitKind = 'season' | 'tryout';
 export type ShareKitState = 'open' | 'soon';
@@ -60,9 +60,14 @@ export interface ShareKitWords {
 }
 
 export type ShareKitAnswer =
-  /** `poster`: the printed poster's own layout (lib/share-kit-poster.ts), which the window's preview draws. */
-  | { ok: true; words: ShareKitWords; poster?: SharePosterPlan }
+  | { ok: true; words: ShareKitWords }
   | { ok: false; refusal: ShareKitRefusal; identity: string; reason: string };
+
+/** What the window is sent: the answer, and with words the printed poster's own layout (lib/share-kit-poster.ts) to draw
+ *  (null when it could not be made: the frame stays blank, nothing else is lost). */
+export type ShareKitReply =
+  | { ok: true; words: ShareKitWords; poster: SharePosterPlan | null }
+  | Extract<ShareKitAnswer, { ok: false }>;
 
 export const SHARE_KIT_CREDIT = 'Made with FieldLogicHQ';
 
