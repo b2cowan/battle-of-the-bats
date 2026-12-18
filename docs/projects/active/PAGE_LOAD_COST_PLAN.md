@@ -308,9 +308,27 @@ the page's server send-on is gone (the home is the first visit's browser fallbac
 the browser now remembers only the coach's own teams (sidebar and home), and the overview forgets a remembered team that is
 not theirs and sends them to the home to pick (`forgetLastTeam`); a team reached any other way keeps "Team not found". A
 remembered closed team takes the season gate's one extra hop to its closed-season page. Guard: `page-load-cost-4a.test.ts`
-calls the real gate (send-on with the query; none for no or junk cookie, a sub-page, or the team page). To measure on
-staging: the returning coach's row above, expected ≈ the first visit's database count less the home, and its first team
-call within ~0.3 s of a direct open's.
+calls the real gate (send-on with the query; none for no or junk cookie, a sub-page, or the team page).
+
+*After (a) (2026-12-18, staging serving `origin/dev` ec308b384; same method, median of 3, raw `.probe/sweep-cost/after-a-*`):*
+
+| Window | Before 4a | 4a (page send-on) | **(a) (gate send-on)** | Calls · sign-in checks |
+|---|---|---|---|---|
+| Coach home, 1440, first visit | 419 | 372 | **372** (353, 424, 372) | 15 · 17 |
+| Coach home, 361, first visit | 417 | 376 | **362** (362, 350, 374) | 15 · 16 |
+| Coach home, 1440, **returning coach** | — | 441 | **376** (373, 376, 381) | 15 · 15 |
+| Club admin hub, 1440 | 566 | 506 | **504** (515, 488, 504) | 9 · 59 |
+| Hub → menu navigation | 135 | 125 | **124** | 3 · 26 |
+| Club public home (control) | 130 | 134 | 132 | 1 · 0 |
+
+The gate's 307 answers in ~0.1–0.2 s (the page's took 2.2–3.1 s). Timing (one run of `timing-after4a.mjs`, three of each): a
+direct team open's first team call at a median **2.75 s**, a returning coach's at **2.84 s** — **within 0.1 s ✓** (Ask 5's
+done-when, ≤ 0.3 s); a first visit at 2.96 s. A returning coach now costs what a first visit costs (≈ 375): both render the
+coaches layout once (a first visit's move to its team is a client navigation, which does not re-render the layout), so the
+"less the home" expected above was wrong, and equal is the right outcome. Against the page send-on: −65 database requests
+and ~1.1 s; against before 4a: −43. **Stage 4a is done by its measure.** Left as known: a coach taken off their remembered
+team sees "Team not found" for a moment before the overview sends them on; a remembered closed team takes the season
+gate's one extra hop.
 
 *4a as built (2026-12-18, on dev; build prompt [PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md](PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md)):*
 - **Coach access** has one reader (`readCoachPortalTeams` / `readCoachAssignmentsAnswer`, `lib/coach-assignments-answer.ts`,
