@@ -15,6 +15,8 @@ import EventEmailMyLinkForm from './EventEmailMyLinkForm';
 import { ClubSponsoredBy } from './ClubSponsors';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import type { PublicSponsor } from '@/lib/club-sponsorships';
+import { campPublicWho, sessionDaysLine, sessionPricePublic, sessionTimeLine, sortSessions } from '@/lib/club-event-camp';
+import { CAMP_WORDS } from '@/lib/club-event-camp-words';
 
 /**
  * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
@@ -31,8 +33,13 @@ import type { PublicSponsor } from '@/lib/club-sponsorships';
  *   · ended     — from the day after the last day: nothing of the event, one door to the club home.
  * Every address that shows nothing (a Club staff event, a deleted one, an unknown one, no Events, the hold) never reaches
  * this: the page answers it with the club site's shipped page-not-found.
+ *
+ * A CAMP OR CLINIC (Board Ready Stage 7 Session 2, C16; drawing tab 3): the span over the name, "For children born 2015–2019 ·
+ * day camp" under it, and a Sessions list in place of one time — each session's days, its time and its price ("$200.00 until May
+ * 31, then $225.00" while the early bird runs). No sign-up yet (Session 3), so no spots left and no money line; never an
+ * instructor, a helper or a child.
  */
-export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref, linkApiUrl = null, sponsors = [], orgSlug }: {
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref, linkApiUrl = null, sponsors = [], orgSlug, today }: {
   event: ClubEvent;
   state: Exclude<PublicEventState, 'ended'>;
   clubName: string;
@@ -47,7 +54,11 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   sponsors?: readonly PublicSponsor[];
   /** The club's address name, for counting the line (the organizer's preview passes none and so counts nothing). */
   orgSlug?: string;
+  /** The club's day (a camp's early-bird price reads it). */
+  today: string;
 }) {
+  const camp = e.camp ?? null;
+  const forWhom = camp ? campPublicWho(e.kind, camp.settings) : null;
   const directions = directionsHref(e.locationAddress);
   const questions = <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />;
   // Full and closed carry the questions line inside the box (drawing tab 3); open and no box keep it under the page.
@@ -56,9 +67,25 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
     <PublicPage frame="club">
       {state === 'cancelled' && <p className={`${kit.list} ${kit.edge} ${styles.cancelled}`} role="status">{W.cancelled(clubName)}</p>}
       <div className={kit.nameBlock}>
-        <p className={styles.when}>{eventDayLine(e)}<span>{eventTimeLine(e)}</span></p>
+        <p className={styles.when}>{eventDayLine(e)}{!camp && <span>{eventTimeLine(e)}</span>}</p>
         <h1 className={kit.pageName}>{e.name}</h1>
+        {forWhom && <p className={styles.forWhom}>{forWhom}</p>}
       </div>
+      {camp && camp.sessions.length > 0 && (
+        <section aria-labelledby="camp-sessions">
+          <h2 id="camp-sessions" className={styles.sessionsHead}>{CAMP_WORDS.public.sessions}</h2>
+          <ul className={`${kit.list} ${styles.sessions}`}>
+            {sortSessions(camp.sessions).map(x => (
+              <li key={x.id} className={styles.session}>
+                <span className={styles.sessionName}>{x.name}</span>
+                <span className={styles.sessionLine}>{sessionDaysLine(x)}</span>
+                <span className={styles.sessionLine}>{sessionTimeLine(x)}</span>
+                <span className={styles.sessionPrice}>{sessionPricePublic(x, camp.settings, today)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {e.about && <p className={`${kit.body} ${parts.prose} ${styles.about}`}>{e.about}</p>}
       <div className={`${kit.list} ${styles.place}`}>
         <div className={styles.placeWhat}>

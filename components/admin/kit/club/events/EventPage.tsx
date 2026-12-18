@@ -38,6 +38,8 @@ import PageNotice, { useNotice } from '../PageNotice';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { eventDayLine, eventHeadLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
+import { campPayingLine, campWhoLine, sessionPriceAdmin, sessionWhenLine, sortSessions } from '@/lib/club-event-camp';
+import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { LISTING_WORDS as L } from '@/lib/club-event-listing';
 import { eventStillEmails, signupByDay, signupSpotsLeft, signupTakesChanges } from '@/lib/club-event-signup';
@@ -46,7 +48,7 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_SHUT_WORDS } from '@/lib/club-event-shut';
 import PaidShutCard from './PaidShutCard';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
-import { money } from '@/lib/club-event-price';
+import { money, ratePct } from '@/lib/club-event-price';
 import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
 import { cancelPreview, eventDayPassed, teamCancelPreview, type TeamCancelPreview } from '@/lib/club-event-refund';
 import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
@@ -195,13 +197,38 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const pencil = (label: string) => (
     <button type="button" className={css.editButton} aria-label={label} onClick={() => setEditing(true)}><Pencil size={15} aria-hidden /></button>
   );
+  // Board Ready Stage 7 (drawing tab 2): a camp or clinic's own facts and its Sessions card.
+  const camp = e.camp ?? null;
+  const campPaying = camp ? campPayingLine(camp) : null;
+  const sessionsCard = camp && camp.sessions.length > 0 ? (
+    <ClubSection title={CW.sessions}>
+      <ClubRowList inset label={CW.sessions}>
+        {sortSessions(camp.sessions).map(x => (
+          <ClubRow key={x.id} title={x.name}
+            caption={<><span className={css.rowLine}>{sessionWhenLine(x)}</span><span className={css.rowLine}>{sessionPriceAdmin(x, camp.settings)}</span></>}
+            trail={CW.spots(x.spots)} />
+        ))}
+      </ClubRowList>
+    </ClubSection>
+  ) : null;
   const aboutFacts = (
     <>
       <dl className={css.facts}>
         <dt>{W.page.when}</dt>
-        <dd>{eventDayLine(e)}<span className={css.factSub}>{eventTimeLine(e)}</span></dd>
+        {/* Stage 7: a camp's span, from its sessions, and how many (each session's days and time are on the Sessions card). */}
+        <dd>{eventDayLine(e)}<span className={css.factSub}>{camp ? CW.sessionCount(camp.sessions.length) : eventTimeLine(e)}</span></dd>
         <dt>{W.page.where}</dt>
         <dd>{e.location}{e.locationAddress && <span className={css.factSub}>{e.locationAddress}</span>}</dd>
+        {camp && (
+          <>
+            <dt>{CW.page.whoFor}</dt>
+            <dd>{campWhoLine(e.kind, camp.settings)}</dd>
+            {campPaying && (<><dt>{CW.page.paying}</dt><dd>{campPaying}</dd></>)}
+            {data?.campTax && (<><dt>{CW.page.gstHst}</dt><dd>{e.paid.taxClass === 'taxable'
+              ? (data.campTax.rate ? CW.tax.taxable(data.campTax.rate.name, ratePct(data.campTax.rate.bp)) : CW.tax.taxableNoRate)
+              : CW.tax.exempt}</dd></>)}
+          </>
+        )}
         {fieldTime.length > 0 && (
           <>
             <dt>{W.page.fieldTime}</dt>
@@ -260,6 +287,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
           event's setup one narrow card on the right; narrower (a tablet, a phone) the setup is two rows that open a read window
           of each half, then the list. Both forms are rendered and the stylesheet picks one (the page renders on the server). An
           event with no list (Club staff, or no sign-ups ever) is the card alone, at every width. */}
+      {sessionsCard}
       <div className={`${css.pageGrid}${hasList ? '' : ` ${css.solo}`}`}>
         {hasList && (
           <div className={css.mainCol}>

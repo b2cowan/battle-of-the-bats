@@ -14,6 +14,8 @@ import { eventReaches } from './club-event-team-row';
 import { eventPagePath } from './club-event-public';
 import type { OpenNowEvent } from './club-open-now';
 import { comingUpWhen, type ClubEvent } from './club-events';
+import { isCampKind } from './club-event-camp';
+import { campsOpen } from './camps-open';
 import { openEventSignup, readEventSignupForm, readPeopleComingMany, readSignupBox, type OpenedSignup } from './club-event-signup-server';
 import type { SignupBox } from './club-event-signup';
 import type { SignupFormView } from './club-form-signup';
@@ -71,11 +73,14 @@ export async function readComingUpEvents(org: Organization, today: string): Prom
   if (publicClubRefusal(org, 'events')) return [];
   const events = (await readClubEvents(org.id))
     .filter(e => eventReaches({ shownTo: e.shownTo }, 'public') && e.endsOn >= today)
+    // Stage 7 (C18's hold): a camp or clinic is on no public surface until camps open.
+    .filter(e => !isCampKind(e.kind) || campsOpen())
     .sort((a, b) => (a.startsOn === b.startsOn ? a.id.localeCompare(b.id) : a.startsOn.localeCompare(b.startsOn)));
   const pages = await readEventPagePaths(org.id, events.map(e => e.id));
   return events.map(e => ({
     id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, cancelled: e.cancelledAt !== null, pagePath: pages.get(e.id) ?? null,
-    when: comingUpWhen(e),
+    // A camp's sessions each keep their own time (its page lists them), so its row names its days and place only.
+    when: comingUpWhen(e.camp ? { ...e, allDay: true } : e),
   }));
 }
 

@@ -120,7 +120,9 @@ describe('what an event holds, and when it is whole (round 1 ask 2; Part 1 asks 
   it('Part 1 offers Banquet, AGM and Other only; a stored later kind keeps itself on edit', () => {
     assert.deepEqual([...OFFERED_EVENT_KINDS], ['banquet', 'agm', 'other']);
     assert.ok(!checkEventDraft({ ...DRAFT, kind: 'camp' }).ok);
-    assert.ok(checkEventDraft({ ...DRAFT, kind: 'camp' }, { allowKind: 'camp' }).ok);
+    // Stage 7 (mig 660): a stored camp keeps its kind on edit, and is whole by its sessions (it has no typed day or time).
+    const kept = checkEventDraft({ ...DRAFT, kind: 'camp' }, { allowKind: 'camp' });
+    assert.ok(!kept.ok && !kept.errors.kind && !!kept.errors.sessions, 'the kind is kept; a camp needs a session');
   });
   it('a start time or All day is required; the end is optional; an end before the start is held in the ruled words', () => {
     const noStart = checkEventDraft({ ...DRAFT, startTime: '', endTime: '' });

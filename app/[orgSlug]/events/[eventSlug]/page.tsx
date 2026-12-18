@@ -53,7 +53,8 @@ export default async function ClubEventPage({ params }: Params) {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found) notFound();
   const { org, event } = found;
-  const state = publicEventState(event, tournamentToday());
+  const today = tournamentToday();
+  const state = publicEventState(event, today);
   const href = await orgLinks(orgSlug);
   if (state === 'ended') return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
   // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it; the
@@ -67,6 +68,6 @@ export default async function ClubEventPage({ params }: Params) {
   const linkApiUrl = paidEventsOpen() ? `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link` : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
-      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} />
+      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} today={today} />
   );
 }

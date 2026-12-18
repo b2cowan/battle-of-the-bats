@@ -13,6 +13,23 @@
 }
 .when > span { font-weight: 400; }
 
+/* A camp or clinic (Board Ready Stage 7, C16; drawing tab 3): who it is for under the name, then its Sessions, one row each:
+   the name over its days, its time and its price. Rows that open nothing, so no chevron (the kit's .row draws one). */
+.forWhom { margin: 4px 0 0; font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); }
+.sessionsHead {
+  margin: 0 0 8px;
+  font: 700 0.75rem/1.2 var(--club-text-face);
+  text-transform: uppercase; /* type-ok: the club kit's band head (ClubKit .listBand), drawn in capitals */
+  letter-spacing: 0.06em;
+  color: var(--club-soft);
+}
+.sessions { margin: 0; padding: 0; list-style: none; }
+.session { display: grid; gap: 2px; padding: 12px 16px; }
+.session + .session { border-top: 1px solid var(--club-line); }
+.sessionName { font: 600 1rem/1.3 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
+.sessionLine { font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); font-variant-numeric: tabular-nums; }
+.sessionPrice { margin-top: 2px; font: 600 0.875rem/1.4 var(--club-text-face); color: var(--club-text); font-variant-numeric: tabular-nums; }
+
 /* The club's own lines, as it wrote them. */
 .about { margin: 0; color: var(--club-text); white-space: pre-line; overflow-wrap: anywhere; }
 

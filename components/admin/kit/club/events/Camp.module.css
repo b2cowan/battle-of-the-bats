@@ -1,0 +1,42 @@
+/* CAMPS AND CLINICS in the event window (Board Ready Stage 7, Session 2; drawing tab 2). The rest of the window is
+   Events.module.css; this file is only what a camp adds: the Sessions list, the session window's chosen dates, and the
+   GST/HST warnings. */
+
+.sessions { margin: 0 0 0.9rem; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border: 1px solid var(--home-line); border-radius: 8px; background: var(--home-card); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem; padding: 0.55rem 0.75rem; }
+.row + .row { border-top: 1px solid var(--home-line); }
+.main { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.name { color: var(--text-primary); font-weight: 600; overflow-wrap: anywhere; }
+.when { font-size: var(--type-support); color: var(--text-secondary); overflow-wrap: anywhere; }
+/* Facts get their own column (spots, then the price), never joined on one line. */
+.trail { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; font-size: var(--type-support); color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
+.trail > :first-child { color: var(--text-primary); }
+.add { align-self: flex-start; }
+.span { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+
+/* The session window's chosen dates: each a chip with its own remove. */
+.chips { margin: 0.35rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.2rem 0.15rem 0.6rem;
+  border: 1px solid var(--home-line); border-radius: 999px; background: var(--home-card); font-size: var(--type-support); color: var(--text-primary);
+}
+.chipRemove {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); cursor: pointer;
+}
+.chipRemove:hover { color: var(--home-olive); }
+.chipRemove:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 1px; }
+
+/* /accounting's GST/HST warnings (C14): amber, never a block. */
+.warn { margin: 0.35rem 0 0; font-size: var(--type-support); color: var(--home-amber); }
+
+@media (max-width: 768px) {
+  .chipRemove { width: var(--tap-min, 44px); height: var(--tap-min, 44px); margin-block: -0.6rem; }
+  .add { min-height: var(--tap-min, 44px); }
+}
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .trail { grid-column: 1; grid-row: 2; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 0.75rem; text-align: left; }
+  .row > :last-child { grid-column: 2; grid-row: 1 / span 2; }
+}

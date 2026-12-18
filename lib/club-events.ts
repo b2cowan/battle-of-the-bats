@@ -19,14 +19,24 @@
  *     to; family sign-ups need Everyone. Session 2: team lists are for a free event only (the bill is Session 3).
  */
 import { formatTime, formatTimeRange } from './utils';
-import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate } from './timezone';
+import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate, tournamentToday } from './timezone';
 import { EVENTS_WORDS as W } from './club-events-words';
 import { EVENT_PRICE_KINDS, FREE_EVENT, HOLD_DAYS_MAX, HOLD_DAYS_MIN, HOW_TO_PAY_MAX, moneyField, parseMoney, type EventPaidSettings, type EventPriceKind } from './club-event-price';
 import { PAID_WORDS as PW } from './club-event-paid-words';
+import { campsOpen } from './camps-open';
+import {
+  CAMP_SESSIONS_MAX, campSettingsDraftOf, campSpan, checkCampSettings, checkSessionDraft, firstSession, isCampKind, sessionDraftOf, sortSessions,
+  type CampFacts, type CampSession, type CampSettingsDraft, type CampSettingsField, type SessionDraft,
+} from './club-event-camp';
+import { CAMP_WORDS as CW } from './club-event-camp-words';
 
 export type ClubEventKind = 'banquet' | 'agm' | 'other' | 'champs_day' | 'clinic' | 'camp';
 /** The kinds the window offers in Part 1 (ask 6), in the window's order. */
 export const OFFERED_EVENT_KINDS = ['banquet', 'agm', 'other'] as const satisfies readonly ClubEventKind[];
+/** Board Ready Stage 7 (C2, drawing tab 2): with camps open (lib/camps-open.ts), Camp and Clinic join, in the drawing's order. */
+export const CAMP_OFFERED_KINDS = ['banquet', 'agm', 'camp', 'clinic', 'other'] as const satisfies readonly ClubEventKind[];
+/** The kinds the window offers and the server takes for a NEW event: camps only while their switch is open (C18's hold). */
+export const offeredEventKinds = (): readonly ClubEventKind[] => (campsOpen() ? CAMP_OFFERED_KINDS : OFFERED_EVENT_KINDS);
 
 export type ClubEventShownTo = 'everyone' | 'staff';
 export const EVENT_SHOWN_TO = ['everyone', 'staff'] as const satisfies readonly ClubEventShownTo[];
@@ -68,6 +78,9 @@ export type ClubEvent = {
   signup: EventSignupSettings;
   /** Its price (Part 4 ruling 5, mig 578): Free unless the club sets one while paid events are open. */
   paid: EventPaidSettings;
+  /** Board Ready Stage 7 (mig 660): a camp or clinic's own settings and sessions; absent on every other kind, and on a read that
+   *  didn't ask for them (the server's `withCamps`). */
+  camp?: CampFacts | null;
 };
 
 /** An event's sign-up settings, as stored. */
@@ -120,16 +133,20 @@ export type ClubEventDraft = {
   howToPay: string;
   /** Part 5 part 2a (ask 72): "Teams pay by" as typed (YYYY-MM-DD); blank = the Sign up by day. A missing one is blank. */
   teamsPayBy?: string;
-};
+  /** Board Ready Stage 7 (C3): a camp or clinic's sessions, each as its window typed it. Read only for Camp and Clinic. */
+  sessions?: SessionDraft[];
+} & CampSettingsDraft;
 
 export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime'
-  | 'signupSpots' | 'signupClosesOn' | 'signupWho' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay' | 'teamsPayBy';
+  | 'signupSpots' | 'signupClosesOn' | 'signupWho' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay' | 'teamsPayBy'
+  | 'sessions' | CampSettingsField;
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
-/** The proved shape, before the server adds the venue's words. */
-export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId' | 'cancelledAt' | 'signup'> & {
+/** The proved shape, before the server adds the venue's words. A camp's `camp` holds its proved settings and sessions. */
+export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId' | 'cancelledAt' | 'signup' | 'camp'> & {
   venueId: string;
   signup: Pick<EventSignupSettings, 'on' | 'spots' | 'closesOn' | 'who'>;
+  camp: CampFacts | null;
 };
 
 /** The draft's price fields for a stored event's settings (and a new event's: Free, taxable, 7 days). */
@@ -171,24 +188,35 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   else if (name.length > EVENT_NAME_MAX) errors.name = W.check.nameLong;
 
   const kind = draft.kind as ClubEventKind;
-  const kindOk = (OFFERED_EVENT_KINDS as readonly string[]).includes(kind) || (opts.allowKind !== undefined && kind === opts.allowKind);
+  // Stage 7 (C18's hold): Camp and Clinic are offered only while camps are open; a stored kind keeps its kind on edit.
+  const kindOk = (offeredEventKinds() as readonly string[]).includes(kind) || (opts.allowKind !== undefined && kind === opts.allowKind);
   if (!kindOk) errors.kind = W.check.kind;
 
-  const startsOn = str(draft.startsOn).trim();
-  if (!isRealDay(startsOn)) errors.startsOn = draft.severalDays ? W.check.firstDay : W.check.day;
-  const endsOn = draft.severalDays === true ? str(draft.endsOn).trim() : startsOn;
-  if (draft.severalDays === true) {
-    if (!isRealDay(endsOn)) errors.endsOn = W.check.lastDay;
-    else if (isRealDay(startsOn) && endsOn <= startsOn) errors.endsOn = W.check.lastDayAfter;
-  }
-
-  const allDay = draft.allDay === true;
-  const startTime = allDay ? null : clockOf(str(draft.startTime));
-  const endTime = allDay ? null : clockOf(str(draft.endTime));
-  if (!allDay) {
-    if (!startTime) errors.startTime = W.check.startTime;
-    if (str(draft.endTime).trim() && !endTime) errors.endTime = W.check.endTime;
-    else if (startTime && endTime && endTime <= startTime) errors.endTime = W.check.endBeforeStart;
+  // Stage 7 (C3): a camp or clinic's days and time are READ from its sessions, never typed (the database keeps the event row in
+  // step, mig 660). Its sessions and settings are proved here instead of a day and a time.
+  const isCamp = isCampKind(kind);
+  const camp = isCamp ? checkCampDraft(draft, errors) : null;
+  let startsOn = str(draft.startsOn).trim();
+  let endsOn = draft.severalDays === true ? str(draft.endsOn).trim() : startsOn;
+  let allDay = draft.allDay === true;
+  let startTime = allDay ? null : clockOf(str(draft.startTime));
+  let endTime = allDay ? null : clockOf(str(draft.endTime));
+  if (camp) {
+    const span = campSpan(camp.sessions);
+    const first = firstSession(camp.sessions);
+    startsOn = span?.first ?? ''; endsOn = span?.last ?? '';
+    allDay = false; startTime = first?.startTime ?? null; endTime = first?.endTime ?? null;
+  } else if (!isCamp) {
+    if (!isRealDay(startsOn)) errors.startsOn = draft.severalDays ? W.check.firstDay : W.check.day;
+    if (draft.severalDays === true) {
+      if (!isRealDay(endsOn)) errors.endsOn = W.check.lastDay;
+      else if (isRealDay(startsOn) && endsOn <= startsOn) errors.endsOn = W.check.lastDayAfter;
+    }
+    if (!allDay) {
+      if (!startTime) errors.startTime = W.check.startTime;
+      if (str(draft.endTime).trim() && !endTime) errors.endTime = W.check.endTime;
+      else if (startTime && endTime && endTime <= startTime) errors.endTime = W.check.endBeforeStart;
+    }
   }
 
   const venueId = str(draft.venueId).trim();
@@ -205,7 +233,8 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   // which also refuses Club staff while a FAMILY is coming, ES010, worded by the route).
   const asked = (EVENT_WHO_SIGNS_UP as readonly string[]).includes(str(draft.signupWho)) ? draft.signupWho as EventWhoSignsUp : 'family';
   const who: EventWhoSignsUp = shownTo === 'staff' && asked === 'both' ? 'team' : asked;
-  const signupsOn = draft.signupsOn === true && (shownTo === 'everyone' || who === 'team');
+  // Stage 7 Session 2: a camp takes no sign-up yet (Session 3 builds the camp's own, with the thing it controls).
+  const signupsOn = !isCamp && draft.signupsOn === true && (shownTo === 'everyone' || who === 'team');
   const spotsText = str(draft.signupSpots).trim();
   const spots = spotsText ? Number(spotsText) : null;
   const spotsOk = spots != null && Number.isInteger(spots) && spots >= 1 && spots <= EVENT_SPOTS_MAX;
@@ -218,7 +247,10 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
 
   // Part 4 (ruling 5): the price. Checked only while the sign-up is on and priced; a price kept behind Free (or behind the tick)
   // is kept as typed when it reads, dropped when it doesn't. Whether it is SAVED is the server's switch (paidEventsOpen).
-  const paid = checkPriceDraft(draft, errors);
+  // A camp's prices are its sessions' (C3); the event row stays Free, with the camp's tax class (C14: Exempt to start).
+  const paid = isCamp
+    ? { ...checkPriceDraft({ ...draft, priceKind: 'free' }, {}), taxClass: draft.taxClass === 'taxable' ? 'taxable' as const : 'exempt' as const }
+    : checkPriceDraft(draft, errors);
   // Part 5 part 2a (ask 72): Teams pay by, never after Sign up by (or the event's first day with none). Checked where the window
   // shows it (teams sign up, the event is priced); a day kept behind it that no longer fits is dropped, never saved (mig 629's CHECK).
   const payBy = str(draft.teamsPayBy).trim() || null;
@@ -235,10 +267,36 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
     value: {
       name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null,
       // Settings are kept while the tick is off (unticking closes the sign-up; ticking again opens it as it was).
-      signup: { on: signupsOn, who, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
+      signup: isCamp ? { on: false, who: 'family', spots: null, closesOn: null }
+        : { on: signupsOn, who, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
       paid,
+      camp,
     },
   };
+}
+
+/**
+ * A camp or clinic's sessions and settings, proved (Stage 7 Session 2). The errors go into `errors`: `sessions` for the list as a
+ * whole (none, too many, or one that needs fixing, whose own window says what), and the settings' own fields. Null while either
+ * fails, so the caller keeps the event's own day and time checks off a camp.
+ */
+function checkCampDraft(draft: ClubEventDraft, errors: EventFieldErrors): CampFacts | null {
+  const drafts = Array.isArray(draft.sessions) ? draft.sessions : [];
+  const sessions: CampSession[] = [];
+  if (!drafts.length) errors.sessions = CW.check.sessions;
+  else if (drafts.length > CAMP_SESSIONS_MAX) errors.sessions = CW.check.sessionFix;
+  else {
+    for (const d of drafts) {
+      const c = d && typeof d === 'object' ? checkSessionDraft(d) : null;
+      if (!c || !c.ok) { errors.sessions = CW.check.sessionFix; break; }
+      sessions.push(c.value);
+    }
+    if (new Set(sessions.map(s => s.id)).size !== sessions.length) errors.sessions = CW.check.sessionFix;
+  }
+  if (errors.sessions) return null;
+  const settings = checkCampSettings(draft, sessions, Number(tournamentToday().slice(0, 4)));
+  if (!settings.ok) { Object.assign(errors, settings.errors); return null; }
+  return { settings: settings.value, sessions };
 }
 
 /** The price section proved (ruling 5): Free, One price or Adult and Child ($0.00 to $10,000.00), Taxable or Exempt, Hold spots
@@ -285,6 +343,8 @@ export function draftOf(e: ClubEvent): ClubEventDraft {
     signupsOn: e.signup.on, signupSpots: e.signup.spots == null ? '' : String(e.signup.spots), signupClosesOn: e.signup.closesOn ?? '',
     signupWho: e.signup.who,
     ...priceDraftOf(e.paid),
+    // Stage 7: a camp opens with its sessions and settings as stored.
+    ...(e.camp ? { sessions: sortSessions(e.camp.sessions).map(sessionDraftOf), ...campSettingsDraftOf(e.camp.settings) } : {}),
   };
 }
 
@@ -332,8 +392,9 @@ function eventShortDay(e: Pick<ClubEvent, 'startsOn' | 'endsOn'>): string {
 
 /** The row's lead (ask 1): "Wed, Apr 21 · 7:00–8:30 p.m." · "Jun 12–13 · 9:00 a.m.–4:00 p.m." (several days: no weekday). */
 export function eventRowWhen(e: ClubEvent): string {
+  // Stage 7: a camp's sessions each keep their own days and time, so its row counts them ("Jul 5–16 · 2 sessions").
   // dot-join-ok: the row's date column, a day and its time (two items, drawn and ruled, Part 1 ask 1).
-  return `${eventShortDay(e)} · ${eventTime(e)}`;
+  return `${eventShortDay(e)} · ${e.camp ? CW.sessionCount(e.camp.sessions.length) : eventTime(e)}`;
 }
 
 /** A Coming up row's caption on the club's News (Club Website Stage 4, drawing tabs 3–4): "Sun, Dec 13, 6:00 p.m., Harbourview

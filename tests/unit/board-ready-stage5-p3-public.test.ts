@@ -102,7 +102,7 @@ describe('ruling 3: the page\'s states, and one page-not-found for every address
     const lib = code('lib/club-events-server.ts');
     const pub = lib.slice(lib.indexOf('export async function readPublicEvent'), lib.indexOf('export async function readSearchableEventAddresses'));
     assert.match(pub, /if \(publicClubRefusal\(org, 'events'\) \|\| !isEventSlug\(slug\)\) return null;/);
-    assert.match(pub, /return event && eventReaches\(\{ shownTo: event\.shown_to \}, 'public'\) \? mapRow\(event\) : null;/);
+    assert.match(pub, /if \(!event \|\| !eventReaches\(\{ shownTo: event\.shown_to \}, 'public'\)\) return null;/);
     // The page: the club's page rule first, then the read; anything else is notFound(), the same for every reason.
     const page = code(PAGE);
     assert.ok(page.indexOf("await requirePublicClubPage(orgSlug, 'events');") < page.indexOf('await readClubEventPage(orgSlug, eventSlug);'));

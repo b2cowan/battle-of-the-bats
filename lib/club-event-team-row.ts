@@ -18,6 +18,7 @@
  */
 import { addCalendarDays, zonedWallClockToUtc, ORG_TIME_ZONE } from './timezone';
 import { eventTime } from './club-events';
+import { CAMP_WORDS } from './club-event-camp-words';
 
 /** What a team's reader is told of a club event: its when, where and the club's lines, and nothing else. */
 export type TeamClubEvent = {
@@ -43,6 +44,9 @@ export type TeamClubEvent = {
   /** Part 5 Session 3 part 4 (ask 82A): the day (YYYY-MM-DD) the club moved the event from; its row and sheet say "Moved from …".
    *  Absent or null when it never moved, or is cancelled. */
   movedFrom?: string | null;
+  /** Board Ready Stage 7 (C3): a camp or clinic runs on its sessions' days only, each at its own time. Present only on a camp;
+   *  its rows are one per session day, titled "Summer skills camp · Week 1". */
+  sessionDays?: { day: string; name: string; startTime: string; endTime: string }[];
 };
 
 /** The team's answer as its row and sheet read it (the server's `TeamListState`). */
@@ -106,6 +110,16 @@ export type ClubEventDay = { event: TeamClubEvent; day: string; startsAt: string
  * midnight (it orders first in its day and is drawn as All day).
  */
 export function clubEventDayRows(e: TeamClubEvent, timeZone: string = ORG_TIME_ZONE): ClubEventDay[] {
+  // Stage 7 (C3): a camp's rows are its session days, each a copy of the event with that session's title and time, so every
+  // schedule, sheet and feed that draws `event.name` and its time reads the session without knowing camps exist.
+  if (e.sessionDays) {
+    return e.sessionDays.flatMap(s => {
+      const startsAt = zonedWallClockToUtc(s.day, s.startTime, timeZone);
+      if (!startsAt) return [];
+      const event: TeamClubEvent = { ...e, name: CAMP_WORDS.dayTitle(e.name, s.name), startsOn: s.day, endsOn: s.day, allDay: false, startTime: s.startTime, endTime: s.endTime };
+      return [{ event, day: s.day, startsAt, endsAt: zonedWallClockToUtc(s.day, s.endTime, timeZone), allDay: false }];
+    });
+  }
   return clubEventDays(e).flatMap(day => {
     const timed = !e.allDay && !!e.startTime;
     const startsAt = zonedWallClockToUtc(day, timed ? e.startTime! : '00:00', timeZone);

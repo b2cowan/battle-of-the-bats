@@ -49,6 +49,8 @@ import { canReadVenueLibrary } from './venue-library';
 import { opensEvents } from './club-events-place';
 import { readCalendarEvents } from './club-events-server';
 import { eventClosedLine, heldLines, type FieldSlot } from './club-event-field-time';
+import { campDayList, campDays } from './club-event-camp';
+import { CAMP_WORDS } from './club-event-camp-words';
 import { closureMeeting, closuresShowingIn, heldFacilitiesByDay } from './place-closures-server';
 import {
   CALENDAR_WORDS as W, type CalendarBooking, type CalendarDoor, type CalendarOther, type CalendarProgram, type CalendarRead,
@@ -461,6 +463,7 @@ export async function readClubCalendar(
     const closedOf = clubEvents.map(({ event: ev, held }) => (ev.cancelledAt ? null : closureMeeting(closures, {
       venueId: ev.venueId, startsOn: ev.startsOn, endsOn: ev.endsOn,
       heldFacilities: heldFacilitiesByDay(held.map(h => ({ day: orgDayKey(h.startsAt), facilityId: h.facilityId }))),
+      onlyDays: ev.camp ? campDayList(ev.camp.sessions) : null,
     })));
     clubEvents.forEach(({ event: ev, held }, i) => {
       const slots: FieldSlot[] = held.map(h => ({
@@ -471,16 +474,29 @@ export async function readClubCalendar(
       }));
       const lines = heldLines(slots, ev.id);
       const c = closedOf[i];
-      for (let day = ev.startsOn; day <= ev.endsOn; day = addCalendarDays(day, 1)) {
+      // Board Ready Stage 7 (C3): a camp or clinic is on its session days only, each at its session's time and titled
+      // "Summer skills camp · Week 1"; every other event on every day of its range at its one time.
+      const entries: { day: string; name: string; allDay: boolean; startTime: string | null; endTime: string | null }[] = [];
+      if (ev.camp) {
+        for (const d of campDays(ev.camp.sessions)) entries.push({ day: d.day, name: CAMP_WORDS.dayTitle(ev.name, d.session.name), allDay: false, startTime: d.session.startTime, endTime: d.session.endTime });
+      } else {
+        for (let day = ev.startsOn; day <= ev.endsOn; day = addCalendarDays(day, 1)) entries.push({ day, name: ev.name, allDay: ev.allDay, startTime: ev.startTime, endTime: ev.endTime });
+      }
+      const seen = new Map<string, number>();
+      for (const en of entries) {
+        const day = en.day;
         if (!inRange(day)) continue;
-        const key = `club_event:${ev.id}:${day}`;
+        // Two sessions on one day are two entries; the first keeps the day's key (the clash pool's, above).
+        const n = seen.get(day) ?? 0;
+        seen.set(day, n + 1);
+        const key = n ? `club_event:${ev.id}:${day}:${n}` : `club_event:${ev.id}:${day}`;
         const onDay = lines.filter(l => l.day === day);
         const fields = [...new Set(onDay.map(l => l.field))];
-        const startMs = Date.parse(zonedWallClockToUtc(day, ev.allDay || !ev.startTime ? '00:00' : ev.startTime)!);
-        const endMs = ev.allDay || !ev.startTime ? startMs + DAY : ev.endTime ? Date.parse(zonedWallClockToUtc(day, ev.endTime)!) : startMs + DEFAULT_BOOKING_MINUTES * 60_000;
+        const startMs = Date.parse(zonedWallClockToUtc(day, en.allDay || !en.startTime ? '00:00' : en.startTime)!);
+        const endMs = en.allDay || !en.startTime ? startMs + DAY : en.endTime ? Date.parse(zonedWallClockToUtc(day, en.endTime)!) : startMs + DEFAULT_BOOKING_MINUTES * 60_000;
         bookings.push({
-          key, program: 'event', kind: 'club_event', day, startMs, endMs, hasEnd: ev.allDay || !!ev.endTime, allDay: ev.allDay,
-          teamId: null, ownerName: ev.name, colour: null, headCoach: null, who: ev.name, what: '', sport: null,
+          key, program: 'event', kind: 'club_event', day, startMs, endMs, hasEnd: en.allDay || !!en.endTime, allDay: en.allDay,
+          teamId: null, ownerName: en.name, colour: null, headCoach: null, who: en.name, what: '', sport: null,
           where: ev.venueId
             ? { venueId: ev.venueId, venueName: ev.location, facility: fields.length === 1 ? fields[0] : null, address: ev.locationAddress ?? venueAddress.get(ev.venueId) ?? null, text: null }
             : { venueId: null, venueName: null, facility: null, address: ev.locationAddress, text: ev.location },

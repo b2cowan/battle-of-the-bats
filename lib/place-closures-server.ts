@@ -461,12 +461,15 @@ export function heldFacilitiesByDay(held: readonly { day: string; facilityId: st
  */
 export function closureMeeting(closures: readonly ShowingClosure[], event: {
   venueId: string | null; startsOn: string; endsOn: string; heldFacilities?: ReadonlyMap<string, readonly string[]>;
+  /** A camp or clinic (Board Ready Stage 7): only its session days meet a closure, not the days between them. */
+  onlyDays?: readonly string[] | null;
 }): { place: string | null; day: string; line: string | null } | null {
   if (!event.venueId) return null;
   for (const c of closures) {
     const from = c.firstDay > event.startsOn ? c.firstDay : event.startsOn;
     const to = c.lastDay < event.endsOn ? c.lastDay : event.endsOn;
     for (let d = from; d <= to; d = addCalendarDays(d, 1)) {
+      if (event.onlyDays && !event.onlyDays.includes(d)) continue;
       const meets = c.scope === 'all'
         || (c.scope === 'place' && c.venueId === event.venueId)
         || (c.scope === 'diamond' && c.venueId === event.venueId && !!c.facilityId && (event.heldFacilities?.get(d) ?? []).includes(c.facilityId));

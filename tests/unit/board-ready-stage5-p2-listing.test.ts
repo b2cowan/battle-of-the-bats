@@ -174,7 +174,8 @@ describe('E12 — who it reaches', () => {
     assert.equal(eventReaches({ shownTo: 'staff' }, 'staff'), true);
     const r = code('lib/club-events-server.ts');
     const body = r.slice(r.indexOf('export async function readListedEvents'));
-    assert.match(body, /return events\.filter\(r => eventReaches\(\{ shownTo: r\.shown_to \}, audience\)\)/);
+    // Stage 7: and a camp only while camps are open (camps-switch-guard.test.ts holds that half).
+    assert.match(body, /const reached = events\.filter\(r => eventReaches\(\{ shownTo: r\.shown_to \}, audience\) && /);
   });
   it('the families\' signed-in schedule asks with the families\' reach, both kinds of team, and never the staff\'s', () => {
     const f = code('lib/family-team-schedule.ts');

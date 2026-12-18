@@ -18,6 +18,9 @@ import { MOVE_WORDS as MV } from './club-event-move-words';
 import type { EventMove } from './club-event-move';
 import type { EventPriceKind, EventTaxClass } from './club-event-price';
 import { paidEventsOpen } from './paid-events-open';
+import { campsOpen } from './camps-open';
+import { NO_CAMP_SETTINGS, campDays, isCampKind, sessionsForDatabase, sortSessions, type CampFacts, type CampSession, type CampSettings } from './club-event-camp';
+import { CAMP_WORDS as CW } from './club-event-camp-words';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
 import { eventReaches, type TeamClubEvent, type TeamScheduleAudience } from './club-event-team-row';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
@@ -40,10 +43,46 @@ type Row = {
   tax_class: EventTaxClass; hold_days: number; hold_manual: boolean | null; how_to_pay: string | null; teams_pay_by: string | null;
   /** Part 5 Session 3 part 4 (mig 641): the day the event's last move took it from (a team's schedule row says so, ask 82A). */
   moved_from_starts_on: string | null;
+  /** Stage 7 (mig 660): a camp or clinic's own settings. */
+  born_from_year: number | null; born_to_year: number | null; overnight: boolean | null; early_bird_until: string | null;
+  deposit_cents: number | null; rest_due_on: string | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, hold_manual, how_to_pay, teams_pay_by, moved_from_starts_on';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, hold_manual, how_to_pay, teams_pay_by, moved_from_starts_on, born_from_year, born_to_year, overnight, early_bird_until, deposit_cents, rest_due_on';
+
+/** A camp's settings as stored (mig 660); its sessions are read apart (`withCamps`). */
+const campSettingsOf = (r: Row): CampSettings => ({
+  bornFrom: r.born_from_year ?? null, bornTo: r.born_to_year ?? null, overnight: r.overnight === true,
+  earlyBirdUntil: r.early_bird_until ?? null, depositCents: r.deposit_cents ?? null, restDueOn: r.rest_due_on ?? null,
+});
+
+type SessionRow = { id: string; event_id: string; name: string; day_mode: 'run' | 'dates'; days: string[]; start_time: string; end_time: string;
+  spots: number; price_cents: number | null; early_price_cents: number | null };
+const SESSION_COLUMNS = 'id, event_id, name, day_mode, days, start_time, end_time, spots, price_cents, early_price_cents';
+
+/**
+ * Stage 7 (mig 660): each camp or clinic among these events with its sessions (one read for all of them). Every other kind is
+ * returned as it came. A camp read while camps are closed still reads (staging shares the dev database); the doors that show it
+ * ask `campsOpen()` themselves.
+ */
+export async function withCamps(orgId: string, events: ClubEvent[]): Promise<ClubEvent[]> {
+  const ids = events.filter(e => isCampKind(e.kind)).map(e => e.id);
+  if (!ids.length) return events;
+  const rows = await fetchAllIn<SessionRow>(ids, (chunk, a, b) => supabaseAdmin.from('club_event_sessions').select(SESSION_COLUMNS)
+    .eq('org_id', orgId).in('event_id', chunk).order('id').range(a, b));
+  const byEvent = new Map<string, CampSession[]>();
+  for (const r of rows) {
+    const s: CampSession = {
+      id: r.id, name: r.name, mode: r.day_mode === 'dates' ? 'dates' : 'run', days: [...r.days].sort(),
+      startTime: clockOf(r.start_time) ?? r.start_time, endTime: clockOf(r.end_time) ?? r.end_time, spots: r.spots,
+      priceCents: r.price_cents ?? null, earlyPriceCents: r.early_price_cents ?? null,
+    };
+    (byEvent.get(r.event_id) ?? byEvent.set(r.event_id, []).get(r.event_id)!).push(s);
+  }
+  return events.map(e => (isCampKind(e.kind) ? { ...e, camp: { settings: e.camp?.settings ?? NO_CAMP_SETTINGS, sessions: sortSessions(byEvent.get(e.id) ?? []) } } : e));
+}
 
 const mapRow = (r: Row): ClubEvent => ({
+  ...(isCampKind(r.kind) ? { camp: { settings: campSettingsOf(r), sessions: [] } } : {}),
   id: r.id, name: r.name, kind: r.kind, startsOn: r.starts_on, endsOn: r.ends_on, allDay: r.all_day,
   startTime: clockOf(r.start_time), endTime: clockOf(r.end_time), venueId: r.org_venue_id, location: r.location,
   locationAddress: r.location_address, shownTo: r.shown_to, about: r.about, cancelledAt: r.cancelled_at ?? null,
@@ -83,8 +122,39 @@ async function headingOnFirstPrice(orgId: string, written: Row | null): Promise<
   if (error) console.error('[club-events] the Club events books heading was not made (the first Mark received or payment makes it):', error.message);
 }
 
+/** Stage 7 (mig 660): a camp's own settings as a save writes them; every other kind writes them empty (null / false). */
+const campColumns = (camp: CampFacts | null) => ({
+  born_from_year: camp?.settings.bornFrom ?? null, born_to_year: camp?.settings.bornTo ?? null, overnight: camp?.settings.overnight ?? false,
+  early_bird_until: camp?.settings.earlyBirdUntil ?? null, deposit_cents: camp?.settings.depositCents ?? null, rest_due_on: camp?.settings.restDueOn ?? null,
+});
+
+/** Stage 7 (C14): a camp's tax class is written whatever the paid switch says (its window always shows it to a registered club). */
+const campTax = (v: CheckedEventDraft) => (v.camp ? { tax_class: v.paid.taxClass } : {});
+
+/** Has anyone signed up for this event, or any money been recorded on it? (mig 660's kind guard asks the same.) */
+async function hasSignupsOrMoney(eventId: string): Promise<boolean> {
+  // The sign-ups are read only through their one door (tests/unit/event-signup-taken-off-readers.test.ts); loaded when asked,
+  // as that door imports this module.
+  const { eventHasSignupsOrMoney } = await import('./club-event-signup-server');
+  return eventHasSignupsOrMoney(eventId);
+}
+
+/** Stage 7 (mig 660 `club_event_sessions_set`): the camp's whole list of sessions. Its refusal code, as is. */
+async function setCampSessions(orgId: string, eventId: string, sessions: readonly CampSession[]): Promise<{ ok: true } | { ok: false; code: string }> {
+  const { data, error } = await supabaseAdmin.rpc('club_event_sessions_set', { p_org: orgId, p_event: eventId, p_sessions: sessionsForDatabase(sessions) });
+  if (error) {
+    if (error.code === 'ES080' || error.code === 'ES082') return { ok: false, code: error.code };
+    throw error;
+  }
+  const out = data as { ok: boolean; code?: string };
+  return out.ok ? { ok: true } : { ok: false, code: out.code ?? 'refused' };
+}
+
 /** The database's two refusals of a save that would strand the people coming (mig 569 `club_events_signups_guard`), worded. */
 function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
+  // Stage 7 (mig 660): an event with sign-ups or money stays a camp, or stays not one; a camp keeps a session.
+  if (error.code === 'ES081') return { kind: CW.check.kindLocked };
+  if (error.code === 'ES080') return { sessions: CW.check.needsASession };
   if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
   // Part 5 (mig 625): Each team while families are coming; families on a Club staff event.
@@ -119,15 +189,15 @@ export async function readEndTimeChangedAt(eventId: string): Promise<string | nu
 export async function readClubEvents(orgId: string): Promise<ClubEvent[]> {
   const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_events').select(COLUMNS)
     .eq('org_id', orgId).order('starts_on').order('id').range(a, b));
-  return rows.map(mapRow);
+  return withCamps(orgId, rows.map(mapRow));
 }
 
-/** One of the club's events, or null when it isn't this club's (or is gone). */
+/** One of the club's events, or null when it isn't this club's (or is gone). A camp comes with its sessions. */
 export async function readClubEvent(orgId: string, id: string): Promise<ClubEvent | null> {
   if (!isUuid(id)) return null;
   const { data, error } = await supabaseAdmin.from('club_events').select(COLUMNS).eq('org_id', orgId).eq('id', id).maybeSingle();
   if (error) throw error;
-  return data ? mapRow(data as Row) : null;
+  return data ? (await withCamps(orgId, [mapRow(data as Row)]))[0] : null;
 }
 
 /** The venue's words as an event keeps them: trimmed to the event's own limits (mig 556: 200 and 300), since the library's columns
@@ -159,8 +229,20 @@ export async function addClubEvent(orgId: string, userId: string | null, draft: 
     org_id: orgId, name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay,
     start_time: v.startTime, end_time: v.endTime, org_venue_id: venue.id, location: venue.name, location_address: venue.address,
     shown_to: v.shownTo, about: v.about, created_by: userId, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
+    ...campColumns(v.camp), ...campTax(v),
   }).select(COLUMNS).single();
   if (error) throw error;
+  // Stage 7: a camp's sessions go with it; a refusal removes the event again (the add's own rule for its listing and field time).
+  if (v.camp) {
+    const set = await setCampSessions(orgId, (data as Row).id, v.camp.sessions)
+      .catch(async e => { await deleteClubEvent(orgId, (data as Row).id).catch(() => false); throw e; });
+    if (!set.ok) {
+      await deleteClubEvent(orgId, (data as Row).id);
+      return { ok: false, errors: { sessions: CW.check.sessionFix } };
+    }
+    const [camp] = await withCamps(orgId, [mapRow(data as Row)]);
+    return { ok: true, event: camp };
+  }
   await headingOnFirstPrice(orgId, data as Row);
   return { ok: true, event: mapRow(data as Row) };
 }
@@ -185,6 +267,8 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   const checked = checkEventDraft(draft, { allowKind: existing.kind });
   if (!checked.ok) return checked;
   const v = checked.value;
+  // Stage 7 (C18's hold): while camps are closed a camp is not changed, and nothing becomes one (staging shares the dev database).
+  if ((isCampKind(existing.kind) || isCampKind(v.kind)) && !campsOpen()) return { ok: false, errors: { kind: W.check.kind } };
   let where: { org_venue_id: string | null; location: string; location_address: string | null } = {
     org_venue_id: existing.venueId, location: existing.location, location_address: existing.locationAddress,
   };
@@ -193,9 +277,19 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
     if (!venue) return { ok: false, errors: { venueId: W.check.venueGone } };
     where = { org_venue_id: venue.id, location: venue.name, location_address: venue.address };
   }
+  // Stage 7 (mig 660): a camp's sessions are written FIRST — an event becomes a camp only once it has one, and the database then
+  // sets its days and time from them, so the update below never writes a camp's days or time.
+  if (v.camp) {
+    // Becoming a camp: refused before any session is written while anyone has signed up or paid (mig 660's ES081 holds it too;
+    // asked first so a refused change leaves no sessions behind on the event).
+    if (!isCampKind(existing.kind) && await hasSignupsOrMoney(id)) return { ok: false, errors: { kind: CW.check.kindLocked } };
+    const set = await setCampSessions(orgId, id, v.camp.sessions);
+    if (!set.ok) return set.code === 'not_found' ? { ok: false, notFound: true } : { ok: false, errors: { sessions: CW.check.sessionFix } };
+  }
+  const when = v.camp ? {} : { starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay, start_time: v.startTime, end_time: v.endTime };
   const { data, error } = await supabaseAdmin.from('club_events').update({
-    name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay, start_time: v.startTime,
-    end_time: v.endTime, ...where, shown_to: v.shownTo, about: v.about, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
+    name: v.name, kind: v.kind, ...when, ...where, shown_to: v.shownTo, about: v.about, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
+    ...campColumns(v.camp), ...campTax(v),
     updated_at: new Date().toISOString(),
   }).eq('org_id', orgId).eq('id', id).select(COLUMNS).maybeSingle();
   if (error) {
@@ -204,7 +298,9 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
     throw error;
   }
   await headingOnFirstPrice(orgId, (data as Row | null) ?? null);
-  return data ? { ok: true, event: mapRow(data as Row) } : { ok: false, notFound: true };
+  if (!data) return { ok: false, notFound: true };
+  const [event] = await withCamps(orgId, [mapRow(data as Row)]);
+  return { ok: true, event };
 }
 
 /** Delete an event (ask 4). True when a row went; 'money' when it is refused because someone is held or has paid, even if
@@ -361,7 +457,7 @@ export async function readEventsAt(orgId: string, venueIds: readonly string[] | 
     if (venues) q = q.in('org_venue_id', venues);
     return q.order('starts_on').order('id').range(a, b);
   });
-  return rows.map(mapRow);
+  return withCamps(orgId, rows.map(mapRow));
 }
 
 /** The window's ticks (ruling 4): the event holds exactly these slots. The database refuses a slot that isn't open or doesn't
@@ -404,7 +500,8 @@ export async function setEventCancelled(orgId: string, id: string, cancelled: bo
 export async function readCalendarEvents(orgId: string, fromDay: string, toDay: string): Promise<{ event: ClubEvent; held: (EventHeldSlot & { scheduleName: string })[] }[]> {
   const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_events').select(COLUMNS)
     .eq('org_id', orgId).lte('starts_on', toDay).gte('ends_on', fromDay).order('starts_on').order('id').range(a, b));
-  const events = rows.map(mapRow);
+  // Stage 7 (C3): a camp is on its session days only, so the calendar reads its sessions.
+  const events = await withCamps(orgId, rows.map(mapRow));
   if (!events.length) return [];
   const held = await readEventFieldTime(orgId, events.filter(e => !e.cancelledAt).map(e => e.id));
   const scheduleIds = [...new Set([...held.values()].flat().map(h => h.scheduleId))];
@@ -611,15 +708,23 @@ export async function readListedEvents(orgId: string, team: ListedTeam, audience
     if (range.fromDay) eq = eq.gte('ends_on', range.fromDay);
     return eq.order('starts_on').order('id').range(a, b);
   });
-  return events.filter(r => eventReaches({ shownTo: r.shown_to }, audience))
+  // A camp reaches a team's schedule only once camps open (C18's hold; staging shares the dev database's camps).
+  const reached = events.filter(r => eventReaches({ shownTo: r.shown_to }, audience) && (!isCampKind(r.kind) || campsOpen()));
+  // Stage 7 (C3): a camp is on its session days only, each at its own time.
+  const mapped = new Map((await withCamps(orgId, reached.map(mapRow))).map(e => [e.id, e]));
+  return reached
     .map((r): TeamClubEvent => {
-      const e = mapRow(r);
+      const e = mapped.get(r.id) ?? mapRow(r);
+      const sessionDays = e.camp ? campDays(e.camp.sessions)
+        .filter(d => (!range.fromDay || d.day >= range.fromDay) && (!range.toDay || d.day <= range.toDay))
+        .map(d => ({ day: d.day, name: d.session.name, startTime: d.session.startTime, endTime: d.session.endTime })) : undefined;
       return {
+        ...(sessionDays ? { sessionDays } : {}),
         id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, allDay: e.allDay, startTime: e.startTime, endTime: e.endTime,
         location: e.location, locationAddress: e.locationAddress, shownTo: e.shownTo, about: e.about, cancelled: !!e.cancelledAt,
         clubName: gate.clubName,
         // Ask 82A: every moved event's row says the day it moved from (a cancelled one says Cancelled instead).
-        movedFrom: !e.cancelledAt && r.moved_from_starts_on && r.moved_from_starts_on !== e.startsOn ? r.moved_from_starts_on : null,
+        movedFrom: !e.cancelledAt && !e.camp && r.moved_from_starts_on && r.moved_from_starts_on !== e.startsOn ? r.moved_from_starts_on : null,
       };
     });
 }
@@ -653,7 +758,10 @@ export async function readPublicEvent(org: Organization, slug: string): Promise<
   if (error) throw error;
   const row = (data as { event?: Row | Row[] | null } | null)?.event;
   const event = Array.isArray(row) ? row[0] : row;
-  return event && eventReaches({ shownTo: event.shown_to }, 'public') ? mapRow(event) : null;
+  if (!event || !eventReaches({ shownTo: event.shown_to }, 'public')) return null;
+  // Stage 7 (C18's hold): a camp's page shows nothing until camps open (staging shares the dev database's camps).
+  if (isCampKind(event.kind) && !campsOpen()) return null;
+  return (await withCamps(org.id, [mapRow(event)]))[0];
 }
 
 /**
@@ -662,15 +770,17 @@ export async function readPublicEvent(org: Organization, slug: string): Promise<
  * own rules (`eventReaches`, `publicEventState`) decide each, so the sitemap and the page cannot disagree.
  */
 export async function readSearchableEventAddresses(orgIds: readonly string[], today: string): Promise<Map<string, string[]>> {
-  type Hit = { org_id: string; slug: string; event: { org_id: string; shown_to: ClubEvent['shownTo']; ends_on: string; cancelled_at: string | null } };
+  type Hit = { org_id: string; slug: string; event: { org_id: string; kind: ClubEventKind; shown_to: ClubEvent['shownTo']; ends_on: string; cancelled_at: string | null } };
   const rows = await fetchAllIn<Hit>(orgIds.filter(isUuid), (chunk, a, b) => supabaseAdmin.from('club_event_addresses')
-    .select('org_id, slug, event:club_events!inner(org_id, shown_to, ends_on, cancelled_at)').in('org_id', chunk)
+    .select('org_id, slug, event:club_events!inner(org_id, kind, shown_to, ends_on, cancelled_at)').in('org_id', chunk)
     .eq('event.shown_to', 'everyone').is('event.cancelled_at', null).gte('event.ends_on', today)
     .order('org_id').order('slug').range(a, b));
   const out = new Map<string, string[]>();
   for (const r of rows) {
     // The event is the address's club's own (the tenant wall on both rows).
     if (r.event.org_id !== r.org_id) continue;
+    // Stage 7: a camp's page answers only once camps open (readPublicEvent's own rule), so the sitemap never names one before.
+    if (isCampKind(r.event.kind) && !campsOpen()) continue;
     const e = { shownTo: r.event.shown_to, endsOn: r.event.ends_on, cancelledAt: r.event.cancelled_at };
     if (!eventReaches(e, 'public') || publicEventState(e, today) !== 'coming') continue;
     const slugs = out.get(r.org_id);

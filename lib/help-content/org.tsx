@@ -3908,6 +3908,69 @@ const orgHelp: HelpPageContent = {
       ],
     },
     {
+      // HELD with camps (lib/help-content/held.ts, `campsOpen()`): the section, its menu entry, its search hits and the "?" drawer all
+      // go together while camps and clinics are closed. Board Ready Stage 7 Session 2 (the camp itself; sign-ups come in Session 3).
+      id: 'club-events-camps',
+      heading: 'Camps and clinics',
+      summary: 'Make a camp or a clinic as an event: give it sessions, each with its own days, time, spots and price, say who it is for, hold field time for the session days, and read its public page.',
+      keywords: ['camp', 'camps', 'clinic', 'clinics', 'summer camp', 'day camp', 'overnight camp', 'session', 'sessions', 'add a session',
+        'a run of days', 'chosen dates', 'time each day', 'early bird', 'early-bird price', 'early bird until', 'deposit', 'the rest is due by',
+        'who it’s for', 'birth years', 'born from', 'overnight', 'gst/hst exempt', 'camp tax', 'exempt camp', 'week 1'],
+      searchText: 'kind camp clinic sessions replace day and time add a session name a run of days every day from the first to the last chosen dates the days you pick time each day spots price early-bird price the camp runs from its sessions venue every session is held here who it’s for born from to birth years overnight children sleep at the camp paying early bird until deposit a session the rest is due by gst/hst exempt taxable your club’s rate camps and clinics for children 14 and under are usually exempt ask your accountant some of these birth years are 15 or older camps with sleepovers are usually taxable a one-session clinic may not count as a series of classes field time each session day calendar one entry per session day public page sessions for children born day camp families can’t sign up yet',
+      content: (
+        <p>
+          Pick <strong>Camp</strong> or <strong>Clinic</strong> as an event&rsquo;s <strong>Kind</strong> and the window swaps <strong>Day</strong> and <strong>Time</strong> for <strong>Sessions</strong>. The camp&rsquo;s first and last day are read from its sessions. Families can&rsquo;t sign up yet: sign-ups for camps and clinics come next.
+        </p>
+      ),
+      subtopics: [
+        {
+          id: 'club-events-camps-t-sessions',
+          title: 'Sessions',
+          content: (
+            <>
+              <p>Press <strong>＋ Add a session</strong>. A new camp&rsquo;s first session starts on <strong>A run of days</strong> and a new clinic&rsquo;s on <strong>Chosen dates</strong>; either can use either. The next session starts with the last one&rsquo;s time, spots and price.</p>
+              <HelpDefs>
+                <HelpDef term="Name">What families see, such as Week 1 or May Tuesdays.</HelpDef>
+                <HelpDef term="A run of days">Every day from the first to the last, up to 120 days.</HelpDef>
+                <HelpDef term="Chosen dates">The days you pick, one at a time.</HelpDef>
+                <HelpDef term="Time each day">When each day starts and ends.</HelpDef>
+                <HelpDef term="Spots">How many children the session takes, from 1 to 5,000.</HelpDef>
+                <HelpDef term="Price and Early-bird price">Leave the price blank for a free session. An early-bird price is lower than the price and runs until the camp&rsquo;s <strong>Early bird until</strong> date.</HelpDef>
+              </HelpDefs>
+              <p>A camp keeps at least one session. Every session is held at the camp&rsquo;s venue.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camps-t-who',
+          title: 'Who it’s for, paying and GST/HST',
+          content: (
+            <>
+              <HelpDefs>
+                <HelpDef term="Who it’s for">Birth years, counted from January 1. Leave a box empty for no limit on that side.</HelpDef>
+                <HelpDef term="Overnight">Tick it when children sleep at the camp.</HelpDef>
+                <HelpDef term="Paying">On a camp with a price: <strong>Early bird until</strong> (needed when a session has an early-bird price), and an optional <strong>Deposit</strong> a session with the day <strong>the rest is due by</strong>. Both dates fall on or before the first day.</HelpDef>
+                <HelpDef term="GST/HST">Shown only when your club is registered for GST/HST. A camp or clinic starts on <strong>Exempt</strong>: camps and clinics for children 14 and under are usually exempt. Taxable uses your club&rsquo;s rate, from the address on your billing. The window warns when the birth years include children 15 or older, when the camp is overnight, and when a clinic has a one-day session. A warning never stops you, and the choice never changes by itself; ask your accountant.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camps-t-where',
+          title: 'Field time, the calendar and the public page',
+          content: (
+            <>
+              <p><strong>Fields for this event</strong> lists the venue&rsquo;s slots on the session days, at the session&rsquo;s time. Changing a session lets go of any slot it no longer fits.</p>
+              {/* dot-join-ok: quotes the calendar title as it reads (drawing tab 3) */}
+              <p>The calendar and team schedules show one entry for each session day, such as <em>Summer skills camp · Week 1</em>.</p>
+              {/* dot-join-ok: quotes the public page line as it reads (drawing tab 3) */}
+              <p>The camp&rsquo;s public page lists its sessions, each with its days, time and price, and says who it is for, such as <em>For children born 2015–2019 · day camp</em>. It never shows an instructor, a helper or a child. A <strong>Club staff</strong> camp is on no public page.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       id: 'club-sponsorships',
       heading: 'Sponsorships — packages and the businesses that back your club',
       summary: 'The Sponsorships place keeps your packages, your sponsors and where each one shows on your public site, and the invoice details and form you will sell with. It also covers how a business pays, by card or by cheque, and how to refund a card payment. Five tabs: Deals, Packages, Sponsors, Report and Setup.',

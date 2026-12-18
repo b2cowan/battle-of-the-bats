@@ -1171,3 +1171,18 @@ async function sendReleasedEmail(r: { id: string; org_id: string; event_id: stri
   });
   return !!sent && sent.status !== 'provider_error';
 }
+
+/**
+ * Has anyone signed up for this event, or any money been recorded on it? A COUNT only, never a row or a contact (Board Ready
+ * Stage 7: an event becomes a camp, or stops being one, only while neither is true; mig 660's `club_events_kind_guard` asks the
+ * same and refuses ES081, so this is the window's early answer, never the only one).
+ */
+export async function eventHasSignupsOrMoney(eventId: string): Promise<boolean> {
+  const [signups, payments] = await Promise.all([
+    supabaseAdmin.from('club_event_signups').select('id', { count: 'exact', head: true }).eq('event_id', eventId),
+    supabaseAdmin.from('club_event_payments').select('id', { count: 'exact', head: true }).eq('event_id', eventId),
+  ]);
+  if (signups.error) throw signups.error;
+  if (payments.error) throw payments.error;
+  return (signups.count ?? 0) + (payments.count ?? 0) > 0;
+}

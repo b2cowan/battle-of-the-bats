@@ -187,6 +187,7 @@ const STAYS: Record<string, string> = {
   club_event_signup_people: 'the people on a club event sign-up (Board Ready Stage 5 Part 3, mig 569); a Coaches Portal has no club events',
   club_event_payments: 'a paid club event sign-up\'s money record (Board Ready Stage 5 Part 4, mig 578); a Coaches Portal has no club events',
   club_event_payment_marks: 'each Mark received on a paid club event sign-up and its undo (Board Ready Stage 5 Part 4, mig 578); a Coaches Portal has no club events',
+  club_event_sessions: 'a camp or clinic\'s sessions (Board Ready Stage 7, mig 660); a Coaches Portal has no club events',
   club_event_money_words: 'the club\'s Club events books heading (Board Ready Stage 5 Part 4, mig 578); a Coaches Portal has no club events',
   club_event_refunds: 'a refund of a paid club event payment, ours or the club\'s (Board Ready Stage 5 Part 4, migs 581 and 584); the club\'s books, never a team\'s',
   club_event_credit_notes: 'a credit note for a refund of a taxable club event sign-up (Board Ready Stage 5 Part 4 Session 4A, mig 584); the club\'s books, never a team\'s',

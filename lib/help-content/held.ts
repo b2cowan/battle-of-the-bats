@@ -3,6 +3,7 @@ import { resolveSectionId } from './index';
 import { sponsorshipsOpen } from '../sponsorships-open';
 import { eventsOpen } from '../events-open';
 import { paidEventsOpen } from '../paid-events-open';
+import { campsOpen } from '../camps-open';
 
 /**
  * HELP FOR A HELD PLACE (owner 2026-11-22, lib/sponsorships-open.ts). The guide reads the same for everyone, so an article
@@ -17,6 +18,8 @@ export const heldHelpSectionIds = (): readonly string[] => [
   ...(eventsOpen() ? [] : ['club-events']),
   // Board Ready Stage 5 Part 4 Session 4B (owner 2026-12-03): the paid-events paragraphs, held with the paid-events switch until Session 5.
   ...(paidEventsOpen() ? [] : ['club-events-paid']),
+  // Board Ready Stage 7 Session 2 (C18): camps and clinics, held with their own switch until Session 6 opens them on production.
+  ...(campsOpen() ? [] : ['club-events-camps']),
 ];
 
 export function withoutHeldHelp(content: HelpPageContent): HelpPageContent {

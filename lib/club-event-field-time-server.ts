@@ -20,6 +20,7 @@ import { blockDates } from './permit-time';
 import { readEventNames, type EventHeldSlot } from './club-events-server';
 import { closureMeeting, closuresShowingIn, heldFacilitiesByDay } from './place-closures-server';
 import type { ClubEvent } from './club-events';
+import { campDayList } from './club-event-camp';
 import { FIELD_TIME_WORDS, eventClosedLine, fieldRows, heldLines, type FieldHolder, type FieldSlot, type FieldTimeDay, type FieldTimeRead, type HeldLine } from './club-event-field-time';
 
 /** At most this many days of field time in one read (an event of several days runs a few; the CHECK allows more). */
@@ -75,24 +76,55 @@ async function readFieldSlots(orgId: string, venueId: string, fromDay: string, t
   return { slots, venueName: (venue?.name as string | undefined) ?? '' };
 }
 
-/** The window's section for a venue and the event's days. `eventId`: the event being edited (its own slots read ticked). */
-export async function readFieldTime(orgId: string, opts: { venueId: string; startsOn: string; endsOn: string; eventId: string | null }): Promise<FieldTimeRead> {
+/**
+ * A camp's or clinic's sessions as the field-time read takes them (Board Ready Stage 7 C4): field time is offered only on a
+ * session's days, at a time that meets that session's — the same fit mig 660's `club_event_fits_slot` holds.
+ */
+export type FieldTimeSessionAsk = { days: string[]; startTime: string; endTime: string };
+
+/** At most this many distinct session days in one read: a year of meeting days (the route refuses a span past about 400). */
+const MAX_SESSION_DAYS = 366;
+
+/** True when a slot meets one of the sessions on its day (club zone wall clock, as mig 660 compares it). */
+function slotFitsSessions(slot: FieldSlot, sessions: readonly FieldTimeSessionAsk[]): boolean {
+  return sessions.some(s => {
+    if (!s.days.includes(slot.day)) return false;
+    const from = Date.parse(zonedWallClockToUtc(slot.day, s.startTime)!);
+    const to = Date.parse(zonedWallClockToUtc(slot.day, s.endTime)!);
+    return slot.startMs < to && slot.endMs > from;
+  });
+}
+
+/**
+ * The window's section for a venue and the event's days. `eventId`: the event being edited (its own slots read ticked).
+ * `sessions` (a camp or clinic): only those days, and only a slot that meets a session's time.
+ */
+export async function readFieldTime(orgId: string, opts: { venueId: string; startsOn: string; endsOn: string; eventId: string | null; sessions?: readonly FieldTimeSessionAsk[] | null }): Promise<FieldTimeRead> {
   if (!isUuid(opts.venueId)) return { shown: false, days: [] };
-  const toDay = opts.endsOn > addCalendarDays(opts.startsOn, MAX_DAYS - 1) ? addCalendarDays(opts.startsOn, MAX_DAYS - 1) : opts.endsOn;
-  const [{ slots, venueName }, permits] = await Promise.all([
-    readFieldSlots(orgId, opts.venueId, opts.startsOn, toDay),
-    readPermitTimes(orgId, { venueIds: [opts.venueId], fromDay: opts.startsOn, toDay }),
+  const sessions = opts.sessions?.length ? opts.sessions : null;
+  const sessionDays = sessions ? [...new Set(sessions.flatMap(s => s.days))].sort().slice(0, MAX_SESSION_DAYS) : null;
+  const fromDay = sessionDays ? sessionDays[0] : opts.startsOn;
+  const toDay = sessionDays ? sessionDays[sessionDays.length - 1]
+    : opts.endsOn > addCalendarDays(opts.startsOn, MAX_DAYS - 1) ? addCalendarDays(opts.startsOn, MAX_DAYS - 1) : opts.endsOn;
+  const [{ slots: read, venueName }, permits] = await Promise.all([
+    readFieldSlots(orgId, opts.venueId, fromDay, toDay),
+    readPermitTimes(orgId, { venueIds: [opts.venueId], fromDay, toDay }),
   ]);
+  const sessionDaySet = sessionDays ? new Set(sessionDays) : null;
+  const onSessionDay = (d: string) => !sessionDaySet || sessionDaySet.has(d);
+  const slots = sessions ? read.filter(s => onSessionDay(s.day)) : read;
   const permitDays = new Set<string>();
   for (const p of permits.permits) {
     for (const b of p.blocks) {
       if (b.venueId !== opts.venueId) continue;
-      for (const d of blockDates(p, b)) if (d >= opts.startsOn && d <= toDay) permitDays.add(d);
+      for (const d of blockDates(p, b)) if (d >= fromDay && d <= toDay && onSessionDay(d)) permitDays.add(d);
     }
   }
-  const rows = fieldRows(slots, opts.eventId);
+  const rows = fieldRows(sessions ? slots.filter(s => slotFitsSessions(s, sessions)) : slots, opts.eventId);
   const days: FieldTimeDay[] = [];
-  for (let d = opts.startsOn, n = 0; d <= toDay && n < MAX_DAYS; d = addCalendarDays(d, 1), n++) {
+  const dayList = sessionDays ?? [];
+  if (!sessionDays) for (let d = opts.startsOn, n = 0; d <= toDay && n < MAX_DAYS; d = addCalendarDays(d, 1), n++) dayList.push(d);
+  for (const d of dayList) {
     const onDay = rows.filter(r => r.day === d);
     const slotDay = slots.some(s => s.day === d);
     if (!onDay.length && !slotDay && !permitDays.has(d)) continue;
@@ -139,7 +171,7 @@ export async function letGoLine(orgId: string, before: readonly EventHeldSlot[],
  * slots (the lines and the facilities it holds) and one of the closures. Each is a courtesy: a failure leaves it out, never
  * the page.
  */
-export async function eventSideFacts(orgId: string, event: Pick<ClubEvent, 'id' | 'venueId' | 'startsOn' | 'endsOn' | 'cancelledAt'>):
+export async function eventSideFacts(orgId: string, event: Pick<ClubEvent, 'id' | 'venueId' | 'startsOn' | 'endsOn' | 'cancelledAt' | 'camp'>):
   Promise<{ fieldTime: HeldLine[]; closed: string | null }> {
   if (!event.venueId) return { fieldTime: [], closed: null };
   const [slots, closures] = await Promise.all([
@@ -149,7 +181,10 @@ export async function eventSideFacts(orgId: string, event: Pick<ClubEvent, 'id' 
       .catch(e => { console.error('[event field time] the closures could not be read:', e); return []; }),
   ]);
   const mine = slots.filter(s => s.holder.kind === 'event' && s.holder.eventId === event.id);
-  const c = closureMeeting(closures, { venueId: event.venueId, startsOn: event.startsOn, endsOn: event.endsOn, heldFacilities: heldFacilitiesByDay(mine) });
+  const c = closureMeeting(closures, {
+    venueId: event.venueId, startsOn: event.startsOn, endsOn: event.endsOn, heldFacilities: heldFacilitiesByDay(mine),
+    onlyDays: event.camp ? campDayList(event.camp.sessions) : null,
+  });
   // A cancelled event meets no closure (nothing of it happens that day).
   return { fieldTime: heldLines(slots, event.id), closed: c && !event.cancelledAt ? eventClosedLine(event, c) : null };
 }

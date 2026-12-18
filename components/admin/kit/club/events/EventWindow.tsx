@@ -30,7 +30,7 @@ import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { endFollowingStart, endMinFor } from '@/lib/date-field';
 import { addCalendarDays, isCalendarDate } from '@/lib/timezone';
 import {
-  EVENT_ABOUT_MAX, EVENT_NAME_MAX, EVENT_SHOWN_TO, OFFERED_EVENT_KINDS, checkEventDraft, draftOf,
+  EVENT_ABOUT_MAX, EVENT_NAME_MAX, EVENT_SHOWN_TO, checkEventDraft, draftOf, offeredEventKinds,
   type ClubEvent, type ClubEventDraft, type EventField, type EventFieldErrors,
 } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
@@ -46,6 +46,9 @@ import { TEAM_SIGNUP_WORDS as T } from '@/lib/club-event-team-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import css from './Events.module.css';
+import { CampPayingFields, CampSessionsField, CampTaxField, CampWhoFields, provedSessions } from './CampBlock';
+import { campSpan, isCampKind } from '@/lib/club-event-camp';
+import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 
 const BLANK: ClubEventDraft = {
   name: '', kind: 'banquet', startsOn: '', endsOn: '', severalDays: false, allDay: false, startTime: '', endTime: '',
@@ -115,7 +118,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
     if (!r.ok) { setServerErrors(r.fieldErrors); throw new Error(r.error); }
     setServerErrors({});
     if (r.event) {
-      const moved = !saved || saved.venueId !== r.event.venueId || saved.startsOn !== r.event.startsOn || saved.endsOn !== r.event.endsOn;
+      const moved = !saved || saved.venueId !== r.event.venueId || saved.startsOn !== r.event.startsOn || saved.endsOn !== r.event.endsOn
+        || JSON.stringify(saved.camp?.sessions ?? null) !== JSON.stringify(r.event.camp?.sessions ?? null);
       setSaved(r.event);
       if (moved) { setLetGo(r.letGo); setReloadKey(k => k + 1); setListingKey(k => k + 1); }
       onSaved?.(r.event);
@@ -134,6 +138,15 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
     });
     setFormError(null);
     if (!creating) { touch(); setRefusedOnce(false); }
+  };
+
+  // Stage 7 (C2, C14): into a camp or clinic, the GST/HST starts on Exempt; back out, the event's own (or the new event's) class.
+  const changeKind = (kind: string) => {
+    if (isCampKind(kind) === isCampKind(draft.kind)) { change({ kind }); return; }
+    const own = event && !isCampKind(event.kind) ? draftOf(event) : BLANK;
+    change(isCampKind(kind)
+      ? { kind, taxClass: event && isCampKind(event.kind) ? draftOf(event).taxClass : 'exempt', sessions: draft.sessions ?? [] }
+      : { kind, taxClass: own.taxClass });
   };
 
   /* The record: a refused save holds the window ONCE with the reason in its pill; leaving again leaves it unsaved (the
@@ -162,17 +175,25 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
     if (!creating && e) tellOfferedTeams(slug, e.id);
   }
 
+  // Board Ready Stage 7: a camp or clinic's days and times are its sessions' (C3, C4).
+  const camp = isCampKind(draft.kind);
+  const campSessions = useMemo(() => (camp ? provedSessions(draft.sessions) : []), [camp, draft.sessions]);
+  const span = campSpan(campSessions);
+  const askOf = (s: readonly { days: string[]; startTime: string; endTime: string }[]) => s.map(x => ({ days: x.days, startTime: x.startTime, endTime: x.endTime }));
   // The section's ask: adding, the draft's place and days as typed; editing, the event as saved.
-  const creatingAsk: FieldTimeAsk | null = draft.venueId && isCalendarDate(draft.startsOn)
+  const creatingAsk: FieldTimeAsk | null = camp
+    ? (draft.venueId && span ? { venueId: draft.venueId, startsOn: span.first, endsOn: span.last, eventId: null, sessions: askOf(campSessions) } : null)
+    : draft.venueId && isCalendarDate(draft.startsOn)
     ? { venueId: draft.venueId, startsOn: draft.startsOn, endsOn: draft.severalDays && isCalendarDate(draft.endsOn) && draft.endsOn > draft.startsOn ? draft.endsOn : draft.startsOn, eventId: null }
     : null;
   const editingAsk: FieldTimeAsk | null = saved?.venueId && !saved.cancelledAt
-    ? { venueId: saved.venueId, startsOn: saved.startsOn, endsOn: saved.endsOn, eventId: saved.id } : null;
+    ? { venueId: saved.venueId, startsOn: saved.startsOn, endsOn: saved.endsOn, eventId: saved.id, sessions: saved.camp?.sessions.length ? askOf(saved.camp.sessions) : null } : null;
   const ask = creating ? creatingAsk : editingAsk;
   // Who is on the venue's fields at the event's time (ruling 9 as ruled at A1): the form as typed, adding or editing, so it is
   // said before the save. A cancelled event books nothing.
   const lastDay = draft.severalDays && isCalendarDate(draft.endsOn) && draft.endsOn > draft.startsOn ? draft.endsOn : draft.startsOn;
-  const whosThere = useWhosThere(slug, draft.venueId && isCalendarDate(draft.startsOn) && (draft.allDay || draft.startTime) && !saved?.cancelledAt
+  // (A camp's days are its sessions'; its field time section says who holds each slot.)
+  const whosThere = useWhosThere(slug, !camp && draft.venueId && isCalendarDate(draft.startsOn) && (draft.allDay || draft.startTime) && !saved?.cancelledAt
     ? { venueId: draft.venueId, startsOn: draft.startsOn, endsOn: lastDay, allDay: draft.allDay, startTime: draft.startTime, endTime: draft.endTime, eventId: saved?.id ?? null }
     : null);
   const { read: fieldRead, failed: fieldFailed } = useFieldTime(slug, ask, reloadKey);
@@ -197,7 +218,7 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   }, [fieldRead]);
   const takes = F.takes(rows.filter(r => r.state !== 'held' && r.slotIds.every(id => ticked.has(id))));
 
-  const listingAsk = creating ? { day: isCalendarDate(draft.startsOn) ? draft.startsOn : null } : saved ? { eventId: saved.id } : null;
+  const listingAsk = creating ? { day: camp ? span?.first ?? null : isCalendarDate(draft.startsOn) ? draft.startsOn : null } : saved ? { eventId: saved.id } : null;
   const { read: listingRead, failed: listingFailed, setRead: setListingRead } = useListingOptions(slug, listingAsk, listingKey);
   const listingOptions = listingRead?.options ?? null;
   // Adding: a row the new day no longer offers is dropped, never sent. Editing: the read is the stored listing.
@@ -212,7 +233,7 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   }, [creating, listingRead]);
   const listedLine = creating && listingOptions ? listingFootLine(listing, listingOptions) : null;
   // Part 3 (drawing tab 7): "Taking sign-ups, 120 spots" beside Add event while the tick is on.
-  const signupLine = creating && draft.shownTo === 'everyone' && draft.signupsOn
+  const signupLine = creating && !camp && draft.shownTo === 'everyone' && draft.signupsOn
     ? W.window.taking(/^\d+$/.test(draft.signupSpots) ? Number(draft.signupSpots) : null) : null;
   // Part 4 (drawing tab 2): the price, ONLY while paid events are open; its foot line ("Adult $40.00, Child $15.00") under it.
   const paidOn = paidEventsOpen();
@@ -223,7 +244,10 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   // The price sits on any priced event families or teams sign up for (Session 3: a team list is billed at the same prices).
   // Also on a Club staff event teams sign up for: a price kept from before would otherwise bill a team where nobody can see it.
   const pricing = paidOn && (draft.shownTo === 'everyone' || staffEvent) && draft.signupsOn;
-  const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing);
+  // A camp's GST/HST reads the same setup (C14: a registered club only).
+  const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing || (paidOn && camp));
+  // Stage 7 (drawing tab 2): "2 sessions, 48 spots" beside Add event.
+  const campLine = creating && camp && campSessions.length ? CW.window.foot(campSessions.length, campSessions.reduce((n, x) => n + x.spots, 0)) : null;
   const notReady = pricing ? paidNotReady(draft, paidSetup) : null;
   const priceLine = signupLine && pricing && draft.priceKind !== 'free'
     ? PW.window.footPrices(draftPrices(draft), draft.priceKind === 'one') || null : null;
@@ -346,17 +370,22 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         </div>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="ev-kind">{W.window.kind} <span className={ck.required} aria-hidden>*</span></label>
-          <select id="ev-kind" className={ck.select} value={draft.kind} {...aria('kind')} onChange={e => change({ kind: e.target.value })}>
+          <select id="ev-kind" className={ck.select} value={draft.kind} {...aria('kind')} onChange={e => changeKind(e.target.value)}>
             {/* A stored kind Part 1 doesn't offer keeps its place in the list (ask 6: each joins with its own part). */}
-            {event && !(OFFERED_EVENT_KINDS as readonly string[]).includes(event.kind) && <option value={event.kind}>{W.kinds[event.kind]}</option>}
-            {OFFERED_EVENT_KINDS.map(k => <option key={k} value={k}>{W.kinds[k]}</option>)}
+            {event && !(offeredEventKinds() as readonly string[]).includes(event.kind) && <option value={event.kind}>{W.kinds[event.kind]}</option>}
+            {offeredEventKinds().map(k => <option key={k} value={k}>{W.kinds[k]}</option>)}
           </select>
           {errLine('kind')}
         </div>
       </div>
 
       {lockedWhen}
+      {!locked && camp && (
+        <CampSessionsField kind={draft.kind as 'camp' | 'clinic'} campName={draft.name.trim()} draft={draft} errLine={errLine}
+          onChange={sessions => change({ sessions })} />
+      )}
       {!locked && (<>
+      {!camp && (<>
       <div className={css.twoCol}>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="ev-day">{several ? W.window.firstDay : W.window.day} <span className={ck.required} aria-hidden>*</span></label>
@@ -379,13 +408,14 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         ) : timeField()}
       </div>
       {several && <div className={css.twoCol}>{timeField()}</div>}
+      </>)}
 
       <div className={ck.field}>
         <label className={ck.label} htmlFor="ev-where">{W.window.where} <span className={ck.required} aria-hidden>*</span></label>
         <VenuePicker id="ev-where" venues={venues} value={draft.venueId} current={current} invalid={!!err('venueId')}
           describedBy={err('venueId') ? 'ev-venueId-err' : undefined}
           onChange={venueId => change({ venueId })} onAddVenue={() => setAddingVenue(true)} />
-        <p className={`${ck.hint} ${css.deskOnly}`}>{W.window.whereHint}</p>
+        <p className={camp ? ck.hint : `${ck.hint} ${css.deskOnly}`}>{camp ? CW.venueHint : W.window.whereHint}</p>
         {errLine('venueId')}
       </div>
       </>)}
@@ -394,6 +424,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
 
       <FieldTimeBlock read={fieldRead} failed={fieldFailed} picked={ticked} notice={creating ? null : letGo}
         error={tickError} onToggle={toggle} />
+
+      {camp && <CampWhoFields draft={draft} change={change} errText={f => shown[f]} />}
 
       <fieldset className={css.choices}>
         <legend className={css.sectionHead}>{W.window.shownTo}</legend>
@@ -415,7 +447,13 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
 
       {/* Part 3 ruling 5 (drawing tab 7): the free sign-up, after Shown to. Part 5 (drawing tab 2, ruling 52): a Club staff event
           takes team lists too, so the section shows for both; on Club staff only Each team is offered. */}
-      {(draft.shownTo === 'everyone' || staffEvent) && (
+      {/* Stage 7 Session 2: a camp's sign-up is Session 3's; its Paying and GST/HST are here now. */}
+      {camp && (<>
+        <p className={ck.hint}>{CW.window.signupLater}</p>
+        <CampPayingFields draft={draft} change={change} errLine={errLine} aria={aria} />
+        <CampTaxField kind={draft.kind as 'camp' | 'clinic'} draft={draft} setup={paidSetup} change={change} />
+      </>)}
+      {!camp && (draft.shownTo === 'everyone' || staffEvent) && (
         <fieldset className={`${css.choices} ${css.signupBlock}`}>
           <legend className={css.sectionHead}>{W.window.signupSection}</legend>
           <label className={`${css.tick} ${css.tickWithHint}`}>
@@ -556,12 +594,13 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         onClose={() => void leave()}
         edit={creating ? undefined : { editing: true, label: W.window.doneEditing, disabled: saving, onToggle: () => void leave() }}
         status={creating ? undefined : <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />}
-        footerStart={creating && (takes || listedLine || signupLine) ? (
+        footerStart={creating && (takes || listedLine || signupLine || campLine) ? (
           // Up to two quiet lines, each saying one thing, never joined (ruling 13): what it takes, then where it is listed;
           // the sign-up's line (Part 3, drawing tab 7) only while there is room for it.
           <span className={css.footLines}>
             {takes && <span className={css.footLine}>{takes}</span>}
             {listedLine && <span className={css.footLine}>{listedLine}</span>}
+            {campLine && !(takes && listedLine) && <span className={css.footLine}>{campLine}</span>}
             {signupLine && !notReady && !(takes && listedLine) && <span className={css.footLine}>{signupLine}</span>}
             {priceLine && !takes && !listedLine && <span className={css.footLine}>{priceLine}</span>}
           </span>

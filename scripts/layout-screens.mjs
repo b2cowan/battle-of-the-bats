@@ -162,6 +162,23 @@ async function openKitDialogBy(page, locator) {
   await page.locator('[data-kit-dialog]').first().waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
 }
+/** Board Ready Stage 7: Add an event, then Camp in Kind (only where camps are open; held, it leaves the plain window). */
+async function openCampWindow(page) {
+  await openKitDialogBy(page, page.getByRole('button', { name: 'Add an event', exact: true }));
+  const kind = page.locator('[data-kit-dialog] #ev-kind').first();
+  if (await kind.locator('option[value="camp"]').count() === 0) return;
+  await kind.selectOption('camp');
+  await page.waitForTimeout(300);
+}
+/** …and its "＋ Add a session" window, raised over it. */
+async function openCampSession(page) {
+  await openCampWindow(page);
+  const door = page.locator('[data-kit-dialog] button:has-text("Add a session")').first();
+  if (await door.count() === 0) return;
+  await door.click();
+  await page.locator('[data-kit-dialog][data-raised]').first().waitFor({ state: 'attached', timeout: 15_000 });
+  await page.waitForTimeout(300);
+}
 /** Start next season, then the question's first answer (Stage 14a) — so the sweep measures the list, not an empty form. */
 async function openSeasonWindowMovingUp(page, locator) {
   await openKitDialogBy(page, locator);
@@ -1881,6 +1898,14 @@ export const SCREENS = [
   { id: 'admin-events',                area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events` },
   { id: 'admin-events-add',            area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events`,
     interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add an event', exact: true }).first()), scope: '[data-kit-dialog]' },
+  // Board Ready Stage 7 Session 2: Add an event with Camp picked (Sessions, Who it's for, Overnight, GST/HST in place of Day and
+  // Time), and its Add a session window raised over it. Nothing is saved. ⚠ Camps are HELD (lib/camps-open.ts): only `next dev`
+  // on the dev database offers Camp; elsewhere the Kind list has no Camp, so the first screen measures the plain window and the
+  // second finds no session window to open (`openCampSession` returns without one, as `openKitDialogBy` does for a missing door).
+  { id: 'admin-events-add-camp',       area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events`,
+    interact: openCampWindow, scope: '[data-kit-dialog]' },
+  { id: 'admin-events-add-session',    area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events`,
+    interact: openCampSession, scope: '[data-kit-dialog][data-raised]' },
   // Board Ready Stage 5, Part 3 Session 4: the event's own page with Who's coming (a record page one level down), and the three
   // public screens of an Everyone event that takes sign-ups. All four open the club's soonest such event (`resolveClubEvent` in
   // scripts/uat-fixture-context.mjs, read-only; `clubEventId` / `clubEventSlug` / `clubEventSignupToken` are null until the club

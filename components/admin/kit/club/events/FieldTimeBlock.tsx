@@ -18,17 +18,25 @@ import css from './Events.module.css';
 import { WhereLine } from '@/components/venue/WhereField';
 import type { ClashLine } from '@/lib/venue-clash-words';
 
-export interface FieldTimeAsk { venueId: string; startsOn: string; endsOn: string; eventId: string | null }
+export interface FieldTimeAsk {
+  venueId: string; startsOn: string; endsOn: string; eventId: string | null;
+  /** A camp or clinic (Board Ready Stage 7 C4): field time on its sessions' days and times only. */
+  sessions?: { days: string[]; startTime: string; endTime: string }[] | null;
+}
 
 /** The section's read: refetched whenever the ask (or `reloadKey`) changes; a stale answer never lands over a newer one. */
 export function useFieldTime(slug: string, ask: FieldTimeAsk | null, reloadKey: number) {
   const [read, setRead] = useState<FieldTimeRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const key = ask ? `${ask.venueId}|${ask.startsOn}|${ask.endsOn}|${ask.eventId ?? ''}|${reloadKey}` : '';
+  const sessions = ask?.sessions?.length ? JSON.stringify(ask.sessions) : '';
+  const key = ask ? `${ask.venueId}|${ask.startsOn}|${ask.endsOn}|${ask.eventId ?? ''}|${sessions}|${reloadKey}` : '';
   useEffect(() => {
     if (!ask || !slug) { setRead(null); setFailed(false); return; }
     const ctl = new AbortController();
-    const q = new URLSearchParams({ orgSlug: slug, venueId: ask.venueId, startsOn: ask.startsOn, endsOn: ask.endsOn, ...(ask.eventId ? { eventId: ask.eventId } : {}) });
+    const q = new URLSearchParams({
+      orgSlug: slug, venueId: ask.venueId, startsOn: ask.startsOn, endsOn: ask.endsOn,
+      ...(ask.eventId ? { eventId: ask.eventId } : {}), ...(sessions ? { sessions } : {}),
+    });
     // A short pause, so typing a date reads once.
     const t = window.setTimeout(() => {
       moneyFetch<FieldTimeRead>(`/api/admin/events/field-time?${q}`, { signal: ctl.signal })
