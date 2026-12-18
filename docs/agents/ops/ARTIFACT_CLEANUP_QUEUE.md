@@ -57,6 +57,12 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
+(2026-12-18, Coach Difference Total drawing: five deleted on the owner’s yes — Club Tier Stage 4 Drawings, Club Tier Stage 7 Drawings, One Window 2c Walk, Club bar staff door, First Look Stage 1 Walk (each ruling written out in its decision log, ledger or plan; saved copies in `docs/projects/active/` and `docs/projects/archive/`).)
+
+- 2026-10-20 [Admin Type Sweep](https://claude.ai/artifact/QcQCe3yy4oqRUnUEf9uMCb) — delete: the project closed 2026-10-20, A1–A14 are in the design decisions log and the item list is in its plan (saved copy `docs/projects/archive/ADMIN_TYPE_SWEEP_HUB.html`).
+- 2026-10-20 [Club frame walk](https://claude.ai/artifact/BaHx5XwXac4VkEisssNno5) — delete: §350 passed 32 of 32, recorded in the ledger (saved copy `docs/projects/active/CLUB_TIER_STAGE4B1_WALK.html`).
+- 2026-10-20 [First Look Stage 2 undrawn states](https://claude.ai/artifact/353241emo2NHrP1m6tPyjQ) — delete: U1–U8 are written out in the design decisions log and the project closed 2026-10-21 (saved copy `docs/projects/archive/FIRST_LOOK_STAGE2_UNDRAWN.html`).
+
 (2026-12-16, Club website Stage 9 build prompt: three deleted on the owner’s yes — Verify Every Sign-up (saved copy `SIGNUP_EMAIL_VERIFICATION_HUB.html`), Register Your Existing Team (saved copy `COACH_REGISTER_EXISTING_TEAM_HUB.html`), Search & Filter Rules (saved copy in `docs/projects/archive/`); each ruling is written out in its ledger, plan or the design decisions log. Chat Consistency Hub and Club Tier Readiness moved to Kept.)
 
 (2026-12-16, paid sign-ups closed drawing: four deleted on the owner’s yes — Payouts Card Payment Walk, Support Console Stage 2, Payouts Settings Walk, Support Console Stage 2 Walk (saved copies in docs/projects). House League Sign-up Walk moved to Kept.)
@@ -200,3 +206,4 @@ gone from the account when the delete ran (not found; a known-live entry looked 
 
 (2026-12-17, Club website Stage 9 Session 9B: of the five oldest (2026-10-19), three deleted on the owner’s yes — Account-First Sign-up, Free Coach Tap Targets, The First Look (each walk passed, each ruling is written out in its archived plan or the design decisions log; saved copies `ACCOUNT_FIRST_SIGNUP_HUB.html`, `FREE_COACH_TAP_TARGETS_HUB.html`, `FIRST_LOOK_SIGNUP_HUB.html` in `docs/projects/archive/`). Links to them in `PUBLIC_FACE_WARM_PLAN.md` and `SIGNUP_EMAIL_VERIFICATION_HUB.html` now go dead. Club Tier Index and One Window moved to Kept. Queue empty; refill next time.)
 
+(2026-12-17, refilled: 8 next oldest, all 2026-10-20, from a full walk of the account listing; everything older is under Kept.)

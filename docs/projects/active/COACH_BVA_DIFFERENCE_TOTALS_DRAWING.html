@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difference Total: what ties</title>
+<meta name="claude:search" content="Drawing of the Budget vs. Actual Months view showing which totals add up and which do not under Difference, with a proposed fix. Switch tabs, highlight only what differs, and copy your answers.">
+<style>
+  :root{--page:#e9e9ec;--ink:#1d1d22;--mute:#5d5d66;--card:#fff;--rule:#cfcfd6;--accent:#4a5d1c}
+  @media (prefers-color-scheme:dark){:root{--page:#17171a;--ink:#ececf0;--mute:#a9a9b4;--card:#222227;--rule:#3a3a42;--accent:#c5df7a}}
+  :root[data-theme="dark"]{--page:#17171a;--ink:#ececf0;--mute:#a9a9b4;--card:#222227;--rule:#3a3a42;--accent:#c5df7a}
+  :root[data-theme="light"]{--page:#e9e9ec;--ink:#1d1d22;--mute:#5d5d66;--card:#fff;--rule:#cfcfd6;--accent:#4a5d1c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  [hidden]{display:none!important}
+  nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--rule);padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+  nav button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:13px 12px;cursor:pointer;white-space:nowrap}
+  nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+  main{max-width:1200px;margin:0 auto;padding:18px 16px 60px}
+  h2{font-size:18px;margin:0 0 4px}
+  h3{font-size:15px;margin:22px 0 6px}
+  p{margin:0 0 10px;max-width:78ch}
+  .view{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
+  .track{display:inline-flex;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:3px}
+  .track button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--mute);border-radius:999px;padding:5px 14px;cursor:pointer}
+  .track button[aria-pressed="true"]{background:var(--accent);color:var(--page)}
+
+  /* The product specimen: always the portal's warm light look */
+  .spec{background:#f8f4ee;border:1px solid var(--rule);border-radius:12px;padding:14px;color:#241d12}
+  .chrome{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7061;margin-bottom:8px}
+  .scroll{overflow-x:auto;background:#fff;border:1px solid #ded7ca;border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:1060px;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #e8e2d7;font-size:14px}
+  thead th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#5a5041}
+  th.lead,td.lead{text-align:left;min-width:190px;position:sticky;left:0;background:inherit}
+  tr{background:#fff}
+  tr.cat{background:#f1efec}
+  tr.band{background:#e8eaf3}
+  tr.band th{color:#56661f;font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-align:left}
+  tr.tot th,tr.tot td{font-weight:700;border-top:1px solid #c9c0b0}
+  tbody th{font-weight:700}
+  td{font-weight:600}
+  .now{background-image:linear-gradient(rgba(86,102,31,.10),rgba(86,102,31,.10))}
+  th.total,td.total{border-left:1px solid #c9c0b0}
+  .pos{color:#2e6b34}.neg{color:#b3361f}.nil{color:#9a9184}
+  td.bad{outline:3px solid #e0a800;outline-offset:-3px;background-color:#fff6cc}
+  td.good{outline:2px solid #2e6b34;outline-offset:-3px;background-color:#eaf5ea}
+  body.only table td:not(.bad):not(.good){opacity:.22}
+  .pin{display:inline-block;margin-right:6px;min-width:20px;height:20px;line-height:20px;border-radius:999px;background:#241d12;color:#fff;font:700 12px/20px system-ui;text-align:center;border:0;padding:0;cursor:pointer}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));background:#fff;border:1px solid #ded7ca;border-radius:10px;margin-bottom:10px;overflow-x:auto}
+  .tile{padding:12px 16px;border-left:1px solid #e8e2d7}.tile:first-child{border-left:0}
+  .tile small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b6152}
+  .tile b{display:block;font-size:24px}
+  .tile span{font-size:13px;color:#6b6152}
+  .note{font-size:13px;color:#5a5041;margin:10px 2px 0;max-width:100ch}
+
+  .checks{background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+  .checks table{min-width:640px;color:var(--ink)}
+  .checks tr{background:var(--card)}
+  .checks th,.checks td{text-align:left;white-space:normal;border-bottom:1px solid var(--rule);vertical-align:top;font-weight:400}
+  .checks thead th{color:var(--mute)}
+  .tag{display:inline-block;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .yes{background:#dcefdc;color:#1f5425}.no{background:#ffe9a3;color:#6a4b00}.unk{background:#dddde4;color:#333}
+  .ask{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .ask label{display:block;padding:4px 0;cursor:pointer}
+  .go{font:inherit;font-weight:700;background:var(--accent);color:var(--page);border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+  textarea{width:100%;font:13px/1.5 ui-monospace,Consolas,monospace;margin-top:10px;padding:8px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:8px}
+  @media (max-width:600px){
+    .tiles{grid-template-columns:1fr 1fr}
+    .tile:nth-child(3){border-left:0}
+    .tile:nth-child(n+3){border-top:1px solid #e8e2d7}
+    .tile b{font-size:20px}
+    th.lead,td.lead{min-width:122px;max-width:132px;white-space:normal}
+  }
+</style>
+</head>
+<body>
+<nav role="tablist">
+  <button role="tab" data-t="today">1 · Difference today</button>
+  <button role="tab" data-t="ties">2 · What ties, what doesn't</button>
+  <button role="tab" data-t="source">3 · Budget and Cash</button>
+  <button role="tab" data-t="fixed">4 · Difference fixed</button>
+  <button role="tab" data-t="asks">5 · Your call</button>
+</nav>
+<main>
+
+<section id="today">
+  <h2>Three Total cells don't add up their own row</h2>
+  <p>Month cells stop at December because later months haven't happened. The Total column still subtracts the <b>whole season's</b> budget, so February to May come off the Total while showing as blank.</p>
+  <div class="view">View <span class="track"><button data-v="all" aria-pressed="true">Everything</button><button data-v="only" aria-pressed="false">Show only what differs</button></span></div>
+  <div class="spec">
+    <div class="chrome">Coach · Money · Budget vs. Actual · Months · Showing Difference · revenue only · as it is today</div>
+    <div class="tiles" data-tiles></div>
+    <div class="scroll"><table data-grid="today"></table></div>
+    <p class="note">The line under the table today: “Difference is your plan against what the season spent, <b>for months that have already happened</b> — on expenses its Total is your plan less the Spent figure above, to the cent. A positive figure is good news on both bands…”</p>
+  </div>
+</section>
+
+<section id="ties">
+  <h2>What ties and what doesn't</h2>
+  <p>It isn't only player dues. Every row with budget still ahead is affected. Fundraising and money back look right only because nothing was budgeted for them.</p>
+  <div class="checks"><table>
+    <thead><tr><th>Check</th><th>Result</th><th>The numbers</th></tr></thead>
+    <tbody>
+      <tr><td>Budget rows add across to their Total</td><td><span class="tag yes">Ties</span></td><td>Dues 4 × 11,400 = 45,600. Sponsorship 5 × 1,000 = 5,000. Together 50,600, the same as “of $50,600 planned” above.</td></tr>
+      <tr><td>Cash rows add across to their Total</td><td><span class="tag yes">Ties</span></td><td>Dues 4,750 + 6,650 + 8,900 + 2,850 = 23,150. All rows together 38,135.</td></tr>
+      <tr><td>Each Difference month is Cash minus Budget</td><td><span class="tag yes">Ties</span></td><td>October dues: 6,650 − 11,400 = (4,750).</td></tr>
+      <tr><td>Difference columns add down</td><td><span class="tag yes">Ties</span></td><td>Every month, and the Total column: (22,450) + 2,640 + 7,190 + 155 = (12,465).</td></tr>
+      <tr id="c1"><td><b>1. Player dues Total adds across</b></td><td><span class="tag no">Doesn't</span></td><td>Months add to +350. Total says (22,450). The 22,800 gap is February 11,400 and May 11,400.</td></tr>
+      <tr id="c2"><td><b>2. Sponsorship Total adds across</b></td><td><span class="tag no">Doesn't</span></td><td>Months add to 10,190. Total says 7,190. The 3,000 gap is February, March and April at 1,000 each.</td></tr>
+      <tr id="c3"><td><b>3. Total revenue adds across</b></td><td><span class="tag no">Doesn't</span></td><td>Months add to +13,335. Total says (12,465). The 25,800 gap is the two rows above.</td></tr>
+      <tr id="c4"><td><b>4. Collected tile matches Cash total revenue</b></td><td><span class="tag no">Doesn't</span></td><td>$37,999.64 against 38,135, about $135 apart. The two count dues differently (the tile includes credits, such as a cost a family paid). <b>Not confirmed</b> to be the whole $135. A separate matter from the Total column.</td></tr>
+      <tr><td>Expense rows</td><td><span class="tag unk">Not drawn</span></td><td>Your screenshots don't show them, so no figures are invented here. The same rule applies: Events' whole 2,350 budget falls February to August, so today's Difference Total counts it while every one of those months is blank.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="source">
+  <h2>The two views the Difference is built from</h2>
+  <p>Both add across correctly. Nothing here changes.</p>
+  <h3>Showing: Budget</h3>
+  <div class="spec"><div class="scroll"><table data-grid="budget"></table></div></div>
+  <h3>Showing: Cash</h3>
+  <div class="spec"><div class="scroll"><table data-grid="cash"></table></div></div>
+</section>
+
+<section id="fixed">
+  <h2>Proposed: the Total adds up the months you can see</h2>
+  <p>No month cell changes. Only the Total column does, and its heading says where it stops.</p>
+  <div class="spec">
+    <div class="chrome">Coach · Money · Budget vs. Actual · Months · Showing Difference · proposed</div>
+    <div class="scroll"><table data-grid="fixed"></table></div>
+    <p class="note">New line under the table: “Difference compares your plan with what happened, month by month, through this month. <b>Total through Dec</b> adds up the months shown. A positive figure is good news. A month still ahead shows “—”.”</p>
+  </div>
+  <h3>What else moves with it</h3>
+  <p><b>Expenses follow the same rule.</b> Today total expenses under Difference is the plan less the Spent tile ($46,218.30 − $19,055.98, or $27,162.32). It would become budget through December less what has been spent, which no longer matches the tiles. That match was an earlier deliberate choice, so this reverses it.</p>
+  <p><b>The download and the club's Months view</b> change the same way.</p>
+  <p><b>December counts in full.</b> Its whole budget is compared from the 1st, as its month cell does today, even if a payment isn't due until later in the month.</p>
+  <p><b>Budget with no date</b> (none on this team) would be left out of Difference, because it belongs to no month.</p>
+  <p><b>Whole-season comparison</b> stays where it is: the Statement view, with Compare set to Whole season.</p>
+</section>
+
+<section id="asks">
+  <h2>Two calls before anything is built</h2>
+  <div class="ask"><b>A. The Total column under Difference</b>
+    <label><input type="radio" name="a" value="Sum of the months shown, on every row (recommended)" checked> Sum of the months shown, on every row (recommended)</label>
+    <label><input type="radio" name="a" value="Leave it as it is"> Leave it as it is</label>
+  </div>
+  <div class="ask"><b>B. Its heading under Difference</b>
+    <label><input type="radio" name="b" value="Total through Dec (recommended)" checked> “Total through Dec” (recommended), naming the current month. It can't be read as the season, or confused with the Statement view's “To date”, which counts only what is due by today</label>
+    <label><input type="radio" name="b" value="Total"> Keep “Total”</label>
+  </div>
+  <button class="go" id="copy">Copy summary</button>
+  <textarea id="out" rows="4" readonly aria-label="Your answers" hidden></textarea>
+</section>
+</main>
+<script>
+const M=['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'], NOW=3;
+const pad=a=>M.map((_,i)=>a[i]||0);
+const budget={dues:pad([0,11400,0,11400,0,11400,0,0,11400]),spon:pad([0,1000,0,1000,0,1000,1000,1000])};
+const cash={dues:pad([4750,6650,8900,2850]),fund:pad([640,1360,0,640]),spon:pad([4750,3000,2849,1591]),back:pad([155])};
+const NAMES={dues:'Player dues',fund:'Fundraising',spon:'Sponsorship',back:'Money back &amp; reimbursements'};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const n=v=>Math.abs(v).toLocaleString('en-CA');
+function cell(v,signed,extra){
+  let inner;
+  if(v===null||v===0) inner='<span class="nil">—</span>';
+  else if(signed) inner='<span class="'+(v<0?'neg':'pos')+'">'+(v<0?'('+n(v)+')':n(v))+'</span>';
+  else inner=n(v);
+  return {inner,extra:extra||''};
+}
+const td=(c,cls)=>'<td class="'+cls+' '+c.extra+'">'+c.inner+'</td>';
+function draw(el){
+  const kind=el.dataset.grid, diff=kind==='today'||kind==='fixed';
+  const keys=kind==='budget'?['dues','spon']:['dues','fund','spon','back'];
+  const vals=k=>{
+    if(kind==='budget') return budget[k];
+    if(kind==='cash') return cash[k];
+    return M.map((_,i)=>i<=NOW?cash[k][i]-((budget[k]||[])[i]||0):null);
+  };
+  const totalOf=k=>{
+    if(kind==='today') return sum(cash[k])-sum(budget[k]||[]);
+    return sum(vals(k).map(v=>v||0));
+  };
+  const rows=keys.map(k=>({k,name:NAMES[k],v:vals(k),t:totalOf(k)}));
+  rows.push({k:'all',name:kind==='budget'?'Budgeted revenue':'Total revenue',
+    v:M.map((_,i)=>(diff&&i>NOW)?null:sum(rows.map(r=>r.v[i]||0))), t:sum(rows.map(r=>r.t))});
+  const PIN={dues:1,spon:2,all:3};
+  let h='<thead><tr><th class="lead">Category / line</th>'+M.map((m,i)=>'<th class="'+(i===NOW?'now':'')+'">'+m+'</th>').join('')+'<th class="total">'+(kind==='fixed'?'Total through Dec':'Total')+'</th></tr></thead><tbody>';
+  h+='<tr class="band"><th class="lead">Revenue</th>'+M.map((_,i)=>'<td class="'+(i===NOW?'now':'')+'"></td>').join('')+'<td class="total"></td></tr>';
+  rows.forEach(r=>{
+    const off=kind==='today'&&r.t!==sum(r.v.map(v=>v||0));
+    const changed=kind==='fixed'&&PIN[r.k];
+    const t=cell(r.t,diff,off?'bad':changed?'good':'');
+    if(off) t.inner='<button class="pin" data-go="c'+PIN[r.k]+'" aria-label="Why this differs">'+PIN[r.k]+'</button>'+t.inner;
+    h+='<tr class="'+(r.k==='all'?'tot':'cat')+'"><th class="lead">'+r.name+'</th>'+r.v.map((v,i)=>td(cell(v,diff),i===NOW?'now':'')).join('')+td(t,'total')+'</tr>';
+  });
+  el.innerHTML=h+'</tbody>';
+}
+document.querySelectorAll('[data-grid]').forEach(draw);
+document.querySelector('[data-tiles]').innerHTML=
+  '<div class="tile"><small>Collected</small><b><button class="pin" data-go="c4" aria-label="Why this differs">4</button>$37,999.64</b><span>of $50,600.00 planned</span></div>'+
+  '<div class="tile"><small>Spent</small><b>$19,055.98</b><span>of $46,218.30 planned</span></div>'+
+  '<div class="tile"><small>Off-plan</small><b style="color:#6b4a00">$4,442.94</b><span>nobody budgeted this</span></div>'+
+  '<div class="tile"><small>Cash on hand</small><b>$19,601.77</b><span>as of today</span></div>';
+function show(id){
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  document.body.classList.toggle('only',id==='today'&&only);
+}
+let only=false;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t);scrollTo(0,0)});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  only=b.dataset.v==='only';
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.body.classList.toggle('only',only);
+});
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-go]'); if(!p) return;
+  show('ties'); document.getElementById(p.dataset.go).scrollIntoView({block:'center'});
+});
+document.getElementById('copy').onclick=async function(){
+  const pick=n=>document.querySelector('input[name="'+n+'"]:checked').value;
+  const text='Difference Total drawing\nA. Total column: '+pick('a')+'\nB. Heading: '+pick('b');
+  const out=document.getElementById('out'); out.value=text; out.hidden=false;
+  try{await navigator.clipboard.writeText(text);this.textContent='Copied'}catch(e){out.select();this.textContent='Select and copy below'}
+};
+show(['today','ties','source','fixed','asks'].includes(location.hash.slice(1))?location.hash.slice(1):'today');
+</script>
+</body>
+</html>

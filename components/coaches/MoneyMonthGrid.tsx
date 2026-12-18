@@ -8,7 +8,7 @@ import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { useOpenOnNow } from '@/components/coaches/useOpenOnNow';
 import { monthGridNotesFor, type ReportNote } from '@/lib/coach-money-report-notes';
 import {
-  buildBandCashFlow, lensCell, lensTotal, lensUndated, lensReadsPlan, balanceShowsMonth,
+  buildBandCashFlow, lensCell, lensTotal, totalHeadingParts, lensUndated, lensReadsPlan, balanceShowsMonth,
   categoryHasFigure, hasUndated, isPayoutCategory, cellPanelSpec, panelRowWords, UNDATED_CELL,
   bandTotalLabel, revenueGroupLabel, revenueGroupOf, RETURNED_BAND_LABEL, RETURNED_TOTAL_LABEL,
   /* ⚰ `scheduledForward` is gone altogether (2026-10-01) — it left with the band's Season end
@@ -474,6 +474,8 @@ export default function MoneyMonthGrid({
      window would let two views of one season disagree. That is why the caller NAMES the visible
      range beside its arrows: a reader who adds up what they can see must be able to tell why it
      does not match. An unlabelled window is how a correct number becomes a support ticket.
+     (Under DIFFERENCE the Total is the whole season's elapsed months, not the season's plan —
+     2026-12-18 — and is still never the window; its heading names the last month it adds.)
 
      ⚠ THE CONTROL LIVES IN THE CALLER (owner call 2026-08-21) — it belongs in the same row as
      View and Showing, which this component does not own. It is handed a start index. */
@@ -482,6 +484,7 @@ export default function MoneyMonthGrid({
      long the season is, and an out-of-range slice renders an empty grid with no error. */
   const start = Math.min(Math.max(0, monthStart), maxStart);
   const view = grid.months.slice(start, start + MONTH_WINDOW);
+  const totalParts = totalHeadingParts(lens, grid.months, todayMonth);
   /* Bands follow the WINDOW, so stepping the months re-groups them — a band describes what is on
      screen, not the season. */
   const bands = monthYearBands(view);
@@ -811,7 +814,7 @@ export default function MoneyMonthGrid({
         </td>
       ))}
       <td className={`${styles.num} ${styles.totalCol}`}>
-        {cellNode(lensTotal(g.totals.total, lens, band),
+        {cellNode(lensTotal(g.totals, lens, grid.months, todayMonth, band),
           { emphasis: lens === 'difference' ? 'signed' : undefined })}
       </td>
     </tr>
@@ -904,7 +907,7 @@ export default function MoneyMonthGrid({
                 never `lensTotal`: the same "the word follows the CELL, not the lens" rule the undated
                 column already keeps, because Total's whole point there is the plan, whatever lens
                 happens to be on. */}
-            {cellNode(lensTotal(cat.total, lens, band), {
+            {cellNode(lensTotal(cat, lens, grid.months, todayMonth, band), {
               emphasis: lens === 'difference' ? 'signed' : undefined,
               ...(lensReadsPlan(lens)
                 ? planPanel(label, categoryPlanLines(cat.lines), SEASON_CELL, cat.total.budget)
@@ -976,7 +979,7 @@ export default function MoneyMonthGrid({
                 {/* Same escape hatch as the category row's Total, one level down — this item's own
                    budget lines, or its own records, unfiltered, whatever lens is on. See the
                    category row for why. */}
-                {cellNode(lensTotal(line.total, lens, band),
+                {cellNode(lensTotal(line, lens, grid.months, todayMonth, band),
                   lensReadsPlan(lens)
                     ? planPanel(line.description, line.planLines ?? [], SEASON_CELL, line.total.budget)
                     : drill(panelCat, SEASON_CELL, row))}
@@ -1037,7 +1040,14 @@ export default function MoneyMonthGrid({
               {view.map(m => (
                 <th key={m} className={`${styles.num} ${m === todayMonth ? shared.gridColNow : ''}`} data-now={m === todayMonth ? '' : undefined}>{formatMonthBare(m)}</th>
               ))}
-              <th className={`${styles.num} ${styles.totalCol}`}>Total</th>
+              {/* ⚠ UNDER DIFFERENCE THE HEADING NAMES WHERE THE SUM STOPS ("Total through Dec", owner ruling
+                  2026-12-18) — the column adds the months shown, not the season. Stacked on two lines so
+                  the pinned column stays narrow on a phone. The same words head the file's column. */}
+              <th className={`${styles.num} ${styles.totalCol}`}>
+                {totalParts.lead}
+                {/* The space keeps "Total through Dec" one phrase for text readers and tests; the span is a block, so it adds no width. */}
+                {totalParts.through && <>{' '}<span className={styles.totalThrough}>{totalParts.through}</span></>}
+              </th>
             </tr>
           </thead>
 
@@ -1367,17 +1377,18 @@ export default function MoneyMonthGrid({
                 "($150) planned", describing a gap as if it were budget.
 
                 ⚠⚠ AND THAT CORRECTION OVER-SHOT, WHICH IS THIS LINE'S SECOND FIX (`/review`,
-                2026-09-04). It keyed on the LENS when the rule is per COLUMN. `lensUndated` returns
-                the raw BUDGET for the "no date yet" column under BOTH plan lenses — deliberately,
-                because a difference on undated money compares nothing to nothing — so under
-                Difference that cell opened a panel reading "$3,200.00 difference — plan against what
-                the season has spent" over a figure with nothing netted against it. A coach reads a
-                plain budget total as an overspend. The word follows the CELL: the undated column is
-                always plan money, whatever lens is on.
+                2026-09-04). It keyed on the LENS when the rule is per COLUMN: under Difference the
+                "no date yet" cell then opened a panel reading "$3,200.00 difference — plan against
+                what the season has spent" over a figure with nothing netted against it. The word
+                follows the CELL: an undated figure is always plan money, whatever lens is on.
+                (Since 2026-12-18 `lensUndated` returns 0 under Difference, so that column no longer
+                stands there; the rule stays for the Budget lens and for the Total cell below.)
 
                 ⚠ AND NOW TOTAL JOINS UNDATED IN THAT RULE (owner ruling 2026-09-21). It is passed
                 the row's `.budget`, never `lensTotal`, for the identical reason: Total's whole job
-                here is "the season's plan", so it reads as plan money under Difference too. */}
+                here is "the season's plan", so it reads as plan money under Difference too — the panel
+                says so itself ("planned for the season"), even though under Difference the cell beside
+                it now adds only the months through this one (2026-12-18). */}
             {plan.figure != null && (
               <p className={styles.chooserSub}>
                 <strong>{fmt(plan.figure)}</strong>{' '}

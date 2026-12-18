@@ -72,7 +72,7 @@ import cr from '@/components/admin/kit/club/money/ClubReport.module.css';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import bvaStyles from '@/app/[orgSlug]/coaches/teams/[teamId]/accounting/budget-vs-actual/bva.module.css';
 import { fmt as fmtSigned } from '@/lib/coach-money-summary';
-import { MONEY_LENSES, formatMonthLong, type MoneyLens } from '@/lib/coach-budget-months';
+import { MONEY_LENSES, formatMonthLong, totalHeading, type MoneyLens } from '@/lib/coach-budget-months';
 import { planColumnLabel, normalizeBasis, type CompareBasis } from '@/lib/coach-budget-basis';
 import { PLAN_LADDER_LABEL } from '@/lib/coach-budget-totals';
 import type { MoneyExportFormat } from '@/lib/coach-money-exports';
@@ -231,6 +231,7 @@ export default function BudgetVsActualTab() {
       pendingOut: report.pending.moneyOut > 0.005 ? money(report.pending.moneyOut) : null,
       otherBooks: !!other && other.some(m => Math.abs(m.net) > 0.005),
       thisMonth,
+      totalHeading: totalHeading(effectiveLens, report.months.months, report.months.todayMonth),
     });
   }, [report, effectiveLens, isThisYear]);
 

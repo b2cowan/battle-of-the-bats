@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import {
   monthKeyOf, addMonths, monthSpan, deriveMonthRange, buildMonthGrid, buildCashFlow,
   isElapsed, formatMonthLabel, formatMonthLong,
-  lensCell, lensTotal, lensUndated, lensReadsPlan, revenueGroupLabel, revenueGroupOf, bandTotalLabel,
+  lensCell, lensTotal, totalHeading, totalHeadingParts, lensUndated, lensReadsPlan, revenueGroupLabel, revenueGroupOf, bandTotalLabel,
   buildBandCashFlow, balanceShowsMonth, cellPanelSpec, panelRowWords, categoryHasFigure,
   MONEY_LENSES, REVENUE_GROUPS,
   type GridLine, type CategoryEvent, type MonthCell,
@@ -32,7 +32,7 @@ describe('the Showing vocabulary — five readings, and the stored value that mu
     assert.equal(lensCell(cell, 'spending', '2026-05', '2026-06'), 75.5);
     // A future month still answers — spending is a record, not a comparison, so no blanking.
     assert.equal(lensCell(cell, 'spending', '2026-09', '2026-06'), 75.5);
-    assert.equal(lensTotal(cell, 'spending'), 75.5);
+    assert.equal(lensTotal({ cells: [cell], total: cell }, 'spending', ['2026-05'], '2026-06'), 75.5);
     assert.equal(lensUndated(cell, 'spending'), 75.5);
     assert.equal(categoryHasFigure({ budget: 100, scheduled: 0, actual: 0 }, 'spending'), false);
     assert.equal(categoryHasFigure({ budget: 0, scheduled: 0, actual: -0.5 }, 'spending'), true);
@@ -569,8 +569,9 @@ describe('lensCell / lensTotal — direction', () => {
     assert.equal(lensCell(cell, 'difference', '2026-04', '2026-05'), 400);
     assert.equal(lensCell(cell, 'difference', '2026-04', '2026-05', 'out'), 400);
     assert.equal(lensCell(cell, 'difference', '2026-04', '2026-05', 'in'), -400);
-    assert.equal(lensTotal(cell, 'difference'), 400);
-    assert.equal(lensTotal(cell, 'difference', 'in'), -400);
+    const row = { cells: [cell], total: cell };
+    assert.equal(lensTotal(row, 'difference', ['2026-04'], '2026-05'), 400);
+    assert.equal(lensTotal(row, 'difference', ['2026-04'], '2026-05', 'in'), -400);
   });
 
   it('defaults to a cost, so every pre-Option-D caller reads exactly as it did', () => {
@@ -598,10 +599,81 @@ describe('lensUndated', () => {
     assert.equal(lensUndated(undated, 'scheduled'), 250);
     assert.equal(lensUndated(undated, 'actual'), 40);
   });
-  /* Comparing an undated plan against an undated arrival is not a comparison anyone asked for, so
-     Difference reports the plan's own figure — the behaviour that column has always had. */
-  it('stays plan-only under Difference', () => {
-    assert.equal(lensUndated(undated, 'difference'), 700);
+  /* ⚠ CHANGED 2026-12-18: Difference's Total is now the sum of the row's own months, so the undated plan
+     (which belongs to no month) has no place under it — it used to print the raw plan, positive even on
+     a revenue row where a plan not yet met is a shortfall. Undated plan money is still seen on Budget. */
+  it('has nothing to say under Difference, because the Total adds only the months', () => {
+    assert.equal(lensUndated(undated, 'difference'), 0);
+  });
+});
+
+/**
+ * THE DIFFERENCE TOTAL ADDS THE ROW (owner ruling 2026-12-18). The Total used to subtract the whole
+ * season's plan while every month still ahead printed a dash, so a team $350 ahead on dues read
+ * (22,450). These are that team's real figures (Budget vs. Actual, Months, 2027 season).
+ */
+describe('lensTotal — Difference adds the months shown', () => {
+  const months = ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
+  const today = '2026-12';
+  const row = (budget: number[], actual: number[]) => {
+    const cells = months.map((_, i) => ({ budget: budget[i] ?? 0, scheduled: 0, actual: actual[i] ?? 0 }));
+    const total = cells.reduce((t, c) => ({ budget: t.budget + c.budget, scheduled: 0, actual: t.actual + c.actual }),
+      { budget: 0, scheduled: 0, actual: 0 });
+    return { cells, total };
+  };
+  const dues = row([0, 11400, 0, 11400, 0, 11400, 0, 0, 11400], [4750, 6650, 8900, 2850]);
+  const sponsorship = row([0, 1000, 0, 1000, 0, 1000, 1000, 1000], [4750, 3000, 2849, 1591]);
+  const fundraising = row([], [640, 1360, 0, 640]);
+
+  it('dues that are $350 ahead read +350, not the whole season’s shortfall', () => {
+    assert.equal(lensTotal(dues, 'difference', months, today, 'in'), 350);
+  });
+
+  it('every revenue row’s Total equals the sum of its own month cells', () => {
+    for (const r of [dues, sponsorship, fundraising]) {
+      const cellsSum = months.reduce((s, m, i) => s + (lensCell(r.cells[i], 'difference', m, today, 'in') ?? 0), 0);
+      assert.equal(lensTotal(r, 'difference', months, today, 'in'), Math.round(cellsSum * 100) / 100);
+    }
+    assert.equal(lensTotal(sponsorship, 'difference', months, today, 'in'), 10190);
+    assert.equal(lensTotal(fundraising, 'difference', months, today, 'in'), 2640);
+  });
+
+  it('a cost adds plan minus spending over the elapsed months only', () => {
+    const events = row([0, 0, 0, 0, 0, 300, 0, 0, 300], [0, 0, 0, 0]);
+    // Every budgeted month is still ahead, so nothing has been compared yet: a dash's worth of zero.
+    assert.equal(lensTotal(events, 'difference', months, today, 'out'), 0);
+  });
+
+  it('a finished season adds every month, which is the whole season', () => {
+    assert.equal(lensTotal(dues, 'difference', months, '2027-08', 'in'), 23150 - 45600);
+  });
+
+  it('every other lens still reads the stored total', () => {
+    assert.equal(lensTotal(dues, 'budget', months, today), 45600);
+    assert.equal(lensTotal(dues, 'actual', months, today), 23150);
+  });
+});
+
+describe('totalHeading', () => {
+  const months = ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'];
+  it('names the last month Difference adds, on two lines for a narrow column', () => {
+    assert.equal(totalHeading('difference', months, '2026-12'), 'Total through Dec');
+    assert.deepEqual(totalHeadingParts('difference', months, '2026-12'), { lead: 'Total', through: 'through Dec' });
+  });
+  it('carries the year when the grid is long enough to hold the same month twice', () => {
+    const long = Array.from({ length: 15 }, (_, i) => `${2026 + Math.floor((8 + i) / 12)}-${String(((8 + i) % 12) + 1).padStart(2, '0')}`);
+    assert.equal(long[0], '2026-09');
+    assert.equal(totalHeading('difference', long, '2026-12'), "Total through Dec '26");
+  });
+  it('is plain Total on every other lens', () => {
+    for (const lens of ['budget', 'scheduled', 'actual', 'spending'] as const) {
+      assert.equal(totalHeading(lens, months, '2026-12'), 'Total');
+    }
+  });
+  it('is plain Total when nothing is ahead (the sum IS the season) or nothing has happened', () => {
+    assert.equal(totalHeading('difference', months, '2027-02'), 'Total');
+    assert.equal(totalHeading('difference', months, '2027-08'), 'Total');
+    assert.equal(totalHeading('difference', months, '2026-06'), 'Total');
   });
 });
 

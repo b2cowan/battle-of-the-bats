@@ -8,6 +8,12 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-18 — THE DIFFERENCE TOTAL ADDS THE ROW'S OWN MONTHS, AND SAYS WHERE IT STOPS (owner, "Difference Total" drawing: A and B both as recommended)
+**Decision:** On Budget vs. Actual → Months, under Difference, every row's Total (coach and club, screen and download) is the sum of that row's own month cells through this month, headed **"Total through Dec"** (the last month it adds, on two lines: "Total" over "through Dec"). It is plain "Total" when nothing is ahead or nothing has happened. The "No date yet" column no longer shows under Difference (it belongs to no month); undated plan money is still seen on Budget. The note under the table says "Total through Dec adds up the months shown."
+**Why:** a month still ahead shows a dash (D-H5), but the Total subtracted the WHOLE season's plan, so a team $350 ahead on dues read (22,450); Sponsorship and Total revenue were off the same way. A Total that disagrees with its own cells is read as a shortfall that does not exist.
+**Reverses:** the 2026-09-02 tie "Difference's expenses Total = your plan less the Spent figure". The whole-season comparison is the Statement's Compare: Whole season. "Through Dec" is deliberately not "To date" — the Statement's To date counts only what is due by today; this counts the whole current month, like the cell beside it.
+**Applies to:** `lensTotal` / `totalHeading` in `lib/coach-budget-months.ts`, the Months grid, its note and file, the club's Months view. Drawing: "Difference Total: what ties" (saved copy `docs/projects/active/COACH_BVA_DIFFERENCE_TOTALS_DRAWING.html`).
+
 ### 2026-12-17 — A LINK THAT DROPS A COACH ONTO AN EVENT TAKES ONE BACK TO LEAVE (owner, One app R1 walk step 7: "yes, make one Back return to Today")
 **Decision:** When a link from elsewhere in the app (Today, the Inbox, the team Overview, a report) opens an event or its attendance on the coaches Schedule, one Back returns to the page the coach came from. The on-screen arrow and close still step up to the event and the schedule. Levels the coach opens by hand keep "Back goes up one level" (2026-09-21).
 **Why:** the coach made one tap; Back walked them through two screens they never saw.

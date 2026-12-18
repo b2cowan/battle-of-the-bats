@@ -1026,7 +1026,9 @@ test.describe('Money by month @360x740', () => {
     const main = await openMonths(page, 'Difference');
     /* ⚠ The basis note was rewritten for Q3 (Difference compares plan vs SPENDING, 2026-09-02) —
        the old "isn't a saving" clause is gone; the note's load-bearing claim is the tie-out. */
-    await expect(main.getByText(/your plan less the Spent figure above/i)).toBeVisible();
+    /* ⚠ REWRITTEN 2026-12-18: the note's load-bearing claim is now that Total adds the months shown
+       (it used to be the plan-less-Spent tie-out, retired with the whole-season Total). */
+    await expect(main.getByText(/adds up the months shown/i)).toBeVisible();
 
     // The last seeded period is ~3 months out, so the grid always has a month strictly after
     // today's. Its Difference cell must be an em dash — never a flattering "fully under".

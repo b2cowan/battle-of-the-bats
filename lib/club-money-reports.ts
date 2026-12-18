@@ -20,7 +20,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 import {
-  bandTotalLabel, categoryHasFigure, formatMonthLabel, hasUndated, lensCell, lensTotal, lensUndated,
+  bandTotalLabel, categoryHasFigure, formatMonthLabel, hasUndated, lensCell, lensTotal, lensUndated, totalHeading,
   type CashFlowResult, type MonthGrid, type MoneyLens, type MoneyRowDirection,
 } from './coach-budget-months';
 import { statementNotes, type NoteSegment, type ReportNote } from './coach-money-report-notes';
@@ -125,6 +125,8 @@ export interface ClubMonthsNoteInput {
   otherBooks: boolean;
   /** "September" when this year's current month closes on Cash on hand (Cash, the current year). */
   thisMonth: string | null;
+  /** The Total column's heading under this reading ("Total through Dec" under Difference). Omitted = "Total". */
+  totalHeading?: string;
 }
 
 export function clubMonthsNotes(input: ClubMonthsNoteInput): ReportNote[] {
@@ -161,9 +163,13 @@ export function clubMonthsNotes(input: ClubMonthsNoteInput): ReportNote[] {
       ]));
       break;
     case 'difference':
+      // ⚠ The Total adds the months shown (owner ruling 2026-12-18) — it used to subtract the WHOLE year's plan
+      // while every month still ahead showed a dash, so a row's Total disagreed with its own cells.
       out.push(note('club-basis-difference', [
         { text: 'Difference', bold: true },
-        { text: ' is the plan against what moved, for the months that have happened. Green is good news on either band.' },
+        { text: ' is the plan against what moved, for the months that have happened. ' },
+        { text: input.totalHeading ?? 'Total', bold: true },
+        { text: ' adds up the months shown. Green is good news on either band.' },
       ]));
       break;
     default:
@@ -242,7 +248,7 @@ export function clubMonthsFile(
   const columns: ExportColumnDef[] = [{ label: 'Category / line', key: 'item', format: 'text' }];
   if (showUndated) columns.push({ label: 'No date yet', key: 'undated', format: 'currency' });
   for (const m of months) columns.push({ label: formatMonthLabel(m), key: `m_${m}`, format: 'currency', headerMonth: m });
-  columns.push({ label: 'Total', key: 'total', format: 'currency' });
+  columns.push({ label: totalHeading(lens, months, todayMonth), key: 'total', format: 'currency' });
 
   const rows: ExportRow[] = [];
   const kinds: (MoneyRowKind | undefined)[] = [];
@@ -251,7 +257,7 @@ export function clubMonthsFile(
     const row: ExportRow = { item };
     if (showUndated) row.undated = lensUndated(undated, lens) || '';
     months.forEach((m, i) => { row[`m_${m}`] = lensCell(cells[i], lens, m, todayMonth, band) ?? ''; });
-    row.total = lensTotal(total, lens, band);
+    row.total = lensTotal({ cells, total }, lens, months, todayMonth, band);
     return row;
   };
   const band = (grid: MonthGrid, dir: MoneyRowDirection) => {

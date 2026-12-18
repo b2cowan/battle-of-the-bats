@@ -1219,11 +1219,61 @@ export function lensCell(
   return lensDifference(cell, direction);
 }
 
-/** The same for a ROW total, where every month has already been rolled in. */
+/**
+ * The same for a ROW total.
+ *
+ * ⚠⚠ UNDER DIFFERENCE THE TOTAL IS THE SUM OF THE MONTHS ON THE ROW (owner ruling 2026-12-18, "the total
+ * column should represent the sum of the fields in their respective rows"). It used to be the WHOLE
+ * SEASON's plan less actuals, while every month still ahead printed "—" (D-H5) — so a row's Total
+ * disagreed with its own cells by exactly the plan still to come: a team $350 ahead on dues read
+ * (22,450), because February and May's 22,800 came off a Total whose own columns showed nothing for them.
+ * It takes the ROW (cells and total) and the month list so it can add the elapsed months; the other
+ * lenses still read the total, which IS the sum of their cells.
+ * ⚠ THIS REVERSED the 2026-09-02 tie "Difference's expenses Total = the plan less the Spent figure".
+ * The whole-season comparison lives on the Statement (Compare: Whole season).
+ */
 export function lensTotal(
-  total: MonthCell, lens: MoneyLens, direction: MoneyRowDirection = 'out',
+  row: { cells: readonly MonthCell[]; total: MonthCell },
+  lens: MoneyLens,
+  months: readonly MonthKey[],
+  todayMonth: MonthKey,
+  direction: MoneyRowDirection = 'out',
 ): number {
-  return lens === 'difference' ? lensDifference(total, direction) : total[lensCellField(lens)];
+  if (lens !== 'difference') return row.total[lensCellField(lens)];
+  let sum = 0;
+  months.forEach((m, i) => {
+    if (isElapsed(m, todayMonth) && row.cells[i]) sum += lensDifference(row.cells[i], direction);
+  });
+  return round2(sum);
+}
+
+/**
+ * The Total column's heading, in two parts so a narrow column can stack them.
+ *
+ * ⚠ UNDER DIFFERENCE IT NAMES WHERE THE SUM STOPS ("Total" / "through Dec") — the last month it adds, so
+ * it can never claim a month it left out, and it is not the Statement's "To date" (which counts only what
+ * is DUE by today; this counts the whole current month, exactly as the month cell beside it does).
+ * ⚠ IT IS PLAIN "Total" WHEN NOTHING IS AHEAD (a finished season: the sum IS the season) OR NOTHING HAS
+ * HAPPENED (every cell is a dash) — naming a month then would say something false.
+ */
+export function totalHeadingParts(
+  lens: MoneyLens, months: readonly MonthKey[], todayMonth: MonthKey,
+): { lead: string; through: string | null } {
+  if (lens === 'difference') {
+    const elapsed = months.filter(m => isElapsed(m, todayMonth));
+    if (elapsed.length > 0 && elapsed.length < months.length) {
+      const last = elapsed[elapsed.length - 1];
+      // ⚠ A grid longer than twelve months can hold two Decembers, so there the month carries its year ("Dec '26").
+      return { lead: 'Total', through: `through ${months.length > 12 ? formatMonthLabel(last) : formatMonthBare(last)}` };
+    }
+  }
+  return { lead: 'Total', through: null };
+}
+
+/** The heading as one string — the file's column label and the sentence under the table. */
+export function totalHeading(lens: MoneyLens, months: readonly MonthKey[], todayMonth: MonthKey): string {
+  const { lead, through } = totalHeadingParts(lens, months, todayMonth);
+  return through ? `${lead} ${through}` : lead;
 }
 
 /** Plan against reality, signed so that positive is good news on either band — see `MoneyRowDirection`. */
@@ -1241,9 +1291,13 @@ function lensDifference(cell: MonthCell, direction: MoneyRowDirection): number {
  * Scheduled its own undated bucket (a sponsor pledge, a club request awaiting an answer), so the
  * rule is now enforced on the FIGURE rather than on the lens's name. Difference stays plan-only:
  * comparing an undated plan against an undated arrival is not a comparison anyone asked for.
+ * ⚠ SO IT HAS NOTHING TO SAY UNDER DIFFERENCE (owner ruling 2026-12-18): the column used to print the raw
+ * undated PLAN there — positive on a revenue row, where a plan not yet met is a shortfall — and the
+ * Total, now the sum of the row's own months, does not include it. Undated plan money is still shown
+ * where it belongs, on Budget.
  */
 export function lensUndated(undated: MonthCell, lens: MoneyLens): number {
-  return lens === 'difference' ? undated.budget : undated[lensCellField(lens)];
+  return lens === 'difference' ? 0 : undated[lensCellField(lens)];
 }
 
 /** Does this lens read the PLAN? */

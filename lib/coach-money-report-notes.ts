@@ -43,7 +43,7 @@
  */
 
 import {
-  buildBandCashFlow, expensesGridFor, hasUndated, lensUndated,
+  buildBandCashFlow, expensesGridFor, hasUndated, lensUndated, totalHeading,
   formatMonthLong, type MonthGrid, type MoneyLens,
 } from './coach-budget-months';
 import type { CompareBasis } from './coach-budget-basis';
@@ -135,6 +135,8 @@ export interface MonthGridNoteInput {
   truncatedMonths: number | null;
   /** The month a running balance first goes negative, and by how much. Both display-ready. */
   shortfall: { month: string; amount: string } | null;
+  /** The Total column's heading under this reading ("Total through Dec" under Difference). Omitted = "Total". */
+  totalHeading?: string;
 }
 
 /**
@@ -234,15 +236,19 @@ export function monthGridNotes(input: MonthGridNoteInput): ReportNote[] {
     ]));
   }
 
-  /* ⚠ REWRITTEN FOR Q3 (ruled 2026-09-02): Difference compares plan against SPENDING now, which is
-     why it can claim the band's figure by name. The G1 mockup's copy, except the tie-out clause:
-     it said "it matches Headroom exactly" until Headroom left the band (2026-10-01). The identity
-     is unchanged — plan − spending = the Spent tile's plan less its figure, which
-     `check:money-report` still proves — only the tile it names moved. */
+  /* ⚠ REWRITTEN AGAIN 2026-12-18 (owner: "the total column should represent the sum of the fields in
+     their respective rows"). The Q3 copy (2026-09-02) said the expenses Total was "your plan less the
+     Spent figure above, to the cent" — true only because the Total subtracted the WHOLE season's plan
+     while every month still ahead showed "—", so a team $350 ahead on dues read (22,450). The Total
+     now adds the months shown and the sentence says so; the plan-less-Spent identity is gone with it
+     (the whole-season comparison is the Statement's Compare: Whole season). */
   if (lens === 'difference') {
+    const total = input.totalHeading ?? 'Total';
     out.push(note('basis-difference', [
-      { text: 'Difference is your plan against what the season spent', bold: true },
-      { text: ', for months that have already happened — on expenses its Total is your plan less the Spent figure above, to the cent. A positive figure is good news on both bands: revenue that ' },
+      { text: 'Difference is your plan against what happened', bold: true },
+      { text: ', for the months that have happened — on expenses, what the season spent. ' },
+      { text: total, bold: true },
+      { text: ' adds up the months shown. A positive figure is good news on both bands: revenue that ' },
       { text: 'came in ahead', bold: true },
       { text: ', or spending that came in ' },
       { text: 'under', bold: true },
@@ -331,7 +337,10 @@ export function monthGridNotes(input: MonthGridNoteInput): ReportNote[] {
 
   if (input.truncatedMonths !== null) {
     out.push(note('truncated', [
-      { text: `Showing the first ${input.truncatedMonths} months. Anything dated outside them still counts in the Total column.` },
+      { text: `Showing the first ${input.truncatedMonths} months. ${lens === 'difference'
+        // ⚠ Difference's Total adds only the months it shows (2026-12-18), so money dated outside them is in no Total here.
+        ? 'The Total adds only these months.'
+        : 'Anything dated outside them still counts in the Total column.'}` },
     ]));
   }
 
@@ -376,6 +385,8 @@ export interface MonthGridNoteSource {
   cashOnHand: number;
   openingBalance?: number | null;
   openingBalanceFrom?: string | null;
+  /** This month — names where the Difference Total stops. Absent = the heading stays "Total". */
+  todayMonth?: string;
 }
 
 /** Money as the month grid writes it: sign-stripped, because every caller there prints its own
@@ -427,6 +438,7 @@ export function monthGridNotesFor(data: MonthGridNoteSource, lens: MoneyLens): R
     cashOnHand: money(data.cashOnHand),
     budgetUndated: budgetUndated === null ? null : money(budgetUndated),
     truncatedMonths: grid.truncated ? grid.months.length : null,
+    totalHeading: data.todayMonth ? totalHeading(lens, grid.months, data.todayMonth) : undefined,
     shortfall: cash?.shortfall
       ? { month: formatMonthLong(cash.shortfall.month), amount: money(cash.shortfall.amount) }
       : null,

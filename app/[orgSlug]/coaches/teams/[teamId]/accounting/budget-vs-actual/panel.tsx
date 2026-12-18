@@ -10,7 +10,7 @@ import SampleBudgetSheet from '@/components/coaches/SampleBudgetSheet';
 import CoachScrollX from '@/components/coaches/CoachScrollX';
 import MoneyMonthGrid, { MONEY_LENSES, MONTH_WINDOW, monthGridFoldKeys, type MoneyLens, type MonthGridPayload } from '@/components/coaches/MoneyMonthGrid';
 import {
-  formatMonthLabel, periodRangeLabel, lensCell, lensTotal, lensUndated, lensReadsSpendingGrid, expensesGridFor,
+  formatMonthLabel, periodRangeLabel, lensCell, lensTotal, totalHeading, lensUndated, lensReadsSpendingGrid, expensesGridFor,
   buildBandCashFlow, categoryHasFigure, hasUndated, isPayoutCategory, balanceShowsMonth,
   bandTotalLabel, revenueGroupLabel, revenueGroupOf,
   RETURNED_BAND_LABEL, RETURNED_TOTAL_LABEL,
@@ -1313,7 +1313,8 @@ export function BudgetVsActualPanel({
     // `headerMonth` writes the Excel header as the month's real date ("Feb 2026"); the label
     // stays the CSV/PDF spelling, which is the one the import parser has always read.
     for (const m of g.months) cols.push({ label: formatMonthLabel(m), key: `m_${m}`, format: 'currency', headerMonth: m });
-    cols.push({ label: 'Total', key: 'total', format: 'currency' });
+    // ⚠ The sum's own heading ("Total through Dec" under Difference), the screen's words.
+    cols.push({ label: totalHeading(lens, g.months, data!.todayMonth), key: 'total', format: 'currency' });
     return cols;
   }
 
@@ -1359,7 +1360,7 @@ export function BudgetVsActualPanel({
       const row: Record<string, string | number> = { item };
       row.undated = lensUndated(undated, lens) || '';
       g.months.forEach((m, i) => { row[`m_${m}`] = lensCell(cells[i], lens, m, todayMonth, band) ?? ''; });
-      row.total = lensTotal(total, lens, band);
+      row.total = lensTotal({ cells, total }, lens, g.months, todayMonth, band);
       return row;
     }
 

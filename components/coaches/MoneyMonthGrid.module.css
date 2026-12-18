@@ -255,6 +255,11 @@
    first column does (see `.grid thead th.lead`). */
 .grid thead th.totalCol { z-index: 3; }
 
+/* Under Difference the heading reads "Total" over "through Dec" (owner ruling 2026-12-18): two short
+   lines keep the pinned column no wider than a figure on a phone, where one long line would take
+   the width the months need. */
+.totalThrough { display: block; }
+
 /* ── notes + shortfall ───────────────────────────────────────────────────── */
 
 /* ⚰ `.notes` (a 0.3rem stack) is gone — the notes sit in the shared `.reportNotes` recipe
