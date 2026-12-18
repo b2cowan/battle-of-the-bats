@@ -350,7 +350,13 @@ export function arrivedOnEvent(eventId: string): boolean {
  * is on top it does nothing, or, with `whenLanded`, waits for that level's `back()` to land first.
  */
 export function addressPageEntry(address: string, whenLanded = false): void {
-  const write = () => window.history.replaceState(window.history.state, '', address);
+  // ⚠ ONLY WHILE THE BROWSER IS STILL ON THAT PAGE: a close that finishes after the coach has already gone
+  // (a save or a delete in flight when Back was pressed) must not write this page's address onto the entry
+  // of the page they went to.
+  const write = () => {
+    if (window.location.pathname !== address.split('?')[0]) return;
+    window.history.replaceState(window.history.state, '', address);
+  };
   if (stepOf(window.history.state) === null) { write(); return; }
   if (!whenLanded) return;
   window.addEventListener('popstate', () => window.setTimeout(() => {

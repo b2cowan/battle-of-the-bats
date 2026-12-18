@@ -356,6 +356,8 @@ export default function ScheduleEventSheet({
   /** The view the link itself opened, until it is closed. One the coach taps open is a level as usual. */
   const [arrivalView, setArrivalView] = useState(arrival && initialView !== null);
   const closeView = () => { setArrivalView(false); setView(null); };
+  /** A view the coach taps open is a level, whatever the link opened (or could not open, on a grant this coach lacks). */
+  const openViewByHand = (v: SheetView) => { setArrivalView(false); setView(v); };
 
   // The slide-over is declared a modal dialog (role + aria-modal, stage 0 · A4) — so it stands on
   // the same floor as RoomShell and QuestionShell (/review 2026-09-20): Escape closes through the
@@ -420,8 +422,10 @@ export default function ScheduleEventSheet({
   // already saved, or asked to discard — neither is saved again.
   const closedRef = useRef(false);
   const unsavedRef = useRef<(() => void) | null>(null);
+  // Not when a save has already failed and said so: leaving then is the coach's answer to "Leave without saving
+  // them?", and a discarded tap must not be written behind it.
   useEffect(() => {
-    unsavedRef.current = attendanceDirty ? () => { void handleAttendanceSave(); } : null;
+    unsavedRef.current = attendanceDirty && !attendanceError ? () => { void handleAttendanceSave(); } : null;
   });
   useEffect(() => () => { if (!closedRef.current) unsavedRef.current?.(); }, []);
 
@@ -665,6 +669,7 @@ export default function ScheduleEventSheet({
       // Closing happens only on success — a failure must leave the slide-over up, since that is
       // where `footError` renders — and immediately, with the refresh trailing behind it.
       await deleteEventRequest(orgSlug, teamId, eventId, scope);
+      closedRef.current = true; // the event is gone: nothing pending is saved to it on the way out
       onDeleted();
       await refresh();
     } catch (e: unknown) {
@@ -1143,7 +1148,7 @@ export default function ScheduleEventSheet({
               coach reliably visits after every game (score entry), never a modal
               (owner ruling). It opens the book's panel, the same view the Scouting row opens. */}
           {scoutingKey && (
-            <button type="button" className={styles.scoutToastDoor} onClick={() => setView('scouting')}>
+            <button type="button" className={styles.scoutToastDoor} onClick={() => openViewByHand('scouting')}>
               Add to the book on {ev.opponent} ›
             </button>
           )}
@@ -1161,7 +1166,7 @@ export default function ScheduleEventSheet({
         {/* The Scouting book's capture door stays open to every schedule-holder — the
             bench observes, by ruling — even when the score itself is read-only. */}
         {scoutingKey && (
-          <button type="button" className={styles.scoutToastDoor} onClick={() => setView('scouting')}>
+          <button type="button" className={styles.scoutToastDoor} onClick={() => openViewByHand('scouting')}>
             Add to the book on {ev.opponent} ›
           </button>
         )}
@@ -1299,7 +1304,7 @@ export default function ScheduleEventSheet({
   const attendanceRow = drawerDoors.attendanceTab ? (
     <CoachRow
       as="button"
-      onClick={() => setView('attendance')}
+      onClick={() => openViewByHand('attendance')}
       mark={<Users size={20} aria-hidden />}
       title={attendanceLoading ? 'Attendance' : attendanceWords.head}
       caption={attendanceLoading
@@ -1349,7 +1354,7 @@ export default function ScheduleEventSheet({
   const scoutingRow = scoutingKey ? (
     <CoachRow
       as="button"
-      onClick={() => setView('scouting')}
+      onClick={() => openViewByHand('scouting')}
       mark={<Eye size={20} aria-hidden />}
       title="Scouting"
       caption={scoutingRowWords(ev.opponent!, bookEntry, recordChip)}
@@ -1434,7 +1439,7 @@ export default function ScheduleEventSheet({
   const handBack = clubSource?.handBack ?? null;
   /** A club practice's question landed (hand back, withdraw, take back, ask later): the season is read again, the page
    *  says the sentence once, and the sheet closes on the practice as it now stands. */
-  const finishClubMove = (text: string) => { void refresh(); onHandedBack?.(text); onDeleted(); };
+  const finishClubMove = (text: string) => { void refresh(); onHandedBack?.(text); closedRef.current = true; onDeleted(); };
   const handedBackBlock = handBack && (canAddEvents || canMoney) ? (
     <div className={styles.slideOverActions}>
       <HandedBackEnd handBack={handBack} thisDay={ev.startsAt ? orgDayKey(ev.startsAt) : ''} teamName={clubSource?.teamName ?? ''}

@@ -371,3 +371,30 @@ describe('a link that drops the coach onto an event takes one Back to leave (own
     assert.equal(arrivedByLink(null, at('/auth/login'), 'e1'), false);
   });
 });
+
+describe('the arrival rule\'s wiring stays in place (/review, 2026-12-18)', () => {
+  const sheet = readCode('components/coaches/ScheduleEventSheet.tsx');
+  const page = readCode('app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx');
+  const hook = readCode('components/coaches/useBackStep.ts');
+
+  it('a view the coach taps open is a level, whatever the link opened', () => {
+    assert.doesNotMatch(sheet, /onClick=\{\(\) => setView\('/, 'every tapped door goes through openViewByHand');
+    assert.match(sheet, /const openViewByHand = \(v: SheetView\) => \{ setArrivalView\(false\); setView\(v\); \};/);
+  });
+
+  it('a late close cannot write this page\'s address onto another page\'s entry', () => {
+    assert.match(hook, /if \(window\.location\.pathname !== address\.split\('\?'\)\[0\]\) return;/);
+  });
+
+  it('the page keeps the address only for an arrival, and clears it when the event goes', () => {
+    assert.match(page, /if \(arrived\) \{ setArrivalEventId\(ev\.id\); return; \}/);
+    assert.match(page, /onClose=\{\(\) => \{ setSelectedEvent\(null\); leaveArrival\(\); \}\}/);
+    assert.match(page, /onDeleted=\{\(\) => \{ setSelectedEvent\(null\); leaveArrival\(\); \}\}/);
+    assert.match(page, /else if \(id\) leaveArrival\(\);/);
+  });
+
+  it('leaving saves a pending attendance tap — unless it failed already, or the event is gone', () => {
+    assert.match(sheet, /unsavedRef\.current = attendanceDirty && !attendanceError \?/);
+    assert.equal((sheet.match(/closedRef\.current = true;\s*onDeleted\(\)/g) ?? []).length, 2, 'a delete and a hand-back both mark the sheet closed first');
+  });
+});

@@ -67,7 +67,7 @@ describe('E1 — one shape: the summary, the door rows, the foot row', () => {
 
 describe('E2 — attendance in its own room', () => {
   it('the Attendance row opens the room as a VIEW inside the sheet\'s dialog — never a second overlay', () => {
-    assert.match(sheet, /onClick=\{\(\) => setView\('attendance'\)\}/);
+    assert.match(sheet, /onClick=\{\(\) => openViewByHand\('attendance'\)\}/);
     assert.match(sheet, /const panelContent = openView === 'attendance' \? \(/, 'the dialog\'s body swaps to the room');
     assert.match(sheet, /<ScheduleAttendanceRoom\b/);
     assert.equal((sheet.match(/className=\{styles\.modalOverlay\}/g) ?? []).length, 1, 'one overlay — the room is not a second one');

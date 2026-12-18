@@ -683,6 +683,7 @@ export default function CoachesSchedulePage({
     returnToEventId.current = null;
     const ev = id ? list.find(e => e.id === id) : null;
     if (ev) openEvent(ev);
+    else if (id) leaveArrival(); // the edit took the event off the list: nothing to come back to, so no arrival to keep
   }
 
   function closeForm(list: RepTeamEvent[]) {
