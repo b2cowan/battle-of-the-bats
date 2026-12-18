@@ -428,6 +428,23 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 
 ## 7. Owner calls open
 
+- [x] **Poster choices (Stage 9 follow-up) — 7 asks, drawn 2026-12-18; RULED 2026-12-18, all as recommended** (owner: *"proceed
+  with your recommendations"*; page [CLUB_WEBSITE_POSTER_CHOICES_DRAWINGS.html](CLUB_WEBSITE_POSTER_CHOICES_DRAWINGS.html),
+  https://claude.ai/artifact/MybH6d8D2AzpeVgCknkWvh). The owner's screenshot showed a big white gap on the poster; the gap was the
+  window's hand-made preview (headline 44 pt on one line), not the PDF (68 pt, two lines, about half an inch above the code).
+  **Ask 1** fix the preview now as a defect: it draws the PDF's own layout, so the two cannot disagree. **Ask 2** making room: the
+  code steps down from 3 in to 2½ in first, then the words shrink but never below a readable floor (headline 54 pt, facts 22 pt,
+  description 18 pt); past that the divisions share one summary line ("Four divisions, born 2011 to 2018"), then the description
+  is cut to one line; the window says what gave way. A one-fact poster stays the shipped poster. **Ask 3** ticked at first:
+  price, season dates and divisions; description unticked; early bird ticked while one runs. **Ask 4** divisions one line each,
+  name and birth years in two columns; one summary line when they won't fit at a readable size. **Ask 5** the ticks and the
+  club's own line are kept with the season. **Ask 6** sponsors ticked by default and may be unticked (changes q5's "always").
+  **Ask 7** the choices change the poster only; the picture stays as shipped. Also ruled by the owner the same day: the club
+  may type one line of its own (90 characters), printed as typed, never checked or refused; we never add a player's name or
+  photo ourselves. Offered: only what the season page shows (price, season dates, divisions with birth years, the
+  description); the window copies the coach's Preview development handout (choices left, paper right) with a Poster/Picture
+  switch at the top, and opens on Picture on a phone. **Not decided:** the tryout poster's list (draw it, checked against the
+  tryout page, before building). **Ask 1 built 2026-12-18** (preview drawn from the PDF's plan); the choices window is not built.
 - [x] **Stage 9 (Share kit) — 10 asks q1–q10, drawn 2026-12-16; RULED 2026-12-16, all A** (owner: *"i agree with your
   recommendations in the drawings, get me the build prompt"*; page [CLUB_WEBSITE_STAGE9_DRAWINGS.html](CLUB_WEBSITE_STAGE9_DRAWINGS.html),
   https://claude.ai/artifact/4bdSc811LsNupvBT2rvZvm, tab 6). **q1** every picture this stage makes is portrait 1080 × 1350 (the

@@ -20,7 +20,7 @@ import { publicTryoutHref } from './public-tryout-links';
 import { resolveTheme } from './themes';
 import { cachedLogoDataUrl } from './export/resolve-pdf-settings';
 import { rulesQrDataUrl } from './export/rules-qr';
-import { buildSharePosterDoc } from './share-kit-poster';
+import { buildSharePosterDoc, planSharePoster } from './share-kit-poster';
 import {
   kitPosterFileName, kitRefusal, posterDay, seasonKitWords, tryoutKitWords,
   type ShareKitAnswer, type ShareKitRefusal, type ShareKitSponsor, type ShareKitWords,
@@ -149,8 +149,9 @@ const perPerson = new FixedWindowRateLimiter(60_000, 20);
 const everyone = new FixedWindowRateLimiter(60_000, 300);
 
 /**
- * `GET …/share-kit` → the words (or the refusal and its reason) for the window; `?format=pdf` → the poster file, or a 409
- * with the reason when there is none. The caller has already decided this person may change the season or the tryouts.
+ * `GET …/share-kit` → the words (or the refusal and its reason) for the window, with the poster's own layout so the window's
+ * preview draws exactly what prints; `?format=pdf` → the poster file, or a 409 with the reason when there is none. The
+ * caller has already decided this person may change the season or the tryouts.
  */
 export async function shareKitResponse(req: Request, personId: string, read: () => Promise<ShareKitAnswer>): Promise<Response> {
   const pdf = new URL(req.url).searchParams.get('format') === 'pdf';
@@ -158,7 +159,10 @@ export async function shareKitResponse(req: Request, personId: string, read: () 
     return NextResponse.json({ error: 'Too many posters at once. Try again in a minute.' }, { status: 429, headers: { 'Retry-After': '60' } });
   }
   const answer = await read();
-  if (!pdf) return NextResponse.json(answer, { headers: { 'Cache-Control': 'no-store' } });
+  if (!pdf) {
+    const body = answer.ok ? { ...answer, poster: planSharePoster((await import('jspdf')).default, answer.words) } : answer;
+    return NextResponse.json(body, { headers: { 'Cache-Control': 'no-store' } });
+  }
   if (!answer.ok) return NextResponse.json({ error: answer.reason, refusal: answer.refusal }, { status: 409 });
   return sharePosterResponse(answer.words);
 }

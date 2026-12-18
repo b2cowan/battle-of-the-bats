@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster choices drawings</title>
+<meta name="claude:search" content="Design drawings for a club's printable registration poster: what the printed poster really looks like next to the small preview in its window, two ways to make room when a club adds facts, and a window where the club ticks which facts go on the poster and types a line of its own while the poster redraws beside it. Ends with decisions to tick. Also called a mockup or design review sheet.">
+<style>
+:root{
+  color-scheme:light dark;
+  --pg:#eef0f2;--pg-card:#fff;--pg-ink:#1a1e24;--pg-soft:#566070;--pg-line:#d6dbe2;--pg-acc:#2f5bd3;--desk:#d9dde3;--pg-rec:#e7edfb;--pg-warn:#9a3412;--pg-ok:#1f6b33;--pg-okbg:#eaf6ec;
+  --card:#fff;--paper:#F8F4ED;--ink:#241E15;--sec:#4A4235;--ter:#615A54;--olive:#57651E;--olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12);--line2:rgba(70,55,30,.20);--lime:#D9F99D;--blue:#3B5FC4;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;--pg-ok:#86d39a;--pg-okbg:#17281c}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;--pg-ok:#86d39a;--pg-okbg:#17281c}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pg);color:var(--pg-ink);font:15px/1.55 var(--f);overflow-x:clip}
+button,input,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--pg-acc);outline-offset:2px}
+.top{max-width:1240px;margin:0 auto;padding:22px max(16px,3vw) 0}
+.top h1{margin:0 0 4px;font-size:24px;line-height:1.15;text-wrap:balance}
+.top p{margin:0;color:var(--pg-soft);max-width:86ch}
+.bar{position:sticky;top:0;z-index:20;background:var(--pg);border-bottom:1px solid var(--pg-line);margin-top:12px}
+.bar .in{max-width:1240px;margin:0 auto;padding:8px max(16px,3vw)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;font:600 14px var(--f);padding:9px 12px;border-radius:8px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:8px;font-size:13px;color:var(--pg-soft)}
+.viewrow[hidden],.vg[hidden]{display:none}
+.vg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:999px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 13px var(--f);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 80px}
+.panel[hidden]{display:none}
+h2{font-size:19px;margin:0 0 6px;text-wrap:balance}
+.say{max-width:82ch;margin:0 0 12px}
+.soft{color:var(--pg-soft)}
+.note{max-width:86ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.note ul{margin:4px 0 0;padding-left:18px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-bottom:18px}
+.spec{max-width:100%}
+.cap{font-size:13px;font-weight:700;color:var(--pg-soft);margin:0 0 6px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mk{appearance:none;cursor:pointer;font:700 11px/1 var(--f);padding:4px 7px;border-radius:4px;border:1px solid currentColor;background:none}
+.mk.new{color:#1f7a3a}.mk.chg{color:#9a5b00}.mk.same{color:var(--pg-soft)}.mk.flag{color:#b42318}
+:root[data-theme="dark"] .mk.new{color:#86d39a}:root[data-theme="dark"] .mk.chg{color:#f5b96b}:root[data-theme="dark"] .mk.flag{color:#ff8a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk.new{color:#86d39a}:root:not([data-theme="light"]) .mk.chg{color:#f5b96b}:root:not([data-theme="light"]) .mk.flag{color:#ff8a7a}}
+.desk{background:var(--desk);border-radius:10px;padding:14px;overflow-x:auto;max-width:100%}
+.side-note{flex:1 1 300px;max-width:520px}
+.side-note p{margin:0 0 10px}
+.side-note ul{margin:0 0 10px;padding-left:18px}
+.side-note li{margin-bottom:4px}
+.measure{border-collapse:collapse;background:var(--pg-card);border:1px solid var(--pg-line);font-size:14px;margin:0 0 12px}
+.measure th,.measure td{text-align:left;padding:7px 12px;border-top:1px solid var(--pg-line)}
+.measure th{font-size:12px;color:var(--pg-soft);border-top:0;background:var(--pg)}
+.measure td.n{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* the printed poster: an SVG in inches; 50 px an inch on the desk */
+.psvg{display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.psvg.dim .same{opacity:.18}
+
+/* the window's preview today, copied from its shipped styles (306 px wide, 36 px an inch) */
+.sk{width:306px;aspect-ratio:8.5/11;display:flex;flex-direction:column;background:#fff;color:#16181d;font-family:Helvetica,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);border-radius:6px;overflow:hidden}
+.sk .band{flex:none;display:flex;align-items:center;gap:9px;min-height:53px;padding:0 16px;background:#4a1569;color:#fff;border-bottom:4px solid #d4e157}
+.sk .lg{width:32px;height:32px;border-radius:5px;background:#fff;display:grid;place-items:center;flex:none}
+.sk .lg i{width:20px;height:20px;border-radius:50%;background:#4a1569;display:block}
+.sk .bn{font-size:12px;font-weight:800}
+.sk .body{flex:1;padding:16px 19px 8px;overflow:hidden}
+.sk .kick{margin:0 0 4px;font-size:7px;font-weight:700;color:#4a1569}
+.sk .hd{margin:0 0 10px;font-size:22px;font-weight:800;line-height:1.05}
+.sk .fact{display:grid;grid-template-columns:83px 1fr;font-size:9px;line-height:1.25}
+.sk .fact span:first-child{color:#5d554a}.sk .fact span:last-child{font-weight:700}
+.sk .code{flex:none;display:flex;align-items:center;gap:14px;margin:0 19px;padding:10px 0;border-top:1px solid #dcd8d0}
+.sk .code svg{width:96px;height:96px;flex:none}
+.sk .scan{margin:0 0 6px;font-size:11px;font-weight:800}
+.sk .or{margin:0;font-size:6px;color:#5d554a}
+.sk .ad{margin:0;font-size:7px;font-weight:700;color:#4a1569}
+.sk .foot{flex:none;padding:8px 19px 8px;background:#f6f4ef}
+.sk .fh{margin:0 0 4px;font-size:5px;font-weight:700;color:#5d554a;text-align:center}
+.sk .tiles{display:flex;justify-content:center;gap:5px;margin-bottom:5px}
+.sk .tile{width:calc((100% - 10px)/3);height:27px;display:grid;place-items:center;background:#fff;border:1px solid #e1ddd4;border-radius:2px;font-size:5px;font-weight:700}
+.sk .cr{margin:0;font-size:4.5px;color:#6b6458;text-align:center}
+
+/* the picture (shipped look, from the window) */
+.pic{position:relative;width:var(--pw,264px);aspect-ratio:1080/1350;background:#4a1569;color:#fff;font-family:Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18);border-radius:4px}
+.pic .ph{display:flex;align-items:center;gap:10px;padding:8% 8% 0}
+.pic .ph .lg{width:13%;aspect-ratio:1;border-radius:14%;background:#fff;display:grid;place-items:center}
+.pic .ph .lg i{width:60%;aspect-ratio:1;border-radius:50%;background:#4a1569;display:block}
+.pic .ph b{font-size:calc(var(--pw,264px)*.062)}
+.pic .pb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 8% 6%}
+.pic .big{margin:0 0 4%;font-size:calc(var(--pw,264px)*.15);line-height:1.02;font-weight:800}
+.pic .mid{margin:0 0 1%;font-size:calc(var(--pw,264px)*.066);font-weight:700;color:#d9f99d}
+.pic .sm{margin:0;font-size:calc(var(--pw,264px)*.048)}
+.pic .pf{display:flex;justify-content:space-between;gap:8px;padding:4% 8% 7%;border-top:1px solid rgba(255,255,255,.18);margin:0 8%;padding-left:0;padding-right:0;font-size:calc(var(--pw,264px)*.034);font-weight:700}
+.pic .pf span:last-child{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400;opacity:.85}
+
+/* the admin's window (kit look, warm paper) */
+.win{width:800px;background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:14px/1.45 var(--f);box-shadow:0 6px 24px rgba(40,30,10,.12)}
+.win .wh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 24px 10px}
+.win .wh h4{margin:0;font-size:16px;font-weight:700}
+.win .wh small{display:block;color:var(--ter);font-size:12px;font-weight:400;margin-top:2px}
+.win .x{border:0;background:none;font-size:20px;line-height:1;color:var(--ter);padding:4px 6px}
+.win .wb{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:6px 24px 16px;align-items:start}
+.win .wf{display:flex;justify-content:flex-end;padding:12px 24px;border-top:1px solid var(--line)}
+.btn{font:650 14px/1.25 var(--f);padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+/* the choices card, copied from the coach's Preview development handout */
+.choose{display:flex;flex-direction:column;gap:.9rem;padding:.9rem 1rem;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.choose .t{margin:0;font-size:16px;font-weight:800;color:var(--ink)}
+.choose .s{margin:2px 0 0;font-size:13px;color:var(--ter);line-height:1.45}
+.choose fieldset{border:0;margin:0;padding:0;min-width:0}
+.choose legend{font-size:13px;font-weight:650;color:var(--sec);margin-bottom:.3rem;padding:0}
+.choice{display:flex;align-items:flex-start;gap:.55rem;min-height:44px;padding:.35rem 0;font-size:14px;color:var(--ink);line-height:1.4;cursor:pointer}
+.choice input{width:1rem;height:1rem;margin:.2rem 0 0;flex:none;accent-color:var(--olive)}
+.meta{display:block;font-size:13px;color:var(--ter)}
+.ghostrow{display:flex;gap:.55rem;align-items:flex-start;min-height:44px;padding:.35rem 0;font-size:13px;color:var(--ter)}
+.ghostrow i{width:1rem;height:1rem;border:1px solid var(--line2);border-radius:3px;opacity:.6;flex:none;margin-top:.1rem}
+.own label{display:block;font-size:13px;font-weight:650;color:var(--sec);margin-bottom:.3rem}
+.own textarea{width:100%;min-height:4.2rem;padding:.55rem .7rem;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;resize:vertical}
+.phone .own textarea{font-size:16px}
+.own .cnt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ter);margin-top:.25rem}
+.boundary{margin:0;font-size:13px;color:var(--ter)}
+.prev{display:flex;flex-direction:column;align-items:center;gap:.75rem}
+.vs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:999px;background:var(--card)}
+.vs button{border:0;background:none;color:var(--ter);font:600 13px var(--f);padding:.3rem .75rem;border-radius:999px;cursor:pointer;min-height:34px}
+.wsw{padding:0 24px 10px}
+.win .choose{border:0;border-radius:0;padding:0 20px 0 0;border-right:1px solid var(--line)}
+.choose.off{opacity:.45}
+.offnote{margin:0;font-size:13px;font-weight:650;color:var(--ink)}
+.chead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem}
+.jump{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:var(--blue)}
+.vs button[aria-pressed="true"]{background:var(--olive-soft);color:var(--olive)}
+.prev .k{font-size:12px;font-weight:600;color:var(--sec)}
+.prev .fn{margin:0;font-size:13px;color:var(--ter);text-align:center;max-width:42ch}
+
+/* phone */
+.phone{width:390px;border-radius:26px;border:7px solid #20242b;overflow:hidden;background:var(--card);color:var(--ink);font:14px/1.45 var(--f)}
+.phone .wh{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.phone .wh h4{margin:0;font-size:16px}
+.phone .wh small{display:block;color:var(--ter);font-size:12px}
+.phone .pbody{padding:12px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.phone .choose{border:0;padding:0}
+.phone .vs{display:grid;grid-template-columns:1fr 1fr;width:100%}.phone .vs button{min-height:44px}
+.phone .btn{width:100%;min-height:44px}
+
+/* asks */
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px;margin:0 0 14px;max-width:96ch}
+.ask h3{margin:0 0 6px;font-size:16px}
+.ask>p{margin:0 0 10px;color:var(--pg-soft)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--pg-line);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.opt input{margin-top:4px;width:18px;height:18px;flex:none}
+.opt.rec{border-color:var(--pg-ok);background:var(--pg-okbg)}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--pg-ok);border:1px solid var(--pg-ok);border-radius:4px;padding:1px 6px;margin-left:6px}
+.lbl{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
+.ask textarea{width:100%;min-height:44px;border:1px solid var(--pg-line);border-radius:8px;padding:8px 10px;font:16px var(--f);background:var(--pg);color:var(--pg-ink)}
+.copybar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.copybtn{font:700 15px var(--f);padding:10px 18px;border-radius:8px;border:0;background:var(--pg-acc);color:var(--pg-card);cursor:pointer;min-height:44px}
+#copied{color:var(--pg-ok);font-weight:600}
+#note{position:fixed;inset:auto 16px 16px auto;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--pg-card);color:var(--pg-ink);border:1px solid var(--pg-line);border-radius:12px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:16px 18px;z-index:50}
+#note[hidden]{display:none}
+#note h4{margin:0 0 6px;font-size:15px;padding-right:60px}
+#note p{margin:0 0 8px;font-size:14px}
+#note .x{position:absolute;top:10px;right:12px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:6px;padding:4px 10px;font-weight:600;cursor:pointer;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>The poster: what really prints, room for more, and the club’s own choices</h1>
+  <p>Follow-up to the share kit (Stage 9C), drawn for UAT Rep Club’s 2026 Fall House League, the season in the owner’s screenshot. Price, season dates, divisions, the season description and the typed line are samples. Every poster here is drawn from the printed file’s own layout rules, so its sizes and its shrinking are the real ones (50 px an inch, US letter). Every coloured tag opens its note.</p>
+</header>
+
+<nav class="bar" aria-label="Sections">
+  <div class="in">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-prints" aria-selected="true" data-tab="prints">1 · What really prints</button>
+      <button role="tab" id="t-room" aria-selected="false" data-tab="room">2 · Room for more</button>
+      <button role="tab" id="t-choose" aria-selected="false" data-tab="choose">3 · The club’s choices</button>
+      <button role="tab" id="t-asks" aria-selected="false" data-tab="asks">4 · Asks</button>
+    </div>
+    <div class="viewrow" id="viewrow" hidden>
+      <div class="vg" id="vg-diff"><span>View</span><span class="track" data-k="diff"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></div>
+      <div class="vg" id="vg-load"><span>On the poster</span><span class="track" data-k="load"><button type="button" data-v="one" aria-pressed="false">Today’s one fact</button><button type="button" data-v="def" aria-pressed="true">The proposed defaults</button><button type="button" data-v="all" aria-pressed="false">Everything ticked</button></span></div>
+      <div class="vg" id="vg-dev"><span>Device</span><span class="track" data-k="dev"><button type="button" data-v="desk" aria-pressed="true">Desktop</button><button type="button" data-v="phone" aria-pressed="false">Phone</button></span></div>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="panel" id="p-prints">
+  <h2>The white space is in the window’s preview, not on the poster</h2>
+  <p class="say">The window doesn’t show the printed file. It shows its own small preview, and that preview draws every word smaller than the file prints it. On paper the headline is half as big again, so it takes two lines and fills most of the space. The empty band in your screenshot is about 2 inches in the preview and about half an inch on paper.</p>
+  <div class="row">
+    <div class="spec"><p class="cap">The preview in the window today, at its own size <button class="mk flag" data-n="sketch">PROBLEM</button></p><div class="desk" id="sk-today"></div></div>
+    <div class="spec"><p class="cap">The PDF that Download poster makes, same size <button class="mk same" data-n="pdf">UNCHANGED</button></p><div class="desk" id="pdf-today"></div></div>
+    <div class="side-note">
+      <table class="measure"><thead><tr><th>On the poster</th><th>Printed</th><th>Window preview</th></tr></thead><tbody>
+        <tr><td>Headline</td><td class="n">68 pt, 2 lines</td><td class="n">44 pt, 1 line</td></tr>
+        <tr><td>Sign up by</td><td class="n">25 pt</td><td class="n">18 pt</td></tr>
+        <tr><td>The code</td><td class="n">3 in</td><td class="n">2.7 in</td></tr>
+        <tr><td>Empty band above the code</td><td class="n">½ in</td><td class="n">about 2 in</td></tr>
+      </tbody></table>
+      <p class="soft">The printed sizes are read from the file the shipped code makes for this season. The preview’s are its own styles, scaled up to letter size.</p>
+      <p><b>Fix:</b> draw the window’s preview from the same rules as the PDF, so the two can never disagree <button class="mk chg" data-n="onelayout">RESTYLED</button>. Every poster on tabs 2 and 3 is drawn that way. This is worth doing whatever you decide about the rest (ask 1).</p>
+      <p><b>What this means for filling the white space:</b> there’s little to fill on paper. The real squeeze comes when a club adds facts, because today’s poster then shrinks its headline and soon cuts facts short. Tab 2 is about making room.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-room" hidden>
+  <h2>Room for more: let the code give way first</h2>
+  <p class="say">Use <b>On the poster</b> above to add facts. Today’s rules keep the code at 3 inches and shrink only the words. At their smallest size, every fact is cut to one line, so the divisions lose all but the first.</p>
+  <div class="row" id="room-row"></div>
+  <div class="note"><p><b>A · The code gives way first</b> <button class="mk new" data-n="varA">NEW</button>: with one fact it is today’s poster. As facts are added, the code steps down from 3 inches to 2½, then the words shrink, never below a size that reads from a few metres away. If it still won’t fit, the divisions share one line, then the description is cut to one line. The window always says what gave way.</p>
+  <p><b>B · The code beside the facts</b> <button class="mk new" data-n="varB">NEW</button>: keeps every division and the whole description, but the headline falls furthest. With only Sign up by, it leaves a hole under the fact.</p>
+  <p><b>What a letter page holds:</b> with a 2½-inch code and the sponsor strip, four divisions get a line each when price or season dates is ticked beside them, but not both. With both (the proposed defaults) they share one line: “Four divisions, born 2011 to 2018”. Untick season dates, or the sponsors, and they list again. Asks 3 and 4 carry this choice.</p>
+  <p class="soft">Recommended: <b>A</b>. A club that adds nothing gets the shipped poster, and the headline never drops below what reads from the sidewalk. The cost: the code scans from about 60 cm instead of 75. People walk up to scan anyway.</p></div>
+</section>
+
+<section class="panel" id="p-choose" hidden>
+  <h2>The club’s choices: tick what goes on it, type a line, watch it change</h2>
+  <p class="say">The same pattern as the coach’s <b>Preview development handout</b>: choices on the left, the paper on the right, and every tick redraws the paper. This drawing works: tick, untick and type in the window below, and switch between Poster and Picture.</p>
+  <div class="row">
+    <div class="spec" id="choose-spec"></div>
+    <div class="side-note" id="choose-note">
+      <p><b>What’s offered is what the season page already says</b> <button class="mk new" data-n="offered">NEW</button>: price, season dates, the divisions with their birth years, and the season’s own description, each worded as the page words it. The page never shows venues, game days or ages, so the poster can’t offer them. The club can type them in its own line.</p>
+      <p><b>Ticked at first:</b> price, season dates and divisions (ask 3). The description starts unticked because it can be long. <b>The early bird</b> ticks itself while one runs. Otherwise it shows as a grey row, the way the handout shows an empty section.</p>
+      <p><b>A line of your own</b> <button class="mk new" data-n="own">NEW</button>: up to 90 characters, printed as typed under the facts, in the club’s colour. Nothing is checked or refused. We never add a name ourselves, and we don’t stop a club’s own words (owner, 2026-12-18).</p>
+      <p><b>Sponsors</b> can be unticked (ask 6). <b>The picture</b> doesn’t change with the choices (ask 7). On Picture the choices grey out.</p>
+      <p><b>Kept for next time</b> (ask 5): the ticks and the line are saved with the season. Download poster a week later prints the same poster, with the page’s new words.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-asks" hidden>
+  <h2>Asks</h2>
+  <p class="say">Recommended options are marked. Pick one per ask, add a note if you like, then copy your answers.</p>
+  <div id="asks"></div>
+  <div class="copybar"><button class="copybtn" type="button" id="copy">Copy my answers</button><span id="copied" aria-live="polite"></span></div>
+  <div class="note"><p><b>Not asked, because it’s settled:</b> the poster says what the page says, in the page’s words. The code opens the exact page. The plain “Made with FieldLogicHQ” line stays under the sponsor tiles. We never put a player’s name or photo on a poster ourselves, and what a club types is its own (owner, 2026-12-18).</p>
+  <p><b>Not decided here:</b> the tryout poster. The same window could serve it, but its list has to come from the tryout page’s own facts. I’ll draw that list, checked against the tryout page, before anything is built.</p></div>
+</section>
+
+</main>
+
+<div id="note" role="dialog" aria-labelledby="note-t" hidden>
+  <button class="x" type="button" id="note-x">Close</button>
+  <h4 id="note-t"></h4>
+  <div id="note-b"></div>
+</div>
+
+<script>
+{
+const CLUB = 'UAT Rep Club';
+const SEASON = '2026 Fall House League';
+const ADDR = 'localhost:3000/uat-rep-club';
+const BAND = '#4a1569', BAR = '#d4e157', INK = '#16181d', SOFT = '#5d554a', QUIET = '#6b6458', FOOT = '#f6f4ef';
+const SPONSORS = ['Walk Dental', 'Walk Gold Dental'];
+const FACTS = {
+  closes: ['Sign up by', ['Thu, Dec 31']],
+  price: ['Price', ['$165 – $175']],
+  dates: ['Season dates', ['Sat, Jan 9 to Sat, Mar 27']],
+  div: ['Divisions', ['U9 Rookies · born 2017–2018', 'U11 · born 2015–2016', 'U13 · born 2013–2014', 'U15 · born 2011–2012']]
+};
+const DIV_SPAN = 'Four divisions, born 2011 to 2018';
+const DESC = 'Indoor house league for every skill level. Every player gets a jersey, and every team plays every week from January to March.';
+const S = {tab:'prints', diff:'all', load:'def', dev:'desk', view:'poster',
+  ch:{price:true, dates:true, div:true, desc:false, spons:true}, own:'New players welcome. No experience needed.'};
+
+/* ── measuring like the PDF: Arial carries Helvetica's widths ── */
+const cv = document.createElement('canvas').getContext('2d');
+const PT = 1 / 72;
+function tw(text, size, bold){ cv.font = `${bold ? 700 : 400} ${size}px Arial, Helvetica, sans-serif`; return cv.measureText(text).width * PT; }
+function split(text, size, bold, width, max){
+  const out = []; let line = '';
+  for (const w of String(text).split(/\s+/)) {
+    const t = line ? line + ' ' + w : w;
+    if (line && tw(t, size, bold) > width) { out.push(line); line = w; } else line = t;
+  }
+  if (line) out.push(line);
+  if (out.length > max) { const cut = out.slice(0, max); cut[max - 1] = cut[max - 1].replace(/\s*\S{0,3}$/, '') + '...'; return cut; }
+  return out;
+}
+
+/* a stand-in code (three finder squares and a seeded scatter; it will not scan), in inches */
+function qrG(x, y, size, seed){
+  const n = 25, c = size / 25; let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const inF = (i, j) => (i < 8 && j < 8) || (i > n - 9 && j < 8) || (i < 8 && j > n - 9);
+  let s = `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#fff"/>`;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!inF(i, j) && rnd() > 0.52) s += `<rect x="${(x + i * c).toFixed(3)}" y="${(y + j * c).toFixed(3)}" width="${c.toFixed(3)}" height="${c.toFixed(3)}" fill="#111"/>`;
+  const f = (i, j) => `<rect x="${x + i * c}" y="${y + j * c}" width="${7 * c}" height="${7 * c}" fill="#111"/><rect x="${x + (i + 1) * c}" y="${y + (j + 1) * c}" width="${5 * c}" height="${5 * c}" fill="#fff"/><rect x="${x + (i + 2) * c}" y="${y + (j + 2) * c}" width="${3 * c}" height="${3 * c}" fill="#111"/>`;
+  return s + f(0, 0) + f(n - 7, 0) + f(0, n - 7);
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const T = (l, cls) => `<text x="${l.x.toFixed(3)}" y="${l.y.toFixed(3)}" font-size="${(l.size * PT).toFixed(4)}" font-weight="${l.bold ? 700 : 400}" fill="${l.color}"${l.anchor ? ` text-anchor="${l.anchor}"` : ''}${cls ? ` class="${cls}"` : ''}>${esc(l.text)}</text>`;
+
+/* What goes on the poster: the always-on facts, then the ticked ones, then the club's line and the description. */
+function items(load){
+  const it = [{kind:'fact', f:FACTS.closes}];
+  if (load === 'one') return it;
+  const ch = load === 'all' ? {price:1, dates:1, div:1, desc:1} : load === 'def' ? {price:1, dates:1, div:1} : S.ch;
+  if (ch.price) it.push({kind:'fact', f:FACTS.price});
+  if (ch.dates) it.push({kind:'fact', f:FACTS.dates});
+  if (ch.div) it.push({kind:'fact', f:FACTS.div, multi:true});
+  const own = load === 'all' ? S.own || 'New players welcome. No experience needed.' : load === 'live' ? S.own.trim() : '';
+  if (own) it.push({kind:'own', text:own});
+  if (ch.desc) it.push({kind:'desc', text:DESC});
+  return it;
+}
+
+/* The printed poster. variant: 'today' (the shipped rules), 'A' (the code gives way first), 'B' (the code beside the facts). */
+function poster(variant, its, opt = {}){
+  const W = 8.5, H = 11, M = 0.52, colW = W - 2 * M, bandH = 1.48;
+  const spons = opt.spons !== false;
+  const footTop = spons ? H - 1.85 : H - 0.75;
+  const L = [];
+  let g = '';
+  /* band */
+  g += `<g class="same"><rect x="0" y="0" width="${W}" height="${bandH}" fill="${BAND}"/><rect x="0" y="${bandH}" width="${W}" height="0.12" fill="${BAR}"/>
+    <rect x="0.44" y="${(bandH - 0.9) / 2}" width="0.9" height="0.9" rx="0.14" fill="#fff"/><circle cx="0.89" cy="${bandH / 2}" r="0.3" fill="${BAND}"/><circle cx="0.89" cy="${bandH / 2}" r="0.18" fill="none" stroke="#fff" stroke-width="0.04"/>
+    ${T({text:CLUB, x:1.6, y:bandH / 2 + 30 * PT * 0.35, size:30, bold:true, color:'#fff'})}</g>`;
+  /* foot */
+  let foot = '';
+  if (spons) {
+    foot += `<rect x="0" y="${footTop}" width="${W}" height="${H - footTop}" fill="${FOOT}"/>` + T({text:'Thank you to our sponsors', x:W / 2, y:footTop + 0.32, size:13, bold:true, color:SOFT, anchor:'middle'});
+    const gap = 0.16, tW = (colW - 2 * gap) / 3, tH = 0.76, n = SPONSORS.length, sx = M + ((3 - n) * (tW + gap)) / 2, ty = footTop + 0.48;
+    SPONSORS.forEach((s, i) => { const x = sx + i * (tW + gap); foot += `<rect x="${x}" y="${ty}" width="${tW}" height="${tH}" rx="0.06" fill="#fff" stroke="#e1ddd4" stroke-width="0.01"/>` + T({text:s, x:x + tW / 2, y:ty + tH / 2 + 12 * PT * 0.35, size:12, bold:true, color:INK, anchor:'middle'}); });
+  }
+  foot += T({text:'Made with FieldLogicHQ', x:W / 2, y:H - 0.4, size:11, bold:false, color:QUIET, anchor:'middle'});
+  g += `<g class="same">${foot}</g>`;
+
+  /* the body, one layout for measure and draw (as the PDF builder) */
+  const KICK = 18;
+  /* two lines that balance ("Registration / is open"), never a lone word */
+  function balanced(text, size, width){
+    const base = split(text, size, true, width, 3); if (base.length !== 2) return base;
+    const w = text.split(' '); let best = base, worst = Infinity;
+    for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), m = Math.max(tw(a, size, true), tw(b, size, true)); if (m <= width && m < worst) { worst = m; best = [a, b]; } }
+    return best;
+  }
+  function head(scale, top, width, bal){
+    const lines = []; const hs = Math.round(68 * scale);
+    let bottom = top;
+    split(SEASON, KICK, true, width, 2).forEach((t, i) => { const y = top + KICK * PT * (0.8 + i * 1.25); lines.push({text:t, x:M, y, size:KICK, bold:true, color:BAND}); bottom = y + KICK * PT * 0.22; });
+    const ht = bottom + 0.12;
+    (bal ? balanced('Registration is open', hs, width) : split('Registration is open', hs, true, width, 3)).forEach((t, i) => { const y = ht + hs * PT * (0.78 + i * 1.05); lines.push({text:t, x:M, y, size:hs, bold:true, color:INK}); bottom = y + hs * PT * 0.22; });
+    return {lines, bottom};
+  }
+  /* facts with the label beside the value (today and A) */
+  function rows(scale, startBottom, valueLines, mode = {}){
+    const fs = Math.round(25 * Math.max(scale, mode.ff || 0.8)), step = fs * PT * 1.25, labelW = 2.3, lines = [];
+    let baseline = startBottom + (mode.tight ? 0.2 : 0.3) + fs * PT * 0.8, bottom = startBottom;
+    for (const it of its) {
+      if (it.kind === 'fact') {
+        const label = split(it.f[0], fs, false, labelW - 0.15, 2);
+        let value = [];
+        if (it.multi) value = (mode.span ? [DIV_SPAN] : valueLines === 1 ? it.f[1].slice(0, 1) : it.f[1].slice(0, 6)).map(v => split(v, fs, true, colW - labelW, 1)[0]);
+        else value = split(it.f[1][0], fs, true, colW - labelW, valueLines);
+        label.forEach((t, i) => lines.push({text:t, x:M, y:baseline + i * step, size:fs, bold:false, color:SOFT}));
+        /* divisions: the name and its birth years in two columns */
+        const cols = it.multi && !mode.span ? value.map(v => v.split(' · ')) : null;
+        const nameW = cols ? Math.max(...cols.map(c => tw(c[0], fs, true))) + 0.35 : 0;
+        value.forEach((t, i) => { if (cols) { lines.push({text:cols[i][0], x:M + labelW, y:baseline + i * step, size:fs, bold:true, color:INK}); lines.push({text:cols[i][1] || '', x:M + labelW + nameW, y:baseline + i * step, size:fs, bold:false, color:INK}); } else lines.push({text:t, x:M + labelW, y:baseline + i * step, size:fs, bold:true, color:INK}); });
+        const n = Math.max(label.length, value.length);
+        bottom = baseline + (n - 1) * step + fs * PT * 0.25; baseline += n * step + 0.14;
+      } else if (it.kind === 'own') {
+        baseline += 0.06;
+        split(it.text, fs, true, colW, 2).forEach((t, i) => { lines.push({text:t, x:M, y:baseline + i * step, size:fs, bold:true, color:BAND, own:true}); bottom = baseline + i * step + fs * PT * 0.25; });
+        baseline = bottom + 0.14 + fs * PT * 0.8 + 0.02;
+      } else {
+        const ds = Math.max(mode.dmin || 0, Math.round(fs * 0.8)), dstep = ds * PT * 1.3;
+        split(it.text, ds, false, colW, mode.descMax || 3).forEach((t, i) => { lines.push({text:t, x:M, y:baseline + i * dstep, size:ds, bold:false, color:SOFT}); bottom = baseline + i * dstep + ds * PT * 0.25; });
+        baseline = bottom + 0.14 + fs * PT * 0.8;
+      }
+    }
+    return {lines, bottom};
+  }
+  function bodyRows(scale, valueLines, mode){ const h = head(scale, bandH + 0.12 + (mode && mode.tight ? 0.3 : 0.5), colW, mode && mode.balance); const r = rows(scale, h.bottom, valueLines, mode); return {lines:h.lines.concat(r.lines), bottom:r.bottom}; }
+  function codeStrip(q){
+    const qrBottom = footTop - 0.3, qrTop = qrBottom - q, ruleY = qrTop - 0.3;
+    const sideX = M + q + 0.4, sideW = W - M - sideX;
+    const scan = split('Scan to sign up', 32, true, sideW, 4), addr = split(ADDR, 18, true, sideW, 4);
+    const sideH = scan.length * 32 * PT * 1.12 + 0.25 + 15 * PT * 1.3 + addr.length * 18 * PT * 1.25;
+    let y = qrTop + Math.max(0, (q - sideH) / 2) + 32 * PT * 0.8;
+    let s = `<line x1="${M}" y1="${ruleY}" x2="${W - M}" y2="${ruleY}" stroke="#dcd8d0" stroke-width="0.015"/>` + qrG(M, qrTop, q, 7);
+    scan.forEach(t => { s += T({text:t, x:sideX, y, size:32, bold:true, color:INK}); y += 32 * PT * 1.12; });
+    y += 0.25; s += T({text:'Or go to', x:sideX, y, size:15, bold:false, color:SOFT}); y += 15 * PT * 1.3 + 0.04;
+    addr.forEach(t => { s += T({text:t, x:sideX, y, size:18, bold:true, color:BAND}); y += 18 * PT * 1.25; });
+    return {svg:s, floor:ruleY - 0.25};
+  }
+  let body, code, info = {};
+  if (variant === 'today' || variant === 'A') {
+    /* today: the words shrink, then every fact is cut to one line at the smallest size (the shipped rule).
+       A: the code steps down to 2 in, then the words shrink; still too tall, the divisions fold to one line and the
+       description to one line, each time starting again from full size. */
+    const mode = variant === 'A' ? {balance:true, ff:0.88, dmin:18} : {};
+    const kmin = variant === 'A' ? 0.8 : 0.55;
+    let q = 3; code = codeStrip(q);
+    if (variant === 'A') { while (bodyRows(1, 3, mode).bottom > code.floor && q > 2.5) { q -= 0.25; code = codeStrip(q); } }
+    if (variant === 'A' && bodyRows(1, 3, mode).bottom > code.floor) { mode.tight = true; info.tight = true; }
+    let k = 1;
+    const shrink = lo => { k = 1; body = bodyRows(k, 3, mode); while (body.bottom > code.floor && k > lo + 1e-6) { k = Math.round((k - 0.05) * 100) / 100; body = bodyRows(k, 3, mode); } };
+    shrink(kmin);
+    if (variant === 'A' && body.bottom > code.floor && its.some(i => i.multi)) { mode.span = true; info.span = true; shrink(kmin); }
+    if (variant === 'A' && body.bottom > code.floor && its.some(i => i.kind === 'desc')) { mode.descMax = 1; info.desc1 = true; shrink(kmin); }
+    if (variant === 'A' && body.bottom > code.floor) { info.small = true; shrink(0.55); }
+    if (body.bottom > code.floor) { mode.descMax = 1; body = bodyRows(k, 1, mode); info.cut = true; }
+    info.k = k; info.q = q;
+    g += `<g class="${q < 3 ? "new" : "same"}">${code.svg}</g>`;
+  } else {
+    /* B: headline full width; facts left (label above value); code right with its words under it */
+    const q = 2.6, qx = W - M - q, leftW = qx - 0.4 - M, floor = footTop - 0.3;
+    function lay(scale){
+      const h = head(scale, bandH + 0.12 + 0.45, colW, true);
+      const top = h.bottom + 0.35, lines = h.lines.slice();
+      const fs = Math.round(25 * Math.max(scale, 0.8)), ls = Math.round(18 * Math.max(scale, 0.8)), step = fs * PT * 1.2;
+      let y = top + 0.15, bottom = y;
+      for (const it of its) {
+        if (it.kind === 'fact') {
+          y += ls * PT * 0.8; lines.push({text:it.f[0], x:M, y, size:ls, bold:false, color:SOFT}); y += ls * PT * 0.3;
+          const vals = it.multi ? it.f[1].slice(0, 6) : split(it.f[1][0], fs, true, leftW, 2);
+          const bw = it.multi ? Math.max(...vals.map(v => tw(v.split(' · ')[0], fs, true))) + 0.3 : 0;
+          vals.forEach(v => { y += fs * PT * 0.95; if (it.multi) { const c = v.split(' · '); lines.push({text:c[0], x:M, y, size:fs, bold:true, color:INK}); lines.push({text:c[1], x:M + bw, y, size:fs, bold:false, color:INK}); } else lines.push({text:v, x:M, y, size:fs, bold:true, color:INK}); y += fs * PT * 0.25; });
+          bottom = y; y += 0.16;
+        } else if (it.kind === 'own') {
+          split(it.text, fs, true, leftW, 3).forEach(t => { y += fs * PT * 0.95; lines.push({text:t, x:M, y, size:fs, bold:true, color:BAND, own:true}); y += fs * PT * 0.25; });
+          bottom = y; y += 0.16;
+        } else {
+          const ds = Math.round(fs * 0.75);
+          split(it.text, ds, false, leftW, 4).forEach(t => { y += ds * PT * 1.05; lines.push({text:t, x:M, y, size:ds, bold:false, color:SOFT}); y += ds * PT * 0.25; });
+          bottom = y; y += 0.16;
+        }
+      }
+      return {lines, bottom, top};
+    }
+    let k = 1; body = lay(k);
+    while (body.bottom > floor && k > 0.55) { k -= 0.05; body = lay(k); }
+    info.k = k; info.q = q;
+    const top = body.top;
+    let s = `<line x1="${M}" y1="${top}" x2="${W - M}" y2="${top}" stroke="#dcd8d0" stroke-width="0.015"/>` + qrG(qx, top + 0.25, q, 7);
+    let y = top + 0.25 + q + 0.2;
+    split('Scan to sign up', 22, true, q, 3).forEach(t => { y += 22 * PT * 0.9; s += T({text:t, x:qx, y, size:22, bold:true, color:INK}); y += 22 * PT * 0.2; });
+    y += 0.12; s += T({text:'Or go to', x:qx, y:y + 13 * PT * 0.8, size:13, bold:false, color:SOFT}); y += 13 * PT * 1.3;
+    split(ADDR.replace(/\//g, '/ '), 15, true, q, 3).forEach(t => { y += 15 * PT * 0.95; s += T({text:t.replace(/\/ /g, '/'), x:qx, y, size:15, bold:true, color:BAND}); y += 15 * PT * 0.25; });
+    g += `<g class="new">${s}</g>`;
+  }
+  /* body lines: the headline and the first fact are what today has; the rest are new */
+  const firstFactY = body.lines.find(l => l.text === 'Sign up by')?.y;
+  g += body.lines.map(l => T(l, l.y <= (firstFactY ?? 0) + 0.01 && l.x < 3.5 || l.text === 'Thu, Dec 31' ? '' : 'new')).join('');
+  const px = opt.px || 425;
+  return {svg:`<svg class="psvg${opt.dim ? ' dim' : ''}" viewBox="0 0 ${W} ${H}" width="${px}" height="${Math.round(px * H / W)}" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Poster: Registration is open">${g}</svg>`, info};
+}
+
+/* the window's sketch today, from its shipped styles */
+function sketch(){
+  return `<div class="sk"><div class="band"><span class="lg"><i></i></span><span class="bn">${CLUB}</span></div>
+    <div class="body"><p class="kick">${SEASON}</p><p class="hd">Registration is open</p><div class="fact"><span>Sign up by</span><span>Thu, Dec 31</span></div></div>
+    <div class="code"><svg viewBox="0 0 3 3">${qrG(0, 0, 3, 7)}</svg><div><p class="scan">Scan to sign up</p><p class="or">Or go to</p><p class="ad">${ADDR}</p></div></div>
+    <div class="foot"><p class="fh">Thank you to our sponsors</p><div class="tiles">${SPONSORS.map(s => `<span class="tile">${s}</span>`).join('')}</div><p class="cr">Made with FieldLogicHQ</p></div></div>`;
+}
+function picture(pw){
+  return `<div class="pic" style="--pw:${pw}px"><div class="ph"><span class="lg"><i></i></span><b>${CLUB}</b></div><div class="pb"><p class="big">Registration is open</p><p class="mid">${SEASON}</p><p class="sm">Sign up by Thu, Dec 31</p></div><div class="pf"><span>${ADDR}</span><span>Made with FieldLogicHQ</span></div></div>`;
+}
+
+/* the choices (the handout's look; inside the dialog they are plain fieldsets, not a card in a card) */
+function choices(phone){
+  const off = S.view === 'picture';
+  const dis = off ? ' disabled' : '';
+  const c = (id, label, meta, on) => `<label class="choice"><input type="checkbox" id="c-${id}" data-c="${id}"${on ? ' checked' : ''}${dis}><span>${label}<span class="meta">${meta}</span></span></label>`;
+  return `<div class="choose${off && !phone ? ' off' : ''}">
+    <div><div class="chead"><p class="t">Choose what goes on the poster</p>${phone ? '<a class="jump" href="#pp">See the poster ↓</a>' : ''}</div>
+    ${off && !phone ? '<p class="offnote">These choices change the poster only.</p>' : ''}
+    <p class="s">From the season page as it reads now. Always on it: the headline, Sign up by and the code. Your choices are kept for next time.</p></div>
+    <fieldset><legend>From the season page <button class="mk new" data-n="offered">NEW</button></legend>
+      ${c('price', 'Price', '$165 – $175', S.ch.price)}
+      ${c('dates', 'Season dates', 'Sat, Jan 9 to Sat, Mar 27', S.ch.dates)}
+      ${c('div', 'Divisions', 'Four, each with its birth years', S.ch.div)}
+      ${c('desc', 'The season’s description', 'Indoor house league for every skill level…', S.ch.desc)}
+      <div class="ghostrow"><i></i><span>Early bird: none running now. It appears here, ticked, while one runs.</span></div>
+    </fieldset>
+    <div class="own"><label for="own-line">A line of your own <button class="mk new" data-n="own">NEW</button></label><textarea id="own-line" maxlength="90"${dis} placeholder="In your own words: where you play, who it’s for, what’s included.">${esc(S.own)}</textarea><div class="cnt"><span>Printed as written, under the facts.</span><span id="own-n">${S.own.length} / 90</span></div></div>
+    <fieldset><legend>At the foot</legend>${c('spons', 'Sponsors', 'Walk Dental, Walk Gold Dental (this season’s sponsors; up to three print)', S.ch.spons)}</fieldset>
+    <p class="boundary">We never add a player’s name or photo.</p>
+  </div>`;
+}
+function fold(i){
+  const bits = [];
+  if (i.q < 3) bits.push(`the code prints a little smaller (${i.q === 2.5 ? '2½' : i.q} in)`);
+  if (i.k < 1) bits.push('the headline a little smaller');
+  if (i.span) bits.push('the divisions share one line (“Four divisions, born 2011 to 2018”)');
+  if (i.desc1) bits.push('the description is cut to one line');
+  if (i.small) bits.push('some words are smaller than reads well from a few metres');
+  if (!bits.length) return '';
+  const last = bits.pop();
+  return `<p class="fn">To fit everything, ${bits.length ? bits.join(', ') + ' and ' : ''}${last}. Untick something to give them room back.</p>`;
+}
+function switchHtml(){
+  return `<span class="vs" role="group" aria-label="Show"><button type="button" data-view="poster" aria-pressed="${S.view === 'poster'}">Poster</button><button type="button" data-view="picture" aria-pressed="${S.view === 'picture'}">Picture</button></span> <button class="mk same" data-n="switch">SHIPPED CONTROL</button>`;
+}
+function previewPane(px, phone){
+  if (S.view === 'picture') return `<div class="prev">${picture(Math.round(px * 0.78))}<button class="btn" type="button">Save picture</button><p class="fn">On a phone, Save picture opens the share sheet. The picture doesn’t change with the choices.</p></div>`;
+  const p = poster('A', items('live'), {spons:S.ch.spons, px});
+  return `<div class="prev" id="pp">${p.svg}<button class="btn lime" type="button">Download poster</button>${fold(p.info)}${phone ? '<a class="jump" href="#choose-spec">↑ Back to the choices</a>' : ''}</div>`;
+}
+function windowDesk(){
+  return `<p class="cap">House league › the season › Poster and picture · desktop, 800 wide <button class="mk chg" data-n="window">RESTYLED</button></p><div class="desk"><div class="win">
+    <div class="wh"><div><h4>Poster and picture</h4><small>${SEASON} · made from the page as it reads now (open)</small></div><button class="x" type="button" aria-label="Close">×</button></div>
+    <div class="wsw">${switchHtml()}</div>
+    <div class="wb">${choices(false)}<div id="pane">${previewPane(400, false)}</div></div>
+    <div class="wf"><button class="btn" type="button">Close</button></div></div></div>`;
+}
+function windowPhone(){
+  const poster = S.view === 'poster';
+  return `<p class="cap">The same window on a phone, 390 wide: it fills the screen and opens on the picture, as today <button class="mk chg" data-n="phone">RESTYLED</button></p><div class="desk"><div class="phone">
+    <div class="wh"><div><h4>Poster and picture</h4><small>${SEASON} · open</small></div><span style="font-size:20px;color:var(--ter)">×</span></div>
+    <div class="pbody">${switchHtml()}${poster ? choices(true) : ''}<div id="pane">${previewPane(348, true)}</div></div></div></div>`;
+}
+
+const NOTES = {
+  sketch:['The preview in the window draws the poster small','The window doesn’t show the printed file. It shows a small hand-made preview whose type sizes were set by eye: its headline works out to 44 pt on paper, where the file prints 68 pt. So the preview fits the headline on one line and leaves a big hole that the print doesn’t have. A club judging the poster by this window is judging the wrong thing.'],
+  pdf:['Today’s printed file','Drawn here from the PDF’s own rules and checked against the file the shipped code makes for this season: the season name at 2.30 in from the top, the headline’s two lines at 3.21 and 4.20 in, Sign up by at 4.99 in, and the line over the code at 5.55 in. On tab 2, “if these facts existed” is these same rules given the new facts: today’s poster only ever prints Sign up by and the early bird.'],
+  onelayout:['One layout for the preview and the print','Build note: the PDF’s layout (where every line goes, and how it shrinks) becomes one set of rules that both the PDF and the window’s preview draw from, so they can’t disagree again. This drawing works that way, which is why its previews match the print. The same change balances a two-line headline (“Registration / is open”) instead of leaving one word alone on the second line.'],
+  varA:['A · The code gives way first','Before any word shrinks, the code steps down from 3 inches to 2½. Then the words shrink, but never below a floor that reads from a few metres away (headline 54 pt, facts 22 pt, description 18 pt). Past that floor the divisions share one line, then the description is cut to one line. Only if it still can’t fit do words go under the floor, and the window says so. On scanning: a code scans from about ten times its width, so 3 inches is about three-quarters of a metre and 2½ inches about 60 cm. Either way people walk up to scan; what they read from the sidewalk is the headline. The code drawn here is a stand-in, less dense than a real one.'],
+  varB:['B · The code beside the facts','A second shape: the facts take the left two thirds, each label above its value, and the code (2.6 inches) sits on the right with the scan line under it. It keeps every division and the whole description, but to do it the headline falls further (37 pt with everything ticked), a poster with only Sign up by has a hole under it, and it’s a new look to learn.'],
+  offered:['Only what the season page says','The choices are the page’s own facts, worded as the page words them: Price (“$165 – $175”, shown only when every division has a price), Season dates, Divisions with their birth years, and the season’s description. The page shows no venue, game day or age, so the poster doesn’t offer them; the club can type them in its own line. Spots left aren’t offered: paper outlives the count.'],
+  own:['A line of your own','One plain line, up to 90 characters, printed as typed, in the club’s colour under the facts. It’s the club’s own words: nothing is checked, warned about or refused (owner, 2026-12-18). It stays on paper after the page changes, which is the club’s call to make.'],
+  switch:['Poster · Picture switch (a shipped control)','Today the window shows the poster and the picture side by side. With the choices on the left there isn’t room for both, so one switch at the top of the window picks which you’re working on. It’s the product’s own view switch (one white track, the chosen side in soft olive), with 44 px targets on a phone. On Picture the choices grey out: they change the poster only.'],
+  window:['The window, with the choices','Same window, same 800 width, same Close. New: the switch at the top, and the choices down the left, copied from the coach’s handout but set straight into the window rather than as a card inside it. Downloading uses the choices as ticked.'],
+  phone:['On a phone','The window fills the screen and opens on Picture, as it does today, because the picture is what gets posted from a phone. On Poster, the choices come first with “See the poster ↓”, then the poster, Download poster and “↑ Back to the choices”, as the handout does on a phone.']
+};
+
+const ASKS = [
+  {id:'a1', t:'1 · The preview that doesn’t match the print', p:'The preview in the window draws every word smaller than the PDF prints it (tab 1). Whatever else is decided, it should be drawn from the PDF’s own layout.', o:[
+    ['A','Fix it now as a defect of the share kit, ahead of the rest.','Small and separate; stops clubs judging the wrong poster today.', true],
+    ['B','Fix it as part of the choices build.','One build instead of two; the wrong preview stays until then.']]},
+  {id:'a2', t:'2 · Making room for more facts', p:'Today’s poster shrinks only the words, then cuts each fact to one line (tab 2).', o:[
+    ['A','The code gives way first, 3 in to 2½ in; the words shrink, but not below a readable floor; then the divisions share one line.','A club that adds nothing gets the shipped poster. The code scans from about 60 cm instead of 75.', true],
+    ['B','The code sits beside the facts.','Keeps every word, but the headline falls further and a one-fact poster has a hole.'],
+    ['C','Keep today’s rules.','Divisions get cut to their first line, and the headline falls to 37 pt.']]},
+  {id:'a3', t:'3 · What is ticked when the window first opens', p:'The club can change every tick; this is only the starting point.', o:[
+    ['A','Price, season dates and divisions ticked; the description unticked; the early bird ticked while one runs.','A full, useful poster for a club that changes nothing. With four divisions, they share one summary line until something is unticked.', true],
+    ['C','Price and divisions ticked; season dates unticked.','Four divisions get a line each; parents look up the dates on the page.'],
+    ['B','Nothing extra ticked: the shipped poster, with the choices offered.','No change for anyone who doesn’t look.']]},
+  {id:'a4', t:'4 · How the divisions print', p:'The page shows each division with its birth years.', o:[
+    ['A','One line each, the name and its birth years in two columns. When they won’t fit at a readable size, one summary line: “Four divisions, born 2011 to 2018”.','Parents find their child’s year at a glance.', true],
+    ['B','Always the one summary line.','Shortest; loses the division names.']]},
+  {id:'a5', t:'5 · Are the choices kept?', p:'The coach’s handout starts fresh every time. A poster gets downloaded again when dates change.', o:[
+    ['A','Kept with the season: the ticks and the typed line come back next time.','Download again a week later prints the same poster, with the page’s new words.', true],
+    ['B','Start fresh every time, like the handout.','Nothing stored; the club retypes its line.']]},
+  {id:'a6', t:'6 · Sponsors can be unticked', p:'The Stage 9 ruling put the season’s own sponsors, first three, on every poster; there was no tick then.', o:[
+    ['A','Ticked by default; the club may untick them.','Flexible; the club owns its promises to its sponsors.', true],
+    ['B','Always printed when the season has some, as ruled in Stage 9.','A sponsor is never left off a poster.']]},
+  {id:'a7', t:'7 · The picture', p:'The Instagram-sized picture is full already.', o:[
+    ['A','The choices change the poster only; the picture stays as shipped.','The picture stays clean for Instagram.', true],
+    ['B','The club’s own line also goes on the picture.','One more line on a picture made to be read in a second.']]}
+];
+
+function renderAsks(){
+  document.getElementById('asks').innerHTML = ASKS.map(a => `<div class="ask"><h3>${a.t}</h3><p>${a.p}</p>${a.o.map(o => `<label class="opt${o[3] ? ' rec' : ''}"><input type="radio" name="${a.id}" id="${a.id}-${o[0]}" value="${o[0]}"><span><b>${o[0]}.</b> ${o[1]}${o[3] ? '<span class="tag">Recommended</span>' : ''}${o[2] ? `<br><span class="soft">${o[2]}</span>` : ''}</span></label>`).join('')}<label class="lbl" for="${a.id}-note">Your note (optional)</label><textarea id="${a.id}-note"></textarea></div>`).join('');
+}
+
+function renderRoom(){
+  const its = items(S.load), dim = S.diff === 'diff';
+  const t = poster('today', its, {dim, px:320}), a = poster('A', its, {dim, px:320}), b = poster('B', its, {dim, px:320});
+  const say = (p, name) => `${name}: headline ${Math.round(68 * p.info.k)} pt, code ${p.info.q} in${p.info.span ? ', divisions on one line' : ''}${p.info.desc1 ? ', description on one line' : ''}${p.info.cut ? ', every fact cut to one line' : ''}${p.info.small ? ', below the readable floor' : ''}`;
+  document.getElementById('room-row').innerHTML =
+    `<div class="spec" style="width:340px"><p class="cap">Today’s rules, if these facts existed <button class="mk same" data-n="pdf">UNCHANGED</button></p><div class="desk" style="padding:10px">${t.svg}</div><p class="cap" style="font-weight:500">${say(t, 'Today')}</p></div>` +
+    `<div class="spec" style="width:340px"><p class="cap">A · The code gives way first <button class="mk new" data-n="varA">NEW</button></p><div class="desk" style="padding:10px">${a.svg}</div><p class="cap" style="font-weight:500">${say(a, 'A')}</p></div>` +
+    `<div class="spec" style="width:340px"><p class="cap">B · The code beside the facts <button class="mk new" data-n="varB">NEW</button></p><div class="desk" style="padding:10px">${b.svg}</div><p class="cap" style="font-weight:500">${say(b, 'B')}</p></div>`;
+}
+function renderChoose(){
+  document.getElementById('choose-spec').innerHTML = S.dev === 'desk' ? windowDesk() : windowPhone();
+  document.getElementById('choose-note').hidden = false;
+}
+function refreshPane(){
+  const pane = document.getElementById('pane'); if (!pane) return;
+  pane.innerHTML = S.dev === 'desk' ? previewPane(400, false) : previewPane(348, true);
+}
+function render(){
+  document.getElementById('sk-today').innerHTML = sketch();
+  document.getElementById('pdf-today').innerHTML = poster('today', items('one'), {px:306}).svg;
+  renderRoom();
+  renderChoose();
+}
+
+function show(tab){
+  S.tab = tab;
+  document.querySelectorAll('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'p-' + tab);
+  const need = {room:['diff', 'load'], choose:['dev']}[tab] || [];
+  document.getElementById('viewrow').hidden = need.length === 0;
+  ['diff', 'load', 'dev'].forEach(k => document.getElementById('vg-' + k).hidden = !need.includes(k));
+  try { localStorage.setItem('poster-choices-tab', tab); } catch (e) {}
+  if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+}
+
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { show(b.dataset.tab); window.scrollTo({top:0}); } });
+document.getElementById('viewrow').addEventListener('click', e => {
+  const b = e.target.closest('.track button'); if (!b) return;
+  const tr = b.parentElement; S[tr.dataset.k] = b.dataset.v;
+  tr.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (tr.dataset.k === 'dev') { S.view = S.dev === 'phone' ? 'picture' : 'poster'; renderChoose(); } else renderRoom();
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('input[data-c]'); if (!c) return;
+  S.ch[c.dataset.c] = c.checked; refreshPane();
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'own-line') return;
+  S.own = e.target.value; const n = document.getElementById('own-n'); if (n) n.textContent = `${S.own.length} / 90`; refreshPane();
+});
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]');
+  if (v) { S.view = v.dataset.view; renderChoose(); return; }
+  const m = e.target.closest('.mk[data-n]'); if (!m) return;
+  const n = NOTES[m.dataset.n]; if (!n) return;
+  document.getElementById('note-t').textContent = n[0];
+  document.getElementById('note-b').innerHTML = `<p>${n[1]}</p>`;
+  document.getElementById('note').hidden = false;
+});
+document.getElementById('note-x').addEventListener('click', () => document.getElementById('note').hidden = true);
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = ['Poster choices drawings · my answers'];
+  ASKS.forEach(a => {
+    const c = document.querySelector(`input[name="${a.id}"]:checked`);
+    const note = document.getElementById(a.id + '-note').value.trim();
+    lines.push(`${a.t.split(' · ')[0]} ${c ? c.value : '(no answer)'}${note ? ' · ' + note : ''}`);
+  });
+  const out = lines.join('\n');
+  try { await navigator.clipboard.writeText(out); document.getElementById('copied').textContent = 'Copied.'; }
+  catch (err) { document.getElementById('copied').textContent = 'Copy was blocked; select and copy this: ' + out.replace(/\n/g, ' / '); }
+});
+
+renderAsks();
+render();
+let start = (location.hash || '').slice(1);
+if (!document.getElementById('p-' + start)) { try { start = localStorage.getItem('poster-choices-tab') || 'prints'; } catch (e) { start = 'prints'; } }
+show(document.getElementById('p-' + start) ? start : 'prints');
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (document.getElementById('p-' + h)) show(h); });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

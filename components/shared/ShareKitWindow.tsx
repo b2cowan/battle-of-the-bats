@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
 import own from './ShareKitWindow.module.css';
 import {
-  SHARE_KIT_CREDIT, SHARE_KIT_WORDS as W, kitPictureFileName, kitPosterFileName, type ShareKitAnswer, type ShareKitWords,
+  SHARE_KIT_WORDS as W, kitPictureFileName, kitPosterFileName, type ShareKitAnswer, type ShareKitWords,
 } from '@/lib/share-kit';
 import { generateKitPictureBlob, KIT_PICTURE } from '@/lib/share-kit-picture';
+import { JSPDF_LINE_HEIGHT, type PosterText, type Rgb, type SharePosterPlan } from '@/lib/share-kit-poster';
 import { loadPictureLogo, pictureLook } from '@/lib/share-picture-look';
 import { shareScoreImage } from '@/lib/share-card';
 import { deliverFile } from '@/lib/export/deliver-file';
@@ -14,7 +15,7 @@ import { deliverFile } from '@/lib/export/deliver-file';
  * "Poster and picture" (Club Website Stage 9, Session 9C; drawing tab 3). ONE window for its three doors — the house league
  * season's header, the club admin's tryout Sign-ups, the coach's Tryouts › Set up — each passing its own signed-in address.
  *
- *   left   the letter poster, previewed from the same words the server prints, and Download poster (the one lime button)
+ *   left   the letter poster, drawn from the printed file's own layout (sent with the words), and Download poster
  *   right  the portrait picture, made HERE in this browser (the preview IS the picture that goes), and Save picture
  *   under  which sponsors are at the poster's foot, and "download again for the new words"
  *
@@ -44,6 +45,7 @@ export default function ShareKitWindow({ api, onClose }: {
   }, [api]);
 
   const words = answer?.ok ? answer.words : null;
+  const poster = answer?.ok ? answer.poster ?? null : null;
   const picture = useKitPicture(words);
   const identity = answer ? (answer.ok ? answer.words.identity : answer.identity) : null;
 
@@ -98,7 +100,7 @@ export default function ShareKitWindow({ api, onClose }: {
             <section className={own.pane} aria-labelledby="kit-poster-head">
               <h3 id="kit-poster-head" className={own.paneHead}>{W.posterHead}</h3>
               <div className={`${own.posterFrame}${words ? '' : ` ${own.greyed}`}`}>
-                {words ? <PosterPreview words={words} /> : <div className={own.blank} aria-hidden />}
+                {words && poster ? <PosterPreview words={words} plan={poster} /> : <div className={own.blank} aria-hidden />}
               </div>
               <button type="button" className="btn btn-lime" disabled={!words || !!busy} onClick={() => void downloadPoster()}>
                 {busy === 'poster' ? W.downloading : W.download}
@@ -157,10 +159,11 @@ function useKitPicture(words: ShareKitWords | null) {
   return { png, failed };
 }
 
-/** The poster at a third of its size, from the words the server prints: band, body, the code, the foot. */
-function PosterPreview({ words }: { words: ShareKitWords }) {
-  const look = pictureLook(words.colour);
-  const hasSponsors = words.sponsors.length > 0;
+/**
+ * The poster in small, drawn from the printed file's own plan (lib/share-kit-poster.ts): every line where the PDF puts it,
+ * at the size the PDF prints it (owner ruling 2026-12-18, poster choices ask 1). Never give this preview its own layout.
+ */
+function PosterPreview({ words, plan }: { words: ShareKitWords; plan: SharePosterPlan }) {
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     let off = false;
@@ -170,48 +173,39 @@ function PosterPreview({ words }: { words: ShareKitWords }) {
       .catch(() => { /* the preview shows the square without the pattern */ });
     return () => { off = true; };
   }, [words.pageUrl]);
-  const style = { '--kit-colour': look.colour, '--kit-ink': look.ink, '--kit-accent': words.accent } as CSSProperties;
   return (
-    <div className={own.poster} style={style} aria-label={`Poster: ${words.headline}`} role="img">
-      <div className={own.band}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- the club's own logo, previewed at a small size */}
-        {words.logoUrl && <img className={own.bandLogo} src={words.logoUrl} alt="" />}
-        <span className={own.bandName}>{words.clubName}</span>
-      </div>
-      <div className={own.body}>
-        <p className={own.kicker}>{words.kicker}</p>
-        <p className={own.headline}>{words.headline}</p>
-        <dl className={own.facts}>
-          {words.facts.map(f => (
-            <div key={f.label} className={own.fact}><dt>{f.label}</dt><dd>{f.value}</dd></div>
-          ))}
-        </dl>
-      </div>
-      <div className={own.code}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- a code made in this browser (data:) */}
-        {qr ? <img className={own.qr} src={qr} alt="" /> : <span className={own.qr} aria-hidden />}
-        <div className={own.codeWords}>
-          <p className={own.scan}>{words.scanLine}</p>
-          <p className={own.orGoTo}>{W.orGoTo}</p>
-          <p className={own.address}>{words.address}</p>
-        </div>
-      </div>
-      <div className={`${own.foot}${hasSponsors ? ` ${own.footSponsors}` : ''}`}>
-        {hasSponsors && (
-          <>
-            <p className={own.footHead}>{W.sponsorsHead}</p>
-            <div className={own.tiles}>
-              {words.sponsors.map(s => (
-                <span key={s.name} className={own.tile}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a sponsor's own logo, previewed small */}
-                  {s.logoUrl ? <img src={s.logoUrl} alt={s.name} /> : s.name}
-                </span>
-              ))}
-            </div>
-          </>
-        )}
-        <p className={own.credit}>{SHARE_KIT_CREDIT}</p>
-      </div>
-    </div>
+    <svg className={own.posterPlan} viewBox={`0 0 ${plan.width} ${plan.height}`} role="img" aria-label={`Poster: ${words.headline}`}
+      fontFamily="Helvetica, Arial, sans-serif">
+      <rect width={plan.width} height={plan.height} fill="#fff" /> {/* token-exempt: printed paper in the poster preview, white in every theme like the PDF */}
+      {plan.marks.map((m, i) => {
+        if (m.kind === 'rect') {
+          return <rect key={i} x={m.x} y={m.y} width={m.w} height={m.h} rx={m.radius} fill={colour(m.fill)}
+            stroke={m.stroke ? colour(m.stroke) : undefined} strokeWidth={m.stroke ? m.strokeWidth : undefined} />;
+        }
+        if (m.kind === 'line') return <line key={i} x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} stroke={colour(m.stroke)} strokeWidth={m.width} />;
+        if (m.kind === 'text') return <PlanText key={i} t={m} />;
+        if (m.role === 'qr') {
+          return qr ? <image key={i} href={qr} x={m.x} y={m.y} width={m.w} height={m.h} />
+            : <rect key={i} x={m.x} y={m.y} width={m.w} height={m.h} fill="#eee" />; // token-exempt: printed paper in the poster preview
+        }
+        const url = m.role === 'logo' ? words.logoUrl : words.sponsors[m.index ?? 0]?.logoUrl;
+        if (url) return <image key={i} href={url} x={m.x} y={m.y} width={m.w} height={m.h} preserveAspectRatio="xMidYMid meet" />;
+        return m.fallback ? <PlanText key={i} t={m.fallback} /> : null;
+      })}
+    </svg>
+  );
+}
+
+const colour = ([r, g, b]: Rgb) => `rgb(${r},${g},${b})`;
+
+/** One of the plan's text calls: jsPDF stacks a list of lines itself, 1.15 × the size apart, so the preview does too. */
+function PlanText({ t }: { t: PosterText }) {
+  const lines = Array.isArray(t.text) ? t.text : [t.text];
+  const size = t.size / 72;
+  return (
+    <text x={t.x} y={t.y} fontSize={size} fontWeight={t.bold ? 700 : 400} fill={colour(t.color)}
+      textAnchor={t.align === 'center' ? 'middle' : undefined} dominantBaseline={t.middle ? 'central' : undefined}>
+      {lines.map((line, i) => <tspan key={i} x={t.x} dy={i === 0 ? 0 : size * JSPDF_LINE_HEIGHT}>{line}</tspan>)}
+    </text>
   );
 }

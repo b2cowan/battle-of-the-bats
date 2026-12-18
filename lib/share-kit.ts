@@ -20,6 +20,7 @@
  */
 import { addCalendarDays, formatShortWeekdayDate } from './timezone';
 import { spelledCount } from './utils';
+import type { SharePosterPlan } from './share-kit-poster';
 
 type ShareKitKind = 'season' | 'tryout';
 export type ShareKitState = 'open' | 'soon';
@@ -59,7 +60,8 @@ export interface ShareKitWords {
 }
 
 export type ShareKitAnswer =
-  | { ok: true; words: ShareKitWords }
+  /** `poster`: the printed poster's own layout (lib/share-kit-poster.ts), which the window's preview draws. */
+  | { ok: true; words: ShareKitWords; poster?: SharePosterPlan }
   | { ok: false; refusal: ShareKitRefusal; identity: string; reason: string };
 
 export const SHARE_KIT_CREDIT = 'Made with FieldLogicHQ';
@@ -69,8 +71,11 @@ export const SHARE_KIT_WORDS = {
   button: 'Poster and picture',
   title: 'Poster and picture',
   sub: (identity: string, state: ShareKitState) =>
+    // dot-join-ok: the window's quiet sub-line, two items
     `${identity} · made from the page as it reads now (${state === 'open' ? 'open' : 'not open yet'})`,
+  // dot-join-ok: a pane caption, two items
   posterHead: 'Poster · letter, PDF',
+  // dot-join-ok: a pane caption, two items
   pictureHead: 'Picture · 1080 × 1350',
   download: 'Download poster',
   downloading: 'Downloading…',
@@ -199,6 +204,7 @@ export function tryoutKitWords(input: Look & Where & {
     ...sameFor(input),
     kind: 'tryout',
     identity,
+    // dot-join-ok: the poster's small kicker, two items
     kicker: `${input.teamName} · ${input.season.year != null ? `for the ${input.season.year} season` : input.season.name}`,
     headline: input.state === 'open' ? 'Tryouts are open' : 'Tryouts are coming',
     facts,
@@ -206,7 +212,9 @@ export function tryoutKitWords(input: Look & Where & {
       ? 'Scan to sign up for tryouts'
       : input.emailOffered ? 'Scan to get one email when sign-ups open' : 'Scan for the tryout days',
     pictureLine: input.state === 'open'
+      // dot-join-ok: the picture's quiet caption line, two items at most
       ? [days, input.place].filter(Boolean).join(' · ')
+      // dot-join-ok: the picture's quiet caption line, two items at most
       : `${days} · sign-ups open soon`,
     sponsors: [],
     fileStem: kitFileStem(identity),
