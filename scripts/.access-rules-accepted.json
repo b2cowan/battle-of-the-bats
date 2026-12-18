@@ -237,6 +237,20 @@
       "using": "can_access_tournament(tournament_id)",
       "check": null
     },
+    "follower_alerts.own follower alerts select": {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": "(auth.uid() = user_id)",
+      "check": null
+    },
+    "follower_alerts.two_step_passed": {
+      "cmd": "ALL",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated}",
+      "using": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+      "check": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+    },
     "games.games_anon_read": {
       "cmd": "SELECT",
       "permissive": "PERMISSIVE",
