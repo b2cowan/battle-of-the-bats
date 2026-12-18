@@ -15,7 +15,7 @@
  * failed server read): what the org itself says (a League plan runs its house league by definition) and the tournaments
  * the shell already holds.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
@@ -29,8 +29,12 @@ import type { TimeAsksCard } from '@/lib/league-time-handoff';
 export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
 
 export type ClubBrief = {
+  /** Read with the hub's own parts (Lighter page loads 4c): the payout-held line, the installments card and the asks for
+   *  time are present only then. Off the hub the brief leaves them out. */
+  hub?: true;
   asOf: string;
-  /** A key is present only where the person can act on it; a present 0 means nothing waits. */
+  /** A key is present only where the person can act on it; a present 0 means nothing waits. ⚠ Except `installmentsDue`, which
+   *  is read only with the hub's parts: off the hub its absence means NOT READ, so never treat it there as 0 (4c /review). */
   counts: Partial<Record<BriefKey, number>>;
   shape: ClubShape;
   /** Present (true) only for someone who opens Public site · Photos while the photo switch is on. */
@@ -94,11 +98,16 @@ export function ClubBriefProvider({ children, seedShape }: { children: ReactNode
     if (onHub) setHubArrivals(n => n + 1);
   }
 
+  // ⚖ The hub's own parts only on the hub (Lighter page loads 4c): every other admin page's read leaves out the ~110 database
+  // requests of what only the hub draws. Read when the read starts — being on the hub is not itself a reason to read again
+  // (an arrival is, and leaving needs no new numbers).
+  const briefUrl = useEffectEvent((slug: string) =>
+    `/api/admin/club-brief?orgSlug=${encodeURIComponent(slug)}${onHub ? '&hub=1' : ''}`);
   useEffect(() => {
     if (!enabled || !orgSlug) return;
     // A late answer for the org you just left must never paint under this one's name.
     let stale = false;
-    fetch(`/api/admin/club-brief?orgSlug=${encodeURIComponent(orgSlug)}`, { cache: 'no-store' })
+    fetch(briefUrl(orgSlug), { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((brief: ClubBrief) => { if (!stale) setState({ orgSlug, status: 'ready', brief }); })
       .catch(() => { if (!stale) setState(prev => ({ orgSlug, status: 'error', brief: prev.orgSlug === orgSlug ? prev.brief : null })); });

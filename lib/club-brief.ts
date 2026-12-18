@@ -71,6 +71,13 @@ import type { AuthContextWithRole } from '@/lib/api-auth';
  * club's own counts by the club's own rules: the route and Today both call `readClubBrief`, nothing else decides them.
  * Today passes `countsForToday`: the same four counts, without the reads only the club's screens draw (Duplicates, Photos,
  * News, house league, time asks, payouts held), which then stay absent.
+ *
+ * ⚖ THE HUB'S OWN PARTS (Lighter page loads Stage 4c, owner 2026-12-18). Three parts are drawn ONLY on the hub: the "N holding
+ * up a payout" line (`seasonsHoldingPayout`: a whole season settlement per season with a waiting request — 99 of the brief's
+ * 156 database requests on uat-rep-club), the installments card (`briefMoneyCounts`, 10) and house league's asks for time (1).
+ * The brief is read on every admin page's first load for the rail's pills, so `hubParts: false` leaves those three out (absent,
+ * never a 0) and every other admin page stops paying for them; the hub asks with `hubParts` and answers `hub: true`. The
+ * figures themselves are unchanged — the same readers, read where they are drawn. Today keeps its own four counts.
  */
 
 /** Who may act, per count — copied from the route that performs the action, never widened. ⚖ The two
@@ -95,11 +102,13 @@ type ClubBriefDetail = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ClubBriefRead = { brief: { asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard } } | { error: unknown };
+export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard } } | { error: unknown };
 
 /** The brief for the person in `ctx` (their role, capabilities and rep-group scope decide every count). Never throws for
  *  a failed count: it answers `{ error }`, because a count that failed is not a zero. */
-export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday = false } = {}): Promise<ClubBriefRead> {
+export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday = false, hubParts = true } = {}): Promise<ClubBriefRead> {
+  // The hub's own parts (Stage 4c): read for the hub, never for Today (which has its own four counts).
+  const readHubParts = hubParts && !countsForToday;
   const org = ctx.org;
   const actsAs = (key: keyof typeof ACTING_ROLES) => (ACTING_ROLES[key] as readonly string[]).includes(ctx.role);
   const repTeams = canOpenModule(ctx, org, 'module_rep_teams');
@@ -183,17 +192,20 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
         try {
           // Waiting requests whose season's payout the club's answer is holding up (Ask 5b) — the
           // coach's own closeOutBlockers, read once per season with one waiting.
-          const held = countsForToday ? new Set<string>() : await seasonsHoldingPayout(rows.map(r => r.program_year_id));
+          const held = readHubParts ? await seasonsHoldingPayout(rows.map(r => r.program_year_id)) : null;
           detail.paymentRequests = {
             // Whole days since the oldest request was sent — an age, never an amount (C04).
             oldestDays: rows[0] ? Math.max(0, Math.floor((Date.now() - Date.parse(rows[0].created_at)) / DAY_MS)) : null,
-            holdingPayout: rows.filter(r => held.has(r.program_year_id)).length,
+            // Today has always answered 0 here; off the hub it is absent (not read).
+            ...(held ? { holdingPayout: rows.filter(r => held.has(r.program_year_id)).length }
+              : countsForToday ? { holdingPayout: 0 } : {}),
           };
         } catch (e) { fail.error = e; }
       })());
     }
 
-    if (want.installmentsDue) {
+    // The hub's card and Today's count; off the hub it is not read (Stage 4c).
+    if (want.installmentsDue && (readHubParts || countsForToday)) {
       reads.push((async () => {
         /* ⚖ THE ONE DEFINITION (Club Tier Stage 3a, S3A-05): "due in 14 days" is Coming due's overdue
            and due-soon bands — so this count and the band the door opens on agree. A payment a coach
@@ -270,7 +282,7 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
 
     // ── House league asks for time (Stage 13d, A4): an owner or an admin — Accounting or not, giving time isn't money — on a
     // plan with the club's schedule. Present only while a live season asks with no time given; a failed read leaves it ABSENT.
-    if (canOpenClubSchedules({ planId: org.planId, role: ctx.role })) {
+    if (readHubParts && canOpenClubSchedules({ planId: org.planId, role: ctx.role })) {
       reads.push((async () => {
         try { timeAsks = await readTimeAsksCard(org.id); } catch (e) { console.error('[club-brief] the house league asks read failed:', e); }
       })());
@@ -282,6 +294,7 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
   if (fail.error) return { error: fail.error };
 
   return { brief: {
+    ...(readHubParts ? { hub: true as const } : {}),
     asOf: today,
     counts,
     shape,

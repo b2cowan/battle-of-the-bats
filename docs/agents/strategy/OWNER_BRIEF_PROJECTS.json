@@ -204,7 +204,7 @@
       "files": ["PAGE_LOAD_COST_PLAN.md","PAGE_LOAD_COST_PM_BRIEF.md"], "ledger": [],
       "goals": ["quality"], "lane": "later", "order": 69, "phase": "Building",
       "stage": "Now: Stage 4a done on staging 18 Dec (median of 3): admin hub 566 to 504 database requests and 18 to 9 calls; coach home 419 to 372; a returning coach is sent on by the request gate (your (a)): 376, its team data within 0.1 s of a direct open. Every duplicate call gone.",
-      "next": "Walk the coach portal and admin hub on dev; then choose 4b (coach overview in one call) or the club summary fix (~100 off every admin page).",
+      "next": "Club summary fix reviewed and committed 18 Dec: every admin page but the hub reads 46 database requests for it, not 156 (dev). Measure on staging; then the walk.",
       "remains": "After 4a: 4b (coach overview in one call) or the club summary fix (the held-payout line, ~100 off every admin page), whichever you choose; database step 659 on production before this code is served; the family/start pages' sign-in check (a follow-up). New aim: coach ~285, admin set by the club summary.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },

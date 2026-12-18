@@ -398,6 +398,17 @@ request (~25 requests a season), and it feeds one sub-line on the hub only. With
 itself: compute the held payout only where the hub draws it (or count it in one query), so every other admin page's first
 load drops by ~100. It scales with a club's waiting seasons, so a bigger club pays more.
 
+*Ruled and built (owner "go with the club summary fix", 2026-12-18; on dev):* **the hub's own parts are read only on the hub.**
+The three parts only the hub draws — the payout-held line (99), the installments card (10) and house league's asks for time
+(1) — are left out of the brief every other admin page reads (`readClubBrief(ctx, { hubParts })`; the route passes
+`?hub=1`, the provider asks for it only on the hub, `useEffectEvent` so being on the hub is not itself a reason to read). The
+figures are unchanged: the same readers, read where they are drawn. The hub draws only a brief read with its parts, and on
+arrival from another page waits for its own read rather than add two cards a moment later. Today keeps its four counts.
+Guard: `tests/unit/page-load-cost-4c.test.ts`. Measured exactly on dev (`.probe/brief-cost/measure.mjs`, uat-rep-club owner,
+3 runs, `results-4c.json`): **off the hub 46 requests (was 156)**, the hub 156 (unchanged), Today 16 (unchanged). Not taken:
+counting the held payouts in one query (it would re-derive a money figure a second way — an owner ask of its own if the hub's
+156 needs to come down). To measure on staging: every admin page's first load ~110 lower; the hub unchanged.
+
 **Not in Stage 4:** the pages that still check sign-in on their own (`getSignedInUser`, `lib/two-step-session.ts:170`) are
 the family, following, documents and start pages — **none of the four probe pages**, so Stage 4 cannot measure them. They
 stay the separate follow-up (ask 8).

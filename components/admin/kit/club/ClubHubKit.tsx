@@ -161,7 +161,14 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   const { currentOrg, userRole, userCapabilities, canOpen, loading } = useOrg();
   usePageTitle('Overview');
   const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink } = useAdminKitNav();
-  const { status, brief, reload, outside } = useClubBrief();
+  const briefRead = useClubBrief();
+  const { reload, outside } = briefRead;
+  // ⚖ The hub draws the brief read WITH its own parts (Lighter page loads 4c). Arriving from another admin page, the brief in
+  // hand is that page's lighter one until the hub's own read lands (the provider reads again on every arrival): wait for it,
+  // rather than draw the cards and then add the installments card and the payout line. When the hub's read FAILS, the lighter
+  // brief is still drawn under the "didn't load" notice, as a stale brief always was (/review): only its own parts are missing.
+  const brief = briefRead.brief?.hub || briefRead.status === 'error' ? briefRead.brief : null;
+  const status = briefRead.brief && !briefRead.brief.hub && briefRead.status === 'ready' ? 'loading' : briefRead.status;
   // The locked-programs note says which plans are closed from the LIVE gate (BUSINESS_DECISIONS 2026-09-28).
   const closedPlansLine = closedProgramPlansSentence(seed.gating);
   const slug = currentOrg?.slug ?? '';
