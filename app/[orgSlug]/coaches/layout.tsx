@@ -8,6 +8,8 @@ import {
   getCoachPortalClosedAssignments,
   getCoachPortalPublicHref,
 } from '@/lib/coach-portal-request';
+import { closedTeamsWithoutLive } from '@/lib/coach-assignments-answer';
+import { readWorkspaceDoors } from '@/lib/user-contexts';
 import { getAcceptedMember, getAuthenticatedUser } from '@/lib/api-auth';
 import type { OrgRole } from '@/lib/types';
 import { OrgProvider } from '@/lib/org-context';
@@ -192,26 +194,23 @@ export default async function CoachesLayout({
   // below. Same resolver + same "is this org page real?" predicate as the event chrome; a team
   // workspace resolves to null and the masthead simply shows no flip. The wrapper carries the
   // `.catch(() => null)` that keeps a DB blip off the portal's critical path (/review 2026-08-02).
-  const [assignments, closedAll, onboardingPrefs, publicHref, member] = await Promise.all([
+  // The Workspaces pill's list rides the same parallel read (Lighter page loads 4a): the strip used to ask
+  // `/api/me/role-summary` for it after the first paint. A failed read is an empty list, as the route's was.
+  const [assignments, closedAll, onboardingPrefs, publicHref, member, workspaces] = await Promise.all([
     getCoachPortalAssignments(authCtx.org.id, authCtx.user.id, isTeamWorkspace),
     getCoachPortalClosedAssignments(authCtx.org.id, authCtx.user.id, isTeamWorkspace),
     getCoachOnboardingPrefs(authCtx.user.id),
     isTeamWorkspace ? Promise.resolve(null) : getCoachPortalPublicHref(authCtx.org),
     readMember(),
+    readWorkspaceDoors(authCtx.user.id, authCtx.user.email),
   ]);
   const initialUserRole = member.role;
   const initialUserCapabilities = member.capabilities;
   const ownerBillingHref = ownerDoorHref(initialUserRole);
   const ownerTournamentsHref = initialUserRole === 'owner'
     ? coachHostedTournamentsLink(authCtx.org, initialUserRole, null) : null;
-  // Same shaping as the assignments API: one entry per team, only teams with no active year.
-  const activeTeamIds = new Set(assignments.map(a => a.teamId));
-  const seenClosedTeams = new Set<string>();
-  const closedAssignments = closedAll.filter(a => {
-    if (activeTeamIds.has(a.teamId) || seenClosedTeams.has(a.teamId)) return false;
-    seenClosedTeams.add(a.teamId);
-    return true;
-  });
+  // The assignments API's own shaping (one function): one entry per team, only teams with no active year.
+  const closedAssignments = closedTeamsWithoutLive(assignments, closedAll);
 
   // B05 (Club Tier Stage 1): the CLUB'S PLAN must carry the Coaches Portal. Decided here, on the
   // server, before any portal screen mounts — fail closed: an org whose plan does not carry Rep Teams
@@ -361,7 +360,7 @@ export default async function CoachesLayout({
                     help guide is a focused reading surface (no sidebar, no strip, no bottom
                     nav, pinned dark) — the same line the admin side has drawn since Stage C.
                     See components/coaches/CoachesChrome.tsx. */}
-                <CoachesChrome orgSlug={orgSlug} billingOnlyHref={ownerBillingPage ? ownerBillingHref : null} stripFacts={stripFacts}>{children}</CoachesChrome>
+                <CoachesChrome orgSlug={orgSlug} billingOnlyHref={ownerBillingPage ? ownerBillingHref : null} stripFacts={stripFacts} workspaces={workspaces}>{children}</CoachesChrome>
               </ConfirmProvider>
             </CoachesOverlayProvider>
             <InstallAppPrompt

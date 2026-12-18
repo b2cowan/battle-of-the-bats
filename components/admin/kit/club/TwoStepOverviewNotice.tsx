@@ -10,17 +10,16 @@
  *
  * The portal's own one-line notice look (`ck.notice`, as the What's-new line), so the spot never changes shape. Until the
  * read answers, nothing shows in the spot (the What's-new line waits too, so it never appears and is then replaced).
+ *
+ * ⚖ The hub page reads the facts on the server (`readTwoStepOverview`, the route's own reader) and hands them in as `facts`
+ * (Lighter page loads 4a): then the spot is right on the first paint and nothing is fetched. Without them it asks, as before.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, X } from 'lucide-react';
 import { formatStoredDate } from '@/lib/timezone';
+import type { TwoStepOverview as Overview } from '@/lib/two-step-overview';
 import ck from './ClubKit.module.css';
-
-type Overview = {
-  prompt: boolean;
-  waiting: { count: number; people: { name: string; role: string; deadline: string; overdue: boolean }[] } | null;
-};
 
 function namesLine(w: NonNullable<Overview['waiting']>): string {
   const shown = w.people.map(p => (w.count === 1 ? `${p.name} (${p.role.toLowerCase()})` : p.name));
@@ -36,7 +35,7 @@ function namesLine(w: NonNullable<Overview['waiting']>): string {
 }
 
 export default function TwoStepOverviewNotice({
-  slug, base, noun, canSee, fallback,
+  slug, base, noun, canSee, fallback, facts,
 }: {
   slug: string;
   /** The admin portal's base path (`/{slug}/admin`). */
@@ -47,11 +46,16 @@ export default function TwoStepOverviewNotice({
   canSee: boolean;
   /** What the spot shows when there is no two-step notice (the What's-new line). */
   fallback: ReactNode;
+  /** The facts, read by the hub page on the server; `'none'` when that read failed (the What's-new line, as a failed fetch
+   *  gave). Omitted, the notice asks the route itself. */
+  facts?: Overview | 'none';
 }) {
-  const [data, setData] = useState<Overview | null | 'none'>(canSee ? null : 'none');
+  const [fetched, setData] = useState<Overview | null | 'none'>(canSee ? null : 'none');
   const [closed, setClosed] = useState(false);
+  const data = !canSee ? 'none' : facts ?? fetched;
 
   useEffect(() => {
+    if (facts !== undefined) return;
     if (!canSee || !slug) { setData('none'); return; }
     let stale = false;
     fetch(`/api/admin/org-settings/two-step/overview?orgSlug=${encodeURIComponent(slug)}`, { cache: 'no-store' })
@@ -59,7 +63,7 @@ export default function TwoStepOverviewNotice({
       .then(d => { if (!stale) setData(d ? (d as Overview) : 'none'); })
       .catch(() => { if (!stale) setData('none'); });
     return () => { stale = true; };
-  }, [canSee, slug]);
+  }, [canSee, slug, facts]);
 
   const close = () => {
     setClosed(true);

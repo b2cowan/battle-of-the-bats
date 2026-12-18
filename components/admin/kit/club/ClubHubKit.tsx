@@ -24,7 +24,7 @@
  * door), and the league and tournament registration counts today's hub shows in its attention box
  * (a club that runs either keeps that signal; drawn clubs run neither).
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PLAN_BILLING_WORDS as W } from '@/lib/plan-billing-words';
@@ -40,7 +40,8 @@ import { hasModuleEntitlement, isClubPlan } from '@/lib/module-entitlements';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { CLOSE_WORDS as CW, canClosePlace, closedParks, type StaffClosure } from '@/lib/place-closure-window';
-import { usePlanGating } from '@/lib/use-plan-gating';
+import { usePlanGating, type PlanGating } from '@/lib/use-plan-gating';
+import type { TwoStepOverview } from '@/lib/two-step-overview';
 import { closedProgramPlansSentence } from '@/lib/plan-config';
 import { joinWithAnd, pluralize, possessive } from '@/lib/utils';
 import { installmentsDueWords } from '@/lib/club-money-words';
@@ -140,7 +141,19 @@ const PROGRAM_ICON: Record<AdminProgramKey, LucideIcon> = {
 type Attention = { pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null };
 type Checklist = StillToDoChecklist;
 
-export default function ClubHubKit() {
+/**
+ * ⚖ What the hub page reads for the hub on the server, for THIS request (Lighter page loads 4a, 2026-12-18) — each was a fetch
+ * after the first paint. `gating`: the live plan-gating map (undefined when the read failed: the hook then asks).
+ * `coachedTeams`: the teams this person coaches here, live seasons first (null when the read failed: the upgrade card's "check
+ * again" notice). `twoStep`: the two-step notice's facts (`'none'` for someone it is not for, or when the read failed).
+ */
+export type HubSeed = {
+  gating?: PlanGating;
+  coachedTeams: { teamId: string; teamName: string }[] | null;
+  twoStep: TwoStepOverview | 'none';
+};
+
+export default function ClubHubKit({ seed }: { seed: HubSeed | null }) {
   const params = useSearchParams();
   const router = useRouter();
   const isPhone = useIsPhone();
@@ -150,7 +163,7 @@ export default function ClubHubKit() {
   const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink } = useAdminKitNav();
   const { status, brief, reload, outside } = useClubBrief();
   // The locked-programs note says which plans are closed from the LIVE gate (BUSINESS_DECISIONS 2026-09-28).
-  const gating = usePlanGating();
+  const gating = usePlanGating(true, seed?.gating);
   const closedPlansLine = gating ? closedProgramPlansSentence(gating) : null;
   const slug = currentOrg?.slug ?? '';
   const isOwner = userRole === 'owner';
@@ -224,24 +237,13 @@ export default function ClubHubKit() {
 
   // "You also coach 13U AA" — only for someone who really coaches a team HERE (the sidebar door's
   // own check, J4-047): an owner who coaches nothing sees no line and no dead end.
-  const [assignmentRows, setAssignmentRows] = useState<{ teamId?: string; teamName?: string }[]>([]);
-  const [teamRead, setTeamRead] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [teamReadRevision, setTeamReadRevision] = useState(0);
-  useEffect(() => {
-    if (!slug) return;
-    const controller = new AbortController();
-    fetch(`/api/coaches/${slug}/assignments`, { cache: 'no-store', signal: controller.signal })
-      .then(r => { if (!r.ok) throw new Error('Assignments unavailable'); return r.json(); })
-      .then(d => {
-        if (controller.signal.aborted || !d) return;
-        setAssignmentRows([...(Array.isArray(d.assignments) ? d.assignments : []), ...(Array.isArray(d.closedAssignments) ? d.closedAssignments : [])]);
-        setTeamRead('ready');
-      })
-      .catch(() => { if (!controller.signal.aborted) setTeamRead('error'); });
-    return () => controller.abort();
-  }, [slug, teamReadRevision]);
+  // ⚖ Read by the hub page on the server (Lighter page loads 4a): the assignments route's own reader, fresh on every return
+  // to the hub. "Check again" asks the page again (`router.refresh()`), never the route — the admin side fetches it nowhere.
+  const [recheckingTeams, startTeamRecheck] = useTransition();
+  const assignmentRows = seed?.coachedTeams ?? [];
+  const teamRead: 'loading' | 'ready' | 'error' = recheckingTeams ? 'loading' : seed?.coachedTeams ? 'ready' : 'error';
   const coachedTeams = [...new Set(assignmentRows.map(r => r.teamName).filter((n): n is string => !!n))];
-  const upgradeTeams = [...new Map(assignmentRows.filter((r): r is { teamId: string; teamName: string } => !!r.teamId && !!r.teamName).map(r => [r.teamId, r])).values()];
+  const upgradeTeams = [...new Map(assignmentRows.filter(r => !!r.teamId && !!r.teamName).map(r => [r.teamId, r])).values()];
 
   if (loading || !userRole || !currentOrg) {
     return <LoadingState label="Loading the overview…" />;
@@ -369,7 +371,7 @@ export default function ClubHubKit() {
       <LevelOrientation />
       <TwoStepOverviewNotice
         slug={slug} base={base} noun={noun} canSee={isOwner || isAdmin}
-        fallback={<WhatsNewNote />}
+        fallback={<WhatsNewNote />} facts={seed?.twoStep}
       />
       {showUpgradeSetup && <>
         <CoachCard className={billing.setupCard}>
@@ -388,7 +390,7 @@ export default function ClubHubKit() {
           {teamRead === 'loading' && <LoadingState inline label={W.clubUpgrade.loadingTeam} />}
           {teamRead === 'error' && <>
             <PageNotice notice={{ tone: 'bad', text: W.clubUpgrade.teamReadFailed }} />
-            <button className={`btn btn-outline ${billing.setupAction}`} type="button" onClick={() => { setTeamRead('loading'); setTeamReadRevision(n => n + 1); }}>{W.clubUpgrade.checkAgain}</button>
+            <button className={`btn btn-outline ${billing.setupAction}`} type="button" onClick={() => startTeamRecheck(() => router.refresh())}>{W.clubUpgrade.checkAgain}</button>
           </>}
           {teamRead === 'ready' && upgradeTeams.length === 0 && <>
             <p className={billing.hint}>{W.clubUpgrade.noTeam}</p>

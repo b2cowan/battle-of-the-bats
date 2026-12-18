@@ -10,6 +10,10 @@ import { CoachPageHelpProvider, CoachStripHelpProvider } from './CoachPageHelpSl
 import { HubBandContext } from '@/components/shared/HubBandSlot';
 import { coachBandAt } from '@/lib/coach-team-nav';
 import { coachTeamIdIn } from '@/lib/coach-nav-visibility';
+import { useOrg } from '@/lib/org-context';
+import { useNotificationUnread } from '@/lib/use-notification-unread';
+import { orgBell } from '@/lib/notification-bell-scope';
+import type { WorkspaceDoor } from '@/lib/user-contexts';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
@@ -42,6 +46,7 @@ export default function CoachesChrome({
   children,
   billingOnlyHref,
   stripFacts = null,
+  workspaces,
 }: {
   orgSlug: string;
   children: React.ReactNode;
@@ -49,6 +54,8 @@ export default function CoachesChrome({
   billingOnlyHref?: string | null;
   /** The team's facts for the strip's right end (the coaches layout's `@stripFacts` slot; navigation Phase 4). */
   stripFacts?: React.ReactNode;
+  /** The Workspaces pill's list, read by the layout on the server (Lighter page loads 4a). */
+  workspaces?: WorkspaceDoor[];
 }) {
   const pathname = usePathname() ?? '';
   const needsWallRequest = !!billingOnlyHref && pathname !== billingOnlyHref;
@@ -56,6 +63,10 @@ export default function CoachesChrome({
     if (needsWallRequest) window.location.replace(`${pathname}${window.location.search}${window.location.hash}`);
   }, [needsWallRequest, pathname]);
   const isHelp = pathname.includes('/coaches/help');
+  // ⚖ The club bell's unread count, owned ONCE for the strip's bell and the phone bar (Lighter page loads 4a — as `AdminChrome`
+  // does): one read and one live channel where each asked its own. None on the help guide or a wall request (no consumer).
+  const { currentOrg } = useOrg();
+  const notif = useNotificationUnread(!isHelp && !needsWallRequest ? orgBell(currentOrg?.id) : null);
 
   // ⚖ THE BAND under the strip (navigation Phase 4b, R1, owner 2026-11-11). A room that has tabs holds the band's 45px open by
   // ADDRESS (`coachBandAt` — so the server's paint already has it and the tabs arrive into room already made); its tab bar
@@ -117,7 +128,7 @@ export default function CoachesChrome({
             operator, and the coach sidebar keeps the bell. Mounted INSIDE the shell so it reads
             the shell's --coach-topstrip-h (custom properties don't reach siblings);
             position:fixed keeps it out of the flex flow. */}
-        <CoachTopStrip facts={stripFacts} />
+        <CoachTopStrip facts={stripFacts} workspaces={workspaces} notifCount={notif.count} onNotifCountChange={notif.setCount} />
         <CoachesSidebar orgSlug={orgSlug} />
         {/* The pinned team MASTHEAD (D2 Option A) is mounted by the TEAM layout, not here —
             that is the first place `teamId` exists server-side. It still renders as the first
@@ -131,7 +142,7 @@ export default function CoachesChrome({
           <CoachPageHelpProvider host="strip">{children}</CoachPageHelpProvider>
         </main>
       </div>
-      <CoachesBottomNav />
+      <CoachesBottomNav notifUnread={notif.count} />
       </CoachStripHelpProvider>
       </HubBandContext.Provider>
     </CoachDeskTitleProvider>

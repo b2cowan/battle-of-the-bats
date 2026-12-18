@@ -392,7 +392,8 @@ const SPECIAL: Record<string, [Klass, string]> = {
   'lib/two-step-support-reset.ts': ['live-row', "two-step support reset: a coach's own team workspace is not a club to tell (isTeamWorkspaceOrg); read fresh at confirmation"],
   'lib/two-step-club-status.ts': ['live-row', "two-step Part 4: reads the org row fresh and hands it to the one rule (isTeamWorkspaceOrg = never required), so a flipped club's Members column and Overview reminder read as a club"],
   'lib/two-step-grace-emails.ts': ['live-row', "two-step Part 4 hourly grace emails: each org row read fresh per run and passed to the one rule (a coach's own team workspace is never required, so never emailed)"],
-  'app/api/admin/org-settings/two-step/overview/route.ts': ['live-row', "two-step Part 4 Overview notice: a coach's own team workspace (isTeamWorkspaceOrg) gets no notice; the org row is read fresh per request, so a flipped club reads as a club"],
+  // Lighter page loads 4a: the route's read moved unchanged into the one reader the route and the hub page share.
+  'lib/two-step-overview.ts': ['live-row', "two-step Part 4 Overview notice: a coach's own team workspace (isTeamWorkspaceOrg) gets no notice; the org row is read fresh per request, so a flipped club reads as a club"],
   'app/api/admin/members/[memberId]/co-owner/route.ts': ['live-row', "Close my account S3 A: an owner makes an admin a co-owner only in a club, never in a coach's own team workspace (isTeamWorkspaceOrg on the request's org, read fresh), so a flipped club can make co-owners as a club"],
   'lib/team-workspace-entitlements.ts': ['live-row', 'the entitlement mapper; re-exports the one definition'],
   'lib/legal-acceptance-plans.ts': ['live-row', "the Terms screen's cancel door (6.3): reads the row fresh and hands the tag to getBillingHref, so a flipped club's door is its club billing page"],
@@ -473,6 +474,12 @@ const LIVE_ROW_FILES: string[] = [
   'app/api/billing/portal/route.ts',
   'lib/billing-webhook-handler.ts',
   'app/api/coaches/[orgSlug]/assignments/route.ts',
+  // Lighter page loads 4a: the assignments route's lookup, shared with the admin layout and hub. It asks the one portal test of
+  // the org row its caller read fresh this request (getAuthContext), so a flipped club's coaches are looked up as a club's.
+  'lib/coach-assignments-answer.ts',
+  // Lighter page loads 4a: the coaches home's browser fallback, moved out of the page; the one portal test picks the empty
+  // state's words from the org the layout seeded (read fresh per request).
+  'components/coaches/CoachesHomeRedirector.tsx',
   'app/api/coaches/[orgSlug]/teams/[teamId]/hosted-tournaments/route.ts',
   'app/api/coaches/[orgSlug]/teams/[teamId]/money-summary/route.ts',
   'app/api/coaches/[orgSlug]/teams/[teamId]/pdf-settings/route.ts',

@@ -48,7 +48,7 @@ import { orgBell } from '@/lib/notification-bell-scope';
 import AccountMenu from '@/components/shared/AccountMenu';
 import BrandLockup from '@/components/shared/BrandLockup';
 import WorkspacesPill from '@/components/shared/WorkspacesPill';
-import { useRoleSummary } from '@/lib/use-role-summary';
+import type { WorkspaceDoor } from '@/lib/user-contexts';
 import { useOrg } from '@/lib/org-context';
 import { getNotificationSettingsHref } from '@/lib/billing-urls';
 import FlipPill from '@/components/shared/FlipPill';
@@ -113,7 +113,7 @@ function StripPlace() {
   );
 }
 
-export default function AdminTopStrip({ notifCount, onNotifCountChange, suspended = false }: {
+export default function AdminTopStrip({ notifCount, onNotifCountChange, suspended = false, workspaces }: {
   /** Hoisted unread count from the admin shell — see the header comment. */
   notifCount?: number;
   onNotifCountChange?: Dispatch<SetStateAction<number>>;
@@ -121,10 +121,11 @@ export default function AdminTopStrip({ notifCount, onNotifCountChange, suspende
    *  (the account menu and the Workspaces pill are the exits the hidden bottom bar used to carry) and drops the bell,
    *  whose notifications open tools the account no longer has. */
   suspended?: boolean;
+  /** The Workspaces pill's list, read by the admin layout on the server (Lighter page loads 4a): the strip no longer asks
+   *  `/api/me/role-summary` for it after the first paint. The pill only shows the list; it changes nothing in it. */
+  workspaces: WorkspaceDoor[];
 }) {
   const { currentOrg, canOpen } = useOrg();
-  // The admin shell only renders signed-in — the hook may run unconditionally.
-  const roleSummary = useRoleSummary(true);
   const flip = useAdminFlip();
   // Admin Design Continuity — the strip wears the COACHES PORTAL'S strip, stylesheet and all (one
   // stylesheet is the only way two strips cannot drift), its doors take their warm skins, and the
@@ -187,7 +188,7 @@ export default function AdminTopStrip({ notifCount, onNotifCountChange, suspende
           warm
           showTheme
         />
-        <WorkspacesPill workspaces={roleSummary?.workspaces ?? []} className={styles.pill} warm />
+        <WorkspacesPill workspaces={workspaces} className={styles.pill} warm />
       </div>
   );
 

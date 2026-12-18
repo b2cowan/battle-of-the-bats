@@ -47,6 +47,11 @@ function hookRunner() {
       const state = slots[at] as State;
       return [state.value, state.set] as const;
     },
+    // A transition here is never pending: the hub's "Check again" (Lighter page loads 4a) runs its refresh at once.
+    useTransition() {
+      cursor++;
+      return [false, (run: () => void) => run()] as const;
+    },
     useRef<T>(initial: T) {
       const at = cursor++;
       if (!(at in slots)) slots[at] = { current: initial };
@@ -667,7 +672,6 @@ describe('the club landing after an in-place upgrade', () => {
     try {
       let search = sample.search;
       const replaced: string[] = [];
-      env.answer('/api/coaches/falcons-club/assignments', { assignments: [{ teamId: 'team-preserved', teamName: 'Falcons U12' }] });
       const load = billingTestLoader({
         react: runner.hooks,
         'next/navigation': { useSearchParams: () => new URLSearchParams(search), useRouter: () => ({ replace: (href: string) => { replaced.push(href); search = ''; } }) },
@@ -678,8 +682,10 @@ describe('the club landing after an in-place upgrade', () => {
         '../useAdminKitNav': { useAdminKitNav: () => ({ base: '/falcons-club/admin', programs: [], alsoOnPlan: [] }) },
         './ClubBriefProvider': { useClubBrief: () => ({ status: 'ready', brief: null, reload() {} }), briefProgramCount: () => 0 },
       });
-      const Hub = (load('components/admin/kit/club/ClubHubKit.tsx') as { default: () => Element }).default;
-      const render = () => runner.render(Hub);
+      // ⚖ The hub page hands the teams down from the server (Lighter page loads 4a): the hub fetches no assignments.
+      const Hub = (load('components/admin/kit/club/ClubHubKit.tsx') as { default: (props: { seed: unknown }) => Element }).default;
+      const seed = { coachedTeams: [{ teamId: 'team-preserved', teamName: 'Falcons U12' }], twoStep: 'none' };
+      const render = () => runner.render(() => Hub({ seed }));
       render(); await new Promise<void>(resolve => setImmediate(resolve)); const tree = render();
       assert.equal(elements(tree).some(e => e.props.children === W.clubUpgrade.ready), sample.show);
       const teamDoor = elements(tree).find(e => e.props.href === '/falcons-club/coaches/teams/team-preserved');
@@ -688,6 +694,7 @@ describe('the club landing after an in-place upgrade', () => {
         assert.deepEqual(replaced, ['/falcons-club/admin']);
         for (const href of ['/falcons-club/admin/org/settings', '/falcons-club/admin/org/members', '/falcons-club/admin/public-site']) assert.ok(elements(tree).some(e => e.props.href === href));
       } else assert.equal(replaced.length, 0);
+      assert.ok(!env.requests.some(r => r.endpoint.includes('/assignments')), 'the hub asks nothing about coach access');
     } finally { runner.dispose(); env.dispose(); }
   });
 });

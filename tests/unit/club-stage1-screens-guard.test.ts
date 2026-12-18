@@ -73,7 +73,8 @@ describe('the switch — the hub', () => {
     assert.doesNotMatch(hub, /useAdminKit/, 'no switch is read here any more');
     assert.match(hub, /dynamic\(\(\) => import\('@\/components\/admin\/kit\/club\/ClubHubKit'\)\)/,
       'the kit hub stays its own chunk — a static import would move its sheets in the bundle');
-    assert.match(readCode('app/[orgSlug]/admin/page.tsx'), /<AdminHub \/>/);
+    // The hub page hands the hub what it read for it (Lighter page loads 4a).
+    assert.match(readCode('app/[orgSlug]/admin/page.tsx'), /<AdminHub seed=\{await readHubSeed\(orgSlug\)\} \/>/);
   });
 
   it('the morning brief provider wraps the whole frame (one read for the hub, the rail and the phone bar)', () => {

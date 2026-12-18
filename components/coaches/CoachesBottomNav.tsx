@@ -20,8 +20,6 @@ import { useCoaches, resolveLiveSeason, resolveClosedSeason } from '@/lib/coache
 import { isCoachNavItemVisible, withClosedSeasonNav, resolveNavTeamId, SEASON_END_LABEL } from '@/lib/coach-nav-visibility';
 import { useChatUnread } from '@/lib/use-chat-unread';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
-import { useNotificationUnread } from '@/lib/use-notification-unread';
-import { orgBell } from '@/lib/notification-bell-scope';
 import { useAnyOverlayOpen } from '@/lib/coaches-overlay';
 import { COACH_MORE_SECTIONS, type CoachMoreItem } from '@/lib/coach-team-nav';
 import styles from './CoachesBottomNav.module.css';
@@ -96,7 +94,10 @@ const MORE_ITEM_BY_KEY = new Map(MORE_SECTIONS.flatMap(s => s.items.map(i => [i.
  *  belongs is the kind of drift a repeated inline ternary invites. */
 const badgeText = (n: number): string => (n > 9 ? '9+' : String(n));
 
-export default function CoachesBottomNav() {
+export default function CoachesBottomNav({ notifUnread }: {
+  /** The club bell's unread count, owned ONCE by the shell (`CoachesChrome`) for this bar and the strip's bell. */
+  notifUnread: number;
+}) {
   const pathname = usePathname();
   const { currentOrg, userRole, userCapabilities } = useOrg();
   const { assignments, closedAssignments } = useCoaches();
@@ -123,14 +124,9 @@ export default function CoachesBottomNav() {
   // `top: 48px + safe-area` to sit under the ADMIN top bar, and this portal has no top bar at any
   // width — it would hang below 48px of nothing.
   //
-  // Not hoisted, deliberately. The sidebar bell and this bar are separated by CSS, NOT by React —
-  // both components mount at every width, so on desktop two instances of this hook are live at
-  // once. That is anticipated: the hook keys its Realtime channel off `useId` precisely so the
-  // sidebar bell and the bottom nav can coexist in one tree without colliding, and `useChatUnread`
-  // right above already double-mounts the same way. Hoisting would mean a client wrapper around a
-  // server layout to own the count — real structure for one extra `limit=1` fetch on a breakpoint
-  // where the bar is invisible. Revisit together with the chat count, never just this one.
-  const { count: notifUnread } = useNotificationUnread(orgBell(currentOrg?.id));
+  // ⚖ HOISTED (Lighter page loads 4a, 2026-12-18): the count arrives as a prop from `CoachesChrome`, which owns it ONCE for
+  // this bar and the strip's bell (as `AdminChrome` does) — one read and one live channel, where the bar and the bell each
+  // asked (and the bell asked again when it remounted). The client wrapper this once lacked exists now.
   // Safety net (Coach Portal Batch 1, D3): while any sheet/modal is open, the bar hides itself
   // (no layout shift — visibility, not display) so a mis-tap can never land on a nav tab
   // underneath a full-height mobile sheet, even for a modal the CSS sweep hasn't reached yet.

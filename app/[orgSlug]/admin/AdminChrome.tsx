@@ -20,6 +20,9 @@ import AdminTitleManager from './AdminTitleManager';
 import { SetupWizardProvider } from '@/components/admin/tournament/SetupWizardOpener';
 import FeedbackRequestIdProvider from '@/components/feedback/FeedbackRequestIdProvider';
 import type { ClubShape } from '@/lib/admin-kit-nav';
+import { AdminCoachAccessSeed } from '@/lib/use-current-org-coach-access';
+import { NO_COACH_ACCESS, type OrgCoachAccess } from '@/lib/coach-access';
+import type { WorkspaceDoor } from '@/lib/user-contexts';
 import styles from './admin.module.css';
 
 // Admin Design Continuity — the admin's frame (the rail, the phone bar, the phone's program row) and the
@@ -37,10 +40,17 @@ const ClubBriefProvider = dynamic(() => import('@/components/admin/kit/club/Club
 export default function AdminChrome({
   children,
   clubShape,
+  coachAccess,
+  workspaces,
 }: {
   children: React.ReactNode;
   /** What the club runs, read on the server (navigation Phase 1 Part B): the sidebar's first paint. */
   clubShape?: ClubShape;
+  /** The person's coach access here, read by the layout (Lighter page loads 4a); null when it was not read (a cancelled club)
+   *  or the read failed — no Coaches Portal door, as a failed fetch gave. */
+  coachAccess: OrgCoachAccess | null;
+  /** The Workspaces pill's list, read by the layout (Lighter page loads 4a). */
+  workspaces: WorkspaceDoor[];
 }) {
   // All hooks must be called unconditionally — before any early return.
   const pathname = usePathname();
@@ -122,6 +132,7 @@ export default function AdminChrome({
             notifCount={notif.count}
             onNotifCountChange={notif.setCount}
             suspended={suspended}
+            workspaces={workspaces}
           />
         )}
         {!isFocused && !suspended && <AdminKitRail />}
@@ -156,6 +167,9 @@ export default function AdminChrome({
   );
 
   return (
+    // ⚖ The coach-access answer the layout read once (Lighter page loads 4a): every `useCurrentOrgCoachAccess` below reads it
+    // and fetches nothing. It lives in this render, which a sign-out unmounts — never a module cache.
+    <AdminCoachAccessSeed orgSlug={currentOrg?.slug ?? ''} access={coachAccess ?? NO_COACH_ACCESS}>
     <AdminDensityProvider>
       <AdminWorklistProvider>
         {/* The one setup wizard every door opens (Tournament admin redesign Stage 4, D2): above the pages
@@ -174,5 +188,6 @@ export default function AdminChrome({
         </SetupWizardProvider>
       </AdminWorklistProvider>
     </AdminDensityProvider>
+    </AdminCoachAccessSeed>
   );
 }

@@ -27,6 +27,9 @@ export type WorklistCounts = Record<string, number>;
 const WorklistContext = createContext<WorklistCounts>({});
 
 const REFRESH_MS = 90_000;
+/** A window focus this soon after the last answer asks nothing (Lighter page loads 4a): switching tabs and back re-asked every
+ *  time. The first read and the 90-second timer are unchanged. */
+const FOCUS_QUIET_MS = 30_000;
 
 export function AdminWorklistProvider({ children }: { children: ReactNode }) {
   const { currentOrg, canOpen } = useOrg();
@@ -40,30 +43,35 @@ export function AdminWorklistProvider({ children }: { children: ReactNode }) {
   // refused request on every page load (Club Tier Stage 0 probe). Same gate the route applies.
   const canOpenTournaments = canOpen('module_tournaments');
 
-  const fetchCounts = useCallback(async () => {
+  /** True when the server answered. */
+  const fetchCounts = useCallback(async (): Promise<boolean> => {
     if (!tournamentId || !orgSlug || !canOpenTournaments) {
       setCounts({});
-      return;
+      return false;
     }
     try {
       const res = await fetch(
         `/api/admin/tournament-worklist?tournamentId=${encodeURIComponent(tournamentId)}&orgSlug=${encodeURIComponent(orgSlug)}`,
       );
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const data = await res.json();
       setCounts({
         registrations: Number(data.registrations) || 0,
         results: Number(data.results) || 0,
       });
+      return true;
     } catch {
       /* nav counts are non-critical — ignore */
+      return false;
     }
   }, [tournamentId, orgSlug, canOpenTournaments]);
 
   useEffect(() => {
-    fetchCounts();
-    const interval = window.setInterval(fetchCounts, REFRESH_MS);
-    const onFocus = () => fetchCounts();
+    let lastAnswer = 0;
+    const ask = () => { void fetchCounts().then(ok => { if (ok) lastAnswer = Date.now(); }); };
+    ask();
+    const interval = window.setInterval(ask, REFRESH_MS);
+    const onFocus = () => { if (Date.now() - lastAnswer >= FOCUS_QUIET_MS) ask(); };
     window.addEventListener('focus', onFocus);
     return () => {
       window.clearInterval(interval);

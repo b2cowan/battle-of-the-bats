@@ -14,6 +14,7 @@ import { useChatUnread } from '@/lib/use-chat-unread';
 import ChatUnreadBadge from '@/components/chat/ChatUnreadBadge';
 import { CollapseSidebarRow, SidebarStripTip } from '@/components/shared/SidebarStrip';
 import CoachTeamCell from './CoachTeamCell';
+import { rememberLastTeam } from '@/lib/coach-last-team';
 import strip from '@/components/shared/SidebarStrip.module.css';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -56,9 +57,11 @@ export default function CoachesSidebar({ orgSlug }: { orgSlug: string }) {
   // Remember the last team the coach was in (per org) — the /coaches entry point lands
   // there on the next visit (owner call, Batch 3 QA 2026-07-29). Best-effort only.
   // ⚠ The URL's team, not the resolved one: a fallback must never overwrite a real visit.
+  // Also in a first-party cookie (Lighter page loads 4a, Ask 5), so the server sends the coach on without the page
+  // loading first (`lib/coach-last-team.ts`: the team id only).
   useEffect(() => {
     if (!urlTeamId) return;
-    try { localStorage.setItem(`flhq-coach-last-team:${orgSlug}`, urlTeamId); } catch { /* ignore */ }
+    rememberLastTeam(orgSlug, urlTeamId);
   }, [urlTeamId, orgSlug]);
 
   // The team's LIVE season, and — when it has none — its newest closed one. ONE resolution rule,

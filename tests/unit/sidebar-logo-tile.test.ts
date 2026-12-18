@@ -56,7 +56,7 @@ describe('the logo tile is decided on the server and built once', () => {
 
   it('the layout reads the club\'s shape on the server and hands it to the provider (no late reshuffle)', () => {
     assert.match(readSource('app/[orgSlug]/admin/layout.tsx'), /readClubShape\(authCtx\.org\)/);
-    assert.match(readSource('app/[orgSlug]/admin/layout.tsx'), /<AdminChrome clubShape=\{clubShape\}>/);
+    assert.match(readSource('app/[orgSlug]/admin/layout.tsx'), /<AdminChrome clubShape=\{clubShape\}[\s>]/);
     assert.match(readSource('app/[orgSlug]/admin/AdminChrome.tsx'), /<ClubBriefProvider seedShape=\{clubShape\}>/);
     assert.match(readSource('components/admin/kit/club/ClubBriefProvider.tsx'), /seedShape \?\?/);
     // The brief's route reads the same shape, so the two can never disagree.

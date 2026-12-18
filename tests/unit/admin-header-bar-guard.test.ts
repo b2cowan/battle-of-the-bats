@@ -240,7 +240,10 @@ describe('desktop: the place in the strip, the bar is the tab band, the club cel
     // ⚖ UPDATED IN THE OPEN (owner 2026-11-23): plus the three off-team pages that name themselves (`offTeam`).
     assert.match(coachStrip, /const split = !wall && !free && \(!!teamId \|\| !!offTeam\);/);
     assert.equal(coachStrip.match(/styles\.stripSplit/g)?.length, 1, 'one split strip, behind that one test');
-    assert.match(coachStrip, /<header className=\{`\$\{styles\.strip\}\$\{free \? ` \$\{styles\.stripFree\}` : ''\}`\}>\s*<BrandLockup tone="follow" size=\{15\} \/>\s*<span className=\{styles\.stripDivider\} aria-hidden \/>\s*<span className=\{styles\.stripLabel\}>Coaches Portal<\/span>/,
+    // ⚖ UPDATED IN THE OPEN (Lighter page loads 4a, 2026-12-18): one <header> for both strips, so the doors keep one place in
+    // the tree and the bell is not remounted when the strip splits. The unsplit strip's class, words and order are unchanged.
+    assert.match(coachStrip, /<header className=\{split \? `\$\{styles\.strip\} \$\{styles\.stripSplit\}` : `\$\{styles\.strip\}\$\{free \? ` \$\{styles\.stripFree\}` : ''\}`\}>/);
+    assert.match(coachStrip, /\) : \(\s*<>\s*<BrandLockup tone="follow" size=\{15\} \/>\s*<span className=\{styles\.stripDivider\} aria-hidden \/>\s*<span className=\{styles\.stripLabel\}>Coaches Portal<\/span>/,
       'the unsplit strip — walls, the free portal, off a team — keeps its words and its order');
   });
 

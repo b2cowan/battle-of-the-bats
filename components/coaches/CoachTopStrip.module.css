@@ -57,6 +57,10 @@
   white-space: nowrap;
 }
 
+/* The plain strip's stand-in for the split strip's right cell: a box-less wrapper, so the doors keep ONE place in the tree (the bell
+   is not remounted when the strip splits) while laying out exactly as the strip's own child (Lighter page loads 4a). */
+.doorsHome { display: contents; }
+
 /* Zone 3 — the person's own doors, same corner as every other surface. */
 .doors {
   margin-left: auto;

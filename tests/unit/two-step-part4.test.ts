@@ -106,7 +106,9 @@ describe('3 · the Overview notice', () => {
     const get = route.slice(route.indexOf('export const GET'), route.indexOf('export const POST'));
     const post = route.slice(route.indexOf('export const POST'));
     assert.match(get, /if \(ctx\.role !== 'owner' && ctx\.role !== 'admin'\) return forbidden\(\);/);
-    assert.match(get, /const prompt = ctx\.role === 'owner' && !anyOn && !org\.two_step_prompt_closed_at;/);
+    // The rule moved unchanged into the one reader the route and the hub page share (Lighter page loads 4a).
+    assert.match(get, /readTwoStepOverview\(ctx\.org\.id, ctx\.role\)/);
+    assert.match(readCode('lib/two-step-overview.ts'), /const prompt = role === 'owner' && !anyOn && !org\.two_step_prompt_closed_at;/);
     assert.match(post, /if \(ctx\.role !== 'owner'\) return forbidden\(\);/);
     assert.match(post, /\.is\('two_step_prompt_closed_at', null\)/, 'the first close is the one kept');
   });

@@ -48,7 +48,7 @@
  * chat-unread pipeline, which retires the KNOWN COST this file used to carry.
  */
 
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -58,6 +58,7 @@ import { TEAM_COACH_BELL, orgBell } from '@/lib/notification-bell-scope';
 import WorkspacesPill from '@/components/shared/WorkspacesPill';
 import AccountMenu from '@/components/shared/AccountMenu';
 import { useRoleSummary } from '@/lib/use-role-summary';
+import type { WorkspaceDoor } from '@/lib/user-contexts';
 import { coachOffTeamPageName } from '@/lib/coach-off-team-pages';
 import { useOrg } from '@/lib/org-context';
 import { useCoachDeskTitle, useCoachRecordSlotRef } from './CoachDeskTitle';
@@ -134,7 +135,7 @@ function useFactsGiveWay(placeRef: RefObject<HTMLDivElement | null>, on: boolean
  *  a few seconds. */
 const OFF_TEAM_HOLD_MS = 4000;
 
-export default function CoachTopStrip({ wall = false, free = false, facts = null }: {
+export default function CoachTopStrip({ wall = false, free = false, facts = null, workspaces, notifCount, onNotifCountChange }: {
   /** True on the portal's WALLS (billing-suspended, not-assigned): a wall keeps only the
    *  identity + exit doors it always had. Portal FUNCTION stays off — the bell (a working
    *  notification feed on the hard-block billing wall would undercut the wall's whole job;
@@ -149,9 +150,16 @@ export default function CoachTopStrip({ wall = false, free = false, facts = null
   free?: boolean;
   /** The team's facts for the right end (the coaches layout's `@stripFacts` slot, through `CoachesChrome`). */
   facts?: ReactNode;
+  /** The Workspaces pill's list, read by the layout on the server (Lighter page loads 4a). Omitted (a wall, the free portal), the
+   *  strip asks for it itself, as before. */
+  workspaces?: WorkspaceDoor[];
+  /** The club bell's unread count, owned by the shell for this bell and the phone bar (`CoachesChrome`, as `AdminChrome`
+   *  does). Omitted, the bell keeps its own. */
+  notifCount?: number;
+  onNotifCountChange?: Dispatch<SetStateAction<number>>;
 }) {
-  // The premium portal only renders signed-in, so this may run unconditionally.
-  const roleSummary = useRoleSummary(true);
+  // The premium portal only renders signed-in, so this may run unconditionally. Asked only when the layout did not hand the list down.
+  const roleSummary = useRoleSummary(workspaces === undefined);
   const { currentOrg } = useOrg();
   // The bell's settings door carries the way home, exactly as the AccountMenu's row does —
   // AccountReturnBar reads `?back=` and pins "← Back to your Coaches Portal" over /account. Until
@@ -182,6 +190,8 @@ export default function CoachTopStrip({ wall = false, free = false, facts = null
             bell={orgBell(currentOrg.id)!}
             portal="coach"
             settingsHref={`/account/notifications?focus=coach-${currentOrg.slug}&back=${back}`}
+            count={notifCount}
+            onCountChange={onNotifCountChange}
           />
         )}
         {/* ⚖ THE PAGE'S "?" (owner 2026-11-12, navigation Phase 4b — reverses the 2026-07-31 boundary on purpose): beside the bell, in
@@ -208,32 +218,32 @@ export default function CoachTopStrip({ wall = false, free = false, facts = null
         {/* 2+ places only (shared threshold inside the pill) — a single-team coach is
             already standing in their one place. warm: the popover reads the portal's
             --home-* set when the warm skin is active (falls back to HUD tokens in dark). */}
-        <WorkspacesPill workspaces={roleSummary?.workspaces ?? []} className={styles.pill} warm />
+        <WorkspacesPill workspaces={workspaces ?? roleSummary?.workspaces ?? []} className={styles.pill} warm />
       </div>
   );
 
-  if (split) {
-    return (
-      <header className={`${styles.strip} ${styles.stripSplit}`}>
+  // ⚖ ONE PLACE IN THE TREE FOR THE DOORS (Lighter page loads 4a): the split and the plain strip differ only on the left, and the
+  // doors sit at the same spot in both (the right cell, or a box-less wrapper standing in for it), so the bell is not remounted —
+  // and its drawer not closed — when a coach's redirect lands on a team and the strip splits.
+  return (
+    <header className={split ? `${styles.strip} ${styles.stripSplit}` : `${styles.strip}${free ? ` ${styles.stripFree}` : ''}`}>
+      {split ? (
         <div className={own.lcell}>
           <BrandLockup tone="follow" size={15} className={own.lcellBrand} />
           <span className={`${styles.stripDivider} ${own.lcellWord}`} aria-hidden />
           <span className={`${styles.stripLabel} ${own.lcellWord}`}>Coach</span>
         </div>
-        <div className={own.rcell}>
-          <CoachStripPlace facts={facts} />
-          {doors}
-        </div>
-      </header>
-    );
-  }
-
-  return (
-    <header className={`${styles.strip}${free ? ` ${styles.stripFree}` : ''}`}>
-      <BrandLockup tone="follow" size={15} />
-      <span className={styles.stripDivider} aria-hidden />
-      <span className={styles.stripLabel}>Coaches Portal</span>
-      {doors}
+      ) : (
+        <>
+          <BrandLockup tone="follow" size={15} />
+          <span className={styles.stripDivider} aria-hidden />
+          <span className={styles.stripLabel}>Coaches Portal</span>
+        </>
+      )}
+      <div className={split ? own.rcell : styles.doorsHome}>
+        {split && <CoachStripPlace facts={facts} />}
+        {doors}
+      </div>
     </header>
   );
 }

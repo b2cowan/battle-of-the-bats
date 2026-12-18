@@ -19,6 +19,9 @@ import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { canSeePayouts } from '@/lib/online-payment-access';
 import { opensEveryTournament } from '@/lib/tournament-sponsor-list-server';
 import { hasCapability } from '@/lib/roles';
+import { readAdminCoachAccess } from '@/lib/coach-assignments-answer';
+import { readWorkspaceDoors } from '@/lib/user-contexts';
+import { isOrgBillingSuspended } from '@/lib/org-billing-access';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
 import HelpDrawerProvider from '@/components/help/HelpDrawerProvider';
 import PlanPanelHost from '@/components/billing/PlanPanelHost';
@@ -130,7 +133,11 @@ export default async function AdminLayout({
   // control, and in a club organization for an admin (the Overview's "outside the permit" request is gated on it, Team
   // Structure Stage 2a); never for an owner, who needs no read (the browser treats an owner as true); a failed read is false.
   // The plan is not asked, so an upgrade to Tournament Plus in the plan panel shows the row on the org context's refresh.
-  const [hasPayouts, tournamentPayoutsTab, tournamentSeed, clubShape, everyTournament] = await Promise.all([
+  // Asked ONCE here, on a full load (Lighter page loads 4a — a layout does not re-render on a menu click): the person's Coaches
+  // Portal door (the assignments route's own reader; the rail, the phone bar, their billing alerts and the hub each fetched it,
+  // six identical calls per hub open) and the Workspaces pill's list (`/api/me/role-summary`'s). Never the door for a cancelled
+  // club, which the browser never asked either. Per request only: the answer lives in this render and dies with it.
+  const [hasPayouts, tournamentPayoutsTab, tournamentSeed, clubShape, everyTournament, coachAccess, workspaces] = await Promise.all([
     canOpenModule(authCtx, authCtx.org, 'module_accounting')
       ? clubHasPayouts(authCtx.org.id).catch(() => false)
       : Promise.resolve(false),
@@ -145,6 +152,10 @@ export default async function AdminLayout({
     // "outside the permit" count asks it — the route refuses an admin limited by tournament ticks).
     (isTournamentOnlyWorkspace(authCtx.org) ? hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding') : authCtx.role === 'admin')
       ? opensEveryTournament(authCtx).catch(() => false) : Promise.resolve(false),
+    isOrgBillingSuspended(authCtx.org)
+      ? Promise.resolve(null)
+      : readAdminCoachAccess(authCtx.org, authCtx.user.id),
+    readWorkspaceDoors(authCtx.user.id, authCtx.user.email),
   ]);
 
   const shell = (
@@ -164,7 +175,7 @@ export default async function AdminLayout({
             bar, which `AdminChrome` renders — a "?" outside this provider reaches the no-op default context and opens NOTHING,
             with no error. One provider, so one drawer. */}
         <HelpDrawerProvider>
-          <AdminChrome clubShape={clubShape}>
+          <AdminChrome clubShape={clubShape} coachAccess={coachAccess} workspaces={workspaces}>
             {children}
           </AdminChrome>
         </HelpDrawerProvider>

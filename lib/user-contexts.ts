@@ -901,3 +901,14 @@ export function workspaceDoorsFromContexts(contexts: UserAccessContext[]): Works
     .filter(c => c.destination && !c.paused)
     .map(c => ({ kind: c.kind, label: WORKSPACE_KIND_LABEL[c.kind], title: c.title, href: c.destination }));
 }
+
+/**
+ * The Workspaces pill's list for this person — exactly `/api/me/role-summary`'s `workspaces` (the same request-cached contexts,
+ * the same builder; a failed read is an empty list there too). The two portal layouts read it on the server and hand it to their
+ * strips (Lighter page loads 4a), so a portal open no longer asks the route; the route stays for the surfaces that resolve
+ * identity in the browser (the public and tournament pages).
+ */
+export async function readWorkspaceDoors(userId: string, email: string | null | undefined): Promise<WorkspaceDoor[]> {
+  const contexts = email ? await getUserAccessContextsCached(userId, email).catch(() => []) : [];
+  return workspaceDoorsFromContexts(contexts);
+}

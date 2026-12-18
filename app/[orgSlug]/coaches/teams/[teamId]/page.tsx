@@ -230,6 +230,9 @@ export default function TeamOverviewPage({
   );
   const [setupStats, setSetupStats] = useState<SetupStats | null>(null);
   const [setupLoading, setSetupLoading] = useState(true);
+  /** The FIRST `loadSetup` has settled (Lighter page loads 4a): the lineup read waits for it, so it asks once, already knowing
+   *  the next event. Never reset — a later refresh re-asks only when the next event changes, as before. */
+  const [setupSettled, setSetupSettled] = useState(false);
   const [setupError, setSetupError] = useState('');
   const [teamDivision, setTeamDivision] = useState<string | null>(null);
   /** A CLUB team's age group, read server-side from its birth years (Team Structure Stage 1): present once its club checked
@@ -472,6 +475,7 @@ export default function TeamOverviewPage({
       setSetupError(errorMessage(error, 'Setup status could not be loaded'));
     } finally {
       setSetupLoading(false);
+      setSetupSettled(true);
     }
   }, [orgSlug, teamId, assignments]);
 
@@ -775,8 +779,10 @@ export default function TeamOverviewPage({
   // (It also fed the "Worth a look" safety bridge until 2026-09-20; the payload is unchanged.)
   // Lineups-gated; fail-silent (the Overview never blocks on analytics). Deliberately NOT a second
   // request for the tile — the payload already carries what both need.
+  // ⚖ ONE ask on open (Lighter page loads 4a): it waits for the first `loadSetup` to settle, so it is asked once with the next
+  // event already known, never first with null and again once the schedule lands. The tile's own loading covers the wait.
   useEffect(() => {
-    if (loading || isClosedTeam) return;
+    if (loading || isClosedTeam || !setupSettled) return;
     const a = assignments.find(x => x.teamId === teamId);
     if (!a || !a.capabilities.lineups) return; // never fetched ⇒ tile stays null
     let cancelled = false;
@@ -799,7 +805,7 @@ export default function TeamOverviewPage({
     return () => { cancelled = true; };
     // Keyed on the anchor event's id/type so a new game day re-asks; the object identity churns.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, isClosedTeam, orgSlug, teamId, assignments, nextEvent?.id, nextEvent?.eventType]);
+  }, [loading, isClosedTeam, setupSettled, orgSlug, teamId, assignments, nextEvent?.id, nextEvent?.eventType]);
 
   // Season attendance reliability → the Attendance tile (chunk I, D13). Fired ONLY when the board
   // will actually draw the tile — see `needsAttendanceRead` above.

@@ -53,7 +53,8 @@ const ALLOWED: Record<string, [Klass, string]> = {
   'lib/two-step-club-status.ts': ['identity', "selects plan_id only for the two-step rule's isTeamWorkspaceOrg test (Part 4: the Members column and the Overview reminder)"],
   'lib/two-step-grace-emails.ts': ['identity', "selects plan_id only for the two-step rule's isTeamWorkspaceOrg test: a coach's own team is never emailed a grace period"],
   'app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts': ['identity', "selects plan_id only for isTeamWorkspaceOrg: support's Make owner on a coach team runs the hand-over (Close my account S3-8), on a club it demotes to admin"],
-  'app/api/admin/org-settings/two-step/overview/route.ts': ['identity', "reads plan_id only for isTeamWorkspaceOrg: a coach's own team workspace gets no two-step Overview notice"],
+  // Lighter page loads 4a: moved unchanged out of the two-step Overview route into the reader the route and the hub page share.
+  'lib/two-step-overview.ts': ['identity', "reads plan_id only for isTeamWorkspaceOrg: a coach's own team workspace gets no two-step Overview notice"],
   'lib/db.ts': ['door', 'getOrganizationBySlug builds the org, then calls the door; createOrganization writes them; the sweep reads status through the door'],
   'lib/server-organizations.ts': ['door', 'getOrganizationBySlugForServer builds the org, then calls the door'],
   // ── through the door ──

@@ -2,9 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
-import { roleLabel } from '@/lib/member-access';
-import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
-import { clubTwoStepWaiting, orgTwoStepFacts } from '@/lib/two-step-club-status';
+import { readTwoStepOverview, TwoStepOverviewReadError } from '@/lib/two-step-overview';
 
 /**
  * THE OVERVIEW'S TWO-STEP NOTICE (Board Ready · two-step sign-in, Part 4; drawings tab 8; asks 1 and F; owner ruling
@@ -18,9 +16,10 @@ import { clubTwoStepWaiting, orgTwoStepFacts } from '@/lib/two-step-club-status'
  *   POST → the owner closes the card (idempotent: the first close is the one kept).
  *
  * Never for a test organization or a coach's own team workspace (the rule never requires it there).
+ *
+ * ⚖ ONE READER (Lighter page loads 4a): the hub page hands the same answer to the notice from the server through
+ * `readTwoStepOverview`; this GET stays for any caller without it.
  */
-
-const NAMES_SHOWN = 3;
 
 export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -28,27 +27,13 @@ export const GET = withObservability(async (req: Request) => {
   if (!ctx) return unauthorized();
   if (ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
 
-  let org;
-  try { org = await orgTwoStepFacts(ctx.org.id); } catch (e) { return captureAndJson(e, { error: 'We couldn’t read the setting.' }, 500); }
-  if (!org || org.is_test_organization === true
-    || isTeamWorkspaceOrg({ accountKind: org.account_kind ?? null, planId: org.plan_id ?? null })) {
-    return NextResponse.json({ prompt: false, waiting: null });
+  try {
+    return NextResponse.json(await readTwoStepOverview(ctx.org.id, ctx.role));
+  } catch (e) {
+    const people = e instanceof TwoStepOverviewReadError && e.part === 'people';
+    return captureAndJson(e instanceof TwoStepOverviewReadError ? e.failure : e,
+      { error: people ? 'We couldn’t read who still needs it.' : 'We couldn’t read the setting.' }, 500);
   }
-
-  const anyOn = Boolean(org.two_step_board_required_since || org.two_step_coaches_required_since);
-  const prompt = ctx.role === 'owner' && !anyOn && !org.two_step_prompt_closed_at;
-  if (!anyOn) return NextResponse.json({ prompt, waiting: null });
-
-  let people;
-  try { people = await clubTwoStepWaiting(org); } catch (e) { return captureAndJson(e, { error: 'We couldn’t read who still needs it.' }, 500); }
-  if (people.length === 0) return NextResponse.json({ prompt: false, waiting: null });
-  return NextResponse.json({
-    prompt: false,
-    waiting: {
-      count: people.length,
-      people: people.slice(0, NAMES_SHOWN).map(p => ({ name: p.name, role: roleLabel(p.role), deadline: p.deadline, overdue: p.overdue })),
-    },
-  });
 }, { route: '/api/admin/org-settings/two-step/overview' });
 
 export const POST = withObservability(async (req: Request) => {

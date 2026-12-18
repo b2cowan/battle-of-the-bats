@@ -152,7 +152,7 @@ describe('the chrome draws the "?"; no admin page draws its own (two "?"s would 
   });
   it('the help panel wraps the whole chrome, once; the channel wraps the frame', () => {
     const layout = readCode('app/[orgSlug]/admin/layout.tsx');
-    assert.match(layout, /<HelpDrawerProvider>\s*<AdminChrome clubShape=\{clubShape\}>\s*\{children\}\s*<\/AdminChrome>\s*<\/HelpDrawerProvider>/);
+    assert.match(layout, /<HelpDrawerProvider>\s*<AdminChrome clubShape=\{clubShape\}[^>]*>\s*\{children\}\s*<\/AdminChrome>\s*<\/HelpDrawerProvider>/);
     assert.equal((layout.match(/<HelpDrawerProvider\b/g) ?? []).length, 1);
     assert.match(readCode('app/[orgSlug]/admin/AdminChrome.tsx'), /<PageHelpChannelProvider>[\s\S]*\{frame\}[\s\S]*<\/PageHelpChannelProvider>/);
   });

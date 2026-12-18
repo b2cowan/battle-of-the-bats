@@ -10,12 +10,14 @@ import dynamic from 'next/dynamic';
 import { useOrg } from '@/lib/org-context';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import AdminHubClient from './AdminHubClient';
+import type { HubSeed } from '@/components/admin/kit/club/ClubHubKit';
 
 // Its own chunk, as it always was: a static import would move its sheets in the bundle (Part B area 1's rule).
 const ClubHubKit = dynamic(() => import('@/components/admin/kit/club/ClubHubKit'));
 
-export default function AdminHub() {
+/** `seed`: what the hub page read for the hub on the server (Lighter page loads 4a); null where it drew no club hub. */
+export default function AdminHub({ seed }: { seed: HubSeed | null }) {
   const { currentOrg } = useOrg();
   if (!currentOrg || isTournamentOnlyWorkspace(currentOrg)) return <AdminHubClient />;
-  return <ClubHubKit />;
+  return <ClubHubKit seed={seed} />;
 }

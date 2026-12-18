@@ -84,7 +84,14 @@ The asks as they were put:
 After this lands, a release-day spike should be much smaller. Recommend **no change to the check**: a smaller spike
 that still trips red is information, not noise. Revisit only if it keeps crying wolf.
 
-## 3b. Owner asks — Stage 4 (OPEN, 2026-12-18; recommended answer first)
+## 3b. Owner asks — Stage 4 — RULED 2026-12-18 (owner: "all recommended, write the 4a build prompt")
+
+**Ask 4 = A, with the order refined:** 4a first, with 4c's measurement run alongside it (read-only); then 4b **or** 4c's
+fix, whichever the measurement favours (4c moves every admin page and the release sweep; 4b the coach's overview).
+**Ask 5 = A** (server-side hop; last team in a first-party cookie — covered by the privacy policy's "remembering a
+choice" line, `lib/legal-documents/privacy/2026-12-16.md:65`, so no new policy version). **Ask 6 = A** (keep the sign-in
+service check). **Ask 7 = A** (keep both admin checks; `proxy.ts` unchanged). **Ask 8 = A** (own follow-up). Build prompt:
+[PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md](PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md). The asks as they were put:
 
 **Ask 4 — How much of Stage 4?** **A (recommended):** 4a and 4b, then 4c's measurement and its own ask. **B:** 4a only,
 re-measure. **C:** leave it (option E: pages stay at 393 / 560).
@@ -213,7 +220,8 @@ open** (the first 2026-12-18 run read 17.6 s: an idle staging server's cold star
 | **D. Remove duplicates** | notifications 3→1 (−14), lineup-analytics 2→1 (−18), workspaces seeded (−9) | coach access 6→0 via a layout seed (−42), worklist refetch on focus throttled (−14), workspaces, plan-gating map and two-step notice seeded (−~20) | low | admin chrome hooks, coach top strip, overview effect; **no** new route, no auth change |
 | **E. Leave it** | 393 stays | 560 stays | — | each page open keeps 18–20 calls; the release sweep keeps paying ~160 per admin page for the brief |
 
-*Recommended path: 4a → 4b → 4c, in that order* (asks 4–8). Expected (median of 3, staging traffic only):
+*Path (ruled 2026-12-18, §3b): 4a with 4c's measurement alongside, then 4b or 4c's fix by the numbers.* Expected
+(median of 3, staging traffic only; the 4b and 4c columns in either order):
 
 | Page | Now | After 4a | After 4b | After 4c |
 |---|---|---|---|---|
@@ -223,26 +231,67 @@ open** (the first 2026-12-18 run read 17.6 s: an idle staging server's cold star
 | Club admin hub, 1440 | 560 · 70 | **~490 · ~45** | ~490 | set after 4c's measurement (aim ≤ ~400) |
 
 **Stage 4a — Ask once per page (option D, plus seeding the chrome from the server).**
-- [ ] Admin layout reads the person's coach access once (`app/[orgSlug]/admin/layout.tsx`, already authenticated) and
+- [x] Admin layout reads the person's coach access once (`app/[orgSlug]/admin/layout.tsx`, already authenticated) and
   provides it through a context mounted in `AdminChrome`; `useCurrentOrgCoachAccess` reads the context on the admin side
   (the six fetches go). The docblock's reason holds: the value lives in the layout's render, which a sign-out unmounts —
   **never** a module-level cache. `ClubHubKit.tsx:230`'s direct fetch reads the same context (it needs the team list:
   seed what it uses).
-- [ ] Both layouts seed the workspace pill (`role-summary`'s `workspaces`) into the top strips; the route stays for the
+- [x] Both layouts seed the workspace pill (`role-summary`'s `workspaces`) into the top strips; the route stays for the
   surfaces that still call it (public and tournament pages).
-- [ ] Admin layout passes the plan-gating map down (`getPlanGatingMap()`, read fresh per request; it is platform config,
-  but it is a gating answer, so per-request only) and the two-step notice's facts.
-- [ ] Coach: the top strip passes the one unread count to `NotificationBell` (as `AdminChrome` does) and the bell is no
+- [x] The hub's server page (`app/[orgSlug]/admin/page.tsx`, already a server component) passes the plan-gating map
+  (`getPlanGatingMap()`, read fresh per request; platform config, but a gating answer, so per-request only) and the
+  two-step notice's facts down to the hub. Hub-only data is seeded by the hub page, not the layout, so other admin
+  pages do not pay for it.
+- [x] Coach: the top strip passes the one unread count to `NotificationBell` (as `AdminChrome` does) and the bell is no
   longer remounted when `split` flips.
-- [ ] Overview: the lineup-analytics effect waits for `loadSetup` (one call, with `armCareForEvent` when the next event is
+- [x] Overview: the lineup-analytics effect waits for `loadSetup` (one call, with `armCareForEvent` when the next event is
   a game).
-- [ ] Worklist: a focus refetch within 30 s of the last answer is skipped (the 90 s timer and the first read unchanged).
-- [ ] Ask 5 (if yes): `/coaches` sends the coach on from the server, remembering the last team in a first-party cookie
+- [x] Worklist: a focus refetch within 30 s of the last answer is skipped (the 90 s timer and the first read unchanged).
+- [x] Ask 5 (ruled yes): `/coaches` sends the coach on from the server, remembering the last team in a first-party cookie
   instead of `localStorage` (same rule: last team → first active → first closed's Season's End; empty state unchanged).
-- [ ] Guard: a unit test that `/api/coaches/{org}/assignments` has no caller under `components/admin/` or `app/[orgSlug]/admin/`.
+- [x] Guard: a unit test that `/api/coaches/{org}/assignments` has no caller under `components/admin/` or `app/[orgSlug]/admin/`.
 - *Risk:* low; no new route, no auth or access change. *Done when:* on the admin hub no `/api` path is requested twice
   in the first 10 s and the hub fires ≤ 12 calls; the coach home fires ≤ 15 with no duplicate path; DB within ~30 of
-  the table (median of 3). Ask 5 adds: the first team data call starts within 0.3 s of a direct team open's.
+  the table (median of 3). Ask 5 adds: the first team data call starts within 0.3 s of a direct team open's. And a
+  menu navigation from the hub to another admin page costs no more database requests than before 4a (the layout's new
+  reads must not land on every navigation or prefetch pass; measure it, don't assume it).
+
+*Before 4a (2026-12-18, staging serving `origin/dev` b71dac296; median of 3, staging traffic only — this computer's address
+70.50.25.128 left out; `.probe/sweep-cost/probe-nav.mjs` + `server-filtered.mjs`, raw `before4a-*`):*
+
+| Window | `/api` calls | Database requests, median (3 runs) | Sign-in checks |
+|---|---|---|---|
+| Club public home, 1440 | 1 | 130 (130, 138, 118) | 0 |
+| Coach home, 1440 | 19 | **419** (419, 414, 425) | 20 |
+| Coach home, 361 | 19 | **417** (417, 417, 417) | 20 |
+| Club admin hub, 1440 | 18 | **566** (566, 548, 651 — the last is noise) | 67 |
+| Hub → menu navigation (click "Rep teams", +15 s) | 3 | **135** (126, 136, 135) | 27 |
+
+Duplicates, identical in all 3 runs and all inside the first 10 s: coach home `notifications?…unreadOnly&limit=1` ×3; admin
+hub `coaches/{org}/assignments` ×6; `lineup-analytics` twice (bare, then with `?armCareForEvent=`). The worklist's focus
+refetch does not show (a headless browser fires no focus). The navigation fires only the destination's 3 calls (none of the
+hub chrome's again) plus 23 page requests, 22 of them prefetches. Timing (one run of `timing.mjs`): the coach home's first
+team data call starts at a median 3.08 s, a direct team open's at ~2.18 s: the hop costs ~0.9–1.0 s here.
+
+*4a as built (2026-12-18, on dev; build prompt [PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md](PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md)):*
+- **Coach access** has one reader (`readCoachAssignmentsAnswer`, `lib/coach-assignments-answer.ts`, `cache()` per request
+  over the coaches layout's own cached reads); the route, the admin layout, the hub page and the coaches home all call it.
+  The layout seeds the chrome's door (`AdminCoachAccessSeed`, mounted in `AdminChrome`); the access rule itself lives once in
+  `lib/coach-access.ts`, shared with the hook's fetch outside the admin shell. Never asked for a cancelled club.
+- **One deviation from the prompt, on purpose:** the hub's team list ("You also coach…", the upgrade card) is seeded by the
+  **hub page**, not the layout. A layout does not re-render on a menu click, so a layout seed would have gone stale on a
+  return to the hub where today's fetch re-read it; the page re-reads on every hub visit, and on a full load it shares the
+  layout's request-cached read (one read either way). "Check again" refreshes the page (`router.refresh()`), never the route.
+- The chrome's own door keeps the freshness it had: the rail and bars fetched once per mount, the seed is once per load.
+- **Known edge:** the two-step notice and the gating map are now the page's answer, so a browser Back to the hub may show the
+  page as it was (e.g. the owner's two-step card after Open Settings closed it) until the next visit. Pressing × or Open
+  Settings again is harmless (the close is idempotent).
+- Census lists updated in the open for code that moved, with the same reasons: `workspace-flip-guard` and
+  `plan-reader-door-guard` (the two-step read moved into `lib/two-step-overview.ts`; the shared reader and the home's browser
+  fallback read the portal test). Shape-pinning tests updated in the open: the coach strip's one `<header>`, the admin
+  layout's extra `AdminChrome` props, the hub page's `seed`, the two-step rule's new home, the hub render test (no fetch).
+  The five guards the prompt names were not edited and pass.
+- New guard: `tests/unit/page-load-cost-4a.test.ts`.
 
 **Stage 4b — One call for the coach overview's panels (option B).**
 - [ ] One GET under `app/api/coaches/[orgSlug]/teams/[teamId]/overview/route.ts`: resolves the coach once
@@ -264,6 +313,32 @@ open** (the first 2026-12-18 run read 17.6 s: an idle staging server's cold star
   the whole family world; split what only the hub shows from what the rail's pills need). Counts stay live: no
   cross-request cache.
 - *Done when:* the table is recorded and the ask is ruled; the admin hub's number is set from it.
+
+*Measured 2026-12-18 (alongside 4a, read-only; `.probe/brief-cost/measure.mjs` → `results.json`):* each part of
+`readClubBrief` called with a real owner context of `uat-rep-club` on the dev database, its requests counted exactly by
+wrapping `fetch` (not the log service), 3 runs each, identical every time. **The whole brief: 156 requests, and the parts
+sum to exactly 156** (all `/rest/v1`; the 2 of the sign-in context not counted). uat-rep-club: 11 teams, 9 waiting payment
+requests across 4 seasons, 64 open installments.
+
+| Part (reader) | Requests | Top tables | Hub shows it? | Rail pill needs it? |
+|---|---|---|---|---|
+| **Held payout** (`seasonsHoldingPayout`, inside the payment-requests count) | **99** | rep_allocation_installments ×9, club_event_team_bill_pays ×6, club_event_payments ×6 | only the "N holding up a payout" sub-line (`ClubHubKit.tsx:105`) | no |
+| News (`readyWinCount`) | 20 (a cache miss: `cachedNewsCore` keeps it 60 s, so a hit is ~0) | league_divisions ×5, league_registrations ×4 | no | yes (public-site row, tab marks) |
+| Money counts (`briefMoneyCounts`) | 10 | club_event_payments ×2, rep_allocation_installments | yes (the installments card) | no (`ClubBriefProvider.tsx:175-180`) |
+| Family duplicates (`buildDuplicatePairs`) | 8 | org_person_emails, rep_roster_players | no | yes (Families) |
+| Child duplicates (`buildChildProposals`) | 5 | child_match_rejections ×2, org_children | no | yes (Families) |
+| People duplicates | 3 | club_helpers, club_helper_roles | no | yes (People) |
+| Photos (`clubPhotoInboxCount`) | 3 | photos, photo_placements | no | yes (public site) |
+| Club shape (`readClubShape`) | 2 | tournaments, league_seasons | yes (program order) | rail order, not a pill |
+| House-league registrations | 1 | league_registrations | no (the hub's line is `attention-summary`'s) | yes |
+| Time asks (`readTimeAsksCard`) | 1 | league_season_time_asks | yes | no |
+| Teams · tryout registrations · payment requests · assistant invites (inline) | 1 each | — | yes | teams gate all; payment requests and invites also pill |
+
+**Read:** the held-payout check is 99 of 156 (63%): it runs a full season settlement for every season holding a waiting
+request (~25 requests a season), and it feeds one sub-line on the hub only. With news (20) and money counts (10) that is
+129 of 156. What the rail's pills need costs ~40 (news the heavy one, and mostly cached). The ask that follows writes
+itself: compute the held payout only where the hub draws it (or count it in one query), so every other admin page's first
+load drops by ~100. It scales with a club's waiting seasons, so a bigger club pays more.
 
 **Not in Stage 4:** the pages that still check sign-in on their own (`getSignedInUser`, `lib/two-step-session.ts:170`) are
 the family, following, documents and start pages — **none of the four probe pages**, so Stage 4 cannot measure them. They
