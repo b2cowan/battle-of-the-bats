@@ -971,7 +971,10 @@ function probeInPage(opts) {
           let above = list.parentElement;
           while (above && above !== stopAt) {
             const bg = getComputedStyle(above).backgroundColor;
-            if (!transparent(bg) && bg !== paper) { add('list-ground', label, `a framed list inside a painted <${above.tagName.toLowerCase()} class="${String(above.className).slice(0, 60)}"> (${bg}) — two painters; pass \`inset\` and let the card paint`); break; }
+            // The paper is the floor of the walk: whatever paints BENEATH it (the app shell's dark ground under a warm
+            // tab, which owns its own paper and covers it) is under the page, not a second card around the list.
+            if (bg === paper) break;
+            if (!transparent(bg)) { add('list-ground', label, `a framed list inside a painted <${above.tagName.toLowerCase()} class="${String(above.className).slice(0, 60)}"> (${bg}) — two painters; pass \`inset\` and let the card paint`); break; }
             above = above.parentElement;
           }
         }
