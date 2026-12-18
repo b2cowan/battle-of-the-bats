@@ -37,6 +37,11 @@ frontend:
         - echo "NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY" >> .env.production
         - echo "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY" >> .env.production
         - echo "VAPID_EMAIL=$VAPID_EMAIL" >> .env.production
+        # Phone alerts to the store app (lib/native-push.ts): the Firebase sending key, base64 of the key file (one line, so it
+        # survives this copy). The VALUE lives only in the console, its own per branch. Unset ⇒ the line writes an empty one and
+        # phone alerts stay off ("Phone alerts aren't set up on our side yet"). Same lesson as VAPID above: a console value only
+        # reaches the runtime through this copy list.
+        - echo "FCM_SERVICE_ACCOUNT_JSON=$FCM_SERVICE_ACCOUNT_JSON" >> .env.production
         # Scheduler machine-auth (mig 183 pg_cron ticks): must MATCH the Vault
         # app_cron_secret in this environment's Supabase project. Unset ⇒ the
         # machine path on the trigger routes is disabled (fail-closed).
