@@ -47,7 +47,9 @@ const HANDLERS: Record<OverviewPartName, PartHandler> = {
 };
 
 async function answerPart(req: Request, orgSlug: string, teamId: string, part: OverviewPart): Promise<OverviewPartAnswer> {
-  const path = `/api/coaches/${orgSlug}/teams/${teamId}/${part.path}`;
+  // Escaped: a decoded `?` or `#` in a slug must not become the part's query. (The handler reads its ids from params,
+  // never from this URL; the URL carries only the part's own query, which the allowlist pinned.)
+  const path = `/api/coaches/${encodeURIComponent(orgSlug)}/teams/${encodeURIComponent(teamId)}/${part.path}`;
   // The part's own request: its path and query, the caller's headers (the session is read from the request's cookies).
   const partReq = new Request(new URL(path, req.url), { headers: req.headers });
   try {

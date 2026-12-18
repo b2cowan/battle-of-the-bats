@@ -177,9 +177,44 @@ describe('Stage 4b — the batcher', () => {
   it('when the one call fails, each part asks its own route, as before', async () => {
     const asked = stub(u => (u.includes('/overview?') ? new Response('{}', { status: 401 }) : Response.json({ own: u })));
     const [a, b] = await Promise.all([overviewFetch(`${T}/roster`), overviewFetch(`${T}/dues`)]);
+    assert.equal(asked[0], `${T}/overview?part=roster&part=dues`);
     assert.deepEqual(asked.slice(1).sort(), [`${T}/dues`, `${T}/roster`]);
     assert.deepEqual(await a.json(), { own: `${T}/roster` });
     assert.deepEqual(await b.json(), { own: `${T}/dues` });
+  });
+
+  it('when the network drops the one call, each part asks its own route', async () => {
+    const asked = stub(u => { if (u.includes('/overview?')) throw new TypeError('network'); return Response.json({ own: u }); });
+    const [a, b] = await Promise.all([overviewFetch(`${T}/roster`), overviewFetch(`${T}/dues`)]);
+    assert.deepEqual(asked.slice(1).sort(), [`${T}/dues`, `${T}/roster`]);
+    assert.deepEqual(await a.json(), { own: `${T}/roster` });
+    assert.deepEqual(await b.json(), { own: `${T}/dues` });
+  });
+
+  it('a status no Response can carry asks its own route, and the parts after it are still answered', async () => {
+    const asked = stub(u => (u.includes('/overview?')
+      ? Response.json({ parts: { roster: { status: 204, body: null }, dues: { status: 200, body: 2 } } })
+      : Response.json('own')));
+    const [roster, dues] = await Promise.all([overviewFetch(`${T}/roster`), overviewFetch(`${T}/dues`)]);
+    assert.deepEqual(await roster.json(), 'own');
+    assert.deepEqual(await dues.json(), 2);
+    assert.deepEqual(asked, [`${T}/overview?part=roster&part=dues`, `${T}/roster`]);
+  });
+
+  it('the same part asked twice in one instant is asked once, and both callers are answered', async () => {
+    const asked = stub(() => Response.json({ parts: { roster: { status: 200, body: 1 }, dues: { status: 200, body: 2 } } }));
+    const [r1, r2, d] = await Promise.all([overviewFetch(`${T}/roster`), overviewFetch(`${T}/roster`), overviewFetch(`${T}/dues`)]);
+    assert.deepEqual(asked, [`${T}/overview?part=roster&part=dues`]);
+    assert.deepEqual([await r1.json(), await r2.json(), await d.json()], [1, 1, 2]);
+  });
+
+  it('a part with its own query keeps it through the one call', async () => {
+    const id = '1de24f98-0000-4000-8000-000000000000';
+    const part = `lineup-analytics?armCareForEvent=${id}`;
+    const asked = stub(() => Response.json({ parts: { [part]: { status: 200, body: 3 }, dues: { status: 200, body: 2 } } }));
+    const [la] = await Promise.all([overviewFetch(`${T}/${part}`), overviewFetch(`${T}/dues`)]);
+    assert.deepEqual(new URL(asked[0], 'http://x').searchParams.getAll('part'), [part, 'dues']);
+    assert.deepEqual(await la.json(), 3);
   });
 
   it('a part missing from the answer asks its own route', async () => {

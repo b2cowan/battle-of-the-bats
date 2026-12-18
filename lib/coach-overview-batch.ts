@@ -60,6 +60,12 @@ async function send(base: string, waiting: Waiting[]): Promise<void> {
   for (const w of waiting) {
     const a = answers?.[w.part];
     if (!a || typeof a.status !== 'number') { alone(w); continue; }
-    w.resolve(new Response(JSON.stringify(a.body ?? null), { status: a.status, headers: { 'content-type': 'application/json' } }));
+    try {
+      w.resolve(new Response(JSON.stringify(a.body ?? null), { status: a.status, headers: { 'content-type': 'application/json' } }));
+    } catch {
+      // A status a Response cannot carry with a body (204, 304, out of range): that part asks its own route, and the
+      // waiters after it are still answered.
+      alone(w);
+    }
   }
 }
