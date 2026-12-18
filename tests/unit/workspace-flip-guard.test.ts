@@ -510,7 +510,6 @@ const LIVE_ROW_FILES: string[] = [
   'app/[orgSlug]/admin/tournaments/registrations/page.tsx',
   'app/[orgSlug]/coaches/layout.tsx',
   'app/[orgSlug]/coaches/link-org/page.tsx',
-  'app/[orgSlug]/coaches/page.tsx',
   'app/[orgSlug]/coaches/teams/[teamId]/page.tsx',
   'app/[orgSlug]/coaches/teams/[teamId]/tournaments/page.tsx',
   'lib/admin-kit-nav.ts',

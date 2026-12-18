@@ -14,7 +14,7 @@ import { useChatUnread } from '@/lib/use-chat-unread';
 import ChatUnreadBadge from '@/components/chat/ChatUnreadBadge';
 import { CollapseSidebarRow, SidebarStripTip } from '@/components/shared/SidebarStrip';
 import CoachTeamCell from './CoachTeamCell';
-import { rememberLastTeam } from '@/lib/coach-last-team';
+import { ownsTeam, rememberLastTeam } from '@/lib/coach-last-team';
 import strip from '@/components/shared/SidebarStrip.module.css';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -57,12 +57,12 @@ export default function CoachesSidebar({ orgSlug }: { orgSlug: string }) {
   // Remember the last team the coach was in (per org) — the /coaches entry point lands
   // there on the next visit (owner call, Batch 3 QA 2026-07-29). Best-effort only.
   // ⚠ The URL's team, not the resolved one: a fallback must never overwrite a real visit.
-  // Also in a first-party cookie (Lighter page loads 4a, Ask 5), so the server sends the coach on without the page
-  // loading first (`lib/coach-last-team.ts`: the team id only).
+  // Also in a first-party cookie (Lighter page loads 4a), which the request gate follows without checking it, so only a team
+  // that is THIS coach's is remembered (`lib/coach-last-team.ts`: the team id only).
   useEffect(() => {
-    if (!urlTeamId) return;
+    if (!ownsTeam(urlTeamId, assignments, closedAssignments)) return;
     rememberLastTeam(orgSlug, urlTeamId);
-  }, [urlTeamId, orgSlug]);
+  }, [urlTeamId, orgSlug, assignments, closedAssignments]);
 
   // The team's LIVE season, and — when it has none — its newest closed one. ONE resolution rule,
   // shared with the bottom nav, the masthead and every page (lib/coach-season-view.ts), so no

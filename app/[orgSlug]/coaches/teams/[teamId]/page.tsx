@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCoaches, resolveClosedAssignment } from '@/lib/coaches-context';
+import { forgetLastTeam, ownsTeam, remembersTeam } from '@/lib/coach-last-team';
 import { useOrg } from '@/lib/org-context';
 import { ArrowRight, Building2, Calendar, CalendarCheck, CheckCircle2, ChevronDown, ChevronRight, Circle, DollarSign, LayoutDashboard, ListOrdered, MinusCircle, TrendingUp, TriangleAlert, Trophy, Users, Wallet, X } from 'lucide-react';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
@@ -194,6 +195,15 @@ export default function TeamOverviewPage({
   // endpoint this page reads is active-year-scoped and would just 403/404 for a closed
   // team. Shared predicate with the navs (lib/coaches-context.tsx).
   const closedAssignment = !loading ? resolveClosedAssignment(assignments, closedAssignments, teamId) : null;
+  // The request gate sends a remembered team on without checking it (Lighter page loads 4a, owner (a)): when the remembered
+  // team is not this coach's (taken off it since), forget it and let the portal's home pick one of theirs, rather than leave
+  // them on "Team not found" every time they open the portal. A team reached any other way keeps the message.
+  const notTheirs = !loading && !ownsTeam(teamId, assignments, closedAssignments);
+  useEffect(() => {
+    if (!notTheirs || !remembersTeam(orgSlug, teamId)) return;
+    forgetLastTeam(orgSlug, teamId);
+    router.replace(`/${orgSlug}/coaches${window.location.search}`);
+  }, [notTheirs, orgSlug, teamId, router]);
   /**
    * ⚠ A HELPER HAS NO ARCHIVE (Phase 4, /review finding, 2026-08-03).
    *

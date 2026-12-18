@@ -300,7 +300,17 @@ open's, not within 0.3 s, and costs ~70 more database requests than a first visi
 (`proxy.ts`: read the cookie and redirect before anything renders — the team's own layout still decides access, so a stale
 cookie lands on that answer, never on data; what a coach no longer on the team sees there is to be checked in the build), or (b) take the server send-on out and keep the browser's (first
 visit's 372, the old hop). Recommended: (a), which is the only form that removes the hop; it needs your go, as the build
-prompt held `proxy.ts` back.
+prompt held `proxy.ts` back. **Ruled (a), owner 2026-12-18.**
+
+*Ask 5 rebuilt as (a) (2026-12-18, on dev):* the request gate (`proxy.ts`, the club-coaches branch, still no session read)
+sends exactly `/{org}/coaches` to `/{org}/coaches/teams/{id}` when the last-team cookie holds a UUID, carrying the query;
+the page's server send-on is gone (the home is the first visit's browser fallback only). The gate does not check the id, so
+the browser now remembers only the coach's own teams (sidebar and home), and the overview forgets a remembered team that is
+not theirs and sends them to the home to pick (`forgetLastTeam`); a team reached any other way keeps "Team not found". A
+remembered closed team takes the season gate's one extra hop to its closed-season page. Guard: `page-load-cost-4a.test.ts`
+calls the real gate (send-on with the query; none for no or junk cookie, a sub-page, or the team page). To measure on
+staging: the returning coach's row above, expected ≈ the first visit's database count less the home, and its first team
+call within ~0.3 s of a direct open's.
 
 *4a as built (2026-12-18, on dev; build prompt [PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md](PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md)):*
 - **Coach access** has one reader (`readCoachPortalTeams` / `readCoachAssignmentsAnswer`, `lib/coach-assignments-answer.ts`,

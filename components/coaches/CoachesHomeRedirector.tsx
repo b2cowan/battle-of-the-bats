@@ -9,7 +9,7 @@ import { coachLandingPath, ownsTeam, readStoredLastTeam, rememberLastTeam } from
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
- * The coaches home's BROWSER fallback (Lighter page loads 4a, Ask 5): the server page sends a coach on by itself once the
+ * The coaches home's BROWSER fallback (Lighter page loads 4a): the request gate sends a coach on by itself once the
  * last-team cookie exists. Until then — every coach right after the release, and any browser that has cleared its cookies —
  * this is today's redirector: it reads the browser's own copy of the last team, writes the cookie from it (only when the team
  * is still theirs), and goes on by the same rule (`coachLandingPath`). Only a coach with no teams at all sees a page here (the

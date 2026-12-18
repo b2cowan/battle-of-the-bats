@@ -111,12 +111,46 @@ describe('Stage 4a — the coaches home sends the coach on from the server (Ask 
     assert.match(src, /if \(!isUuid\(teamId\) \|\| !orgSlug\) return;/, 'a non-UUID is never written into the cookie line');
   });
 
-  it('the home reads the layout’s own cached teams and otherwise renders the browser fallback', () => {
-    const page = read('app/[orgSlug]/coaches/page.tsx');
-    assert.match(page, /readCoachPortalTeams\(auth\.org\.id, auth\.user\.id, isTeamWorkspaceOrg\(auth\.org\)\)/);
-    assert.match(read('app/[orgSlug]/coaches/layout.tsx'), /readCoachPortalTeams\(authCtx\.org\.id, authCtx\.user\.id, isTeamWorkspace\)/);
-    assert.match(page, /isOrgBillingSuspended\(auth\.org\) \|\| !orgPlanCarriesCoachesPortal\(auth\.org\)/);
+  // Owner (a), 2026-12-18: a send-on from the page was measured and saved nothing (it waited for the whole coaches layout);
+  // the request gate sends a remembered team on before anything renders.
+  const TEAM = '0c656d0b-3f8d-494c-8b12-f1b0b9d670fe';
+  const gate = async (path: string, cookie?: string) => {
+    const { NextRequest } = await import('next/server');
+    const { proxy } = await import('../../proxy.ts');
+    return proxy(new NextRequest(`http://localhost:3000${path}`, {
+      headers: { host: 'localhost:3000', ...(cookie ? { cookie } : {}) },
+    }));
+  };
+
+  it('the request gate sends the portal home straight to a remembered team, carrying the query', async () => {
+    const res = await gate('/falcons/coaches?success=1', `flhq_coach_last_team=${TEAM}`);
+    assert.equal(res.status, 307);
+    assert.equal(new URL(res.headers.get('location')!).pathname + new URL(res.headers.get('location')!).search,
+      `/falcons/coaches/teams/${TEAM}?success=1`);
+    assert.equal(res.headers.get('cache-control'), 'private, no-store', 'a per-browser answer is never cached');
+  });
+
+  it('nothing usable remembered, or any other portal page: no send-on', async () => {
+    for (const [path, cookie] of [['/falcons/coaches', undefined], ['/falcons/coaches', 'flhq_coach_last_team=x; Path=/'],
+      ['/falcons/coaches/billing', `flhq_coach_last_team=${TEAM}`], [`/falcons/coaches/teams/${TEAM}`, `flhq_coach_last_team=${TEAM}`]] as const) {
+      const res = await gate(path, cookie);
+      assert.equal(res.headers.get('location'), null, `${path} with ${cookie ?? 'no cookie'}`);
+    }
+  });
+
+  it('only a team that is the coach’s own is ever remembered, and a stale one is forgotten', () => {
+    const sidebar = readCode('components/coaches/CoachesSidebar.tsx');
+    assert.match(sidebar, /if \(!ownsTeam\(urlTeamId, assignments, closedAssignments\)\) return;\s+rememberLastTeam\(orgSlug, urlTeamId\);/);
+    const overview = readCode('app/[orgSlug]/coaches/teams/[teamId]/page.tsx');
+    assert.match(overview, /const notTheirs = !loading && !ownsTeam\(teamId, assignments, closedAssignments\);/);
+    assert.match(overview, /if \(!notTheirs \|\| !remembersTeam\(orgSlug, teamId\)\) return;\s+forgetLastTeam\(orgSlug, teamId\);\s+router\.replace\(/);
+    assert.match(readCode('components/coaches/CoachesHomeRedirector.tsx'), /if \(ownsTeam\(lastId, assignments, closedAssignments\)\) rememberLastTeam/);
+  });
+
+  it('the home itself is the first visit’s browser fallback only', () => {
+    const page = readCode('app/[orgSlug]/coaches/page.tsx');
     assert.match(page, /return <CoachesHomeRedirector orgSlug=\{orgSlug\} \/>;/);
-    assert.doesNotMatch(page, /'use client'/);
+    assert.doesNotMatch(page, /redirect\(|cookies\(/, 'no second send-on on the page');
+    assert.match(read('app/[orgSlug]/coaches/layout.tsx'), /readCoachPortalTeams\(authCtx\.org\.id, authCtx\.user\.id, isTeamWorkspace\)/);
   });
 });

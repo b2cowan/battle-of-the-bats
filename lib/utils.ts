@@ -29,6 +29,11 @@ export function possessive(name: string): string {
 }
 
 /** "a", "a and b", "a, b and c" — a list read as a sentence. */
+/** A count at the start of a phrase, the way the public tryout page says it: "One" to "Nine" spelled, then digits. */
+export function spelledCount(n: number): string {
+  return n >= 1 && n <= 9 ? ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n - 1] : String(n);
+}
+
 export function joinWithAnd(items: readonly string[]): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
@@ -42,9 +47,7 @@ export function sameKey(value: unknown): string {
   return typeof value === 'string' ? value.trim().toLowerCase().replace(/\s+/g, ' ') : '';
 }
 
-export function isUuid(v: unknown): v is string {
-  return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
-}
+export { isUuid } from './uuid';
 
 export function formatPoolName(name: string): string {
   const bare = name

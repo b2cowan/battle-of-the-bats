@@ -5,6 +5,7 @@ import { assertSafeSupabaseServerEnvironment } from './lib/supabase-safety';
 import { isOwnHost } from './lib/own-hosts';
 import { clubHostResponse } from './lib/club-host-response';
 import { RESERVED_ORG_SLUGS } from './lib/reserved-slugs';
+import { COACH_LAST_TEAM_COOKIE, rememberedTeamPath } from './lib/coach-last-team';
 import { getSignedInUser } from './lib/two-step-session';
 import { isAppShellUserAgent, isStoreHiddenPath } from './lib/app-shell';
 
@@ -97,13 +98,29 @@ export async function proxy(request: NextRequest) {
     return apiRes;
   }
 
-  // ── A club's Coaches Portal pages: the headers, and nothing else ──────────────────────────────────
+  // ── A club's Coaches Portal pages: the headers, and the home's send-on to a remembered team ──────────────────────────────────
   // Matched ONLY so `x-pathname` is the proxy's, never the browser's: the coaches layout opens its billing exception on the
   // suspended wall (and its zero-team door) when this header names the billing page, and a header the browser sent itself
   // used to reach it unchanged (Plan & billing Stage 4b Part 4, owner yes 2026-10-31). No session round-trip, as before: the
   // portal never had proxy work of its own and the layout authorizes. A reserved first segment (`/platform-admin/coaches`,
   // `/my/…`, `/api/…`) is not a club and falls through to its own rules below.
   if (segments[1] === 'coaches' && !RESERVED_ORG_SLUGS.has(decodePathSegment(segments[0]))) {
+    // The portal's home, for a browser that remembers the coach's last team (Lighter page loads 4a, owner (a) 2026-12-18):
+    // sent straight on, before anything renders, rather than rendering the home only to throw it away. A cookie read, still
+    // no session round-trip; the team's own pages decide access (`rememberedTeamPath`).
+    const lastTeam = segments.length === 2
+      ? rememberedTeamPath(segments[0], request.cookies.get(COACH_LAST_TEAM_COOKIE)?.value)
+      : null;
+    if (lastTeam) {
+      const url = request.nextUrl.clone();
+      url.pathname = lastTeam;
+      const sendOn = NextResponse.redirect(url, { status: 307 });
+      // Its target is this browser's own cookie: never a shared cache's answer (as the app-shell redirects above).
+      sendOn.headers.set('Cache-Control', 'private, no-store');
+      sendOn.headers.set('Vary', 'Cookie');
+      sendOn.headers.set('x-request-id', requestId);
+      return sendOn;
+    }
     const coachesRes = NextResponse.next({ request: { headers: requestHeaders } });
     coachesRes.headers.set('x-request-id', requestId);
     return coachesRes;
