@@ -366,6 +366,11 @@ export function dollarsLine(n: number): string {
   return `$${n.toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
+/** "$165" or "$165 – $175": the public season page's Price, and the poster's (one home, so they cannot word it two ways). */
+export function priceRangeLine(r: { low: number; high: number }): string {
+  return r.low === r.high ? dollarsLine(r.low) : `${dollarsLine(r.low)} – ${dollarsLine(r.high)}`;
+}
+
 /** "Save $20" — or "Save up to $20" when the saving differs by division or some division has no early amount. */
 export function saveWords(offer: Pick<EarlyBirdOffer, 'saveLow' | 'saveHigh' | 'partial'>): string {
   return offer.partial || offer.saveLow !== offer.saveHigh ? `Save up to ${dollarsLine(offer.saveHigh)}` : `Save ${dollarsLine(offer.saveHigh)}`;

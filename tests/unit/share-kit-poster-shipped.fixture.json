@@ -1,0 +1,1607 @@
+{
+ "seasonOneFact": {
+  "words": {
+   "clubName": "UAT Rep Club",
+   "state": "open",
+   "pageUrl": "https://www.fieldlogichq.ca/uat-rep-club/league/2026-fall",
+   "address": "www.fieldlogichq.ca/uat-rep-club",
+   "colour": "#4a1569",
+   "accent": "#d4e157",
+   "logoUrl": null,
+   "kind": "season",
+   "identity": "2026 Fall House League",
+   "kicker": "2026 Fall House League",
+   "headline": "Registration is open",
+   "facts": [
+    {
+     "label": "Sign up by",
+     "value": "Thu, Dec 31"
+    }
+   ],
+   "scanLine": "Scan to sign up",
+   "pictureLine": "Sign up by Thu, Dec 31",
+   "sponsors": [
+    {
+     "name": "Walk Dental",
+     "logoUrl": null
+    },
+    {
+     "name": "Walk Gold Dental",
+     "logoUrl": null
+    }
+   ],
+   "fileStem": "2026-fall-house-league"
+  },
+  "logos": {
+   "logoDataUrl": null,
+   "sponsorLogos": [
+    null,
+    null
+   ]
+  },
+  "plan": {
+   "width": 8.5,
+   "height": 11,
+   "marks": [
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 8.5,
+     "h": 1.48,
+     "fill": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 1.48,
+     "w": 8.5,
+     "h": 0.12,
+     "fill": [
+      212,
+      225,
+      87
+     ]
+    },
+    {
+     "kind": "text",
+     "text": [
+      "UAT Rep Club"
+     ],
+     "x": 0.52,
+     "y": 0.74,
+     "size": 30,
+     "bold": true,
+     "color": [
+      255,
+      255,
+      255
+     ],
+     "middle": true
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 9.15,
+     "w": 8.5,
+     "h": 1.8499999999999996,
+     "fill": [
+      246,
+      244,
+      239
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Thank you to our sponsors",
+     "x": 4.25,
+     "y": 9.47,
+     "size": 13,
+     "bold": true,
+     "color": [
+      93,
+      85,
+      74
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "rect",
+     "x": 1.79,
+     "y": 9.63,
+     "w": 2.38,
+     "h": 0.76,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.06,
+     "outline": {
+      "color": [
+       225,
+       221,
+       212
+      ],
+      "width": 0.01
+     }
+    },
+    {
+     "kind": "image",
+     "role": "sponsor",
+     "index": 0,
+     "logo": false,
+     "x": 1.8900000000000001,
+     "y": 9.71,
+     "w": 2.1799999999999997,
+     "h": 0.6,
+     "fallback": {
+      "kind": "text",
+      "text": [
+       "Walk Dental"
+      ],
+      "x": 2.98,
+      "y": 10.010000000000002,
+      "size": 12,
+      "bold": true,
+      "color": [
+       22,
+       24,
+       29
+      ],
+      "align": "center",
+      "middle": true
+     }
+    },
+    {
+     "kind": "rect",
+     "x": 4.33,
+     "y": 9.63,
+     "w": 2.38,
+     "h": 0.76,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.06,
+     "outline": {
+      "color": [
+       225,
+       221,
+       212
+      ],
+      "width": 0.01
+     }
+    },
+    {
+     "kind": "image",
+     "role": "sponsor",
+     "index": 1,
+     "logo": false,
+     "x": 4.43,
+     "y": 9.71,
+     "w": 2.1799999999999997,
+     "h": 0.6,
+     "fallback": {
+      "kind": "text",
+      "text": [
+       "Walk Gold Dental"
+      ],
+      "x": 5.52,
+      "y": 10.010000000000002,
+      "size": 12,
+      "bold": true,
+      "color": [
+       22,
+       24,
+       29
+      ],
+      "align": "center",
+      "middle": true
+     }
+    },
+    {
+     "kind": "text",
+     "text": "Made with FieldLogicHQ",
+     "x": 4.25,
+     "y": 10.6,
+     "size": 11,
+     "bold": false,
+     "color": [
+      107,
+      100,
+      88
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "line",
+     "x1": 0.52,
+     "y1": 5.55,
+     "x2": 7.98,
+     "y2": 5.55,
+     "stroke": [
+      220,
+      216,
+      208
+     ],
+     "width": 0.015
+    },
+    {
+     "kind": "image",
+     "role": "qr",
+     "x": 0.52,
+     "y": 5.85,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "kind": "text",
+     "text": "Scan to sign up",
+     "x": 3.92,
+     "y": 7.039999999999999,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Or go to",
+     "x": 3.92,
+     "y": 7.787777777777777,
+     "size": 15,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "www.fieldlogichq.ca/uat-rep-club",
+     "x": 3.92,
+     "y": 8.09861111111111,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "2026 Fall House League",
+     "x": 0.52,
+     "y": 2.3000000000000003,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Registration is",
+     "x": 0.52,
+     "y": 3.2116666666666673,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "open",
+     "x": 0.52,
+     "y": 4.203333333333334,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Sign up by",
+     "x": 0.52,
+     "y": 4.988888888888889,
+     "size": 25,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Thu, Dec 31",
+     "x": 2.82,
+     "y": 4.988888888888889,
+     "size": 25,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    }
+   ]
+  }
+ },
+ "seasonOneFactLogo": {
+  "words": {
+   "clubName": "UAT Rep Club",
+   "state": "open",
+   "pageUrl": "https://www.fieldlogichq.ca/uat-rep-club/league/2026-fall",
+   "address": "www.fieldlogichq.ca/uat-rep-club",
+   "colour": "#4a1569",
+   "accent": "#d4e157",
+   "logoUrl": "https://example.com/logo.png",
+   "kind": "season",
+   "identity": "2026 Fall House League",
+   "kicker": "2026 Fall House League",
+   "headline": "Registration is open",
+   "facts": [
+    {
+     "label": "Sign up by",
+     "value": "Thu, Dec 31"
+    }
+   ],
+   "scanLine": "Scan to sign up",
+   "pictureLine": "Sign up by Thu, Dec 31",
+   "sponsors": [
+    {
+     "name": "Walk Dental",
+     "logoUrl": null
+    },
+    {
+     "name": "Walk Gold Dental",
+     "logoUrl": null
+    }
+   ],
+   "fileStem": "2026-fall-house-league"
+  },
+  "logos": {
+   "logoDataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+   "sponsorLogos": [
+    null,
+    null
+   ]
+  },
+  "plan": {
+   "width": 8.5,
+   "height": 11,
+   "marks": [
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 8.5,
+     "h": 1.48,
+     "fill": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 1.48,
+     "w": 8.5,
+     "h": 0.12,
+     "fill": [
+      212,
+      225,
+      87
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 0.44,
+     "y": 0.29,
+     "w": 0.9,
+     "h": 0.9,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.14
+    },
+    {
+     "kind": "image",
+     "role": "logo",
+     "x": 0.52,
+     "y": 0.37,
+     "w": 0.74,
+     "h": 0.74
+    },
+    {
+     "kind": "text",
+     "text": [
+      "UAT Rep Club"
+     ],
+     "x": 1.6,
+     "y": 0.74,
+     "size": 30,
+     "bold": true,
+     "color": [
+      255,
+      255,
+      255
+     ],
+     "middle": true
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 9.15,
+     "w": 8.5,
+     "h": 1.8499999999999996,
+     "fill": [
+      246,
+      244,
+      239
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Thank you to our sponsors",
+     "x": 4.25,
+     "y": 9.47,
+     "size": 13,
+     "bold": true,
+     "color": [
+      93,
+      85,
+      74
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "rect",
+     "x": 1.79,
+     "y": 9.63,
+     "w": 2.38,
+     "h": 0.76,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.06,
+     "outline": {
+      "color": [
+       225,
+       221,
+       212
+      ],
+      "width": 0.01
+     }
+    },
+    {
+     "kind": "image",
+     "role": "sponsor",
+     "index": 0,
+     "logo": false,
+     "x": 1.8900000000000001,
+     "y": 9.71,
+     "w": 2.1799999999999997,
+     "h": 0.6,
+     "fallback": {
+      "kind": "text",
+      "text": [
+       "Walk Dental"
+      ],
+      "x": 2.98,
+      "y": 10.010000000000002,
+      "size": 12,
+      "bold": true,
+      "color": [
+       22,
+       24,
+       29
+      ],
+      "align": "center",
+      "middle": true
+     }
+    },
+    {
+     "kind": "rect",
+     "x": 4.33,
+     "y": 9.63,
+     "w": 2.38,
+     "h": 0.76,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.06,
+     "outline": {
+      "color": [
+       225,
+       221,
+       212
+      ],
+      "width": 0.01
+     }
+    },
+    {
+     "kind": "image",
+     "role": "sponsor",
+     "index": 1,
+     "logo": false,
+     "x": 4.43,
+     "y": 9.71,
+     "w": 2.1799999999999997,
+     "h": 0.6,
+     "fallback": {
+      "kind": "text",
+      "text": [
+       "Walk Gold Dental"
+      ],
+      "x": 5.52,
+      "y": 10.010000000000002,
+      "size": 12,
+      "bold": true,
+      "color": [
+       22,
+       24,
+       29
+      ],
+      "align": "center",
+      "middle": true
+     }
+    },
+    {
+     "kind": "text",
+     "text": "Made with FieldLogicHQ",
+     "x": 4.25,
+     "y": 10.6,
+     "size": 11,
+     "bold": false,
+     "color": [
+      107,
+      100,
+      88
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "line",
+     "x1": 0.52,
+     "y1": 5.55,
+     "x2": 7.98,
+     "y2": 5.55,
+     "stroke": [
+      220,
+      216,
+      208
+     ],
+     "width": 0.015
+    },
+    {
+     "kind": "image",
+     "role": "qr",
+     "x": 0.52,
+     "y": 5.85,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "kind": "text",
+     "text": "Scan to sign up",
+     "x": 3.92,
+     "y": 7.039999999999999,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Or go to",
+     "x": 3.92,
+     "y": 7.787777777777777,
+     "size": 15,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "www.fieldlogichq.ca/uat-rep-club",
+     "x": 3.92,
+     "y": 8.09861111111111,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "2026 Fall House League",
+     "x": 0.52,
+     "y": 2.3000000000000003,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Registration is",
+     "x": 0.52,
+     "y": 3.2116666666666673,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "open",
+     "x": 0.52,
+     "y": 4.203333333333334,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Sign up by",
+     "x": 0.52,
+     "y": 4.988888888888889,
+     "size": 25,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Thu, Dec 31",
+     "x": 2.82,
+     "y": 4.988888888888889,
+     "size": 25,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    }
+   ]
+  }
+ },
+ "seasonEarlyBird": {
+  "words": {
+   "clubName": "UAT Rep Club",
+   "state": "open",
+   "pageUrl": "https://www.fieldlogichq.ca/uat-rep-club/league/2026-fall",
+   "address": "www.fieldlogichq.ca/uat-rep-club",
+   "colour": "#4a1569",
+   "accent": "#d4e157",
+   "logoUrl": null,
+   "kind": "season",
+   "identity": "2026 Fall House League",
+   "kicker": "2026 Fall House League",
+   "headline": "Registration is open",
+   "facts": [
+    {
+     "label": "Sign up by",
+     "value": "Thu, Dec 31"
+    },
+    {
+     "label": "Early bird",
+     "value": "Save $20 through Sun, Nov 30"
+    }
+   ],
+   "scanLine": "Scan to sign up",
+   "pictureLine": "Sign up by Thu, Dec 31",
+   "sponsors": [
+    {
+     "name": "Walk Dental",
+     "logoUrl": null
+    },
+    {
+     "name": "Walk Gold Dental",
+     "logoUrl": null
+    }
+   ],
+   "fileStem": "2026-fall-house-league"
+  },
+  "logos": {
+   "logoDataUrl": null,
+   "sponsorLogos": [
+    null,
+    null
+   ]
+  },
+  "plan": {
+   "width": 8.5,
+   "height": 11,
+   "marks": [
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 8.5,
+     "h": 1.48,
+     "fill": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 1.48,
+     "w": 8.5,
+     "h": 0.12,
+     "fill": [
+      212,
+      225,
+      87
+     ]
+    },
+    {
+     "kind": "text",
+     "text": [
+      "UAT Rep Club"
+     ],
+     "x": 0.52,
+     "y": 0.74,
+     "size": 30,
+     "bold": true,
+     "color": [
+      255,
+      255,
+      255
+     ],
+     "middle": true
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 9.15,
+     "w": 8.5,
+     "h": 1.8499999999999996,
+     "fill": [
+      246,
+      244,
+      239
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Thank you to our sponsors",
+     "x": 4.25,
+     "y": 9.47,
+     "size": 13,
+     "bold": true,
+     "color": [
+      93,
+      85,
+      74
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "rect",
+     "x": 1.79,
+     "y": 9.63,
+     "w": 2.38,
+     "h": 0.76,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.06,
+     "outline": {
+      "color": [
+       225,
+       221,
+       212
+      ],
+      "width": 0.01
+     }
+    },
+    {
+     "kind": "image",
+     "role": "sponsor",
+     "index": 0,
+     "logo": false,
+     "x": 1.8900000000000001,
+     "y": 9.71,
+     "w": 2.1799999999999997,
+     "h": 0.6,
+     "fallback": {
+      "kind": "text",
+      "text": [
+       "Walk Dental"
+      ],
+      "x": 2.98,
+      "y": 10.010000000000002,
+      "size": 12,
+      "bold": true,
+      "color": [
+       22,
+       24,
+       29
+      ],
+      "align": "center",
+      "middle": true
+     }
+    },
+    {
+     "kind": "rect",
+     "x": 4.33,
+     "y": 9.63,
+     "w": 2.38,
+     "h": 0.76,
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "radius": 0.06,
+     "outline": {
+      "color": [
+       225,
+       221,
+       212
+      ],
+      "width": 0.01
+     }
+    },
+    {
+     "kind": "image",
+     "role": "sponsor",
+     "index": 1,
+     "logo": false,
+     "x": 4.43,
+     "y": 9.71,
+     "w": 2.1799999999999997,
+     "h": 0.6,
+     "fallback": {
+      "kind": "text",
+      "text": [
+       "Walk Gold Dental"
+      ],
+      "x": 5.52,
+      "y": 10.010000000000002,
+      "size": 12,
+      "bold": true,
+      "color": [
+       22,
+       24,
+       29
+      ],
+      "align": "center",
+      "middle": true
+     }
+    },
+    {
+     "kind": "text",
+     "text": "Made with FieldLogicHQ",
+     "x": 4.25,
+     "y": 10.6,
+     "size": 11,
+     "bold": false,
+     "color": [
+      107,
+      100,
+      88
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "line",
+     "x1": 0.52,
+     "y1": 5.55,
+     "x2": 7.98,
+     "y2": 5.55,
+     "stroke": [
+      220,
+      216,
+      208
+     ],
+     "width": 0.015
+    },
+    {
+     "kind": "image",
+     "role": "qr",
+     "x": 0.52,
+     "y": 5.85,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "kind": "text",
+     "text": "Scan to sign up",
+     "x": 3.92,
+     "y": 7.039999999999999,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Or go to",
+     "x": 3.92,
+     "y": 7.787777777777777,
+     "size": 15,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "www.fieldlogichq.ca/uat-rep-club",
+     "x": 3.92,
+     "y": 8.09861111111111,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "2026 Fall House League",
+     "x": 0.52,
+     "y": 2.3000000000000003,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Registration is",
+     "x": 0.52,
+     "y": 3.103333333333334,
+     "size": 58,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "open",
+     "x": 0.52,
+     "y": 3.949166666666667,
+     "size": 58,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Sign up by",
+     "x": 0.52,
+     "y": 4.659722222222222,
+     "size": 21,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Thu, Dec 31",
+     "x": 2.82,
+     "y": 4.659722222222222,
+     "size": 21,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Early bird",
+     "x": 0.52,
+     "y": 5.164305555555556,
+     "size": 21,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Save $20 through Sun, Nov 30",
+     "x": 2.82,
+     "y": 5.164305555555556,
+     "size": 21,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    }
+   ]
+  }
+ },
+ "seasonSoonNoSponsors": {
+  "words": {
+   "clubName": "UAT Rep Club",
+   "state": "soon",
+   "pageUrl": "https://www.fieldlogichq.ca/uat-rep-club/league/2026-fall",
+   "address": "www.fieldlogichq.ca/uat-rep-club",
+   "colour": "#4a1569",
+   "accent": "#d4e157",
+   "logoUrl": null,
+   "kind": "season",
+   "identity": "2026 Fall House League",
+   "kicker": "2026 Fall House League",
+   "headline": "Registration opens Tue, Sep 1",
+   "facts": [
+    {
+     "label": "Sign up",
+     "value": "Tue, Sep 1 to Thu, Dec 31"
+    }
+   ],
+   "scanLine": "Scan to get one email when it opens",
+   "pictureLine": "Sign up Sep 1 to Dec 31",
+   "sponsors": [],
+   "fileStem": "2026-fall-house-league"
+  },
+  "logos": {
+   "logoDataUrl": null,
+   "sponsorLogos": []
+  },
+  "plan": {
+   "width": 8.5,
+   "height": 11,
+   "marks": [
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 8.5,
+     "h": 1.48,
+     "fill": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 1.48,
+     "w": 8.5,
+     "h": 0.12,
+     "fill": [
+      212,
+      225,
+      87
+     ]
+    },
+    {
+     "kind": "text",
+     "text": [
+      "UAT Rep Club"
+     ],
+     "x": 0.52,
+     "y": 0.74,
+     "size": 30,
+     "bold": true,
+     "color": [
+      255,
+      255,
+      255
+     ],
+     "middle": true
+    },
+    {
+     "kind": "text",
+     "text": "Made with FieldLogicHQ",
+     "x": 4.25,
+     "y": 10.6,
+     "size": 11,
+     "bold": false,
+     "color": [
+      107,
+      100,
+      88
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "line",
+     "x1": 0.52,
+     "y1": 6.6499999999999995,
+     "x2": 7.98,
+     "y2": 6.6499999999999995,
+     "stroke": [
+      220,
+      216,
+      208
+     ],
+     "width": 0.015
+    },
+    {
+     "kind": "image",
+     "role": "qr",
+     "x": 0.52,
+     "y": 6.949999999999999,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "kind": "text",
+     "text": "Scan to get one",
+     "x": 3.92,
+     "y": 7.642222222222221,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "email when it",
+     "x": 3.92,
+     "y": 8.139999999999999,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "opens",
+     "x": 3.92,
+     "y": 8.637777777777776,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Or go to",
+     "x": 3.92,
+     "y": 9.385555555555554,
+     "size": 15,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "www.fieldlogichq.ca/uat-rep-club",
+     "x": 3.92,
+     "y": 9.696388888888887,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "2026 Fall House League",
+     "x": 0.52,
+     "y": 2.3000000000000003,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Registration",
+     "x": 0.52,
+     "y": 3.2116666666666673,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "opens Tue, Sep",
+     "x": 0.52,
+     "y": 4.203333333333334,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "1",
+     "x": 0.52,
+     "y": 5.195,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Sign up",
+     "x": 0.52,
+     "y": 5.980555555555555,
+     "size": 25,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Tue, Sep 1 to Thu, Dec 31",
+     "x": 2.82,
+     "y": 5.980555555555555,
+     "size": 25,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    }
+   ]
+  }
+ },
+ "tryoutOpen": {
+  "words": {
+   "clubName": "UAT Rep Club",
+   "state": "open",
+   "pageUrl": "https://www.fieldlogichq.ca/uat-rep-club/league/2026-fall",
+   "address": "www.fieldlogichq.ca/uat-rep-club",
+   "colour": "#4a1569",
+   "accent": "#d4e157",
+   "logoUrl": null,
+   "kind": "tryout",
+   "identity": "U13 Ospreys tryouts",
+   "kicker": "U13 Ospreys · for the 2027 season",
+   "headline": "Tryouts are open",
+   "facts": [
+    {
+     "label": "Tryout days",
+     "value": "Sat, Jan 9 to Sun, Jan 10"
+    },
+    {
+     "label": "Where",
+     "value": "Kestrel Bay Arena"
+    }
+   ],
+   "scanLine": "Scan to sign up for tryouts",
+   "pictureLine": "Sat, Jan 9 to Sun, Jan 10 · Kestrel Bay Arena",
+   "sponsors": [],
+   "fileStem": "u13-ospreys-tryouts"
+  },
+  "logos": {
+   "logoDataUrl": null,
+   "sponsorLogos": []
+  },
+  "plan": {
+   "width": 8.5,
+   "height": 11,
+   "marks": [
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 8.5,
+     "h": 1.48,
+     "fill": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "rect",
+     "x": 0,
+     "y": 1.48,
+     "w": 8.5,
+     "h": 0.12,
+     "fill": [
+      212,
+      225,
+      87
+     ]
+    },
+    {
+     "kind": "text",
+     "text": [
+      "UAT Rep Club"
+     ],
+     "x": 0.52,
+     "y": 0.74,
+     "size": 30,
+     "bold": true,
+     "color": [
+      255,
+      255,
+      255
+     ],
+     "middle": true
+    },
+    {
+     "kind": "text",
+     "text": "Made with FieldLogicHQ",
+     "x": 4.25,
+     "y": 10.6,
+     "size": 11,
+     "bold": false,
+     "color": [
+      107,
+      100,
+      88
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "line",
+     "x1": 0.52,
+     "y1": 6.6499999999999995,
+     "x2": 7.98,
+     "y2": 6.6499999999999995,
+     "stroke": [
+      220,
+      216,
+      208
+     ],
+     "width": 0.015
+    },
+    {
+     "kind": "image",
+     "role": "qr",
+     "x": 0.52,
+     "y": 6.949999999999999,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "kind": "text",
+     "text": "Scan to sign up for",
+     "x": 3.92,
+     "y": 7.89111111111111,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "tryouts",
+     "x": 3.92,
+     "y": 8.388888888888888,
+     "size": 32,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Or go to",
+     "x": 3.92,
+     "y": 9.136666666666665,
+     "size": 15,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "www.fieldlogichq.ca/uat-rep-club",
+     "x": 3.92,
+     "y": 9.447499999999998,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "U13 Ospreys · for the 2027 season",
+     "x": 0.52,
+     "y": 2.3000000000000003,
+     "size": 18,
+     "bold": true,
+     "color": [
+      74,
+      21,
+      105
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Tryouts are",
+     "x": 0.52,
+     "y": 3.2116666666666673,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "open",
+     "x": 0.52,
+     "y": 4.203333333333334,
+     "size": 68,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Tryout days",
+     "x": 0.52,
+     "y": 4.988888888888889,
+     "size": 25,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Sat, Jan 9 to Sun, Jan 10",
+     "x": 2.82,
+     "y": 4.988888888888889,
+     "size": 25,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Where",
+     "x": 0.52,
+     "y": 5.562916666666666,
+     "size": 25,
+     "bold": false,
+     "color": [
+      93,
+      85,
+      74
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "Kestrel Bay Arena",
+     "x": 2.82,
+     "y": 5.562916666666666,
+     "size": 25,
+     "bold": true,
+     "color": [
+      22,
+      24,
+      29
+     ]
+    }
+   ]
+  }
+ }
+}

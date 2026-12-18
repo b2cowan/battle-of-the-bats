@@ -444,7 +444,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   photo ourselves. Offered: only what the season page shows (price, season dates, divisions with birth years, the
   description); the window copies the coach's Preview development handout (choices left, paper right) with a Poster/Picture
   switch at the top, and opens on Picture on a phone. **Not decided:** the tryout poster's list (draw it, checked against the
-  tryout page, before building). **Ask 1 built 2026-12-18** (preview drawn from the PDF's plan); the choices window is not built. Build prompt: [CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md](CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md) (session 9E, before 9D).
+  tryout page, before building). **Ask 1 built 2026-12-18** (preview drawn from the PDF's plan); **the choices window built 2026-12-18** (session 9E, mig 664 on dev; walk §693 owed). Build prompt: [CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md](CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md) (session 9E, before 9D).
 - [x] **Stage 9 (Share kit) — 10 asks q1–q10, drawn 2026-12-16; RULED 2026-12-16, all A** (owner: *"i agree with your
   recommendations in the drawings, get me the build prompt"*; page [CLUB_WEBSITE_STAGE9_DRAWINGS.html](CLUB_WEBSITE_STAGE9_DRAWINGS.html),
   https://claude.ai/artifact/4bdSc811LsNupvBT2rvZvm, tab 6). **q1** every picture this stage makes is portrait 1080 × 1350 (the
@@ -453,7 +453,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   trophy case; a standalone Premium team's public tryout page carries its poster and picture; tournament plans out of scope; **q3**
   /legal's fixes as drawn, and a dated Privacy + Data Terms version before the first production use; **q4** the admin sees a count
   of waiting addresses only, never names or an export; **q5** poster sponsors = those the page the code opens already shows, first
-  three, no foot when none; **q6** the plain "Made with FieldLogicHQ" credit (never a link or code), on the poster under the tiles;
+  three, no foot when none; sponsors may be unticked (2026-12-18); **q6** the plain "Made with FieldLogicHQ" credit (never a link or code), on the poster under the tiles;
   **q7** pictures for a rep team's News win and any trophy case row only (no losses, no house league results); **q8** a club team's
   coach also gets "Poster and picture" from Tryouts › Set up; **q9** no "Email me" for a standalone coach's team in this stage;
   **q10** a parent's own "Take my address off" on the same card. **/legal's suggested policy sentences** (MUST 13 of the build

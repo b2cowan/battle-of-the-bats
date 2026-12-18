@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-18",
-  "total": 116,
+  "total": 118,
   "counts": {
     "tables": 4,
-    "columns": 49,
+    "columns": 50,
     "indexes": 18,
     "constraints": 16,
-    "rls": 27,
+    "rls": 28,
     "policies": 2
   },
   "items": [
@@ -116,6 +116,10 @@
     },
     {
       "key": "check:only-dev:follower_alerts.follower_alerts_title_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:league_seasons.league_seasons_poster_choices_valid",
       "sig": ""
     },
     {
@@ -312,6 +316,10 @@
     },
     {
       "key": "column:only-dev:follower_alerts.user_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:league_seasons.poster_choices",
       "sig": ""
     },
     {

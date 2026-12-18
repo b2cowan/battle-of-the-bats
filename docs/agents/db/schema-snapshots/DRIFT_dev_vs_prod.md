@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-18 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 116 divergence(s)** across dev/prod.
+**⚠️ 118 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 4 | 0 | — |
-| Columns | 49 | 0 | 0 |
+| Columns | 50 | 0 | 0 |
 | Indexes | 18 | 0 | 0 |
 | Constraints | 16 | 0 | — |
-| RLS / CHECK | 27 | 0 | 0 (RLS state) |
+| RLS / CHECK | 28 | 0 | 0 (RLS state) |
 | Access rules | 2 | 0 | 0 |
 
 ## Tables
@@ -24,7 +24,7 @@
 _none_
 
 ## Columns
-### Only in DEV (49)
+### Only in DEV (50)
 - `club_event_sessions.created_at`
 - `club_event_sessions.day_mode`
 - `club_event_sessions.days`
@@ -74,6 +74,7 @@ _none_
 - `follower_alerts.title`
 - `follower_alerts.tournament_id`
 - `follower_alerts.user_id`
+- `league_seasons.poster_choices`
 
 ### Only in PROD (0)
 _none_
@@ -134,7 +135,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (27)
+### CHECK only in DEV (28)
 - `club_event_sessions.club_event_sessions_day_mode_check`
 - `club_event_sessions.club_event_sessions_days_check`
 - `club_event_sessions.club_event_sessions_early_below`
@@ -162,6 +163,7 @@ _none_
 - `follower_alerts.follower_alerts_link_check`
 - `follower_alerts.follower_alerts_score_names_game`
 - `follower_alerts.follower_alerts_title_check`
+- `league_seasons.league_seasons_poster_choices_valid`
 
 ### CHECK only in PROD (0)
 _none_

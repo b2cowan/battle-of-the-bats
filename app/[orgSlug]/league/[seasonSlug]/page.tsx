@@ -15,7 +15,7 @@ import { formatStoredDate, tournamentToday } from '@/lib/timezone';
 import { clubDay, promotesEarlyBird, publicRegistrationLine, registrationState, seasonPageShape, takesSignups } from '@/lib/league-registration-state';
 import { seasonOpeningPage } from '@/lib/opening-email-server';
 import OpeningEmailButton from '@/components/public/OpeningEmailButton';
-import { NEXT_SEASON_WORDS, dollarsLine, isOldSeason, nextSeasonDoor, publicSeasonState, saveWords, seasonDatesLine } from '@/lib/house-league-season';
+import { NEXT_SEASON_WORDS, dollarsLine, isOldSeason, nextSeasonDoor, priceRangeLine, publicSeasonState, saveWords, seasonDatesLine } from '@/lib/house-league-season';
 import { earlyBirdOffer, leaguePrice, seasonPriceRange } from '@/lib/league-price';
 import { STANDINGS_WORDS as W, recordWords, standingsTitle, type LeagueStandingsRow } from '@/lib/league-standings';
 import column from '../league-column.module.css';
@@ -46,8 +46,8 @@ interface DivisionWithCount extends LeagueDivision {
   activeCount: number;
 }
 
-/** "$165" or "$165 – $175". */
-const rangeLine = (r: { low: number; high: number }) => r.low === r.high ? dollarsLine(r.low) : `${dollarsLine(r.low)} – ${dollarsLine(r.high)}`;
+/** "$165" or "$165 – $175" (the poster prints the same words: lib/house-league-season.ts). */
+const rangeLine = priceRangeLine;
 
 /** A key-date or fee block: its band label over its value. */
 const factValue: React.CSSProperties = { fontSize: '0.875rem', color: 'var(--club-text)', fontWeight: 600 };

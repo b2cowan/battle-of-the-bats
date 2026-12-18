@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Club website · Poster choices walk · 9E · §693</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: a club admin opens Poster and picture on a house league season and chooses what prints on the letter poster (price, season dates, divisions, early bird, sponsors and a line of their own), watches the preview redraw and say what gave way to fit, and finds the choices kept next time. 25 steps with a box to tick, a verdict per walk, one owner call and a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .as { font-size: 14px; }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §693 · Club website Stage 9 · Session 9E</span>
+    <h1>Choose what goes on the poster</h1>
+    <p class="lead">One purpose: a club admin opens <b>Poster and picture</b> on a house league season, chooses what the letter poster prints from what the season page shows, adds a line of their own, sees the poster redraw and say what gave way to fit, and finds the choices kept next time. The picture doesn’t change.</p>
+    <p class="lead">Four short walks, 25 steps, on <b>this computer</b>. Written Dec 18, 2026.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>, at <code>http://localhost:3000/auth/login</code>.</dd>
+    </dl>
+    <p class="lead">Dev data. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li>The dev server on this computer has been restarted since this change (I restart it before hand-off).</li>
+      <li><b>2026 Fall House League</b> is open, with no saved poster choices; <b>Poster walk 2027</b> opens Mon, Mar 1, 2027, with its early bird to Sun, Mar 21 and three sponsors.</li>
+      <li>Walk §690 (9C, still owed) reads the season window as it was before this change. Its season walks (A, B and the phone walk F) are replaced by this walk; its tryout walks (C, D and E) are unchanged.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walk</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+  </section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out (held by the tests, not walked)</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Walk A puts 2026 Fall House League’s choices back as it found them (step 15). Nothing else changes; the downloaded file can be deleted.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-poster-choices-693-walk-v1";
+  var PAGE = "Club website · Poster choices walk · 9E · §693";
+  var FALL = "http://localhost:3000/uat-rep-club/admin/house-league/seasons/0e94976d-4f01-4f5f-b18c-3c4d8b10bb77";
+  var AHEAD = "http://localhost:3000/uat-rep-club/admin/house-league/seasons/d74cdb5f-3d24-4650-8ac9-20ca8f8639ba";
+  var WALKS = [
+ {
+  id: "A",
+  title: "An open season: choose, watch it redraw, and find it kept",
+  job: "Club owner · this computer",
+  forText: "A club admin opens Poster and picture on an open season, sees every fact the season page shows as a row to tick, unticks and adds a line of their own, watches the poster redraw and say what gave way, downloads it, and finds the choices kept when the window opens again.",
+  passes: "Every line reads as written, the preview and the downloaded poster match, and the choices come back when the window opens again.",
+  notIn: "The season’s description: no dev season has one, so its row is not offered (held by the tests).",
+  who: "Club owner: uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  where: FALL,
+  data: "2026 Fall House League: open, sign up by Thu, Dec 31; $150; season Wed, Oct 28 to Tue, Jan 5; four divisions (only U9 Rookie has birth years); sponsors Walk Dental and Walk Gold Dental; no early bird, no description.",
+  steps: [
+   { stop: true, who: "Club owner", as: "Sign in as <code>uat-club-owner@uat-rep-club.local</code>",
+     d: "Open <code>" + FALL + "</code> and press <b>Poster and picture</b>.",
+     s: "The <b>Poster and picture</b> window. At the top, <b>Show</b> with <b>Poster</b> and <b>Picture</b>, Poster chosen. Below it, the choices on the left and the poster on the right, with a thin line between them and no box around the choices." },
+   { d: "Read the top of the choices.",
+     s: "<b>Choose what goes on the poster</b>, then “From the season page as it reads now. Always on it: the headline, the “Sign up by” line and the code. Your choices are kept for next time.”" },
+   { d: "Read the rows under <b>From the season page</b>.",
+     s: "Ticked: <b>Price</b> ($150), <b>Season dates</b> (Wed, Oct 28 to Tue, Jan 5) and <b>Divisions</b> (Four). Then an empty box, not a tick, beside “Early bird: none running now. It appears here, ticked, while one runs.” No description row." },
+   { d: "Read the rest of the choices.",
+     s: "<b>A line of your own</b> over an empty box, with “Printed as written, under the facts.” and <b>0 / 90</b> under it. Then <b>At the foot</b>: <b>Sponsors</b> ticked, “Walk Dental, Walk Gold Dental (this season’s sponsors; up to three print)”. Last: “We never add a player’s name or photo.”" },
+   { d: "Read the poster.",
+     s: "<b>Registration is open</b>; <b>Sign up by</b> Thu, Dec 31; <b>Price</b> $150; <b>Season dates</b> Wed, Oct 28 to Tue, Jan 5; <b>Divisions</b> Four divisions (one line); the code; <b>Thank you to our sponsors</b> over two tiles." },
+   { d: "Read the sentence under the poster.",
+     s: "“To fit everything, the code prints a little smaller (2½ inches), the gaps are a little tighter, the words print a little smaller and the divisions share one line (“Four divisions”). Untick something to give them room back.”" },
+   { d: "Untick <b>Sponsors</b>.",
+     s: "Within a second the poster redraws with no sponsor strip, and the divisions take four lines: U9 Rookie (Born 2014–2015 beside it), R1 Walk, R2 Walk, R3 Walk. The sentence now ends “…the gaps are a little tighter and the words print a little smaller. Untick something to give them room back.”" },
+   { d: "Untick <b>Season dates</b> and <b>Divisions</b>.",
+     s: "The poster shows only <b>Sign up by</b> and <b>Price</b>, its words back at full size, and the sentence under it is gone." },
+   { d: "Click in <b>A line of your own</b> and type <code>New players welcome!</code>",
+     s: "The count reads <b>20 / 90</b>. The poster prints “New players welcome!” under the price, in bold, in the club’s purple." },
+   { d: "Press <b>Download poster</b>, and open the file.",
+     s: "One letter-size page, the same as the preview: Registration is open, Sign up by, Price, your line in purple, the code, no sponsors." },
+   { d: "Press <b>Close</b>, then <b>Poster and picture</b> again.",
+     s: "The window opens as you left it: only Price ticked, Sponsors unticked, “New players welcome!” in the box." },
+   { d: "Select the line and paste over it: <code>New players welcome! Every team plays every Saturday at Kestrel Bay Park, May to July 2027</code>",
+     s: "The count reads <b>90 / 90</b>. Typing one more letter adds nothing, and Enter adds no new line." },
+   { d: "Tick <b>Season dates</b>, <b>Divisions</b> and <b>Sponsors</b>.",
+     s: "The sentence under the poster grows to name the divisions sharing one line and ends “…and some words are too small to read well from a few metres. Untick something to give them room back.”, in darker, bolder type than before. Nothing on the poster runs into the code." },
+   { d: "Press <b>Picture</b> at the top.",
+     s: "The picture replaces the poster, unchanged by your choices. The rows and the line box fade; the title and “These choices change the poster only.” stay readable. Under the picture: “On a phone, Save picture opens the share sheet. The picture doesn’t change with the choices.”" },
+   { d: "Press <b>Poster</b>, empty <b>A line of your own</b>, and leave Price, Season dates, Divisions and Sponsors ticked. Wait two seconds, then press <b>Close</b>.",
+     s: "The window closes. Opened again, it shows the poster from step 5 and the same sentence as step 6 (the season is back as you found it)." }
+  ]
+ },
+ {
+  id: "B",
+  title: "A season that opens ahead: the early bird, and a poster that warns",
+  job: "Club owner · this computer",
+  forText: "On a season that opens later, with an early bird and three sponsors, the rows the page offers differ, and the poster with its starting ticks has more than fits: the window says so plainly, and one untick gives the room back.",
+  passes: "The rows match what this season’s page shows, and the warning comes and goes with the sponsors.",
+  notIn: "Nothing.",
+  who: "Club owner: uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  where: AHEAD,
+  data: "Poster walk 2027: registration opens Mon, Mar 1, 2027, closes Thu, Apr 15; $120; early bird $20 off to Sun, Mar 21; one division U11 Poster (Born 2016–2017); sponsors Walk Hardware, Walk Dental, Walk Pizza; no season dates.",
+  steps: [
+   { d: "Open <code>" + AHEAD + "</code> and press <b>Poster and picture</b>.",
+     s: "The sub-line reads “…Always on it: the headline, the “Sign up” line and the code.…”. Rows: <b>Price</b> ($120), <b>Divisions</b> (One, each with its birth years) and <b>Early bird</b> (Save $20 through Sun, Mar 21), all ticked; no Season dates row. At the foot: Sponsors ticked, “Walk Hardware, Walk Dental, Walk Pizza (this season’s sponsors; up to three print)”." },
+   { d: "Read the poster and the sentence under it.",
+     s: "<b>Registration opens Mon, Mar 1</b>, smaller than on walk A’s poster; Sign up, Price, Early bird, Divisions (U11 Poster, Born 2016–2017); three sponsor tiles. The sentence ends “…the words print a little smaller and some words are too small to read well from a few metres. Untick something to give them room back.” in the darker type. See Call 1." },
+   { d: "Untick <b>Sponsors</b>.",
+     s: "The headline grows; the sentence now ends “…the gaps are a little tighter and the words print a little smaller. Untick something to give them room back.” in the quieter type." },
+   { d: "Tick <b>Sponsors</b> again, wait two seconds, and press <b>Close</b>.",
+     s: "The window closes; the season is as you found it." }
+  ]
+ },
+ {
+  id: "C",
+  title: "At phone width: Picture first, and jumps between the choices and the poster",
+  job: "Club owner · this computer, the browser made narrow",
+  forText: "On a phone the window opens on the picture (what gets posted from there), and on Poster the choices sit above the poster with a jump each way.",
+  passes: "It opens on Picture, the jumps land where they say, and every row is easy to tap.",
+  notIn: "A real phone: on dev the site lives on this computer.",
+  who: "Club owner: uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  where: FALL,
+  data: "As walk A, back as you found it.",
+  steps: [
+   { d: "Press F12, then Ctrl+Shift+M, and pick a phone (for example iPhone 12 Pro) in the bar at the top. Reload, and press the picture icon beside <b>View season page</b>.",
+     s: "The window opens on <b>Picture</b>: the switch at the top, the picture under it, and no choices." },
+   { d: "Press <b>Poster</b>.",
+     s: "The choices come first, with <b>See the poster ↓</b> beside their title; the poster sits under them." },
+   { d: "Press <b>See the poster ↓</b>.",
+     s: "The window scrolls to the poster; under it, <b>↑ Back to the choices</b>." },
+   { d: "Press <b>↑ Back to the choices</b>, then tap the word <b>Price</b>, then tap it again.",
+     s: "Back at the choices; the Price tick goes off and comes back on (the whole row is the target). Close the window and press Ctrl+Shift+M to leave phone width." }
+  ]
+ },
+ {
+  id: "D",
+  title: "A team’s tryouts window is unchanged",
+  job: "Club owner · this computer",
+  forText: "The tryout poster’s choices are not decided, so a team’s window stays exactly as 9C shipped it.",
+  passes: "No Show switch and no choices: the two panes as before.",
+  notIn: "The head coach’s door: the same window (held by the tests).",
+  who: "Club owner: uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  where: "http://localhost:3000/uat-rep-club/admin/rep-teams/teams/b1f759c7-d039-470e-96fa-c691f9b51a41/tryouts",
+  data: "14U AA, 2027 season, one tryout day.",
+  steps: [
+   { d: "Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/b1f759c7-d039-470e-96fa-c691f9b51a41/tryouts</code> and press <b>Poster and picture</b>.",
+     s: "The window as 9C shipped it: two panes, <b>Poster · letter, PDF</b> and <b>Picture · 1080 × 1350</b>, side by side, and the two lines under them. No Show switch and no choices." },
+   { d: "Press <b>Close</b>.",
+     s: "The window closes; the tryouts tab is as it was." }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  id: "1",
+  q: "A season that opens ahead, with an early bird and three sponsors, warns with its starting ticks (walk B, step 2). Keep it?",
+  why: "The ruled order steps the code down, tightens the gaps and shrinks the words to their floors, then lets the headline go under 54 pt and says so. Here the headline prints at 48 pt (“Registration opens / Mon, Mar 1” on two lines) and the facts hold 22 pt. One untick (the sponsors) brings the headline back to 61 pt. The window says exactly that, so the club decides; nothing prints over the code.",
+  opts: [
+   ["A", "Keep it: the window says what gave way and one untick fixes it (recommended)"],
+   ["B", "Change it: draw a fix as a new ask (for example a shorter opening headline), before building"]
+  ]
+ }
+];
+  var NOTIN = [
+ "A poster with only the sign-up line (nothing else ticked or offered) prints exactly as 9C shipped it, mark for mark; the tryout posters too (held by the tests against the shipped layout).",
+ "Posters with two or more facts now step the code down first (to 2¾ or 2½ inches) and keep the words larger, as ruled: the early-bird poster you saw in 9C now prints its words at full size with a 2½-inch code.",
+ "The description row (unticked at first, its first line under it) and “the description is cut to one line”: no dev season has a description (held by the tests).",
+ "Long division names never cut a birth year short: the divisions fold to one line first (held by the tests).",
+ "Saving: only someone who can run the season can save, a save must carry every choice, and a club can only save its own seasons (held by the tests and the route check).",
+ "Closing the window within a moment of a change still keeps that change.",
+ "Production needs the new database column (migration 664) before this is promoted; it is listed in the manual production steps."
+];
+  
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.pick = got.pick || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        if (s.opts) { li.appendChild(el("span")); } else {
+          var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+          cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+          cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+          li.appendChild(cb);
+        }
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        if (s.as) body.appendChild(el("p", "as", s.as));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var og = el("div", "opts"), bx = [];
+          s.opts.forEach(function (t, k) {
+            var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.pick[id] === k; bx.push(r);
+            r.addEventListener("change", function () {
+              if (r.checked) { state.pick[id] = k; state.ticks[id] = true; } else { delete state.pick[id]; state.ticks[id] = false; }
+              bx.forEach(function (x, j) { x.checked = state.pick[id] === j; });
+              li.className = "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""); save(); refresh();
+            });
+            lb.appendChild(r); lb.appendChild(el("span", null, t)); og.appendChild(lb);
+          });
+          body.appendChild(og);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id)); card.appendChild(el("p", null, "<b>" + c.q + "</b>")); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts"), boxes = {};
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          c.opts.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[0] + ". " + op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      c.opts.forEach(function (op) { if (op[0] === a) label = op[0] + ". " + op[1]; });
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d) + (s.opts ? " — " + (state.pick[sid(w, i)] != null ? s.opts[state.pick[sid(w, i)]] : "NOT ANSWERED") : "")); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, pick: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

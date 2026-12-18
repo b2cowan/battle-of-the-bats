@@ -21,6 +21,9 @@
 import { addCalendarDays, formatShortWeekdayDate } from './timezone';
 import { spelledCount } from './utils';
 import type { SharePosterPlan } from './share-kit-plan';
+import {
+  POSTER_CHOICE_DEFAULTS, divisionsRowLine, type PosterChoices, type PosterChoicesOffer, type PosterDivision, type SeasonPosterFacts,
+} from './share-kit-choices';
 
 type ShareKitKind = 'season' | 'tryout';
 export type ShareKitState = 'open' | 'soon';
@@ -57,16 +60,24 @@ export interface ShareKitWords {
   logoUrl: string | null;
   /** The file names' stem: "2027-house-league" · "u13-ospreys-tryouts". */
   fileStem: string;
+  /** A season's divisions, when ticked (poster choices ask 4): one line each, or `summary` when they won't fit. */
+  divisions?: { rows: PosterDivision[]; summary: string };
+  /** The club's own line, when typed: printed as typed, in the club's colour, under the facts. */
+  ownLine?: string;
+  /** The season's description, when ticked. */
+  description?: string;
 }
 
 export type ShareKitAnswer =
-  | { ok: true; words: ShareKitWords }
+  /** `choices` (as applied) and `offer` (what the window lists): a house league season's poster choices, session 9E. A tryout
+   *  answer never carries them, so its window renders as shipped. */
+  | { ok: true; words: ShareKitWords; choices?: PosterChoices; offer?: PosterChoicesOffer }
   | { ok: false; refusal: ShareKitRefusal; identity: string; reason: string };
 
 /** What the window is sent: the answer, and with words the printed poster's own layout (lib/share-kit-poster.ts) to draw
  *  (null when it could not be made: the frame stays blank, nothing else is lost). */
 export type ShareKitReply =
-  | { ok: true; words: ShareKitWords; poster: SharePosterPlan | null }
+  | (Extract<ShareKitAnswer, { ok: true }> & { poster: SharePosterPlan | null })
   | Extract<ShareKitAnswer, { ok: false }>;
 
 export const SHARE_KIT_CREDIT = 'Made with FieldLogicHQ';
@@ -98,6 +109,33 @@ export const SHARE_KIT_WORDS = {
   again: 'When the page changes, these change with it: download again for the new words. On a phone, Save picture opens the share sheet, so it can go straight to Instagram from there.',
   sponsorsHead: 'Thank you to our sponsors',
   orGoTo: 'Or go to',
+  // ── The poster choices (session 9E; drawing CLUB_WEBSITE_POSTER_CHOICES_DRAWINGS.html tab 3). /marketing may polish. ──
+  show: 'Show',
+  viewPoster: 'Poster',
+  viewPicture: 'Picture',
+  chooseTitle: 'Choose what goes on the poster',
+  chooseSub: (always: string | null) =>
+    `From the season page as it reads now. Always on it: the headline${always ? `, the “${always}” line and the code` : ' and the code'}. Your choices are kept for next time.`,
+  posterOnly: 'These choices change the poster only.',
+  fromPage: 'From the season page',
+  price: 'Price',
+  dates: 'Season dates',
+  divisions: 'Divisions',
+  description: 'The season’s description',
+  earlyBird: 'Early bird',
+  noEarlyBird: 'Early bird: none running now. It appears here, ticked, while one runs.',
+  ownLabel: 'A line of your own',
+  ownHint: 'Printed as written, under the facts.',
+  ownPlaceholder: 'In your own words: where you play, who it’s for, what’s included.',
+  atFoot: 'At the foot',
+  sponsors: 'Sponsors',
+  sponsorsMeta: (names: readonly string[]) => `${names.join(', ')} (this season’s sponsors; up to three print)`,
+  noSponsors: 'Sponsors: none on this season’s pages.',
+  boundary: 'We never add a player’s name or photo.',
+  seePoster: 'See the poster ↓',
+  backToChoices: '↑ Back to the choices',
+  pictureNote: 'On a phone, Save picture opens the share sheet. The picture doesn’t change with the choices.',
+  saveFailed: 'Your choices couldn’t be saved just now. Download poster still prints what you see.',
 } as const;
 
 /** Each refusal's reason, said plainly (never an upgrade prompt: q2). */
@@ -162,17 +200,26 @@ export function seasonKitWords(input: Look & Where & {
   /** Does the season page offer "Email me" right now? (Its own reader decides.) */
   emailOffered: boolean;
   sponsors: ShareKitSponsor[];
+  /** The poster choices (session 9E): the season page's facts the poster may carry, and the club's choices. Absent = the
+   *  shipped poster (the sign-up dates, the early bird, the sponsors). */
+  poster?: { facts: SeasonPosterFacts; choices: PosterChoices };
 }): ShareKitWords {
   const { season, state } = input;
   const opens = season.registrationOpenAt;
   const closes = season.registrationCloseAt;
+  const c = input.poster?.choices ?? POSTER_CHOICE_DEFAULTS;
+  const page = input.poster?.facts;
   const facts: ShareKitFact[] = [];
-  if (state === 'open') {
-    if (closes) facts.push({ label: 'Sign up by', value: posterDay(closes) });
-  } else if (opens) {
-    facts.push({ label: 'Sign up', value: closes ? posterDayRange(opens, closes) : `From ${posterDay(opens)}` });
-  }
-  if (input.earlyBird) facts.push({ label: 'Early bird', value: input.earlyBird });
+  const always = signUpFact(state, opens, closes);
+  if (always) facts.push(always);
+  // The order a family reads them in: what it costs, what the early bird saves off that, when the season runs.
+  if (page?.price && c.price) facts.push({ label: 'Price', value: page.price });
+  if (input.earlyBird && c.earlyBird) facts.push({ label: 'Early bird', value: input.earlyBird });
+  if (page?.dates && c.dates) facts.push({ label: 'Season dates', value: page.dates });
+  const extra: Pick<ShareKitWords, 'divisions' | 'ownLine' | 'description'> = {};
+  if (page && c.divisions && page.divisions.length > 0) extra.divisions = { rows: page.divisions, summary: page.divisionsSummary };
+  if (input.poster && c.ownLine.trim()) extra.ownLine = c.ownLine.trim();
+  if (page?.description && c.description) extra.description = page.description;
   const short = (v: string) => posterDay(v).replace(/^\w+, /, '');
   return {
     ...sameFor(input),
@@ -185,9 +232,47 @@ export function seasonKitWords(input: Look & Where & {
     pictureLine: state === 'open'
       ? (closes ? `Sign up by ${posterDay(closes)}` : 'Sign up now')
       : (opens && closes ? `Sign up ${short(opens)} to ${short(closes)}` : opens ? `Sign up from ${short(opens)}` : 'Sign-ups open soon'),
-    sponsors: input.sponsors.slice(0, 3),
+    // Ask 6: ticked by default, and the club may untick them (Stage 9 q5 said "always").
+    sponsors: c.sponsors ? input.sponsors.slice(0, 3) : [],
     fileStem: kitFileStem(season.name),
+    ...extra,
   };
+}
+
+/** The fact that is always on a season's poster (build finding 3): "Sign up by Thu, Dec 31" while open, the sign-up dates
+ *  while not open yet. Null for an open season with no close date. */
+function signUpFact(state: ShareKitState, opens: string | null, closes: string | null): ShareKitFact | null {
+  if (state === 'open') return closes ? { label: 'Sign up by', value: posterDay(closes) } : null;
+  return opens ? { label: 'Sign up', value: closes ? posterDayRange(opens, closes) : `From ${posterDay(opens)}` } : null;
+}
+
+/** What the window lists for a season (only what the page shows; a missing fact has no row). */
+export function seasonPosterOffer(input: {
+  state: ShareKitState;
+  season: { registrationOpenAt: string | null; registrationCloseAt: string | null };
+  facts: SeasonPosterFacts;
+  earlyBird: string | null;
+  sponsors: readonly ShareKitSponsor[];
+}): PosterChoicesOffer {
+  const { facts } = input;
+  return {
+    price: facts.price,
+    dates: facts.dates,
+    divisions: divisionsRowLine(facts.divisions),
+    description: facts.description,
+    earlyBird: input.earlyBird,
+    sponsors: input.sponsors.map(s => s.name),
+    always: signUpFact(input.state, input.season.registrationOpenAt, input.season.registrationCloseAt)?.label ?? null,
+  };
+}
+
+/** The season's two dates in the poster's date style ("Sat, Jan 9 to Sat, Mar 27"), as the page shows them (either one alone
+ *  too), or null when the page shows none. */
+export function posterSeasonDates(start: string | null, end: string | null): string | null {
+  if (start && end) return posterDayRange(start, end);
+  if (start) return `From ${posterDay(start)}`;
+  if (end) return `Until ${posterDay(end)}`;
+  return null;
 }
 
 /** A team's tryout words, from the days still ahead (the page's own `upcoming`, in order). */

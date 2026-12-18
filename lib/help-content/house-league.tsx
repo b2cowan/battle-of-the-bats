@@ -535,8 +535,8 @@ const houseLeagueHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to make a poster and a picture for registration',
       summary: 'Press Poster and picture on the season page for a letter poster with a scan code and a picture for social media, both made from what your season page says right now.',
-      keywords: ['poster and picture', 'poster', 'picture', 'download poster', 'save picture', 'scan code', 'qr code', 'fence poster', 'flyer', 'print a poster', 'picture for instagram', 'social media picture', 'share sheet', 'registration poster', 'sign-up poster', 'poster for the fence', 'poster for the rink', 'poster for the school', 'instagram', 'facebook', 'made with fieldlogichq', 'sponsors on the poster', 'nothing to print', 'no poster', 'registration opens poster', 'download again'],
-      searchText: 'poster and picture button beside view season page picture icon on a phone letter poster pdf scan code opens the season page picture 1080 x 1350 instagram facebook share sheet save picture download poster club colours logo club name season name registration dates early bird sponsors at the foot first three age groups no sponsors no foot made with fieldlogichq plain credit no photo no player name no tracking tag nothing counts scans address under the code own web address connected club home site offline preview site draft season closed registration your site is offline this page isn’t on your public site open registration first registration has closed twenty posters a minute made from the page as it reads now download again after the page changes nothing is stored we post nothing you post it yourself',
+      keywords: ['poster and picture', 'poster', 'picture', 'download poster', 'save picture', 'scan code', 'qr code', 'fence poster', 'flyer', 'print a poster', 'picture for instagram', 'social media picture', 'share sheet', 'registration poster', 'sign-up poster', 'poster for the fence', 'poster for the rink', 'poster for the school', 'instagram', 'facebook', 'made with fieldlogichq', 'sponsors on the poster', 'nothing to print', 'no poster', 'registration opens poster', 'download again', 'choose what goes on the poster', 'a line of your own', 'own words on the poster', 'untick sponsors', 'price on the poster', 'season dates on the poster', 'divisions on the poster', 'birth years', 'description on the poster', 'poster too full', 'smaller code', 'choices kept'],
+      searchText: 'poster and picture button beside view season page picture icon on a phone letter poster pdf scan code opens the season page picture 1080 x 1350 instagram facebook share sheet save picture download poster club colours logo club name season name registration dates early bird sponsors at the foot first three age groups no sponsors no foot made with fieldlogichq plain credit no photo no player name no tracking tag nothing counts scans address under the code own web address connected club home site offline preview site draft season closed registration your site is offline this page isn’t on your public site open registration first registration has closed twenty posters a minute made from the page as it reads now download again after the page changes choose what goes on the poster poster picture switch price season dates divisions each with its birth years the season’s description early bird a line of your own 90 characters printed as written under the facts untick sponsors always on it headline sign-up line code choices kept for next time picture does not change with the choices too much to fit the code prints smaller gaps tighter words smaller divisions share one line description cut to one line untick something to give them room back opens on picture on a phone we post nothing you post it yourself',
       links: [
         { label: 'House league', href: '../house-league' },
       ],
@@ -547,10 +547,28 @@ const houseLeagueHelp: HelpPageContent = {
             <li><strong>A letter poster (PDF).</strong> It has a large scan code that opens the season page, for a fence, a rink board or the school office. Press <strong>Download poster</strong>.</li>
             <li><strong>A picture (1080 &times; 1350)</strong> for Instagram or Facebook. Press <strong>Save picture</strong>. On a phone it opens the share sheet, so it can go straight to Instagram from there.</li>
           </ul>
-          <p>Both use your club&apos;s colours, logo and name, the season&apos;s name and its sign-up dates. The poster also carries the early bird line when the page shows one. A season that opens ahead reads <strong>Registration opens</strong> and the date.</p>
+          <p>Both use your club&apos;s colours, logo and name, the season&apos;s name and its sign-up dates. A season that opens ahead reads <strong>Registration opens</strong> and the date.</p>
         </>
       ),
       subtopics: [
+        {
+          id: 'recipe-poster-and-picture-choose',
+          title: 'Choose what goes on the poster',
+          content: (
+            <>
+              <p>The window opens with a <strong>Poster</strong> and <strong>Picture</strong> switch at the top (on a phone it opens on Picture). On <strong>Poster</strong>, tick what prints, from what the season page shows:</p>
+              <ul>
+                <li><strong>Price</strong>, <strong>Season dates</strong> and <strong>Divisions</strong>, each division with its birth years. These are ticked at first.</li>
+                <li><strong>The season&apos;s description</strong>, unticked at first.</li>
+                <li><strong>Early bird</strong>, ticked while one runs. When none is running the row says so, and appears once one starts.</li>
+                <li><strong>A line of your own</strong>: up to 90 characters, printed as written under the facts, in your club&apos;s colour.</li>
+                <li><strong>Sponsors</strong> at the foot, ticked at first. Untick them for a poster without the strip.</li>
+              </ul>
+              <p>The headline, the sign-up line and the scan code are always on it. The preview beside the choices is the poster that prints, and your choices are kept with the season for next time. The picture does not change with the choices.</p>
+              <p>When there is a lot to fit, the poster makes room in steps: a slightly smaller scan code, tighter gaps, slightly smaller words, the divisions on one line, then the description cut to one line. The sentence under the preview says what gave way, and warns when words get too small to read well from a few metres. Untick something to give them room back.</p>
+            </>
+          ),
+        },
         {
           id: 'recipe-poster-and-picture-whats-on-it',
           title: 'What is on it, and what never is',
@@ -559,10 +577,10 @@ const houseLeagueHelp: HelpPageContent = {
               <ul>
                 <li><strong>The scan code</strong> opens the exact season page. It carries no tracking tag, and nothing counts scans.</li>
                 <li><strong>The address under the code</strong> is your club&apos;s own web address while it is connected, otherwise your club&apos;s home on FieldLogicHQ. A club with no public site prints the season page&apos;s own address instead, so what is printed always opens something.</li>
-                <li><strong>Sponsors</strong> appear on the poster only: the first three of the season&apos;s own sponsors, taken from its age groups in age-group order, the same ones the schedule and standings pages show. With none, the poster has no sponsor strip. The picture never carries sponsors or a code.</li>
-                <li><strong>Never</strong> a photo, a player&apos;s name or a number. The only credit is the plain line <em>Made with FieldLogicHQ</em>, never a link.</li>
+                <li><strong>Sponsors</strong> appear on the poster only, unless you untick them: the first three of the season&apos;s own sponsors, taken from its age groups in age-group order, the same ones the schedule and standings pages show. With none, the poster has no sponsor strip. The picture never carries sponsors or a code.</li>
+                <li>FieldLogicHQ <strong>never</strong> adds a photo, a player&apos;s name or a number. A line of your own prints exactly as you type it. The only credit is the plain line <em>Made with FieldLogicHQ</em>, never a link.</li>
               </ul>
-              <p>Nothing is stored, and FieldLogicHQ posts nothing: you save the picture and post it yourself.</p>
+              <p>Only your choices are kept, with the season. The poster and the picture are not stored, and FieldLogicHQ posts nothing: you save the picture and post it yourself.</p>
             </>
           ),
         },
@@ -571,7 +589,7 @@ const houseLeagueHelp: HelpPageContent = {
           title: 'When the page changes',
           content: (
             <>
-              <p>The poster and the picture are made from the page as it reads when you open the window. If the dates, the early bird or the sponsors change, <strong>download again</strong>: a poster already on a fence stays as it was printed.</p>
+              <p>The poster and the picture are made from the page as it reads when you open the window. If the price, the dates, the divisions, the early bird or the sponsors change, <strong>download again</strong>: a poster already on a fence stays as it was printed.</p>
               <p>Each person can make 20 posters a minute, which is far more than a person needs.</p>
             </>
           ),

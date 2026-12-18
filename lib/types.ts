@@ -988,6 +988,9 @@ export interface LeagueSeason {
   homeAwayTolerance: number;
   /** Start next season (mig 432, 9f-2): the stored record, raw; read it only through `readStartedFrom`. Null when not started from another. */
   startedFrom?: unknown;
+  /** The club's poster choices (mig 664, poster choices session 9E): the stored jsonb, raw; read it only through
+   *  `posterChoicesOf` (lib/share-kit-choices.ts), which reads a missing or unknown choice as its default. */
+  posterChoices?: unknown;
   createdAt: string;
   updatedAt: string;
 }

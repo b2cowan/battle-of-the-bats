@@ -20000,6 +20000,15 @@
         "column_default": null
       },
       {
+        "table_name": "league_seasons",
+        "pos": 34,
+        "column_name": "poster_choices",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "league_slot_uses",
         "pos": 1,
         "column_name": "slot_id",
@@ -66261,6 +66270,12 @@
         "table_name": "league_seasons",
         "detail": "league_seasons_owing_amber_days_check",
         "check_clause": "((owing_amber_days >= 1) AND (owing_amber_days <= 365))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "league_seasons",
+        "detail": "league_seasons_poster_choices_valid",
+        "check_clause": "((poster_choices IS NULL) OR ((jsonb_typeof(poster_choices) = 'object'::text) AND (COALESCE(char_length((poster_choices ->> 'own_line'::text)), 0) <= 90)))"
       },
       {
         "kind": "CHECK",

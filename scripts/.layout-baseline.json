@@ -1,6 +1,50 @@
 {
-  "generated": "2026-12-08T19:11:50.358Z",
+  "generated": "2026-12-18T20:37:32.875Z",
   "entries": {
+    "coach-tryouts-share-kit|361|tap-floor|button·Take me there": {
+      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
+      "detail": "36px tall (floor 44)"
+    },
+    "coach-tryouts-share-kit|361|tap-floor|button·Add session": {
+      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
+      "detail": "35px tall (floor 44)"
+    },
+    "coach-tryouts-share-kit|768|tap-floor|button·Take me there": {
+      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
+      "detail": "36px tall (floor 44)"
+    },
+    "coach-tryouts-share-kit|768|tap-floor|button·Add session": {
+      "reason": "Club Website 9E (2026-12-18): a control on the Tryouts page behind the poster window, not in the window. The same findings are already recorded on coach-tryouts; the window is unchanged by 9E (the tryout windows stay as shipped).",
+      "detail": "35px tall (floor 44)"
+    },
+    "admin-hl-season-share-kit|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season-share-kit|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season-share-kit|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season-share-kit|361|control-offscreen|button·Poster walk 2027Dates not set · softball": {
+      "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season-share-kit|361|control-offscreen|button·Email me walk 2027Dates not set · softba": {
+      "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season-share-kit|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Club Website 9E (2026-12-18): the season switcher on the House League season page behind the poster window, not in the window. The same findings are already recorded on admin-hl-season and its sibling screens.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season-share-kit|768|tap-floor|input·<input>": {
+      "reason": "Club Website 9E (2026-12-18): the poster choices' tick boxes. Each sits in a .choice label that is the 44px tap target at phone and tablet widths (components/shared/ShareKitWindow.module.css), the case accepted for FilterPill and the Add an event window: the label is the target, it wraps the box.",
+      "detail": "16px tall (floor 44)"
+    },
     "club-teams|320|tap-floor|input·<input>": {
       "reason": "The shared filter pill’s option checkbox (the club screens’ Level pill, MultiSelectDropdown) — the whole row is its tap target, as on admin-calendar. Team Structure Stage 4 (S4-7), the Teams page’s Level pill, 2026-12-08.",
       "detail": "16px tall (floor 44)"

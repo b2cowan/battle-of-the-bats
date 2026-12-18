@@ -2388,6 +2388,7 @@ function mapLeagueSeason(row: any): LeagueSeason {
     twiceInADayAllowed:        row.twice_in_a_day_allowed ?? false,
     homeAwayTolerance:         row.home_away_tolerance ?? 1,
     startedFrom:               row.started_from ?? null,
+    posterChoices:             row.poster_choices ?? null,
     createdAt:                 row.created_at,
     updatedAt:                 row.updated_at,
   };

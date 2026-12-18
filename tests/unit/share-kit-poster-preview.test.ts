@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { seasonKitWords, type ShareKitWords } from '../../lib/share-kit.ts';
 import { buildSharePosterDoc, planSharePoster, type PosterLogos, type PosterText } from '../../lib/share-kit-poster.ts';
 import { JSPDF_MIDDLE_DROP } from '../../lib/share-kit-plan.ts';
+import { POSTER_CHOICE_DEFAULTS, type PosterChoices } from '../../lib/share-kit-choices.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -65,11 +66,35 @@ async function planned(w: ShareKitWords, logos: PosterLogos = noLogos(w)) {
   return { plan, texts: texts.map(t => ({ text: ([] as string[]).concat(t.text).join(' / '), x: t.x, y: t.y, size: t.size })) };
 }
 
+/** A season with every fact the page can show (poster choices, session 9E), ticked as `choices` says. */
+const FOUR = [
+  { name: 'U9 Rookies', born: 'Born 2017–2018' }, { name: 'U11', born: 'Born 2015–2016' },
+  { name: 'U13', born: 'Born 2013–2014' }, { name: 'U15', born: 'Born 2011–2012' },
+];
+const OWN_90 = 'New players welcome! Every team plays every Saturday at Kestrel Bay Park, May to July 2027'; // 90 characters
+function chosen(choices: Partial<PosterChoices> = {}, over: Partial<Parameters<typeof seasonKitWords>[0]> = {}): ShareKitWords {
+  return words({
+    earlyBird: 'Save $20 through Sun, Nov 30',
+    poster: {
+      facts: {
+        price: '$165 – $175', dates: 'Sat, Jan 9 to Sat, Mar 27', divisions: FOUR, divisionsSummary: 'Four divisions, born 2011–2018',
+        description: 'Indoor house league for every skill level. Every player gets a jersey, and every team plays every week from January to March.',
+      },
+      choices: { ...POSTER_CHOICE_DEFAULTS, ...choices },
+    },
+    ...over,
+  });
+}
+
 describe('1. the plan is exactly what the PDF draws', () => {
   for (const [name, w] of [
     ['open, one fact (the owner’s screenshot)', words()],
     ['with an early bird', words({ earlyBird: 'Save $20 through Sun, Nov 30' })],
     ['no sponsors, a long club name', words({ sponsors: [], clubName: 'The Kestrel Bay and District Minor Softball and Baseball Association' })],
+    ['the choices as ticked at first, four divisions', chosen()],
+    ['everything ticked, four divisions and a 90-character line of the club’s own', chosen({ description: true, ownLine: OWN_90 })],
+    ['everything ticked, sponsors unticked', chosen({ description: true, ownLine: OWN_90, sponsors: false })],
+    ['price and four divisions only (they list one a line)', chosen({ dates: false, earlyBird: false, sponsors: false })],
   ] as const) {
     it(name, async () => {
       assert.deepEqual((await planned(w)).texts, await printed(w));

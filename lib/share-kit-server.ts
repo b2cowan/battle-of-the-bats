@@ -8,8 +8,10 @@ import { clubHomeOrigin } from './club-host';
 import { canonicalAppOrigin } from './app-origin';
 import { isPublicLeagueSeason } from './league-game-changes-server';
 import { promotesEarlyBird, registrationState } from './league-registration-state';
-import { earlyBirdOffer } from './league-price';
-import { saveWords } from './house-league-season';
+import { earlyBirdOffer, seasonPriceRange } from './league-price';
+import { priceRangeLine, saveWords } from './house-league-season';
+import { bornFactsOf } from './club-born-public';
+import { supabaseAdmin } from './supabase-admin';
 import { divisionSponsorsFor } from './club-sponsorships-server';
 import { resolvePublicTryout } from './public-tryout';
 import { readTeamTryout } from './club-tryouts';
@@ -22,10 +24,13 @@ import { cachedLogoDataUrl } from './export/resolve-pdf-settings';
 import { rulesQrDataUrl } from './export/rules-qr';
 import { buildSharePosterDoc, planSharePoster, type PosterLogos } from './share-kit-poster';
 import {
-  kitPosterFileName, kitRefusal, posterDay, seasonKitWords, tryoutKitWords,
+  SHARE_KIT_REASONS, kitPosterFileName, kitRefusal, posterDay, posterSeasonDates, seasonKitWords, seasonPosterOffer, tryoutKitWords,
   type ShareKitAnswer, type ShareKitRefusal, type ShareKitReply, type ShareKitSponsor, type ShareKitWords,
 } from './share-kit';
-import type { LeagueSeason, Organization, RepTeam } from './types';
+import {
+  divisionsSummary, posterChoicesOf, posterChoicesRow, type PosterChoices, type PosterDivision, type SeasonPosterFacts,
+} from './share-kit-choices';
+import type { LeagueDivision, LeagueSeason, Organization, RepTeam } from './types';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -76,15 +81,47 @@ function emailOfferedOn(state: 'open' | 'soon', read: () => Promise<unknown>): P
   return state === 'soon' ? read().then(Boolean, () => false) : Promise.resolve(false);
 }
 
-/** A house league season's kit, or why it has none. */
-export async function seasonShareKit(org: Organization, season: LeagueSeason): Promise<ShareKitAnswer> {
-  const identity = season.name; // read first: the public-season guard narrows `season` to never when it fails
+/** Why a house league season has no kit right now (so no poster, and no choices to save), or null with its state. */
+function seasonKitState(org: Organization, season: LeagueSeason): { refusal: ShareKitRefusal } | { state: 'open' | 'soon' } {
   const refused = pageRefusal(org, 'league');
-  if (refused) return kitRefusal(refused, identity);
-  if (!isPublicLeagueSeason(season)) return kitRefusal('draft', identity);
+  if (refused) return { refusal: refused };
+  if (!isPublicLeagueSeason(season)) return { refusal: 'draft' };
   const reg = registrationState(season);
-  if (reg !== 'open' && reg !== 'opensAhead') return kitRefusal('closed', identity);
-  const state = reg === 'open' ? 'open' as const : 'soon' as const;
+  if (reg !== 'open' && reg !== 'opensAhead') return { refusal: 'closed' };
+  return { state: reg === 'open' ? 'open' : 'soon' };
+}
+
+/**
+ * The season page's facts the poster may carry, read as the public season page reads them (app/[orgSlug]/league/[seasonSlug]),
+ * never a query of their own (build finding 2): the price range only when every division is priced (`seasonPriceRange`), the
+ * season's two dates, each division with its birth years (`bornFactsOf`, the page's own words), the description as stored.
+ */
+function seasonPosterFacts(org: Organization, season: LeagueSeason, divisions: readonly LeagueDivision[]): SeasonPosterFacts {
+  const range = seasonPriceRange(divisions, season);
+  const born = (from: number | null, to: number | null) => bornFactsOf({ from, to }, org.birthdayCutoffs, season.sport);
+  const rows: PosterDivision[] = divisions.map(d => ({ name: d.name, born: born(d.bornFromYear, d.bornToYear).line }));
+  // The whole span, an open side when any division is open on that side (the page's own lower-case phrase).
+  const froms = divisions.map(d => d.bornFromYear), tos = divisions.map(d => d.bornToYear);
+  const spanFrom = froms.some(y => y == null) ? null : Math.min(...(froms as number[]));
+  const spanTo = tos.some(y => y == null) ? null : Math.max(...(tos as number[]));
+  return {
+    price: range ? priceRangeLine(range) : null,
+    dates: posterSeasonDates(season.seasonStartDate, season.seasonEndDate),
+    divisions: rows,
+    divisionsSummary: divisionsSummary(rows.length, divisions.length ? born(spanFrom, spanTo).meta : null),
+    description: season.description?.trim() || null,
+  };
+}
+
+/**
+ * A house league season's kit, or why it has none. `choices`: the poster choices the window sends (the preview and the
+ * download carry the same set); absent, the season's saved choices (or the defaults).
+ */
+export async function seasonShareKit(org: Organization, season: LeagueSeason, choices?: PosterChoices | null): Promise<ShareKitAnswer> {
+  const identity = season.name;
+  const kit = seasonKitState(org, season);
+  if ('refusal' in kit) return kitRefusal(kit.refusal, identity);
+  const { state } = kit;
 
   const today = tournamentToday();
   const [divisions, emailOffered, where] = await Promise.all([
@@ -95,6 +132,9 @@ export async function seasonShareKit(org: Organization, season: LeagueSeason): P
   // The page's own early-bird words, the date with its weekday (paper outlives the week it went up).
   const offer = promotesEarlyBird(season) ? earlyBirdOffer(divisions, season, today) : null;
   const sponsors = await seasonSponsors(org.id, divisions.map(d => d.id));
+  const earlyBird = offer ? `${saveWords(offer)} through ${posterDay(offer.until)}` : null;
+  const facts = seasonPosterFacts(org, season, divisions);
+  const chosen = choices ?? posterChoicesOf(season.posterChoices);
   return {
     ok: true,
     words: seasonKitWords({
@@ -102,11 +142,33 @@ export async function seasonShareKit(org: Organization, season: LeagueSeason): P
       clubName: org.name,
       state,
       season,
-      earlyBird: offer ? `${saveWords(offer)} through ${posterDay(offer.until)}` : null,
+      earlyBird,
       emailOffered,
       sponsors,
+      poster: { facts, choices: chosen },
     }),
+    choices: chosen,
+    offer: seasonPosterOffer({ state, season, facts, earlyBird, sponsors }),
   };
+}
+
+/**
+ * Keep the club's poster choices with the season (ask 5; `league_seasons.poster_choices`, mig 664). Only while the season has a
+ * kit: a draft or closed season has no poster, so it has no choices to save. The caller has already decided this person may
+ * change the season. The club's own line is stored as typed: never checked, filtered or refused (owner 2026-12-18).
+ */
+export async function saveSeasonPosterChoices(
+  org: Organization, season: LeagueSeason, choices: PosterChoices,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const kit = seasonKitState(org, season);
+  if ('refusal' in kit) return { ok: false, reason: SHARE_KIT_REASONS[kit.refusal] };
+  const { error } = await supabaseAdmin
+    .from('league_seasons')
+    .update({ poster_choices: posterChoicesRow(choices) })
+    .eq('id', season.id)
+    .eq('org_id', org.id);
+  if (error) throw error;
+  return { ok: true };
 }
 
 /** A team's tryout kit (its live season, as the public tryout page reads it), or why it has none. */

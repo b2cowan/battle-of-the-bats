@@ -43,6 +43,23 @@ export type PosterMark =
   /** A sponsor's logo (`words.sponsors[index]`) contained in its box when `logo` (it will draw), else its name. */
   | ({ kind: 'image'; role: 'sponsor'; index: number; logo: boolean; fallback: PosterText } & Box);
 
-export interface SharePosterPlan { width: number; height: number; marks: PosterMark[] }
+/** What gave way to fit a season's poster choices (poster choices ask 2, variant A), in the order it gives way. */
+export interface PosterGave {
+  /** The code's width, in inches: 3, then 2¾, then 2½. */
+  code: number;
+  /** The gaps under the band and before the facts tightened. */
+  tight: boolean;
+  /** The words shrank (never below the floors until `belowFloor`). */
+  shrank: boolean;
+  /** The divisions share one summary line. */
+  folded: boolean;
+  /** The description is cut to one line. */
+  descOneLine: boolean;
+  /** Something prints below a readable floor: the window warns. */
+  belowFloor: boolean;
+}
+
+/** `gave`: a season's poster says what gave way to fit (the window says it under the preview); a tryout poster has none. */
+export interface SharePosterPlan { width: number; height: number; marks: PosterMark[]; gave?: PosterGave }
 
 export const hexOf = ([r, g, b]: Rgb) => `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
