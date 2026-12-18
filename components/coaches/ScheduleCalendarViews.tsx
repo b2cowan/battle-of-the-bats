@@ -27,7 +27,7 @@ import {
   dayStr, daysBetween, eventOnDay, fmtTime, monthKey, resultColor, sortDayEvents, tournamentSpan,
 } from '@/lib/coach-schedule-view';
 import type { RepTeamEvent, RepTryoutSession } from '@/lib/types';
-import { CLUB_EVENT_ROW_WORDS as CW, type ClubEventDay, type TeamClubEvent, type TeamListAnswer } from '@/lib/club-event-team-row';
+import { CLUB_EVENT_ROW_WORDS as CW, clubEventDayKey, type ClubEventDay, type TeamClubEvent, type TeamListAnswer } from '@/lib/club-event-team-row';
 import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
 import { homeAwayWord } from '@/lib/game-clock-labels';
 import { MARK_WORDS } from '@/lib/place-closures';
@@ -630,8 +630,8 @@ export function ScheduleListView({ data, canAddEvents, onAddEvent, onHelp, readO
         <TournamentGameChip key={`g-${g.id}`} game={g} listRow />)),
       ...trys.map(s => row(s.id, tryoutSessionDay(s.startsAt), clock24(s.startsAt),
         <TryoutChip key={s.id} session={s} sport={sport} href={tryoutsHref} listRow />)),
-      ...(clubByMonth[mk] ?? []).map(c => row(`ce-${c.event.id}-${c.day}`, c.day, c.allDay ? '00:00' : clock24(c.startsAt),
-        <ClubEventChip key={`ce-${c.event.id}-${c.day}`} row={c} onOpen={data.openClubEvent} listRow />)),
+      ...(clubByMonth[mk] ?? []).map(c => row(`ce-${clubEventDayKey(c)}`, c.day, c.allDay ? '00:00' : clock24(c.startsAt),
+        <ClubEventChip key={`ce-${clubEventDayKey(c)}`} row={c} onOpen={data.openClubEvent} listRow />)),
       ...(offerByMonth[mk] ?? []).map(o => row(`po-${o.tradeId}-${o.week}`, orgDayKey(o.startsAt), clock24(o.startsAt),
         <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} onOpen={data.openPracticeOffer} listRow />)),
     ].sort((a, b) => a.at.localeCompare(b.at));
@@ -712,7 +712,7 @@ export function ScheduleWeekView({ data, curWeek }: { data: ScheduleViewData; cu
                       <TryoutChip key={s.id} session={s} sport={sport} dayKey={key} href={tryoutsHref} />
                     ))}
                     {dayClub.map(c => (
-                      <ClubEventChip key={`ce-${c.event.id}`} row={c} dayKey={key} onOpen={data.openClubEvent} />
+                      <ClubEventChip key={`ce-${clubEventDayKey(c)}`} row={c} dayKey={key} onOpen={data.openClubEvent} />
                     ))}
                     {dayOffers.map(o => (
                       <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={key} onOpen={data.openPracticeOffer} />
@@ -773,7 +773,7 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
       })),
       ...(data.clubEvents ?? []).filter(c => c.day === key).map(c => ({
         at: c.allDay ? '00:00' : clock24(c.startsAt),
-        node: <ClubEventChip key={`ce-${c.event.id}`} row={c} dayKey={key} onOpen={data.openClubEvent} listRow />,
+        node: <ClubEventChip key={`ce-${clubEventDayKey(c)}`} row={c} dayKey={key} onOpen={data.openClubEvent} listRow />,
       })),
       ...offersOn(data, key).map(o => ({
         at: clock24(o.startsAt),
@@ -900,7 +900,7 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
                 <TryoutChip key={s.id} session={s} sport={sport} dayKey={key} href={tryoutsHref} />
               ))}
               {dayClub.slice(0, 1).map(c => (
-                <ClubEventChip key={`ce-${c.event.id}`} row={c} dayKey={key} onOpen={data.openClubEvent} />
+                <ClubEventChip key={`ce-${clubEventDayKey(c)}`} row={c} dayKey={key} onOpen={data.openClubEvent} />
               ))}
               {/* As the games' cap: the Week and List views show every one (/review 2026-11-28). */}
               {dayClub.length > 1 && (

@@ -5,7 +5,7 @@ import { isLiveLeagueSeasonStatus, type TeamKind } from './family-link-reach';
 import { readCoachFeedEvents, readCoachFeedTeam } from './house-league-coach';
 import { leagueEntries } from './family-league-entries';
 import { readListedEvents } from './club-events-server';
-import { clubEventDayRows, type TeamClubEvent } from './club-event-team-row';
+import { clubEventDayKey, clubEventDayRows, type TeamClubEvent } from './club-event-team-row';
 import { orgDayKey } from './timezone';
 
 /**
@@ -115,7 +115,7 @@ function withClubEvents(entries: FamilyScheduleEntry[], events: readonly TeamClu
   // A past one reads as done (its day, no clock), as a played game does (/review 2026-11-28).
   const over = (d: { day: string; allDay: boolean; startsAt: string; endsAt: string | null }) => (d.allDay ? d.day < today : Date.parse(d.endsAt ?? d.startsAt) < now);
   const rows: FamilyScheduleEntry[] = events.flatMap(e => clubEventDayRows(e).map((d): FamilyScheduleEntry => ({
-    id: `club-event-${e.id}-${d.day}`, eventType: CLUB_EVENT_ENTRY_TYPE, name: e.name, startsAt: d.startsAt, endsAt: d.endsAt,
+    id: `club-event-${clubEventDayKey(d)}`, eventType: CLUB_EVENT_ENTRY_TYPE, name: d.event.name, startsAt: d.startsAt, endsAt: d.endsAt,
     location: e.location, locationAddress: e.locationAddress, fieldNumber: null, arrivalTime: null, opponent: null, homeAway: null,
     teamScore: null, opponentScore: null, result: null, status: e.cancelled ? 'cancelled' : 'scheduled', completed: over(d),
     live: false, hasScore: false, isNextUp: false, mark: null, allDay: d.allDay,

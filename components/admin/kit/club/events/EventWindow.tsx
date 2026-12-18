@@ -84,6 +84,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   const [serverErrors, setServerErrors] = useState<EventFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [addingVenue, setAddingVenue] = useState(false);
+  // Stage 7: the kind a saved camp is about to become, asked about first (it removes its sessions).
+  const [leavingCamp, setLeavingCamp] = useState<string | null>(null);
   const [refusedOnce, setRefusedOnce] = useState(false);
   // Part 2: the field time. Adding: the slots ticked. Editing: the event as last saved (the read follows its day and place,
   // so a tick is never asked of a day the event isn't on yet), the line ruling 7 says, and a refused tick's words.
@@ -147,6 +149,11 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
     change(isCampKind(kind)
       ? { kind, taxClass: event && isCampKind(event.kind) ? draftOf(event).taxClass : 'exempt', sessions: draft.sessions ?? [] }
       : { kind, taxClass: own.taxClass });
+  };
+
+  const askKind = (kind: string) => {
+    if (event && isCampKind(event.kind) && isCampKind(draft.kind) && !isCampKind(kind) && (draft.sessions ?? []).length > 0) { setLeavingCamp(kind); return; }
+    changeKind(kind);
   };
 
   /* The record: a refused save holds the window ONCE with the reason in its pill; leaving again leaves it unsaved (the
@@ -370,7 +377,7 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         </div>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="ev-kind">{W.window.kind} <span className={ck.required} aria-hidden>*</span></label>
-          <select id="ev-kind" className={ck.select} value={draft.kind} {...aria('kind')} onChange={e => changeKind(e.target.value)}>
+          <select id="ev-kind" className={ck.select} value={draft.kind} {...aria('kind')} onChange={e => askKind(e.target.value)}>
             {/* A stored kind Part 1 doesn't offer keeps its place in the list (ask 6: each joins with its own part). */}
             {event && !(offeredEventKinds() as readonly string[]).includes(event.kind) && <option value={event.kind}>{W.kinds[event.kind]}</option>}
             {offeredEventKinds().map(k => <option key={k} value={k}>{W.kinds[k]}</option>)}
@@ -613,6 +620,17 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         ) : undefined}>
         {fields}
       </KitDialog>
+      {leavingCamp && (
+        <KitDialog kind="question" raised title={CW.leave.title(leavingCamp)} onClose={() => setLeavingCamp(null)}
+          footer={(
+            <>
+              <DialogCancel>{CW.leave.keep(draft.kind)}</DialogCancel>
+              <button type="button" className="btn btn-danger" onClick={() => { changeKind(leavingCamp); setLeavingCamp(null); }}>{CW.leave.go}</button>
+            </>
+          )}>
+          <p>{CW.leave.body((draft.sessions ?? []).length)}</p>
+        </KitDialog>
+      )}
       {addingVenue && (
         // org-slug-ok: the window joins `q` ("orgSlug=…") onto `endpoint`.
         <AddVenueWindow<EventVenue> q={eventsQuery(slug)} endpoint="/api/admin/events/venues" raised

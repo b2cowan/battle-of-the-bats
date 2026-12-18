@@ -128,6 +128,8 @@ export async function readFieldTime(orgId: string, opts: { venueId: string; star
     const onDay = rows.filter(r => r.day === d);
     const slotDay = slots.some(s => s.day === d);
     if (!onDay.length && !slotDay && !permitDays.has(d)) continue;
+    // A camp's day whose slots all miss its session times has nothing to offer: no heading with an empty list under it.
+    if (sessions && slotDay && !onDay.length) continue;
     days.push({
       day: d, dayWords: formatShortWeekdayDate(d), rows: onDay,
       noSchedule: !slotDay ? FIELD_TIME_WORDS.noSchedule(venueName, formatShortWeekdayDate(d)) : null,

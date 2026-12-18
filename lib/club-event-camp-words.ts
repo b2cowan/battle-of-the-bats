@@ -13,6 +13,9 @@ import type { ClubEventKind } from './club-events';
 
 const count = (n: number) => n.toLocaleString('en-CA');
 
+/** Where a camp can be changed to (owner 2026-12-18): the kind as a phrase. */
+const KIND_PHRASE: Partial<Record<ClubEventKind, string>> = { banquet: 'a banquet', agm: 'an AGM', champs_day: 'a champs day', other: 'an event' };
+
 export const CAMP_WORDS = {
   sessions: 'Sessions',
   addSession: 'Add a session',
@@ -31,6 +34,13 @@ export const CAMP_WORDS = {
   /** A row's trail on the admin list: "24 spots". */
   spots: (n: number) => `${count(n)} ${n === 1 ? 'spot' : 'spots'}`,
   venueHint: 'From your Venue library. Every session is held here.',
+  /** Changing a saved camp into another kind removes its sessions: the one question (owner 2026-12-18, the words as proposed). */
+  leave: {
+    title: (kind: string) => `Change this to ${KIND_PHRASE[kind as ClubEventKind] ?? 'an event'}?`,
+    body: (sessions: number) => `This removes its ${CAMP_WORDS.sessionCount(sessions)}, and any field time held for them is let go.`,
+    go: 'Change it',
+    keep: (kind: string) => `Keep the ${kind === 'clinic' ? 'clinic' : 'camp'}`,
+  },
 
   session: {
     name: 'Name',

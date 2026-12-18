@@ -23,6 +23,7 @@ import type { RainSendDivision } from './league-rainout';
 import type { OrgRole } from './types';
 import { readEventFieldTime, readEventsAt } from './club-events-server';
 import { eventRowWhen } from './club-events';
+import { campDayList } from './club-event-camp';
 import { closureMeeting, heldFacilitiesByDay, type ShowingClosure } from './place-closures-server';
 
 /**
@@ -216,6 +217,8 @@ async function eventsMeeting(orgId: string, places: readonly ClosedPlace[], firs
     .filter(e => closureMeeting(closures, {
       venueId: e.venueId, startsOn: e.startsOn, endsOn: e.endsOn,
       heldFacilities: heldFacilitiesByDay((held.get(e.id) ?? []).map(h => ({ day: orgDayKey(h.startsAt), facilityId: h.facilityId }))),
+      // A camp meets only on its session days (Stage 7): a closure between two weeks does not touch it.
+      onlyDays: e.camp ? campDayList(e.camp.sessions) : null,
     }))
     .map(e => ({ id: e.id, name: e.name, when: eventRowWhen(e) }));
 }

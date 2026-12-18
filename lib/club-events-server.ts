@@ -225,24 +225,29 @@ export async function addClubEvent(orgId: string, userId: string | null, draft: 
   const venue = await libraryVenue(orgId, checked.value.venueId);
   if (!venue) return { ok: false, errors: { venueId: W.check.venueGone } };
   const v = checked.value;
-  const { data, error } = await supabaseAdmin.from('club_events').insert({
-    org_id: orgId, name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay,
+  const row = {
+    name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay,
     start_time: v.startTime, end_time: v.endTime, org_venue_id: venue.id, location: venue.name, location_address: venue.address,
     shown_to: v.shownTo, about: v.about, created_by: userId, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
     ...campColumns(v.camp), ...campTax(v),
-  }).select(COLUMNS).single();
-  if (error) throw error;
-  // Stage 7: a camp's sessions go with it; a refusal removes the event again (the add's own rule for its listing and field time).
+  };
+  // Stage 7 (mig 663): a camp and its sessions are added in ONE step, so a failure leaves no camp without a session and a second
+  // Add of the same sessions (a lost response) answers with the camp already made.
   if (v.camp) {
-    const set = await setCampSessions(orgId, (data as Row).id, v.camp.sessions)
-      .catch(async e => { await deleteClubEvent(orgId, (data as Row).id).catch(() => false); throw e; });
-    if (!set.ok) {
-      await deleteClubEvent(orgId, (data as Row).id);
-      return { ok: false, errors: { sessions: CW.check.sessionFix } };
+    const { data: made, error: madeError } = await supabaseAdmin.rpc('club_event_add_camp', {
+      p_org: orgId, p_event: row, p_sessions: sessionsForDatabase(v.camp.sessions),
+    });
+    if (madeError) {
+      if (madeError.code === 'ES080' || madeError.code === 'ES082') return { ok: false, errors: { sessions: CW.check.sessionFix } };
+      throw madeError;
     }
-    const [camp] = await withCamps(orgId, [mapRow(data as Row)]);
+    const out = made as { ok: boolean; code?: string; event?: Row };
+    if (!out.ok || !out.event) return { ok: false, errors: { sessions: CW.check.sessionFix } };
+    const [camp] = await withCamps(orgId, [mapRow(out.event)]);
     return { ok: true, event: camp };
   }
+  const { data, error } = await supabaseAdmin.from('club_events').insert({ org_id: orgId, ...row }).select(COLUMNS).single();
+  if (error) throw error;
   await headingOnFirstPrice(orgId, data as Row);
   return { ok: true, event: mapRow(data as Row) };
 }
@@ -299,6 +304,12 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   }
   await headingOnFirstPrice(orgId, (data as Row | null) ?? null);
   if (!data) return { ok: false, notFound: true };
+  // A camp's dates are the database's, set by its sessions AFTER the update's own row was read (mig 660 follows them): read it
+  // again, so the answer carries the days the sessions gave it (a banquet made a camp says its first session's day at once).
+  if (v.camp) {
+    const again = await readClubEvent(orgId, id);
+    return again ? { ok: true, event: again } : { ok: false, notFound: true };
+  }
   const [event] = await withCamps(orgId, [mapRow(data as Row)]);
   return { ok: true, event };
 }

@@ -25,7 +25,7 @@
  */
 
 import type { ICSInstantEventInput } from './ics';
-import { clubEventDayRows, type TeamClubEvent } from '../club-event-team-row';
+import { clubEventDayKey, clubEventDayRows, type TeamClubEvent } from '../club-event-team-row';
 import { eventSurfaceLabel } from '../sports';
 import type { EventPart } from '../field-parts';
 import { sideWord, COACH_GAME_EVENT_TYPES } from '../coach-tournament-games';
@@ -267,8 +267,8 @@ export function teamFeedEntries(input: TeamFeedInput): ICSInstantEventInput[] {
   for (const e of input.clubEvents ?? []) {
     for (const d of clubEventDayRows(e, timeZone)) {
       out.push({
-        uid: `club-event-${e.id}-${d.day}`,
-        title: `${e.cancelled ? CANCELLED_LEAD : ''}${teamName} · ${e.name}`,
+        uid: `club-event-${clubEventDayKey(d)}`,
+        title: `${e.cancelled ? CANCELLED_LEAD : ''}${teamName} · ${d.event.name}`, // dot-join-ok: the feed title "{Team} · {name}" (E12 ruling 5 and 11)
         startsAtIso: d.startsAt,
         endsAtIso: d.endsAt,
         durationHours: GAME_HOURS,

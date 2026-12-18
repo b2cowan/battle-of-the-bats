@@ -102,6 +102,11 @@ export function clubEventDays(e: Pick<TeamClubEvent, 'startsOn' | 'endsOn'>): st
   return out;
 }
 
+/** One id for a day's row of an event. A camp can meet twice in one day (two sessions), so its rows carry the session's start too;
+ *  every other event keeps `{id}-{day}`, so a subscribed calendar's existing entries are not re-made. */
+export const clubEventDayKey = (d: Pick<ClubEventDay, 'day' | 'event'>): string =>
+  `${d.event.id}-${d.day}${d.event.sessionDays ? `-${d.event.startTime ?? ''}` : ''}`;
+
 /** One day of an event as a schedule draws it: the instant it starts (club zone) and ends, or null for All day. */
 export type ClubEventDay = { event: TeamClubEvent; day: string; startsAt: string; endsAt: string | null; allDay: boolean };
 
