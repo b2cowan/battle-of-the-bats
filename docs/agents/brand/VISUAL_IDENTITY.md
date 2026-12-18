@@ -191,6 +191,12 @@ mark at every size. The tile appears only where the mark stands alone: the tab, 
 - **Email:** the name as text in Arial, "FieldLogic" 700 ink and "HQ" 400 olive. No image, no mark.
 - **Share card:** the marketing card gets one (P7), with the tile as its one lime-free accent.
 - **One colour:** the same path in black or white, holes real.
+- **Handed to someone else** (a sponsor's post, a printer making a banner): the kit in `docs/agents/brand/sponsor-logo-kit/`,
+  the lockup as four PNGs and, under `print/`, three PDFs and SVGs with every letter an outline. Rebuilt from the shipped
+  lockup by `node scripts/export-sponsor-logo-kit.mjs`, which checks its own output. Following the rules above: send the
+  lockup, not the tile alone (a stranger cannot read the name from it), and the white file for a dark or purple ground.
+  *A pointer added 2026-12-18 with the first use (Milton Bats U13 Purple), not a ruling. A stacked lockup, print colours
+  (CMYK, Pantone) and a solid one-colour cut for vinyl do not exist; each is a /design call.*
 
 **The name and logo search: CLOSED by the owner 2026-10-23.** Canada only (owner). The Canadian trademarks database was searched for the word: "fieldlogic", "field logic", "fieldlogix", "field logix", "logic hq" and "fieldhq" each returned no results (database current to 2026-10-21). No logo (design-mark) search, no search outside Canada and no trademark agent's opinion were done; the owner closed the item there.
 **Recommended, not a gate:** a few informal reactions (coaches, a parent or two) that ask "what letters do you see?" first.
