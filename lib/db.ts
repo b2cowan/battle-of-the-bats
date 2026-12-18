@@ -3303,7 +3303,7 @@ export async function getOpenTryoutsByOrg(orgId: string): Promise<OpenTryout[]> 
 
 /** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads. */
 export async function getRepTeam(teamId: string): Promise<RepTeam | null> {
-  return sharedRead(`getRepTeam:${teamId}`, () => readRepTeam(teamId));
+  return sharedRead('getRepTeam', [teamId], () => readRepTeam(teamId));
 }
 
 async function readRepTeam(teamId: string): Promise<RepTeam | null> {
@@ -4354,8 +4354,7 @@ export async function getCoachingAssignmentsForUser(
   opts?: CoachAssignmentLookupOpts,
 ): Promise<CoachingAssignment[]> {
   // Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads.
-  const key = `getCoachingAssignmentsForUser:${orgId}:${userId}:${String(opts?.isTeamWorkspace)}`;
-  return sharedRead(key, () => readCoachingAssignmentsForUser(orgId, userId, opts));
+  return sharedRead('getCoachingAssignmentsForUser', [orgId, userId, opts ?? null], () => readCoachingAssignmentsForUser(orgId, userId, opts));
 }
 
 async function readCoachingAssignmentsForUser(
@@ -4473,7 +4472,7 @@ export async function getClosedCoachingAssignmentsForUser(
 
 /** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads. */
 export async function getActiveRepProgramYear(teamId: string): Promise<RepProgramYear | null> {
-  return sharedRead(`getActiveRepProgramYear:${teamId}`, () => readActiveRepProgramYear(teamId));
+  return sharedRead('getActiveRepProgramYear', [teamId], () => readActiveRepProgramYear(teamId));
 }
 
 async function readActiveRepProgramYear(teamId: string): Promise<RepProgramYear | null> {
@@ -6064,7 +6063,12 @@ export async function getRepTeamEvents(
   return (data ?? []).map(mapRepTeamEvent);
 }
 
+/** Shared across the parts of the coach overview's one call (Stage 4b, `lib/batch-shared-reads.ts`); else reads. */
 export async function getRepTeamEventById(eventId: string): Promise<RepTeamEvent | null> {
+  return sharedRead('getRepTeamEventById', [eventId], () => readRepTeamEventById(eventId));
+}
+
+async function readRepTeamEventById(eventId: string): Promise<RepTeamEvent | null> {
   const { data, error } = await supabaseAdmin
     .from('rep_team_events')
     .select(REP_EVENT_SELECT)

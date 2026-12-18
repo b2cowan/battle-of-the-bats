@@ -198,8 +198,7 @@ export async function getEntitledTeamMembership(
   teamId: string,
   userId: string,
 ): Promise<TeamStaffMembership | null> {
-  const key = `getEntitledTeamMembership:${org.id}:${org.planId}:${org.accountKind}:${teamId}:${userId}`;
-  return sharedRead(key, () => readEntitledTeamMembership(org, teamId, userId));
+  return sharedRead('getEntitledTeamMembership', [org, teamId, userId], () => readEntitledTeamMembership(org, teamId, userId));
 }
 
 async function readEntitledTeamMembership(

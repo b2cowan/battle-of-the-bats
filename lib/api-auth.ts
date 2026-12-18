@@ -255,8 +255,7 @@ const readMemberOrgRows = cache(async (userId: string): Promise<AuthMemberOrgRow
  * options — the same answer, refusal or throw; everywhere else every call reads, as before.
  */
 export async function getAuthContext(options: AuthContextOptions = {}): Promise<AuthContext | null> {
-  const key = `getAuthContext:${options.orgSlug ?? ''}:${options.requireOrgSlug === true}:${options.allowSuspendedOrg === true}`;
-  return sharedRead(key, async () => {
+  return sharedRead('getAuthContext', [options], async () => {
     const state = await getSessionTwoStep();
     const user = state?.passed ? state.user : null;
     if (!state || !user) return null;

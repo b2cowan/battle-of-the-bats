@@ -35,10 +35,15 @@ export function runWithSharedReads<T>(fn: () => Promise<T>): Promise<T> {
   return storage ? storage.run(new Map(), fn) : fn();
 }
 
-/** Inside `runWithSharedReads`: the first caller for `key` reads, later callers share its promise. Outside: `read()`. */
-export function sharedRead<T>(key: string, read: () => Promise<T>): Promise<T> {
+/**
+ * Inside `runWithSharedReads`: the first caller for `name` with these `args` reads, later callers share its promise.
+ * Outside: `read()`. The key is the arguments themselves (pass every one the answer depends on, whole), so a new option
+ * can never be left out of it and make two different questions share one access answer.
+ */
+export function sharedRead<T>(name: string, args: readonly unknown[], read: () => Promise<T>): Promise<T> {
   const store = callStorage()?.getStore();
   if (!store) return read();
+  const key = `${name}:${JSON.stringify(args)}`;
   let answer = store.get(key) as Promise<T> | undefined;
   if (!answer) {
     answer = read();

@@ -1,3 +1,5 @@
+import { isUuid } from './uuid';
+
 /**
  * The coach overview's parts that may be asked for together (Lighter page loads Stage 4b). Read by both doors: the
  * overview call (`app/api/coaches/[orgSlug]/teams/[teamId]/overview/route.ts`) answers only these, and the page's
@@ -18,29 +20,36 @@ export interface OverviewPart {
   path: string;
   /** The route's own pattern, for error reports. */
   route: string;
-  /** The route's dynamic params beyond org and team. */
-  params: Record<string, string>;
+  /** The event in the path or query, or '' when the part names none. */
+  eventId: string;
+}
+
+/** One part's answer, as its route gave it: the status and the whole JSON body (null when the body was not JSON). */
+export interface OverviewPartAnswer {
+  status: number;
+  body: unknown;
 }
 
 export const OVERVIEW_PART_LIMIT = 8;
 
-const ID = '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})';
-
-const SHAPES: ReadonlyArray<{ name: OverviewPartName; re: RegExp; route: string; eventId?: true }> = [
+const SHAPES: ReadonlyArray<{ name: OverviewPartName; re: RegExp; route: string }> = [
   { name: 'roster', re: /^roster$/, route: 'roster' },
   { name: 'events', re: /^events$/, route: 'events' },
   { name: 'money-summary', re: /^money-summary$/, route: 'money-summary' },
   { name: 'dues', re: /^dues$/, route: 'dues' },
-  { name: 'event-lineup', re: new RegExp(`^events/${ID}/lineup$`), route: 'events/[eventId]/lineup', eventId: true },
-  { name: 'event-attendance', re: new RegExp(`^events/${ID}/attendance$`), route: 'events/[eventId]/attendance', eventId: true },
-  { name: 'lineup-analytics', re: new RegExp(`^lineup-analytics(?:\\?armCareForEvent=${ID})?$`), route: 'lineup-analytics' },
+  { name: 'event-lineup', re: /^events\/([^/?#]+)\/lineup$/, route: 'events/[eventId]/lineup' },
+  { name: 'event-attendance', re: /^events\/([^/?#]+)\/attendance$/, route: 'events/[eventId]/attendance' },
+  { name: 'lineup-analytics', re: /^lineup-analytics(?:\?armCareForEvent=([^&#/]+))?$/, route: 'lineup-analytics' },
 ];
 
 /** The part `path` names, or null when it is not one the overview answers. */
 export function matchOverviewPart(path: string): OverviewPart | null {
   for (const s of SHAPES) {
     const m = s.re.exec(path);
-    if (m) return { name: s.name, path, route: s.route, params: s.eventId ? { eventId: m[1] } : {} };
+    if (!m) continue;
+    const eventId = m[1]; // the one capture: the event, in the path or the query
+    if (eventId !== undefined && !isUuid(eventId)) return null;
+    return { name: s.name, path, route: s.route, eventId: eventId ?? '' };
   }
   return null;
 }

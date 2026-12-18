@@ -398,8 +398,8 @@ already started together) another; the seven small panels keep their own calls, 
 stage's done-when any more (it assumed a streaming host); not taken: folding the seven small panels too (~285, but the
 fastest of them ~1 s later) or everything in one call (every panel waits for the next-event step).
 - [x] One GET, `app/api/coaches/[orgSlug]/teams/[teamId]/overview/route.ts` (`?part=…`, at most 8): signs in once
-  (`getAuthContext({ orgSlug, requireOrgSlug: true })`) and answers each part `{ status, data } | { status, error }` with its
-  route's own status and body (lossless, so a coded refusal such as the 409 keeps its fields); a part that throws is
+  (`getAuthContext({ orgSlug, requireOrgSlug: true })`) and answers each part `{ status, body }`, its route's own status and
+  whole body (lossless, so a coded refusal such as the 409 keeps its fields); a part that throws is
   reported and answers 500 alone.
 - [x] **One reader, two doors — the route itself.** Each part is answered by calling its route's own `GET` (imported), so
   sign-in, gate, redaction and refusal are the route's by construction and cannot drift. *Deviation from the prompt, on
@@ -407,7 +407,8 @@ fastest of them ~1 s later) or everything in one call (every panel waits for the
   have edited them; calling the handler keeps every byte and every test. The saving comes from `lib/batch-shared-reads.ts`:
   inside one overview call the sign-in (`getAuthContext`), the team (`getRepTeam`), the live season
   (`getActiveRepProgramYear`), the coaching seats (`getCoachingAssignmentsForUser`, which also counts overdue
-  installments, upcoming events and tryout signals) and the membership (`getEntitledTeamMembership`) are read once —
+  installments, upcoming events and tryout signals) the membership (`getEntitledTeamMembership`) and the event (`getRepTeamEventById`) are read once, keyed by their
+  whole arguments (`sharedRead(name, args, read)`, so a new option can never be left out of a key) —
   per call only, a pass-through everywhere else. React `cache()` would be the usual tool, but it does nothing in a route
   handler. ⚠ The share takes `AsyncLocalStorage` from `globalThis` (Next's server sets it), never `node:async_hooks`:
   `lib/db.ts` is reachable from browser code and a Node import there panicked Turbopack on every page.
