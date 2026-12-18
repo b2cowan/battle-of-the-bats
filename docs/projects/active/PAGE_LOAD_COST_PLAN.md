@@ -407,7 +407,17 @@ arrival from another page waits for its own read rather than add two cards a mom
 Guard: `tests/unit/page-load-cost-4c.test.ts`. Measured exactly on dev (`.probe/brief-cost/measure.mjs`, uat-rep-club owner,
 3 runs, `results-4c.json`): **off the hub 46 requests (was 156)**, the hub 156 (unchanged), Today 16 (unchanged). Not taken:
 counting the held payouts in one query (it would re-derive a money figure a second way — an owner ask of its own if the hub's
-156 needs to come down). To measure on staging: every admin page's first load ~110 lower; the hub unchanged.
+156 needs to come down). Committed `58276b2e1` 2026-12-18.
+
+*Measured on staging, 2026-12-18 (4c done):*
+- **The summary read alone**, 3 alternating calls each, on the build before and the build after
+  (`.probe/sweep-cost/brief-api-4c.mjs`, `before4c-brief.json` / `after4c-brief.json`): off the hub **~134 → 28** database
+  requests (24–50); the hub's own read 134 → 138 (unchanged). The before figures came from a window that also caught
+  someone else using staging (two calls read ~297, double); 134 is the run without them.
+- **Full pages**, median of 3 (`probe-4c.mjs`, `after4c-run{1,2,3}.json`, `after4c-server-run*.txt`): admin hub 507 (504
+  after (a): unchanged, as designed); a full load of Rep teams **273** (new window, no before; the summary's ~106 is the
+  difference); the menu click from the hub 117 (124; a client navigation keeps the brief it has, so it was not expected to
+  move); coach home 350, the returning coach 374 (unchanged).
 
 **Not in Stage 4:** the pages that still check sign-in on their own (`getSignedInUser`, `lib/two-step-session.ts:170`) are
 the family, following, documents and start pages — **none of the four probe pages**, so Stage 4 cannot measure them. They
