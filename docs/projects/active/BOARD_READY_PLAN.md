@@ -3573,24 +3573,28 @@ Asks 11–18, all as recommended (A), as ruled:
     each child. One payment per sign-up, not one per session (/accounting: the fixed fee falls on every charge).
 12. **Ages, and the camp's form:** Born from and to (years), and Overnight yes or no. The sign-up checks each child's date
     of birth: outside the years the page says who it's for and that child can't be added online; the club can still add
-    one by hand. Every camp form starts with the fixed line "I am this child's parent or legal guardian, or have their
+    one by hand. *(C5, 2026-12-17: the child gives a **year of birth**, not a date.)* Every camp form starts with the fixed line "I am this child's parent or legal guardian, or have their
     authority" (never "signed waiver"), and photo permission is an optional yes or no that can't be made required.
 13. **Accepting, and the waitlist:** the club accepts on Sign-ups, as in house league, unless it turns on "Accept sign-ups
     while there are spots". A full session takes a waitlist in order. When a spot is left, it is offered to the next child
     and held until a date (3 days by default); one email says so with the Your sign-up link; the family pays or gives up
-    the spot, and an unclaimed spot goes to the next. No stored card, no automatic charge.
+    the spot, and an unclaimed spot goes to the next. No stored card, no automatic charge. *(C9, 2026-12-17: the family
+    reads "Spot offered until …", not "Spot held until …".)*
 14. **Paying:** as house league: nothing is owed until the child is accepted; Your sign-up then shows To pay now, by card or
     bank debit once online payments are on, in full or in part. An early-bird price to a date is optional. Until then the
     page says how to pay and the club records it. Who pays the card fee follows the club's registration choice on Payouts.
-    Withdrawing is a request; a refund is the club's call.
+    Withdrawing is a request; a refund is the club's call. *(2026-12-17: C10, "in part" means a **deposit** the club may
+    set per session, then the rest; C11, an unpaid or waitlisted child is withdrawn at once, no request.)*
 15. **The instructor:** an instructor is a club person, 18 or older, given sessions. They sign in and see, on a phone, only
     their sessions: name, age, a yes-or-no health note, a Here tick for each day, and the guardian's phone behind one tap.
     Health answers show only where the question is marked "An instructor may see this answer" (off by default), only from
     the day before to the day after the session; each opening is recorded and nothing opens if the record fails. No money,
-    email, address, other sessions, download or print.
+    email, address, other sessions, download or print. *(C12a, 2026-12-17: a session may also list a **Helper** of any age,
+    a name only, with no sign-in. C20: a non-health answer marked for instructors also shows.)*
 16. **Keeping a child's answers:** event forms go on the same clock: health and file answers are cleared 90 days after the
     event's last day, and a declined or withdrawn child's 30 days after that. The policy sentence waits until the clean-up
-    runs.
+    runs. *(C13, 2026-12-17: a family's own withdrawal clears answers and files **at once**; the paid record keeps the
+    child's name for six years after the camp's year.)*
 17. **Books and tax:** a new money-in heading, Camps and clinics (Camp and clinic fees, and its own Payment processing),
     each line naming its camp and session, never a child. Each camp is Exempt (default) or Taxable, shown only to a club
     registered for GST/HST, at the rate of the province where it's held, with /accounting's warning words for 15 and older
@@ -3604,10 +3608,17 @@ Asks 11–18, all as recommended (A), as ruled:
 source `BOARD_READY_STAGE7_CAMPS_S1_DRAWINGS.html`. Reviewed before hand-off by `/legal`
 (`docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`), `/accounting`
 (`docs/agents/accounting/BOARD_READY_STAGE7_CAMPS_S1_REVIEW.md`), `/billing`, `/ux`, `/marketing` and `/design`; their changes are
-on the drawing (tab 10). **25 asks, C1 to C25 (C12 split a to d); awaiting the owner's rulings.** Every recommendation is A.
+on the drawing (tab 10). **25 asks, C1 to C25 (C12 split a to d).** Every recommendation is A.
 **Junior helpers added to the drawing 2026-12-17** (owner: clubs use high school players at camps): C12a now also covers a
 **Helper** of any age, a name on a session with no invite, sign-in or children's information; instructors stay 18 or older
-(ruling 15). C12d covers helpers as their own document group. Not yet ruled.
+(ruling 15). C12d covers helpers as their own document group.
+**RULED 2026-12-17** (owner: "i agree with all of your recommendations, get me the build prompt"): **C1 to C25 all A**, as
+drawn (the drawing's ask list holds each one's full words). The shape (C1): the event is the shell; a camp's sessions,
+sign-ups and payment record are its own, modelled on house league, paid through the shared online path as a new "camp"
+flow; paid events' live code is untouched. Build order (C18): 2 the camp, 3 the sign-up with the clean-up, 4 money, 5 the
+instructor and helpers (own release), 6 help and release; **production opens 2 to 4 together** with one policy version.
+**Before helpers are built** (Session 5), People must stop filing a teen under their parent's email (/legal "Junior
+helpers"; live in People since job 305), planned on its own. Session 2 is written in the build prompt.
 Code facts the census found (2026-12-17, read from the code; the prompt's census held, with these corrections and additions):
 - Event sign-up states are coming / not_coming / taken_off / released / ended / saved (mig 625); no accept step, no waitlist.
   `hold_days` is mig 578 (644 added `hold_manual`, "Release spots by hand"); `held_until` sits on the event payment record.
@@ -3693,7 +3704,7 @@ parallel.
 | 9 | **Stage 4** Custom forms (house-league sign-up first) | 3 | nothing | yes | **✅ COMPLETE 2026-11-22 (owner's word): Parts 1–3 and 4.P built and walked; the production promote of Parts 1–3 is what remains.** History: **Drawn 2026-11-20** (round 2 after `/legal`, `/ux`, `/design`): https://claude.ai/artifact/THVuyR2zxwU8ezeFti5of9, source `BOARD_READY_STAGE4_FORMS_DRAWINGS.html`; **all 20 asks ruled 2026-11-20 as recommended** (§5 Stage 4); build prompt `BOARD_READY_STAGE4_FORMS_BUILD_PROMPT.md` (three parts) and the tournament fixes `BOARD_READY_TOURNAMENT_QUESTION_FIXES_PROMPT.md` written 2026-11-20; nothing built. **First in the owner's order of 2026-11-20** (prompt `BOARD_READY_STAGE4_FORMS_DRAWING_PROMPT.md`) |
 | 10 | **Stage 5** Club events | 3 | ~~Q7~~ (ruled yes 2026-11-15) | yes | **Drawn 2026-11-24** with Stage 7 (https://claude.ai/artifact/RdoaEjuySmXcVLyEQc6RtD); its asks 1–10 and 19 **ruled 2026-11-24, all as recommended** (§5 Stage 5). Round 2, paid events (https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA), drawn 2026-11-25, **asks 20–33 ruled 2026-11-25, all as recommended**; it builds as Part 4, after the free sign-up and before camps. Round 3, team sign-ups (https://claude.ai/artifact/PYZ1ewhJmPQNBQ1v18v3oB), drawn 2026-11-25, **asks 34–49 ruled 2026-11-25, all as recommended**; it builds as Part 5, after paid events. Not built; no build prompt yet |
 | 11 | **Stage 6** Sponsorships | 4 | 9 (10 no longer, owner 2026-11-20: a club event joins later); live card pay waits on Club Tier Stage 12 | yes | Drawn 2026-11-22 (round 1) and all 15 asks ruled the same day (§5 Stage 6); round 2 (the "sponsor pays the fee" case) and the build prompt next. Not built. Sponsors on the public tournament pages wait for this stage (owner 2026-11-20); their drawing can now start |
-| 12 | **Stage 7** Camps & clinics | 4 | 9, 10; live card pay waits on Club Tier Stage 12 | yes | **Drawn 2026-11-24** with Stage 5; its asks 11–18 **ruled 2026-11-24, all as recommended** (§5 Stage 7). **Build prompt written 2026-12-17** (owner: "yes, write the build prompt"): `BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 1 a gap drawing (asks C1 onward) against the shipped product, starting with the shape underneath: the code shows events are first come and paid at the press, while camps were ruled accept-first with a waitlist and part payments. **Session 1 drawn 2026-12-17** (https://claude.ai/artifact/4HZSdZAextbw5hqjNZ2pa2): 25 asks C1 to C25, awaiting the owner's rulings. Nothing built |
+| 12 | **Stage 7** Camps & clinics | 4 | 9, 10; live card pay waits on Club Tier Stage 12 | yes | **Drawn 2026-11-24** with Stage 5; its asks 11–18 **ruled 2026-11-24, all as recommended** (§5 Stage 7). **Build prompt written 2026-12-17** (owner: "yes, write the build prompt"): `BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 1 a gap drawing (asks C1 onward) against the shipped product, starting with the shape underneath: the code shows events are first come and paid at the press, while camps were ruled accept-first with a waitlist and part payments. **Session 1 drawn 2026-12-17** (https://claude.ai/artifact/4HZSdZAextbw5hqjNZ2pa2): 25 asks C1 to C25, **all ruled 2026-12-17 as recommended (A)**; Session 2 (the camp itself) written in the build prompt. Nothing built |
 | — | **0d** Continuity message points + `/legal` + write-up | when the owner calls it; **not in the pack (owner 2026-11-16)** | — | no |
 | — | ~~**Q5** Penetration test~~ | ruled out of scope 2026-11-15 | — | — |
 
