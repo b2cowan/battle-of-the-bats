@@ -1427,6 +1427,10 @@
     "659_the_club_home_counts_its_open_events_once.sql": {
       "prod": "pending",
       "note": "Lighter page loads Stage 3 (PAGE_LOAD_COST_PLAN.md, owner go 2026-12-17). ADDS club_event_people_coming_many(uuid[]): the club home's Open now counts all its events in one read, by calling club_event_people_coming per id (never its own count). Function only, so the drift check can't see it. ORDER: before the Stage 3 code is served on production (until then the home's Open now reads no events; the read is caught). Applied to dev 2026-12-17; all 101 dev events count the same through it as through the single read. Read back on prod: select count(*) from pg_proc where proname = 'club_event_people_coming_many' -> 1."
+    },
+    "661_a_followers_alerts_are_kept_in_their_inbox.sql": {
+      "prod": "pending",
+      "note": "One app R1 Session 2 (ONE_APP_R1_BUILD_PROMPT.md; owner rulings 2026-12-18: keep with phone alerts off, 90 days). ADDS follower_alerts (a signed-in follower's alerts kept for the Inbox, never read by a portal bell), its own-rows SELECT policy plus the RESTRICTIVE two_step_passed policy, the supabase_realtime publication entry, and the function follower_alerts_sweep() (deletes rows past 90 days; service_role only). The policies, publication and function are invisible to the drift check. ORDER: before the Session 2 code is served on production (the Inbox's Mark all read reports a failure without the table; the reads and the sends' saves are caught). Applied to dev 2026-12-18. Read back on prod: select count(*) from pg_policies where tablename = 'follower_alerts' -> 2; select count(*) from pg_proc where proname = 'follower_alerts_sweep' -> 1; select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'follower_alerts' -> 1."
     }
   }
 }

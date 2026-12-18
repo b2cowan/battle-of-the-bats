@@ -14,12 +14,13 @@ import {
   readStoredRecipients, selectAnnouncementRecipients, usesAdvancedTargeting,
   type AnnouncementRecipient, type RecipientTargeting, type RecipientTeamRow,
 } from '@/lib/announcement-recipients';
-import { notifyFansForAnnouncement } from '@/lib/fan-notify';
+import { announcementAlertWords, notifyFansForAnnouncement } from '@/lib/fan-notify';
 import { supersedeScheduleChangeNotices } from '@/lib/schedule-change-notices';
 import { notify } from '@/lib/notify';
 import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
 import { ourTournamentTeamIds } from '@/lib/club-own-tournament-team';
 import { notifyTeamCoaches } from '@/lib/team-coach-notices';
+import { removeFollowerCopiesOfAnnouncement, rewordFollowerCopiesOfAnnouncement } from '@/lib/follower-inbox';
 import { TEAM_COACH_WORDS } from '@/lib/team-coach-notice-plan';
 import { INVITE_COMPOSER_WORDS, emailDayWhen } from '@/lib/invite-only-words';
 
@@ -262,15 +263,27 @@ export const POST = withObservability(async (req: Request) => {
 
       if (insertError || !inserted) throw insertError ?? new Error('Insert failed');
 
+      // Who the email reaches, resolved once: the send below uses it, and the followers' kept copies skip its free coaches.
+      let recipients: AnnouncementRecipient[] = [];
+      if (channelEmail) {
+        try {
+          recipients = await resolveRecipients(data.tournamentId, targeting);
+        } catch (resolveErr) {
+          console.error('Failed to resolve recipients:', resolveErr);
+        }
+      }
+
       // Fan push (new channel) — buzz every opted-in fan of the tournament. Independent of the
       // email channel; runs whether or not the post is also emailed. Self-gates to Tournament Plus+
       // and never throws, so it can't break the post. Returns a count for the organizer's toast.
       let pushResult: { sent: number; failed: number } | null = null;
       if (channelPush) {
+        // The teams it is emailed to: a follower's kept copy in their Inbox (One app R1 Session 2) skips their free coaches,
+        // who hear it in their bell further down, as it skips the club's staff, who hear it in the club's (lib/fan-notify.ts).
         pushResult = await notifyFansForAnnouncement(data.tournamentId, {
           title: data.title.trim(),
           body: data.body.trim(),
-        });
+        }, { announcementId: inserted.id, emailedTeamIds: recipients.flatMap(r => r.teams.map(t => t.id)) });
         await writePlatformEvent({
           eventType: 'tournament_plus_feature_used',
           source: 'app',
@@ -343,13 +356,6 @@ export const POST = withObservability(async (req: Request) => {
             advancedTargeting: advanced,
           },
         });
-
-        let recipients: AnnouncementRecipient[] = [];
-        try {
-          recipients = await resolveRecipients(data.tournamentId, targeting);
-        } catch (resolveErr) {
-          console.error('Failed to resolve recipients:', resolveErr);
-        }
 
         // Tournament context for the branded email body (name + organizer contact).
         const { data: tournamentRow } = await supabaseAdmin
@@ -452,7 +458,7 @@ export const POST = withObservability(async (req: Request) => {
 
       const { data: existing, error: fetchErr } = await supabaseAdmin
         .from('announcements')
-        .select('tournament_id, channel_site')
+        .select('tournament_id, channel_site, title, body')
         .eq('id', id)
         .single();
 
@@ -463,6 +469,17 @@ export const POST = withObservability(async (req: Request) => {
 
       const wrongOrg = await requireTournamentInOrg(ctx, existing.tournament_id);
       if (wrongOrg) return wrongOrg;
+
+      // New words reach the followers' kept copies first (One app R1 S2): a correction to a post, a player's name taken
+      // out, must not stay in their Inboxes. First, so a failure leaves the post as it was rather than the copies behind it.
+      if (data.title !== undefined || data.body !== undefined) {
+        const { data: tournamentRow } = await supabaseAdmin
+          .from('tournaments').select('name').eq('id', existing.tournament_id).maybeSingle();
+        await rewordFollowerCopiesOfAnnouncement(id, announcementAlertWords({
+          title: data.title !== undefined ? String(data.title) : String(existing.title ?? ''),
+          body: data.body !== undefined ? String(data.body) : String(existing.body ?? ''),
+        }, tournamentRow?.name ?? ''));
+      }
 
       const updates: Record<string, unknown> = {};
       if (data.title    !== undefined) updates.title          = String(data.title).trim();
@@ -527,6 +544,10 @@ export const POST = withObservability(async (req: Request) => {
         const wrongOrg = await requireTournamentInOrg(ctx, existing.tournament_id);
         if (wrongOrg) return wrongOrg;
       }
+
+      // Its copies leave every follower's Inbox first (/legal MUST 4: the club's words are not kept against its wish). A
+      // failure stops the delete, so the post never leaves the site while its copies stay. Restoring does not bring them back.
+      await removeFollowerCopiesOfAnnouncement(id);
 
       const { error: deleteErr } = await supabaseAdmin
         .from('announcements')

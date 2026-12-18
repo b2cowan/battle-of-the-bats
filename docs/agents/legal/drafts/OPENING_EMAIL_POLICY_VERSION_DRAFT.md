@@ -9,6 +9,7 @@
 | **Starts from** | `lib/legal-documents/privacy/2026-12-16.md` and `lib/legal-documents/data-terms/2026-12-16.md` (the text quoted as "Before" below is those files, word for word) |
 
 **Change log**
+- 0.2 (2026-12-18): adds the followers' alerts words (Privacy §4, §9; Data Terms §11), owner-approved, from `ONE_APP_R1_FOLLOWER_INBOX_REVIEW.md`.
 - 0.1 (2026-12-17): first draft. Privacy §4 (one example), §5 (one paragraph), §9 (one bullet), §12 (one paragraph). Data Terms §11 (one bullet). No Terms sentence; a Terms file under the same date is still needed (see "To put it in force").
 
 **Why a minor version with no notice email.** Same ruling as the 2026-12-04 Instagram version (`CLUB_WEBSITE_INSTAGRAM_EMBED_REVIEW.md`: "no account-holder email while production has no customers; yes if any exists on the day") and the 2026-12-02 version (`LEGAL_INDEX.md`, "NO notice email"). Privacy §13 asks for an email only when we will use an **account holder's** information in a new way or share it with a new kind of company. This list holds a visitor's address for a club, as a club record we process for it (§5); no account holder's information is used differently, and no new company handles it (Resend already sends the club's email, §6). Terms §18: minor, `oldestAccepted` stays `2026-11-22`. **Release-day condition (counts only on production): paying subscriptions and account holders. If any exist, ask the owner before skipping the §13 email.**
@@ -106,6 +107,29 @@ The opening email has an unsubscribe link, so the sentence stays true as written
 >   screen lets you or us clear it, and it is deleted with your organization.
 
 (§4 "What we never do" is unaffected: the address is used for the one email the visitor asked for, which is the service, not our own purpose.)
+
+---
+
+## Also in this version: followers' alerts kept in the Inbox (owner-approved 2026-12-18)
+
+One app Release 1, Session 2 (`ONE_APP_R1_FOLLOWER_INBOX_REVIEW.md`, MUST 7: frozen before the feature serves on
+production). A signed-in follower's alerts are kept for their Inbox (table `follower_alerts`, mig 661), 90 days, swept
+nightly (mig 662); a club's delete of an announcement removes its copies, an edit rewrites them. The owner approved these
+words as written on 2026-12-18.
+
+- **Privacy §4**, appended to "Following and score alerts": *"If you are signed in, we also keep a copy of each alert in
+  your Inbox, whether or not you have notifications on, with when you read it. The switches that stop alerts stop these
+  copies too. A copy is deleted 90 days after it arrives (a newer score for the same game replaces it and starts the 90
+  days again), or sooner if the club deletes the announcement it copies, or the tournament or club is deleted."*
+- **Privacy §9**, one bullet: *"**Alerts in your Inbox** about teams you follow are deleted 90 days after they arrive, and
+  with your account."*
+- **Data Terms §11**, one bullet: *"**An announcement you send to followers** is also kept in each signed-in follower's
+  Inbox, and is deleted from there when you delete the announcement, the tournament or your organization, or 90 days
+  after it was sent."*
+
+No notice email on its own account: it is account holders' own alerts kept for them, no new use and no new company
+(the same release-day count above decides the §13 email). Order on production: migs 661 and 662 and this version before
+the Session 2 code serves.
 
 ---
 

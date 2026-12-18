@@ -1,15 +1,59 @@
 {
-  "generated": "2026-12-17",
-  "total": 40,
+  "generated": "2026-12-18",
+  "total": 116,
   "counts": {
-    "tables": 2,
-    "columns": 17,
-    "indexes": 6,
-    "constraints": 6,
-    "rls": 9,
-    "policies": 0
+    "tables": 4,
+    "columns": 49,
+    "indexes": 18,
+    "constraints": 16,
+    "rls": 27,
+    "policies": 2
   },
   "items": [
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_day_mode_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_days_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_early_below",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_early_price_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_price_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_spots_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_sessions.club_event_sessions_time",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_born_years",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_deposit_range",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_rest_due_with_deposit",
+      "sig": ""
+    },
     {
       "key": "check:only-dev:club_opening_email_signups.club_opening_email_signups_email_check",
       "sig": ""
@@ -44,6 +88,110 @@
     },
     {
       "key": "check:only-dev:club_opening_email_stops.club_opening_email_stops_source_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_announcement_names_it",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_body_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_group_key_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_link_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_score_names_game",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:follower_alerts.follower_alerts_title_check",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.day_mode",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.days",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.early_price_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.end_time",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.price_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.spots",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.start_time",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_sessions.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.born_from_year",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.born_to_year",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.deposit_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.early_bird_until",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.overnight",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.rest_due_on",
       "sig": ""
     },
     {
@@ -115,6 +263,70 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:follower_alerts.announcement_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.body",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.game_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.group_key",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.link",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.read_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.title",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.tournament_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:follower_alerts.user_id",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_sessions.club_event_sessions_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_sessions.club_event_sessions_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_sessions.club_event_sessions_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_opening_email_signups.club_opening_email_signups_org_id_fkey",
       "sig": ""
     },
@@ -136,6 +348,46 @@
     },
     {
       "key": "constraint:only-dev:club_opening_email_stops.club_opening_email_stops_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_announcement_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_game_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_tournament_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_user_group",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:follower_alerts.follower_alerts_user_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_sessions_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_sessions_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_sessions_pkey",
       "sig": ""
     },
     {
@@ -163,11 +415,63 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:follower_alerts_announcement",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_created",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_game",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_org",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_tournament",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_user_created",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_user_group",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:follower_alerts_user_unread",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-dev:follower_alerts.own follower alerts select",
+      "sig": ""
+    },
+    {
+      "key": "policy:only-dev:follower_alerts.two_step_passed",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_sessions",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_opening_email_signups",
       "sig": ""
     },
     {
       "key": "table:only-dev:club_opening_email_stops",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:follower_alerts",
       "sig": ""
     }
   ]

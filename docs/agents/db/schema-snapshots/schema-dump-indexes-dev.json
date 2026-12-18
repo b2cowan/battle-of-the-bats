@@ -830,6 +830,21 @@
     "indexdef": "CREATE UNIQUE INDEX club_event_refunds_withdraw_uniq ON public.club_event_refunds USING btree (payment_id) WHERE ((reason = 'withdraw'::text) AND (status = ANY (ARRAY['pending'::text, 'by_hand'::text])))"
   },
   {
+    "tablename": "club_event_sessions",
+    "indexname": "club_event_sessions_event_idx",
+    "indexdef": "CREATE INDEX club_event_sessions_event_idx ON public.club_event_sessions USING btree (event_id)"
+  },
+  {
+    "tablename": "club_event_sessions",
+    "indexname": "club_event_sessions_org_idx",
+    "indexdef": "CREATE INDEX club_event_sessions_org_idx ON public.club_event_sessions USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_sessions",
+    "indexname": "club_event_sessions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_sessions_pkey ON public.club_event_sessions USING btree (id)"
+  },
+  {
     "tablename": "club_event_signup_people",
     "indexname": "club_event_signup_people_event_idx",
     "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
@@ -2848,6 +2863,51 @@
     "tablename": "feedback_submissions",
     "indexname": "idx_feedback_submissions_type",
     "indexdef": "CREATE INDEX idx_feedback_submissions_type ON public.feedback_submissions USING btree (type)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_announcement",
+    "indexdef": "CREATE INDEX follower_alerts_announcement ON public.follower_alerts USING btree (announcement_id) WHERE (announcement_id IS NOT NULL)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_created",
+    "indexdef": "CREATE INDEX follower_alerts_created ON public.follower_alerts USING btree (created_at)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_game",
+    "indexdef": "CREATE INDEX follower_alerts_game ON public.follower_alerts USING btree (game_id) WHERE (game_id IS NOT NULL)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_org",
+    "indexdef": "CREATE INDEX follower_alerts_org ON public.follower_alerts USING btree (org_id)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_pkey",
+    "indexdef": "CREATE UNIQUE INDEX follower_alerts_pkey ON public.follower_alerts USING btree (id)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_tournament",
+    "indexdef": "CREATE INDEX follower_alerts_tournament ON public.follower_alerts USING btree (tournament_id)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_user_created",
+    "indexdef": "CREATE INDEX follower_alerts_user_created ON public.follower_alerts USING btree (user_id, created_at DESC)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_user_group",
+    "indexdef": "CREATE UNIQUE INDEX follower_alerts_user_group ON public.follower_alerts USING btree (user_id, group_key)"
+  },
+  {
+    "tablename": "follower_alerts",
+    "indexname": "follower_alerts_user_unread",
+    "indexdef": "CREATE INDEX follower_alerts_user_unread ON public.follower_alerts USING btree (user_id) WHERE (read_at IS NULL)"
   },
   {
     "tablename": "game_change_notices",

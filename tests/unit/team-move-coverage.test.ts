@@ -123,6 +123,7 @@ const STAYS: Record<string, string> = {
   tournament_archives: 'belongs to the coach org’s tournament',
   tournament_registration_fields: 'belongs to the coach org’s tournament',
   tournament_roster_players: 'a tournament’s roster, in the tournament’s org',
+  follower_alerts: 'a follower’s kept alerts about a tournament’s games (mig 661), in the tournament’s org',
   game_change_notices: 'a tournament game’s notices, in the tournament’s org',
   import_batches: 'the tournament admin’s registration imports',
   rep_team_tournament_registrations: 'links a registration in the coach org’s OWN tournament to the team; both must share an org, and the tournament stays',

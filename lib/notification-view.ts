@@ -107,6 +107,11 @@ export const EVENT_ICONS: Record<string, string> = {
   team_coach_announcement:           '📢',
   team_coach_results_posted:         '🏆',
   team_coach_invitation:             '✉️',
+  follower_score:                    '🏆',
+  follower_schedule_change:          '🔁',
+  follower_playoffs:                 '🥊',
+  follower_champions:                '👑',
+  follower_announcement:             '📢',
 };
 
 export function iconFor(eventType: string): string {
@@ -320,13 +325,12 @@ export const FEED_EMPTY_COPY: Record<'admin' | 'coach', FeedEmptyCopy> = {
 };
 
 /**
- * The Inbox's empty list (One app R1, Session 1; the drawing's empty state). ⚠ The note goes when Session 2 ships:
- * followers' alerts are then kept here, and the sentence would be untrue (ONE_APP_R1_BUILD_PROMPT.md, Session 1).
+ * The Inbox's empty list (One app R1; the drawing's empty state). Since Session 2 a follower's alerts are kept here too
+ * (mig 661), so the Session 1 note that they were not is gone.
  */
 export const INBOX_FEED_EMPTY: FeedEmptyCopy = {
   headline: 'Nothing here yet',
-  description: 'What your teams, clubs and tournaments send you lands here.',
-  note: 'Alerts for the teams you follow arrive on your phone. They aren’t kept here.',
+  description: 'What your teams, clubs and tournaments send you lands here, with alerts for the teams you follow.',
 };
 
 /**
@@ -497,5 +501,16 @@ export function notificationDestination(
     if (portal === 'coach') return 'Open in admin';
     return adminDestination(admin[1] ?? '', new URLSearchParams(queryString)) ?? 'Open';
   }
+  // A follower's alert (One app R1 Session 2) leads to the tournament's public pages (lib/fan-notify.ts builds the links).
+  const pub = /^\/[^/]+\/[^/]+\/(schedule|playoffs|champions|news)(\/[^/]+)?\/?$/.exec(path);
+  if (pub) return PUBLIC_TOURNAMENT_PAGE[pub[1] === 'schedule' && pub[2] ? 'game' : pub[1]];
   return 'Open';
 }
+
+const PUBLIC_TOURNAMENT_PAGE: Record<string, string> = {
+  game: 'Open the game',
+  schedule: 'Open the schedule',
+  playoffs: 'Open the playoffs',
+  champions: 'Open the champions',
+  news: 'Open the news',
+};

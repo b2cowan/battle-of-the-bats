@@ -14563,6 +14563,59 @@ FieldLogicHQ's three notification **delivery channels** and the preference/opt-o
 <!-- dict:col:fan_alert_prefs.updated_at -->
 **`updated_at`** (tstz, NN, DEFAULT now()) — bumped on upsert; code-maintained.
 
+### `follower_alerts`
+<!-- dict:table:follower_alerts -->
+
+**Purpose:** a signed-in follower's **kept copy of each follower alert** (One app Release 1, Session 2, mig 661; owner rulings 2026-12-18: kept whether or not phone alerts are on, 90 days; `/legal` review `docs/agents/legal/ONE_APP_R1_FOLLOWER_INBOX_REVIEW.md`). Written beside every send in [lib/fan-notify.ts](../../../lib/fan-notify.ts) (`sendAndKeep` → [lib/follower-inbox.ts](../../../lib/follower-inbox.ts)) to the same people the send chose (`fan_follows` team followers, not paused, the `fan_alert_prefs` category on), devices or not. Read ONLY by the Inbox (`/api/notifications?scope=all`), merged by time with the bells' `notifications` rows; counted in its badge. **EMPTY in dev AND prod** (new).
+
+**Gotchas (read first):**
+1. **Never a portal bell.** Its own table on purpose, not `notifications`: every portal bell reads `notifications` by club, so a club's staff can never see a follower's alert in the club's bell or count. Do not move these rows into `notifications`.
+2. **One row per game for scores.** `group_key = 'score:<game id>'`, UNIQUE with `user_id`; a newer score UPSERTs the row (`created_at` now, `read_at` NULL) so a game counts once on the badge. Every other kind uses `'<kind>:<uuid>'` (one row per send).
+3. **One copy per person.** No row for someone who hears the same message in a bell the Inbox lists: the club's own active members for its announcements, the linked free team's coaches for a schedule change (and for an announcement emailed to their team) — `teamCoachBellReaders` in [lib/team-coach-notices.ts](../../../lib/team-coach-notices.ts).
+4. **Deleted with:** the account (`delete-at-wipe` in [lib/account-close-plan.ts](../../../lib/account-close-plan.ts), plus the auth cascade), the club, tournament, game (cascades), the announcement (the club's soft delete in `app/api/admin/communications` deletes the copies; a hard delete cascades), and **90 days after `created_at`** (`public.follower_alerts_sweep()`, scheduled by mig 662; the Inbox also never lists an older row).
+5. **RLS:** one SELECT policy, own rows (`auth.uid() = user_id`), granted to `authenticated` only so Realtime can tell the Inbox badge a row arrived (in the `supabase_realtime` publication). Every write is `service_role`.
+
+**Fields:**
+
+<!-- dict:col:follower_alerts.id -->
+**`id`** (uuid, PK, DEFAULT gen_random_uuid()) — the Inbox's row id (mark read and delete accept it beside `notifications` ids).
+
+<!-- dict:col:follower_alerts.user_id -->
+**`user_id`** (uuid, NN; FK→`auth.users(id)` ON DELETE CASCADE) — the follower.
+
+<!-- dict:col:follower_alerts.org_id -->
+**`org_id`** (uuid, NN; FK→`organizations(id)` ON DELETE CASCADE) — the club whose tournament sent it; the Inbox names it as the sender.
+
+<!-- dict:col:follower_alerts.tournament_id -->
+**`tournament_id`** (uuid, NN; FK→`tournaments(id)` ON DELETE CASCADE) — the tournament it is about.
+
+<!-- dict:col:follower_alerts.kind -->
+**`kind`** (text, NN, CHECK) — `score` | `schedule_change` | `playoffs` | `champions` | `announcement`; the Inbox shows it as `follower_<kind>`.
+
+<!-- dict:col:follower_alerts.game_id -->
+**`game_id`** (uuid; FK→`games(id)` ON DELETE CASCADE) — a score's game (required for `score`), or a single game's schedule change.
+
+<!-- dict:col:follower_alerts.announcement_id -->
+**`announcement_id`** (uuid; FK→`announcements(id)` ON DELETE CASCADE) — the announcement a copy carries (required for `announcement`). Announcements are soft-deleted, so the club's delete removes the copies by this id, and an edit of the post's words rewrites their `title`/`body` (read state and place kept) — `app/api/admin/communications/route.ts`.
+
+<!-- dict:col:follower_alerts.group_key -->
+**`group_key`** (text, NN; UNIQUE with `user_id`) — `score:<game id>` or `<kind>:<uuid>` (gotcha 2).
+
+<!-- dict:col:follower_alerts.title -->
+**`title`** (text, NN, ≤300) — the alert's title, as pushed.
+
+<!-- dict:col:follower_alerts.body -->
+**`body`** (text, ≤2000) — the alert's body, as pushed (an announcement keeps the push's 160-character cap).
+
+<!-- dict:col:follower_alerts.link -->
+**`link`** (text, starts with `/`) — the public page the alert opens (the game, schedule, playoffs, champions or news).
+
+<!-- dict:col:follower_alerts.created_at -->
+**`created_at`** (tstz, NN, DEFAULT now()) — when it arrived; a newer score moves it. The 90-day clock runs from it.
+
+<!-- dict:col:follower_alerts.read_at -->
+**`read_at`** (tstz) — when the follower opened it or pressed Mark all read; NULL = unread (counted on the Inbox badge).
+
 ### `game_change_notices`
 <!-- dict:table:game_change_notices -->
 

@@ -83,8 +83,9 @@ describe('the Inbox bell', () => {
     assert.equal(inboxPortalFor('/milton/coaches/teams/1/schedule'), 'coach');
   });
 
-  it('the empty Inbox says follower alerts are not kept here (until Session 2 keeps them)', () => {
-    assert.match(INBOX_FEED_EMPTY.note ?? '', /aren’t kept here/);
+  it('the empty Inbox no longer says follower alerts are not kept (Session 2 keeps them)', () => {
+    assert.equal(INBOX_FEED_EMPTY.note, undefined);
+    assert.match(INBOX_FEED_EMPTY.description ?? '', /teams you follow/);
   });
 });
 
@@ -106,10 +107,12 @@ describe('the Inbox route', () => {
     const reachFn = functionBody(route, 'inboxFilterFor');
     assert.match(reachFn, /getUserAccessContextsCached\(/);
     assert.match(reachFn, /allBellOrFilter\(inboxReach\(/);
-    assert.match(route, /if \(isInbox && !inbox\) return NextResponse\.json\(\{ notifications: \[\], unreadCount: 0, hasMore: false \}\)/);
+    // With no bell, its bell reads read NOTHING (never everything); the person's follower alerts still list (Session 2).
+    assert.match(route, /if \(bell === ALL_BELL\) q = q\.or\(inbox \?\? 'id\.is\.null'\)/);
   });
 
   it('Mark all read on the Inbox touches only those clubs’ rows', () => {
-    assert.match(route, /bell === ALL_BELL \? await inboxFilterFor\(user\) : null/);
+    assert.match(route, /const inbox = isInbox \? await inboxFilterFor\(user\) : null;/);
+    assert.match(route, /!isInbox \|\| inbox\s*\? scopeToBell\(/);
   });
 });

@@ -297,6 +297,24 @@
     "check_expr": null
   },
   {
+    "table_name": "follower_alerts",
+    "policy_name": "own follower alerts select",
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "using_expr": "(auth.uid() = user_id)",
+    "check_expr": null
+  },
+  {
+    "table_name": "follower_alerts",
+    "policy_name": "two_step_passed",
+    "cmd": "ALL",
+    "permissive": "RESTRICTIVE",
+    "roles": "{authenticated}",
+    "using_expr": "( SELECT session_passed_two_step() AS session_passed_two_step)",
+    "check_expr": "( SELECT session_passed_two_step() AS session_passed_two_step)"
+  },
+  {
     "table_name": "games",
     "policy_name": "games_anon_read",
     "cmd": "SELECT",

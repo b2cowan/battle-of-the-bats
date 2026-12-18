@@ -5105,6 +5105,123 @@
         "column_default": null
       },
       {
+        "table_name": "club_event_sessions",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 2,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 4,
+        "column_name": "name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 5,
+        "column_name": "day_mode",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 6,
+        "column_name": "days",
+        "data_type": "ARRAY",
+        "udt_name": "_date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 7,
+        "column_name": "start_time",
+        "data_type": "time without time zone",
+        "udt_name": "time",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 8,
+        "column_name": "end_time",
+        "data_type": "time without time zone",
+        "udt_name": "time",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 9,
+        "column_name": "spots",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 10,
+        "column_name": "price_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 11,
+        "column_name": "early_price_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 12,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_sessions",
+        "pos": 13,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_event_signup_people",
         "pos": 1,
         "column_name": "id",
@@ -6561,6 +6678,60 @@
         "udt_name": "bool",
         "is_nullable": "NO",
         "column_default": "false"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 39,
+        "column_name": "born_from_year",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 40,
+        "column_name": "born_to_year",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 41,
+        "column_name": "overnight",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 42,
+        "column_name": "early_bird_until",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 43,
+        "column_name": "deposit_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 44,
+        "column_name": "rest_due_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "club_form_answer_clears",
@@ -16252,6 +16423,123 @@
         "column_name": "escalated_by",
         "data_type": "text",
         "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 2,
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 4,
+        "column_name": "tournament_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 5,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 6,
+        "column_name": "game_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 7,
+        "column_name": "announcement_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 8,
+        "column_name": "group_key",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 9,
+        "column_name": "title",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 10,
+        "column_name": "body",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 11,
+        "column_name": "link",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 12,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "follower_alerts",
+        "pos": 13,
+        "column_name": "read_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -44603,6 +44891,20 @@
         "constraint_name": "club_event_refunds_tickets_entry_id_fkey"
       },
       {
+        "table_name": "club_event_sessions",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_event_sessions_event_id_fkey"
+      },
+      {
+        "table_name": "club_event_sessions",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_sessions_org_id_fkey"
+      },
+      {
         "table_name": "club_event_signup_people",
         "column_name": "event_id",
         "foreign_table": "club_events",
@@ -46757,6 +47059,41 @@
         "foreign_table": "organizations",
         "foreign_column": "id",
         "constraint_name": "feedback_submissions_org_id_fkey"
+      },
+      {
+        "table_name": "follower_alerts",
+        "column_name": "announcement_id",
+        "foreign_table": "announcements",
+        "foreign_column": "id",
+        "constraint_name": "follower_alerts_announcement_id_fkey"
+      },
+      {
+        "table_name": "follower_alerts",
+        "column_name": "game_id",
+        "foreign_table": "games",
+        "foreign_column": "id",
+        "constraint_name": "follower_alerts_game_id_fkey"
+      },
+      {
+        "table_name": "follower_alerts",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "follower_alerts_org_id_fkey"
+      },
+      {
+        "table_name": "follower_alerts",
+        "column_name": "tournament_id",
+        "foreign_table": "tournaments",
+        "foreign_column": "id",
+        "constraint_name": "follower_alerts_tournament_id_fkey"
+      },
+      {
+        "table_name": "follower_alerts",
+        "column_name": "user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "follower_alerts_user_id_fkey"
       },
       {
         "table_name": "game_change_notices",
@@ -53233,6 +53570,21 @@
         "indexdef": "CREATE UNIQUE INDEX club_event_refunds_withdraw_uniq ON public.club_event_refunds USING btree (payment_id) WHERE ((reason = 'withdraw'::text) AND (status = ANY (ARRAY['pending'::text, 'by_hand'::text])))"
       },
       {
+        "tablename": "club_event_sessions",
+        "indexname": "club_event_sessions_event_idx",
+        "indexdef": "CREATE INDEX club_event_sessions_event_idx ON public.club_event_sessions USING btree (event_id)"
+      },
+      {
+        "tablename": "club_event_sessions",
+        "indexname": "club_event_sessions_org_idx",
+        "indexdef": "CREATE INDEX club_event_sessions_org_idx ON public.club_event_sessions USING btree (org_id)"
+      },
+      {
+        "tablename": "club_event_sessions",
+        "indexname": "club_event_sessions_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_sessions_pkey ON public.club_event_sessions USING btree (id)"
+      },
+      {
         "tablename": "club_event_signup_people",
         "indexname": "club_event_signup_people_event_idx",
         "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
@@ -55251,6 +55603,51 @@
         "tablename": "feedback_submissions",
         "indexname": "idx_feedback_submissions_type",
         "indexdef": "CREATE INDEX idx_feedback_submissions_type ON public.feedback_submissions USING btree (type)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_announcement",
+        "indexdef": "CREATE INDEX follower_alerts_announcement ON public.follower_alerts USING btree (announcement_id) WHERE (announcement_id IS NOT NULL)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_created",
+        "indexdef": "CREATE INDEX follower_alerts_created ON public.follower_alerts USING btree (created_at)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_game",
+        "indexdef": "CREATE INDEX follower_alerts_game ON public.follower_alerts USING btree (game_id) WHERE (game_id IS NOT NULL)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_org",
+        "indexdef": "CREATE INDEX follower_alerts_org ON public.follower_alerts USING btree (org_id)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_pkey",
+        "indexdef": "CREATE UNIQUE INDEX follower_alerts_pkey ON public.follower_alerts USING btree (id)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_tournament",
+        "indexdef": "CREATE INDEX follower_alerts_tournament ON public.follower_alerts USING btree (tournament_id)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_user_created",
+        "indexdef": "CREATE INDEX follower_alerts_user_created ON public.follower_alerts USING btree (user_id, created_at DESC)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_user_group",
+        "indexdef": "CREATE UNIQUE INDEX follower_alerts_user_group ON public.follower_alerts USING btree (user_id, group_key)"
+      },
+      {
+        "tablename": "follower_alerts",
+        "indexname": "follower_alerts_user_unread",
+        "indexdef": "CREATE INDEX follower_alerts_user_unread ON public.follower_alerts USING btree (user_id) WHERE (read_at IS NULL)"
       },
       {
         "tablename": "game_change_notices",
@@ -61847,6 +62244,60 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_day_mode_check",
+        "check_clause": "(day_mode = ANY (ARRAY['run'::text, 'dates'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_days_check",
+        "check_clause": "((cardinality(days) >= 1) AND (cardinality(days) <= 120))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_early_below",
+        "check_clause": "((early_price_cents IS NULL) OR ((price_cents IS NOT NULL) AND (early_price_cents < price_cents)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_early_price_cents_check",
+        "check_clause": "((early_price_cents IS NULL) OR ((early_price_cents >= 0) AND (early_price_cents <= 1000000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_name_check",
+        "check_clause": "((char_length(btrim(name)) >= 1) AND (char_length(btrim(name)) <= 60))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_price_cents_check",
+        "check_clause": "((price_cents IS NULL) OR ((price_cents >= 0) AND (price_cents <= 1000000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_spots_check",
+        "check_clause": "((spots >= 1) AND (spots <= 5000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_sessions",
+        "detail": "club_event_sessions_time",
+        "check_clause": "(end_time > start_time)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_sessions",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_event_signup_people",
         "detail": "club_event_signup_people_first_name_check",
         "check_clause": "((char_length(btrim(first_name)) >= 1) AND (char_length(btrim(first_name)) <= 60))"
@@ -62232,8 +62683,20 @@
       {
         "kind": "CHECK",
         "table_name": "club_events",
+        "detail": "club_events_born_years",
+        "check_clause": "(((born_from_year IS NULL) OR ((born_from_year >= 1900) AND (born_from_year <= 2100))) AND ((born_to_year IS NULL) OR ((born_to_year >= 1900) AND (born_to_year <= 2100))) AND ((born_from_year IS NULL) OR (born_to_year IS NULL) OR (born_from_year <= born_to_year)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
         "detail": "club_events_days_run_forward",
         "check_clause": "(ends_on >= starts_on)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_deposit_range",
+        "check_clause": "((deposit_cents IS NULL) OR ((deposit_cents >= 1) AND (deposit_cents <= 1000000)))"
       },
       {
         "kind": "CHECK",
@@ -62288,6 +62751,12 @@
         "table_name": "club_events",
         "detail": "club_events_prices_whole",
         "check_clause": "((price_kind = 'free'::text) OR ((price_kind = 'one'::text) AND (price_cents IS NOT NULL)) OR ((price_kind = 'adult_child'::text) AND (price_adult_cents IS NOT NULL) AND (price_child_cents IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_rest_due_with_deposit",
+        "check_clause": "((rest_due_on IS NULL) OR (deposit_cents IS NOT NULL))"
       },
       {
         "kind": "CHECK",
@@ -65142,6 +65611,54 @@
       {
         "kind": "RLS",
         "table_name": "feedback_submissions",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_announcement_names_it",
+        "check_clause": "((kind <> 'announcement'::text) OR (announcement_id IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_body_check",
+        "check_clause": "((body IS NULL) OR (char_length(body) <= 2000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_group_key_check",
+        "check_clause": "((char_length(group_key) >= 1) AND (char_length(group_key) <= 120))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['score'::text, 'schedule_change'::text, 'playoffs'::text, 'champions'::text, 'announcement'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_link_check",
+        "check_clause": "((link IS NULL) OR (((char_length(link) >= 1) AND (char_length(link) <= 500)) AND (\"left\"(link, 1) = '/'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_score_names_game",
+        "check_clause": "((kind <> 'score'::text) OR (game_id IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "follower_alerts",
+        "detail": "follower_alerts_title_check",
+        "check_clause": "((char_length(btrim(title)) >= 1) AND (char_length(btrim(title)) <= 300))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "follower_alerts",
         "detail": "ENABLED",
         "check_clause": null
       },

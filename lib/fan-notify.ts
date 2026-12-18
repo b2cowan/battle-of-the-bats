@@ -32,6 +32,10 @@ import { filterUnpausedUsers } from './notification-pause';
 import { captureError } from './observability';
 import { isPreviewOrgId } from './preview-org-server';
 import { PLAYOFFS_SET_WORDS } from './schedule-words';
+import { saveFollowerAlerts } from './follower-inbox';
+import type { FollowerAlertMessage } from './follower-inbox-plan';
+import { teamCoachBellReaders } from './team-coach-notices';
+import { tournamentNoticeUserIds } from './notify-recipients';
 import type { GameStatus } from './types';
 
 interface FanPushTarget {
@@ -70,6 +74,9 @@ async function anonymousTargets(
 
 interface AccountTargetsResult {
   targets: FanPushTarget[];
+  /** The signed-in followers this alert is for (not paused, the category on), devices or not: each gets a kept copy in
+   *  their Inbox (lib/follower-inbox.ts, One app R1 Session 2), whether or not they turned phone alerts on. */
+  recipients: string[];
   /** Device endpoints of followers whose account pause is ON. These must ALSO be stripped
    *  from the legacy anonymous list: a device can hold both an anonymous and an account row
    *  on the SAME endpoint, and a paused account drops out of `targets`, so the anonymous copy
@@ -86,7 +93,7 @@ async function accountTargetsForTeams(
   teamIds: string[],
   category: 'game_alerts' | 'event_news',
 ): Promise<AccountTargetsResult> {
-  const empty: AccountTargetsResult = { targets: [], pausedEndpoints: new Set() };
+  const empty: AccountTargetsResult = { targets: [], recipients: [], pausedEndpoints: new Set() };
   if (teamIds.length === 0) return empty;
   const { data: follows } = await supabaseAdmin
     .from('fan_follows')
@@ -120,7 +127,7 @@ async function accountTargetsForTeams(
 
   // Account targets: un-paused followers with the category on.
   const optedIn = (await filterUsersWithCategoryOn(userIds, category)).filter(id => unpaused.has(id));
-  if (optedIn.length === 0) return { targets: [], pausedEndpoints };
+  if (optedIn.length === 0) return { targets: [], recipients: [], pausedEndpoints };
 
   // Web rows and phone rows of the same people, fetched together. A person with both is sent both (no guessing they are
   // one phone: a phone's token can never equal a browser endpoint, so the endpoint dedupe leaves both).
@@ -133,6 +140,7 @@ async function accountTargetsForTeams(
       ...(subs ?? []).map(s => ({ ...s, table: 'push_subscriptions' as const })),
       ...phones.map(p => ({ id: p.id, endpoint: p.endpoint, keys_p256dh: '', keys_auth: '', table: 'native_push_devices' as const })),
     ],
+    recipients: optedIn,
     pausedEndpoints,
   };
 }
@@ -161,7 +169,7 @@ async function mergedTargets(
   tournamentId: string,
   category: 'game_alerts' | 'event_news',
   teamIds?: string[],
-): Promise<FanPushTarget[]> {
+): Promise<FanAudience> {
   const [account, anonymous] = await Promise.all([
     teamIds
       ? accountTargetsForTeams(teamIds, category)
@@ -175,7 +183,7 @@ async function mergedTargets(
     ? anonymous.filter(a => !account.pausedEndpoints.has(a.endpoint))
     : anonymous;
   // Account first — on a shared endpoint, dedupe keeps the account row.
-  return [...account.targets, ...anon];
+  return { targets: [...account.targets, ...anon], recipients: account.recipients };
 }
 
 /**
@@ -224,9 +232,50 @@ function sendToTargets(
   });
 }
 
+/** Who one alert reaches: device targets to push, and the signed-in followers who also get a kept copy. */
+type FanAudience = { targets: FanPushTarget[]; recipients: string[] };
+
+/**
+ * Send to the devices AND keep each signed-in follower's copy in their Inbox (One app R1 Session 2), together: the same
+ * people, the same gates, the SAME WORDS (the copy is built from the payload, /legal MUST 3). Both awaited, neither throws.
+ * `bellHearers` names the people who hear the same message in a bell the Inbox already lists — they get no copy; their
+ * push is unchanged. It is read only when someone is to get a copy.
+ */
+async function sendAndKeep(
+  ctx: { tournament: { id: string; org_id: string } },
+  audience: FanAudience,
+  payload: FanPushPayload,
+  label: string,
+  kept: Pick<FollowerAlertMessage, 'kind' | 'gameId' | 'announcementId'>,
+  bellHearers?: () => Promise<Iterable<string>>,
+): Promise<{ sent: number; failed: number }> {
+  const keep = async () => {
+    let hearers: Iterable<string> = [];
+    try {
+      if (bellHearers) hearers = await bellHearers();
+    } catch (err) {
+      // Fail toward a copy: a missed exclusion lists a message twice; a wrong one would lose it.
+      console.error(`[fan-notify] ${label}: bell hearers read failed; nobody excluded:`, err);
+    }
+    return saveFollowerAlerts(
+      audience.recipients,
+      { ...kept, orgId: ctx.tournament.org_id, tournamentId: ctx.tournament.id, title: payload.title, body: payload.body, link: payload.link },
+      hearers,
+    );
+  };
+  const [result] = await Promise.all([
+    audience.targets.length > 0 ? sendToTargets(audience.targets, payload, label) : Promise.resolve({ sent: 0, failed: 0 }),
+    audience.recipients.length > 0 ? keep() : Promise.resolve(0),
+  ]);
+  return result;
+}
+
+/** Nobody to send to and nobody to keep a copy for. */
+const nobody = (a: FanAudience) => a.targets.length === 0 && a.recipients.length === 0;
+
 /** Tournament + org context shared by every dispatcher; null on any gate miss. */
 async function fanPushContext(tournamentId: string): Promise<{
-  tournament: { id: string; slug: string; name: string; logo_url: string | null };
+  tournament: { id: string; slug: string; name: string; logo_url: string | null; org_id: string };
   org: { slug: string; logo_url: string | null };
   icon?: string;
 } | null> {
@@ -298,8 +347,8 @@ export async function notifyFansForGame(gameId: string, status: GameStatus): Pro
     const teamIds = [game.home_team_id, game.away_team_id].filter(Boolean) as string[];
     if (teamIds.length === 0) return;
 
-    const targets = await mergedTargets(ctx.tournament.id, 'game_alerts', teamIds);
-    if (targets.length === 0) return;
+    const audience = await mergedTargets(ctx.tournament.id, 'game_alerts', teamIds);
+    if (nobody(audience)) return;
 
     // 4. Build the payload.
     const { data: teams } = await supabaseAdmin
@@ -314,7 +363,8 @@ export async function notifyFansForGame(gameId: string, status: GameStatus): Pro
     const body = stage ? `${ctx.tournament.name} · ${stage}` : ctx.tournament.name;
     const link = `/${ctx.org.slug}/${ctx.tournament.slug}/schedule/${gameId}`;
 
-    await sendToTargets(targets, { title, body, link, icon: ctx.icon }, 'game');
+    // One kept row per game: a newer score replaces it (lib/follower-inbox-plan.ts).
+    await sendAndKeep(ctx, audience, { title, body, link, icon: ctx.icon }, 'game', { kind: 'score', gameId });
   } catch (err) {
     // Best-effort — must never break score submission.
     console.error('[fan-notify] notifyFansForGame error:', err);
@@ -338,15 +388,15 @@ export async function notifyFansForPlayoff(
     const ctx = await fanPushContext(tournamentId);
     if (!ctx) return;
 
-    const targets = await mergedTargets(ctx.tournament.id, 'game_alerts', [...division.teamIds]);
-    if (targets.length === 0) return;
+    const audience = await mergedTargets(ctx.tournament.id, 'game_alerts', [...division.teamIds]);
+    if (nobody(audience)) return;
 
     const title = PLAYOFFS_SET_WORDS.fanTitle(division.divisionName);
     const body = PLAYOFFS_SET_WORDS.fanBody(ctx.tournament.name);
     // Deep-link straight to the shareable Playoff Picture.
     const link = `/${ctx.org.slug}/${ctx.tournament.slug}/playoffs`;
 
-    await sendToTargets(targets, { title, body, link, icon: ctx.icon }, 'playoff');
+    await sendAndKeep(ctx, audience, { title, body, link, icon: ctx.icon }, 'playoff', { kind: 'playoffs' });
   } catch (err) {
     console.error('[fan-notify] notifyFansForPlayoff error:', err);
   }
@@ -365,8 +415,8 @@ export async function notifyFansForChampions(tournamentId: string, headline?: st
     const ctx = await fanPushContext(tournamentId);
     if (!ctx) return;
 
-    const targets = await mergedTargets(ctx.tournament.id, 'game_alerts');
-    if (targets.length === 0) return;
+    const audience = await mergedTargets(ctx.tournament.id, 'game_alerts');
+    if (nobody(audience)) return;
 
     const title = '🏆 Champions crowned!';
     const body = headline
@@ -375,7 +425,7 @@ export async function notifyFansForChampions(tournamentId: string, headline?: st
     // Deep-link straight to the shareable Champions recap.
     const link = `/${ctx.org.slug}/${ctx.tournament.slug}/champions`;
 
-    await sendToTargets(targets, { title, body, link, icon: ctx.icon }, 'champions');
+    await sendAndKeep(ctx, audience, { title, body, link, icon: ctx.icon }, 'champions', { kind: 'champions' });
   } catch (err) {
     console.error('[fan-notify] notifyFansForChampions error:', err);
   }
@@ -405,16 +455,21 @@ export async function notifyFansForScheduleChange(
     const ctx = await fanPushContext(tournamentId);
     if (!ctx) return { sent: 0, failed: 0 };
 
-    const targets = await mergedTargets(ctx.tournament.id, 'event_news', [teamId]);
-    if (targets.length === 0) return { sent: 0, failed: 0 };
+    const audience = await mergedTargets(ctx.tournament.id, 'event_news', [teamId]);
+    if (nobody(audience)) return { sent: 0, failed: 0 };
 
     const base = `/${ctx.org.slug}/${ctx.tournament.slug}/schedule`;
     const link = message.gameId ? `${base}/${message.gameId}` : base;
 
-    return await sendToTargets(
-      targets,
+    // The team's free coaches hear this same change in their bell (lib/schedule-change-notices.ts → notifyTeamCoaches),
+    // which the Inbox lists: no second copy for them.
+    return await sendAndKeep(
+      ctx,
+      audience,
       { title: message.title, body: message.body, link, icon: ctx.icon },
       'schedule-change',
+      { kind: 'schedule_change', gameId: message.gameId ?? null },
+      () => teamCoachBellReaders([teamId]),
     );
   } catch (err) {
     console.error('[fan-notify] notifyFansForScheduleChange error:', err);
@@ -435,26 +490,46 @@ export async function notifyFansForScheduleChange(
  * push problem (e.g. misconfigured keys). Both 0 on any gate miss / missing tournament.
  * Fire-and-forget — never throws.
  */
+/**
+ * An announcement's alert words: the organizer's own, whitespace collapsed and the body capped, so a long, multi-line
+ * message reads cleanly in an OS notification (which truncates anyway). The send uses them, and so does an edit of the
+ * post, which rewrites its kept copies to match (One app R1 S2).
+ */
+export function announcementAlertWords(message: { title: string; body: string }, tournamentName: string): { title: string; body: string } {
+  const flatBody = message.body.trim().replace(/\s+/g, ' ');
+  return {
+    title: message.title.trim() || tournamentName,
+    body: flatBody ? (flatBody.length > 160 ? `${flatBody.slice(0, 159)}…` : flatBody) : tournamentName,
+  };
+}
+
 export async function notifyFansForAnnouncement(
   tournamentId: string,
   message: { title: string; body: string },
+  /** The announcement's row (its kept copies go when the club deletes it), and the teams it is emailed to: their free
+   *  coaches hear it in their bell, and the club's staff in the club's, so neither gets a second copy (One app R1 S2). */
+  keep: { announcementId: string; emailedTeamIds: readonly string[] },
 ): Promise<{ sent: number; failed: number }> {
   try {
     const ctx = await fanPushContext(tournamentId);
     if (!ctx) return { sent: 0, failed: 0 };
 
-    const targets = await mergedTargets(ctx.tournament.id, 'event_news');
-    if (targets.length === 0) return { sent: 0, failed: 0 };
+    const audience = await mergedTargets(ctx.tournament.id, 'event_news');
+    if (nobody(audience)) return { sent: 0, failed: 0 };
 
-    // The organizer's own words carry the notification. Collapse whitespace and cap the
-    // body so a long, multi-line message reads cleanly in an OS notification (which
-    // truncates anyway).
-    const title = message.title.trim() || ctx.tournament.name;
-    const flatBody = message.body.trim().replace(/\s+/g, ' ');
-    const body = flatBody ? (flatBody.length > 160 ? `${flatBody.slice(0, 159)}…` : flatBody) : ctx.tournament.name;
+    const { title, body } = announcementAlertWords(message, ctx.tournament.name);
     const link = `/${ctx.org.slug}/${ctx.tournament.slug}/news`;
 
-    return await sendToTargets(targets, { title, body, link, icon: ctx.icon }, 'announcement');
+    // The kept copy carries the same capped words as the alert (/legal MUST 3), not the full post.
+    return await sendAndKeep(ctx, audience, { title, body, link, icon: ctx.icon }, 'announcement',
+      { kind: 'announcement', announcementId: keep.announcementId },
+      async () => {
+        const [staff, coaches] = await Promise.all([
+          tournamentNoticeUserIds(ctx.tournament.org_id, ctx.tournament.id),
+          teamCoachBellReaders([...keep.emailedTeamIds]),
+        ]);
+        return [...staff, ...coaches];
+      });
   } catch (err) {
     console.error('[fan-notify] notifyFansForAnnouncement error:', err);
     return { sent: 0, failed: 0 };

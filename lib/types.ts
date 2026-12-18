@@ -3692,10 +3692,25 @@ export type NotificationEventType =
   | 'team_coach_results_posted'  // the host posted the tournament's final results
   | 'team_coach_invitation';     // a club invited this coach to coach one of its teams (A8)
 
+/**
+ * A follower's kept alerts (One app R1 Session 2, mig 661). NOT a `NotificationEventType` on purpose: these are not rows of
+ * `notifications` and `notify()` can never send one — they live in `follower_alerts`, and only the Inbox reads them (never a
+ * portal bell). The Inbox's list draws them like any notice (`InboxEventType`).
+ */
+export type FollowerAlertEventType =
+  | 'follower_score'             // a score for a game of a team they follow (one row per game)
+  | 'follower_schedule_change'   // a followed team's game moved, was cancelled, or is back on
+  | 'follower_playoffs'          // a division's playoffs are set
+  | 'follower_champions'         // the tournament's champions are crowned
+  | 'follower_announcement';     // the organizer's announcement to followers
+
+/** Every kind of row the Inbox lists: a bell's notice or a follower's kept alert. */
+export type InboxEventType = NotificationEventType | FollowerAlertEventType;
+
 export interface AppNotification {
   id: string;
   orgId: string;
-  eventType: NotificationEventType;
+  eventType: InboxEventType;
   title: string;
   body: string | null;
   link: string | null;

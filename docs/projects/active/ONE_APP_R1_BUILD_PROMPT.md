@@ -109,6 +109,14 @@ components**, not by copying its markup.
   a new policy version and notice are needed. Never reuse a served version date.
 - **Ask before building:** should an alert be saved for a signed-in follower who has not switched phone alerts on?
   Recommended yes, following their per-team alert choices; otherwise their Inbox stays empty.
+- **Ruled (owner 2026-12-18):** yes, save for a signed-in follower with phone alerts off (the account's Scores and News
+  switches still apply; they are account-wide, not per team); keep each row **90 days**. `/legal` review:
+  [ONE_APP_R1_FOLLOWER_INBOX_REVIEW.md](../../agents/legal/ONE_APP_R1_FOLLOWER_INBOX_REVIEW.md) (7 MUSTs, the policy words).
+  A paused account saves nothing, as the staff bell does.
+- **Built 2026-12-18** (migs 661 on dev, 662 held for the owner's yes). Walk:
+  [ONE_APP_R1_S2_WALK.html](ONE_APP_R1_S2_WALK.html) (<https://claude.ai/artifact/XnvJXHMeBpmNcRyt4QYh7e>), 42 boxes.
+  Owner asks: the nightly clean-up job (mig 662), the policy words (ride the next version with the opening-email draft),
+  and accepting the table's two access rules.
 - Signed-in followers only. Saved for what is already sent: scores, schedule changes, playoffs, champions, announcements,
   under the same plan gate and alert choices as sending.
 - **One row per game**: a newer score replaces it and marks it unread again, so a game counts once on the badge.

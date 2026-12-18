@@ -78,6 +78,12 @@ async function scopedToTournament(members: Member[], tournamentId: string): Prom
     .map(m => m.user_id as string))];
 }
 
+/** Every active member `notify()` reaches for this tournament with no `userIds` (a staff member limited to their assigned
+ *  tournaments): who hears its announcement in the club's bell, so a follower's kept copy skips them (One app R1 Session 2). */
+export async function tournamentNoticeUserIds(orgId: string, tournamentId: string): Promise<string[]> {
+  return tournamentMembersWho(orgId, tournamentId, () => true);
+}
+
 /** The people who run check-in for this tournament: who may work the gate (`canGate`, the check-in route's own
  *  question), with a staff member limited to their assigned tournaments as `notify()` limits them (no rows =
  *  every tournament). */

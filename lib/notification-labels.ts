@@ -5,10 +5,11 @@
  * Used by the preferences UI (org-level and per-tournament).
  */
 
-import type { NotificationEventType } from './types';
+import type { InboxEventType, NotificationEventType } from './types';
 import { CHAT_PAUSED } from './chat-pause';
 
-export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = {
+/** Every kind the Inbox and the bells draw, a follower's kept alerts included (One app R1 Session 2). */
+export const NOTIFICATION_EVENT_LABELS: Record<InboxEventType, string> = {
   registration_new:                  'New registration',
   registration_status_changed:       'Registration status changed',
   payment_received:                  'Payment received',
@@ -130,6 +131,11 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   team_coach_announcement:           'An announcement from the organizer',
   team_coach_results_posted:         'Final results are posted',
   team_coach_invitation:             'A club invited you to coach',
+  follower_score:                    'A score for a team you follow',
+  follower_schedule_change:          'A game changed for a team you follow',
+  follower_playoffs:                 'Playoffs are set',
+  follower_champions:                'Champions are crowned',
+  follower_announcement:             'An announcement',
 };
 
 export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, string> = {
@@ -596,10 +602,16 @@ export const NOTIFICATION_CATEGORY = {
   team_coach_announcement:            'know',
   team_coach_results_posted:          'know',
   team_coach_invitation:              'know',
+  // A follower's alerts (Inbox only, never a bell; mig 661)
+  follower_score:                     'know',
+  follower_schedule_change:           'know',
+  follower_playoffs:                  'know',
+  follower_champions:                 'know',
+  follower_announcement:              'know',
   // Talk — conversation (moves to the Chat tab in P3)
   chat_message:                       'talk',
   chat_mention:                       'talk',
-} as const satisfies Record<NotificationEventType, NotificationCategory>;
+} as const satisfies Record<InboxEventType, NotificationCategory>;
 
 /** The kinds that wait in Needs attention — each one says how it ends (lib/needs-attention.ts). */
 export type NeedsAttentionKind = {

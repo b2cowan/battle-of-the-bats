@@ -87,6 +87,7 @@ export const CLASSIFIED_LINKS: Readonly<Record<LinkKey, Exclude<CloseVerdict, 'k
   'family_calendar_feeds.user_id': 'delete-at-close', // a live feed of a child's schedule must stop serving at close
   'fan_alert_prefs.user_id': 'delete-at-wipe',
   'fan_follows.user_id': 'delete-at-wipe',
+  'follower_alerts.user_id': 'delete-at-wipe', // a follower's kept alerts go "with its notifications" (Privacy §9), mig 661
   'notification_preferences.user_id': 'delete-at-wipe',
   'notifications.user_id': 'delete-at-wipe',
   'organization_members.user_id': 'suspend-then-delete', // → suspended; the sole-owner rule runs first (§6.1)

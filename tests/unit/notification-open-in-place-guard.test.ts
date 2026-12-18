@@ -107,7 +107,7 @@ describe('D3 · Delete removes the caller\'s own copy, after an Undo window', ()
   });
 
   it('the server takes only well-formed ids, and the client never sends more than it takes', () => {
-    assert.match(routeBranch('delete'), /UUID_RE\.test\(id\)/, 'a malformed id is a 400, not a failed cast');
+    assert.match(routeBranch('delete'), /ids\.every\(isUuid\)/, 'a malformed id is a 400, not a failed cast');
     assert.match(routeBranch('delete'), /ids\.length > NOTIFICATION_DELETE_MAX_IDS/);
     // One limit, shared: a bundle bigger than one request is sent in batches (/review 2026-10-05).
     assert.match(callbackBody(readCode(FEED), 'sendPendingDelete'), /i \+= NOTIFICATION_DELETE_MAX_IDS/);

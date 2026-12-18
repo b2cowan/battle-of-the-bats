@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-17 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-18 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-17
+# DB Schema Reference — 2026-12-18
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -893,6 +893,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, online_payment_id (uuid) → online_payments.id, reason NOT NULL, amount_cents (integer) NOT NULL, status, stripe_refund_id, fee_returned_cents (integer), stripe_fee_refund_id, fee_return_error, stripe_kept_cents (integer), cost_entry_id (uuid) → accounting_entries.id, failure_reason, refunded_on, payer_emailed_at, owners_told_at, livemode (boolean), created_at, succeeded_at, failed_at, failure_told_at, rail, whole (boolean), fee_back_cents (integer), tax_back_cents (integer), tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, started_by (uuid), started_by_name, by_hand_method, marked_by (uuid), marked_by_name, marked_at, by_hand_at, voided_at, emailed_at, slow_told_at, tickets_cents (integer), tickets_tax_cents (integer), fee_tax_cents (integer), fee_returned_at, team_entry_id (uuid) → accounting_entries.id
 - Indexes: club_event_refunds_club_uniq, club_event_refunds_late_uniq, club_event_refunds_open_idx, club_event_refunds_org_idx, club_event_refunds_payment_idx, club_event_refunds_stripe_uniq, club_event_refunds_withdraw_uniq
 
+### club_event_sessions
+id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, day_mode NOT NULL, days NOT NULL, start_time (time without time zone) NOT NULL, end_time (time without time zone) NOT NULL, spots (integer) NOT NULL, price_cents (integer), early_price_cents (integer), created_at, updated_at
+- Indexes: club_event_sessions_event_idx, club_event_sessions_org_idx
+
 ### club_event_signup_people
 id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_event_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, is_child (boolean) NOT NULL, coming (boolean), position (integer) NOT NULL, created_at, updated_at, withdraw_request_id (uuid) → club_event_withdraw_requests.id, withdrawn_at, source, roster_player_id (uuid) → rep_roster_players.id, staff_user_id (uuid), list_key, taken_off_at, pending, asked_off_at, request_id (uuid) → club_event_team_requests.id
 - Indexes: club_event_signup_people_event_idx, club_event_signup_people_list_key, club_event_signup_people_org_idx, club_event_signup_people_position_uniq, club_event_signup_people_request_idx, club_event_signup_people_withdraw_idx
@@ -922,7 +926,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_withdraw_requests_open_uniq, club_event_withdraw_requests_org_idx, club_event_withdraw_requests_refund_idx, club_event_withdraw_requests_signup_idx
 
 ### club_events
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at, hold_manual (boolean)
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at, hold_manual (boolean), born_from_year, born_to_year, overnight (boolean), early_bird_until, deposit_cents (integer), rest_due_on
 - Indexes: club_events_org_days_idx, club_events_venue_idx
 
 ### club_form_answer_clears
@@ -1224,6 +1228,10 @@ id (uuid), endpoint NOT NULL, keys_p256dh NOT NULL, keys_auth NOT NULL, tourname
 id (uuid), org_id (uuid) → organizations.id, user_id (uuid), user_email, submitter_name, type, category, title, body NOT NULL, status, severity, context (jsonb), triaged_by, triaged_at, created_at, updated_at, escalated_at, escalated_by
 - Indexes: idx_feedback_submissions_org_time, idx_feedback_submissions_status_time, idx_feedback_submissions_type
 
+### follower_alerts
+id (uuid), user_id (uuid) NOT NULL, org_id (uuid) → organizations.id NOT NULL, tournament_id (uuid) → tournaments.id NOT NULL, kind NOT NULL, game_id (uuid) → games.id, announcement_id (uuid) → announcements.id, group_key NOT NULL, title NOT NULL, body, link, created_at, read_at
+- Indexes: follower_alerts_announcement, follower_alerts_created, follower_alerts_game, follower_alerts_org, follower_alerts_tournament, follower_alerts_user_created, follower_alerts_user_group, follower_alerts_user_unread
+
 ### game_change_notices
 id (uuid), org_id (uuid) → organizations.id NOT NULL, tournament_id (uuid) → tournaments.id NOT NULL, team_id (uuid) → teams.id NOT NULL, game_id (uuid) → games.id NOT NULL, kind NOT NULL, was_date, was_time (time without time zone), was_location, created_at, sent_at, superseded_at, hold_until
 - Indexes: game_change_notices_game_id_idx, game_change_notices_game_idx, game_change_notices_org_id_idx, game_change_notices_pending_idx, game_change_notices_recent_sent_idx, game_change_notices_team_id_idx, game_change_notices_tournament_id_idx
@@ -1511,7 +1519,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **375 tables** across 10 modules.
+Total: **377 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1522,4 +1530,4 @@ Total: **375 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 188 tables
+- Other: 190 tables

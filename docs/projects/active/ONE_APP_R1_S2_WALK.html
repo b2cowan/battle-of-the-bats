@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Release 1 · Session 2 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks that a signed-in follower’s alerts about a team (a final score, an organizer’s announcement) are kept in their Inbox, that a newer score replaces the older one, that edits and deletes follow, and that a club’s own bell never shows them, in a browser at phone width and on the Android app. Each step has a box to tick, and a button copies the summary to paste back.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Release 1 · Session 2 · 2026-12-18</span>
+    <h1>Followers’ alerts in the Inbox</h1>
+    <p class="lead">One purpose: confirm that a signed-in follower now finds their team’s alerts in the Inbox, even with phone alerts off; that a newer score replaces the older line instead of adding one; that an announcement’s edit and delete reach the Inbox; that the account’s switches stop the copies; and that a club’s own bell never shows a follower’s alert. Do walks A to C in a browser at phone width; walk D waits until this is on staging.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already proved</h2>
+    <ul class="plain">
+      <li>All 24,170 unit tests pass, including new ones for which rows one alert keeps (one per follower; a score keyed by its game, so a newer score replaces it), who is skipped because they already hear the same message in a bell (a club’s staff for its announcement, a free coach for their team’s changes), across two clubs and two roles, and that only the Inbox ever reads these alerts.</li>
+      <li>The layout check is clean on the Inbox at 320, 361, 768 and 1440 wide, and on the coach’s and the club’s notification bells.</li>
+      <li>The new table is on dev, each person can read only their own alerts, and two-step sign-in applies to it.</li>
+      <li>A review pass on 2026-12-18 fixed four things before this walk: a Premium team’s coach who follows their own team now keeps the Inbox copy (their team gets no bell notice); editing an announcement now rewrites its Inbox copies, so a correction does not stay behind; a message cut through an emoji no longer loses every follower’s copy; and the Inbox count keeps working where the new table is not there yet.</li>
+    </ul>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Browser and logins</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><b>http://localhost:3000</b> in Chrome. Two windows side by side, both in DevTools device mode at a phone size (390 wide): a <b>private window</b> for the follower, a normal one for the organizer.</dd>
+      <dt>Follower (no club, no team)</dt><dd><code>uat-visitor-f@uat-walk.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>Organizer (owner of UAT Rep Club)</dt><dd><code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>The game</dt><dd>UAT Rep Club Invitational 2026 · 15U · Guelph Royals 15U at Milton Mustangs 15U · Bronte Park · Field 1</dd>
+    </dl>
+    <p class="lead">Test sign-ins only. Keep this page private. All three sign in on dev (checked 2026-12-18).</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li>Nobody follows Milton Mustangs 15U on dev yet, and the follower’s Inbox is empty.</li>
+      <li>The walk leaves that game final on dev with a made-up score, and both logins following the team. Nothing else depends on them.</li>
+      <li>In a plain browser a team has no follow star (following lives in the app), so walk A follows through the team’s follow link, which asks first.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude. Nothing here sends an email or charges anything; the announcement in walk B is deleted again inside the walk.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-r1-s2-walk-v1";
+  var PAGE = "One app · Release 1 · Session 2 walk · 2026-12-18";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A final score, kept in the follower’s Inbox",
+  "job": "Browser at phone width · the follower and the organizer, side by side",
+  "forText": "A signed-in follower with phone alerts off still finds their team’s score in the Inbox, and a newer score for the same game replaces the line instead of adding one.",
+  "passes": "The follower’s Inbox shows one line for the game, the newest score, unread when it changes, with a button that opens the game.",
+  "who": "Follower: uat-visitor-f@uat-walk.local · Organizer: uat-club-owner@uat-rep-club.local · password UATPassword2026! for both",
+  "where": "http://localhost:3000 · private window (follower) and normal window (organizer), both at 390 wide.",
+  "steps": [
+   {
+    "who": "Follower",
+    "d": "In the private window, <b>open</b> http://localhost:3000/auth/login?next=/inbox and <b>sign in</b> as the follower.",
+    "s": "The <b>Inbox</b>, empty: <b>“Nothing here yet”</b> and under it <b>“What your teams, clubs and tournaments send you lands here, with alerts for the teams you follow.”</b>"
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Open</b> http://localhost:3000/uat-rep-club/uat-rep-club-invitational-2026/teams/e54cadda-f016-40c0-8709-df27fc1d9249?follow=e54cadda-f016-40c0-8709-df27fc1d9249",
+    "s": "Milton Mustangs 15U’s page, with a banner <b>“Follow Milton Mustangs 15U?”</b> and a <b>Follow</b> button."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Tap Follow.</b>",
+    "s": "The banner closes."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Open</b> http://localhost:3000/account/notifications. <b>Do not</b> turn on phone alerts.",
+    "s": "A <b>Followed teams</b> card with <b>Game alerts</b> and <b>Event news</b> both on."
+   },
+   {
+    "who": "Organizer",
+    "d": "In the normal window, <b>sign in</b> as the organizer at http://localhost:3000/auth/login, then <b>open</b> http://localhost:3000/uat-rep-club/admin/tournaments/results?tournamentSlug=uat-rep-club-invitational-2026&amp;gameId=1d126a30-6ab0-4eac-a923-debea52f38c6",
+    "s": "The score editor for <b>Guelph Royals 15U at Milton Mustangs 15U</b>. If it does not open, pick UAT Rep Club Invitational 2026 in the tournament switcher and open the link again."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Enter</b> Guelph Royals 15U <b>3</b>, Milton Mustangs 15U <b>5</b>, and <b>tap Save score.</b>",
+    "s": "The game reads final, 3 to 5."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Go to</b> http://localhost:3000/inbox (or reload it).",
+    "s": "One line, <b>“Final: Guelph Royals 15U 3–Milton Mustangs 15U 5”</b>, with <b>UAT Rep Club Invitational 2026</b> under it, a trophy icon and an unread dot. The <b>Inbox</b> tab in the bottom bar shows <b>1</b>."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Change</b> Milton Mustangs 15U to <b>6</b> and <b>tap Save score.</b>",
+    "s": "The game reads 3 to 6."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Watch the Inbox tab for a few seconds</b> without touching anything.",
+    "s": "The count on <b>Inbox</b> stays <b>1</b> (the same game counts once)."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Reload</b> the Inbox.",
+    "s": "Still <b>one</b> line for the game, now <b>3–6</b>, unread, at the top. No second line."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Tap the line.</b>",
+    "s": "The message opens with its title and the tournament name, and a button <b>Open the game</b>."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Tap Open the game.</b>",
+    "s": "The public page for that game, final 3 to 6."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Go back</b> to the Inbox.",
+    "s": "The line has no unread dot, and the Inbox tab has no count."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "An announcement: kept, edited, deleted",
+  "job": "Browser at phone width · the same two windows",
+  "forText": "An announcement pushed to followers is kept in their Inbox, an edit of its words reaches the Inbox, and deleting it removes it from there.",
+  "passes": "The follower’s Inbox shows the announcement with a button to the News page, then its edited words, then nothing once it is deleted.",
+  "who": "Follower: uat-visitor-f@uat-walk.local · Organizer: uat-club-owner@uat-rep-club.local · password UATPassword2026!",
+  "where": "http://localhost:3000 · the same two windows.",
+  "steps": [
+   {
+    "who": "Organizer",
+    "d": "<b>Open</b> http://localhost:3000/uat-rep-club/admin/tournaments/communication and <b>start a new message</b> for UAT Rep Club Invitational 2026.",
+    "s": "The composer, with <b>Post to the public site</b>, <b>Email the teams</b> and <b>Push to fans’ phones</b>."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Type</b> the title <b>Walk S2 field closed</b> and the message <b>Field 1 is closed until 2:00 p.m. Games move to Field 2.</b> Then <b>tick Push to fans’ phones</b> (leave email off).",
+    "s": "<b>Post to the public site</b> ticks itself, and the send button reads <b>Post and push</b>."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Tap Post and push.</b>",
+    "s": "The message is posted and listed. A phone count may read 0: this follower has no phone alerts on, which is the point."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Reload</b> the Inbox.",
+    "s": "A new line at the top, <b>“Walk S2 field closed”</b>, with <b>“Field 1 is closed until 2:00 p.m. Games move to Field 2.”</b> under it, a megaphone icon and an unread dot. The score line is still there below it."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Tap the announcement</b>, then <b>tap Open the news.</b>",
+    "s": "The tournament’s <b>News</b> page, with the post on it."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Edit</b> the post: change <b>2:00 p.m.</b> to <b>3:00 p.m.</b> and <b>save.</b>",
+    "s": "The post reads 3:00 p.m."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Reload</b> the Inbox.",
+    "s": "The same single line, now reading <b>until 3:00 p.m.</b>, still read (no dot), in the same place."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Delete</b> the post.",
+    "s": "It leaves the list."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Reload</b> the Inbox.",
+    "s": "The announcement line is <b>gone</b>. The score line stays."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The switches, and never in a club’s bell",
+  "job": "Browser at phone width · the same two windows",
+  "forText": "The account’s Game alerts switch stops the copies; a club’s owner who follows a team finds the score in their Inbox but never in the club’s bell; Mark all read and Delete work on these lines.",
+  "passes": "Nothing is kept while Game alerts is off; the owner’s Inbox has the score and the club’s bell does not; Mark all read and Delete clear the follower’s lines.",
+  "who": "Follower: uat-visitor-f@uat-walk.local · Organizer: uat-club-owner@uat-rep-club.local · password UATPassword2026!",
+  "where": "http://localhost:3000 · the same two windows.",
+  "steps": [
+   {
+    "who": "Follower",
+    "d": "<b>Open</b> http://localhost:3000/account/notifications and <b>switch Game alerts off.</b>",
+    "s": "Game alerts reads off; Event news stays on."
+   },
+   {
+    "who": "Organizer",
+    "d": "In the score editor (walk A’s link), <b>change</b> Milton Mustangs 15U to <b>7</b> and <b>tap Save score.</b>",
+    "s": "The game reads 3 to 7."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Reload</b> the Inbox.",
+    "s": "The score line still reads <b>3–6</b> and is still read: nothing was kept while Game alerts was off."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Switch Game alerts back on.</b>",
+    "s": "Game alerts reads on."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Open</b> walk A’s follow link (http://localhost:3000/uat-rep-club/uat-rep-club-invitational-2026/teams/e54cadda-f016-40c0-8709-df27fc1d9249?follow=e54cadda-f016-40c0-8709-df27fc1d9249) and <b>tap Follow.</b>",
+    "s": "The banner closes: the club’s owner now follows Milton Mustangs 15U too."
+   },
+   {
+    "who": "Organizer",
+    "d": "In the score editor, <b>change</b> Guelph Royals 15U to <b>4</b> and <b>tap Save score.</b>",
+    "s": "The game reads 4 to 7."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Reload</b> the Inbox.",
+    "s": "The one score line now reads <b>4–7</b>, unread."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Open</b> http://localhost:3000/inbox",
+    "s": "The owner’s Inbox lists <b>“Final: Guelph Royals 15U 4–Milton Mustangs 15U 7”</b> as a follower’s alert."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Open</b> http://localhost:3000/uat-rep-club/admin and <b>open the notification bell</b> at the top.",
+    "s": "<b>No “Final:” line</b> for this game in the club’s bell, and the bell’s count did not go up for it."
+   },
+   {
+    "who": "Follower",
+    "d": "Back in the Inbox, <b>tap Mark all read.</b>",
+    "s": "Every line loses its dot, and the Inbox tab has no count. Reload: still read."
+   },
+   {
+    "who": "Follower",
+    "d": "<b>Open the score line</b> and <b>tap Delete.</b>",
+    "s": "<b>“Notification deleted · Undo”</b> for a few seconds, then the line is gone. Reload: still gone."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "On the Android app",
+  "job": "Pixel 9 · FLHQ Dev · WebView · after the commit is pushed and staging has built",
+  "forText": "On the phone, a score arrives as a notification and is kept in the app’s Inbox; with phone alerts off, it is still kept.",
+  "passes": "The notification opens the game, the Inbox lists the same line, and a later score with phone alerts off still updates the line without a buzz.",
+  "who": "Phone: uat-visitor-f@uat-walk.local · Organizer, on a computer: uat-club-owner@uat-rep-club.local · password UATPassword2026! (staging reads the dev database).",
+  "where": "FLHQ Dev · WebView on the Pixel 9, and the staging site on a computer. Skip this walk until I tell you staging has it.",
+  "steps": [
+   {
+    "who": "WebView app",
+    "d": "<b>Open the app</b> and <b>sign in</b> as the follower.",
+    "s": "<b>Today</b>, with the bar <b>Today · Scores · Inbox · Account</b>."
+   },
+   {
+    "who": "WebView app",
+    "d": "<b>Tap Account</b>, open <b>Notifications</b>, and <b>turn on phone alerts</b> (allow them when Android asks).",
+    "s": "Phone alerts on; <b>Game alerts</b> on."
+   },
+   {
+    "who": "Organizer",
+    "d": "On the computer, on the staging site, <b>open</b> the score editor for the other Milton game: /uat-rep-club/admin/tournaments/results?tournamentSlug=uat-rep-club-invitational-2026&amp;gameId=200d6728-714c-4745-bd42-f74f3c810fc6. <b>Enter</b> Milton Mustangs 15U <b>2</b>, Oakville Otters 15U <b>1</b>, and <b>tap Save score.</b>",
+    "s": "The game reads final, 2 to 1."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Look at the phone.</b>",
+    "s": "A notification <b>“Final: Milton Mustangs 15U 2–Oakville Otters 15U 1”</b>."
+   },
+   {
+    "who": "Phone",
+    "d": "<b>Tap the notification.</b>",
+    "s": "The app opens on that game."
+   },
+   {
+    "who": "WebView app",
+    "d": "<b>Tap Inbox.</b>",
+    "s": "The same line at the top, already read."
+   },
+   {
+    "who": "WebView app",
+    "d": "<b>Turn phone alerts off</b> in Account › Notifications (leave Game alerts on).",
+    "s": "Phone alerts off; Game alerts still on."
+   },
+   {
+    "who": "Organizer",
+    "d": "<b>Change</b> Milton Mustangs 15U to <b>3</b> and <b>tap Save score.</b>",
+    "s": "The game reads 3 to 1."
+   },
+   {
+    "who": "WebView app",
+    "d": "<b>Wait a few seconds</b>, then <b>tap Inbox.</b>",
+    "s": "No buzz on the phone, but the line now reads <b>3–1</b>, unread, and the Inbox tab shows <b>1</b>."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "The organizer who writes an announcement, and staff who turned it off",
+  "why": "A follower’s copy is skipped for everyone the club’s bell reaches with that announcement, so the Inbox never shows it twice. Two people fall between: the person who posted it (the bell never tells you about your own post) and a staff member who switched that kind of notice off for the tournament. If either also follows a team there, they get the phone alert but no Inbox line. As built treats that as their own choice; Change it would give them the follower’s copy."
+ },
+ {
+  "id": "2",
+  "q": "An edited announcement stays read",
+  "why": "Editing a post rewrites its words in every follower’s Inbox, in the same place and with the same read state, because the alert is not sent again. As built keeps it quiet; Change it would mark it unread again so followers notice the correction."
+ }
+];
+  var NOTIN = [
+ "Schedule changes, playoffs set and champions: kept the same way and proved by the tests. A schedule change waits 10 to 15 minutes for the sweep, and playoffs and champions need a finished pool on dev.",
+ "A club’s staff hearing their own club’s announcement once (in the club’s bell, not twice): proved by the tests; it needs a third login.",
+ "The 90-day clean-up: the Inbox already hides alerts older than 90 days (tested). The nightly job that deletes them waits for your yes.",
+ "A paused account keeps nothing: proved by the tests."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

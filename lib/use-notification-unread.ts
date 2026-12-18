@@ -42,7 +42,7 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
     if (!bell) return;
     const seq = ++readSeq.current;
     try {
-      const res = await fetch(`/api/notifications?${bellQuery(bell)}&unreadOnly=true&limit=1`);
+      const res = await fetch(`/api/notifications?${bellQuery(bell)}&countOnly=true`);
       if (!res.ok) return;
       const data = await res.json();
       if (seq !== readSeq.current) return; // a newer read is on its way
@@ -72,14 +72,14 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
   useEffect(() => {
     if (!bell) return;
     const supabase = createClient();
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    const channels: ReturnType<typeof supabase.channel>[] = [];
     let cancelled = false;
 
     supabase.auth.getUser().then(({ data }) => {
       if (cancelled) return;
       const userId = data.user?.id ?? null;
       if (!userId) return;
-      channel = supabase
+      const channel = supabase
         .channel(`notif-unread:${userId}:${bell}:${instanceId}`)
         .on(
           'postgres_changes',
@@ -91,13 +91,27 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
             if (bell === ALL_BELL) void refresh();
             else setCount(prev => prev + 1);
           },
-        )
-        .subscribe();
+        );
+      // The Inbox also counts the person's follower alerts (One app R1 Session 2, mig 661): a new one, or a newer score
+      // replacing one (an UPDATE that makes it unread again), re-reads the count. Only an UNREAD row: marking read and
+      // deleting already announce their change, and one Mark all read must not set off a re-read per row. A portal's bell
+      // never counts them. Its own channel: one the server refuses cannot take the bells' live count down with it.
+      channels.push(channel.subscribe());
+      if (bell === ALL_BELL) {
+        const unreadArrived = (payload: { new?: { read_at?: string | null } | null }) => {
+          if (payload.new && payload.new.read_at == null) void refresh();
+        };
+        channels.push(supabase
+          .channel(`follower-unread:${userId}:${instanceId}`)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'follower_alerts', filter: `user_id=eq.${userId}` }, unreadArrived)
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'follower_alerts', filter: `user_id=eq.${userId}` }, unreadArrived)
+          .subscribe());
+      }
     });
 
     return () => {
       cancelled = true;
-      if (channel) supabase.removeChannel(channel);
+      for (const c of channels) supabase.removeChannel(c);
     };
   }, [bell, instanceId, refresh]);
 

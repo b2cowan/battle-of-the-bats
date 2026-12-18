@@ -69,6 +69,51 @@ export async function notifyTeamCoaches(opts: {
   return written;
 }
 
+/**
+ * Who reads a free coach's bell for these registrations: every active coach on the free teams linked to them (A5), the
+ * people `notifyTeamCoaches` writes to before its pause and preview checks. A follower's kept alert skips them for the same
+ * message (lib/follower-inbox.ts), since the Inbox already lists their bell's copy. Never throws: a failed read is empty.
+ */
+export async function teamCoachBellReaders(registrationIds: (string | null | undefined)[]): Promise<Set<string>> {
+  const ids = [...new Set(registrationIds.filter((id): id is string => Boolean(id)))];
+  const readers = new Set<string>();
+  try {
+    for (const part of chunked(ids)) {
+      const { data: links, error } = await linksOf(part);
+      if (error) throw error;
+      const linked = freeTeamIdsOf(links ?? []);
+      if (linked.length === 0) continue;
+      // Genuinely free teams only, as the bell's plan: a Premium team's free shadow gets no bell row, so it keeps its copy.
+      const { data: teams, error: teamErr } = await supabaseAdmin.from('basic_coach_teams')
+        .select('id, team_workspace_id').in('id', linked);
+      if (teamErr) throw teamErr;
+      const seats = await activeSeatsOf((teams ?? []).filter(t => !t.team_workspace_id).map(t => t.id as string));
+      for (const s of seats) if (s.user_id) readers.add(s.user_id);
+    }
+  } catch (err) {
+    console.error('[team-coach-notices] bell readers read failed (none excluded):', err);
+  }
+  return readers;
+}
+
+// ── Who is on the free teams linked to registrations (A5) — one read for the bell and for the readers above ──
+
+type Link = { tournament_team_id: string; basic_coach_team_id: string | null };
+type Seat = { basic_coach_team_id: string | null; user_id: string | null; status: string | null };
+
+const linksOf = (registrationIds: string[]) => supabaseAdmin.from('basic_coach_team_registrations')
+  .select('tournament_team_id, basic_coach_team_id').in('tournament_team_id', registrationIds);
+
+const freeTeamIdsOf = (links: readonly Link[]): string[] =>
+  [...new Set(links.map(l => l.basic_coach_team_id).filter((id): id is string => Boolean(id)))];
+
+/** Every active coach seat on these free teams. Paged: a big batch of teams can hold more seats than one read returns, and
+ *  a cut-off list would silently leave coaches out. */
+const activeSeatsOf = async (basicTeamIds: string[]): Promise<Seat[]> => basicTeamIds.length === 0 ? [] :
+  fetchAllIn<Seat>(basicTeamIds, (chunk, from, to) => supabaseAdmin.from('basic_coach_team_users')
+    .select('basic_coach_team_id, user_id, status').in('basic_coach_team_id', chunk).eq('status', 'active')
+    .order('basic_coach_team_id').order('user_id').range(from, to));
+
 async function notifyChunk(
   registrationIds: string[],
   opts: Parameters<typeof notifyTeamCoaches>[0],
@@ -77,25 +122,20 @@ async function notifyChunk(
     // The registrations, and which free teams they are linked to.
     const [regRes, linkRes] = await Promise.all([
       supabaseAdmin.from('teams').select('id, name, tournament_id').in('id', registrationIds),
-      supabaseAdmin.from('basic_coach_team_registrations').select('tournament_team_id, basic_coach_team_id').in('tournament_team_id', registrationIds),
+      linksOf(registrationIds),
     ]);
     if (regRes.error) throw regRes.error;
     if (linkRes.error) throw linkRes.error;
     const links = linkRes.data ?? [];
-    const basicTeamIds = [...new Set(links.map(l => l.basic_coach_team_id as string | null).filter((id): id is string => Boolean(id)))];
+    const basicTeamIds = freeTeamIdsOf(links);
     // Nobody's free team is linked to any of them: nothing to tell, and nothing more to read.
     if (basicTeamIds.length === 0) return 0;
 
     const tournamentIds = [...new Set((regRes.data ?? []).map(r => r.tournament_id as string | null).filter((id): id is string => Boolean(id)))];
-    type Seat = { basic_coach_team_id: string | null; user_id: string | null; status: string | null };
     const [tourRes, teamRes, members] = await Promise.all([
       supabaseAdmin.from('tournaments').select('id, name, org_id, start_date, end_date').in('id', tournamentIds),
       supabaseAdmin.from('basic_coach_teams').select('id, team_workspace_id').in('id', basicTeamIds),
-      // Paged: a big batch of teams can hold more seats than one read returns, and a cut-off list would
-      // silently leave coaches out.
-      fetchAllIn<Seat>(basicTeamIds, (chunk, from, to) => supabaseAdmin.from('basic_coach_team_users')
-        .select('basic_coach_team_id, user_id, status').in('basic_coach_team_id', chunk).eq('status', 'active')
-        .order('basic_coach_team_id').order('user_id').range(from, to)),
+      activeSeatsOf(basicTeamIds),
     ]);
     if (tourRes.error) throw tourRes.error;
     if (teamRes.error) throw teamRes.error;
