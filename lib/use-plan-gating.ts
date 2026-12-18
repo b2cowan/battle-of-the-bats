@@ -22,22 +22,19 @@ function fromCode(): PlanGating {
  * more than tournaments?" shelf did, and told every Tournament / Tournament Plus organizer the
  * Coaches Portal was "Coming soon · Early access only" from the day it opened on production
  * (2026-07-24) until the owner caught it on the §245 walk (2026-09-28).
- *
- * `initial`: the map a server page already read for THIS request (`getPlanGatingMap()`, fresh per request — the admin hub,
- * Lighter page loads 4a); given, the hook asks nothing and answers it. Never a value kept between requests.
  */
-export function usePlanGating(enabled = true, initial?: PlanGating): PlanGating | null {
+export function usePlanGating(enabled = true): PlanGating | null {
   const [gating, setGating] = useState<PlanGating | null>(null);
   useEffect(() => {
     // `enabled: false` asks nothing (a caller mounted on screens that do not need the answer, e.g. the marketing bar's
     // parent, which also renders nothing on a club's or a tournament's pages).
-    if (!enabled || initial) return;
+    if (!enabled) return;
     let live = true;
     fetch('/api/plan-gating')
       .then(r => (r.ok ? r.json() : null))
       .then(d => { if (live) setGating(d ? (d as PlanGating) : fromCode()); })
       .catch(() => { if (live) setGating(fromCode()); });
     return () => { live = false; };
-  }, [enabled, initial]);
-  return initial ?? gating;
+  }, [enabled]);
+  return gating;
 }

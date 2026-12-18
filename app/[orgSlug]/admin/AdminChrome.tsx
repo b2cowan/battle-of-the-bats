@@ -21,7 +21,7 @@ import { SetupWizardProvider } from '@/components/admin/tournament/SetupWizardOp
 import FeedbackRequestIdProvider from '@/components/feedback/FeedbackRequestIdProvider';
 import type { ClubShape } from '@/lib/admin-kit-nav';
 import { AdminCoachAccessSeed } from '@/lib/use-current-org-coach-access';
-import { NO_COACH_ACCESS, type OrgCoachAccess } from '@/lib/coach-access';
+import type { OrgCoachAccess } from '@/lib/coach-access';
 import type { WorkspaceDoor } from '@/lib/user-contexts';
 import styles from './admin.module.css';
 
@@ -48,7 +48,7 @@ export default function AdminChrome({
   clubShape?: ClubShape;
   /** The person's coach access here, read by the layout (Lighter page loads 4a); null when it was not read (a cancelled club)
    *  or the read failed — no Coaches Portal door, as a failed fetch gave. */
-  coachAccess: OrgCoachAccess | null;
+  coachAccess: OrgCoachAccess;
   /** The Workspaces pill's list, read by the layout (Lighter page loads 4a). */
   workspaces: WorkspaceDoor[];
 }) {
@@ -169,7 +169,7 @@ export default function AdminChrome({
   return (
     // ⚖ The coach-access answer the layout read once (Lighter page loads 4a): every `useCurrentOrgCoachAccess` below reads it
     // and fetches nothing. It lives in this render, which a sign-out unmounts — never a module cache.
-    <AdminCoachAccessSeed orgSlug={currentOrg?.slug ?? ''} access={coachAccess ?? NO_COACH_ACCESS}>
+    <AdminCoachAccessSeed access={coachAccess}>
     <AdminDensityProvider>
       <AdminWorklistProvider>
         {/* The one setup wizard every door opens (Tournament admin redesign Stage 4, D2): above the pages

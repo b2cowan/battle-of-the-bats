@@ -8,13 +8,13 @@
  *   - Owners and admins, while a requirement is on: "N people still need to set up two-step sign-in." with the first names
  *     and the soonest deadline, and Open Members. No ×: it leaves when the last person sets it up.
  *
- * The portal's own one-line notice look (`ck.notice`, as the What's-new line), so the spot never changes shape. Until the
- * read answers, nothing shows in the spot (the What's-new line waits too, so it never appears and is then replaced).
+ * The portal's own one-line notice look (`ck.notice`, as the What's-new line), so the spot never changes shape.
  *
  * ⚖ The hub page reads the facts on the server (`readTwoStepOverview`, the route's own reader) and hands them in as `facts`
- * (Lighter page loads 4a): then the spot is right on the first paint and nothing is fetched. Without them it asks, as before.
+ * (Lighter page loads 4a): the spot is right on the first paint and nothing is fetched (it was a fetch after the first paint,
+ * with the spot empty until it answered).
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, X } from 'lucide-react';
 import { formatStoredDate } from '@/lib/timezone';
@@ -46,31 +46,18 @@ export default function TwoStepOverviewNotice({
   canSee: boolean;
   /** What the spot shows when there is no two-step notice (the What's-new line). */
   fallback: ReactNode;
-  /** The facts, read by the hub page on the server; `'none'` when that read failed (the What's-new line, as a failed fetch
-   *  gave). Omitted, the notice asks the route itself. */
-  facts?: Overview | 'none';
+  /** The facts, read by the hub page on the server; `'none'` for someone the notice is not for, or when that read failed
+   *  (the What's-new line, as a failed fetch gave). */
+  facts: Overview | 'none';
 }) {
-  const [fetched, setData] = useState<Overview | null | 'none'>(canSee ? null : 'none');
   const [closed, setClosed] = useState(false);
-  const data = !canSee ? 'none' : facts ?? fetched;
-
-  useEffect(() => {
-    if (facts !== undefined) return;
-    if (!canSee || !slug) { setData('none'); return; }
-    let stale = false;
-    fetch(`/api/admin/org-settings/two-step/overview?orgSlug=${encodeURIComponent(slug)}`, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (!stale) setData(d ? (d as Overview) : 'none'); })
-      .catch(() => { if (!stale) setData('none'); });
-    return () => { stale = true; };
-  }, [canSee, slug, facts]);
+  const data = canSee ? facts : 'none';
 
   const close = () => {
     setClosed(true);
     void fetch(`/api/admin/org-settings/two-step/overview?orgSlug=${encodeURIComponent(slug)}`, { method: 'POST' }).catch(() => {});
   };
 
-  if (data === null) return null;
   if (data === 'none' || closed) return <>{fallback}</>;
 
   if (data.waiting) {

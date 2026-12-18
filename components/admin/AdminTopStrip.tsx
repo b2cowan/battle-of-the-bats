@@ -35,8 +35,8 @@
  * self-referential noise. This replaces the sidebar footer's old "All Workspaces" link.
  *
  * The bell's count is HOISTED from AdminChrome (one fetch + Realtime channel, shared with
- * the mobile More badge) — this component opens no pipelines of its own beyond the one
- * role-summary fetch feeding the Workspaces popover.
+ * the mobile More badge), and the Workspaces list arrives from the admin layout (Lighter page
+ * loads 4a) — this component opens no pipelines of its own.
  */
 
 import { type Dispatch, type SetStateAction } from 'react';

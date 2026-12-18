@@ -45,7 +45,9 @@ describe('1. the line is shown only where the portal would admit the reader', ()
     assert.match(layout, /getCoachPortalAuth\(orgSlug\)/);
     assert.match(layout, /isOrgBillingSuspended\(authCtx\.org\)/);
     assert.match(layout, /orgPlanCarriesCoachesPortal\(authCtx\.org\)/);
-    assert.match(layout, /getCoachPortalAssignments\(authCtx\.org\.id, authCtx\.user\.id, isTeamWorkspace\)/);
+    // Its live-assignments read goes through the assignments route's own reader (Lighter page loads 4a), which asks the same.
+    assert.match(layout, /readCoachPortalTeams\(authCtx\.org\.id, authCtx\.user\.id, isTeamWorkspace\)/);
+    assert.match(readCode('lib/coach-assignments-answer.ts'), /getCoachPortalAssignments\(orgId, userId, isTeamWorkspace\)/);
   });
 });
 

@@ -19,7 +19,8 @@ import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { canSeePayouts } from '@/lib/online-payment-access';
 import { opensEveryTournament } from '@/lib/tournament-sponsor-list-server';
 import { hasCapability } from '@/lib/roles';
-import { readAdminCoachAccess } from '@/lib/coach-assignments-answer';
+import { readCoachAssignmentsFor } from '@/lib/coach-assignments-answer';
+import { coachAccessFromAnswer, NO_COACH_ACCESS } from '@/lib/coach-access';
 import { readWorkspaceDoors } from '@/lib/user-contexts';
 import { isOrgBillingSuspended } from '@/lib/org-billing-access';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
@@ -119,7 +120,11 @@ export default async function AdminLayout({
   // on tournament pages: everywhere else nothing names the event, and the browser's read stays the only one, as before.
   // This layout is already dynamic per request (it reads the session), so the cookie read costs no caching.
   const requestHeaders = await headers();
-  const onTournamentPage = /^\/[^/]+\/admin\/tournaments(?:\/|$)/.test(requestHeaders.get('x-pathname') ?? '');
+  const pathname = requestHeaders.get('x-pathname') ?? '';
+  const onTournamentPage = /^\/[^/]+\/admin\/tournaments(?:\/|$)/.test(pathname);
+  // The two previews (a tournament's public page, the club's home in the site editor's frame) draw no rail, bar or strip, so
+  // nothing in them asks for the coach door or the Workspaces list: `AdminChrome`'s own preview test, read here.
+  const onPreview = pathname.includes('/admin/tournaments/preview/') || pathname.endsWith('/admin/public-site/preview');
   // The club's shape (Navigation Phase 1 Part B): what the club runs orders the sidebar's Programs and decides the foot's
   // Tournaments door, so it is read here and handed down — the sidebar's first paint is its last. A tournament-only
   // organization has no club to order, and a cancelled one gets no brief and no places. The read never throws.
@@ -152,10 +157,10 @@ export default async function AdminLayout({
     // "outside the permit" count asks it — the route refuses an admin limited by tournament ticks).
     (isTournamentOnlyWorkspace(authCtx.org) ? hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding') : authCtx.role === 'admin')
       ? opensEveryTournament(authCtx).catch(() => false) : Promise.resolve(false),
-    isOrgBillingSuspended(authCtx.org)
-      ? Promise.resolve(null)
-      : readAdminCoachAccess(authCtx.org, authCtx.user.id),
-    readWorkspaceDoors(authCtx.user.id, authCtx.user.email),
+    onPreview || isOrgBillingSuspended(authCtx.org)
+      ? Promise.resolve(NO_COACH_ACCESS)
+      : readCoachAssignmentsFor(authCtx.org, authCtx.user.id).then(coachAccessFromAnswer, () => NO_COACH_ACCESS),
+    onPreview ? Promise.resolve([]) : readWorkspaceDoors(authCtx.user.id, authCtx.user.email),
   ]);
 
   const shell = (

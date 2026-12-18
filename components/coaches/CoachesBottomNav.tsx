@@ -113,7 +113,7 @@ export default function CoachesBottomNav({ notifUnread }: {
   const tournamentsHref = coachHostedTournamentsLink(currentOrg, userRole, userCapabilities);
   const moreRef = useRef<HTMLDivElement>(null);
   const chatUnread = useChatUnread();
-  // Chunk B (P1 #4): until now the notification bell existed ONLY in the desktop sidebar, which is
+  // Notifications on a phone — Chunk B (P1 #4): until now the notification bell existed ONLY in the desktop sidebar, which is
   // display:none ≤900px — and the coach feed page had exactly ONE inbound link in the whole product,
   // inside that bell's panel. A phone-only coach could reach neither their notifications nor their
   // notification settings by any route. This mirrors the admin shell's shipped answer ("The Flip",
@@ -259,7 +259,7 @@ export default function CoachesBottomNav({ notifUnread }: {
             <span className={styles.sheetGrab} aria-hidden />
             {/* Notifications — the mobile home for a feed that had no phone door at all (Chunk B,
                 P1 #4). FIRST in the sheet, matching the admin shell's placement, and opening the
-                full page rather than the desktop bell's panel (see the hook comment above). The
+                full page rather than the desktop bell's panel (see the "Notifications on a phone" comment above). The
                 page carries its own "Notification settings" link, so one row reaches both. */}
             {currentOrg?.id && (
               <>

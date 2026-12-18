@@ -40,7 +40,7 @@ import { hasModuleEntitlement, isClubPlan } from '@/lib/module-entitlements';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { CLOSE_WORDS as CW, canClosePlace, closedParks, type StaffClosure } from '@/lib/place-closure-window';
-import { usePlanGating, type PlanGating } from '@/lib/use-plan-gating';
+import type { PlanGating } from '@/lib/use-plan-gating';
 import type { TwoStepOverview } from '@/lib/two-step-overview';
 import { closedProgramPlansSentence } from '@/lib/plan-config';
 import { joinWithAnd, pluralize, possessive } from '@/lib/utils';
@@ -143,17 +143,17 @@ type Checklist = StillToDoChecklist;
 
 /**
  * ⚖ What the hub page reads for the hub on the server, for THIS request (Lighter page loads 4a, 2026-12-18) — each was a fetch
- * after the first paint. `gating`: the live plan-gating map (undefined when the read failed: the hook then asks).
+ * after the first paint. `gating`: the live plan-gating map.
  * `coachedTeams`: the teams this person coaches here, live seasons first (null when the read failed: the upgrade card's "check
  * again" notice). `twoStep`: the two-step notice's facts (`'none'` for someone it is not for, or when the read failed).
  */
 export type HubSeed = {
-  gating?: PlanGating;
+  gating: PlanGating;
   coachedTeams: { teamId: string; teamName: string }[] | null;
   twoStep: TwoStepOverview | 'none';
 };
 
-export default function ClubHubKit({ seed }: { seed: HubSeed | null }) {
+export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   const params = useSearchParams();
   const router = useRouter();
   const isPhone = useIsPhone();
@@ -163,8 +163,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed | null }) {
   const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink } = useAdminKitNav();
   const { status, brief, reload, outside } = useClubBrief();
   // The locked-programs note says which plans are closed from the LIVE gate (BUSINESS_DECISIONS 2026-09-28).
-  const gating = usePlanGating(true, seed?.gating);
-  const closedPlansLine = gating ? closedProgramPlansSentence(gating) : null;
+  const closedPlansLine = closedProgramPlansSentence(seed.gating);
   const slug = currentOrg?.slug ?? '';
   const isOwner = userRole === 'owner';
   // The board by name (Stage 13a: names only), read only by those who see a named sentence: an admin (the locked rows'
@@ -240,8 +239,8 @@ export default function ClubHubKit({ seed }: { seed: HubSeed | null }) {
   // ⚖ Read by the hub page on the server (Lighter page loads 4a): the assignments route's own reader, fresh on every return
   // to the hub. "Check again" asks the page again (`router.refresh()`), never the route — the admin side fetches it nowhere.
   const [recheckingTeams, startTeamRecheck] = useTransition();
-  const assignmentRows = seed?.coachedTeams ?? [];
-  const teamRead: 'loading' | 'ready' | 'error' = recheckingTeams ? 'loading' : seed?.coachedTeams ? 'ready' : 'error';
+  const assignmentRows = seed.coachedTeams ?? [];
+  const teamRead: 'loading' | 'ready' | 'error' = recheckingTeams ? 'loading' : seed.coachedTeams ? 'ready' : 'error';
   const coachedTeams = [...new Set(assignmentRows.map(r => r.teamName).filter((n): n is string => !!n))];
   const upgradeTeams = [...new Map(assignmentRows.filter(r => !!r.teamId && !!r.teamName).map(r => [r.teamId, r])).values()];
 
@@ -371,7 +370,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed | null }) {
       <LevelOrientation />
       <TwoStepOverviewNotice
         slug={slug} base={base} noun={noun} canSee={isOwner || isAdmin}
-        fallback={<WhatsNewNote />} facts={seed?.twoStep}
+        fallback={<WhatsNewNote />} facts={seed.twoStep}
       />
       {showUpgradeSetup && <>
         <CoachCard className={billing.setupCard}>

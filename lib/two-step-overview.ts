@@ -22,15 +22,16 @@ export type TwoStepOverview = {
 const NAMES_SHOWN = 3;
 
 /** Which read failed, so the route can say so. */
+/** A failed read, carrying what the route says to the browser (`message`) and the underlying failure it reports. */
 export class TwoStepOverviewReadError extends Error {
-  constructor(readonly part: 'setting' | 'people', readonly failure: unknown) {
-    super(`two-step overview: ${part} read failed`);
+  constructor(message: string, readonly failure: unknown) {
+    super(message);
   }
 }
 
 export async function readTwoStepOverview(orgId: string, role: 'owner' | 'admin'): Promise<TwoStepOverview> {
   let org;
-  try { org = await orgTwoStepFacts(orgId); } catch (e) { throw new TwoStepOverviewReadError('setting', e); }
+  try { org = await orgTwoStepFacts(orgId); } catch (e) { throw new TwoStepOverviewReadError('We couldn’t read the setting.', e); }
   if (!org || org.is_test_organization === true
     || isTeamWorkspaceOrg({ accountKind: org.account_kind ?? null, planId: org.plan_id ?? null })) {
     return { prompt: false, waiting: null };
@@ -41,7 +42,7 @@ export async function readTwoStepOverview(orgId: string, role: 'owner' | 'admin'
   if (!anyOn) return { prompt, waiting: null };
 
   let people;
-  try { people = await clubTwoStepWaiting(org); } catch (e) { throw new TwoStepOverviewReadError('people', e); }
+  try { people = await clubTwoStepWaiting(org); } catch (e) { throw new TwoStepOverviewReadError('We couldn’t read who still needs it.', e); }
   if (people.length === 0) return { prompt: false, waiting: null };
   return {
     prompt: false,

@@ -87,16 +87,18 @@ async function layoutFixture({ role = 'owner', org = workspace, pathname = '/fal
   let membershipReads = 0;
   let assignmentReads = 0;
   const assignments = Array.from({ length: teams }, (_, index) => ({ teamId: `team-${index}`, teamName: `Team ${index}` }));
+  const portalRequest = {
+    getCoachPortalAuth: async () => ({ org, user: { id: 'owner-a' } }),
+    getCoachPortalAssignments: async () => { assignmentReads++; return closed ? [] : assignments; },
+    getCoachPortalClosedAssignments: async () => closed ? assignments : [],
+    getCoachPortalPublicHref: async () => null,
+  };
   const load = billingTestLoader({
     'next/headers': { headers: async () => new Headers({ 'x-pathname': pathname }) },
     'next/navigation': { useRouter: () => ({ replace() {}, push() {} }), useSearchParams: () => new URLSearchParams() },
     '@/lib/usePageTitle': { usePageTitle() {} },
-    '@/lib/coach-portal-request': {
-      getCoachPortalAuth: async () => ({ org, user: { id: 'owner-a' } }),
-      getCoachPortalAssignments: async () => { assignmentReads++; return closed ? [] : assignments; },
-      getCoachPortalClosedAssignments: async () => closed ? assignments : [],
-      getCoachPortalPublicHref: async () => null,
-    },
+    // The layout reads the teams through the assignments route's reader (Lighter page loads 4a), which imports it relatively.
+    '@/lib/coach-portal-request': portalRequest, './coach-portal-request': portalRequest,
     // The shared accepted-membership read (status 'active' lives in it): the layout must go through it.
     '@/lib/api-auth': {
       getAuthenticatedUser: async () => ({ id: 'owner-a' }),

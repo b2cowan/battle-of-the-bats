@@ -5,7 +5,7 @@ import { Users } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { useCoaches } from '@/lib/coaches-context';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
-import { coachLandingPath, readStoredLastTeam, rememberLastTeam } from '@/lib/coach-last-team';
+import { coachLandingPath, ownsTeam, readStoredLastTeam, rememberLastTeam } from '@/lib/coach-last-team';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
@@ -28,7 +28,7 @@ export default function CoachesHomeRedirector({ orgSlug }: { orgSlug: string }) 
     const lastId = readStoredLastTeam(orgSlug);
     const target = coachLandingPath(orgSlug, lastId, assignments, closedAssignments, checkoutSucceeded);
     if (!target) return; // empty state renders
-    if (lastId && [...assignments, ...closedAssignments].some(a => a.teamId === lastId)) rememberLastTeam(orgSlug, lastId);
+    if (ownsTeam(lastId, assignments, closedAssignments)) rememberLastTeam(orgSlug, lastId);
     router.replace(target);
   }, [loading, assignments, closedAssignments, orgSlug, checkoutSucceeded, router]);
 

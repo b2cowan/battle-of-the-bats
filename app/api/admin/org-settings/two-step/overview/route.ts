@@ -30,9 +30,8 @@ export const GET = withObservability(async (req: Request) => {
   try {
     return NextResponse.json(await readTwoStepOverview(ctx.org.id, ctx.role));
   } catch (e) {
-    const people = e instanceof TwoStepOverviewReadError && e.part === 'people';
-    return captureAndJson(e instanceof TwoStepOverviewReadError ? e.failure : e,
-      { error: people ? 'We couldn’t read who still needs it.' : 'We couldn’t read the setting.' }, 500);
+    if (e instanceof TwoStepOverviewReadError) return captureAndJson(e.failure, { error: e.message }, 500);
+    return captureAndJson(e, { error: 'We couldn’t read the setting.' }, 500);
   }
 }, { route: '/api/admin/org-settings/two-step/overview' });
 

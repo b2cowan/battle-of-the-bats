@@ -678,13 +678,12 @@ describe('the club landing after an in-place upgrade', () => {
         '@/lib/org-context': { useOrg: () => ({ currentOrg: organization('club'), userRole: sample.role, canOpen: () => false, loading: false }) },
         '@/lib/usePageTitle': { usePageTitle() {} },
         '@/lib/hooks/useIsPhone': { useIsPhone: () => false },
-        '@/lib/use-plan-gating': { usePlanGating: () => null },
         '../useAdminKitNav': { useAdminKitNav: () => ({ base: '/falcons-club/admin', programs: [], alsoOnPlan: [] }) },
         './ClubBriefProvider': { useClubBrief: () => ({ status: 'ready', brief: null, reload() {} }), briefProgramCount: () => 0 },
       });
       // ⚖ The hub page hands the teams down from the server (Lighter page loads 4a): the hub fetches no assignments.
       const Hub = (load('components/admin/kit/club/ClubHubKit.tsx') as { default: (props: { seed: unknown }) => Element }).default;
-      const seed = { coachedTeams: [{ teamId: 'team-preserved', teamName: 'Falcons U12' }], twoStep: 'none' };
+      const seed = { gating: {} /* no plan closed */, coachedTeams: [{ teamId: 'team-preserved', teamName: 'Falcons U12' }], twoStep: 'none' };
       const render = () => runner.render(() => Hub({ seed }));
       render(); await new Promise<void>(resolve => setImmediate(resolve)); const tree = render();
       assert.equal(elements(tree).some(e => e.props.children === W.clubUpgrade.ready), sample.show);

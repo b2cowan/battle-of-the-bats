@@ -15,9 +15,11 @@ import type { HubSeed } from '@/components/admin/kit/club/ClubHubKit';
 // Its own chunk, as it always was: a static import would move its sheets in the bundle (Part B area 1's rule).
 const ClubHubKit = dynamic(() => import('@/components/admin/kit/club/ClubHubKit'));
 
-/** `seed`: what the hub page read for the hub on the server (Lighter page loads 4a); null where it drew no club hub. */
+/** `seed`: what the hub page read for the hub on the server (Lighter page loads 4a); null where it draws no club hub (a
+ *  cancelled club, which `AdminChrome`'s cancellation guard keeps on Plan & billing, never reaches here). */
 export default function AdminHub({ seed }: { seed: HubSeed | null }) {
   const { currentOrg } = useOrg();
   if (!currentOrg || isTournamentOnlyWorkspace(currentOrg)) return <AdminHubClient />;
+  if (!seed) return null;
   return <ClubHubKit seed={seed} />;
 }

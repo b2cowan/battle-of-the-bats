@@ -22,24 +22,27 @@ describe('Stage 4a — the admin side asks nothing about coach access', () => {
 
   it('the layout reads it once with the route’s own reader, and the chrome seeds every hook', () => {
     const layout = read('app/[orgSlug]/admin/layout.tsx');
-    assert.match(layout, /readAdminCoachAccess\(authCtx\.org, authCtx\.user\.id\)/);
-    assert.match(layout, /isOrgBillingSuspended\(authCtx\.org\)\s*\?\s*Promise\.resolve\(null\)/, 'never for a cancelled club');
-    assert.match(read('app/[orgSlug]/admin/AdminChrome.tsx'), /<AdminCoachAccessSeed orgSlug=\{currentOrg\?\.slug \?\? ''\} access=\{coachAccess \?\? NO_COACH_ACCESS\}>/);
-    const hook = read('lib/use-current-org-coach-access.ts');
-    assert.match(hook, /const seed = useContext\(SeedContext\);/);
-    assert.match(hook, /if \(!enabled \|\| !orgSlug \|\| seeded\) return;/, 'a seeded hook fetches nothing');
+    assert.match(layout, /readCoachAssignmentsFor\(authCtx\.org, authCtx\.user\.id\)\.then\(coachAccessFromAnswer, \(\) => NO_COACH_ACCESS\)/);
+    assert.match(layout, /onPreview \|\| isOrgBillingSuspended\(authCtx\.org\)\s*\?\s*Promise\.resolve\(NO_COACH_ACCESS\)/, 'never for a cancelled club or a preview');
+    assert.match(read('app/[orgSlug]/admin/AdminChrome.tsx'), /<AdminCoachAccessSeed access=\{coachAccess\}>/);
+    const hook = readCode('lib/use-current-org-coach-access.ts');
+    assert.match(hook, /const access = useContext\(SeedContext\);/);
+    assert.doesNotMatch(hook, /fetch\(/, 'the hook reads the seed and fetches nothing');
     assert.match(read('app/api/coaches/[orgSlug]/assignments/route.ts'), /readCoachAssignmentsAnswer\(ctx\.org\.id, ctx\.user\.id, isTeamWorkspaceOrg\(ctx\.org\)\)/);
   });
 
   it('the hub page, not the layout, reads the hub-only answers', () => {
     const page = read('app/[orgSlug]/admin/page.tsx');
-    for (const reader of ['getPlanGatingMap()', 'readHubCoachedTeams(', 'readTwoStepOverview(']) {
+    assert.ok(page.includes('readCoachAssignmentsFor(org, user.id)'), 'the hub page reads the teams this person coaches');
+    for (const reader of ['getPlanGatingMap()', 'readTwoStepOverview(']) {
       assert.ok(page.includes(reader), `the hub page reads ${reader}`);
       assert.ok(!read('app/[orgSlug]/admin/layout.tsx').includes(reader), `the layout (every admin page) must not read ${reader}`);
     }
     const hub = read('components/admin/kit/club/ClubHubKit.tsx');
-    assert.match(hub, /usePlanGating\(true, seed\?\.gating\)/);
-    assert.match(hub, /facts=\{seed\?\.twoStep\}/);
+    assert.match(hub, /closedProgramPlansSentence\(seed\.gating\)/);
+    assert.doesNotMatch(hub, /usePlanGating\(/, 'the hub asks nothing about the gating map');
+    assert.match(hub, /facts=\{seed\.twoStep\}/);
+    assert.doesNotMatch(readCode('components/admin/kit/club/TwoStepOverviewNotice.tsx'), /useEffect/, 'the notice reads nothing itself');
     assert.match(read('app/api/admin/org-settings/two-step/overview/route.ts'), /readTwoStepOverview\(ctx\.org\.id, ctx\.role\)/);
   });
 
@@ -96,7 +99,7 @@ describe('Stage 4a — the coaches home sends the coach on from the server (Ask 
   it('the last-team cookie holds the team id only, on the club’s /coaches path', async () => {
     const src = read('lib/coach-last-team.ts');
     assert.match(src, /document\.cookie = `\$\{COACH_LAST_TEAM_COOKIE\}=\$\{teamId\}; Path=\/\$\{encodeURIComponent\(orgSlug\)\}\/coaches; Max-Age=\$\{YEAR_SECONDS\}; SameSite=Lax; Secure`;/);
-    const { coachLandingPath, isTeamIdShape } = await import('../../lib/coach-last-team.ts');
+    const { coachLandingPath } = await import('../../lib/coach-last-team.ts');
     const live = [{ teamId: '11111111-1111-1111-1111-111111111111' }, { teamId: '22222222-2222-2222-2222-222222222222' }];
     const closed = [{ teamId: '33333333-3333-3333-3333-333333333333' }];
     assert.equal(coachLandingPath('c', live[1].teamId, live, closed, false), `/c/coaches/teams/${live[1].teamId}`);
@@ -105,13 +108,13 @@ describe('Stage 4a — the coaches home sends the coach on from the server (Ask 
     assert.equal(coachLandingPath('c', '99999999-9999-9999-9999-999999999999', live, closed, true), `/c/coaches/teams/${live[0].teamId}?success=1`);
     assert.equal(coachLandingPath('c', null, [], closed, false), `/c/coaches/teams/${closed[0].teamId}/season-end`);
     assert.equal(coachLandingPath('c', null, [], [], false), null, 'no team: the empty state');
-    assert.equal(isTeamIdShape('x; Path=/'), false);
+    assert.match(src, /if \(!isUuid\(teamId\) \|\| !orgSlug\) return;/, 'a non-UUID is never written into the cookie line');
   });
 
-  it('the home reads the layout’s own cached assignments and otherwise renders the browser fallback', () => {
+  it('the home reads the layout’s own cached teams and otherwise renders the browser fallback', () => {
     const page = read('app/[orgSlug]/coaches/page.tsx');
-    assert.match(page, /getCoachPortalAssignments\(auth\.org\.id, auth\.user\.id, isTeamWorkspace\)/);
-    assert.match(page, /getCoachPortalClosedAssignments\(auth\.org\.id, auth\.user\.id, isTeamWorkspace\)/);
+    assert.match(page, /readCoachPortalTeams\(auth\.org\.id, auth\.user\.id, isTeamWorkspaceOrg\(auth\.org\)\)/);
+    assert.match(read('app/[orgSlug]/coaches/layout.tsx'), /readCoachPortalTeams\(authCtx\.org\.id, authCtx\.user\.id, isTeamWorkspace\)/);
     assert.match(page, /isOrgBillingSuspended\(auth\.org\) \|\| !orgPlanCarriesCoachesPortal\(auth\.org\)/);
     assert.match(page, /return <CoachesHomeRedirector orgSlug=\{orgSlug\} \/>;/);
     assert.doesNotMatch(page, /'use client'/);

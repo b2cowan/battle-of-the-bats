@@ -10,21 +10,22 @@
  *
  * Plain module: no client or server marker, so both sides import it.
  */
+import { isUuid } from './utils';
 
 export const COACH_LAST_TEAM_COOKIE = 'flhq_coach_last_team';
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
-/** A team id is a UUID; anything else is not remembered or read (and can never break the cookie line). */
-const TEAM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const lastTeamStorageKey = (orgSlug: string) => `flhq-coach-last-team:${orgSlug}`;
 
-export const lastTeamStorageKey = (orgSlug: string) => `flhq-coach-last-team:${orgSlug}`;
-
-export function isTeamIdShape(value: string | null | undefined): value is string {
-  return !!value && TEAM_ID.test(value);
+type Team = { teamId: string };
+/** Whether a remembered id names one of this coach's own teams, live or closed — the only way it is ever used. */
+export function ownsTeam(id: string | null, assignments: readonly Team[], closedAssignments: readonly Team[]): id is string {
+  return !!id && (assignments.some(a => a.teamId === id) || closedAssignments.some(a => a.teamId === id));
 }
 
 /** Remember the team the coach is in, for this club (best effort: a browser that refuses storage simply forgets). */
 export function rememberLastTeam(orgSlug: string, teamId: string): void {
-  if (!isTeamIdShape(teamId) || !orgSlug) return;
+  // A team id is a UUID; anything else is not remembered (and can never break the cookie line).
+  if (!isUuid(teamId) || !orgSlug) return;
   try { localStorage.setItem(lastTeamStorageKey(orgSlug), teamId); } catch { /* ignore */ }
   try {
     document.cookie = `${COACH_LAST_TEAM_COOKIE}=${teamId}; Path=/${encodeURIComponent(orgSlug)}/coaches; Max-Age=${YEAR_SECONDS}; SameSite=Lax; Secure`;
@@ -35,7 +36,7 @@ export function rememberLastTeam(orgSlug: string, teamId: string): void {
 export function readStoredLastTeam(orgSlug: string): string | null {
   try {
     const id = localStorage.getItem(lastTeamStorageKey(orgSlug));
-    return isTeamIdShape(id) ? id : null;
+    return isUuid(id) ? id : null;
   } catch {
     return null;
   }
@@ -45,17 +46,15 @@ export function readStoredLastTeam(orgSlug: string): string | null {
 export function coachLandingPath(
   orgSlug: string,
   lastTeamId: string | null,
-  assignments: readonly { teamId: string }[],
-  closedAssignments: readonly { teamId: string }[],
+  assignments: readonly Team[],
+  closedAssignments: readonly Team[],
   checkoutSucceeded: boolean,
 ): string | null {
-  const isActive = (id: string | null) => !!id && assignments.some(a => a.teamId === id);
-  const isClosed = (id: string | null) => !!id && closedAssignments.some(a => a.teamId === id);
-  const targetId = (isActive(lastTeamId) || isClosed(lastTeamId) ? lastTeamId : null)
+  const targetId = (ownsTeam(lastTeamId, assignments, closedAssignments) ? lastTeamId : null)
     ?? assignments[0]?.teamId
     ?? closedAssignments[0]?.teamId;
   if (!targetId) return null;
-  if (isClosed(targetId)) return `/${orgSlug}/coaches/teams/${targetId}/season-end`;
+  if (closedAssignments.some(a => a.teamId === targetId)) return `/${orgSlug}/coaches/teams/${targetId}/season-end`;
   // Post-checkout arrival (`?success=1`) — carried through to the team landing so its welcome reads correctly.
   return `/${orgSlug}/coaches/teams/${targetId}${checkoutSucceeded ? '?success=1' : ''}`;
 }

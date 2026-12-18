@@ -122,6 +122,8 @@ function fixture(sample: Scenario) {
     './house-league-coach': { getCoachTeamCards: async () => [] },
     './house-league-coach-invites': {},
     './team-workspace-entitlements': { isTeamWorkspaceOrg },
+    // The hub page reads the gating map for the hub (Lighter page loads 4a); no request scope here for its `connection()`.
+    '@/lib/plan-gating-server': { getPlanGatingMap: async () => ({}) },
     './AdminHub': { __esModule: true, default: nothing },
     '@/components/admin/kit/club/BillingKit': { __esModule: true, default: nothing },
   });

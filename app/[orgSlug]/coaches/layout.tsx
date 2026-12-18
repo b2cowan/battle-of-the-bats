@@ -4,11 +4,9 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import {
   getCoachPortalAuth,
-  getCoachPortalAssignments,
-  getCoachPortalClosedAssignments,
   getCoachPortalPublicHref,
 } from '@/lib/coach-portal-request';
-import { closedTeamsWithoutLive } from '@/lib/coach-assignments-answer';
+import { readCoachPortalTeams } from '@/lib/coach-assignments-answer';
 import { readWorkspaceDoors } from '@/lib/user-contexts';
 import { getAcceptedMember, getAuthenticatedUser } from '@/lib/api-auth';
 import type { OrgRole } from '@/lib/types';
@@ -196,9 +194,9 @@ export default async function CoachesLayout({
   // `.catch(() => null)` that keeps a DB blip off the portal's critical path (/review 2026-08-02).
   // The Workspaces pill's list rides the same parallel read (Lighter page loads 4a): the strip used to ask
   // `/api/me/role-summary` for it after the first paint. A failed read is an empty list, as the route's was.
-  const [assignments, closedAll, onboardingPrefs, publicHref, member, workspaces] = await Promise.all([
-    getCoachPortalAssignments(authCtx.org.id, authCtx.user.id, isTeamWorkspace),
-    getCoachPortalClosedAssignments(authCtx.org.id, authCtx.user.id, isTeamWorkspace),
+  // The coach's teams through the assignments route's own reader (one entry per team; closed only for teams with no live year).
+  const [{ assignments, closedAssignments }, onboardingPrefs, publicHref, member, workspaces] = await Promise.all([
+    readCoachPortalTeams(authCtx.org.id, authCtx.user.id, isTeamWorkspace),
     getCoachOnboardingPrefs(authCtx.user.id),
     isTeamWorkspace ? Promise.resolve(null) : getCoachPortalPublicHref(authCtx.org),
     readMember(),
@@ -209,8 +207,6 @@ export default async function CoachesLayout({
   const ownerBillingHref = ownerDoorHref(initialUserRole);
   const ownerTournamentsHref = initialUserRole === 'owner'
     ? coachHostedTournamentsLink(authCtx.org, initialUserRole, null) : null;
-  // The assignments API's own shaping (one function): one entry per team, only teams with no active year.
-  const closedAssignments = closedTeamsWithoutLive(assignments, closedAll);
 
   // B05 (Club Tier Stage 1): the CLUB'S PLAN must carry the Coaches Portal. Decided here, on the
   // server, before any portal screen mounts — fail closed: an org whose plan does not carry Rep Teams
@@ -228,7 +224,7 @@ export default async function CoachesLayout({
           <CoachThemeColor />
           <div className={styles.coachesShell}>
             {/* wall: identity + exits only, like the other two walls. */}
-            <CoachTopStrip wall />
+            <CoachTopStrip wall workspaces={workspaces} />
             <main className={styles.coachesMain}>
               <CoachPlanWall
                 orgName={authCtx.org.name}
@@ -288,7 +284,7 @@ export default async function CoachesLayout({
                 three answers, which is why the wall doesn't mount the team bottom nav (a coach
                 with no teams has nothing for it to list). wall: a wall keeps only the
                 identity + exit doors it always had (coach-wall-doors pins that surface). */}
-            <CoachTopStrip wall />
+            <CoachTopStrip wall workspaces={workspaces} />
             <main className={styles.coachesMain}>
               <div className={styles.notAssigned}>
                 <h2>{isTeamWorkspace ? 'Coaches Portal not ready' : 'Not assigned to any teams'}</h2>

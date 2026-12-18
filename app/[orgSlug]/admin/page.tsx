@@ -2,7 +2,7 @@ import AdminHub from './AdminHub';
 
 import { getCoachPortalAuth, redirectStandaloneWorkspace } from '@/lib/coach-portal-request';
 import { getAcceptedMember } from '@/lib/api-auth';
-import { readHubCoachedTeams } from '@/lib/coach-assignments-answer';
+import { readCoachAssignmentsFor } from '@/lib/coach-assignments-answer';
 import { getPlanGatingMap } from '@/lib/plan-gating-server';
 import { readTwoStepOverview } from '@/lib/two-step-overview';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
@@ -30,13 +30,19 @@ async function readHubSeed(orgSlug: string): Promise<HubSeed | null> {
   // A tournament-only workspace has no club hub, and a cancelled club's one page is Plan & billing: neither draws the hub.
   if (!auth || auth.org.slug !== orgSlug || isTournamentOnlyWorkspace(auth.org) || isOrgBillingSuspended(auth.org)) return null;
   const { org, user } = auth;
-  const role = (await getAcceptedMember(org.id, user.id))?.role;
-  const board = role === 'owner' || role === 'admin' ? role : null;
-  const [gating, coachedTeams, twoStep] = await Promise.all([
-    getPlanGatingMap().catch(() => undefined),
-    readHubCoachedTeams(org, user.id),
+  // Only the two-step facts wait for the role; the other two start at once.
+  const twoStep = getAcceptedMember(org.id, user.id).then(member => {
+    const role = member?.role;
     // Owners and admins only (the notice's own rule); a failed read is the What's-new line, as a failed fetch was.
-    board ? readTwoStepOverview(org.id, board).catch(() => 'none' as const) : Promise.resolve('none' as const),
+    return role === 'owner' || role === 'admin' ? readTwoStepOverview(org.id, role).catch(() => 'none' as const) : 'none' as const;
+  });
+  const [gating, coachedTeams] = await Promise.all([
+    getPlanGatingMap(),
+    // Every team they coach here, live or closed; a failed read is the hub's "Couldn't load — Check again".
+    readCoachAssignmentsFor(org, user.id).then(
+      a => [...a.assignments, ...a.closedAssignments].map(({ teamId, teamName }) => ({ teamId, teamName })),
+      () => null,
+    ),
   ]);
-  return { gating, coachedTeams, twoStep };
+  return { gating, coachedTeams, twoStep: await twoStep };
 }

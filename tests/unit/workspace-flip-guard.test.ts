@@ -632,7 +632,7 @@ Stripe ids NULL, entitlements cancelled), then add it to LIVE_ROW_FILES or SPECI
   it('no NEW hand-copied portal test appears (the known ones are listed, each equivalent to the one function today)', () => {
     // account_kind-only tests (not the OR) are live-row reads and listed above. The OR is the drift risk: it is copied by hand.
     const KNOWN_COPIES = new Set([
-      'app/[orgSlug]/coaches/link-org/page.tsx', 'app/[orgSlug]/coaches/page.tsx', 'app/[orgSlug]/coaches/teams/[teamId]/page.tsx',
+      'app/[orgSlug]/coaches/link-org/page.tsx', 'app/[orgSlug]/coaches/teams/[teamId]/page.tsx',
       'lib/team-workspace-kind.ts',
     ]);
     const copies = sources.filter(f => /(account_kind|accountKind)\)?\s*(as [A-Za-z]+\)?\s*)?===\s*'team_workspace'\s*\|\|/.test(readCode(f)));

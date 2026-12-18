@@ -1,12 +1,9 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import {
-  getCoachPortalAuth,
-  getCoachPortalAssignments,
-  getCoachPortalClosedAssignments,
-} from '@/lib/coach-portal-request';
-import { closedTeamsWithoutLive } from '@/lib/coach-assignments-answer';
-import { COACH_LAST_TEAM_COOKIE, coachLandingPath, isTeamIdShape } from '@/lib/coach-last-team';
+import { getCoachPortalAuth } from '@/lib/coach-portal-request';
+import { readCoachPortalTeams } from '@/lib/coach-assignments-answer';
+import { COACH_LAST_TEAM_COOKIE, coachLandingPath } from '@/lib/coach-last-team';
+import { isUuid } from '@/lib/utils';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { isOrgBillingSuspended } from '@/lib/org-billing-access';
 import { orgPlanCarriesCoachesPortal } from '@/lib/coach-portal-plan';
@@ -36,7 +33,7 @@ export default async function CoachesHome({
 }) {
   const { orgSlug } = await params;
   const lastTeam = (await cookies()).get(COACH_LAST_TEAM_COOKIE)?.value ?? null;
-  if (isTeamIdShape(lastTeam)) {
+  if (isUuid(lastTeam)) {
     const target = await serverLanding(orgSlug, lastTeam, (await searchParams).success === '1');
     if (target) redirect(target);
   }
@@ -46,10 +43,6 @@ export default async function CoachesHome({
 async function serverLanding(orgSlug: string, lastTeam: string, checkoutSucceeded: boolean): Promise<string | null> {
   const auth = await getCoachPortalAuth(orgSlug);
   if (!auth || auth.org.slug !== orgSlug || isOrgBillingSuspended(auth.org) || !orgPlanCarriesCoachesPortal(auth.org)) return null;
-  const isTeamWorkspace = isTeamWorkspaceOrg(auth.org);
-  const [assignments, closedAll] = await Promise.all([
-    getCoachPortalAssignments(auth.org.id, auth.user.id, isTeamWorkspace),
-    getCoachPortalClosedAssignments(auth.org.id, auth.user.id, isTeamWorkspace),
-  ]);
-  return coachLandingPath(orgSlug, lastTeam, assignments, closedTeamsWithoutLive(assignments, closedAll), checkoutSucceeded);
+  const { assignments, closedAssignments } = await readCoachPortalTeams(auth.org.id, auth.user.id, isTeamWorkspaceOrg(auth.org));
+  return coachLandingPath(orgSlug, lastTeam, assignments, closedAssignments, checkoutSucceeded);
 }

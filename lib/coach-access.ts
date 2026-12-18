@@ -1,7 +1,7 @@
 /**
- * The person's coach access in a club, as the admin shell reads it — ONE rule for both of its sources (Lighter page loads 4a):
- * the server's answer the admin layout hands down (`readAdminCoachAccess`) and the browser's fetch outside the admin shell
- * (`useCurrentOrgCoachAccess`). Plain module: no client or server marker, so both sides import it.
+ * The person's coach access in a club, as the admin shell reads it (Lighter page loads 4a): the admin layout reads the
+ * assignments route's answer on the server and hands this down (`useCurrentOrgCoachAccess` reads it). Plain module: no client
+ * or server marker, so both sides import it.
  */
 
 export interface OrgCoachAccess {
@@ -21,7 +21,7 @@ function firstTeamId(list: unknown): string | null {
   return typeof id === 'string' ? id : null;
 }
 
-/** `/api/coaches/{org}/assignments`'s answer (or the server's same object), read as access. */
+/** `/api/coaches/{org}/assignments`'s answer, read as access. */
 export function coachAccessFromAnswer(data: unknown): OrgCoachAccess {
   const d = data as { assignments?: unknown; closedAssignments?: unknown; hasBasicCoachTeam?: unknown } | null | undefined;
   return {
