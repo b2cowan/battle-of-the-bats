@@ -125,8 +125,25 @@ now also saves each page's full prefetch list):*
 | Coach home, 361 | 22 (9) | 18 | 419 | 25 | — |
 | Club admin hub, 1440 | 63 (28) | 18 | 661 | 95 | — |
 
-*After:* owed — after the push and the staging build, `node .probe/sweep-cost/probe.mjs .probe/sweep-cost/after.json`
-then `server.mjs` on it.
+*After (2026-12-18, staging build 481 = `b71dac296`, which holds stages 1–3 and both follow-up commits; same probe,
+`.probe/sweep-cost/after.json` + `after-server.txt`):*
+
+| Page | Prefetches (distinct) | `/api` calls | Database requests | `GET /auth/v1/user` | People-coming calls |
+|---|---|---|---|---|---|
+| Club public home, 1440 | 22 (11) | 1 | 125 (was 154) | 0 | off the top-six list (was 41; exact count not read) |
+| Coach home, 1440 | 18 (7) | 18 | 393 (was 436) | 25 (was 25) | — |
+| Coach home, 361 | 18 (7) | 18 | 410 (was 419) | 25 (was 25) | — |
+| Club admin hub, 1440 | 39 (17) | 18 | 560 (was 661) | 70 (was 95) | — |
+
+*Reading it, honestly:* the menus did what Stage 1 promised (prefetches at rest 38 → 18 on the coach home, 63 → 39 on the
+admin hub; what is left are in-page links, by the ruling). The database saving is **10–19%, not the estimate's 75–80%**:
+public home −19%, admin hub −15%, coach home −10% (phone −2%). Single runs on a shared database move by about that much
+(the 12-17 baseline and the "before" re-run differ by up to 100 on the same page), so treat the coach figures as flat.
+**Why it fell short:** a coach or admin page still makes 18 data calls on open, and each is a route handler, where
+`cache()` does nothing: each redoes the sign-in, membership and plan reads. That is the 25 sign-in checks on the coach
+home, unchanged by Stage 2, and 70 on the admin hub. Several pages also still do their own sign-in check
+(`getSignedInUser`, found by the /simplify pass). Both sit in Stage 4 and its follow-ups. The release-sweep total is
+read at the next release, next to 12-16's 735,000.
 
 *What Stage 1 made wait for intent (traced from the before list):* the coach desktop sidebar, both coach phone bars,
 the More sheet (tiles and foot), the free portal's rail and tab row, the admin phone bar and sidebar, the workspace
@@ -147,8 +164,8 @@ top bar and the public tournament band are menus not on the four probe pages: no
 `tests/unit/page-load-cost-lookups-guard.test.ts`. *Stage 3* is migration 659 (`club_event_people_coming_many`, wraps the
 one count; dev 2026-12-17; prod `pending` in MANUAL_PROD_STEPS.json).
 
-**Estimate, to be proven by Stage 5:** coach home ~433 → ~100, admin hub ~623 → ~120 database requests per open; a
-release sweep from ~735,000 to ~150,000.
+**Estimate, to be proven by Stage 5 — NOT met by stages 1–3 (measured above):** coach home ~433 → ~100, admin hub ~623 →
+~120 database requests per open; a release sweep from ~735,000 to ~150,000. Reaching it needs Stage 4.
 
 ## 5. Not in scope
 
