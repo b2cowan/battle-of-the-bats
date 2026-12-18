@@ -115,8 +115,8 @@ components**, not by copying its markup.
   A paused account saves nothing, as the staff bell does.
 - **Built 2026-12-18** (migs 661 on dev, 662 held for the owner's yes). Walk:
   [ONE_APP_R1_S2_WALK.html](ONE_APP_R1_S2_WALK.html) (<https://claude.ai/artifact/XnvJXHMeBpmNcRyt4QYh7e>), 42 boxes.
-  Owner asks: the nightly clean-up job (mig 662), the policy words (ride the next version with the opening-email draft),
-  and accepting the table's two access rules.
+  Owner rulings 2026-12-18, all yes: the nightly clean-up job (mig 662, its own commit), the policy words (in the next
+  version's draft, OPENING_EMAIL_POLICY_VERSION_DRAFT.md), the table's two access rules (accepted, its own commit).
 - Signed-in followers only. Saved for what is already sent: scores, schedule changes, playoffs, champions, announcements,
   under the same plan gate and alert choices as sending.
 - **One row per game**: a newer score replaces it and marks it unread again, so a game counts once on the badge.
