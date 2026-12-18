@@ -199,6 +199,9 @@ function sendToTargets(
 ): Promise<{ sent: number; failed: number }> {
   // Phones are sent only when the sending key is set (no key = a state, not an error, and no false "used" stamp).
   const sendable = isNativePushConfigured() ? targets : targets.filter(t => t.table !== 'native_push_devices');
+  // Counts only, never an address: when a phone is missed this is the one line that says why (no phone found, or no key).
+  const phones = targets.filter(t => t.table === 'native_push_devices').length;
+  console.info(`[fan-notify] ${label}: ${targets.length} target(s), ${phones} phone(s), ${sendable.length} to send (fewer than found = the sending key is missing)`);
   return dispatchFanPush(sendable, {
     send: sub => sub.table === 'native_push_devices'
       ? sendNativePush(sub.endpoint, { title: payload.title, body: payload.body, link: payload.link, channel: label === 'schedule-change' || label === 'announcement' ? 'team_club' : 'scores' })
