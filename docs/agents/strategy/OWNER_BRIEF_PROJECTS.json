@@ -252,7 +252,7 @@
     { "id": "family-accounts", "name": "Signed-in family accounts", "track": "product", "state": "open", "checked": true,
       "files": ["SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md", "COACH_AVAILABILITY_RSVP_PLAN.md", "SIGNED_IN_FAMILY_STAGE3B_SECOND_PARENT_STOP_PLAN.md"], "ledger": ["Signed-in family accounts"],
       "roadmap": ["One Guardians section"],
-      "goals": ["after"], "lane": "later", "order": 30, "phase": "Planning",
+      "goals": ["product"], "lane": "later", "order": 30, "phase": "Planning",
       "stage": "Now: built and switched off → Next: one Guardians section (needs a drawing), then where a parent lands after sign-in",
       "next": "Nothing before the launch: families pay from the emailed link without signing in.",
       "remains": "Two sub-stages to draw and build; before real families, the published privacy page and your switch-on.",

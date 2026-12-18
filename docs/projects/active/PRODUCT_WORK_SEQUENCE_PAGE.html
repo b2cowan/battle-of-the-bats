@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product work sequence</title>
+<meta name="claude:search" content="A review of a sports club software product's open projects as of 18 December 2026: which are being built now, which are waiting, how they group into themes, and a recommended order for finishing them. Tables of projects with the next kind of work for each, a seven-step sequence, and a list of September walks to rule on with a copy-summary button. Also called a portfolio review or project sequence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column. A band of five counts, then tables that become stacked rows on a phone, then the order as numbered steps. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #8a5200; --warn-soft: #fbefd9;
+  --bad: #a3322b; --bad-soft: #f8e3e1; --info: #2b5d8a; --info-soft: #e3edf6;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14;
+  --bad: #f08a80; --bad-soft: #3d1f1c; --info: #8dbbe6; --info-soft: #1c2f42; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14;
+  --bad: #f08a80; --bad-soft: #3d1f1c; --info: #8dbbe6; --info-soft: #1c2f42; color-scheme: dark; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding: 28px 16px 72px; }
+.wrap { max-width: 940px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 20px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+.eyebrow { font: 600 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); font-size: 16px; }
+.muted { color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.band { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.band div { padding: 14px 16px; display: grid; gap: 2px; border-left: 1px solid var(--line); min-width: 0; }
+.band div:first-child { border-left: 0; }
+.band b { font: 600 26px/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
+.band span { color: var(--muted); font-size: 13px; }
+.band .key b { color: var(--accent); }
+ol.plain, ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 72ch; }
+.tablewrap { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+thead th { border-top: 0; font: 600 12px/1.3 var(--font-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+td.name { font-weight: 600; min-width: 150px; }
+td.when { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+td.kind { white-space: nowrap; }
+.chip { display: inline-block; font: 600 12px/1 var(--font-body); padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); white-space: nowrap; }
+.chip.walk { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.call { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.draw { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.chip.build { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+.chip.p1 { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.p2 { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--muted); font-size: 13px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+.steps > li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 16px 62px; position: relative; display: grid; gap: 8px; }
+.steps > li::before { content: counter(step); position: absolute; left: 18px; top: 15px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--surface); font: 600 15px/30px var(--font-body); text-align: center; }
+.steps ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.closes { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.closes b { color: var(--accent); }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; }
+.note b { color: var(--warn); }
+.note.ok { background: var(--accent-soft); }
+.note.ok b { color: var(--accent); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.cols .card { align-content: start; }
+.cols ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+td.rule { min-width: 158px; }
+.pick { display: flex; flex-direction: column; gap: 6px; }
+.pick label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; }
+.pick input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+textarea { width: 100%; min-height: 76px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+button { font: 600 14px/1 var(--font-body); padding: 11px 16px; min-height: 44px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+pre { margin: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 720px) {
+  h1 { font-size: 25px; }
+  .band { grid-template-columns: 1fr; }
+  .band div { grid-template-columns: 1fr auto; align-items: baseline; border-left: 0; border-top: 1px solid var(--line); padding: 10px 14px; }
+  .band div:first-child { border-top: 0; }
+  .band b { font-size: 20px; order: 2; }
+  .band span { font-size: 14px; }
+  .cols { grid-template-columns: 1fr; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { border-top: 1px solid var(--line); padding: 10px 0; }
+  table.stack tr:first-child { border-top: 0; }
+  table.stack td { border: 0; padding: 3px 14px; white-space: normal; min-width: 0; }
+  table.stack td::before { content: attr(data-label); display: block; font: 600 11px/1.4 var(--font-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  table.stack td.name { font-size: 15px; padding-bottom: 4px; }
+  table.stack td.name::before { content: none; }
+  .steps > li { padding: 56px 16px 16px; }
+  .steps > li::before { left: 16px; top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header>
+  <div class="eyebrow">18 December 2026, web and mobile product work only</div>
+  <h1>Open product work and the order to finish it</h1>
+  <p class="lead">Every project worked on or planned since 1 November: what is being built now, what is waiting, how the work groups together, and a recommended order that gets projects closed. Live-club work, sales, marketing and production checks are left out, as you asked.</p>
+</header>
+
+<section aria-label="Counts">
+  <div class="band">
+    <div><b>61</b><span>projects on the board</span></div>
+    <div><b>34</b><span>closed since mid-November</span></div>
+    <div><b>27</b><span>still open</span></div>
+    <div class="key"><b>15</b><span>open and in scope here</span></div>
+    <div><b>12</b><span>open and set aside</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Three things to know first</h2>
+  <ol class="plain">
+    <li><strong>Closing projects is mostly not a building problem.</strong> Five of the 15 can close once work that is already built, or being built today, has been walked.</li>
+    <li><strong>More streams are open than your walk time covers.</strong> Four build streams ran this morning and each ends in a walk. On 17 December you passed three walks in one day, 88 boxes. That keeps new work moving and leaves nothing for the old queue: 14 coaches portal walks from September were still open. They are <a href="#september-walks">sorted below</a> for your ruling. The board shows no walks owed because it reads only the newest 90 entries in the walk record.</li>
+    <li><strong>Five access and privacy items sit on four different lists.</strong> One of them has no home at all: a tournament admin limited to certain tournaments becomes an admin of every tournament in the club when their last assigned tournament is deleted. You ruled on 12 December that it gets its own piece of work. The rule that causes it is still in the product today.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Your answers on 18 December</h2>
+  <div class="tablewrap">
+    <table class="stack">
+      <thead><tr><th>Question</th><th>Your answer</th><th>Where it is recorded</th></tr></thead>
+      <tbody>
+        <tr><td class="name">What is in scope</td><td data-label="Your answer">Improving the product on web and mobile. No work that needs a live club, no sales or marketing, no production checks.</td><td data-label="Where it is recorded">This page</td></tr>
+        <tr><td class="name">The app store steps</td><td data-label="Your answer">You expect to do your four store steps within two weeks.</td><td data-label="Where it is recorded">This page. The steps stay on the One app line.</td></tr>
+        <tr><td class="name">Your hands-on time</td><td data-label="Your answer">About 3 to 5 hours a week for walks, looks, rulings and dashboard steps.</td><td data-label="Where it is recorded">This page</td></tr>
+        <tr><td class="name">1. The set-aside list</td><td data-label="Your answer">Yes, it is right. All 12 stay out of this plan.</td><td data-label="Where it is recorded">This page</td></tr>
+        <tr><td class="name">2. Sorting the September walks</td><td data-label="Your answer">Yes. A session sorts them into "walk it" and "close unwalked" for your ruling.</td><td data-label="Where it is recorded"><a href="#september-walks">Sorted below</a>: 2 to walk, 12 to close, each waiting for your ruling.</td></tr>
+        <tr><td class="name">3. Board Ready after camps</td><td data-label="Your answer">Yes. When camps are done the product part closes, and the board pack (the security questionnaire and the roadmap) gets its own line.</td><td data-label="Where it is recorded">The Board Ready line on the board</td></tr>
+        <tr><td class="name">4. The Now lane</td><td data-label="Your answer">Yes. One app, then Club website Stage 9, then Board Ready camps.</td><td data-label="Where it is recorded">The board. All three now show in Now.</td></tr>
+        <tr><td class="name">5. Tryouts from a phone</td><td data-label="Your answer">Yes. The 25 September drawings are re-checked against today's portal before you rule the eight calls.</td><td data-label="Where it is recorded">The Tryouts from a phone line on the board</td></tr>
+        <tr><td class="name">6. A goal for product work</td><td data-label="Your answer">Yes. A new goal, "Product, web and mobile", with One app, Club website and Signed-in family accounts pointed at it. Family accounts stays in Later; it becomes the app's Release 2.</td><td data-label="Where it is recorded">The board's goal list</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note ok">
+    <p><b>The Now lane, settled.</b> The board shows a project in its After launch lane when the only goal it serves is "After the Canadian launch", and that held One app and Club website out of Now. With the new goal in place, Now reads One app, Club website, Board Ready. First club and Alerts that never leave are in Next.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Worked on in the last 24 hours</h2>
+  <p class="muted">Since about 10:30 a.m. on Thursday 17 December.</p>
+  <div class="tablewrap">
+    <table class="stack">
+      <thead><tr><th>Project</th><th>What happened</th><th>Where it stands</th><th>Next</th></tr></thead>
+      <tbody>
+        <tr><td class="name">One app (Release 1, Game day)</td><td data-label="What happened">Session 2 committed this morning: a follower's alerts are kept in their Inbox and deleted after 90 days.</td><td data-label="Where it stands">The Schedule screen needs a drawing before Session 3 can be built.</td><td class="kind" data-label="Next"><span class="chip walk">Walk</span></td></tr>
+        <tr><td class="name">Club website, Stage 9 (share kit)</td><td data-label="What happened">Session 9B, the opening email, passed 33 of 33. Session 9C, the poster and picture, is being built now.</td><td data-label="Where it stands">9C to finish and walk, then 9D.</td><td class="kind" data-label="Next"><span class="chip build">Build</span></td></tr>
+        <tr><td class="name">Board Ready, camps</td><td data-label="What happened">All 25 asks ruled. Session 2 (a camp with sessions, sign-up closed) and its hardening fix committed this morning.</td><td data-label="Where it stands">Then Sessions 3 to 5: sign-up, money, open.</td><td class="kind" data-label="Next"><span class="chip walk">Walk</span></td></tr>
+        <tr><td class="name">Lighter page loads</td><td data-label="What happened">Stage 5 measured, Stage 4 planned, Stage 4a committed this morning.</td><td data-label="Where it stands">Your yes to push, a measurement and a short walk. Then your pick of the next cut.</td><td class="kind" data-label="Next"><span class="chip call">Your call</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Also in that day: one small Budget vs. Actual fix (the months table's total row) under no project, and a review fix on Release safety, which is set aside.</p>
+</section>
+
+<section>
+  <h2>Open, not worked on in the last 24 hours</h2>
+  <div class="legend" aria-label="What the labels mean">
+    <span class="chip walk">Walk</span> you walk it
+    <span class="chip call">Your call</span> a ruling or a look from you
+    <span class="chip draw">Drawing</span> a drawing session comes first
+    <span class="chip build">Build</span> ready to build
+    <span class="chip">Planning</span> needs scoping first
+  </div>
+  <div class="tablewrap">
+    <table class="stack">
+      <thead><tr><th>Project</th><th>Last touched</th><th>What is left</th><th>Next</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Alerts and emails that never leave</td><td class="when" data-label="Last touched">14 Dec</td><td data-label="What is left">The closed-phone alert re-walk and two small checks. It looks unblocked: the Android app's alerts were built and walked on 16 December.</td><td class="kind" data-label="Next"><span class="chip walk">Walk</span></td></tr>
+        <tr><td class="name">Tournament follow-up fixes</td><td class="when" data-label="Last touched">5 Dec</td><td data-label="What is left">29 items, on hold by you. Only one is confirmed still true, so the list is re-checked before anything is built.</td><td class="kind" data-label="Next"><span class="chip">Planning</span></td></tr>
+        <tr><td class="name">Every tournament game on a real venue</td><td class="when" data-label="Last touched">1 Dec</td><td data-label="What is left">Not drawn. Widened on 24 November to house league and rep games, which is not yet scoped.</td><td class="kind" data-label="Next"><span class="chip draw">Drawing</span></td></tr>
+        <tr><td class="name">Coaches portal tap targets</td><td class="when" data-label="Last touched">25 Nov</td><td data-label="What is left">The older sheets' footer buttons, then the small controls screen by screen.</td><td class="kind" data-label="Next"><span class="chip build">Build</span></td></tr>
+        <tr><td class="name">Club, after launch</td><td class="when" data-label="Last touched">23 Nov</td><td data-label="What is left">Five pieces. Three need drawings (coaches entering their own permits, saving a bank check to finish later, changing a team's payments after a bill is made). One is ruled and ready to build (each team's amount across several permits). One is not planned (Club journeys 13f to 13h).</td><td class="kind" data-label="Next"><span class="chip draw">Drawing</span></td></tr>
+        <tr><td class="name">One trusted visitor address for every limit</td><td class="when" data-label="Last touched">22 Nov</td><td data-label="What is left">Measure what the hosted site passes, then move every sign-up and form limit onto it.</td><td class="kind" data-label="Next"><span class="chip">Planning</span></td></tr>
+        <tr><td class="name">Signed-in family accounts</td><td class="when" data-label="Last touched">17 Nov</td><td data-label="What is left">Built and switched off. Two sub-stages left: the Guardians section and where a parent lands. It becomes the app's Release 2.</td><td class="kind" data-label="Next"><span class="chip draw">Drawing</span></td></tr>
+        <tr><td class="name">One window</td><td class="when" data-label="Last touched">17 Nov</td><td data-label="What is left">Stage 4: house league's 17 windows, plus the tournament and onboarding windows. The build prompt is not written.</td><td class="kind" data-label="Next"><span class="chip build">Build</span></td></tr>
+        <tr><td class="name">Tryouts from a phone</td><td class="when" data-label="Last touched">17 Nov</td><td data-label="What is left">Drawn 25 September. The drawings are re-checked against today's portal, then your eight calls, then the build.</td><td class="kind" data-label="Next"><span class="chip draw">Drawing</span></td></tr>
+        <tr><td class="name">Quiet teams and far-off tournaments</td><td class="when" data-label="Last touched">17 Nov</td><td data-label="What is left">Live since 22 November. A short walk and your ruling on the weekly note's title, then it closes.</td><td class="kind" data-label="Next"><span class="chip call">Your call</span></td></tr>
+        <tr><td class="name">Feedback window</td><td class="when" data-label="Last touched">October</td><td data-label="What is left">Live since 22 November. One look from you on a coach page and a club page, then it closes.</td><td class="kind" data-label="Next"><span class="chip call">Your call</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Work with no project line</h2>
+  <ul class="plain">
+    <li><strong>The limited-admin access gap</strong> described above. Found on 12 December in walk §665. It is on no list.</li>
+    <li><strong>Walk §686</strong>, "Paid sign-ups shut: the club is told". Owed, and not on the Board Ready line.</li>
+    <li><strong>14 September coaches portal walks</strong>, among them the Add Event form, the schedule deep-dive group, the staff list and the notifications redraw. They are <a href="#september-walks">sorted below</a>.</li>
+    <li><strong>About 15 chores</strong> on the task list, mostly leftovers from closed projects.</li>
+    <li><strong>Two open asks</strong> on the coach-add form and the Assistant coaches tab. You said these would start a new project.</li>
+    <li><strong>Three plans last touched in early November</strong> with no board line: the club schedule landing page, the coach account menu, and facilitated payments scoping.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Themes and priority</h2>
+  <div class="tablewrap">
+    <table class="stack">
+      <thead><tr><th>Theme</th><th>What is in it</th><th>How it connects</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td class="name">A. The app and the family side</td><td data-label="What is in it">One app. Signed-in family accounts. The closed-phone alert re-walk.</td><td data-label="How it connects">Family accounts is the app's Release 2. Your store steps have the longest lead time.</td><td class="kind" data-label="Priority"><span class="chip p1">1</span></td></tr>
+        <tr><td class="name">B. The club's public side and sign-ups</td><td data-label="What is in it">Club website Stage 9. Board Ready camps. Walk §686.</td><td data-label="How it connects">Both use the same public site, sign-up and payment pieces. Finish what is in flight.</td><td class="kind" data-label="Priority"><span class="chip p1">1</span></td></tr>
+        <tr><td class="name">C. Who can see what</td><td data-label="What is in it">The limited-admin gap. An admin kept out of Rep Teams can still read rep names in the send preview. The consent IP still shows on the coach's tryout check-in. Whether club Accounting can read a team's own book lines. One trusted visitor address.</td><td data-label="How it connects">Five small items on four lists. As one small project it needs almost none of your time, and a mistake here costs more than a missing feature.</td><td class="kind" data-label="Priority"><span class="chip p1">1</span></td></tr>
+        <tr><td class="name">D. Speed</td><td data-label="What is in it">Lighter page loads.</td><td data-label="How it connects">Every page, on the web and in the app.</td><td class="kind" data-label="Priority"><span class="chip p2">2</span></td></tr>
+        <tr><td class="name">E. Tournaments</td><td data-label="What is in it">Follow-up fixes. Real venues. Two tournament chores (the pickers, the retired branding settings).</td><td data-label="How it connects">The real-venues drawing now covers house league and rep games, so it touches scheduling. Wrong results come first.</td><td class="kind" data-label="Priority"><span class="chip p2">2</span></td></tr>
+        <tr><td class="name">F. One way to do a thing</td><td data-label="What is in it">One window Stage 4. Tap targets. The feedback window. The September walks. Three layout chores.</td><td data-label="How it connects">Most visible on a phone, so it shows in the store app.</td><td class="kind" data-label="Priority"><span class="chip">3</span></td></tr>
+        <tr><td class="name">G. Club operations, later</td><td data-label="What is in it">Club, after launch. Tryouts from a phone. Quiet teams. The coach-add asks.</td><td data-label="How it connects">Mostly needs drawing sessions before any build.</td><td class="kind" data-label="Priority"><span class="chip">3</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Recommended order</h2>
+  <p class="muted">Ordered by what depends on what and by what avoids rework. No dates.</p>
+  <ol class="steps">
+    <li>
+      <h3>Quick closes, your time only</h3>
+      <p>About an hour, and nothing to build.</p>
+      <ul>
+        <li>Look at the feedback window on a coach page and a club page.</li>
+        <li>Rule the quiet-teams weekly note's title and do its short walk.</li>
+        <li>Check the photo "From" list in a browser.</li>
+        <li>Walk §686.</li>
+      </ul>
+      <div class="closes"><b>Closes:</b> Feedback window, Quiet teams.</div>
+    </li>
+    <li>
+      <h3>Land the four streams in flight</h3>
+      <p>Open nothing new until two of them reach a stopping point.</p>
+      <ul>
+        <li>Club website: 9C, 9D, its three leftover walks, then close.</li>
+        <li>Camps: the Session 2 walk, then Sessions 3 to 5.</li>
+        <li>Lighter page loads: Stage 4a, one more cut, then close.</li>
+        <li>One app: the Session 2 walk.</li>
+      </ul>
+      <div class="closes"><b>Closes:</b> Club website, Lighter page loads. Board Ready's product part is done when camps are.</div>
+    </li>
+    <li>
+      <h3>The app to the store, alongside your store steps</h3>
+      <p>The Schedule drawing, Session 3, the store-ready session, then the 14-day test.</p>
+      <ul>
+        <li>The closed-phone alert re-walk fits here.</li>
+        <li>The 14-day test can double as the phone pass for the coaches portal: tap targets, and the schedule walk kept from September.</li>
+      </ul>
+      <div class="closes"><b>Closes:</b> Alerts and emails that never leave.</div>
+    </li>
+    <li>
+      <h3>"Who can see what" as one small project</h3>
+      <p>Plan it, build it, one walk. It gathers the five access and privacy items into one place.</p>
+      <div class="closes"><b>Closes:</b> One trusted visitor address, and the limited-admin gap gets fixed.</div>
+    </li>
+    <li>
+      <h3>Tournaments</h3>
+      <p>Re-check the 29 items, fix the wrong results, move the polish to the ideas list, and close. Then the real-venues drawing.</p>
+      <div class="closes"><b>Closes:</b> Tournament follow-up fixes.</div>
+    </li>
+    <li>
+      <h3>One window Stage 4 and the remaining tap targets</h3>
+      <p>House league's 17 windows and the strays join the shared window. The small controls are brought up to tap size.</p>
+      <div class="closes"><b>Closes:</b> One window, Coaches portal tap targets.</div>
+    </li>
+    <li>
+      <h3>Drawing-led work, one drawing session at a time</h3>
+      <p>The app's Release 2 (My child's team) first, since family accounts is already built. Then the club-after-launch pieces and tryouts from a phone.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>What closes, and what stays open</h2>
+  <p>Steps 1 to 3 close five projects with no new drawing apart from the app's own Schedule screen. Steps 4 to 6 close four more. That is 9 of the 15.</p>
+  <p>Six stay open after step 6, all of them drawing-led or long-running: One app, Signed-in family accounts, Board Ready (its board pack), Club after launch, Tryouts from a phone, and Every tournament game on a real venue.</p>
+</section>
+
+<section>
+  <h2>Set aside</h2>
+  <p class="muted">Open on the board, and outside this plan by your scope rule.</p>
+  <div class="cols">
+    <div class="card"><h3>Live club, sales or marketing</h3><ul><li>First club, watched</li><li>Milton demo world</li><li>US launch</li><li>Product roadmap</li><li>The public face, warm</li></ul></div>
+    <div class="card"><h3>Business and internal tools</h3><ul><li>Business email addresses</li><li>Owner bookkeeping</li><li>Platform support console</li><li>One board</li></ul></div>
+    <div class="card"><h3>Release process</h3><ul><li>Release safety</li><li>Release checks on GitHub</li><li>Shrink the deployed build</li></ul><p class="muted">The Shrink the deployed build line has not changed since 3 December and may be out of date.</p></div>
+  </div>
+</section>
+
+<section id="september-walks">
+  <h2>The September walks, sorted for your ruling</h2>
+  <p>Fourteen coaches portal walks from September were still open in the walk record. Two are worth walking. Twelve cover screens that have since been rebuilt and walked again, so they can close without a walk.</p>
+  <p class="muted">Each row opens on my recommendation. Change any you disagree with, then copy your rulings and paste them into the chat. <span id="sept-count"></span></p>
+  <div class="tablewrap">
+    <table class="stack">
+      <thead><tr><th>Walk</th><th>Built</th><th>What it covers</th><th>What has happened since</th><th>Your ruling</th></tr></thead>
+      <tbody>
+        <tr data-walk="s242" data-name="§242" data-rec="walk">
+          <td class="name">§242</td><td class="when" data-label="Built">25 Sep</td>
+          <td data-label="What it covers">The schedule's event sheet. Every event reads the same way: what, when and where, then rows for Attendance, Lineup, Scouting and the plan. Attendance has its own room with the whole roster on one screen.</td>
+          <td data-label="What has happened since">The screen still stands as built and has never been walked. Its attendance answers (§529), opening on today (§289) and the calendar (§298) were walked separately and passed. Back from an event opened by a link changed this week.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 242"><label><input type="radio" name="s242" id="s242-walk" value="walk" data-walk="s242" checked> Walk it</label><label><input type="radio" name="s242" id="s242-close" value="close" data-walk="s242"> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s147" data-name="§147" data-rec="walk">
+          <td class="name">§147</td><td class="when" data-label="Built">6 Sep</td>
+          <td data-label="What it covers">The budget import template. A word list with dropdowns, and a preview that turns "Entry-Fees" into your existing "Entry Fees" instead of adding a second cost word.</td>
+          <td data-label="What has happened since">The dropdown ruling was reversed the same day, so the first two parts of the walk no longer match. The duplicate-word guard and "an old template still imports" are live and were never walked. Walk parts C to E only.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 147"><label><input type="radio" name="s147" id="s147-walk" value="walk" data-walk="s147" checked> Walk it</label><label><input type="radio" name="s147" id="s147-close" value="close" data-walk="s147"> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s138" data-name="§138" data-rec="close">
+          <td class="name">§138</td><td class="when" data-label="Built">3 Sep</td>
+          <td data-label="What it covers">The coach Notifications page redraw: the house header, readable times, a pinned way back, and Mark all read.</td>
+          <td data-label="What has happened since">Notifications were rebuilt and walked four more times (§265, §267, §324 and §530, all passed), and the page's rules changed along the way.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 138"><label><input type="radio" name="s138" id="s138-walk" value="walk" data-walk="s138"> Walk it</label><label><input type="radio" name="s138" id="s138-close" value="close" data-walk="s138" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s169" data-name="§169" data-rec="close">
+          <td class="name">§169</td><td class="when" data-label="Built">11 Sep</td>
+          <td data-label="What it covers">The Staff page: one list of people, access set before the invite, pending invites, and Make head coach.</td>
+          <td data-label="What has happened since">Walked three times since: handing the Staff page to a manager (§179, 25 of 25), handing over a tournament (§181, 22 of 22) and handing a team over (§680, 34 of 34).</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 169"><label><input type="radio" name="s169" id="s169-walk" value="walk" data-walk="s169"> Walk it</label><label><input type="radio" name="s169" id="s169-close" value="close" data-walk="s169" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s171" data-name="§171" data-rec="close">
+          <td class="name">§171</td><td class="when" data-label="Built">11 Sep</td>
+          <td data-label="What it covers">Scouting: the "Log an observation" form.</td>
+          <td data-label="What has happened since">The record shows you reviewed the built form twice when it was built, and it has barely changed since.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 171"><label><input type="radio" name="s171" id="s171-walk" value="walk" data-walk="s171"> Walk it</label><label><input type="radio" name="s171" id="s171-close" value="close" data-walk="s171" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s180" data-name="§180" data-rec="close">
+          <td class="name">§180</td><td class="when" data-label="Built">13 Sep</td>
+          <td data-label="What it covers">Skills and Goals, phase 2: the session scope, the attempt grid, the session review and a player's four views.</td>
+          <td data-label="What has happened since">You paused this walk for a review of the whole area. That review rebuilt the screens, and its walks are complete (§189, §191, §193).</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 180"><label><input type="radio" name="s180" id="s180-walk" value="walk" data-walk="s180"> Walk it</label><label><input type="radio" name="s180" id="s180-close" value="close" data-walk="s180" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s183" data-name="§183" data-rec="close">
+          <td class="name">§183</td><td class="when" data-label="Built">13 Sep</td>
+          <td data-label="What it covers">Insights: the development reports and the development handout.</td>
+          <td data-label="What has happened since">Rebuilt in the same review and walked in §193, 24 of 25.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 183"><label><input type="radio" name="s183" id="s183-walk" value="walk" data-walk="s183"> Walk it</label><label><input type="radio" name="s183" id="s183-close" value="close" data-walk="s183" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s187" data-name="§187" data-rec="close">
+          <td class="name">§187</td><td class="when" data-label="Built">14 Sep</td>
+          <td data-label="What it covers">The metric definition sheet. A re-walk of a few steps was owed.</td>
+          <td data-label="What has happened since">Later stages of the review changed the sheet and were walked (§189, §191).</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 187"><label><input type="radio" name="s187" id="s187-walk" value="walk" data-walk="s187"> Walk it</label><label><input type="radio" name="s187" id="s187-close" value="close" data-walk="s187" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s212" data-name="§212" data-rec="close">
+          <td class="name">§212</td><td class="when" data-label="Built">21 Sep</td>
+          <td data-label="What it covers">The rebuilt Add Event form: no type row, the date asked once, the shared window.</td>
+          <td data-label="What has happened since">The form was rebuilt several times, and each version was walked and passed (§284, §287, §346, §470).</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 212"><label><input type="radio" name="s212" id="s212-walk" value="walk" data-walk="s212"> Walk it</label><label><input type="radio" name="s212" id="s212-close" value="close" data-walk="s212" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s214" data-name="§214" data-rec="close">
+          <td class="name">§214</td><td class="when" data-label="Built">21 Sep</td>
+          <td data-label="What it covers">Arrival asked as "how long before", and Location as a list of places the team keeps.</td>
+          <td data-label="What has happened since">Location became the Venue field, walked in §284. Arrival was extended and walked in §470.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 214"><label><input type="radio" name="s214" id="s214-walk" value="walk" data-walk="s214"> Walk it</label><label><input type="radio" name="s214" id="s214-close" value="close" data-walk="s214" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s215" data-name="§215" data-rec="close">
+          <td class="name">§215</td><td class="when" data-label="Built">21 Sep</td>
+          <td data-label="What it covers">Tinted panels removed: cards are white with a hairline, and sections inside a form are flat.</td>
+          <td data-label="What has happened since">Those surfaces have been repainted and walked since, among them the phone lists in §248.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 215"><label><input type="radio" name="s215" id="s215-walk" value="walk" data-walk="s215"> Walk it</label><label><input type="radio" name="s215" id="s215-close" value="close" data-walk="s215" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s219" data-name="§219" data-rec="close">
+          <td class="name">§219</td><td class="when" data-label="Built">21 Sep</td>
+          <td data-label="What it covers">Back goes up one level inside a sheet, on the phone's gesture and the browser's button.</td>
+          <td data-label="What has happened since">Walked since in four other walks (§237, §268, §277, §346). Its schedule steps move into the §242 walk.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 219"><label><input type="radio" name="s219" id="s219-walk" value="walk" data-walk="s219"> Walk it</label><label><input type="radio" name="s219" id="s219-close" value="close" data-walk="s219" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s222" data-name="§222" data-rec="close">
+          <td class="name">§222</td><td class="when" data-label="Built">22 Sep</td>
+          <td data-label="What it covers">Back from the lineup builder returns to the game it was opened from.</td>
+          <td data-label="What has happened since">The Lineup tab this walk uses no longer exists, so two of its steps cannot be done as written. The steps that survive move into the §242 walk.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 222"><label><input type="radio" name="s222" id="s222-walk" value="walk" data-walk="s222"> Walk it</label><label><input type="radio" name="s222" id="s222-close" value="close" data-walk="s222" checked> Close unwalked</label></div></td>
+        </tr>
+        <tr data-walk="s236" data-name="§236" data-rec="close">
+          <td class="name">§236</td><td class="when" data-label="Built">21 Sep</td>
+          <td data-label="What it covers">The Opponent field finds teams you have met from the Scouting Book.</td>
+          <td data-label="What has happened since">The same picker is part of the form walked in §470, which passed.</td>
+          <td class="rule" data-label="Your ruling"><div class="pick" role="radiogroup" aria-label="Ruling for walk 236"><label><input type="radio" name="s236" id="s236-walk" value="walk" data-walk="s236"> Walk it</label><label><input type="radio" name="s236" id="s236-close" value="close" data-walk="s236" checked> Close unwalked</label></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Worth knowing before you rule</h3>
+    <ul class="plain">
+      <li><strong>§197 is not in the list.</strong> You passed it on 17 September, 29 of 29. Only a stale "owed" line was left in its record.</li>
+      <li><strong>If you keep the two walks:</strong> the schedule walk is about 30 steps, on a phone and then at a desk. Its walk page needs rewriting first, because it still names buttons that have changed. The budget import walk is about 8 steps at a desk with a spreadsheet.</li>
+      <li><strong>Two small things no later walk has covered:</strong> Resend and Cancel on a pending staff invite (from §169), and the arrival default in Team settings (from §214). Say so in the notes if you want them added to a sitting.</li>
+      <li><strong>Two closes rest on a reading of the records</strong>, not on a recorded re-check: §171 and §236.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <label for="sept-notes"><strong>Notes for the session that records this</strong></label>
+    <textarea id="sept-notes" placeholder="Anything to add, such as steps to fold into a sitting"></textarea>
+    <div class="row">
+      <button type="button" id="sept-copy">Copy my rulings</button>
+      <span id="sept-status" class="muted" role="status" aria-live="polite"></span>
+    </div>
+    <pre id="sept-text" hidden></pre>
+  </div>
+</section>
+
+<footer>
+  <p>How this was put together: the board read in full; the commit history since 1 November matched to each project; the walk record and the task list read for work the board does not show.</p>
+  <p>Checked directly: the last day's commits, the board's lanes, walk §686, the limited-admin gap and the rule behind it. The September walks were sorted by reading each walk's record and every later walk of the same screens. The later results cited in the list were opened and confirmed.</p>
+</footer>
+
+</main>
+<script>
+/* The September rulings: one choice per walk, kept in this browser, copied out as plain text. */
+(function () {
+  var KEY = "pws-september-walks-v1";
+  var state = {};
+  var started = false;
+  function byId(id) { return document.getElementById(id); }
+  function radios() { return document.querySelectorAll("input[type=radio][data-walk]"); }
+  function rows() { return document.querySelectorAll("tr[data-walk]"); }
+  function loadSaved() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s && typeof s === "object") state = s; } catch (e) { state = {}; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function read() {
+    var out = { notes: "" };
+    radios().forEach(function (r) { if (r.checked) out[r.getAttribute("data-walk")] = r.value; });
+    var n = byId("sept-notes"); if (n) out.notes = n.value;
+    return out;
+  }
+  function apply() {
+    radios().forEach(function (r) { var v = state[r.getAttribute("data-walk")]; if (v === "walk" || v === "close") r.checked = (r.value === v); });
+    var n = byId("sept-notes"); if (n && typeof state.notes === "string") n.value = state.notes;
+  }
+  function sorted() {
+    var s = read(), walk = [], close = [], changed = [];
+    rows().forEach(function (tr) {
+      var id = tr.getAttribute("data-walk"), name = tr.getAttribute("data-name"), rec = tr.getAttribute("data-rec");
+      var v = s[id] || rec;
+      (v === "walk" ? walk : close).push(name);
+      if (v !== rec) changed.push(name + " (" + (v === "walk" ? "walk it" : "close unwalked") + ")");
+    });
+    return { walk: walk, close: close, changed: changed, notes: (s.notes || "").trim() };
+  }
+  function count() {
+    var c = sorted(), el = byId("sept-count");
+    if (el) el.textContent = "As set now: " + c.walk.length + " to walk, " + c.close.length + " to close.";
+  }
+  function summary() {
+    var c = sorted();
+    var lines = [
+      "September walks, my rulings (Product work sequence page, 18 Dec 2026)",
+      "Walk it: " + (c.walk.join(", ") || "none"),
+      "Close unwalked: " + (c.close.join(", ") || "none"),
+      "Changed from the recommendation: " + (c.changed.join(", ") || "none")
+    ];
+    if (c.notes) lines.push("Notes: " + c.notes);
+    return lines.join("\n");
+  }
+  function start(d) {
+    if (started) return;
+    started = true;
+    loadSaved();
+    if (d && typeof d === "object") { Object.keys(d).forEach(function (k) { state[k] = d[k]; }); }
+    apply();
+    count();
+    document.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute("data-walk")) { state = read(); save(); count(); }
+    });
+    var n = byId("sept-notes");
+    if (n) n.addEventListener("input", function () { state = read(); save(); });
+    var b = byId("sept-copy");
+    if (b) b.addEventListener("click", function () {
+      var text = summary(), status = byId("sept-status"), box = byId("sept-text");
+      box.textContent = text; box.hidden = false;
+      var failed = function () { status.textContent = "Could not copy by itself. Select the text below and copy it."; };
+      try {
+        navigator.clipboard.writeText(text).then(function () { status.textContent = "Copied. Paste it into the chat."; }, failed);
+      } catch (e) { failed(); }
+    });
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && typeof hot.snapshot === "function") { try { hot.snapshot(function () { return read(); }); } catch (e) {} }
+  function boot(d) {
+    if (!started) { start(d); return; }
+    if (d && typeof d === "object" && Object.keys(d).length) { Object.keys(d).forEach(function (k) { state[k] = d[k]; }); apply(); count(); }
+  }
+  if (hot && typeof hot.ready === "function") { hot.ready(boot); setTimeout(function () { boot({}); }, 1500); } else { boot((hot && hot.data) || {}); }
+})();
+</script>
+</body>
+</html>
