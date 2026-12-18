@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Search, Radio } from 'lucide-react';
 import type { TodayPayload, TodayEvent, TodayNeed } from '@/lib/today';
-import { tournamentToday, utcToZonedInputs, addCalendarDays, formatInOrgZone } from '@/lib/timezone';
+import { tournamentToday, utcToZonedInputs, addCalendarDays, formatInOrgZone, zonedWallClockToUtc } from '@/lib/timezone';
 import { formatTime } from '@/lib/utils';
+import { attendanceLine } from '@/lib/my-schedule-view';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { fireConsumerEvent } from '@/lib/consumer-events-client';
 import PendingInvitationsCard from '@/components/home/PendingInvitationsCard';
@@ -16,18 +17,23 @@ import home from './HomePersonalization.module.css';
 import warm from './warmTheme.module.css';
 import styles from './TodayClient.module.css';
 
+/** A club-local day (YYYY-MM-DD) in words: "Today", "Tomorrow", "Saturday" within the week, else "Dec 28". */
+function dayName(date: string): string {
+  const today = tournamentToday();
+  if (date === today) return 'Today';
+  if (date === addCalendarDays(today, 1)) return 'Tomorrow';
+  const noon = zonedWallClockToUtc(date, '12:00') ?? `${date}T12:00:00Z`;
+  if (date > today && date <= addCalendarDays(today, 6)) return formatInOrgZone(noon, { weekday: 'long' });
+  return formatInOrgZone(noon, { month: 'short', day: 'numeric' });
+}
+
 /** "Tonight, 7:30 p.m.", "Tomorrow, 9:00 a.m.", "Saturday, 10:00 a.m.", "Dec 28, 6:00 p.m." — in the club's zone. */
 function whenWords(iso: string | null | undefined): string {
   if (!iso) return '';
   const { date, time } = utcToZonedInputs(iso);
   if (!date) return '';
-  const today = tournamentToday();
   const clock = time ? formatTime(time) : '';
-  let day: string;
-  if (date === today) day = time >= '17:00' ? 'Tonight' : 'Today';
-  else if (date === addCalendarDays(today, 1)) day = 'Tomorrow';
-  else if (date > today && date <= addCalendarDays(today, 6)) day = formatInOrgZone(iso, { weekday: 'long' });
-  else day = formatInOrgZone(iso, { month: 'short', day: 'numeric' });
+  const day = date === tournamentToday() && time >= '17:00' ? 'Tonight' : dayName(date);
   return clock ? `${day}, ${clock}` : day;
 }
 
@@ -114,7 +120,13 @@ export default function TodayClient() {
 
         {data && !newAccount && (
           <section className={styles.section} aria-labelledby="today-next">
-            <h2 id="today-next" className={styles.kicker}>{needs.length === 0 && !hasInvites ? 'Next up' : 'Next'}</h2>
+            {/* "Next" is the first rows of Schedule's list (Session 3 ruling 7); its link opens the whole list. */}
+            <div className={home.sectionHead}>
+              <h2 id="today-next" className={styles.kicker}>{needs.length === 0 && !hasInvites ? 'Next up' : 'Next'}</h2>
+              <Link href="/schedule" className={`${home.headLink} ${styles.headLink}`}>
+                Schedule <ChevronRight size={11} strokeWidth={2.4} aria-hidden />
+              </Link>
+            </div>
             {lead ? (
               <>
                 <EventCard event={lead} />
@@ -151,22 +163,39 @@ export default function TodayClient() {
           </section>
         )}
 
-        {(hasFollowing || followsButEmpty) && (
+        {data && (
           <section className={styles.section} aria-labelledby="today-following">
             <div className={home.sectionHead}>
               <h2 id="today-following" className={styles.kicker}>Following</h2>
-              <Link href="/following" className={`${home.headLink} ${styles.headLink}`}>
-                All following <ChevronRight size={11} strokeWidth={2.4} aria-hidden />
-              </Link>
+              {(hasFollowing || followsButEmpty) && (
+                <Link href="/following" className={`${home.headLink} ${styles.headLink}`}>
+                  All following <ChevronRight size={11} strokeWidth={2.4} aria-hidden />
+                </Link>
+              )}
             </div>
-            <div className={home.cardList}>
-              {following.current.map(card => <FollowCard key={card.key} card={card} />)}
-              {organizations.map(org => <OrgCard key={org.key} card={org} />)}
-            </div>
+            {hasFollowing && (
+              <div className={home.cardList}>
+                {following.current.map(card => <FollowCard key={card.key} card={card} />)}
+                {organizations.map(org => <OrgCard key={org.key} card={org} />)}
+              </div>
+            )}
             {followsButEmpty && organizations.length === 0 && (
               <p className={home.quietEmpty}>Game info for your followed teams isn&rsquo;t available right now — try again shortly.</p>
             )}
             <PastFollows cards={following.past} />
+            {/* Scores leaves the bar and keeps its page (Session 3 ruling 6): one row at the end of Following opens it as it is. */}
+            <ul className={styles.rows}>
+              <li>
+                <Link href="/scores" className={styles.row} onClick={() => fireConsumerEvent('home_card_tapped', { kind: 'today_scores' })}>
+                  <Radio size={18} className={styles.rowIcon} aria-hidden />
+                  <span className={styles.rowBody}>
+                    <span className={styles.rowTitle}>Scores</span>
+                    <span className={styles.rowSub}>Every live tournament, and your events</span>
+                  </span>
+                  <ChevronRight size={16} strokeWidth={2.2} className={styles.chevron} aria-hidden />
+                </Link>
+              </li>
+            </ul>
           </section>
         )}
 
@@ -201,18 +230,14 @@ function NeedRow({ need }: { need: TodayNeed }) {
   );
 }
 
-/** An event's "when": live, then a tournament day, then the clock. */
+/** An event's "when": live, then a tournament day, then the clock (an all-day club event: its day alone). */
 function eventWhen(e: TodayEvent): string {
   if (e.live) return 'Playing now';
-  return e.day ? 'Tournament today' : whenWords(e.startsAt);
-}
-
-function attendanceWords(a: NonNullable<TodayEvent['attendance']>): string {
-  // Attendance as staff and families marked it; nobody's answer is "not marked", never "hasn't answered" (ask 9's word).
-  const parts = [`${a.in} in`, `${a.out} out`];
-  if (a.maybe > 0) parts.push(`${a.maybe} maybe`);
-  parts.push(`${a.notMarked} not marked`);
-  return parts.join(', ');
+  if (e.day) {
+    const day = dayName(e.date);
+    return `Tournament ${day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : day}`;
+  }
+  return e.allDay ? dayName(e.date) : whenWords(e.startsAt);
 }
 
 function EventCard({ event: e }: { event: TodayEvent }) {
@@ -230,12 +255,14 @@ function EventCard({ event: e }: { event: TodayEvent }) {
             {e.score.mine ?? 0}<span aria-hidden>–</span>{e.score.theirs ?? 0}
           </span>
         )}
-        {e.attendance && <span className={styles.cardFact}>{attendanceWords(e.attendance)}</span>}
+        {e.attendance && <span className={styles.cardFact}>{attendanceLine(e.attendance)}</span>}
         {e.day && (
           <span className={styles.dayFacts}>
-            <span><strong>{e.day.games}</strong> games today</span>
+            <span><strong>{e.day.games}</strong> {e.date === tournamentToday() ? 'games today' : 'games'}</span>
             <span><strong>{e.day.finished}</strong> finished</span>
-            <span>{e.day.nextStart ? <>Next start <strong>{formatTime(utcToZonedInputs(e.day.nextStart).time)}</strong></> : 'No more starts today'}</span>
+            {e.day.nextStart
+              ? <span>Next start <strong>{formatTime(utcToZonedInputs(e.day.nextStart).time)}</strong></span>
+              : e.date === tournamentToday() && <span>No more starts today</span>}
           </span>
         )}
       </Link>

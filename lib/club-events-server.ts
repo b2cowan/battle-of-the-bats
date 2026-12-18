@@ -719,6 +719,25 @@ export async function readListedEvents(orgId: string, team: ListedTeam, audience
     if (range.fromDay) eq = eq.gte('ends_on', range.fromDay);
     return eq.order('starts_on').order('id').range(a, b);
   });
+  return asScheduleRows(orgId, events, range, audience, gate.clubName);
+}
+
+/**
+ * One App R1 Session 3 (owner ruling 1, 2026-12-18): the club's OWN events meeting [fromDay, toDay], for a person whose job
+ * opens Events (the caller asks `opensEvents`) — the events the club calendar shows them, never its field bookings. Cancelled
+ * ones stay, struck through. Each as a team schedule's row reads it, through the same mapping as `readListedEvents`.
+ */
+export async function readClubOwnEvents(orgId: string, range: { fromDay: string; toDay: string }): Promise<TeamClubEvent[]> {
+  const gate = await clubEventsOn(orgId);
+  if (!gate.on) return [];
+  const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_events').select(COLUMNS)
+    .eq('org_id', orgId).lte('starts_on', range.toDay).gte('ends_on', range.fromDay).order('starts_on').order('id').range(a, b));
+  return asScheduleRows(orgId, rows, range, 'staff', gate.clubName);
+}
+
+/** Stored events → the rows a schedule draws, for one reader: the one mapping both reads above share. */
+async function asScheduleRows(orgId: string, events: Row[], range: { fromDay?: string; toDay?: string }, audience: TeamScheduleAudience,
+  clubName: string): Promise<TeamClubEvent[]> {
   // A camp reaches a team's schedule only once camps open (C18's hold; staging shares the dev database's camps).
   const reached = events.filter(r => eventReaches({ shownTo: r.shown_to }, audience) && (!isCampKind(r.kind) || campsOpen()));
   // Stage 7 (C3): a camp is on its session days only, each at its own time.
@@ -733,7 +752,7 @@ export async function readListedEvents(orgId: string, team: ListedTeam, audience
         ...(sessionDays ? { sessionDays } : {}),
         id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, allDay: e.allDay, startTime: e.startTime, endTime: e.endTime,
         location: e.location, locationAddress: e.locationAddress, shownTo: e.shownTo, about: e.about, cancelled: !!e.cancelledAt,
-        clubName: gate.clubName,
+        clubName,
         // Ask 82A: every moved event's row says the day it moved from (a cancelled one says Cancelled instead).
         movedFrom: !e.cancelledAt && !e.camp && r.moved_from_starts_on && r.moved_from_starts_on !== e.startsOn ? r.moved_from_starts_on : null,
       };

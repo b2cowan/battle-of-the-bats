@@ -6,7 +6,7 @@
  * Renders an app-like top bar and a mobile bottom tab bar — the same responsive
  * pattern the rest of the site uses (top links ≥900px, bottom nav below).
  *
- * ⚖ Since One app R1 (owner 2026-12-16) the SIGNED-IN tabs are Today / Scores / Inbox / Account (ALL_TABS below); the
+ * ⚖ Since One app R1 (owner 2026-12-16; Session 3, 2026-12-18) the SIGNED-IN tabs are Today / Schedule / Inbox / Account (ALL_TABS below); the
  * visitor's stay Home / Scores / Sign in. The history below describes how Home came to be the visitor's front page.
  *
  * Tabs: Home / Scores / Chat / Account — STATE-BASED since Desktop Public UX Phase 1
@@ -25,7 +25,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePublicPathname, useSignInHref } from '@/lib/use-public-pathname';
-import { Home, Radio, MessageCircle, User, LogIn, Sun, Inbox } from 'lucide-react';
+import { Home, Radio, MessageCircle, User, LogIn, Sun, Inbox, CalendarDays } from 'lucide-react';
 import { useChatUnread } from '@/lib/use-chat-unread';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import { usePendingInviteCount } from '@/lib/use-pending-invites';
@@ -46,13 +46,14 @@ import warm from './warmTheme.module.css';
 import BrandLockup from '@/components/shared/BrandLockup';
 import { useOrgNav } from '@/components/OrgNavContext';
 
-// ⚖ THE SIGNED-IN BAR (One app R1, owner rulings 2026-12-16): Today · Scores · Inbox · Account, in the browser and the
-// app alike. Today replaces Home there — Home (`/discover`, find a tournament, team or club) stays at its address and is
-// reached from Today's search button. ⚠ INTERIM: Session 3 swaps Scores for Schedule once Schedule is drawn, ruled and
-// built (ruling 1 = B); until then this bar never shows a half-built Schedule. Chat, while paused, is not drawn.
+// ⚖ THE SIGNED-IN BAR (One app R1, owner rulings 2026-12-16, final since Session 3 on 2026-12-18): Today · Schedule ·
+// Inbox · Account, in the browser and the app alike. Today replaces Home there — Home (`/discover`, find a tournament, team
+// or club) stays at its address and is reached from Today's search button. Schedule takes Scores' place with the calendar
+// symbol (Schedule ruling 6): Scores keeps its page, opened from the "Scores" row at the end of Today's Following, and keeps
+// its tab in the visitor's bar. Chat, while paused, is not drawn.
 const ALL_TABS = [
   { href: '/today', label: 'Today', icon: Sun },
-  { href: '/scores', label: 'Scores', icon: Radio },
+  { href: '/schedule', label: 'Schedule', icon: CalendarDays },
   { href: '/chat', label: 'Chat', icon: MessageCircle },
   { href: '/inbox', label: 'Inbox', icon: Inbox },
   { href: '/account', label: 'Account', icon: User },
@@ -157,8 +158,8 @@ export default function ConsumerNav({
   // Unified cross-tab badge policy (Phase 5, owner-ratified): a red count means "something is
   // waiting for you to act." Two tabs qualify — Chat unread (rolled up, self-muted rooms excluded
   // server-side; R3-1) and Home pending team/org invitations. Scores carries NO nav badge: its
-  // "Live · N" already lives in-page, and a badge lit every game-day would dull the red's meaning.
-  // Signed-out visitors fetch neither. Keyed by href so both nav loops read `badges[href]`.
+  // "Live · N" already lives in-page, and a badge lit every game-day would dull the red's meaning. Schedule carries none
+  // either (One app R1, Session 3): what is coming is not waiting on anyone. Signed-out visitors fetch neither. Keyed by href so both nav loops read `badges[href]`.
   const chatUnread = useChatUnread(signedIn && !CHAT_PAUSED);
   const pendingInvites = usePendingInviteCount(signedIn);
   // Inbox: every unread notice across every bell the person holds (ruling 5, "counts everything unread"). A Needs-

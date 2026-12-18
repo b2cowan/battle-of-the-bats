@@ -145,7 +145,9 @@ const nextConfig: NextConfig = {
       // Legacy path redirects (pre-multi-tenancy). Our own hosts ONLY (Club Tier 4e): a club's own web address
       // (www.lakeshorelynx.ca) is not ours, and there /teams is THAT club's Teams page - proven live, these sent it
       // to another club's. A host that is not listed is by definition a club's, so the list is the safe side to keep.
-      { source: '/schedule',     has: ownHost, destination: '/milton-bats/schedule',     permanent: true },
+      // `/schedule` is NOT here since One app R1 Session 3 (owner 2026-12-18, A: retire it): it is the signed-in app's
+      // Schedule tab. Production's access logs showed no visit to it in the two weeks before (2026-12-04 to 12-18).
+      // A browser that followed the old permanent redirect may remember it until its cache clears.
       { source: '/results',      has: ownHost, destination: '/milton-bats/results',      permanent: true },
       { source: '/register',     has: ownHost, destination: '/milton-bats/register',     permanent: true },
       { source: '/rules',        has: ownHost, destination: '/milton-bats/rules',        permanent: true },

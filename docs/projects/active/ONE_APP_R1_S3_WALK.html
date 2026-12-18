@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Release 1 · Session 3 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks the new signed-in Schedule screen, the final app bar and Today’s Next at phone width in a browser and on the Android app, as a coach, an assistant, club staff, a house league coach, a free coach, a follower and a new account. Each step has a box to tick, and a button copies the summary to paste back.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.redflag { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · One app · Release 1 · Session 3 · 2026-12-18</span>
+    <h1>Schedule and the final bar</h1>
+    <p class="lead">One purpose: confirm that a signed-in person has one Schedule of everything they can already open (their teams, their club’s events, the teams they follow), that Today’s Next is the top of that same list, that the bar now reads Today · Schedule · Inbox · Account with Scores one row away, and that nobody sees more than their role allows. Do walks A to E in a browser at phone width; walk F waits until this is on staging.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card" aria-labelledby="proved-h">
+    <h2 id="proved-h">What Claude already proved</h2>
+    <ul class="plain">
+      <li>Claude’s automatic tests pass, apart from one that another session’s unfinished work breaks. The 50 One app tests include who is asked for what (two clubs, two roles, a removed person, a paused club), and show that a finished season adds nothing. They also check that one event on two teams is one row (your ruling 9), and that Today’s Next is the first rows of this list.</li>
+      <li>The layout check is clean on Schedule at 361, 768 and 1440 wide, and on Today at 320, 361, 768 and 1440.</li>
+      <li>On dev, Schedule loads in about 0.3 to 1.5 seconds for each test login below. For each of them, Today’s Next matched the top of Schedule.</li>
+      <li>A review pass fixed ten things before this walk. Among them: a free coach’s tournament games always read “To be set”; a postponed event counted as still ahead; a finished game stayed in Next; and an unnamed event was called “Practice”. The old Schedule shortcut to one club’s schedule is retired (your ruling, 2026-12-18).</li>
+      <li>The help guides now name the new bar, the Scores row and the Schedule screen.</li>
+    </ul>
+  </section>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Browser and logins</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><b>http://localhost:3000</b> in Chrome in phone size: press F12, then the phone icon, and set the width to 390.</dd>
+      <dt>Password</dt><dd><code>UATPassword2026!</code> for every login below</dd>
+      <dt>Coach of two club teams</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code> (15U AAA and UAT Test Team; follows UAT Rep Club 15U AAA)</dd>
+      <dt>Assistant coach</dt><dd><code>uat-helper@uat-test-org.local</code> (cannot mark attendance)</dd>
+      <dt>Club staff</dt><dd><code>uat-club-league-admin@uat-rep-club.local</code> (UAT Rep Club’s events)</dd>
+      <dt>Owner in three clubs</dt><dd><code>uat-owner@uat-test-org.local</code></dd>
+      <dt>House league coach</dt><dd><code>uat-hl-coach-reds@uat-rep-club.local</code> (the Reds)</dd>
+      <dt>Free coach</dt><dd><code>uat-free-coach@uat-free-coach.local</code></dd>
+      <dt>Follower</dt><dd><code>uat-visitor-f@uat-walk.local</code> (follows Milton Mustangs 15U)</dd>
+      <dt>New account</dt><dd><code>uat-visitor-g@uat-walk.local</code> (follows nothing)</dd>
+    </dl>
+    <p class="lead">Test sign-ins only. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li>Dates are as on 2026-12-18. If you walk on a later day, the list opens on that day instead; the shape matters more than the exact date.</li>
+      <li>Another test made a game “UAT Test Team vs Probe Rovers” today at 1:56 p.m. It may show at the top of the coach’s list. Ignore it.</li>
+      <li>To switch login: <b>Account → Sign out</b>, then sign in at http://localhost:3000/auth/login. Nothing here changes data; walk A only switches the theme. <b>Switch back to Warm</b> after walk A (Account → Appearance → Warm).</li>
+      <li>Today’s Next skips an event that is already over; Schedule keeps it on its day. Late in the day, Next can start one or two events below the top of Schedule.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Copy the summary below and paste it to Claude. Nothing here sends an email or charges anything.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "one-app-r1-s3-walk-v1";
+  var PAGE = "One app · Release 1 · Session 3 walk · 2026-12-18";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Schedule, as a coach of two teams",
+  "job": "Browser at phone width · the coach of 15U AAA and UAT Test Team",
+  "forText": "One list of everything the coach can open, by day, that opens on today, narrows to one team, and is the same list as Today’s Next.",
+  "passes": "The bar reads Today · Schedule · Inbox · Account; Scores is a row at the end of Today’s Following; Schedule opens on today with the Sunday practices first; the pill narrows the list; a row’s sheet shows attendance and one door; cancelled rows are struck through, not hidden; Show earlier and Show later add four weeks.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000 in Chrome in phone size: press F12, then the phone icon, and set the width to 390.",
+  "steps": [
+   { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/auth/login and <b>sign in</b> as the coach.", "s": "You land in the Coaches Portal, as before." },
+   { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/today.", "s": "Today. The bottom bar reads <b>Today · Schedule · Inbox · Account</b>. There is <b>no Scores</b> tab." },
+   { "who": "Today", "d": "<b>Read the Next section</b> (its heading may read Next up).", "s": "A <b>Schedule ›</b> link at the heading’s right. Under it, the coming events, with <b>Sunday’s 15U AAA practice at 8:00 a.m.</b> and <b>UAT Test Team’s practice at 9:30 a.m.</b> near the top." },
+   { "who": "Today", "d": "<b>Tap Scores</b>, the last row of Following (“Every live tournament, and your events” under it).", "s": "The Scores page opens, with its own title and the list it had before this change." },
+   { "who": "Scores", "d": "<b>Tap Schedule</b> in the bottom bar.", "s": "The <b>Schedule</b> page: the title, a pill reading <b>Show · Everything</b> under it, and a <b>Show earlier</b> row at the top of the list." },
+   { "who": "Schedule", "d": "<b>Read the top of the list.</b>", "s": "Day bands in order, starting at today: a band <b>Today · Fri, Dec 18</b> if something is on today, or a thin <b>Now</b> line where today falls. Then <b>Sun, Dec 20</b> with “8:00 a.m. · 15U AAA practice” and “9:30 a.m. · UAT Test Team practice”, each with <b>Not marked</b> at its end. These are the same events, in the same order, as Today’s Next." },
+   { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "A sheet from the bottom, over the bar, titled <b>Show</b>. It lists <b>Everything</b>, then <b>Your teams</b> (15U AAA, UAT Test Team) and <b>Following</b> (UAT Rep Club 15U AAA), with a count at each row’s end." },
+   { "who": "Sheet", "d": "<b>Tap 15U AAA.</b>", "s": "The pill reads <b>Show · 15U AAA</b>. Only 15U AAA’s rows remain, and the titles drop the team’s name (“Practice”). The club’s events for the team are in the list too, such as <b>Team banquet (walk)</b> on Fri, Jan 1." },
+   { "who": "Schedule", "d": "<b>Tap Sunday’s 8:00 a.m. Practice.</b>", "s": "A sheet titled <b>15U AAA practice</b>, with “Sun, Dec 20, 8:00 a.m.” under it, an <b>Attendance</b> line “0 in, 0 out, 11 not marked” (and a Where line when a place is set), and one button: <b>Open team schedule</b>." },
+   { "who": "Sheet", "d": "<b>Tap Open team schedule.</b>", "s": "The team’s schedule in the Coaches Portal, with that practice open." },
+   { "who": "Browser", "d": "<b>Go back.</b>", "s": "Schedule again, showing Everything." },
+   { "who": "Schedule", "d": "<b>Scroll to Tue, Jan 12.</b>", "s": "A struck-through practice and a struck-through <b>Awards gala (walk)</b>, each with <b>Cancelled</b> at its end, and <b>Spring dinner (walk 5)</b> with <b>Moved</b>. Nothing is hidden." },
+   { "who": "Schedule", "d": "<b>Tap Show later</b> at the bottom of the list.", "s": "More days after Thu, Jan 14 join the list without the page jumping to the top. Show later stays at the bottom." },
+   { "who": "Schedule", "d": "<b>Scroll to the top and tap Show earlier.</b>", "s": "Days before today join the list above today, and the page does not jump." },
+   { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "The Show sheet again, with the counts now covering every day loaded." },
+   { "who": "Sheet", "d": "<b>Tap UAT Rep Club 15U AAA</b> under Following.", "s": "The pill reads <b>Show · UAT Rep Club 15U AAA</b>. The list shows only what that team’s public page shows anyone, with no attendance counts; if its public page has nothing in these days it reads <b>Nothing on these days.</b>" },
+   { "who": "Account", "d": "<b>Switch to Dark</b>: Account → Appearance → Dark.", "s": "The Account page turns dark." },
+   { "who": "Account", "d": "<b>Tap Schedule</b> in the bottom bar.", "s": "Schedule in the dark theme: readable text, the pill and the bands on a dark ground, nothing white left over." }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "An assistant without attendance",
+  "job": "Browser at phone width · an assistant coach who cannot mark attendance",
+  "forText": "An assistant sees the team’s events but no attendance count anywhere.",
+  "passes": "The rows carry no count at their end and the sheet has no Attendance line.",
+  "who": "uat-helper@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000/schedule, phone width.",
+  "steps": [
+   { "who": "Browser", "d": "<b>Sign in</b> as the helper and <b>open</b> http://localhost:3000/schedule.", "s": "Schedule, with the helper’s teams." },
+   { "who": "Schedule", "d": "<b>Read Sun, Dec 20.</b>", "s": "“9:30 a.m. · UAT Test Team practice” with <b>nothing</b> at its end (no “Not marked”)." },
+   { "who": "Schedule", "d": "<b>Tap that practice.</b>", "s": "Its sheet, with <b>no</b> Attendance line and one button, <b>Open team schedule</b>." }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Club staff",
+  "job": "Browser at phone width · UAT Rep Club’s league admin, then an owner in three clubs",
+  "forText": "Staff whose job opens Events see their club’s own events and nothing more; an owner of quiet clubs gets an honest empty list.",
+  "passes": "The league admin sees UAT Rep Club’s events with no pill (one club), each opening its event page; Today’s Next is the same top three; the owner sees three clubs with nothing on.",
+  "who": "uat-club-league-admin@uat-rep-club.local, then uat-owner@uat-test-org.local, password UATPassword2026!",
+  "where": "http://localhost:3000/schedule, phone width.",
+  "steps": [
+   { "who": "Browser", "d": "<b>Sign in</b> as the league admin and <b>open</b> http://localhost:3000/schedule.", "s": "<b>No pill</b> (one club). The club’s events by day, titled without the club’s name: <b>Sponsor walk staff meeting</b> and <b>Walk banquet</b> at 6:00 p.m. today, then <b>Sponsor walk fall social</b> on Fri, Dec 25." },
+   { "who": "Schedule", "d": "<b>Scroll to Fri, Jan 1.</b>", "s": "<b>Sponsor walk cancelled picnic</b> struck through, with <b>Cancelled</b> at its end." },
+   { "who": "Schedule", "d": "<b>Tap Walk banquet.</b>", "s": "Its sheet, with one button: <b>Open event</b>." },
+   { "who": "Sheet", "d": "<b>Tap Open event.</b>", "s": "That event’s page in UAT Rep Club’s admin." },
+   { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/today.", "s": "Next lists the same events, in the same order, as the top of Schedule." },
+   { "who": "Browser", "d": "<b>Sign out, sign in as the owner</b> and <b>open</b> http://localhost:3000/schedule.", "s": "The pill <b>Show · Everything</b>, and the list reads <b>Nothing on these days.</b> between Show earlier and Show later." },
+   { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "<b>Your clubs</b>: UAT Plus Org, UAT Test Org and UAT Club Org, each with <b>0</b> at its end." }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A house league coach and a free coach",
+  "job": "Browser at phone width · the Reds’ coach, then the free coach",
+  "forText": "Coaches Today never showed before now have their games and practices on Schedule and in Next.",
+  "passes": "The Reds’ practices show with the team page as their door and are Today’s Next; the free coach’s portal still reaches Today; the free coach’s pill lists their teams.",
+  "who": "uat-hl-coach-reds@uat-rep-club.local, then uat-free-coach@uat-free-coach.local, password UATPassword2026!",
+  "where": "http://localhost:3000, phone width.",
+  "steps": [
+   { "who": "Browser", "d": "<b>Sign in</b> as the Reds’ coach and <b>open</b> http://localhost:3000/schedule.", "s": "<b>No pill</b> (one team). <b>Wed, Dec 23</b> with “6:00 p.m. · Practice” and nothing at its end." },
+   { "who": "Schedule", "d": "<b>Tap Wednesday’s Practice.</b>", "s": "Its sheet, with one button: <b>Open team page</b>." },
+   { "who": "Sheet", "d": "<b>Tap Open team page.</b>", "s": "The Reds’ page in UAT Rep Club’s 2026 fall house league." },
+   { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/today.", "s": "Next shows <b>Wednesday’s practice</b>." },
+   { "who": "Browser", "d": "<b>Sign out</b> and <b>sign in</b> as the free coach.", "s": "The free Coaches Portal." },
+   { "who": "Coach portal", "d": "<b>Tap More</b> in the bottom bar and look under <b>You</b>.", "s": "<b>Today</b>, <b>Scores</b> and <b>Account</b> (see call 2)." },
+   { "who": "Coach portal", "d": "<b>Tap Today.</b>", "s": "Today, with the bar <b>Today · Schedule · Inbox · Account</b>." },
+   { "who": "Today", "d": "<b>Tap Schedule</b> in the bottom bar.", "s": "The pill <b>Show · Everything</b>, and <b>Nothing on these days.</b> (no events in these four weeks)." },
+   { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "<b>Your teams</b> lists <b>UAT Free Team twice</b> (the free team, and a club team at UAT Rep Club with the same name), and <b>Following</b> lists UAT Free Team (see call 7)." }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Signed out, a follower and a new account",
+  "job": "Browser at phone width · nobody, then a follower, then an account that follows nothing",
+  "forText": "Visitors keep their bar; Schedule asks them to sign in and brings them back; a follower sees only their team; a new account gets a way to start.",
+  "passes": "The signed-out bar is Home · Scores · Sign in; Schedule goes to sign in, not to a club’s schedule; the follower comes back to Schedule; the new account sees Find a team.",
+  "who": "Nobody, then uat-visitor-f@uat-walk.local, then uat-visitor-g@uat-walk.local, password UATPassword2026!",
+  "where": "http://localhost:3000, phone width.",
+  "steps": [
+   { "who": "Browser", "d": "<b>Sign out</b>, then <b>open</b> http://localhost:3000/discover.", "s": "The bottom bar reads <b>Home · Scores · Sign in</b>, unchanged." },
+   { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/schedule.", "s": "The <b>sign-in page</b>, not a club’s schedule (the old shortcut is retired)." },
+   { "who": "Sign in", "d": "<b>Sign in as the follower.</b>", "s": "Back on <b>Schedule</b>: no pill (one followed team), and <b>Nothing on these days.</b> (Milton Mustangs 15U has no games in these four weeks)." },
+   { "who": "Schedule", "d": "<b>Tap Show later.</b>", "s": "The page does not jump and Show later stays at the bottom. The list shows the team’s games if its public page has any, or still reads <b>Nothing on these days.</b>" },
+   { "who": "Browser", "d": "<b>Sign out, sign in as the new account</b> and <b>open</b> http://localhost:3000/schedule.", "s": "<b>Nothing on your schedule</b>, the line “Games and events for your teams, and the teams you follow, show here.” and a <b>Find a team</b> button." },
+   { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/today.", "s": "“Nothing here yet. Follow a team, tournament or club…”, and a <b>Following</b> heading that holds only the <b>Scores</b> row (see call 6)." }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "On the Android app (once this is on staging)",
+  "job": "Pixel 9 · FLHQ Dev · after the commit is pushed and staging has built",
+  "forText": "The app’s bar is the final one and Schedule behaves like the rest of the app.",
+  "passes": "The bar reads Today · Schedule · Inbox · Account; the pill’s sheet sits over the bar; a row’s door opens inside the app; Back returns to Schedule.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026! (staging reads the dev database).",
+  "where": "FLHQ Dev on the Pixel 9. Skip this walk until I tell you staging has it.",
+  "steps": [
+   { "who": "Android app", "d": "<b>Close the app</b> (swipe it away), then <b>open it</b> with the coach signed in.", "s": "<b>Today</b>, with the bar <b>Today · Schedule · Inbox · Account</b>." },
+   { "who": "Android app", "d": "<b>Tap Schedule.</b>", "s": "The list, opening on today." },
+   { "who": "Android app", "d": "<b>Tap the pill.</b>", "s": "Its sheet slides up <b>over</b> the bar, not under it." },
+   { "who": "Android app", "d": "<b>Tap 15U AAA.</b>", "s": "The sheet closes and only 15U AAA’s rows remain." },
+   { "who": "Android app", "d": "<b>Tap Sunday’s 8:00 a.m. Practice.</b>", "s": "Its sheet, with the Attendance line and <b>Open team schedule</b>." },
+   { "who": "Android app", "d": "<b>Tap Open team schedule.</b>", "s": "The team’s schedule <b>inside the app</b>, not in a browser." },
+   { "who": "Android app", "d": "<b>Press the phone’s Back.</b>", "s": "Schedule again." }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "The pill reads “Show · Everything”",
+  "why": "The drawing showed the pill reading just “Everything”. Built with the product’s own pick-one pill (the club calendar’s Team filter), which puts its name in front: “Show · Everything”, “Show · 15U AAA”. As built keeps the shipped pill; Change it drops the word Show (a change to the shared pill, or a one-off here)."
+ },
+ {
+  "id": "2",
+  "q": "The free coach’s More sheet still lists Scores",
+  "why": "Scores left the app’s bar (your ruling 6). The free Coaches Portal has its own More sheet, and its You row still reads Today · Scores · Account. As built keeps it there; Change it removes it, since Today’s Following now ends with a Scores row."
+ },
+ {
+  "id": "3",
+  "q": "Staff open a club event at its admin page",
+  "why": "A club event on the club staff’s Schedule opens “Open event”, the event’s admin page. The same event on a coach’s Schedule opens the team’s schedule. As built keeps one door each; Change it sends staff to the club’s events list instead of that event’s admin page (say which in the notes)."
+ },
+ {
+  "id": "4",
+  "q": "Next has no per-team limit",
+  "why": "Today’s Next used to show at most three events per team. Now it is the first rows of Schedule (your ruling 7): eight at most, a live game first, whatever team they belong to. A coach with a busy team may see only that team’s events. As built keeps the plain top of the list; Change it brings back a per-team limit (then Next is no longer exactly the top of Schedule)."
+ },
+ {
+  "id": "5",
+  "q": "A coach’s own finished games show no result",
+  "why": "A followed team’s finished game shows Win, Loss or Tie with its score, as its public page does. A club coach’s own games show no result on Schedule, because that coach’s game list doesn’t carry one. As built leaves it out; Change it adds Win, Loss or Tie (needs a look at how the coach’s games are stored first)."
+ },
+ {
+  "id": "6",
+  "q": "A new account’s Following holds only the Scores row",
+  "why": "Someone who follows nothing sees a Following heading with just the Scores row, then “Nothing here yet…”. As built keeps the Scores row reachable for everyone; Change it moves the row out from under Following for an account that follows nothing."
+ },
+ {
+  "id": "7",
+  "q": "Two of your teams with the same name look the same in the pill",
+  "why": "The free coach has a free team and a club team, both called UAT Free Team. The pill lists both with no way to tell them apart. Rare in real life, but possible when a coach starts a free team and a club later adds the same team. As built leaves the names as they are; Change it adds the club’s name only when two picks share a name (recommended, small)."
+ }
+];
+  var NOTIN = [
+ "One event listed for two teams being one row (your ruling 9): no test event is listed for two of one coach’s teams. The tests prove it.",
+ "A tournament day row for organizers and scorekeepers: no tournament day in the test data in these weeks. The tests prove it is one row per day.",
+ "A live game first in Next and on Schedule: no live game in the test data today. The tests prove the order.",
+ "A removed person or a finished season adding nothing: proved by the tests; removing a test login would break other walks.",
+ "No week or month grid, no export and no calendar feed: by your rulings 3 and 8, there is nothing to walk."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Sign in as", w.who], ["Where", w.where]].forEach(function (m) {
+        if (!m[1]) return;
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + (s.who ? "(" + s.who + ") " : "") + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

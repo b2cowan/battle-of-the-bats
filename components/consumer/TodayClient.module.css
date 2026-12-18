@@ -136,6 +136,8 @@
 }
 
 .chevron { color: var(--home-dim); flex-shrink: 0; }
+/* The Scores row's symbol (the radio waves the Scores tab wore). */
+.rowIcon { color: var(--home-ink-soft); flex-shrink: 0; }
 
 /* ── The next event: one card ──────────────────────────────────────────────────────────────── */
 .card {

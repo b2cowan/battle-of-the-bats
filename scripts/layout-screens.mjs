@@ -2480,6 +2480,10 @@ export const SCREENS = [
     route: 'app/(consumer)/today/page' },
   { id: 'one-app-inbox', session: 'coach', path: () => '/inbox', ready: 'h1:has-text("Inbox")', widths: ['320'],
     route: 'app/(consumer)/inbox/page' },
+  // Session 3 (2026-12-18): Schedule. The coach fixture's live season draws day bands, booking rows with attendance at the
+  // row's end, and the four-week window's Show earlier / Show later. Every width: the computer keeps Today's 720 column.
+  { id: 'one-app-schedule', session: 'coach', path: () => '/schedule', ready: 'h1:has-text("Schedule")',
+    route: 'app/(consumer)/schedule/page' },
 
   // ── ACCOUNT › CLOSE MY ACCOUNT (Stage 4, 2026-12-15). The coach fixture is a head coach on a paid team, so the page draws
   // the paid-team block, What ends and What stays. Nothing is clicked: the Close button would close the fixture's account.

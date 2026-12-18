@@ -5,7 +5,7 @@ Four pieces, in this order. Each is its own go and its own fresh chat. Paste one
 1. "Execute Session 1 of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (Today and the Inbox)
 2. "Execute Session 2 of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (followers' alerts in the Inbox)
 3. "Draw the Schedule screen from docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (drawing only; ends with asks)
-4. "Execute Session 3 of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (Schedule and the final bottom bar; needs 3 ruled)
+4. "Execute Session 3 of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (Schedule and the final bottom bar; 3 ruled 2026-12-18; open with the /schedule address ask)
 
 **The go:** the owner asked for this prompt on 2026-12-16 after ruling the drawing. Pasting a line is the go for that
 piece only. No commit, push or release without the owner's yes.
@@ -132,7 +132,88 @@ events, followed teams' games, tournament days, club events for staff); filterin
 inside Today** now that signed-in people lose that tab; and the desktop version. Leave room for families (release 2)
 without drawing their replies as part of this build.
 
+- **Drawn 2026-12-18:** [ONE_APP_R1_SCHEDULE_DRAWING.html](ONE_APP_R1_SCHEDULE_DRAWING.html)
+  (<https://claude.ai/artifact/4wEW8mQfNz1TDiZhbR5Dsa>). **Ruled the same day, all eight asks as recommended** (owner: "I
+  agree with your recommendations"); written out in words in `memory/design_decisions.md` 2026-12-18 "One app Schedule".
+
 ## Session 3 — Schedule and the final bar
 
-Build what was ruled from that drawing, move Scores into Today as ruled, and switch the signed-in bar to
-**Today · Schedule · Inbox · Account**. The signed-out bar does not change. Same season rule: a closed season adds nothing.
+Build what was ruled from the Schedule drawing, put Scores where it was ruled, and switch the signed-in bar to
+**Today · Schedule · Inbox · Account**. The signed-out bar does not change. A closed season adds nothing.
+
+### Ruled (owner, 2026-12-18; binding)
+
+1. **Club staff** get the club's own events and the tournament days they run, never every booking on the club calendar.
+   Which club events follows the person's job, the way Today's club rows already do. The club calendar stays one tap away.
+2. **A club team followed from its public page** shows its public schedule: exactly what that public page shows anyone,
+   nothing more.
+3. **The list only**, on a phone and a computer. No week or month grid, no Export.
+4. **Opens on today, four weeks at a time.** "Show later" loads the next four weeks; "Show earlier" loads the past four.
+   One request per window, however many teams and clubs.
+5. **One pick-one olive pill** narrows it: "Everything", or one team, club or followed team. It opens a drawer on a phone
+   and a menu on a computer, grouped Your teams / Your clubs / Following, each with its count at the row's end. It shows
+   only when there is more than one thing to pick, and then reads the picked name.
+6. **Scores leaves the bar and keeps its page.** A live followed game stays first on Today (unchanged). A followed
+   team's games and results live in Schedule. A "Scores" row at the end of Today's Following opens the Scores page
+   unchanged. Signed out, Scores keeps its tab.
+7. **One list.** Today's "Next" is the first few rows of Schedule's list (keep live-first and the eight-row cap). House
+   league coaches, free coaches and club events come onto Today with it; that closes Session 1's call (e).
+8. **No personal calendar feed** this release. Each team keeps its own Subscribe.
+
+### ⚠ Ask before building: the address `/schedule` is taken by an old redirect
+
+`next.config.ts` permanently redirects `/schedule` **on our own hosts** to `/milton-bats/schedule` (pre-multi-tenancy
+legacy, beside `/results`, `/rules`, `/news`, `/teams`). Redirects run before pages, so a Schedule page at `/schedule`
+would never be reached. Ask the owner, recommending **(A) retire just the `/schedule` redirect** (count first how often
+it is hit, if the logs can say; the Milton club's real schedule stays at its own address) over **(B) give the page
+another address** (a second word for the same screen). Note a permanent redirect is remembered by browsers that already
+followed it; say so in the ask. `schedule` is already in `lib/reserved-slugs.ts`, so no club can hold it.
+
+- **Ruled 2026-12-18: (A), retire the `/schedule` shortcut.** Production's access logs showed no visit to bare `/schedule`
+  on either domain in the two weeks before (2026-12-04 to 12-18). The other legacy shortcuts stay.
+
+### Ruled during the build (owner, 2026-12-18)
+
+9. **A club event listed for two of a person's teams, or for their team and their club, is ONE row** naming every team
+   ("Hawks U14 and Hawks U11, Team photo day") and shown under each of those picks (C, as recommended; drawn in the
+   Schedule drawing's tab "An event on two teams", the asks' question 9). Accepted cost: the drawer's counts can add up to
+   more than Everything's. Not A (as first built: once, under the first team only, so the second team's pick hid it) and
+   not B (once per team, so Everything listed one event twice). Built the same day (`mergeShared`, `inGroup`).
+
+### What to build
+
+- **One read for one person's schedule** (new; nothing lists a person's whole schedule today). It gathers, with each
+  hat's own role checks, what a person can already open, for a four-week window:
+  - rep or club coach: the team's events with attendance as marked (the coach schedule's own events read, tournament
+    games, the club events listed for the team; `eventHeadcounts`);
+  - house league coach: the season's published games and practices (`readCoachFeedEvents`) and its listed club events;
+  - free coach: `getBasicCoachTeamEvents` and the team's tournament games;
+  - follower of a tournament team: every game of that team in that tournament (not only the next, as the follow feed
+    does), with live scores and results; a followed club team: `lib/public-team-schedule.ts`;
+  - organizer and scorekeeper: one row per tournament day (name, day, game count, place); no per-game rows (scorekeepers
+    and officials are not assigned to games);
+  - club staff: ruling 1.
+  Reuse the reads that already decide each of these. Today's `readToday` "Next" switches to this read (ruling 7). Measure
+  with a person in several clubs; one request per window, no per-team fan-out from the phone.
+- **The screen** (`/schedule` or the ruled address; reserve and add to `lib/consumer-routes.ts`): title, the pill (ruling
+  5), then one frame with day bands ("Today · Thu, May 20" said in words; a now line when nothing is on today), booking
+  rows through the shipped row list (`CoachRowList`/`CoachRow`; the schedule standard C5 to C10): time leads, then who and
+  what, then where; state and score at the end (Moved, Postponed, Cancelled struck through and never hidden, Live, and
+  Win/Loss/Tie with the score on a followed team's result); attendance shares line two on a phone and takes the row's end
+  on a computer; with one team the team's name is left off. Playoffs with no game placed read "To be set".
+- **A tapped row** opens a read-first sheet: when, where, state, attendance for a coach, and one named door (the team's
+  schedule, or the tournament's game page). No edit, no foot of buttons.
+- **Empty:** "Nothing on your schedule" with one door, Find a team.
+- **Today:** "Next" gains a "Schedule" link; the "Scores" row under Following (ruling 6).
+- **The bar:** Today · Schedule · Inbox · Account with the calendar symbol; update `ConsumerNav`, the badges, and the
+  pinned nav tests deliberately. Desktop: the same four in the top bar, the 720-wide column.
+- **Families:** leave room (the pill's drawer will gain each child as its first group; rows will name the child in a
+  sentence). Draw and build none of it now.
+
+### Keep to
+
+Everything under "What every session keeps to", above. Nobody sees more than their role shows; a removed person gets
+nothing; prove it across two clubs and two roles. Times through `formatTime()`, in the event's own zone. Phone first,
+44px targets, warm and dark. No dotted cells beyond "Venue · Facility". End with `/simplify`, `/review`, `/docs`,
+typecheck, `verify:changed`, `check:layout -- --changed` on Schedule, Today and the bar, the board line in the same
+commit, and a checkable walk (browser at phone width and the Android app, exact logins, Copy summary).

@@ -1,0 +1,254 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { scheduleReach } from '../../lib/today-reach.ts';
+import {
+  attendanceCount, attendanceLine, dayBand, earlierWindow, groupCounts, laterWindow, rowAhead, rowStateWords, rowTime, rowTitle,
+  inGroup, mergeShared, nextRows, sortRows, tournamentDayLine, uniqueBy, SCHEDULE_MAX_SPAN_DAYS, type ScheduleRow,
+} from '../../lib/my-schedule-view.ts';
+import { zonedWallClockToUtc } from '../../lib/timezone.ts';
+import { readCode, functionBody } from './_source-code.ts';
+
+/**
+ * Schedule (One app R1, Session 3; drawing ONE_APP_R1_SCHEDULE_DRAWING.html, all eight asks ruled 2026-12-18). These pin which
+ * places are asked (two clubs, two roles and more), that each is asked through its own gate and its own read, the words a row
+ * says, and the bar.
+ */
+const ctx = (kind: string, orgSlug: string | undefined, extra: Record<string, unknown> = {}) =>
+  ({ kind, orgSlug, orgId: orgSlug ? `id-${orgSlug}` : undefined, destination: `/${orgSlug}/x`, ...extra });
+
+describe('which hats Schedule asks', () => {
+  it('an admin in one club and a coach in another: that club’s events and days, and the other club’s teams', () => {
+    const reach = scheduleReach([ctx('organization', 'milton'), ctx('coaches_premium', 'oakville'), ctx('fan', 'burlington')]);
+    assert.deepEqual(reach.staffOrgs, ['milton']);
+    assert.deepEqual(reach.coaches, [{ orgId: 'id-oakville', orgSlug: 'oakville' }]);
+    assert.equal(reach.leagueCoach, false);
+    assert.equal(reach.freeCoach, false);
+  });
+
+  it('a house league coach and a free coach are asked from their own rows (Today never asked them before)', () => {
+    const reach = scheduleReach([ctx('house_league_coach', 'milton'), ctx('coaches_basic', undefined)]);
+    assert.equal(reach.leagueCoach, true);
+    assert.equal(reach.freeCoach, true);
+    assert.deepEqual(reach.staffOrgs, []);
+  });
+
+  it('a removed person, a follower with no hat and a paused club ask no club', () => {
+    assert.deepEqual(scheduleReach([]), { staffOrgs: [], officials: [], coaches: [], leagueCoach: false, freeCoach: false });
+    assert.deepEqual(scheduleReach([ctx('fan', 'milton')]).staffOrgs, []);
+    assert.deepEqual(scheduleReach([ctx('organization', 'milton', { paused: 'plan' })]).staffOrgs, []);
+  });
+});
+
+describe('each hat is read through its own gate and its own read', () => {
+  const code = readCode('lib/my-schedule.ts');
+
+  it('a coach: the portal gate before the seats, a live season, the schedule capability, attendance only for a coach who marks it', () => {
+    const coach = functionBody(code, 'repCoach');
+    assert.ok(coach.indexOf('getAuthContext({ orgSlug, requireOrgSlug: true })') < coach.indexOf('getCoachingAssignmentsForUser('));
+    const team = functionBody(code, 'repTeam');
+    assert.match(team, /if \(!canViewSchedule\(a\.capabilities\)\) return/);
+    assert.match(team, /if \(!season\) return/);
+    assert.match(team, /readListedEvents\(orgId, \{ kind: 'rep', teamId: a\.teamId \}, 'staff'/);
+  });
+
+  it('a house league coach: a finished season adds nothing; its games as last sent and its practices', () => {
+    const league = functionBody(code, 'leagueCoach');
+    assert.match(league, /if \(!team \|\| isFinishedLeagueSeason\(team\.season\)\) return NONE;/);
+    assert.match(league, /readCoachFeedEvents\(/);
+  });
+
+  it('a free coach: staff are not coaches, and a team upgraded to a Premium portal is read there, never twice', () => {
+    const free = functionBody(code, 'freeCoach');
+    assert.match(free, /if \(await isPlatformAdminEmail\(user\.email\)\) return NONE;/);
+    // Its tournament game's start is already the instant; only a game with no time reads "To be set".
+    assert.match(free, /startsAt: g\.timeLabel \? g\.startsAt : null/);
+    assert.doesNotMatch(free, /split\('T'\)/);
+    assert.match(free, /const teams = await excludeActivePremiumUpgrades\(await getBasicCoachTeamsForUser\(user\.id\)\);/);
+  });
+
+  it('a followed club team shows exactly what its public page shows anyone (ruling 2)', () => {
+    const club = functionBody(code, 'followedClubTeams');
+    assert.match(club, /publicClubRefusal\(org, 'teams'\) \? null : await getPublicTeamSchedule\(\{ org, team \}\)/);
+    assert.match(club, /what: scheduleRowTitle\(e, 'Event'\)/, 'the title the public page gives the row');
+  });
+
+  it('a followed tournament team: the tournament’s public games, one read per tournament', () => {
+    assert.match(functionBody(code, 'followedTournamentTeams'), /getPublicTournamentPageData\(list\[0\]\.orgSlug, list\[0\]\.tournamentSlug, 'scores'\)/);
+  });
+
+  it('club staff: only someone whose job opens Events, and the club’s own events — never its field bookings (ruling 1)', () => {
+    const club = functionBody(code, 'clubEvents');
+    assert.match(club, /if \(!ctx \|\| !opensEvents\(ctx, ctx\.org\)\) return NONE;/);
+    assert.match(club, /readClubOwnEvents\(/);
+    assert.doesNotMatch(code, /readCalendarEvents\(|club_schedule_slots/);
+  });
+
+  it('organizers and scorekeepers: one row per tournament day, never a row per game', () => {
+    const days = functionBody(code, 'tournamentDays');
+    assert.match(days, /const k = `\$\{g\.tournament_id\}\|\$\{g\.game_date\}`;/);
+    assert.match(days, /key: `day:\$\{tid\}:\$\{day\}`/);
+  });
+
+  it('rows read under several picks become one row (ruling 9), not the first one alone', () => {
+    assert.match(functionBody(code, 'readMySchedule'), /rows: mergeShared\(all\.rows\)/);
+    assert.match(readCode('components/consumer/ScheduleClient.tsx'), /picked === ALL \|\| inGroup\(r, picked\)/);
+  });
+
+  it('a read that fails costs its own rows, never the list', () => {
+    assert.match(functionBody(code, 'readMySchedule'), /quietly\(`coaching \$\{c\.orgSlug\}`/);
+  });
+
+  it('one request per window from the phone; the API refuses a window longer than five weeks', () => {
+    const client = readCode('components/consumer/ScheduleClient.tsx');
+    const calls = [...client.matchAll(/fetch\(([^,]+),/g)].map(m => m[1]);
+    assert.equal(calls.length, 1, 'one fetch, in readWindow');
+    assert.match(client, /\/api\/consumer\/schedule/);
+    assert.equal(SCHEDULE_MAX_SPAN_DAYS, 35);
+    assert.match(readCode('app/api/consumer/schedule/route.ts'), /addCalendarDays\(from, SCHEDULE_MAX_SPAN_DAYS - 1\) < to/);
+  });
+
+  it('the coaches’ team windows never reach a phone', () => {
+    // The read keeps Today's parts apart from the schedule, so only the schedule can be sent.
+    const route = readCode('app/api/consumer/schedule/route.ts');
+    assert.match(route, /const \{ schedule \} = await readMySchedule\(/);
+    assert.match(route, /NextResponse\.json\(schedule satisfies SchedulePayload/);
+  });
+});
+
+const row = (over: Partial<ScheduleRow>): ScheduleRow => ({
+  key: 'k', day: '2026-05-20', startsAt: zonedWallClockToUtc('2026-05-20', '19:30'), endsAt: null, kind: 'game', source: 'team',
+  group: 'rep:1', who: 'Hawks U14', what: 'vs Cedar Valley Storm', place: 'Lions Park · Field 2', state: null,
+  door: { label: 'Open team schedule', href: '/x' }, ...over,
+});
+
+describe('what a row says', () => {
+  it('whose it is leads the title only with more than one thing on the list', () => {
+    assert.equal(rowTitle(row({}), false), 'vs Cedar Valley Storm');
+    assert.equal(rowTitle(row({}), true), 'Hawks U14 vs Cedar Valley Storm');
+    assert.equal(rowTitle(row({ kind: 'practice', what: 'Practice' }), true), 'Hawks U14 practice');
+    assert.equal(rowTitle(row({ who: 'Aces U12', what: 'playoffs' }), true), 'Aces U12, playoffs');
+    assert.equal(rowTitle(row({ kind: 'club', who: null, what: 'Awards night' }), true), 'Awards night');
+  });
+
+  it('the time column: the clock as formatTime writes it, "All day", or "To be set"', () => {
+    assert.equal(rowTime(row({})), '7:30 p.m.');
+    assert.equal(rowTime(row({ allDay: true })), 'All day');
+    assert.equal(rowTime(row({ startsAt: null })), 'To be set');
+  });
+
+  it('the day band says today in words', () => {
+    assert.equal(dayBand('2026-05-20', '2026-05-20'), 'Today · Wed, May 20');
+    assert.equal(dayBand('2026-05-22', '2026-05-20'), 'Fri, May 22');
+  });
+
+  it('attendance as marked: "9 of 14 in", "Not marked", and the sheet’s line', () => {
+    const a = { in: 9, out: 3, maybe: 0, total: 14 };
+    assert.equal(attendanceCount(a), '9 of 14 in');
+    assert.equal(attendanceCount({ in: 0, out: 0, maybe: 0, total: 14 }), 'Not marked');
+    assert.equal(attendanceLine(a), '9 in, 3 out, 2 not marked');
+  });
+
+  it('the state: a result with its score, live with its score, cancelled, moved and postponed in words', () => {
+    assert.equal(rowStateWords(row({ result: { outcome: 'win', mine: 4, theirs: 2 } })), 'Win 4–2');
+    assert.equal(rowStateWords(row({ state: 'live', score: { mine: 4, theirs: 2 } })), 'Live 4–2');
+    assert.equal(rowStateWords(row({ state: 'live', score: { mine: null, theirs: null } })), 'Live');
+    assert.equal(rowStateWords(row({ state: 'cancelled' })), 'Cancelled');
+    assert.equal(rowStateWords(row({ state: 'postponed' })), 'Postponed');
+    assert.equal(rowStateWords(row({})), null);
+  });
+
+  it('a tournament day: its games and where', () => {
+    assert.equal(tournamentDayLine({ games: 14, finished: 0, nextStart: null, venues: ['Lions Park'] }), '14 games at Lions Park');
+    assert.equal(tournamentDayLine({ games: 1, finished: 0, nextStart: null, venues: [] }), '1 game');
+    assert.equal(tournamentDayLine({ games: 9, finished: 0, nextStart: null, venues: ['Lions Park', 'Kiwanis Field'] }), '9 games at Lions Park and 1 other place');
+  });
+
+  it('day order; all day first; a time to be set last; and the picks’ counts', () => {
+    const rows = [
+      row({ key: 'c', startsAt: null }),
+      row({ key: 'b' }),
+      row({ key: 'a', allDay: true }),
+      row({ key: 'z', day: '2026-05-19', group: 'follow:2' }),
+    ];
+    assert.deepEqual(sortRows(rows).map(r => r.key), ['z', 'a', 'b', 'c']);
+    assert.deepEqual([...groupCounts(rows)], [['rep:1', 3], ['follow:2', 1]]);
+  });
+
+  it('four weeks at a time, either way (ruling 4)', () => {
+    assert.deepEqual(laterWindow('2026-06-16'), { from: '2026-06-17', to: '2026-07-14' });
+    assert.deepEqual(earlierWindow('2026-05-20'), { from: '2026-04-22', to: '2026-05-19' });
+  });
+
+  it('Today’s "Next" keeps what is still ahead: live, not over, never cancelled or finished', () => {
+    const now = Date.parse(zonedWallClockToUtc('2026-05-20', '18:00')!);
+    assert.equal(rowAhead(row({}), now, '2026-05-20'), true);
+    assert.equal(rowAhead(row({ state: 'cancelled' }), now, '2026-05-20'), false);
+    assert.equal(rowAhead(row({ state: 'postponed' }), now, '2026-05-20'), false, 'a postponed slot is not happening');
+    assert.equal(rowAhead(row({ result: { outcome: 'loss', mine: 1, theirs: 2 } }), now, '2026-05-20'), false);
+    assert.equal(rowAhead(row({ startsAt: zonedWallClockToUtc('2026-05-20', '10:00') }), now, '2026-05-20'), false);
+    assert.equal(rowAhead(row({ state: 'live', startsAt: zonedWallClockToUtc('2026-05-20', '10:00') }), now, '2026-05-20'), true);
+  });
+
+  it('Today’s "Next" is the first of these rows: a live game first, then by when, eight at most (ruling 7)', () => {
+    const now = Date.parse(zonedWallClockToUtc('2026-05-20', '18:00')!);
+    const rows = [
+      row({ key: 'late', startsAt: zonedWallClockToUtc('2026-05-21', '19:00') }),
+      row({ key: 'soon' }),
+      row({ key: 'over', startsAt: zonedWallClockToUtc('2026-05-20', '10:00') }),
+      row({ key: 'live', state: 'live', startsAt: zonedWallClockToUtc('2026-05-20', '17:00') }),
+      ...Array.from({ length: 10 }, (_, i) => row({ key: `more${i}`, day: '2026-05-22', startsAt: zonedWallClockToUtc('2026-05-22', `1${i}:00`) })),
+    ];
+    const next = nextRows(rows, now, '2026-05-20', 8).map(r => r.key);
+    assert.deepEqual(next.slice(0, 3), ['live', 'soon', 'late']);
+    assert.equal(next.length, 8);
+    assert.ok(!next.includes('over'));
+  });
+
+  it('one row per thing: a club event on two teams and the club names both teams and shows under each pick (ruling 9)', () => {
+    const photo = { key: 'club:e1:2026-05-22', kind: 'club' as const, what: 'Team photo day', allDay: false };
+    const merged = mergeShared([
+      row({ ...photo, group: 'rep:u14', who: 'Hawks U14', door: { label: 'Open team schedule', href: '/u14' } }),
+      row({ key: 'ev:1', group: 'rep:u11', who: 'Hawks U11' }),
+      row({ ...photo, group: 'rep:u11', who: 'Hawks U11', door: { label: 'Open team schedule', href: '/u11' } }),
+      row({ ...photo, group: 'club:org', who: null, door: { label: 'Open event', href: '/admin' } }),
+    ]);
+    assert.equal(merged.length, 2, 'Everything shows the photo day once');
+    const one = merged.find(r => r.key === photo.key)!;
+    assert.equal(rowTitle(one, true), 'Hawks U14 and Hawks U11, Team photo day');
+    assert.equal(rowTitle(one, false), 'Team photo day', 'narrowed to one team, the title is the event alone');
+    assert.equal(one.door.href, '/u14', 'the first row read keeps its door');
+    for (const g of ['rep:u14', 'rep:u11', 'club:org']) assert.ok(inGroup(one, g), g);
+    // The one accepted cost: the picks add up to more than Everything.
+    assert.deepEqual([...groupCounts(merged)].sort(), [['club:org', 1], ['rep:u11', 2], ['rep:u14', 1]]);
+    // A thing read once is untouched.
+    assert.equal(mergeShared([row({})])[0].also, undefined);
+  });
+
+  it('one of each, the first kept', () => {
+    assert.deepEqual(uniqueBy([{ k: 'a', n: 1 }, { k: 'b', n: 2 }, { k: 'a', n: 3 }], x => x.k), [{ k: 'a', n: 1 }, { k: 'b', n: 2 }]);
+  });
+});
+
+describe('the bar and the address (rulings 1 and 6)', () => {
+  it('signed in: Today · Schedule · Inbox · Account; signed out: Home · Scores, then Sign in', () => {
+    const nav = readCode('components/consumer/ConsumerNav.tsx');
+    const tabs = nav.slice(nav.indexOf('const ALL_TABS'), nav.indexOf('] as const;', nav.indexOf('const ALL_TABS')));
+    const hrefs = [...tabs.matchAll(/href: '([^']+)'/g)].map(m => m[1]).filter(h => h !== '/chat');
+    assert.deepEqual(hrefs, ['/today', '/schedule', '/inbox', '/account']);
+    assert.match(nav, /\{ href: '\/schedule', label: 'Schedule', icon: CalendarDays \}/);
+    const out = nav.slice(nav.indexOf('const SIGNED_OUT_TABS'), nav.indexOf('] as const;', nav.indexOf('const SIGNED_OUT_TABS')));
+    assert.deepEqual([...out.matchAll(/href: '([^']+)'/g)].map(m => m[1]), ['/discover', '/scores']);
+  });
+
+  it('Scores keeps its page: a row at the end of Today’s Following opens it', () => {
+    assert.match(readCode('components/consumer/TodayClient.tsx'), /<Link href="\/scores" className=\{styles\.row\}/);
+  });
+
+  it('the old /schedule shortcut is retired, and the address is the app’s own everywhere it is listed', () => {
+    assert.doesNotMatch(readCode('next.config.ts'), /source: '\/schedule'/);
+    assert.match(readCode('lib/reserved-slugs.ts'), /'schedule'/);
+    assert.match(readCode('lib/consumer-routes.ts'), /'\/today', '\/schedule', '\/inbox'/);
+    assert.match(readCode('lib/login-destination.ts'), /new Set\(\['\/today', '\/schedule', '\/inbox'\]\)/);
+    assert.match(readCode('public/sw.js'), /'\/schedule',/);
+  });
+});

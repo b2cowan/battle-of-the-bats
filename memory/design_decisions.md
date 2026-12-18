@@ -8,6 +8,30 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-18 — ONE APP SCHEDULE: ONE PERSON'S LIST, NOT THE CLUB'S; SCORES IS A ROW ON TODAY (owner: "I agree with your recommendations", all eight asks on the Schedule drawing as recommended)
+**Decision:** The signed-in Schedule tab is one list of what is the person's own, across every team, club and follow:
+(1) a club's staff get the club's own events and the tournament days they run, never every booking on the club calendar
+(the calendar stays one tap away); (2) a club team followed from its public page shows its public schedule; (3) the list
+only, on a phone and a computer, no week or month grid; (4) it opens on today, four weeks at a time with "Show later",
+the past behind "Show earlier"; (5) one pick-one olive pill ("Everything", or one team, club or followed team) opening a
+drawer on a phone and a menu on a computer, grouped Your teams / Your clubs / Following, with counts, shown only when
+there is more than one thing to pick; (6) Scores leaves the bar but keeps its page: a live followed game stays first on
+Today, a followed team's games and results live in Schedule, and a "Scores" row under Today's Following opens the Scores
+page unchanged; (7) Today's "Next" is the first few rows of Schedule's list (one rule, which brings house league coaches,
+free coaches and club events onto Today); (8) no personal calendar feed this release.
+The row is the booking row (time leads; who and what; where; state and score; chevron); attendance as marked shares the
+second line on a phone and takes the row's end on a computer; with one team the team's name is left off the title. An
+organizer or scorekeeper gets one row per tournament day, never every game. A tapped row opens a read-first sheet with one
+named door to the team's or tournament's own page; nothing is edited from Schedule.
+(9, ruled during the build, owner "I agree with your recommendations", option C) **One thing is one row:** a club event
+listed for two of a person's teams, or for their team and their club, shows once, naming every team ("Hawks U14 and Hawks
+U11, Team photo day"), and appears under each of those picks; the drawer's counts may then add up to more than
+Everything's. Not once under the first team only (the second team's pick hid it), and not once per team (one event twice).
+**Rationale:** a club's evening can be twenty bookings, which would bury the two that are the person's; two lists of
+"what is next" would disagree; copying Scores into Today would show the same game twice.
+**Applies to:** the consumer app's Schedule and Today (One app R1 Session 3). The written decisions stand on their own; the
+drawing (`docs/projects/active/ONE_APP_R1_SCHEDULE_DRAWING.html`) is the layout.
+
 ### 2026-12-18 — THE DIFFERENCE TOTAL ADDS THE ROW'S OWN MONTHS, AND SAYS WHERE IT STOPS (owner, "Difference Total" drawing: A and B both as recommended)
 **Decision:** On Budget vs. Actual → Months, under Difference, every row's Total (coach and club, screen and download) is the sum of that row's own month cells through this month, headed **"Total through Dec"** (the last month it adds, on two lines: "Total" over "through Dec"). It is plain "Total" when nothing is ahead or nothing has happened. The "No date yet" column no longer shows under Difference (it belongs to no month); undated plan money is still seen on Budget. The note under the table says "Total through Dec adds up the months shown."
 **Why:** a month still ahead shows a dash (D-H5), but the Total subtracted the WHOLE season's plan, so a team $350 ahead on dues read (22,450); Sponsorship and Total revenue were off the same way. A Total that disagrees with its own cells is read as a shortfall that does not exist.

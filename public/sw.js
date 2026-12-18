@@ -50,7 +50,7 @@
 //      club's own address, the volunteer evaluator's tryout link and the three email "stop" pages joined the never-cache
 //      rule, and public data is now kept from a named list only (club photos and sponsorship files were being stored); the
 //      bump drops every copy.
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const SHELL_CACHE = 'flhq-shell-' + CACHE_VERSION; // precache + content-hashed static
 const PAGES_CACHE = 'flhq-pages-' + CACHE_VERSION; // last-good public tournament pages
 const DATA_CACHE  = 'flhq-data-'  + CACHE_VERSION; // last-good anonymous public API JSON
@@ -83,6 +83,9 @@ const NEVER_CACHE_PREFIXES = [
   // One app R1 (2026-12-17): Today and the Inbox are one person's own — what needs them, what they were sent. Added in
   // the same commit that created the routes.
   '/today', '/inbox',
+  // Session 3 (2026-12-18): Schedule is one person's own too. On a club's own address `/schedule` is that club's public
+  // schedule instead, which this keeps out of the cache as well — the safe side.
+  '/schedule',
   // Pages opened by a private link outside any club: a volunteer evaluator's tryout scoring link, and the three "stop these
   // emails" pages (their key travels in the query; named so they don't depend on being one segment long).
   '/tryout-score', '/unsubscribe', '/second-parent-stop', '/invitation-stop',

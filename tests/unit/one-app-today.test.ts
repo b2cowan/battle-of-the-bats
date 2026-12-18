@@ -41,51 +41,72 @@ describe('which hats Today asks', () => {
 
 describe('each place is asked through its own gate', () => {
   const today = readCode('lib/today.ts');
+  // Since Session 3 a coach's events and the tournament days are Schedule's rows (ONE LIST, ruling 7): read there, and
+  // Today takes the first of them. The gates below are pinned where they now live.
+  const schedule = readCode('lib/my-schedule.ts');
 
   it('a club’s counts come through that club’s role gate, by its own address', () => {
-    assert.match(functionBody(today, 'clubNeeds'), /getAuthContextWithRole\(\{ orgSlug, requireOrgSlug: true \}\)/);
-    assert.match(functionBody(today, 'tournamentWork'), /getAuthContextWithScope\(\{ orgSlug, requireOrgSlug: true \}\)/);
+    // The role gate is asked once per club per Today load, shared by "This morning" and Schedule's club events.
+    assert.match(schedule, /const ownRoleGate: RoleGate = orgSlug => getAuthContextWithRole\(\{ orgSlug, requireOrgSlug: true \}\);/);
+    assert.match(functionBody(today, 'clubNeeds'), /const ctx = await roleGate\(orgSlug\);/);
+    assert.match(functionBody(today, 'readToday'), /const roleGate = sharedRoleGate\(\);/);
+    assert.match(functionBody(schedule, 'tournamentScope'), /getAuthContextWithScope\(\{ orgSlug, requireOrgSlug: true \}\)/);
+    // Today's tournament worklist reads the scope Schedule's tournament days already read, never a second gate.
+    assert.match(functionBody(schedule, 'tournamentDays'), /const scope = await tournamentScope\(orgSlug, asScorekeeper\);/);
+    assert.match(functionBody(today, 'readToday'), /read\.tournaments\.map\(t => quietly\(`events \$\{t\.orgSlug\}`, \(\) => tournamentWork\(t, today\)/);
   });
 
   it('a refused gate adds nothing', () => {
     assert.match(functionBody(today, 'clubNeeds'), /if \(!ctx\) return \[\];/);
-    assert.match(functionBody(today, 'tournamentWork'), /if \(!ctx\) return \{ needs: \[\], days: \[\] \};/);
+    assert.match(functionBody(schedule, 'tournamentScope'), /if \(!ctx\) return null;/);
+    assert.match(functionBody(schedule, 'tournamentDays'), /if \(!scope\) return TOURNAMENT_NONE;/);
+    assert.match(functionBody(schedule, 'readMySchedule'), /tournaments: \[\.\.\.days, \.\.\.scoring\]\.flatMap\(t => \(t\.work \? \[t\.work\] : \[\]\)\)/);
   });
 
   it('a coach’s teams wait behind the portal’s own gate, so a required two-step is honoured there too', () => {
-    const coach = functionBody(today, 'coachWork');
+    const coach = functionBody(schedule, 'repCoach');
     const gate = coach.indexOf('getAuthContext({ orgSlug, requireOrgSlug: true })');
     assert.ok(gate > 0 && gate < coach.indexOf('getCoachingAssignmentsForUser('), 'gate asked before anything is read');
   });
 
   it('a coach’s events are read as the portal reads them: its season, with tournament games brought up to date first', () => {
-    const team = functionBody(today, 'teamWork');
+    const team = functionBody(schedule, 'repTeam');
     assert.match(team, /getActiveRepProgramYear\(a\.teamId\)/);
     const sync = team.indexOf('syncTournamentGameMirrorSafely(');
     assert.ok(sync > 0 && sync < team.indexOf('getRepTeamEvents('), 'synced before the events are read');
   });
 
   it('a coach’s teams are their live coaching seats, and a coach who cannot see the schedule is shown none of it', () => {
-    assert.match(functionBody(today, 'coachWork'), /getCoachingAssignmentsForUser\(orgId, userId\)/);
-    assert.match(functionBody(today, 'teamWork'), /if \(!canViewSchedule\(a\.capabilities\)\) return/);
+    assert.match(functionBody(schedule, 'repCoach'), /getCoachingAssignmentsForUser\(orgId, userId\)/);
+    assert.match(functionBody(schedule, 'repTeam'), /if \(!canViewSchedule\(a\.capabilities\)\) return/);
   });
 
   it('the attendance count shows only to a coach who can mark attendance; the lineup only to one who builds lineups', () => {
-    const team = functionBody(today, 'teamWork');
-    assert.match(team, /a\.capabilities\.attendance \? eventHeadcounts\(/);
-    assert.match(team, /a\.capabilities\.lineups && nextIsGame/);
+    assert.match(functionBody(schedule, 'repTeam'), /a\.capabilities\.attendance && events\.length \? await eventHeadcounts\(/);
+    assert.match(functionBody(today, 'teamWork'), /a\.capabilities\.lineups && nextIsGame/);
+    assert.match(functionBody(today, 'coachActions'), /isRepGame\(e\) && a\.capabilities\.lineups/);
   });
 
   it('organizer work needs the Tournaments door; scoring needs the scorekeeper’s job', () => {
-    const t = functionBody(today, 'tournamentWork');
+    const t = functionBody(schedule, 'tournamentScope');
     assert.match(t, /canOpenModule\(ctx, ctx\.org, 'module_tournaments'\)/);
     assert.match(t, /canScore\(ctx\.role, ctx\.capabilities\)/);
   });
 
   it('nothing on Today is a count of its own: every one is read by the function its screen reads', () => {
-    for (const reader of ['readClubBrief(', 'readAttentionSummary(', 'tournamentWorklistCounts(', 'scorekeeperTournamentsQuery(', 'nextOpenEvent(', 'prepOutstanding(', 'eventHeadcounts(', 'readConsumerHomeAndFeed(']) {
+    for (const reader of ['readClubBrief(', 'readAttentionSummary(', 'tournamentWorklistCounts(', 'nextOpenEvent(', 'prepOutstanding(', 'readConsumerHomeAndFeed(', 'readMySchedule(']) {
       assert.ok(today.includes(reader), reader);
     }
+    assert.ok(schedule.includes('scorekeeperTournamentsQuery('), 'the events a person runs or scores');
+    assert.ok(schedule.includes('tournamentScope('), 'through the club’s scope gate');
+  });
+
+  it('"Next" is the first rows of Schedule’s list: live first, eight at most (Session 3 ruling 7)', () => {
+    const read = functionBody(today, 'readToday');
+    assert.match(read, /readMySchedule\(user, contexts, \{ from: today, to: addCalendarDays\(today, NEXT_DAYS\) \}, \{ roleGate \}\)/);
+    // What it picks is nextRows (lib/my-schedule-view.ts), tested by what it does in one-app-schedule.test.ts.
+    assert.match(read, /nextRows\(schedule\.rows, nowMs, today, NEXT_MAX\)/);
+    assert.doesNotMatch(today, /getRepTeamEvents\(|homeRead\.feed/, 'Today reads no events of its own');
   });
 
   it('no row names a fact no read fills', () => {

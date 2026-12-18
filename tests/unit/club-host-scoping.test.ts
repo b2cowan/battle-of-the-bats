@@ -37,7 +37,9 @@ describe('which hosts are ours', () => {
 });
 
 describe('the legacy shortcuts stay on our own hosts', () => {
-  const SHORTCUTS = ['/schedule', '/results', '/register', '/rules', '/news', '/teams', '/teams/:id', '/admin/:path*'];
+  // `/schedule` left this list with One app R1 Session 3 (owner 2026-12-18): it is the signed-in Schedule
+  // screen now, and one-app-schedule.test.ts pins that the shortcut is gone.
+  const SHORTCUTS = ['/results', '/register', '/rules', '/news', '/teams', '/teams/:id', '/admin/:path*'];
 
   it('every legacy shortcut is limited to our hosts, with the same rule robots and the sitemap use', async () => {
     const redirects = await nextConfig.redirects!();

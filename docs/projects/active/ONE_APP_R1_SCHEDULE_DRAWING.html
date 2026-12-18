@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One app · Schedule drawing</title>
+<meta name="claude:search" content="A phone-size design drawing for a sports club app's Schedule tab: what a coach, a person with several roles, a tournament organizer and a follower see, how to narrow it to one team, where live scores go once the Scores tab leaves the bar, how a club event listed for two of a coach's teams shows, and the computer version, in light and dark. Numbered notes explain each part and there are decisions to tick with a copy button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Page chrome follows the viewer; the drawn screens use the app's own Warm or Dark tokens, at true size. */
+:root { --bg:#eef1f2; --panel:#ffffff; --ink:#17212a; --muted:#566571; --line:#d3dade; --accent:#0d5f79; --accent-soft:#e1eef2; --bad:#a3322b;
+  --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace; --disp:"Barlow Condensed","Inter",sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#10161a; --panel:#182126; --ink:#e6edf0; --muted:#98a8b1; --line:#2c393f; --accent:#6fc3de; --accent-soft:#173540; --bad:#f08a80; color-scheme:dark; } }
+[hidden] { display:none !important; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 var(--body); padding:24px max(16px, env(safe-area-inset-right,0px)) 64px max(16px, env(safe-area-inset-left,0px)); }
+.wrap { max-width:1080px; margin:0 auto; display:grid; gap:18px; }
+h1 { margin:0; font-size:28px; line-height:1.15; text-wrap:balance; }
+h2 { margin:0; font-size:19px; text-wrap:balance; }
+p { margin:0; max-width:72ch; }
+ul.plain { margin:0; padding-left:20px; display:grid; gap:6px; max-width:72ch; }
+.lead { color:var(--muted); }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; display:grid; gap:10px; min-width:0; }
+.seg { display:flex; flex-wrap:wrap; gap:6px; }
+.seg button { font:600 14px/1 var(--body); min-height:40px; padding:0 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+button:focus-visible, textarea:focus-visible, input:focus-visible, li:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.stage { display:grid; grid-template-columns:392px minmax(0,1fr); gap:20px; align-items:start; }
+.stage.wide { grid-template-columns:minmax(0,1fr); }
+@media (max-width:880px) { .stage { grid-template-columns:minmax(0,1fr); } }
+.phonewrap { min-width:0; overflow-x:auto; }
+.notes { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.notes li { display:grid; grid-template-columns:26px 1fr; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; cursor:pointer; }
+.notes li.hl { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.num { width:22px; height:22px; border-radius:50%; background:#0d5f79; color:#fff; font:700 12px/22px var(--body); text-align:center; display:inline-block; }
+.tag { font:600 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.05em; border:1px solid var(--line); border-radius:4px; padding:3px 5px; color:var(--muted); margin-left:6px; white-space:nowrap; vertical-align:2px; }
+.tag.new { color:var(--accent); border-color:var(--accent); }
+.cap { font-size:13px; color:var(--muted); margin-top:6px; }
+
+/* ---- the drawn screens: the app's own tokens (warm skin, then dark) ---- */
+.dev { --p:#F8F4ED; --c:#FFFFFF; --nav:#FFFFFF; --i:#241E15; --soft:#4A4235; --dim:#615A54; --ln:rgba(70,55,30,.12); --ln2:rgba(70,55,30,.20); --ol:#57651E; --olsoft:rgba(87,101,30,.10); --live:#B03A22; --livesoft:rgba(176,58,34,.10); --amb:#835006; --win:#34662A; --fill:rgba(70,55,30,.08); --chip:#241E15; --chipink:#FFFFFF; --sh:0 1px 2px rgba(70,55,30,.05),0 6px 18px rgba(70,55,30,.07);
+  display:flex; flex-direction:column; background:var(--p); color:var(--i); border:1px solid var(--ln2); overflow:hidden; position:relative; font:14px/1.4 var(--body); }
+.dark .dev { --p:#0A0A0A; --c:#161C27; --nav:#0D0B14; --i:#FFFFFF; --soft:rgba(255,255,255,.85); --dim:rgba(255,255,255,.62); --ln:rgba(255,255,255,.10); --ln2:rgba(255,255,255,.20); --ol:#D9F99D; --olsoft:rgba(217,249,157,.12); --live:#EF4444; --livesoft:rgba(239,68,68,.14); --amb:#F59E0B; --win:#86EFAC; --fill:rgba(255,255,255,.06); --chip:#FFFFFF; --chipink:#0A0A0A; --sh:0 1px 2px rgba(0,0,0,.35); }
+.phone { width:390px; height:844px; border-radius:28px; }
+.desk { width:1280px; height:780px; border-radius:10px; }
+.top { height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 8px 0 16px; background:var(--nav); border-bottom:1px solid var(--ln); }
+.brand { display:flex; gap:8px; align-items:center; font-weight:800; font-size:17px; }
+.brand em { font-style:normal; color:var(--ol); }
+.icb { width:44px; height:44px; display:grid; place-items:center; color:var(--soft); position:relative; }
+.scroll { flex:1; overflow-y:auto; padding:16px 16px 24px; display:flex; flex-direction:column; gap:10px; }
+.scroll > * { flex:none; }
+.ttl { font:800 22px/1.2 var(--body); margin:0; }
+.sub { color:var(--dim); margin-top:-6px; }
+.kick { font:600 12px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:10px 0 0; display:flex; justify-content:space-between; align-items:center; position:relative; }
+.box { background:var(--c); border:1px solid var(--ln); border-radius:14px; box-shadow:var(--sh); position:relative; }
+.row { display:flex; align-items:center; gap:12px; padding:12px 14px; min-height:56px; position:relative; }
+.row + .row, .band + .row, .brow + .brow { border-top:1px solid var(--ln); }
+.row .tx { flex:1; min-width:0; }
+.t1 { font-weight:600; font-size:14px; }
+.t2 { font-size:12px; color:var(--dim); }
+.ev { padding:14px; display:grid; gap:8px; }
+.when { font:600 12px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--amb); }
+.when.live { color:var(--live); }
+.ev h3 { margin:0; font:700 22px/1.1 var(--disp); }
+.acts { display:flex; gap:8px; flex-wrap:wrap; position:relative; }
+.btn { min-height:44px; padding:0 16px; border-radius:12px; border:1px solid var(--ln2); background:var(--c); color:var(--i); font:600 14px/1 var(--body); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.btn.ink { background:var(--chip); border-color:var(--chip); color:var(--chipink); }
+.link { color:var(--ol); font-weight:600; font-size:13px; text-transform:none; letter-spacing:0; font-family:var(--body); }
+.score { display:grid; grid-template-columns:1fr auto; gap:2px 12px; font-size:16px; font-weight:600; }
+.score b { font-family:var(--mono); font-size:18px; }
+.pill { font:600 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; padding:4px 7px; border-radius:999px; background:var(--olsoft); color:var(--ol); white-space:nowrap; }
+.pill.live { background:var(--livesoft); color:var(--live); }
+.pill.off { background:var(--fill); color:var(--dim); }
+.pill.amb { background:rgba(131,80,6,.10); color:var(--amb); }
+.ic { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.row > .ic { color:var(--soft); }
+.bar { height:72px; flex:none; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--nav); border-top:1px solid var(--ln); position:relative; }
+.tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font:600 12px/1 var(--body); letter-spacing:.02em; color:var(--soft); position:relative; }
+.tab .pip { width:44px; height:28px; border-radius:999px; display:grid; place-items:center; }
+.tab.on { color:var(--ol); } .tab.on .pip { background:var(--olsoft); }
+.badge { position:absolute; top:10px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:var(--live); color:#fff; font:700 11px/18px var(--body); text-align:center; }
+.tools { display:flex; justify-content:space-between; align-items:center; gap:8px; position:relative; }
+.toggle { display:inline-flex; border:1px solid var(--ln2); border-radius:10px; overflow:hidden; background:var(--c); }
+.toggle span { min-height:44px; padding:0 16px; display:grid; place-items:center; font-weight:600; color:var(--dim); }
+.toggle span.on { background:var(--olsoft); color:var(--ol); box-shadow:0 0 0 1px var(--ol) inset; }
+.scope { min-height:44px; padding:0 14px 0 16px; border-radius:999px; border:1px solid var(--ol); background:var(--olsoft); color:var(--ol); font:600 14px/1 var(--body); display:inline-flex; align-items:center; gap:6px; position:relative; }
+.scope .ic { width:16px; height:16px; }
+/* the booking row: time leads, who and what, where, then state and the chevron (C5) */
+.band { font:700 13px/1 var(--disp); letter-spacing:.08em; text-transform:uppercase; padding:10px 14px; background:var(--fill); color:var(--soft); position:relative; }
+.band:first-child { border-radius:13px 13px 0 0; }
+.band.today { color:var(--ol); box-shadow:inset 3px 0 0 var(--ol); }
+.brow { display:grid; grid-template-columns:74px minmax(0,1fr) auto 20px; align-items:center; gap:10px; padding:10px 14px; min-height:60px; position:relative; }
+.brow .tm { font:600 12px/1.3 var(--mono); color:var(--soft); }
+.brow .tx { min-width:0; }
+.brow .end { display:flex; align-items:center; gap:6px; }
+.brow .end .cnt { font:600 12px/1 var(--mono); color:var(--soft); white-space:nowrap; }
+.brow > .ic { color:var(--dim); width:18px; height:18px; }
+.brow.cx .t1, .brow.cx .tm { text-decoration:line-through; color:var(--dim); }
+.ghost { margin:8px 14px; padding:10px 12px; border:1.5px dashed var(--live); border-radius:10px; color:var(--live); font:600 13px/1.4 var(--body); position:relative; }
+.brow.cx .t2 { color:var(--dim); }
+.brow.past .tm, .brow.past .t1 { color:var(--soft); }
+.nowline { height:0; border-top:2px solid var(--ol); position:relative; margin:0 14px; }
+.nowline span { position:absolute; left:0; top:-9px; background:var(--c); padding:0 6px 0 0; font:600 11px/16px var(--mono); color:var(--ol); text-transform:uppercase; letter-spacing:.06em; }
+.more { min-height:44px; display:flex; align-items:center; justify-content:center; font-weight:600; color:var(--ol); font-size:14px; position:relative; }
+.sheet { align-content:start; position:absolute; inset:auto 0 0 0; background:var(--c); border-radius:20px 20px 0 0; border-top:1px solid var(--ln2); padding:18px 16px 20px; display:grid; gap:12px; z-index:3; box-shadow:0 -12px 32px rgba(0,0,0,.25); }
+.sheet .grab { width:40px; height:4px; border-radius:2px; background:var(--ln2); justify-self:center; margin-top:-8px; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.35); z-index:2; }
+.lbl { display:grid; grid-template-columns:6rem 1fr; gap:6px 10px; font-size:14px; }
+.lbl span:nth-child(odd) { color:var(--dim); }
+.opt2 { display:flex; align-items:center; gap:12px; min-height:48px; padding:0 4px; position:relative; }
+.opt2 + .opt2 { border-top:1px solid var(--ln); }
+.opt2 .tx { flex:1; }
+.opt2 .cnt { font:600 13px/1 var(--mono); color:var(--dim); }
+.opt2.on { color:var(--ol); font-weight:600; }
+.opt2 .chk { width:20px; color:var(--ol); }
+.sgrp { font:600 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin:6px 0 0; }
+.empty { padding:28px 18px; text-align:center; display:grid; gap:10px; justify-items:center; color:var(--soft); }
+.n { position:absolute; top:-9px; right:-6px; width:22px; height:22px; border-radius:50%; background:#0d5f79; color:#fff; font:700 12px/22px var(--body); text-align:center; cursor:pointer; z-index:1; border:0; padding:0; }
+.row > .n, .brow > .n, .band > .n, .opt2 > .n { top:4px; right:4px; }
+.opt2 > .n { right:34px; top:13px; }
+.hlx { outline:3px solid #0d5f79; outline-offset:-1px; }
+.kick .n, .tools .n { position:static; margin-left:8px; }
+/* the computer */
+.dtop { height:60px; flex:none; display:flex; align-items:center; gap:28px; padding:0 24px; background:var(--nav); border-bottom:1px solid var(--ln); position:relative; }
+.dnav { display:flex; gap:4px; flex:1; }
+.dnav > span { min-height:44px; padding:0 14px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; font-weight:600; color:var(--soft); position:relative; }
+.dnav > span.on { background:var(--olsoft); color:var(--ol); }
+.dnav .badge { position:static; margin-left:2px; }
+.dcol { width:720px; margin:0 auto; padding:24px 0 40px; display:flex; flex-direction:column; gap:12px; }
+.dev.desk .scroll { padding:0; }
+.desk .brow { grid-template-columns:96px minmax(0,1fr) 112px 20px; min-height:52px; }
+.desk .brow .end { justify-content:flex-end; }
+.brow .l2 { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+.brow .l2 .cnt { font:600 12px/1 var(--mono); color:var(--soft); white-space:nowrap; }
+.phone .brow .end .cnt, .desk .brow .l2 .cnt { display:none; }
+.desk .brow .tx { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px; align-items:center; }
+.desk .brow .t2 { font-size:13px; }
+.brow + .band, .more + .band { border-top:1px solid var(--ln); }
+
+.asks { display:grid; gap:12px; }
+.opt { display:flex; gap:10px; align-items:flex-start; padding:8px 0; }
+.opt input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--accent); }
+.rec { color:var(--accent); font-weight:600; }
+textarea { width:100%; min-height:70px; font:14px/1.5 var(--body); padding:10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+.out { font:13px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.btnp { font:600 14px/1 var(--body); min-height:40px; padding:0 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; justify-self:start; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <h1>Schedule, and where Scores goes</h1>
+    <p class="lead">One app, Release 1, before Session 3. Schedule takes the Scores tab’s place in the signed-in bar (ruled 16 December). This drawing shows what Schedule holds for each kind of person, how to narrow it to one team, where scores live once their tab is gone, and the computer version. Phones and the computer are drawn at true size in the app’s own colours. Names, teams and numbers are made up. Nothing is built.</p>
+    <p><b>Ruled 18 December:</b> all eight decisions as recommended. Session 3 builds from them.</p>
+  </header>
+
+  <section class="card">
+    <h2>Three things I’d push back on before you rule</h2>
+    <ul class="plain">
+      <li><b>Club staff should not get the whole club calendar here.</b> A club’s evening can hold twenty bookings across every team. Poured into one person’s Schedule, it buries the two things that are actually theirs. I recommend staff get the club’s own events and the tournament days they run, with the club calendar one tap away (decision 1).</li>
+      <li><b>Today’s “Next” and Schedule should be the same list.</b> Today was built looking eight days ahead, and it leaves out house league coaches, free coaches and club events (Session 1, call e). If Schedule gets its own list, the two screens disagree about what is coming. I recommend Schedule’s list fills Today’s “Next” too, which closes that gap (decision 7).</li>
+      <li><b>Scores does not need to move into Today whole.</b> Today already puts a live followed game first. A followed team’s games, with their results, belong in Schedule. What is left (every tournament live right now, and the event tiles) is one row on Today. Copying the Scores page into Today would make Today’s “Next” and a Scores block show the same games twice (decision 6).</li>
+    </ul>
+    <p class="lead">Read in the code: nothing yet lists one person’s whole schedule across teams and clubs. The pieces exist per team (a rep coach’s events with attendance, a house league coach’s season, a free coach’s schedule, a tournament’s games, a club’s events), so Schedule is one new read that gathers them, the way Today does. A follower’s club team (followed from its public page) has a public schedule but none of it reaches the follower today.</p>
+  </section>
+
+  <nav class="seg" id="tabs" aria-label="Drawing sections"></nav>
+  <div class="seg" id="theme" aria-label="Screen colours"></div>
+  <div class="seg" id="people" aria-label="Who is looking"></div>
+
+  <section class="stage" id="stage">
+    <div class="phonewrap"><div id="phone"></div><p class="cap" id="cap"></p></div>
+    <ol class="notes" id="notes"></ol>
+  </section>
+
+  <section class="asks" id="asks" hidden></section>
+</div>
+
+<script>
+(function () {
+"use strict";
+var P = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  scores:'<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+  cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  inbox:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1.5 2.5h3L15 13h5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/>',
+  signin:'<path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-4 3-6 6-6s5.5 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 3 3 6"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+function ic(k){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>'; }
+function n(k){ return '<button class="n" type="button" data-n="'+k+'" aria-label="Note '+k+'">'+k+'</button>'; }
+function h(k){ return k ? ' data-h="'+k+'"' : ''; }
+var MARK = '<svg viewBox="10 10 44 44" width="18" height="18" aria-hidden="true"><path d="M24 12H45a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3H24a2 2 0 0 0-2 2V26a2 2 0 0 0 2 2H37a3 3 0 0 1 3 3V40a2 2 0 0 0 2 2H49a3 3 0 0 1 3 3V49a3 3 0 0 1-3 3H33a3 3 0 0 1-3-3V40a2 2 0 0 0-2-2H24a2 2 0 0 0-2 2V49a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V24a12 12 0 0 1 12-12Z" style="fill:var(--ol)"/></svg>';
+var BARS = {
+  now:[["sun","Today"],["scores","Scores"],["inbox","Inbox"],["user","Account"]],
+  b:[["sun","Today"],["cal","Schedule"],["inbox","Inbox"],["user","Account"]],
+  out:[["home","Home"],["scores","Scores"],["signin","Sign in"]]
+};
+function bar(kind,on,badge,num){
+  return '<div class="bar"'+h(num)+'>'+BARS[kind].map(function(t){
+    return '<div class="tab'+(t[1]===on?' on':'')+'"><span class="pip">'+ic(t[0])+'</span>'+t[1]+(t[1]==="Inbox"&&badge?'<span class="badge">'+badge+'</span>':'')+'</div>';
+  }).join("")+(num?n(num):"")+'</div>';
+}
+function phone(body,o){
+  o=o||{};
+  return '<div class="dev phone"><div class="top"><span class="brand">'+MARK+'<span>FieldLogic<em>HQ</em></span></span>'+
+    '<span class="icb" aria-label="Find a team or tournament">'+ic("search")+'</span></div><div class="scroll">'+body+'</div>'+(o.over||"")+
+    bar(o.bar||"b",o.on||"Schedule",o.badge,o.barNum)+'</div>';
+}
+function row(icon,t1,t2,end,num){ return '<div class="row"'+h(num)+'>'+(icon?ic(icon):"")+'<div class="tx"><div class="t1">'+t1+'</div>'+(t2?'<div class="t2">'+t2+'</div>':"")+'</div>'+(end===undefined?ic("chev"):end)+(num?n(num):"")+'</div>'; }
+function box(inner,num){ return '<div class="box"'+h(num)+'>'+inner+(num?n(num):"")+'</div>'; }
+function kick(t,end,num){ return '<div class="kick"'+h(num)+'><span>'+t+'</span><span>'+(end||"")+(num?n(num):"")+'</span></div>'; }
+function title(t,s){ return '<h2 class="ttl">'+t+'</h2>'+(s?'<div class="sub">'+s+'</div>':""); }
+function band(t,today,num){ return '<div class="band'+(today?' today':'')+'"'+h(num)+'>'+t+(num?n(num):"")+'</div>'; }
+/* a booking row: time | who and what, where | state | chevron */
+function b(tm,t1,t2,end,num,cls){
+  var isCnt = typeof end === "string" && end.indexOf('class="cnt"') > -1;
+  return '<div class="brow'+(cls?' '+cls:'')+'"'+h(num)+'><span class="tm">'+tm+'</span><div class="tx"><div class="t1">'+t1+'</div>'+(t2||isCnt?'<div class="t2 l2"><span>'+(t2||"")+'</span>'+(isCnt?end:"")+'</div>':"")+'</div><span class="end">'+(end||"")+'</span>'+ic("chev")+(num?n(num):"")+'</div>';
+}
+function cnt(t){ return '<span class="cnt">'+t+'</span>'; }
+function pill(t,c){ return '<span class="pill'+(c?' '+c:'')+'">'+t+'</span>'; }
+function scope(label,num){ return '<span class="scope"'+h(num)+'>'+label+ic("down")+(num?n(num):"")+'</span>'; }
+function head(label,num){ return '<div class="tools"><h2 class="ttl">Schedule</h2></div>'+(label?'<div class="tools">'+scope(label,num)+'</div>':""); }
+function more(t,num){ return '<div class="more"'+h(num)+'>'+t+(num?n(num):"")+'</div>'; }
+
+/* ---------------- SCREENS ---------------- */
+var SCREENS = {
+ sched:[
+  { id:"coach", label:"A coach, one team", cap:"Pinecrest Hawks U14’s head coach. Nothing else. 390 wide.",
+    html:function(){ return phone(
+      head("")+
+      box(more("Show earlier",1)+
+        band("Today · Thu, May 20",true,2)+
+        b("7:30 p.m.","vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"),3)+
+        band("Sat, May 22")+
+        b("10:00 a.m.","Practice","Kiwanis Field",cnt("3 of 14 in"))+
+        b("1:00 p.m.","vs Acton Comets","Riverdale Classic, Lions Park · Field 4",cnt("Not marked"),4)+
+        band("Tue, May 25")+
+        b("6:00 p.m.","Practice","Kiwanis Field",pill("Cancelled","off"),5,"cx")+
+        band("Thu, May 27")+
+        b("7:00 p.m.","at Acton Comets","Acton Sports Park · Diamond 3",pill("Moved","amb"))+
+        more("Show later",6)),
+      {badge:2}); },
+    notes:[
+     ["Earlier is one tap up","The list opens on today. Last week’s games sit behind “Show earlier” at the top, not a scroll of history.","NEW"],
+     ["Today said in words","The day band reads “Today · Thu, May 20”. With nothing on today, a thin “Now” line sits between the past and the next game instead (the schedule standard).","UNCHANGED"],
+     ["The booking row","Time first, then who and what, then where. Attendance as your staff marked it shares the second line on a phone and takes the row’s end on a computer. With one team, the team’s name is left off. It is the same row as the team’s own schedule.","RESTYLED"],
+     ["Tournament games join in","A game in a FieldLogicHQ tournament shows with the tournament’s name in its place line. “Not marked” when no one has marked attendance yet.","UNCHANGED"],
+     ["Cancelled stays, struck through","Never hidden: a missing practice looks like a free evening. Moved and Postponed say so in the same spot.","UNCHANGED"],
+     ["Four weeks, then “Show later”","A merged list can run long. Four weeks at a time keeps it to one request (decision 4).","NEW"]]},
+  { id:"hats", label:"Several hats", cap:"Coaches Hawks U14, runs Cedar Valley Minor Ball, follows Aces U12 at a tournament.",
+    html:function(){ return phone(
+      head("Everything",1)+
+      box(band("Today · Thu, May 20",true)+
+        b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"),2)+
+        band("Sat, May 22")+
+        b("9:00 a.m.","Aces U12 vs Acton Comets","Riverdale Classic, Lions Park · Field 4","",3)+
+        b("10:00 a.m.","Hawks U14 practice","Kiwanis Field",cnt("3 of 14 in"))+
+        band("Sun, May 23")+
+        b("7:00 p.m.","Cedar Valley awards night","Legion Hall","",4)+
+        band("Tue, May 25")+
+        b("6:00 p.m.","Hawks U14 practice","Kiwanis Field",pill("Cancelled","off"),"","cx")+
+        more("Show later")),
+      {badge:5}); },
+    notes:[
+     ["One pill narrows it","“Everything” until the person picks one team, club or followed team. It appears only when there is more than one thing to pick.","NEW"],
+     ["Whose it is, in the title","With more than one team, the team’s short name leads the title. A row gets one lead mark (the time), so no badges or colour bars say whose it is.","RESTYLED"],
+     ["A followed game, read only","Same row; no attendance, because a follower has none to see. Its score appears in the same spot once one is entered.","NEW"],
+     ["The club’s own events","For staff: events the club runs (an awards night, a meeting). Not every team’s practice on the club calendar (decision 1).","NEW"]]},
+  { id:"pick", label:"Narrowing to one team", cap:"The pill opens a drawer. One pick, with counts.",
+    html:function(){ return phone(
+      head("Everything")+
+      box(band("Today · Thu, May 20",true)+b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"))),
+      {badge:5, over:'<div class="scrim"></div><div class="sheet" style="top:25%"'+h(1)+'>'+n(1)+'<span class="grab"></span>'+
+        '<div class="tools"><b style="font-size:17px">Show</b><span class="icb" aria-label="Close">'+ic("x")+'</span></div>'+
+        '<div><div class="opt2 on"><span class="chk">'+ic("check")+'</span><span class="tx">Everything</span><span class="cnt">12</span></div>'+
+        '<div class="sgrp" style="margin-top:12px">Your teams</div>'+
+        '<div class="opt2"'+h(2)+'><span class="chk"></span><span class="tx">Pinecrest Hawks U14</span><span class="cnt">7</span>'+n(2)+'</div>'+
+        '<div class="sgrp" style="margin-top:12px">Your clubs</div>'+
+        '<div class="opt2"><span class="chk"></span><span class="tx">Cedar Valley Minor Ball</span><span class="cnt">2</span></div>'+
+        '<div class="sgrp" style="margin-top:12px">Following</div>'+
+        '<div class="opt2"'+h(3)+'><span class="chk"></span><span class="tx">Aces U12</span><span class="cnt">3</span>'+n(3)+'</div></div></div>'}); },
+    notes:[
+     ["The house pill’s drawer","The same pick-one drawer the club calendar’s Team filter uses. It stops a quarter short of the top. The count of what is listed sits at each row’s end.","RESTYLED"],
+     ["Grouped by why it is yours","Your teams, your clubs, then what you follow. Families’ children will join as the first group in Release 2.","NEW"],
+     ["Pick one, the list narrows","The pill then reads the team’s name. One pick, not ticks: a person asks “what is Hawks doing”, not “Hawks and Aces but not the club”.","NEW"]]},
+  { id:"org", label:"Tournament organizer", cap:"Runs the Riverdale Classic this weekend. A scorekeeper sees the same.",
+    html:function(){ return phone(
+      head("")+
+      box(band("Today · Sat, May 22",true)+
+        b("All day","Riverdale Classic, day 1","14 games at Lions Park",pill("Live","live"),1)+
+        band("Sun, May 23")+
+        b("All day","Riverdale Classic, day 2","9 games at Lions Park, playoffs","",2)+
+        band("Sat, Jun 12")+
+        b("All day","Cedar Valley Spring Invitational, day 1","Kiwanis Field")),
+      {badge:1}); },
+    notes:[
+     ["One row per tournament day, not per game","An organizer’s Schedule says which days are theirs. The tournament’s own schedule, one tap away, holds every game on every field.","NEW"],
+     ["Scorekeepers get the same","Scorekeepers are not assigned to games, so there is no “your games” to list. Officials are the same.","NEW"]]},
+  { id:"fan", label:"A follower", cap:"Follows two tournament teams. No workspace.",
+    html:function(){ return phone(
+      head("Everything")+
+      box(more("Show earlier")+
+        band("Fri, May 21")+
+        b("6:00 p.m.","Aces U12 vs Milton Mustangs","Lions Park · Field 3",pill("Win 4–2"),1,"past")+
+        band("Today · Sat, May 22",true)+
+        b("11:00 a.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",pill("Live 4–2","live"),2)+
+        b("3:00 p.m.","Aces U12 vs Acton Comets","Lions Park · Field 4")+
+        band("Sun, May 23")+
+        b("To be set","Aces U12, playoffs","Riverdale Classic","",3)),
+      {badge:0}); },
+    notes:[
+     ["Results stay in the list","The week’s results read as Win, Loss or Tie with the score, as on the team’s own page. This is the part of today’s Scores tab that followers use most.","RESTYLED"],
+     ["Live, in its place","A live game shows its score in red where its state goes. Today still puts it first.","UNCHANGED"],
+     ["Playoffs with no time yet","Shown once the tournament has set the playoff day, with “To be set” until a game is placed.","NEW"]]},
+  { id:"open", label:"A row, opened", cap:"Tapping a row opens it in place. It reads; it does not edit.",
+    html:function(){ return phone(
+      head("Everything")+box(band("Today · Thu, May 20",true)+b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"))),
+      {badge:5, over:'<div class="scrim"></div><div class="sheet"'+h(1)+'>'+n(1)+'<span class="grab"></span>'+
+        '<div class="t1" style="font-size:17px">Hawks U14 vs Cedar Valley Storm</div><div class="t2">Today, 7:30 p.m.</div>'+
+        '<div class="lbl"><span>Where</span><span>Lions Park · Field 2</span><span>Attendance</span><span>9 in, 3 out, 2 not marked</span></div>'+
+        '<div class="acts"'+h(2)+'>'+n(2)+'<span class="btn ink" style="flex:1">Open team schedule</span></div></div>'}); },
+    notes:[
+     ["Reads first, no form","When, where, the state and, for a coach, attendance as marked. Nobody edits from Schedule; there is no foot of buttons.","RESTYLED"],
+     ["One named door","To the team’s own schedule (or the tournament’s game page, for a followed game), where the work is done.","UNCHANGED"]]},
+  { id:"empty", label:"Nothing on it", cap:"Signed in, follows nothing, no teams.",
+    html:function(){ return phone(
+      head("")+box('<div class="empty">'+ic("cal")+'<div class="t1">Nothing on your schedule</div><div class="t2">Games and events for your teams, and the teams you follow, show here.</div><span class="btn ink">Find a team</span></div>',1),
+      {badge:0}); },
+    notes:[["Says what goes here, and how","One door: finding a team to follow, the same search as the top bar.","NEW"]]},
+  { id:"family", label:"Later: with families", cap:"Release 2. Shown so the screen is designed once. Not part of this build.",
+    html:function(){ return phone(
+      head("Everything")+
+      box(band("Today · Thu, May 20",true)+
+        b("6:00 p.m.","Storm U11 practice","For Noah, at Lions Park · Field 2","",1)+
+        band("Sat, May 22")+
+        b("9:00 a.m.","Hawks U12 vs Acton Comets","For Maya, at Kiwanis Field",""))+
+      '<p class="t2" style="padding:0 4px">Answers (In, Late, Maybe, Out) are Release 2’s drawing, not this one.</p>',
+      {badge:1}); },
+    notes:[["Each row names the child","In a sentence, as family pages read. The pill’s drawer gains each child as its first group. Nothing here changes what this release builds."," LATER"]]}
+ ],
+ today:[
+  { id:"a", label:"A · a Scores row (recommended)", cap:"A follower’s Today. Scores is a row under Following, opening today’s Scores page as it is.",
+    html:function(){ return phone(
+      title("Today","Saturday, May 22")+
+      kick("Playing now")+box('<div class="ev"><span class="when live">Live, Riverdale Classic</span><div class="score"><span>Hawks U14</span><b>4</b><span>Cedar Valley Storm</span><b>2</b></div><div class="t2">Lions Park · Field 2</div></div>',1)+
+      kick("Next",'<span class="link">Schedule</span>',2)+box(row("star","Aces U12, 3:00 p.m.","vs Acton Comets, Field 4"))+
+      kick("Following")+box(row("star","Aces U12","Riverdale Classic")+row("trophy","Riverdale Classic","Playoffs start tomorrow")+row("scores","Scores","Every live tournament, and your events",undefined,3)),
+      {on:"Today",badge:0}); },
+    notes:[
+     ["Live stays first","As built in Session 1: a live followed game leads Today with its score.","UNCHANGED"],
+     ["“Next” hands off to Schedule","The section shows the next few; its link opens the whole list.","NEW"],
+     ["Scores becomes a row","The Scores page keeps its address and everything on it: every tournament live right now, your event tiles, All and Live. It loses only its tab. Signed out, it keeps the tab.","RESTYLED"]]},
+  { id:"b", label:"B · a Scores block", cap:"Scores’ day lists copied into Today.",
+    html:function(){ return phone(
+      title("Today","Saturday, May 22")+
+      kick("Playing now")+box('<div class="ev"><span class="when live">Live, Riverdale Classic</span><div class="score"><span>Hawks U14</span><b>4</b><span>Cedar Valley Storm</span><b>2</b></div></div>')+
+      kick("Scores",'',1)+'<div class="tools"><span class="toggle"><span class="on">All</span><span>Live 1</span></span></div>'+
+      box(band("Today · Sat, May 22",true)+b("11:00 a.m.","Hawks U14 vs Cedar Valley Storm","Field 2",pill("Live 4–2","live"))+b("3:00 p.m.","Aces U12 vs Acton Comets","Field 4")+band("Fri, May 21")+b("6:00 p.m.","Aces U12 vs Milton Mustangs","Field 3",pill("Win 4–2"),"","past"),2),
+      {on:"Today",badge:0}); },
+    notes:[
+     ["The whole Scores list, inside Today","All and Live, day groups, results.","NEW"],
+     ["The cost","The live game shows twice, and the same games repeat in Schedule. Today stops being short.","NEW"]]},
+  { id:"c", label:"C · a Scores button", cap:"A Scores symbol beside search, on every signed-in screen.",
+    html:function(){ return '<div class="dev phone"><div class="top"><span class="brand">'+MARK+'<span>FieldLogic<em>HQ</em></span></span><span style="display:flex"><span class="icb"'+h(1)+' aria-label="Scores">'+ic("scores")+n(1)+'</span><span class="icb">'+ic("search")+'</span></span></div><div class="scroll">'+
+      title("Today","Saturday, May 22")+kick("Playing now")+box('<div class="ev"><span class="when live">Live, Riverdale Classic</span><div class="score"><span>Hawks U14</span><b>4</b><span>Cedar Valley Storm</span><b>2</b></div></div>')+
+      '</div>'+bar("b","Today",0)+'</div>'; },
+    notes:[["Always one tap","But a fifth destination in the top bar, beside the bar’s four. A symbol with no word is the least clear door for the least used page.","NEW"]]}
+ ],
+ two:[
+  { id:"a1", label:"A · Everything (as built)", cap:"Coaches Hawks U14 and Hawks U11. The club’s photo day is listed for both teams.",
+    html:function(){ return phone(head("Everything")+box(band("Today · Thu, May 20",true)+
+        b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"))+
+        band("Sat, May 22")+
+        b("9:00 a.m.","Hawks U14, Team photo day","Kiwanis Field","",1)+
+        b("11:00 a.m.","Hawks U11 vs Acton Comets","Kiwanis Field · Diamond 2",cnt("Not marked"))+
+        b("1:00 p.m.","Hawks U14 practice","Kiwanis Field",cnt("3 of 14 in"))+
+        band("Tue, May 25")+b("6:00 p.m.","Hawks U11 practice","Kiwanis Field",cnt("Not marked"))+more("Show later")),{badge:2}); },
+    notes:[["Once, named for the first team","The photo day shows once. It carries Hawks U14’s name only because that team comes first. Nothing tells the coach Hawks U11 is going too.","AS BUILT"]]},
+  { id:"a2", label:"A · Hawks U11 picked", cap:"The same coach, narrowed to Hawks U11.",
+    html:function(){ return phone(head("Hawks U11")+box(band("Sat, May 22")+
+        '<div class="ghost"'+h(1)+'>Not shown: Team photo day, 9:00 a.m. Hawks U11 is listed for it.'+n(1)+'</div>'+
+        b("11:00 a.m.","vs Acton Comets","Kiwanis Field · Diamond 2",cnt("Not marked"))+
+        band("Tue, May 25")+b("6:00 p.m.","Practice","Kiwanis Field",cnt("Not marked"))+more("Show later")),{badge:2}); },
+    notes:[["The second team loses it","Narrowed to Hawks U11, the photo day is gone. The drawer’s counts read Everything 5, Hawks U14 3, Hawks U11 2: Hawks U11 shows 2 where 3 things are on. The same happens to a coach who is also club staff: picking the club hides it. The dashed box is drawn only to point at the gap; the screen shows nothing there.","AS BUILT"]]},
+  { id:"b1", label:"B · Everything", cap:"One row per team.",
+    html:function(){ return phone(head("Everything")+box(band("Today · Thu, May 20",true)+
+        b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"))+
+        band("Sat, May 22")+
+        b("9:00 a.m.","Hawks U14, Team photo day","Kiwanis Field","",1)+
+        b("9:00 a.m.","Hawks U11, Team photo day","Kiwanis Field","",1)+
+        b("11:00 a.m.","Hawks U11 vs Acton Comets","Kiwanis Field · Diamond 2",cnt("Not marked"))+
+        b("1:00 p.m.","Hawks U14 practice","Kiwanis Field",cnt("3 of 14 in"))+
+        band("Tue, May 25")+b("6:00 p.m.","Hawks U11 practice","Kiwanis Field",cnt("Not marked"))+more("Show later")),{badge:2}); },
+    notes:[["The same event twice","Two rows at 9:00 a.m. for one photo day. It reads as two things to go to. On Today’s Next it can take two of the eight places.","OPTION B"]]},
+  { id:"b2", label:"B · Hawks U11 picked", cap:"Narrowed to Hawks U11.",
+    html:function(){ return phone(head("Hawks U11")+box(band("Sat, May 22")+
+        b("9:00 a.m.","Team photo day","Kiwanis Field","",1)+
+        b("11:00 a.m.","vs Acton Comets","Kiwanis Field · Diamond 2",cnt("Not marked"))+
+        band("Tue, May 25")+b("6:00 p.m.","Practice","Kiwanis Field",cnt("Not marked"))+more("Show later")),{badge:2}); },
+    notes:[["Each team has it","Narrowed to either team, the photo day is there. The drawer’s counts read Everything 6, Hawks U14 3, Hawks U11 3, so they add up.","OPTION B"]]},
+  { id:"c1", label:"C · Everything (recommended)", cap:"One row, naming both teams.",
+    html:function(){ return phone(head("Everything")+box(band("Today · Thu, May 20",true)+
+        b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"))+
+        band("Sat, May 22")+
+        b("9:00 a.m.","Hawks U14 and Hawks U11, Team photo day","Kiwanis Field","",1)+
+        b("11:00 a.m.","Hawks U11 vs Acton Comets","Kiwanis Field · Diamond 2",cnt("Not marked"))+
+        b("1:00 p.m.","Hawks U14 practice","Kiwanis Field",cnt("3 of 14 in"))+
+        band("Tue, May 25")+b("6:00 p.m.","Hawks U11 practice","Kiwanis Field",cnt("Not marked"))+more("Show later")),{badge:2}); },
+    notes:[["Once, naming both teams","One photo day, one row, and the title says both teams are going. Today’s Next gives it one place.","OPTION C"]]},
+  { id:"c2", label:"C · Hawks U11 picked", cap:"Narrowed to Hawks U11.",
+    html:function(){ return phone(head("Hawks U11")+box(band("Sat, May 22")+
+        b("9:00 a.m.","Team photo day","Kiwanis Field","",1)+
+        b("11:00 a.m.","vs Acton Comets","Kiwanis Field · Diamond 2",cnt("Not marked"))+
+        band("Tue, May 25")+b("6:00 p.m.","Practice","Kiwanis Field",cnt("Not marked"))+more("Show later")),{badge:2}); },
+    notes:[["Under each team’s pick","Narrowed to either team, or to the club for a coach who is also staff, the photo day is there. The one cost: the drawer’s counts read Everything 5, Hawks U14 3, Hawks U11 3. They add up to 6, because one row counts under both teams.","OPTION C"]]}
+ ],
+ desk:[
+  { id:"desk", label:"Schedule on a computer", cap:"1280 wide, drawn at true size; scroll sideways on a small screen.",
+    html:function(){ return '<div class="dev desk"><div class="dtop"'+h(1)+'><span class="brand">'+MARK+'<span>FieldLogic<em>HQ</em></span></span>'+
+      '<span class="dnav"><span>'+ic("sun")+'Today</span><span class="on">'+ic("cal")+'Schedule</span><span>'+ic("inbox")+'Inbox<span class="badge">5</span></span><span>'+ic("user")+'Account</span></span>'+
+      '<span class="icb">'+ic("search")+'</span>'+n(1)+'</div><div class="scroll"><div class="dcol">'+
+      '<div class="tools"><h2 class="ttl">Schedule</h2></div><div class="tools" style="justify-content:flex-start">'+scope("Everything",2)+'</div>'+
+      box(more("Show earlier")+band("Today · Thu, May 20",true)+
+        b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm",'<span class="place">Lions Park · Field 2</span>',cnt("9 of 14 in"),3)+
+        band("Sat, May 22")+
+        b("9:00 a.m.","Aces U12 vs Acton Comets","Riverdale Classic, Lions Park · Field 4","")+
+        b("10:00 a.m.","Hawks U14 practice","Kiwanis Field",cnt("3 of 14 in"))+
+        band("Sun, May 23")+b("7:00 p.m.","Cedar Valley awards night","Legion Hall","")+
+        band("Tue, May 25")+b("6:00 p.m.","Hawks U14 practice","Kiwanis Field",pill("Cancelled","off"),"","cx")+
+        more("Show later"))+
+      '</div></div></div>'; },
+    notes:[
+     ["The same four, in the top bar","Today · Schedule · Inbox · Account, as Session 1 built them; search at the right. No bottom bar on a computer.","UNCHANGED"],
+     ["The same pill","Opens the same choices as a menu under it instead of a drawer.","NEW"],
+     ["One column, one row per booking","Today’s 720-wide column. On a computer each row is one line: time, who and what, where, then attendance. No week or month grid in this release (decision 3).","RESTYLED"]]}
+ ],
+ bar:[
+  { id:"final", label:"The final bar", cap:"Session 3 switches it. Until then: Today · Scores · Inbox · Account.",
+    html:function(){ return phone(head("Everything")+box(band("Today · Thu, May 20",true)+b("7:30 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park · Field 2",cnt("9 of 14 in"))),{badge:5,barNum:1}); },
+    notes:[["Schedule replaces Scores","As ruled on 16 December. The calendar symbol, the same one the coach’s Schedule uses. Scores keeps its page and its place in the signed-out bar.","RESTYLED"]]},
+  { id:"out", label:"Signed out", cap:"Unchanged.",
+    html:function(){ return phone(title("Find your team")+box(row("search","Find a tournament, team or club","","")),{bar:"out",on:"Home",barNum:1}); },
+    notes:[["Home · Scores · Sign in","As ruled. A visitor has no Schedule, because it is built from who they are.","UNCHANGED"]]}
+ ]
+};
+
+var ASKS = [
+ { id:"9", q:"A club event listed for two of your teams (or your team and your club)", opts:["C: one row in Everything naming both teams, shown under each team’s pick and the club’s","A: one row under the first team only (as built)","B: one row per team: twice in Everything, once under each pick"], why:"Asked after the build (18 December). Recommended C: Everything never shows one event twice, and narrowing to any team that is going never hides it. Its one cost: the drawer’s counts can add up to more than Everything’s. A changes nothing but hides the event from the second team’s pick. B keeps every pick complete and the counts true, but lists one event twice. See the tab “An event on two teams”." },
+ { id:"1", q:"What a club’s staff see in Schedule", opts:["The club’s own events and the tournament days they run; the club calendar stays one tap away","Every booking on the club calendar","Nothing from the club; staff use the club calendar"], why:"Recommended the first. A club’s evening can be twenty bookings; that is the club calendar’s job, with its own filters. Which events show follows the person’s job, as Today’s club rows do." },
+ { id:"2", q:"A follower’s club team (followed from its public page)", opts:["Include its public schedule","Tournament teams only, as Today does now"], why:"Recommended include. The team’s public page already shows that schedule to anyone, so it adds nothing private. Without it, following a club team puts nothing on Schedule." },
+ { id:"3", q:"Views in this release", opts:["The list only, on a phone and a computer","The list, plus a month grid"], why:"Recommended the list only. The question a person brings is “what is next”. A month grid earns its place when families have several children (Release 2)." },
+ { id:"4", q:"How far it reaches", opts:["Opens on today, four weeks at a time with “Show later”; earlier behind “Show earlier”","The whole season in one scroll"], why:"Recommended four weeks. One request fills the screen however many teams and clubs a person has; a season across five teams is a long first load." },
+ { id:"5", q:"Narrowing", opts:["One pill and a drawer: Everything, or one team, club or followed team","A row of chips, one per team"], why:"Recommended the pill. It is the product’s pick-one control; a chip row scrolls sideways once a person has four things." },
+ { id:"6", q:"Where Scores goes once its tab leaves", opts:["A: live game first on Today (as now), followed teams’ games and results in Schedule, and a Scores row on Today that opens the Scores page unchanged","B: a Scores block inside Today","C: a Scores symbol beside search"], why:"Recommended A. Nothing on Scores is lost, and no game shows twice on Today." },
+ { id:"7", q:"Today’s “Next” and Schedule", opts:["One list: Today’s “Next” shows the first few of Schedule","Keep Today as built in Session 1"], why:"Recommended one list. Otherwise Schedule shows a house league coach’s game or a club event that Today misses, and the two screens disagree about what is next." },
+ { id:"8", q:"Subscribing to a personal calendar", opts:["Not in this release: each team keeps its own Subscribe","Build one personal calendar feed now"], why:"Recommended not now. A rep coach and a house league coach can subscribe per team today. A feed across a person’s every team and club is new, and families will need it most (Release 2)." }
+];
+
+var SECTIONS = [["sched","Schedule"],["today","Where Scores goes"],["desk","On a computer"],["bar","The bar"],["two","An event on two teams"],["asks","Your decisions (9)"]];
+var st = { sec:"sched", who:{sched:"coach",today:"a",desk:"desk",bar:"final",two:"a1"}, dark:false, ans:{}, note:"" };
+try { var s = JSON.parse(localStorage.getItem("r1-schedule-v1")); if (s) { st.ans = s.ans || {}; st.note = s.note || ""; } } catch (e) {}
+function save(){ try { localStorage.setItem("r1-schedule-v1", JSON.stringify({ans:st.ans,note:st.note})); } catch (e) {} }
+
+function seg(id, items, current, pick){
+  var host = document.getElementById(id); host.innerHTML = "";
+  items.forEach(function(it){
+    var bt = document.createElement("button"); bt.type="button"; bt.textContent = it[1]; bt.id = id+"-"+it[0];
+    bt.setAttribute("aria-pressed", it[0]===current ? "true" : "false");
+    bt.addEventListener("click", function(){ pick(it[0]); });
+    host.appendChild(bt);
+  });
+}
+function highlight(k){
+  document.querySelectorAll("#notes li").forEach(function(li){ li.classList.toggle("hl", li.dataset.n === k); });
+  document.querySelectorAll("#phone [data-h]").forEach(function(e){ e.classList.toggle("hlx", e.dataset.h === k); });
+}
+function render(){
+  seg("tabs", SECTIONS, st.sec, function(k){ st.sec = k; render(); });
+  var asks = st.sec === "asks";
+  document.getElementById("stage").hidden = asks;
+  document.getElementById("theme").hidden = asks;
+  document.getElementById("people").hidden = asks;
+  document.getElementById("asks").hidden = !asks;
+  if (asks) return;
+  document.getElementById("stage").classList.toggle("wide", st.sec === "desk");
+  seg("theme", [["warm","Warm (default)"],["dark","Dark"]], st.dark?"dark":"warm", function(k){ st.dark = k==="dark"; render(); });
+  var list = SCREENS[st.sec];
+  seg("people", list.map(function(x){ return [x.id,x.label]; }), st.who[st.sec], function(k){ st.who[st.sec] = k; render(); });
+  document.getElementById("people").hidden = list.length < 2;
+  var cur = list.filter(function(x){ return x.id === st.who[st.sec]; })[0];
+  var ph = document.getElementById("phone"); ph.className = st.dark ? "dark" : ""; ph.innerHTML = cur.html();
+  document.getElementById("cap").textContent = cur.cap;
+  var ol = document.getElementById("notes"); ol.innerHTML = "";
+  cur.notes.forEach(function(nt,i){
+    var li = document.createElement("li"); li.dataset.n = String(i+1); li.tabIndex = 0;
+    var tg = (nt[2]||"").trim();
+    li.innerHTML = '<span class="num">'+(i+1)+'</span><div><b>'+nt[0]+'</b>'+(tg?'<span class="tag'+(tg==="NEW"?' new':'')+'">'+tg+'</span>':'')+'<br>'+nt[1]+'</div>';
+    li.addEventListener("click", function(){ highlight(li.dataset.n); });
+    li.addEventListener("keydown", function(e){ if (e.key === "Enter") highlight(li.dataset.n); });
+    ol.appendChild(li);
+  });
+  ph.querySelectorAll("button.n").forEach(function(bt){ bt.addEventListener("click", function(){ highlight(bt.dataset.n); }); });
+}
+function summary(){
+  var lines = ["One app Schedule drawing · decisions"];
+  ASKS.forEach(function(a){ lines.push(a.id+". "+a.q+": "+(st.ans[a.id] || "NOT ANSWERED")); });
+  if (st.note.trim()) lines.push("Notes: "+st.note.trim().replace(/\n+/g," / "));
+  return lines.join("\n");
+}
+(function buildAsks(){
+  var host = document.getElementById("asks");
+  ASKS.forEach(function(a){
+    var c = document.createElement("div"); c.className = "card";
+    c.innerHTML = "<h2>"+a.id+". "+a.q+"</h2><p class='lead'>"+a.why+"</p>";
+    a.opts.forEach(function(o,i){
+      var lb = document.createElement("label"); lb.className = "opt";
+      var r = document.createElement("input"); r.type="radio"; r.name="ask"+a.id; r.id="ask"+a.id+"-"+i; r.checked = st.ans[a.id] === o;
+      r.addEventListener("change", function(){ st.ans[a.id] = o; save(); document.getElementById("out").textContent = summary(); });
+      var t = document.createElement("span"); t.innerHTML = o + (i===0 ? ' <span class="rec">(recommended)</span>' : "");
+      lb.appendChild(r); lb.appendChild(t); c.appendChild(lb);
+    });
+    host.appendChild(c);
+  });
+  var f = document.createElement("div"); f.className = "card";
+  f.innerHTML = '<h2>Anything else</h2><textarea id="note" aria-label="Notes" placeholder="A word you would change, something missing"></textarea><button class="btnp" id="copy" type="button">Copy the summary</button><span class="lead" id="copied" aria-live="polite"></span><div class="out" id="out"></div>';
+  host.appendChild(f);
+  var ta = document.getElementById("note"); ta.value = st.note;
+  ta.addEventListener("input", function(){ st.note = ta.value; save(); document.getElementById("out").textContent = summary(); });
+  document.getElementById("out").textContent = summary();
+  document.getElementById("copy").addEventListener("click", function(){
+    var msgEl = document.getElementById("copied");
+    function pick(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); msgEl.textContent = "Selected: press Ctrl+C to copy."; }
+    try { navigator.clipboard.writeText(summary()).then(function(){ msgEl.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  });
+})();
+render();
+})();
+</script>
+</body>
+</html>

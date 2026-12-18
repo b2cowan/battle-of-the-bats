@@ -55,7 +55,7 @@ const coachesHelp: HelpPageContent = {
                 <HelpDef term="On a computer">The bar across the top is the same one the Premium Coaches Portal uses: the FieldLogicHQ logo (it takes you Home), your <strong>notification bell</strong>, and your <strong>account menu</strong> in the top-right corner. Your team&apos;s sections run down the left — Overview, Tournaments, the tools you&apos;ve turned on, and Explore — with <strong>Help</strong> at the foot of the list.</HelpDef>
                 <HelpDef term="On a phone">Your team&apos;s name sits in a header at the top — tap it to switch teams if you coach more than one. The bar at the bottom is your team&apos;s: <strong>Overview · Tournaments · More</strong>. <strong>More</strong> holds the rest: <strong>Notifications</strong> first (its unread count shows on More itself), the tools you&apos;ve turned on and <strong>Explore</strong>, then <strong>You</strong> — Today, Scores and your Account — then <strong>Help</strong>, <strong>Send feedback</strong>, <strong>Download app</strong> (only where your phone can install it) and <strong>Sign out</strong>. The bar doesn&apos;t change as you turn tools on — each one joins More.</HelpDef>
               </HelpDefs>
-              <p>Today and Scores open the FieldLogicHQ app, with its own bar; on Today, under <strong>Your places</strong>, a <strong>Coaches Portal</strong> card brings you back. If you coach more than one team, or don&apos;t have a team in the portal yet, the portal&apos;s front page — where you pick a team or start one — keeps that FieldLogicHQ bar (Today, Scores, Inbox and Account), because it isn&apos;t any one team&apos;s page.</p>
+              <p>Today and Scores open the FieldLogicHQ app, with its own bar; on Today, under <strong>Your places</strong>, a <strong>Coaches Portal</strong> card brings you back. If you coach more than one team, or don&apos;t have a team in the portal yet, the portal&apos;s front page — where you pick a team or start one — keeps that FieldLogicHQ bar (Today, Schedule, Inbox and Account), because it isn&apos;t any one team&apos;s page.</p>
             </>
           ),
         },
@@ -109,6 +109,18 @@ const coachesHelp: HelpPageContent = {
               <p><strong>On a computer</strong>, your <strong>account menu</strong> is the person icon in the <strong>top-right corner</strong> of the bar across the top — the same place the Premium Coaches Portal keeps it. It holds <strong>sign out</strong>, Warm or Dark, notification settings, <strong>Send feedback</strong> and your account settings. This help guide is <strong>Help</strong> at the foot of the list on the left.</p>
               <p><strong>On a phone</strong>, the bar at the bottom is your team&rsquo;s — <strong>Overview, Tournaments and More</strong>. <strong>Help</strong> (this guide), <strong>Send feedback</strong>, <strong>Download app</strong> (only where your phone can install it) and <strong>Sign out</strong> are at the foot of <strong>More</strong>; appearance (Warm or Dark) and your account settings are under <strong>Account</strong>, also in More. Your team&rsquo;s tools — and <strong>Explore</strong>, to turn more on — are tiles in More too.</p>
               <p>If you coach more than one team, pick the team at the top of the list on the left on a computer, or tap your <strong>team name</strong> in the header on a phone.</p>
+            </>
+          ),
+        },
+        {
+          id: 'faq-coach-all-games-one-list',
+          question: 'Is there one list of every game and practice for all my teams?',
+          answerText: 'Yes: Schedule in the FieldLogicHQ app. Open Today (under You in More on a phone), then tap Schedule in the app’s bar, or the Schedule link beside Next. It lists, by day, the games and practices of every team you coach, together with your club’s events and the teams you follow. With more than one team on it, the Show pill narrows it to one team. On a club team where you take attendance, a count of who is in shows beside each event. A row opens the event on your team’s own schedule, which is where you change it.',
+          keywords: ['all my teams', 'every team', 'one list', 'all games', 'all practices', 'my schedule', 'schedule tab', 'combined schedule', 'two teams', 'coach more than one team'],
+          answer: (
+            <>
+              <p>Yes — <strong>Schedule</strong> in the FieldLogicHQ app. Open <strong>Today</strong> (under <strong>You</strong> in <strong>More</strong> on a phone), then tap <strong>Schedule</strong> in the app&rsquo;s bar, or the <strong>Schedule</strong> link beside <strong>Next</strong>. It lists, by day, the games and practices of every team you coach, together with your club&rsquo;s events and the teams you follow.</p>
+              <p>With more than one team on it, the <strong>Show</strong> pill narrows it to one team. On a club team where you take attendance, a count of who is in shows beside each event. A row opens the event on your team&rsquo;s own schedule, which is where you change it.</p>
             </>
           ),
         },

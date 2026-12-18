@@ -26,7 +26,7 @@ const CLAIM_DOOR = /^\/start\/claim\/[a-z0-9-]{1,100}$/;
 
 /** The signed-in tabs (One app R1): like the start doors, every signed-in person can open them, so a follower who was asked
  *  to sign in there comes back. */
-const SIGNED_IN_TABS: ReadonlySet<string> = new Set(['/today', '/inbox']);
+const SIGNED_IN_TABS: ReadonlySet<string> = new Set(['/today', '/schedule', '/inbox']);
 
 /** A recovery destination wins over any `next`: a suspended member is shown why, not sent on to a start door. */
 const RECOVERY_DESTINATIONS = new Set(['/auth/suspended', '/auth/login']);
