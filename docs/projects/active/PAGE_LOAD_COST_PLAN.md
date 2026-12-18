@@ -273,11 +273,41 @@ refetch does not show (a headless browser fires no focus). The navigation fires 
 hub chrome's again) plus 23 page requests, 22 of them prefetches. Timing (one run of `timing.mjs`): the coach home's first
 team data call starts at a median 3.08 s, a direct team open's at ~2.18 s: the hop costs ~0.9–1.0 s here.
 
+*After 4a (2026-12-18, staging serving `origin/dev` ca2c86cd4 — 4a, its simplify and its review fixes; same method, median of
+3, raw `.probe/sweep-cost/after4a-*`; `probe-after4a.mjs` adds a returning coach, whose browser holds the last-team cookie):*
+
+| Window | `/api` calls | Database requests, median (3 runs) | Sign-in checks | Before 4a |
+|---|---|---|---|---|
+| Club public home, 1440 (not touched: the control) | 1 | 134 (134, 140, 124) | 0 | 130 |
+| Coach home, 1440, first visit (no cookie yet) | **15** | **372** (356, 383, 372) | 16 | 419 · 19 calls · 20 |
+| Coach home, 361, first visit | **15** | **376** (384, 376, 375) | 17 | 417 · 19 calls · 20 |
+| Coach home, 1440, **returning coach** (cookie: the server sends them on) | 15 | **441** (430, 441, 448) | 16 | — |
+| Club admin hub, 1440 | **9** | **506** (509, 499, 506) | 58 | 566 · 18 calls · 67 |
+| Hub → menu navigation (click "Rep teams", +15 s) | 3 | **125** (125, 125, 122) | 26 | 135 |
+
+No `/api` path is asked twice on any of these pages (the ×6, ×3 and ×2 duplicates are gone). Timing (one run of
+`timing-after4a.mjs`, three of each; staging was slower all round that hour, so compare inside the run): a direct team open's
+first team data call at a median **3.39 s**; `/coaches` with no cookie **4.54 s**; a returning coach **4.49 s**. The server's
+307 itself took 2.2–3.1 s — as long as the whole `/coaches` page — so the send-on waits for the layout's render (Next renders
+the layout and the page together and answers once both have settled), then the team page renders the layout again.
+
+**Done-when, judged:** hub ≤ 12 calls, no duplicate ✓ · coach home ≤ 15 calls, no duplicate ✓ · database within ~30 of the
+table (hub ~490 → 506 ✓; coach ~350 → 372 ✓) · menu navigation no dearer than before ✓ (125 vs 135) · sign-in checks on the
+hub 58 against the ~45 expected ✗ (the remaining checks are the hub's own nine calls and the chrome's layout reads; 4c's
+club summary and C2/C3 are where the rest live) · **Ask 5 ✗:** a returning coach's first team call starts 1.1 s after a direct
+open's, not within 0.3 s, and costs ~70 more database requests than a first visit (441 vs 372), because the discarded
+`/coaches` render still runs the whole coaches layout. **Owner ask (open):** (a) move the send-on into the request gate
+(`proxy.ts`: read the cookie and redirect before anything renders — the team's own layout still decides access, so a stale
+cookie lands on that answer, never on data; what a coach no longer on the team sees there is to be checked in the build), or (b) take the server send-on out and keep the browser's (first
+visit's 372, the old hop). Recommended: (a), which is the only form that removes the hop; it needs your go, as the build
+prompt held `proxy.ts` back.
+
 *4a as built (2026-12-18, on dev; build prompt [PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md](PAGE_LOAD_COST_STAGE4A_BUILD_PROMPT.md)):*
-- **Coach access** has one reader (`readCoachAssignmentsAnswer`, `lib/coach-assignments-answer.ts`, `cache()` per request
-  over the coaches layout's own cached reads); the route, the admin layout, the hub page and the coaches home all call it.
-  The layout seeds the chrome's door (`AdminCoachAccessSeed`, mounted in `AdminChrome`); the access rule itself lives once in
-  `lib/coach-access.ts`, shared with the hook's fetch outside the admin shell. Never asked for a cancelled club.
+- **Coach access** has one reader (`readCoachPortalTeams` / `readCoachAssignmentsAnswer`, `lib/coach-assignments-answer.ts`,
+  `cache()` per request); the route, the coaches layout, the coaches home, the admin layout and the hub page all call it.
+  The layout seeds the chrome's door (`AdminCoachAccessSeed`, mounted in `AdminChrome`; the hook is a plain read of it —
+  every caller is inside the admin shell); the access rule lives once in `lib/coach-access.ts`. Never asked for a cancelled
+  club; a club reactivated in place refreshes once (/review), as does a hub whose org became a club after the page was read.
 - **One deviation from the prompt, on purpose:** the hub's team list ("You also coach…", the upgrade card) is seeded by the
   **hub page**, not the layout. A layout does not re-render on a menu click, so a layout seed would have gone stale on a
   return to the hub where today's fetch re-read it; the page re-reads on every hub visit, and on a full load it shares the
