@@ -35,11 +35,14 @@ what is unchanged: every access and plan check still runs fresh on every request
 - **4b — Fewer requests for the coach's team overview.** Ruled 18 Dec: our hosting sends a reply all at once, so only
   panels already shown together are asked for together (the setup strip's four, the next event's three), and no panel
   appears later. Each answer is still its own panel's, refusals included. Medium risk; the coach's most-opened page.
+  **Done on staging 18 Dec:** the overview opens with 10 requests instead of 15, about 300–335 database requests instead
+  of 350–375 and 10–12 sign-in checks instead of 16; every panel arrives at the same time or a little earlier.
 - **4c — The club summary.** Measure which counts are expensive, then bring a choice with numbers. Counts stay live.
 
 ## Success
 - Coach home: about 320 database requests per open (from 393) and about 11 sign-in checks (from 25), on desktop and phone
   (about 285 was the aim before we learned the hosting does not stream; reaching it would show some panels a second later).
+  Met 18 Dec: 329 desktop, 336 phone, 301 for a returning coach; 10–12 sign-in checks.
 - Admin hub: about 490 after 4a; the final number is set once 4c's measurement is in (aim: about 400 or less).
 - No request asked twice on either page; the coach home opens its team without the extra hop.
 - No change to what anyone can see or do.

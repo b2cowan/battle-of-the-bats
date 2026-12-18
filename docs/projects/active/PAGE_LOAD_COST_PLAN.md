@@ -226,8 +226,8 @@ open** (the first 2026-12-18 run read 17.6 s: an idle staging server's cold star
 | Page | Now | After 4a | After 4b | After 4c |
 |---|---|---|---|---|
 | Club public home, 1440 | 125 | 125 (not touched) | 125 | 125 |
-| Coach home, 1440 | 393 · 25 sign-in checks | ~350 · ~21 | **~285 · ~12** | ~285 |
-| Coach home, 361 | 410 · 25 | ~360 · ~21 | **~295 · ~12** | ~295 |
+| Coach home, 1440 | 393 · 25 sign-in checks | ~350 · ~21 | **~285 · ~12** (measured 329 · 12, as ruled: below) | ~285 |
+| Coach home, 361 | 410 · 25 | ~360 · ~21 | **~295 · ~12** (measured 336 · 12) | ~295 |
 | Club admin hub, 1440 | 560 · 70 | **~490 · ~45** | ~490 | set after 4c's measurement (aim ≤ ~400) |
 
 **Stage 4a — Ask once per page (option D, plus seeding the chrome from the server).**
@@ -432,6 +432,36 @@ fastest of them ~1 s later) or everything in one call (every panel waits for the
   share an answer within one call. *Done when (as ruled):* no panel appears later than before (timing, median of 3); the
   overview's open fires ~10 calls; coach home ~320 ± 30 and ~11 sign-in checks (median of 3, both widths); every gated
   part refuses the same people its route refuses (done on dev, above).
+- *Reviewed (2026-12-18):* `/simplify`, then a security `/review` (four lenses, no Critical/High/Medium). Fixed in
+  `02c7c94a8`: a part whose status a reply cannot carry (204/304) asks its own route instead of stalling the parts after
+  it; the club and team names are escaped in each part's address; five batcher tests added. Not fixed, a follow-up of its
+  own: `getRepTeam`/`getActiveRepProgramYear` turn a database error into `null` (= "no live season"), older than 4b, but
+  inside one overview call that one hiccup now reaches every part at once instead of one.
+
+*Measured on staging, 2026-12-18 (build 493 = `34caad3c7`, 4b and its review fixes; `probe-4c.mjs` →
+`after4b-run{1,2,3}.json`, `after4b-server-run*.txt`; `timing-4b.mjs after` + `server-apicost-4b.mjs after` →
+`timing-4b-after.json`, `after4b-apicost.log`). Run 2's coach-home-1440 window caught someone else on staging (1,167
+requests, 121 sign-in checks); the median absorbs it.*
+
+| Page (median of 3) | After 4c | After 4b | Calls on open |
+|---|---|---|---|
+| Coach home, 1440 | 350 · 16 sign-in checks | **329 · 12** (317, 329; 1,167 polluted) | 15 → **10–11** |
+| Coach home, 361 | 377 · 17 | **336 · 12** (296–338) | 15 → **10** |
+| Returning coach, 1440 | 374 · 16 | **301 · 10** (300–302) | 15 → **10** |
+| Club admin hub, 1440 | 507 | 483 (not touched; noise) | — |
+
+| The returning coach's panels land (s after the first wave; median, before = clean run 2) | Before | After |
+|---|---|---|
+| Setup strip (shown when all four land) | 2.3 (roster 1.5, events 2.3, money 2.0, dues 1.1) | **2.0** (1.8–2.1), one call |
+| Next event: lineup · attendance · playing time | 3.0 · 3.7 · 3.8 | **3.1 · 3.1 · 3.1** |
+| Team · milestones · tournaments · upgrade | 1.0 · 1.1 · 1.5 · 2.0 | 0.8 · 0.7 · 0.9 · 1.3 |
+| Club arrival · club schedules · photos | 0.9 · 1.4 · 1.6 | 0.8 · 1.3 · 1.6 |
+
+Database requests of one call alone: the setup four **93 → 75**, the next event's three **49 → 29**; the seven small
+panels unchanged (9–25 each). *Next event's three:* one call in runs 1 and 3; in run 2 playing time waited for the setup
+strip to settle and went on its own (lineup and attendance still one call), so the open is 10 calls, sometimes 11.
+**Done-when, judged:** no panel later ✓ (every one the same or earlier); ~10 calls ✓ (10, sometimes 11); coach home ~320 ±
+30 ✓ (329 · 336 · 301); ~11 sign-in checks ✓ (10–12); same refusals ✓ (dev, above). **Stage 4b is done on staging.**
 
 **Stage 4c — The club brief's own cost (measure first).**
 - [ ] Measure each count in `readClubBrief` (`lib/club-brief.ts:102`) on staging: money counts (`briefMoneyCounts`,
