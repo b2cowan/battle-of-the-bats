@@ -910,5 +910,10 @@ export function workspaceDoorsFromContexts(contexts: UserAccessContext[]): Works
  */
 export async function readWorkspaceDoors(userId: string, email: string | null | undefined): Promise<WorkspaceDoor[]> {
   const contexts = email ? await getUserAccessContextsCached(userId, email).catch(() => []) : [];
-  return workspaceDoorsFromContexts(contexts);
+  const doors = workspaceDoorsFromContexts(contexts);
+  // The multi-hat count (`/api/me/role-summary`'s Stage A line, NAV_UNIFICATION_PLAN §6): the portals' strips asked that route
+  // on every full load and now take this list from their layout (Lighter page loads 4a), so the line is written here too, or
+  // the share would be undercounted. Same line, same doors list.
+  console.log(`[metric] multi_hat user=${userId} places=${doors.length} kinds=${doors.map(w => w.kind).join(',') || 'none'}`);
+  return doors;
 }

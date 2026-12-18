@@ -122,9 +122,10 @@ export default async function AdminLayout({
   const requestHeaders = await headers();
   const pathname = requestHeaders.get('x-pathname') ?? '';
   const onTournamentPage = /^\/[^/]+\/admin\/tournaments(?:\/|$)/.test(pathname);
-  // The two previews (a tournament's public page, the club's home in the site editor's frame) draw no rail, bar or strip, so
-  // nothing in them asks for the coach door or the Workspaces list: `AdminChrome`'s own preview test, read here.
-  const onPreview = pathname.includes('/admin/tournaments/preview/') || pathname.endsWith('/admin/public-site/preview');
+  // The club's home in the site editor's frame draws no rail, bar or strip, so it asks for neither the coach door nor the
+  // Workspaces list. Only that preview: it is its own document (a frame), so nothing navigates on from it inside this layout,
+  // where an answer skipped here would stay missing (a layout does not re-render on a client navigation; /review 4a).
+  const onPreview = pathname.endsWith('/admin/public-site/preview');
   // The club's shape (Navigation Phase 1 Part B): what the club runs orders the sidebar's Programs and decides the foot's
   // Tournaments door, so it is read here and handed down — the sidebar's first paint is its last. A tournament-only
   // organization has no club to order, and a cancelled one gets no brief and no places. The read never throws.

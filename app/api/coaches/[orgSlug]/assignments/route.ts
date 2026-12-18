@@ -16,7 +16,7 @@ export const GET = withObservability(async (_req: Request,
   // who also coaches (P3-2), whose coach home is the global launchpad, not this org's portal.
   // `closedAssignments` = coaching on completed/archived seasons (Batch 3, P0 #1) — kept as a
   // SEPARATE array so no existing consumer of `assignments` silently starts seeing closed years;
-  // one entry per team with no live season (`closedTeamsWithoutLive`).
+  // one entry per team with no live season (`readCoachPortalTeams`).
   // ⚖ ONE READER (Lighter page loads 4a): the admin layout, the admin hub and the coaches home hand the same answer down from
   // the server through `readCoachAssignmentsAnswer`, so a page and this route can never answer differently.
   //

@@ -1,6 +1,7 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useOrg } from '@/lib/org-context';
 import AdminEventHeader from '@/components/admin/AdminEventHeader';
@@ -46,8 +47,8 @@ export default function AdminChrome({
   children: React.ReactNode;
   /** What the club runs, read on the server (navigation Phase 1 Part B): the sidebar's first paint. */
   clubShape?: ClubShape;
-  /** The person's coach access here, read by the layout (Lighter page loads 4a); null when it was not read (a cancelled club)
-   *  or the read failed — no Coaches Portal door, as a failed fetch gave. */
+  /** The person's coach access here, read by the layout (Lighter page loads 4a); "none" when it was not read (a cancelled
+   *  club) or the read failed — no Coaches Portal door, as a failed fetch gave. */
   coachAccess: OrgCoachAccess;
   /** The Workspaces pill's list, read by the layout (Lighter page loads 4a). */
   workspaces: WorkspaceDoor[];
@@ -76,6 +77,15 @@ export default function AdminChrome({
   // A cancelled account has one page and no bell (below), so nothing reads the count there either.
   const isCanceled = currentOrg?.subscriptionStatus === 'canceled';
   const notif = useNotificationUnread(!isFocused && !isCanceled ? orgBell(currentOrg?.id) : null);
+  // A club reactivated in place (the org refreshes, the layout does not): the layout skipped the coach door and the club's
+  // shape while it was cancelled, so ask the server for them once, or the rail would draw without them until a reload
+  // (Lighter page loads 4a, /review).
+  const router = useRouter();
+  const wasCanceled = useRef(isCanceled);
+  useEffect(() => {
+    if (wasCanceled.current && !isCanceled) router.refresh();
+    wasCanceled.current = isCanceled;
+  }, [isCanceled, router]);
   // Chat unread is NOT hoisted here: the strip's chat door was removed (owner ruling
   // 2026-07-31 — chat is a section of the work, not an exit), so the rail's tournament
   // Chat badge is the only consumer again and self-serves, gated to tournament routes.

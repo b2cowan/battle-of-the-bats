@@ -30,19 +30,20 @@ async function readHubSeed(orgSlug: string): Promise<HubSeed | null> {
   // A tournament-only workspace has no club hub, and a cancelled club's one page is Plan & billing: neither draws the hub.
   if (!auth || auth.org.slug !== orgSlug || isTournamentOnlyWorkspace(auth.org) || isOrgBillingSuspended(auth.org)) return null;
   const { org, user } = auth;
-  // Only the two-step facts wait for the role; the other two start at once.
-  const twoStep = getAcceptedMember(org.id, user.id).then(member => {
-    const role = member?.role;
-    // Owners and admins only (the notice's own rule); a failed read is the What's-new line, as a failed fetch was.
-    return role === 'owner' || role === 'admin' ? readTwoStepOverview(org.id, role).catch(() => 'none' as const) : 'none' as const;
-  });
-  const [gating, coachedTeams] = await Promise.all([
+  // All three start at once; only the two-step facts wait for the role. Each read that fails degrades as its browser fetch did.
+  const [member, gating, teams] = await Promise.all([
+    getAcceptedMember(org.id, user.id).catch(() => null),
     getPlanGatingMap(),
-    // Every team they coach here, live or closed; a failed read is the hub's "Couldn't load — Check again".
-    readCoachAssignmentsFor(org, user.id).then(
-      a => [...a.assignments, ...a.closedAssignments].map(({ teamId, teamName }) => ({ teamId, teamName })),
-      () => null,
-    ),
+    readCoachAssignmentsFor(org, user.id).catch(() => null),
   ]);
-  return { gating, coachedTeams, twoStep: await twoStep };
+  // Not an accepted member: the layout turns them away (it requires the same accepted membership), so the hub draws nothing.
+  if (!member) return null;
+  const role = member.role;
+  // Owners and admins only (the notice's own rule); a failed read is the What's-new line, as a failed fetch was.
+  const twoStep = role === 'owner' || role === 'admin'
+    ? await readTwoStepOverview(org.id, role).catch(() => 'none' as const)
+    : 'none' as const;
+  // Every team they coach here, live or closed; a failed read is the hub's "Couldn't load — Check again".
+  const coachedTeams = teams && [...teams.assignments, ...teams.closedAssignments].map(({ teamId, teamName }) => ({ teamId, teamName }));
+  return { gating, coachedTeams, twoStep };
 }
