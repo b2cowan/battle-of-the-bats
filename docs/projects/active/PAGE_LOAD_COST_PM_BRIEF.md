@@ -4,32 +4,43 @@
 
 ## The problem
 Opening one page in FieldLogicHQ costs far more behind the scenes than it should. Measured on 17 Dec 2026, opening the
-club admin hub once makes 623 requests to the database, including 91 checks of who is signed in. The coach home costs
-433 and the club's public home page 174. Nobody notices today because production is quiet, but every club we add pays
-this on every page, and it is why the release-day screen check sent almost a million requests to the dev database.
+club admin hub once made 661 requests to the database and the coach home 436. Nobody notices today because production is
+quiet, but every club we add pays this on every page, and it is why the release-day screen check sent almost a million
+requests to the dev database.
 
-## Why it happens
-- The app loads every page in the menus ahead of time as soon as the menu shows: up to 60 pages for one admin page.
-  Each of those is a full trip to the server, and each is currently made twice.
-- Every one of those trips re-checks who is signed in and re-reads the club's details and plan two or three times.
-- The public home page asks "who's coming" once for every event on it instead of once for the page.
+## Where it stands (18 Dec)
+Stages 1–3 are built and measured: menus load a page ahead only when you point at or touch them, each server pass
+checks who you are once, and the public home asks "who's coming" once. The saving was real but small: coach home 436 →
+393, admin hub 661 → 560, public home 154 → 125.
+
+## What Stage 4 found
+- A coach's team page asks the server for its data in 18 separate requests, and the admin hub in 20. Each request checks
+  again who is signed in and re-reads the club and team. That repeat is about a quarter of the coach page's cost and a
+  sixth of the admin hub's.
+- Some of those requests are plain duplicates. The admin hub asks "does this person also coach?" six times, because six
+  parts of the screen each ask for themselves. The coach page asks for the unread-notice count three times.
+- The biggest single cost on the admin side is something else: the club summary behind the hub's counts and the menu
+  badges costs about 160 database requests on its own, and it runs on the first load of every admin page.
+- Coaches wait about 1.3 seconds longer than they need to on every portal open, because the jump to their last team
+  happens after the page has drawn rather than before.
+- The original target (coach ~100, admin ~120) was built on the wrong cause and is withdrawn. The honest target is below.
 
 ## What changes for users
-Nothing they can see, except speed. Menus load the page you point at or touch rather than every page at once. Pages
-should open at least as fast, and faster once clubs are on the system. Plan limits and access work exactly as today.
+Nothing they can see, except speed. If approved, a coach lands on their team about 1.3 seconds sooner. Who can see and do
+what is unchanged: every access and plan check still runs fresh on every request.
 
 ## Proposed stages
-1. Menus load a page ahead only when you point at or touch its link.
-2. Each page checks who you are and reads your club's plan once, not several times.
-3. The public home asks "who's coming" once per page.
-4. (Decide later, with new numbers) the pages' own data calls.
-5. Measure again and record the before and after.
+- **4a — Ask once per page.** Remove the duplicate requests and hand over what the server already knows when it draws
+  the page. Low risk.
+- **4b — One request for the coach's team overview** instead of a dozen. Medium risk; the coach's most-opened page.
+- **4c — The club summary.** Measure which counts are expensive, then bring a choice with numbers. Counts stay live.
 
 ## Success
-- One page open: coach home about 100 database requests (from 433), admin hub about 120 (from 623).
-- The release-day screen check: about 150,000 requests instead of about 735,000.
+- Coach home: about 285 database requests per open (from 393) and about 12 sign-in checks (from 25), on desktop and phone.
+- Admin hub: about 490 after 4a; the final number is set once 4c's measurement is in (aim: about 400 or less).
+- No request asked twice on either page; the coach home opens its team without the extra hop.
 - No change to what anyone can see or do.
 
 ## Priority
 Ongoing quality. It does not hold the Canadian launch. It matters before the release check moves to GitHub and runs on
-every build, and before real clubs fill production.
+every build (4c helps that most), and before real clubs fill production.
