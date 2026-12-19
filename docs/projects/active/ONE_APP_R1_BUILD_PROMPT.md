@@ -149,7 +149,7 @@ Build what was ruled from the Schedule drawing, put Scores where it was ruled, a
 2. **A club team followed from its public page** shows its public schedule: exactly what that public page shows anyone,
    nothing more.
 3. **The list only**, on a phone and a computer. No week or month grid, no Export.
-4. **Opens on today, four weeks at a time.** "Show later" loads the next four weeks; "Show earlier" loads the past four.
+4. **Opens on today, twenty at a time** (owner 2026-12-18, after the Session 3 walk; first ruled "four weeks at a time"). A page is the next twenty events from today, wherever they fall, and the rest of the twentieth one's day; the twenty before today are read with it and held for "Show earlier". Each pick in the pill is read for itself, the pill shows no counts, and "Show earlier" / "Show later" appear only when there is more that way (nothing ahead = no button and no message). Reads widen four weeks, four months, a year, only while a page is short.
    One request per window, however many teams and clubs.
 5. **One pick-one olive pill** narrows it: "Everything", or one team, club or followed team. It opens a drawer on a phone
    and a menu on a computer, grouped Your teams / Your clubs / Following, each with its count at the row's end. It shows

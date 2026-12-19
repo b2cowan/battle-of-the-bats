@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { scheduleReach } from '../../lib/today-reach.ts';
 import {
-  attendanceCount, attendanceLine, dayBand, earlierWindow, groupCounts, laterWindow, rowAhead, rowStateWords, rowTime, rowTitle,
-  inGroup, mergeShared, nextRows, sortRows, tournamentDayLine, uniqueBy, SCHEDULE_MAX_SPAN_DAYS, type ScheduleRow,
-  emptyWords, nearDay, nearestDays, NEAREST_ALL, SCHEDULE_NEAR_DAYS,
+  attendanceCount, attendanceLine, dayBand, groupCounts, rowAhead, rowStateWords, rowTime, rowTitle,
+  inGroup, mergeShared, nextRows, sortRows, tournamentDayLine, uniqueBy, type ScheduleRow,
+  pageCut, SCHEDULE_PAGE_ROWS, SCHEDULE_PAGE_SPANS,
   firstInView,
 } from '../../lib/my-schedule-view.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
@@ -93,27 +93,39 @@ describe('each hat is read through its own gate and its own read', () => {
 
   it('rows read under several picks become one row (ruling 9), not the first one alone', () => {
     assert.match(functionBody(code, 'readMySchedule'), /rows: mergeShared\(all\.rows\)/);
-    assert.match(readCode('components/consumer/ScheduleClient.tsx'), /picked === ALL \|\| inGroup\(r, picked\)/);
+    // A pick is read for itself (twenty at a time, owner 2026-12-18): the page keeps a row under any pick it belongs to.
+    // …and the windows' rows are joined BEFORE the pick narrows them, so a coach's copy and its followed copy of one game read
+    // in two windows are still one row under the followed pick (/review 2026-12-18).
+    const page = functionBody(code, 'readSchedulePage');
+    assert.match(page, /read = mergeShared\(\[\.\.\.read, \.\.\.schedule\.rows\]\);\s*(\/\/[^\n]*\n\s*)*rows = read\.filter\(r => !p\.group \|\| inGroup\(r, p\.group\)\);/);
   });
 
   it('a read that fails costs its own rows, never the list', () => {
     assert.match(functionBody(code, 'readMySchedule'), /quietly\(`coaching \$\{c\.orgSlug\}`/);
   });
 
-  it('one request per window from the phone; the API refuses a window longer than five weeks', () => {
+  it('one request per page from the phone; the API reads only a known direction from a real day', () => {
     const client = readCode('components/consumer/ScheduleClient.tsx');
     const calls = [...client.matchAll(/fetch\(([^,]+),/g)].map(m => m[1]);
-    assert.equal(calls.length, 1, 'one fetch, in readWindow');
+    assert.equal(calls.length, 1, 'one fetch, in readSchedule');
     assert.match(client, /\/api\/consumer\/schedule/);
-    assert.equal(SCHEDULE_MAX_SPAN_DAYS, 35);
-    assert.match(readCode('app/api/consumer/schedule/route.ts'), /addCalendarDays\(from, SCHEDULE_MAX_SPAN_DAYS - 1\) < to/);
+    const route = readCode('app/api/consumer/schedule/route.ts');
+    assert.match(route, /\(dir !== 'after' && dir !== 'before'\) \|\| !day \|\| !isCalendarDate\(day\)/);
+    // A page starts within three years of today (a year at the calendar's ends breaks the date arithmetic), and a day with no
+    // direction is refused; the pill's own Everything id reads as no group (/review 2026-12-18).
+    assert.match(route, /const REACH_DAYS = 3 \* 366;/);
+    assert.match(route, /if \(day !== null && dir === null\) return refuse\(\);/);
+    assert.match(route, /const group = asked === PICK_ALL \? null : asked;/);
   });
 
   it('the coaches’ team windows never reach a phone', () => {
-    // The read keeps Today's parts apart from the schedule, so only the schedule can be sent.
+    // The read keeps Today's parts apart from the schedule, so only the schedule can be sent: the route asks the page reads
+    // alone, and each page takes the schedule out of the read and nothing else.
     const route = readCode('app/api/consumer/schedule/route.ts');
-    assert.match(route, /const \{ schedule \} = await readMySchedule\(/);
-    assert.match(route, /NextResponse\.json\(schedule satisfies SchedulePayload/);
+    assert.doesNotMatch(route, /readMySchedule/);
+    assert.match(route, /NextResponse\.json\(page satisfies SchedulePage/);
+    assert.match(route, /NextResponse\.json\(first satisfies SchedulePayload/);
+    assert.match(functionBody(code, 'readSchedulePage'), /const \{ schedule \} = await readMySchedule\(/);
   });
 });
 
@@ -183,10 +195,6 @@ describe('what a row says', () => {
     assert.deepEqual([...groupCounts(rows)], [['rep:1', 3], ['follow:2', 1]]);
   });
 
-  it('four weeks at a time, either way (ruling 4)', () => {
-    assert.deepEqual(laterWindow('2026-06-16'), { from: '2026-06-17', to: '2026-07-14' });
-    assert.deepEqual(earlierWindow('2026-05-20'), { from: '2026-04-22', to: '2026-05-19' });
-  });
 
   it('Today’s "Next" keeps what is still ahead: live, not over, never cancelled or finished', () => {
     const now = Date.parse(zonedWallClockToUtc('2026-05-20', '18:00')!);
@@ -262,42 +270,58 @@ describe('the bar and the address (rulings 1 and 6)', () => {
   });
 });
 
-describe('an empty list says which days and points at the nearest thing (owner 2026-12-18)', () => {
-  it('the nearest day per pick and for Everything: the last before, the first after; called off or put off is not something on', () => {
-    const rows = [
-      row({ key: 'a', day: '2026-12-13', group: 'follow:1' }),
-      row({ key: 'b', day: '2026-11-20', group: 'follow:1' }),
-      row({ key: 'c', day: '2026-12-16', group: 'rep:2', also: ['club:9'], state: 'cancelled' }),
-      row({ key: 'd', day: '2026-12-10', group: 'rep:2', also: ['club:9'] }),
-    ];
-    assert.deepEqual(nearestDays(rows, 'last'), { [NEAREST_ALL]: '2026-12-13', 'follow:1': '2026-12-13', 'rep:2': '2026-12-10', 'club:9': '2026-12-10' });
-    assert.deepEqual(nearestDays(rows, 'first'), { [NEAREST_ALL]: '2026-11-20', 'follow:1': '2026-11-20', 'rep:2': '2026-12-10', 'club:9': '2026-12-10' });
-    assert.equal(SCHEDULE_NEAR_DAYS, 365);
+describe('twenty at a time, not four weeks (owner 2026-12-18, replacing ruling 4)', () => {
+  const day = (d: string, key: string) => row({ key, day: d });
+  const run = (days: string[]) => days.map((d, i) => day(d, `k${String(i).padStart(2, '0')}`));
+
+  it('a page is twenty rows and the rest of the last one’s day, and says there is more past it', () => {
+    assert.equal(SCHEDULE_PAGE_ROWS, 20);
+    // Twenty-two rows: the 20th falls on the 10th, which has two more; one row lies past it.
+    const days = [...Array.from({ length: 19 }, (_, i) => `2026-12-${String(i % 9 + 1).padStart(2, '0')}`), '2026-12-10', '2026-12-10', '2026-12-10', '2026-12-11'];
+    const cut = pageCut(run(days), 'after', 20);
+    assert.ok(cut);
+    assert.equal(cut.edge, '2026-12-10');
+    assert.equal(cut.rows.length, 22, 'the whole of the last day');
+    assert.equal(cut.more, true);
   });
 
-  it('the words: the days it read, then the next thing, or nothing ahead and when the last was', () => {
-    const base = { from: '2026-12-18', to: '2027-01-14', today: '2026-12-18' };
-    assert.deepEqual(emptyWords({ ...base, gamesOnly: true, known: false }),
-      { title: 'No games from Fri, Dec 18 to Thu, Jan 14, 2027.', pointer: null });
-    assert.deepEqual(emptyWords({ ...base, gamesOnly: true, known: true, before: '2026-12-13', after: null }),
-      { title: 'No games from Fri, Dec 18 to Thu, Jan 14, 2027.', pointer: 'Nothing ahead. The last was Sun, Dec 13.' });
-    assert.equal(emptyWords({ ...base, gamesOnly: false, known: true, before: '2026-12-13', after: '2027-01-23' }).pointer, 'The next is Sat, Jan 23, 2027.');
-    assert.equal(emptyWords({ ...base, gamesOnly: false, known: true }).title, 'Nothing from Fri, Dec 18 to Thu, Jan 14, 2027.');
-    assert.equal(emptyWords({ ...base, gamesOnly: false, known: true }).pointer, 'Nothing ahead.');
-    assert.equal(nearDay('2026-12-13', '2026-12-18'), 'Sun, Dec 13');
+  it('it cannot tell yet while the page is short, or everything past twenty falls on the cut day', () => {
+    assert.equal(pageCut(run(Array(20).fill('2026-12-01')), 'after', 20), null, 'twenty, nothing past');
+    assert.equal(pageCut(run([...Array(19).fill('2026-12-01'), '2026-12-02', '2026-12-02']), 'after', 20), null, 'past twenty is still the cut day');
   });
 
-  it('one read, only while the list is empty; a way that leads nowhere is not offered once it is known', () => {
+  it('going earlier: the last twenty and the rest of the first one’s day', () => {
+    const days = ['2026-11-01', '2026-11-02', '2026-11-02', ...Array(19).fill('2026-11-20')];
+    const cut = pageCut(run(days), 'before', 20);
+    assert.ok(cut);
+    assert.equal(cut.edge, '2026-11-02');
+    assert.equal(cut.rows.length, 21);
+  });
+
+  it('the read widens only while the page is short: four weeks, four months, a year', () => {
+    assert.deepEqual([...SCHEDULE_PAGE_SPANS], [28, 120, 365]);
+    const page = functionBody(code2(), 'readSchedulePage');
+    assert.match(page, /for \(const span of SCHEDULE_PAGE_SPANS\)/);
+    assert.match(page, /if \(cut\) return/);
+    // What Schedule opens with: the page from today and the page before it, side by side, so Show earlier is known up front.
+    assert.match(functionBody(code2(), 'readScheduleFirst'), /Promise\.all\(\[\s*readSchedulePage\(user, contexts, \{ dir: 'before'/);
+  });
+
+  it('a way is offered only toward something; nothing ahead is no button and no line', () => {
     const client = readCode('components/consumer/ScheduleClient.tsx');
-    assert.match(client, /const needNear = !!data && !empty && rows\.length === 0 && !nearKnown;/);
-    assert.match(client, /const showLater = !\(emptyLine && nearKnown && !after\);/);
-    assert.match(client, /const showEarlier = !\(emptyLine && nearKnown && !before\);/);
-    // The nearest read is answered before the list's five-week cap, through the same per-hat read.
-    const route = readCode('app/api/consumer/schedule/route.ts');
-    assert.ok(route.indexOf("get('near') === '1'") < route.indexOf('SCHEDULE_MAX_SPAN_DAYS - 1'));
-    assert.match(functionBody(readCode('lib/my-schedule.ts'), 'readScheduleNearest'), /readMySchedule\(user, contexts, x, \{ roleGate, lean: true \}\)/);
+    assert.match(client, /const canEarlier = held \|\| !!data\?\.moreBefore;/);
+    assert.match(client, /const canLater = !!data\?\.moreAfter;/);
+    assert.match(client, /\{canLater && \(/);
+    assert.doesNotMatch(client, /Nothing ahead/);
+    // A tap on Show earlier while the held page is still on its way is kept and shown when it lands; a failure clears only its
+    // own way's line; the pick already shown is not read again (/review 2026-12-18).
+    assert.match(client, /if \(busy\.earlier\) revealWhenRead\.current = true;/);
+    assert.match(client, /setMoreFailed\(f => \(f === way \? null : f\)\);/);
+    assert.match(client, /if \(id === \(data\?\.pick \?\? pick\)\) return;/);
   });
 });
+
+function code2() { return readCode('lib/my-schedule.ts'); }
 
 /**
  * Session 3F (four fixes from the Session 3 walk, 2026-12-18; asks 1 and 2 = A, and a coach's own results shown). The count's
@@ -377,7 +401,7 @@ describe('Session 3F: the coach row, one row per game, Show earlier', () => {
     assert.equal(again.length, 1);
     assert.ok(inGroup(again[0], 'follow:t9'), 'still under the followed pick');
     const client = readCode('components/consumer/ScheduleClient.tsx');
-    assert.match(client, /rows: mergeShared\(\[\.\.\.next\.rows, \.\.\.d\.rows\]\)/);
+    assert.match(client, /rows: mergeShared\(\[\.\.\.page\.rows, \.\.\.x\.rows\]\)/);
   });
 
   it('each copy is tagged with its game and side where it is read; a followed away game reads "at"', () => {
@@ -400,10 +424,12 @@ describe('Session 3F: the coach row, one row per game, Show earlier', () => {
     assert.equal(firstInView([{ top: 10, bottom: 70 }]), 0);
     assert.equal(firstInView([{ top: -90, bottom: -30 }]), -1);
     const client = readCode('components/consumer/ScheduleClient.tsx');
-    // Noted after the earlier days are read and before they merge; put back before paint.
+    // Noted after a page is read and before it merges, and before a held earlier page is shown; put back before paint.
+    const fetched = client.slice(client.indexOf('const fetchPage = useCallback'));
+    assert.ok(fetched.indexOf('anchor.current = readAnchor(pageRef.current);') > 0);
+    assert.ok(fetched.indexOf('anchor.current = readAnchor(pageRef.current);') < fetched.indexOf('setData(x => x && {'));
     const more = client.slice(client.indexOf('const more = useCallback'));
-    assert.ok(more.indexOf('anchor.current = readAnchor(pageRef.current);') > 0);
-    assert.ok(more.indexOf('anchor.current = readAnchor(pageRef.current);') < more.indexOf('setData(d => d && {'));
+    assert.ok(more.indexOf('anchor.current = readAnchor(pageRef.current);') < more.indexOf('setData(shown);'));
     assert.match(client, /useLayoutEffect\(\(\) => \{\s*const a = anchor\.current;/);
     // Instantly: the site scrolls smoothly by default (globals.css), and a glide back would be a visible jump.
     assert.match(client, /window\.scrollBy\(\{ top: shift, behavior: 'instant' \}\)/);

@@ -61,7 +61,8 @@ import { getPublicTeamSchedule } from '@/lib/public-team-schedule';
 import { scheduleReach } from '@/lib/today-reach';
 import type { RepTeamEvent } from '@/lib/types';
 import {
-  mergeShared, nearestDays, uniqueBy, SCHEDULE_NEAR_DAYS, type ScheduleGroup, type ScheduleNearest, type SchedulePayload, type ScheduleRow,
+  inGroup, mergeShared, pageCut, sortRows, uniqueBy, SCHEDULE_PAGE_ROWS, SCHEDULE_PAGE_SPANS, type ScheduleGroup, type SchedulePage,
+  type SchedulePayload, type ScheduleRow, type ScheduleWindow,
 } from '@/lib/my-schedule-view';
 
 /** A coach's team as read for the window — what Today needs besides the rows (its game-day work, the lead card's doors). */
@@ -88,7 +89,7 @@ export interface TournamentWindow {
 
 /** The whole read. Only `schedule` goes to a phone: the rest is Today's, and never leaves the server. */
 export interface MySchedule {
-  schedule: SchedulePayload;
+  schedule: ScheduleWindow;
   coachTeams: CoachTeamWindow[];
   tournaments: TournamentWindow[];
 }
@@ -160,7 +161,7 @@ function clubEventRows(events: TeamClubEvent[], w: Window, at: { group: string; 
 }
 
 // ── A rep or club coach: the portal's gate, their live seats, each team's season as its own schedule reads it ──────────────────
-async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w: Window, lean = false): Promise<CoachPart> {
+async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w: Window): Promise<CoachPart> {
   // A coach who cannot see the schedule is shown none of it here either.
   if (!canViewSchedule(a.capabilities)) return COACH_NONE;
   const group: ScheduleGroup = { id: `rep:${a.teamId}`, name: a.teamName, section: 'teams' };
@@ -176,8 +177,7 @@ async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w:
   const [read, listed] = await Promise.all([getRepTeamEvents(season.id, { from: fromIso, to: toIso }), listedRead]);
   // The read's end is inclusive: an event at midnight after the window's last day belongs to the next window.
   const events = read.filter(e => inWindow(orgDayKey(e.startsAt), w));
-  // A lean read (the empty list's nearest day) needs only the days, never the counts.
-  const counts = !lean && a.capabilities.attendance && events.length ? await eventHeadcounts(season.id, events.map(e => e.id)) : null;
+  const counts = a.capabilities.attendance && events.length ? await eventHeadcounts(season.id, events.map(e => e.id)) : null;
   const rows: ScheduleRow[] = events.map(e => ({
     key: `ev:${e.id}`, day: orgDayKey(e.startsAt), startsAt: e.startsAt, endsAt: e.endsAt, kind: kindOf(e), source: 'team',
     group: group.id, who: a.teamName, what: eventWhat(e),
@@ -201,14 +201,14 @@ async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w:
 }
 
 /** The portal's own gate first (it holds the club's two-step requirement), then one seat per team. */
-async function repCoach(orgId: string, orgSlug: string, userId: string, w: Window, lean = false): Promise<CoachPart> {
+async function repCoach(orgId: string, orgSlug: string, userId: string, w: Window): Promise<CoachPart> {
   // The club the gate passed is the club whose seats are read.
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
   if (!ctx || ctx.org.id !== orgId) return COACH_NONE;
   const assignments = await getCoachingAssignmentsForUser(orgId, userId);
   const byTeam = new Map<string, CoachingAssignment>();
   for (const a of assignments) if (!byTeam.has(a.teamId)) byTeam.set(a.teamId, a);
-  const parts = await Promise.all([...byTeam.values()].map(a => quietly(`team ${a.teamId}`, () => repTeam(orgId, orgSlug, a, w, lean), COACH_NONE)));
+  const parts = await Promise.all([...byTeam.values()].map(a => quietly(`team ${a.teamId}`, () => repTeam(orgId, orgSlug, a, w), COACH_NONE)));
   return { ...merge(parts), teams: parts.flatMap(p => p.teams) };
 }
 
@@ -435,12 +435,12 @@ async function clubEvents(orgSlug: string, roleGate: RoleGate, w: Window): Promi
 
 // ── The whole read ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export async function readMySchedule(
-  user: User & { email: string }, contexts: UserAccessContext[], w: Window, opts: { roleGate?: RoleGate; lean?: boolean } = {},
+  user: User & { email: string }, contexts: UserAccessContext[], w: Window, opts: { roleGate?: RoleGate } = {},
 ): Promise<MySchedule> {
   const reach = scheduleReach(contexts);
   const roleGate = opts.roleGate ?? ownRoleGate;
   const [coaching, league, free, followed, clubTeams, days, scoring, staff] = await Promise.all([
-    Promise.all(reach.coaches.map(c => quietly(`coaching ${c.orgSlug}`, () => repCoach(c.orgId, c.orgSlug, user.id, w, opts.lean), COACH_NONE))),
+    Promise.all(reach.coaches.map(c => quietly(`coaching ${c.orgSlug}`, () => repCoach(c.orgId, c.orgSlug, user.id, w), COACH_NONE))),
     reach.leagueCoach ? quietly('league coaching', () => leagueCoach(user.id, w), NONE) : NONE,
     reach.freeCoach ? quietly('free coaching', () => freeCoach(user, w), NONE) : NONE,
     quietly('followed teams', () => followedTournamentTeams(user.id, w), NONE),
@@ -464,21 +464,61 @@ export async function readMySchedule(
   };
 }
 
+// ── One page of the list, and what Schedule opens with ──────────────────────────────────────────────────────────────────────
 /**
- * THE EMPTY LIST'S NEAREST DAYS (owner 2026-12-18): the last day before the loaded days and the first day after them with
- * something on it, per pick, a year either way. The same read as the list (every hat through its own gate, so it never points at
- * a day the person could not open), lean: no attendance counts. Asked only by an empty list, never on a list with rows.
+ * TWENTY AT A TIME, NOT FOUR WEEKS (owner 2026-12-18, after the S3 walk; replaces ruling 4): a followed team with no games for
+ * a month read an empty four weeks, and Show later could be tapped forever. A page is the next (or the previous)
+ * SCHEDULE_PAGE_ROWS rows of one pick, wherever they fall, a year either way; a day is never split, and the page says whether
+ * anything lies past it, so a button is only offered toward something. It is the list's own read, window by window, widening
+ * only while the page is short: a busy person costs one read, a quiet one up to three.
  */
-export async function readScheduleNearest(
-  user: User & { email: string }, contexts: UserAccessContext[], w: Window,
-): Promise<ScheduleNearest> {
+export async function readSchedulePage(
+  user: User & { email: string }, contexts: UserAccessContext[],
+  p: { dir: 'after' | 'before'; day: string; group: string | null }, opts: { roleGate?: RoleGate } = {},
+): Promise<SchedulePage> {
+  const roleGate = opts.roleGate ?? sharedRoleGate();
+  // Every row read so far, joined across windows BEFORE the pick narrows it: a coach's copy of a tournament game and its
+  // followed copy can fall on two days (two zones) and so in two windows, and must still be one row under the followed pick (3F).
+  let read: ScheduleRow[] = [];
+  let rows: ScheduleRow[] = [];
+  let groups: ScheduleGroup[] = [];
+  let today = tournamentToday();
+  let reached = 0;
+  for (const span of SCHEDULE_PAGE_SPANS) {
+    // Later: from `day` itself. Earlier: up to the day before it (`day` belongs to the page after).
+    const w: Window = p.dir === 'after'
+      ? { from: addCalendarDays(p.day, reached), to: addCalendarDays(p.day, span - 1) }
+      : { from: addCalendarDays(p.day, -span), to: addCalendarDays(p.day, -reached - 1) };
+    const { schedule } = await readMySchedule(user, contexts, w, { roleGate });
+    today = schedule.today;
+    groups = uniqueBy([...groups, ...schedule.groups], g => g.id);
+    read = mergeShared([...read, ...schedule.rows]);
+    // The pick narrows what counts toward the page (a quiet team fills its own twenty, not a slice of everyone's). It does not
+    // narrow the read: every hat is still read and filtered here, so a quiet pick costs the person's whole read per window.
+    rows = read.filter(r => !p.group || inGroup(r, p.group));
+    reached = span;
+    const cut = pageCut(rows, p.dir, SCHEDULE_PAGE_ROWS);
+    if (cut) return { today, groups, rows: cut.rows, edge: cut.edge, more: true };
+  }
+  // The year ran out first: everything read is the page, and nothing lies past it.
+  return { today, groups, rows: sortRows(rows), edge: addCalendarDays(p.day, p.dir === 'after' ? reached - 1 : -reached), more: false };
+}
+
+/** What Schedule opens with, for one pick: the page from today and, held for Show earlier, the page before it, read side by side
+ *  (so whether Show earlier is offered is known before anything is drawn). */
+export async function readScheduleFirst(
+  user: User & { email: string }, contexts: UserAccessContext[], group: string | null,
+): Promise<SchedulePayload> {
   const roleGate = sharedRoleGate();
-  const back: Window = { from: addCalendarDays(w.from, -SCHEDULE_NEAR_DAYS), to: addCalendarDays(w.from, -1) };
-  const ahead: Window = { from: addCalendarDays(w.to, 1), to: addCalendarDays(w.to, SCHEDULE_NEAR_DAYS) };
-  const [before, after] = await Promise.all([back, ahead].map(x => readMySchedule(user, contexts, x, { roleGate, lean: true })));
+  const day = tournamentToday();
+  const [before, after] = await Promise.all([
+    readSchedulePage(user, contexts, { dir: 'before', day, group }, { roleGate }),
+    readSchedulePage(user, contexts, { dir: 'after', day, group }, { roleGate }),
+  ]);
   return {
-    from: w.from, to: w.to,
-    before: nearestDays(before.schedule.rows, 'last'),
-    after: nearestDays(after.schedule.rows, 'first'),
+    today: after.today,
+    groups: uniqueBy([...after.groups, ...before.groups], g => g.id),
+    rows: mergeShared([...after.rows, ...before.rows]),
+    from: before.edge, to: after.edge, moreBefore: before.more, moreAfter: after.more,
   };
 }

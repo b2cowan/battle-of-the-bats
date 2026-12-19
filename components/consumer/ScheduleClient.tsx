@@ -7,41 +7,49 @@ import { CoachRow, CoachRowBand, CoachRowList } from '@/components/coaches/Coach
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import BottomSheet from '@/components/admin/BottomSheet';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
-import { formatShortWeekdayDate } from '@/lib/timezone';
+import { addCalendarDays, formatShortWeekdayDate } from '@/lib/timezone';
 import {
-  SCHEDULE_WORDS as W, attendanceCount, attendanceLine, dayBand, earlierWindow, emptyWords, groupCounts, inGroup, laterWindow, rowStateWords,
-  rowTime, rowTitle, sortRows, tournamentDayLine, uniqueBy, NEAREST_ALL, type ScheduleNearest, type SchedulePayload, type ScheduleRow,
-  firstInView, mergeShared,
+  SCHEDULE_WORDS as W, attendanceCount, attendanceLine, dayBand, rowStateWords, rowTime, rowTitle, sortRows, tournamentDayLine,
+  firstInView, mergeShared, PICK_ALL, type ScheduleGroup, type SchedulePage, type SchedulePayload, type ScheduleRow,
 } from '@/lib/my-schedule-view';
 import warm from './warmTheme.module.css';
 import styles from './ScheduleClient.module.css';
 
-const ALL = NEAREST_ALL;
+const ALL = PICK_ALL;
 const SECTIONS = ['teams', 'clubs', 'following'] as const;
 
-/** The one read: a window of the list, or (`near=1`) the nearest days an empty list points at. */
+/** The one read: what the list opens with, or the next page either way (Show earlier, Show later). */
 async function readSchedule<T>(query: string): Promise<T> {
   const res = await fetch(`/api/consumer/schedule${query}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
-const readWindow = (w?: { from: string; to: string }) => readSchedule<SchedulePayload>(w ? `?from=${w.from}&to=${w.to}` : '');
-const readNearest = (from: string, to: string) => readSchedule<ScheduleNearest>(`?near=1&from=${from}&to=${to}`);
+const groupParam = (pick: string) => (pick === ALL ? '' : `group=${encodeURIComponent(pick)}`);
+const readFirst = (pick: string) => readSchedule<SchedulePayload>(pick === ALL ? '' : `?${groupParam(pick)}`);
+const readPage = (dir: 'after' | 'before', day: string, pick: string) =>
+  readSchedule<SchedulePage>(`?dir=${dir}&day=${day}${pick === ALL ? '' : `&${groupParam(pick)}`}`);
 
+/** What is loaded for one pick: the payload, and the first day shown (rows before it are held for Show earlier). */
+type Loaded = SchedulePayload & { pick: string; shownFrom: string };
+type Way = 'earlier' | 'later';
 
 /**
- * Schedule (One app R1, Session 3 — drawing ONE_APP_R1_SCHEDULE_DRAWING.html, all eight asks ruled 2026-12-18): one person's
- * list, by day, of everything they can already open — their teams, their clubs' own events and tournament days, the teams they
- * follow. Opens on today, four weeks at a time (ruling 4); one olive pill narrows it to one team, club or followed team (ruling
- * 5); the list only, on a phone and a computer (ruling 3). A row opens a sheet that reads and has one named door; nothing is
- * edited here. Every window is ONE request (/api/consumer/schedule, lib/my-schedule.ts).
+ * Schedule (One app R1, Session 3 — drawing ONE_APP_R1_SCHEDULE_DRAWING.html, asks ruled 2026-12-18): one person's list, by day,
+ * of everything they can already open — their teams, their clubs' own events and tournament days, the teams they follow. Opens
+ * on today, TWENTY AT A TIME (owner 2026-12-18, replacing ruling 4's four weeks: a quiet team's next game is the first row, never
+ * an empty month); one olive pill narrows it to one team, club or followed team (ruling 5), and the pick is read for itself;
+ * the list only, on a phone and a computer (ruling 3). Show earlier and Show later are offered only toward something: the page
+ * before today is read with the first one and held, and every page says whether more lies past it. A row opens a sheet that
+ * reads and has one named door; nothing is edited here.
  */
 export default function ScheduleClient() {
-  const [data, setData] = useState<SchedulePayload | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState<'earlier' | 'later' | null>(null);
-  const [moreFailed, setMoreFailed] = useState<'earlier' | 'later' | null>(null);
+  const [data, setData] = useState<Loaded | null>(null);
+  // The pill's picks outlive a pick's reload, so the pill stays put while the list under it reads.
+  const [groups, setGroups] = useState<ScheduleGroup[]>([]);
   const [pick, setPick] = useState<string>(ALL);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState<Record<Way, boolean>>({ earlier: false, later: false });
+  const [moreFailed, setMoreFailed] = useState<Way | null>(null);
   /* The row sheet attaches inside the warm ground, not on <body>: the --home-* tokens live on the ground, so a sheet on
      <body> fell back to the admin's dark surface and the door lost its olive fill (owner 2026-12-18). */
   const [sheetHost, setSheetHost] = useState<HTMLElement | null>(null);
@@ -59,80 +67,101 @@ export default function ScheduleClient() {
     if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
   }, [data]);
 
-  const load = useCallback(async () => {
+  // A Show earlier tap that lands while the page before is still being read is kept, and shown the moment it arrives.
+  const revealWhenRead = useRef(false);
+  // Each pick's read is numbered: an answer for a pick no longer chosen is dropped, never drawn over the new one.
+  const reads = useRef(0);
+  const load = useCallback(async (which: string) => {
+    const mine = ++reads.current;
+    setData(null);
+    setFailed(false);
+    setMoreFailed(null);
+    setBusy({ earlier: false, later: false });
+    revealWhenRead.current = false;
     try {
-      setData(await readWindow());
-      setFailed(false);
+      const first = await readFirst(which);
+      if (mine !== reads.current) return;
+      setGroups(first.groups);
+      setData({ ...first, pick: which, shownFrom: first.today });
     } catch {
-      setFailed(true);
+      if (mine === reads.current) setFailed(true);
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(ALL); }, [load]);
+  const choose = useCallback((id: string) => {
+    // The pick already shown is not read again (the list would blink to its placeholder for nothing).
+    if (id === (data?.pick ?? pick)) return;
+    setPick(id);
+    void load(id);
+  }, [load, data, pick]);
 
-  const more = useCallback(async (which: 'earlier' | 'later') => {
-    if (!data || busy) return;
-    setBusy(which);
+
+  /** Read the next page one way into what is loaded; `show` reveals an earlier page as it lands (else it is held). */
+  const fetchPage = useCallback(async (way: Way, d: Loaded, show: boolean) => {
+    const mine = reads.current;
+    setBusy(b => ({ ...b, [way]: true }));
     try {
-      const next = await readWindow(which === 'later' ? laterWindow(data.to) : earlierWindow(data.from));
-      // The earlier days arrive ABOVE what is being read: note it now, put it back once they render (ask 2 = A). Later days
-      // land below and leave it where it is, but the pill can first appear above the list with them, so both hold it.
-      anchor.current = readAnchor(pageRef.current);
-      setData(d => d && {
-        ...d,
-        from: which === 'earlier' ? next.from : d.from,
-        to: which === 'later' ? next.to : d.to,
-        // A row or a pick read twice (the edge of a window) is kept once — the newer row, the first pick. Rows join by the
-        // server's own rule, so a coach's game and its followed copy read in two windows (their days come from different
-        // zones) are still one row (3F).
-        rows: mergeShared([...next.rows, ...d.rows]),
-        groups: uniqueBy([...d.groups, ...next.groups], g => g.id),
+      const page = way === 'later' ? await readPage('after', addCalendarDays(d.to, 1), d.pick) : await readPage('before', d.from, d.pick);
+      if (mine !== reads.current) return;
+      const reveal = show || (way === 'earlier' && revealWhenRead.current);
+      if (way === 'earlier') revealWhenRead.current = false;
+      // The new rows can land above what is being read (an earlier page, or the pill first appearing): hold its place.
+      if (reveal) anchor.current = readAnchor(pageRef.current);
+      setData(x => x && {
+        ...x,
+        // A row read twice is kept once, by the server's own rule (a coach's game and its followed copy are one row, 3F).
+        rows: mergeShared([...page.rows, ...x.rows]),
+        from: way === 'earlier' ? page.edge : x.from,
+        to: way === 'later' ? page.edge : x.to,
+        moreBefore: way === 'earlier' ? page.more : x.moreBefore,
+        moreAfter: way === 'later' ? page.more : x.moreAfter,
+        shownFrom: way === 'earlier' && reveal ? page.edge : x.shownFrom,
       });
-      setMoreFailed(null);
+      // Only this way's own failure is cleared: a held page landing never hides a Show later that failed.
+      setMoreFailed(f => (f === way ? null : f));
     } catch {
-      setMoreFailed(which);
+      // A held page that failed is asked again on the tap; only a page someone asked for says so.
+      if (mine === reads.current && (show || (way === 'earlier' && revealWhenRead.current))) {
+        revealWhenRead.current = false;
+        setMoreFailed(way);
+      }
     } finally {
-      setBusy(null);
+      if (mine === reads.current) setBusy(b => ({ ...b, [way]: false }));
     }
-  }, [data, busy]);
+  }, []);
 
-  const groups = useMemo(() => data?.groups ?? [], [data]);
+  const held = !!data && data.rows.some(r => r.day < data.shownFrom);
+  const more = useCallback((way: Way) => {
+    if (!data) return;
+    if (way === 'later') { if (!busy.later) void fetchPage('later', data, true); return; }
+    if (held) {
+      // The page before is already here: show it at once, and read the one before that to hold for the next tap.
+      anchor.current = readAnchor(pageRef.current);
+      const shown = { ...data, shownFrom: data.from };
+      setData(shown);
+      if (data.moreBefore && !busy.earlier) void fetchPage('earlier', shown, false);
+      return;
+    }
+    // Nothing held yet: read it now, or, while the held page is still on its way, show it when it lands.
+    if (busy.earlier) revealWhenRead.current = true;
+    else void fetchPage('earlier', data, true);
+  }, [data, busy, held, fetchPage]);
+
   const picked = groups.some(g => g.id === pick) ? pick : ALL;
-  const counts = useMemo(() => groupCounts(data?.rows ?? []), [data]);
-  const rows = useMemo(() => sortRows((data?.rows ?? []).filter(r => picked === ALL || inGroup(r, picked))), [data, picked]);
+  const rows = useMemo(() => (data ? sortRows(data.rows.filter(r => r.day >= data.shownFrom)) : []), [data]);
   // Whose it is leads the title only while more than one thing is on the list (the drawing's one-team coach reads "Practice").
   const showWho = picked === ALL && groups.length > 1;
-  // Everything first, then Your teams, Your clubs, Following — each pick with how many rows it has on what is loaded.
+  // Everything first, then Your teams, Your clubs, Following. No count at a row's end: each pick is read for itself.
   const pickOptions = useMemo(() => [
-    { id: ALL, label: W.everything, detail: data?.rows.length ?? 0 },
-    ...SECTIONS.flatMap(section => groups.filter(g => g.section === section).map(g => ({
-      id: g.id, label: g.name, group: W.sections[section], detail: counts.get(g.id) ?? 0,
-    }))),
-  ], [data, groups, counts]);
+    { id: ALL, label: W.everything },
+    ...SECTIONS.flatMap(section => groups.filter(g => g.section === section).map(g => ({ id: g.id, label: g.name, group: W.sections[section] }))),
+  ], [groups]);
   const today = data?.today ?? '';
   const empty = !!data && data.rows.length === 0 && groups.length === 0;
-
-  /* An empty list says which days it read and points at the nearest thing (owner 2026-12-18): one read, only while the list
-     is empty, for every pick at once, so changing the pick over the same days asks nothing more. */
-  const [near, setNear] = useState<ScheduleNearest | null>(null);
-  const from = data?.from ?? '';
-  const to = data?.to ?? '';
-  const nearKnown = !!near && near.from === from && near.to === to;
-  const needNear = !!data && !empty && rows.length === 0 && !nearKnown;
-  useEffect(() => {
-    if (!needNear) return;
-    let live = true;
-    // A failed read leaves the plain line and both buttons: the list still works without its pointer.
-    readNearest(from, to).then(n => { if (live) setNear(n); }, () => {});
-    return () => { live = false; };
-  }, [needNear, from, to]);
-  const before = nearKnown ? near!.before[picked] ?? null : null;
-  const after = nearKnown ? near!.after[picked] ?? null : null;
-  // A followed team shows what its public page shows: games. Say "No games" only when every pick in view is one.
-  const gamesOnly = picked === ALL ? groups.length > 0 && groups.every(g => g.section === 'following') : groups.find(g => g.id === picked)?.section === 'following';
-  const emptyLine = data && rows.length === 0 ? emptyWords({ from, to, today, gamesOnly, before, after, known: nearKnown }) : null;
-  // Once the nearest days are known, a way that leads nowhere is not offered (Show later on a team with nothing ahead).
-  const showEarlier = !(emptyLine && nearKnown && !before);
-  const showLater = !(emptyLine && nearKnown && !after);
+  // Each way is offered only toward something (owner 2026-12-18): nothing ahead is no button and no line.
+  const canEarlier = held || !!data?.moreBefore;
+  const canLater = !!data?.moreAfter;
+  const nothing = !!data && !empty && rows.length === 0 && !canEarlier && !canLater;
 
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
@@ -142,15 +171,15 @@ export default function ScheduleClient() {
         {groups.length > 1 && (
           <div className={styles.tools}>
             {/* The product's pick-one pill (the club calendar's Team filter's family): a menu on a computer, the sheet on a
-                phone, headings and a count at each row's end. It chooses what is read, so it leads. */}
-            <SingleSelectDropdown lead label={W.pickTitle} value={picked} onChange={setPick} options={pickOptions} />
+                phone, with headings. It chooses what is read, so it leads. */}
+            <SingleSelectDropdown lead label={W.pickTitle} value={picked} onChange={choose} options={pickOptions} />
           </div>
         )}
 
         {!data && !failed && <div className={styles.skeleton} aria-hidden />}
         {failed && !data && (
           <p className={styles.quiet} role="status">
-            {W.failed} <button type="button" className={styles.retry} onClick={() => void load()}>{W.retry}</button>
+            {W.failed} <button type="button" className={styles.retry} onClick={() => void load(pick)}>{W.retry}</button>
           </p>
         )}
 
@@ -163,25 +192,25 @@ export default function ScheduleClient() {
           </div>
         )}
 
-        {data && !empty && (
+        {nothing && <p className={styles.quiet}>{W.emptyTitle}.</p>}
+
+        {data && !empty && !nothing && (
           <CoachRowList label={W.title}>
-            {showEarlier && (
+            {canEarlier && (
               <li className={styles.moreItem}>
-                <button type="button" className={styles.more} onClick={() => void more('earlier')} disabled={busy !== null}>{W.earlier}</button>
+                <button type="button" className={styles.more} onClick={() => more('earlier')}>{W.earlier}</button>
               </li>
             )}
-            {emptyLine
-              ? <CoachRow title={emptyLine.title} titleWeight="plain" caption={emptyLine.pointer ?? undefined} />
-              : <Days rows={rows} today={today} from={data.from} to={data.to} showWho={showWho} onOpen={setOpen} />}
-            {showLater && (
+            <Days rows={rows} today={today} from={data.shownFrom} to={data.to} showWho={showWho} onOpen={setOpen} />
+            {canLater && (
               <li className={styles.moreItem}>
-                <button type="button" className={styles.more} onClick={() => void more('later')} disabled={busy !== null}>{W.later}</button>
+                <button type="button" className={styles.more} onClick={() => more('later')} disabled={busy.later}>{W.later}</button>
               </li>
             )}
           </CoachRowList>
         )}
         {moreFailed && (
-          <p className={styles.quiet} role="status">{W.moreFailed} <button type="button" className={styles.retry} onClick={() => void more(moreFailed)}>{W.retry}</button></p>
+          <p className={styles.quiet} role="status">{W.moreFailed} <button type="button" className={styles.retry} onClick={() => more(moreFailed)}>{W.retry}</button></p>
         )}
       </div>
 

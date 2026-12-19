@@ -3,7 +3,7 @@
  * all eight asks ruled 2026-12-18). The row's shape and its words, pure, so the screen, Today and the tests read one copy.
  * What goes ON the list is decided by lib/my-schedule.ts (server).
  */
-import { addCalendarDays, formatShortWeekdayDate, utcToZonedInputs } from './timezone';
+import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
 import { formatTime, joinWithAnd, pluralize } from './utils';
 import { DEFAULT_GAME_DURATION_MINUTES } from './game-status';
 
@@ -59,13 +59,36 @@ export interface ScheduleGroup {
   section: 'teams' | 'clubs' | 'following';
 }
 
-export interface SchedulePayload {
+/** One window of days as the server reads it (Today's read, and each step of a page). */
+export interface ScheduleWindow {
   from: string;
   to: string;
   /** The club-local day the server read "today" as. */
   today: string;
   rows: ScheduleRow[];
   groups: ScheduleGroup[];
+}
+
+/** One page of one pick: up to `SCHEDULE_PAGE_ROWS` rows past `day`, whole days, and whether there is more past its `edge`. */
+export interface SchedulePage {
+  today: string;
+  groups: ScheduleGroup[];
+  rows: ScheduleRow[];
+  /** The last day the page covers going later, or the first going earlier: the next page starts past it. */
+  edge: string;
+  more: boolean;
+}
+
+/** What Schedule opens with: the page before today (held, shown on Show earlier) and the page from today, for one pick. */
+export interface SchedulePayload {
+  today: string;
+  groups: ScheduleGroup[];
+  rows: ScheduleRow[];
+  /** The first and last days read. */
+  from: string;
+  to: string;
+  moreBefore: boolean;
+  moreAfter: boolean;
 }
 
 export const SCHEDULE_WORDS = {
@@ -82,7 +105,6 @@ export const SCHEDULE_WORDS = {
   emptyTitle: 'Nothing on your schedule',
   emptyBody: 'Games and events for your teams, and the teams you follow, show here.',
   findTeam: 'Find a team',
-  nothingAhead: 'Nothing ahead.',
   failed: 'Your schedule didn’t load.',
   moreFailed: 'Those days didn’t load.',
   retry: 'Try again',
@@ -91,10 +113,12 @@ export const SCHEDULE_WORDS = {
   sheet: { where: 'Where', attendance: 'Attendance', games: 'Games', status: 'Status', result: 'Result' },
 } as const;
 
-/** The days one window reaches (ruling 4: four weeks at a time). */
-export const SCHEDULE_WINDOW_DAYS = 28;
-/** How many days the API will read in one request: a window, with room for a month's odd edge. */
-export const SCHEDULE_MAX_SPAN_DAYS = 35;
+/** A page's rows (owner 2026-12-18, replacing ruling 4's four weeks): twenty, then the rest of the last one's day. */
+export const SCHEDULE_PAGE_ROWS = 20;
+/** How far a page reads, step by step, until it fills: four weeks, then four months, then a year. */
+export const SCHEDULE_PAGE_SPANS = [28, 120, 365] as const;
+/** Everything's pick id (the pill's own, and no `group` on a read). */
+export const PICK_ALL = 'all';
 
 /** One of each, by `key`, keeping the first. */
 export function uniqueBy<T>(items: readonly T[], key: (item: T) => string): T[] {
@@ -213,66 +237,21 @@ export function sortRows(rows: readonly ScheduleRow[]): ScheduleRow[] {
   return [...rows].sort((a, b) => a.day.localeCompare(b.day) || at(a) - at(b) || a.key.localeCompare(b.key));
 }
 
-/** The next window after one ending `to`, or before one starting `from` (ruling 4: four weeks at a time). */
-export function laterWindow(to: string): { from: string; to: string } {
-  const from = addCalendarDays(to, 1);
-  return { from, to: addCalendarDays(from, SCHEDULE_WINDOW_DAYS - 1) };
-}
-export function earlierWindow(from: string): { from: string; to: string } {
-  const to = addCalendarDays(from, -1);
-  return { from: addCalendarDays(to, -(SCHEDULE_WINDOW_DAYS - 1)), to };
-}
-
 /**
- * THE EMPTY LIST POINTS AT THE NEAREST THING (owner 2026-12-18, after the S3 walk): a bare "Nothing on these days." never said
- * which days, and Show later could be tapped forever on a followed team with no games left. So an empty list asks once for the
- * nearest day with something on it before the loaded days and after them, per pick, looking a year either way.
+ * WHERE A PAGE ENDS (owner 2026-12-18): rows read from `day` outward, in order. Going later the page is the first `size`
+ * rows and the rest of the last one's day; going earlier, the last `size` and the rest of the first one's day. A day is never
+ * split. Null while it cannot tell yet: no more than `size` rows, or every row past them falls on the cut day, so the read
+ * has to go further to know whether anything lies past it.
  */
-export interface ScheduleNearest {
-  /** The loaded days this answer is for (the list reads it only while they still match). */
-  from: string;
-  to: string;
-  /** Per pick id, and `NEAREST_ALL` for Everything: the last day before `from` and the first day after `to` with a row. */
-  before: Record<string, string>;
-  after: Record<string, string>;
-}
-/** How far the nearest-day read looks, either way. */
-export const SCHEDULE_NEAR_DAYS = 365;
-/** Everything's key in a `ScheduleNearest` (the pill's own id for it). */
-export const NEAREST_ALL = 'all';
-
-/** The nearest day per pick in rows read outside the loaded days: `last` for the side before, `first` for the side after. A row
- *  that is called off or put off is not something on (it would point at a slot that is not happening). */
-export function nearestDays(rows: readonly ScheduleRow[], side: 'first' | 'last'): Record<string, string> {
-  const out: Record<string, string> = {};
-  const better = (a: string, b: string | undefined) => b === undefined || (side === 'first' ? a < b : a > b);
-  for (const r of rows) {
-    if (r.state === 'cancelled' || r.state === 'postponed') continue;
-    for (const g of [NEAREST_ALL, r.group, ...(r.also ?? [])]) if (better(r.day, out[g])) out[g] = r.day;
+export function pageCut(rows: readonly ScheduleRow[], dir: 'after' | 'before', size: number): { rows: ScheduleRow[]; edge: string; more: true } | null {
+  const sorted = sortRows(rows);
+  if (sorted.length <= size) return null;
+  if (dir === 'after') {
+    const edge = sorted[size - 1].day;
+    return sorted.some(r => r.day > edge) ? { rows: sorted.filter(r => r.day <= edge), edge, more: true } : null;
   }
-  return out;
-}
-
-/** A day the empty list points at: "Sun, Dec 13", with its year when it is not this year's ("Sat, Jan 9, 2027"). */
-export function nearDay(day: string, today: string): string {
-  const words = formatShortWeekdayDate(day);
-  return day.slice(0, 4) === today.slice(0, 4) ? words : `${words}, ${day.slice(0, 4)}`;
-}
-
-/**
- * The empty list's two lines. The first names the days ("No games from Fri, Dec 18 to Thu, Jan 14." for a pick that shows games
- * only, a followed team's public page; "Nothing from …" otherwise). The second, once the nearest days are known, points at the
- * next thing, or says there is nothing ahead and when the last one was. Null while they are not known.
- */
-export function emptyWords(p: {
-  from: string; to: string; today: string; gamesOnly: boolean; before?: string | null; after?: string | null; known: boolean;
-}): { title: string; pointer: string | null } {
-  const range = `from ${nearDay(p.from, p.today)} to ${nearDay(p.to, p.today)}.`;
-  const title = `${p.gamesOnly ? 'No games' : 'Nothing'} ${range}`;
-  if (!p.known) return { title, pointer: null };
-  if (p.after) return { title, pointer: `The next is ${nearDay(p.after, p.today)}.` };
-  const last = p.before ? ` The last was ${nearDay(p.before, p.today)}.` : '';
-  return { title, pointer: `${SCHEDULE_WORDS.nothingAhead}${last}` };
+  const edge = sorted[sorted.length - size].day;
+  return sorted.some(r => r.day < edge) ? { rows: sorted.filter(r => r.day >= edge), edge, more: true } : null;
 }
 
 /** Show earlier's anchor (3F ask 2 = A, 2026-12-18): the first of the list's rows and bands still on screen, by their boxes in
