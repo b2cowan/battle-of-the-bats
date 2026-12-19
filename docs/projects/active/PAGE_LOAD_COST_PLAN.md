@@ -462,6 +462,7 @@ panels unchanged (9–25 each). *Next event's three:* one call in runs 1 and 3; 
 strip to settle and went on its own (lineup and attendance still one call), so the open is 10 calls, sometimes 11.
 **Done-when, judged:** no panel later ✓ (every one the same or earlier); ~10 calls ✓ (10, sometimes 11); coach home ~320 ±
 30 ✓ (329 · 336 · 301); ~11 sign-in checks ✓ (10–12); same refusals ✓ (dev, above). **Stage 4b is done on staging.**
+*Walked by the owner on dev, 2026-12-18: passed* (Owner QA Ledger §695).
 
 **Stage 4c — The club brief's own cost (measure first).**
 - [ ] Measure each count in `readClubBrief` (`lib/club-brief.ts:102`) on staging: money counts (`briefMoneyCounts`,
