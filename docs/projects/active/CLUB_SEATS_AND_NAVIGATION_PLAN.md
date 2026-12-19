@@ -103,10 +103,11 @@ Facts the stages lean on:
 - **"Seat" already has a meaning in the product:** a counted sign-in against a plan's member limit
   (`countsAsSeat` in `lib/roles.ts`; coaches never count, officials do not on some plans). In this plan "seat" is the
   working word for a position on the board. The customer-facing word is a `/marketing` call (§11).
-- **The club's GST/HST answer is one stored answer asked on two screens.** Only Organization › Settings records the
-  start date. Sponsorships › Setup saves the registered flag and the number without it, and event-ticket tax counts a
-  club as registered only when a start date exists. A club that answered only on the Sponsorships screen would
-  probably sell event tickets as unregistered. **Probable defect, not reproduced** (§9).
+- **The club's GST/HST answer is one stored answer asked on two screens.** Only Organization › Settings asks for the
+  start date. Sponsorships › Setup saves the registered switch and the number, and the database fills the date with that
+  day (mig 578's trigger, with a check that registered always has a date), so event tickets are taxed from that save on.
+  **Checked 2026-12-19: not a defect** (§9). What Sponsorships can't do is record an EARLIER date, or keep the old one
+  after its switch goes off and on again; only Settings can.
 
 ## 4. The asks, as ruled (owner, 2026-12-18)
 
@@ -339,7 +340,8 @@ delete. A treasurer finds every money setting in Accounting › Setup, including
 who turns it on. GST/HST is asked once. People holds its own document rules.
 
 **Fixes 7 of the 52 rows:** president 3, treasurer 3, Admin 1. **Asks behind it:** O1, O2. **Size:** medium. It moves
-screens; it does not change what a club or a family is charged, with one exception named below.
+screens; it does not change what a club or a family is charged (the GST/HST question it removes was checked
+2026-12-19 and charges correctly today, §9).
 
 - [ ] **Put two earlier rulings beside this stage's asks** (§5): the online payments card was ruled to stay where it is
   on 2026-12-12, and a tenth Accounting tab was something the 2026-12-14 ruling avoided. If the owner keeps O1 as
@@ -359,9 +361,8 @@ screens; it does not change what a club or a family is charged, with one excepti
   fiscal year's start (moved from Budget › Tools), the online payments turn-on (`PayoutsCard.tsx`), the refund policy
   (`RefundPolicyCard.tsx`), GST/HST (`GstHstCard.tsx`). The Online payments tab keeps its rule: hidden until connected.
 - [ ] GST/HST asked once: Sponsorships › Setup and Events read the one answer and point to where it is set. **This is
-  the one place the stage can change what a family is charged:** a club that answered only on the Sponsorships screen
-  has no start date today (§3). Settle what happens to such a club in the stage's asks. If the separate check (§9)
-  fixes the defect first, this task only removes the second question.
+  a question of where it is asked, not what is charged:** the check of 2026-12-19 (§9) found the date fills itself
+  when Sponsorships switches it on. The task removes Sponsorships' second question; an earlier date is set in Setup.
 - [ ] People › Setup (`peopleTabs`, `PeopleSettingsCard.tsx`). "Booking on the club's time" moves to Permits & venues
   (`ClubTimeCard.tsx`).
 - [ ] Old addresses redirect. Help pages via `/docs`. The design decisions log records the Online payments tab as
@@ -623,9 +624,10 @@ Counts: 72 rows; 20 work today; Stage 1 fixes 8, Stage 2 fixes 7, Stage 3 fixes 
 
 ## 9. Open questions, routed
 
-- [ ] **The club GST/HST start date** (§3): probable defect, found by reading, not reproduced. A separate session was
-  suggested to the owner on 2026-12-18 to confirm it and name the smallest fix. Stage 2 removes the second question
-  either way.
+- [x] **The club GST/HST start date** (§3): **checked 2026-12-19, not a defect.** Sponsorships' save leaves the date
+  out, but mig 578's trigger fills it with the day of the save and a check forbids registered without a date (dev: 0
+  such rows of 2; prod: no club has answered yet). Event tickets and camps tax a sale on or after that day; sponsorship
+  deals read the switch alone, which is right for an invoice issued now. Stage 2 removes the second question.
 - [ ] **The customer word for "seat"** → `/marketing`, with W1's list. "Seat" already means a counted sign-in.
 - [ ] **Are the new invite choices counted as today's roles are?** → `/billing` at Stage 3. Expected: yes, unchanged.
 - [ ] **Tournaments keep their own copy of a venue.** Whether they should read the club's list was left out of the
