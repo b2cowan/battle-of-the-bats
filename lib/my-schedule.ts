@@ -134,6 +134,9 @@ function bounds(w: Window): { fromIso: string; toIso: string } {
   };
 }
 const inWindow = (day: string, w: Window) => day >= w.from && day <= w.to;
+/** A finished game's result from the row's team's side, or null while it has none or a score is missing. */
+const savedResult = (outcome: 'win' | 'loss' | 'tie' | null | undefined, mine: number | null | undefined, theirs: number | null | undefined) =>
+  outcome && mine != null && theirs != null ? { outcome, mine, theirs } : null;
 
 export const isRepGame = (e: { eventType: string }) => (COACH_GAME_EVENT_TYPES as readonly string[]).includes(e.eventType);
 
@@ -179,8 +182,14 @@ async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w:
     key: `ev:${e.id}`, day: orgDayKey(e.startsAt), startsAt: e.startsAt, endsAt: e.endsAt, kind: kindOf(e), source: 'team',
     group: group.id, who: a.teamName, what: eventWhat(e),
     // The surface label is empty without a field number.
+    // dot-join-ok: "Venue · Facility", the one dotted place the schedule standard allows (Session 3's "Keep to").
     place: [e.location, eventSurfaceLabel(a.teamSport, e)].filter(Boolean).join(' · ') || null,
     state: e.status === 'cancelled' ? 'cancelled' : null,
+    // The game's saved result (End game, or the organizer's, mirrored, on a tournament game): a running score with no result
+    // says nothing (3F call, owner 2026-12-18).
+    result: e.status === 'cancelled' ? null : savedResult(e.result, e.teamScore, e.opponentScore),
+    // A mirrored tournament game, from this team's side: one row with a follow of the same side (3F; mergeShared).
+    game: e.sourceTournamentGameId && (e.homeAway === 'home' || e.homeAway === 'away') ? `${e.sourceTournamentGameId}:${e.homeAway}` : undefined,
     attendance: counts?.[e.id] ?? null,
     door: { label: 'Open team schedule', href: `${base}/schedule?event=${e.id}` },
   }));
@@ -257,7 +266,9 @@ async function freeCoach(user: User & { email: string }, w: Window): Promise<Par
         state: g.status === 'cancelled' ? 'cancelled' as const : g.phase === 'live' ? 'live' as const : null,
         score: g.phase === 'live' ? { mine: g.myScore, theirs: g.oppScore } : null,
         // A finalized game's result, as the team's own page shows it — and so it leaves Today's "Next".
-        result: g.result && g.myScore != null && g.oppScore != null ? { outcome: g.result, mine: g.myScore, theirs: g.oppScore } : null,
+        result: savedResult(g.result, g.myScore, g.oppScore),
+        // From this team's side: one row with a follow of the same team in the tournament (3F; mergeShared).
+        game: `${g.id}:${g.homeAway}`,
         door,
       };
     });
@@ -299,14 +310,18 @@ async function followedTournamentTeams(userId: string, w: Window): Promise<Part>
         const state = publicGameState(g, requireFinal, now);
         const s = teamScoreFor(g, f.teamId);
         const outcome = state === 'final' || state === 'unofficial' ? deriveGameResult(s.my, s.opp) : null;
+        const side = g.homeTeamId === f.teamId ? 'home' : 'away';
         rows.push({
           key: `fg:${g.id}:${f.teamId}`, day: g.date, startsAt: g.time ? zonedWallClockToUtc(g.date, g.time) : null, endsAt: null,
           kind: 'game', source: 'followed', group: group.id, who: name,
-          what: opponent ? `vs ${opponent}` : g.isPlayoff ? 'playoffs' : 'Game',
+          // "at" for an away game, as a coach's own row says it (3F).
+          what: opponent ? opponentPhrase(opponent, side) : g.isPlayoff ? 'playoffs' : 'Game',
+          // The coach of this same team sees one row, their own (3F; mergeShared).
+          game: `${g.id}:${side}`,
           place: [data.tournament.name, g.location].filter(Boolean).join(', ') || null,
           state: state === 'cancelled' ? 'cancelled' : state === 'live' ? 'live' : null,
           score: state === 'live' ? { mine: s.my, theirs: s.opp } : null,
-          result: outcome ? { outcome, mine: s.my!, theirs: s.opp! } : null,
+          result: savedResult(outcome, s.my, s.opp),
           door: { label: 'Open game', href: `/${f.orgSlug}/${f.tournamentSlug}/schedule/${g.id}` },
         });
       }
@@ -330,8 +345,7 @@ async function followedClubTeams(userId: string, w: Window): Promise<Part> {
     if (!view) return { rows: [], groups: [group] };
     const door = { label: 'Open team page', href: `/${view.orgSlug}/teams/${view.teamSlug}` };
     const rows: ScheduleRow[] = view.entries.filter(e => inWindow(orgDayKey(e.startsAt), w)).map(e => {
-      const result = e.completed && e.hasScore && e.result && e.teamScore != null && e.opponentScore != null
-        ? { outcome: e.result, mine: e.teamScore, theirs: e.opponentScore } : null;
+      const result = e.completed && e.hasScore ? savedResult(e.result, e.teamScore, e.opponentScore) : null;
       return {
         key: `pe:${e.id}`, day: orgDayKey(e.startsAt), startsAt: e.startsAt, endsAt: e.endsAt, kind: kindOf(e), source: 'followed',
         // The title the team's public page gives the row, word for word.
@@ -390,6 +404,7 @@ async function tournamentDays(orgSlug: string, asScorekeeper: { home: string } |
     const open = games.filter(g => isToScore(toGameStatus(g.status)));
     const starts = games.map(at).filter((a): a is string => !!a).sort();
     const nextStart = open.map(at).filter((a): a is string => !!a && Date.parse(a) >= nowMs).sort()[0] ?? null;
+    // dot-join-ok: splits a stored "Venue · Facility" to read the venue alone; it joins nothing.
     const venues = [...new Set(games.map(g => (g.location ?? '').split(' · ')[0].trim()).filter(Boolean))];
     rows.push({
       key: `day:${tid}:${day}`, day, startsAt: starts[0] ?? null, endsAt: null, allDay: true, kind: 'tournament_day', source: 'tournament',
@@ -439,7 +454,8 @@ export async function readMySchedule(
     schedule: {
       from: w.from, to: w.to, today: tournamentToday(),
       // One row per thing (ruling 9): a club event listed for two of a coach's teams, or for their team AND as the club's own
-      // for its staff, is one row naming every team and shown under each pick. The team's door wins: it is read first.
+      // for its staff, is one row naming every team and shown under each pick; so is a tournament game the person coaches and
+      // follows (3F). The team's door wins: it is read first, and a followed copy never wins over the person's own.
       rows: mergeShared(all.rows),
       groups: uniqueBy(all.groups, g => g.id),
     },

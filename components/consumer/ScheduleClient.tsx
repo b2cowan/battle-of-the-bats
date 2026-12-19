@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
 import { CoachRow, CoachRowBand, CoachRowList } from '@/components/coaches/CoachRowList';
@@ -11,6 +11,7 @@ import { formatShortWeekdayDate } from '@/lib/timezone';
 import {
   SCHEDULE_WORDS as W, attendanceCount, attendanceLine, dayBand, earlierWindow, emptyWords, groupCounts, inGroup, laterWindow, rowStateWords,
   rowTime, rowTitle, sortRows, tournamentDayLine, uniqueBy, NEAREST_ALL, type ScheduleNearest, type SchedulePayload, type ScheduleRow,
+  firstInView, mergeShared,
 } from '@/lib/my-schedule-view';
 import warm from './warmTheme.module.css';
 import styles from './ScheduleClient.module.css';
@@ -45,6 +46,18 @@ export default function ScheduleClient() {
      <body> fell back to the admin's dark surface and the door lost its olive fill (owner 2026-12-18). */
   const [sheetHost, setSheetHost] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<ScheduleRow | null>(null);
+  /* Show earlier keeps the reader's place (3F ask 2 = A, 2026-12-18): the row on screen when the earlier days arrive stays at
+     the same height, and they sit above it, one short scroll up. Before paint, so nothing flashes. */
+  const pageRef = useRef<HTMLDivElement>(null);
+  const anchor = useRef<{ el: Element; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    anchor.current = null;
+    if (!a || !a.el.isConnected) return;
+    const shift = a.el.getBoundingClientRect().top - a.top;
+    // Instant: the site scrolls smoothly by default, and a glide back would be the very jump this undoes.
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+  }, [data]);
 
   const load = useCallback(async () => {
     try {
@@ -61,12 +74,17 @@ export default function ScheduleClient() {
     setBusy(which);
     try {
       const next = await readWindow(which === 'later' ? laterWindow(data.to) : earlierWindow(data.from));
+      // The earlier days arrive ABOVE what is being read: note it now, put it back once they render (ask 2 = A). Later days
+      // land below and leave it where it is, but the pill can first appear above the list with them, so both hold it.
+      anchor.current = readAnchor(pageRef.current);
       setData(d => d && {
         ...d,
         from: which === 'earlier' ? next.from : d.from,
         to: which === 'later' ? next.to : d.to,
-        // A row or a pick read twice (the edge of a window) is kept once — the newer row, the first pick.
-        rows: uniqueBy([...next.rows, ...d.rows], r => r.key),
+        // A row or a pick read twice (the edge of a window) is kept once — the newer row, the first pick. Rows join by the
+        // server's own rule, so a coach's game and its followed copy read in two windows (their days come from different
+        // zones) are still one row (3F).
+        rows: mergeShared([...next.rows, ...d.rows]),
         groups: uniqueBy([...d.groups, ...next.groups], g => g.id),
       });
       setMoreFailed(null);
@@ -118,7 +136,7 @@ export default function ScheduleClient() {
 
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
-      <div className={styles.page}>
+      <div className={styles.page} ref={pageRef}>
         <h1 className={styles.title}>{W.title}</h1>
 
         {groups.length > 1 && (
@@ -182,6 +200,15 @@ export default function ScheduleClient() {
   );
 }
 
+/** The first of the list's rows and day bands still on screen, and where it sits (Show earlier's anchor). */
+function readAnchor(root: HTMLElement | null): { el: Element; top: number } | null {
+  if (!root) return null;
+  const items = [...root.querySelectorAll('li[data-row-list-row], li[data-row-band]')];
+  const boxes = items.map(el => el.getBoundingClientRect());
+  const i = firstInView(boxes);
+  return i < 0 ? null : { el: items[i], top: boxes[i].top };
+}
+
 /** The rows by day: a band per day ("Today · Thu, May 20" said in words), and a "Now" line when nothing is on today. */
 function Days({ rows, today, from, to, showWho, onOpen }: {
   rows: ScheduleRow[]; today: string; from: string; to: string; showWho: boolean; onOpen: (r: ScheduleRow) => void;
@@ -223,7 +250,7 @@ function Row({ row: r, showWho, onOpen }: { row: ScheduleRow; showWho: boolean; 
       leadKind="time"
       title={<span className={struck ? styles.struck : undefined}>{rowTitle(r, showWho)}</span>}
       caption={caption ?? undefined}
-      count={r.attendance ? attendanceCount(r.attendance) : undefined}
+      count={attendanceCount(r.attendance)}
       trail={state ? <span className={styles.state} data-state={r.result ? 'result' : r.state}>{state}</span> : undefined}
       door="chevron"
       data-day={r.day}

@@ -5,6 +5,9 @@
 .ground {
   width: 100%;
   min-height: 100%;
+  /* Show earlier keeps the reader's place itself (3F ask 2 = A): the browser's own scroll anchoring stays out of the list, so
+     the two never both move it (and Safari, which has none, behaves the same). */
+  overflow-anchor: none;
 }
 
 .page {

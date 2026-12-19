@@ -87,6 +87,14 @@ describe('each place is asked through its own gate', () => {
     assert.match(functionBody(today, 'coachActions'), /isRepGame\(e\) && a\.capabilities\.lineups/);
   });
 
+  it('the lead card’s doors follow the coached event that leads Next, not the game-day window’s "next" (3F)', () => {
+    // A game with its result saved leaves Next at once; its doors must not stay behind on it while the next row shows bare.
+    const read = functionBody(today, 'readToday');
+    assert.match(read, /const coachedEvent = new Map<[^>]+>\(coachTeams\.flatMap\(t => t\.events\.map\(e => \[`ev:\$\{e\.id\}`, \{ t, e \}\]\)\)\);/);
+    assert.match(read, /i === 0 \? leadDoors\(r\) : \[\]/);
+    assert.doesNotMatch(read, /coaching\[i\]\.next/);
+  });
+
   it('organizer work needs the Tournaments door; scoring needs the scorekeeper’s job', () => {
     const t = functionBody(schedule, 'tournamentScope');
     assert.match(t, /canOpenModule\(ctx, ctx\.org, 'module_tournaments'\)/);

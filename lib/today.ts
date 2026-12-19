@@ -242,14 +242,15 @@ export async function readToday(user: User & { email: string }): Promise<TodayPa
     Promise.all(read.tournaments.map(t => quietly(`events ${t.orgSlug}`, () => tournamentWork(t, today), []))),
     Promise.all(coachTeams.map(t => quietly(`team ${t.assignment.teamId}`, () => teamWork(t, nowMs), { needs: [], next: null }))),
   ]);
-  // The lead card's doors belong to each coached team's next event; any other row opens its own door only.
-  const doorsFor = new Map<string, TodayEvent['actions']>();
-  coachTeams.forEach((t, i) => { const n = coaching[i].next; if (n) doorsFor.set(`ev:${n.id}`, coachActions(t, n)); });
+  // The lead card's doors belong to the coached event that leads "Next", whichever it is: a game with its result saved leaves
+  // the list at once (3F), while the game-day window still calls it the team's next. Any other row opens its own door only.
+  const coachedEvent = new Map<string, { t: CoachTeamWindow; e: RepTeamEvent }>(coachTeams.flatMap(t => t.events.map(e => [`ev:${e.id}`, { t, e }])));
+  const leadDoors = (r: ScheduleRow) => { const c = coachedEvent.get(r.key); return c ? coachActions(c.t, c.e) : []; };
 
   // A live game shows first with its score (build prompt); then everything still ahead by when it starts.
   const groupName = new Map(schedule.groups.map(g => [g.id, g.name]));
   const next = nextRows(schedule.rows, nowMs, today, NEXT_MAX)
-    .map((r, i) => asTodayEvent(r, groupName.get(r.group) ?? '', i === 0 ? doorsFor.get(r.key) ?? [] : []));
+    .map((r, i) => asTodayEvent(r, groupName.get(r.group) ?? '', i === 0 ? leadDoors(r) : []));
 
   const needs = [
     ...club.flat(),

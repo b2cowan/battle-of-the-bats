@@ -38,8 +38,12 @@ export interface ScheduleRow {
   state: 'cancelled' | 'postponed' | 'moved' | 'live' | null;
   /** A live game's running score, from the row's team's side. */
   score?: { mine: number | null; theirs: number | null } | null;
-  /** A followed team's finished game. */
+  /** A finished game, from the row's team's side: a followed team's, a free coach's tournament game, a club coach's own game
+   *  (its saved result: End game, or the organizer's on a tournament game; 3F call, 2026-12-18). */
   result?: { outcome: 'win' | 'loss' | 'tie'; mine: number; theirs: number } | null;
+  /** A tournament game and the side it is read from (`<game id>:home` or `:away`). A coach's own copy of a game and a followed
+   *  team's copy of the same side are ONE row (3F, 2026-12-18; `mergeShared`). Absent on everything else. */
+  game?: string;
   /** A coach's own event, for a coach who can mark attendance: as staff and families marked it. */
   attendance?: { in: number; out: number; maybe: number; total: number } | null;
   /** A tournament day: its games, how many are over, and the next one still to start. */
@@ -75,7 +79,6 @@ export const SCHEDULE_WORDS = {
   today: 'Today',
   allDay: 'All day',
   toBeSet: 'To be set',
-  notMarked: 'Not marked',
   emptyTitle: 'Nothing on your schedule',
   emptyBody: 'Games and events for your teams, and the teams you follow, show here.',
   findTeam: 'Find a team',
@@ -123,12 +126,14 @@ export function rowTime(r: Pick<ScheduleRow, 'startsAt' | 'allDay'>): string {
 /** The day band: "Today · Thu, May 20", else "Sat, May 22". */
 export function dayBand(day: string, today: string): string {
   const words = formatShortWeekdayDate(day);
+  // dot-join-ok: the ruled day band ("Today · Thu, May 20", Session 3), a heading of two items.
   return day === today ? `${SCHEDULE_WORDS.today} · ${words}` : words;
 }
 
-/** The count at the row's end: "9 of 14 in", or "Not marked" while nobody has been marked. */
-export function attendanceCount(a: NonNullable<ScheduleRow['attendance']>): string {
-  if (a.in + a.out + a.maybe === 0) return SCHEDULE_WORDS.notMarked;
+/** The row's count: "9 of 14 in" once anyone has an answer, nothing before (3F ask 1 = A, 2026-12-18: a count that reads
+ *  "Not marked" on every row says nothing, and nags on games weeks gone). The sheet still says it in full (`attendanceLine`). */
+export function attendanceCount(a: ScheduleRow['attendance']): string | undefined {
+  if (!a || a.in + a.out + a.maybe === 0) return undefined;
   return `${a.in} of ${a.total} in`;
 }
 
@@ -174,16 +179,29 @@ export function groupCounts(rows: readonly ScheduleRow[]): Map<string, number> {
  * ONE ROW PER THING (ruling 9, 2026-12-18, drawing tab "An event on two teams"): rows with one key are one thing read under
  * several picks — a club event listed for two of a coach's teams, or for their team and their club. They become one row that
  * names every team ("Hawks U14 and Hawks U11") and shows under each pick. The first row read keeps its door and its place.
+ *
+ * A tournament game the person coaches AND follows the same side of is one row too (3F, 2026-12-18): the two copies share
+ * `game`. The coach's copy is kept (their team's name, home or away, attendance, the team schedule's door) and shows under
+ * the followed pick as well. The followed copy adds no name (it is the same team under its tournament name) and fills the
+ * state only where the coach's copy says nothing yet. Following the OTHER side is another `game`, so it stays its own row.
  */
 export function mergeShared(rows: readonly ScheduleRow[]): ScheduleRow[] {
   const byKey = new Map<string, { row: ScheduleRow; names: string[] }>();
-  for (const r of rows) {
-    const had = byKey.get(r.key);
+  // A followed copy never wins over the person's own: it is read after them, whatever order the parts came in.
+  const ordered = [...rows.filter(r => r.source !== 'followed'), ...rows.filter(r => r.source === 'followed')];
+  for (const r of ordered) {
+    const id = r.game ?? r.key;
+    const had = byKey.get(id);
     if (!had) {
-      byKey.set(r.key, { row: { ...r }, names: r.who ? [r.who] : [] });
+      byKey.set(id, { row: { ...r }, names: r.who ? [r.who] : [] });
       continue;
     }
-    if (!inGroup(had.row, r.group)) had.row.also = [...(had.row.also ?? []), r.group];
+    // Every pick the other copy shows under, its own and any it was already joined to (the screen joins two windows again).
+    for (const g of [r.group, ...(r.also ?? [])]) if (!inGroup(had.row, g)) had.row.also = [...(had.row.also ?? []), g];
+    if (r.source === 'followed' && r.game) {
+      if (!had.row.state && !had.row.result) Object.assign(had.row, { state: r.state, score: r.score ?? null, result: r.result ?? null });
+      continue;
+    }
     if (r.who && !had.names.includes(r.who)) had.names.push(r.who);
   }
   return [...byKey.values()].map(({ row, names }) => (names.length > 1 ? { ...row, who: joinWithAnd(names) } : row));
@@ -255,6 +273,12 @@ export function emptyWords(p: {
   if (p.after) return { title, pointer: `The next is ${nearDay(p.after, p.today)}.` };
   const last = p.before ? ` The last was ${nearDay(p.before, p.today)}.` : '';
   return { title, pointer: `${SCHEDULE_WORDS.nothingAhead}${last}` };
+}
+
+/** Show earlier's anchor (3F ask 2 = A, 2026-12-18): the first of the list's rows and bands still on screen, by their boxes in
+ *  order (-1 when none is). It is held at the same height while the earlier days arrive above it, so the reader stays put. */
+export function firstInView(boxes: readonly { top: number; bottom: number }[]): number {
+  return boxes.findIndex(b => b.bottom > 0);
 }
 
 /** Is this row still ahead of `nowMs` (Today's "Next")? Live, or not over and not called off. */

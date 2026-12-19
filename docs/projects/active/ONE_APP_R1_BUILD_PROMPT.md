@@ -6,6 +6,7 @@ Four pieces, in this order. Each is its own go and its own fresh chat. Paste one
 2. "Execute Session 2 of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (followers' alerts in the Inbox)
 3. "Draw the Schedule screen from docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (drawing only; ends with asks)
 4. "Execute Session 3 of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (Schedule and the final bottom bar; 3 ruled 2026-12-18; open with the /schedule address ask)
+5. "Execute Session 3F of docs/projects/active/ONE_APP_R1_BUILD_PROMPT.md" (four fixes found in Session 3's walk, 2026-12-18; open with the two asks)
 
 **The go:** the owner asked for this prompt on 2026-12-16 after ruling the drawing. Pasting a line is the go for that
 piece only. No commit, push or release without the owner's yes.
@@ -217,3 +218,84 @@ nothing; prove it across two clubs and two roles. Times through `formatTime()`, 
 44px targets, warm and dark. No dotted cells beyond "Venue · Facility". End with `/simplify`, `/review`, `/docs`,
 typecheck, `verify:changed`, `check:layout -- --changed` on Schedule, Today and the bar, the board line in the same
 commit, and a checkable walk (browser at phone width and the Android app, exact logins, Copy summary).
+
+## Session 3F — four fixes from Session 3's walk (found by the owner, 2026-12-18)
+
+Found while walking §692 at phone width as `uat-club-coach-15aaa` (two teams, follows UAT Rep Club 15U AAA in the UAT Rep
+Club Invitational 2026), looking at Sat, Nov 28. The owner asked for these to be written up on 2026-12-18. The rest is a
+defect against what Session 3 says.
+
+**Ruled (owner, 2026-12-18, at the session's start; all as recommended):** Ask 1 = **A** (no count on the row until a player
+has an answer; the sheet keeps the full line). Ask 2 = **A** (Show earlier keeps the reader's place). Session 3's call "a coach's
+own finished games show no result" = **show it**: a club coach's own games show Win, Loss or Tie with the score from the team's
+saved result (End game, or the organizer's result mirrored onto a tournament game); a running score with no result says
+nothing; house league coaches stay as they are (their scores come from a different read). **Built 2026-12-18.** Today's lead
+card keeps its full attendance line ("0 in, 0 out, 14 not marked"), as Session 1 drew it; only the list's rows lost "Not marked".
+
+### F1 · "Not marked" on every row of a coach's team (ask 1)
+
+What the coach sees: every event of a team they can take attendance for carries a count. Until anyone has marked a player
+it reads "Not marked", so in a fixture with no attendance taken, every past game, upcoming game and practice says it. A
+count that reads the same on every row says nothing, and on a game weeks gone it nags about attendance nobody will take.
+Today's Next reads the same count (ruling 7), so it shows there too.
+
+- Where: `attendanceCount` in `lib/my-schedule-view.ts` returns `SCHEDULE_WORDS.notMarked` when in + out + maybe = 0.
+- **Ask 1, recommend A:** (A) the row shows no count until at least one player has an answer; the sheet still reads
+  "0 in, 0 out, 14 not marked". (B) keep "Not marked" only on events that haven't started, nothing on past ones. (C) as
+  built. A is the quietest and still shows "9 of 14 in" the moment there is something to say.
+- Keep "Not marked" as the word wherever it does show (ask 9 of Signed-in family accounts Stage 4b; the sheet's line).
+
+### F2 · The count squeezes the row on a phone (defect)
+
+What the coach sees: on a phone the count sits at the FRONT of the row's first line, before the name, so the name wraps
+in a narrow column. Session 3 says "attendance shares line two on a phone".
+
+- Cause: the shared row's phone order (`app/[orgSlug]/coaches/coaches.module.css`, "THE PHONE ORDER, in one place")
+  has no number for `.rowListCount`; only the coach portal's `.schedRow` gives it `order: 4; margin-left: auto`. The
+  consumer Schedule's rows are not `.schedRow`, so the count takes the default order 0 and leads the row.
+- Fix in the one place the phone order is written: give the count its slot on line two (at the right of the time and
+  place line), so every row list that passes a count gets it, and check the coach portal schedule is unchanged.
+  F1(A) hides most cases, but "9 of 14 in" still has to sit right.
+
+### F3 · The same tournament game is listed twice (defect against ruling 9's intent)
+
+What the coach sees: Nov 28, 9:00 a.m. reads "15U AAA at Milton Mustangs 15U" (Not marked, no score) AND "UAT Rep Club
+15U AAA vs Milton Mustangs 15U" (Win 3–2); 2:30 p.m. the same with Oakville Otters. One game, two rows, disagreeing on home
+or away ("at" vs "vs") and on whether it has a result. Anyone reads that as two games.
+
+- Cause: a coach who also follows their own team in a tournament gets the team's mirrored event from `repTeam`
+  (`key ev:<event id>`) and the public game from `followedTournamentTeams` (`key fg:<game id>:<team id>`). Nothing joins
+  them. The followed row always says "vs" (its `what` is always "vs" plus the opponent), whatever home or away the game is.
+- The join already exists: the team's event carries `sourceTournamentGameId`, the tournament game it mirrors.
+- Fix: ONE row, as ruling 9 does for a shared club event: the coach's row (their team's name, home or away, attendance,
+  the team schedule's door), listed under both the team's pick and the followed team's pick. Do it where `mergeShared`
+  joins rows, so Everything never lists one game twice. Also check the free coach's tournament games (`fe:` / team
+  games) against a follow of the same team.
+- **Ties into Session 3's call "a coach's own finished games show no result".** Today the followed copy is the only one
+  with Win 3–2. When the two rows become one, decide whether the joined row shows the result; the team's event already
+  holds its mirrored score and result. Ask that call together with this fix if it is still open.
+- Separately, the followed row's "vs" for an away game: use the game's home/away for the followed team, as the coach
+  row's `opponentPhrase` does.
+
+### F4 · Show earlier jumps to the start of the new days (defect; walk step 14 failed) (ask 2)
+
+What the owner saw: tapping "Show earlier" lands at the beginning of the newly loaded weeks. The walk's step 14 says
+"Days before today join the list above today, and the page does not jump". The walk described what was meant, not what
+was built: nothing in `ScheduleClient` keeps the reader's place. The button is the first item and the new days are
+inserted below it, so the browser holds the button where it was and the reader sees four weeks ago.
+
+- **Ask 2, recommend A:** (A) keep the reader where they were: the row that was at the top of the screen stays at the
+  same height and the earlier days sit above it, ready to scroll up into. (B) as built: jump to the first of the new days.
+  A matches the walk step and means the day just before what you were reading is one short scroll away. B makes you
+  scroll back down through four weeks to find your place.
+- Fix for A: before the earlier window merges, note the first row on screen and its offset; after it renders, scroll so
+  it is back at that offset (a layout effect, so nothing flashes). "Show later" appends below and needs nothing.
+- Re-walk step 14 as written.
+
+### Keep to
+
+"What every session keeps to" and Session 3's "Keep to". Tests for each: the count's three states, the phone order
+with a count, one row for a mirrored tournament game that is also followed (and two rows when the coach does NOT coach
+that team), and the earlier window keeping the anchor row. `check:layout -- --changed` on Schedule and Today at phone
+width; the coach portal schedule unchanged. Then re-walk the affected steps of §692's walk (or add them to it) and update
+§692.

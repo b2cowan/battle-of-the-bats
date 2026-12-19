@@ -12550,7 +12550,8 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
   }
   .rowListItem:has(.rowListChevron) .rowListRow { padding-right: 3rem; }
   /* THE PHONE ORDER, in one place (a slot added later takes the next number here, nowhere else):
-       0 mark · 1 title · 2 trail · 3 the line break · 4 the date lead · 5 the caption.
+       0 mark · 1 title · 2 trail · 3 the line break · 4 the date lead · 5 the caption · 6 the count ·
+       7 the page's one lime.
      The main wrapper dissolves so the title and caption become the row's own flex items. */
   .rowListMain { display: contents; }
   .rowListMark { order: 0; }
@@ -12564,6 +12565,10 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
      than dropping whole to a third line and leaving "15 Sep ·" alone on the second. */
   .rowListCaption { order: 5; flex: 1 1 0; min-width: 0; }
   .rowListCaption[data-meaning] { flex-basis: 100%; }
+  /* The count shares line two, at the right of the date and the caption, so the name keeps line one's width (One app
+     3F, 2026-12-18: with no slot it took order 0 and led the row). The portal schedule's row keeps its own arrangement
+     (`.schedRow .rowListCount`: beside the date, the caption on a line of its own). */
+  .rowListCount { order: 6; margin-left: auto; }
   /* The worded door leaves the SCREEN, not the accessibility tree: a screen reader on a phone
      still hears "Open the plan" on the row. `display: none` would silence it. */
   .rowListGo {
@@ -12575,7 +12580,7 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
   .rowListTrail:has(.lineupFrontPrimary) { display: contents; }
   .rowListTrail:has(.lineupFrontPrimary) > * { order: 2; }
   .rowListTrail:has(.lineupFrontPrimary) > :first-child { margin-left: auto; }
-  .rowListRow .lineupFrontPrimary { order: 6; flex-basis: 100%; justify-content: center; margin: 0.5rem 0 0; }
+  .rowListRow .lineupFrontPrimary { order: 7; flex-basis: 100%; justify-content: center; margin: 0.5rem 0 0; }
   /* A worded door hides at this width and its corner chevron shows (K-09). */
   .rowListChevron[data-phone] { display: grid; }
   .rowListChevron {

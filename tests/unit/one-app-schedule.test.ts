@@ -5,6 +5,7 @@ import {
   attendanceCount, attendanceLine, dayBand, earlierWindow, groupCounts, laterWindow, rowAhead, rowStateWords, rowTime, rowTitle,
   inGroup, mergeShared, nextRows, sortRows, tournamentDayLine, uniqueBy, SCHEDULE_MAX_SPAN_DAYS, type ScheduleRow,
   emptyWords, nearDay, nearestDays, NEAREST_ALL, SCHEDULE_NEAR_DAYS,
+  firstInView,
 } from '../../lib/my-schedule-view.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 import { readCode, functionBody } from './_source-code.ts';
@@ -142,10 +143,17 @@ describe('what a row says', () => {
     assert.equal(dayBand('2026-05-22', '2026-05-20'), 'Fri, May 22');
   });
 
-  it('attendance as marked: "9 of 14 in", "Not marked", and the sheet’s line', () => {
+  it('attendance as marked: the row counts once anyone has an answer, and the sheet says it in full (3F ask 1 = A)', () => {
     const a = { in: 9, out: 3, maybe: 0, total: 14 };
+    const none = { in: 0, out: 0, maybe: 0, total: 14 };
+    // Nobody answered: the row says nothing (no "Not marked" on every row, nor on a game weeks gone)…
+    assert.equal(attendanceCount(none), undefined);
+    assert.equal(attendanceCount(null), undefined, 'a row with no count (a coach who does not mark attendance)');
+    // …one answer is enough to count, even when nobody is in…
+    assert.equal(attendanceCount({ in: 0, out: 1, maybe: 0, total: 14 }), '0 of 14 in');
     assert.equal(attendanceCount(a), '9 of 14 in');
-    assert.equal(attendanceCount({ in: 0, out: 0, maybe: 0, total: 14 }), 'Not marked');
+    // …and the sheet keeps the word "not marked" for everyone not yet answered.
+    assert.equal(attendanceLine(none), '0 in, 0 out, 14 not marked');
     assert.equal(attendanceLine(a), '9 in, 3 out, 2 not marked');
   });
 
@@ -288,5 +296,118 @@ describe('an empty list says which days and points at the nearest thing (owner 2
     const route = readCode('app/api/consumer/schedule/route.ts');
     assert.ok(route.indexOf("get('near') === '1'") < route.indexOf('SCHEDULE_MAX_SPAN_DAYS - 1'));
     assert.match(functionBody(readCode('lib/my-schedule.ts'), 'readScheduleNearest'), /readMySchedule\(user, contexts, x, \{ roleGate, lean: true \}\)/);
+  });
+});
+
+/**
+ * Session 3F (four fixes from the Session 3 walk, 2026-12-18; asks 1 and 2 = A, and a coach's own results shown). The count's
+ * three states are in "what a row says" above.
+ */
+describe('Session 3F: the coach row, one row per game, Show earlier', () => {
+  const css = readCode('app/[orgSlug]/coaches/coaches.module.css');
+  // The phone order's one block: from the main wrapper dissolving to the corner chevron.
+  const phoneBlock = css.slice(css.indexOf('.rowListMain { display: contents; }'), css.indexOf('.rowListChevron[data-phone] { display: grid; }'));
+
+  it('on a phone the count shares line two, at its right, and the portal schedule keeps its own place for it', () => {
+    assert.ok(phoneBlock.length > 0, 'the phone order block is found');
+    assert.match(phoneBlock, /\.rowListCount \{ order: 6; margin-left: auto; \}/);
+    // Past the line break (order 3), so the name keeps line one's width.
+    assert.match(phoneBlock, /\.rowListRow::after \{ content: ''; order: 3;/);
+    assert.match(phoneBlock, /\.rowListRow \.lineupFrontPrimary \{ order: 7;/);
+    // The coach portal schedule's row is unchanged: the count beside the date, the caption on its own line.
+    assert.match(css, /\.schedRow \.rowListCount \{ order: 4; margin-left: auto; \}/);
+    assert.match(css, /\.schedRow \.rowListCaption \{ flex: 0 0 100%; \}/);
+  });
+
+  const mine = (over: Partial<ScheduleRow> = {}) => row({
+    key: 'ev:e1', group: 'rep:aaa', who: '15U AAA', what: 'at Milton Mustangs 15U', game: 'g1:away',
+    attendance: { in: 0, out: 0, maybe: 0, total: 14 }, door: { label: 'Open team schedule', href: '/team' }, ...over,
+  });
+  const followed = (over: Partial<ScheduleRow> = {}) => row({
+    key: 'fg:g1:t9', source: 'followed', group: 'follow:t9', who: 'UAT Rep Club 15U AAA', what: 'at Milton Mustangs 15U',
+    game: 'g1:away', result: { outcome: 'win', mine: 3, theirs: 2 }, door: { label: 'Open game', href: '/game' }, ...over,
+  });
+
+  it('a tournament game the coach coaches and follows is ONE row: theirs, under both picks', () => {
+    // Whichever is read first, the coach's row is the one kept.
+    for (const order of [[mine(), followed()], [followed(), mine()]]) {
+      const merged = mergeShared(order);
+      assert.equal(merged.length, 1, 'Everything lists the game once');
+      const one = merged[0];
+      assert.equal(one.key, 'ev:e1', 'the coach’s row (Today’s lead-card doors are keyed by it)');
+      assert.equal(one.door.href, '/team', 'the team schedule’s door');
+      assert.equal(rowTitle(one, true), '15U AAA at Milton Mustangs 15U', 'their team’s name, no second name joined on');
+      assert.ok(one.attendance, 'attendance stays');
+      assert.ok(inGroup(one, 'rep:aaa') && inGroup(one, 'follow:t9'), 'shown under the team’s pick and the followed pick');
+      assert.deepEqual([...groupCounts(merged)].sort(), [['follow:t9', 1], ['rep:aaa', 1]]);
+    }
+  });
+
+  it('the joined row shows the coach’s saved result; the followed copy fills it only while theirs says nothing', () => {
+    const own = mergeShared([mine({ result: { outcome: 'win', mine: 3, theirs: 2 } }), followed()])[0];
+    assert.equal(rowStateWords(own), 'Win 3–2');
+    // Not yet brought up to date: the public game's result shows rather than nothing.
+    assert.equal(rowStateWords(mergeShared([mine(), followed()])[0]), 'Win 3–2');
+    // Live in public: the joined row is live with its score (Today's live-first stays).
+    const live = mergeShared([mine(), followed({ result: null, state: 'live', score: { mine: 1, theirs: 0 } })])[0];
+    assert.equal(rowStateWords(live), 'Live 1–0');
+    // The coach's own word wins: a cancelled game stays cancelled.
+    assert.equal(mergeShared([mine({ state: 'cancelled' }), followed()])[0].state, 'cancelled');
+  });
+
+  it('two rows when the coach does NOT coach the followed side, or does not coach the game at all', () => {
+    // Following the opponent in the coach's own game: the other side is another game key.
+    assert.equal(mergeShared([mine(), followed({ key: 'fg:g1:t3', group: 'follow:t3', game: 'g1:home' })]).length, 2);
+    // A followed game the coach has no part in.
+    assert.equal(mergeShared([mine(), followed({ key: 'fg:g2:t9', game: 'g2:away' })]).length, 2);
+    // A coach's ordinary game (not a tournament copy) never joins anything.
+    assert.equal(mergeShared([mine({ game: undefined }), followed()]).length, 2);
+  });
+
+  it('two windows read the two copies apart: the screen joins them by the same rule, and joining twice changes nothing', () => {
+    // The followed copy's day is the tournament's, the coach's is the club's zone: at a window's edge they can come apart.
+    const earlier = mergeShared([followed()]);
+    const later = mergeShared([mine()]);
+    const both = mergeShared([...later, ...earlier]);
+    assert.equal(both.length, 1);
+    assert.equal(both[0].key, 'ev:e1');
+    assert.deepEqual(mergeShared(both), both, 'already one row: joining again leaves it as it is');
+    // The coach's row read again at a window's edge (a fresh copy, read first) keeps the followed pick the older one held.
+    const again = mergeShared([mine(), ...both]);
+    assert.equal(again.length, 1);
+    assert.ok(inGroup(again[0], 'follow:t9'), 'still under the followed pick');
+    const client = readCode('components/consumer/ScheduleClient.tsx');
+    assert.match(client, /rows: mergeShared\(\[\.\.\.next\.rows, \.\.\.d\.rows\]\)/);
+  });
+
+  it('each copy is tagged with its game and side where it is read; a followed away game reads "at"', () => {
+    const code = readCode('lib/my-schedule.ts');
+    const team = functionBody(code, 'repTeam');
+    assert.match(team, /game: e\.sourceTournamentGameId && \(e\.homeAway === 'home' \|\| e\.homeAway === 'away'\) \? `\$\{e\.sourceTournamentGameId\}:\$\{e\.homeAway\}`/);
+    // A club coach's own finished games show their saved result; a running score with no result says nothing.
+    assert.match(team, /result: e\.status === 'cancelled' \? null : savedResult\(e\.result, e\.teamScore, e\.opponentScore\)/);
+    assert.match(code, /const savedResult = [^\n]*\n\s*outcome && mine != null && theirs != null \? \{ outcome, mine, theirs \} : null;/);
+    assert.match(functionBody(code, 'freeCoach'), /game: `\$\{g\.id\}:\$\{g\.homeAway\}`/);
+    const follow = functionBody(code, 'followedTournamentTeams');
+    assert.match(follow, /const side = g\.homeTeamId === f\.teamId \? 'home' : 'away';/);
+    assert.match(follow, /what: opponent \? opponentPhrase\(opponent, side\)/);
+    assert.match(follow, /game: `\$\{g\.id\}:\$\{side\}`/);
+  });
+
+  it('Show earlier keeps the row on screen where it was (ask 2 = A)', () => {
+    // The anchor: the first row or band still on screen, even one partly scrolled past.
+    assert.equal(firstInView([{ top: -400, bottom: -340 }, { top: -340, bottom: -20 }, { top: -20, bottom: 40 }, { top: 40, bottom: 100 }]), 2);
+    assert.equal(firstInView([{ top: 10, bottom: 70 }]), 0);
+    assert.equal(firstInView([{ top: -90, bottom: -30 }]), -1);
+    const client = readCode('components/consumer/ScheduleClient.tsx');
+    // Noted after the earlier days are read and before they merge; put back before paint.
+    const more = client.slice(client.indexOf('const more = useCallback'));
+    assert.ok(more.indexOf('anchor.current = readAnchor(pageRef.current);') > 0);
+    assert.ok(more.indexOf('anchor.current = readAnchor(pageRef.current);') < more.indexOf('setData(d => d && {'));
+    assert.match(client, /useLayoutEffect\(\(\) => \{\s*const a = anchor\.current;/);
+    // Instantly: the site scrolls smoothly by default (globals.css), and a glide back would be a visible jump.
+    assert.match(client, /window\.scrollBy\(\{ top: shift, behavior: 'instant' \}\)/);
+    // The browser's own anchoring stays out, so only one thing moves the page.
+    assert.match(readCode('components/consumer/ScheduleClient.module.css'), /\.ground \{[^}]*overflow-anchor: none;/);
   });
 });
