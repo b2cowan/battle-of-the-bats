@@ -271,3 +271,14 @@ Plans of record: [SCHEDULING_END_TO_END_PLAN.md](archive/SCHEDULING_END_TO_END_P
   (4) let a team adjust a practice the club handed out? (5) copy the house league coach when a schedule is published?
 - **Small known limits:** "Changed since sent" stays after a change is undone (needs a database change); phones have no
   New schedule button; two admins saving at once can overlap two games when one lengthens a game by its end time only.
+
+## Club website: the share kit (owner, 2026-12-18)
+
+Plan of record: [CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md) §7 "Poster choices". Nothing here
+has a date or a go.
+
+- **Choices for a team's tryout poster.** A house league season's poster lets the club choose what it prints (built 2026-12-18,
+  walked §693). A team's tryout poster still prints a fixed set: the tryout days and place. The poster-choices ruling left the
+  tryout list "not decided: draw it, checked against the tryout page, before building". The owner moved it here on 2026-12-18
+  rather than build it ahead of Session 9D, since the tryout poster passed its walk as it is (§690 C, D, E). Needs its own
+  drawing first.
