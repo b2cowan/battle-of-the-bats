@@ -67,6 +67,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 ## Queue
 
 
+(2026-12-19, One app C1-A walk §702: five deleted on the owner’s yes — Support Console Money Walk, Support Console Guard Rails Walk, House League 9d-1 Drawings, Season Email Walk, Support Console Stage 5. Each was built and walked (§384 44/44, §385 26/26, §388 35/35, §391 to §393), with the rulings written out in words in the ledger, HOUSE_LEAGUE_STAGE9_PLAN.md §0g, the support console plan and the design decisions log of 2026-10-26; saved copies in docs/projects/active/. The queue has no entries left: refill it next time. Next in line, not yet checked: Support Console Status and Errors Walk (10-27), Support Console Feedback Reply Walk (10-27), Support Console Sent Emails Walk (10-27), Support Console Stage 7 (10-27), Support Console Stage 4b (10-27); the 10-26 House League 9d-2 and 9c drawings may sit ahead of them.)
+
 (2026-12-19, refilled: the five above, each checked against the ledger, plans, the board's neighbours and the Claude memory notes, by short id and long uuid; found by title search ("Support Console", "House League") in the account listing, not a full walk, so confirm the order against a full listing. Next in line, not yet checked: Support Console Money Walk (10-26), Support Console Guard Rails Walk (10-26), House League 9d-1 Drawings (10-26), Season Email Walk (10-26), Support Console Stage 5 (10-26).)
 
 (2026-12-19, Club seats Stage 1 walk §701: four deleted on the owner’s yes — Support Console Stage 1 Walk, House League 9a Walk, House League Teams Walk, Support Console Stage 3; each walked and passed, with a saved copy in the repo and its rulings written out in words. 12b Card Payments Walk moved to Kept.)
