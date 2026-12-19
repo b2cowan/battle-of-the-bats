@@ -9,20 +9,23 @@ import BottomSheet from '@/components/admin/BottomSheet';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import {
-  SCHEDULE_WORDS as W, attendanceCount, attendanceLine, dayBand, earlierWindow, groupCounts, inGroup, laterWindow, rowStateWords, rowTime,
-  rowTitle, sortRows, tournamentDayLine, uniqueBy, type SchedulePayload, type ScheduleRow,
+  SCHEDULE_WORDS as W, attendanceCount, attendanceLine, dayBand, earlierWindow, emptyWords, groupCounts, inGroup, laterWindow, rowStateWords,
+  rowTime, rowTitle, sortRows, tournamentDayLine, uniqueBy, NEAREST_ALL, type ScheduleNearest, type SchedulePayload, type ScheduleRow,
 } from '@/lib/my-schedule-view';
 import warm from './warmTheme.module.css';
 import styles from './ScheduleClient.module.css';
 
-const ALL = 'all';
+const ALL = NEAREST_ALL;
 const SECTIONS = ['teams', 'clubs', 'following'] as const;
 
-async function readWindow(w?: { from: string; to: string }): Promise<SchedulePayload> {
-  const res = await fetch(w ? `/api/consumer/schedule?from=${w.from}&to=${w.to}` : '/api/consumer/schedule', { cache: 'no-store' });
+/** The one read: a window of the list, or (`near=1`) the nearest days an empty list points at. */
+async function readSchedule<T>(query: string): Promise<T> {
+  const res = await fetch(`/api/consumer/schedule${query}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
+const readWindow = (w?: { from: string; to: string }) => readSchedule<SchedulePayload>(w ? `?from=${w.from}&to=${w.to}` : '');
+const readNearest = (from: string, to: string) => readSchedule<ScheduleNearest>(`?near=1&from=${from}&to=${to}`);
 
 
 /**
@@ -90,6 +93,29 @@ export default function ScheduleClient() {
   const today = data?.today ?? '';
   const empty = !!data && data.rows.length === 0 && groups.length === 0;
 
+  /* An empty list says which days it read and points at the nearest thing (owner 2026-12-18): one read, only while the list
+     is empty, for every pick at once, so changing the pick over the same days asks nothing more. */
+  const [near, setNear] = useState<ScheduleNearest | null>(null);
+  const from = data?.from ?? '';
+  const to = data?.to ?? '';
+  const nearKnown = !!near && near.from === from && near.to === to;
+  const needNear = !!data && !empty && rows.length === 0 && !nearKnown;
+  useEffect(() => {
+    if (!needNear) return;
+    let live = true;
+    // A failed read leaves the plain line and both buttons: the list still works without its pointer.
+    readNearest(from, to).then(n => { if (live) setNear(n); }, () => {});
+    return () => { live = false; };
+  }, [needNear, from, to]);
+  const before = nearKnown ? near!.before[picked] ?? null : null;
+  const after = nearKnown ? near!.after[picked] ?? null : null;
+  // A followed team shows what its public page shows: games. Say "No games" only when every pick in view is one.
+  const gamesOnly = picked === ALL ? groups.length > 0 && groups.every(g => g.section === 'following') : groups.find(g => g.id === picked)?.section === 'following';
+  const emptyLine = data && rows.length === 0 ? emptyWords({ from, to, today, gamesOnly, before, after, known: nearKnown }) : null;
+  // Once the nearest days are known, a way that leads nowhere is not offered (Show later on a team with nothing ahead).
+  const showEarlier = !(emptyLine && nearKnown && !before);
+  const showLater = !(emptyLine && nearKnown && !after);
+
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
       <div className={styles.page}>
@@ -121,13 +147,19 @@ export default function ScheduleClient() {
 
         {data && !empty && (
           <CoachRowList label={W.title}>
-            <li className={styles.moreItem}>
-              <button type="button" className={styles.more} onClick={() => void more('earlier')} disabled={busy !== null}>{W.earlier}</button>
-            </li>
-            <Days rows={rows} today={today} from={data.from} to={data.to} showWho={showWho} onOpen={setOpen} />
-            <li className={styles.moreItem}>
-              <button type="button" className={styles.more} onClick={() => void more('later')} disabled={busy !== null}>{W.later}</button>
-            </li>
+            {showEarlier && (
+              <li className={styles.moreItem}>
+                <button type="button" className={styles.more} onClick={() => void more('earlier')} disabled={busy !== null}>{W.earlier}</button>
+              </li>
+            )}
+            {emptyLine
+              ? <CoachRow title={emptyLine.title} titleWeight="plain" caption={emptyLine.pointer ?? undefined} />
+              : <Days rows={rows} today={today} from={data.from} to={data.to} showWho={showWho} onOpen={setOpen} />}
+            {showLater && (
+              <li className={styles.moreItem}>
+                <button type="button" className={styles.more} onClick={() => void more('later')} disabled={busy !== null}>{W.later}</button>
+              </li>
+            )}
           </CoachRowList>
         )}
         {moreFailed && (
@@ -154,9 +186,6 @@ export default function ScheduleClient() {
 function Days({ rows, today, from, to, showWho, onOpen }: {
   rows: ScheduleRow[]; today: string; from: string; to: string; showWho: boolean; onOpen: (r: ScheduleRow) => void;
 }) {
-  if (rows.length === 0) {
-    return <CoachRow title={W.nothingHere} titleWeight="plain" />;
-  }
   const nowLine = today >= from && today <= to && !rows.some(r => r.day === today);
   const nowAt = nowLine ? rows.findIndex(r => r.day > today) : -1;
   const out: ReactNode[] = [];

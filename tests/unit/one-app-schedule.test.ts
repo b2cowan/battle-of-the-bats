@@ -4,6 +4,7 @@ import { scheduleReach } from '../../lib/today-reach.ts';
 import {
   attendanceCount, attendanceLine, dayBand, earlierWindow, groupCounts, laterWindow, rowAhead, rowStateWords, rowTime, rowTitle,
   inGroup, mergeShared, nextRows, sortRows, tournamentDayLine, uniqueBy, SCHEDULE_MAX_SPAN_DAYS, type ScheduleRow,
+  emptyWords, nearDay, nearestDays, NEAREST_ALL, SCHEDULE_NEAR_DAYS,
 } from '../../lib/my-schedule-view.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 import { readCode, functionBody } from './_source-code.ts';
@@ -250,5 +251,42 @@ describe('the bar and the address (rulings 1 and 6)', () => {
     assert.match(readCode('lib/consumer-routes.ts'), /'\/today', '\/schedule', '\/inbox'/);
     assert.match(readCode('lib/login-destination.ts'), /new Set\(\['\/today', '\/schedule', '\/inbox'\]\)/);
     assert.match(readCode('public/sw.js'), /'\/schedule',/);
+  });
+});
+
+describe('an empty list says which days and points at the nearest thing (owner 2026-12-18)', () => {
+  it('the nearest day per pick and for Everything: the last before, the first after; called off or put off is not something on', () => {
+    const rows = [
+      row({ key: 'a', day: '2026-12-13', group: 'follow:1' }),
+      row({ key: 'b', day: '2026-11-20', group: 'follow:1' }),
+      row({ key: 'c', day: '2026-12-16', group: 'rep:2', also: ['club:9'], state: 'cancelled' }),
+      row({ key: 'd', day: '2026-12-10', group: 'rep:2', also: ['club:9'] }),
+    ];
+    assert.deepEqual(nearestDays(rows, 'last'), { [NEAREST_ALL]: '2026-12-13', 'follow:1': '2026-12-13', 'rep:2': '2026-12-10', 'club:9': '2026-12-10' });
+    assert.deepEqual(nearestDays(rows, 'first'), { [NEAREST_ALL]: '2026-11-20', 'follow:1': '2026-11-20', 'rep:2': '2026-12-10', 'club:9': '2026-12-10' });
+    assert.equal(SCHEDULE_NEAR_DAYS, 365);
+  });
+
+  it('the words: the days it read, then the next thing, or nothing ahead and when the last was', () => {
+    const base = { from: '2026-12-18', to: '2027-01-14', today: '2026-12-18' };
+    assert.deepEqual(emptyWords({ ...base, gamesOnly: true, known: false }),
+      { title: 'No games from Fri, Dec 18 to Thu, Jan 14, 2027.', pointer: null });
+    assert.deepEqual(emptyWords({ ...base, gamesOnly: true, known: true, before: '2026-12-13', after: null }),
+      { title: 'No games from Fri, Dec 18 to Thu, Jan 14, 2027.', pointer: 'Nothing ahead. The last was Sun, Dec 13.' });
+    assert.equal(emptyWords({ ...base, gamesOnly: false, known: true, before: '2026-12-13', after: '2027-01-23' }).pointer, 'The next is Sat, Jan 23, 2027.');
+    assert.equal(emptyWords({ ...base, gamesOnly: false, known: true }).title, 'Nothing from Fri, Dec 18 to Thu, Jan 14, 2027.');
+    assert.equal(emptyWords({ ...base, gamesOnly: false, known: true }).pointer, 'Nothing ahead.');
+    assert.equal(nearDay('2026-12-13', '2026-12-18'), 'Sun, Dec 13');
+  });
+
+  it('one read, only while the list is empty; a way that leads nowhere is not offered once it is known', () => {
+    const client = readCode('components/consumer/ScheduleClient.tsx');
+    assert.match(client, /const needNear = !!data && !empty && rows\.length === 0 && !nearKnown;/);
+    assert.match(client, /const showLater = !\(emptyLine && nearKnown && !after\);/);
+    assert.match(client, /const showEarlier = !\(emptyLine && nearKnown && !before\);/);
+    // The nearest read is answered before the list's five-week cap, through the same per-hat read.
+    const route = readCode('app/api/consumer/schedule/route.ts');
+    assert.ok(route.indexOf("get('near') === '1'") < route.indexOf('SCHEDULE_MAX_SPAN_DAYS - 1'));
+    assert.match(functionBody(readCode('lib/my-schedule.ts'), 'readScheduleNearest'), /readMySchedule\(user, contexts, x, \{ roleGate, lean: true \}\)/);
   });
 });

@@ -193,7 +193,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": "Schedule", "d": "<b>Tap Show later</b> at the bottom of the list.", "s": "More days after Thu, Jan 14 join the list without the page jumping to the top. Show later stays at the bottom." },
    { "who": "Schedule", "d": "<b>Scroll to the top and tap Show earlier.</b>", "s": "Days before today join the list above today, and the page does not jump." },
    { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "The Show sheet again, with the counts now covering every day loaded." },
-   { "who": "Sheet", "d": "<b>Tap UAT Rep Club 15U AAA</b> under Following.", "s": "The pill reads <b>Show · UAT Rep Club 15U AAA</b>. The list shows only what that team’s public page shows anyone, with no attendance counts; if its public page has nothing in these days it reads <b>Nothing on these days.</b>" },
+   { "who": "Sheet", "d": "<b>Tap UAT Rep Club 15U AAA</b> under Following.", "s": "The pill reads <b>Show · UAT Rep Club 15U AAA</b>. The list shows only what that team’s public page shows anyone, with no attendance counts; with no games in these days it reads <b>No games from Fri, Dec 18 to Thu, Jan 14, 2027.</b> (today to four weeks on; practices are not on a public page), and under it <b>Nothing ahead. The last was …</b> with no Show later, or <b>The next is …</b>" },
    { "who": "Account", "d": "<b>Switch to Dark</b>: Account → Appearance → Dark.", "s": "The Account page turns dark." },
    { "who": "Account", "d": "<b>Tap Schedule</b> in the bottom bar.", "s": "Schedule in the dark theme: readable text, the pill and the bands on a dark ground, nothing white left over." }
   ]
@@ -226,7 +226,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": "Schedule", "d": "<b>Tap Walk banquet.</b>", "s": "Its sheet, with one button: <b>Open event</b>." },
    { "who": "Sheet", "d": "<b>Tap Open event.</b>", "s": "That event’s page in UAT Rep Club’s admin." },
    { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/today.", "s": "Next lists the same events, in the same order, as the top of Schedule." },
-   { "who": "Browser", "d": "<b>Sign out, sign in as the owner</b> and <b>open</b> http://localhost:3000/schedule.", "s": "The pill <b>Show · Everything</b>, and the list reads <b>Nothing on these days.</b> between Show earlier and Show later." },
+   { "who": "Browser", "d": "<b>Sign out, sign in as the owner</b> and <b>open</b> http://localhost:3000/schedule.", "s": "The pill <b>Show · Everything</b>, and the list reads <b>Nothing from Fri, Dec 18 to Thu, Jan 14, 2027.</b> (today to four weeks on), with a line under it saying when the next thing is, or <b>Nothing ahead.</b> Show earlier and Show later show only on a side that has something." },
    { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "<b>Your clubs</b>: UAT Plus Org, UAT Test Org and UAT Club Org, each with <b>0</b> at its end." }
   ]
  },
@@ -246,7 +246,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": "Browser", "d": "<b>Sign out</b> and <b>sign in</b> as the free coach.", "s": "The free Coaches Portal." },
    { "who": "Coach portal", "d": "<b>Tap More</b> in the bottom bar and look under <b>You</b>.", "s": "<b>Today</b>, <b>Scores</b> and <b>Account</b> (see call 2)." },
    { "who": "Coach portal", "d": "<b>Tap Today.</b>", "s": "Today, with the bar <b>Today · Schedule · Inbox · Account</b>." },
-   { "who": "Today", "d": "<b>Tap Schedule</b> in the bottom bar.", "s": "The pill <b>Show · Everything</b>, and <b>Nothing on these days.</b> (no events in these four weeks)." },
+   { "who": "Today", "d": "<b>Tap Schedule</b> in the bottom bar.", "s": "The pill <b>Show · Everything</b>, and <b>Nothing from …</b> naming these four weeks, with the line under it." },
    { "who": "Schedule", "d": "<b>Tap the pill.</b>", "s": "<b>Your teams</b> lists <b>UAT Free Team twice</b> (the free team, and a club team at UAT Rep Club with the same name), and <b>Following</b> lists UAT Free Team (see call 7)." }
   ]
  },
@@ -261,8 +261,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "steps": [
    { "who": "Browser", "d": "<b>Sign out</b>, then <b>open</b> http://localhost:3000/discover.", "s": "The bottom bar reads <b>Home · Scores · Sign in</b>, unchanged." },
    { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/schedule.", "s": "The <b>sign-in page</b>, not a club’s schedule (the old shortcut is retired)." },
-   { "who": "Sign in", "d": "<b>Sign in as the follower.</b>", "s": "Back on <b>Schedule</b>: no pill (one followed team), and <b>Nothing on these days.</b> (Milton Mustangs 15U has no games in these four weeks)." },
-   { "who": "Schedule", "d": "<b>Tap Show later.</b>", "s": "The page does not jump and Show later stays at the bottom. The list shows the team’s games if its public page has any, or still reads <b>Nothing on these days.</b>" },
+   { "who": "Sign in", "d": "<b>Sign in as the follower.</b>", "s": "Back on <b>Schedule</b>: no pill (one followed team), and <b>No games from …</b> naming these four weeks (Milton Mustangs 15U has no games in them)." },
+   { "who": "Schedule", "d": "<b>Read the line under it.</b>", "s": "<b>The next is …</b> with Show later at the bottom, or <b>Nothing ahead.</b> (with when the last game was, if there was one) and no Show later." },
    { "who": "Browser", "d": "<b>Sign out, sign in as the new account</b> and <b>open</b> http://localhost:3000/schedule.", "s": "<b>Nothing on your schedule</b>, the line “Games and events for your teams, and the teams you follow, show here.” and a <b>Find a team</b> button." },
    { "who": "Browser", "d": "<b>Open</b> http://localhost:3000/today.", "s": "“Nothing here yet. Follow a team, tournament or club…”, and a <b>Following</b> heading that holds only the <b>Scores</b> row (see call 6)." }
   ]

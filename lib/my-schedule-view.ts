@@ -79,7 +79,7 @@ export const SCHEDULE_WORDS = {
   emptyTitle: 'Nothing on your schedule',
   emptyBody: 'Games and events for your teams, and the teams you follow, show here.',
   findTeam: 'Find a team',
-  nothingHere: 'Nothing on these days.',
+  nothingAhead: 'Nothing ahead.',
   failed: 'Your schedule didn’t load.',
   moreFailed: 'Those days didn’t load.',
   retry: 'Try again',
@@ -203,6 +203,58 @@ export function laterWindow(to: string): { from: string; to: string } {
 export function earlierWindow(from: string): { from: string; to: string } {
   const to = addCalendarDays(from, -1);
   return { from: addCalendarDays(to, -(SCHEDULE_WINDOW_DAYS - 1)), to };
+}
+
+/**
+ * THE EMPTY LIST POINTS AT THE NEAREST THING (owner 2026-12-18, after the S3 walk): a bare "Nothing on these days." never said
+ * which days, and Show later could be tapped forever on a followed team with no games left. So an empty list asks once for the
+ * nearest day with something on it before the loaded days and after them, per pick, looking a year either way.
+ */
+export interface ScheduleNearest {
+  /** The loaded days this answer is for (the list reads it only while they still match). */
+  from: string;
+  to: string;
+  /** Per pick id, and `NEAREST_ALL` for Everything: the last day before `from` and the first day after `to` with a row. */
+  before: Record<string, string>;
+  after: Record<string, string>;
+}
+/** How far the nearest-day read looks, either way. */
+export const SCHEDULE_NEAR_DAYS = 365;
+/** Everything's key in a `ScheduleNearest` (the pill's own id for it). */
+export const NEAREST_ALL = 'all';
+
+/** The nearest day per pick in rows read outside the loaded days: `last` for the side before, `first` for the side after. A row
+ *  that is called off or put off is not something on (it would point at a slot that is not happening). */
+export function nearestDays(rows: readonly ScheduleRow[], side: 'first' | 'last'): Record<string, string> {
+  const out: Record<string, string> = {};
+  const better = (a: string, b: string | undefined) => b === undefined || (side === 'first' ? a < b : a > b);
+  for (const r of rows) {
+    if (r.state === 'cancelled' || r.state === 'postponed') continue;
+    for (const g of [NEAREST_ALL, r.group, ...(r.also ?? [])]) if (better(r.day, out[g])) out[g] = r.day;
+  }
+  return out;
+}
+
+/** A day the empty list points at: "Sun, Dec 13", with its year when it is not this year's ("Sat, Jan 9, 2027"). */
+export function nearDay(day: string, today: string): string {
+  const words = formatShortWeekdayDate(day);
+  return day.slice(0, 4) === today.slice(0, 4) ? words : `${words}, ${day.slice(0, 4)}`;
+}
+
+/**
+ * The empty list's two lines. The first names the days ("No games from Fri, Dec 18 to Thu, Jan 14." for a pick that shows games
+ * only, a followed team's public page; "Nothing from …" otherwise). The second, once the nearest days are known, points at the
+ * next thing, or says there is nothing ahead and when the last one was. Null while they are not known.
+ */
+export function emptyWords(p: {
+  from: string; to: string; today: string; gamesOnly: boolean; before?: string | null; after?: string | null; known: boolean;
+}): { title: string; pointer: string | null } {
+  const range = `from ${nearDay(p.from, p.today)} to ${nearDay(p.to, p.today)}.`;
+  const title = `${p.gamesOnly ? 'No games' : 'Nothing'} ${range}`;
+  if (!p.known) return { title, pointer: null };
+  if (p.after) return { title, pointer: `The next is ${nearDay(p.after, p.today)}.` };
+  const last = p.before ? ` The last was ${nearDay(p.before, p.today)}.` : '';
+  return { title, pointer: `${SCHEDULE_WORDS.nothingAhead}${last}` };
 }
 
 /** Is this row still ahead of `nowMs` (Today's "Next")? Live, or not over and not called off. */
