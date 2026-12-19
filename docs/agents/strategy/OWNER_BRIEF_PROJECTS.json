@@ -525,8 +525,8 @@
     { "id": "club-seats", "name": "Club seats and navigation", "track": "product", "state": "open", "checked": true,
       "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html"], "ledger": ["Club seats"],
       "goals": ["product"], "lane": "later", "order": 70, "phase": "Planning",
-      "stage": "Now: Stage 1 Session 1A built on 18 Dec (five sidebar headings, Permits & venues with a Venues tab, the Overview's Around your club map); walk §696 owed (https://claude.ai/artifact/4BCWeaRMxzxm6jdnai5C74) → Next: Session 1B",
-      "next": "Walk §696, then Session 1B of CLUB_SEATS_STAGE1_BUILD_PROMPT.md. One call open: does a tryout day keep typed places?",
+      "stage": "Now: Stage 1 Session 1A built on 18 Dec (five sidebar headings, Permits & venues with a Venues tab, the Overview's Around your club map); walk §696 passed 26 of 26 → Next: Session 1B",
+      "next": "Session 1B of CLUB_SEATS_STAGE1_BUILD_PROMPT.md. One call open: does a tryout day keep typed places?",
       "remains": "Six stages, Stage 1 drawn and the rest not: the sidebar and venues; settings in their place; seats (legal check first); hand-offs; words and look; then the fourteen gaps, each drawn on its own. Four gaps carry a condition. Three answers reopen your rulings from this month and come back to you at their stage's drawing.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] }
