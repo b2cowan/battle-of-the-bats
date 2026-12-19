@@ -22,7 +22,7 @@ import { hasPlanFeature, type PlanFeature } from './plan-features';
 import { PUSH_DEFAULT_ON_EVENTS, NOTIFICATION_CATEGORY } from './notification-labels';
 import { PAUSE_EXEMPT_EVENTS, filterUnpausedUsers } from './notification-pause';
 import { isPreviewOrgId } from './preview-org-server';
-import type { NotificationEventType } from './types';
+import type { NotificationEventType, OrgRole } from './types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -48,7 +48,7 @@ export interface NotifyOptions {
   requiredFeature?: PlanFeature;
   /**
    * Explicit recipient user IDs. If omitted, all active org members are notified
-   * (with staff scoped to the tournament when tournamentId is provided).
+   * (with anyone the club limited to some tournaments kept only for theirs when tournamentId is provided).
    */
   userIds?: string[];
   /**
@@ -167,11 +167,25 @@ export async function notify(opts: NotifyOptions): Promise<void> {
       }
     } else {
       // All active org members
-      const { data: allMembers } = await supabaseAdmin
+      const membersQuery = (cols: string) => supabaseAdmin
         .from('organization_members')
-        .select('id, user_id, role, limited_to_tournaments')
+        .select(cols)
         .eq('organization_id', opts.orgId)
         .eq('status', 'active');
+      type ReadMember = { id: string; user_id: string; role: OrgRole; limited_to_tournaments?: boolean | null };
+      const firstRead = await membersQuery('id, user_id, role, limited_to_tournaments').returns<ReadMember[]>();
+      let allMembers = firstRead.data;
+      const membersErr = firstRead.error;
+      if (membersErr) {
+        // Never a silent notice to nobody (/review 2026-12-19): logged, and read again without the limit's fact (a database
+        // that has not taken mig 665 yet). A tournament's notice then counts every non-owner as limited to their ticks
+        // (`membersReachingTournament` reads a missing fact as limited): fewer people, never more.
+        await captureError(membersErr, {
+          route: 'lib/notify (all members)', severity: 'warning', org: { id: opts.orgId },
+          requestContext: { eventType: opts.eventType },
+        });
+        allMembers = (await membersQuery('id, user_id, role').returns<ReadMember[]>()).data;
+      }
 
       // For a tournament's notice, anyone the club limited to some tournaments (any role but owner, owner ruling
       // 2026-12-18; mig 665) hears it only when it is one of theirs (`membersReachingTournament`, the one rule).

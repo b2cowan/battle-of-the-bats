@@ -124,6 +124,10 @@ export const PUT = withObservability(async (req: Request, { params }: Params) =>
 
   if (limited) {
     const factError = await setFact(true);
+    // 23514: they were made an owner while this was open (an owner is never limited, mig 665's CHECK). Nothing was written.
+    if (factError?.code === '23514') {
+      return NextResponse.json({ error: 'They’re an owner now, so they open every tournament. Close this and open them again.', code: 'role_changed' }, { status: 409 });
+    }
     if (factError) return NextResponse.json({ error: factError.message }, { status: 500 });
   }
 
@@ -150,7 +154,8 @@ export const PUT = withObservability(async (req: Request, { params }: Params) =>
   }
 
   // Two saves of the same person at once could each take the other's ticks away. Every save therefore ENDS by putting its
-  // own ticks back (a no-op when nothing raced it). Since the fact (mig 665), a lost race leaves fewer ticks, never "every".
+  // own ticks back (a no-op when nothing raced it). Two "only these" saves at once can keep both lists' ticks (each puts its
+  // own back), but since the fact (mig 665) a race never leaves a limited person with every tournament.
   const confirmError = await putTicks();
   if (confirmError) {
     return NextResponse.json({ error: confirmError.message }, { status: 500 });
