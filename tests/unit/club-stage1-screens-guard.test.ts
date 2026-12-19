@@ -125,10 +125,10 @@ describe('Members — J10-012, J10-021, J10-018, J10-022', () => {
     assert.match(manage, /ask === 'suspend' && \(\s*<KitDialog\s+kind="question"/);
   });
 
-  it('access overrides and suspension are the owner\'s, as the member route rules (never a control it refuses)', () => {
-    assert.match(manage, /const canChangeAccess = viewerIsOwner && !targetIsOwner;/);
-    // The program table is the owner's alone; a VOLUNTEER's job (Stage 6 P1, owner 2026-10-07) is anyone's who
-    // may invite — and that path writes only the two job keys, as the member route allows.
+  it('access is whoever manages members\' to change (never their own row, never an owner\'s); suspension stays the owner\'s', () => {
+    // ⚖ Owner ruling 2026-12-19, "everything in Manage": the program table is anyone's who manages members, even for programs
+    // they don't open themselves. A VOLUNTEER's table is their job (Stage 6 P1).
+    assert.match(manage, /const canChangeAccess = canManage && !targetIsOwner && !isSelf;/);
     assert.match(manage, /const capsChanged = !isVolunteer && canChangeAccess && /);
     assert.match(manage, /: jobChanged && job \? withVolunteerJob\(member\.capabilities, job\) : undefined;/);
     assert.match(manage, /if \(nextCaps !== undefined\) body\.capabilities = nextCaps;/);

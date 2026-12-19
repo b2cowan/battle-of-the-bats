@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, Crown, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
 import {
   whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
-  ADMIN_LIMIT_TURN_OFF_CAPS, limitTurnOffCaps, TOURNAMENT_LIMIT_WORDS as TW,
+  TOURNAMENT_LIMIT_WORDS as TW,
 } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
@@ -34,7 +34,6 @@ import { formatInOrgZone, formatStoredDate } from '@/lib/timezone';
 import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 import { CO_OWNER_WORDS } from '@/lib/co-owner';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
-import { useOrg } from '@/lib/org-context';
 import KitDialog from './KitDialog';
 import PageNotice, { refusalNotice } from './PageNotice';
 import { RecordAction, RecordDelete } from './RepKit';
@@ -182,19 +181,17 @@ export default function ManageMemberDialog({
   // An owner's name and title are the owner's to edit (the route refuses anyone below owner — W2 fix E).
   const nameLocked = targetIsOwner && !viewerIsOwner;
   const canChangeRole = canManage && !targetIsOwner && !isSelf;
-  const canChangeAccess = viewerIsOwner && !targetIsOwner;
+  // ⚖ Whoever manages members changes what someone opens, even programs they don't open themselves (owner ruling 2026-12-19,
+  // "everything in Manage"); below the owner, never on their own row (the route refuses it).
+  const canChangeAccess = canManage && !targetIsOwner && !isSelf;
   // ⚖ A limit only for a role it can narrow (Stage 2a): an owner, admin or treasurer opens every level, so the fold is absent
   // for them (the server refuses a limit sent for them, and a role change into one clears it).
   const draftNeverLimited = GROUP_UNSCOPED_ROLES.includes(role);
   // A member limited to NO levels (Stage 3a) keeps the choice even in a club with no levels left, so Every level can free them.
-  const canScopeGroups = (viewerRole === 'owner' || viewerRole === 'admin') && !targetIsOwner
+  const canScopeGroups = canManage && !targetIsOwner && !isSelf
     && (repGroups.length > 0 || (wasLimited && member.repGroupIds.length === 0)) && !draftNeverLimited;
   // A club with no tournaments yet can still set someone up as limited (owner ruling 2026-12-18).
-  const canScopeTournaments = canManage && !targetIsOwner;
-  // ⚖ Option A (owner ruling 2026-12-19): a manager limited to some tournaments can't give "Every tournament" (the route refuses
-  // it). The choice stays visible, greyed, for someone limited; someone who already opens every tournament keeps it as it is.
-  const { opensEveryTournament } = useOrg();
-  const cannotGiveEvery = !viewerIsOwner && !opensEveryTournament && wasTournamentLimited;
+  const canScopeTournaments = canManage && !targetIsOwner && !isSelf;
 
   // A volunteer's access is their job (P1): "Helping with", for anyone who may invite.
   const isVolunteer = role === 'official' && !targetIsOwner;
@@ -224,10 +221,6 @@ export default function ManageMemberDialog({
       .filter(a => a.canOpen && programBarredFor(a.module, role, true))
     : [];
   const turnsOff = turnsOffAccess.map(a => a.label);
-  // An admin can't change what someone opens (the owner's), so a limit that would turn something off is the owner's to set —
-  // except People and its saved files, which an admin turns off in the same save (§653 call 3, owner 2026-12-12).
-  const ownerOnlyTurnsOff = turnsOffAccess.filter(a => !ADMIN_LIMIT_TURN_OFF_CAPS.includes(a.module)).map(a => a.label);
-  const limitNeedsOwner = canScopeGroups && !canChangeAccess && ownerOnlyTurnsOff.length > 0;
   const draftCaps = useMemo(() => {
     if (!draftLimited || !canChangeAccess) return caps;
     const next = { ...caps };
@@ -257,16 +250,12 @@ export default function ManageMemberDialog({
   })();
   const capsChanged = !isVolunteer && canChangeAccess && !sameCaps(member.capabilities, draftCaps);
   const jobChanged = canChangeJob && job !== null && job !== volunteerJobOf(member.capabilities);
-  // The access this save writes — the owner's program table, or a volunteer's job; undefined when neither moved.
-  // An admin who limits a member holding People turns it (and its saved files) off in this same save: the two keys read Off and
-  // nothing else moves (the server accepts exactly this, `isLimitTurnOffOnly`).
+  // The access this save writes — the program table, or a volunteer's job; undefined when neither moved.
   const roleGives = (cap: Capability) => role === 'owner' || ROLE_DEFAULTS[role]?.has(cap) === true;
   const capOn = (cap: Capability) => (cap in caps ? caps[cap] : roleGives(cap));
-  const adminTurnsPeopleOff = canScopeGroups && !canChangeAccess && draftLimited && !isVolunteer && ADMIN_LIMIT_TURN_OFF_CAPS.some(c => capOn(c));
   const nextCaps = capsChanged
     ? (Object.keys(draftCaps).length ? draftCaps : null)
-    : adminTurnsPeopleOff ? limitTurnOffCaps(role, member.capabilities)
-      : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
+    : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
   const assignmentsChanged = canScopeTournaments
     && (onlyTicked !== wasTournamentLimited || (onlyTicked && !sameSet(assignments, member.assignedTournamentIds)));
 
@@ -312,7 +301,6 @@ export default function ManageMemberDialog({
 
   async function save() {
     if (pickALevel) { setRefusal({ text: LL.pickALevel }); return; }
-    if (limitNeedsOwner) { setRefusal({ text: LL.limitNeedsOwner(ownerOnlyTurnsOff) }); return; }
     setRefusal(null);
     const body: Record<string, unknown> = {};
     if (canChangeRole && roleChanged) body.role = role;
@@ -674,7 +662,7 @@ export default function ManageMemberDialog({
                               <div className={styles.foldList}>
                                 <div role="radiogroup" aria-label={`Tournaments for ${who}`} className={styles.choiceList}>
                                   <label className={styles.choiceRow}>
-                                    <input type="radio" name="tournament-scope" checked={!onlyTicked} disabled={cannotGiveEvery} onChange={() => setOnlyTicked(false)} />
+                                    <input type="radio" name="tournament-scope" checked={!onlyTicked} onChange={() => setOnlyTicked(false)} />
                                     <span>{TW.every}</span>
                                   </label>
                                   <label className={styles.choiceRow}>
@@ -682,7 +670,6 @@ export default function ManageMemberDialog({
                                     <span>{TW.onlyTicked}</span>
                                   </label>
                                 </div>
-                                {cannotGiveEvery && <p className={ck.hint}>{TW.everyNotYours}</p>}
                                 {onlyTicked && (
                                   <div className={styles.levelTicks}>
                                     <p className={ck.hint}>
@@ -753,7 +740,7 @@ export default function ManageMemberDialog({
                               </div>
                             )}
                             {turnsOff.length > 0 && (
-                              <p className={ck.hint}>{limitNeedsOwner ? LL.limitNeedsOwner(ownerOnlyTurnsOff) : LL.limitTurnsOff(turnsOff)}</p>
+                              <p className={ck.hint}>{LL.limitTurnsOff(turnsOff)}</p>
                             )}
                           </div>
                         )}

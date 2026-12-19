@@ -173,10 +173,13 @@ describe('billing and settings can never be handed out (owner, 2026-10-29)', () 
     const revoke = await patch('owner', null, { billing: false }, { module_accounting: true });
     assert.equal(revoke.response.status, 200); assert.deepEqual(revoke.writes, []); assert.deepEqual(revoke.audits, []);
   });
-  it('the owner can still clear a member’s overrides, and an admin cannot change access at all', async () => {
+  it('the owner, or an admin who manages members, clears a member’s overrides; nobody below the owner hands out billing', async () => {
+    // ⚖ Owner ruling 2026-12-19, "everything in Manage": whoever manages members changes access. Billing stays unshareable.
     const cleared = await patch('owner', null, null);
     assert.equal(cleared.response.status, 200); assert.deepEqual(cleared.writes, [{ capabilities: null }]);
+    const adminCleared = await patch('admin', null, null);
+    assert.equal(adminCleared.response.status, 200); assert.deepEqual(adminCleared.writes, [{ capabilities: null }]);
     const denied = await patch('admin', { billing: true }, { billing: true });
-    assert.equal(denied.response.status, 403); assert.deepEqual(denied.writes, []);
+    assert.equal(denied.response.status, 400); assert.deepEqual(denied.writes, []);
   });
 });

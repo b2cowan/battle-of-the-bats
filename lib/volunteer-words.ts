@@ -36,10 +36,9 @@ export const HELPING_WITH = {
   none: 'Choose…',
 } as const;
 
-/** The member route's refusals (P1, P2). */
+/** The member route's refusal (P2). */
 export const VOLUNTEER_REFUSAL = {
   noJob: 'A volunteer needs at least one job. To end their access, remove them.',
-  ownerOnly: 'Only the owner can change this member’s access.',
 } as const;
 
 /** What the role opens, said to the invitee (the accept page, the invitation card) once the job is known. */

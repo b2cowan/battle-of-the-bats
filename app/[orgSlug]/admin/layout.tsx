@@ -155,10 +155,8 @@ export default async function AdminLayout({
       ? Promise.resolve(undefined)
       : readClubShape(authCtx.org).then(r => r.shape),
     // A tournament-only organization's person holding the Sponsors row's control, and a club organization's admin (the Overview's
-    // "outside the permit" count asks it — the route refuses an admin limited by tournament ticks). And anyone who manages
-    // members: the Manage window offers "Every tournament" only to someone who opens every tournament (Option A, 2026-12-19).
-    ((isTournamentOnlyWorkspace(authCtx.org) ? hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding') : authCtx.role === 'admin')
-      || hasCapability(authCtx.role, authCtx.capabilities, 'manage_members'))
+    // "outside the permit" count asks it — the route refuses an admin limited by tournament ticks).
+    (isTournamentOnlyWorkspace(authCtx.org) ? hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding') : authCtx.role === 'admin')
       ? opensEveryTournament(authCtx).catch(() => false) : Promise.resolve(false),
     onPreview || isOrgBillingSuspended(authCtx.org)
       ? Promise.resolve(NO_COACH_ACCESS)

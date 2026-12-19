@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { hasCapability } from '../../lib/roles.ts';
 import {
-  canGate, canScore, isVolunteerJobChangeOnly, parseVolunteerJob, volunteerCapabilitiesFor, volunteerHome,
+  canGate, canScore, parseVolunteerJob, volunteerCapabilitiesFor, volunteerHome,
   volunteerJobOf, withVolunteerJob, VOLUNTEER_JOBS, type VolunteerJob,
 } from '../../lib/volunteer-jobs.ts';
 import { memberOpensSentence, roleLabel, roleOpensSentence } from '../../lib/member-access.ts';
@@ -83,25 +83,11 @@ describe('a job is a subtractive override, never a grant', () => {
   });
 });
 
-describe('P1 — a non-owner may switch the two job keys, and nothing else', () => {
-  it('a change in the two job keys only', () => {
-    assert.ok(isVolunteerJobChangeOnly(null, { submit_scores: false }));
-    assert.ok(isVolunteerJobChangeOnly({ submit_scores: false }, null));
-    assert.ok(isVolunteerJobChangeOnly({ submit_scores: false, manage_registrations: true }, { check_in_teams: false, manage_registrations: true }));
-  });
-  it('any other key changing is refused', () => {
-    assert.equal(isVolunteerJobChangeOnly(null, { manage_registrations: true }), false);
-    assert.equal(isVolunteerJobChangeOnly({ manage_registrations: true }, null), false);
-    assert.equal(isVolunteerJobChangeOnly(null, { submit_scores: false, module_tournaments: true }), false);
-  });
-});
-
 describe('the member route holds P1 and P2, and the invite writes the job', () => {
   const patch = read('app/api/admin/members/[memberId]/route.ts');
-  it('P1: a non-owner capability change must be a volunteer’s job change only', () => {
-    assert.match(patch, /if \(hasCapabilitiesUpdate && ctx\.role !== 'owner'\) \{/);
-    assert.match(patch, /resultingRole === 'official' && bodyCaps !== undefined\s*&& isVolunteerJobChangeOnly\(/);
-    assert.doesNotMatch(patch, /if \(hasCapabilitiesUpdate && ctx\.role !== 'owner'\) return forbidden\(\);/);
+  it('P1, widened (owner ruling 2026-12-19): whoever manages members changes access, a volunteer\u2019s job included; never their own or an owner\u2019s', () => {
+    assert.doesNotMatch(patch, /owner_only_access/);
+    assert.match(patch, /if \(\(hasCapabilitiesUpdate \|\| hasRepGroupIdsUpdate \|\| hasRunsUpdate\) && ctx\.role !== 'owner'\) \{\s*if \(target\.role === 'owner'\) return ownerRowRefusal\(\);\s*if \(target\.user_id === ctx\.user\.id\) \{/);
   });
   it('P2: a volunteer left with no job is refused, before any write', () => {
     const start = patch.indexOf('export const PATCH');

@@ -338,9 +338,10 @@ the tournament is deleted, and why the record stays. Answered from the code, and
       **BUILT ON DEV 2026-12-18 (migration 665, a tournament limit is its own fact; walk §697 owed).** Rulings the same day, all as
       recommended: the Manage window asks Every tournament / Only the ones ticked; a limited creator's new or copied tournament is ticked
       for them; every limited role (not only staff) hears only about their own tournaments, and chat follows. Production: 665 before the code.
-      **Option A, ruled 2026-12-19 (owner), built on dev the same day:** a manager limited to some tournaments invites and changes roles
-      only within their own tournaments (the invitation carries their limit and ticks; a role change past their reach is refused; no
-      board-role offer to a club coach from them; Every tournament greyed in Manage). Same walk, §697.
+      **Access is whoever manages members' to give (owner ruling 2026-12-19, "everything in Manage"; it overtook Option A of the same
+      day, committed `791dd1110` and undone):** anyone with Manage members changes what someone else opens, the program switches, the
+      levels and the tournaments, even ones they don't open themselves. Never their own row or an owner's; billing and settings never
+      handed out; Suspend the owner's. Same walk, §697.
 - [ ] Prod order: the migration before the code.
 
 **Asked of the owner (recommendations first; flexible by default)**

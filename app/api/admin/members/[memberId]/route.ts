@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
-import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, readLevelLimit, readAssignedTournamentIds } from '@/lib/api-auth';
+import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, readLevelLimit } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter, ROLE_DEFAULTS } from '@/lib/roles';
+import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS, TOURNAMENT_LIMIT_CLEARED, TOURNAMENT_LIMIT_WORDS, withinTournamentReach } from '@/lib/member-access';
-import { tournamentReachOfUser } from '@/lib/tournament-limit-server';
+import { describeAccessChange, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
 import { WAITING_ROLE_CLEARED, waitingBoardRole } from '@/lib/waiting-board-role';
-import { isVolunteerJobChangeOnly, volunteerHome, volunteerJobOf, withoutVolunteerJob } from '@/lib/volunteer-jobs';
+import { volunteerHome, volunteerJobOf, withoutVolunteerJob } from '@/lib/volunteer-jobs';
 import { VOLUNTEER_REFUSAL } from '@/lib/volunteer-words';
 import { PLAN_CONFIG } from '@/lib/plan-config';
 import type { OrgRole } from '@/lib/types';
@@ -19,7 +18,7 @@ import { readAccountKeepFacts } from '@/lib/member-account-keep-server';
 import { hasOpenClosure } from '@/lib/account-close-server';
 import { keepClubNameBeforeRemoval } from '@/lib/kept-names-server';
 import { reachableEmail } from '@/lib/account-reachable';
-import { withObservability, captureAndJson } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { discardClubWorkUnlessAllowed } from '@/lib/bank-check-work-server';
 import { FAMILIES_GRANT_REFUSAL } from '@/lib/families-words';
@@ -335,10 +334,12 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // Team Structure Stage 2a (ruling m): Run the teams or Look only, set beside the levels (`runs_rep_groups`, mig 598).
   const hasRunsUpdate = typeof body.runsRepGroups === 'boolean';
 
-  // Status changes are owner-only; capabilities too, with ONE exception checked once the target is read below (a
-  // volunteer's two jobs, P1). The levels and the Run choice are the owner's and an admin's.
+  // Status changes (suspend, reinstate) are the owner's.
+  // ⚖ ACCESS IS WHOEVER MANAGES MEMBERS' TO GIVE (owner ruling 2026-12-19, "everything in Manage"): the program switches, the
+  // levels and the Run choice, and the tournaments, even ones the manager doesn't open themselves — a president may hand member
+  // work to someone who opens no money, rep teams or house league. Below the owner, never on your OWN row and never an owner's
+  // (checked once the target is read). Plan & billing and organization settings still can't be handed out (J10-022, below).
   if (hasStatusUpdate && ctx.role !== 'owner') return forbidden();
-  if ((hasRepGroupIdsUpdate || hasRunsUpdate) && ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
 
   const hasDisplayNameUpdate = 'displayName' in body;
   const hasTitleUpdate = 'title' in body;
@@ -355,6 +356,14 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   }
 
   if (target.role === 'coach') return coachingStaffRowRefusal();
+
+  // Below the owner, a person's access is never changed on their own row, nor on an owner's (the role rules below say the same).
+  if ((hasCapabilitiesUpdate || hasRepGroupIdsUpdate || hasRunsUpdate) && ctx.role !== 'owner') {
+    if (target.role === 'owner') return ownerRowRefusal();
+    if (target.user_id === ctx.user.id) {
+      return NextResponse.json({ error: 'You can’t change your own access. Ask the club’s owner.', code: 'own_access' }, { status: 403 });
+    }
+  }
 
   // An owner's name and title are the owner's to edit (Board Ready W2 fix E, sweep 3): a member who may manage members, an
   // admin included, never rewrites how an owner is named on the board, in the Members list and in the audit trail.
@@ -380,32 +389,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // and re-sending a member's own role must never trip the checks below.
   const roleChanging = hasRoleUpdate && body.role !== target.role;
 
-  // ⚖ P1 (owner, 2026-10-07 — Tournament admin redesign Stage 6): whoever may invite may also switch a
-  // VOLUNTEER's two jobs (submit scores, check teams in at the gate) and nothing else — the body may
-  // differ from the row only in those two keys, and both are within the volunteer role's own defaults,
-  // so nothing can be granted this way. Every other access change stays the owner's.
   // Whether this save names at least one level: the member is limited after it. (Not yet checked to be a list: that refusal is below.)
   const bodyLimits = hasRepGroupIdsUpdate && Array.isArray(body.repGroupIds) && body.repGroupIds.some((id: unknown) => typeof id === 'string');
-  if (hasCapabilitiesUpdate && ctx.role !== 'owner') {
-    const resultingRole = roleChanging ? body.role : target.role;
-    const bodyCaps = body.capabilities === null || (typeof body.capabilities === 'object' && !Array.isArray(body.capabilities))
-      ? (body.capabilities as Record<string, boolean> | null)
-      : undefined;
-    const jobOnly = resultingRole === 'official' && bodyCaps !== undefined
-      && isVolunteerJobChangeOnly(target.capabilities as Record<string, boolean> | null, bodyCaps);
-    // ⚖ Call 3 (§653, owner 2026-12-12): an ADMIN who limits a member to some levels may turn People and its saved files off in
-    // that same save, and nothing else. It can only take access away (`isLimitTurnOffOnly`), and only in a save that leaves the
-    // member limited; every other access change is still the owner's.
-    // Only a role a limit can narrow (owner, admin and treasurer open every level, so "limited" means nothing for them: stale
-    // scope rows or a failed read there must never open this door), and only a real role (the check below reads its defaults).
-    const limitTurnOff = !jobOnly && ctx.role === 'admin' && bodyCaps !== undefined && bodyCaps !== null
-      && Object.hasOwn(ROLE_DEFAULTS, resultingRole) && !GROUP_UNSCOPED_ROLES.includes(resultingRole)
-      && isLimitTurnOffOnly(resultingRole as OrgRole, target.capabilities as Record<string, boolean> | null, bodyCaps)
-      && (hasRepGroupIdsUpdate ? bodyLimits : await limitedToSomeGroups(memberId));
-    if (!jobOnly && !limitTurnOff) {
-      return NextResponse.json({ error: VOLUNTEER_REFUSAL.ownerOnly, code: 'owner_only_access' }, { status: 403 });
-    }
-  }
 
   if (roleChanging) {
     // Only an owner changes an owner's role, and no one below owner changes their OWN: "manage
@@ -417,22 +402,6 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         { error: 'You can’t change your own role. Ask the club’s owner.', code: 'own_role' },
         { status: 403 },
       );
-    }
-    // ⚖ Option A (owner ruling 2026-12-19): a manager limited to some tournaments changes the role only of someone whose
-    // tournaments are all their own, so a role change can never reach past what they open themselves. A failed read refuses.
-    if (ctx.role !== 'owner') {
-      let within: boolean;
-      try {
-        within = withinTournamentReach(
-          await tournamentReachOfUser(org.id, ctx.user.id),
-          await readAssignedTournamentIds({ id: target.id as string, role: target.role as OrgRole }),
-        );
-      } catch (e) {
-        return captureAndJson(e, { error: 'We couldn’t check which tournaments they open. Try again.', code: 'reach_check_failed' }, 503);
-      }
-      if (!within) {
-        return NextResponse.json({ error: TOURNAMENT_LIMIT_WORDS.beyondReach, code: 'beyond_own_access' }, { status: 403 });
-      }
     }
     // A13 / A02: the board roles are assignable (treasurer; the league roles when the club runs a
     // house league — Ask 2), and anything else is REFUSED. This used to coerce every unrecognised

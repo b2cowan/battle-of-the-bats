@@ -4,7 +4,7 @@ import { HelpDefs, HelpDef, HelpSteps, HelpNote } from '@/components/help/HelpBl
 const accountingHelp: HelpPageContent = {
   title: 'Accounting',
   role: 'Treasurer, Admin, Owner',
-  intro: 'Accounting keeps the club’s own books — the General ledger, a book for each tournament, and any fund you keep apart — and, for a club that runs rep teams, the money between the club and its teams: what the club bills them, and what they ask of it. It is one page with tabs, included with the Club plan. Owners and treasurers work here by default; an admin needs the accounting permission granted by the owner.',
+  intro: 'Accounting keeps the club’s own books — the General ledger, a book for each tournament, and any fund you keep apart — and, for a club that runs rep teams, the money between the club and its teams: what the club bills them, and what they ask of it. It is one page with tabs, included with the Club plan. Owners and treasurers work here by default; an admin needs the accounting permission, granted by anyone who manages members.',
   sections: [
     {
       id: 'who-can-use',
@@ -12,14 +12,14 @@ const accountingHelp: HelpPageContent = {
       heading: 'Who can use Accounting',
       summary: 'Accounting is a Club-plan module; owners and treasurers work here, admins need it granted.',
       keywords: ['accounting access', 'isn’t one of your pages', 'club plan', 'add-on', 'treasurer', 'permission', 'access restricted', 'cannot see allocations', 'where did allocations go'],
-      searchText: 'accounting access club plan add-on enable module treasurer admin owner permission capability access restricted who can use unlock contact owner allocations payment requests moved from rep teams admin with rep teams cannot see allocations',
+      searchText: 'accounting access club plan add-on enable module treasurer admin owner permission capability access restricted who can use unlock ask whoever manages members allocations payment requests moved from rep teams admin with rep teams cannot see allocations',
       content: (
         <>
           <p>Accounting is included with the <strong>Club</strong> plan. If your organization doesn’t have it, Accounting stays out of the menu, and opening its address takes you back to the <strong>Overview</strong> — ask your organization owner about moving to Club.</p>
           <p>Once it’s enabled, who can do what:</p>
           <ul>
             <li><strong>Owners and treasurers</strong> — everything: the books, allocations, payment requests, reminders and the budget.</li>
-            <li><strong>Admins</strong> — only if the owner grants them the accounting permission. Without it, Accounting stays out of the menu, and opening its address shows a page that says <em>Accounting isn’t one of your pages</em>, with a way back.</li>
+            <li><strong>Admins</strong> — only if someone who manages members grants them the accounting permission. Without it, Accounting stays out of the menu, and opening its address shows a page that says <em>Accounting isn’t one of your pages</em>, with a way back.</li>
             <li><strong>Coaches</strong> never open Accounting. They see their own side of the same money on their team’s <strong>Club</strong> screen in the Coaches Portal.</li>
           </ul>
           <HelpNote variant="info" title="Allocations and Payment requests live here now">They used to sit under Rep teams. They are club money, so they moved to Accounting — which means an admin who holds Rep teams but not the accounting permission no longer sees them. Old links and bookmarks still land on the right page.</HelpNote>

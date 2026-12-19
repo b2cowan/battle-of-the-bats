@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { ADMIN_LIMIT_TURN_OFF_CAPS, isLimitTurnOffOnly, LIMIT_BARRED_CAPS, limitTurnOffCaps } from '../../lib/member-access.ts';
+import { LIMIT_BARRED_CAPS } from '../../lib/member-access.ts';
 import { peopleTabs, peoplePersonId } from '../../lib/admin-kit-nav.ts';
 import { PEOPLE_WORDS as W } from '../../lib/club-people-words.ts';
 import { auditChangeSentence } from '../../lib/member-audit.ts';
@@ -22,55 +22,18 @@ describe('the tabs', () => {
   });
 });
 
-describe('call 3: an admin who limits a member turns People off, and only that (§653, owner 2026-12-12)', () => {
-  it('the two keys are People and its saved files, and both are barred from a limited member', () => {
-    assert.deepEqual([...ADMIN_LIMIT_TURN_OFF_CAPS].sort(), ['module_people', 'people_files']);
-    for (const c of ADMIN_LIMIT_TURN_OFF_CAPS) assert.ok(LIMIT_BARRED_CAPS.includes(c), `${c} must be barred for a limited member`);
+describe('call 3, overtaken (owner ruling 2026-12-19, "everything in Manage"): whoever limits a member turns off what a limited member can\u2019t hold', () => {
+  it('People and its saved files are among the programs a limited member never holds', () => {
+    for (const c of ['module_people', 'people_files']) assert.ok(LIMIT_BARRED_CAPS.includes(c as never), `${c} must be barred for a limited member`);
   });
-  it('turning People off is allowed', () => {
-    // A registrar holds People by default: the dialog writes an explicit Off.
-    assert.equal(isLimitTurnOffOnly('league_registrar', null, { module_people: false }), true);
-    assert.equal(isLimitTurnOffOnly('league_registrar', { people_files: true }, { module_people: false, people_files: false }), true);
-    // Clearing a grant on a role that does not give it by default reads Off too.
-    assert.equal(isLimitTurnOffOnly('staff', { module_people: true }, null), true);
-  });
-  it('anything else about access is still the owner\'s', () => {
-    assert.equal(isLimitTurnOffOnly('league_registrar', null, { module_accounting: true }), false, 'granting another program');
-    assert.equal(isLimitTurnOffOnly('league_registrar', { module_people: true }, { module_people: false, manage_members: true }), false, 'a grant beside the turn-off');
-    assert.equal(isLimitTurnOffOnly('league_registrar', { module_accounting: true }, null), false, 'clearing another grant');
-  });
-  it('it can never GIVE People or its files', () => {
-    assert.equal(isLimitTurnOffOnly('league_registrar', null, { module_people: true }), false);
-    assert.equal(isLimitTurnOffOnly('league_registrar', { people_files: false }, { people_files: true }), false);
-    // A role that gives People by default: removing the explicit Off (or the grant) would hand it back.
-    assert.equal(isLimitTurnOffOnly('league_registrar', { module_people: false }, null), false);
-    assert.equal(isLimitTurnOffOnly('league_registrar', { module_people: true }, null), false);
-  });
-  it('the route lets an ADMIN through only for that, in a save that leaves the member limited', () => {
+  it('the route no longer keeps access changes for the owner, and has no admin-only turn-off door', () => {
     const src = read('app/api/admin/members/[memberId]/route.ts');
-    assert.match(src, /isLimitTurnOffOnly\(resultingRole as OrgRole/);
-    assert.match(src, /ctx\.role === 'admin' && bodyCaps !== undefined/);
-    assert.match(src, /limitedToSomeGroups\(memberId\)/);
-    assert.match(src, /if \(!jobOnly && !limitTurnOff\)/, 'every other change keeps owner_only_access');
+    assert.doesNotMatch(src, /isLimitTurnOffOnly|owner_only_access/);
   });
-  it('the dialog sends only the two keys for an admin and still sends anything else to the owner', () => {
+  it('the dialog reads the barred programs Off for whoever limits the member, and sends them with the limit', () => {
     const src = read('components/admin/kit/club/ManageMemberDialog.tsx');
-    assert.match(src, /ownerOnlyTurnsOff = turnsOffAccess\.filter\(a => !ADMIN_LIMIT_TURN_OFF_CAPS\.includes\(a\.module\)\)/);
-    assert.match(src, /limitNeedsOwner = canScopeGroups && !canChangeAccess && ownerOnlyTurnsOff\.length > 0/);
-    assert.match(src, /limitTurnOffCaps\(role, member\.capabilities\)/);
-  });
-  it('what the dialog sends is always what the server accepts (one helper, one rule)', () => {
-    for (const role of ['league_registrar', 'staff'] as const) {
-      const starts: (Record<string, boolean> | null)[] = [null, { module_people: true }, { people_files: true }, { module_people: false }, { module_accounting: true }];
-      for (const before of starts) {
-        const sent = limitTurnOffCaps(role, before);
-        const others = Object.fromEntries(Object.entries(before ?? {}).filter(([k]) => !ADMIN_LIMIT_TURN_OFF_CAPS.includes(k as never)));
-        // Only the two keys ever move: anything else the member held is sent back untouched.
-        assert.deepEqual(Object.fromEntries(Object.entries(sent ?? {}).filter(([k]) => !ADMIN_LIMIT_TURN_OFF_CAPS.includes(k as never))), others);
-        // Both read Off for the role afterwards, so the server's rule takes it unless another grant was in the way.
-        if (Object.keys(others).length === 0) assert.equal(isLimitTurnOffOnly(role, before, sent), true, `${role} ${JSON.stringify(before)}`);
-      }
-    }
+    assert.doesNotMatch(src, /limitTurnOffCaps|ADMIN_LIMIT_TURN_OFF_CAPS/);
+    assert.match(src, /if \(!draftLimited \|\| !canChangeAccess\) return caps;/);
   });
 });
 
@@ -166,10 +129,6 @@ describe('after the review of 8e1a9ab2b (2026-12-12): the defects it found stay 
     const src = read('components/admin/kit/club/PeopleSettingsCard.tsx');
     assert.match(src, /r\.status === 403 \? null/);
     assert.match(src, /if \(notYours\) return null;/);
-  });
-  it('the admin turn-off door opens only for a real role a limit can narrow', () => {
-    const src = read('app/api/admin/members/[memberId]/route.ts');
-    assert.match(src, /Object\.hasOwn\(ROLE_DEFAULTS, resultingRole\) && !GROUP_UNSCOPED_ROLES\.includes\(resultingRole\)/);
   });
   it('a renewal looks under every row joined into the person, and a late-filed older paper never displaces a newer one', () => {
     const src = read('lib/club-people-documents-server.ts');

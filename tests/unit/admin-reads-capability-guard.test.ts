@@ -249,13 +249,13 @@ describe('the writes that answered any member', () => {
     const gate = at(patch, "if ('requireScoreFinalization' in body && !hasCapability(ctx.role, ctx.capabilities, 'create_tournaments')) {");
     assert.ok(gate < at(patch, 'updates.require_score_finalization = body.requireScoreFinalization'));
   });
-  it('tournament access: never your own row below the owner, and a limited manager gives only what they can open', () => {
+  it('tournament access: never your own row below the owner; any tournaments otherwise (owner ruling 2026-12-19)', () => {
     const put = handler(readCode('app/api/admin/members/[memberId]/assignments/route.ts'), 'PUT');
     assert.doesNotMatch(put, /getAuthContext\(/, 'not the any-membership context');
     const write = at(put, ".from('org_member_tournament_assignments')");
     assert.ok(at(put, "if (!hasCapability(ctx.role, ctx.capabilities, 'manage_members')) return forbidden();") < write);
     assert.ok(at(put, "if (target.user_id === ctx.user.id && ctx.role !== 'owner') {") < write);
-    assert.ok(at(put, 'if (mine !== null && (!limited || tournamentIds.some(id => !mine.includes(id)))) {') < write);
+    assert.doesNotMatch(put, /beyond_own_access/);
   });
   it('the setup steps: the owner or an admin writes them; reading them needs the tournaments area', () => {
     const src = readCode('app/api/admin/org/startup-tasks/route.ts');

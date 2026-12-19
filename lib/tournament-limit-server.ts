@@ -36,53 +36,6 @@ export async function membersReachingTournament<M extends TournamentLimitedMembe
   });
 }
 
-/** An active member's row as the limit reads it, by their account; null when they have no active membership. */
-async function activeMember(orgId: string, userId: string) {
-  return supabaseAdmin
-    .from('organization_members')
-    .select('id, role, limited_to_tournaments')
-    .eq('organization_id', orgId)
-    .eq('user_id', userId)
-    .eq('status', 'active')
-    .maybeSingle<{ id: string; role: OrgRole; limited_to_tournaments: boolean | null }>();
-}
-
-/** A member's reach by the one rule (null = every tournament; `[]` = none). Returns the read error instead of a reach. */
-async function reachOf(member: { id: string; role: OrgRole; limited_to_tournaments: boolean | null }): Promise<{ reach: string[] | null; error: Error | null }> {
-  if (member.role === 'owner') return { reach: null, error: null };
-  const { data: ticks, error } = await supabaseAdmin
-    .from('org_member_tournament_assignments').select('tournament_id').eq('org_member_id', member.id);
-  if (error) return { reach: [], error };
-  return {
-    reach: tournamentLimitFrom(member.role, { failed: false, limited_to_tournaments: member.limited_to_tournaments },
-      (ticks ?? []).map(t => t.tournament_id as string)),
-    error: null,
-  };
-}
-
-/**
- * The tournaments a club member may reach, read by their account (null = every tournament; `[]` = none), for a route whose
- * auth context does not carry the limit — the same rule as sign-in's `readAssignedTournamentIds`. A person with no active
- * membership reaches none. THROWS on a failed read.
- */
-export async function tournamentReachOfUser(orgId: string, userId: string): Promise<string[] | null> {
-  const { data: member, error } = await activeMember(orgId, userId);
-  if (error) throw error;
-  if (!member) return [];
-  const read = await reachOf(member);
-  if (read.error) throw read.error;
-  return read.reach;
-}
-
-/** Ticks these tournaments for a member (a limited manager's invitation, Option A). Returns the error; never throws. */
-export async function giveTournamentTicks(memberId: string, tournamentIds: string[]): Promise<Error | null> {
-  if (tournamentIds.length === 0) return null;
-  const { error } = await supabaseAdmin
-    .from('org_member_tournament_assignments')
-    .upsert(tournamentIds.map(tournament_id => ({ org_member_id: memberId, tournament_id })), { onConflict: 'org_member_id,tournament_id', ignoreDuplicates: true });
-  return error;
-}
-
 /**
  * A limited member who creates a tournament (New tournament or Reuse setup) gets it ticked, so they can open what they just
  * made (owner ruling 2026-12-18). An owner or an unlimited member is left as they are (no tick: a tick would limit them).
@@ -90,11 +43,20 @@ export async function giveTournamentTicks(memberId: string, tournamentIds: strin
  * until someone ticks it (less access, never more).
  */
 export async function tickCreatedTournamentForCreator(orgId: string, userId: string, tournamentId: string): Promise<Error | null> {
-  const { data: member, error } = await activeMember(orgId, userId);
+  const { data: member, error } = await supabaseAdmin
+    .from('organization_members')
+    .select('id, role, limited_to_tournaments')
+    .eq('organization_id', orgId)
+    .eq('user_id', userId)
+    .eq('status', 'active')
+    .maybeSingle<{ id: string; role: OrgRole; limited_to_tournaments: boolean | null }>();
   if (error) return error;
   if (!member || member.role === 'owner') return null;
-  const { reach, error: ticksError } = await reachOf(member);
+  const { data: ticks, error: ticksError } = await supabaseAdmin
+    .from('org_member_tournament_assignments').select('tournament_id').eq('org_member_id', member.id);
   if (ticksError) return ticksError;
+  const reach = tournamentLimitFrom(member.role, { failed: false, limited_to_tournaments: member.limited_to_tournaments },
+    (ticks ?? []).map(t => t.tournament_id as string));
   if (reach === null) return null;
   const { error: tickError } = await supabaseAdmin
     .from('org_member_tournament_assignments')

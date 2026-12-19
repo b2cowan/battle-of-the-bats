@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { filesUnder, readCode, readSource } from './_source-code.ts';
 import {
-  TOURNAMENT_LIMIT_CLEARED, TOURNAMENT_LIMIT_WORDS, isLimitedToTournaments, tournamentLimitFrom, withinTournamentReach,
+  TOURNAMENT_LIMIT_CLEARED, TOURNAMENT_LIMIT_WORDS, isLimitedToTournaments, tournamentLimitFrom,
 } from '../../lib/member-access.ts';
 
 /**
@@ -123,8 +123,9 @@ describe('the Members screen and its save (owner ruling 2026-12-18: two choices)
     assert.match(save, /const limited: boolean = typeof body\.limited === 'boolean' \? body\.limited : ticked\.length > 0;/);
     assert.match(save, /const tournamentIds = limited \? \[\.\.\.new Set\(ticked\)\] : \[\];/);
   });
-  it('a limited manager never gives every tournament, and gives only what they can open', () => {
-    assert.match(save, /if \(mine !== null && \(!limited \|\| tournamentIds\.some\(id => !mine\.includes\(id\)\)\)\) \{/);
+  it('whoever manages members gives any tournaments, every tournament included (owner ruling 2026-12-19, "everything in Manage")', () => {
+    assert.doesNotMatch(save, /beyond_own_access|ctx\.assignedTournamentIds/, 'no "only the tournaments you open yourself" rule');
+    assert.match(save, /if \(target\.user_id === ctx\.user\.id && ctx\.role !== 'owner'\) \{/, 'never your own row below the owner');
   });
   it('the write order fails closed: the fact goes on first; the ticks come off before the fact comes off', () => {
     const on = save.indexOf('const factError = await setFact(true);');
@@ -141,7 +142,7 @@ describe('the Members screen and its save (owner ruling 2026-12-18: two choices)
   });
   it('the window asks Every tournament / Only the ones ticked, even before the club has a tournament', () => {
     const dialog = readCode('components/admin/kit/club/ManageMemberDialog.tsx');
-    assert.match(dialog, /const canScopeTournaments = canManage && !targetIsOwner;/);
+    assert.match(dialog, /const canScopeTournaments = canManage && !targetIsOwner && !isSelf;/);
     assert.match(dialog, /name="tournament-scope" checked=\{!onlyTicked\}/);
     assert.match(dialog, /body: JSON\.stringify\(\{ limited: onlyTicked, tournamentIds: onlyTicked \? assignments : \[\] \}\)/);
     assert.equal(TOURNAMENT_LIMIT_WORDS.every, 'Every tournament');
@@ -161,50 +162,5 @@ describe('a limited creator can open what they made (owner ruling 2026-12-18)', 
     const fn = helper.slice(helper.indexOf('export async function tickCreatedTournamentForCreator'));
     assert.match(fn, /if \(!member \|\| member\.role === 'owner'\) return null;/);
     assert.match(fn, /if \(reach === null\) return null;/);
-  });
-});
-
-describe('a limited manager passes on only their own tournaments (Option A, owner ruling 2026-12-19)', () => {
-  it('within reach: every tournament reaches anyone; a limited manager reaches only someone wholly inside their ticks', () => {
-    assert.equal(withinTournamentReach(null, null), true, 'every tournament reaches every tournament');
-    assert.equal(withinTournamentReach(null, ['a']), true);
-    assert.equal(withinTournamentReach(['a', 'b'], null), false, 'limited never reaches someone who opens every tournament');
-    assert.equal(withinTournamentReach(['a', 'b'], ['a']), true);
-    assert.equal(withinTournamentReach(['a'], ['a', 'c']), false, 'one tournament outside is enough to refuse');
-    assert.equal(withinTournamentReach(['a'], []), true, 'limited to none is inside anyone');
-    assert.equal(withinTournamentReach([], ['a']), false);
-  });
-  it('an invitation from a limited manager is limited to the inviter\u2019s ticks, and a failed read refuses it', () => {
-    const route = readCode('app/api/admin/members/invite/route.ts');
-    assert.match(route, /inviterReach = await tournamentReachOfUser\(org\.id, user\.id\);/, 'an owner reads as every tournament, with no role field needed');
-    assert.match(route, /catch \(e\) \{\n\s*return captureAndJson\(e, \{ error: 'The invitation couldn’t be created\. Try again\.' \}, 500\);/);
-    assert.equal(route.match(/\.\.\.limitedInvite,/g)?.length, 2, 'both new rows carry the fact');
-    assert.equal(route.match(/await giveInviterTicks\(/g)?.length, 2, 'and both get the inviter\u2019s ticks');
-    assert.match(route, /if \(tickError\) await supabaseAdmin\.from\('organization_members'\)\.delete\(\)\.eq\('id', memberId\)\.eq\('status', 'invited'\);/,
-      'a half-made invitation is taken back');
-  });
-  it('a limited manager does not offer a club coach a board role (the limit sits on their coaching row)', () => {
-    const route = readCode('app/api/admin/members/invite/route.ts');
-    const block = route.slice(route.indexOf('if (sameMember) {'));
-    assert.match(block, /^if \(sameMember\) \{\s*if \(inviterReach !== null\) \{\s*return NextResponse\.json\(\{ error: TOURNAMENT_LIMIT_WORDS\.coachOfferNotYours, code: 'beyond_own_access' \}, \{ status: 403 \}\);/);
-  });
-  it('a role change by a limited manager reaches only someone wholly inside their tournaments; a failed read refuses', () => {
-    const route = readCode('app/api/admin/members/[memberId]/route.ts');
-    const block = route.slice(route.indexOf('if (roleChanging) {'));
-    assert.match(block, /if \(ctx\.role !== 'owner'\) \{[\s\S]*?withinTournamentReach\(\s*await tournamentReachOfUser\(org\.id, ctx\.user\.id\),\s*await readAssignedTournamentIds\(\{ id: target\.id as string, role: target\.role as OrgRole \}\),/);
-    assert.match(block, /code: 'reach_check_failed' \}, 503\)/);
-    assert.match(block, /if \(!within\) \{\s*return NextResponse\.json\(\{ error: TOURNAMENT_LIMIT_WORDS\.beyondReach, code: 'beyond_own_access' \}, \{ status: 403 \}\);/);
-    assert.ok(block.indexOf('withinTournamentReach(') < block.indexOf('isAssignableRole('), 'checked before anything is written');
-  });
-  it('the windows say it: Every tournament greyed for a limited manager, and the invite names the limit', () => {
-    const manage = readCode('components/admin/kit/club/ManageMemberDialog.tsx');
-    assert.match(manage, /const cannotGiveEvery = !viewerIsOwner && !opensEveryTournament && wasTournamentLimited;/);
-    assert.match(manage, /checked=\{!onlyTicked\} disabled=\{cannotGiveEvery\}/);
-    assert.match(manage, /\{cannotGiveEvery && <p className=\{ck\.hint\}>\{TW\.everyNotYours\}<\/p>\}/);
-    const invite = readCode('components/admin/kit/club/InviteMemberDialog.tsx');
-    assert.match(invite, /const invitesLimited = userRole !== 'owner' && !opensEveryTournament;/);
-    assert.match(invite, /\{chosen && invitesLimited && <p className=\{ck\.hint\}>\{TOURNAMENT_LIMIT_WORDS\.inviteLimited\}<\/p>\}/);
-    assert.match(readCode('app/[orgSlug]/admin/layout.tsx'), /\|\| hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_members'\)\)/,
-      'the server reads the fact for anyone who manages members');
   });
 });

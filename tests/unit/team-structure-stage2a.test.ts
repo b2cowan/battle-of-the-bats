@@ -354,9 +354,16 @@ describe('/review fixes (2026-12-04)', () => {
   it('a treasurer or unlimited Staff gets a plain refusal; "Your access changed" is for a limited member', () => {
     assert.match(functionBody(readCode('lib/club-team-route.ts'), 'refuseUnlessMayChangeTeam'), /if \(!ctx\.repGroupIds\) return forbidden\(\);/);
   });
-  it('an admin limiting someone who holds a barred program is told the owner must do it, never sent to a refusal', () => {
+  it('whoever limits someone also turns off the programs a limited member can\u2019t hold, in the same save (owner 2026-12-19)', () => {
     const src = readCode('components/admin/kit/club/ManageMemberDialog.tsx');
-    assert.match(src, /const limitNeedsOwner = canScopeGroups && !canChangeAccess && ownerOnlyTurnsOff\.length > 0;/);
-    assert.match(src, /if \(limitNeedsOwner\) \{ setRefusal\(\{ text: LL\.limitNeedsOwner\(ownerOnlyTurnsOff\) \}\); return; \}/);
+    assert.match(src, /const canScopeGroups = canManage && !targetIsOwner && !isSelf/);
+    assert.match(src, /if \(!draftLimited \|\| !canChangeAccess\) return caps;/, 'the draft reads them Off for anyone who can change access');
+    assert.doesNotMatch(src, /limitNeedsOwner/, 'nobody is sent to the owner for it any more');
+  });
+  it('a member manager who doesn\u2019t open Rep teams still reads the levels list for the picker; writing levels keeps its gate', () => {
+    const route = readCode('app/api/admin/rep-teams/groups/route.ts');
+    const get = route.slice(route.indexOf('export const GET'), route.indexOf('export const POST'));
+    assert.match(get, /hasCapability\(ctx\.role, ctx\.capabilities, 'manage_members'\) && hasModuleEntitlement\(ctx\.org, 'module_rep_teams'\)\s*\? null : gate\(ctx\)/);
+    assert.match(route.slice(route.indexOf('export const POST')), /const err = gate\(ctx\);/);
   });
 });

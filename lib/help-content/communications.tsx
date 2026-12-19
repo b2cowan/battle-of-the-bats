@@ -53,8 +53,8 @@ const communicationsHelp: HelpPageContent = {
         {
           id: 'faq-comms-not-in-sidebar',
           question: "I can't see Communications in the sidebar. Why?",
-          answer: <p>The owner may have turned Communications off for you (see <a href="#comms-switch">The Communications switch</a>), your seat has nothing to write to, or you are limited to some levels with <strong>Look only</strong> (a level lead needs <strong>Run the teams</strong> and Communications on). Ask the owner.</p>,
-          answerText: 'The owner may have turned Communications off for you, your seat has nothing to write to, or you are limited to some levels with Look only (a level lead needs Run the teams and Communications on). Ask the owner.',
+          answer: <p>Whoever manages members may have turned Communications off for you (see <a href="#comms-switch">The Communications switch</a>), your seat has nothing to write to, or you are limited to some levels with <strong>Look only</strong> (a level lead needs <strong>Run the teams</strong> and Communications on). Ask whoever manages members at your club.</p>,
+          answerText: 'Whoever manages members may have turned Communications off for you, your seat has nothing to write to, or you are limited to some levels with Look only (a level lead needs Run the teams and Communications on). Ask whoever manages members at your club.',
           keywords: ['missing', 'no communications', 'not in the sidebar', 'where is communications'],
         },
       ],
@@ -318,13 +318,13 @@ const communicationsHelp: HelpPageContent = {
       id: 'comms-switch',
       group: 'Setting it up',
       heading: 'The Communications switch',
-      summary: 'The owner turns Communications on or off for each member, in Members, Manage.',
+      summary: 'Whoever manages members turns Communications on or off for each member, in Members, Manage.',
       keywords: ['communications switch', 'turn off communications', 'turn on communications', 'members manage', 'what they can open', 'access', 'group email off', 'level lead', 'run the teams'],
-      searchText: 'the owner turns communications on or off for a member in members manage what they can open writes group email and reads what was sent off no group email from communications or a season’s email families practice reminder and team change notice still go set messages board email sent to them still arrives a board seat is the membership only the owner changes what a member can open admin league admin registrar treasurer',
+      searchText: 'whoever manages members turns communications on or off for a member in members manage what they can open writes group email and reads what was sent off no group email from communications or a season’s email families practice reminder and team change notice still go set messages board email sent to them still arrives a board seat is the membership anyone who manages members changes what a member can open admin league admin registrar treasurer',
       content: (
         <>
           <p>
-            In <strong>Members &rarr; Manage</strong>, under what the member can open, the owner turns <strong>Communications</strong> on or off. It is on unless the owner turns it off. Only the owner changes it.
+            In <strong>Members &rarr; Manage</strong>, under what the member can open, anyone who manages members turns <strong>Communications</strong> on or off for someone else. It is on unless they turn it off.
           </p>
           <p>
             With it off, the member can&rsquo;t write group email in Communications or in a season&rsquo;s <strong>Email families</strong> tab, and can&rsquo;t read the list of what was sent. Board email sent to them still arrives: a board seat is the membership.

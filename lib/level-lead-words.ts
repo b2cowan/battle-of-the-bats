@@ -75,11 +75,6 @@ export const LEVEL_LEAD_WORDS = {
   limitTurnsOff: (programs: readonly string[]) =>
     `Limiting them to some levels turns off ${levelList(programs)}.`,
   limitForUnscopedRole: 'An owner, admin or treasurer opens every level, so they can’t be limited to some.',
-  /** An admin limiting someone who holds one of the four: only the owner turns a program off (owner-only access edits). */
-  limitNeedsOwner: (programs: readonly string[]) =>
-    `Only the club’s owner can turn off ${levelList(programs)}, so ask the owner to limit them to some levels.`,
-
-  // ── The Members row (tab 4 note 5) ───────────────────────────────────────────────────────────────────────────────────
   runsLevels: (levels: readonly string[]) => `Runs ${levelList(levels)}`,
   seesLevels: (levels: readonly string[]) => `Sees ${levelList(levels)}`,
 

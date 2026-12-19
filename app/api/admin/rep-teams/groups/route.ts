@@ -22,7 +22,10 @@ function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
 export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
-  const err = gate(ctx);
+  // ⚖ Reading the list is also for whoever manages members (owner ruling 2026-12-19, "everything in Manage"): Manage member's
+  // level picker needs it, and a member manager may set someone's levels without opening Rep teams themselves. Writes keep the gate.
+  const err = ctx && hasCapability(ctx.role, ctx.capabilities, 'manage_members') && hasModuleEntitlement(ctx.org, 'module_rep_teams')
+    ? null : gate(ctx);
   if (err) return err;
 
   // A member limited to some levels is told of those levels only (Team Structure Stage 2a, owner ruling 2026-12-04).

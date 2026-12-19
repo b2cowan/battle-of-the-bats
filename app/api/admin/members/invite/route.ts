@@ -4,8 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
 import { isAssignableRole } from '@/lib/board-roles';
-import { memberOpensSentence, roleEmailLabel, TOURNAMENT_LIMIT_WORDS } from '@/lib/member-access';
-import { tournamentReachOfUser, giveTournamentTicks } from '@/lib/tournament-limit-server';
+import { memberOpensSentence, roleEmailLabel } from '@/lib/member-access';
 import { memberDisplayName } from '@/lib/member-names';
 import { acceptInvitePath, sendExistingAccountInvite } from '@/lib/invite-links';
 import { isPlatformAdminEmailStrict } from '@/lib/platform-auth';
@@ -72,25 +71,6 @@ export const POST = withObservability(async (req: Request) => {
   if (staff) {
     return NextResponse.json({ error: 'That address can’t be invited to a club.', code: 'address_not_invitable' }, { status: 403 });
   }
-
-  // ⚖ A LIMITED MANAGER INVITES ONLY INTO THEIR OWN TOURNAMENTS (owner ruling 2026-12-19, Option A). Someone limited to
-  // some tournaments can't hand out a membership that opens every tournament, so the person they invite starts limited to
-  // the inviter's own ticks (the fact on the row, then the ticks; a failed tick write takes the invitation back). An owner, and anyone
-  // who opens every tournament, invites as before (the read answers null for them). A failed read refuses the invitation.
-  let inviterReach: string[] | null;
-  try {
-    inviterReach = await tournamentReachOfUser(org.id, user.id);
-  } catch (e) {
-    return captureAndJson(e, { error: 'The invitation couldn’t be created. Try again.' }, 500);
-  }
-  const limitedInvite = inviterReach === null ? {} : { limited_to_tournaments: true };
-  /** Ticks the inviter's tournaments for the new row; on a failure the row is taken back and the caller answers 500. */
-  const giveInviterTicks = async (memberId: string): Promise<Error | null> => {
-    if (inviterReach === null) return null;
-    const tickError = await giveTournamentTicks(memberId, inviterReach);
-    if (tickError) await supabaseAdmin.from('organization_members').delete().eq('id', memberId).eq('status', 'invited');
-    return tickError;
-  };
 
   const planCfg = PLAN_CONFIG[org.planId];
 
@@ -193,7 +173,7 @@ export const POST = withObservability(async (req: Request) => {
     // up, or a sign-up never finished — has nothing to sign in with, so a "sign in to accept" email is a dead end. It falls
     // through to the new person's set-up invitation below, which works for an unconfirmed account and records its address.
     if (!sameMember && existingUser.email_confirmed_at) {
-      const { data: pendingRow, error: pendingError } = await supabaseAdmin
+      const { error: pendingError } = await supabaseAdmin
         .from('organization_members')
         .insert({
           organization_id: org.id,
@@ -202,13 +182,9 @@ export const POST = withObservability(async (req: Request) => {
           status: 'invited',
           invited_at: nowIso,
           capabilities,
-          ...limitedInvite,
-        })
-        .select('id')
-        .single();
-      const pendingTickError = pendingError ? null : await giveInviterTicks(pendingRow.id as string);
-      if (pendingError || pendingTickError) {
-        return captureAndJson(pendingError ?? pendingTickError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
+        });
+      if (pendingError) {
+        return captureAndJson(pendingError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
       }
 
       await writeOrgAudit(org.id, user.id, existingUser.id, 'member_invited', { email, role, existingAccount: true, ...(job ? { purpose: job } : {}) });
@@ -222,12 +198,6 @@ export const POST = withObservability(async (req: Request) => {
 
     // An unconfirmed account with no row here leaves this block for the set-up invitation (above).
     if (sameMember) {
-      // ⚖ Option A (2026-12-19): the coach row IS their coaching, and the tournament limit sits on the row, so a limited
-      // manager can't offer them a board role without narrowing the tournaments they coach in before they have said yes.
-      // The owner, or an admin who opens every tournament, makes this offer.
-      if (inviterReach !== null) {
-        return NextResponse.json({ error: TOURNAMENT_LIMIT_WORDS.coachOfferNotYours, code: 'beyond_own_access' }, { status: 403 });
-      }
       // ⚖ A CLUB'S OWN COACH INVITED TO THE BOARD ACCEPTS IT TOO (owner ruling 2026-11-18, trust close-out 13 P2b, mig 503).
       // They hold this org's capability-less coach row (the plumbing every staff invite writes; one row per person per
       // club). It used to be rewritten to the board role on the spot. Now the board role WAITS on the row beside their
@@ -294,7 +264,7 @@ export const POST = withObservability(async (req: Request) => {
   if (newUserId) {
     // Checked (2026-10-08): an unchecked failure here still sent the invitation and answered "ok" —
     // an email for a membership that doesn't exist — and, once the audit write began landing, logged it.
-    const { data: memberRow, error: memberError } = await supabaseAdmin
+    const { error: memberError } = await supabaseAdmin
       .from('organization_members')
       .insert({
         organization_id: org.id,
@@ -307,13 +277,9 @@ export const POST = withObservability(async (req: Request) => {
         invited_email: email,
         // The volunteer's job, from the invite on (null for every other role).
         capabilities,
-        ...limitedInvite,
-      })
-      .select('id')
-      .single();
-    const memberTickError = memberError ? null : await giveInviterTicks(memberRow.id as string);
-    if (memberError || memberTickError) {
-      return captureAndJson(memberError ?? memberTickError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
+      });
+    if (memberError) {
+      return captureAndJson(memberError, { error: 'The invitation couldn’t be created. Try again.' }, 500);
     }
 
     await writeOrgAudit(org.id, user.id, newUserId, 'member_invited', { email, role, ...(job ? { purpose: job } : {}) });

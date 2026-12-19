@@ -102,25 +102,7 @@ export const TOURNAMENT_LIMIT_WORDS = {
   noneHint: 'No tournaments yet. Tick one to let them in.',
   noneToTick: 'No tournaments yet. Once your club makes one, tick it here to let them in.',
   only: (n: number) => `Only ${n} tournament${n === 1 ? '' : 's'}.`,
-  /** A limited manager is never offered Every tournament (owner ruling 2026-12-19, Option A). */
-  everyNotYours: 'Only someone who opens every tournament can give every tournament.',
-  /** A limited manager's invitation (Option A): the new person starts with the inviter's tournaments. */
-  inviteLimited: 'They’ll open only the tournaments you open. Change which in Manage once they’ve joined.',
-  /** A limited manager changing the role of someone who opens a tournament they don't (Option A). */
-  coachOfferNotYours: 'They coach here, and a board role would change which tournaments they open, so the owner or an admin who opens every tournament offers it.',
-  beyondReach: 'They open tournaments you don’t, so their role is changed by the owner or an admin who opens every tournament.',
 } as const;
-
-/**
- * ⚖ A LIMITED MANAGER STAYS INSIDE THEIR OWN TOURNAMENTS (owner ruling 2026-12-19, Option A, from /review of mig 665): a
- * manager limited to some tournaments invites only people limited to theirs, and changes a role only for someone whose
- * tournaments are all theirs. `mine`/`theirs` as sign-in reads them: null = every tournament.
- */
-export function withinTournamentReach(mine: string[] | null, theirs: string[] | null): boolean {
-  if (mine === null) return true;
-  if (theirs === null) return false;
-  return theirs.every(id => mine.includes(id));
-}
 
 /**
  * ⚖ Families is never given to a member limited to some teams (Club Tier Stage 5a, Ask 12): a family's record spans every
@@ -151,42 +133,6 @@ export function programBarredFor(module: Capability, role: OrgRole, limited: boo
  *  roles and access club-wide — /review 2026-12-04: Members off but `manage_members` on still opened the member routes),
  *  and People's saved files (Board Ready Stage 3, ruling 2). */
 export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members', 'people_files'];
-
-/**
- * WHAT AN ADMIN MAY TURN OFF IN THE SAME SAVE THAT LIMITS A MEMBER (owner ruling 2026-12-12, walk §653 call 3): People and its
- * saved files, and nothing else. Every other access change stays the owner's. A limited member can hold neither (they are in
- * `LIMIT_BARRED_CAPS`), so without this an admin who limits a registrar was told to ask the owner.
- */
-export const ADMIN_LIMIT_TURN_OFF_CAPS: readonly Capability[] = ['module_people', 'people_files'];
-
-/**
- * True when `after` differs from `before` ONLY in the keys an admin may turn off with a limit, and every key it changes reads
- * OFF for the role afterwards: this can take access away and never hand any out.
- */
-export function isLimitTurnOffOnly(role: OrgRole, before: Record<string, boolean> | null, after: Record<string, boolean> | null): boolean {
-  const a = before ?? {};
-  const b = after ?? {};
-  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
-    if (a[key] === b[key]) continue;
-    if (!(ADMIN_LIMIT_TURN_OFF_CAPS as readonly string[]).includes(key)) return false;
-    if (hasCapability(role, after, key as Capability)) return false;
-  }
-  return true;
-}
-
-/**
- * The access an admin sends when limiting a member (the screen's half of `isLimitTurnOffOnly`): `before` with each key an admin
- * may turn off read Off, or dropped when the role already holds it Off. Null when nothing is left to store. Always accepted by
- * `isLimitTurnOffOnly` for the same role and `before`.
- */
-export function limitTurnOffCaps(role: OrgRole, before: Record<string, boolean> | null): Record<string, boolean> | null {
-  const next = { ...(before ?? {}) };
-  for (const cap of ADMIN_LIMIT_TURN_OFF_CAPS) {
-    if (hasCapability(role, null, cap)) next[cap] = false;
-    else delete next[cap];
-  }
-  return Object.keys(next).length ? next : null;
-}
 
 /**
  * A limited member's capabilities AS THE GATES READ THEM (Team Structure Stage 2a, ruling aa, enforced where a program

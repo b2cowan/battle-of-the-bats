@@ -53,9 +53,10 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
  * Sets the member's tournament limit (owner ruling 2026-12-18, mig 665): `limited: false` = every tournament (the ticks are
  * taken away); `limited: true` = only the ticked ones, possibly NONE. A body without `limited` (a page from before) reads the
  * old way: ticks = limited to them, none = every tournament.
- * Requires manage_members capability. Below the owner, never on your OWN row, and a manager limited to some tournaments
- * gives only those (and never "every tournament"; limiting someone to none narrows, so it is allowed) — the member route's own-role rule, applied to access (sweep 3 /review,
- * 2026-11-10: a limited admin could PUT [] on their own row and lift their limit).
+ * Requires manage_members capability. Below the owner, never on your OWN row — the member route's own-role rule, applied to
+ * access (sweep 3 /review, 2026-11-10: a limited admin could PUT [] on their own row and lift their limit).
+ * ⚖ Whoever manages members gives ANY tournaments, every tournament included, even ones they don't open themselves (owner
+ * ruling 2026-12-19, "everything in Manage": a president may hand member work to someone who opens little else).
  */
 export const PUT = withObservability(async (req: Request, { params }: Params) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -90,10 +91,6 @@ export const PUT = withObservability(async (req: Request, { params }: Params) =>
   const limited: boolean = typeof body.limited === 'boolean' ? body.limited : ticked.length > 0;
   // Every tournament holds no ticks.
   const tournamentIds = limited ? [...new Set(ticked)] : [];
-  const mine = ctx.assignedTournamentIds;
-  if (mine !== null && (!limited || tournamentIds.some(id => !mine.includes(id)))) {
-    return NextResponse.json({ error: 'You can give access only to the tournaments you can open yourself.', code: 'beyond_own_access' }, { status: 403 });
-  }
 
   // Validate all provided tournament IDs belong to this org
   if (tournamentIds.length > 0) {

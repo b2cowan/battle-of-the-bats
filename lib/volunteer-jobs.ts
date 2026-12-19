@@ -99,22 +99,6 @@ export function parseVolunteerJob(value: unknown): VolunteerJob {
 }
 
 /**
- * P1 (owner, 2026-10-07): whoever may invite may also switch a volunteer's two jobs, and nothing else.
- * True when `after` differs from `before` ONLY in the two job keys. (Any value of those two keys is
- * within the volunteer role's own defaults, which hold both — so nothing can be granted this way.)
- */
-export function isVolunteerJobChangeOnly(before: Caps, after: Caps): boolean {
-  const a = before ?? {};
-  const b = after ?? {};
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  for (const key of keys) {
-    if ((VOLUNTEER_JOB_KEYS as readonly string[]).includes(key)) continue;
-    if (a[key] !== b[key]) return false;
-  }
-  return true;
-}
-
-/**
  * Where a volunteer lands without a link: the gate when that is their only job, otherwise the
  * scorekeeper (and with neither job, the scorekeeper's wall says why).
  */

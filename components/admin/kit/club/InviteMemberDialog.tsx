@@ -15,8 +15,6 @@ import { useState, type FormEvent } from 'react';
 import type { OrgRole } from '@/lib/types';
 import { VOLUNTEER_JOBS, type VolunteerJob } from '@/lib/volunteer-jobs';
 import { HELPING_WITH } from '@/lib/volunteer-words';
-import { TOURNAMENT_LIMIT_WORDS } from '@/lib/member-access';
-import { useOrg } from '@/lib/org-context';
 import KitDialog from './KitDialog';
 import PageNotice, { refusalNotice } from './PageNotice';
 import type { AssignableRoleOption } from './members-types';
@@ -126,10 +124,6 @@ export default function InviteMemberDialog({
   const [job, setJob] = useState<VolunteerJob>('both');
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<{ text: string; seat: boolean } | null>(null);
-  // ⚖ Option A (owner ruling 2026-12-19): someone limited to some tournaments invites people into their own tournaments only
-  // (the route writes the limit and the inviter's ticks onto the invitation). Said under the role, once one is chosen.
-  const { userRole, opensEveryTournament } = useOrg();
-  const invitesLimited = userRole !== 'owner' && !opensEveryTournament;
 
   // A role the list no longer offers (the plan changed under an open dialog) is not a choice.
   const chosenRole = roles?.find(r => r.role === role) ?? null;
@@ -200,7 +194,6 @@ export default function InviteMemberDialog({
               <RolePicker id="kit-invite-role" roles={roles} noun={noun} value={chosen} onChange={setRole} placeholder={INVITE_ROLE_WORDS.choose} />
               {/* What they will open (F-A5-7's preview is this line, not a screen), shown once a role is chosen. */}
               {chosenRole?.opens && <p className={ck.hint}>{chosenRole.opens}</p>}
-              {chosen && invitesLimited && <p className={ck.hint}>{TOURNAMENT_LIMIT_WORDS.inviteLimited}</p>}
             </>
           ) : rolesFailed ? (
             <p className={ck.hint}>
