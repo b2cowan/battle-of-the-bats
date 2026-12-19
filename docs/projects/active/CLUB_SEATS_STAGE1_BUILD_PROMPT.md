@@ -210,6 +210,6 @@ walk is handed over.
 
 ## Progress (tick as you go)
 
-- [ ] 1A built (2026-12-18, walk §696 owed), walked, committed
+- [x] 1A built 2026-12-18, committed `0f009a59e`, walked (§696 passed 26 of 26, 2026-12-18)
 - [ ] 1B built (`/legal` check recorded), walked, committed
 - [ ] 1C built, walked, committed; Stage 1 closed on the board
