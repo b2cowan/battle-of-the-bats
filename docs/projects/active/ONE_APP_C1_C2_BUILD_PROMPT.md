@@ -1,0 +1,366 @@
+# One app — Track C, stages C1 "One frame" and C2 "Behaves like an app"
+
+Six pieces. Each is its own go and its own fresh chat. Paste one line:
+
+1. "Execute Session C1-A of docs/projects/active/ONE_APP_C1_C2_BUILD_PROMPT.md" (the app's own pages: the top bar, the mark, the back arrow)
+2. "Execute Session C1-B of docs/projects/active/ONE_APP_C1_C2_BUILD_PROMPT.md" (tournament and club pages inside the app: no footer, the app's bar on club pages)
+3. "Execute Session C1-C of docs/projects/active/ONE_APP_C1_C2_BUILD_PROMPT.md" (workspaces and volunteers: Help, the free coach header, the review strip, the way back to Today)
+4. "Execute Session C2-A of docs/projects/active/ONE_APP_C1_C2_BUILD_PROMPT.md" (a tap answers at once; screens are fresh on return)
+5. "Execute Session C2-B of docs/projects/active/ONE_APP_C1_C2_BUILD_PROMPT.md" (touch: field size, press, keyboards, Back, notices, help topics)
+6. "Execute Session C2-C of docs/projects/active/ONE_APP_C1_C2_BUILD_PROMPT.md" (the shell: the buzz on a press; needs a new app build)
+
+C1-A comes first (B and C use its bar). C2-A and C2-B do not depend on C1 and can run beside it. C2-C is last.
+
+**The go:** the owner asked for this brief on 2026-12-19 ("yes commit and write the build brief"), after ruling 23 of the
+evaluation's 28 questions. Pasting a line is the go for that piece only. No commit, push or release without his yes.
+
+**Ruled 2026-12-19 (L1):** both stages come before the first **public** release. They can run while the store-ready
+sessions, the owner's store steps and the 14-day test are under way, and they reach phones through the live site. Only
+C2-C needs an app build.
+
+## Ruled (owner, 2026-12-19; binding)
+
+The table, in the words he ticked: [ONE_APP_PLAN.md](ONE_APP_PLAN.md) §9, "Track C rulings". Drawing (pictures 1, 2, 4
+and 5 are this brief's; 3 and 6 show later stages): saved copy
+[one-app-evaluation/index.html](one-app-evaluation/index.html), live at <https://claude.ai/artifact/Eq9vvEJtdwb8xJtzJgxZXX>,
+tab 5. Where a ruling differs from a picture, the ruling wins. The ones these six sessions build:
+
+| | Ruled | Session |
+|---|---|---|
+| A1 | One top bar recipe on every screen inside the app: the page name in the bar, a small line under it for where you are, a back arrow one level down. Bars keep their destinations | all of C1 |
+| P1 | The app's own first-level pages: the logo mark at the left, then the page name | C1-A |
+| P2 | One level down in the app: a back arrow and the page name in the bar | C1-A |
+| P3 | The game page: the website's footer is not shown in the app; the host club stays as a row. (The score-first layout and the action rows are C4 and C6, not here) | C1-B |
+| P4 | A club's pages inside the app: the app's bar for everyone (signed out Home, Scores, Sign in; signed in Today, Schedule, Inbox, Account). "Sign in" leaves the club's band. No website footer | C1-B |
+| P5 | Help, Setup and first-run pages inside a workspace wear the frame they were opened from; a topic about a computer-only control is not offered on a phone | C1-C (frame), C2-B (topics) |
+| A2 | When you arrived from Today, the workspace's bar shows a back arrow that returns there | C1-C |
+| A3 | Scorekeeper and gate: the same top bar recipe (the page name, the event under it) and the same bar style. Score, Gate and Account stay | C1-C |
+| E1 | The free coach portal takes the paid portal's header (name in the bar, team under it). (Its rows for figures and lists are C5's coach piece, not here) | C1-C |
+| G1 | The "teams to review" strip shows on the Dashboard and Teams only | C1-C |
+| H1 | Field text is 16px on a phone in every portal; computers keep today's size | C2-B |
+
+**Not ruled, so each session asks before it builds them:** everything else in C2 (the plan's rules 5 and 6 were never
+put to the owner as questions), and the points marked **Ask** below.
+
+## Five corrections to the evaluation (found mapping the code, 2026-12-19)
+
+The page and the plan's first draft said these; the code says otherwise. The plan is corrected. Build from this list.
+
+1. **Club pages have no bar because the owner ruled it** (Club Tier Stage 4b-1, Ask 8, 2026-10-19: "a family on the
+   club's site sees the club's site"; `components/consumer/ConsumerNav.tsx:146-149`, pinned by
+   `tests/unit/club-frame-guard.test.ts:131`). **P4 narrows that ruling inside the app only.** In a browser, at any
+   width, a club's pages still take no platform bar.
+2. **The review strip's count is not on More.** While registration is open, Teams is a tab on the phone bar and carries
+   the number (`tournamentBarKeys`, `lib/admin-kit-nav.ts:807`). From the first game Teams is under More, and More's pill
+   counts only unread notices and chat, or the billing alert (`AdminKitBottomNav.tsx:163-170`, owner 2026-11-05). The
+   strip also carries three other messages: games to finalize, finish setup, the summary (`AdminContextStrip.tsx:107-112`).
+3. **The club admin's Help page has no bottom bar either** (`AdminChrome.tsx:66-70` makes it a focused page; the capture
+   agrees). P5's ruling is unchanged.
+4. **The product has ONE loading state and ONE notice line, both ruled and guarded.** `components/shared/LoadingState.tsx`
+   (owner 2026-08-26, 10-12, 11-29; `tests/unit/loading-state-guard.test.ts`; the layout sweep waits on its words) and
+   `components/shared/PageNotice.tsx` with `useNotice` ("Saved" fades, an error stays). So C2 does **not** add grey
+   placeholders or a toast on its own authority. What is missing is that **nothing paints at the moment of the tap**
+   (one `loading.tsx` in the whole app), and that the app's own pages do not use the notice line.
+5. **Most sheets and windows already close on the phone's Back** through one shared stack
+   (`components/coaches/useBackStep.ts`: `KitDialog`, `SheetFrame`, `useDialogFloor`, all three More sheets). What is
+   left out is short: `components/admin/BottomSheet.tsx` (seven callers, among them the app's own account menu and
+   Schedule's sheet), `CallUpSheet`, `StartMenu`, `SidebarMenu`, `EventSwitchMenu`, `PlanMoveDialog`, `NewRoomDialog`.
+
+## Read first
+
+`ONE_APP_PLAN.md` §6.1 and §9 (Track C, its rulings, "P1 in full"); `CLAUDE.md`'s season rules;
+`docs/agents/design/NAV_STANDARD.md` and `TABLE_AND_LIST_STANDARD.md`; `docs/agents/brand/VISUAL_IDENTITY.md` (the
+lockup, and the 2026-12-19 note); the newest entries of `memory/design_decisions.md`; `AGENTS.md` on this Next.js
+version before writing a `loading.tsx` or touching a layout. The drawing is the layout; it is hand-drawn in the app's
+colours, so **build from the shipped components**, not by copying its markup.
+
+## The map (read 2026-12-19 by three helpers; the lines the rulings turn on were opened. A lead: open the lines before building on it)
+
+- **Inside the app or not:** `lib/app-shell.ts` only (`isAppShellUserAgent` on the server, `isAppShell()` in the
+  browser), `lib/hooks/useInStoreApp.ts` (false through hydration), and `html[data-app-shell]` set before first paint
+  by `lib/no-flash-script.ts:68` (rules at `app/globals.css:2801+`).
+- **The app's own pages:** `app/(consumer)/layout.tsx:81` mounts `components/consumer/ConsumerNav.tsx`. Its top bar is
+  `#consumer-topbar` (`:482`), 48px (`ConsumerShell.module.css:16,34-51`); at 900px and under it holds only
+  `<BrandLockup href="/discover" size={17}>` (`:303-305`). The bar branches only on signed in or out (`:54-68`, `:220`).
+  First level: `/today`, `/schedule`, `/inbox`, `/account`, and `/discover`, `/scores` for a visitor. Everything else
+  under `app/(consumer)/` is one level down.
+- **There is no shared page heading.** Each page draws its own: `TodayClient.tsx:92-100` (name, date, search),
+  `ScheduleClient.tsx:171`, `InboxClient.tsx:47-57` (name and the gear), `account/page.tsx:90`, `ScoresClient.tsx:186`,
+  `discover/DiscoverClient.tsx:359` (no heading, a sticky search), `FollowingList.tsx:167` ("← Home"), the account
+  sub-pages' `paneHeading` (`appearance`, `help`, `get-the-app`, `plans`, `security`, `security/close`; `notifications`
+  uses `.title`).
+- **Back today:** none in a bar. `app/(consumer)/account/AccountReturnBar.tsx` shows "Back to your {workspace}" only for
+  a `?back=` that names a workspace, so the Inbox gear's `?back=/inbox` shows nothing. `?back=` is the one recorded-origin
+  pattern (`safeNextPath`); writers: `CoachesBottomNav.tsx:380`, `CoachFreeBottomNav.tsx:207`, `AccountMenu.tsx:11`.
+- **The recipe to reuse:** the coach bar, `components/coaches/CoachTeamHeader.tsx` with
+  `app/[orgSlug]/coaches/coaches.module.css` (`.teamBarBack` `:714`, `.teamBarBackRule` `:730`, `.teamBarName` `:736`,
+  `.teamBarLine` `:784`, the 53px floor `:960`). Its title comes from the address (`coachDeskTitleAt`,
+  `lib/coach-team-nav.ts:188`; back from `coachDrillBack` `:135`). Admin: `components/admin/AdminEventHeader.tsx`,
+  `useDeskTitle` (`DeskNamedPage.tsx:47`).
+- **The mark:** `components/shared/BrandLockup.tsx` has no mark-only mode; shapes in `lib/brand-mark.ts`;
+  `tests/unit/public-face-s4-identity.test.ts:78-83` requires `<BrandLockup` in `ConsumerNav.tsx`.
+- **Tournament pages:** frame div in `app/[orgSlug]/[tournamentSlug]/layout.tsx:316`
+  (`components/public/TournamentFrame.module.css`, `lib/public-frame.ts`); footer `<TournamentFooter>` `:364`
+  (`components/public/TournamentFooter.tsx`: a contact address, page links, the host club). The app's bar is
+  `<ConsumerNav variant="tournament">` from `app/layout.tsx:118`, drawn only on a tournament route
+  (`ConsumerNav.tsx:143-149, 200`). Game page: `schedule/[gameId]/page.tsx`.
+- **Club pages:** `app/[orgSlug]/layout.tsx:180` wraps in `components/public/ClubFrame.tsx` (`ClubBar.tsx:66` band,
+  "Sign in" `:98`, account menu `:92`; `ClubFooter.tsx:36`: a contact address, links, "Contacts and documents").
+  `showsTournamentChrome` (`lib/consumer-routes.ts:125-129`) is what keeps the bar off them.
+- **Volunteers:** `app/[orgSlug]/scorekeeper/layout.tsx:117-121`, `check-in/layout.tsx:111-117`,
+  `components/volunteer/DayOfShell.module.css`, the bar `DayOfTabBar` (`DayOfBottomBars.tsx:131`). Today: a 52px header
+  (the name and the organization) and a 62px bar; every other bar is 72px.
+- **Help and Setup:** coach Help `app/[orgSlug]/coaches/help/page.tsx` sits outside the team layout that draws the
+  title bar; `CoachesChrome.tsx:65,106-116` gives it a bare shell with no bottom bar; free coach Help the same
+  (`CoachPortalShell.tsx:163,326`). Admin: `AdminChrome.tsx:61-70` (`/admin/onboarding` and `/admin/help` are focused).
+- **Free coach header:** `components/coaches/CoachPortalShell.tsx:371-443` (`.mhead`, 89px; the 10px label always reads
+  "Coaches Portal"), chosen by address (`app/coaches/layout.tsx:56`).
+- **The strip:** `components/admin/AdminContextStrip.tsx`, mounted in `AdminKitBottomNav.tsx:220` on the tournament bar;
+  never points at the page you are on (`:113-119`); dismissal per event in the browser's storage.
+- **Which admin bar:** `tournamentBar = onTournaments || tournamentOnly` (`AdminKitBottomNav.tsx:70`), so the club's
+  Tournaments list wears the event's bar; pinned by `tests/unit/admin-nav-phase2b.test.ts:155`.
+- **Into a workspace from Today:** `TodayClient.tsx:151-156` → `HomePersonalization.tsx:443`. Back: the Today rows in
+  the More sheets (`CoachesBottomNav.tsx:390`, `CoachFreeBottomNav.tsx:198`, `AdminKitBottomNav.tsx:315`). Nothing
+  records the trip.
+- **Waiting and returning:** one `loading.tsx` (`app/(consumer)/family/`). Today and Schedule draw a grey block while
+  they fetch (`TodayClient.tsx:102`, `ScheduleClient.tsx:181`); Inbox a "Loading…" line; Account, Discover and Scores
+  show nothing until the server answers. None of Today, Schedule or Inbox reloads when the screen comes back. Existing
+  one-off patterns: `useVisiblePoll.ts`, `use-chat-unread.ts:47`, `lib/admin-worklist.tsx:75`. `lib/coaches-context.tsx`
+  loads once.
+- **Touch:** fields are 15px in `app/globals.css:2167-2175` (`.form-input`, `.form-select`, `.form-textarea`) and 14px
+  in `coaches.module.css:5082-5088` (through `--type-body`); 16px is set screen by screen today
+  (`discover/page.module.css:627`, `register.module.css:738`). `:active` 44 rules, `:hover` 1,183; `.btn-primary:hover`
+  lifts (`globals.css:1805`) and the kit turns that off (`:2000-2003`). `inputMode=` 136 uses, `enterKeyHint=` 3.
+- **Help words:** the model's `hideInApp` (`lib/help-content/index.ts:17,32,61`) hides a topic in the store app; there
+  is no computer-only field. "How to collapse the sidebar": `lib/help-content/coaches.tsx:153`, `org.tsx:379`. "your
+  free home base": `coaches.tsx:11`. "click" appears 408 times in what a customer reads, 283 of them in help.
+- **The shell** (`C:\flhq-app\cap`, a private repository): Back is the shell's own (`MainActivity.java:136-150`, goes
+  back in the page's history, so a sheet on the shared stack closes first). No haptics plugin. The page reaches native
+  code through `window.Capacitor.Plugins` (`lib/native-push-client.ts`, `lib/export/deliver-file.ts`).
+- **The checks:** `npm run check:layout` (`scripts/check-layout-invariants.mjs`, screens in
+  `scripts/layout-screens.mjs`; rules page-overflow, tap-floor, control-width, type-ladder, list-ground,
+  content-overflow, sticky-no-travel, contrast, field-floor, hidden-behind-chrome). The evaluation's own capture and
+  measure script is local only: `.probe/one-app-eval/capture.mjs` (it sets the app's user-agent marker).
+
+## What every session keeps to
+
+- **Open with the plain-language summary** of what a person will see, then the session's asks, before any code.
+- **One way to tell "inside the app":** `lib/app-shell.ts` and `html[data-app-shell]`. Prefer the attribute in CSS for
+  showing and hiding, so nothing flashes while the page wakes up. No second detector.
+- **A computer is unchanged** unless a session's ask says otherwise. These are phone rulings.
+- **The standing bar rules:** bars never shrink on scroll; back is the arrow only, never "Back to…" words; 44px targets;
+  a record's name wraps and is never cut; one lime per screen; Warm and Dark both; in Dark the mark takes the text colour.
+- **A closed season stays one page, and a team with no live season has one door** (`CLAUDE.md`). Nothing here adds a
+  frame element, a placeholder or a refresh that shows a live tool for such a team. A house league season and a club's
+  fiscal year still read in place.
+- **Build from what is shipped.** The coach bar's recipe, the one loading line, the one notice line, the one Back
+  stack. A second copy of any of them is a defect.
+- **A pinned test moves deliberately**, with the ruling named in the test. Never deleted to pass.
+- **Nothing in the app names a plan or a price** (`tests/unit/app-store-no-plans-guard.test.ts`). No schema. No plan gates.
+- Other sessions share this working copy (store-ready may be running): explicit paths only; ask before any commit.
+- **Each session ends with:** `/simplify` where it added a shared part, `/review`, `/docs`, `npm run typecheck`,
+  `npm run verify:changed`, `npm run check:layout -- --changed`, the board line in the same commit, and a checkable walk
+  (20 to 50 boxes, one action a step, exact test logins, Copy summary) at phone width in a browser and on the Android
+  app against staging, opened for the owner. Things built on a default the owner has not seen are listed in the walk as
+  owner calls.
+- **Each C1 session adds the check for its own rule:** a screen shown inside the app has a top bar that names the place,
+  one level down it has a back control at least 44px, and it shows no website footer. The layout sweep has no in-app
+  pass today; add one, or a guard test, and say which.
+
+## Session C1-A — the app's own pages
+
+**What a person sees.** Today, Schedule, Inbox and Account (and Discover and Scores for a visitor) open with one 53px
+bar: the olive mark at the left, the page's name, and the page's own button at the right (search on Today, alert
+settings on Inbox). The logo strip and the heading row under it are gone, so about 75px more of the page is on screen.
+One level down (the account pages, All following, closing an account, the family pages) the bar shows a back arrow and
+the page's name, and the page no longer repeats its name in a heading. The bottom bar does not change.
+
+**Build**
+- One shared top bar for the pages under `app/(consumer)/`, drawn from the coach bar's recipe (the same sizes, the same
+  arrow, rule and small line). The page's name and its parent come from the address, in one map beside
+  `lib/consumer-routes.ts`, the way the coach bar reads `coachDeskTitleAt`. A page under the group with no entry in the
+  map fails a guard.
+- **The mark** is drawn by `BrandLockup` in a new mark-only form (22px, no name, not a link), never by a hand-drawn
+  copy. Extend `public-face-s4-identity` to allow the bare mark in this bar and nowhere else, and change the note in
+  `VISUAL_IDENTITY.md` from "not built" to built.
+- The small line: Today's date. No other first-level page has one unless it has a real fact to show (an owner call in
+  the walk).
+- The page's own button moves into the bar: Today's search, Inbox's gear. Each keeps a 44px target.
+- One level down, the arrow goes to the page's parent. A safe `?back=` naming one of the app's own first-level pages
+  wins (so alert settings opened from the Inbox gear returns to Inbox). "Back to your {workspace}" becomes the same
+  arrow with the same target (an owner call in the walk: the words go).
+- Remove each page's own heading and its in-page "← Home" link once the bar carries them. Leave the bottom bar and its
+  tests (`one-app-schedule`, `chat-pause-guard`) alone.
+
+**Ask before building**
+1. **Does a phone browser get this bar too, or only the app?** Recommended: every phone-width view of these pages (the
+   app, the installed web app and a phone browser), with computers keeping today's top bar. One look and one piece of
+   code; "inside the app" then decides only what a browser cannot do.
+2. **The name in the bar for `/discover`.** A visitor's tab calls it "Home"; a signed-in person reaches it from Today's
+   search. Recommended: "Discover" in both cases. Say if the visitor's should read "Home" to match the tab.
+
+**Ruled 2026-12-19 (owner, at the session's start; both were the session's own recommendation, which differed from the
+brief's above).** 1: every phone width (the app, the installed web app and a phone browser), computers unchanged, and **a
+signed-out visitor in a phone browser keeps the name beside the mark**, since the P1 ruling gave the bare mark to the app's bar
+and nothing else on a visitor's screen would name us. Inside the store app everyone sees the bare mark. 2: **the visitor's bar
+reads "Home"** (the lit tab's word) and **a signed-in person's reads "Discover"** (one level down from Today, with the arrow).
+
+**Built 2026-12-19.** One map (`lib/consumer-page-bar.ts`) names every page in the group, its parent and its button; one bar
+(`components/consumer/ConsumerPageBar.tsx`) draws it at 900px and under; the pages' headings carry `data-bar-named` and fold
+away there through one rule in `app/globals.css`. **The in-app check is a guard test, not a layout-sweep pass:**
+`tests/unit/consumer-page-bar.test.ts` (every page named, first level wears the mark, one level down has a 44px arrow, the
+`?back=` rule, every heading marked, the names are the pages' own words). Defaults the owner has not seen, listed in the walk
+as owner calls: a record's page (a child, a team, a season recap) keeps the record's name as its heading and the bar names
+the kind ("Child", "Team"); a family's team page goes back to Today when the family has one team ("Your family" would open
+the same team again) and to "Your family" when it has several (the page tells the bar, `ConsumerBarParent`); the sign-in and
+sign-up cards keep their titles under the bar's short name; All following's
+count leaves the phone with its heading; Scores keeps its line under the bar; Chat (paused) keeps its own heading and way
+back. Not unified: the coach bar still holds its own copy of the recipe (`coaches.module.css`); this bar copies its measures
+and names them, and folding the two into one shared part is left for C1-C, which redraws the free coach header.
+
+## Session C1-B — tournament and club pages inside the app
+
+**What a person sees.** Inside the app, a tournament's pages and a club's pages end where their content ends: the
+website's footer is not there. A club's pages have the app's bar at the bottom, so there is a way back to Today (or, for
+a visitor, to Home, Scores and Sign in). The club's band no longer carries "Sign in" inside the app, because the bar
+does. In a browser nothing changes.
+
+**Build**
+- **List every door in `TournamentFooter` and `ClubFooter` first** and give each a place the app still shows, or report
+  it. Ruled places: the host club stays as a row on the game page; a club's contact details and documents stay as the
+  last rows of its Home ("Contacts and documents" is already a page). "Built on FieldLogicHQ" is not shown in the app.
+  If a policy link or a contact route would be reachable only through a footer, stop and run `/legal` before hiding it.
+- Hide both footers with `html[data-app-shell]`, and take back the space the bar's padding assumed.
+- Club pages get the app's bar inside the app, for everyone. This narrows the 2026-10-19 ruling (correction 1): keep
+  "no platform bar on a club page in a browser, at any width", and move `club-frame-guard` deliberately to pin both
+  halves. `public-tournament-stage1-frame-guard` (`:289`, one footer on every page; `:328`, no app bar in a browser)
+  moves the same way.
+- Inside the app the club band drops "Sign in". For a signed-in person the band's account menu goes too, since Account
+  is on the bar (an owner call in the walk).
+- The organizer's and the club's band and tabs are the top bar on their own pages and do not change. Their colours stay
+  on their pages only.
+- Not here: the game page's new layout (score first, Directions, Add to calendar, Follow, Share). That is C4 and C6,
+  drawn again first.
+
+## Session C1-C — workspaces and volunteers
+
+**What a person sees.** Help opened inside the coach portal or an admin area looks like the rest of it: a title bar
+with a back arrow, and the bottom bar still there. A free coach's screens have the same header as a paid coach's. The
+scorekeeper and gate screens have the same bar style as everything else. An organizer sees the "teams to review" strip
+on the Dashboard and Teams only, so the schedule on game day has its full height. Someone who opened a workspace from
+Today has an arrow back to it.
+
+**Build**
+- **Help (P5):** the coach portal's Help (paid and free) and the admin's Help draw the workspace's title bar ("Help",
+  one level down, a back arrow) and keep its bottom bar on a phone. The arrow returns to where Help was opened when that
+  is known (the existing `?back=` pattern) and to the workspace's first page otherwise. On a computer Help is unchanged.
+  The portal's error walls and the sign-up pages (which the app never shows) are not touched.
+- **The free coach header (E1):** `CoachPortalShell`'s 89px header becomes the paid portal's bar: the page's name, the
+  team under it. Its bottom bar keeps its destinations (`coach-free-bar-guard`). Its lists and figures are not this
+  session's.
+- **Volunteers (A3):** the scorekeeper and gate shells take the bar recipe (the page's name, the event under it) and
+  the common bar's height and highlight. Score, Gate and Account stay. The screens' own content, and its larger
+  game-day type, are not touched.
+- **The strip (G1):** `AdminContextStrip` shows on the Dashboard and Teams only.
+- **The way back to Today (A2):** when a person opens a workspace from Today, the screen they land on shows a back
+  arrow in its bar that returns to Today. Nothing records that trip today; choose one small mechanism and reuse it for
+  every door on Today (a place card, a "Needs you" row, the next event).
+
+**Ask before building**
+1. **Setup.** P5 named Setup and first-run pages with Help, but only Help was drawn. Recommended for the club's Setup
+   page: the title bar with a back arrow to the Overview, and the bottom bar. Say if Setup should stay a focused page.
+2. **The strip carries four messages** (correction 2). Recommended: the whole strip follows the one rule, and because
+   it never points at the page you are on, Teams shows the next message or none.
+3. **The count once games start.** The page told the owner "the badge on More keeps counting"; it does not. Recommended:
+   leave More's pill as ruled on 2026-11-05, since the Dashboard carries the strip and its own cards. The other choice
+   is to add the count to More while Teams sits under it.
+4. **How long the arrow to Today stays.** Recommended: on the screen you landed on only, where it means the same as
+   Android's Back. After any move inside the workspace the bar follows its own rules, and More keeps its Today row.
+5. **The club's Tournaments list** wears the event's bar on a phone, by an earlier decision a test pins
+   (`admin-nav-phase2b`). The evaluation proposed that the list keeps the club's bar and an opened event wears the
+   event's. That was never put to the owner. Recommended: the club's bar on the list, unless the organization runs
+   tournaments only. Build it only on his yes.
+
+## Session C2-A — a tap answers at once; screens are fresh on return
+
+**What a person sees.** Tapping a tab on any bottom bar shows the new screen's frame straight away, with the loading
+line, instead of the old screen sitting still until the server answers. A screen left open for a while is up to date
+when the person comes back to it, without leaving and returning.
+
+**Ask before building** (none of this has a ruling of its own)
+1. **What the wait looks like.** Recommended: the frame at once, with the product's one loading line inside it. The
+   other choice is grey placeholder rows on the bar's destinations, which would be a second loading state, needs its own
+   drawing, and changes a guarded standard. Today and Schedule already draw a grey block (built in Release 1): say
+   whether they move to the line or stay as they are.
+2. **Which screens reload on return, and after how long.** Recommended: the destinations of every bottom bar, after the
+   screen has been hidden for a minute or more, quietly and in place.
+3. **Pull down to refresh.** Recommended: not in this session. See whether "fresh on return" leaves anyone wanting it;
+   if so it belongs to C2-C, because the sound way to do it is in the shell.
+
+**Build** (as recommended, unless ruled otherwise)
+- A `loading.tsx` for each bar destination of the app's own bar, the coach bars, the club admin bar and the event bar:
+  the page's frame and `LoadingState` with that screen's sentence. Keep its words inside what the layout sweep waits on
+  (`waitForNoLoading`), and keep `loading-state-guard` green. Each one sits inside the layout that decides the season
+  gate and the bars, so it can never show a live tool the layout would have refused.
+- One shared "came back to the screen" hook, built from the existing one-off patterns, and used by Today, Schedule,
+  the Inbox feed and the bars' other destinations. It never reloads over a person's unsaved typing, an open sheet or
+  window, or a save in flight; it keeps the scroll position; it swaps data in place with no flash.
+- Check on the Pixel that the page is told when the app returns from the background. If it is not, the signal is a
+  C2-C item; do not work around it in the page.
+- Measure before and after: the time from the tap to the first paint of the new screen, for each bar's destinations.
+
+## Session C2-B — touch
+
+**What a person sees.** On an iPhone, tapping a field in the coach portal or an admin area no longer zooms the page.
+Buttons and rows dim under a finger. Number, money, phone and email fields open the matching keyboard. The phone's Back
+closes the last few sheets that ignored it. The app's own pages say "Saved" or what went wrong in the same place and
+the same way as the rest of the product. Help no longer offers a phone a topic about a control only a computer has.
+
+**Build**
+- **Fields (H1, ruled):** every input, select and text area in the coach portal, both admin areas and the volunteer
+  screens is 16px at phone width. Change the field rules (`app/globals.css` beside `.form-input`, and
+  `coaches.module.css` `.input`, `.select`, `.textarea`), not the `--type-body` token. Computers keep today's size.
+  Add a layout rule: at phone width no visible field computes under 16px. Check that control heights did not move.
+- **Back:** put the sheets and menus named in correction 5 on the shared Back stack. Read `useBackStep.ts`'s header
+  first: the stack is shared and Next's router owns the history state.
+- **Keyboards:** `inputMode` on the number, money and phone fields that lack it (the examples: tournament event
+  settings, the coach dues, budget and expenses panels, the installment plan editor); `enterKeyHint` on search fields
+  and one-field forms.
+- **Notices:** the app's own pages use `PageNotice` and `useNotice`. List where they say nothing today or say it their
+  own way (the account pages, follow and unfollow, alert settings) and move those. The portals' several hundred
+  hand-rolled notices are a clean-up of their own, not this session.
+- **Help topics (P5, ruled):** a computer-only field on the help model beside `hideInApp`; a topic that carries it is
+  not offered at phone width. First uses: "How to collapse the sidebar" in the coach and club help. Fix "your free home
+  base", which a paying coach reads, through `/docs`.
+
+**Ask before building**
+1. **The pressed look.** Recommended: the olive tint the bar's back arrow already uses, on the shared button classes
+   and on rows that are doors; and the hover lift only where a device can hover, so it does not stay stuck after a tap.
+   The 1,183 hover rules are not swept.
+2. **"Click".** It appears 408 times in what a customer reads. Changing the verb is a wording ruling for the whole
+   product (one spelling everywhere), not a tidy-up. Recommended: "select", which is true for a mouse and a finger,
+   ruled by the owner with `/marketing`, then a `/docs` sweep as its own piece. Not built here.
+
+**Not here:** asking an iPhone for the full screen (`viewportFit` in `app/layout.tsx`). It changes the layout in every
+phone browser and cannot be checked without an iPhone. It belongs to the iPhone half; do not add it blind.
+
+## Session C2-C — the shell
+
+In `C:\flhq-app\cap`, the app's private repository. **Keys and signing files live only in `C:\flhq-keys`: never in a
+repository, a memory note or the conversation; never `bash -x` a build; never print a key file.** Follow
+`docs/agents/ops/ONE_APP_CONTAINER_RECIPE.md`.
+
+**What a person sees.** A light buzz when something they did has taken effect.
+
+**Ask before building:** where the buzz goes. Recommended: on a successful save, approve, check-in and score entry, and
+on confirming something that cannot be undone. Nothing on moving between screens.
+
+**Build**
+- The official haptics plugin in the shell, and one small page-side helper that does nothing in a browser, in an older
+  app build, or when the phone has touch feedback off.
+- Anything C2-A handed over: the "returned from the background" signal, and pull down to refresh if the owner ruled it.
+- A new build number in the app's user-agent marker; build and sign by the recipe; commit in the private repository.
+- **Coordinate with the store-ready sessions.** If Session A of
+  [ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md](ONE_APP_ANDROID_STORE_READY_BUILD_PROMPT.md) has not run, these changes
+  ride in its build. If the store build exists, this is a new upload, and it says so to the owner first.
+- Walk on the Pixel: the buzz in each place ruled, none elsewhere, and nothing broken in an older build still installed.

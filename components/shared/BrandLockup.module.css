@@ -28,6 +28,13 @@
   font-weight: 700;
   letter-spacing: -0.018em;
 }
+/* ⚖ THE BARE MARK IS 22px (One app P1, owner 2026-12-19), whatever size the host gives the name. `bare` draws it alone;
+   `bare="in-app"` folds the name away inside the store app only, and a phone browser keeps the whole name at the host's
+   size (C1-A ask 1: a signed-out visitor sees the name). */
+.lockup[data-bare=""] .mark,
+:global(html[data-app-shell]) .lockup[data-bare="in-app"] .mark { width: 22px; height: 22px; }
+.lockup[data-bare=""] .name,
+:global(html[data-app-shell]) .lockup[data-bare="in-app"] .name { display: none; }
 
 .hq,
 .hqSmall {

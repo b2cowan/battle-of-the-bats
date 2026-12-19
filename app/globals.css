@@ -2816,3 +2816,11 @@ html[data-app-shell] a:is([href="/for-leagues"], [href^="/for-leagues/"], [href^
 html[data-app-shell] a:is([href="/for-tournament-organizers"], [href^="/for-tournament-organizers/"], [href^="/for-tournament-organizers?"], [href^="/for-tournament-organizers#"]),
 html[data-app-shell] a:is([href="/for-coaches"], [href^="/for-coaches/"], [href^="/for-coaches?"], [href^="/for-coaches#"]),
 html[data-app-shell] a:is([href="/pitch"], [href^="/pitch/"], [href^="/pitch?"], [href^="/pitch#"]) { display: none !important; }
+
+/* ⚖ AT PHONE WIDTH THE APP'S TOP BAR NAMES THE PAGE (One app C1-A, owner rulings A1/P1/P2 2026-12-19; ConsumerPageBar): a
+   page's own heading, its in-page "← Home" and the account pages' "Back to your …" carry `data-bar-named` and fold away
+   there, so no screen names itself twice. A computer keeps them (its bar does not name the page). Consumer shell only.
+   tests/unit/consumer-page-bar.test.ts pins the rule and the pages that carry it. */
+@media (max-width: 900px) {
+  [data-consumer-shell] [data-bar-named] { display: none !important; }
+}

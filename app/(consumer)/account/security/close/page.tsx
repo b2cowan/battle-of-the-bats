@@ -41,7 +41,7 @@ export default async function CloseAccountPage() {
       {/* The heading is drawn by the client screen while it is open, and dropped once the account is closed. */}
       {view
         ? <CloseAccountClient view={view} viewerUserId={state.user.id} />
-        : <><h2 className={accountStyles.paneHeading}>{W.title}</h2><p className={styles.lead} role="alert">{W.readFailed}</p></>}
+        : <><h2 className={accountStyles.paneHeading} data-bar-named="">{W.title}</h2><p className={styles.lead} role="alert">{W.readFailed}</p></>}
     </div>
   );
 }

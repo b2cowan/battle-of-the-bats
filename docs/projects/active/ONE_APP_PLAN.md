@@ -477,7 +477,10 @@ checked against the pictures and the code before being written here.
 
 No screen scrolls sideways. Read in the code the same day: one `loading.tsx` in the whole app
 (`app/(consumer)/family/loading.tsx`); `TodayClient`, `ScheduleClient` and `InboxClient` have no refresh on focus or
-visibility; `components/admin/BottomSheet.tsx` (seven callers) has no Back handling; there is no shared toast; the root
+visibility; `components/admin/BottomSheet.tsx` (seven callers) is outside the shared Back stack
+(`components/coaches/useBackStep.ts`), which most sheets and windows already use; there is no floating toast, though
+there is one ruled notice line (`components/shared/PageNotice.tsx`) and one ruled loading line
+(`components/shared/LoadingState.tsx`), neither of which the app's own pages use throughout; the root
 `viewport` in `app/layout.tsx` has no `viewportFit: 'cover'`; the stylesheets hold 1,172 `:hover` rules against 43
 `:active`; the shell has no haptics plugin and no pull to refresh. The 16px field rule in the design log covers consumer
 surfaces at ≤640 only: the portals' `.form-input` is 15px and coach forms measure 14px. ⚠ Not a finding: a date shown as
@@ -502,7 +505,8 @@ questions that carry it are in brackets, and a rule with none is still a proposa
 3. At most one row of controls above the first row of content. [B1 and C1, for those screens]
 4. A row is a door: the whole row opens; at most one worded action on it; a table only where its columns fit. [B1, D1,
    D3, E1, P6, for those screens]
-5. Every screen answers at once: placeholders immediately, fresh on return, pull to refresh. [No question of its own:
+5. Every screen answers at once: its frame at the moment of the tap, and fresh on return. (First written as "grey
+   placeholders" and "pull to refresh": the product has one ruled loading line, so both are asks in C2's brief.) [No question of its own:
    L1 rules when stage C2 runs, and C2's brief puts its contents to the owner]
 6. Touch first: press feedback, 44px targets, 16px fields on a phone, a keyboard that matches the field. [H1 rules the
    16px fields; 44px was already a rule; the rest is C2's brief]
@@ -514,8 +518,8 @@ questions that carry it are in brackets, and a rule with none is still a proposa
 
 | Stage | What a person notices | Covers | Size | Depends on |
 |---|---|---|---|---|
-| **C1 · One frame** | Every screen says where you are and how to go back; nothing looks like a website | The app's own pages (name in the bar, back arrow); tournament and club pages in the app (no footer; the app's bar on club pages, which is TFU D1); Help, Setup and first-run pages; the free coach header; volunteer screens; the Tournaments list keeps the club's bar; the review strip on Dashboard and Teams only; a way back to Today | M | Its drawing ruled (the owner page's tab 5) |
-| **C2 · Behaves like an app** | Screens appear at once, are fresh on return, react to a press, never zoom | Placeholders on every bar destination; refresh on return and pull to refresh; press states and haptics; Back closes whatever is in front; one shared toast; 16px fields on a phone; the iPhone's full screen (`viewport-fit`, safe areas); `enterkeyhint` and `inputmode`; app words | M | Nothing; can run beside C1 |
+| **C1 · One frame** | Every screen says where you are and how to go back; nothing looks like a website | The app's own pages (name in the bar, back arrow); tournament and club pages in the app (no footer; the app's bar on club pages, which is TFU D1); Help, Setup and first-run pages; the free coach header; volunteer screens; the Tournaments list keeps the club's bar (an ask: never put to the owner, and a test pins today's behaviour); the review strip on Dashboard and Teams only; a way back to Today | M | Its drawing ruled (the owner page's tab 5) |
+| **C2 · Behaves like an app** | Screens appear at once, are fresh on return, react to a press, never zoom | The frame and the one loading line at the moment of the tap, on every bar destination; fresh on return (pull to refresh is an ask); press states and haptics; the last sheets outside the shared Back stack; the shared notice line on the app's own pages; 16px fields on a phone; `enterkeyhint` and `inputmode`; computer-only help topics; app words (an ask); the iPhone's full screen (`viewport-fit`, safe areas) with the iPhone half | M | Nothing; can run beside C1 |
 | **C3 · The app's own pages** | A new fan's first five minutes | Discover, Scores, Following; empty screens; account sub-pages (Help is one row, Get the app shows a code to scan, Plans is two paragraphs); Inbox rows; sign-in; the 8.6px type on Today's place cards | M | C1; its own drawing. **This is the review R1's row promises ("the app's own pages … reviewed on a phone") and TFU D2** |
 | **C4 · Fan pages** | Following a tournament or a club from the stands | The schedule opens on today or the next game; the game page (score first; directions, calendar, follow, share); the overview of a live and a finished event; the bracket by round; native pickers as chips or a sheet; the club team page; the house-league cards whose chevron wraps | M | C1; its own drawing |
 | **C5 · Staff phone jobs** | The jobs done from a phone match the coach portal's best | In pieces, **house league first (ruled, L2)**: house league (sign-up rows about 225px tall, a four-row schedule toolbar with three lime buttons); tournament game day (control stacks, a named door to Scorekeeper and Gate, message starters, "last updated" for volunteers); coach roster list, Documents, player and family edit forms; money as rows, coach and club; tab rows past five tabs; "Best on a computer" on desk jobs | L, in pieces | C1, C2; each piece its own drawing. **This is R5's phone audit, now with its evidence** |
@@ -551,7 +555,7 @@ build: each stage still gets its own brief, and B1, C2, C7 and each piece of C5 
 | D3 | The roster's List view | **Reshape.** Rows like the Depth chart view: number, name, position; the whole row opens the player |
 | E1 | The free coach portal's header and lists | **Reshape.** The paid portal's header (name in the bar, team under it) and its rows for figures and lists |
 | F1 | Desk jobs on a phone | **Reshape.** They stay reachable, carry one quiet line, "Best on a computer", and are not redrawn for a phone. The jobs: building a budget; Budget vs. Actual by line; the ledger; generating a schedule; the draft; permits; the public site's look; document templates; merging duplicates; the audit log |
-| G1 | The "teams to review" strip above the bar | **Reshape.** Dashboard and Teams only. The badge on More keeps counting everywhere |
+| G1 | The "teams to review" strip above the bar | **Reshape.** Dashboard and Teams only. The badge on More keeps counting everywhere. ⚠ That second sentence was the page's and is wrong: the count is on the bar's Teams tab while registration is open, and on nothing once Teams moves under More (the brief's correction 2 and its ask) |
 | G2 | The scorekeeper and gate with no signal | **Reshape now** (the recommendation was "not yet"). Taps are kept on the phone and sent when the signal returns, with a visible "waiting to send" |
 | H1 | Field text in the coach portal and the admin areas on a phone | **Reshape.** 16px on a phone everywhere; computers keep today's size |
 | L1 | When C1 and C2 happen | **Before the first public release.** They can run while the store steps and the 14-day test are under way |
@@ -559,8 +563,8 @@ build: each stage still gets its own brief, and B1, C2, C7 and each piece of C5 
 | P1 | The top of Today, Schedule, Inbox, Account, Discover and Scores | **The logo mark at the left, then the page name**, on every one (detail below) |
 | P2 | Pages one level down in the app | **A back arrow and the page name in the bar.** The arrow is 18px in a 44px target with the rule beside it, the coach portal's bar; the large heading goes and the card no longer repeats the page's name |
 | P3 | The game page, the screen an alert opens | **As drawn.** In C1 the website's footer is not shown in the app; its one real door, the host club, stays as a row. In C4 and C6, drawn again then: the score leads (today the time is largest on a finished game), a place row with Directions, and three worded actions (Add to calendar, Follow, Share) |
-| P4 | A club's pages inside the app | **The app's bar for everyone.** Signed out it is Home, Scores, Sign in; signed in it is Today, Schedule, Inbox, Account. "Sign in" leaves the club's band. The website footer is not shown; the club's contact details and documents stay as the last rows of its Home |
-| P5 | Help, Setup and first-run pages inside a workspace | **The frame, and phone topics only.** A title bar with a back arrow; the workspace's bar stays (coach Help drops it today); a topic about a computer-only control is not offered on a phone |
+| P4 | A club's pages inside the app | **The app's bar for everyone.** Signed out it is Home, Scores, Sign in; signed in it is Today, Schedule, Inbox, Account. "Sign in" leaves the club's band. **Inside the app only: this narrows the 2026-10-19 ruling that a club's pages take no platform bar, which still holds in a browser.** The website footer is not shown; the club's contact details and documents stay as the last rows of its Home |
+| P5 | Help, Setup and first-run pages inside a workspace | **The frame, and phone topics only.** A title bar with a back arrow; the workspace's bar stays (coach Help and admin Help both drop it today); a topic about a computer-only control is not offered on a phone |
 | P6 | House league sign-ups on a phone (a direction for C5, not built from this picture) | **As drawn.** One 64px row per sign-up in one frame (today about 225px): the name and one quiet line, Approve at the right, and the row opens the sign-up, where the "…" menu's actions and the sign-up date are. Approve one at a time on a phone; ticking several at once stays on a computer |
 
 **Three things the rulings carry with them.**
@@ -573,6 +577,12 @@ build: each stage still gets its own brief, and B1, C2, C7 and each piece of C5 
   place and tell everyone; look up a family and message them; the calendar; who has paid and what is waiting; payment
   requests; members) and fine on a phone (rep team roster, schedule and coaches; tryouts; sponsors; a notice or a photo
   on the public site; teams and payouts in Accounting; the Tournaments list).
+
+**Build brief for C1 and C2:** [ONE_APP_C1_C2_BUILD_PROMPT.md](ONE_APP_C1_C2_BUILD_PROMPT.md), six sessions, written
+2026-12-19 on the owner's word. It opens with **five corrections to this evaluation** found while mapping the code (the
+2026-10-19 ruling behind the club pages' missing bar; where the review strip's count really shows; admin Help's missing
+bar; the one ruled loading line and notice line; the shared Back stack). The lines above carry them. The owner page
+carries a corrections note on its first tab.
 
 **Open: the five store questions, none answered** (the recommended answer in brackets). S1 Google's "Contains ads" [No,
 with `/legal` confirming]; S2 iPhone only or iPad too [iPhone only]; S3 when to open the Apple account [now]; S4 a "you

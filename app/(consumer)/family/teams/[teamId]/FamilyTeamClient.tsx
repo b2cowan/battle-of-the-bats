@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import ConsumerBarParent from '@/components/consumer/ConsumerBarParent';
 import styles from '../../family.module.css';
 import {
   directionsHref,
@@ -132,7 +133,9 @@ export default function FamilyTeamClient({
 
   return (
     <>
-      {backHref && <Link href={backHref} className={styles.backLink}>{W.team.backToFamily}</Link>}
+      {backHref && <Link href={backHref} className={styles.backLink} data-bar-named="">{W.team.backToFamily}</Link>}
+      {/* At phone width the bar's arrow is the way back: to the family list only when there is one to go to (One app C1-A). */}
+      {backHref && <ConsumerBarParent href={backHref} label={W.family.title} />}
       <div className={styles.teamHead}>
         <h1 className={styles.teamName}>{teamName}</h1>
         {metaLine && <span className={styles.teamMeta}>{metaLine}</span>}

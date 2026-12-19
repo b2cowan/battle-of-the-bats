@@ -78,7 +78,7 @@ export default async function AccountSecurityPage() {
 
   return (
     <div className={accountStyles.sectionPane}>
-      <h2 className={accountStyles.paneHeading}>Sign-in &amp; security</h2>
+      <h2 className={accountStyles.paneHeading} data-bar-named="">Sign-in &amp; security</h2>
       <SecurityClient view={view} />
     </div>
   );

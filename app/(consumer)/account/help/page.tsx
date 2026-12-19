@@ -32,7 +32,7 @@ export default async function AccountHelpPage() {
 
   return (
     <div className={styles.sectionPane}>
-      <h2 className={styles.paneHeading}>Help</h2>
+      <h2 className={styles.paneHeading} data-bar-named="">Help</h2>
       <div className={`${styles.rows} ${styles.rowsFlush}`}>
         <a href={SUPPORT_MAILTO} className={styles.row}>
           <span className={styles.rowIcon}><LifeBuoy size={19} aria-hidden /></span>

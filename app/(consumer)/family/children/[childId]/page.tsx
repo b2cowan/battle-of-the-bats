@@ -53,7 +53,7 @@ export default async function FamilyChildPage({ params }: { params: Promise<{ ch
   return (
     <div className={warm.warm}>
       <div className={styles.page}>
-        <Link href={FAMILY_HOME_PATH} className={styles.backLink}>{W.manage.back}</Link>
+        <Link href={FAMILY_HOME_PATH} className={styles.backLink} data-bar-named="">{W.manage.back}</Link>
         <h1 className={styles.pageTitle}>{W.manage.title(child.firstName)}</h1>
         <div className={styles.card} style={{ marginTop: '0.75rem' }}>
           {adults.map((a, i) => (

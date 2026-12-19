@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronRight, Search, Radio } from 'lucide-react';
 import type { TodayPayload, TodayEvent, TodayNeed } from '@/lib/today';
 import { tournamentToday, utcToZonedInputs, addCalendarDays, formatInOrgZone, zonedWallClockToUtc } from '@/lib/timezone';
+import { BAR_ACTIONS, todayDateLabel } from '@/lib/consumer-page-bar';
 import { formatTime } from '@/lib/utils';
 import { attendanceLine } from '@/lib/my-schedule-view';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
@@ -65,7 +66,7 @@ export default function TodayClient() {
   // Today re-reads after a Hide / Show, so what shows is what the server says.
   const { busyOrg, hideError, setWorkspaceHidden } = useHideWorkspace(load);
 
-  const todayLabel = formatInOrgZone(new Date().toISOString(), { weekday: 'long', month: 'long', day: 'numeric' });
+  const todayLabel = todayDateLabel();
   const h = data?.home;
   const invites = h?.pendingInvites ?? [];
   const coachInvites = h?.coachInvites ?? [];
@@ -87,12 +88,13 @@ export default function TodayClient() {
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
       <div className={styles.page}>
-        <div className={styles.titleRow}>
+        {/* At phone width the app's top bar carries the name, the date and the search (One app C1-A). */}
+        <div className={styles.titleRow} data-bar-named="">
           <div>
             <h1 className={styles.title}>Today</h1>
             <p className={styles.date}>{todayLabel}</p>
           </div>
-          <Link href="/discover" className={styles.iconDoor} aria-label="Find teams, clubs and tournaments" title="Find">
+          <Link href={BAR_ACTIONS.find.href} className={styles.iconDoor} aria-label={BAR_ACTIONS.find.label} title={BAR_ACTIONS.find.title}>
             <Search size={20} aria-hidden />
           </Link>
         </div>

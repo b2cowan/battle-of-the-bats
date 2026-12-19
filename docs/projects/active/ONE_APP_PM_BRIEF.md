@@ -74,8 +74,8 @@ plan's §9.
 - **Path 2, feels like an app.** 440 screens were captured at phone size inside the app and measured. The coach portal's
   phone screens, the club's Accounting and Calendar, Families, the tournament Dashboard and game-day check-in already
   read as an app. What still reads as a web page is mostly **behaviour and frame, not layout**: no app page has a back
-  control, the website footer shows on tournament and club pages, club pages have no bottom bar, screens wait blank
-  instead of showing placeholders, nothing refreshes on return, presses give no feedback, and portal fields are small
+  control, the website footer shows on tournament and club pages, club pages have no bottom bar, a tapped tab
+  sits still until the server answers, nothing refreshes on return, presses give no feedback, and portal fields are small
   enough for an iPhone to zoom. The pages a new fan meets first (Discover, Scores, Following, empty screens) were never
   reviewed on a phone. On the staff side the weakest phone jobs are house league sign-ups and schedule, the tournament
   bracket editor, coach Documents, and Help.
@@ -88,6 +88,8 @@ plan's §9.
 - **Success criteria.** Every screen in the app names where you are and offers a way back; no screen shows a website
   footer; every bar destination shows placeholders at once and is fresh on return; no field zooms an iPhone; the sweep
   checks each rule.
+- **Build brief for the first two stages:** [ONE_APP_C1_C2_BUILD_PROMPT.md](ONE_APP_C1_C2_BUILD_PROMPT.md), six
+  sessions, each started by the owner pasting its line. It lists the asks each session opens with.
 - **What the owner ruled (2026-12-19).** 23 of the page's 28 questions, all as recommended but one:
   - Every screen in the app gets one top bar: the page name, a small line for where you are, a back arrow one level
     down. On the app's own home pages the logo mark sits at the left, before the name.

@@ -8,6 +8,7 @@ import NotificationReader from '@/components/notifications/NotificationReader';
 import { useNotificationFeed } from '@/components/notifications/useNotificationFeed';
 import { ALL_BELL } from '@/lib/notification-bell-scope';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
+import { BAR_ACTIONS } from '@/lib/consumer-page-bar';
 import feedStyles from '@/components/notifications/notifications-page.module.css';
 import warm from './warmTheme.module.css';
 import styles from './InboxClient.module.css';
@@ -44,13 +45,14 @@ export default function InboxClient() {
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
       <div className={`${feedStyles.page} ${styles.page}`}>
-        <div className={styles.titleRow}>
+        {/* At phone width the app's top bar carries the name and the gear (One app C1-A). */}
+        <div className={styles.titleRow} data-bar-named="">
           <h1 className={styles.title}>Inbox</h1>
           <Link
-            href={`/account/notifications?back=${encodeURIComponent('/inbox')}`}
+            href={BAR_ACTIONS.alerts.href}
             className={styles.iconDoor}
-            aria-label="Alert settings"
-            title="Alert settings"
+            aria-label={BAR_ACTIONS.alerts.label}
+            title={BAR_ACTIONS.alerts.title}
           >
             <Settings size={20} aria-hidden />
           </Link>

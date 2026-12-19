@@ -75,8 +75,10 @@ export default async function ConsumerLayout({ children }: { children: React.Rea
   return (
     <TermsAcceptGate user={user} doors={CONSUMER_SHELL_DOORS}>
     {/* data-consumer-shell: this shell reserves its own room for the phone tab bar, so the root
-        <main>'s generic reserve stands down under it (globals.css, the ≤900px responsive block). */}
-    <div className={styles.shell} data-consumer-shell>
+        <main>'s generic reserve stands down under it (globals.css, the ≤900px responsive block).
+        data-page-bar: every page in this group wears the app's page bar at phone width (One app C1-A; the map in
+        lib/consumer-page-bar.ts names them all, tests/unit/consumer-page-bar.test.ts), so the shell's bar height follows it. */}
+    <div className={styles.shell} data-consumer-shell data-page-bar>
       <ConsumerThemeManager accountTheme={accountTheme} />
       <ConsumerNav signedIn={!!user?.email} isCoach={isCoach} adminHref={adminHref} workspaces={workspaces} startMenu={startMenu} />
       <div className={styles.content}>{children}</div>

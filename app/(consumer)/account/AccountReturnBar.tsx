@@ -25,30 +25,20 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { safeNextPath } from '@/lib/safe-redirect';
-import { WORKSPACE_KIND_LABEL } from '@/lib/workspace-labels';
+import { workspaceReturnLabel } from '@/lib/consumer-page-bar';
 import styles from './account.module.css';
-
-function returnLabel(path: string): string | null {
-  // Premium surfaces live at /{orgSlug}/coaches|admin/…; the free coach portal at /coaches/….
-  // The bare-prefix checks can't collide with an org slug: 'coaches' and 'admin' are reserved
-  // slugs (lib/reserved-slugs.ts) — but the admin check runs first anyway so this file stays
-  // correct even if that reservation is ever relaxed.
-  const seg = path.split('?')[0].split('/').filter(Boolean);
-  // Staff arrive from the support console's menu (two-step Part 2: its Sign-in & security row).
-  if (seg[0] === 'platform-admin') return 'support console';
-  if (seg[1] === 'admin') return WORKSPACE_KIND_LABEL.organization;
-  if (seg[1] === 'coaches') return WORKSPACE_KIND_LABEL.coaches_premium;
-  if (seg[0] === 'coaches') return WORKSPACE_KIND_LABEL.coaches_basic;
-  return null;
-}
 
 function Bar() {
   const raw = useSearchParams().get('back');
   const back = raw ? safeNextPath(raw, null) : null;
-  const label = back ? returnLabel(back) : null;
+  // Staff arrive from the support console's menu (two-step Part 2: its Sign-in & security row) — the one label rule, shared
+  // with the phone bar's arrow.
+  const label = back ? workspaceReturnLabel(back) : null;
   if (!back || !label) return null;
+  // ⚖ COMPUTERS ONLY since One app C1-A (owner 2026-12-19): at phone width the app's top bar carries this as its back arrow,
+  // to the same place (`consumerBarBack`), and the words go (`data-bar-named`).
   return (
-    <Link href={back} id="account-return-bar" className={styles.returnBar}>
+    <Link href={back} id="account-return-bar" className={styles.returnBar} data-bar-named="">
       <ArrowLeft size={14} aria-hidden /> Back to your {label}
     </Link>
   );

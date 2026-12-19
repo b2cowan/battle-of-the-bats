@@ -186,7 +186,8 @@ export default function ScoresClient({ liveBoard }: { liveBoard: ScoresBoardItem
 function Header() {
   return (
     <div className={styles.header}>
-      <h1 className={styles.title}>Scores</h1>
+      {/* At phone width the app's top bar names the page (One app C1-A); the line under it stays. */}
+      <h1 className={styles.title} data-bar-named="">Scores</h1>
       <p className={styles.subtitle}>Live scores for the teams and events you follow.</p>
     </div>
   );

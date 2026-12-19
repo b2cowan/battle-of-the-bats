@@ -168,7 +168,8 @@ export default function ScheduleClient() {
   return (
     <div className={`${warm.warmTab} ${styles.ground}`} {...coachWarmAttr}>
       <div className={styles.page} ref={pageRef}>
-        <h1 className={styles.title}>{W.title}</h1>
+        {/* At phone width the app's top bar names the page (One app C1-A). */}
+        <h1 className={styles.title} data-bar-named="">{W.title}</h1>
 
         {groups.length > 1 && (
           <div className={styles.tools}>

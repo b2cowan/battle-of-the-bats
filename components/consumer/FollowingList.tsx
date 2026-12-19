@@ -164,7 +164,8 @@ export default function FollowingList({
 
   return (
     <div className={`${warm.warmTab} ${styles.page}`}>
-      <div className={styles.headerRow}>
+      {/* At phone width the app's top bar carries the name and the way back (One app C1-A). */}
+      <div className={styles.headerRow} data-bar-named="">
         <Link href="/discover" className={styles.back}>
           <ArrowLeft size={13} strokeWidth={2.4} aria-hidden /> Home
         </Link>

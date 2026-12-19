@@ -52,6 +52,16 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .topbar { background: var(--bg); }
 }
+/* ⚖ AT PHONE WIDTH THE BAR NAMES THE PAGE (One app C1-A, owner rulings A1/P1/P2 2026-12-19): the page bar
+   (ConsumerPageBar) takes the bar and the lockup row folds away. The bar is the coach portal's 53px floor (`--coach-bar-h`'s measure), and the
+   shell's `--consumer-top-h` follows where the shell declares it wears the page bar (`data-page-bar`, the consumer layout),
+   so every row pinned under the bar (Discover's search, Schedule's month bands, Chat's height) moves with it. A computer keeps
+   its 48px bar and its row. */
+@media (max-width: 900px) {
+  .shell[data-page-bar] { --consumer-top-h: calc(53px + env(safe-area-inset-top, 0px)); }
+  .topbarPaged { justify-content: flex-start; }
+  .topbarPaged .topLeft { display: none; }
+}
 
 /* ── Desktop global strip (Unified Home IA · Phase 3) ──
    The tournament-route app bar on WIDE screens: a slim FIXED strip at the very top,

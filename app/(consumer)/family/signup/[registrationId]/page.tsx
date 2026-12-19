@@ -17,6 +17,7 @@ import { maskEmail } from '@/lib/utils';
 import { SIGNUP_LINK_WORDS as SW } from '@/lib/league-pay-words';
 import { FAMILY_HOME_PATH } from '@/lib/family-invitation-panel';
 import { FAMILY_HOME_WORDS as W } from '@/lib/family-home-words';
+import ConsumerBarParent from '@/components/consumer/ConsumerBarParent';
 import YourSignup from '@/app/[orgSlug]/league/[seasonSlug]/status/YourSignup';
 import PublicPage from '@/components/public/PublicPage';
 import frame from '@/components/public/ClubFrame.module.css';
@@ -94,8 +95,10 @@ export default async function FamilySignupPage({ params }: { params: Promise<{ r
     <div className={frame.tokens} data-club-site="" data-club-face={clubFace(org.themeFont)} style={{ ...vars, background: 'var(--club-ground)', minHeight: '100dvh' }}>
       <PublicPage frame="club" width="form">
         <div>
-          <Link href={back.href} className={kit.back}>{W.inApp.back(back.label)}</Link>
-          <h1 className={kit.pageName}>{SW.title}</h1>
+          <Link href={back.href} className={kit.back} data-bar-named="">{W.inApp.back(back.label)}</Link>
+          {/* At phone width the bar's arrow leads to the same place (One app C1-A). */}
+          <ConsumerBarParent href={back.href} label={back.label} />
+          <h1 className={kit.pageName} data-bar-named="">{SW.title}</h1>
           <p className={kit.sub} style={{ marginTop: '0.35rem' }}>{season.name}</p>
         </div>
         <YourSignup

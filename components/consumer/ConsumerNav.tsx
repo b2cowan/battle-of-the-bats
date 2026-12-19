@@ -44,6 +44,8 @@ import StartMenu from './StartMenu';
 import styles from './ConsumerShell.module.css';
 import warm from './warmTheme.module.css';
 import BrandLockup from '@/components/shared/BrandLockup';
+import ConsumerPageBar from './ConsumerPageBar';
+import { consumerBarAt } from '@/lib/consumer-page-bar';
 import { useOrgNav } from '@/components/OrgNavContext';
 
 // ⚖ THE SIGNED-IN BAR (One app R1, owner rulings 2026-12-16, final since Session 3 on 2026-12-18): Today · Schedule ·
@@ -331,8 +333,16 @@ export default function ConsumerNav({
   // into billing rather than the sign-up funnel.
   const holdsWorkspace = signedIn && (workspaces.length > 0 || !!adminHref || isCoach);
 
+  // ⚖ AT PHONE WIDTH THE BAR NAMES THE PAGE (One app C1-A, owner 2026-12-19): the mark or the back arrow, the page's name and
+  // its own button (ConsumerPageBar); the lockup row below is the computer's and folds away at 900px and under. A page the map
+  // does not know keeps the old bar (`topbarPaged` is only set when there is a page bar).
+  // Worked out once, and only where this top bar is drawn (the tournament strip and the coach shell never draw it).
+  const bar = variant === 'consumer' ? consumerBarAt(pathname, signedIn) : null;
+  const pageBar = bar ? <ConsumerPageBar bar={bar} pathname={pathname} signedIn={signedIn} /> : null;
+
   const topBarInner = (
     <>
+      {pageBar}
       <div className={styles.topLeft}>
         {wordmark}
         <nav className={styles.topNav} aria-label="Primary">{topLinks}</nav>
@@ -472,7 +482,7 @@ export default function ConsumerNav({
     );
   }
 
-  const topbarCls = `${styles.topbar}${warmRoute ? ` ${warm.warmVars} ${styles.topbarWarm}` : ''}`;
+  const topbarCls = `${styles.topbar}${warmRoute ? ` ${warm.warmVars} ${styles.topbarWarm}` : ''}${pageBar ? ` ${styles.topbarPaged}` : ''}`;
   // Tells globals.css to paint <body> the paper under a warm page, so the end-of-page bounce shows
   // paper instead of the near-black base. 'pref': it follows the theme preference, like every warm page now.
   const warmBase = warmRoute ? 'pref' : undefined;

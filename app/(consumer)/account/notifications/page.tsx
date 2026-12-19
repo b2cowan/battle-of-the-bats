@@ -65,7 +65,7 @@ export default async function AccountNotificationsPage({
         <div className={styles.header}>
           {/* h2, not h1: inside the desktop settings shell the layout's "Account" h1 carries
               the screen; standalone (phone) this matches the sibling section panes. */}
-          <h2 className={styles.title}>Notification settings</h2>
+          <h2 className={styles.title} data-bar-named="">Notification settings</h2>
           <p className={styles.subtitle}>Sign in to manage what the platform sends you.</p>
         </div>
         <div className={accountStyles.ctaStack}>

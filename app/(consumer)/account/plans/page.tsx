@@ -28,7 +28,7 @@ export default async function AccountPlansPage() {
   if (!state?.passed) {
     return (
       <div className={accountStyles.sectionPane}>
-        <h2 className={accountStyles.paneHeading}>{W.title}</h2>
+        <h2 className={accountStyles.paneHeading} data-bar-named="">{W.title}</h2>
         <div className={accountStyles.ctaStack}>
           <Link href="/auth/login?next=%2Faccount%2Fplans" className={accountStyles.ctaPrimary}>Sign in</Link>
         </div>
@@ -45,7 +45,7 @@ export default async function AccountPlansPage() {
 
   return (
     <div className={accountStyles.sectionPane}>
-      <h2 className={accountStyles.paneHeading}>{W.title}</h2>
+      <h2 className={accountStyles.paneHeading} data-bar-named="">{W.title}</h2>
       <p className={styles.intro}>{W.intro}</p>
       {cards === null
         ? <p className={styles.intro} role="alert">Your plans couldn’t be read. Refresh the page to try again.</p>

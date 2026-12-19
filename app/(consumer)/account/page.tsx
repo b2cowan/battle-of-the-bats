@@ -87,7 +87,8 @@ export default async function AccountPage() {
   return (
     <>
       <div className={styles.page}>
-        <h1 className={styles.title}>Account</h1>
+        {/* At phone width the app's top bar names the page (One app C1-A). */}
+        <h1 className={styles.title} data-bar-named="">Account</h1>
         {identityBlock}
 
         <AppearanceCard signedIn={signedIn} />

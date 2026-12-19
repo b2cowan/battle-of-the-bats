@@ -383,7 +383,7 @@ export default function AccountNotificationsClient({
       <div className={styles.header}>
         {/* h2, not h1: the desktop settings shell's "Account" h1 carries the screen; the
             sibling section panes (Appearance / Get the app / Help) are h2 as well. */}
-        <h2 className={styles.title}>Notification settings</h2>
+        <h2 className={styles.title} data-bar-named="">Notification settings</h2>
         <p className={styles.subtitle}>
           Signed in as {userEmail}
           {cards.length > 0 && ' — one card per workspace you belong to.'}

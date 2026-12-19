@@ -132,7 +132,7 @@ export default function CloseAccountClient({ view, viewerUserId }: { view: Close
 
   return (
     <>
-    <h2 className={accountStyles.paneHeading}>{W.title}</h2>
+    <h2 className={accountStyles.paneHeading} data-bar-named="">{W.title}</h2>
     <div className={styles.stack}>
       <p className={styles.lead}>{W.lead}</p>
 

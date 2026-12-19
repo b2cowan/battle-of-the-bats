@@ -70,7 +70,7 @@ export default async function FamilyHomePage({ searchParams }: { searchParams: P
   return (
     <div className={warm.warm}>
       <div className={styles.page}>
-        <h1 className={styles.pageTitle}>{W.family.title}</h1>
+        <h1 className={styles.pageTitle} data-bar-named="">{W.family.title}</h1>
         {clubLine && <p className={styles.pageSub}>{clubLine}</p>}
 
         {home.removed.map(r => (

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function AccountGetTheAppPage() {
   return (
     <div className={styles.sectionPane}>
-      <h2 className={styles.paneHeading}>Get the app</h2>
+      <h2 className={styles.paneHeading} data-bar-named="">Get the app</h2>
       <div className={styles.getAppCard}>
         <GetAppQr size={92} />
       </div>

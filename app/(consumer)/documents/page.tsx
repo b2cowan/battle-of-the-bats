@@ -30,7 +30,7 @@ export default async function YourDocumentsPage() {
     return (
       <div className={warm.warm}>
         <div className={styles.page}>
-          <h1 className={styles.title}>{YOURS.title}</h1>
+          <h1 className={styles.title} data-bar-named="">{YOURS.title}</h1>
           <Link href={`/auth/login?next=${encodeURIComponent(OWN_DOCUMENTS_PATH)}`} className={styles.signIn}>Sign in</Link>
         </div>
       </div>
@@ -41,7 +41,7 @@ export default async function YourDocumentsPage() {
   return (
     <div className={warm.warm}>
       <div className={styles.page}>
-        <h1 className={styles.title}>{YOURS.title}</h1>
+        <h1 className={styles.title} data-bar-named="">{YOURS.title}</h1>
         {clubs.length === 0 && <p className={styles.lede}>{YOURS.nothing}</p>}
         {clubs.map(c => (
           <section key={c.orgId} className={styles.card} aria-labelledby={`club-${c.orgId}`}>

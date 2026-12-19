@@ -83,6 +83,14 @@ describe('S4 Part B — one component owns the name', () => {
     }
   });
 
+  it('the bare mark stands without the name in the app\'s own top bar and nowhere else (One app P1, owner 2026-12-19)', () => {
+    // VISUAL_IDENTITY.md §4: the bare mark belongs to the lockup and stands alone only on its olive tile, with ONE ruled
+    // exception — the app's own first-level top bar (ConsumerPageBar), drawn through this component's `bare` form.
+    const BARE = /<BrandLockup\b[^>]*\bbare\b/;
+    const users = sources.filter((f) => BARE.test(readCode(f)));
+    assert.deepEqual(users, ['components/consumer/ConsumerPageBar.tsx']);
+  });
+
   it('the root-layout crash and the neutral share card draw the name from lib/brand-mark.ts, never their own copy', () => {
     for (const f of ['app/global-error.tsx', 'lib/club-share-card-image.tsx']) {
       const code = readCode(f);

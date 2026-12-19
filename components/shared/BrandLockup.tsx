@@ -36,7 +36,16 @@ export default function BrandLockup({
   tone = 'follow',
   label = 'FieldLogicHQ home',
   className,
+  bare,
 }: {
+  /**
+   * ⚖ THE BARE MARK (One app P1, owner 2026-12-19; VISUAL_IDENTITY.md §4): the mark without the name, inert, decorative
+   * (the bar's page name is the heading). `true`: always bare. `'in-app'`: bare inside the store app only (the
+   * `html[data-app-shell]` attribute, set before first paint) and the whole name elsewhere — a signed-out visitor in a phone
+   * browser keeps the name (C1-A ask 1). Allowed in the app's own top bar and nowhere else
+   * (`tests/unit/public-face-s4-identity.test.ts`). Ignores `href` and `label`.
+   */
+  bare?: true | 'in-app';
   /** Where the name leads; `null` draws it as inert text. */
   href?: string | null;
   /** The name's font size in px; the mark and the gap follow it. Omitted, the host's own font-size rule decides (a bar
@@ -48,18 +57,29 @@ export default function BrandLockup({
   className?: string;
 }) {
   const cls = `${styles.lockup} ${styles[tone]} ${className ?? ''}`;
-  const inner = (
-    <>
-      <svg className={styles.mark} viewBox={MARK_BARE_VIEWBOX} aria-hidden="true" focusable="false">
-        <path d={MARK_PATH_MAIN} />
-      </svg>
-      <span className={styles.name}>
-        {BRAND_NAME}
-        <span className={size !== undefined && size >= 18 ? styles.hq : styles.hqSmall}>{BRAND_NAME_HQ}</span>
-      </span>
-    </>
+  const mark = (
+    <svg className={styles.mark} viewBox={MARK_BARE_VIEWBOX} aria-hidden="true" focusable="false">
+      <path d={MARK_PATH_MAIN} />
+    </svg>
+  );
+  const name = (
+    <span className={styles.name}>
+      {BRAND_NAME}
+      <span className={size !== undefined && size >= 18 ? styles.hq : styles.hqSmall}>{BRAND_NAME_HQ}</span>
+    </span>
   );
   const style = size !== undefined ? { fontSize: `${size}px` } : undefined;
+
+  const inner = <>{mark}{name}</>;
+  if (bare) {
+    // The name is drawn and the stylesheet folds it away (always, or inside the app only), so nothing changes as the page
+    // wakes up. The always-bare mark is decorative: the bar's page name is the heading.
+    return (
+      <span className={cls} style={style} data-bare={bare === true ? '' : 'in-app'} aria-hidden={bare === true || undefined}>
+        {inner}
+      </span>
+    );
+  }
 
   if (href === null) {
     return <span className={cls} style={style}>{inner}</span>;

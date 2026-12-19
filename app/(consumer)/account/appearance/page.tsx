@@ -21,7 +21,7 @@ export default async function AccountAppearancePage() {
 
   return (
     <div className={styles.sectionPane}>
-      <h2 className={styles.paneHeading}>Appearance</h2>
+      <h2 className={styles.paneHeading} data-bar-named="">Appearance</h2>
       <AppearanceCard signedIn={!!user?.email} />
     </div>
   );
