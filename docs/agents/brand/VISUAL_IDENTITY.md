@@ -180,6 +180,9 @@ Olive on the Dark ground fails (about 3:1), so Dark never uses an olive mark.
 **The lockup (P9).** The bare olive mark (no tile) + "FieldLogic" in Inter 700 ink + "HQ" in Inter olive, 600 below
 18 px and 500 above. The mark is about 1.4 times the capitals' height, centred on them, with a gap of about 0.45 em. One
 mark at every size. The tile appears only where the mark stands alone: the tab, the phone, the share card.
+*Ruled 2026-12-19, not built (One app, question P1): on the app's own first-level pages the bare olive mark stands in the
+top bar without the name, 22px, at the left before the page name, and is not a link. It is the one place the bare mark
+stands alone without its tile. Dark follows the rule above. Detail: `docs/projects/active/ONE_APP_PLAN.md` §9, "P1 in full".*
 
 **Every place.**
 - **Browser tab:** a rounded olive tile, the 16 px cut at 16, the main cut at 32. Ship under a new file name so caches refetch.

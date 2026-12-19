@@ -98,3 +98,11 @@ the recipe; the board line; ask before committing.
 - Whether the first **public** Android release needs the Today and Inbox screens (R1 calls itself the first store
   release). Recommended: run the closed test without them; they arrive through the live site without a new upload.
   Decide before going public.
+- **Ruled 2026-12-19 (the plan's §9, "Track C rulings", L1):** Track C's first two stages, "One frame" and "Behaves like
+  an app", come before the first **public** release. They can run while these sessions, the owner's store steps and the
+  14-day test are under way, and they reach phones through the live site. They are not part of either session here.
+- **Gaps found on 2026-12-19, none ruled** (the plan's §9, "Store path: gaps found"): Google's production access
+  application after the 14-day test and the tester feedback it asks for; Release 1 on the live site before testers open
+  the store build; a "you must update" switch; the adaptive icon; crash reports; the trader declaration (a `/legal`
+  question first); "Contains ads"; the stale deletion answer on the store forms sheet. A session reads that section
+  before its step 0 and asks the owner about any gap its steps touch. It does not build one unasked.

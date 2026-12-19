@@ -3,6 +3,9 @@
 > **Status:** on the board (`one-app`). **The owner ruled all twelve asks on 2026-12-11** (§10): eleven as recommended
 > (option A), and Ask 9 as B (the app starts under his own name). Logged in the decisions log the same day (four entries
 > dated 2026-12-11). The Android half of Stage A1 ran 2026-12-11/12 (§9). **Ruled 2026-12-12: Android first, in full; the iPhone half waits** (§9).
+> **Evaluated 2026-12-19 as two paths** (§9): the store path's gaps, and **Track C, "feels like an app"**, with its first
+> stage drawn. Owner page: https://claude.ai/artifact/Eq9vvEJtdwb8xJtzJgxZXX. **The owner ruled 23 of its 28 questions the
+> same day** (§9, "Track C rulings"). The five store questions (S1 to S5) are open. Nothing in Track C is built.
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -438,6 +441,197 @@ Read in the code while drawing: Today can't yet show families who haven't answer
 
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
+
+### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; nothing built)
+
+**Why it exists.** The owner asked on 2026-12-19 for the project to be read as two paths, inside this project and not as
+a new one: (1) what it takes to be in the stores, and (2) what makes the app "a true phone app experience … not just a
+mobile version of a web page", for fans and for coaches and admins alike. Path 1 is Track A plus "Store path: gaps found"
+below. Path 2 is this track.
+
+**Owner page** (the walk, the rules, the ladder, Stage C1 drawn at true size, 28 questions with a Copy summary):
+https://claude.ai/artifact/Eq9vvEJtdwb8xJtzJgxZXX. Saved copy of the page as served:
+[one-app-evaluation/index.html](one-app-evaluation/index.html) (with its two stylesheets, its script and 38 pictures).
+The instrument and the full capture set are local, not in git: `.probe/one-app-eval/` (`capture.mjs` takes the captures,
+`summarize.mjs` the census, `compose.mjs` the after pictures, `build.mjs` joins `page/parts/` into the page, `check.mjs`
+is the browser check). To revise the page, edit the parts there, rebuild, check, republish, and copy the result over the
+saved copy.
+
+**How it was measured.** 440 screens: every non-marketing, non-platform entry of `scripts/layout-screens.mjs` plus the
+app's own pages for each kind of person. Captured on staging at 412×880 with the app's user-agent marker, signed in fresh
+by password as each fixture person, and measured in the browser (bars, tap targets, type, fields, tables, back control,
+dialogs, load time). Five area reviews graded the captures against the paid coach portal; their strongest claims were
+checked against the pictures and the code before being written here.
+
+| Surface | Screens | Tap target under 44px (screens) | Fields under 16px (screens / with fields) | Tables wider than the screen | Top of the screen |
+|---|---|---|---|---|---|
+| The app's own pages | 46 | 18 | 0 / 7 | 0 | 48px logo strip, the page name in the page. **0 of 46 have a back control** |
+| Sign-in | 16 | 0 | 0 / 8 | 0 | The same strip |
+| Tournament pages (fan) | 28 | 10 | 0 / 15 | 0 | 120px band and tabs; the website footer shows in the app |
+| Club pages (fan) | 17 | 0 | 1 / 2 | 0 | 120px band and tabs; **no bottom bar** |
+| Coach portal (paid) | 125 | 25 | 61 / 62 | 12 | 53px title bar; a back control on 52 |
+| Coach portal (free) | 12 | 1 | 1 / 2 | 0 | 89px; the page name is a 10.4px label on 8 |
+| Club admin | 149 | 16 | 55 / 59 | 12 | 51px (117px with a place's name and tabs) |
+| Tournament admin | 42 | 4 | 13 / 14 | 2 | 53px; the 43px "teams to review" strip on 35 |
+| Game-day volunteers | 5 | 3 | 3 / 3 | 0 | Logo and organization; a third bar style |
+
+No screen scrolls sideways. Read in the code the same day: one `loading.tsx` in the whole app
+(`app/(consumer)/family/loading.tsx`); `TodayClient`, `ScheduleClient` and `InboxClient` have no refresh on focus or
+visibility; `components/admin/BottomSheet.tsx` (seven callers) has no Back handling; there is no shared toast; the root
+`viewport` in `app/layout.tsx` has no `viewportFit: 'cover'`; the stylesheets hold 1,172 `:hover` rules against 43
+`:active`; the shell has no haptics plugin and no pull to refresh. The 16px field rule in the design log covers consumer
+surfaces at ≤640 only: the portals' `.form-input` is 15px and coach forms measure 14px. ⚠ Not a finding: a date shown as
+`2026-06-14` in a date field is how the capture browser draws a native date input.
+
+**Grades** (A = reads as a native app; C = a web page that fits; D = a desk page on a phone). The app's own pages: A- for
+Schedule and the Account home, B for Today and Inbox, C for Discover, Scores, Following and the account sub-pages.
+Sign-in: B-. Tournament pages: B+ teams, B schedule, C game page, overview and bracket. Club pages: B lists, C home,
+tryouts and house league. Coach portal: A schedule, practice and run mode; B roster; C+ money tables and Insights; D
+Documents and Help. Free coach: C+. Club admin: A- Accounting and Calendar; B+ Families; B rep teams; C+ house league;
+C Help, Setup and the public site's look. Tournament admin: A- Dashboard; B schedule tools; C settings; D bracket
+editor. Volunteers: A- check-in, B+ scorekeeper.
+
+**Ten standing rules** for anything shown inside the app (each stage adds the sweep check for its own rule). ⚠ The
+rules were not put to the owner as a list. Each is in force only as far as an answered question carries it; the
+questions that carry it are in brackets, and a rule with none is still a proposal for its stage's brief to raise:
+
+1. One frame: a top bar that names the place; on the app's own first-level pages the logo mark beside the name; a back
+   arrow in its place one level down; no website footer. [A1, A3, E1, P1 to P5: ruled in full]
+2. Many bars, one style: each workspace keeps its destinations; every bar looks and highlights the same way. [A1 keeps
+   the destinations; A3 rules the one style for the volunteer screens only]
+3. At most one row of controls above the first row of content. [B1 and C1, for those screens]
+4. A row is a door: the whole row opens; at most one worded action on it; a table only where its columns fit. [B1, D1,
+   D3, E1, P6, for those screens]
+5. Every screen answers at once: placeholders immediately, fresh on return, pull to refresh. [No question of its own:
+   L1 rules when stage C2 runs, and C2's brief puts its contents to the owner]
+6. Touch first: press feedback, 44px targets, 16px fields on a phone, a keyboard that matches the field. [H1 rules the
+   16px fields; 44px was already a rule; the rest is C2's brief]
+7. An empty screen offers the next step. [B2: ruled]
+8. Desk work stays reachable and says "Best on a computer". [F1: ruled, with its list of jobs below]
+9. The phone's own tools are one tap away where they save a step: share, calendar, maps. [P3, for the game page]
+10. App words: nothing in the app says "click", "sidebar", "new tab" or "scan with your phone". [P5, for Help topics
+    about a computer-only control]
+
+| Stage | What a person notices | Covers | Size | Depends on |
+|---|---|---|---|---|
+| **C1 · One frame** | Every screen says where you are and how to go back; nothing looks like a website | The app's own pages (name in the bar, back arrow); tournament and club pages in the app (no footer; the app's bar on club pages, which is TFU D1); Help, Setup and first-run pages; the free coach header; volunteer screens; the Tournaments list keeps the club's bar; the review strip on Dashboard and Teams only; a way back to Today | M | Its drawing ruled (the owner page's tab 5) |
+| **C2 · Behaves like an app** | Screens appear at once, are fresh on return, react to a press, never zoom | Placeholders on every bar destination; refresh on return and pull to refresh; press states and haptics; Back closes whatever is in front; one shared toast; 16px fields on a phone; the iPhone's full screen (`viewport-fit`, safe areas); `enterkeyhint` and `inputmode`; app words | M | Nothing; can run beside C1 |
+| **C3 · The app's own pages** | A new fan's first five minutes | Discover, Scores, Following; empty screens; account sub-pages (Help is one row, Get the app shows a code to scan, Plans is two paragraphs); Inbox rows; sign-in; the 8.6px type on Today's place cards | M | C1; its own drawing. **This is the review R1's row promises ("the app's own pages … reviewed on a phone") and TFU D2** |
+| **C4 · Fan pages** | Following a tournament or a club from the stands | The schedule opens on today or the next game; the game page (score first; directions, calendar, follow, share); the overview of a live and a finished event; the bracket by round; native pickers as chips or a sheet; the club team page; the house-league cards whose chevron wraps | M | C1; its own drawing |
+| **C5 · Staff phone jobs** | The jobs done from a phone match the coach portal's best | In pieces, **house league first (ruled, L2)**: house league (sign-up rows about 225px tall, a four-row schedule toolbar with three lime buttons); tournament game day (control stacks, a named door to Scorekeeper and Gate, message starters, "last updated" for volunteers); coach roster list, Documents, player and family edit forms; money as rows, coach and club; tab rows past five tabs; "Best on a computer" on desk jobs | L, in pieces | C1, C2; each piece its own drawing. **This is R5's phone audit, now with its evidence** |
+| **C6 · Only an app can (the small ones)** | The phone's own tools, one tap away | Share, add to calendar and directions on a game and on Today's next event; the icon's badge; long-press shortcuts; "match my phone" for Appearance; a rate-the-app prompt; the last Today and Schedule readable with no signal | S each | C2; the shell. R7 keeps the large pieces |
+| **C7 · Scoring and the gate with no signal** (ruled in by G2, against the recommendation) | A volunteer keeps scoring and checking teams in when the diamond has no signal | Taps are kept on the phone and sent when the signal returns, with a visible "waiting to send" | L | C2; **its own design session first**. Its position in the order is the owner's |
+
+**How the tracks meet (by dependency, not by date). Ruled by L1: C1 and C2 come before the first public release, and can
+run while the store steps and the 14-day test are under way.** Session A of the store-ready brief; C1 and C2; Session B,
+the closed test and the production access application; C3 before or during the test; the iPhone half after Android is public (C2's
+iPhone items first); then C4 to C6 in the owner's order. Nearly all of Track C reaches phones through the live site with
+no store upload; haptics, the icon badge and shortcuts are the parts that need one.
+
+**⚠ What this track does not do.** It does not merge bars: §6.1's "a workspace keeps its own bar" stands, and the
+navigation-frame unification parked on 2026-11-05 stays parked. C1 proposes the header recipe only, and question A1 puts
+exactly that to the owner, and he ruled it (Reshape). Scoring and check-in with no signal is not part of C6: it is
+stage C7, ruled in by G2.
+
+**Track C rulings, 2026-12-19.** The owner pasted the page's summary back: 23 of 28 answered. Every answer is the
+recommended one except G2. The words below are the option he ticked, as the page worded it. A ruling is not a go to
+build: each stage still gets its own brief, and B1, C2, C7 and each piece of C5 their own drawing first.
+
+| | The question | Ruled |
+|---|---|---|
+| A1 | The top of every screen in the app | **Reshape.** One recipe everywhere: the page name in the bar, a small line under it for where you are, a back arrow one level down. Bars keep their destinations |
+| A2 | Getting back to Today from the coach portal or an admin area | **Reshape.** When you arrived from Today, the bar shows a back arrow that returns there |
+| A3 | The scorekeeper and gate screens | **Reshape.** The same top bar recipe (the page name, the event under it) and the same bar style as everywhere else. Score, Gate and Account stay |
+| B1 | Discover, Scores and Following | **Reshape.** What you follow comes first; the whole card opens the tournament; filters fold into one row. Drawn in its own session |
+| B2 | Screens with nothing to show yet | **Reshape.** One sentence and one next step ("Find a team to follow") |
+| C1 | Where a tournament's schedule opens | **Reshape.** It opens on today, or the next game when today has none, with one row of controls |
+| C2 | The playoff bracket on a phone | **Reshape.** One round at a time, as cards, with the tree kept for wide screens. Drawn in its own session |
+| D1 | Budget and Budget vs. Actual below the figures band (coach) | **Reshape.** One row per category showing planned, actual and the difference, opening to its lines. The ruled band stays as it is |
+| D2 | Tab rows that run off the edge (Money 7, Insights 8, club Accounting 9, a house-league season 7) | **Reshape.** Keep the row, and add a "jump to" sheet that lists every tab, opened from the row's end |
+| D3 | The roster's List view | **Reshape.** Rows like the Depth chart view: number, name, position; the whole row opens the player |
+| E1 | The free coach portal's header and lists | **Reshape.** The paid portal's header (name in the bar, team under it) and its rows for figures and lists |
+| F1 | Desk jobs on a phone | **Reshape.** They stay reachable, carry one quiet line, "Best on a computer", and are not redrawn for a phone. The jobs: building a budget; Budget vs. Actual by line; the ledger; generating a schedule; the draft; permits; the public site's look; document templates; merging duplicates; the audit log |
+| G1 | The "teams to review" strip above the bar | **Reshape.** Dashboard and Teams only. The badge on More keeps counting everywhere |
+| G2 | The scorekeeper and gate with no signal | **Reshape now** (the recommendation was "not yet"). Taps are kept on the phone and sent when the signal returns, with a visible "waiting to send" |
+| H1 | Field text in the coach portal and the admin areas on a phone | **Reshape.** 16px on a phone everywhere; computers keep today's size |
+| L1 | When C1 and C2 happen | **Before the first public release.** They can run while the store steps and the 14-day test are under way |
+| L2 | Which piece of C5 is first | **House league.** Approving a sign-up is the registrar's main phone job and its weakest screen |
+| P1 | The top of Today, Schedule, Inbox, Account, Discover and Scores | **The logo mark at the left, then the page name**, on every one (detail below) |
+| P2 | Pages one level down in the app | **A back arrow and the page name in the bar.** The arrow is 18px in a 44px target with the rule beside it, the coach portal's bar; the large heading goes and the card no longer repeats the page's name |
+| P3 | The game page, the screen an alert opens | **As drawn.** In C1 the website's footer is not shown in the app; its one real door, the host club, stays as a row. In C4 and C6, drawn again then: the score leads (today the time is largest on a finished game), a place row with Directions, and three worded actions (Add to calendar, Follow, Share) |
+| P4 | A club's pages inside the app | **The app's bar for everyone.** Signed out it is Home, Scores, Sign in; signed in it is Today, Schedule, Inbox, Account. "Sign in" leaves the club's band. The website footer is not shown; the club's contact details and documents stay as the last rows of its Home |
+| P5 | Help, Setup and first-run pages inside a workspace | **The frame, and phone topics only.** A title bar with a back arrow; the workspace's bar stays (coach Help drops it today); a topic about a computer-only control is not offered on a phone |
+| P6 | House league sign-ups on a phone (a direction for C5, not built from this picture) | **As drawn.** One 64px row per sign-up in one frame (today about 225px): the name and one quiet line, Approve at the right, and the row opens the sign-up, where the "…" menu's actions and the sign-up date are. Approve one at a time on a phone; ticking several at once stays on a computer |
+
+**Three things the rulings carry with them.**
+- **A1 rules the header half of the navigation-frame question parked on 2026-11-05.** Nothing merges two bars; the rest
+  of that question stays parked.
+- **G2 goes ahead against the recommendation, so its open design question goes with it.** Two volunteers can score the
+  same game while both have no signal, and a held tap can arrive after someone else corrected the score. What the product
+  does then is an owner ask in C7's design session; nothing is built before it is answered.
+- **F1's list is the page's sort of staff jobs.** The other two columns were: phone first (approve a sign-up; close a
+  place and tell everyone; look up a family and message them; the calendar; who has paid and what is waiting; payment
+  requests; members) and fine on a phone (rep team roster, schedule and coaches; tryouts; sponsors; a notice or a photo
+  on the public site; teams and payouts in Accounting; the Tournaments list).
+
+**Open: the five store questions, none answered** (the recommended answer in brackets). S1 Google's "Contains ads" [No,
+with `/legal` confirming]; S2 iPhone only or iPad too [iPhone only]; S3 when to open the Apple account [now]; S4 a "you
+must update" switch in the first public build [yes]; S5 crash reports at launch [Google's console only].
+
+**P1 in full.** It was redrawn the same day on the owner's question ("for our first level should we at least keep our FL
+logo in the top right?"). The first drawing had the page name only. The picture then had a switch for three placements
+and the question four answers: the mark at the left then the name (recommended, **and ruled**); the mark at the top
+right, after the page's own button; the name only; leave as built. Reasons for the left: the right of the bar is where each page's own
+button is (search on Today, the gear on Inbox, Help in the coach portal), and the left slot is otherwise empty at the
+first level and holds the back arrow one level down, so the corner shows the level. The mark is today's olive mark at
+22px without the name, not a button, on the app's own first-level pages only; workspace bars are unchanged.
+⚠ `docs/agents/brand/VISUAL_IDENTITY.md` (the lockup, P9) says the bare mark belongs to the lockup and stands alone
+only on its olive tile (the tab, the phone icon, the share card). The page said a tick for a mark answer also rules a
+new use of the bare mark, and he ticked one: **the bare mark may stand without the name in the app's own top bar.** That
+document carries a note of the ruling. The build draws it through `BrandLockup` (every screen draws the name with that
+one component, and `tests/unit/public-face-s4-identity.test.ts` fails on a hand-drawn copy).
+
+### Store path: gaps found 2026-12-19 (Path 1)
+
+**The shell, read the same day** (`C:\flhq-app\cap`): Capacitor 9.2, compile and target SDK 37, minimum SDK 26, no
+native libraries of its own, plugins `android`, `browser`, `core`, `filesystem`, `push-notifications`, `share`. It is
+ahead of Google's requirement for a new app (target API 36 since 2026-08-31), so edge-to-edge and the predictive Back
+gesture were already in force during the three Pixel walks. It is still the test build (test ID, staging address,
+`allowBackup="true"`), as Session A records.
+
+**Rules re-read on the stores' own pages on 2026-12-19** (re-read each one on the day its step is done): Google's closed
+test is 12 testers for 14 days in a row, then a written **production access application** (how testers were found, what
+they used and said, what changed; usually a week or less; Google can ask for more testing, which restarts the 14 days);
+the 16 KB page-size rule blocks updates from 2027-02-01 for apps that fail it (no native code here, so one check of the
+upload file); developer verification asks for the app's ID to be registered in the Play console (no Canadian date,
+worldwide in 2027); a trader declaration is due 2027-02-01 and may put a seller's contact details on the listing; a
+memory-use requirement is due 2027-02-15. Google's ads declaration covers ad-service ads, ads dressed as content and
+house ads, and says the label "isn't meant to cover … other kinds of commercial content". Apple: builds need Xcode 26
+or later; a privacy manifest; five age-rating tiers; guideline 4.2's wording is unchanged. Sources are linked on the
+owner page's tab 2.
+
+**Gaps (none had a home in this plan or the store-ready brief):**
+
+1. **The production access application** after the 14-day test, and collecting testers' feedback during the test to
+   answer it.
+2. **Release 1 on the live site before testers open the store build** (the store build opens the live site).
+3. **A "you must update" switch** in the first public build (question S4). Without it an old shell can never be retired.
+4. **The launcher icon as an adaptive icon with a themed layer**, beside the 512px listing icon. `/design`.
+5. **Crash and freeze reports** (question S5).
+6. **Stage A3 has nothing written:** when a store upload is needed, how it is tested, the yearly toolkit rebuild.
+7. **People who installed the web app from a browser:** telling them to switch, a store badge on our web pages, and
+   hiding "Get the app" (a code to scan) inside the app.
+8. **Google's new rules above:** verification, the trader declaration (**what contact details an individual must show
+   is a `/legal` question before the form is filled**), the memory-use requirement, and the one check for 16 KB.
+9. **Two records that disagree with the product:** `docs/agents/legal/drafts/STORE_FORMS_ANSWER_SHEET.md` still says
+   the account-deletion path is to be decided though Close my account is live; and the owner steps page recommends
+   "Contains ads: Yes, to be safe" while the sheet and the public promise say no ads (question S1).
+
+**The iPhone half's missing items** (it still waits, as ruled): iPhone only or iPad too (S2); the Apple account and
+holding the name (S3); a Mac with the current Xcode or a cloud build service (Capacitor 9 needs the newest); the privacy
+manifest, privacy labels, age rating and the encryption answer; a reviewer sign-in and a note on what the app does beyond
+the website; `viewport-fit` and safe areas (C2). Checked and not needed: Sign in with Apple (no third-party sign-in
+exists in the code). **For the iPhone, Track C is part of the answer to 4.2**, not a separate path.
 
 ### A1 results, Android (Pixel 9, Android 17, 2026-12-11 and 12-12)
 

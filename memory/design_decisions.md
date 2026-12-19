@@ -8,6 +8,31 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-19 — INSIDE THE APP: ONE TOP BAR, THE MARK AT THE LEFT, AND PHONE RULES FOR EVERY PORTAL (owner: 23 of 28 questions on the One app evaluation page, all as recommended but one)
+**Decision:** Ruled, not built. The full table, in the words he ticked, is `docs/projects/active/ONE_APP_PLAN.md` §9, "Track C rulings".
+- **The top bar, everywhere inside the app:** the page name in the bar, a small line under it for where you are, and one
+  level down a back arrow (18px in a 44px target, with the rule beside it: the coach portal's bar). Bars keep their own
+  destinations; nothing is merged. The volunteer screens, the free coach portal, Help, Setup and first-run pages join it.
+- **The app's own first-level pages** (Today, Schedule, Inbox, Account, Discover, Scores): the bare olive mark at the
+  left, 22px, then the page name. No name beside it, not a button. One level down the back arrow takes its place.
+- **Tournament and club pages inside the app** do not show the website footer. Club pages get the app's bar for
+  everyone (signed out: Home, Scores, Sign in), and "Sign in" leaves the band.
+- **Fields are 16px on a phone in every portal**; computers keep today's size. This settles the portals' 15px field.
+- **The "teams to review" strip** shows on the Dashboard and Teams only; the badge on More keeps counting.
+- **A tab row past five tabs** keeps the row and adds a "jump to" sheet listing every tab, opened from the row's end.
+- **An empty screen** is one sentence and one next step.
+- **Desk jobs** stay reachable on a phone, carry one quiet line, "Best on a computer", and are not redrawn.
+- **Rows, not tables, on a phone** for the roster's List view, coach Budget and Budget vs. Actual below the ruled band
+  (one row per category), the free coach lists, and house league sign-ups (64px, Approve at the right, the row opens it).
+- **Help** does not offer a topic about a computer-only control on a phone.
+- **Against the recommendation:** scoring and the gate keep working with no signal (taps held, "waiting to send").
+**Rationale:** 440 screens were captured at phone size inside the app and measured. What read as a web page was the
+frame and the behaviour more than the layout: no app page had a back control, the website footer showed, and there were
+three header styles. The mark stays because organizers' pages wear their own colours, so it says whose pages these are;
+it sits at the left because the right is each page's own button.
+**Applies to:** everything shown inside the app, and the portals at phone width for the field size. Each of Discover and
+Scores, the bracket, scoring with no signal and every staff piece is drawn in its own session before it is built.
+
 ### 2026-12-19 — SCHEDULE LISTS: MONTH HEADINGS, THE DATE ON THE ROW, THE TIME AT THE RIGHT (owner: "that looks much better, go ahead and build it")
 **Decision:** Both Schedule lists (the family app's and the coaches portal's) head by month and carry the date on each row.
 On a phone: the weekday over the day number on the left (olive "Today"), the name and place, then the time at the right with

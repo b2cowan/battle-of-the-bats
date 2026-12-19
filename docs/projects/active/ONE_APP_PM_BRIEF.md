@@ -61,6 +61,47 @@ text messages. On the seller's name he ruled the other way: Apple does not accep
 app starts under his own name ("I am fine starting under my own name") and incorporation holds nothing up. A ruling is
 not a go to build; no stage has started.
 
+**The two-path evaluation (2026-12-19; Path 2 ruled the same day, nothing built).** The owner asked for the project to
+be read as two paths, inside this project. Page: <https://claude.ai/artifact/Eq9vvEJtdwb8xJtzJgxZXX>; detail in the
+plan's §9.
+
+- **Path 1, into the stores.** Android is covered by the store-ready brief and the owner's steps page. Nine gaps were
+  found, none large: Google's written application after the 14-day test; Release 1 on the live site before testers open
+  the store build; a "you must update" switch; the icon in Android's adaptive form; a crash-report decision; the store
+  release written up as a routine step; what to tell people who installed the web app from a browser; three new Google
+  rules (one of them a question for the legal review: what contact details an individual seller must show); and two
+  records on file that disagree with the product. The iPhone half is thin on paper and still waits, as ruled.
+- **Path 2, feels like an app.** 440 screens were captured at phone size inside the app and measured. The coach portal's
+  phone screens, the club's Accounting and Calendar, Families, the tournament Dashboard and game-day check-in already
+  read as an app. What still reads as a web page is mostly **behaviour and frame, not layout**: no app page has a back
+  control, the website footer shows on tournament and club pages, club pages have no bottom bar, screens wait blank
+  instead of showing placeholders, nothing refreshes on return, presses give no feedback, and portal fields are small
+  enough for an iPhone to zoom. The pages a new fan meets first (Discover, Scores, Following, empty screens) were never
+  reviewed on a phone. On the staff side the weakest phone jobs are house league sign-ups and schedule, the tournament
+  bracket editor, coach Documents, and Help.
+- **What was ruled.** A third track beside the container and the releases, **Track C: feels like an app**, in seven
+  stages: one frame; behaves like an app; the app's own pages; fan pages; staff phone jobs (in pieces, house league
+  first); the small things only an app can do; and scoring and the gate with no signal. The first stage is drawn at true
+  size. Bars are **not** merged: each workspace keeps its own, as the plan already says.
+- **Why it matters.** It is what a tester and an Apple reviewer judge the app on, and nearly all of it reaches phones
+  through the live site with no store upload.
+- **Success criteria.** Every screen in the app names where you are and offers a way back; no screen shows a website
+  footer; every bar destination shows placeholders at once and is fresh on return; no field zooms an iPhone; the sweep
+  checks each rule.
+- **What the owner ruled (2026-12-19).** 23 of the page's 28 questions, all as recommended but one:
+  - Every screen in the app gets one top bar: the page name, a small line for where you are, a back arrow one level
+    down. On the app's own home pages the logo mark sits at the left, before the name.
+  - Tournament and club pages lose the website footer inside the app, and club pages get the app's bar for everyone.
+  - The frame and the behaviour stages come **before the first public release**.
+  - House league is the first staff phone job to be redrawn.
+  - Desk jobs stay reachable on a phone, say "Best on a computer", and are not redrawn.
+  - Form fields are 16px on a phone in every portal.
+  - **Against the recommendation:** scoring and the gate keep working with no signal now, not later. It is the largest
+    single piece and gets its own design session first, because two volunteers can score one game while both are
+    offline.
+- **Still the owner's.** The five store questions: Google's "Contains ads" answer, iPhone only or iPad too, when to open
+  the Apple account, a "you must update" switch, and crash reports.
+
 **The Android test (Stage A1, first half, 2026-12-11 and 12-12).** Both kinds of container ran on the owner's own
 Android phone against staging. The Chrome-based one behaved like an installed app: alerts arrive and open the right game,
 people stay signed in, the pay page returns inside the app, files download, and the product's own offline page shows.

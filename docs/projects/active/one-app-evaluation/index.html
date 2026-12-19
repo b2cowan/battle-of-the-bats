@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app · Store path and app-feel evaluation</title>
+<meta name="claude:search" content="An evaluation of a sports club app in two paths: what is left to reach the app stores, and what would make it feel like a phone app instead of a web page. It shows phone-size captures of each area with measurements and grades, proposed rules, a stage ladder, before-and-after phone drawings, and questions to tick with a Copy summary button. Tabbed review page, also called an app audit or phone experience review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body data-view="all">
+
+<header class="top">
+  <h1>One app · Store path and app-feel evaluation</h1>
+  <p>19 December 2026 · 440 screens captured at phone size inside the app on staging, measured, and graded area by area. <b>Ruled the same day: 23 of the 28 questions</b>, all as recommended except G2 (scoring with no signal goes ahead now). The rulings are recorded in the project's plan. The five store questions on tab 2 are still open. Nothing is built.</p>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button data-tab="short" aria-selected="true">1 · Short version</button>
+  <button data-tab="stores">2 · Path 1 · Into the stores</button>
+  <button data-tab="walk">3 · Path 2 · The walk</button>
+  <button data-tab="ladder">4 · Rules and ladder</button>
+  <button data-tab="drawn">5 · Stage 1 drawn</button>
+  <button data-tab="calls">6 · Your calls</button>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ============================================================ 1 · SHORT VERSION -->
+<section class="pane" id="tab-short">
+  <p class="lead">The product is <b>five well-made phone apps that do not yet behave like one</b>. The store path for Android is mostly planned and partly done; the iPhone record is thin. The biggest things that make it feel like a web page are not layouts. They are how it behaves.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>440</b><span>screens captured and measured at phone size</span></div>
+    <div class="kpi"><b>0</b><span>screens that scroll sideways</span></div>
+    <div class="kpi"><b>77</b><span>screens with a tap target under 44px</span></div>
+    <div class="kpi"><b>134 of 172</b><span>form screens whose fields make an iPhone zoom in</span></div>
+    <div class="kpi"><b>1</b><span>area in the whole product that shows a loading state</span></div>
+    <div class="kpi"><b>0 of 46</b><span>of the app's own pages with a back arrow</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Path 1 · Into the stores</h2>
+      <p>Android: the shell is proven on your phone and already on the newest Android toolkit, so this autumn's rule changes mostly do not bite. What is left is the planned work (real name, icon, signing, the live address, the listing, Google's 14-day test) plus <b>nine gaps I found</b>, most of them small.</p>
+      <p>iPhone: waits by your ruling, but its record is thin. Six items have no home in the plan yet, and Apple's own rule against "a repackaged website" means <b>Path 2 is part of Path 1 for the iPhone</b>.</p>
+      <p class="sm">Five decisions are yours. They are at the foot of tab 2.</p>
+    </div>
+    <div class="card">
+      <h2>Path 2 · Feels like an app</h2>
+      <p>Layouts are mostly sound: nothing scrolls sideways, targets are mostly big enough, and the coach portal and the volunteer check-in screen are as good as a native app. What is missing is <b>one frame</b> across the five areas and <b>app behaviour</b> everywhere: screens that appear at once, refresh themselves, answer a press, and do not zoom when you tap a field.</p>
+      <p>I propose six stages, added to this project as a third track. The first is drawn on tab 5.</p>
+    </div>
+  </div>
+
+  <h3>Where I would push back on the brief</h3>
+  <div class="card">
+    <ol>
+      <li><b>"Most of path 1 is already addressed" is true for Android and not for iPhone.</b> The iPhone half has no decision on iPad, no name reservation, no reviewer notes, and no answer yet to Apple's "is this more than a website" test other than the screens built this month.</li>
+      <li><b>The work that buys the most "app feel" is not a redraw.</b> A screen that opens blank and then fills in, a list that shows yesterday until you leave and come back, a field that zooms the page on an iPhone, a button that does not react to a press: these are felt on every screen, and no layout fixes them. I would do that stage before redrawing anything.</li>
+      <li><b>"One app" should not mean one navigation.</b> A coach, a registrar and a fan do different jobs, and their five bars fit those jobs. What is missing is one frame around them: the same top bar recipe, a back arrow, the same press and loading behaviour. This touches the navigation frame question you parked on 5 November. I am proposing the header recipe only, not merging any bars.</li>
+      <li><b>The screens nobody has reviewed on a phone are the ones a new family sees first.</b> Discover, Scores, Following, the account sub-pages and the empty states were never drawn or walked. Release 1 already promised that review; it is still owed.</li>
+    </ol>
+  </div>
+
+  <h3>The scorecard</h3>
+  <div class="tw"><table class="t">
+    <tr><th>Area</th><th>Screens</th><th>Strongest</th><th>Weakest</th><th>In one line</th></tr>
+    <tr><td><b>The app's own pages</b></td><td>46</td><td><span class="g a">A-</span> Schedule, Account home</td><td><span class="g c">C</span> Discover, Scores, Following, account sub-pages</td><td>The three screens built this month are good. The rest read as web pages and were never reviewed.</td></tr>
+    <tr><td><b>Sign-in</b></td><td>16</td><td><span class="g b">B</span> fields and one clear action</td><td><span class="g c">C</span> account-closing pages</td><td>A centred web form. Works, zooms nothing, looks unlike the app around it.</td></tr>
+    <tr><td><b>Tournament pages, as a fan</b></td><td>28</td><td><span class="g b">B+</span> teams list, team page</td><td><span class="g c">C</span> game page, overview, bracket</td><td>Good game cards, wrapped in three layers of navigation and a website footer.</td></tr>
+    <tr><td><b>Club pages, as a fan</b></td><td>17</td><td><span class="g b">B</span> teams list, event page</td><td><span class="g c">C</span> home, tryouts, house league</td><td>No app bar at all: once you are in a club's pages there is no way back to the app.</td></tr>
+    <tr><td><b>Coach portal (paid)</b></td><td>125</td><td><span class="g a">A</span> schedule, practice, run mode</td><td><span class="g d">D</span> Documents, Help · <span class="g c">C+</span> money tables</td><td>The benchmark. Eight recipes the rest of the product should copy.</td></tr>
+    <tr><td><b>Coach portal (free)</b></td><td>12</td><td><span class="g b">B</span> schedule</td><td><span class="g c">C+</span> header, tiles</td><td>One generation behind the paid portal, and it is where most coaches meet us first.</td></tr>
+    <tr><td><b>Club admin</b></td><td>149</td><td><span class="g a">A-</span> Accounting, Calendar</td><td><span class="g c">C+</span> House league · <span class="g c">C</span> Help, Setup, Public site</td><td>Strong where it was reviewed. House league's main phone job, approving a sign-up, is its weakest row.</td></tr>
+    <tr><td><b>Tournament admin</b></td><td>42</td><td><span class="g a">A-</span> Dashboard</td><td><span class="g d">D</span> bracket editor · <span class="g c">C</span> settings</td><td>Game day is close. Controls push the first game half-way down the screen.</td></tr>
+    <tr><td><b>Game-day volunteers</b></td><td>5</td><td><span class="g a">A-</span> Check-in</td><td><span class="g b">B+</span> Scorekeeper</td><td>The best phone screens we have, wearing a third style of bar and header.</td></tr>
+  </table></div>
+  <p class="sm">Grades compare each area with the best phone screens in the product (the paid coach portal). A is "indistinguishable from a native app", C is "a web page that fits", D is "a desk page on a phone". Captures were taken signed in as each kind of person, at 412 by 880, with the app's own marker so every page rendered as it does inside the app.</p>
+
+  <h3>What I recommend, in order</h3>
+  <div class="card">
+    <ol>
+      <li><b>Carry on with Android's store work as planned</b> (the app itself, then the store front), with the nine gaps added to it.</li>
+      <li><b>Do "one frame" and "behaves like an app" before the first public release.</b> They are the smallest stages, they touch every screen, and they are what a parent and a store reviewer notice in the first minute.</li>
+      <li><b>Then the app's own pages</b>, which is the review Release 1 still owes.</li>
+      <li><b>Then fan pages and staff phone jobs</b>, in pieces, each with its own drawing. House league first among the staff jobs.</li>
+    </ol>
+    <p class="sm">Order is by what depends on what. The sequence is yours to set.</p>
+  </div>
+</section>
+
+
+<!-- ============================================================ 2 · PATH 1 · STORES -->
+<section class="pane" id="tab-stores" hidden>
+  <h2>Path 1 · What it takes to be in the stores</h2>
+  <p class="lead">Android first, in full, as you ruled. Everything below marked <span class="pill ok">In the plan</span> already has a home in the project. <span class="pill gap">Gap</span> is something I found missing today.</p>
+
+  <div class="note info"><b>Good news first.</b> I read the app's shell this morning: it is already on the newest Android toolkit and targets the newest Android version, which is ahead of what Google requires of a new app today. The autumn's rule changes about full-screen layout and the Back gesture were therefore already in force during your three walks on the Pixel. It has no native code of its own, so Google's memory-page rule (updates blocked from February 2027 for apps that fail it) should pass; it needs one check on the upload file.</div>
+
+  <h3>Android: what is left, in order</h3>
+  <div class="tw"><table class="t">
+    <tr><th>#</th><th>Step</th><th>Who</th><th>State</th></tr>
+    <tr><td>1</td><td><b>The app's store name and icon.</b> The name people see under the icon and on the listing, and the icon picture. The permanent app ID is already chosen and cannot change after the first upload.</td><td><span class="pill you">You</span></td><td><span class="pill ok">In the plan</span> on your store steps page</td></tr>
+    <tr><td>2</td><td><b>Open the Google Play account</b> under your own name (US$25, once), with Google's identity check.</td><td><span class="pill you">You</span></td><td><span class="pill ok">In the plan</span></td></tr>
+    <tr><td>3</td><td><b>The store alert project</b> and its two files, saved in the keys folder beside the test ones.</td><td><span class="pill you">You</span></td><td><span class="pill ok">In the plan</span></td></tr>
+    <tr><td>4</td><td><b>The app itself:</b> real name, icon and opening screen; opens the live site; a store signing key made once and backed up in your password manager; Google's own signing; the five test switches locked; the loose ends and the things never yet tried on the phone.</td><td><span class="pill build">Build</span></td><td><span class="pill ok">In the plan</span> as "the app itself"</td></tr>
+    <tr><td>5</td><td><b>Alerts from the live site.</b> The hosting now passes the sending key to the site (done 18 December). Your part: set the value in the hosting console, staging first.</td><td><span class="pill you">You</span> + <span class="pill build">Build</span></td><td><span class="pill ok">Half done</span></td></tr>
+    <tr><td>6</td><td><b>Release 1 reaches the live site.</b> The store app opens the live site, so Today, Schedule and Inbox have to be promoted before testers open it, or they see the older bar.</td><td><span class="pill build">Build</span></td><td><span class="pill gap">Gap</span> not written as a step</td></tr>
+    <tr><td>7</td><td><b>The store front:</b> listing words, screenshots, the 512px icon and Google's feature picture; Google's forms (data safety, audience 18+, content rating, ads); a sign-in for Google's reviewer; the privacy and Data Terms additions that name the app.</td><td><span class="pill build">Build</span> + <span class="pill you">You approve</span></td><td><span class="pill ok">In the plan</span> as "the store front"</td></tr>
+    <tr><td>8</td><td><b>Google's closed test:</b> 12 testers opted in for 14 days in a row. It starts when you say the app is ready.</td><td><span class="pill you">You</span></td><td><span class="pill ok">In the plan</span></td></tr>
+    <tr><td>9</td><td><b>Apply for production access.</b> After the 14 days Google asks how you found your testers, what they used, what they told you and what you changed, then reviews the answer (usually a week or less, and it can ask for more testing, which restarts the 14 days).</td><td><span class="pill you">You</span> + <span class="pill build">Build drafts it</span></td><td><span class="pill gap">Gap</span></td></tr>
+    <tr><td>10</td><td><b>Go public</b>, Canada only.</td><td><span class="pill you">You</span></td><td><span class="pill ok">In the plan</span></td></tr>
+  </table></div>
+
+  <h3>Nine gaps I found (Android and both stores)</h3>
+  <div class="tw"><table class="t">
+    <tr><th>Gap</th><th>Why it matters</th><th>Size</th></tr>
+    <tr><td><b>1. The production access application</b> (step 9 above)</td><td>The plan stops at the 14-day test. The application is a written form, and testers' feedback has to be collected during the test to answer it.</td><td>Small</td></tr>
+    <tr><td><b>2. A "you must update" switch</b></td><td>The shell cannot be changed on someone's phone except by a store update. If a shell fault needs fixing, today nothing can tell an old install to update. It has to be in the first public build to cover that build.</td><td>Small now, impossible later</td></tr>
+    <tr><td><b>3. The icon as Android wants it</b></td><td>Android crops and reshapes every icon, and offers a single-colour themed version. An icon not drawn for that gets padded or cut. The store listing separately needs a 512px picture.</td><td>Small, with <code>/design</code></td></tr>
+    <tr><td><b>4. Crash and freeze reports</b></td><td>Nothing records a crash inside the app. Google's console gives basic figures for free and sends nothing new off the phone. Decide if that is enough for launch.</td><td>A decision</td></tr>
+    <tr><td><b>5. A store release as a step of our release routine</b></td><td>It is a stage in the ladder with nothing written: when a store upload is needed, how it is tested, and the yearly rebuild both stores require even when nothing changed.</td><td>Small</td></tr>
+    <tr><td><b>6. People who installed the web app from their browser</b></td><td>The old install can take the store app's alerts (the test is already listed). What is missing is the other half: telling those people to switch, and a store badge on our web pages. Inside the app, "Get the app" still shows a code to scan with the phone you are holding.</td><td>Small</td></tr>
+    <tr><td><b>7. New Google rules since the plan was written</b></td><td>Developer verification (registering the app's ID in the Play console; no Canadian date yet, worldwide in 2027). A "trader" declaration due 1 February 2027, which for someone listed under their own name may put contact details on the listing: <b>what address appears is a question for <code>/legal</code> before the form is filled</b>. A memory-use requirement due 15 February 2027.</td><td>Read and answer</td></tr>
+    <tr><td><b>8. Two answers on file that disagree with the product</b></td><td>The forms sheet still says the way to delete an account is "to be decided", though Close my account is live. And "Contains ads" is recommended as Yes on your steps page while the sheet and our public promise say no ads (your call S1).</td><td>Small</td></tr>
+    <tr><td><b>9. The iPhone record</b> (below)</td><td>Six items with no home in the plan.</td><td>See below</td></tr>
+  </table></div>
+
+  <h3>iPhone: what the record is missing</h3>
+  <div class="card">
+    <p>The iPhone half waits until Android is through, by your ruling, and that still looks right. These are the items it will need that are not written anywhere yet:</p>
+    <ol>
+      <li><b>iPhone only, or iPad too</b> (your call S2). An iPhone-only app can still be installed on an iPad in a phone-size window, and a reviewer may open it there, so it must not break.</li>
+      <li><b>The Apple account and the name</b> (your call S3). US$99 a year, your legal name shown as the seller. The app's name is not held for us until the app is created in Apple's console, which needs the account.</li>
+      <li><b>A Mac with the newest Apple toolkit, or a cloud build service.</b> Still undecided. Our shell's version needs the newest toolkit.</li>
+      <li><b>Apple's forms:</b> the privacy statement file inside the app, the privacy labels, the five-step age rating, and the one-line answer on encryption (the standard one for an app that only uses secure web traffic).</li>
+      <li><b>A sign-in and a note for Apple's reviewer</b> that says what the app does beyond the website: alerts, Today, Schedule, Inbox, sharing.</li>
+      <li><b>The screen has to claim the whole iPhone display</b> (the notch and the home bar). The product has not asked for that yet. This is build work in Path 2's second stage.</li>
+    </ol>
+    <p><b>Apple's test for a wrapped website.</b> Its words: an app should "include features, content, and UI that elevate it beyond a repackaged website", and one that is not "app-like … doesn't belong on the App Store". The plan answers this with Today, Schedule and Inbox. Path 2 is the rest of the answer, which is why I would not treat the two paths as separate for the iPhone.</p>
+    <p class="sm">Not needed, and checked: "Sign in with Apple" (we offer email and password only), a company registration (you ruled your own name), and anything for US state age laws (Canada only).</p>
+  </div>
+
+  <h3>Your calls on Path 1</h3>
+  <div class="q" id="q-s1" data-group="Path 1 · Stores" data-q="S1 Google's Contains ads answer" data-rec="No">
+    <p class="qt">S1 · Google asks whether the app "contains ads". Your steps page recommends Yes "to be safe" because clubs show sponsor logos; our forms sheet and our public promise say no ads.</p>
+    <label><input type="checkbox" id="s1-no" value="No"><span><b>No.</b> Google's own definition covers ads an ad service places, ads dressed up as content, and our own promotions. It says the label "isn't meant to cover … other kinds of commercial content". A club showing its own sponsors on its own pages is the club's content. <code>/legal</code> confirms before the form is filled. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="s1-yes" value="Yes"><span><b>Yes, to be safe.</b> The listing then carries a "Contains ads" label, which contradicts the promise to families.</span></label>
+    <p class="rides">What rides on it: the label on the listing, and whether the no-ads promise can be made beside it.</p>
+    <textarea id="n-s1" placeholder="Notes"></textarea>
+  </div>
+  <div class="q" id="q-s2" data-group="Path 1 · Stores" data-q="S2 iPhone only or iPad too" data-rec="iPhone only">
+    <p class="qt">S2 · On Apple's store, is the app for iPhone only, or iPhone and iPad?</p>
+    <label><input type="checkbox" id="s2-phone" value="iPhone only"><span><b>iPhone only.</b> No iPad screenshots, no iPad layouts to keep right. iPad owners can still install it in a phone-size window. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="s2-both" value="iPhone and iPad"><span><b>iPhone and iPad.</b> A proper tablet app. The tablet layouts exist for the coach portal; the app's own pages have none.</span></label>
+    <p class="rides">What rides on it: the screenshots the listing needs and how much the first iPhone review can find fault with.</p>
+    <textarea id="n-s2" placeholder="Notes"></textarea>
+  </div>
+  <div class="q" id="q-s3" data-group="Path 1 · Stores" data-q="S3 When to open the Apple account" data-rec="Open now">
+    <p class="qt">S3 · When do you open the Apple developer account?</p>
+    <label><input type="checkbox" id="s3-now" value="Open now"><span><b>Open it now</b>, and create the app in Apple's console to hold the name once the Android name is final. The account is the long-lead item and costs US$99 a year from the day it opens. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="s3-wait" value="Wait"><span><b>Wait</b> until the iPhone half starts. Saves the fee for now; the name stays open to anyone until then.</span></label>
+    <p class="rides">What rides on it: whether the same name is free on both stores. To check on the day: how long Apple holds a name with no build uploaded.</p>
+    <textarea id="n-s3" placeholder="Notes"></textarea>
+  </div>
+  <div class="q" id="q-s4" data-group="Path 1 · Stores" data-q="S4 A you-must-update switch in the first public build" data-rec="Yes">
+    <p class="qt">S4 · Should the first public build carry a switch that lets us tell an old install "update to keep going"?</p>
+    <label><input type="checkbox" id="s4-yes" value="Yes"><span><b>Yes.</b> A small screen we hope never to show. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="s4-no" value="No"><span><b>No.</b> Rely on phones updating themselves.</span></label>
+    <p class="rides">What rides on it: whether a faulty shell can ever be retired.</p>
+    <textarea id="n-s4" placeholder="Notes"></textarea>
+  </div>
+  <div class="q" id="q-s5" data-group="Path 1 · Stores" data-q="S5 Crash reports at launch" data-rec="Google's console only">
+    <p class="qt">S5 · How do we hear that the app crashed on someone's phone?</p>
+    <label><input type="checkbox" id="s5-console" value="Google's console only"><span><b>Google's console only, for launch.</b> Free, nothing new leaves the phone, no change to the Data Terms. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="s5-service" value="A crash-reporting service"><span><b>Add a crash-reporting service.</b> More detail; a new supplier that receives data from people's phones, so the Data Terms and the store forms change.</span></label>
+    <p class="rides">What rides on it: the supplier list clubs were promised, against how quickly a fault is understood.</p>
+    <textarea id="n-s5" placeholder="Notes"></textarea>
+  </div>
+
+  <p class="sm">Store rules were read on Google's and Apple's own pages on 19 December 2026. They change; each one is re-read on the day its step is done. Sources: <a href="https://support.google.com/googleplay/android-developer/answer/11926878">Google target version</a> · <a href="https://support.google.com/googleplay/android-developer/answer/14151465">Google testing and production access</a> · <a href="https://support.google.com/googleplay/android-developer/answer/9859455">Google ads declaration</a> · <a href="https://developer.android.com/guide/practices/page-sizes">Android memory pages</a> · <a href="https://developer.android.com/developer-verification">Android developer verification</a> · <a href="https://developer.apple.com/app-store/review/guidelines/">Apple review guidelines</a> · <a href="https://developer.apple.com/news/upcoming-requirements/">Apple upcoming requirements</a>.</p>
+</section>
+
+
+<!-- ============================================================ 3 · PATH 2 · THE WALK -->
+<section class="pane" id="tab-walk" hidden>
+  <h2>Path 2 · The walk, area by area</h2>
+  <p>Each station shows what is built (tap a picture to see it at true size), what I measured, my read, and the questions it raises. Questions that need a picture to answer are on tab 5 beside their drawing.</p>
+
+  <div class="subnav" data-group="walk" role="tablist" aria-label="Stations">
+    <button data-sub="a">A · The frame</button>
+    <button data-sub="b">B · The app's own pages</button>
+    <button data-sub="c">C · Fan pages</button>
+    <button data-sub="d">D · Coach portal</button>
+    <button data-sub="e">E · Free coach</button>
+    <button data-sub="f">F · Club admin</button>
+    <button data-sub="g">G · Tournament and game day</button>
+    <button data-sub="h">H · How it behaves</button>
+  </div>
+
+  <!-- ---------- A -->
+  <div class="sub" data-group="walk" data-sub="a">
+    <h3>A · The frame: one app, or five?</h3>
+    <p>One person crosses three of these in a minute: Today, then "Open lineup" into the coach portal, then a tournament page from an alert. Each has a different top, and two have a different bar style.</p>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-clubcoach-today.jpg" alt="The app's Today screen"></button><div class="cap"><b>The app.</b> A logo strip, then the page name in the page below it.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-team-hub.jpg" alt="Coach portal Overview"></button><div class="cap"><b>Coach portal.</b> The page name is in the bar, the team on a small line under it.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-hub.jpg" alt="Club admin Overview"></button><div class="cap"><b>Club admin.</b> Same recipe as the coach portal.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/free-coach-overview.jpg" alt="Free coach Overview"></button><div class="cap"><b>Free coach.</b> A three-line header; the page name is a small caps label.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/pubt-game-pale.jpg" alt="A tournament game page"></button><div class="cap"><b>Tournament page.</b> The organizer's colour band, tabs, the app bar, and a website footer.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/club-teams.jpg" alt="A club's Teams page"></button><div class="cap"><b>Club page.</b> Band and tabs, and no bar at all.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/guest-check-in.jpg" alt="Volunteer check-in"></button><div class="cap"><b>Game-day volunteer.</b> Logo, organization, and a third style of bar.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> Top of the screen: the app has a 48px logo strip plus a heading below it; the paid coach portal 53px; club admin 51px (up to 117px with a place's name and tabs); the free coach portal 89px; tournament and club pages 120px. Bottom bars: seven sets of destinations in three visual styles; club pages have none. Back arrows: 52 of 125 coach screens, 0 of 46 of the app's own pages.</div>
+    <div class="read">
+      <div class="works"><h4>Works</h4><ul><li>Each bar fits its job. A coach needs Roster on the bar; a registrar does not.</li><li>The paid coach portal and both admin areas already share one top-bar recipe.</li><li>Every workspace has a Today row in its More sheet, so there is a way home.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>The app's own pages are the odd one out: logo where the page name should be, and no back arrow anywhere.</li><li>Tournament and club pages carry the website's footer inside the app.</li><li>Club pages have no bar, so a fan who opens a club has only the phone's own Back.</li><li>Help, Setup and first-run pages drop the frame.</li><li>The way home from a workspace is two taps and out of sight.</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p><b>One frame, many bars.</b> Every screen in the app gets the same top bar recipe and the same bar style. The destinations on each bar stay as you ruled them.</p></div>
+    </div>
+    <div class="q" id="q-a1" data-group="Path 2 · The walk" data-q="A1 The top of every screen" data-rec="Reshape">
+      <p class="qt">A1 · The top of every screen in the app.</p>
+      <label><input type="checkbox" id="a1-keep" value="Keep"><span><b>Keep.</b> Each area keeps the header it has.</span></label>
+      <label><input type="checkbox" id="a1-reshape" value="Reshape"><span><b>Reshape.</b> One recipe everywhere: the page name in the bar, a small line under it for where you are, a back arrow one level down. Bars keep their destinations. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="a1-notyet" value="Not yet"><span><b>Not yet.</b> Revisit after the store launch.</span></label>
+      <p class="rides">What rides on it: this is the header half of the navigation-frame question you parked on 5 November. Nothing here merges two bars. Drawn on tab 5, pictures 1 and 2.</p>
+      <textarea id="n-a1" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-a2" data-group="Path 2 · The walk" data-q="A2 The way back to Today from a workspace" data-rec="Reshape">
+      <p class="qt">A2 · Getting back to Today from the coach portal or an admin area.</p>
+      <label><input type="checkbox" id="a2-keep" value="Keep"><span><b>Keep.</b> The Today row in More (two taps), and the phone's Back on Android.</span></label>
+      <label><input type="checkbox" id="a2-reshape" value="Reshape"><span><b>Reshape.</b> When you arrived from Today, the bar shows a back arrow that returns there. An iPhone has no Back button, so without this the only way is More. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="a2-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: the plan promises "one clear way back" from a workspace. Today's is there but hidden.</p>
+      <textarea id="n-a2" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-a3" data-group="Path 2 · The walk" data-q="A3 Game-day volunteer screens join the frame" data-rec="Reshape">
+      <p class="qt">A3 · The scorekeeper and gate screens look like a separate product.</p>
+      <label><input type="checkbox" id="a3-keep" value="Keep"><span><b>Keep</b> their own header and bar style.</span></label>
+      <label><input type="checkbox" id="a3-reshape" value="Reshape"><span><b>Reshape.</b> Same top bar recipe (the page name, the event under it) and the same bar style as everywhere else. Score · Gate · Account stay. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="a3-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: a volunteer is often a parent who already has the app; today the same phone shows them two different-looking products.</p>
+      <textarea id="n-a3" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- B -->
+  <div class="sub" data-group="walk" data-sub="b" hidden>
+    <h3>B · The app's own pages</h3>
+    <p>Today, Schedule and Inbox were drawn and walked this month and it shows. Everything around them was never reviewed on a phone: Discover, Scores, Following, the account sub-pages, and what a brand-new fan sees.</p>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-clubcoach-today.jpg" alt="Today for a coach"></button><div class="cap"><b>Today, a coach.</b> One thing that needs you, then the next game with two worded buttons. This is right.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-clubowner-schedule.jpg" alt="Schedule"></button><div class="cap"><b>Schedule.</b> Day bands, one row per event, one chevron. The best of the app's own pages.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-clubcoach-inbox.jpg" alt="Inbox"></button><div class="cap"><b>Inbox.</b> Clear pinned zone. Rows run four lines, and a club owner's list is ten screens long.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-follower-today.jpg" alt="Today for a new fan"></button><div class="cap"><b>Today, a new fan.</b> Three "nothing" lines, a heading with nothing under it, half a blank screen, and no next step.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-follower-discover.jpg" alt="Discover"></button><div class="cap"><b>Discover.</b> Search, two empty headings, filters and a view switch come before the first tournament, which starts almost half-way down.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/app-follower-account-get-the-app.jpg" alt="Get the app page inside the app"></button><div class="cap"><b>Get the app, inside the app.</b> It asks you to scan a code with the phone you are holding.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> 46 screens. Smallest text 8.6px (the place cards on Today; Discover's labels are 9 to 11px). 18 screens have a target under 44px: filter pills 40px, the "Past events" line 29px, "← Home" 18px. Fields are 16px, so nothing zooms. No screen has a back arrow.</div>
+    <div class="read">
+      <div class="works"><h4>Works</h4><ul><li>Today's order: what needs you, then what is next.</li><li>Schedule's rows and the Account home's row list.</li><li>The Inbox's "Needs attention" zone with a Done on each row.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>Discover, Scores and Following read as web pages: controls first, a text link ("View tournament →") inside a card that is itself tappable.</li><li>Empty screens are dead ends.</li><li>Account sub-pages are thin: Help is a page with one row; Plans is two paragraphs; Appearance repeats its own title.</li><li>Inbox rows mix five icon styles, and only some have a chevron.</li><li>Sign-in uses a different heading style from the app around it, and its bar highlights "Sign in" while you are signing in.</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p>Give these pages the review Release 1 promised: your own things first, the whole card as the door, one row of filters, and an empty screen that offers the next step.</p></div>
+    </div>
+    <div class="q" id="q-b1" data-group="Path 2 · The walk" data-q="B1 Discover, Scores and Following" data-rec="Reshape">
+      <p class="qt">B1 · Discover, Scores and Following.</p>
+      <label><input type="checkbox" id="b1-keep" value="Keep"><span><b>Keep</b> as built.</span></label>
+      <label><input type="checkbox" id="b1-reshape" value="Reshape"><span><b>Reshape.</b> What you follow comes first; the whole card opens the tournament; filters fold into one row. Drawn in its own session. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="b1-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: these are the first screens of anyone who downloads the app without an account.</p>
+      <textarea id="n-b1" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-b2" data-group="Path 2 · The walk" data-q="B2 Empty screens" data-rec="Reshape">
+      <p class="qt">B2 · Screens with nothing to show yet.</p>
+      <label><input type="checkbox" id="b2-keep" value="Keep"><span><b>Keep.</b> "Nothing on this week."</span></label>
+      <label><input type="checkbox" id="b2-reshape" value="Reshape"><span><b>Reshape.</b> One sentence and one next step: "Find a team to follow". <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="b2-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: a new fan's first Today, Schedule and Scores are all empty.</p>
+      <textarea id="n-b2" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- C -->
+  <div class="sub" data-group="walk" data-sub="c" hidden>
+    <h3>C · Tournament and club pages, as a fan sees them in the app</h3>
+    <p>The tournament pages were reviewed on a phone in November as web pages. Inside an app the same pages are judged differently: the footer, the missing bar and the game page stand out.</p>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/pubt-schedule-pale.jpg" alt="Tournament schedule"></button><div class="cap"><b>Schedule.</b> Good game cards. A division picker, a search, a two-way switch and a date row come first; the footer fills what is left.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/pubt-game-pale.jpg" alt="Game page"></button><div class="cap"><b>A game.</b> The time is the biggest thing on a finished game. No directions, no calendar, no follow.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/pubt-overview.jpg" alt="Tournament overview"></button><div class="cap"><b>Overview of a finished event.</b> One card, a blank, and a footer over a third of the screen.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/pubt-playoffs-eight.jpg" alt="Playoff bracket"></button><div class="cap"><b>Bracket.</b> Cards are cut at the right edge with nothing to say it pans.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/club-house-league.jpg" alt="Club house league page"></button><div class="cap"><b>A club's house league.</b> On three of six cards the chevron drops to its own line; each card also has two text links.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> 45 screens. The band, tabs and bar leave 688px of 880 for content on tournament pages. On short pages the footer covers 29 to 38% of the first screen. The first game starts about 38% of the way down the schedule. No field zooms.</div>
+    <div class="read">
+      <div class="works"><h4>Works</h4><ul><li>Game cards with large scores, and the teams list (a row, a chevron, a follow star).</li><li>The club event page: one block of facts and one full-width button.</li><li>Type is larger here than anywhere else in the product.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>Three layers of navigation and a footer that repeats the tabs as underlined links.</li><li>The schedule opens on its first day, not today, and does not jump to the next game.</li><li>The game page, the page an alert opens, leads with the time and offers only a small share icon.</li><li>Tabs change between tournaments, so a habit does not carry over.</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p>Inside the app: no footer, the app's bar on club pages, a game page built around the score and the four things a parent does next. Drawn on tab 5, pictures 3 and 4.</p></div>
+    </div>
+    <div class="q" id="q-c1" data-group="Path 2 · The walk" data-q="C1 Where a tournament schedule opens" data-rec="Reshape">
+      <p class="qt">C1 · Where a tournament's schedule opens.</p>
+      <label><input type="checkbox" id="c1-keep" value="Keep"><span><b>Keep.</b> All days from the first, controls above.</span></label>
+      <label><input type="checkbox" id="c1-reshape" value="Reshape"><span><b>Reshape.</b> It opens on today, or the next game when today has none, with one row of controls. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="c1-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: on a tournament weekend this is the most-opened page we have.</p>
+      <textarea id="n-c1" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-c2" data-group="Path 2 · The walk" data-q="C2 The bracket on a phone" data-rec="Reshape">
+      <p class="qt">C2 · The playoff bracket on a phone.</p>
+      <label><input type="checkbox" id="c2-keep" value="Keep"><span><b>Keep.</b> A tree that pans sideways.</span></label>
+      <label><input type="checkbox" id="c2-reshape" value="Reshape"><span><b>Reshape.</b> One round at a time, as cards, with the tree kept for wide screens. Drawn in its own session. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="c2-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: playoff day, when the most people are looking.</p>
+      <textarea id="n-c2" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- D -->
+  <div class="sub" data-group="walk" data-sub="d" hidden>
+    <h3>D · The coach portal: the benchmark, and where it falls short of itself</h3>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-team-hub.jpg" alt="Coach Overview"></button><div class="cap"><b>Overview.</b> One "next thing" card, then figures as rows. The model for a home screen.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-practice-run-station.jpg" alt="Practice run mode"></button><div class="cap"><b>Running a practice.</b> One dark action at the thumb, a pager under it. Nothing web about it.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-schedule-add.jpg" alt="Add practice form"></button><div class="cap"><b>A form.</b> Full screen, back arrow, Cancel and one action docked. The right recipe; the fields are 14px.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-roster.jpg" alt="Roster list"></button><div class="cap"><b>Roster.</b> A table where only the underlined name opens the player, and one column is mostly dashes.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-budget-vs-actual.jpg" alt="Budget vs. Actual"></button><div class="cap"><b>Budget vs. Actual.</b> The figures band is right. The table below hides the column a coach came for until they swipe.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-documents.jpg" alt="Documents"></button><div class="cap"><b>Documents.</b> A table cut off at the edge on an empty page.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-help.jpg" alt="Coach help"></button><div class="cap"><b>Help.</b> No bar, no back arrow, and a topic on collapsing a sidebar the phone does not have.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> 125 screens. Bar pages spend 14% of the screen on bars. 12 tables are wider than the screen. Fields are under 16px on 61 of the 62 screens that have fields. Money has seven tabs and Insights eight; both scroll off the edge.</div>
+    <div class="read">
+      <div class="works"><h4>Works: eight recipes to copy everywhere</h4><ul><li>The page name in the bar, the team under it.</li><li>A back arrow and the record's name one level down.</li><li>One white frame of hairlined rows; the row is the door.</li><li>A full-screen form with its action docked.</li><li>A pager at the foot for stepping through records.</li><li>A sheet for a single choice.</li><li>One "next thing" card with one action.</li><li>Run mode: one large action at the thumb.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>Money was left out of September's phone review, and it shows: tables, tiles and a seven-tab strip.</li><li>The roster list is a table while its Depth chart view is already rows.</li><li>Documents and Help are desk pages.</li><li>Player and family edits save with a small tick in the card, not a docked action.</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p>Bring the stragglers up to the portal's own recipes. No new patterns are needed.</p></div>
+    </div>
+    <div class="q" id="q-d1" data-group="Path 2 · The walk" data-q="D1 Coach money tables on a phone" data-rec="Reshape">
+      <p class="qt">D1 · Budget and Budget vs. Actual below the figures band.</p>
+      <label><input type="checkbox" id="d1-keep" value="Keep"><span><b>Keep.</b> A table you swipe.</span></label>
+      <label><input type="checkbox" id="d1-reshape" value="Reshape"><span><b>Reshape.</b> One row per category showing planned, actual and the difference, opening to its lines. The band you ruled stays as it is. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="d1-notyet" value="Not yet"><span><b>Not yet.</b> Money stays a desk job for now.</span></label>
+      <p class="rides">What rides on it: whether a treasurer-coach can answer "are we over?" at the park.</p>
+      <textarea id="n-d1" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-d2" data-group="Path 2 · The walk" data-q="D2 Tab rows with more than five tabs" data-rec="Reshape">
+      <p class="qt">D2 · Tab rows that run off the edge (Money 7, Insights 8, club Accounting 9, a house-league season 7).</p>
+      <label><input type="checkbox" id="d2-keep" value="Keep"><span><b>Keep.</b> A row that scrolls.</span></label>
+      <label><input type="checkbox" id="d2-reshape" value="Reshape"><span><b>Reshape.</b> Keep the row, and add a "jump to" sheet that lists every tab, opened from the row's end. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="d2-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: tabs past the fourth are invisible until someone thinks to swipe.</p>
+      <textarea id="n-d2" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-d3" data-group="Path 2 · The walk" data-q="D3 The roster list" data-rec="Reshape">
+      <p class="qt">D3 · The roster's List view.</p>
+      <label><input type="checkbox" id="d3-keep" value="Keep"><span><b>Keep</b> the table.</span></label>
+      <label><input type="checkbox" id="d3-reshape" value="Reshape"><span><b>Reshape.</b> Rows like the Depth chart view: number, name, position, and the whole row opens the player. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="d3-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: Roster is on the bar. It is the one bar page below the portal's own standard.</p>
+      <textarea id="n-d3" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- E -->
+  <div class="sub" data-group="walk" data-sub="e" hidden>
+    <h3>E · The free coach portal</h3>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/free-coach-overview.jpg" alt="Free coach Overview"></button><div class="cap"><b>Overview.</b> An 89px header, the page name as a 10px label, an explanation, then tiles.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/free-coach-roster.jpg" alt="Free coach roster"></button><div class="cap"><b>Roster.</b> Separate cards, where the paid portal uses one frame of rows.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/coach-team-hub.jpg" alt="Paid coach Overview for comparison"></button><div class="cap"><b>The paid portal, for comparison.</b> 53px header, the name in the bar, figures as rows.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> 12 screens. Header 89px against 53px. The page name is a 10.4px caps label on 8 of 12 screens; two others have a 28px web heading. The bar is Overview · Tournaments · More, so Schedule, Roster and Fees light up "More".</div>
+    <div class="read">
+      <div class="works"><h4>Works</h4><ul><li>The schedule's event cards.</li><li>Notifications already uses the paid frame.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>It looks one generation behind the paid portal, and it is where most tournament coaches meet us first.</li><li>Figures are tiles, where your standing rule for a phone is rows.</li><li>Three header styles across twelve screens.</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p>The same header and row recipes as the paid portal. The bar's three destinations are your ruling and I would leave them.</p></div>
+    </div>
+    <div class="q" id="q-e1" data-group="Path 2 · The walk" data-q="E1 Free coach header and rows" data-rec="Reshape">
+      <p class="qt">E1 · The free coach portal's header and lists.</p>
+      <label><input type="checkbox" id="e1-keep" value="Keep"><span><b>Keep.</b></span></label>
+      <label><input type="checkbox" id="e1-reshape" value="Reshape"><span><b>Reshape.</b> The paid portal's header (name in the bar, team under it) and its rows for figures and lists. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="e1-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: the free portal is the product's handshake with a coach. The upgrade should add tools, not a better-looking app.</p>
+      <textarea id="n-e1" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- F -->
+  <div class="sub" data-group="walk" data-sub="f" hidden>
+    <h3>F · Club admin</h3>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-accounting-team.jpg" alt="Accounting, a team"></button><div class="cap"><b>Accounting, a team.</b> A figures band, then rows with the amount on the right. The strongest family here.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-calendar.jpg" alt="Club calendar"></button><div class="cap"><b>Calendar.</b> Day bands and rows that open. App-like.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-hl-registrations.jpg" alt="House league registrations"></button><div class="cap"><b>House league sign-ups.</b> Each row is about 225px tall: a tick box, the name, a menu and Approve stacked down the left.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-hl-schedule.jpg" alt="House league schedule"></button><div class="cap"><b>House league schedule.</b> Controls take the first third of the screen, with three lime buttons where the rule is one.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-tournaments-list.jpg" alt="Tournaments list"></button><div class="cap"><b>Tournaments list.</b> It wears a tournament's bar before a tournament is chosen, and the club's bar is gone.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-accounting-budget.jpg" alt="Club budget"></button><div class="cap"><b>Budget.</b> A wide table with a hint to swipe.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-help.jpg" alt="Admin help"></button><div class="cap"><b>Help.</b> A web page heading in place of the title bar, and no back arrow.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> 149 screens. Fields are under 16px on 55 of the 59 screens with fields. 12 tables are wider than the screen. A house-league season's header and tabs take 117px. The audit log opens with about 150 words before its first row.</div>
+    <div class="tw"><table class="t">
+      <tr><th>Phone first</th><th>Fine on a phone</th><th>Best on a computer</th></tr>
+      <tr>
+        <td><ul><li>Approve a sign-up</li><li>Close a place and tell everyone</li><li>Look up a family and message them</li><li>The calendar</li><li>Who has paid, and what is waiting on you</li><li>Payment requests</li><li>Members</li></ul></td>
+        <td><ul><li>Rep team roster, schedule and coaches</li><li>Tryouts</li><li>Sponsors</li><li>A notice or a photo on the public site</li><li>Teams and payouts in Accounting</li><li>The Tournaments list</li></ul></td>
+        <td><ul><li>Building a budget</li><li>Budget vs. Actual by line</li><li>The ledger</li><li>Generating a schedule</li><li>The draft</li><li>Permits</li><li>The public site's look</li><li>Document templates</li><li>Merging duplicates</li><li>The audit log</li></ul></td>
+      </tr>
+    </table></div>
+    <div class="read">
+      <div class="works"><h4>Works</h4><ul><li>Accounting and Calendar, both reviewed, both strong.</li><li>Forms: a pinned head and a docked Cancel and action.</li><li>Record pages with a back arrow and previous / next at the foot.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>House league, the area a registrar uses from a phone most, has the weakest rows.</li><li>Long explanations above the first row on several pages.</li><li>Rep teams lands on eight tabs, most of them desk setup.</li><li>Help and Setup drop the frame.</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p>Fix the phone-first jobs properly, leave the desk jobs alone and say so on the screen. Sign-ups are drawn on tab 5, picture 6.</p></div>
+    </div>
+    <div class="q" id="q-f1" data-group="Path 2 · The walk" data-q="F1 Desk jobs on a phone" data-rec="Reshape">
+      <p class="qt">F1 · The jobs in the right-hand column above.</p>
+      <label><input type="checkbox" id="f1-keep" value="Keep"><span><b>Keep.</b> Reachable as they are, with tables that swipe.</span></label>
+      <label><input type="checkbox" id="f1-reshape" value="Reshape"><span><b>Reshape.</b> They stay reachable, carry one quiet line, "Best on a computer", and are not redrawn for a phone. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="f1-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: the plan already says desk work stays on the desk "and says so". This sorts which jobs those are, so nobody spends a stage redrawing a budget table.</p>
+      <textarea id="n-f1" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- G -->
+  <div class="sub" data-group="walk" data-sub="g" hidden>
+    <h3>G · Tournament admin and game day</h3>
+    <div class="shots">
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-t-dashboard.jpg" alt="Tournament dashboard"></button><div class="cap"><b>Dashboard.</b> Opens on what needs the organizer. Close to ideal.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-t-schedule.jpg" alt="Tournament schedule, organizer"></button><div class="cap"><b>Schedule.</b> Three rows of controls and a notice before the first game; a second notice docked above the bar.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/admin-t-schedule-bracket-editor.jpg" alt="Bracket editor"></button><div class="cap"><b>Bracket editor.</b> "Drag empty space to scroll · click a game to edit." A desk tool.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/guest-check-in.jpg" alt="Volunteer check-in"></button><div class="cap"><b>Volunteer check-in.</b> One list, one worded action per row, counts docked at the foot. The best phone screen we have.</div></figure>
+      <figure class="shot"><button type="button"><img loading="lazy" src="shots/guest-scorekeeper.jpg" alt="Volunteer scorekeeper"></button><div class="cap"><b>Volunteer scorekeeper.</b> Solid. Nothing tells the volunteer when it last updated or whether a score was sent.</div></figure>
+    </div>
+    <div class="meas"><b>Measured.</b> 47 screens. The "2 teams to review" strip sits on 35 of 42 organizer screens and takes 43px each time; with it, bars cover 19% of the screen. The first game or team starts 375 to 415px down on Schedule and Teams. Add game: 10 of 10 fields under 16px. Check-in buttons are 43 to 44px.</div>
+    <div class="read">
+      <div class="works"><h4>Works</h4><ul><li>The Dashboard's "needs a score" list.</li><li>Moving a game and a rain delay, both checked for clashes and worded on the button.</li><li>Both volunteer screens.</li></ul></div>
+      <div class="way"><h4>Gets in the way</h4><ul><li>Control stacks above the list.</li><li>The review strip follows the organizer onto every screen, though the bar's badge already counts it.</li><li>The organizer's door to the Scorekeeper and Gate is one unlabelled icon.</li><li>Messages is empty on game day: no one-tap "delay", "field change" or "weather".</li></ul></div>
+      <div class="change"><h4>I'd change</h4><p>Game day is the moment the app earns its place. Shorten the control stacks, name the door to the volunteer screens, and give Messages three starters.</p></div>
+    </div>
+    <div class="q" id="q-g1" data-group="Path 2 · The walk" data-q="G1 The teams-to-review strip" data-rec="Reshape">
+      <p class="qt">G1 · The "teams to review" strip above the bar.</p>
+      <label><input type="checkbox" id="g1-keep" value="Keep"><span><b>Keep</b> it on every organizer screen.</span></label>
+      <label><input type="checkbox" id="g1-reshape" value="Reshape"><span><b>Reshape.</b> Dashboard and Teams only. The badge on More keeps counting everywhere. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="g1-notyet" value="Not yet"><span><b>Not yet.</b></span></label>
+      <p class="rides">What rides on it: 43px on 35 screens, including the schedule on game day.</p>
+      <textarea id="n-g1" placeholder="Notes"></textarea>
+    </div>
+    <div class="q" id="q-g2" data-group="Path 2 · The walk" data-q="G2 Scoring and check-in with no signal" data-rec="Not yet">
+      <p class="qt">G2 · A diamond with no signal. Today the scorekeeper and gate need a connection for every tap.</p>
+      <label><input type="checkbox" id="g2-keep" value="Keep"><span><b>Keep.</b> They need a signal.</span></label>
+      <label><input type="checkbox" id="g2-reshape" value="Reshape"><span><b>Reshape now.</b> Taps are kept on the phone and sent when the signal returns, with a visible "waiting to send".</span></label>
+      <label><input type="checkbox" id="g2-notyet" value="Not yet"><span><b>Not yet.</b> Record it as the largest thing only an app can do for volunteers, with its own design session, after the frame and behaviour stages. For now add "last updated" and a clear "not sent" state. <em class="recm">Recommended</em></span></label>
+      <p class="rides">What rides on it: two volunteers scoring the same game offline is a real design problem, not a switch.</p>
+      <textarea id="n-g2" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- H -->
+  <div class="sub" data-group="walk" data-sub="h" hidden>
+    <h3>H · How it behaves: what no picture shows</h3>
+    <p>This is the station I would act on first. Each line was checked in the product's own code or measured on staging.</p>
+    <div class="tw"><table class="t">
+      <tr><th>Moment</th><th>What a phone app does</th><th>What ours does today</th></tr>
+      <tr><td><b>Opening a screen</b></td><td>The frame appears at once with grey placeholders, then fills.</td><td>Blank until the data arrives. One area in the whole product (Family) has a loading state. Typical wait on staging: the app's pages under a second, admin about 1.5 seconds, coach about 2.5.</td></tr>
+      <tr><td><b>Coming back after an hour</b></td><td>The screen is fresh, or you pull down to refresh it.</td><td>Today, Schedule and Inbox show what they showed when you left. Nothing refreshes on return, and pulling down does nothing.</td></tr>
+      <tr><td><b>Tapping a field (iPhone)</b></td><td>The keyboard opens; nothing else moves.</td><td>The page zooms in when the field's text is under 16px. That is 134 of the 172 screens with fields, nearly all in the portals. You ruled 16px for the app's own pages in the autumn; the rule was never extended.</td></tr>
+      <tr><td><b>Pressing something</b></td><td>It dims under your finger; main actions give a light buzz.</td><td>Built for a mouse: the styles written for hovering outnumber the styles for pressing about 27 to 1. The shell has no buzz at all.</td></tr>
+      <tr><td><b>Back</b></td><td>Closes the sheet or window in front first.</td><td>The shared sheet used in seven places ignores Back, on top of the windows already on the plan's open list.</td></tr>
+      <tr><td><b>"Saved", "Sent", "Couldn't do that"</b></td><td>One small message, always in the same place.</td><td>Each area does its own; there is no shared one.</td></tr>
+      <tr><td><b>iPhone's notch and home bar</b></td><td>The app fills the screen and keeps its bars clear of both.</td><td>The product has not asked for the full screen yet, so the bars will sit wrong on an iPhone.</td></tr>
+      <tr><td><b>Sharing, calendar, directions</b></td><td>The phone's own share sheet, calendar and maps, one tap away.</td><td>A game has a small share icon. Today and Schedule have none of the three.</td></tr>
+      <tr><td><b>The icon on the home screen</b></td><td>A red number for what is unread; a long press offers shortcuts.</td><td>Neither.</td></tr>
+      <tr><td><b>No signal</b></td><td>The last Today and Schedule are still readable.</td><td>A clear "you're offline" page (walked on your Pixel). Nothing is kept to read.</td></tr>
+      <tr><td><b>Words</b></td><td>Nothing mentions a mouse or another device.</td><td>"Click a game", "collapse the sidebar", "scan with your phone camera", "opens in a new tab" all appear inside the app.</td></tr>
+    </table></div>
+    <div class="note info"><b>One thing I retracted.</b> An earlier pass flagged dates shown as "2026-06-14" in date fields. That is how the capture tool draws a date field, not what a phone shows, so it is not a finding.</div>
+    <div class="q" id="q-h1" data-group="Path 2 · The walk" data-q="H1 Field text size in the portals on a phone" data-rec="Reshape">
+      <p class="qt">H1 · Field text in the coach portal and the admin areas on a phone.</p>
+      <label><input type="checkbox" id="h1-keep" value="Keep"><span><b>Keep</b> 14 to 15px. An iPhone zooms the page each time a field is tapped.</span></label>
+      <label><input type="checkbox" id="h1-reshape" value="Reshape"><span><b>Reshape.</b> 16px on a phone everywhere, as already ruled for the app's own pages. Computers keep today's size. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="h1-notyet" value="Not yet"><span><b>Not yet.</b> Leave it until the iPhone half.</span></label>
+      <p class="rides">What rides on it: every form a coach or registrar fills in on an iPhone.</p>
+      <textarea id="n-h1" placeholder="Notes"></textarea>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ 4 · RULES AND LADDER -->
+<section class="pane" id="tab-ladder" hidden>
+  <h2>Standing back: ten rules for anything shown inside the app</h2>
+  <p>These cut across every station. None is ruled. Where one can be checked by the layout sweep, the stage that delivers it adds the check, so it cannot drift back.</p>
+  <div class="card">
+    <ol>
+      <li><b>One frame.</b> Every screen has a top bar that names where you are. On the app's own first-level pages the logo mark sits beside the name (question P1). One level down a back arrow takes its place. Nothing shows the website's footer.</li>
+      <li><b>Many bars, one style.</b> Each workspace keeps its own destinations. Every bar looks and highlights the same way.</li>
+      <li><b>The first screen is the thing, not the controls.</b> At most one row of controls sits above the first row of content.</li>
+      <li><b>A row is a door.</b> The whole row opens. At most one worded action sits on it. A table stays only where its columns fit and a column answers the question.</li>
+      <li><b>Every screen answers at once.</b> The frame and placeholders appear immediately; the content is fresh when you come back; pulling down refreshes it.</li>
+      <li><b>Touch first.</b> Everything tappable reacts to a press. Targets are 44px. Fields are 16px on a phone. The keyboard matches the field.</li>
+      <li><b>An empty screen offers the next step.</b></li>
+      <li><b>Desk work says so.</b> A job that needs a wide screen stays reachable and says "Best on a computer".</li>
+      <li><b>The phone's own tools are one tap away</b> where they save a step: share, calendar, maps.</li>
+      <li><b>App words.</b> Nothing inside the app says "click", "sidebar", "new tab" or "scan with your phone".</li>
+    </ol>
+  </div>
+
+  <h2 style="margin-top:22px">The ladder</h2>
+  <p>The One app project has two tracks today: the container, and what is inside (Releases 1 to 7). I propose a third, <b>Track C · Feels like an app</b>, with six stages. Each one gets its own drawing at true phone size before it is built, as every release does.</p>
+  <div class="tw"><table class="t">
+    <tr><th>Stage</th><th>What a person notices</th><th>Covers</th><th>Size</th><th>Depends on</th></tr>
+    <tr><td><b>C1 · One frame</b></td><td>Every screen says where you are and how to go back. Nothing looks like a website.</td><td><ul><li>The app's own pages (name in the bar, back arrow)</li><li>Tournament and club pages in the app (no footer; the app's bar on club pages)</li><li>Help, Setup and first-run pages</li><li>The free coach header</li><li>Volunteer screens</li><li>The Tournaments list keeps the club's bar</li><li>The review strip on two screens only</li><li>A way back to Today</li></ul></td><td>Medium</td><td>Its drawing ruled (tab 5)</td></tr>
+    <tr><td><b>C2 · Behaves like an app</b></td><td>Screens appear at once, are fresh when you return, react to a press, and never zoom.</td><td><ul><li>Placeholders on every bar destination</li><li>Refresh on return and pull to refresh</li><li>Press states and a light buzz</li><li>Back closes whatever is in front</li><li>One shared confirmation message</li><li>16px fields on a phone</li><li>The iPhone's full screen</li><li>Keyboards that match the field</li><li>App words</li></ul></td><td>Medium</td><td>Nothing. Can run beside C1</td></tr>
+    <tr><td><b>C3 · The app's own pages</b></td><td>A new fan's first five minutes.</td><td><ul><li>Discover, Scores, Following</li><li>Empty screens</li><li>Account sub-pages</li><li>Inbox rows</li><li>Sign-in</li><li>The smallest type</li></ul></td><td>Medium</td><td>C1 · its own drawing. This is the review Release 1 still owes</td></tr>
+    <tr><td><b>C4 · Fan pages</b></td><td>Following a tournament or a club from the stands.</td><td><ul><li>The schedule opens on today</li><li>The game page</li><li>The overview of a live and a finished event</li><li>The bracket by round</li><li>Pickers as chips or a sheet</li><li>The club team page</li><li>House-league cards</li></ul></td><td>Medium</td><td>C1 · its own drawing</td></tr>
+    <tr><td><b>C5 · Staff phone jobs</b></td><td>The jobs done from a phone are as good as the coach portal's best.</td><td><ul><li>In pieces: house league sign-ups and schedule toolbar</li><li>Tournament game day (control stacks, a named door to the volunteer screens, message starters, "last updated" for volunteers)</li><li>Coach roster, Documents and edit forms</li><li>Money as rows, coach and club</li><li>Long tab rows</li><li>"Best on a computer" on desk jobs</li></ul></td><td>Large, in pieces</td><td>C1, C2 · each piece its own drawing. This is Release 5's phone audit, now with its evidence</td></tr>
+    <tr><td><b>C6 · Only an app can (the small ones)</b></td><td>The phone's own tools, one tap away.</td><td><ul><li>Share, add to calendar and directions on a game and on Today's next event</li><li>The red number on the app's icon</li><li>Long-press shortcuts</li><li>"match my phone" for Appearance</li><li>A prompt to rate the app after a good moment</li><li>The last Today and Schedule readable with no signal</li></ul></td><td>Small, each</td><td>C2 · the shell</td></tr>
+  </table></div>
+  <p class="sm">Release 7 keeps the large app-only pieces (the lock-screen scoreboard, a next-game widget). Scoring and check-in with no signal is recorded as its own later piece with its own design (question G2).</p>
+
+  <h3>How the two paths fit together</h3>
+  <div class="card">
+    <ol>
+      <li><b>The app itself</b> for Android (Path 1). Can start now; it needs your store steps.</li>
+      <li><b>C1 and C2.</b> Small, they touch every screen, and they are what a tester, a reviewer and a parent see first.</li>
+      <li><b>The store front, Google's 14-day test, then the production access application.</b></li>
+      <li><b>C3</b>, before or during the test: testers will spend their time on exactly these screens.</li>
+      <li><b>The iPhone half</b>, after Android is public, as ruled. C2's iPhone items (16px fields, the full screen) have to be done before it.</li>
+      <li><b>C4, C5, C6</b>, in the order you set.</li>
+    </ol>
+  </div>
+
+  <div class="q" id="q-l1" data-group="The ladder" data-q="L1 When C1 and C2 happen" data-rec="Before the first public release">
+    <p class="qt">L1 · When do "One frame" and "Behaves like an app" happen?</p>
+    <label><input type="checkbox" id="l1-before" value="Before the first public release"><span><b>Before the first public release.</b> They can run while the store steps and the 14-day test are under way. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="l1-after" value="After"><span><b>After.</b> Get into the store first; polish follows through the live site without a new upload.</span></label>
+    <label><input type="checkbox" id="l1-later" value="Decide later"><span><b>Decide later.</b></span></label>
+    <p class="rides">What rides on it: first impressions in the test and in store reviews. Nearly all of this ships through the live site, so "after" is possible; the buzz on a press and the red number on the icon are the parts that need a store upload.</p>
+    <textarea id="n-l1" placeholder="Notes"></textarea>
+  </div>
+  <div class="q" id="q-l2" data-group="The ladder" data-q="L2 Which staff phone job comes first" data-rec="House league">
+    <p class="qt">L2 · Within C5, which piece is first?</p>
+    <label><input type="checkbox" id="l2-hl" value="House league"><span><b>House league.</b> Approving a sign-up is the registrar's main phone job and its weakest screen. <em class="recm">Recommended</em></span></label>
+    <label><input type="checkbox" id="l2-gd" value="Tournament game day"><span><b>Tournament game day.</b> Closest to done; a few fixes finish it.</span></label>
+    <label><input type="checkbox" id="l2-coach" value="Coach roster, documents and money"><span><b>Coach roster, documents and money.</b> The portal's own stragglers.</span></label>
+    <p class="rides">What rides on it: which prospect you are showing next. A house league club sees the first; a tournament organizer the second.</p>
+    <textarea id="n-l2" placeholder="Notes"></textarea>
+  </div>
+</section>
+
+
+<!-- ============================================================ 5 · STAGE 1 DRAWN -->
+<section class="pane" id="tab-drawn" hidden>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></symbol>
+  </svg>
+
+  <h2>Stage C1 "One frame", drawn at true size</h2>
+  <p>Left is today, captured on staging. Right is the proposal. Unchanged parts of each "after" are the real screen, cut from a capture; only what changes is drawn. Pictures 3 and 6 also show where later stages go, and are drawn again in their own sessions before anything is built. Tap a numbered marker for its note.</p>
+  <div class="viewrow"><span>View</span>
+    <span class="track"><button type="button" data-view="all" aria-pressed="true">Everything</button><button type="button" data-view="diff" aria-pressed="false">Show only what differs</button></span>
+    <span class="sm"><span class="ref44"></span>44px, the tap floor. Frames are 412 wide (a Pixel 9). To judge sizes, open this page on your phone.</span>
+  </div>
+
+  <div class="subnav" data-group="drawn" role="tablist" aria-label="Pictures">
+    <button data-sub="p1">1 · Today</button>
+    <button data-sub="p2">2 · One level down</button>
+    <button data-sub="p3">3 · A game</button>
+    <button data-sub="p4">4 · A club's pages</button>
+    <button data-sub="p5">5 · Help</button>
+    <button data-sub="p6">6 · Sign-ups</button>
+  </div>
+
+  <!-- ---------- P1 -->
+  <div class="sub" data-group="drawn" data-sub="p1">
+    <div class="viewrow optrow" data-opt-for="p1-ph"><span>The logo</span>
+      <span class="track"><button type="button" data-opt="left" aria-pressed="true">Left of the name</button><button type="button" data-opt="right" aria-pressed="false">Top right</button><button type="button" data-opt="none" aria-pressed="false">No logo</button></span>
+      <span class="sm">Switches the After picture. Your answer is the tick under it.</span>
+    </div>
+    <div class="pair">
+      <div class="col before"><div class="lab">Today · capture</div><div class="ph"><img class="full" src="shots/app-clubcoach-today.jpg" alt="Today as built"></div></div>
+      <div class="col"><div class="lab">After · <span class="tag stage">C1</span></div>
+        <div class="ph" id="p1-ph" data-opt="left">
+          <div class="tb"><svg class="flm lm" viewBox="10 10 44 44" aria-hidden="true"><path d="M24 12H45a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3H24a2 2 0 0 0-2 2V26a2 2 0 0 0 2 2H37a3 3 0 0 1 3 3V40a2 2 0 0 0 2 2H49a3 3 0 0 1 3 3V49a3 3 0 0 1-3 3H33a3 3 0 0 1-3-3V40a2 2 0 0 0-2-2H24a2 2 0 0 0-2 2V49a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V24a12 12 0 0 1 12-12Z"/></svg><div class="tt"><b>Today</b><span>Saturday, December 19</span></div><span class="act"><svg class="ic"><use href="#i-search"/></svg></span><svg class="flm rm" viewBox="10 10 44 44" aria-hidden="true"><path d="M24 12H45a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3H24a2 2 0 0 0-2 2V26a2 2 0 0 0 2 2H37a3 3 0 0 1 3 3V40a2 2 0 0 0 2 2H49a3 3 0 0 1 3 3V49a3 3 0 0 1-3 3H33a3 3 0 0 1-3-3V40a2 2 0 0 0-2-2H24a2 2 0 0 0-2 2V49a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V24a12 12 0 0 1 12-12Z"/></svg></div>
+          <div class="sl" data-same style="top:53px;height:755px;background-image:url(shots/after-today-body.jpg)"></div>
+          <div class="sl" data-same style="bottom:0;height:72px;background-image:url(shots/app-clubcoach-today.jpg);background-position:0 -808px"></div>
+          <button type="button" class="mk" data-note="p1-n1" style="top:14px;left:196px">1</button>
+          <button type="button" class="mk m2" data-note="p1-n2" style="top:15px;left:336px">2</button>
+          <button type="button" class="mk" data-note="p1-n3" style="top:772px;left:150px">3</button>
+          <button type="button" class="mk" data-note="p1-n4" style="top:818px;left:194px">4</button>
+          <button type="button" class="mk m5" data-note="p1-n5" style="top:40px;left:6px">5</button>
+        </div>
+      </div>
+      <div class="notes"><ol>
+        <li id="p1-n1"><span class="n">1</span><span class="tag re">RESTYLED</span> <b>The page name is in the bar.</b> The coach portal's recipe: the name at 16px bold, a small line under it (here the date). The logo strip and the second heading row go.</li>
+        <li id="p1-n2"><span class="n">2</span><span class="tag same">UNCHANGED</span> <b>Search</b> stays, as a bare symbol in the bar with a 44px target.</li>
+        <li id="p1-n3"><span class="n">3</span><span class="tag same">UNCHANGED</span> <b>Everything below is today's Today, 75px higher.</b> The next section, Following, now starts on the first screen.</li>
+        <li id="p1-n4"><span class="n">4</span><span class="tag same">UNCHANGED</span> <b>The bar.</b></li>
+        <li id="p1-n5"><span class="n">5</span><span class="tag re">RESTYLED</span> <b>The logo mark stays, without the words.</b> Today's olive mark, the same shape in the same corner, at 22px. The word "FieldLogicHQ" goes: you opened the app from an icon with that name under it. The mark is not a button. It shows on every first-level page (Today, Schedule, Inbox, Account, Discover, Scores) and one level down the back arrow takes its place (picture 2), so the corner tells you which level you are on. <b>Why left and not right:</b> the right is where each page's own button goes (search here, the gear on Inbox, Help in the coach portal), and a logo beside a button reads as a second button. Use the switch above the picture to see it at the top right, or with no logo. <b>One thing your tick also rules:</b> the brand rules say the mark stands alone only on its olive tile (the browser tab, the phone icon, the share card). This would be the first place the bare mark stands without the name.</li>
+      </ol></div>
+    </div>
+    <div class="q" id="q-d1x" data-group="Stage C1 drawn" data-q="P1 The top of the app's own pages" data-rec="Logo mark at the left, then the page name">
+      <p class="qt">P1 · The top of Today, Schedule, Inbox, Account, Discover and Scores.</p>
+      <label><input type="checkbox" id="p1-d" value="Logo mark at the left, then the page name"><span><b>The logo mark at the left, then the page name</b>, on every one. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="p1-e" value="Logo mark at the top right"><span><b>The logo mark at the top right</b>, after the page's own button.</span></label>
+      <label><input type="checkbox" id="p1-a" value="Page name only, no logo"><span><b>The page name only, no logo.</b> The brand stays on the app's icon and its opening screen.</span></label>
+      <label><input type="checkbox" id="p1-c" value="Leave as built"><span><b>Leave as built</b>, with the logo strip above every page.</span></label>
+      <textarea id="n-p1" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- P2 -->
+  <div class="sub" data-group="drawn" data-sub="p2" hidden>
+    <div class="pair">
+      <div class="col before"><div class="lab">Today · capture</div><div class="ph"><img class="full" src="shots/app-follower-account-appearance.jpg" alt="Appearance as built"></div></div>
+      <div class="col"><div class="lab">After · <span class="tag stage">C1</span></div>
+        <div class="ph">
+          <div class="tb"><span class="back"><svg class="ic s18"><use href="#i-back"/></svg></span><span class="rule"></span><div class="tt"><b>Appearance</b></div></div>
+          <div class="body" style="top:53px;bottom:72px;padding:16px">
+            <div class="ccard">
+              <div class="tiles" data-same style="background-image:url(shots/app-follower-account-appearance.jpg)"></div>
+              <p data-same>Applies to your FieldLogicHQ app, your coaches workspace and your organization’s admin. Public pages always show each organization’s own colours.</p>
+            </div>
+          </div>
+          <div class="sl" data-same style="bottom:0;height:72px;background-image:url(shots/app-follower-account-appearance.jpg);background-position:0 -808px"></div>
+          <button type="button" class="mk" data-note="p2-n1" style="top:42px;left:14px">1</button>
+          <button type="button" class="mk" data-note="p2-n2" style="top:15px;left:176px">2</button>
+          <button type="button" class="mk" data-note="p2-n3" style="top:62px;left:372px">3</button>
+          <button type="button" class="mk" data-note="p2-n4" style="top:818px;left:194px">4</button>
+        </div>
+      </div>
+      <div class="notes"><ol>
+        <li id="p2-n1"><span class="n">1</span><span class="tag new">NEW</span> <b>A back arrow.</b> 18px in a 44px target with the rule beside it: the bar the coach portal already uses one level down. None of the app's own 46 pages has one today. On the app's own pages it sits where the logo mark sits at the first level.</li>
+        <li id="p2-n2"><span class="n">2</span><span class="tag re">RESTYLED</span> <b>The page name is in the bar.</b> The large heading goes.</li>
+        <li id="p2-n3"><span class="n">3</span><span class="tag re">RESTYLED</span> <b>The card no longer repeats the page's name.</b></li>
+        <li id="p2-n4"><span class="n">4</span><span class="tag same">UNCHANGED</span> <b>The choice, its sentence and the bar.</b> Account stays lit.</li>
+      </ol></div>
+    </div>
+    <div class="q" id="q-d2x" data-group="Stage C1 drawn" data-q="P2 A back arrow one level down" data-rec="Back arrow and name in the bar">
+      <p class="qt">P2 · Pages one level down in the app (the account sub-pages, All following, closing an account).</p>
+      <label><input type="checkbox" id="p2-a" value="Back arrow and name in the bar"><span><b>A back arrow and the page name in the bar</b>, as drawn. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="p2-b" value="Leave as built"><span><b>Leave as built.</b> Rely on the phone's own Back and the bottom bar.</span></label>
+      <textarea id="n-p2" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- P3 -->
+  <div class="sub" data-group="drawn" data-sub="p3" hidden>
+    <div class="pair">
+      <div class="col before"><div class="lab">Today · capture</div><div class="ph"><img class="full" src="shots/pubt-game-pale.jpg" alt="A game page as built"></div></div>
+      <div class="col"><div class="lab">After · <span class="tag stage">C1</span> <span class="tag stage">C4</span> <span class="tag stage">C6</span></div>
+        <div class="ph">
+          <div class="sl" data-same style="top:0;height:120px;background-image:url(shots/pubt-game-pale.jpg)"></div>
+          <div class="body pub" style="top:120px;bottom:72px">
+            <div class="pcard">
+              <div class="prow"><span class="pcap">Pool play · U13</span><span class="fchip">Final</span></div>
+              <div class="sc"><span>Lions U13</span><b>4</b></div>
+              <div class="sc win"><span>Hawks U13</span><b>5</b></div>
+            </div>
+            <div class="pcard">
+              <div class="lv"><span class="l">When</span><span class="v">Sat, Dec 19, 12:00 p.m.<small>90 minute game</small></span></div>
+              <div class="lv"><span class="l">Where</span><span class="v">Maple Field 1<small class="go">Directions</small></span><svg class="ic s16"><use href="#i-chev"/></svg></div>
+            </div>
+            <div class="pcard">
+              <div class="ar"><svg class="ic gl"><use href="#i-cal"/></svg><span class="w">Add to calendar</span></div>
+              <div class="ar"><svg class="ic gl"><use href="#i-star"/></svg><span class="w">Follow Hawks U13</span></div>
+              <div class="ar"><svg class="ic gl"><use href="#i-share"/></svg><span class="w">Share this game</span></div>
+            </div>
+            <div class="pcard">
+              <div class="ar"><span class="w">Lakeshore Lightning Softball<small>Hosts this tournament</small></span><svg class="ic s16"><use href="#i-chev"/></svg></div>
+            </div>
+          </div>
+          <div class="sl" data-same style="bottom:0;height:72px;background-image:url(shots/pubt-game-pale.jpg);background-position:0 -808px"></div>
+          <button type="button" class="mk" data-note="p3-n1" style="top:24px;left:326px">1</button>
+          <button type="button" class="mk" data-note="p3-n2" style="top:192px;left:4px">2</button>
+          <button type="button" class="mk" data-note="p3-n3" style="top:356px;left:4px">3</button>
+          <button type="button" class="mk" data-note="p3-n4" style="top:474px;left:4px">4</button>
+          <button type="button" class="mk" data-note="p3-n5" style="top:592px;left:4px">5</button>
+          <button type="button" class="mk" data-note="p3-n6" style="top:818px;left:194px">6</button>
+        </div>
+      </div>
+      <div class="notes"><ol>
+        <li id="p3-n1"><span class="n">1</span><span class="tag same">UNCHANGED</span> <b>The organizer's band and tabs.</b> Their colours stay on their pages.</li>
+        <li id="p3-n2"><span class="n">2</span><span class="tag re">RESTYLED</span> <span class="tag stage">C4</span> <b>The score leads.</b> Today the time is the largest thing on a finished game.</li>
+        <li id="p3-n3"><span class="n">3</span><span class="tag new">NEW</span> <span class="tag stage">C6</span> <b>Where, with Directions</b> that opens the phone's maps. Shown with a place set; this game's is "to be decided" today, and then the row has no Directions.</li>
+        <li id="p3-n4"><span class="n">4</span><span class="tag new">NEW</span> <span class="tag stage">C4</span> <span class="tag stage">C6</span> <b>The three things a parent does next.</b> Add to calendar and Follow are new here. Share is today's small icon, worded, opening the phone's own share sheet.</li>
+        <li id="p3-n5"><span class="n">5</span><span class="tag re">RESTYLED</span> <span class="tag stage">C1</span> <b>The website's footer is not shown inside the app.</b> Its one real door, the host club, stays as a row. "Built on FieldLogicHQ" is not needed inside the FieldLogicHQ app.</li>
+        <li id="p3-n6"><span class="n">6</span><span class="tag same">UNCHANGED</span> <b>The app's bar.</b></li>
+      </ol></div>
+    </div>
+    <div class="q" id="q-d3x" data-group="Stage C1 drawn" data-q="P3 The game page inside the app" data-rec="As drawn">
+      <p class="qt">P3 · The game page, the screen an alert opens.</p>
+      <label><input type="checkbox" id="p3-a" value="As drawn"><span><b>As drawn:</b> no footer now (C1); the score first and the action rows in the fan pages stage (C4, C6), drawn again then. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="p3-b" value="Footer only"><span><b>Drop the footer only.</b> Leave the page's content as built.</span></label>
+      <label><input type="checkbox" id="p3-c" value="Leave as built"><span><b>Leave as built.</b></span></label>
+      <textarea id="n-p3" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- P4 -->
+  <div class="sub" data-group="drawn" data-sub="p4" hidden>
+    <div class="pair">
+      <div class="col before"><div class="lab">Today · capture</div><div class="ph"><img class="full" src="shots/club-teams.jpg" alt="A club's Teams page as built"></div></div>
+      <div class="col"><div class="lab">After · <span class="tag stage">C1</span></div>
+        <div class="ph">
+          <img class="full" src="shots/after-club-teams.jpg" alt="A club's Teams page with the app's bar">
+          <button type="button" class="mk" data-note="p4-n1" style="top:796px;left:194px">1</button>
+          <button type="button" class="mk" data-note="p4-n2" style="top:24px;left:352px">2</button>
+          <button type="button" class="mk" data-note="p4-n3" style="top:330px;left:4px">3</button>
+        </div>
+      </div>
+      <div class="notes"><ol>
+        <li id="p4-n1"><span class="n">1</span><span class="tag new">NEW</span> <b>The app's bar on club pages.</b> Signed out it is Home · Scores · Sign in, as shown. Signed in it is Today · Schedule · Inbox · Account. Today a club's pages have no bar, so there is no way back to the app but the phone's own Back.</li>
+        <li id="p4-n2"><span class="n">2</span><span class="tag re">RESTYLED</span> <b>"Sign in" leaves the band.</b> It is on the bar.</li>
+        <li id="p4-n3"><span class="n">3</span><span class="tag same">UNCHANGED</span> <b>The band, the tabs and the page.</b> Not visible here: the website footer at the end of each club page is not shown in the app; the club's contact details and documents stay as the last rows of its Home.</li>
+      </ol></div>
+    </div>
+    <div class="q" id="q-d4x" data-group="Stage C1 drawn" data-q="P4 The app's bar on club pages" data-rec="Bar for everyone">
+      <p class="qt">P4 · A club's pages inside the app. You accepted the direction earlier; this is its picture.</p>
+      <label><input type="checkbox" id="p4-a" value="Bar for everyone"><span><b>The app's bar for everyone</b>, signed in or not, as drawn. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="p4-b" value="Bar when signed in only"><span><b>The bar only when signed in.</b> A visitor keeps "Sign in" in the band.</span></label>
+      <label><input type="checkbox" id="p4-c" value="Leave as built"><span><b>Leave as built.</b></span></label>
+      <textarea id="n-p4" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- P5 -->
+  <div class="sub" data-group="drawn" data-sub="p5" hidden>
+    <div class="pair">
+      <div class="col before"><div class="lab">Today · capture</div><div class="ph"><img class="full" src="shots/coach-help.jpg" alt="Coach help as built"></div></div>
+      <div class="col"><div class="lab">After · <span class="tag stage">C1</span> <span class="tag stage">C2</span></div>
+        <div class="ph">
+          <div class="tb"><span class="back"><svg class="ic s18"><use href="#i-back"/></svg></span><span class="rule"></span><div class="tt"><b>Help</b></div></div>
+          <div class="sl" data-same style="top:53px;height:755px;background-image:url(shots/after-help-body.jpg)"></div>
+          <div class="sl" data-same style="bottom:0;height:72px;background-image:url(shots/coach-documents.jpg);background-position:0 -808px"></div>
+          <button type="button" class="mk" data-note="p5-n1" style="top:15px;left:120px">1</button>
+          <button type="button" class="mk" data-note="p5-n2" style="top:822px;left:156px">2</button>
+          <button type="button" class="mk" data-note="p5-n3" style="top:558px;left:4px">3</button>
+          <button type="button" class="mk" data-note="p5-n4" style="top:176px;left:244px">4</button>
+        </div>
+      </div>
+      <div class="notes"><ol>
+        <li id="p5-n1"><span class="n">1</span><span class="tag new">NEW</span> <b>A title bar with a back arrow.</b> Help opens from the "?" or from More, so it is one level down.</li>
+        <li id="p5-n2"><span class="n">2</span><span class="tag new">NEW</span> <b>The portal's bar stays.</b> In the coach portal, Help drops it today. In the club admin the bar is already there and only the title bar is missing.</li>
+        <li id="p5-n3"><span class="n">3</span><span class="tag re">RESTYLED</span> <span class="tag stage">C2</span> <b>"How to collapse the sidebar" is not offered on a phone,</b> which has no sidebar. The same goes for any topic about a computer-only control.</li>
+        <li id="p5-n4"><span class="n">4</span><span class="tag same">UNCHANGED</span> <b>The articles.</b> One wording fault is left as it is in this picture: the introduction tells a paying coach the portal is "your free home base". That is a help-content fix, not a drawing.</li>
+      </ol></div>
+    </div>
+    <div class="q" id="q-d5x" data-group="Stage C1 drawn" data-q="P5 Help inside a workspace" data-rec="Frame and phone topics">
+      <p class="qt">P5 · Help, Setup and first-run pages inside a workspace.</p>
+      <label><input type="checkbox" id="p5-a" value="Frame and phone topics"><span><b>They wear the frame of where they were opened, and computer-only topics are hidden on a phone</b>, as drawn. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="p5-b" value="Frame only"><span><b>The frame only.</b> Every topic stays.</span></label>
+      <label><input type="checkbox" id="p5-c" value="Leave as built"><span><b>Leave as built.</b></span></label>
+      <textarea id="n-p5" placeholder="Notes"></textarea>
+    </div>
+  </div>
+
+  <!-- ---------- P6 -->
+  <div class="sub" data-group="drawn" data-sub="p6" hidden>
+    <div class="pair">
+      <div class="col before"><div class="lab">Today · capture</div><div class="ph"><img class="full" src="shots/admin-hl-registrations.jpg" alt="House league sign-ups as built"></div></div>
+      <div class="col"><div class="lab">After · <span class="tag stage">C5</span> a direction, drawn again in its own session</div>
+        <div class="ph">
+          <div class="sl" data-same style="top:0;height:236px;background-image:url(shots/admin-hl-registrations.jpg)"></div>
+          <div class="body grid" style="top:236px;bottom:72px">
+            <div class="frame">
+              <div class="rr"><div class="tx"><b>Wyatt Dubois</b><span>U9 Rookie · $150 once accepted</span></div><span class="obtn">Approve</span><svg class="ic s16"><use href="#i-chev"/></svg></div>
+              <div class="rr"><div class="tx"><b>Aiden Patel</b><span>U9 Rookie · $150 once accepted</span></div><span class="obtn">Approve</span><svg class="ic s16"><use href="#i-chev"/></svg></div>
+            </div>
+            <p class="fnote" data-same>The fee shown is the price fixed on each registration when the family signed up.</p>
+          </div>
+          <div class="sl" data-same style="bottom:0;height:72px;background-image:url(shots/admin-hl-registrations.jpg);background-position:0 -808px"></div>
+          <button type="button" class="mk" data-note="p6-n1" style="top:262px;left:4px">1</button>
+          <button type="button" class="mk" data-note="p6-n2" style="top:230px;left:300px">2</button>
+          <button type="button" class="mk" data-note="p6-n3" style="top:294px;left:384px">3</button>
+          <button type="button" class="mk" data-note="p6-n4" style="top:100px;left:4px">4</button>
+        </div>
+      </div>
+      <div class="notes"><ol>
+        <li id="p6-n1"><span class="n">1</span><span class="tag re">RESTYLED</span> <b>One row per sign-up, in one frame.</b> The name and one quiet line. Each row is 64px where today's is about 225px, so about eight fit on a screen that shows two today.</li>
+        <li id="p6-n2"><span class="n">2</span><span class="tag re">RESTYLED</span> <b>Approve sits on the right of its row</b>, 44px tall. This is the Gate's check-in row, already shipped and the best row we have.</li>
+        <li id="p6-n3"><span class="n">3</span><span class="tag re">RESTYLED</span> <b>The row opens the sign-up.</b> What the "…" menu offered, and the date they signed up, are there. The list standard already says a row carries no "…".</li>
+        <li id="p6-n4"><span class="n">4</span><span class="tag same">UNCHANGED</span> <b>The header, tabs, filters and bar.</b> The tick box on each row is the open question below.</li>
+      </ol></div>
+    </div>
+    <div class="q" id="q-d6x" data-group="Stage C1 drawn" data-q="P6 House league sign-up rows on a phone" data-rec="As drawn">
+      <p class="qt">P6 · House league sign-ups on a phone (a direction for stage C5, not built from this picture).</p>
+      <label><input type="checkbox" id="p6-a" value="As drawn"><span><b>As drawn.</b> Approve one at a time on a phone; ticking several at once stays on a computer. <em class="recm">Recommended</em></span></label>
+      <label><input type="checkbox" id="p6-b" value="Keep a tick box on each row"><span><b>As drawn, with a tick box kept on each row</b> for approving several at once.</span></label>
+      <label><input type="checkbox" id="p6-c" value="Leave as built"><span><b>Leave as built.</b></span></label>
+      <textarea id="n-p6" placeholder="Notes"></textarea>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ 6 · YOUR CALLS -->
+<section class="pane" id="tab-calls" hidden>
+  <h2>Your calls</h2>
+  <p>Every question on this page ends up in the summary below. Tick as you read the other tabs, or tick every recommendation you have not answered and then change the ones you disagree with. Nothing is built from this page: your answers become rulings in the project's plan, and each stage then gets its own drawing and build brief.</p>
+  <div class="card">
+    <p><b id="sumcount">0 answered</b></p>
+    <p><button type="button" class="btn ghost" id="tickrec">Tick the recommendation on everything I have not answered</button></p>
+    <textarea id="sumbox" readonly aria-label="Summary of your answers"></textarea>
+    <p style="margin-top:10px"><button type="button" class="btn" id="copysum">Copy summary</button><span id="copied" role="status"></span></p>
+  </div>
+  <h3>Where each question lives</h3>
+  <div class="tw"><table class="t">
+    <tr><th>Tab</th><th>Questions</th></tr>
+    <tr><td>2 · Path 1 · Into the stores</td><td>S1 "Contains ads", S2 iPhone or iPad, S3 the Apple account, S4 a "you must update" switch, S5 crash reports</td></tr>
+    <tr><td>3 · Path 2 · The walk</td><td>A1 to A3 the frame, B1, B2 the app's own pages, C1, C2 fan pages, D1 to D3 the coach portal, E1 free coach, F1 desk jobs, G1, G2 game day, H1 field size</td></tr>
+    <tr><td>4 · Rules and ladder</td><td>L1 when the first two stages happen, L2 which staff job is first</td></tr>
+    <tr><td>5 · Stage 1 drawn</td><td>P1 to P6, one beside each picture</td></tr>
+  </table></div>
+  <h3>Not questions: things I will route unless you say otherwise</h3>
+  <div class="card">
+    <ul>
+      <li><b>To <code>/legal</code>:</b> what contact details Google shows for a seller listed under their own name (the declaration due 1 February 2027), and the "Contains ads" answer once you have ruled S1.</li>
+      <li><b>To <code>/docs</code>:</b> help words that assume a computer ("collapse the sidebar", "click"), and the coach help introduction that calls a paid portal free.</li>
+      <li><b>Into the Android brief:</b> the nine gaps on tab 2, so the next build session carries them.</li>
+    </ul>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+
+<div id="lb" hidden>
+  <button type="button" id="lb-close">Close</button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+</div>
+
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
