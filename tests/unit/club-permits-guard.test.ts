@@ -84,8 +84,10 @@ describe('permits ride the Venue library\'s plans, checked on the server (Ask 4)
     assert.match(body, /effectiveOrgFactsForId\(orgId\)/);
     assert.match(body, /if \(!hasOrgVenueLibrary\(plan\?\.planId \?\? null\)\) return out;/);
   });
-  it('the venue window\'s permits come only through the library\'s own gated read', () => {
-    assert.match(readCode('app/api/admin/org/venues/route.ts'), /readVenuePermits\(ctx\.org\.id, venues\.map\(v => v\.id\), tournamentToday\(\)\)/);
+  it('a venue\'s permits come only through a gated read: its page reads the Permits tab\'s own (Club seats 1B)', () => {
+    assert.match(readCode('app/[orgSlug]/admin/permits/venues/[venueId]/page.tsx'), /`\/api\/admin\/org\/permits\?\$\{q\}`/);
+    // The library read no longer carries each venue's permits (the window stopped listing them).
+    assert.doesNotMatch(readCode('app/api/admin/org/venues/route.ts'), /readVenuePermits\(/);
   });
 });
 

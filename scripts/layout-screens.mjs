@@ -1681,8 +1681,10 @@ export const SCREENS = [
   // Club Tier Stage 6b: the Venue library's read-first venue window and Add venue (it asks), and the club calendar's
   // (Re-pathed by Club seats Stage 1: the library is Permits & venues' Venues tab; the ids keep their baselines.)
   // three views (desk and phone — the sweep's widths). The calendar opens on the sweep clock's week.
-  { id: 'admin-org-venues-window',     area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/permits/venues`,
-    interact: (page) => openKitDialogBy(page, page.locator('table button:visible, [data-row-list] button:visible')), scope: '[data-kit-dialog]' },
+  // Club seats 1B: the window opens from the venue's own page (its Edit, straight into the form); the page is its own screen.
+  { id: 'admin-org-venues-window',     area: 'org', session: 'repClubOwner', ready: '#venue-week-head', path: (c) => `/${c.clubSlug}/admin/permits/venues/${c.clubVenueId ?? 'none-yet'}`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Edit', exact: true }).locator('visible=true')), scope: '[data-kit-dialog]' },
+  { id: 'admin-org-venue-page',        area: 'org', session: 'repClubOwner', ready: '#venue-week-head', path: (c) => `/${c.clubSlug}/admin/permits/venues/${c.clubVenueId ?? 'none-yet'}` },
   { id: 'admin-org-venues-add',        area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/permits/venues`,
     interact: (page) => openKitDialogBy(page, page.locator('#org-venue-add-btn:visible')), scope: '[data-kit-dialog]' },
   // Club Tier Stage 10a: the permits list (the year pill, the table in its bands), a permit's read-first window (its time,

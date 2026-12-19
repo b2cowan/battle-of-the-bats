@@ -10,9 +10,11 @@
  *                season", a column each for Teams, House league and Tournaments · one chevron; the whole row opens. No
  *                cell is a dotted line (owner 2026-11-26). A quiet "N archived venues" line opens them. On a phone the
  *                table is the kit's white rows with a chevron: the name, then one sentence saying what books it.
- *   a venue    — the read-first window (`VenueWindow`): it reads, the pencil edits it whole, saving as you go. Its Permits
- *                section lists the permits holding time there, each opening its window over the venue's.
- *   archive    — a venue anything books (past included) offers Archive; one nothing books offers Delete (red, asks).
+ *   a venue    — its own page (Club seats Stage 1B, ruling 4: `[venueId]/page.tsx`): the row and its name open it; the page's
+ *                Edit opens the venue window, and Archive, Bring back and Delete end the page. The window's Previous · Next
+ *                through this list are gone with it.
+ *   Permits    — this fiscal year's permits at each venue (ruling 10): the count, a link to Permits set to that venue and
+ *                year (a second target inside a row whose name opens the page), a quiet dash for none.
  *
  * ⚖ PERMITS ARE A PLACE OF THEIR OWN (Club Tier Stage 13c — Ask 1 A, C1 = A, owner 2026-11-08), AND THE VENUES SIT BESIDE
  * THEM (Club seats Stage 1, asks 1 and 14, owner 2026-12-18): this page is Permits & venues' second tab, out of Organization.
@@ -34,6 +36,7 @@
  * read invited the club to add its venues twice).
  */
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, ChevronRight, CloudRain, MapPin, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
@@ -48,7 +51,7 @@ import ClosePlaceWindow from '@/components/admin/kit/club/places/ClosePlaceWindo
 import ReopenPlaceWindow from '@/components/admin/kit/club/places/ReopenPlaceWindow';
 import ReopenSeveralWindow from '@/components/admin/kit/club/places/ReopenSeveralWindow';
 import ClosedPlacesBox from '@/components/admin/kit/club/places/ClosedPlacesBox';
-import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
+import { moneyFetch } from '@/lib/money-fetch';
 // ⚖ Inside Permits & venues (Club seats Stage 1) the place names this tab, so only its actions remain (TabPageHeader).
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar, kit } from '@/components/coaches/kit';
@@ -56,23 +59,14 @@ import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
   ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
-import { AddVenueWindow, VenueQuestion, VenueWindow } from '@/components/admin/kit/club/VenueLibraryWindows';
-import { PermitWindow } from '@/components/admin/kit/club/PermitWindows';
-import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindows';
+import { AddVenueWindow } from '@/components/admin/kit/club/VenueLibraryWindows';
 import own from '@/components/admin/kit/club/VenueLibrary.module.css';
 import { NO_USAGE, VENUE_LIBRARY_WORDS as W, bookedSentence, facilitiesCell, type LibraryVenue, type VenueUsage } from '@/lib/venue-library';
-import { PERMIT_WORDS as PW } from '@/lib/permit-words';
 import { PERMITS_PLACE_TITLE, VENUES_TAB_LABEL, venuesHref } from '@/lib/admin-kit-nav';
-import type { VenuePermitRow } from '@/lib/permit-server';
+import type { VenuePermitCounts } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
 
-interface LibraryRead { venues: LibraryVenue[]; usage: Record<string, VenueUsage>; permits?: Record<string, VenuePermitRow[]>; canSave: boolean }
-
-/** A window over the page, and the windows opened from it (3d's door rule: each × goes back one level). */
-type Level =
-  | { kind: 'venue'; id: string }
-  | { kind: 'permit'; id: string; edit?: boolean; said?: string | null }
-  | { kind: 'line'; lineId: string; yearKey: string };
+interface LibraryRead { venues: LibraryVenue[]; usage: Record<string, VenueUsage>; permitCounts?: VenuePermitCounts | null; canSave: boolean }
 
 export default function VenueLibraryPage() {
   const { currentOrg, loading: orgLoading, userRole } = useOrg();
@@ -92,13 +86,9 @@ export default function VenueLibraryPage() {
 
   const [read, setRead] = useState<LibraryRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const [stack, setStack] = useState<Level[]>([]);
-  const [asking, setAsking] = useState<'add' | 'archive' | 'delete' | null>(null);
+  const [asking, setAsking] = useState<'add' | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
-  /** Why Bring back didn't go through — said beside its button, in the window. */
-  const [actionError, setActionError] = useState('');
-  const [restoring, setRestoring] = useState(false);
   // Close a place (Club Website Stage 2): the closures showing now, and the two windows.
   const canClose = canClosePlace(userRole);
   // S4: the closures showing, the box's rows (counted by the server) and the places whose facilities are all diamonds.
@@ -147,18 +137,10 @@ export default function VenueLibraryPage() {
   const active = useMemo(() => (read?.venues ?? []).filter(v => v.isActive), [read]);
   const archived = useMemo(() => (read?.venues ?? []).filter(v => !v.isActive), [read]);
   const canSave = !!read?.canSave;
-  /* Stable across renders: the window's autosave rebuilds its save from it, and a fresh one every page render would
-     restart the autosave's wait (/review 6b). */
-  const replaceVenue = useCallback((v: LibraryVenue) => setRead(r => r && { ...r, venues: r.venues.map(x => (x.id === v.id ? v : x)) }), []);
-
-  const top = stack[stack.length - 1] ?? null;
-  // A permit's one-time asks (open in its form, a notice) are spent once it is covered: back on top, it reads (/review 10a).
-  const spent = (l: Level): Level => (l.kind === 'permit' ? { ...l, edit: false, said: null } : l);
-  const push = (l: Level) => { setSaid(null); setActionError(''); setStack(s => [...s.map(spent), l]); };
-  const pop = () => setStack(s => s.slice(0, -1));
-  const swapTop = (l: Level) => { setActionError(''); setStack(s => [...s.slice(0, -1), l]); };
-  const openFromPage = (l: Level) => { setSaid(null); setActionError(''); setStack([l]); };
-  const close = () => setStack([]);
+  const base = `/${slug}/admin`;
+  const pageOf = (id: string) => `${venuesHref(base)}/${encodeURIComponent(id)}`;
+  const counts = read?.permitCounts ?? null;
+  const permitsOf = (id: string) => `${base}/permits?venue=${encodeURIComponent(id)}&year=${encodeURIComponent(counts?.yearKey ?? '')}`;
 
   // The toolbar's two doors: at a desk they share the lede's row (owner 2026-11-26); on a phone they stay in the page's
   // action row above it, so the sentence never pushes them down.
@@ -196,39 +178,38 @@ export default function VenueLibraryPage() {
     );
   }
 
-  /** An action landed: the window closes, the page says it once, and the list takes the change in place — what books each
-   *  venue did not move, so there is nothing to read again. */
+  /** A venue added: the window closes, the page says it once, and the list takes it in place. */
   const done = (text: string, patch: (r: LibraryRead) => LibraryRead) => {
-    setAsking(null); setStack([]); setActionError(''); setSaid(text); setRead(r => r && patch(r));
+    setAsking(null); setSaid(text); setRead(r => r && patch(r));
   };
-  const setActive = (id: string, isActive: boolean) => (r: LibraryRead) => ({ ...r, venues: r.venues.map(v => (v.id === id ? { ...v, isActive } : v)) });
-  async function restore(v: LibraryVenue) {
-    if (restoring) return; // one press, one request
-    setRestoring(true);
-    setActionError('');
-    // org-slug-ok: `q` is built from the org context's slug above
-    const r = await moneyFetch(`/api/admin/org/venues?${q}`, jsonInit('POST', { action: 'restore-venue', id: v.id })).catch(() => null);
-    setRestoring(false);
-    if (!r?.ok) { setActionError(refusalText(r?.data, 'That venue couldn’t be brought back. Check your connection and try again.')); return; }
-    done(W.broughtBack(v.name), setActive(v.id, true));
-  }
 
   /** A booking column's cell: how many (or the word that stands for any), a quiet dash for none. */
   const count = (n: number | undefined, word?: string) => (
     <td className={`${repKit.num}${n ? '' : ` ${repKit.dim}`}`}>{n ? word ?? n : '—'}</td>
   );
 
+  /** This fiscal year's permits at the venue (ruling 10): the count opens Permits set to it; a dash for none (or no read). */
+  const permitCell = (id: string) => {
+    const n = counts?.counts[id] ?? 0;
+    return (
+      <td className={`${repKit.num}${n ? '' : ` ${repKit.dim}`}`}>
+        {n ? <Link className={repKit.nameLink} href={permitsOf(id)} onClick={e => e.stopPropagation()} aria-label={W.permitsCountLabel(n)}>{n}</Link> : '—'}
+      </td>
+    );
+  };
+
   const table = (venues: LibraryVenue[], label: string) => (
     <>
       <div className={`${repKit.tableFrame} ${repKit.deskOnly}`}>
         <table className={repKit.table} aria-label={label}>
-          <colgroup span={2} />
+          <colgroup span={3} />
           <colgroup span={3} />
           <colgroup />
           <thead>
             <tr>
               <th scope="col" rowSpan={2} className={own.headFoot}>Venue</th>
               <th scope="col" rowSpan={2} className={own.headFoot}>Facilities</th>
+              <th scope="col" rowSpan={2} className={`${repKit.num} ${own.headFoot} ${own.countHead}`}>{W.permitsColumn}</th>
               <th scope="colgroup" colSpan={3} className={own.groupHead}>{W.bookedColumns.group}</th>
               <th scope="col" rowSpan={2} className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
             </tr>
@@ -244,15 +225,16 @@ export default function VenueLibraryPage() {
               const use = read?.usage[v.id];
               const tags = tagsOf(v.id);
               return (
-                <tr key={v.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; openFromPage({ kind: 'venue', id: v.id }); }}>
+                <tr key={v.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(pageOf(v.id)); }}>
                   <td>
-                    <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} onClick={e => { e.stopPropagation(); openFromPage({ kind: 'venue', id: v.id }); }}>{v.name}</button>
+                    <Link className={`${repKit.nameButton} ${repKit.nameLink}`} href={pageOf(v.id)} onClick={e => e.stopPropagation()}>{v.name}</Link>
                     {tags.map(tag => <Fragment key={tag}> <span className={`${repKit.chip} ${repKit.chipWarn}`}>{tag}</span></Fragment>)}
                     {v.address && <span className={repKit.cellSub}>{v.address}</span>}
                   </td>
                   <td className={facilities ? undefined : repKit.dim}>
                     {facilities ? <><span className={own.facilityCount}>{facilities.count}</span><span className={repKit.cellSub}>{facilities.names}</span></> : W.noFacilities}
                   </td>
+                  {permitCell(v.id)}
                   {count(use?.teams.length)}
                   {count(use?.seasons.length, W.bookedColumns.leagueYes)}
                   {count(use?.tournaments.length)}
@@ -268,19 +250,15 @@ export default function VenueLibraryPage() {
           {venues.map(v => {
             const tags = tagsOf(v.id);
             return (
-              <ClubRow key={v.id} as="button" aria-haspopup="dialog" onClick={() => openFromPage({ kind: 'venue', id: v.id })}
+              <ClubRow key={v.id} as="link" href={pageOf(v.id)}
                 title={<>{v.name}{tags.map(tag => <span key={tag} className={`${repKit.chip} ${repKit.chipWarn}`}>{tag}</span>)}</>}
-                caption={bookedSentence(read?.usage[v.id])} chevron />
+                caption={counts ? <>{bookedSentence(read?.usage[v.id])}<br />{W.permitsThisYear(counts.counts[v.id] ?? 0)}</> : bookedSentence(read?.usage[v.id])} chevron />
             );
           })}
         </ClubRowList></ClubRowFrame>
       </div>
     </>
   );
-
-  const venueOf = (id: string) => read?.venues.find(v => v.id === id) ?? null;
-  const topVenue = top?.kind === 'venue' ? venueOf(top.id) : null;
-  const below = stack[stack.length - 2] ?? null;
 
   return (
     <div className={ck.pageWide}>
@@ -317,56 +295,6 @@ export default function VenueLibraryPage() {
         </>
       )}
 
-      {top?.kind === 'venue' && topVenue && read && (
-        <VenueWindow
-          q={q}
-          venue={topVenue}
-          usage={read.usage[topVenue.id]}
-          permits={read.permits?.[topVenue.id] ?? []}
-          onOpenPermit={id => push({ kind: 'permit', id })}
-          canSave={canSave}
-          list={stack.length === 1 ? (topVenue.isActive ? active : archived) : [topVenue]}
-          onOpen={id => swapTop({ kind: 'venue', id })}
-          actionError={actionError}
-          onSaved={replaceVenue}
-          onArchive={() => setAsking('archive')}
-          onRestore={() => void restore(topVenue)}
-          onDelete={() => setAsking('delete')}
-          onClose={stack.length > 1 ? pop : close}
-        />
-      )}
-      {top?.kind === 'permit' && (
-        <PermitWindow
-          key={top.id}
-          q={q}
-          orgSlug={slug}
-          orgName={currentOrg?.name ?? ''}
-          permitId={top.id}
-          venues={read?.venues}
-          startEditing={!!top.edit}
-          said={top.said ?? null}
-          onSaidDone={() => setStack(s => s.map((l, i) => (i === s.length - 1 && l.kind === 'permit' ? { ...l, said: null } : l)))}
-          fromLine={below?.kind === 'line'}
-          onOpenLine={(lineId, yearKey) => push({ kind: 'line', lineId, yearKey })}
-          onChanged={() => void load()}
-          onRenewed={(id, name) => {
-            void load();
-            swapTop({ kind: 'permit', id, edit: true, said: PW.renewed(name) });
-          }}
-          onDeleted={name => { setStack([]); setSaid(PW.deleted(name)); void load(); }}
-          onClose={stack.length > 1 ? pop : close}
-        />
-      )}
-      {top?.kind === 'line' && (
-        <BudgetLineHandOff q={q} orgSlug={slug} lineId={top.lineId} yearKey={top.yearKey}
-          onOpenPermit={id => push({ kind: 'permit', id })} onClose={pop} />
-      )}
-      {(asking === 'archive' || asking === 'delete') && topVenue && read && (
-        <VenueQuestion q={q} kind={asking} venue={topVenue} usage={read.usage[topVenue.id]} onClose={() => setAsking(null)}
-          onDone={() => (asking === 'archive'
-            ? done(W.archived(topVenue.name), setActive(topVenue.id, false))
-            : done(W.deleted(topVenue.name), r => ({ ...r, venues: r.venues.filter(v => v.id !== topVenue.id) })))} />
-      )}
       {asking === 'add' && (
         <AddVenueWindow q={q} onClose={() => setAsking(null)} onAdded={v => done(W.added(v.name), r => ({
           ...r,

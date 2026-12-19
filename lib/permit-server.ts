@@ -38,8 +38,9 @@ import { readTeamPlacesByIds } from './team-order-server';
 
 // ── Shapes the screens read ────────────────────────────────────────────────────────────────────────────
 
-/** Where a permit holds time, one line per venue: "Lions Park · Diamond 2". */
-export interface PermitWhere { venueId: string; venueName: string; facilities: string[] | null }
+/** Where a permit holds time, one line per venue: "Lions Park · Diamond 2". `weekMinutes`: its hours a week at THIS venue
+ *  (the Permits view's list only — a venue's page says a permit's time there, never its time everywhere; Club seats 1B). */
+export interface PermitWhere { venueId: string; venueName: string; facilities: string[] | null; weekMinutes?: number }
 
 export interface PermitListRow {
   id: string;
@@ -184,6 +185,17 @@ function whereOf(p: PermitRecord, t: PermitTimes): PermitWhere[] {
   // In the permit's own order (its first block first), as the drawing lists them — never re-sorted by name.
 }
 
+/** Where it holds time, each venue with its own hours a week (a block's nominal week, summed by the venue it is at). */
+function whereAtEach(p: PermitRecord, t: PermitTimes, held: readonly { blockId: string; weekMinutes: number }[]): PermitWhere[] {
+  const venueOf = new Map(p.blocks.map(b => [b.id, b.venueId]));
+  const minutes = new Map<string, number>();
+  for (const b of held) {
+    const v = venueOf.get(b.blockId);
+    if (v) minutes.set(v, (minutes.get(v) ?? 0) + b.weekMinutes);
+  }
+  return whereOf(p, t).map(w => ({ ...w, weekMinutes: minutes.get(w.venueId) ?? 0 }));
+}
+
 /** The issuer's name: the payee's current name while the link stands, else the words typed. */
 async function issuerNames(orgId: string, permits: readonly PermitRecord[]): Promise<Map<string, string>> {
   const ids = [...new Set(permits.map(p => p.issuerPayeeId).filter((x): x is string => !!x))];
@@ -302,7 +314,7 @@ export async function readPermitsYear(orgId: string, opts: {
       const held = heldTime(p, t.venueFacilities);
       const u = use.get(p.id);
       const row: PermitListRow = {
-        id: p.id, name: p.name, issuer: issuerOf(p, issuers), reference: p.reference, where: whereOf(p, t),
+        id: p.id, name: p.name, issuer: issuerOf(p, issuers), reference: p.reference, where: whereAtEach(p, t, held.blocks),
         startsOn: p.startsOn, endsOn: p.endsOn, weekMinutes: held.weekMinutes,
         heldMinutes: u?.totals.heldMinutes ?? held.heldMinutes, bookedMinutes: u?.totals.bookedMinutes ?? 0,
         // Its money stays with the year it STARTS in; a row that began earlier says which.
@@ -482,6 +494,17 @@ export async function readVenuePermits(orgId: string, venueIds: readonly string[
   }
   for (const k of Object.keys(out)) out[k].sort((a, b) => b.startsOn.localeCompare(a.startsOn));
   return out;
+}
+
+/** Each venue's permits that RUN in a fiscal year (the Permits view's own rule, `readPermitsYear`): the Venues list's Permits
+ *  column and the link it opens land on the same set (Club seats Stage 1B, ruling 10). Counts only — no money. */
+export interface VenuePermitCounts { yearKey: string; counts: Record<string, number> }
+
+export async function readVenuePermitCounts(orgId: string, year: FiscalYear): Promise<VenuePermitCounts> {
+  const t = await readPermitTimes(orgId, { fromDay: year.firstDay, toDay: year.lastDay });
+  const counts: Record<string, number> = {};
+  for (const p of t.permits) for (const v of new Set(p.blocks.map(b => b.venueId))) counts[v] = (counts[v] ?? 0) + 1;
+  return { yearKey: year.key, counts };
 }
 
 // ── A budget line's "Pays for" (specimen 12) ───────────────────────────────────────────────────────────

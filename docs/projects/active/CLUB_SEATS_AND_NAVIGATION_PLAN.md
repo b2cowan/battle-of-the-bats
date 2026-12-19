@@ -296,7 +296,7 @@ sidebar's foot stays the last rows of the list, as today (ask 15). The Overview'
   (Session 1A):** `/admin/permits/venues`; `proxy.ts` forwards `/admin/org/venues` (and its `?view=permits` to `/admin/permits`);
   "Venue library" retired from every customer-read word. Someone whose only Organization tab was the Venue library now has
   no Organization row.
-- [ ] The venue's own page: this week, its permits, its details. A Permits column on the Venues list.
+- [x] The venue's own page: this week, its permits, its details. A Permits column on the Venues list. Built 2026-12-19 (Session 1B), walk §698 owed.
 - [ ] A venue name is a link wherever it appears on the club side: Calendar, Schedules, Permits, a team's week, a house
   league schedule.
 - [ ] One venue picker used everywhere, which can always add a venue on the spot (census 2026-12-18: eleven pickers on the club side, three add today: Events, Add permit, house league's own time; who may add: ask 9; the earlier "about sixteen, five" was a first read). On the club side it no longer takes a typed place (ask 16).
@@ -306,7 +306,7 @@ sidebar's foot stays the last rows of the list, as today (ask 15). The Overview'
   2026-12-18 (Session 1A):** replaced by "Around your club", the sidebar's groups side by side with each place's waiting
   count; a league not running is one quiet row with Start a season. Calls made in the build: the public site keeps its
   Online/Offline chip; no captions.
-- [ ] Riders from Stage 6, kept in this stage by asks 12 and 12b (2026-12-18): **print a park's week from the venue
+- [x] Riders from Stage 6, kept in this stage by asks 12 and 12b (2026-12-18), built 2026-12-19 (Session 1B, walk §698 owed): **print a park's week from the venue
   page** (item 3) and **search and a Venue pill on Permits** (item 4). Stage 6 drops both.
 - [x] Records: `docs/agents/design/NAV_STANDARD.md` rewritten to the five groups (it is already out of date: it does
   not list People, Sponsorships or Events); the nav guard tests; the design decisions log; help pages via `/docs`. **Done

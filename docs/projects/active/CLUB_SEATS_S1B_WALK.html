@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 1B walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks a venue's own page (its week with arrows, its permits, a printed week), the Permits count on the Venues list, and search and a Venue filter on Permits, as a president at a computer and on a phone, a league admin and a coach who must be refused. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 1B walk</h1>
+  <p class="lead">A venue's own page (This week with its arrows, Permits here, Print this week), the Permits count on the Venues list, and search and a Venue filter on Permits. 34 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn't.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 34 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>A member limited to some levels sees a team outside their levels as "A team" on a venue's week (your ruling of Dec 18). No test club has such a member, so the automated tests check it, not this walk. The week used below is <strong>Dec 14 to 20, 2026</strong>: if the arrows read another week, step to it first.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · The president, at a computer', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'Sign in, click Permits & venues in the sidebar, then the Venues tab.', see: 'A new Permits column. Harbourview Park reads 2; the other five venues read a dash.' },
+  { do: 'Click the 2 beside Harbourview Park.', see: 'The Permits tab, with the Venue pill set to Harbourview Park and two permits listed: Summer diamonds and Winter Saturdays.' },
+  { do: 'Type winter in the Search permits box.', see: 'Only Winter Saturdays is left.' },
+  { do: 'Replace the search with zzz.', see: 'A card reading "No permit matches", with a Show every permit button.' },
+  { do: 'Press Show every permit.', see: 'The search box is empty, the Venue pill reads Every venue, and both permits are back.' },
+  { do: 'Pick Harbourview Park in the Venue pill.', see: 'Both permits are still listed (both are at Harbourview Park).' },
+  { do: 'Press Export and open the Excel file.', see: 'The line under the heading ends with "· Only Harbourview Park".' },
+  { do: 'Click the Venues tab, then anywhere on Harbourview Park\'s row except its name.', see: 'Harbourview Park\'s own page: "← Venues" above the name, no tab row, the address with Open in Maps, and the buttons Print this week, Close a place and Edit.' },
+  { do: 'Read This week (step to Dec 14 to 20 with the arrows if needed).', see: 'Two rows on Sat, Dec 19: 9:00–10:30 a.m. Lynx vs Ospreys and 10:30 a.m.–12:00 p.m. Mariners vs Foxes, each "2026 House League game". Both names are links.' },
+  { do: 'Click Lynx vs Ospreys.', see: 'The house league season\'s schedule opens (where the Calendar\'s click takes you).' },
+  { do: 'Press the browser\'s Back button.', see: 'Back on Harbourview Park, still Dec 14 to 20.' },
+  { do: 'Press the right arrow beside the week.', see: 'It reads Dec 21 to 27, shows Loading for a moment, then that week\'s bookings or "Nothing is booked here this week." The last week\'s rows never show under the new dates.' },
+  { do: 'Reload the page.', see: 'Still Dec 21 to 27.' },
+  { do: 'Press the left arrow twice, quickly.', see: 'It reads Dec 7 to 13: two weeks back, not one.' },
+  { do: 'Press the right arrow once (Dec 14 to 20), then click "Open the Calendar at Harbourview Park".', see: 'The Calendar opens on the week of Dec 14, with the Venue filter set to Harbourview Park and the two Saturday games on it.' },
+  { do: 'Press Back and read Permits here.', see: 'Columns Permit, Dates, A week, Cost. Summer diamonds, May 1 – Sep 30, 2026, 12 h, $2,380.00. Winter Saturdays, Nov 1, 2026 – Mar 31, 2027, 15 h, $1,200.00.' },
+  { do: 'Click Summer diamonds.', see: 'Permits opens with Summer diamonds\' window on top.' },
+  { do: 'Press Back, then click "See it in Permits" under the table.', see: 'Permits, with the Venue pill set to Harbourview Park.' },
+  { do: 'Press Back and read the right-hand column.', see: 'Facilities (Diamond 1, 2 and 3, each with its upcoming count), Booked this season (Teams, House league, Tournaments) and Details (Bookings contact: None yet; Notes: None).' },
+  { do: 'Press Print this week.', see: 'A PDF downloads: "Harbourview Park, this week", a Saturday section with Time, Facility and Booking columns, and a "Printed by" line with today\'s date. No email, phone, coach name or permit reference anywhere.' },
+  { do: 'Press Edit.', see: 'The venue\'s window opens straight into editing, not on its read view.' },
+  { do: 'Close the window without saving.', see: 'Back on the page, nothing changed.' },
+  { do: 'In the address bar, change the week to week=2026-02-30 and press Enter.', see: 'The page opens on this week, with no error.' },
+  { do: 'Go back to Venues, open Alder Fields, and press Archive this venue at the foot of the page.', see: 'A question asking you to confirm the archive.' },
+  { do: 'Confirm it.', see: 'An Archived chip beside the name. Edit and Close a place are gone, and the foot offers Bring back this venue.' },
+  { do: 'Press Bring back this venue.', see: 'The chip is gone and Edit and Close a place are back.' },
+  { do: 'Open Lions Park\'s page from Venues.', see: 'Permits here reads "No permit holds time here this year. None is needed to book it." For Dec 14 to 20, This week reads "Nothing is booked here this week."' },
+  { do: 'Open Help (the ? at the top right).', see: 'The Venues help opens, with "A venue’s page: its week, its permits and who books it" among its topics.' },
+  { head: 'B · The president, on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A phone, or the browser’s phone view at about 360 wide'] },
+  { do: 'Open Permits & venues, then the Venues tab.', see: 'Harbourview Park\'s second line ends "2 permits this year"; the other venues read "No permits this year".' },
+  { do: 'Tap Harbourview Park.', see: 'Its page, with Open in Maps, Close a place and Edit under the address. No Print this week.' },
+  { do: 'Scroll down the page.', see: 'This week as stacked rows (the day, then the time and the booking), "Open the Calendar here", Permits here as rows with each cost, then Facilities. No Booked this season and no Details.' },
+  { head: 'C · A league admin', login: ['league@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A computer'] },
+  { do: 'Sign in, open Permits & venues, Venues, then Harbourview Park.', see: 'The same two Saturday games in This week. Permits here has no Cost column.' },
+  { do: 'Click the Permits tab.', see: 'The same search box and Venue pill, and no Cost column.' },
+  { head: 'D · A coach (must be refused)', login: ['rep.coach@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A computer'] },
+  { do: 'Sign in, then open localhost:3000/kestrel-bay/admin/permits/venues/e04a72f5-83e4-4745-94c4-b4054f4c143d in the address bar.', see: 'Harbourview Park\'s page does not open for a coach: no This week and no permits.' },
+];
+const KEY = 'club-seats-s1b-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 1B walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

@@ -109,6 +109,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   // ── Permits & venues (two tabs since Club seats Stage 1: the Venues tab left Organization) ──
   'permits/permits': org(['permits'], 'Permits'),
   'permits/venues': org(['venue-library'], 'Venues'),
+  // Club seats 1B: a venue's own page (a record one level down, "← Venues").
+  venue: org(['venue-library'], 'Venue', 'venue-library-t-page'),
   // ── The screens with no tab row ──
   // Communications (Club Communications Stage 1, N12): the place has its own guide since the Close.
   'club-emails/club-emails': comms(['comms-new-email', 'comms-list'], 'Communications'),

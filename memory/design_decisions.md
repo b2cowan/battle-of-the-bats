@@ -11483,3 +11483,15 @@ Newest entries first. All decisions here are binding in future sessions unless e
 **The Overview's "Around your club":** the same groups and rows as the sidebar, side by side (two columns on a phone), each row with its waiting count. It replaces the "Your programs" cards. "Also on your plan" stays off the map; a league that isn't running shows as one quiet row with *Start a season*. Calls made in the build: the public site keeps its Online/Offline chip, and the map has no captions.
 **Standing rule (ask 3):** a new place joins one of the five headings. It never adds a sixth heading or an unheaded row. `PLACE_GROUP` in `lib/admin-kit-nav.ts` is where that is decided.
 **Applies to:** `lib/admin-kit-nav.ts` (`clubPlaceGroups`, `CLUB_PLACE_HEADINGS`, `permitsTabs`), `AdminKitRail`, `AdminKitBottomNav`, `ClubHubKit`; NAV_STANDARD N2, N7, N10 and N11.
+
+### 2026-12-19 — A VENUE'S OWN PAGE, AND PERMITS BY VENUE: the build's calls against the drawing (Club seats Stage 1 Session 1B, drawing https://claude.ai/artifact/PEpzto9AwEiWX7B9XUCC4z, asks 4 to 12b ruled as recommended 2026-12-18)
+**What was built as drawn:** a venue on the Venues tab opens its own page, a record one level down ("← Venues", no tab row): This week (Monday to Sunday, arrows that keep the week in the address, up to eight rows then "and N more", the door "Open the Calendar at" the venue set to that week), Permits here (this fiscal year: Permit, Dates, A week, Cost for money readers), Facilities, Booked this season, Details, Print this week, Edit, Close a place, and the venue's Archive / Bring back / Delete at the page's foot. A Permits column on the Venues list; search and a Venue pill on Permits, kept with the year in the address.
+**Calls made in the build (not drawn, or changed from the drawing):**
+- Permits' search and Venue pill sit in the toolbar's **filters** slot, not beside the title as drawn: Toolbar Rule 7 (a narrowing is a filter) is build-enforced and wins.
+- On a phone the page has **no Print this week, Booked this season or Details** (a printed week is a desk task; the two read-only boxes add length to a phone page for little use).
+- **A week** on Permits here is the hours that permit holds **at this venue**, not the permit's whole week across venues.
+- Names in This week are links only where the reader's Calendar gives a door; a **tournament day is never a link** (the Calendar's click sets the current tournament first); a booking from a program the reader doesn't open is plain text.
+- **Called-off bookings are left out** of This week (the page says what is booked here).
+- **Times read as the Calendar says them**: "All day", the start alone when no end was entered, never an invented end.
+- A team outside a level-limited reader's levels reads **"A team"** (owner 2026-12-18); a club event from a program the reader doesn't open reads "A club event".
+**Applies to:** `app/[orgSlug]/admin/permits/venues/[venueId]/page.tsx`, `lib/venue-week.ts`, `lib/venue-week-server.ts`, `app/[orgSlug]/admin/permits/page.tsx`, `app/[orgSlug]/admin/permits/venues/page.tsx`. Walk: QA ledger §698.

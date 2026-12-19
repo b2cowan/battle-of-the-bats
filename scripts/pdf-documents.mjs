@@ -304,6 +304,37 @@ export async function buildDocuments() {
     ],
   });
 
+  /* ══ A venue's week (Club seats Stage 1 Session 1B, ruling 12b) ═══════════════════════════════════════════════════
+   * The venue page's Print this week: through the page's own builder (`venueWeekDocument`, the shared day document), a
+   * section per day, Time · Facility · Booking, portrait and compact. A busy park: rep practices midweek, a Saturday of
+   * house league games, a Sunday tournament day as one row, and a team outside a limited reader's levels ("A team"). */
+  const { venueWeekDocument } = await import('../lib/venue-week.ts');
+  const vw = (key, day, time, facility, who, sub) => ({ key, day, startMs: Date.parse(`${day}T12:00:00Z`), time, facility, who, sub, href: null });
+  const VENUE_WEEK = [
+    vw('a', '2026-05-12', '6:00–7:30 p.m.', 'Diamond 1', '15U AAA', 'Rep team practice'),
+    vw('b', '2026-05-12', '6:00–7:30 p.m.', 'Diamond 2', 'A team', 'Rep team practice'),
+    vw('c', '2026-05-14', '6:00–8:00 p.m.', 'Diamond 1, side A', '13U AAA, 12U AA', 'Rep team practice'),
+    vw('d', '2026-05-16', '9:00–10:30 a.m.', 'Diamond 1', 'Lynx vs Ospreys', '2026 Spring House League game'),
+    vw('e', '2026-05-16', '10:30 a.m.–12:00 p.m.', 'Diamond 1', 'Mariners vs Foxes', '2026 Spring House League game'),
+    vw('f', '2026-05-16', '9:00–10:30 a.m.', 'Diamond 3', 'Tides vs Ravens', '2026 Spring House League game'),
+    vw('g', '2026-05-17', '8:00 a.m.–6:00 p.m.', 'Diamond 1, Diamond 2, Diamond 3', 'Harbourview Spring Classic', '14 tournament games'),
+  ];
+  const renderVenueWeek = (name, settings, rows) => {
+    const d = venueWeekDocument(rows);
+    return downloadPDF(name, 'Harbourview Park', 'May 11 – 17, 2026', d.headers, [], settings,
+      { identity: ORG, groups: d.groups, notes: [{ text: `Printed by ${ORG} on May 11, 2026.` }], shape: { orientation: 'portrait', density: 'compact' } });
+  };
+  doc({
+    id: 'venue-week',
+    label: 'A venue’s week',
+    screens: ['app/[orgSlug]/admin/permits/venues/[venueId]/page.tsx'],
+    render: (name, settings) => renderVenueWeek(name, settings, VENUE_WEEK),
+    edgeCases: [
+      // One booking all week: one section, one row.
+      ['one-booking', (name, settings) => renderVenueWeek(name, settings, VENUE_WEEK.slice(3, 4))],
+    ],
+  });
+
   const RESULTS_HEADERS = ['Division', 'Date', 'Home', 'Away', 'Score', 'Result', 'Venue', 'Status'];
   doc({
     id: 'tournament-results',

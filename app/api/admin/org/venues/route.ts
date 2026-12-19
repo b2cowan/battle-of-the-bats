@@ -10,7 +10,9 @@ import {
   readVenueUsage, venueHold, venueIsBooked, venueNameRefusal, isVenueNameTaken, VENUE_NAME_WORDS,
 } from '@/lib/venue-library-server';
 import { sectionsOf, type FieldSections } from '@/lib/field-parts';
-import { readVenuePermits } from '@/lib/permit-server';
+import { readVenuePermitCounts } from '@/lib/permit-server';
+import { fiscalYearOf } from '@/lib/club-fiscal-year';
+import { loadFiscalSetting } from '@/lib/club-fiscal-year-server';
 import { bookingsEmailProblem } from '@/lib/venue-library';
 import { tournamentToday } from '@/lib/timezone';
 import { pricedEventsAtVenue } from '@/lib/club-event-move-server';
@@ -23,7 +25,8 @@ import { MOVE_WORDS } from '@/lib/club-event-move-words';
 //                                                          offers (house league's Venue field, a tournament's Import
 //                                                          from Library). An archived venue leaves every picker.
 // GET  /api/admin/org/venues?orgSlug=<slug>&library=1    — the library page's read: every venue (archived too), what
-//                                                          books each (`readVenueUsage`) and whether this reader saves.
+//                                                          books each (`readVenueUsage`) and whether this reader saves;
+//                                                          since Club seats 1B, this fiscal year's permit count per venue.
 // POST /api/admin/org/venues?orgSlug=<slug>              — the writes:
 //   save-venue     — Add venue: the four things every "add a venue" asks (Name, Address, its facilities, Notes),
 //                    nothing saved until the window's button is pressed (create asks).
@@ -139,17 +142,20 @@ export const GET = withObservability(async (req: Request) => {
     // holding time there — reads only for those who schedule, run tournaments or handle money (`canReadVenueLibrary`).
     if (!canReadVenueLibrary(ctx, ctx.org)) return forbidden();
     const venues = await readVenues(ctx.org.id, { withArchived: true });
-    const [split, usage, permits] = await Promise.all([
+    const today = tournamentToday();
+    const [split, usage, permitCounts] = await Promise.all([
       // Which split fields have a part booked: their split select is locked (mig 541). A failure fails the read, as usage's
       // does — the page never offers a split change it would refuse.
       withPartsBooked(venues),
       readVenueUsage(ctx.org.id, venues.map(v => ({ id: v.id, facilityIds: (v.facilities ?? []).map(f => f.id) }))),
-      // The permits that hold time at each venue are the window's quiet section: a failed read leaves it empty and the
-      // library stands (never a page that won't load over a permit).
-      readVenuePermits(ctx.org.id, venues.map(v => v.id), tournamentToday())
-        .catch(e => { console.error('[venues] the permits read failed (the library stands):', e); return {}; }),
+      // (Club seats 1B: the permits at a venue are its PAGE's Permits here, read through the Permits tab's own gated read,
+      // `/api/admin/org/permits`; the window no longer lists them, so the library read no longer carries them.)
+      // Club seats 1B (ruling 10): this fiscal year's permits at each venue — the list's Permits column, a link to Permits set
+      // to that venue and year. The same quiet rule: a failed read draws no column figures, never a page that won't load.
+      loadFiscalSetting(ctx.org.id).then(setting => readVenuePermitCounts(ctx.org.id, fiscalYearOf(today, setting)))
+        .catch(e => { console.error('[venues] the permit counts read failed (the library stands):', e); return null; }),
     ]);
-    return NextResponse.json({ venues: split, usage, permits, canSave: canSaveVenueLibrary(ctx.role, ctx.capabilities) });
+    return NextResponse.json({ venues: split, usage, permitCounts, canSave: canSaveVenueLibrary(ctx.role, ctx.capabilities) });
   } catch (err) {
     return captureAndJson(err, { error: VENUE_LIBRARY_WORDS.loadFailed, code: 'load_failed' }, 500);
   }

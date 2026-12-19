@@ -173,7 +173,7 @@ function BookedBy({ usage }: { usage: VenueUsage }) {
   );
 }
 
-export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSave, list, actionError, onOpen, onSaved, onArchive, onRestore, onDelete, onClose }: {
+export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSave, list, actionError, onOpen, onSaved, onArchive, onRestore, onDelete, onClose, startEditing = false }: {
   q: string;
   venue: LibraryVenue;
   usage: VenueUsage | undefined;
@@ -193,11 +193,14 @@ export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSa
   onRestore: () => void;
   onDelete: () => void;
   onClose: () => void;
+  /** The venue's page opens it from its Edit button (Club seats 1B, ruling 4): straight into the form, a list of one (no
+   *  Previous · Next — the page is where a venue is read, the list's row opens it). */
+  startEditing?: boolean;
 }) {
   const u = usage ?? NO_USAGE;
   const archived = !venue.isActive;
   const canEdit = canSave && !archived;
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing && canEdit);
   const [draft, setDraft] = useState<VenueDraft>(() => draftOf(venue));
   const [seededFor, setSeededFor] = useState(venue.id);
   const [refusedOnce, setRefusedOnce] = useState(false);

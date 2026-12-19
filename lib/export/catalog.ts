@@ -1005,6 +1005,25 @@ export const EXPORT_CATALOG: ExportCatalogEntry[] = [
     helpSummary: 'Export the club’s permits for the fiscal year on screen — where each holds time, its dates, the hours it holds a week and in all, how much is booked, and (for those who hold the club’s accounting) its cost.',
   },
   {
+    // Club seats Stage 1 Session 1B: a venue's own page prints its This week, every booking at that venue for the week on
+    // screen, one section a day (Time, Facility, Booking). The masks come from the server read the page draws: a team
+    // outside a level-limited reader's levels prints as "A team", a club event as "A club event" (legal review
+    // CLUB_SEATS_STAGE1B_THIS_WEEK_REVIEW.md; owner 2026-12-18). No contact, head coach or permit reference is on the sheet.
+    id: 'venue-week',
+    label: 'A venue’s week',
+    module: 'org',
+    page: 'Venues — a venue’s page',
+    file: 'app/[orgSlug]/admin/permits/venues/[venueId]/page.tsx',
+    formats: ['pdf'],
+    defaultFormat: 'pdf',
+    minPlan: 'league',
+    audiences: ['org_admin', 'treasurer'],
+    includesSensitiveFields: false,
+    respectsCurrentFilters: true,
+    serverSide: false,
+    helpSummary: 'Print the week on screen at one venue: each day’s bookings with their time, facility and who has them. A team outside the levels you look after reads A team.',
+  },
+  {
     id: 'permit-use',
     label: 'A permit’s use',
     module: 'org',

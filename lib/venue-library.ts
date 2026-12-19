@@ -244,6 +244,10 @@ export const VENUE_LIBRARY_WORDS = {
   /** The table's three booking columns and the heading over them (the window keeps the heading above). */
   bookedColumns: { group: 'Booked this season', teams: 'Teams', league: 'House league', tournaments: 'Tournaments', leagueYes: 'Yes' },
   nothingThisSeason: 'Nothing books it this season.',
+  /** The Venues list's Permits column (Club seats 1B, ruling 10): this fiscal year's count, a link to Permits set to it. */
+  permitsColumn: 'Permits',
+  permitsCountLabel: (n: number) => `${n} ${n === 1 ? 'permit' : 'permits'} this year: open them in Permits`,
+  permitsThisYear: (n: number) => (n ? `${n} ${n === 1 ? 'permit' : 'permits'} this year` : 'No permits this year'),
   /** The venue window's eyebrow (Club seats Stage 1, ask 1: the tab's name, never "Venue library"). */
   eyebrow: 'Venues',
   archivedEyebrow: 'Venues · Archived',

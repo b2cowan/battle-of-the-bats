@@ -630,6 +630,8 @@ export async function resolveAdminContext() {
      *  builds it. Never thrown, so the rest of the admin sweep runs without one; its entries wait for the schedule
      *  page's own switch, so a club with none is reported as unmeasured rather than measured on a "not found". */
     clubScheduleId: (await db.from('club_schedules').select('id').eq('org_id', club.id).is('part_of_schedule_id', null).order('created_at', { ascending: false }).limit(1).maybeSingle()).data?.id ?? null,
+    /** The club's first active venue by name (Club seats 1B: a venue's own page) — null when the club has none, never thrown. */
+    clubVenueId: (await db.from('org_venues').select('id').eq('org_id', club.id).eq('is_active', true).order('name').limit(1).maybeSingle()).data?.id ?? null,
     /** The first date off of the 13c fixture permit ("Saturday diamonds", `--club-dates-off`) — the day its bookings stand
      *  on, where the Calendar's day mark is drawn. Null until that step has run: never thrown, as the schedule above. */
     clubDatesOffDay: await (async () => {

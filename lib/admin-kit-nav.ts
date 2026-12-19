@@ -1087,6 +1087,12 @@ export function clubPlaceAt(pathname: string, base: string, {
   const permits = `${base}/permits`;
   if (isAtOrUnder(pathname, permits)) {
     if (!opensPermits) return null;
+    // A venue's own page (Club seats 1B, ruling 4): a record one level down, "← Venues", no tab row. The page hands over
+    // the venue's name once it has read it (`useHandNamedPlace`).
+    const venues = venuesHref(base);
+    if (pathname.startsWith(`${venues}/`)) {
+      return namedScreen(`venue:${pathname.slice(venues.length + 1).split('/')[0]}`, 'Venue', { back: { href: venues, label: VENUES_TAB_LABEL } });
+    }
     const tabs = permitsTabs(base);
     return flatPlace('permits', PERMITS_PLACE_TITLE, tabs, placeTabFor(tabs, pathname));
   }

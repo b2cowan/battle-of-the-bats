@@ -448,6 +448,17 @@ export const PERMIT_WORDS = {
   /** The place's name (Club seats Stage 1, ask 1: "Permits & venues"; = PERMITS_PLACE_TITLE in lib/admin-kit-nav.ts, which
    *  the bar reads), for the page's own header where no place frame draws it, and its browser title. */
   placeTitle: 'Permits & venues',
+  /** Club seats 1B (ruling 12): Permits' search and Venue pill, shown once the club has permits. */
+  searchPermits: 'Search permits',
+  venuePill: 'Venue',
+  everyVenue: 'Every venue',
+  noneMatch: 'No permit matches',
+  noneMatchBody: (year: string) => `Nothing in ${year} matches the search or the venue picked.`,
+  clearFilters: 'Show every permit',
+  /** The export's subtitle tail when the list is narrowed: " · Only Harbourview Park, matching “summer”". */
+  exportNarrowed: (venue: string | null, search: string) =>
+    // dot-join-ok: the masthead subtitle's tail, after its " · N permits" (one line of the sheet's heading, not a cell)
+    ` · Only ${[venue, search ? `matching “${search}”` : null].filter(Boolean).join(', ')}`,
   datesOffWhy: 'e.g. a city event',
   takenSub: (n: number) => (n === 1 ? 'It stays booked until someone moves it.' : 'They stay booked until someone moves them.'),
   takenFine: 'Only what this permit’s own dates off took. The list goes when nothing is left on those days.',

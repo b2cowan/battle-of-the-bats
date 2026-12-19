@@ -28,7 +28,7 @@
  * ⚠ A FAILED LOAD says so, with Try again — never an empty list.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, ChevronRight, Download, FileClock, MapPin, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
@@ -50,6 +50,9 @@ import { AddPermitWindow, PermitWindow, withAddedVenue, type ClubTimePointer } f
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
 import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindows';
 import YearPill from '@/components/admin/kit/club/money/YearPill';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import SearchField from '@/components/shared/SearchField';
+import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import pm from '@/components/admin/kit/club/Permits.module.css';
 import type { LibraryVenue } from '@/lib/venue-library';
 import {
@@ -86,13 +89,30 @@ export default function PermitsPage() {
   usePageTitle(`Permits · ${PW.placeTitle}`);
   const isPhone = useIsPhone();
   const search = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const slug = currentOrg?.slug ?? '';
   const q = `orgSlug=${encodeURIComponent(slug)}`;
   const planAllowed = hasOrgVenueLibrary(currentOrg?.planId);
 
   const [permits, setPermits] = useState<PermitsYearRead | null>(null);
   const [failed, setFailed] = useState(false);
-  const [year, setYear] = useState<string | null>(null);
+  // ⚖ The fiscal year and the Venue pill live in the address (Club seats 1B, rulings 10 and 12): a venue's Permits count lands
+  // here set to that venue and year, and a reload keeps them. The search is the page's own (a narrowing as you type).
+  const year = search.get('year');
+  const venueAsked = search.get('venue');
+  const venueFilter = venueAsked && isUuid(venueAsked) ? venueAsked : 'all';
+  const [query, setQuery] = useState('');
+  /** One address change: the pills that rode it, others kept. */
+  const setAddress = (patch: Record<string, string | null>) => {
+    const params = new URLSearchParams(search.toString());
+    for (const [k, v] of Object.entries(patch)) if (v) params.set(k, v); else params.delete(k);
+    // A permit asked for once (`?permit=`, `?day=`) was spent when it opened: a pill change never reopens it.
+    params.delete('permit'); params.delete('day');
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+  const setYear = (y: string) => setAddress({ year: y });
   const [stack, setStack] = useState<Level[]>([]);
   const [adding, setAdding] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
@@ -134,10 +154,25 @@ export default function PermitsPage() {
   }, [askedFor, askedDay]);
 
   const today = tournamentToday();
+  // Search and the Venue pill show only once the club has permits (ruling 12): a club with none sees nothing new.
+  const hasPermits = (permits?.permits.length ?? 0) > 0;
+  const permitVenues = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const p of permits?.permits ?? []) for (const w of p.where) if (!seen.has(w.venueId)) seen.set(w.venueId, w.venueName);
+    // A venue asked for by its link that holds nothing this year is still offered, so the pill says what it is set to.
+    if (venueFilter !== 'all' && !seen.has(venueFilter)) {
+      const v = venues?.find(x => x.id === venueFilter);
+      if (v) seen.set(v.id, v.name);
+    }
+    return [...seen.entries()].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label, 'en-CA', { numeric: true }));
+  }, [permits, venues, venueFilter]);
   const permitList = useMemo(() => {
-    const rows = permits?.permits ?? [];
+    const needle = query.trim().toLowerCase();
+    const rows = (permits?.permits ?? []).filter(p => (venueFilter === 'all' || p.where.some(w => w.venueId === venueFilter))
+      && (!needle || [p.name, p.issuer, p.reference, ...p.where.map(w => w.venueName)].some(x => x?.toLowerCase().includes(needle))));
     return BANDS.flatMap(b => rows.filter(p => bandOf(p, today) === b.id));
-  }, [permits, today]);
+  }, [permits, today, venueFilter, query]);
+  const narrowed = venueFilter !== 'all' || query.trim() !== '';
   const money = !!permits?.canMoney;
 
   const top = stack[stack.length - 1] ?? null;
@@ -166,7 +201,9 @@ export default function PermitsPage() {
         columnNumFmts: headers.map(h => (h.endsWith('(h)') ? '0.0#' : h === 'Used' ? '0%' : h === 'Cost' ? '$#,##0.00' : undefined)),
         masthead: {
           title: `${currentOrg?.name ?? ''} · Permits`,
-          subtitle: PW.exportSubtitle(permits.year.name, permitList.filter(p => p.countedIn).length, permitList.length),
+          // A narrowed list exports as shown (the catalog's respectsCurrentFilters), and the file says so.
+          subtitle: PW.exportSubtitle(permits.year.name, permitList.filter(p => p.countedIn).length, permitList.length)
+            + (narrowed ? PW.exportNarrowed(permitVenues.find(v => v.id === venueFilter)?.label ?? null, query.trim()) : ''),
           meta: `As at ${formatStoredDate(today, { longMonth: true })}`,
           logoDataUrl: brand.logoDataUrl,
         },
@@ -306,14 +343,34 @@ export default function PermitsPage() {
   return (
     <div className={ck.pageWide}>
       {header}
-      <CoachListToolbar actions={isPhone ? undefined : doors}>
+      {/* Toolbar Rules, Rule 7: the search and the Venue pill are narrowings, so they sit in `filters` (right of the gap, before
+          Export); the year is the lens and stays left. (The drawing put them beside the year; the shipped rule decides.) */}
+      <CoachListToolbar actions={isPhone ? undefined : doors}
+        filters={hasPermits ? (
+          <>
+            {!isPhone && <SearchField value={query} onChange={setQuery} label={PW.searchPermits} />}
+            <SingleSelectDropdown label={PW.venuePill} restQuiet restValue="all" value={venueFilter}
+              options={[{ id: 'all', label: PW.everyVenue }, ...permitVenues]}
+              onChange={v => { setStack([]); setAddress({ venue: v === 'all' ? null : v }); }} />
+          </>
+        ) : undefined}>
         {permits && <YearPill year={permits.year.key} years={permits.years} onChange={y => { setStack([]); setYear(y); }} />}
       </CoachListToolbar>
+      {hasPermits && isPhone && (
+        <div className={tb.phoneSearchRow}>
+          <SearchField value={query} onChange={setQuery} label={PW.searchPermits} layout="fill" />
+        </div>
+      )}
 
       {failed ? (
         <LoadFailed title={PW.loadFailed} onRetry={() => void load()} />
       ) : !permits ? (
         <LoadingState label="Loading the club’s permits…" />
+      ) : permitList.length === 0 && narrowed && hasPermits ? (
+        <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.noneMatch}
+          action={<button type="button" className="btn btn-outline" onClick={() => { setQuery(''); setAddress({ venue: null }); }}>{PW.clearFilters}</button>}>
+          {PW.noneMatchBody(permits.year.name)}
+        </EmptyCard>
       ) : permitList.length === 0 ? (<>
         {/* Sent here by "Give house league time" with no permit at the club (`?for=league`, owner 2026-11-27): say why, above
             the empty year's own next step (a venue first, or Add permit). Gone once the year has a permit, and only on the year
@@ -379,7 +436,11 @@ export default function PermitsPage() {
             setSaid(PW.added(name));
             // The new permit may start in another fiscal year: the list follows it to the year it starts in.
             const yearOf = [...(permits?.years ?? [])].map(y => y.key).filter(k => k <= startsOn).sort().pop() ?? null;
-            if (yearOf && yearOf !== permits?.year.key) setYear(yearOf); else void load();
+            // A narrowed list would hide the permit just added behind its window: the search and the Venue pill clear.
+            const moved = !!yearOf && yearOf !== permits?.year.key;
+            setQuery('');
+            if (moved || venueFilter !== 'all') setAddress({ ...(moved ? { year: yearOf } : {}), venue: null });
+            if (!moved) void load();
             openFromPage({ kind: 'permit', id, said: note ?? null, clubTimePointer: clubTimePointer ?? null });
           }} />
       )}

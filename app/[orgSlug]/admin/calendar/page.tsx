@@ -44,6 +44,7 @@ import { formatShortWeekdayDate, isCalendarDate, tournamentToday } from '@/lib/t
 import { CLUB_BAND_WORDS } from '@/lib/club-band-view';
 import { useSearchParams } from 'next/navigation';
 import { moneyFetch, refusalText } from '@/lib/money-fetch';
+import { isUuid } from '@/lib/utils';
 import { buildFilename, downloadCSVBlob, downloadICSFromInstants, downloadXLSX, generateCSV } from '@/lib/export';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import ExportMenu from '@/components/admin/ExportMenu';
@@ -88,10 +89,14 @@ export default function ClubCalendarPage() {
   const phone = useIsPhone();
   const shownView: CalendarView = phone && view === 'list' ? 'week' : view;
   // `?day=YYYY-MM-DD` opens the week holding that day (Club Tier 13c: a permit's notice, "See Sat, Dec 5 on the Calendar").
-  const askedDay = useSearchParams().get('day');
+  const address = useSearchParams();
+  const askedDay = address.get('day');
+  // `?venue=<id>` opens it set to that venue (Club seats 1B: a venue page's "Open the Calendar at …" and its "and N more"). A
+  // one-time ask, as `day` is: the filters are still not remembered between visits.
+  const askedVenue = address.get('venue');
   const [cursor, setCursor] = useState(() => (askedDay && isCalendarDate(askedDay) ? askedDay : tournamentToday()));
   // Filters are not remembered between visits (the 2026-10-01 toolbar ruling): plain state, fresh on every open.
-  const [venues, setVenues] = useState<Set<string>>(() => new Set());
+  const [venues, setVenues] = useState<Set<string>>(() => new Set(askedVenue && isUuid(askedVenue) ? [askedVenue] : []));
   const [programs, setPrograms] = useState<Set<string>>(() => new Set());
   const [teams, setTeams] = useState<Set<string>>(() => new Set());
   const [clashesOnly, setClashesOnly] = useState(false);
