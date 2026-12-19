@@ -182,8 +182,8 @@ async function repTeam(orgId: string, orgSlug: string, a: CoachingAssignment, w:
     key: `ev:${e.id}`, day: orgDayKey(e.startsAt), startsAt: e.startsAt, endsAt: e.endsAt, kind: kindOf(e), source: 'team',
     group: group.id, who: a.teamName, what: eventWhat(e),
     // The surface label is empty without a field number.
-    // dot-join-ok: "Venue · Facility", the one dotted place the schedule standard allows (Session 3's "Keep to").
-    place: [e.location, eventSurfaceLabel(a.teamSport, e)].filter(Boolean).join(' · ') || null,
+    // The park, then the field, with a comma (2026-12-19): one item on the row's second line, never a second dot.
+    place: [e.location, eventSurfaceLabel(a.teamSport, e)].filter(Boolean).join(', ') || null,
     state: e.status === 'cancelled' ? 'cancelled' : null,
     // The game's saved result (End game, or the organizer's, mirrored, on a tournament game): a running score with no result
     // says nothing (3F call, owner 2026-12-18).

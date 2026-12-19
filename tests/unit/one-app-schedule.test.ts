@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { scheduleReach } from '../../lib/today-reach.ts';
 import {
-  attendanceCount, attendanceLine, dayBand, groupCounts, rowAhead, rowStateWords, rowTime, rowTitle,
+  attendanceCount, attendanceLine, groupCounts, rowAhead, rowStateWords, rowTime, rowTitle,
   inGroup, mergeShared, nextRows, sortRows, tournamentDayLine, uniqueBy, type ScheduleRow,
   pageCut, SCHEDULE_PAGE_ROWS, SCHEDULE_PAGE_SPANS,
   firstInView,
 } from '../../lib/my-schedule-view.ts';
+import { stackedDay } from '../../lib/calendar-recipe.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 import { readCode, functionBody } from './_source-code.ts';
 
@@ -150,9 +151,9 @@ describe('what a row says', () => {
     assert.equal(rowTime(row({ startsAt: null })), 'To be set');
   });
 
-  it('the day band says today in words', () => {
-    assert.equal(dayBand('2026-05-20', '2026-05-20'), 'Today · Wed, May 20');
-    assert.equal(dayBand('2026-05-22', '2026-05-20'), 'Fri, May 22');
+  it('the date on the row: the weekday over the day number, "Today" in its place on today', () => {
+    assert.deepEqual(stackedDay('2026-05-20', '2026-05-20'), { weekday: 'Today', day: 20, today: true });
+    assert.deepEqual(stackedDay('2026-05-22', '2026-05-20'), { weekday: 'Fri', day: 22, today: false });
   });
 
   it('attendance as marked: the row counts once anyone has an answer, and the sheet says it in full (3F ask 1 = A)', () => {
@@ -318,6 +319,39 @@ describe('twenty at a time, not four weeks (owner 2026-12-18, replacing ruling 4
     assert.match(client, /if \(busy\.earlier\) revealWhenRead\.current = true;/);
     assert.match(client, /setMoreFailed\(f => \(f === way \? null : f\)\);/);
     assert.match(client, /if \(id === \(data\?\.pick \?\? pick\)\) return;/);
+  });
+});
+
+/** Owner 2026-12-19: month headings with the date on each row, on both Schedule lists. */
+describe('the date on the row', () => {
+  const css = readCode('app/[orgSlug]/coaches/coaches.module.css');
+  const client = readCode('components/consumer/ScheduleClient.tsx');
+  const views = readCode('components/coaches/ScheduleCalendarViews.tsx');
+
+  it('the family list is headed by month, and a second row on a day does not say its date again', () => {
+    assert.match(client, /<CoachRowBand key=\{`band:\$\{month\}`\}>\{monthWords\(month\)\}<\/CoachRowBand>/);
+    assert.match(client, /sameDay=\{i > 0 && rows\[i - 1\]\.day === r\.day\}/);
+    assert.match(client, /everyWidth: true/);
+  });
+
+  it('Show earlier anchors on a row, never on a month heading that stays pinned', () => {
+    assert.match(client, /querySelectorAll\('li\[data-row-list-row\]'\)/);
+  });
+
+  it('the portal list takes the stacked date on a phone only, and never on a day-scoped row', () => {
+    assert.match(views, /return day && !dayKey \? \{ \.\.\.stackedDay\(day, tournamentToday\(\)\), time, sameDay \} : undefined;/);
+    assert.match(css, /\.rowListDate, \.rowListTime \{ display: none; \}/);
+    assert.match(css, /\.rowListRow\[data-dated='all'\] > \.rowListDate \{ display: block; \}/);
+  });
+
+  it('the portal schedule’s own row spacing does not push the dated row’s words off their column', () => {
+    const spacing = css.indexOf('.scheduleScroller .rowListRow:has(.rowCaption) {');
+    assert.ok(spacing > 0);
+    assert.ok(css.indexOf('.scheduleScroller .rowListRow[data-dated] { column-gap: 0; row-gap: 0.125rem; }') > spacing, 'after the rule it ties with');
+  });
+
+  it('the place reads as one item: the field follows the park with a comma, never a second dot on the line', () => {
+    assert.match(code2(), /\.filter\(Boolean\)\.join\(', '\) \|\| null/);
   });
 });
 

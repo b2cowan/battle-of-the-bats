@@ -75,6 +75,25 @@ export function CoachRowBand({ children, id, level = 3 }: { children: ReactNode;
   );
 }
 
+/**
+ * THE STACKED DATE (the two Schedule lists, owner 2026-12-19, drawing ONE_APP_R1_SCHEDULE_DRAWING "Dates on the row"): the
+ * weekday over the day number in its own column. On a phone the row becomes date · name and detail · the clock with the
+ * count and the state under it, and the chevron goes. A second row on the same day keeps the column and hides the date.
+ */
+export interface CoachRowDated {
+  weekday: string;
+  day: number;
+  today: boolean;
+  /** The row above is the same day: the date is read by a screen reader and not drawn twice. */
+  sameDay?: boolean;
+  /** The clock alone, for the phone's right-hand column (a computer reads `lead`). */
+  time: ReactNode;
+  /** The date column at every width (the family list). Absent: a phone's only, and a computer row is as it was. */
+  everyWidth?: boolean;
+  /** On a phone, a row with a `trail` says it where the `count` would be (the family list's state words). */
+  trailOverCount?: boolean;
+}
+
 export type CoachRowDoor =
   | 'chevron'
   /** The words a ruling gave the action ("Open the plan", "Edit access") — K-19's shape. */
@@ -83,6 +102,10 @@ export type CoachRowDoor =
 type RowBase = {
   /** ONE lead mark — a type icon, a status dot. Never a colour rail (K-21 keeps those in a calendar cell). */
   mark?: ReactNode;
+  /** A Schedule list's stacked date and right-hand clock (see `CoachRowDated`). */
+  dated?: CoachRowDated;
+  /** A `dated` phone row's `count` is too long for the right-hand column: it takes its own line under the name. */
+  countWide?: boolean;
   /** The date column beside the mark — formatted by the caller, in the org's zone. */
   lead?: ReactNode;
   /** `time` — a clock alone, where the day is the row's heading (a chosen day's rows; Club Tier 6c). */
@@ -127,11 +150,19 @@ export type CoachRowProps =
   | (Omit<RowBase, 'beside' | 'door'> & RowActions & { as?: 'static' });
 
 export function CoachRow(props: CoachRowProps) {
-  const { mark, lead, leadKind = 'date', title, titleWeight, caption, note, count, trail, door, className, beside, actions } = props;
+  const { dated, mark, lead, leadKind = 'date', title, titleWeight, caption, note, count, countWide, trail, door, className, beside, actions } = props;
+  const datedAt = dated ? (dated.everyWidth ? 'all' : 'phone') : undefined;
   const opens = props.as === 'link' || props.as === 'button';
   const rowClass = `${styles.rowListRow}${opens ? ` ${styles.rowListDoor}` : ''}${className ? ` ${className}` : ''}`;
   const inner = (
     <>
+      {dated && (
+        <span className={styles.rowListDate} data-today={dated.today || undefined}>
+          {/* A second row on the day: out of sight, still read aloud. */}
+          <span className={dated.sameDay ? styles.srOnly : undefined}>{dated.weekday}</span>{' '}
+          <b className={dated.sameDay ? styles.srOnly : undefined}>{dated.day}</b>
+        </span>
+      )}
       {mark != null && <span className={styles.rowListMark} aria-hidden>{mark}</span>}
       {lead != null && <span className={styles.rowListLead} data-lead={leadKind}>{lead}</span>}
       <span className={styles.rowListMain}>
@@ -139,7 +170,12 @@ export function CoachRow(props: CoachRowProps) {
         {caption != null && <span className={styles.rowListCaption}>{caption}</span>}
         {note != null && <span className={styles.rowListCaption} data-meaning>{note}</span>}
       </span>
-      {count != null && <span className={styles.rowListCount}>{count}</span>}
+      {dated && <span className={styles.rowListTime}>{dated.time}</span>}
+      {count != null && (
+        <span className={styles.rowListCount} data-wide={countWide || undefined} data-yields={(dated?.trailOverCount && trail != null) || undefined}>
+          {count}
+        </span>
+      )}
       {(trail != null || door) && (
         <span className={styles.rowListTrail}>
           {trail}
@@ -161,13 +197,14 @@ export function CoachRow(props: CoachRowProps) {
   );
   const ariaLabel = props['aria-label'];
   return (
-    <li className={styles.rowListItem} data-row-list-row data-day={props['data-day']} aria-hidden={props['aria-hidden'] || undefined}>
+    <li className={styles.rowListItem} data-row-list-row data-same-day={dated?.sameDay ? datedAt : undefined} data-day={props['data-day']} aria-hidden={props['aria-hidden'] || undefined}>
       {props.as === 'link' ? (
-        <Link href={props.href} className={rowClass} aria-label={ariaLabel} title={props.tooltip}>{inner}</Link>
+        <Link href={props.href} className={rowClass} data-dated={datedAt} aria-label={ariaLabel} title={props.tooltip}>{inner}</Link>
       ) : props.as === 'button' ? (
         <button
           type="button"
           className={rowClass}
+          data-dated={datedAt}
           onClick={props.onClick}
           aria-expanded={props['aria-expanded']}
           aria-haspopup={props['aria-haspopup']}
@@ -180,7 +217,7 @@ export function CoachRow(props: CoachRowProps) {
       ) : (
         // ⚠ No aria-label on the static row: a plain <div> has no role that takes a name, so the
         // attribute would be a silent no-op — the row's words are its name.
-        <div className={rowClass} title={props.tooltip}>{inner}</div>
+        <div className={rowClass} data-dated={datedAt} title={props.tooltip}>{inner}</div>
       )}
       {beside != null && <span className={styles.rowListBeside}>{beside}</span>}
       {actions != null && <span className={styles.rowListActions}>{actions}</span>}

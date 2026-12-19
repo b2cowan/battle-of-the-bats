@@ -12566,8 +12566,8 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
   .rowListCaption { order: 5; flex: 1 1 0; min-width: 0; }
   .rowListCaption[data-meaning] { flex-basis: 100%; }
   /* The count shares line two, at the right of the date and the caption, so the name keeps line one's width (One app
-     3F, 2026-12-18: with no slot it took order 0 and led the row). The portal schedule's row keeps its own arrangement
-     (`.schedRow .rowListCount`: beside the date, the caption on a line of its own). */
+     3F, 2026-12-18: with no slot it took order 0 and led the row). The Schedule's rows keep their own: the month's chosen day
+     is `.schedRow`, and a season list's rows are the dated grid ("THE STACKED DATE" below). */
   .rowListCount { order: 6; margin-left: auto; }
   /* The worded door leaves the SCREEN, not the accessibility tree: a screen reader on a phone
      still hears "Open the plan" on the row. `display: none` would silence it. */
@@ -12588,6 +12588,74 @@ ul.rowListInset { border: 0; border-radius: 0; background: none; }
     width: var(--tap-min, 44px);
     display: grid; place-items: center;
   }
+}
+
+/* ── THE STACKED DATE (the two Schedule lists, owner 2026-12-19; `CoachRowDated`) ─────────────────────────────────────────
+   `data-dated="all"` (the family list) draws the date column at every width; `="phone"` (the portal's) only at ≤640, so a
+   computer row is unchanged there. A second row on the same day (`data-same-day`, on the <li>) keeps the column, hides the
+   date and starts its hairline after it, so the day reads as one. */
+.rowListDate, .rowListTime { display: none; }
+.rowListRow[data-dated='all'] > .rowListDate { display: block; }
+.rowListDate {
+  flex: none; width: 2.5rem; text-align: center; line-height: 1.2;
+  font-size: var(--type-label); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.rowListDate b { display: block; font-size: var(--type-title); font-weight: 800; letter-spacing: 0; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.rowListDate[data-today], .rowListDate[data-today] b { color: var(--home-olive, var(--primary-light)); }
+/* Where a row's words start, past the date column: the same-day hairline and the pill under a row line up on it. */
+.rowListItem { --row-date-inset: calc(1rem + 2.5rem + 0.85rem); }
+.rowListItem[data-same-day] { position: relative; }
+.rowListItem[data-same-day]::before { position: absolute; top: 0; right: 0; left: var(--row-date-inset); border-top: 1px solid var(--home-line, var(--border-2)); }
+.rowListItem[data-same-day='all']::before { content: ''; }
+.rowListItem:has(+ .rowListItem[data-same-day='all']) { border-bottom: 0; }
+/* The phone's row: date · mark · name and detail · the clock, the count and the state. No chevron: the clock takes its
+   place, and the whole row is still the control. (0,3,0) and after the ≤640 block above, whose flex order it replaces. */
+@media (max-width: 640px) {
+  .rowListItem { --row-date-inset: calc(0.85rem + 2.5rem + 0.6rem); }
+  .rowListItem[data-same-day]::before { content: ''; }
+  /* A practice offer draws its own dashed box: a hairline would paint over its top edge. */
+  .rowListItem[data-same-day]:has(> .rowListOffer)::before { content: none; }
+  .rowListItem:has(+ .rowListItem[data-same-day]) { border-bottom: 0; }
+  .rowListItem > .rowListRow[data-dated] {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    column-gap: 0;
+    row-gap: 0.125rem;
+    align-items: center;
+    align-content: center;
+  }
+  /* (0,4,0): gives back the recipe's 3rem of chevron room. A row with no chevron keeps its own side padding. */
+  .rowListItem:has(.rowListChevron) > .rowListRow[data-dated] { padding-right: 0.85rem; }
+  .rowListItem > .rowListRow[data-dated]::after { content: none; }
+  .rowListRow[data-dated] > .rowListDate { display: block; grid-column: 1; grid-row: 1 / span 3; align-self: start; margin-right: 0.6rem; }
+  .rowListRow[data-dated] > .rowListLead[data-lead] { display: none; }
+  .rowListRow[data-dated] > .rowListMark { grid-column: 2; grid-row: 1; margin-right: 0.45rem; }
+  .rowListRow[data-dated] .rowListTitle { grid-column: 3; grid-row: 1; }
+  .rowListRow[data-dated] .rowListCaption { grid-column: 2 / 4; grid-row: 2; }
+  .rowListRow[data-dated] > .rowListTime {
+    display: block; grid-column: 4; grid-row: 1; justify-self: end; margin-left: 0.6rem;
+    font-size: var(--type-support); font-weight: 600; color: var(--text-secondary);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .rowListRow[data-dated] > .rowListCount { grid-column: 4; grid-row: 2; justify-self: end; margin-left: 0.6rem; }
+  /* The shortfall ("5 out, at most 8 can play") is too long for the right-hand column: its own line under the name. */
+  .rowListRow[data-dated] > .rowListCount[data-wide] { grid-column: 2 / -1; grid-row: 3; justify-self: start; margin-left: 0; }
+  /* The family list: a row that says its state (Cancelled, Win 4–2) says it where the count would be. */
+  .rowListRow[data-dated] > .rowListCount[data-yields] { display: none; }
+  .rowListRow[data-dated] > .rowListTrail {
+    grid-column: 4; grid-row: 3; justify-self: end; margin-left: 0.6rem;
+    flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; max-width: 9rem;
+  }
+  .rowListRow[data-dated]:not(:has(> .rowListCount)) > .rowListTrail,
+  .rowListRow[data-dated]:has(> .rowListCount:is([data-wide], [data-yields])) > .rowListTrail { grid-row: 2; }
+  .rowListRow[data-dated] > .rowListTrail:empty { display: none; }
+  .rowListRow[data-dated] .rowListChevron { display: none; }
+  /* A pill beside the row (Game day) would take the name's width from a row that already gives its right to the clock: it
+     drops under the row, at the name's edge. */
+  .rowListItem:has(> .rowListBeside):has(> [data-dated]) { flex-wrap: wrap; }
+  .rowListItem:has(> .rowListBeside) > .rowListRow[data-dated] { flex-basis: 100%; }
+  .rowListItem:has(> [data-dated]) > .rowListBeside { padding: 0 0.85rem 0.6rem var(--row-date-inset); }
 }
 
 /* ⚰ THE FRAMED PHONE LIST (`.rowListPhoneFrame` / `<CoachRowList phoneFrame>`, 2026-09-20 →
@@ -16175,7 +16243,7 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
   /* The pinned month band is the every-width rule above. Its ground and hairline are the phone frame's band rule
      (paper tone, opaque in both themes — a pinned band a row can read through is the money grid's pinned-column
      defect; it used to paint `--card-bg` here, which made the month read as one more row, owner 2026-09-21). */
-  /* The schedule's rows in the frame: the name on the first line, the date-time lead beneath —
+  /* The schedule's day-scoped rows in the frame: the name on the first line, the time lead beneath —
      the recipe's own phone order at the DRAWING'S density (56px plain; the Game day pill's 44px
      box sits inside that since it stopped painting its floor, 2026-09-21), not the row-card's
      (0.65rem pads and 1.6 line-heights made 67 / 91 — the board met the same thing, B3). The row-gap is paid twice around the recipe's line-break pseudo-element, so
@@ -16190,6 +16258,9 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
     line-height: 1.3;
   }
   .scheduleScroller .rowListLead[data-lead] { line-height: 1.3; }
+  /* A season list's dated row is a grid whose columns carry their own spacing: the gap above ties it at (0,3,0) and would
+     push its words off `--row-date-inset`. */
+  .scheduleScroller .rowListRow[data-dated] { column-gap: 0; row-gap: 0.125rem; }
 }
 
 /* THE SCHEDULE'S ROW (owner, 2026-12-01 — "From" in its own column). The caption is the row's ONE DETAIL: where it
@@ -16197,7 +16268,8 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
    · a wide desk (≥1025): one line — date, name, detail, each starting at the same x on every row, so the name's column
      is sized by the viewport, never by the row's words or its end;
    · 641–1024: the detail under the name, the mark and date level with the name;
-   · a phone: name, then date with the count at its right, then the detail on its own line (no " ·" joins). */
+   · a phone: name, then date with the count at its right, then the detail on its own line (no " ·" joins). This is a
+     day-scoped row's (Month's chosen day); a season list's phone row is the dated grid ("THE STACKED DATE"). */
 @media (min-width: 1025px) {
   .rowListRow.schedRow:has(.rowCaption) { padding-top: var(--table-pad-compact); padding-bottom: var(--table-pad-compact); }
   .schedRow .rowListMain { flex-direction: row; align-items: center; gap: 0.85rem; }

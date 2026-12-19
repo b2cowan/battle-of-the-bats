@@ -3,7 +3,7 @@
  * all eight asks ruled 2026-12-18). The row's shape and its words, pure, so the screen, Today and the tests read one copy.
  * What goes ON the list is decided by lib/my-schedule.ts (server).
  */
-import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
+import { utcToZonedInputs } from './timezone';
 import { formatTime, joinWithAnd, pluralize } from './utils';
 import { DEFAULT_GAME_DURATION_MINUTES } from './game-status';
 
@@ -99,7 +99,6 @@ export const SCHEDULE_WORDS = {
   earlier: 'Show earlier',
   later: 'Show later',
   now: 'Now',
-  today: 'Today',
   allDay: 'All day',
   toBeSet: 'To be set',
   emptyTitle: 'Nothing on your schedule',
@@ -145,13 +144,6 @@ export function rowTime(r: Pick<ScheduleRow, 'startsAt' | 'allDay'>): string {
   if (!r.startsAt) return SCHEDULE_WORDS.toBeSet;
   const { time } = utcToZonedInputs(r.startsAt);
   return time ? formatTime(time) : SCHEDULE_WORDS.toBeSet;
-}
-
-/** The day band: "Today · Thu, May 20", else "Sat, May 22". */
-export function dayBand(day: string, today: string): string {
-  const words = formatShortWeekdayDate(day);
-  // dot-join-ok: the ruled day band ("Today · Thu, May 20", Session 3), a heading of two items.
-  return day === today ? `${SCHEDULE_WORDS.today} · ${words}` : words;
 }
 
 /** The row's count: "9 of 14 in" once anyone has an answer, nothing before (3F ask 1 = A, 2026-12-18: a count that reads

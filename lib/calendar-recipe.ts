@@ -28,6 +28,12 @@ export function dayHeading(day: string, today: string): string {
   return day === today ? `${TODAY_WORD} · ${dayWords(day)}` : dayWords(day);
 }
 
+/** A list row's stacked date (owner 2026-12-19): the weekday over the day number, "Today" in the weekday's place on today. */
+export function stackedDay(day: string, today: string): { weekday: string; day: number; today: boolean } {
+  const isToday = day === today;
+  return { weekday: isToday ? TODAY_WORD : dayWords(day).split(',')[0], day: dayOfMonth(day), today: isToday };
+}
+
 /** The seven days of the week a calendar date falls in, Monday first. */
 export function weekDays(cursor: string): string[] {
   const from = mondayOfDay(cursor);

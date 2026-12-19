@@ -8,6 +8,16 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-19 — SCHEDULE LISTS: MONTH HEADINGS, THE DATE ON THE ROW, THE TIME AT THE RIGHT (owner: "that looks much better, go ahead and build it")
+**Decision:** Both Schedule lists (the family app's and the coaches portal's) head by month and carry the date on each row.
+On a phone: the weekday over the day number on the left (olive "Today"), the name and place, then the time at the right with
+the count or the state under it; no chevron; a second event on a day does not repeat the date. A computer: the family list
+adds the date column; the coaches list is unchanged. A field follows the park after a comma, never a second dot.
+**Rationale:** most days hold one event, so a heading per day was half a row again for every event, carrying only the date.
+Drawn with long team names, the time at the right wrapped no more often than the time on line two.
+**Applies to:** `CoachRow`'s `dated` form and both Schedule lists. Drawing: `ONE_APP_R1_SCHEDULE_DRAWING.html`, tab "Dates on the row".
+Replaces the 2026-12-18 day bands and "time leads" row on those two lists only.
+
 ### 2026-12-18 — ONE APP SCHEDULE: ONE PERSON'S LIST, NOT THE CLUB'S; SCORES IS A ROW ON TODAY (owner: "I agree with your recommendations", all eight asks on the Schedule drawing as recommended)
 **Decision:** The signed-in Schedule tab is one list of what is the person's own, across every team, club and follow:
 (1) a club's staff get the club's own events and the tournament days they run, never every booking on the club calendar

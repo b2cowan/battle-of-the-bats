@@ -53,7 +53,10 @@
 .more:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
 .more:disabled { color: var(--home-dim); cursor: default; }
 
-.todayBand { color: var(--home-olive); }
+/* The month heading stays under the top bar while its rows pass. `clip`, never `hidden`: hidden makes the frame the thing the
+   heading sticks to, and it would never pin. */
+.ground .list { overflow: clip; }
+.ground .list > li[data-row-band] { position: sticky; top: var(--consumer-top-h, var(--chrome-bar-h, 48px)); z-index: 2; }
 
 /* The "Now" line, between what is past and what is next, on a day with nothing on it. */
 .nowItem { list-style: none; padding: 0.6rem 0.9rem; }

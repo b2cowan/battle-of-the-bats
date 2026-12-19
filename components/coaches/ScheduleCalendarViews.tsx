@@ -17,9 +17,9 @@ import { opponentSuffix } from '@/lib/coach-tournament-games';
 import type { CoachScheduleTournamentGame } from '@/lib/basic-coach-teams';
 import { WEEK_EMPTY_SUFFIX, groupWeekDays, weekEmptyLine } from '@/lib/coach-schedule-phone';
 import { SCRIMMAGE_LABEL } from '@/lib/coach-schedule-vocab';
-import { formatEventDateRange, formatInOrgZone, formatShortWeekdayDate, formatWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
+import { formatEventDateRange, formatInOrgZone, formatShortWeekdayDate, formatStoredDate, formatWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import {
-  WEEKDAY_HEADS, dayHeading, dayOfMonth, dayWords, monthCells, monthWords, nowLineAt, weekDays, weekRangeWords,
+  WEEKDAY_HEADS, dayHeading, dayOfMonth, dayWords, monthCells, monthWords, nowLineAt, stackedDay, weekDays, weekRangeWords,
   widestRangeWords,
 } from '@/lib/calendar-recipe';
 import { formatTryoutSessionTime, tryoutSessionDay } from '@/lib/tryout-session-label';
@@ -151,13 +151,21 @@ export function CellChip({ as, href, onClick, colour, time, states, name, flag, 
   return <div className={`${cls} ${styles.calChipStatic}`} style={edge(colour)} title={title}>{inner}</div>;
 }
 
+/**
+ * THE LIST'S STACKED DATE (owner 2026-12-19): on a phone the season list's rows carry the date in their own column and the
+ * clock at the right. A day-scoped row (Month's chosen day) is headed by its day already, and an undated one has none.
+ */
+function listDate(day: string | null | undefined, time: ReactNode, sameDay: boolean | undefined, dayKey: string | undefined) {
+  return day && !dayKey ? { ...stackedDay(day, tournamentToday()), time, sameDay } : undefined;
+}
+
 // A tryout session projected onto the calendar — read-only, visually distinct from a game (dashed
 // rail, clipboard, muted text), links to the Tryouts tab rather than opening the event editor.
 //
 // ⚠ THE DISTINCTNESS IS THE DASHED RAIL AND THE MUTED TEXT IN A CELL — NOT A DIFFERENT ROW SHAPE (owner, 2026-08-24).
 // The list row carries its day like every row around it, its clipboard sits in the lead-mark slot, and its place sits
 // in the detail column like every row's (owner, 2026-12-01).
-function TryoutChip({ session, sport, dayKey, href, listRow }: { session: RepTryoutSession; sport: string; dayKey?: string; href: string | null; listRow?: boolean }) {
+function TryoutChip({ session, sport, dayKey, href, listRow, sameDay }: { session: RepTryoutSession; sport: string; dayKey?: string; href: string | null; listRow?: boolean; sameDay?: boolean }) {
   // ⚠ A session is a real moment now, read in the CLUB's zone like every event beside it — see
   // lib/tryout-session-label for why it used to be sliced, and why that was wrong.
   const time = formatTryoutSessionTime(session.startsAt);
@@ -172,6 +180,7 @@ function TryoutChip({ session, sport, dayKey, href, listRow }: { session: RepTry
     const face = {
       className: styles.schedRow,
       'data-day': day,
+      dated: listDate(day, time, sameDay, dayKey),
       mark: <ClipboardList size={12} aria-hidden />,
       lead, leadKind: dayKey ? 'time' as const : 'date-time' as const,
       title: 'Tryout',
@@ -201,7 +210,7 @@ function TryoutChip({ session, sport, dayKey, href, listRow }: { session: RepTry
  * it in grey), its own outlined grey mark (no program's colour). A cancelled one is struck with the quiet Cancelled right
  * after its name, the source left as it is, as a cancelled club practice reads. It opens the read-only sheet (no door).
  */
-function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; dayKey?: string; listRow?: boolean; onOpen?: (e: TeamClubEvent) => void }) {
+function ClubEventChip({ row, dayKey, listRow, onOpen, sameDay }: { row: ClubEventDay; dayKey?: string; listRow?: boolean; onOpen?: (e: TeamClubEvent) => void; sameDay?: boolean }) {
   const e = row.event;
   const time = row.allDay ? CW.allDay : fmtTime(row.startsAt);
   // dot-join-ok: the list's date column, a day and its time (C8, as every row beside it).
@@ -225,7 +234,7 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
     ) : e.name;
     // Ask 82A: a moved event's caption leads with the day it moved from (S3P4 drawing tab 3).
     const caption = e.movedFrom ? `${CW.movedFrom(formatShortWeekdayDate(e.movedFrom))} ${from}` : from;
-    const face = { className: styles.schedRow, 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption, trail: answer ?? undefined };
+    const face = { className: styles.schedRow, 'data-day': row.day, dated: listDate(row.day, time, sameDay, dayKey), mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption, trail: answer ?? undefined };
     return onOpen
       ? <CoachRow as="button" onClick={() => onOpen(e)} aria-haspopup="dialog" tooltip={label} {...face} />
       : <CoachRow as="static" {...face} />;
@@ -266,7 +275,7 @@ function TeamListChip({ list }: { list: TeamListAnswer }) {
 // public game page (never opens the event editor). Mirrors TryoutChip; games flow through none of the
 // editor / attendance / lineup / save paths. `dayKey` present in day-scoped views (week/month) → show
 // the time only; the flat list shows the date too.
-function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTournamentGame; dayKey?: string; listRow?: boolean }) {
+function TournamentGameChip({ game, dayKey, listRow, sameDay }: { game: CoachScheduleTournamentGame; dayKey?: string; listRow?: boolean; sameDay?: boolean }) {
   const lead = dayKey
     ? (game.timeLabel ?? (game.phase === 'live' ? 'Live' : 'TBD'))
     : [game.gameDate ? dayWords(game.gameDate) : null, game.timeLabel].filter(Boolean).join(' · ') || game.dateLabel;
@@ -297,6 +306,7 @@ function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTour
       mark: <Trophy size={12} style={{ color: 'var(--warning)' }} aria-hidden />,
       className: styles.schedRow,
       lead, leadKind: dayKey ? 'time' as const : 'date-time' as const,
+      dated: listDate(game.gameDate, game.timeLabel ?? '', sameDay, dayKey),
       title: matchup, titleWeight: 'plain' as const, caption: tag,
       trail,
       'data-day': game.gameDate ?? undefined,
@@ -319,7 +329,7 @@ function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTour
   );
 }
 
-function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRecord, gameDayHref, listRow, clubSource, headcount, placeClosed }: { event: RepTeamEvent; onClick: () => void; dayKey?: string; mismatch?: boolean; awardCount?: number; moved?: boolean; placeClosed?: boolean; bookRecord?: string | null; gameDayHref?: string | null; listRow?: boolean; clubSource?: { scheduleName: string; handedBack: boolean; ask?: { id: string; late?: boolean } | null; trade?: Pick<TradeMark, 'open' | 'traded'> | null } | null; headcount?: { words: string; short: boolean } | null }) {
+function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRecord, gameDayHref, listRow, clubSource, headcount, placeClosed, sameDay }: { event: RepTeamEvent; sameDay?: boolean; onClick: () => void; dayKey?: string; mismatch?: boolean; awardCount?: number; moved?: boolean; placeClosed?: boolean; bookRecord?: string | null; gameDayHref?: string | null; listRow?: boolean; clubSource?: { scheduleName: string; handedBack: boolean; ask?: { id: string; late?: boolean } | null; trade?: Pick<TradeMark, 'open' | 'traded'> | null } | null; headcount?: { words: string; short: boolean } | null }) {
   const color = EVENT_COLORS[event.eventType];
   const Icon = EVENT_ICONS[event.eventType];
   const cancelled = event.status === 'cancelled';
@@ -335,7 +345,10 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
   // calendar day) instead of a misleading clock time.
   const span = tournamentSpan(event);
   let lead: string;
+  // The stacked date's right-hand column: the clock, or for a tournament where it runs to (its first day is the date).
+  let clock: string;
   if (span) {
+    clock = span.days > 1 ? `to ${formatStoredDate(span.end, { withYear: false })}` : 'All day';
     lead = dayKey
       ? (span.days > 1 ? `Day ${daysBetween(span.start, dayKey) + 1}/${span.days}` : 'All day')
       : (formatEventDateRange(span.start, span.end, false) ?? '');
@@ -343,8 +356,10 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
     // Day-scoped views (week/month/day-sheet) already carry the date as their heading, so show only
     // the time there. The flat LIST view has just a month band, so the lead says the day — with its
     // weekday ("Tue, Oct 13 · 1:00 p.m.", C8): a coach scanning a season asks "is that a Tuesday?"
+    clock = event.startsAt ? fmtTime(event.startsAt) : '';
     lead = event.startsAt
-      ? (dayKey ? fmtTime(event.startsAt) : `${dayWords(dayStr(event.startsAt))} · ${fmtTime(event.startsAt)}`)
+      // dot-join-ok: the list's date column, a day and its time (C8, as every row beside it).
+      ? (dayKey ? clock : `${dayWords(dayStr(event.startsAt))} · ${clock}`)
       : '';
   }
   // Opponent safety-net: games auto-name "vs Lady Jays" / "@ Lady Jays" (opponent already in the name),
@@ -444,6 +459,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
         mark={<Icon size={12} style={{ color }} aria-hidden />}
         lead={lead}
         leadKind={span ? 'text' : dayKey ? 'time' : 'date-time'}
+        dated={listDate(event.startsAt ? dayStr(event.startsAt) : null, clock, sameDay, dayKey)}
         title={listTitle}
         titleWeight="plain"
         caption={listDetail}
@@ -451,6 +467,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
         count={headcount
           ? <span className={styles.sheetDoorTone} data-tone={headcount.short ? 'out' : undefined}>{headcount.words}</span>
           : undefined}
+        countWide={headcount?.short}
         trail={<>{mismatchMark}{states}</>}
         beside={gameDayHref ? <Link href={gameDayHref} className={styles.gdEntryBtn}>Game day</Link> : undefined}
       />
@@ -485,7 +502,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
  * in the list's columns: "Practice", then who it is from (owner, 2026-12-01); the field is in the opened offer.
  * Opens the offer.
  */
-export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row: PracticeOfferRow; dayKey?: string; listRow?: boolean; month?: boolean; onOpen?: (tradeId: string) => void }) {
+export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen, sameDay }: { row: PracticeOfferRow; dayKey?: string; listRow?: boolean; month?: boolean; onOpen?: (tradeId: string) => void; sameDay?: boolean }) {
   // dot-join-ok: the list's date column, a day and its time (C8, as every row beside it).
   const lead = dayKey ? fmtTime(row.startsAt) : `${dayWords(dayStr(row.startsAt))} · ${fmtTime(row.startsAt)}`;
   const pill = <TradePill side="asked" give />;
@@ -496,6 +513,7 @@ export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row
       <CoachRow as="button" onClick={open} className={`${styles.schedRow} ${styles.rowListOffer}`} data-day={dayStr(row.startsAt)}
         // The practice icon in the mark's own grey, never the kind's colour: nothing is booked.
         mark={<Icon size={12} aria-hidden />} lead={lead} leadKind={dayKey ? 'time' : 'date-time'} title={EVENT_LABELS.practice} titleWeight="plain"
+        dated={listDate(dayStr(row.startsAt), fmtTime(row.startsAt), sameDay, dayKey)}
         caption={GIVE_WORDS.rowFrom(row.fromTeam)} trail={pill} />
     );
   }
@@ -510,7 +528,7 @@ export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row
 const offersOn = (data: ScheduleViewData, key: string) => (data.practiceOffers ?? []).filter(o => orgDayKey(o.startsAt) === key);
 
 /** One event's row or chip, carrying the page's decorations — the one call every view makes. */
-export function ScheduleEventChip({ event, decor, dayKey, listRow }: { event: RepTeamEvent; decor: ScheduleRowDecor; dayKey?: string; listRow?: boolean }) {
+export function ScheduleEventChip({ event, decor, dayKey, listRow, sameDay }: { event: RepTeamEvent; decor: ScheduleRowDecor; dayKey?: string; listRow?: boolean; sameDay?: boolean }) {
   return (
     <EventChip
       event={event}
@@ -522,6 +540,7 @@ export function ScheduleEventChip({ event, decor, dayKey, listRow }: { event: Re
       bookRecord={decor.bookRecordFor(event)}
       gameDayHref={decor.gameDayHrefById.get(event.id) ?? null}
       listRow={listRow}
+      sameDay={sameDay}
       clubSource={decor.clubSourceOf?.(event) ?? null}
       headcount={decor.headcountFor?.(event) ?? null}
       placeClosed={!!decor.closureMarks?.[event.id]}
@@ -612,6 +631,8 @@ export function ScheduleListView({ data, canAddEvents, onAddEvent, onHelp, readO
 
   // The list as one flat run — each month's band, then its rows in time order — so the now line can be set between
   // two rows wherever today falls, even across a month with nothing left in it.
+  // A row is drawn once it has its place: whether the row above is the same day decides if it says its date again.
+  type Draw = (sameDay: boolean) => ReactNode;
   type Item = { kind: 'band'; month: string } | { kind: 'row'; day: string; at: string; node: ReactNode; key: string };
   const items: Item[] = [];
   for (const mk of months) {
@@ -621,21 +642,22 @@ export function ScheduleListView({ data, canAddEvents, onAddEvent, onHelp, readO
      * ⚠ ONE CHRONOLOGICAL LIST, NOT THREE STACKED BLOCKS (owner, 2026-08-24). Sorted on the club-local day and
      * clock every row DISPLAYS, built as a comparable `YYYY-MM-DDTHH:mm`; undated rows sort last.
      */
-    const row = (key: string, day: string, time: string, node: ReactNode) =>
-      ({ kind: 'row' as const, key, day: day || '9999-12-31', at: `${day || '9999-12-31'}T${time || '99:99'}`, node });
+    const row = (key: string, day: string, time: string, draw: Draw) =>
+      ({ key, day: day || '9999-12-31', at: `${day || '9999-12-31'}T${time || '99:99'}`, draw });
     const rows = [
       ...(grouped[mk] ?? []).map(e => row(e.id, e.startsAt ? orgDayKey(e.startsAt) : '', e.startsAt ? clock24(e.startsAt) : '',
-        <ScheduleEventChip key={e.id} event={e} decor={decor} listRow />)),
+        sameDay => <ScheduleEventChip key={e.id} event={e} decor={decor} listRow sameDay={sameDay} />)),
       ...games.map(g => row(`g-${g.id}`, g.gameDate ?? '', g.startsAt ? clock24(g.startsAt) : '',
-        <TournamentGameChip key={`g-${g.id}`} game={g} listRow />)),
+        sameDay => <TournamentGameChip key={`g-${g.id}`} game={g} listRow sameDay={sameDay} />)),
       ...trys.map(s => row(s.id, tryoutSessionDay(s.startsAt), clock24(s.startsAt),
-        <TryoutChip key={s.id} session={s} sport={sport} href={tryoutsHref} listRow />)),
+        sameDay => <TryoutChip key={s.id} session={s} sport={sport} href={tryoutsHref} listRow sameDay={sameDay} />)),
       ...(clubByMonth[mk] ?? []).map(c => row(`ce-${clubEventDayKey(c)}`, c.day, c.allDay ? '00:00' : clock24(c.startsAt),
-        <ClubEventChip key={`ce-${clubEventDayKey(c)}`} row={c} onOpen={data.openClubEvent} listRow />)),
+        sameDay => <ClubEventChip key={`ce-${clubEventDayKey(c)}`} row={c} onOpen={data.openClubEvent} listRow sameDay={sameDay} />)),
       ...(offerByMonth[mk] ?? []).map(o => row(`po-${o.tradeId}-${o.week}`, orgDayKey(o.startsAt), clock24(o.startsAt),
-        <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} onOpen={data.openPracticeOffer} listRow />)),
+        sameDay => <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} onOpen={data.openPracticeOffer} listRow sameDay={sameDay} />)),
     ].sort((a, b) => a.at.localeCompare(b.at));
-    items.push({ kind: 'band', month: mk }, ...rows);
+    items.push({ kind: 'band', month: mk }, ...rows.map((r, i): Item =>
+      ({ kind: 'row', key: r.key, day: r.day, at: r.at, node: r.draw(i > 0 && rows[i - 1].day === r.day) })));
   }
   // Where today falls (C7 — `nowLineAt`, unit-tested): before the first row on or after today, closing the earlier
   // month when that row opens a later one; after the last row when the season is behind today.

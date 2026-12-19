@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One app · Schedule drawing</title>
-<meta name="claude:search" content="A phone-size design drawing for a sports club app's Schedule tab: what a coach, a person with several roles, a tournament organizer and a follower see, how to narrow it to one team, where live scores go once the Scores tab leaves the bar, how a club event listed for two of a coach's teams shows, and the computer version, in light and dark. Numbered notes explain each part and there are decisions to tick with a copy button.">
+<meta name="claude:search" content="A phone-size design drawing for a sports club app's Schedule tab: what a coach, a person with several roles, a tournament organizer and a follower see, how to narrow it to one team, where live scores go once the Scores tab leaves the bar, how a club event listed for two of a coach's teams shows, and the computer version, in light and dark. A further tab compares day headings with month headings and the date on each row. Numbered notes and decisions to tick, with a copy button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -146,6 +146,47 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, li:focus-visi
 textarea { width:100%; min-height:70px; font:14px/1.5 var(--body); padding:10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
 .out { font:13px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
 .btnp { font:600 14px/1 var(--body); min-height:40px; padding:0 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; justify-self:start; }
+
+/* ---- 19 Dec: the date on the row. Sizes are the shipped phone row's: title first, time on line two. ---- */
+.pair { display:flex; flex-wrap:wrap; gap:24px; min-width:0; }
+.pair figure { margin:0; min-width:0; max-width:100%; overflow-x:auto; padding-top:2px; }
+.pair figcaption { font:700 14px/1.35 var(--body); margin:0 0 8px; max-width:390px; }
+.pair figcaption small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
+.sframe { background:var(--c); border:1px solid var(--ln); border-radius:8px; }
+.sband { position:relative; font:700 12px/1.55 var(--disp); letter-spacing:.05em; text-transform:uppercase; color:var(--soft); background:var(--p); padding:6px 16px; border-top:1px solid var(--ln); border-bottom:1px solid var(--ln); }
+.sband:first-child { border-top:0; }
+.sband.today { color:var(--ol); }
+.sr { position:relative; display:flex; gap:10px; align-items:center; padding:10px 14px; min-height:44px; border-top:1px solid var(--ln); }
+.sband + .sr, .snow + .sr { border-top:0; }
+.sr.same { border-top:0; }
+.sr.same::before { content:""; position:absolute; top:0; left:64px; right:0; border-top:1px solid var(--ln); }
+.sr.door { padding-right:48px; }
+.sr > .go { position:absolute; right:0; top:0; bottom:0; width:44px; display:grid; place-items:center; color:var(--dim); }
+.sr > .go .ic { width:16px; height:16px; }
+.dt { flex:none; width:40px; align-self:flex-start; text-align:center; font:700 11px/1.3 var(--body); letter-spacing:.04em; text-transform:uppercase; color:var(--dim); }
+.dt b { display:block; font:800 20px/1.15 var(--body); letter-spacing:0; color:var(--i); font-variant-numeric:tabular-nums; }
+.dt.today, .dt.today b { color:var(--ol); }
+.sm { flex:1; min-width:0; }
+.l1 { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+.st { min-width:0; font-weight:600; font-size:14px; line-height:1.3; overflow-wrap:anywhere; }
+.st.plain { font-weight:400; }
+.st .ic { width:12px; height:12px; margin-right:7px; color:var(--dim); vertical-align:-1px; }
+.l2 { display:flex; gap:8px; justify-content:space-between; align-items:baseline; font-size:12px; line-height:1.35; color:var(--dim); margin-top:2px; }
+.l2 .cnt { white-space:nowrap; }
+.l3 { font-size:12px; line-height:1.35; color:var(--dim); margin-top:2px; }
+.sr .end { flex:none; display:grid; justify-items:end; gap:3px; align-self:flex-start; }
+.sr .end .tm { font:600 12px/18px var(--body); color:var(--soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sr .end .cnt { font:400 12px/1.3 var(--body); color:var(--dim); white-space:nowrap; }
+.sr .sm:has(> :only-child) + .end:has(> .tm:only-child) { align-self:center; }
+.sr.cx .st, .sr.cx .time, .sr.cx .tm { text-decoration:line-through; color:var(--dim); }
+.snow { border-top:2px solid var(--ol); padding:4px 16px; font:700 11px/18px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ol); }
+.sr > .n, .sband > .n { top:50%; margin-top:-11px; left:-12px; right:auto; }
+.deskpane { width:752px; padding:16px; border-radius:10px; gap:12px; }
+.deskpane .sr { gap:14px; padding:8px 48px 8px 16px; min-height:52px; }
+.deskpane .time { flex:none; width:92px; color:var(--dim); font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.deskpane .sm .l2 { margin-top:1px; }
+.deskpane .cnt { flex:none; font-size:12px; color:var(--dim); white-space:nowrap; }
+.deskpane .sr.same::before { left:70px; }
 </style>
 </head>
 <body>
@@ -153,10 +194,11 @@ textarea { width:100%; min-height:70px; font:14px/1.5 var(--body); padding:10px;
   <header class="card">
     <h1>Schedule, and where Scores goes</h1>
     <p class="lead">One app, Release 1, before Session 3. Schedule takes the Scores tab’s place in the signed-in bar (ruled 16 December). This drawing shows what Schedule holds for each kind of person, how to narrow it to one team, where scores live once their tab is gone, and the computer version. Phones and the computer are drawn at true size in the app’s own colours. Names, teams and numbers are made up. Nothing is built.</p>
-    <p><b>Ruled 18 December:</b> all eight decisions as recommended. Session 3 builds from them.</p>
+    <p><b>Ruled 18 December:</b> all eight decisions as recommended. Session 3 built them.</p>
+    <p><b>Ruled and built 19 December:</b> the tab “Dates on the row”: month headings, the date on each row and the time at the right, all four decisions as recommended.</p>
   </header>
 
-  <section class="card">
+  <section class="card" id="push">
     <h2>Three things I’d push back on before you rule</h2>
     <ul class="plain">
       <li><b>Club staff should not get the whole club calendar here.</b> A club’s evening can hold twenty bookings across every team. Poured into one person’s Schedule, it buries the two things that are actually theirs. I recommend staff get the club’s own events and the tournament days they run, with the club calendar one tap away (decision 1).</li>
@@ -176,6 +218,7 @@ textarea { width:100%; min-height:70px; font:14px/1.5 var(--body); padding:10px;
   </section>
 
   <section class="asks" id="asks" hidden></section>
+  <section class="asks" id="asks2" hidden></section>
 </div>
 
 <script>
@@ -238,8 +281,122 @@ function scope(label,num){ return '<span class="scope"'+h(num)+'>'+label+ic("dow
 function head(label,num){ return '<div class="tools"><h2 class="ttl">Schedule</h2></div>'+(label?'<div class="tools">'+scope(label,num)+'</div>':""); }
 function more(t,num){ return '<div class="more"'+h(num)+'>'+t+(num?n(num):"")+'</div>'; }
 
+/* ---------------- 19 Dec: the date on the row ---------------- */
+P.ball='<circle cx="12" cy="12" r="9"/><path d="M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12"/>';
+P.drill='<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>';
+var TODAY='2026-12-19';
+var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], MOL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function dp(d){ var x=new Date(d+"T12:00:00Z"); return {wd:WD[x.getUTCDay()], day:x.getUTCDate(), m:x.getUTCMonth(), y:x.getUTCFullYear()}; }
+function e(d,t,title,place,o){ var r={d:d,t:t,title:title,place:place}; if(o) for(var k in o) r[k]=o[k]; return r; }
+var ONE=[
+ e(TODAY,"4:00 p.m.","Practice","Kiwanis Field House",{cnt:"11 of 14 in"}),
+ e("2026-12-20","1:30 p.m.","S&C","Cedar Valley Rec Centre",{cnt:"9 of 14 in"}),
+ e("2027-01-03","8:00 a.m.","Practice","Kiwanis Field House",{cnt:"4 of 14 in"}),
+ e("2027-01-03","12:00 p.m.","Catching","Milton Dome"),
+ e("2027-01-10","8:00 a.m.","Practice","Kiwanis Field House"),
+ e("2027-01-17","1:30 p.m.","S&C","Cedar Valley Rec Centre",{off:true}),
+ e("2027-01-24","8:00 a.m.","Practice","Kiwanis Field House"),
+ e("2027-01-31","12:00 p.m.","Catching","Milton Dome"),
+ e("2027-02-07","8:00 a.m.","Practice","Kiwanis Field House"),
+ e("2027-02-14","1:30 p.m.","S&C","Cedar Valley Rec Centre"),
+ e("2027-02-21","8:00 a.m.","Practice","Kiwanis Field House")];
+var MANY=[
+ e(TODAY,"4:00 p.m.","Hawks U14 practice","Kiwanis Field House",{cnt:"11 of 14 in"}),
+ e("2026-12-20","1:30 p.m.","Hawks U11, S&C","Cedar Valley Rec Centre",{cnt:"9 of 12 in"}),
+ e("2027-01-03","9:00 a.m.","Hawks U14 and Hawks U11, Team photo day","Kiwanis Field House"),
+ e("2027-01-03","12:00 p.m.","Hawks U14 vs Cedar Valley Storm","Lions Park, Field 2",{cnt:"10 of 14 in"}),
+ e("2027-01-10","10:00 a.m.","Hawks U11 at Acton Comets","Acton Sports Park, Diamond 3",{moved:true}),
+ e("2027-01-17","6:00 p.m.","Aces U12 vs Milton Mustangs","Milton Dome",{off:true}),
+ e("2027-01-24","7:00 p.m.","Cedar Valley awards night","Legion Hall"),
+ e("2027-01-31","12:00 p.m.","Hawks U14 practice","Kiwanis Field House")];
+function stateOf(r){ return r.off?pill("Cancelled","off"):r.moved?pill("Moved","amb"):""; }
+function dcol(r,prev){ if(prev && prev.d===r.d) return '<span class="dt" aria-hidden="true"></span>'; var p=dp(r.d), t=r.d===TODAY; return '<span class="dt'+(t?' today':'')+'">'+(t?"Today":p.wd)+'<b>'+p.day+'</b></span>'; }
+function monthBand(r,num){ var p=dp(r.d); return '<div class="sband"'+h(num)+'>'+MOL[p.m]+' '+p.y+(num?n(num):"")+'</div>'; }
+function chevron(){ return '<span class="go">'+ic("chev")+'</span>'; }
+/* one row of the family list. o: date (column), right (time at the right edge), num, same */
+function famRow(r,o){
+  var cls='sr'+(o.right?'':' door')+(r.off?' cx':'')+(o.same?' same':'');
+  var t='<span class="time">'+r.t+'</span>', num=o.num;
+  if(o.right) return '<div class="'+cls+'"'+h(num)+'>'+(o.date||"")+'<div class="sm"><div class="st">'+r.title+'</div><div class="l2"><span>'+r.place+'</span></div></div><div class="end"><span class="tm">'+r.t+'</span>'+(stateOf(r)||(r.cnt?'<span class="cnt">'+r.cnt+'</span>':""))+'</div>'+(num?n(num):"")+'</div>';
+  return '<div class="'+cls+'"'+h(num)+'>'+(o.date||"")+'<div class="sm"><div class="l1"><span class="st">'+r.title+'</span>'+stateOf(r)+'</div><div class="l2"><span>'+t+' · '+r.place+'</span>'+(r.cnt?'<span class="cnt">'+r.cnt+'</span>':"")+'</div></div>'+chevron()+(num?n(num):"")+'</div>';
+}
+function dayList(rows){ var out="", last=""; rows.forEach(function(r){ if(r.d!==last){ last=r.d; var p=dp(r.d), t=r.d===TODAY; out+='<div class="sband'+(t?' today':'')+'">'+(t?"Today · ":"")+p.wd+', '+MO[p.m]+' '+p.day+'</div>'; } out+=famRow(r,{}); }); return '<div class="sframe">'+more("Show earlier")+out+'</div>'; }
+/* o: repeat (date on every row), right, nums */
+function monthList(rows,o){ o=o||{}; var out="", lm="", prev=null, nm=o.nums||{};
+  rows.forEach(function(r,i){ var key=r.d.slice(0,7); if(key!==lm){ out+=monthBand(r,lm?0:nm.band); lm=key; prev=null; }
+    var same=!o.repeat && prev && prev.d===r.d;
+    out+=famRow(r,{date:dcol(r,o.repeat?null:prev),same:same,right:o.right,num:nm[i]}); prev=r; });
+  return '<div class="sframe">'+more("Show earlier")+out+'</div>'; }
+function fig(t,s,inner){ return '<figure><figcaption>'+t+'<small>'+s+'</small></figcaption>'+inner+'</figure>'; }
+function pair(a){ return '<div class="pair">'+a+'</div>'; }
+var COACH=[
+ e(TODAY,"4:00 p.m.","Practice","",{k:"drill",cnt:"11 of 14 in"}),
+ e("2026-12-20","1:30 p.m.","S&C","",{k:"drill",cnt:"9 of 14 in"}),
+ e("2027-01-03","8:00 a.m.","Practice","",{k:"drill",cnt:"4 of 14 in"}),
+ e("2027-01-03","12:00 p.m.","vs Acton Comets","",{k:"ball"}),
+ e("2027-01-10","8:00 a.m.","Practice","",{k:"drill",from:"From the club"}),
+ e("2027-01-17","1:30 p.m.","S&C","",{k:"drill",off:true}),
+ e("2027-01-24","8:00 a.m.","Practice","",{k:"drill"}),
+ e("2027-01-31","12:00 p.m.","vs Cedar Valley Storm","",{k:"ball"}),
+ e("2027-02-07","8:00 a.m.","Practice","",{k:"drill"}),
+ e("2027-02-14","1:30 p.m.","S&C","",{k:"drill"}),
+ e("2027-02-21","8:00 a.m.","Practice","",{k:"drill"})];
+function coachList(dated){ var out="", lm="", prev=null;
+  COACH.forEach(function(r,i){ var key=r.d.slice(0,7), p=dp(r.d); if(key!==lm){ out+=monthBand(r,0); lm=key; prev=null; }
+    if(i===0) out+='<div class="snow">Today · '+p.wd+', '+MO[p.m]+' '+p.day+'</div>';
+    var same=dated && prev && prev.d===r.d;
+    var lead=p.wd+', '+MO[p.m]+' '+p.day+' · '+r.t;
+    var num=dated?({1:1,3:2,4:3})[i]:0;
+    if(dated) out+='<div class="sr'+(r.off?' cx':'')+(same?' same':'')+'"'+h(num)+'>'+dcol(r,prev)+'<div class="sm"><div class="st plain">'+ic(r.k)+r.title+'</div>'+(r.from?'<div class="l3">'+r.from+'</div>':"")+'</div><div class="end"><span class="tm">'+r.t+'</span>'+(stateOf(r)||(r.cnt?'<span class="cnt">'+r.cnt+'</span>':""))+'</div>'+(num?n(num):"")+'</div>';
+    else out+='<div class="sr'+(r.off?' cx':'')+'"><div class="sm"><div class="l1"><span class="st plain">'+ic(r.k)+r.title+'</span>'+stateOf(r)+'</div><div class="l2"><span class="time">'+lead+'</span>'+(r.cnt?'<span class="cnt">'+r.cnt+'</span>':"")+'</div>'+(r.from?'<div class="l3">'+r.from+'</div>':"")+'</div>'+(num?n(num):"")+'</div>';
+    prev=r; });
+  return '<div class="sframe">'+out+'</div>'; }
+function coachPhone(dated){ return '<div class="dev phone"><div class="top"><span class="brand">Pinecrest Hawks U14</span><span class="icb">'+ic("search")+'</span></div><div class="scroll"><h2 class="ttl">Schedule</h2>'+coachList(dated)+'</div><div class="bar">'+[["home","Home"],["cal","Schedule"],["users","Team"],["more","More"]].map(function(t){ return '<div class="tab'+(t[1]==="Schedule"?' on':'')+'"><span class="pip">'+ic(t[0])+'</span>'+t[1]+'</div>'; }).join("")+'</div></div>'; }
+function deskList(){ var out="", lm="", prev=null;
+  ONE.slice(0,8).forEach(function(r,i){ var key=r.d.slice(0,7); if(key!==lm){ out+=monthBand(r,0); lm=key; prev=null; }
+    var same=prev && prev.d===r.d, num=({0:1})[i];
+    out+='<div class="sr door'+(r.off?' cx':'')+(same?' same':'')+'"'+h(num)+'>'+dcol(r,prev)+'<span class="time">'+r.t+'</span><div class="sm"><div class="st">'+r.title+'</div><div class="l2"><span>'+r.place+'</span></div></div>'+(r.cnt?'<span class="cnt">'+r.cnt+'</span>':"")+stateOf(r)+chevron()+(num?n(num):"")+'</div>';
+    prev=r; });
+  return '<div class="sframe">'+more("Show earlier")+out+more("Show later")+'</div>'; }
+
 /* ---------------- SCREENS ---------------- */
 var SCREENS = {
+ dates:[
+  { id:"cmp", label:"Family Schedule: built vs proposed", cap:"The same coach and the same events on both phones. Count the events on each screen. Scroll inside either one.",
+    html:function(){ return pair(
+      fig("As built (18 December)","A heading for every day.",phone(head("")+dayList(ONE),{badge:2}))+
+      fig("Proposed","A heading for each month, the date on the row.",phone(head("")+monthList(ONE,{right:true,nums:{band:1,0:2,3:3,5:4}}),{badge:2}))); },
+    notes:[
+     ["Month headings","The only headings left. The month stays pinned under the top bar while its events scroll past, as the coaches portal’s list already does.","NEW"],
+     ["The date is on the row","Weekday over the day number. Today’s date is olive and says “Today”.","NEW"],
+     ["Two events on one day","The date shows once, and the line between the two starts after the date, so the day reads as one.","NEW"],
+     ["Time at the right","The time, then the attendance count or the state under it, as GameChanger. Line two is the place alone. The chevron goes; the coaches portal’s list never had one.","RESTYLED"]]},
+  { id:"time", label:"Where the time sits", cap:"Several teams, so names are long. This is where the two choices differ.",
+    html:function(){ return pair(
+      fig("A · Time at the right, as GameChanger (recommended)","Times line up. Line two is the place.",phone(head("Everything")+monthList(MANY,{right:true,nums:{band:0,2:1}}),{badge:2}))+
+      fig("B · Time on line two, as built","Time and place share a line; the chevron stays.",phone(head("Everything")+monthList(MANY,{nums:{band:0,2:2}}),{badge:2}))); },
+    notes:[
+     ["A is the easier scan","Times sit in one column down the right edge. Long names wrap about as often as in B, because the chevron’s space is given to the time. A moved or cancelled row shows the state in place of the attendance count.","RECOMMENDED"],
+     ["B changes less","The row stays as built. A field follows the park after a comma; the build puts a second dot there, three things on one line.","OPTION B"]]},
+  { id:"repeat", label:"A two-event day", cap:"The date once, or on every row.",
+    html:function(){ return pair(
+      fig("Once (recommended)","The day reads as one.",phone(head("")+monthList(ONE,{right:true,nums:{2:1,3:1}}),{badge:2}))+
+      fig("Every row, as GameChanger","Each row stands alone.",phone(head("")+monthList(ONE,{right:true,repeat:true,nums:{2:2,3:2}}),{badge:2}))); },
+    notes:[
+     ["Once","January 3 is one date with two events under it. If the first row has scrolled off the top, the second has no date beside it.","RECOMMENDED"],
+     ["Every row","Never a blank, but two “Sun 3” blocks look like two days at a glance.","OPTION"]]},
+  { id:"coach", label:"Coaches portal: built vs proposed", cap:"The coach’s own Schedule already has month headings. Only the date moves.",
+    html:function(){ return pair(
+      fig("As built","Date and time share line two.",coachPhone(false))+
+      fig("Proposed","The same row as the family list.",coachPhone(true))); },
+    notes:[
+     ["The same row","Date on the left, time on the right, as the family list. Most rows become one line of words.","RESTYLED"],
+     ["A two-event day","The date once, as on the family list.","NEW"],
+     ["“From the club” and the icons hold","Nothing else on the row changes, including the olive “Today” line that marks where the past ends. The computer list keeps its one-line date: it already fits.","UNCHANGED"]]},
+  { id:"desk", label:"Family Schedule on a computer", cap:"Today’s 720-wide column at true size; scroll sideways on a small screen.",
+    html:function(){ return '<div class="dev deskpane"><h2 class="ttl">Schedule</h2>'+deskList()+'</div>'; },
+    notes:[["The same date column, then the time","A computer has room for both on the left. The row is already two lines, so the stacked date adds no height.","RESTYLED"]]}
+ ],
  sched:[
   { id:"coach", label:"A coach, one team", cap:"Pinecrest Hawks U14’s head coach. Nothing else. 390 wide.",
     html:function(){ return phone(
@@ -472,10 +629,17 @@ var ASKS = [
  { id:"8", q:"Subscribing to a personal calendar", opts:["Not in this release: each team keeps its own Subscribe","Build one personal calendar feed now"], why:"Recommended not now. A rep coach and a house league coach can subscribe per team today. A feed across a person’s every team and club is new, and families will need it most (Release 2)." }
 ];
 
-var SECTIONS = [["sched","Schedule"],["today","Where Scores goes"],["desk","On a computer"],["bar","The bar"],["two","An event on two teams"],["asks","Your decisions (9)"]];
-var st = { sec:"sched", who:{sched:"coach",today:"a",desk:"desk",bar:"final",two:"a1"}, dark:false, ans:{}, note:"" };
-try { var s = JSON.parse(localStorage.getItem("r1-schedule-v1")); if (s) { st.ans = s.ans || {}; st.note = s.note || ""; } } catch (e) {}
-function save(){ try { localStorage.setItem("r1-schedule-v1", JSON.stringify({ans:st.ans,note:st.note})); } catch (e) {} }
+var ASKS2 = [
+ { id:"D1", q:"The family Schedule’s headings", opts:["Month headings, with the date on each row","A heading for every day, as built"], why:"Recommended months. With one event on most days, a day heading adds about half a row to almost every event. With the proposed row, the drawn phone shows nine events where the built one shows seven." },
+ { id:"D2", q:"Where the time sits on a phone", opts:["A: at the right edge, as GameChanger (the chevron goes)","B: on line two beside the place, as built"], why:"Recommended A. Times line up in one column, and drawn with long team names it wraps about as often as B." },
+ { id:"D3", q:"A second event on the same day", opts:["Show the date once","Show the date on every row"], why:"Recommended once, so a two-event day reads as one day." },
+ { id:"D4", q:"The coaches portal’s Schedule list on a phone", opts:["Give it the same row: date left, time right","Leave it as it is"], why:"Recommended the same row, so the two schedules read alike. It already has month headings, so this is the smaller change." }
+];
+
+var SECTIONS = [["dates","Dates on the row (new)"],["sched","Schedule"],["today","Where Scores goes"],["desk","On a computer"],["bar","The bar"],["two","An event on two teams"],["asks","18 Dec decisions (9)"]];
+var st = { sec:"dates", who:{dates:"cmp",sched:"coach",today:"a",desk:"desk",bar:"final",two:"a1"}, dark:false, ans:{D1:ASKS2[0].opts[0],D2:ASKS2[1].opts[0],D3:ASKS2[2].opts[0],D4:ASKS2[3].opts[0]}, note:"", note2:"" };
+try { var s = JSON.parse(localStorage.getItem("r1-schedule-v1")); if (s) { st.ans = Object.assign(st.ans, s.ans || {}); st.note = s.note || ""; st.note2 = s.note2 || ""; } } catch (e) {}
+function save(){ try { localStorage.setItem("r1-schedule-v1", JSON.stringify({ans:st.ans,note:st.note,note2:st.note2})); } catch (e) {} }
 
 function seg(id, items, current, pick){
   var host = document.getElementById(id); host.innerHTML = "";
@@ -497,8 +661,10 @@ function render(){
   document.getElementById("theme").hidden = asks;
   document.getElementById("people").hidden = asks;
   document.getElementById("asks").hidden = !asks;
+  document.getElementById("asks2").hidden = st.sec !== "dates";
+  document.getElementById("push").hidden = st.sec === "dates";
   if (asks) return;
-  document.getElementById("stage").classList.toggle("wide", st.sec === "desk");
+  document.getElementById("stage").classList.toggle("wide", st.sec === "desk" || st.sec === "dates");
   seg("theme", [["warm","Warm (default)"],["dark","Dark"]], st.dark?"dark":"warm", function(k){ st.dark = k==="dark"; render(); });
   var list = SCREENS[st.sec];
   seg("people", list.map(function(x){ return [x.id,x.label]; }), st.who[st.sec], function(k){ st.who[st.sec] = k; render(); });
@@ -517,38 +683,42 @@ function render(){
   });
   ph.querySelectorAll("button.n").forEach(function(bt){ bt.addEventListener("click", function(){ highlight(bt.dataset.n); }); });
 }
-function summary(){
-  var lines = ["One app Schedule drawing · decisions"];
-  ASKS.forEach(function(a){ lines.push(a.id+". "+a.q+": "+(st.ans[a.id] || "NOT ANSWERED")); });
-  if (st.note.trim()) lines.push("Notes: "+st.note.trim().replace(/\n+/g," / "));
-  return lines.join("\n");
-}
-(function buildAsks(){
-  var host = document.getElementById("asks");
-  ASKS.forEach(function(a){
+/* Two lists of decisions, one builder: the 18 Dec nine, and the 19 Dec four (under their own tab). */
+function buildAsks(hostId, list, noteKey, heading){
+  var host = document.getElementById(hostId), sfx = hostId.replace("asks","");
+  function summary(){
+    var lines = [heading];
+    list.forEach(function(a){ lines.push(a.id+". "+a.q+": "+(st.ans[a.id] || "NOT ANSWERED")); });
+    if (st[noteKey].trim()) lines.push("Notes: "+st[noteKey].trim().replace(/\n+/g," / "));
+    return lines.join("\n");
+  }
+  function refresh(){ document.getElementById("out"+sfx).textContent = summary(); }
+  list.forEach(function(a){
     var c = document.createElement("div"); c.className = "card";
     c.innerHTML = "<h2>"+a.id+". "+a.q+"</h2><p class='lead'>"+a.why+"</p>";
     a.opts.forEach(function(o,i){
       var lb = document.createElement("label"); lb.className = "opt";
       var r = document.createElement("input"); r.type="radio"; r.name="ask"+a.id; r.id="ask"+a.id+"-"+i; r.checked = st.ans[a.id] === o;
-      r.addEventListener("change", function(){ st.ans[a.id] = o; save(); document.getElementById("out").textContent = summary(); });
+      r.addEventListener("change", function(){ st.ans[a.id] = o; save(); refresh(); });
       var t = document.createElement("span"); t.innerHTML = o + (i===0 ? ' <span class="rec">(recommended)</span>' : "");
       lb.appendChild(r); lb.appendChild(t); c.appendChild(lb);
     });
     host.appendChild(c);
   });
   var f = document.createElement("div"); f.className = "card";
-  f.innerHTML = '<h2>Anything else</h2><textarea id="note" aria-label="Notes" placeholder="A word you would change, something missing"></textarea><button class="btnp" id="copy" type="button">Copy the summary</button><span class="lead" id="copied" aria-live="polite"></span><div class="out" id="out"></div>';
+  f.innerHTML = '<h2>Anything else</h2><textarea id="note'+sfx+'" aria-label="Notes" placeholder="A word you would change, something missing"></textarea><button class="btnp" id="copy'+sfx+'" type="button">Copy the summary</button><span class="lead" id="copied'+sfx+'" aria-live="polite"></span><div class="out" id="out'+sfx+'"></div>';
   host.appendChild(f);
-  var ta = document.getElementById("note"); ta.value = st.note;
-  ta.addEventListener("input", function(){ st.note = ta.value; save(); document.getElementById("out").textContent = summary(); });
-  document.getElementById("out").textContent = summary();
-  document.getElementById("copy").addEventListener("click", function(){
-    var msgEl = document.getElementById("copied");
-    function pick(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); msgEl.textContent = "Selected: press Ctrl+C to copy."; }
+  var ta = document.getElementById("note"+sfx); ta.value = st[noteKey];
+  ta.addEventListener("input", function(){ st[noteKey] = ta.value; save(); refresh(); });
+  refresh();
+  document.getElementById("copy"+sfx).addEventListener("click", function(){
+    var msgEl = document.getElementById("copied"+sfx);
+    function pick(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out"+sfx)); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); msgEl.textContent = "Selected: press Ctrl+C to copy."; }
     try { navigator.clipboard.writeText(summary()).then(function(){ msgEl.textContent = "Copied."; }, pick); } catch (e) { pick(); }
   });
-})();
+}
+buildAsks("asks", ASKS, "note", "One app Schedule drawing · decisions");
+buildAsks("asks2", ASKS2, "note2", "One app Schedule drawing · dates on the row (19 Dec)");
 render();
 })();
 </script>

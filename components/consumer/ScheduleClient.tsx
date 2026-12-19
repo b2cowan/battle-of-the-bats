@@ -9,9 +9,10 @@ import BottomSheet from '@/components/admin/BottomSheet';
 import { coachWarmAttr } from '@/lib/coach-warm-preview';
 import { addCalendarDays, formatShortWeekdayDate } from '@/lib/timezone';
 import {
-  SCHEDULE_WORDS as W, attendanceCount, attendanceLine, dayBand, rowStateWords, rowTime, rowTitle, sortRows, tournamentDayLine,
+  SCHEDULE_WORDS as W, attendanceCount, attendanceLine, rowStateWords, rowTime, rowTitle, sortRows, tournamentDayLine,
   firstInView, mergeShared, PICK_ALL, type ScheduleGroup, type SchedulePage, type SchedulePayload, type ScheduleRow,
 } from '@/lib/my-schedule-view';
+import { monthWords, stackedDay } from '@/lib/calendar-recipe';
 import warm from './warmTheme.module.css';
 import styles from './ScheduleClient.module.css';
 
@@ -34,7 +35,8 @@ type Loaded = SchedulePayload & { pick: string; shownFrom: string };
 type Way = 'earlier' | 'later';
 
 /**
- * Schedule (One app R1, Session 3 — drawing ONE_APP_R1_SCHEDULE_DRAWING.html, asks ruled 2026-12-18): one person's list, by day,
+ * Schedule (One app R1, Session 3 — drawing ONE_APP_R1_SCHEDULE_DRAWING.html, asks ruled 2026-12-18; month headings with the date
+ * on each row, ruled 2026-12-19): one person's list, in day order,
  * of everything they can already open — their teams, their clubs' own events and tournament days, the teams they follow. Opens
  * on today, TWENTY AT A TIME (owner 2026-12-18, replacing ruling 4's four weeks: a quiet team's next game is the first row, never
  * an empty month); one olive pill narrows it to one team, club or followed team (ruling 5), and the pick is read for itself;
@@ -195,13 +197,13 @@ export default function ScheduleClient() {
         {nothing && <p className={styles.quiet}>{W.emptyTitle}.</p>}
 
         {data && !empty && !nothing && (
-          <CoachRowList label={W.title}>
+          <CoachRowList label={W.title} className={styles.list}>
             {canEarlier && (
               <li className={styles.moreItem}>
                 <button type="button" className={styles.more} onClick={() => more('earlier')}>{W.earlier}</button>
               </li>
             )}
-            <Days rows={rows} today={today} from={data.shownFrom} to={data.to} showWho={showWho} onOpen={setOpen} />
+            <Months rows={rows} today={today} from={data.shownFrom} to={data.to} showWho={showWho} onOpen={setOpen} />
             {canLater && (
               <li className={styles.moreItem}>
                 <button type="button" className={styles.more} onClick={() => more('later')} disabled={busy.later}>{W.later}</button>
@@ -229,32 +231,36 @@ export default function ScheduleClient() {
   );
 }
 
-/** The first of the list's rows and day bands still on screen, and where it sits (Show earlier's anchor). */
+/** The first of the list's rows still on screen, and where it sits (Show earlier's anchor). Rows only: a month heading stays
+ *  pinned under the top bar, so it never moves when the earlier days arrive. */
 function readAnchor(root: HTMLElement | null): { el: Element; top: number } | null {
   if (!root) return null;
-  const items = [...root.querySelectorAll('li[data-row-list-row], li[data-row-band]')];
+  const items = [...root.querySelectorAll('li[data-row-list-row]')];
   const boxes = items.map(el => el.getBoundingClientRect());
   const i = firstInView(boxes);
   return i < 0 ? null : { el: items[i], top: boxes[i].top };
 }
 
-/** The rows by day: a band per day ("Today · Thu, May 20" said in words), and a "Now" line when nothing is on today. */
-function Days({ rows, today, from, to, showWho, onOpen }: {
+/** The rows by month: a heading for each month, the date on the row (owner 2026-12-19), and a "Now" line when nothing is on
+ *  today. The line only ever sits BETWEEN a finished row and the next one: at the top or bottom of the list it divides
+ *  nothing and just repeats what the dates already say (owner 2026-12-18). */
+function Months({ rows, today, from, to, showWho, onOpen }: {
   rows: ScheduleRow[]; today: string; from: string; to: string; showWho: boolean; onOpen: (r: ScheduleRow) => void;
 }) {
   const nowLine = today >= from && today <= to && !rows.some(r => r.day === today);
   const nowAt = nowLine ? rows.findIndex(r => r.day > today) : -1;
   const out: ReactNode[] = [];
-  let lastDay = '';
+  let lastMonth = '';
   rows.forEach((r, i) => {
-    if (i === nowAt) out.push(<NowLine key="now" />);
-    if (r.day !== lastDay) {
-      lastDay = r.day;
-      out.push(<CoachRowBand key={`band:${r.day}`}><span className={r.day === today ? styles.todayBand : undefined}>{dayBand(r.day, today)}</span></CoachRowBand>);
+    if (i === nowAt && i > 0) out.push(<NowLine key="now" />);
+    const month = r.day.slice(0, 7);
+    if (month !== lastMonth) {
+      lastMonth = month;
+      out.push(<CoachRowBand key={`band:${month}`}>{monthWords(month)}</CoachRowBand>);
     }
-    out.push(<Row key={r.key} row={r} showWho={showWho} onOpen={onOpen} />);
+    // The now line never falls inside a day, so the row above is the one that decides.
+    out.push(<Row key={r.key} row={r} today={today} sameDay={i > 0 && rows[i - 1].day === r.day} showWho={showWho} onOpen={onOpen} />);
   });
-  if (nowLine && nowAt === -1) out.push(<NowLine key="now" />);
   return <>{out}</>;
 }
 
@@ -266,17 +272,22 @@ function NowLine() {
   );
 }
 
-function Row({ row: r, showWho, onOpen }: { row: ScheduleRow; showWho: boolean; onOpen: (r: ScheduleRow) => void }) {
+function Row({ row: r, today, sameDay, showWho, onOpen }: {
+  row: ScheduleRow; today: string; sameDay: boolean; showWho: boolean; onOpen: (r: ScheduleRow) => void;
+}) {
   const struck = r.state === 'cancelled';
   const state = rowStateWords(r);
   const caption = r.tournamentDay ? tournamentDayLine(r.tournamentDay) : r.place;
+  const time = <span className={struck ? styles.struck : undefined}>{rowTime(r)}</span>;
   return (
     <CoachRow
       as="button"
       aria-haspopup="dialog"
       onClick={() => onOpen(r)}
-      lead={<span className={struck ? styles.struck : undefined}>{rowTime(r)}</span>}
+      // A computer reads the clock after the date; a phone reads it at the row's end (the same words, one of them drawn).
+      lead={time}
       leadKind="time"
+      dated={{ ...stackedDay(r.day, today), sameDay, time, everyWidth: true, trailOverCount: true }}
       title={<span className={struck ? styles.struck : undefined}>{rowTitle(r, showWho)}</span>}
       caption={caption ?? undefined}
       count={attendanceCount(r.attendance)}
