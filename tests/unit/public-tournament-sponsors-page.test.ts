@@ -89,7 +89,7 @@ describe('where it sits (the drawing’s tab 7)', () => {
   });
   it('the server reads the one fact (no tournament ticks); the row, the page’s layout and the routes ask the same rule', () => {
     const admin = readCode('app/[orgSlug]/admin/layout.tsx');
-    assert.match(admin, /\(isTournamentOnlyWorkspace\(authCtx\.org\) \? hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_branding'\) : authCtx\.role === 'admin'\)\s*\? opensEveryTournament\(authCtx\)\.catch\(\(\) => false\) : Promise\.resolve\(false\)/);
+    assert.match(admin, /\(\(isTournamentOnlyWorkspace\(authCtx\.org\) \? hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_branding'\) : authCtx\.role === 'admin'\)\s*\|\| hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_members'\)\)\s*\? opensEveryTournament\(authCtx\)\.catch\(\(\) => false\) : Promise\.resolve\(false\)/);
     assert.match(readCode('app/[orgSlug]/admin/tournaments/sponsors/layout.tsx'), /opensTournamentSponsorListNow\(ctx\)\.catch\(\(\) => false\)/, 'a failed read is a refusal');
     assert.match(readCode('lib/api-auth.ts'), /if \(assignments\.error\) throw assignments\.error;\n\s*return tournamentLimitFrom\(/, 'the ticks read never turns an error into "every tournament"');
     assert.match(admin, /opensEveryTournament=\{everyTournament\}/);

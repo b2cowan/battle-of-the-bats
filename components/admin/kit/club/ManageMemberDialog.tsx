@@ -34,6 +34,7 @@ import { formatInOrgZone, formatStoredDate } from '@/lib/timezone';
 import { TWO_STEP_FRESH_CODE } from '@/lib/code-again';
 import { CO_OWNER_WORDS } from '@/lib/co-owner';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
+import { useOrg } from '@/lib/org-context';
 import KitDialog from './KitDialog';
 import PageNotice, { refusalNotice } from './PageNotice';
 import { RecordAction, RecordDelete } from './RepKit';
@@ -190,6 +191,10 @@ export default function ManageMemberDialog({
     && (repGroups.length > 0 || (wasLimited && member.repGroupIds.length === 0)) && !draftNeverLimited;
   // A club with no tournaments yet can still set someone up as limited (owner ruling 2026-12-18).
   const canScopeTournaments = canManage && !targetIsOwner;
+  // ⚖ Option A (owner ruling 2026-12-19): a manager limited to some tournaments can't give "Every tournament" (the route refuses
+  // it). The choice stays visible, greyed, for someone limited; someone who already opens every tournament keeps it as it is.
+  const { opensEveryTournament } = useOrg();
+  const cannotGiveEvery = !viewerIsOwner && !opensEveryTournament && wasTournamentLimited;
 
   // A volunteer's access is their job (P1): "Helping with", for anyone who may invite.
   const isVolunteer = role === 'official' && !targetIsOwner;
@@ -669,7 +674,7 @@ export default function ManageMemberDialog({
                               <div className={styles.foldList}>
                                 <div role="radiogroup" aria-label={`Tournaments for ${who}`} className={styles.choiceList}>
                                   <label className={styles.choiceRow}>
-                                    <input type="radio" name="tournament-scope" checked={!onlyTicked} onChange={() => setOnlyTicked(false)} />
+                                    <input type="radio" name="tournament-scope" checked={!onlyTicked} disabled={cannotGiveEvery} onChange={() => setOnlyTicked(false)} />
                                     <span>{TW.every}</span>
                                   </label>
                                   <label className={styles.choiceRow}>
@@ -677,6 +682,7 @@ export default function ManageMemberDialog({
                                     <span>{TW.onlyTicked}</span>
                                   </label>
                                 </div>
+                                {cannotGiveEvery && <p className={ck.hint}>{TW.everyNotYours}</p>}
                                 {onlyTicked && (
                                   <div className={styles.levelTicks}>
                                     <p className={ck.hint}>

@@ -102,7 +102,25 @@ export const TOURNAMENT_LIMIT_WORDS = {
   noneHint: 'No tournaments yet. Tick one to let them in.',
   noneToTick: 'No tournaments yet. Once your club makes one, tick it here to let them in.',
   only: (n: number) => `Only ${n} tournament${n === 1 ? '' : 's'}.`,
+  /** A limited manager is never offered Every tournament (owner ruling 2026-12-19, Option A). */
+  everyNotYours: 'Only someone who opens every tournament can give every tournament.',
+  /** A limited manager's invitation (Option A): the new person starts with the inviter's tournaments. */
+  inviteLimited: 'They’ll open only the tournaments you open. Change which in Manage once they’ve joined.',
+  /** A limited manager changing the role of someone who opens a tournament they don't (Option A). */
+  coachOfferNotYours: 'They coach here, and a board role would change which tournaments they open, so the owner or an admin who opens every tournament offers it.',
+  beyondReach: 'They open tournaments you don’t, so their role is changed by the owner or an admin who opens every tournament.',
 } as const;
+
+/**
+ * ⚖ A LIMITED MANAGER STAYS INSIDE THEIR OWN TOURNAMENTS (owner ruling 2026-12-19, Option A, from /review of mig 665): a
+ * manager limited to some tournaments invites only people limited to theirs, and changes a role only for someone whose
+ * tournaments are all theirs. `mine`/`theirs` as sign-in reads them: null = every tournament.
+ */
+export function withinTournamentReach(mine: string[] | null, theirs: string[] | null): boolean {
+  if (mine === null) return true;
+  if (theirs === null) return false;
+  return theirs.every(id => mine.includes(id));
+}
 
 /**
  * ⚖ Families is never given to a member limited to some teams (Club Tier Stage 5a, Ask 12): a family's record spans every

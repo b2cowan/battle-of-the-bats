@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, readLevelLimit } from '@/lib/api-auth';
+import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, readLevelLimit, readAssignedTournamentIds } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter, ROLE_DEFAULTS } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
+import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS, TOURNAMENT_LIMIT_CLEARED, TOURNAMENT_LIMIT_WORDS, withinTournamentReach } from '@/lib/member-access';
+import { tournamentReachOfUser } from '@/lib/tournament-limit-server';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
@@ -18,7 +19,7 @@ import { readAccountKeepFacts } from '@/lib/member-account-keep-server';
 import { hasOpenClosure } from '@/lib/account-close-server';
 import { keepClubNameBeforeRemoval } from '@/lib/kept-names-server';
 import { reachableEmail } from '@/lib/account-reachable';
-import { withObservability } from '@/lib/observability';
+import { withObservability, captureAndJson } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { discardClubWorkUnlessAllowed } from '@/lib/bank-check-work-server';
 import { FAMILIES_GRANT_REFUSAL } from '@/lib/families-words';
@@ -416,6 +417,22 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         { error: 'You can’t change your own role. Ask the club’s owner.', code: 'own_role' },
         { status: 403 },
       );
+    }
+    // ⚖ Option A (owner ruling 2026-12-19): a manager limited to some tournaments changes the role only of someone whose
+    // tournaments are all their own, so a role change can never reach past what they open themselves. A failed read refuses.
+    if (ctx.role !== 'owner') {
+      let within: boolean;
+      try {
+        within = withinTournamentReach(
+          await tournamentReachOfUser(org.id, ctx.user.id),
+          await readAssignedTournamentIds({ id: target.id as string, role: target.role as OrgRole }),
+        );
+      } catch (e) {
+        return captureAndJson(e, { error: 'We couldn’t check which tournaments they open. Try again.', code: 'reach_check_failed' }, 503);
+      }
+      if (!within) {
+        return NextResponse.json({ error: TOURNAMENT_LIMIT_WORDS.beyondReach, code: 'beyond_own_access' }, { status: 403 });
+      }
     }
     // A13 / A02: the board roles are assignable (treasurer; the league roles when the club runs a
     // house league — Ask 2), and anything else is REFUSED. This used to coerce every unrecognised
