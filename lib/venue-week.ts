@@ -10,7 +10,7 @@
  * a team outside them as "A team" (owner ruling 2026-12-18, question A; the Calendar's Stage 2a word). The server decides
  * all of it (`lib/venue-week-server.ts`): the page and the sheet print what they are sent.
  */
-import { formatShortWeekdayDate, formatWeekRange, formatWeekdayDate, isCalendarDate, mondayOfDay, orgDayKey } from './timezone.ts';
+import { formatShortWeekdayDate, formatWeekdayDate, isCalendarDate, mondayOfDay, orgDayKey } from './timezone.ts';
 import { pluralize } from './utils.ts';
 import { clashTimeRange } from './venue-clash-words.ts';
 import type { ClubBooking } from './venue-clash.ts';
@@ -56,8 +56,6 @@ export const VENUE_PAGE_WORDS = {
   details: 'Details',
   printWeek: 'Print this week',
   edit: 'Edit',
-  earlierWeek: 'Earlier week',
-  laterWeek: 'Later week',
   nothingThisWeek: 'Nothing is booked here this week.',
   noPermitHere: 'No permit holds time here this year. None is needed to book it.',
   seeInPermits: 'See it in Permits',
@@ -78,11 +76,6 @@ export const VENUE_PAGE_WORDS = {
 /** The Monday of the week holding `day` (any day; today when absent, not a real date, or outside 2000 to 2099). */
 export function venueWeekStart(day: string | null | undefined, today: string): string {
   return mondayOfDay(day && isCalendarDate(day) && day >= '2000-01-01' && day <= '2099-12-31' ? day : today);
-}
-
-/** "Dec 14 to 20" — the week's span, as the arrows say it. */
-export function venueWeekWords(from: string, to: string): string {
-  return formatWeekRange(from, to, false).replace(' – ', ' to ');
 }
 
 /** "Tue, Dec 15". */

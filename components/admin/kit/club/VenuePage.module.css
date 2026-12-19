@@ -11,17 +11,10 @@
 /* The address line in the toolbar: the drawing's 15px, the Maps door beside it. */
 .address { font-size: var(--type-body); color: var(--text-primary); }
 
-/* A section heading with its week arrows on the same line. */
-.sectionRow { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.sectionRow h2 { margin-bottom: 0.4rem; }
-.weekNav { display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.85rem; }
-.weekSpan { font-size: var(--type-support); color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.weekStep {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2rem; height: 2rem; border: 1px solid var(--home-line); border-radius: 6px;
-  background: var(--card-bg); color: var(--text-secondary); cursor: pointer;
-}
-.weekStep:hover { color: var(--text-primary); background: var(--home-olive-soft); }
+/* A section heading with the calendars' date row on its line. The row holds the space, so the heading stays level with
+   the other column's; on a narrow phone the dates drop under it. */
+.sectionRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.75rem; margin: 0.7rem 0 0.4rem; }
+.sectionRow h2 { margin: 0; }
 
 .nowrap { white-space: nowrap; }
 .bookingName { font-weight: 600; color: var(--text-primary); }
@@ -48,8 +41,7 @@
 .foot { margin-top: 2rem; }
 .actionError { margin: 0.5rem 0 0; font-size: var(--type-support); color: var(--danger); }
 
-/* The tap floor below a desk (the layout sweep): the week arrows and the doors. */
+/* The tap floor below a desk (the layout sweep): the doors (the date row carries its own). */
 @media (max-width: 768px) {
-  .weekStep { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
   .door, .more { min-height: var(--tap-min, 44px); }
 }

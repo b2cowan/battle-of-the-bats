@@ -8,7 +8,7 @@ import './_sponsorships-open-for-test.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  venueWeekDocument, venueWeekStart, venueWeekWords, weekRowForTournamentDay, weekRowFromCalendar, weekRowFromPool, type VenueWeekRow,
+  venueWeekDocument, venueWeekStart, weekRowForTournamentDay, weekRowFromCalendar, weekRowFromPool, type VenueWeekRow,
 } from '../../lib/venue-week.ts';
 import type { ClubBooking } from '../../lib/venue-clash.ts';
 import type { CalendarBooking } from '../../lib/club-calendar-view.ts';
@@ -130,7 +130,6 @@ describe('The week in the address (ruling 5)', () => {
     assert.equal(venueWeekStart('2026-02-30', '2026-12-18'), '2026-12-14');
     assert.equal(venueWeekStart('9999-12-31', '2026-12-18'), '2026-12-14');
     assert.equal(venueWeekStart('0000-00-00', '2026-12-18'), '2026-12-14');
-    assert.equal(venueWeekWords('2026-12-14', '2026-12-20'), 'Dec 14 to 20');
   });
 });
 

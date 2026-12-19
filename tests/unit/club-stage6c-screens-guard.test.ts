@@ -237,6 +237,10 @@ describe('8. one spelling; the zone read from the zone; the olive switch', () =>
       assert.match(code, /<ScheduleDateNav /, f);
       assert.doesNotMatch(code, /aria-pressed=\{view === v\}|styles\.viewToggle|repKit\.views|ChevronLeft/, `${f} draws its own switch or arrows`);
     }
+    // A venue's page steps its This week with the same date row (owner 2026-12-19: it had drawn smaller arrows of its own).
+    const venue = readCode('app/[orgSlug]/admin/permits/venues/[venueId]/page.tsx');
+    assert.match(venue, /<ScheduleDateNav view="week" cursor=\{shownFrom\} /);
+    assert.doesNotMatch(venue, /ChevronLeft/);
     // The switch's look lives in the coach kit's sheet since Toolbar Rules Stage 2 (its `ViewSwitch`); the arrows here.
     const kitCss = readCode('components/coaches/kit/CoachKit.module.css');
     const rule = (css: string, sel: string) => css.slice(css.indexOf(`\n${sel} {`), css.indexOf('}', css.indexOf(`\n${sel} {`)));

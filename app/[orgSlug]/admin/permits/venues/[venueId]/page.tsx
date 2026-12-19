@@ -25,7 +25,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, CloudRain, MapPin, Pencil, Printer } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronRight, CloudRain, MapPin, Pencil, Printer } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -35,6 +35,7 @@ import { addCalendarDays, formatEventDateRange, formatStoredDate, formatWeekRang
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar, kit } from '@/components/coaches/kit';
+import { ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
   ClubRow, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, RecordAction, RecordDelete, RepChip, repKit,
@@ -57,7 +58,7 @@ import { PERMIT_WORDS as PW, hoursWords, permitMoney } from '@/lib/permit-words'
 import type { PermitListRow, PermitsYearRead, VenuePermitCounts } from '@/lib/permit-server';
 import { VENUES_TAB_LABEL, venuesHref } from '@/lib/admin-kit-nav';
 import {
-  VENUE_PAGE_WORDS as W, VENUE_WEEK_ROWS, venueDayWords, venueWeekDocument, venueWeekStart, venueWeekWords, type VenueWeekRead, type VenueWeekRow,
+  VENUE_PAGE_WORDS as W, VENUE_WEEK_ROWS, venueDayWords, venueWeekDocument, venueWeekStart, type VenueWeekRead, type VenueWeekRow,
 } from '@/lib/venue-week';
 import LoadingState from '@/components/shared/LoadingState';
 
@@ -254,23 +255,12 @@ export default function VenuePage() {
     </>
   );
 
-  const weekArrows = (
-    <span className={vp.weekNav}>
-      <button type="button" className={vp.weekStep} aria-label={W.earlierWeek} onClick={() => goWeek(addCalendarDays(shownFrom, -7))}>
-        <ChevronLeft size={16} aria-hidden />
-      </button>
-      <span className={vp.weekSpan}>{venueWeekWords(shownFrom, addCalendarDays(shownFrom, 6))}</span>
-      <button type="button" className={vp.weekStep} aria-label={W.laterWeek} onClick={() => goWeek(addCalendarDays(shownFrom, 7))}>
-        <ChevronRight size={16} aria-hidden />
-      </button>
-    </span>
-  );
-
   const thisWeek = (
     <section aria-labelledby="venue-week-head">
       <div className={vp.sectionRow}>
         <h2 id="venue-week-head" className={own.sectionHead}>{W.thisWeek}</h2>
-        {weekArrows}
+        {/* The one date row every calendar draws (`ScheduleDateNav`) — never arrows of the page’s own (owner 2026-12-19). */}
+        <ScheduleDateNav view="week" cursor={shownFrom} onStep={dir => goWeek(addCalendarDays(shownFrom, dir * 7))} />
       </div>
       {weekFailed ? <LoadFailed title={W.weekFailed} onRetry={() => void loadWeek()} />
         : !weekNow ? <LoadingState label="Loading this week…" />
