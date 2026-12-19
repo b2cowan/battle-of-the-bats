@@ -3,7 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { orgDayKey } from './timezone';
 import { isUuid } from './utils';
 import {
-  forgetClubNews, readNewsCore, readNewsSettings, saveNewsSettings,
+  forgetClubNews, readNewsCore, readNewsSettings, saveNewsSettings, winPictureFacts,
   type NewsCore, type NewsPostRow, type NewsSettings,
 } from './club-news-server';
 import {
@@ -20,6 +20,7 @@ import { NEWS_CLUB_WORDS as W, NEWS_INSTAGRAM_VERSION, NEWS_OWN_POST_VERSION, cl
 import { instagramNotices } from './club-news-instagram-server';
 import { readClubSiteHolds } from './club-site-holds';
 import { linkRecords, type InstagramStaffNotice, type LinkRecordRow } from './club-news-instagram';
+import type { WinPictureRead } from './win-picture';
 import type { Organization } from './types';
 
 /**
@@ -169,6 +170,9 @@ export interface DeskPost {
   /** A club post the club took down: Edit it reopens it as a draft (owner 2026-12-02, Q-C; mig 587). */
   canReopen: boolean;
   canDelete: boolean;
+  /** A win's picture (Stage 9, Session 9D): its facts while the site says it and our staff don't hold it, else why not. Null
+   *  for any other kind. The route turns it into the picture's words. */
+  pictureRead: WinPictureRead | null;
 }
 
 /** A post as its window shows it. Null when it is not this club's (or its fact is gone). */
@@ -228,14 +232,18 @@ export async function readDeskPost(org: Organization, today: string, postId: str
       : row.state === 'on_site' && holds.toldPosts.has(row.id) ? { state: 'told', deadline: holds.toldPosts.get(row.id)! } : null,
     canReopen: row.kind === 'club' && row.state === 'taken_down' && row.taken_down_reason === 'club',
     canDelete: row.kind === 'club' && row.state !== 'on_site',
+    pictureRead: row.kind !== 'win' ? null : held ? { refused: 'held' } : pictureOf(winPictureFacts(core, row.source_event_id, row.id)),
   };
 }
+
+const pictureOf = (facts: ReturnType<typeof winPictureFacts>): WinPictureRead => (facts ? { facts } : { refused: 'notSaid' });
 
 /** What Post this win shows for a waiting win: the site's words, and the game. Null when it is not waiting (posted, skipped,
  *  older than 14 days, or no longer a win). */
 export async function readReadyWin(org: Organization, today: string, eventId: string) {
   const core = await readNewsCore(org, today);
-  return core.ready.find(w => w.eventId === eventId) ?? null;
+  const ready = core.ready.find(w => w.eventId === eventId);
+  return ready ? { ...ready, pictureRead: pictureOf(winPictureFacts(core, ready.eventId, null)) } : null;
 }
 
 /** The photo window's "In a News post" (w16): Post this win when the photo came from a game waiting in Ready to post, else

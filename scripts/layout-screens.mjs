@@ -1966,6 +1966,14 @@ export const SCREENS = [
   { id: 'admin-trophy-case',          area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case` },
   { id: 'admin-trophy-case-add',      area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case`,
     interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add to the trophy case', exact: true })) },
+  // Club Website Stage 9D: a trophy's window opened, its "Picture for Instagram" block above Remove (opening writes nothing;
+  // the 2026 "Spring Classic (walk)" row on the dev fixture).
+  { id: 'admin-trophy-case-edit',     area: 'public-site', session: 'repClubOwner', ready: 'h1', scope: '[data-kit-dialog]', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case`,
+    interact: (page) => openKitDialogBy(page, page.locator('button[aria-haspopup="dialog"]', { hasText: 'Spring Classic (walk)' })) },
+  // Club Website Stage 9D: News › Post this win, its "Picture for Instagram" block last (opening writes nothing). The dev
+  // fixture's win (15U AAA, Dec 13 2026) leaves Ready after 14 days. Both measure the window alone (`scope`).
+  { id: 'admin-news-win',             area: 'public-site', session: 'repClubOwner', ready: 'h1', scope: '[data-kit-dialog]', path: (c) => `/${c.clubSlug}/admin/public-site/news`,
+    interact: (page) => openKitDialogBy(page, page.locator('button[aria-haspopup="dialog"]', { hasText: ' beat ' })) },
   // Club Website Stage 8B: Import past years, its paste step (a desk-only door; opening writes nothing).
   { id: 'admin-trophy-case-import',   area: 'public-site', session: 'repClubOwner', ready: 'h1', widths: ['1440'], path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case`,
     interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Import past years', exact: true })) },

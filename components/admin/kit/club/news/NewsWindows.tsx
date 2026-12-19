@@ -34,6 +34,8 @@ import { TROPHY_NEWS_WORDS as TNW, linkedTrophyLine } from '@/lib/club-trophies-
 import type { InstagramStaffNotice } from '@/lib/club-news-instagram';
 import { CLUB_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import InstagramPreview from './InstagramPreview';
+import WinPictureBlock from '../WinPictureBlock';
+import { WIN_PICTURE_WORDS as WPW, type WinPictureAnswer } from '@/lib/win-picture';
 import type { NewsPickItem, NewsPickPage, ClubPhotoTeam } from '@/lib/club-photos-club';
 import { NEWS_PICK_NO_TEAM, pickDetail } from '@/lib/club-news-pick';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
@@ -670,6 +672,8 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
   const postId = opened.kind === 'win_post' ? opened.postId : null;
   const [win, setWin] = useState<{ headline: string; line: string | null } | null>(null);
   const [post, setPost] = useState<DeskPost | null>(null);
+  /** Stage 9, Session 9D: the win picture's words, or why it has none (both reads carry it). */
+  const [picture, setPicture] = useState<WinPictureAnswer | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [ownLine, setOwnLine] = useState('');
   const [photoIds, setPhotoIds] = useState<string[]>(opened.kind === 'win' ? opened.photoIds : []);
@@ -689,6 +693,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
     fetch(newsApi(orgSlug, q), { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
       .then(d => {
         if (!live) return;
+        setPicture((d as { picture?: WinPictureAnswer | null }).picture ?? null);
         if (eventId) setWin(d);
         else { const p = d as DeskPost; setPost(p); setWin({ headline: p.headline, line: p.line }); setOwnLine(p.ownLine ?? ''); setPhotoIds(p.photos.map(x => x.id)); }
       })
@@ -824,6 +829,8 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
                 <PhotoStrip orgSlug={orgSlug} photos={post.photos} />
               </>
             )}
+            {/* The window's last block, before or after posting (drawing tab 5): never a photo, never the club's own line. */}
+            {picture && <WinPictureBlock answer={picture} note={WPW.winNote} />}
           </div>
         )}
       </KitDialog>

@@ -178,7 +178,7 @@ export const kitPosterFileName = (words: Pick<ShareKitWords, 'fileStem'>) => `${
 export const kitPictureFileName = (words: Pick<ShareKitWords, 'fileStem'>) => `${words.fileStem}-picture.png`;
 
 /** A file-name stem: lower case, letters and digits joined by "-". */
-function kitFileStem(text: string): string {
+export function kitFileStem(text: string): string {
   return text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
 }
 

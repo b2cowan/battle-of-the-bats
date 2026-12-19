@@ -30,6 +30,7 @@ import {
 import {
   divisionsSummary, posterChoicesOf, posterChoicesRow, type PosterChoices, type PosterDivision, type SeasonPosterFacts,
 } from './share-kit-choices';
+import type { PictureFrame } from './win-picture';
 import type { LeagueDivision, LeagueSeason, Organization, RepTeam } from './types';
 
 /**
@@ -58,6 +59,15 @@ async function addressesFor(org: Organization, path: string): Promise<{ pageUrl:
 function lookOf(org: Organization) {
   const theme = resolveTheme(org.themePreset, org.themePrimary, org.themeAccent);
   return { colour: theme.primary, accent: theme.accent, logoUrl: org.logoUrl?.trim() || null };
+}
+
+/**
+ * The frame the win picture wears (Session 9D; lib/win-picture.ts): the club's name, its look, and its home address as the
+ * kit picture prints it. Its two homes (News, the trophy case) are on the club's own site, so the home is always there.
+ */
+export async function clubPictureFrame(org: Organization): Promise<PictureFrame> {
+  const { address } = await addressesFor(org, '');
+  return { clubName: org.name, address, ...lookOf(org) };
 }
 
 function pageRefusal(org: Organization, page: 'league' | 'teams'): ShareKitRefusal | null {

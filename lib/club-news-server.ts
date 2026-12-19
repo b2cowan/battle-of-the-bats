@@ -22,6 +22,7 @@ import {
 } from './club-news-words';
 import { isUuid } from './utils';
 import { stampedTeamName } from './season-team-name';
+import type { WinPictureFacts } from './win-picture';
 import type { Organization } from './types';
 
 /**
@@ -447,6 +448,24 @@ function winWords(g: NewsGameRow, team: string, withScore = true): { headline: s
       teamScore: withScore ? g.team_score : null, opponentScore: withScore ? g.opponent_score : null,
     }),
     line: g.location?.trim() ? winPlaceLine(g.location.trim()) : null,
+  };
+}
+
+/**
+ * A win's picture facts (Club Website Stage 9, Session 9D; lib/win-picture.ts): only a win the site says NOW, which is the
+ * `sayable` rule above, already applied: a win waiting in Ready (`postId` null), or a win post up on the site. A win taken
+ * down, no longer a win, off a public schedule or naming a rostered player is in neither, so it has no picture. The team is
+ * the name the win was won under, as its headline says it.
+ */
+export function winPictureFacts(core: NewsCore, eventId: string | null, postId: string | null): WinPictureFacts | null {
+  if (!eventId) return null;
+  const says = postId ? core.posts.some(p => p.id === postId && p.kind === 'win') : core.ready.some(w => w.eventId === eventId);
+  const g = says ? core.games.find(x => x.id === eventId) : undefined;
+  if (!g?.opponent?.trim()) return null;
+  return {
+    team: (postId ? core.filedAs[postId] : undefined) ?? winTeamName(g, new Map(Object.entries(core.teamNames))),
+    opponent: g.opponent.trim(), teamScore: g.team_score, opponentScore: g.opponent_score,
+    place: g.location?.trim() || null, day: orgDayKey(g.starts_at),
   };
 }
 

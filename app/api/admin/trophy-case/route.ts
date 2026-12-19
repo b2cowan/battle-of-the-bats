@@ -12,6 +12,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { opensClubNews } from '@/lib/club-photos-route';
 import { getAuthContextWithScope, scopeGuard } from '@/lib/api-auth';
 import { mayLinkRepTeams } from '@/lib/registration-access';
+import { clubPictureFrame } from '@/lib/share-kit-server';
 
 // 8C-2 (T10): the News lines show, and a save may link or start a post, only for a seat the News door itself lets in
 // (opensClubNews, the door's own rule).
@@ -53,7 +54,9 @@ export const GET = withObservability(async (req: Request) => {
     const asks = isUuid(waitingFor) && !!lines?.inScope(waitingFor);
     return NextResponse.json({ registrations: asks ? await waitingRegistrations(door.ctx.org, waitingFor) : [] });
   }
-  return NextResponse.json({ ...(await readTrophyDesk(door.ctx.org, seesLeague, opensClubNews(door.ctx), lines)), thisYear: Number(tournamentToday().slice(0, 4)) });
+  // `pictureFrame` (Stage 9, Session 9D): the club's look and address, so each trophy's window makes its picture with no second read.
+  const [desk, pictureFrame] = await Promise.all([readTrophyDesk(door.ctx.org, seesLeague, opensClubNews(door.ctx), lines), clubPictureFrame(door.ctx.org)]);
+  return NextResponse.json({ ...desk, thisYear: Number(tournamentToday().slice(0, 4)), pictureFrame });
 }, { route: '/api/admin/trophy-case' });
 
 /**

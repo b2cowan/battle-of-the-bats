@@ -11,7 +11,7 @@ import {
 } from '@/lib/share-kit-choices';
 import { generateKitPictureBlob, KIT_PICTURE } from '@/lib/share-kit-picture';
 import { hexOf as colour, JSPDF_LINE_HEIGHT, JSPDF_MIDDLE_DROP, PT, type PosterText, type SharePosterPlan } from '@/lib/share-kit-plan';
-import { loadPictureLogo, pictureLook } from '@/lib/share-picture-look';
+import { usePortraitPicture } from '@/lib/hooks/usePortraitPicture';
 import { shareScoreImage } from '@/lib/share-card';
 import { deliverFile } from '@/lib/export/deliver-file';
 
@@ -114,7 +114,7 @@ export default function ShareKitWindow({ api, onClose }: {
   const words = answer?.ok ? answer.words : null;
   const poster = answer?.ok ? answer.poster : null;
   const offer = answer?.ok ? answer.offer ?? null : null;
-  const picture = useKitPicture(pictureWords);
+  const picture = usePortraitPicture(pictureWords, generateKitPictureBlob);
   const identity = answer ? (answer.ok ? answer.words.identity : answer.identity) : null;
 
   async function downloadPoster() {
@@ -326,30 +326,6 @@ function putChoices(api: string, choices: PosterChoices, closing = false): Promi
   return fetch(api, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(choices), keepalive: closing,
   }).then(res => res.ok, () => false);
-}
-
-/** The portrait picture, made once per words in this browser; its blob address is let go when the window closes. */
-function useKitPicture(words: ShareKitWords | null) {
-  const [png, setPng] = useState<{ blob: Blob; url: string } | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!words) return;
-    let off = false;
-    let made: string | null = null;
-    (async () => {
-      try {
-        const logo = await loadPictureLogo(words.logoUrl);
-        const blob = await generateKitPictureBlob(words, pictureLook(words.colour), logo);
-        if (off) return;
-        made = URL.createObjectURL(blob);
-        setPng({ blob, url: made });
-      } catch {
-        if (!off) setFailed(true);
-      }
-    })();
-    return () => { off = true; if (made) URL.revokeObjectURL(made); };
-  }, [words]);
-  return { png, failed };
 }
 
 /**

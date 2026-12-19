@@ -39,6 +39,8 @@ import type {
 } from '@/lib/club-trophies-desk';
 import type { WaitingItem } from '@/lib/club-trophy-reports';
 import css from './Trophies.module.css';
+import WinPictureBlock from '../WinPictureBlock';
+import { WIN_PICTURE_WORDS as WPW, trophyPictureAnswer, type PictureFrame } from '@/lib/win-picture';
 
 export const trophyApi = (orgSlug: string) => `/api/admin/trophy-case?orgSlug=${encodeURIComponent(orgSlug)}`;
 
@@ -184,8 +186,10 @@ function newsPostOptions(posts: readonly TrophyNewsPost[]) {
   ];
 }
 
-export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPosts = null, onClose, onChanged }: {
+export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPosts = null, pictureFrame = null, onClose, onChanged }: {
   orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; row: TrophyDeskRow | null; seed?: TrophySeed;
+  /** Stage 9, Session 9D: the club's look and address for a saved trophy's picture (the desk's); null makes no picture block. */
+  pictureFrame?: PictureFrame | null;
   /** 8B: what heads the body (the changed notice on a phone, where the row has no room for it). */
   top?: ReactNode;
   /** 8C-2: the club's written posts; null for a seat that doesn't open News (no News lines). */
@@ -238,6 +242,8 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
     }, thisYear, NEWS_HEADLINE_MAX)
     : null;
   const postOptions = useMemo(() => (newsPosts ? newsPostOptions(newsPosts) : []), [newsPosts]);
+  // The picture is made from the trophy as SAVED (the desk's row), never from the boxes being typed in.
+  const picture = useMemo(() => (row && pictureFrame ? trophyPictureAnswer(row, pictureFrame) : null), [row, pictureFrame]);
 
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
 
@@ -407,6 +413,9 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
               )}
             </>
           )}
+
+          {/* Stage 9, Session 9D (drawing tab 5): the window's last block, above its rare Remove door. */}
+          {picture && <WinPictureBlock answer={picture} note={WPW.trophyNote} waitFor={dirty ? WPW.saveFirst : null} />}
 
           {row && (
             <div className={css.rareDoor}>

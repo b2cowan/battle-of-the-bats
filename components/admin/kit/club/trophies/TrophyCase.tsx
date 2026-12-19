@@ -45,8 +45,9 @@ import { SeveralWindow, TrophyWindow, trophyApi } from './TrophyWindows';
 import { ChangedNotice, FinishMark, SkippedList, ToApprove, WaitingOnCoaches, whenWon } from './TrophyInbox';
 import ImportWindow from './ImportWindow';
 import css from './Trophies.module.css';
+import type { PictureFrame } from '@/lib/win-picture';
 
-type DeskRead = TrophyDesk & { thisYear: number };
+type DeskRead = TrophyDesk & { thisYear: number; pictureFrame: PictureFrame };
 type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string } | { kind: 'import' }
   | { kind: 'approve'; item: TrophyApproveItem } | { kind: 'waiting'; w: WaitingItem } | { kind: 'post'; seed: TrophyPostSeed };
 type View = 'case' | 'skipped';
@@ -245,7 +246,7 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
         <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={null} onClose={() => setOpen(null)} onChanged={changed} />
       )}
       {desk && editing && (
-        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={editing} onClose={() => setOpen(null)} onChanged={changed}
+        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={editing} pictureFrame={desk.pictureFrame} onClose={() => setOpen(null)} onChanged={changed}
           top={phone && editing.changed ? <ChangedNotice orgSlug={orgSlug} row={editing} onDone={m => { setOpen(null); changed(m); }} /> : undefined} />
       )}
       {desk && open?.kind === 'approve' && (
