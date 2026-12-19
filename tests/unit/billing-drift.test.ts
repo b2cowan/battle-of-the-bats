@@ -29,8 +29,8 @@ const PRICES = new Map<string, PriceFacts>([
   ['price_old', { planId: 'tournament_plus', billingCycle: 'monthly' }], // a replaced price, still recognised (Part 5)
   ['price_mystery', null],
 ]);
-const compare = (records: DriftRecord[], subs: DriftSubscription[], followedElsewhere: string[] = []) =>
-  compareBillingRecords({ records, subscriptions: new Map(subs.map(s => [s.id, s])), followedElsewhere: new Set(followedElsewhere), priceFacts: PRICES });
+const compare = (records: DriftRecord[], subs: DriftSubscription[], followedElsewhere: string[] = [], testMode = false) =>
+  compareBillingRecords({ records, subscriptions: new Map(subs.map(s => [s.id, s])), followedElsewhere: new Set(followedElsewhere), priceFacts: PRICES, testMode });
 const kinds = (ds: { kind: string }[]) => ds.map(d => d.kind);
 
 describe('Part 11: what the comparison names', () => {
@@ -59,6 +59,18 @@ describe('Part 11: what the comparison names', () => {
     const [d] = compare([record()], []);
     assert.equal(d.kind, 'gone');
     assert.equal(d.orgId, 'org-1');
+  });
+
+  it('test mode: an ended record whose subscription Stripe deleted is expected; live mode still names it', () => {
+    const ended = [record({ status: 'canceled' })];
+    assert.deepEqual(compare(ended, [], [], true), []);
+    assert.deepEqual(kinds(compare(ended, [], [], false)), ['gone']);
+  });
+
+  it('test mode: a record that has not ended is still "gone"', () => {
+    for (const status of ['active', 'trialing', 'past_due', null]) {
+      assert.deepEqual(kinds(compare([record({ status })], [], [], true)), ['gone'], String(status));
+    }
   });
 
   it('status, plan and cycle are each named with both sides', () => {
@@ -148,6 +160,20 @@ describe('Part 11: one day\'s run', () => {
     assert.deepEqual(h.retrieved, ['sub_1']);
     const g = harness({ list: async () => [] });
     assert.deepEqual(kinds((await runBillingDriftCheck(g.deps)).differences), ['gone']);
+  });
+
+  it('the sandbox forgives a deleted ended subscription and labels its email; the live check does neither', async () => {
+    const ended = { list: async () => [], records: [record({ status: 'canceled' })] };
+    const t = harness(ended);
+    assert.equal((await runBillingDriftCheck(t.deps)).outcome, 'equal');
+    assert.equal(t.mails.length, 0);
+    const live = harness(ended);
+    live.deps.environment = 'live';
+    assert.equal((await runBillingDriftCheck(live.deps)).outcome, 'differs');
+    assert.match(live.mails[0].subject, /^Stripe and our billing records disagree/);
+    const test = harness({ records: [record({ planId: 'club' })] });
+    await runBillingDriftCheck(test.deps);
+    assert.match(test.mails[0].subject, /^Test: Stripe and our billing records disagree/);
   });
 
   it('a Stripe failure is "could not compare", never a difference, and the owner is told once that day', async () => {

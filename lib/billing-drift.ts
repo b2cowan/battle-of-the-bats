@@ -28,6 +28,11 @@ import { formatStoredDate } from './timezone';
  * (no subscription), test ids (`mock_`). Stripe is read in ONE paged pass (the default list: every subscription not
  * cancelled); a record whose subscription is not in it is retrieved by itself (a cancelled one, or one that is gone).
  * Any read that fails makes the whole day "could not compare", never a difference.
+ *
+ * TEST MODE (Stripe's sandbox) has two rules of its own (owner 2026-12-19). Stripe deletes a cancelled test subscription
+ * 30 days later, and a Coaches Portal's record keeps the id, so a record that has ENDED and whose subscription Stripe no
+ * longer has is not a difference there. In live mode it still is, and a record that has not ended is "gone" in both. The
+ * sandbox's email subject starts "Test: ", so it is never mistaken for a real billing problem.
  */
 
 export type DriftKind = 'gone' | 'status' | 'plan' | 'cycle' | 'renewal' | 'price' | 'not_followed';
@@ -130,13 +135,18 @@ export function compareBillingRecords(input: {
   subscriptions: Map<string, DriftSubscription>;
   followedElsewhere: Set<string>;
   priceFacts: Map<string, PriceFacts>;
+  /** Stripe's sandbox: an ended record whose subscription Stripe has deleted is expected, not a difference. */
+  testMode: boolean;
 }): Difference[] {
-  const { records, subscriptions, followedElsewhere, priceFacts } = input;
+  const { records, subscriptions, followedElsewhere, priceFacts, testMode } = input;
   const out: Difference[] = [];
   for (const r of records) {
     const at = { subscriptionId: r.subscriptionId, orgId: r.orgId, name: r.name };
     const sub = subscriptions.get(r.subscriptionId);
-    if (!sub) { out.push({ kind: 'gone', ...at, ours: r.status, stripe: null }); continue; }
+    if (!sub) {
+      if (!(testMode && standing(r.status) === 'ended')) out.push({ kind: 'gone', ...at, ours: r.status, stripe: null });
+      continue;
+    }
     const stripeStanding = standing(sub.status);
     if (standing(r.status) !== stripeStanding) out.push({ kind: 'status', ...at, ours: r.status, stripe: sub.status });
     if (stripeStanding === 'ended') continue;
@@ -190,7 +200,9 @@ export async function runBillingDriftCheck(deps: BillingDriftDeps): Promise<Drif
     const facts = await inParallel(priceIds, READS_AT_ONCE, deps.planOfPrice);
     const priceFacts = new Map<string, PriceFacts>(priceIds.map((id, i) => [id, facts[i]]));
     check.recordsCompared = records.length;
-    check.differences = compareBillingRecords({ records, subscriptions, followedElsewhere, priceFacts });
+    check.differences = compareBillingRecords({
+      records, subscriptions, followedElsewhere, priceFacts, testMode: deps.environment === 'sandbox',
+    });
     check.outcome = check.differences.length ? 'differs' : 'equal';
   } catch (e) {
     check.outcome = 'could_not_compare';
@@ -210,9 +222,10 @@ export async function runBillingDriftCheck(deps: BillingDriftDeps): Promise<Drif
 // ── The owner's email ────────────────────────────────────────────────────────────────────────────────────────────
 
 export function driftSubject(check: DriftCheck): string {
-  if (check.outcome === 'could_not_compare') return 'Today’s billing check could not compare with Stripe';
+  const test = check.environment === 'sandbox' ? 'Test: ' : '';
+  if (check.outcome === 'could_not_compare') return `${test}Today’s billing check could not compare with Stripe`;
   const n = check.differences.length;
-  return `Stripe and our billing records disagree: ${n} ${n === 1 ? 'difference' : 'differences'}`;
+  return `${test}Stripe and our billing records disagree: ${n} ${n === 1 ? 'difference' : 'differences'}`;
 }
 
 const planName = (id: string | null) => (id ? PLAN_CONFIG[id as keyof typeof PLAN_CONFIG]?.label ?? id : 'none');
