@@ -205,6 +205,9 @@ signed-out visitor in a phone browser keeps the name beside the mark**, since th
 and nothing else on a visitor's screen would name us. Inside the store app everyone sees the bare mark. 2: **the visitor's bar
 reads "Home"** (the lit tab's word) and **a signed-in person's reads "Discover"** (one level down from Today, with the arrow).
 
+**Walked 2026-12-19:** 43 of 43 passed, on dev in a phone browser and on the Android app, and all nine owner calls were
+ruled "As built" (ledger §702). The defaults listed below now stand.
+
 **Built 2026-12-19.** One map (`lib/consumer-page-bar.ts`) names every page in the group, its parent and its button; one bar
 (`components/consumer/ConsumerPageBar.tsx`) draws it at 900px and under; the pages' headings carry `data-bar-named` and fold
 away there through one rule in `app/globals.css`. **The in-app check is a guard test, not a layout-sweep pass:**

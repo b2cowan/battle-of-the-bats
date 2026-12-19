@@ -5,7 +5,8 @@
 > dated 2026-12-11). The Android half of Stage A1 ran 2026-12-11/12 (§9). **Ruled 2026-12-12: Android first, in full; the iPhone half waits** (§9).
 > **Evaluated 2026-12-19 as two paths** (§9): the store path's gaps, and **Track C, "feels like an app"**, with its first
 > stage drawn. Owner page: https://claude.ai/artifact/Eq9vvEJtdwb8xJtzJgxZXX. **The owner ruled 23 of its 28 questions the
-> same day** (§9, "Track C rulings"). The five store questions (S1 to S5) are open. Nothing in Track C is built.
+> same day** (§9, "Track C rulings"). The five store questions (S1 to S5) are open. Track C's first
+> session, C1-A (the app's own top bar), was built and its walk passed 43 of 43 on 2026-12-19 (§702).
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -442,7 +443,7 @@ Read in the code while drawing: Today can't yet show families who haven't answer
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
 
-### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; nothing built)
+### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A built and walked 2026-12-19)
 
 **Why it exists.** The owner asked on 2026-12-19 for the project to be read as two paths, inside this project and not as
 a new one: (1) what it takes to be in the stores, and (2) what makes the app "a true phone app experience … not just a
