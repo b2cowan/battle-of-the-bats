@@ -88,16 +88,21 @@ export default function ClubBar({ club, preview = false }: { club: ClubFrameClub
 
       <div className={styles.actions}>
         {signedIn && myTeams.length === 1 && <MyTeamDoor team={myTeams[0]} />}
-        {signedIn ? (
-          <AccountMenu className={styles.word} wrapClassName={styles.account} signOutTo="here" teams={myTeams} door={door}>
-            <User className={styles.wordIcon} strokeWidth={1.8} aria-hidden />
-          </AccountMenu>
-        ) : (
-          // On a club's own address sign-in lives on FieldLogicHQ (host-only cookies), and returns the visitor to this same page there.
-          // pathname is the club-named path, which is exactly the page's address on fieldlogichq.ca.
-          <IntentPrefetchLink href={signInHref(pathname)} className={styles.word}>Sign in</IntentPrefetchLink>
-        )}
-        {/* On a phone the account sheet carries this door ("Go to"), so the bar's own icon steps aside — only where the menu is. */}
+        {/* The visitor's own door. Inside the app at phone width it steps aside (`.visitorDoor`): the app's bar carries Sign in
+            and Account there (One app C1-B, P4; the account menu too, the session's ask 3, owner 2026-12-19). */}
+        <span className={styles.visitorDoor}>
+          {signedIn ? (
+            <AccountMenu className={styles.word} wrapClassName={styles.account} signOutTo="here" teams={myTeams} door={door}>
+              <User className={styles.wordIcon} strokeWidth={1.8} aria-hidden />
+            </AccountMenu>
+          ) : (
+            // On a club's own address sign-in lives on FieldLogicHQ (host-only cookies), and returns the visitor to this same page there.
+            // pathname is the club-named path, which is exactly the page's address on fieldlogichq.ca.
+            <IntentPrefetchLink href={signInHref(pathname)} className={styles.word}>Sign in</IntentPrefetchLink>
+          )}
+        </span>
+        {/* On a phone in a browser the account sheet carries this door ("Go to"), so the bar's own icon steps aside — only
+            where the menu is (inside the app the band has no menu, so the icon stays). */}
         {door && <FlipPill resolution={door} variant="inline" className={`${flipStyles.clubLook} ${signedIn ? styles.doorInSheet : ''}`} />}
       </div>
     </header>

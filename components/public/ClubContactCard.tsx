@@ -6,6 +6,13 @@ import styles from './TryoutPage.module.css';
 
 /** I7 — the club's Copy, named for whose address it is (two identical names on one page can't be told apart). */
 export const COPY_CLUB_EMAIL = 'Copy the club’s email address';
+/** The same, for a tournament's address (the Overview's last rows inside the app, One app C1-B). */
+export const COPY_TOURNAMENT_EMAIL = 'Copy the tournament’s email address';
+/** The address block's lead and its Copy's name, by whose address it is. */
+export const CONTACT_WORDS = {
+  club: { lead: 'Questions? Email the club', copyLabel: COPY_CLUB_EMAIL },
+  tournament: { lead: 'Questions? Email the tournament', copyLabel: COPY_TOURNAMENT_EMAIL },
+} as const;
 
 /**
  * The address with Copy — an email link does nothing on some phones, so the address is shown and copyable. Built like

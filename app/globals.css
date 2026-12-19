@@ -2817,6 +2817,16 @@ html[data-app-shell] a:is([href="/for-tournament-organizers"], [href^="/for-tour
 html[data-app-shell] a:is([href="/for-coaches"], [href^="/for-coaches/"], [href^="/for-coaches?"], [href^="/for-coaches#"]),
 html[data-app-shell] a:is([href="/pitch"], [href^="/pitch/"], [href^="/pitch?"], [href^="/pitch#"]) { display: none !important; }
 
+/* ⚖ INSIDE THE APP A TOURNAMENT'S AND A CLUB'S PAGES END WHERE THEIR CONTENT ENDS (One app C1-B, owner rulings P3 and P4
+   2026-12-19): the website's footer (`data-web-footer`: TournamentFooter, ClubFooter) is not drawn. "Inside the app" is the
+   store app (the attribute) AND the installed web app (the display mode): ask 4, the rule the tournament pages' bar already
+   kept. The doors only a footer carried are the pages' last rows there (components/public/InAppFootRows.tsx). A browser
+   keeps the footer at every width. tests/unit/one-app-c1b-in-app-frame.test.ts pins it. */
+html[data-app-shell] [data-web-footer] { display: none; }
+@media (display-mode: standalone) {
+  [data-web-footer] { display: none; }
+}
+
 /* ⚖ AT PHONE WIDTH THE APP'S TOP BAR NAMES THE PAGE (One app C1-A, owner rulings A1/P1/P2 2026-12-19; ConsumerPageBar): a
    page's own heading, its in-page "← Home" and the account pages' "Back to your …" carry `data-bar-named` and fold away
    there, so no screen names itself twice. A computer keeps them (its bar does not name the page). Consumer shell only.

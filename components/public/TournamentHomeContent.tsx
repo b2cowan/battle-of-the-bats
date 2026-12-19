@@ -16,6 +16,7 @@ import { championCards, hostCardView } from '@/lib/public-host-card';
 import { loadHostClubOpenNow } from '@/lib/club-home-data';
 import { publicFrameHost } from '@/lib/public-frame';
 import { resolveOrgHomeHref } from '@/lib/module-entitlements';
+import { publicTournamentContactEmail } from '@/lib/public-frame-server';
 import { clubColourRoles } from '@/lib/club-colour-roles';
 import { directionsHref } from '@/lib/family-schedule-format';
 import { tournamentSponsorsFor } from '@/lib/club-sponsorships-server';
@@ -134,11 +135,22 @@ export default async function TournamentHomeContent({
   // The host card (Ask 4 / Ask B): the club's own Open now list, asked only when the club's public site is open and its
   // plan has one; the door is the layout's own answer (lib/public-frame.ts publicFrameHost), so the card, the band and the
   // footer cannot disagree. A failed read costs the card, never the page.
-  const openNow = await loadHostClubOpenNow(org, href).catch(() => null);
+  // The address is the footer's (the one Rules and News show); the preview never shows the app's rows, so it reads none.
+  const [openNow, orgHomeHref, contactEmail] = await Promise.all([
+    loadHostClubOpenNow(org, href).catch(() => null),
+    resolveOrgHomeHref(org).catch(() => null),
+    isPreview ? Promise.resolve(null) : publicTournamentContactEmail(tournament.id, org.contactEmail ?? null).catch(() => null),
+  ]);
+  const frameHost = publicFrameHost(org.name, tournament.name, orgHomeHref);
   const host = openNow === null ? null : hostCardView({
-    host: publicFrameHost(org.name, tournament.name, await resolveOrgHomeHref(org).catch(() => null)),
-    openNow, logoUrl: org.logoUrl ?? null, isPreview, clubHref: href(),
+    host: frameHost, openNow, logoUrl: org.logoUrl ?? null, isPreview, clubHref: href(),
   });
+  // INSIDE THE APP THE OVERVIEW ENDS WITH THE FOOTER'S DOORS (One app C1-B, owner 2026-12-19, asks 1 and 2): the app draws
+  // no website footer, so the address and the host ("Hosted by" opens the club, addressed as the footer's door was) are the
+  // page's last rows there. Never in the preview, which never sends the organizer out to the live site.
+  const inAppFoot = isPreview ? null : {
+    contactEmail, host: frameHost?.kind === 'hosted' ? { ...frameHost, href: href() } : frameHost,
+  };
   const clubRoles = clubColourRoles(org.themePreset, org.themePrimary, org.themeAccent);
   // The event's own finalization rule first, as the public answer resolves it (lib/public-tournament-data.ts).
   const requireFinalization = tournament.requireScoreFinalization ?? org.requireScoreFinalization ?? true;
@@ -176,6 +188,7 @@ export default async function TournamentHomeContent({
       champions={champions}
       afterDoors={afterDoors}
       host={host}
+      inAppFoot={inAppFoot}
       sponsors={sponsors}
       hostColours={{ fill: clubRoles.fill, onFill: clubRoles.onFill, edge: clubRoles.edge }}
     />

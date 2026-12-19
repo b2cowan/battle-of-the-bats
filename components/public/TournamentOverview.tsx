@@ -24,6 +24,8 @@ import { ClubSponsorStrip } from './ClubSponsors';
 import type { PublicSponsor } from '@/lib/club-sponsorships';
 import FollowTournamentLine from './FollowTournamentLine';
 import PublicPage from './PublicPage';
+import InAppFootRows from './InAppFootRows';
+import type { PublicFrameHost } from '@/lib/public-frame';
 import kit from './ClubKit.module.css';
 import styles from './PublicParts.module.css';
 
@@ -71,6 +73,7 @@ export default function TournamentOverview({
   champions,
   afterDoors,
   host,
+  inAppFoot,
   sponsors,
   hostColours,
 }: {
@@ -105,6 +108,9 @@ export default function TournamentOverview({
   afterDoors: { href: string; label: string; sub?: string | null }[];
   /** The host card (null = the organizer has no public club page) and the club's own colours for it. */
   host: HostCardView | null;
+  /** The footer's doors as the page's last rows inside the app (One app C1-B): the address and the host. Null in the
+   *  preview. */
+  inAppFoot: { contactEmail: string | null; host: PublicFrameHost | null } | null;
   /** The tournament's sponsors showing today (`tournamentSponsorsFor`; the preview's come without links). Empty = absent. */
   sponsors: readonly PublicSponsor[];
   hostColours: HostCardColours;
@@ -206,6 +212,14 @@ export default function TournamentOverview({
       {/* The sponsors (§7a ruling 5): the page's last thing, full width under both columns on a computer, after the side
           column on a phone, in every moment. The club home's own strip; absent when nothing is showing. */}
       <ClubSponsorStrip sponsors={sponsors} count={isPreview ? undefined : { org: orgSlug, surface: 'tournament', target: tournament.id }} />
+      {/* Inside the app, where no website footer is drawn, the footer's doors are the page's last rows (One app C1-B). */}
+      {inAppFoot && (
+        <InAppFootRows
+          label={`Contact ${tournament.name}`}
+          email={inAppFoot.contactEmail ? { whose: 'tournament', address: inAppFoot.contactEmail } : null}
+          host={inAppFoot.host}
+        />
+      )}
     </PublicPage>
   );
 }

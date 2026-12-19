@@ -315,7 +315,9 @@ describe('the strip: place words only, every club page, never a tournament\'s', 
   it('on the home the boxes sit UNDER the banner, above the first section (owner 2026-12-01, ask 1)', () => {
     const frame = read('components/public/ClubFrame.tsx');
     assert.match(frame, /const onHome = preview \|\| pathname\.replace\(\/\\\/\+\$\/, ''\) === `\/\$\{club\.slug\}`;/);
-    assert.match(frame, /<HomeNotices\.Provider value=\{onHome \? club : null\}>\{children\}<\/HomeNotices\.Provider>/,
+    // Named HomeClub since One app C1-B (2026-12-19): the same hand-over also carries the footer's doors, the home's last
+    // rows inside the app (ClubHomeFootRows), so it holds the club rather than only its boxes.
+    assert.match(frame, /<HomeClub\.Provider value=\{onHome \? club : null\}>\{children\}<\/HomeClub\.Provider>/,
       'the frame hands the boxes to the home only; every other page draws them under the bar');
     const home = read('components/public/ClubSiteHome.tsx');
     const banner = home.indexOf('styles.bannerStrip'), boxes = home.indexOf('<ClubHomeNotices />'), column = home.indexOf('<PublicPage frame="club">');

@@ -544,8 +544,10 @@
    switch — lib/public-frame.ts; plan §10a) ──
    In a browser the frame hides this bar (TournamentFrame.module.css). Inside the installed app it is today's bar, drawn
    on light: the club site's white card, hairline and soft ink, the selected tab in the organizer's ink (written on <html>
-   by the tournament layout), no tint behind it and no glow. Keyed to the frame's marker, so today's bar is untouched. */
-:global(html):has([data-public-frame='light']) .bottomNavTournament {
+   by the tournament layout), no tint behind it and no glow. Keyed to the frame's marker, so today's bar is untouched.
+   ⚖ A club's pages wear the same bar inside the app (One app C1-B, P4, 2026-12-19): the club site's marker joins, and the
+   selected tab takes the club's ink (the bar sits inside the club's site and reads its token block). */
+:global(html):has(:is([data-public-frame='light'], [data-club-site])) .bottomNavTournament {
   --nav-mobile-bg: #FFFFFF; /* token-exempt: the club site's fixed card (ClubFrame.module.css --club-card) */
   --border:        #E4E0D8; /* token-exempt: the club site's fixed hairline (--club-line) */
   --white-45:      #4E473D; /* token-exempt: the club site's fixed soft ink (--club-soft) */
@@ -554,5 +556,5 @@
   backdrop-filter: none;
   font-family: var(--font-sans);
 }
-:global(html):has([data-public-frame='light']) .bottomNavTournament .tab.active .iconWrap { background: none; }
-:global(html):has([data-public-frame='light']) .bottomNavTournament .activeDot { box-shadow: none; }
+:global(html):has(:is([data-public-frame='light'], [data-club-site])) .bottomNavTournament .tab.active .iconWrap { background: none; }
+:global(html):has(:is([data-public-frame='light'], [data-club-site])) .bottomNavTournament .activeDot { box-shadow: none; }

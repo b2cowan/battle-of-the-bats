@@ -23,8 +23,10 @@ import { usePublicPathname } from '@/lib/use-public-pathname';
 import { wearsClubFrame } from '@/lib/club-not-found-face';
 import type { OrgSection } from '@/lib/org-public-sections';
 import type { ClubSocialKind } from '@/lib/club-site';
+import ConsumerNav from '@/components/consumer/ConsumerNav';
 import ClubBar from './ClubBar';
 import ClubFooter from './ClubFooter';
+import InAppFootRows from './InAppFootRows';
 import ClubNoticeBanner, { type ClubFrameNotice } from './ClubNoticeBanner';
 import ClubClosureStrip from './ClubClosureStrip';
 import type { ClosureStrip } from '@/lib/club-notice';
@@ -77,11 +79,31 @@ function NoticeBoxes({ club }: { club: NoticeBoxesData }) {
  * hands them over. A notice or a closure exists only for a club with the public site (lib/club-frame-data.ts
  * `clubSiteOn`), and that club's home is always ClubSiteHome, so nothing handed over goes undrawn.
  */
-const HomeNotices = createContext<NoticeBoxesData | null>(null);
+const HomeClub = createContext<ClubFrameClub | null>(null);
 
 export function ClubHomeNotices() {
-  const club = useContext(HomeNotices);
+  const club = useContext(HomeClub);
   return club ? <NoticeBoxes club={club} /> : null;
+}
+
+/**
+ * INSIDE THE APP THE HOME ENDS WITH THE FOOTER'S DOORS (One app C1-B, owner 2026-12-19: "a club's contact details and
+ * documents stay as the last rows of its Home"). The app draws no website footer, so the club's address, its social links
+ * and "Contacts and documents" are the Home's last rows there (drawn only in the app; a browser keeps the footer). The
+ * home passes the About page door it already draws (its About us row), so the same page is not offered twice.
+ */
+export function ClubHomeFootRows({ aboutShown }: { aboutShown: string | null }) {
+  const club = useContext(HomeClub);
+  if (!club) return null;
+  return (
+    <InAppFootRows
+      label={`Contact ${club.name}`}
+      email={club.contactEmail ? { whose: 'club', address: club.contactEmail } : null}
+      doors={club.aboutHref && club.aboutHref !== aboutShown ? [{ href: club.aboutHref, label: 'Contacts and documents' }] : []}
+      socials={club.socials}
+      clubName={club.name}
+    />
+  );
 }
 
 /**
@@ -98,16 +120,21 @@ export default function ClubFrame({ club, preview = false, children }: { club: C
   const onHome = preview || pathname.replace(/\/+$/, '') === `/${club.slug}`;
 
   return (
-    <div className={styles.site} data-club-site="" data-club-face={club.face}>
+    <div className={styles.site} data-club-site="" data-club-face={club.face} data-club-preview={preview ? '' : undefined}>
       {/* The page's own "Skip to content" (WCAG 2.4.1): the root one lands at the top of <main>, which on a club page is
           the club's bar — so it steps aside (ClubFrame.module.css) and this one skips the bar. */}
       <a href="#club-content" className="skip-link">Skip to content</a>
       <ClubBar club={club} preview={preview} />
       <div id="club-content" tabIndex={-1} className={styles.page}>
         {!onHome && <NoticeBoxes club={club} />}
-        <HomeNotices.Provider value={onHome ? club : null}>{children}</HomeNotices.Provider>
+        <HomeClub.Provider value={onHome ? club : null}>{children}</HomeClub.Provider>
       </div>
-      <ClubFooter club={club} />
+      <ClubFooter club={club} preview={preview} />
+      {/* ⚖ THE APP'S BAR ON A CLUB'S PAGES, INSIDE THE APP ONLY (One app C1-B, owner ruling P4 2026-12-19, narrowing Ask 8 of
+          2026-10-19): Home · Scores · Sign in for a visitor, Today · Schedule · Inbox · Account once signed in, so there is a
+          way back to Today. In a browser, at any width, a club's pages still take no platform bar (ClubFrame.module.css hides
+          it). Never in the editor's preview, which is the site a signed-out family sees in a browser. */}
+      {!preview && <ConsumerNav variant="club" />}
     </div>
   );
 }

@@ -99,7 +99,8 @@ describe('the strip on the Overview', () => {
     assert.equal((page.match(/<ClubSponsorStrip /g) ?? []).length, 1);
     const column = between(page, '<PublicPage>', '</PublicPage>');
     assert.ok(column.lastIndexOf('styles.colSide') < column.indexOf('<ClubSponsorStrip'), 'after both columns');
-    assert.match(column, /<ClubSponsorStrip[^>]*\/>\s*$/, 'the last thing in the page column, full width');
+    // Followed only by the footer's doors, which draw inside the app alone, where no footer is (One app C1-B, 2026-12-19).
+    assert.match(column, /<ClubSponsorStrip[^>]*\/>\s*(\{\s*\}\s*)?\{inAppFoot && \(\s*<InAppFootRows[^>]*\/>\s*\)\}\s*$/, 'the last thing in the page column, full width');
   });
 
   it('the tiles stay neutral whatever the band: the card and hairline are the fixed token block\'s', () => {

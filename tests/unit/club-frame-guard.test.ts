@@ -11,7 +11,9 @@ import { readCode, readSource, filesUnder } from './_source-code.ts';
  * about what a club page is ALLOWED to carry, and a future page must not be able to bring the old chrome back:
  *   1. The club's bar replaces the platform's: no Discover, no Pricing, no crumb, at any width; Sign in in the bar; the
  *      staff door only for this club's staff, outermost (never the everywhere-chooser).
- *   2. The platform's phone bar leaves every club page; tournament pages keep it (the carve-out, Ask 8).
+ *   2. The platform's phone bar leaves every club page in a browser, at any width; tournament pages keep it (the
+ *      carve-out, Ask 8). ⚖ Inside the app a club's pages wear the app's bar (One app C1-B, owner ruling P4, 2026-12-19,
+ *      narrowing Ask 8 inside the app only) — both halves pinned in section 2.
  *   3. No typewriter face on a club page (DC-03), and none of the "digital ledger" voice.
  *   4. Every club page names itself in the browser tab ("page · club"); the description is the club's own words.
  *   5. One name per thing: House league, Tournaments.
@@ -128,9 +130,31 @@ describe('1 · the club\'s bar replaces the platform\'s (Ask 7)', () => {
 
 describe('2 · the platform\'s phone bar leaves club pages; tournament pages keep it (Ask 8)', () => {
   const consumer = readCode('components/consumer/ConsumerNav.tsx');
-  it('a club page renders no bottom bar: the tournament variant renders on a tournament route only', () => {
+  it('the root-mounted bar stays off club pages: the tournament variant renders on a tournament route only', () => {
     assert.match(consumer, /if \(variant === 'tournament' && !onTournamentRoute\) return null;/);
-    assert.doesNotMatch(consumer, /showsOrgPublicChrome/, 'no club-page branch left in the platform\'s bar');
+    assert.doesNotMatch(consumer, /showsOrgPublicChrome/, 'no club-page branch decided by address in the platform\'s bar');
+  });
+  // ⚖ One app C1-B (owner ruling P4, 2026-12-19): Ask 8 is narrowed INSIDE THE APP only. Both halves, pinned.
+  it('in a browser, at any width, a club page still shows no platform bar (Ask 8 stands there)', () => {
+    const css = readSource(FRAME_CSS);
+    assert.match(css, /@media not all and \(display-mode: standalone\) \{\s*:global\(html:not\(\[data-app-shell\]\)\) \.site :global\(\[data-app-bar\]\) \{ display: none; \}/,
+      'the club bar is hidden unless the page is in the store app or the installed web app');
+    assert.match(css, /:global\(:root\):has\(\.site\) \{\s*--bottom-nav-height: 0px;/, 'and no room is kept for one');
+  });
+  it('inside the app a club page wears the app\'s bar, mounted by the frame (the one place that knows a club page)', () => {
+    const frame = readCode(FRAME);
+    assert.match(frame, /\{!preview && <ConsumerNav variant="club" \/>\}/, 'never in the editor\'s preview');
+    assert.match(consumer, /if \(onClubPage\) \{\s*return \(\s*<nav className=\{`\$\{styles\.bottomNav\} \$\{styles\.bottomNavTournament\}`\} aria-label="Primary" data-app-bar="">/,
+      'the phone bar only, carrying the marker the frame hides it by');
+    const css = readSource(FRAME_CSS);
+    assert.match(css, /:global\(html\[data-app-shell\]\):has\(\.site:not\(\[data-club-preview\]\)\) \{ --bottom-nav-height: 72px; \}/, 'its room comes back in the app');
+    // The band's Sign in and account menu step aside in the app at phone width; the staff door stays.
+    assert.match(readCode(BAR), /<span className=\{styles\.visitorDoor\}>/);
+    assert.match(css, /:global\(html\[data-app-shell\]\) \.site:not\(\[data-club-preview\]\) \.visitorDoor \{ display: none; \}/);
+    // The editor's preview is a signed-out family in a browser, even opened from the installed app (review 2026-12-19):
+    // it is marked, so it keeps its footer, its Sign in, and no bar room.
+    assert.match(frame, /data-club-preview=\{preview \? '' : undefined\}/);
+    assert.match(frame, /<ClubFooter club=\{club\} preview=\{preview\} \/>/);
   });
   it('the carve-out: a tournament page still gets the Primary bar', () => {
     assert.match(consumer, /bottomNavTournament[^\n]*aria-label="Primary"|aria-label="Primary"[^\n]*bottomNavTournament/);

@@ -13,27 +13,22 @@ import Link from 'next/link';
 import { Check, Copy, Globe } from 'lucide-react';
 import BuiltOnCredit from '@/components/marketing/BuiltOnCredit';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
-import type { ClubSocialKind } from '@/lib/club-site';
+import { CLUB_SOCIAL as SOCIAL } from '@/lib/club-site';
 import { siteEdit } from '@/lib/site-edit-marks';
 import type { ClubFrameClub } from './ClubFrame';
 import styles from './ClubFrame.module.css';
 import PreviewFootLine from './PreviewFootLine';
 
-/** What a tile shows (the icon set carries no brand marks) and what it is called aloud. */
-const SOCIAL: Record<ClubSocialKind, { mark: string | null; name: (club: string) => string }> = {
-  instagram: { mark: 'IG', name: club => `${club} on Instagram` },
-  facebook:  { mark: 'FB', name: club => `${club} on Facebook` },
-  x:         { mark: 'X',  name: club => `${club} on X` },
-  website:   { mark: null, name: club => `${club} website` },
-};
-
-export default function ClubFooter({ club }: { club: ClubFrameClub }) {
+/** `preview` — the editor's preview (ClubFrame): it keeps the footer in the installed app too, since the admin edits it there. */
+export default function ClubFooter({ club, preview = false }: { club: ClubFrameClub; preview?: boolean }) {
   // "Copied" is a transient word, like "Saved": the shared hook shows it for two seconds, then the button reads "Copy".
   const { copied, copy } = useCopyToClipboard();
 
   return (
     // data-club-chrome: the club refusal steps the footer aside too (components/public/ClubNotFound.module.css).
-    <footer className={styles.footer} data-club-footer="" data-club-chrome="" {...siteEdit('look')}>
+    // data-web-footer: the website's footer, which the app does not show (One app C1-B, P4 — globals.css); its doors are
+    // the last rows of the club's Home there (ClubHomeFootRows). Never on the editor's preview, the footer the admin edits.
+    <footer className={styles.footer} data-club-footer="" data-club-chrome="" data-web-footer={preview ? undefined : ''} {...siteEdit('look')}>
       <div className={styles.footInner}>
         <p className={styles.footName}>{club.name}</p>
 

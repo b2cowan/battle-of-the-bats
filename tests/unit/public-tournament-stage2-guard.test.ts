@@ -50,7 +50,10 @@ const FRAME_ONLY_USERS = ['components/public/TournamentOverview.tsx', 'component
   // Club Website Stage 8 (8C-1): the trophy case's section headings are the same heading row, drawn only by its own club page.
   'components/public/ClubTrophyCase.tsx',
   // Stage 8 (8C-2): a club News post's "In the trophy case" line is the same door row, drawn only by its own club page.
-  'app/[orgSlug]/news/[postId]/page.tsx'];
+  'app/[orgSlug]/news/[postId]/page.tsx',
+  // One app C1-B (2026-12-19): the footer's doors as the last rows inside the app, drawn only by the Overview, a game's page
+  // (both inside the tournament frame) and the club's Home (inside the club frame).
+  'components/public/InAppFootRows.tsx'];
 
 describe('the shared parts render only inside the new frame', () => {
   it('no page or component outside the guarded frame bodies imports them', () => {
@@ -195,9 +198,12 @@ describe('before and after the event, and the host card (Part 3)', () => {
   });
   it("the host card: only after the club's access question answered, through the door the band and footer use, and plain text in the preview", () => {
     const b = branch();
-    assert.match(b, /await loadHostClubOpenNow\(org, href\)\.catch\(\(\) => null\)/);
+    // Read side by side since One app C1-B (2026-12-19): the host is also the Overview's last row inside the app, so it is
+    // worked out whether or not the club has a card to show.
+    assert.match(b, /loadHostClubOpenNow\(org, href\)\.catch\(\(\) => null\)/);
     assert.match(b, /openNow === null \? null : hostCardView\(/);
-    assert.match(b, /publicFrameHost\(org\.name, tournament\.name, await resolveOrgHomeHref\(org\)/);
+    assert.match(b, /resolveOrgHomeHref\(org\)\.catch\(\(\) => null\)/);
+    assert.match(b, /const frameHost = publicFrameHost\(org\.name, tournament\.name, orgHomeHref\);/);
     const view = readCode('lib/public-host-card.ts');
     // A10 (Part 3): nothing open → no card, so the check is "has something open", which also covers the unanswered null.
     assert.match(view, /if \(i\.host\?\.kind !== 'hosted' \|\| !i\.openNow\?\.length\) return null;/);

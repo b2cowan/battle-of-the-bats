@@ -51,6 +51,15 @@ export function clubInitials(clubName: string): string {
 
 export type ClubSocialKind = 'instagram' | 'facebook' | 'x' | 'website';
 
+/** What a social tile shows (the icon set carries no brand marks; null = the globe) and what it is called aloud. One home
+ *  for the footer's tiles and the app's last rows on a club's Home (One app C1-B), so the two never name a link apart. */
+export const CLUB_SOCIAL: Record<ClubSocialKind, { mark: string | null; name: (club: string) => string }> = {
+  instagram: { mark: 'IG', name: club => `${club} on Instagram` },
+  facebook:  { mark: 'FB', name: club => `${club} on Facebook` },
+  x:         { mark: 'X',  name: club => `${club} on X` },
+  website:   { mark: null, name: club => `${club} website` },
+};
+
 /** The club's social links in the footer's order; a link it has not given is absent. Only http(s) addresses. */
 export function clubSocials(
   content: Pick<OrgPublicSiteContent, 'socialInstagram' | 'socialFacebook' | 'socialX' | 'socialWebsite'> | null,

@@ -382,6 +382,16 @@ a.footHost:focus-visible {
 :global(html:not([data-app-shell])):has(.frame):has(:global([aria-label='Tournament platform attribution'])) :global([data-public-frame-footer]) > div {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
+/* Inside the installed web app no footer is drawn (One app C1-B, globals.css `[data-web-footer]`), so the room the banner and
+   the badge float over comes off the page's own foot instead. The store app shows neither, so it keeps none. */
+@media (display-mode: standalone) {
+  :global(html):has(.frame):has(:global([data-growth-banner])) .deskShell {
+    padding-bottom: calc(var(--public-growth-banner-h, 160px) + 28px);
+  }
+  :global(html):has(.frame):has(:global([aria-label='Tournament platform attribution'])) .deskShell {
+    padding-bottom: 96px;
+  }
+}
 
 /* ── The readable baseline (Part 3): today's pages, unchanged in layout, read on the light ground ──────────────────────
    The shell inside the frame also carries today's Light-mode marker, and globals.css re-declares a few names ON that

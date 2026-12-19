@@ -245,6 +245,47 @@ does. In a browser nothing changes.
 - Not here: the game page's new layout (score first, Directions, Add to calendar, Follow, Share). That is C4 and C6,
   drawn again first.
 
+**The doors, listed (2026-12-19).** `TournamentFooter`: the event's name; the address with Copy (when the organizer's
+contact switch is on); the page list (the tabs again); "Hosted by {club} ›" or "Run by {organizer}"; the paid credit.
+`ClubFooter`: the club's name; the address with Copy; the social tiles; "Contacts and documents"; a preview club's line;
+the paid credit. Found while listing them: **a phone reached the tournament's address only through the footer** (Rules
+shows it only when there are rules, News only when there are no posts, the Overview never); **the game page had no host
+row** (the band's host link is desk-only; the Overview's host card shows only when the club has something open now); and
+**a club's address and socials had left its Home** because the footer carried them. Neither footer carries a policy link;
+`/legal` found no exposure in hiding either (2026-12-19).
+
+**Ruled 2026-12-19 (owner, at the session's start; all four as recommended).** 1: the tournament's address is the
+Overview's last rows inside the app. 2: the host row is on the game page **and** the Overview. 3: inside the app the club
+band drops its account menu too at phone width, as the tournament band does; a coach's teams are Today's cards, the staff
+door stays as an icon. 4: **the installed web app counts as inside the app** (the store app's attribute AND the display
+mode), the rule the tournament pages' bar already kept.
+
+**Built 2026-12-19.** Both footers carry `data-web-footer`, hidden inside the app by one rule in `app/globals.css`. The
+footer's doors are one shared part, `components/public/InAppFootRows.tsx`, drawn in the app only (PublicParts
+`.appOnly`): the club's Home ends with its address, socials and "Contacts and documents" (`ClubHomeFootRows`, left out
+when the home's About us row already opens that page); the Overview ends with the address and the host; a game's page
+with the host. The club frame mounts `<ConsumerNav variant="club">` (the phone bar only, the tournament bar's light skin),
+hidden in a browser by `ClubFrame.module.css`, which also gives the bar its 72px back in the app and steps the band's
+`.visitorDoor` aside at phone width. The club bar asks who is signed in only when installed (`useStandalonePWA`), so a
+browser fetches nothing for a bar it hides. In the installed web app the free event's floating banner and badge get their
+room from the page's foot now the footer is gone (the store app shows neither). **The in-app check is a guard test, not a
+layout-sweep pass:** `tests/unit/one-app-c1b-in-app-frame.test.ts` (every footer marked, the one rule, every door's new
+place, the rows app-only), with both halves of the narrowed Ask 8 in `club-frame-guard` section 2. Moved deliberately,
+each naming the ruling: `public-tournament-stage1-frame-guard` (the bar's light skin selector), `account-sheet-phone-guard`
+(the staff door), `place-closures-2c` (the home hand-over renamed `HomeClub`), `club-tryout-blurb-preview` (the site's
+height), `public-page-layout-guard` and `public-tournament-sponsors` (sponsors last, then the app-only rows),
+`public-tournament-stage2-guard` (the rows piece joins the frame-only users; the host read side by side). Help: the club
+Home article says where the address and socials are in the app. Defaults the owner has not seen, owner calls in the walk:
+the rows carry no heading (each row says what it is); the band's right side is empty in the app for a family with no
+staff door; a free event in the installed web app keeps its floating banner.
+**Review 2026-12-19 (/review, standard tier: no Critical or High).** Fixed: the editor's previews (the club site preview
+and the admin tournament preview) keep their footer, the band's Sign in and no bar room when opened from the installed
+web app — the admin edits that footer there (`data-club-preview` on the site; no marker on a preview footer); and a
+game's page starts the host lookup beside its own reads instead of after them. Recorded, not changed: a computer with the
+web app installed also shows no footer (ask 4 counts the installed web app at every width; the app-only rows carry the
+doors); a signed-in family sees the visitor's tabs for a moment on a cold club page in the app, the tournament bar's
+known trade; a preview club's footer notice is not shown in the app.
+
 ## Session C1-C — workspaces and volunteers
 
 **What a person sees.** Help opened inside the coach portal or an admin area looks like the rest of it: a title bar

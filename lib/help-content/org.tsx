@@ -4785,7 +4785,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Tournaments</strong>, when you host one (see below).</li>
                 <li><strong>About us</strong>: the about text you write in Public site, a link to your About page once it has contacts, documents or questions, and a <strong>Follow</strong> button when your club is listed in Discover. On a computer it sits beside the other sections.</li>
               </ol>
-              <p>Any section but Open now can be hidden in Public site. A club notice, when you post one, sits at the top of every page. Your contact address and social links are in the footer. On a computer, your banner photo shows as a strip under your bar; a phone leaves it out, unless your site can show photos, when phones show it too.</p>
+              <p>Any section but Open now can be hidden in Public site. A club notice, when you post one, sits at the top of every page. Your contact address and social links are in the footer; in the FieldLogicHQ app, which shows no footer, they are the last rows of your Home. On a computer, your banner photo shows as a strip under your bar; a phone leaves it out, unless your site can show photos, when phones show it too.</p>
             </>
           ),
         },

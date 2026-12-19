@@ -114,7 +114,11 @@ describe('every public tournament page wears the frame (Stage 8 Part 3d deleted 
     const shell = readCode('components/consumer/ConsumerShell.module.css');
     const frameRules = shell.split('\n').filter(l => /data-public-frame/.test(l));
     assert.ok(frameRules.length >= 3, 'the app bar\'s light skin is keyed to the marker');
-    for (const l of frameRules) assert.match(l, /^:global\(html\):has\(\[data-public-frame='light'\]\) \.bottomNavTournament/);
+    // One app C1-B (owner ruling P4, 2026-12-19): a club's pages wear the same light bar inside the app, so the club site's
+    // marker joins the frame's in the one selector; still never a rule outside the bar.
+    for (const l of frameRules.filter(l => l.startsWith(':global('))) {
+      assert.match(l, /^:global\(html\):has\(:is\(\[data-public-frame='light'\], \[data-club-site\]\)\) \.bottomNavTournament/);
+    }
   });
 
   it('the platform\'s old tournament bar is gone, with the context fields only it read', () => {

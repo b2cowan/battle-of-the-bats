@@ -6,7 +6,9 @@
 > **Evaluated 2026-12-19 as two paths** (§9): the store path's gaps, and **Track C, "feels like an app"**, with its first
 > stage drawn. Owner page: https://claude.ai/artifact/Eq9vvEJtdwb8xJtzJgxZXX. **The owner ruled 23 of its 28 questions the
 > same day** (§9, "Track C rulings"). The five store questions (S1 to S5) are open. Track C's first
-> session, C1-A (the app's own top bar), was built and its walk passed 43 of 43 on 2026-12-19 (§702).
+> session, C1-A (the app's own top bar), was built and its walk passed 43 of 43 on 2026-12-19 (§702). C1-B (tournament and
+> club pages inside the app: no website footer, the app's bar on club pages) was built 2026-12-19, its four asks ruled as
+> recommended; its walk is owed.
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -443,7 +445,7 @@ Read in the code while drawing: Today can't yet show families who haven't answer
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
 
-### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A built and walked 2026-12-19)
+### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A built and walked 2026-12-19; C1-B built 2026-12-19)
 
 **Why it exists.** The owner asked on 2026-12-19 for the project to be read as two paths, inside this project and not as
 a new one: (1) what it takes to be in the stores, and (2) what makes the app "a true phone app experience … not just a
@@ -584,6 +586,16 @@ build: each stage still gets its own brief, and B1, C2, C7 and each piece of C5 
 2026-10-19 ruling behind the club pages' missing bar; where the review strip's count really shows; admin Help's missing
 bar; the one ruled loading line and notice line; the shared Back stack). The lines above carry them. The owner page
 carries a corrections note on its first tab.
+
+**C1-B's asks, ruled 2026-12-19 (owner, at the session's start; all four as recommended).** Mapping the footers found that a
+phone reaches a tournament's contact address only through its footer (Rules shows it only with rules, News only with no
+posts, the Overview never), that the game page had no host row to keep, and that a club's address and social links had
+left its Home because the footer carried them. `/legal` found no exposure in hiding either footer (neither carries a
+policy link; the addresses are the club's and organizer's own). Ruled: (1) the tournament's address is the Overview's last
+rows inside the app; (2) the host row is on the game page **and** the Overview; (3) inside the app the club band drops its
+account menu too at phone width, as the tournament band does (a coach's teams are Today's cards; the staff door stays);
+(4) **the installed web app counts as inside the app**, the rule the tournament pages' bar already kept. Detail and what
+was built: the build brief's C1-B section.
 
 **Open: the five store questions, none answered** (the recommended answer in brackets). S1 Google's "Contains ads" [No,
 with `/legal` confirming]; S2 iPhone only or iPad too [iPhone only]; S3 when to open the Apple account [now]; S4 a "you

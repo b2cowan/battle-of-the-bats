@@ -120,7 +120,9 @@ describe('the door steps aside on a phone only where the sheet carries it', () =
     assert.match(bar, /signedIn \? styles\.doorInSheet : ''/);
     assert.doesNotMatch(bar, /isDemoOrgSlug/);
     const css = readSource('components/public/ClubFrame.module.css');
-    assert.match(css, /@media \(max-width: 900px\) \{\s*\.actions \.doorInSheet \{ display: none; \}/);
+    // One app C1-B (owner 2026-12-19, ask 3): inside the app the band draws no account menu at phone width, so the door
+    // steps aside only in a browser — the tournament band's own rule.
+    assert.match(css, /@media \(max-width: 900px\) \{\s*@media not all and \(display-mode: standalone\) \{\s*:global\(html:not\(\[data-app-shell\]\)\) \.actions \.doorInSheet \{ display: none; \}/);
   });
 
   it('FlipPill.module.css\'s icon-only phone rule is untouched (other bars rely on it)', () => {

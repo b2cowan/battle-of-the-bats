@@ -1,0 +1,41 @@
+/* The website footer's doors as a page's last rows, inside the app only (One app C1-B; components/public/InAppFootRows.tsx).
+   The club kit's framed list and rows carry the look; this sheet only fits the address block and the social tiles into it.
+   The page's column (PublicPage) sets the 24 px above. */
+.foot { min-width: 0; }
+
+/* The address block leads the list: the tryout card's contact (label, address, Copy), with no hairline above the first row. */
+.contact:first-child { border-top: 0; }
+
+/* "Run by {organizer}" is words, not a door: no chevron, and its words keep the row's right edge. */
+.plain { padding-right: 16px; }
+.plain::after { display: none; }
+
+/* The club's social links: the footer's 44 × 44 tiles, drawn on the card (the club's ink on white, its hairline). */
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--club-line);
+  list-style: none;
+}
+.socials:first-child { border-top: 0; }
+
+.social {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--club-line-2, var(--club-line));
+  border-radius: 8px;
+  background: var(--club-card);
+  color: var(--club-ink);
+  font: 700 13px/1 var(--club-text-face);
+  text-decoration: none;
+}
+.social:hover { background: var(--club-ground); }
+.social:focus-visible {
+  outline: 2px solid var(--club-ink);
+  outline-offset: 2px;
+}

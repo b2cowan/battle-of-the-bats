@@ -224,9 +224,11 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   // A club event's own page (Board Ready Stage 5 Part 3 Session 2): the page (coming, cancelled) and the ended page.
   { route: `${CLUB}/events/[eventSlug]/page.tsx`, component: 'components/public/ClubEventPageView.tsx', branches: 2 },
   // Its free sign-up (Session 3): the form (and its closed sentence), and a family's own Your sign-up (and the dead link).
-  { route: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, component: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, branches: 2, form: true },
+  // Board Ready Stage 7 Session 3 added a camp's two (the camp form and its closed sentence), in the same form wrapper.
+  { route: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, component: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, branches: 4, form: true },
   // Part 4 Session 3 added two paid branches (back from Stripe too late; left Stripe's page), each in the same form wrapper.
-  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 5, form: true },
+  // Board Ready Stage 7 Session 3 added a camp's two (a camp's Your sign-up and its dead link), in the same form wrapper.
+  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 7, form: true },
   // The club's News page (Club Website Stage 4C, N4): before it, a shortcut to the running tournament; an org without a public
   // site still forwards before it draws.
   { route: `${CLUB}/news/page.tsx`, component: `${CLUB}/news/page.tsx`, branches: 1 },
@@ -347,7 +349,8 @@ describe('Public page layout standard, club round — every club public page is 
     const home = readCode('components/public/ClubSiteHome.tsx');
     const column = between(home, '<PublicPage frame="club">', '</PublicPage>');
     assert.ok(home.indexOf('styles.bannerStrip') < home.indexOf('<PublicPage frame="club">'), 'the banner strip stays above the column, full-bleed (10-20)');
-    assert.match(column, /<ClubSponsorStrip sponsors=\{p\.sponsors\} count=\{p\.count\} \/>\s*$/, 'the sponsors stay last on the home, inside the column\'s width (10-23)');
+    // Followed only by the footer's doors, which draw inside the app alone, where no footer is (One app C1-B, 2026-12-19).
+    assert.match(column, /<ClubSponsorStrip sponsors=\{p\.sponsors\} count=\{p\.count\} \/>\s*(\{\s*\}\s*)?<ClubHomeFootRows [^>]*\/>\s*$/, 'the sponsors stay last on the home, inside the column\'s width (10-23)');
     assert.match(column, /className=\{`\$\{parts\.cols\} \$\{styles\.withAbout\}`\}/, 'the home splits on the shared rule');
     const team = readCode(`${CLUB}/teams/[teamSlug]/page.tsx`);
     assert.match(team, /schedule: teamScheduleShows\(publicSchedule\)/, 'the schedule part is decided from what renders, never from the view existing');

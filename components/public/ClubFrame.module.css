@@ -149,7 +149,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  /* The screen, less the app's bar where it is drawn (0 in a browser: no bar on a club page there). */
+  min-height: calc(100dvh - var(--bottom-nav-height, 0px));
 }
 
 /* The club's chosen font is kept (Ask 1A): DM Serif titles over DM Sans; Inter alone. */
@@ -182,10 +183,26 @@
   display: none;
 }
 
-/* No platform phone bar on a club page (Ask 8), so no room is kept for one at the foot of <main> (globals.css reserves
-   --bottom-nav-height on every page ≤900 px). */
+/* No platform phone bar on a club page in a browser (Ask 8), so no room is kept for one at the foot of <main> (globals.css
+   reserves --bottom-nav-height on every page ≤900 px). */
 :global(:root):has(.site) {
   --bottom-nav-height: 0px;
+}
+
+/* ⚖ INSIDE THE APP A CLUB'S PAGES WEAR THE APP'S BAR (One app C1-B, owner ruling P4 2026-12-19, narrowing Ask 8 inside the
+   app only). The frame mounts it (ClubFrame.tsx); a browser, at any width, never shows it. "Inside the app" is the store
+   app (the no-flash attribute, lib/app-shell.ts) and the installed web app (the display mode): ask 4, the tournament
+   frame's own rule. There the bar's 72 px room comes back at phone width, and the site's height gives it up so a short
+   page does not scroll — never on the editor's preview, which mounts no bar (data-club-preview).
+   tests/unit/club-frame-guard.test.ts pins both halves. */
+@media not all and (display-mode: standalone) {
+  :global(html:not([data-app-shell])) .site :global([data-app-bar]) { display: none; }
+}
+@media (max-width: 900px) {
+  :global(html[data-app-shell]):has(.site:not([data-club-preview])) { --bottom-nav-height: 72px; }
+  @media (display-mode: standalone) {
+    :global(html:root):has(.site:not([data-club-preview])) { --bottom-nav-height: 72px; }
+  }
 }
 
 /* The site already fills the screen (.site is 100dvh), so the page behind it must not ask for more. globals.css gives
@@ -378,11 +395,26 @@
 .mineIcon { width: 19px; height: 19px; flex: none; }
 @media (min-width: 901px) { .mine { display: inline-flex; } }
 
-/* The staff door (Ask S1) is the shared FlipPill in its club look (FlipPill.module.css `.clubLook`). On a phone the account
-   sheet carries it ("Go to"), so the bar's own icon steps aside there. The club bar has no installed-app rule, so a plain
-   width query is right. Two classes so it outranks the pill's own display whatever order the bundles load in. */
+/* The staff door (Ask S1) is the shared FlipPill in its club look (FlipPill.module.css `.clubLook`). On a phone in a browser
+   the account sheet carries it ("Go to"), so the bar's own icon steps aside there. Inside the app the band draws no account
+   menu (below), so the icon stays: the tournament band's own rule (TournamentFrame `.bandDoorInSheet`). Nested, never a
+   leading `not` (that negates the whole query). Classes enough to outrank the pill's own display in any bundle order. */
 @media (max-width: 900px) {
-  .actions .doorInSheet { display: none; }
+  @media not all and (display-mode: standalone) {
+    :global(html:not([data-app-shell])) .actions .doorInSheet { display: none; }
+  }
+}
+
+/* ⚖ THE VISITOR'S DOOR LEAVES THE BAND INSIDE THE APP (One app C1-B, P4 and the session's ask 3, owner 2026-12-19): at phone
+   width the app's bar carries Sign in and Account, so the band's "Sign in" and its account menu step aside, as the tournament
+   band's do. A coach's teams are Today's cards; the staff door stays (above). Wider than a phone the app draws no bottom
+   bar, so the band keeps them. A browser keeps them at every width, and so does the editor's preview (a signed-out family). */
+.visitorDoor { display: contents; }
+@media (max-width: 900px) {
+  :global(html[data-app-shell]) .site:not([data-club-preview]) .visitorDoor { display: none; }
+  @media (display-mode: standalone) {
+    .site:not([data-club-preview]) .visitorDoor { display: none; }
+  }
 }
 
 /* ── The footer (End state 1; /design change 5) ──────────────────────────────────────────────────────────────────── */

@@ -18,7 +18,7 @@ import {
 } from '@/lib/club-site-home';
 import { clubHomeSectionsFor, type ClubHomeSection, type SectionCarries, type SectionPrefs } from '@/lib/club-site-sections';
 import PublicSectionHead from './PublicSectionHead';
-import { ClubHomeNotices } from './ClubFrame';
+import { ClubHomeFootRows, ClubHomeNotices } from './ClubFrame';
 import ClubOpenNowList from './ClubOpenNowList';
 import ClubGamesPart from './ClubGamesPart';
 import { GAMES_HOME_WORDS } from '@/lib/club-games-home';
@@ -42,7 +42,8 @@ import { HOME_TEAMS_WORDS, type HomeTeamLine } from '@/lib/club-public-team-list
  * side column beside the others wherever it sits in that order (a grid places it; the DOM order does not change).
  *
  * What left the home with the old hero: the club's name (the bar carries it), its contact and socials (the footer
- * carries them — one place, 4b-1 leftover), the "Upcoming events" with "Live" on every card (S4-03), the Try out cards
+ * carries them — one place, 4b-1 leftover; inside the app, which draws no footer, they are the home's last rows, One app
+ * C1-B), the "Upcoming events" with "Live" on every card (S4-03), the Try out cards
  * (now Open now's rows) and the Past tournaments card (its own tab). The description moved into About us, and the
  * Follow button with it (owner 2026-10-20: the drawings placed it nowhere; the About card keeps it off screen one).
  */
@@ -277,6 +278,8 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
             order, no hide switch) and not the shared frame's, so no other club page carries it. Absent when there is
             nothing to show. */}
         <ClubSponsorStrip sponsors={p.sponsors} count={p.count} />
+        {/* Inside the app, where no website footer is drawn, the footer's doors are the home's last rows (One app C1-B). */}
+        <ClubHomeFootRows aboutShown={sections.includes('about') ? p.aboutPageHref : null} />
       </PublicPage>
     </div>
   );

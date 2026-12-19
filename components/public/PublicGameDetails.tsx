@@ -11,6 +11,8 @@ import { GameStatusPill, ScheduleMatchup, type MatchupSide } from './PublicGameR
 import PublicTournamentState from './PublicTournamentState';
 import ShareScoreButton from './ShareScoreButton';
 import PublicPage from './PublicPage';
+import InAppFootRows from './InAppFootRows';
+import type { PublicFrameHost } from '@/lib/public-frame';
 import kit from './ClubKit.module.css';
 import parts from './PublicParts.module.css';
 import styles from './PublicGameDetails.module.css';
@@ -30,8 +32,10 @@ export function PublicGameUnavailable({ homeHref }: { homeHref: string }) {
 }
 
 /** Server-rendered preview body. The route has already applied the public schedule and division gates. */
-export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug, orgHref }: {
+export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug, orgHref, host = null }: {
   game: Game; data: PublicTournamentPageData; orgSlug: string; tournamentSlug: string; orgHref: (path: string) => string;
+  /** The host row inside the app (One app C1-B, P3), its door already addressed. */
+  host?: PublicFrameHost | null;
 }) {
   const tournament = data.tournament!;
   // The data layer already lays the tournament's own rule over the organization's.
@@ -77,6 +81,8 @@ export default function PublicGameDetails({ game, data, orgSlug, tournamentSlug,
           foot={view.foot} footTone={view.gold ? 'gold' : 'plain'} footAction={share} />
       </section>
     </div>
+    {/* P3 (One app C1-B, 2026-12-19): the app draws no website footer, so the host stays as the page's last row there. */}
+    <InAppFootRows label={`Who runs ${tournament.name}`} host={host} />
   </PublicPage>;
 }
 

@@ -47,6 +47,7 @@ import BrandLockup from '@/components/shared/BrandLockup';
 import ConsumerPageBar from './ConsumerPageBar';
 import { consumerBarAt } from '@/lib/consumer-page-bar';
 import { useOrgNav } from '@/components/OrgNavContext';
+import { useStandalonePWA } from '@/lib/device';
 
 // ⚖ THE SIGNED-IN BAR (One app R1, owner rulings 2026-12-16, final since Session 3 on 2026-12-18): Today · Schedule ·
 // Inbox · Account, in the browser and the app alike. Today replaces Home there — Home (`/discover`, find a tournament, team
@@ -127,7 +128,10 @@ export default function ConsumerNav({
    *  portal wears the paid CoachTopStrip instead of this top bar, and on a phone the coach
    *  team/event header already owned the top of the screen. Since 2026-10-15 (the phone step)
    *  only on a portal page with NO team — a team's pages wear the team bar (CoachFreeBottomNav). */
-  variant?: 'consumer' | 'tournament' | 'coach';
+  /*  'club' (One app C1-B, owner ruling P4 2026-12-19): mounted by the club's frame (ClubFrame), the bottom bar ONLY, with
+   *  identity resolved client-side like the tournament's. Drawn into every club page and hidden in a browser by the frame's
+   *  CSS, so inside the app it is there at first paint with no flash. */
+  variant?: 'consumer' | 'tournament' | 'coach' | 'club';
 }) {
   const pathname = usePublicPathname();
   const signInHref = useSignInHref();
@@ -145,17 +149,23 @@ export default function ConsumerNav({
   const onTournamentRoute =
     variant === 'tournament' && showsTournamentChrome(pathname) && !!params?.tournamentSlug && !notFoundPage;
 
-  // A CLUB's own public pages take NO platform bar at any width (Club Tier Stage 4b-1, Ask 8, ruled 2026-10-19 —
-  // reversing D1's phone bar of 2026-08-01): the club's own bar carries Sign in, and a family on the club's site sees
-  // the club's site. Tournament pages keep the bar (the carve-out). So the tournament variant renders, and resolves
-  // identity, only on a tournament route — a club page falls out at the `!onTournamentRoute` return below.
+  // A CLUB's own public pages take NO platform bar in a browser, at any width (Club Tier Stage 4b-1, Ask 8, ruled
+  // 2026-10-19 — reversing D1's phone bar of 2026-08-01): the club's own bar carries Sign in, and a family on the club's
+  // site sees the club's site. So the root-mounted tournament variant renders only on a tournament route — a club page
+  // falls out at the `!onTournamentRoute` return below. ⚖ INSIDE THE APP a club's pages wear the app's bar (One app C1-B,
+  // ruling P4, 2026-12-19, narrowing Ask 8 there only): the club's frame mounts the 'club' variant itself, the one place
+  // that knows a page wears the club's site, and its CSS hides it in a browser.
+  const onClubPage = variant === 'club';
+  // The club bar is drawn only in the app, so only there does it ask who is signed in (and fetch the tabs' counts): a
+  // browser never pays for a bar it hides. The ONE installed test (lib/device.ts), false in server HTML.
+  const installed = useStandalonePWA();
 
-  // Tournament identity resolves CLIENT-SIDE via the shared hook (getSession = a local
+  // Tournament (and club) identity resolves CLIENT-SIDE via the shared hook (getSession = a local
   // cookie read; anonymous visitors never hit the network; re-resolves on SPA sign-in/
-  // out). Inert off tournament routes; the consumer variant keeps its SSR prop — identity
-  // is NEVER SSR'd into SW-cached tournament HTML (the shared-device replay guard).
-  const clientSignedIn = useClientSignedIn(onTournamentRoute);
-  const signedIn = variant === 'tournament' ? clientSignedIn : signedInProp;
+  // out). Inert off those routes; the consumer variant keeps its SSR prop — identity
+  // is NEVER SSR'd into SW-cached public HTML (the shared-device replay guard).
+  const clientSignedIn = useClientSignedIn(onTournamentRoute || (onClubPage && installed));
+  const signedIn = variant === 'tournament' || onClubPage ? clientSignedIn : signedInProp;
 
   // Unified cross-tab badge policy (Phase 5, owner-ratified): a red count means "something is
   // waiting for you to act." Two tabs qualify — Chat unread (rolled up, self-muted rooms excluded
@@ -387,6 +397,17 @@ export default function ConsumerNav({
       </div>
     </>
   );
+
+  // The club variant (One app C1-B): the phone bar only, in the tournament bar's light skin (drawn on the club site's card,
+  // ConsumerShell.module.css), carrying the data-app-bar marker the club frame hides it by in a browser. No top strip: the
+  // club's own band is the top of its pages, and a computer is unchanged.
+  if (onClubPage) {
+    return (
+      <nav className={`${styles.bottomNav} ${styles.bottomNavTournament}`} aria-label="Primary" data-app-bar="">
+        {bottomTabs}
+      </nav>
+    );
+  }
 
   // Tournament variant (Phase 5 + Phase 3, state-based since Phase 1 WI-4 — binding
   // mockup: the fan-chrome addendum): the persistent app nav in the neutral

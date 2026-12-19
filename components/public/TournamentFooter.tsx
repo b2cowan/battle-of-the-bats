@@ -64,9 +64,12 @@ export default function TournamentFooter({
   // The preview has no bracket route to point at (as its tab row and rail).
   const pages = visibleTournamentTabs(hiddenPages, !basePath && hasBracket, frameContent);
 
+  // data-web-footer: the website's footer, which the app does not show (One app C1-B, P3 — globals.css). Its doors are the
+  // Overview's last rows there (the address and the host) and a game's host row (InAppFootRows); the page list repeats the
+  // tabs and the credit is not shown in the app.
   if (short) {
     return (
-      <footer className={clubStyles.footer} data-public-frame-footer="">
+      <footer className={clubStyles.footer} data-public-frame-footer="" data-web-footer={basePath ? undefined : ''}>
         <div className={clubStyles.footInner}>
           <p className={clubStyles.footName}>{name}</p>
           <BuiltOnCredit className={clubStyles.credit} />
@@ -76,7 +79,7 @@ export default function TournamentFooter({
   }
 
   return (
-    <footer className={clubStyles.footer} data-public-frame-footer="">
+    <footer className={clubStyles.footer} data-public-frame-footer="" data-web-footer={basePath ? undefined : ''}>
       <div className={clubStyles.footInner}>
         <p className={clubStyles.footName}>{name}</p>
 

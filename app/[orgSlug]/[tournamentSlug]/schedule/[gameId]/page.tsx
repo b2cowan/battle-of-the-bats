@@ -7,6 +7,9 @@ import { publicGameDetailView } from '@/lib/public-game-detail';
 import PublicGameDetails, { PublicGameUnavailable } from '@/components/public/PublicGameDetails';
 import { getClubBySlug } from '@/lib/club-page-meta';
 import { previewBandText, previewTitle } from '@/lib/preview-org';
+import { publicFrameHost } from '@/lib/public-frame';
+import { resolveOrgHomeHref } from '@/lib/module-entitlements';
+import { getOrganizationBySlug } from '@/lib/db';
 
 type GameDetailParams = Promise<{
   orgSlug: string;
@@ -46,6 +49,11 @@ export default async function PublicGameDetailsPage({
 }) {
   const { orgSlug, tournamentSlug, gameId } = await params;
   await forwardToOwnAddress(orgSlug, `/${tournamentSlug}/schedule/${gameId}`);
+  // The host's address, started beside the page's own reads (One app C1-B, P3; the row below). The layout's own read of
+  // the club (cached for the request). A failed read costs the row, never the page.
+  const orgHomeHref = getOrganizationBySlug(orgSlug)
+    .then(org => (org ? resolveOrgHomeHref(org) : null))
+    .catch(() => null);
   const data = await getPublicTournamentPageData(orgSlug, tournamentSlug, 'schedule-preview');
   if (!data) notFound();
 
@@ -57,5 +65,11 @@ export default async function PublicGameDetailsPage({
   const game = data.games.find(item => item.id === gameId);
   if (!game) notFound();
 
-  return <PublicGameDetails game={game} data={data} orgSlug={orgSlug} tournamentSlug={tournamentSlug} orgHref={orgHref} />;
+  // The host, as the footer says it (One app C1-B, P3): inside the app, which draws no footer, it is the page's last row.
+  // The layout's own rule (lib/public-frame.ts publicFrameHost); "Hosted by" opens the club, addressed as the footer's
+  // door is.
+  const frameHost = publicFrameHost(data.organization.name, data.tournament.name, await orgHomeHref);
+  const host = frameHost?.kind === 'hosted' ? { ...frameHost, href: orgHref('') } : frameHost;
+
+  return <PublicGameDetails game={game} data={data} orgSlug={orgSlug} tournamentSlug={tournamentSlug} orgHref={orgHref} host={host} />;
 }

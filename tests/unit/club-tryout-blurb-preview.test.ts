@@ -53,7 +53,8 @@ describe('the preview wears the club\'s tokens, not the page frame', () => {
     assert.match(css, /:global\(body\):has\(\.site\) \{/);
     assert.doesNotMatch(css, /:has\(\.tokens\)/);
     const site = css.slice(css.indexOf('\n.site {'));
-    assert.match(site, /min-height: 100dvh/);
+    // Less the app's bar where it is drawn (One app C1-B, 2026-12-19: a club's pages wear it inside the app; 0 in a browser).
+    assert.match(site, /min-height: calc\(100dvh - var\(--bottom-nav-height, 0px\)\)/);
     assert.doesNotMatch(css.slice(0, css.indexOf('\n.site {')), /min-height: 100dvh/);
   });
   it('the preview is the real page, inert, with no way back and no use of `.site`', () => {
