@@ -62,9 +62,14 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-10-23 [Public face S3a walk](https://claude.ai/artifact/ACp5eK1KrLf1eoFnYWYREw) — kept 2026-12-18 (owner, taking the recommendation): §365 Part C (real mail, 0 of 11) is still owed and recorded nowhere later. Deletable once Part C is recorded; saved copy `PUBLIC_FACE_WARM_S3A_WALK.html`.
 
 - 2026-10-24 [Support Console Walk](https://claude.ai/artifact/2sNNCtRUJWi9PSE1QDmCDq) — kept 2026-12-19 (owner, taking the recommendation): the platform support console project is still open, and its plan, PM brief and Stage 1 and 2 prompts link this walk. Deletable once the project closes.
+- 2026-10-26 [12b Card Payments Walk](https://claude.ai/artifact/Ce6Rjcx4RGHfFyxaXR9ddH) — kept 2026-12-19 (owner, taking the recommendation): closed at 21 of 33, its 12 email steps (A4–A5, C, D2, E, J) held for the one end-to-end pass on Amplify dev and recorded passed nowhere; deletable once that pass is recorded. Saved copy: `docs/projects/active/CLUB_TIER_STAGE12B_WALK.html`.
 
 ## Queue
 
+
+(2026-12-19, refilled: the five above, each checked against the ledger, plans, the board's neighbours and the Claude memory notes, by short id and long uuid; found by title search ("Support Console", "House League") in the account listing, not a full walk, so confirm the order against a full listing. Next in line, not yet checked: Support Console Money Walk (10-26), Support Console Guard Rails Walk (10-26), House League 9d-1 Drawings (10-26), Season Email Walk (10-26), Support Console Stage 5 (10-26).)
+
+(2026-12-19, Club seats Stage 1 walk §701: four deleted on the owner’s yes — Support Console Stage 1 Walk, House League 9a Walk, House League Teams Walk, Support Console Stage 3; each walked and passed, with a saved copy in the repo and its rulings written out in words. 12b Card Payments Walk moved to Kept.)
 
 (2026-12-19, tournament limit walk §697: three deleted on the owner’s yes — House League Deep Dive, Support Console Stage 1, House League 9b Drawings. Each was built and walked, with the rulings written out in words in `HOUSE_LEAGUE_STAGE9_PLAN.md` §0 and §6a and the design decisions log entry of 2026-10-24; saved copies in `docs/projects/active/`. Support Console End State and Support Console Index moved to Kept.)
 (2026-12-19, refilled: the five above, each checked against the ledger, plans, the board and memory; found by title search ("Support Console", "House League") in the account listing, so confirm the order against a full listing. Next in line, not yet checked: Support Console Stage 1 Walk (10-25), House League 9a Walk (10-25), House League Teams Walk (10-26), 12b Card Payments Walk (10-26), Support Console Stage 3 (10-26).)

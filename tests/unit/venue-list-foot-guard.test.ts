@@ -23,7 +23,8 @@ describe('the venue list’s foot row is pinned', () => {
     }
   });
   it('a coach’s box offers one action at a time: Add while a new name is typed, else Manage places', () => {
-    assert.match(field, /const foot: Opt \| null = canAdd \? \{ kind: 'add' \} : onManagePlaces \? \{ kind: 'manage' \} : null;/);
+    // A library-only field (the club's house league windows, Club seats 1C) offers "＋ Add a venue" instead; a coach's is as before.
+    assert.match(field, /const foot: Opt \| null = libraryOnly\s*\? \(onAddVenue \? \{ kind: 'addVenue' \} : null\)\s*: canAdd \? \{ kind: 'add' \} : onManagePlaces \? \{ kind: 'manage' \} : null;/);
     assert.match(field, /\.\.\.\(foot \? \[foot\] : \[\]\),/);
   });
 });

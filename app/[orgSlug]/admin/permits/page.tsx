@@ -61,6 +61,7 @@ import {
 import { buildFilename, downloadXLSX } from '@/lib/export';
 import type { PermitListRow, PermitsYearRead } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
+import VenueName from '@/components/admin/kit/club/VenueName';
 
 /** A window over the page, and the windows opened from it (3d's door rule: each × goes back one level). */
 type Level =
@@ -72,6 +73,14 @@ type Level =
 const whereLines = (p: PermitListRow, kindsOf: (venueId: string) => readonly string[]) =>
   // dot-join-ok: a quiet caption of two, the venue and its fields (6-4 ruling 5)
   p.where.map(w => `${w.venueName} · ${w.facilities ? facilityListWords(w.facilities) : everyFacilityWords(kindsOf(w.venueId))}`);
+
+/** A permit's "Venue · Fields" line with the venue's name a link to its page (Club seats Stage 1C, ruling 4); the row opens on a
+ *  click too, so the link stops it. Only the desktop column links: the phone row is one link. */
+const linkedWhere = (p: PermitListRow, line: string | undefined, i: number) => {
+  const w = p.where[i];
+  if (!line || !w || !line.startsWith(w.venueName)) return line;
+  return <><VenueName venueId={w.venueId} name={w.venueName} />{line.slice(w.venueName.length)}</>;
+};
 
 /** The state of a permit on the day, said once as a band. */
 function bandOf(p: PermitListRow, today: string): 'now' | 'later' | 'ended' {
@@ -287,7 +296,7 @@ export default function PermitsPage() {
                         {(p.issuer || p.reference) && <span className={repKit.cellSub}>{[p.issuer, p.reference].filter(Boolean).join(' · ')}</span>}
                         {flagOf(p)}
                       </td>
-                      <td>{where[0]}{where.slice(1).map(w => <span key={w} className={repKit.cellSub}>{w}</span>)}</td>
+                      <td>{linkedWhere(p, where[0], 0)}{where.slice(1).map((w, i) => <span key={w} className={repKit.cellSub}>{linkedWhere(p, w, i + 1)}</span>)}</td>
                       <td>{formatEventDateRange(p.startsOn, p.endsOn, true)}</td>
                       <td className={repKit.num}>{hoursWords(p.weekMinutes)}</td>
                       <td className={repKit.num}>{usedPercent(p.bookedMinutes, p.heldMinutes)}<span className={repKit.cellSub}>{usedOfWords(p.bookedMinutes, p.heldMinutes)}</span></td>

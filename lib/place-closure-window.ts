@@ -452,6 +452,8 @@ const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const CLOSE_WORDS = {
   title: 'Close a place',
   door: 'Close a place',
+  /** The Calendar's day-head cloud (Club seats Stage 1, ask 8): its tooltip and its name, "Close a place on Sat, Dec 19". */
+  onDay: (day: string) => `Close a place on ${day}`,
   loading: 'Loading the day’s games…' as const,
   eyebrow: 'Venues',
   everyPlace: EVERY_PLACE,

@@ -23,7 +23,7 @@
  * `timeAskDoor` picks — New schedule opens, on the club's one permit when it has one and no schedule yet (a club with no
  * permit types the time, stage 5) — with ONLY House league ticked.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, ClipboardList, Plus } from 'lucide-react';
@@ -43,6 +43,7 @@ import { ScheduleStateChip } from '@/components/admin/kit/club/schedules/Schedul
 import sch from '@/components/admin/kit/club/schedules/Schedules.module.css';
 import { SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
+import VenueName from '@/components/admin/kit/club/VenueName';
 import { scheduleDates, type ScheduleListRow } from '@/lib/club-schedule-view';
 import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, type TimeAskDoor } from '@/lib/league-time-handoff';
@@ -179,7 +180,19 @@ export default function SchedulesPage() {
                       </span>
                       {/* S6·10: a house league season's own time, marked and named (it opens read-only). */}
                       {r.leagueSeason && <span className={repKit.cellSub} data-season-own>{OWN_TIME_WORDS.schedulesMark(r.leagueSeason.name)}</span>}
-                      {r.places.length > 0 && <span className={repKit.cellSub}>{r.places.join(' · ')}</span>}
+                      {r.places.length > 0 && (
+                        <span className={repKit.cellSub}>
+                          {r.places.map((words, i) => {
+                            const pv = r.placeVenues?.[i]; // `?.`: a server a release behind answers without it
+                            return (
+                              <Fragment key={words}>
+                                {i > 0 && ' · '}
+                                {pv && words.startsWith(pv.venue) ? <><VenueName venueId={pv.venueId} name={pv.venue} />{words.slice(pv.venue.length)}</> : words}
+                              </Fragment>
+                            );
+                          })}
+                        </span>
+                      )}
                     </td>
                     <td>{scheduleDates(r.startsOn, r.endsOn)}</td>
                     <td className={repKit.num}>{r.teams}</td>

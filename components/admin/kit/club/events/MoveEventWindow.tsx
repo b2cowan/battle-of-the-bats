@@ -19,11 +19,12 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
 import { moveDraftOf, moveWhen, type MoveDraft } from '@/lib/club-event-move';
-import { sendMove, type EventVenue } from './api';
+import { eventsQuery, sendMove, type EventVenue } from './api';
+import { AddVenueWindow } from '../VenueLibraryWindows';
 import VenuePicker from './VenuePicker';
 import css from './Events.module.css';
 
-export default function MoveEventWindow({ slug, event: e, venues, standing, holdsFieldTime, onMoved, onClose }: {
+export default function MoveEventWindow({ slug, event: e, venues, standing, holdsFieldTime, onMoved, onVenueAdded, onClose }: {
   slug: string;
   event: ClubEvent;
   venues: readonly EventVenue[];
@@ -31,8 +32,11 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
   /** The event holds field time from a permit: a new day or venue lets go of what no longer fits (Part 2 ruling 7). */
   holdsFieldTime: boolean;
   onMoved: (event: ClubEvent, notice: { tone: 'good' | 'bad'; text: string }) => void;
+  /** A venue added from the Where list (Club seats Stage 1, ask 9, as the event window): the host adds it to its list. */
+  onVenueAdded?: (venue: EventVenue) => void;
   onClose: () => void;
 }) {
+  const [addingVenue, setAddingVenue] = useState(false);
   const start = useMemo(() => moveDraftOf(e), [e]);
   const [draft, setDraft] = useState<MoveDraft>(start);
   const [errors, setErrors] = useState<EventFieldErrors>({});
@@ -122,7 +126,8 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
         <div className={ck.field}>
           <label className={ck.label} htmlFor="mv-where">{W.window.where} <span className={ck.required} aria-hidden>*</span></label>
           <VenuePicker id="mv-where" venues={venues} value={draft.venueId} current={current} invalid={!!err('venueId')}
-            describedBy={err('venueId') ? 'mv-venueId-err' : undefined} onChange={venueId => change({ venueId })} />
+            describedBy={err('venueId') ? 'mv-venueId-err' : undefined} onChange={venueId => change({ venueId })}
+            onAddVenue={onVenueAdded ? () => setAddingVenue(true) : undefined} />
           {errLine('venueId')}
         </div>
         {families && (
@@ -157,6 +162,12 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
         {holdsFieldTime && <p className={`${ck.hint} ${css.deskOnly}`}>{MV.window.fieldTime(formatShortWeekdayDate(e.startsOn))}</p>}
         {formError && <p className={css.fieldError} role="alert">{formError}</p>}
       </div>
+      {addingVenue && (
+        // org-slug-ok: the window joins `q` ("orgSlug=…") onto `endpoint`. Anyone who opens Events may add (ask 9).
+        <AddVenueWindow<EventVenue> q={eventsQuery(slug)} endpoint="/api/admin/events/venues" raised
+          onClose={() => setAddingVenue(false)}
+          onAdded={v => { onVenueAdded?.(v); change({ venueId: v.id }); setAddingVenue(false); }} />
+      )}
     </KitDialog>
   );
 }

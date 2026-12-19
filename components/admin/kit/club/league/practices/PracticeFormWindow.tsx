@@ -5,13 +5,14 @@ import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { repKit } from '../../RepKit';
 import WhereField from '@/components/venue/WhereField';
+import { AddVenueWindow } from '../../VenueLibraryWindows';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { endFollowingStart } from '@/lib/date-field';
 import { addBookingDefaults } from '@/lib/league-add-defaults';
 import { tournamentToday, utcToZonedInputs } from '@/lib/timezone';
 import { fieldNounFor } from '@/lib/sports';
-import { EMPTY_WHERE, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
+import { EMPTY_WHERE, clubVenueOptions, pickClubVenue, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
 import { PRACTICE_WINDOW_WORDS as W } from '@/lib/league-practice-time';
 import type { ClubVenueOption, LeaguePractice, LeagueTeam } from '@/lib/types';
 import { useLeagueLine } from '../schedule/useLeagueLine';
@@ -50,7 +51,7 @@ export interface PracticeSaved { count: number; warning: string | null }
  * `addBookingDefaults`; the pencil's form starts from the practice.
  * ⚖ The league's line under Venue and its one rule are the game window's (`useLeagueLine`); a refusal is said once.
  */
-export default function PracticeFormWindow({ team = null, teams, divisionName, divisionId, venues, sport, api, orgQuery, checkPath, orgSlug, seasonStart, seasonEnd, practiceMinutes, editing = null, hearLine, onSeePermit, onSaved, onUnchanged, onChanged, onClose }: {
+export default function PracticeFormWindow({ team = null, teams, divisionName, divisionId, venues, sport, api, orgQuery, checkPath, orgSlug, seasonStart, seasonEnd, practiceMinutes, editing = null, hearLine, onSeePermit, onSaved, onUnchanged, onChanged, onVenueAdded, onClose }: {
   /** The practice's team on an edit; null on Add, which asks (`teams`). */
   team?: LeagueTeam | null;
   /** Add's choice of team: the division's (9d-2a step 3 — Add › A practice). */
@@ -74,6 +75,8 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
   hearLine?: string;
   /** "See the permit" on the line's club-time answer, as the game window's (owner, walk §640 call 1). */
   onSeePermit: (permitId: string) => void;
+  /** A venue added from the Where list (Club seats Stage 1, ask 9): the page reads the library again. */
+  onVenueAdded?: () => void;
   onSaved: (saved: PracticeSaved) => Promise<unknown> | void;
   /** ✓ on a form nothing was typed into. */
   onUnchanged?: () => void;
@@ -189,6 +192,10 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
 
   const noun = fieldNounFor(sport);
   const inClub = venues.length > 0;
+  const [addingVenue, setAddingVenue] = useState(false);
+  // A venue added here is offered at once (the page's library re-read lands later, and a failed one must not lose it).
+  const [addedVenues, setAddedVenues] = useState<ClubVenueOption[]>([]);
+  const whereVenues = addedVenues.length ? [...venues.filter(v => !addedVenues.some(a => a.id === v.id)), ...addedVenues] : venues;
   const timeFields = (
     <>
       <label className={ck.field}>
@@ -255,17 +262,29 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
           sport={sport}
           value={draft.where}
           onChange={w => set('where', w)}
-          clubVenues={venues}
-          inClub={inClub}
+          clubVenues={whereVenues}
+          inClub={inClub || whereVenues.length > 0}
+          // Library venues only on the club side (Club seats Stage 1, ask 16); adding one on the spot (ask 9).
+          libraryOnly
+          onAddVenue={() => setAddingVenue(true)}
           classes={{ field: ck.field, label: ck.label, input: ck.input, select: ck.select, hint: ck.hint }}
           line={line}
           footHint={!inClub ? (
             <p className={ck.hint}>
-              Typed locations can&apos;t be checked for double-bookings.{' '}
               <Link className={ck.link} href={`/${orgSlug}/admin/permits/venues`}>Set up your {noun.toLowerCase()}s once</Link> to pick them from a list.
             </p>
           ) : null}
         />
+        {addingVenue && (
+          // org-slug-ok: the window joins `q` ("orgSlug=…") onto its endpoint.
+          <AddVenueWindow q={orgQuery.replace(/^\?/, '')} raised onClose={() => setAddingVenue(false)}
+            onAdded={v => {
+              const option = clubVenueOptions([v])[0];
+              if (option) { setAddedVenues(a => [...a.filter(x => x.id !== option.id), option]); set('where', pickClubVenue(option, null)); }
+              setAddingVenue(false);
+              onVenueAdded?.();
+            }} />
+        )}
       </div>
       <label className={ck.field}>
         <span className={ck.label}>{W.notes}</span>

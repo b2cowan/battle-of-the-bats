@@ -180,7 +180,7 @@ the owner it was changing an earlier ruling of his.
 | Ownership "can't be changed here. Contact support" for an owner who wants out (the Manage window; ideas backlog "Change a club's owner without writing to us") | H1 | An owner steps down once another owner exists | Yes |
 | The sidebar's foot is "the last rows of the one scrolling list", not pinned, in the club, tournament and Premium Coaches Portal sidebars (navigation Phase 1, owner 2026-11-09; `NAV_STANDARD.md` N4; a guard pins "NOT pinned") | Stage 1 task "pin the foot" (not a ruling) | **Kept, not changed:** the owner ruled ask 15 "No" (2026-12-18). The foot stays the last rows of the scrolling list; the pinning task is struck | Found by the Stage 1 drawing session (2026-12-18); ruled there as ask 15 |
 | Anyone who opens Events may add a venue from the event window, adding only (Board Ready Stage 5, Part 1 ask 10, 2026-11-27) | Stage 1 ask 9 (ruled 2026-12-18) | **Widened, not narrowed:** anyone who can save the form a venue picker sits in may add a venue from it, adding only | Found by the Stage 1 drawing session; ruled there as ask 9 |
-| A house league game, a house league practice and a rep team's tryout day accept a typed place, saved as words marked "isn't checked" | Stage 1 ask 16 (ruled 2026-12-18) | Library venues only on the club side; places already typed stay as they are; the coaches portal keeps typed places and a coach's own | Yes: put to the owner as a new ask from his own question |
+| A house league game, a house league practice and a rep team's tryout day accept a typed place, saved as words marked "isn't checked" | Stage 1 ask 16 (ruled 2026-12-18) | Library venues only on the club side; places already typed stay as they are; the coaches portal keeps typed places and a coach's own. **A rep team's tryout day keeps typed places** (it is a coaches portal screen; owner 2026-12-19) | Yes: put to the owner as a new ask from his own question |
 | The Look autosaves; no draft (Public site builder A6, 2026-10-21) | G1 item 9 | Reopened. The shape is decided at that item's drawing (§6) | Yes |
 | "Open or click tracking … send later" must not ship (the legal review of Club Communications Stage 1, item 11); the Privacy policy promises no third-party analytics and no tracking cookies | G1 items 10 and 11 | Reopened, each behind its own legal review (§6) | **In part.** The page gave a privacy warning for item 11; it did not cite the legal review's list, and said nothing of it for item 10 |
 
@@ -282,7 +282,7 @@ sidebar's foot stays the last rows of the list, as today (ask 15). The Overview'
 - [x] Stage 1 build prompt (2026-12-18): [CLUB_SEATS_STAGE1_BUILD_PROMPT.md](CLUB_SEATS_STAGE1_BUILD_PROMPT.md), three
   sessions (1A sidebar, two tabs, Overview map; 1B the venue page and Permits; 1C links, one picker, Calendar cloud, close).
   Found while writing it: the tryout day is a coaches portal screen, so under ask 16's own words it keeps typed places;
-  put to the owner 2026-12-18, left as it is until he says otherwise.
+  put to the owner 2026-12-18; **ruled 2026-12-19: the tryout day keeps typed places.**
 - [x] `/marketing`: the words, ruled as ask 1 above (2026-12-18).
 - [x] Regroup the sidebar and the phone More sheet from the single source (`lib/admin-kit-nav.ts`: `clubPlaceGroups`,
   `placeGroupHeading`, `clubSheetGroups`). No place is added, removed or regated. **Built 2026-12-18 (Session 1A):** five
@@ -296,23 +296,41 @@ sidebar's foot stays the last rows of the list, as today (ask 15). The Overview'
   (Session 1A):** `/admin/permits/venues`; `proxy.ts` forwards `/admin/org/venues` (and its `?view=permits` to `/admin/permits`);
   "Venue library" retired from every customer-read word. Someone whose only Organization tab was the Venue library now has
   no Organization row.
-- [x] The venue's own page: this week, its permits, its details. A Permits column on the Venues list. Built 2026-12-19 (Session 1B), walk §698 owed.
-- [ ] A venue name is a link wherever it appears on the club side: Calendar, Schedules, Permits, a team's week, a house
-  league schedule.
-- [ ] One venue picker used everywhere, which can always add a venue on the spot (census 2026-12-18: eleven pickers on the club side, three add today: Events, Add permit, house league's own time; who may add: ask 9; the earlier "about sixteen, five" was a first read). On the club side it no longer takes a typed place (ask 16).
-- [ ] "Close a place" offered from the Calendar's day heads as well (ask 8); not on the Permits tab (ask 8a).
+- [x] The venue's own page: this week, its permits, its details. A Permits column on the Venues list. Built 2026-12-19 (Session 1B), committed `5f2083d98`, walk §698 passed 34 of 34.
+- [x] A venue name is a link wherever it appears on the club side: Calendar, Schedules, Permits, a team's week, a house
+  league schedule. **Built 2026-12-19 (Session 1C):** one shared name (`VenueName`, gated as Permits & venues is) at
+  thirteen read places: the Calendar's week card (the place on its own line, as drawn) and booking window, a schedule's
+  Place fact, grid rows and slot window, the Schedules list (computer), Permits (computer) and a permit's window, an
+  event's page and window, a house league game's and practice's window, a rep team's schedule window, house league's view
+  of a club schedule. A booking's link opens the page at its week. **Left plain, put to the owner:** rows that are one
+  button or link (the Calendar's phone and List rows, a season's list rows, Events rows, Schedules phone rows), the
+  Overview's two closure cards, Find the time's ticks, a tournament day, the clash line and sentences.
+- [x] One venue picker used everywhere, which can always add a venue on the spot (census 2026-12-18: eleven pickers on the club side, three add today: Events, Add permit, house league's own time; who may add: ask 9; the earlier "about sixteen, five" was a first read). On the club side it no longer takes a typed place (ask 16). **Built 2026-12-19 (Session 1C):** re-counted eight club
+  forms in seven places (the drawing's eleven held the tryout day, the coaches portal and the Close a place ticks); Add a
+  venue added to Move this event, Edit permit, New schedule and the house league game and practice. Those two take
+  library venues only through the shared field's new club-only setting; a coach's schedule, a tryout day (owner
+  2026-12-19) and tournaments are unchanged and pinned by a test. No access change: every form but Events is saved only by
+  the library's savers already.
+- [x] "Close a place" offered from the Calendar's day heads as well (ask 8); not on the Permits tab (ask 8a). **Built
+  2026-12-19 (Session 1C):** the Week view's day heads, computer and phone, today through the last day a closure can
+  start; owner, Admins and league admins. List and Month carry none (List is not drawn; a Month day is already a button).
 - [x] The Overview's "Your programs" block (`ClubHubKit.tsx`): today it lists Accounting, Families and Public site,
   which are not programs, and leaves out Events, People, Communications, Sponsorships, Permits and Schedules. **Built
   2026-12-18 (Session 1A):** replaced by "Around your club", the sidebar's groups side by side with each place's waiting
   count; a league not running is one quiet row with Start a season. Calls made in the build: the public site keeps its
   Online/Offline chip; no captions.
-- [x] Riders from Stage 6, kept in this stage by asks 12 and 12b (2026-12-18), built 2026-12-19 (Session 1B, walk §698 owed): **print a park's week from the venue
+- [x] Riders from Stage 6, kept in this stage by asks 12 and 12b (2026-12-18), built 2026-12-19 (Session 1B, walk §698 passed 34 of 34): **print a park's week from the venue
   page** (item 3) and **search and a Venue pill on Permits** (item 4). Stage 6 drops both.
 - [x] Records: `docs/agents/design/NAV_STANDARD.md` rewritten to the five groups (it is already out of date: it does
   not list People, Sponsorships or Events); the nav guard tests; the design decisions log; help pages via `/docs`. **Done
   2026-12-18 (Session 1A):** N2, N7, N10 and N11 and the standing rule; the guards; the log entry; help in six guides (the
   old name "venue library" kept only as a search word on the "Where did Permits and Venues go?" answer).
-- [ ] `npm run check:layout -- --changed` at desktop and phone, and at 1366 × 768 for the foot. `/review`.
+- [x] `npm run check:layout -- --changed` at desktop and phone, and at 1366 × 768 for the foot. `/review`. **Done
+  2026-12-19 (Session 1C):** `/review` high-risk, four lenses, every finding fixed; the layout recheck found nothing new on
+  the Calendar (Week, List) and house league's schedule at 361, 768 and 1440, and on a booking's window at 361. The
+  window's pairs at 768 and 1440 were not measured: its probe pressed the middle of a card, where the venue link lies, so it
+  now presses the card's corner (checked by hand to open the window at 768, 1024 and 1440). The release sweep measures them.
+- [x] The combined Stage 1 walk (§701): passed 35 of 35, no issues, 2026-12-19.
 
 ### Stage 2 — Settings in the place they govern
 

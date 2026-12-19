@@ -50,6 +50,9 @@ import ck from '../ClubKit.module.css';
 import { ClubRow, ClubRowList, RecordAction, repKit } from '../RepKit';
 import { PickField } from '../PickField';
 import VenuePicker from '../events/VenuePicker';
+import { AddVenueWindow } from '../VenueLibraryWindows';
+import { withAddedVenue } from '../PermitWindows';
+import { clubVenueOptions } from '@/lib/where-field';
 import type { ClubVenueOption } from '@/lib/types';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import mk from '../money/Money.module.css';
@@ -350,6 +353,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const editing = partOf ? null : settingsOf?.view ?? null;
   const [inputs, setInputs] = useState<NewInputs | null>(null);
   const [inputsFailed, setInputsFailed] = useState(false);
+  // "＋ Add a venue" in the Venue box (Club seats Stage 1, ask 9): the schedule's builders are all the library's savers.
+  const [addingVenue, setAddingVenue] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1271,7 +1276,20 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
             <label className={ck.label} htmlFor="ns-venue">{W.venue}<span className={repKit.req} aria-hidden>*</span></label>
             <VenuePicker id="ns-venue" venues={inputs?.venues ?? []} value={draft.venueId}
               current={venue && !(inputs?.venues ?? []).some(v => v.id === venue.venueId) ? { id: venue.venueId, name: venue.venueName } : null}
-              onChange={venueId => setDraft(d => fieldsInTime({ ...d, venueId, facilityIds: places.find(p => p.venueId === venueId)?.facilities.map(f => f.id) ?? [], facilityParts: undefined }, places))} />
+              onChange={venueId => setDraft(d => fieldsInTime({ ...d, venueId, facilityIds: places.find(p => p.venueId === venueId)?.facilities.map(f => f.id) ?? [], facilityParts: undefined }, places))}
+              onAddVenue={inputs ? () => setAddingVenue(true) : undefined} />
+            {addingVenue && (
+              // org-slug-ok: `q` is the host page's "orgSlug=…" query.
+              <AddVenueWindow q={q} raised onClose={() => setAddingVenue(false)}
+                onAdded={v => {
+                  const option = clubVenueOptions([v])[0];
+                  const place = { venueId: v.id, venueName: v.name, facilities: v.facilities.map(f => ({ id: f.id, name: f.name })) };
+                  const nextPlaces = [...places.filter(p => p.venueId !== v.id), place];
+                  setInputs(i => (i ? { ...i, places: nextPlaces, venues: option ? withAddedVenue(i.venues ?? [], option) : i.venues } : i));
+                  setDraft(d => fieldsInTime({ ...d, venueId: v.id, facilityIds: place.facilities.map(f => f.id), facilityParts: undefined }, nextPlaces));
+                  setAddingVenue(false);
+                }} />
+            )}
           </div>
           {venue && venue.facilities.length > 0 && (
             <div className={ck.field}>

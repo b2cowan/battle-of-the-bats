@@ -22,6 +22,7 @@ import { cellKey, dayHead, firstCursor, gridColumns, placeRows, scheduleDates, s
 import { parkFieldWords, sectionsOf } from '@/lib/field-parts';
 import { keyOfUse, practicesRemovedBy, LEAGUE_TIME_REFUSALS as R, LEAGUE_TIME_WORDS as W, type LeagueTimeChange, type LeagueUse } from '@/lib/league-time';
 import type { LeagueClubSchedule, LeagueClubSlot } from '@/lib/league-club-schedule';
+import VenueName from '@/components/admin/kit/club/VenueName';
 
 /**
  * THE LEAGUE ADMIN IN THE CLUB'S SCHEDULE (Club Tier Stage 11b Part 3; drawings tab 5, ruled 2026-10-27 card 11). One week
@@ -164,7 +165,7 @@ export default function LeagueClubSchedulePage() {
               {rows.map(r => (
                 // A part's row sits under its field's and names both ("Side A", "Field 1 · Milton Sports Dome"); a field
                 // whose time is all in parts is a label row (the club's grid, round 1 Ask 8 B).
-                <Row key={r.key} name={r.name} venue={r.facilityId ? (r.key === r.fieldKey ? r.venueName : r.sub) : null}>
+                <Row key={r.key} name={r.name} venue={r.facilityId ? (r.key === r.fieldKey ? r.venueName : r.sub) : null} venueId={r.venueId} venueName={r.venueName}>
                   {columns.days.map(d => {
                     const list = byCell.get(cellKey(r.key, d)) ?? [];
                     return list.length
@@ -186,9 +187,14 @@ export default function LeagueClubSchedulePage() {
   );
 }
 
-function Row({ name, venue, children }: { name: string; venue: string | null; children: ReactNode }) {
+/** A grid row's header. The venue's name is a link to its page (Club seats Stage 1C, ruling 4): the header itself on a venue's own
+ *  row, the tail of the second line ("Venue", or "Field 1 · Venue" under a part) on a field's. */
+function Row({ name, venue, venueId, venueName, children }: { name: string; venue: string | null; venueId: string; venueName: string; children: ReactNode }) {
   return <>
-    <div className={sch.fc} role="rowheader">{name}{venue && <small>{venue}</small>}</div>
+    <div className={sch.fc} role="rowheader">
+      {venue === null && name === venueName ? <VenueName venueId={venueId} name={name} /> : name}
+      {venue && <small>{venue.endsWith(venueName) ? <>{venue.slice(0, venue.length - venueName.length)}<VenueName venueId={venueId} name={venueName} /></> : venue}</small>}
+    </div>
     {children}
   </>;
 }

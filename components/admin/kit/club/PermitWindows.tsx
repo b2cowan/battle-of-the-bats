@@ -83,6 +83,7 @@ export type ClubTimePointer = { canChange: boolean };
 import vl from './VenueLibrary.module.css';
 import fy from './money/FiscalYear.module.css';
 import LoadingState from '@/components/shared/LoadingState';
+import VenueName from './VenueName';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { endMinFor } from '@/lib/date-field';
@@ -635,6 +636,12 @@ const blockWhere = (b: PermitView['blocks'][number], kinds: readonly string[]) =
   // dot-join-ok: a quiet caption of two, the venue and its fields (6-4 ruling 5)
   `${b.venueName} · ${b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(null, f) || f)) : everyFacilityWords(b.everyKinds ?? kinds)}`;
 
+/** The same line with the venue's name a link to its page (Club seats Stage 1C, ruling 4), for the read rows. */
+const blockWhereLinked = (b: PermitView['blocks'][number], kinds: readonly string[]) => {
+  const line = blockWhere(b, kinds);
+  return <><VenueName venueId={b.venueId} name={b.venueName} />{line.slice(b.venueName.length)}</>;
+};
+
 export function PermitWindow({
   q, orgSlug, orgName, permitId, venues: givenVenues, steps, startEditing = false, said, onSaidDone, clubTimePointer, focusDay = null, fromLine = false,
   raised = false, onOpenLine, onChanged, onRenewed, onDeleted, onClose,
@@ -730,7 +737,13 @@ export function PermitWindow({
     if (opened !== view.id) { setOpened(view.id); setEditing(startEditing && canSave); }
   }
   const venues = useVenues(q, givenVenues, editing);
-  const formVenues = useMemo(() => withRecordVenues(venues ?? [], view), [venues, view]);
+  // Edit permit's "＋ Add a venue" (Club seats Stage 1, ask 9; Add permit already had it): a venue added here joins the list.
+  const [addedVenues, setAddedVenues] = useState<LibraryVenue[]>([]);
+  const [addingVenue, setAddingVenue] = useState<{ blockKey: string; fieldId: string } | null>(null);
+  const formVenues = useMemo(
+    () => withRecordVenues(addedVenues.reduce<LibraryVenue[]>((list, v) => withAddedVenue(list, v), [...(venues ?? [])]), view),
+    [venues, addedVenues, view],
+  );
   const facilities = useMemo(() => facilitiesOf(formVenues), [formVenues]);
 
   const blocked = editing ? permitHeldReason(draft, facilities, money) : null;
@@ -886,6 +899,7 @@ export function PermitWindow({
         {editing ? (
           <PermitFields idPrefix="permit" q={q} permitId={view.id} draft={draft} onChange={change} venues={formVenues} money={money} hasDocument={!!view.document}
             moneyLocked={view.year.locked ? W.moneyLocked(view.year.name) : null} onManagePayees={() => setManaging(true)}
+            onAddVenue={(blockKey, fieldId) => setAddingVenue({ blockKey, fieldId })}
             document={(
               <div className={ck.field}>
                 <span className={ck.label}>{W.document}</span>
@@ -947,7 +961,7 @@ export function PermitWindow({
             {blocksRead.length ? (
               <div className={own.rows}>
                 {blocksRead.map(b => (
-                  <ReadRow key={b.id} title={blockWhere(b, view.kinds)} sub={/* dot-join-ok: a quiet caption of two, the days and the clock */ `${weekdaysShort(b.weekdays)} · ${formatTimeRange(b.startTime, b.endTime)}`} figure={hoursWords(b.heldMinutes)} />
+                  <ReadRow key={b.id} title={blockWhereLinked(b, view.kinds)} sub={/* dot-join-ok: a quiet caption of two, the days and the clock */ `${weekdaysShort(b.weekdays)} · ${formatTimeRange(b.startTime, b.endTime)}`} figure={hoursWords(b.heldMinutes)} />
                 ))}
               </div>
             ) : <p className={vl.quiet}>No time entered yet.</p>}
@@ -1016,7 +1030,7 @@ export function PermitWindow({
             ]} note={heldUnusedWords(u.heldUnused, u.unusedMinutes) ?? undefined} /></div>
             <div className={own.rows}>
               {blocksRead.map(b => (
-                <UseRow key={b.id} title={blockWhere(b, view.kinds)} who={b.who} whoLevel={u.whoLevel}
+                <UseRow key={b.id} title={blockWhereLinked(b, view.kinds)} who={b.who} whoLevel={u.whoLevel}
                   note={b.unplacedMinutes > 0 ? `${hoursWords(b.unplacedMinutes)} with no facility set` : undefined}
                   figure={`${usedOfWords(b.bookedMinutes, b.heldMinutes)} · ${usedPercent(b.bookedMinutes, b.heldMinutes)}`} />
               ))}
@@ -1064,6 +1078,18 @@ export function PermitWindow({
       {managing && editing && (
         <PayeesWindow q={q} raised onClose={() => setManaging(false)}
           onChanged={c => { const next = followIssuer(draft, c); if (next !== draft) change(next); }} />
+      )}
+      {addingVenue && editing && (
+        // The library's own add (its route, its save rule: everyone who edits a permit is one of its savers).
+        <AddVenueWindow q={q} raised
+          onClose={() => { const at = addingVenue.fieldId; setAddingVenue(null); window.requestAnimationFrame(() => document.getElementById(at)?.focus()); }}
+          onAdded={v => {
+            const at = addingVenue.fieldId;
+            setAddedVenues(a => [...a.filter(x => x.id !== v.id), v]);
+            change({ ...draft, blocks: draft.blocks.map(b => (b.key === addingVenue.blockKey ? { ...b, venueId: v.id, facilityIds: [] } : b)) });
+            setAddingVenue(null);
+            window.requestAnimationFrame(() => document.getElementById(at)?.focus());
+          }} />
       )}
     </>
   );

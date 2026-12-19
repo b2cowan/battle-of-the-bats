@@ -30,13 +30,15 @@
 import { createContext, useContext } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Clock, CloudRain } from 'lucide-react';
 import KitDialog from './KitDialog';
+import VenueName from './VenueName';
 import { ClubRow, ClubRowBand, ClubRowList, RepChip, repKit } from './RepKit';
 import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
 import { WEEK_EMPTY_SUFFIX, groupWeekDays } from '@/lib/coach-schedule-phone';
 import { tournamentToday } from '@/lib/timezone';
+import { CLOSE_WORDS } from '@/lib/place-closure-window';
 import { STATE_WORDS, WEEKDAY_HEADS, dayHeading, dayOfMonth, dayWords, monthCells, monthWords, weekDays } from '@/lib/calendar-recipe';
 import { pluralize } from '@/lib/utils';
 import {
@@ -85,8 +87,6 @@ function DateOffMark({ b }: { b: CalendarBooking }) {
   return <span className={cal.dateOff}><AlertTriangle size={12} aria-hidden />{CSW.calendar.onDateOff}</span>;
 }
 
-/** The marked booking's words for a screen reader, after its title and time. */
-const dateOffAria = (dateOff: boolean) => (dateOff ? `, ${CSW.calendar.onDateOff}` : '');
 
 /** Does the day hold a marked booking among those DRAWN (the page's filters applied)? Month's flag only — a day whose
  *  marked bookings the filters hide carries no flag (/review 13c B). */
@@ -137,19 +137,29 @@ export function ClashLine({ b, size }: { b: CalendarBooking; size: number }) {
 
 /** One booking in a Week column — the calendar recipe's one chip (C6): the range, who and what, where. */
 function BookingCard({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: Open; multiProgram: boolean }) {
-  const dateOff = useDateOff(b);
   const cls = `${cal.card}${b.state ? ` ${cal.cardOff}` : b.clash === 'booked_by' ? ` ${cal.cardClash}` : b.clash === 'busy_then' ? ` ${cal.cardBusy}` : ''}`;
-  const where = [multiProgram ? PROGRAM_TAG[b.program] : null, b.state ? STATE_WORDS[b.state] : whereWords(b)].filter(Boolean).join(' · ');
+  // The place is its OWN line and the venue's name its link (Club seats Stage 1C, ruling 4); a called-off booking says its word
+  // there instead of the place (C9), and a place that is not a club venue is plain words, as before.
+  const placed = !b.state && !b.clubEvent && !!b.where.venueId && !!b.where.venueName;
+  const where = placed ? '' : [multiProgram ? PROGRAM_TAG[b.program] : null, b.state ? STATE_WORDS[b.state] : whereWords(b)].filter(Boolean).join(' · ');
+  const facility = placed ? whereWords(b).slice((b.where.venueName ?? '').length).replace(/^ · /, '') : '';
   return (
-    <button type="button" className={cls} style={edge(b)} onClick={() => onOpen(b)} aria-haspopup="dialog"
-      aria-label={`${bookingTitle(b)}, ${timeWords(b)}${b.state ? `, ${STATE_WORDS[b.state]}` : b.clash === 'booked_by' ? ', clashes' : b.clash === 'busy_then' ? ', may clash' : ''}${dateOffAria(dateOff)}${b.notGiven && !b.state ? `, ${b.notGiven.words}` : ''}`}>
+    <div className={cls} style={edge(b)}>
+      {/* FIRST in the tab order and positioned, so it lies over the card's words (a positioned box paints above the card's
+          plain lines whatever their order) and the whole card is its press and its tap size; the venue link sits above it
+          (`.cardPlace`). Its name says the time, who and the state; the marks under it are read as they are. */}
+      <button type="button" className={cal.cardOpen} style={edge(b)} onClick={() => onOpen(b)} aria-haspopup="dialog"
+        aria-label={`${bookingTitle(b)}, ${timeWords(b)}${b.state ? `, ${STATE_WORDS[b.state]}` : b.clash === 'booked_by' ? ', clashes' : b.clash === 'busy_then' ? ', may clash' : ''}`} />
+      <span className={cal.cardTime} aria-hidden>{timeWords(b)}</span>
+      <span className={cal.cardWho} aria-hidden>{bookingTitle(b)}</span>
       {b.clash === 'booked_by' && !b.state && <AlertTriangle size={14} className={cal.flag} aria-hidden />}
-      <span className={cal.cardTime}>{timeWords(b)}</span>
-      <span className={cal.cardWho}>{bookingTitle(b)}</span>
       <DateOffMark b={b} />
+      {placed && multiProgram && <span className={cal.cardWhere}>{PROGRAM_TAG[b.program]}</span>}
+      {placed && <span className={cal.cardWhere}><span className={cal.cardPlace}><VenueName venueId={b.where.venueId} name={b.where.venueName ?? ''} day={b.day} /></span></span>}
+      {facility && <span className={cal.cardWhere}>{facility}</span>}
       {where && <span className={cal.cardWhere}>{where}</span>}
       <NotGivenMark b={b} />
-    </button>
+    </div>
   );
 }
 
@@ -170,7 +180,23 @@ function PhoneRow({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: Ope
   );
 }
 
-export function WeekView({ cursor, bookings, onOpen, multiProgram }: { cursor: string; bookings: readonly CalendarBooking[]; onOpen: Open; multiProgram: boolean }) {
+/** Close a place from a day's head (Club seats Stage 1, ask 8): the days a closure may start on, and the door. Only the
+ *  Calendar passes it, and only for the people who close places (owner, Admins, league admins); the season page doesn't. */
+export interface CloseDay { from: string; to: string; open: (day: string) => void }
+
+/** The day head's cloud: no visible label (the drawing), its name and tooltip say the day. None outside the days a closure
+ *  may start on, so it never opens a window that refuses the day it was pressed for. */
+function DayCloud({ day, close }: { day: string; close?: CloseDay }) {
+  if (!close || day < close.from || day > close.to) return null;
+  const words = CLOSE_WORDS.onDay(dayWords(day));
+  return (
+    <button type="button" className={cal.dayCloud} onClick={() => close.open(day)} title={words} aria-label={words} aria-haspopup="dialog">
+      <CloudRain size={16} aria-hidden />
+    </button>
+  );
+}
+
+export function WeekView({ cursor, bookings, onOpen, multiProgram, closeDay }: { cursor: string; bookings: readonly CalendarBooking[]; onOpen: Open; multiProgram: boolean; closeDay?: CloseDay }) {
   const days = weekDays(cursor);
   const map = byDay(bookings);
   const today = tournamentToday();
@@ -181,7 +207,7 @@ export function WeekView({ cursor, bookings, onOpen, multiProgram }: { cursor: s
         {days.map(d => (
           <section key={d} className={`${cal.day}${d === today ? ` ${cal.dayToday}` : ''}`} aria-label={dayLong(d)}>
             {/* "Tue, Oct 20" in the display face, in capitals; today's says so in words (C7, C8). */}
-            <div className={cal.dayHead}><span className={cal.dayName}>{dayHeading(d, today)}</span></div>
+            <div className={cal.dayHead}><span className={cal.dayName}>{dayHeading(d, today)}</span><DayCloud day={d} close={closeDay} /></div>
             <div className={cal.dayBody}>
               {(map.get(d) ?? []).length === 0
                 ? <span className={cal.dayEmpty}>—</span>
@@ -193,7 +219,7 @@ export function WeekView({ cursor, bookings, onOpen, multiProgram }: { cursor: s
       <div className={cal.stack}>
         {groups.map(g => g.kind === 'day' ? (
           <section key={g.key} id={`cal-day-${g.key}`} className={`${cal.pday} ${cal.jumpTarget}${g.key === today ? ` ${cal.pdayToday}` : ''}`} aria-label={dayLong(g.key)}>
-            <h3 className={cal.pdayHead}>{dayHeading(g.key, today)}</h3>
+            <div className={cal.pdayHeadRow}><h3 className={cal.pdayHead}>{dayHeading(g.key, today)}</h3><DayCloud day={g.key} close={closeDay} /></div>
             {map.get(g.key)!.map(b => <PhoneRow key={b.key} b={b} onOpen={onOpen} multiProgram={multiProgram} />)}
           </section>
         ) : g.today
@@ -309,6 +335,7 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
   const when = `${dayWords(b.day)} · ${timeWords(b)}`;
   // A club event's Where is its place alone: its fields are its Field time (Board Ready Stage 5 Part 2, drawing tab 4).
   const where = b.clubEvent ? b.where.venueName ?? b.where.text ?? '' : whereWords(b);
+  const whereLinked = !!b.where.venueId && !!b.where.venueName && where.startsWith(b.where.venueName);
   const exact = b.clashesWith.filter(o => o.clash === 'booked_by');
   const busy = b.clashesWith.filter(o => o.clash === 'busy_then');
   const door = b.door;
@@ -339,7 +366,13 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
         {/* The state, said in the window too (C9): a called-off booking is never read as on. */}
         {b.state && <><dt>Status</dt><dd><StateChip b={b} /></dd></>}
         <dt>Where</dt>
-        <dd>{where || <span className={repKit.dim}>Not set</span>}{b.where.address && <small>{b.where.address}</small>}</dd>
+        {/* The venue's name opens its page, at the booking's week (Club seats 1C, rulings 4 and 7); the facility words after it stay plain. */}
+        <dd>
+          {whereLinked
+            ? <><VenueName venueId={b.where.venueId} name={b.where.venueName ?? ''} day={b.day} stopPropagation={false} />{where.slice((b.where.venueName ?? '').length)}</>
+            : where || <span className={repKit.dim}>Not set</span>}
+          {b.where.address && <small>{b.where.address}</small>}
+        </dd>
         {b.program === 'rep' && <><dt>{b.sharedWith && b.sharedWith.length > 1 ? 'Teams' : 'Team'}</dt><dd>{b.ownerName}{b.headCoach && <small>{b.headCoach}</small>}</dd></>}
         {/* A club schedule's practice says where it came from (Club Tier 11a, specimen 12): the schedule's name is the door to
             it for the people who build schedules, plain words for everyone else. The foot keeps its ONE door (C12). */}

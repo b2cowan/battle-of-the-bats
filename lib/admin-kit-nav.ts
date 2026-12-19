@@ -384,6 +384,14 @@ export function venuesHref(base: string): string {
   return `${base}/permits/venues`;
 }
 
+/** A venue's own page (Club seats Stage 1B), and the one address every venue name links to (1C, ruling 4). `day` opens it
+ *  at the week holding that day (ruling 5: a link from a booking in another week lands on it). Only for someone who can
+ *  open venues (`canReadVenueLibrary`); everyone else reads the name as plain text (ruling 7). */
+export function venuePageHref(base: string, venueId: string, day?: string | null): string {
+  const page = `${venuesHref(base)}/${encodeURIComponent(venueId)}`;
+  return day ? `${page}?week=${encodeURIComponent(day)}` : page;
+}
+
 /** Permits & venues' two tabs (ask 1): Permits, the place's front page, then Venues. Both are for everyone the place is for
  *  (`kitPermitsLink`'s one gate, `canReadVenueLibrary`), so neither is ever taken away from one person. */
 export function permitsTabs(base: string): PlaceTab[] {

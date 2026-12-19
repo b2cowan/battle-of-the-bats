@@ -38,7 +38,7 @@ import {
 } from '@/components/admin/kit/club/RepKit';
 import { teamHeadOf, usePublishTeamHead } from '@/components/admin/kit/club/TeamFrame';
 import { EVENT_LABELS, SCRIMMAGE_LABEL } from '@/lib/coach-schedule-vocab';
-import { mondayOfDay, tournamentToday } from '@/lib/timezone';
+import { mondayOfDay, orgDayKey, tournamentToday } from '@/lib/timezone';
 import { STATE_WORDS, dayHeading, eventWhenWords } from '@/lib/calendar-recipe';
 import { chosenDayAfterStep, stepScheduleCursor } from '@/lib/coach-schedule-view';
 import { formatRecord } from '@/lib/coach-season-record';
@@ -46,6 +46,7 @@ import { hasDecidedGames, seasonRecordOf } from '@/lib/team-season-figures';
 import { latestClosedSeasonOf, liveSeasonOf } from '@/lib/season-live';
 import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
 import cal from '@/components/admin/kit/club/ClubCalendar.module.css';
+import VenueName from '@/components/admin/kit/club/VenueName';
 import styles from '../../../rep-teams.module.css';
 import type { RepProgramYear, RepTeam, RepTeamEvent } from '@/lib/types';
 import { possessive } from '@/lib/utils';
@@ -231,7 +232,7 @@ export default function TeamSchedulePage({ params }: { params: Promise<{ orgSlug
             <dt>When</dt>
             <dd>{eventWhenWords(selected.startsAt, selected.endsAt)}</dd>
             {selected.status === 'cancelled' && <><dt>Status</dt><dd>{STATE_WORDS.cancelled}</dd></>}
-            {selected.location && <><dt>Where</dt><dd>{selected.location}</dd></>}
+            {selected.location && <><dt>Where</dt><dd><VenueName venueId={selected.sourceTournamentGameId ? null : selected.orgVenueId} name={selected.location} day={orgDayKey(selected.startsAt)} stopPropagation={false} /></dd></>}
             {selected.opponent && <><dt>Opponent</dt><dd>{selected.opponent}{selected.homeAway ? ` · ${selected.homeAway === 'neutral' ? 'neutral site' : selected.homeAway}` : ''}</dd></>}
             {selected.teamScore != null && (
               <><dt>Score</dt><dd>{selected.teamScore}–{selected.opponentScore}{selected.result ? ` · ${resultWord(selected.result)}` : ''}</dd></>

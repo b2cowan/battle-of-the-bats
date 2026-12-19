@@ -45,6 +45,7 @@ import { EVENT_WHO_SIGNS_UP, FREE_PRICE_DRAFT, eventDayLine, teamsSignUp, type E
 import { TEAM_SIGNUP_WORDS as T } from '@/lib/club-event-team-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import VenueName from '../VenueName';
 import css from './Events.module.css';
 import { CampPayingFields, CampSessionsField, CampTaxField, CampWhoFields, provedSessions } from './CampBlock';
 import { campSpan, isCampKind } from '@/lib/club-event-camp';
@@ -345,7 +346,7 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         <dt>{W.page.when}</dt>
         <dd>{eventDayLine(saved)}{!saved.allDay && saved.startTime && <span className={css.factSub}>{formatTime(saved.startTime)}</span>}</dd>
         <dt>{W.page.where}</dt>
-        <dd>{saved.location}{saved.locationAddress && <span className={css.factSub}>{saved.locationAddress}</span>}</dd>
+        <dd><VenueName venueId={saved.venueId} name={saved.location} day={saved.startsOn} stopPropagation={false} />{saved.locationAddress && <span className={css.factSub}>{saved.locationAddress}</span>}</dd>
       </dl>
       {!saved.allDay && (
         <div className={ck.field}>

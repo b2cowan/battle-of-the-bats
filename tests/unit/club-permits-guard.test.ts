@@ -258,8 +258,11 @@ describe('Add permit\'s Venue field ends with "＋ Add a venue" (Scheduling end 
     assert.match(readCode('app/[orgSlug]/admin/permits/page.tsx'), /onVenueAdded=\{v => setVenues\(vs => \(vs \? withAddedVenue\(vs, v\) : \[v\]\)\)\}/,
       'the Permits page keeps it: the permit it opens next and the next Add permit offer it');
   });
-  it('the permit\'s edit form offers no add (ruled for Add permit only), and the events window still does', () => {
-    assert.doesNotMatch(functionBody(code, 'PermitWindow'), /onAddVenue=/);
+  // Widened by Club seats Stage 1, ask 9 (owner 2026-12-18): anyone who can save the form a venue picker sits in may add
+  // a venue from it, so Edit permit offers it too (it was Add permit only, 2026-11-27).
+  it('the permit\'s edit form offers the add as well (Club seats ask 9), and the events window still does', () => {
+    assert.match(functionBody(code, 'PermitWindow'), /onAddVenue=\{\(blockKey, fieldId\) => setAddingVenue\(\{ blockKey, fieldId \}\)\}/);
+    assert.doesNotMatch(functionBody(code, 'PermitWindow'), /<AddVenueWindow[^>]*endpoint=/, 'the library\'s route, as Add permit');
     assert.match(readCode('components/admin/kit/club/events/EventWindow.tsx'), /<VenuePicker id="ev-where"[\s\S]*?onAddVenue=\{\(\) => setAddingVenue\(true\)\} \/>/);
   });
 });

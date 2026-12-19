@@ -38,6 +38,17 @@
 .day { background: var(--card-bg); border: 1px solid var(--home-line); border-radius: 8px; min-height: 420px; display: flex; flex-direction: column; min-width: 0; }
 .dayToday { border-color: var(--home-olive); box-shadow: inset 0 2px 0 var(--home-olive); }
 .dayHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; padding: 0.55rem 0.6rem 0.45rem; border-bottom: 1px solid var(--home-line); }
+/* Close a place from the day (Club seats Stage 1, ask 8): the cloud at the head's right. The name takes the rest and wraps
+   before the cloud moves (today's "Today · Fri, Dec 18" goes to two lines at 1366, the cost the drawing named). Negative
+   margins keep the head its height: the cloud is 32px, the head's text line about 20px. */
+.dayHead:has(.dayCloud) { flex-wrap: nowrap; align-items: center; padding-right: 0.3rem; }
+.dayHead:has(.dayCloud) .dayName { flex: 1 1 auto; min-width: 0; }
+.dayCloud {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -0.4rem 0;
+  border: 0; border-radius: 6px; background: none; color: var(--text-tertiary); cursor: pointer;
+}
+.dayCloud:hover { background: var(--home-olive-soft); color: var(--home-olive); }
+.dayCloud:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 1px; }
 /* "Tue, Oct 20" — the one day spelling in the display face, in capitals (C8); today's reads "Today · Sat, Oct 10" (C7). */
 .dayName { font-family: var(--font-display); font-size: var(--type-body); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
 .dayToday .dayName { color: var(--home-olive); }
@@ -54,6 +65,11 @@
   font: inherit; font-size: var(--type-support); line-height: 1.3; color: var(--text-primary);
 }
 .card:hover { border-color: var(--home-line-strong); border-left-color: var(--tc, var(--home-line-strong)); }
+/* The card is a frame; its button is stretched over all of it (Club seats 1C) so the card opens from anywhere, and the venue's
+   name — a link — sits above that cover. */
+.cardOpen { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.cardOpen:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 1px; }
+.cardPlace { position: relative; z-index: 1; }
 .cardClash {
   border-color: rgba(var(--home-amber-rgb), 0.55); border-left-color: var(--tc, var(--home-line-strong));
   box-shadow: 0 0 0 1px rgba(var(--home-amber-rgb), 0.4);
@@ -65,7 +81,7 @@
 .cardTime { font-weight: 700; font-variant-numeric: tabular-nums; }
 .cardWho { display: block; margin-top: 0.1rem; font-weight: 650; overflow-wrap: anywhere; }
 .cardWhere { display: block; margin-top: 0.1rem; color: var(--text-tertiary); overflow-wrap: anywhere; }
-.flag { position: absolute; top: 0.4rem; right: 0.4rem; color: var(--home-amber); }
+.flag { position: absolute; top: 0.4rem; right: 0.4rem; color: var(--home-amber); pointer-events: none; }
 
 /* ── List: the row list, days as bands; the clash said once under the place ── */
 .clashLine { display: flex; gap: 0.35rem; align-items: flex-start; margin-top: 0.15rem; font-size: var(--type-support); color: var(--home-amber); }
@@ -151,13 +167,21 @@
   color: var(--text-secondary);
 }
 .pdayToday .pdayHead { color: var(--home-olive); }
+/* The phone day's head with its cloud: the line under the head moves to the row, the cloud a full tap target at the right. */
+.pdayHeadRow { display: flex; align-items: center; border-bottom: 1px solid var(--home-line); }
+.pdayHeadRow .pdayHead { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+/* Touch widths (the week grid shows down to 900px, the tablet's 768 included): the cloud is a full tap target. */
+@media (max-width: 1100px) {
+  .dayCloud { width: var(--tap-min, 44px); height: var(--tap-min, 44px); margin: -0.55rem -0.15rem; }
+}
+.pdayHeadRow .dayCloud { width: var(--tap-min, 44px); height: var(--tap-min, 44px); margin: -0.3rem 0.1rem -0.3rem 0; }
 .prow {
   position: relative; display: block; width: 100%; text-align: left; cursor: pointer; min-height: var(--tap-min, 44px);
   padding: 0.55rem 2.2rem 0.6rem 0.9rem; border: 0; border-top: 1px solid var(--home-line);
   border-left: 3px solid var(--tc, var(--home-line-strong)); background: none;
   font: inherit; font-size: var(--type-support); line-height: 1.35; color: var(--text-primary);
 }
-.pdayHead + .prow { border-top: 0; }
+.pdayHead + .prow, .pdayHeadRow + .prow { border-top: 0; }
 .prowOff { opacity: 0.62; }
 .prowOff .prowWho { text-decoration: line-through; color: var(--text-secondary); }
 .prowTime { display: flex; align-items: center; gap: 0.4rem; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }

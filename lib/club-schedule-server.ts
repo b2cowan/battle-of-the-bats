@@ -1435,6 +1435,8 @@ export interface ScheduleListRow {
   id: string; name: string; state: ScheduleRow['state']; changedSinceSent: boolean; startsOn: string; endsOn: string;
   band: 'in_use' | 'coming_up' | 'ended';
   places: string[]; teams: number; handedOut: number; open: number;
+  /** Each `places` entry's venue (same order), so the list can link the venue's name to its page (Club seats Stage 1C, ruling 4). */
+  placeVenues: { venueId: string; venue: string }[];
   /** It hands time to rep teams (its ticks or its slots) — a member who can't open Rep Teams isn't shown it (11b review). */
   repTeams: boolean;
   /** S6·10: a house league season's own time, marked "House league's own · {season}". Null = the club's time. */
@@ -1481,12 +1483,13 @@ export async function scheduleList(orgId: string): Promise<ScheduleListRow[]> {
       // Each field once: a row in parts holds a facility row per part (mig 541).
       const facilities = blockPlaces(b.org_time_block_facilities).facilityIds.map(id => places.facilityName.get(id)).filter((x): x is string => !!x)
         .sort((x, y) => x.localeCompare(y, 'en-CA', { numeric: true }));
-      return facilities.length ? `${venue} · ${facilities.length >= 3 ? facilityListWords(facilities) : facilities.join(', ')}` : venue;
+      return { words: facilities.length ? `${venue} · ${facilities.length >= 3 ? facilityListWords(facilities) : facilities.join(', ')}` : venue, venueId: b.org_venue_id as string, venue };
     });
+    const placeList = [...new Map(placeWords.map(w => [w.words, w])).values()];
     return {
       id: r.id, name: r.name, state: r.state, changedSinceSent: r.changed_since_sent || parts.some(x => x.state !== 'final' || x.changed_since_sent), startsOn, endsOn,
       band: endsOn < today ? 'ended' as const : startsOn > today ? 'coming_up' as const : 'in_use' as const,
-      places: [...new Set(placeWords)], teams: teamIds.length,
+      places: placeList.map(w => w.words), placeVenues: placeList.map(w => ({ venueId: w.venueId, venue: w.venue })), teams: teamIds.length,
       handedOut, open: Math.max(0, mine.length - handedOut),
       repTeams: teamsOnly(teamIds).length > 0 || mine.some(s => (s.club_schedule_slot_teams ?? []).length > 0),
       lastSent: r.sent_at ? { at: r.sent_at, by: nameOf(r.sent_by) } : null,

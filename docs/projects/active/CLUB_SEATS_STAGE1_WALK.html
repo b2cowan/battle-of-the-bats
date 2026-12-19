@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 1 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks that a venue&#39;s name opens its own page from the Calendar, schedules and permits, that every venue box can add a venue, that house league games and practices take only club venues, and that a cloud on the Calendar&#39;s day headings closes a place. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 1 walk</h1>
+  <p class="lead">The whole of Stage 1, ending with Session 1C: a venue's name opens its page, every venue box can add a venue, house league games and practices take only club venues, and a cloud on the Calendar's day headings closes a place. 35 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn't.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 35 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <ul><li>Someone who can't open Permits &amp; venues (staff, a scorekeeper) sees every venue name as plain text and no cloud. No test club has such a member, so the automated tests check it.</li><li>A place typed into a house league game before this change still shows "Typed" and saves untouched. No test club has one, so the tests check it.</li><li>Add a venue from Move this event and the venue link on an event's page: Kestrel Bay has no event at a club venue. The tests check them.</li><li>Rows whose whole row opens a window (the phone and List rows of the Calendar, Events rows, a season's list) keep the name plain; the window they open carries the link. This is a question for you at hand-off.</li></ul>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · The president: the sidebar and a venue name on the Calendar', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'Sign in and look at the sidebar.', see: 'Overview, then five headings: Where & when, Programs, Community, Get the word out, Club office (Stage 1A, unchanged).' },
+  { do: 'Click Calendar (under Where & when), Week view, and step to the week of Sat, Dec 19.', see: 'The Lynx vs Ospreys card on Sat, Dec 19 reads, each on its own line: 9:00–10:30 a.m., Lynx vs Ospreys, the program (if shown), Harbourview Park underlined as a link, Diamond 1. No dots joining them.' },
+  { do: 'Click the card anywhere except the venue name.', see: 'The booking window opens. Its Where line reads Harbourview Park (a link) followed by Diamond 1.' },
+  { do: 'Click Harbourview Park in the window.', see: 'Harbourview Park\'s own page, This week on Dec 14 – 20 (the booking\'s week).' },
+  { do: 'Press Back. On the Calendar, click Harbourview Park on the card itself.', see: 'The venue\'s page opens straight away, at the same week; no booking window opened first.' },
+  { do: 'Press Back and press Tab from the week\'s date row until a card is reached.', see: 'The card is outlined as one target first; the next Tab reaches its Harbourview Park link.' },
+  { head: 'B · The president: Close a place from the Calendar', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'On the Calendar\'s Week view (this week), look at the right end of each day\'s heading.', see: 'A small rain-cloud icon on today and every later day of this week; none on days before today.' },
+  { do: 'Hover the cloud on today\'s heading.', see: 'A tooltip: "Close a place on" and today\'s day, e.g. "Close a place on Sat, Dec 19".' },
+  { do: 'Click the cloud on the last day of this week.', see: 'The Close a place window, its Day already set to that day (not today).' },
+  { do: 'Close the window without pressing anything else.', see: 'Back on the Calendar; nothing was closed.' },
+  { do: 'Press the right arrow to step two weeks ahead.', see: 'Clouds on the days up to 13 days from today only; the days after carry none.' },
+  { do: 'Switch to List, then to Month.', see: 'No cloud in either (List and Month are unchanged).' },
+  { head: 'C · The president: names on Schedules and Permits', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'Click Schedules (under Where & when).', see: '2026 field time is listed; in its places column each venue name is a link.' },
+  { do: 'Click a venue name in that row.', see: 'That venue\'s own page opens; the schedule did not open first.' },
+  { do: 'Press Back and open 2026 field time.', see: 'In the facts at the top, Place names each venue as a link, its fields after it as plain words.' },
+  { do: 'Look at the grid\'s row headings on the left.', see: 'Each venue name is a link; a field\'s own row shows the venue part as a link.' },
+  { do: 'Click a slot in the grid.', see: 'The slot window\'s heading line names the venue as a link and the field after it.' },
+  { do: 'Close the window. Click Permits & venues, then the Permits tab.', see: 'In the Where column, Harbourview Park is a link on both permits.' },
+  { do: 'Click Harbourview Park in the Summer diamonds row.', see: 'The venue\'s page opens; the permit window did not open.' },
+  { do: 'Press Back and click the Summer diamonds row (not the venue).', see: 'The permit\'s window opens; its time block names Harbourview Park as a link.' },
+  { do: 'Press the pencil to edit the permit, and open the Venue box of its first block.', see: 'At the foot of the list: "＋ Add a venue" (new in Edit permit; Add permit had it already).' },
+  { do: 'Close the permit window without saving (choose to discard if it asks).', see: 'Nothing changed on the permit.' },
+  { head: 'D · The league admin: a house league game and practice', login: ['league@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'Sign in, open the Calendar\'s Week view.', see: 'The same clouds on today and later days (a league admin closes places too).' },
+  { do: 'Open House league, the current season, then Schedule, and click the Lynx vs Ospreys game.', see: 'The game\'s window. Its Where reads Harbourview Park as a link, then the diamond.' },
+  { do: 'Close it and press Add game. Click the Where box.', see: 'The list of club venues, with "＋ Add a venue" pinned at its foot.' },
+  { do: 'Type zzz in the box, then click the Notes box.', see: 'The words zzz are gone; the box is back to what it showed before. No typed place is kept, and no "Typed locations can\'t be checked" line under it.' },
+  { do: 'Type Harbourview Park in full and press Enter.', see: 'Harbourview Park is picked and its diamonds are offered in the box beside it.' },
+  { do: 'Open the Where list again and press "＋ Add a venue".', see: 'The Add venue window rises over the game window: Name, Address, Facilities, Notes. No bookings contact.' },
+  { do: 'Name it Walk 1C Park, add the facility Diamond 1, and press Add venue.', see: 'The window closes, Walk 1C Park is in the Where box and Diamond 1 is offered beside it. The venue list did not drop open by itself.' },
+  { do: 'Press Cancel on the game window (choose to discard if it asks).', see: 'No game was added (Walk 1C Park stays in Venues; archive it there after the walk).' },
+  { do: 'Press Add practice and click its Where box.', see: 'The same club venues (Walk 1C Park among them) and "＋ Add a venue" at the foot; typing alone never keeps words.' },
+  { head: 'E · The president: New schedule, and on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A computer, then a phone (or the browser\'s phone view at about 360 wide)'] },
+  { do: 'At the computer, open Schedules, press New schedule, choose to type the hours (not from a permit), and open the Venue box.', see: '"＋ Add a venue" at the foot of the list.' },
+  { do: 'Leave New schedule without saving. On the phone, open the Calendar.', see: 'Each day with bookings has its heading with a cloud at the right on today and later days, big enough to tap.' },
+  { do: 'Tap a cloud.', see: 'The Close a place window, set to that day.' },
+  { head: 'F · A coach: typed places stay where they were', login: ['rep.coach@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A computer, the coaches portal'] },
+  { do: 'Open the team\'s Schedule, press Add event, and type Walk Back Lot in the Venue box.', see: 'The list offers Add "Walk Back Lot" as a place, as before; the coach can still type a place. Close without saving.' },
+];
+const KEY = 'club-seats-stage1-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 1 walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

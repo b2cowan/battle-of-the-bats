@@ -96,13 +96,16 @@ function typedGames(source: CloseSource) {
   ];
 }
 
-export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenueId, venueLibraryHref, onOpenVenueLibrary, onClosed, onOpenChanges, onNewDates, onClose }: {
+export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenueId, initialDay, venueLibraryHref, onOpenVenueLibrary, onClosed, onOpenChanges, onNewDates, onClose }: {
   orgSlug: string;
   /** "Venue library" · the season's name (its schedule). None from the Overview: the bar already names where you are. */
   eyebrow?: string;
   /** K15: opened from a season's schedule — on that season's places that day. */
   season?: { id: string; name: string } | null;
   initialVenueId?: string | null;
+  /** The Calendar's day-head cloud (Club seats Stage 1, ask 8): the window opens set to that day. A day the window would
+   *  refuse (before today, or past the last day a closure can start) opens on today, as every other door does. */
+  initialDay?: string | null;
   venueLibraryHref: string;
   /** The no-places state's door (the Venue library page opens its Add window instead of navigating). */
   onOpenVenueLibrary?: () => void;
@@ -167,7 +170,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
       if (!f) { setLoadFailed(true); return; }
       setShowingNow((data as { closures?: StaffClosure[] }).closures ?? []);
       let sp: string[] = [];
-      let day = f.today;
+      let day = initialDay && initialDay >= f.today && initialDay <= lastCloseDay(f.today) ? initialDay : f.today;
       if (seasonId) {
         // The season's places today, or on its next day with games (where the one-season Rainout opened).
         const r = await fetch(`${api}?${q}&seasonId=${seasonId}&day=${f.today}&next=1`, { cache: 'no-store' }).catch(() => null);
@@ -184,7 +187,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
       setPicks(sp.length ? sp.map(wholePark) : start ? [wholePark(start)] : []);
     })();
     return () => { live = false; };
-  }, [q, seasonId, initialVenueId]);
+  }, [q, seasonId, initialVenueId, initialDay]);
 
   // K15: the season's places follow the window's days (a closure set for Saturday closes Saturday's places, not today's).
   // The CHOICE follows them only while the admin hasn't changed it (M2) — and then always, even to none: a day the season

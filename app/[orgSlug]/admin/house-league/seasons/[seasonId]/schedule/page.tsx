@@ -1392,6 +1392,7 @@ export default function SchedulePage() {
           published={!!publishing[openedGame?.divisionId ?? selectedDivId]}
           teams={openedGame ? teams.filter(t => t.divisionId === openedGame.divisionId) : divTeams}
           venues={clubVenues}
+          onVenueAdded={() => { void loadVenues(); }}
           sport={season?.sport}
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}/schedule`}
@@ -1433,6 +1434,7 @@ export default function SchedulePage() {
           divisionId={selectedDivId}
           divisionName={divName}
           venues={clubVenues}
+          onVenueAdded={() => { void loadVenues(); }}
           sport={season?.sport}
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}/practices`}
@@ -1520,6 +1522,7 @@ export default function SchedulePage() {
           divisionId={selectedDivId}
           divisionName={divisions.find(d => d.id === teamMap.get(editingPractice.practice.teamId)?.divisionId)?.name ?? divName}
           venues={clubVenues}
+          onVenueAdded={() => { void loadVenues(); }}
           sport={season?.sport}
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}/practices`}

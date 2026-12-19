@@ -83,7 +83,7 @@ describe('6-4 ruling 5b and ask 2 A · a permit’s whole place says the permit 
   });
   it('the four places ruled say it: the permit window, the Permits list and its export, New schedule, the workbook', () => {
     assert.match(readCode('components/admin/kit/club/PermitWindows.tsx'), /: everyFacilityWords\(b\.everyKinds \?\? kinds\)\}`;/, 'a block says its own venue’s word first, as the list does');
-    assert.equal((readCode('components/admin/kit/club/PermitWindows.tsx').match(/blockWhere\(b, view\.kinds\)/g) ?? []).length, 2);
+    assert.equal((readCode('components/admin/kit/club/PermitWindows.tsx').match(/blockWhereLinked\(b, view\.kinds\)/g) ?? []).length, 2);
     const list = readCode('app/[orgSlug]/admin/permits/page.tsx');
     assert.match(list, /: everyFacilityWords\(kindsOf\(w\.venueId\)\)\}`\);/);
     assert.equal((list.match(/whereLines\(p, kindsOf\)/g) ?? []).length, 2, 'the list and its export');

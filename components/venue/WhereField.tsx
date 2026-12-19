@@ -11,6 +11,7 @@ import {
 } from '@/lib/where-field';
 import { VENUE_SOURCE_PILL, venueSourceLine } from '@/lib/venue-clash-words';
 import { useFieldMenu } from '@/lib/overlay-hooks';
+import { EVENTS_WORDS } from '@/lib/club-events-words';
 import type { ClubVenueOption, RepTeamPlace } from '@/lib/types';
 import pill from '@/components/shared/FilterPill.module.css';
 import styles from './WhereField.module.css';
@@ -90,6 +91,8 @@ export default function WhereField({
   venueLabel = 'Venue',
   facilityLabel,
   sourceLine,
+  libraryOnly = false,
+  onAddVenue,
 }: {
   idPrefix?: string;
   /** The program's sport — the facility's word. */
@@ -126,9 +129,21 @@ export default function WhereField({
    * Stage 3, specimen 7). '' draws none. Absent, the field draws its own line, as built.
    */
   sourceLine?: string;
+  /**
+   * LIBRARY VENUES ONLY (Club seats Stage 1, ask 16, owner 2026-12-18): the club side's house league game and practice.
+   * Typing only searches the club's venues and is never saved (leaving the box picks a venue whose whole name was typed,
+   * else puts back what was there), as the club's VenuePicker does. A place typed before keeps showing, reads "Typed",
+   * and saves untouched until a venue is chosen; its facility box is read-only. Off everywhere else (the coaches portal,
+   * a tryout day, tournaments keep typed places, pinned by a test).
+   */
+  libraryOnly?: boolean;
+  /** With `libraryOnly`: "＋ Add a venue" at the list's foot (ask 9), the host raising the library's Add venue window. */
+  onAddVenue?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
+  /** `libraryOnly`: the search being typed (null = the box reads the booking's own place). Never the value. */
+  const [typing, setTyping] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -136,19 +151,22 @@ export default function WhereField({
   const noun = fieldNounFor(sport);
   const q = value.location.trim();
   // While a picked venue's name sits in the box unchanged, the list offers everything again (the place book's rule).
-  const query = value.source === 'club' || value.source === 'place' ? '' : q;
+  const query = libraryOnly ? (typing ?? '').trim() : value.source === 'club' || value.source === 'place' ? '' : q;
+  const listsClub = inClub || libraryOnly;
   const { venues, places: placeRows } = useMemo(
-    () => venueListGroups({ inClub, clubVenues, places, query }),
-    [inClub, clubVenues, places, query],
+    () => venueListGroups({ inClub: listsClub, clubVenues, places, query }),
+    [listsClub, clubVenues, places, query],
   );
   const exactPlace = places ? matchPlace(places, q) : null;
-  const canAdd = !!onAddPlace && q.length > 0 && !exactPlace && value.source !== 'club';
+  const canAdd = !libraryOnly && !!onAddPlace && q.length > 0 && !exactPlace && value.source !== 'club';
 
   // One flat list for the arrow keys: venues, places, then the foot row.
-  type Opt = { kind: 'venue'; venue: ClubVenueOption } | { kind: 'place'; place: RepTeamPlace } | { kind: 'add' } | { kind: 'manage' };
+  type Opt = { kind: 'venue'; venue: ClubVenueOption } | { kind: 'place'; place: RepTeamPlace } | { kind: 'add' } | { kind: 'manage' } | { kind: 'addVenue' };
   // ONE foot row, pinned under the scrolling list: "Add …" while the typed name is no place of theirs, else "Manage
   // places…" (clearing the box brings it back).
-  const foot: Opt | null = canAdd ? { kind: 'add' } : onManagePlaces ? { kind: 'manage' } : null;
+  const foot: Opt | null = libraryOnly
+    ? (onAddVenue ? { kind: 'addVenue' } : null)
+    : canAdd ? { kind: 'add' } : onManagePlaces ? { kind: 'manage' } : null;
   const opts: Opt[] = [
     ...venues.map(venue => ({ kind: 'venue' as const, venue })),
     ...placeRows.map(place => ({ kind: 'place' as const, place })),
@@ -175,13 +193,25 @@ export default function WhereField({
     if (!open) onOpen?.();
     setOpen(true);
   }
-  function close() { setOpen(false); setActiveIdx(-1); }
+  function close() { setOpen(false); setActiveIdx(-1); setTyping(null); }
   function choose(o: Opt) {
-    if (o.kind === 'venue') onChange(pickClubVenue(o.venue, usualFacilityByVenue?.[o.venue.id] ?? null));
+    // Re-picking the venue already chosen keeps its facility (libraryOnly: the box only ever searched).
+    if (o.kind === 'venue') {
+      if (!(libraryOnly && value.source === 'club' && value.orgVenueId === o.venue.id)) {
+        onChange(pickClubVenue(o.venue, usualFacilityByVenue?.[o.venue.id] ?? null));
+      }
+    }
     else if (o.kind === 'place') onChange(pickPlace(value, o.place));
     else if (o.kind === 'add') onAddPlace?.(q);
+    else if (o.kind === 'addVenue') onAddVenue?.();
     else onManagePlaces?.();
     close();
+  }
+  /** `libraryOnly`, leaving the box: a venue's whole name typed picks it; anything else puts back what was there. */
+  function leaveLibraryBox() {
+    const exact = typing !== null ? matchPlace(clubVenues, typing) : null;
+    if (exact) choose({ kind: 'venue', venue: exact });
+    else close();
   }
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'ArrowDown') {
@@ -195,6 +225,8 @@ export default function WhereField({
       if (!open) return;
       e.preventDefault();
       if (activeIdx >= 0 && opts[activeIdx]) choose(opts[activeIdx]);
+      // A library-only box: Enter does what leaving it does (a venue's whole name typed picks it), never drops the words.
+      else if (libraryOnly) leaveLibraryBox();
       else close();
     } else if (e.key === 'Escape' && open) {
       claimEscape(e);
@@ -236,20 +268,34 @@ export default function WhereField({
               ref={inputRef}
               id={venueId}
               className={classes.input}
-              value={value.location}
-              placeholder={inClub ? FIND_A_VENUE : places ? 'Type to find or add a place…' : 'Type a venue'}
+              value={libraryOnly ? (typing ?? value.location) : value.location}
+              placeholder={listsClub ? FIND_A_VENUE : places ? 'Type to find or add a place…' : 'Type a venue'}
               autoComplete="off"
               role="combobox"
               aria-expanded={open && hasList}
               aria-controls={`${venueId}-list`}
               disabled={disabled}
-              onChange={e => { onChange(typeVenue(value, e.target.value)); openList(); setActiveIdx(-1); }}
-              onFocus={() => { if (hasList || inClub || places) openList(); }}
-              onBlur={() => setTimeout(close, 150)}
+              onChange={e => {
+                if (libraryOnly) setTyping(e.target.value);
+                else onChange(typeVenue(value, e.target.value));
+                openList(); setActiveIdx(-1);
+              }}
+              // A library-only box opens on a press, typing or ↓, never on focus alone (as the club's VenuePicker): the Add venue
+              // window hands the keyboard back here, and the list must not drop over the form by itself.
+              onFocus={() => { if (!libraryOnly && (hasList || listsClub || places)) openList(); }}
+              onClick={() => { if (libraryOnly) openList(); }}
+              // Library-only: settled AT the blur, so a Save pressed straight after reads the venue picked (the list's rows
+              // keep the keyboard in the box on a press). Switching browser tabs blurs but leaves the keyboard here: no pick.
+              onBlur={e => {
+                if (!libraryOnly) { setTimeout(close, 150); return; }
+                if (document.activeElement !== e.currentTarget) leaveLibraryBox();
+              }}
               onKeyDown={onKeyDown}
             />
             {listShown && (
-              <div id={`${venueId}-list`} ref={listRef} role="listbox" className={styles.list}>
+              <div id={`${venueId}-list`} ref={listRef} role="listbox" className={styles.list}
+                // Library-only: a press on a heading or the scrollbar keeps the keyboard in the box (blur settles the pick).
+                onMouseDown={libraryOnly ? e => e.preventDefault() : undefined}>
                 {venues.length > 0 && <div className={styles.group}>{clubGroupLabel}</div>}
                 {venues.map((v, vi) => row(vi, { kind: 'venue', venue: v }, <ClubVenueText venue={v} sport={sport} />))}
                 {placeRows.length > 0 && <div className={styles.group}>Your places</div>}
@@ -270,7 +316,9 @@ export default function WhereField({
                 })}
                 {foot && (
                   <div className={styles.foot} role="presentation" data-foot>
-                    {foot.kind === 'add'
+                    {foot.kind === 'addVenue'
+                      ? row(footIdx, foot, <>{EVENTS_WORDS.window.addVenue}</>, styles.optAct)
+                      : foot.kind === 'add'
                       ? row(footIdx, foot, <><Plus size={14} aria-hidden /> Add “{q}” as a place</>, styles.optAct)
                       : row(footIdx, foot, <><Settings2 size={14} aria-hidden /> Manage places…</>, styles.optFoot)}
                   </div>
@@ -317,8 +365,9 @@ export default function WhereField({
               className={classes.input}
               value={value.fieldNumber}
               maxLength={40}
-              placeholder={`e.g. ${noun} 2`}
-              disabled={disabled}
+              placeholder={libraryOnly ? '' : `e.g. ${noun} 2`}
+              // libraryOnly: a place typed before keeps its own facility words, read-only (changing means choosing a venue).
+              disabled={disabled || libraryOnly}
               onChange={e => onChange({ ...value, fieldNumber: e.target.value })}
             />
           )}

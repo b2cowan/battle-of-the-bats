@@ -64,6 +64,7 @@ import { facilityListWords, weekdaysPlural } from '@/lib/permit-words';
 import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { permitDoor, type ScheduleOutside } from '@/lib/permit-dates-off-view';
 import { usePermitsLink } from '@/components/admin/kit/useAdminKitNav';
+import VenueName from '@/components/admin/kit/club/VenueName';
 import type { DateOff } from '@/lib/permit-time';
 import {
   NO_GROUP, PROGRAM_BAND, scheduleBands, askedSlots, breakNotice, dropLanding, engineSlotsOf, firstCursor, gridColumns, nightsWords, oneWeekdayOf, openingDay, pct, perWeek, placeName, placeRows, scheduleDates, slotPlaceName,
@@ -405,10 +406,16 @@ export default function SchedulePage() {
   // ⚖ Stage 5 (hub tab 6 note cs1): the facts as labelled columns, never a dotted run-on line — Place, Days, Dates, then Sent
   // (Teams on a draft), then the Permit as the last and quietest fact, a door (only a Permits reader; a schedule built with
   // no permit has no last fact). On a phone each is a label/value row.
-  const placeWords = own.places.map(p => {
+  // Each venue's name is a link to its page (Club seats Stage 1C, ruling 4), plain words for someone who cannot open venues.
+  const placeWords = own.places.map((p, i) => {
     const names = p.facilities.filter(f => own.slots.some(x => x.facilityId === f.id)).map(f => f.name);
-    return names.length ? `${p.venueName}, ${facilityListWords(names)}` : p.venueName;
-  }).join('; ');
+    return (
+      <Fragment key={p.venueId}>
+        {i > 0 && '; '}
+        <VenueName venueId={p.venueId} name={p.venueName} />{names.length ? `, ${facilityListWords(names)}` : ''}
+      </Fragment>
+    );
+  });
   const ownWeekdays = [...new Set(own.slots.map(x => x.weekday))].sort((a, b) => a - b);
   const ownDates = scheduleDates(own.schedule.startsOn, own.schedule.endsOn);
   const ownTeams = own.teams.filter(t => own.slots.some(x => x.teamIds.includes(t.id)));
@@ -420,7 +427,7 @@ export default function SchedulePage() {
   const teamsInSlots = v.teams.filter(t => partSlots.some(x => x.teamIds.includes(t.id)));
   const F = CSW.schedule.facts;
   const facts: { key: string; label: string; value: React.ReactNode; className?: string }[] = [
-    ...(placeWords ? [{ key: 'place', label: F.place, value: placeWords }] : []),
+    ...(placeWords.length ? [{ key: 'place', label: F.place, value: placeWords }] : []),
     ...(ownWeekdays.length ? [{ key: 'days', label: F.days, value: weekdaysPlural(ownWeekdays) }] : []),
     { key: 'dates', label: F.dates, value: ownDates },
     (final || review) && s.sent

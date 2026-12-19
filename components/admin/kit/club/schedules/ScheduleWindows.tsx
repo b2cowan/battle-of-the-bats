@@ -41,6 +41,7 @@ import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
 import { asPickOne, bandPickAges, pickAgeChoice } from '@/lib/team-order';
 import type { SubHeading } from '@/lib/pick-headings';
 import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
+import VenueName from '../VenueName';
 import { Swatch } from './ScheduleParts';
 import sch from './Schedules.module.css';
 
@@ -149,6 +150,9 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
 }) {
   const venue = view.places.find(p => p.venueId === slot.venueId)?.venueName ?? '';
   const where = [venue, slot.facilityId ? placeOf(slot) : ''].filter(Boolean).join(' · ');
+  // The slot's own window names the venue as a link to its page, at the slot's week (Club seats Stage 1C, ruling 4); the
+  // take-back question above keeps plain words (a link out of a confirm would walk away from it).
+  const whereNode = venue ? <><VenueName venueId={slot.venueId} name={venue} day={slot.day} stopPropagation={false} />{where.slice(venue.length)}</> : where;
   // Give it to (Stage 11b, h3): the rep teams with a season running, then House league under Programs — never sharing.
   // The team picker standard (Team Structure Stage 3b item 4): in the club's one order, each under its level's heading.
   const runningBands = scheduleBands(view, view.teams.filter(t => t.season && !isProgramHolder(t.id)), t => t.id);
@@ -225,7 +229,7 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
     );
   }
   return (
-    <KitDialog kind="question" eyebrow={W.slotEyebrow(view.schedule.name)} title={`${dayHead(slot.day)} · ${slotTime(slot)}`} identity={where} onClose={onClose} busy={busy}>
+    <KitDialog kind="question" eyebrow={W.slotEyebrow(view.schedule.name)} title={`${dayHead(slot.day)} · ${slotTime(slot)}`} identity={whereNode} onClose={onClose} busy={busy}>
       <dl className={sch.read2}>
         <dt>{houseLeagueHere || eventHere ? W.slotHeld : shared ? `${W.slotTeams}, ${W.slotShared}` : W.slotTeam}</dt>
         <dd>

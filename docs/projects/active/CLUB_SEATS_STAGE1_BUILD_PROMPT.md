@@ -93,7 +93,7 @@
 - **The tryout day is a coaches portal screen.** The drawing listed "a rep team's tryout day" among the club-side windows
   that take typed words, but the tryout day card is mounted only by the coaches portal's tryouts page
   (`app/[orgSlug]/coaches/teams/[teamId]/tryouts/page.tsx`). Under ask 16's own words, it keeps typed places. **Owner
-  question put 2026-12-18 with the prompt; until he answers otherwise, the tryout day is left as it is.** So the club side
+  question put 2026-12-18 with the prompt; ruled 2026-12-19: the tryout day keeps typed places.** So the club side
   drops typed places in two windows: the house league practice and the house league game.
 - **Typing goes only where adding on the spot arrives.** The two house league windows lose typed words in the same session
   (1C) as their picker gains Add a venue. Never ship one without the other: a volunteer at a park the club hasn't entered
@@ -212,4 +212,4 @@ walk is handed over.
 
 - [x] 1A built 2026-12-18, committed `0f009a59e`, walked (§696 passed 26 of 26, 2026-12-18)
 - [x] 1B built 2026-12-19, committed `5f2083d98` (date row `a83881bc0`), `/legal` check recorded (question A ruled "A team"), walked (§698 passed 34 of 34, 2026-12-19)
-- [ ] 1C built, walked, committed; Stage 1 closed on the board
+- [x] 1C built 2026-12-19 (`/review` fixes applied, `/docs` done); combined Stage 1 walk passed (§701, 35 of 35, 2026-12-19); Stage 1 closed on the board

@@ -60,6 +60,7 @@ import EventWindow from './EventWindow';
 import MoveEventWindow from './MoveEventWindow';
 import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
+import VenueName from '../VenueName';
 import css from './Events.module.css';
 
 export default function EventPage({ eventId }: { eventId: string }) {
@@ -218,7 +219,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
         {/* Stage 7: a camp's span, from its sessions, and how many (each session's days and time are on the Sessions card). */}
         <dd>{eventDayLine(e)}<span className={css.factSub}>{camp ? CW.sessionCount(camp.sessions.length) : eventTimeLine(e)}</span></dd>
         <dt>{W.page.where}</dt>
-        <dd>{e.location}{e.locationAddress && <span className={css.factSub}>{e.locationAddress}</span>}</dd>
+        <dd><VenueName venueId={e.venueId} name={e.location} day={e.startsOn} stopPropagation={false} />{e.locationAddress && <span className={css.factSub}>{e.locationAddress}</span>}</dd>
         {camp && (
           <>
             <dt>{CW.page.whoFor}</dt>
@@ -355,6 +356,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
       )}
       {moving && standing && (
         <MoveEventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={standing} holdsFieldTime={fieldTime.length > 0}
+          onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
           onClose={() => setMoving(false)}
           onMoved={(moved, said) => {
             setMoving(false);

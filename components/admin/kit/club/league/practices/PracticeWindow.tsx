@@ -4,7 +4,9 @@ import { CalendarClock, RotateCcw } from 'lucide-react';
 import KitDialog from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { RecordAction, RecordDelete } from '../../RepKit';
-import { formatInOrgZone, utcToZonedInputs } from '@/lib/timezone';
+import VenueName from '../../VenueName';
+import { formatInOrgZone, orgDayKey, utcToZonedInputs } from '@/lib/timezone';
+import { VENUE_FACILITY_SEPARATOR } from '@/lib/venue-label';
 import { formatTimeRange } from '@/lib/utils';
 import { repeatsWords, PRACTICE_WINDOW_WORDS as W } from '@/lib/league-practice-time';
 import type { LeaguePractice } from '@/lib/types';
@@ -53,6 +55,15 @@ export default function PracticeWindow({ practice, teamName, divisionName, teamP
     : null;
   const repeats = repeatsWords(practice, teamPractices);
 
+  // The stored line is "Venue — Facility" when the practice names a facility: only the venue half is the link (Club seats Stage 1C,
+  // ruling 4), at the practice's week; the facility words stay plain. A typed place has no venue id and stays plain.
+  const line = practice.location ?? '';
+  const cut = practice.orgVenueFacilityId ? line.lastIndexOf(VENUE_FACILITY_SEPARATOR) : -1;
+  const venueHalf = cut > 0 ? line.slice(0, cut) : line;
+  const whereNode = practice.orgVenueId && venueHalf
+    ? <><VenueName venueId={practice.orgVenueId} name={venueHalf} day={practice.scheduledAt ? orgDayKey(practice.scheduledAt) : null} stopPropagation={false} />{line.slice(venueHalf.length)}</>
+    : line;
+
   const fact = (label: string, value: ReactNode) => (
     <div><dt>{label}</dt><dd>{value}</dd></div>
   );
@@ -83,7 +94,7 @@ export default function PracticeWindow({ practice, teamName, divisionName, teamP
       edit={editable ? { editing: false, label: W.edit, onToggle: () => (series ? setAsking('one') : onEdit('one')) } : undefined}>
       <dl className={s.facts}>
         {when && fact(W.when, when)}
-        {practice.location && fact(W.where, practice.location)}
+        {practice.location && fact(W.where, whereNode)}
         {repeats && fact(W.repeats, repeats)}
         {fromClub && fact(W.from, W.fromValue(practice.fromSchedule))}
         {fromOwn && fact(W.from, W.fromOwnValue(practice.fromSchedule))}

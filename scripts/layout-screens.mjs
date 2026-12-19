@@ -1708,7 +1708,11 @@ export const SCREENS = [
         await next.click();
         await page.waitForTimeout(900);
       }
-      await openKitDialogBy(page, booking);
+      // The card's venue name is a link lying over the middle of its button (Club seats 1C), so press the time's corner.
+      if (await booking.count() === 0) return;
+      await booking.first().click({ position: { x: 8, y: 8 } });
+      await page.locator('[data-kit-dialog]').first().waitFor({ state: 'attached', timeout: 15_000 });
+      await page.waitForTimeout(300);
     }, scope: '[data-kit-dialog]' },
   // Club Tier 13c Session B: the fixture's first date off (--club-dates-off) — its day chip "Outside the permit" with "See
   // the permit ›", and the warning beside each booking still standing (Week, then List); and three weeks past the permit's

@@ -33,6 +33,7 @@ import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import { CLUB_TRADE_WORDS as CT } from '@/lib/club-schedule-trade-words';
 import { joinWithAnd } from '@/lib/utils';
 import { cellKey, dropVerdict, heldWords, slotPlaceName, slotRowKey, slotTime, slotsByCell, type DropKind, type PlaceRow, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
+import VenueName from '../VenueName';
 import sch from './Schedules.module.css';
 
 export interface GridDrop { from: SlotView; to: SlotView; teamId: string; at: { left: number; top: number } }
@@ -152,16 +153,25 @@ export default function ScheduleGrid({
   );
 }
 
+/** A row header's second line with its venue's name a link to the venue's page (Club seats Stage 1C, ruling 4): the venue alone
+ *  under a field, "Field 1 · Venue" under a part (only the venue part links; a sub that does not end in it stays plain). */
+function RowSub({ row }: { row: PlaceRow }) {
+  const tail = ` · ${row.venueName}`;
+  if (row.sub === row.venueName) return <VenueName venueId={row.venueId} name={row.venueName} />;
+  if (row.sub.endsWith(tail)) return <>{row.sub.slice(0, -row.venueName.length)}<VenueName venueId={row.venueId} name={row.venueName} /></>;
+  return <>{row.sub}</>;
+}
+
 function RowCells({ row, days, byCell, canDrag, dim, moved, asked, preview, draggingKey, nameOf, colourOf, placeOf, onOpen }: {
   row: PlaceRow; days: readonly string[]; byCell: ReadonlyMap<string, SlotView[]>; canDrag: boolean;
   dim: (s: SlotView) => boolean; moved: ReadonlySet<string>; asked: ReadonlyMap<string, ScheduleAsk>; preview: Preview | null; draggingKey: string | null;
   nameOf: (id: string) => string; colourOf: (id: string) => string; placeOf: (s: SlotView) => string; onOpen: (s: SlotView) => void;
 }) {
   // A split field the schedule never uses whole: its row is a label over its parts, no cells (round 2 tab 4, note 2).
-  if (row.labelOnly) return <div className={`${sch.fc} ${sch.fcLabel}`} role="rowheader">{row.name}<small>{row.sub}</small></div>;
+  if (row.labelOnly) return <div className={`${sch.fc} ${sch.fcLabel}`} role="rowheader">{row.name}<small><RowSub row={row} /></small></div>;
   return (
     <>
-      <div className={`${sch.fc}${row.sectionMask ? ` ${sch.fcPart}` : ''}`} role="rowheader">{row.name}{row.facilityId && <small>{row.sub}</small>}</div>
+      <div className={`${sch.fc}${row.sectionMask ? ` ${sch.fcPart}` : ''}`} role="rowheader">{row.facilityId ? row.name : <VenueName venueId={row.venueId} name={row.name} />}{row.facilityId && <small><RowSub row={row} /></small>}</div>
       {days.map(d => {
         const list = byCell.get(cellKey(row.key, d)) ?? [];
         if (!list.length) return <div key={d} className={`${sch.cc} ${sch.ccNone}`} role="gridcell">{W.noTime}</div>;

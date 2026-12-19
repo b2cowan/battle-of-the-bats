@@ -6,16 +6,17 @@ import KitDialog from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { NoticePill, RecordAction, RecordDelete, RepChip, repKit } from '../../RepKit';
 import WhereField, { WhereLine } from '@/components/venue/WhereField';
+import { AddVenueWindow } from '../../VenueLibraryWindows';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { endFollowingStart } from '@/lib/date-field';
 import { ADD_START_TIME, type AddDefaults } from '@/lib/league-add-defaults';
-import { formatInOrgZone, utcToZonedInputs } from '@/lib/timezone';
+import { formatInOrgZone, orgDayKey, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime, formatTimeRange } from '@/lib/utils';
 import { fieldNounFor } from '@/lib/sports';
 import { whereWords } from '@/lib/club-calendar-view';
 import { permitLine } from '@/lib/permit-words';
-import { EMPTY_WHERE, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
+import { EMPTY_WHERE, clubVenueOptions, pickClubVenue, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
 import {
   GAME_WINDOW_WORDS as W, SEASON_PUBLIC_WORDS, asksScores, gameStateWords, gameWindowDoors, scoresToSave, type SeasonBooking, type SeasonGameSlot,
 } from '@/lib/league-season-calendar';
@@ -24,6 +25,7 @@ import OpenTimesList, { type OpenTimePlace } from './OpenTimesList';
 import { CHANGES_TO_SEND_WORDS, SCHEDULE_PUBLIC_WORDS } from '@/lib/league-schedule-words';
 import { SCORE_WORDS as SW, clubScoreLines, scoreTagChip, type GameScoreRecord } from '@/lib/league-coach-scores';
 import type { ClubVenueOption, LeagueGame, LeagueTeam } from '@/lib/types';
+import VenueName from '../../VenueName';
 import { SeePermitDoor, useLeagueLine } from './useLeagueLine';
 import s from '../time/LeagueTime.module.css';
 import pt from '../time/PracticeTime.module.css';
@@ -129,7 +131,7 @@ type WriteReply = { warnings?: string[]; sent?: { families: number; reached: num
 /** A write's answer: what it saved, or that it failed — with the refusal's words when it was about where the game lands. */
 type Wrote = { ok: true; data: WriteReply } | { ok: false; placement: string | null };
 
-export default function GameWindow({ game, score = null, booking, divisionId, divisionName, published, teams, venues, sport, api, orgQuery, checkPath, orgSlug, canRun, opensToRedate, openTimes = null, resume = null, addDefaults, onSeePermit, onChanged, onCreated, onDeleted, onClose }: {
+export default function GameWindow({ game, score = null, booking, divisionId, divisionName, published, teams, venues, sport, api, orgQuery, checkPath, orgSlug, canRun, opensToRedate, openTimes = null, resume = null, addDefaults, onSeePermit, onChanged, onCreated, onDeleted, onVenueAdded, onClose }: {
   /** The game, or null for Add › A game. */
   game: LeagueGame | null;
   /** What Add starts filled in with (`addBookingDefaults`); its `openOn` is also where an empty date's calendar opens. */
@@ -163,6 +165,8 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   resume?: GameResume | null;
   /** "See the permit": the page opens the permit's window over this one. */
   onSeePermit: (permitId: string) => void;
+  /** A venue added from the Where list (Club seats Stage 1, ask 9): the page reads the library again. */
+  onVenueAdded?: () => void;
   /** A write landed: the page reads the season again (awaited, so the window reads what was saved). */
   onChanged: () => Promise<unknown>;
   /** Add's Create: the window closes; the league's warning, if any, is the page's to say. */
@@ -190,6 +194,10 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+  const [addingVenue, setAddingVenue] = useState(false);
+  // A venue added here is offered at once (the page's library re-read lands later, and a failed one must not lose it).
+  const [addedVenues, setAddedVenues] = useState<ClubVenueOption[]>([]);
+  const whereVenues = addedVenues.length ? [...venues.filter(v => !addedVenues.some(a => a.id === v.id)), ...addedVenues] : venues;
   /** "Has the game started?" is asked of the moment the window opened (a render stays pure). */
   const [openedAt] = useState(() => Date.now());
   /** f5: how many families the game's two teams reach, read when a published game's Postpone or Cancel is asked. */
@@ -492,17 +500,29 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
           sport={sport}
           value={draft.where}
           onChange={w => set('where', w)}
-          clubVenues={venues}
-          inClub={inClub}
+          clubVenues={whereVenues}
+          inClub={inClub || whereVenues.length > 0}
+          // Library venues only on the club side (Club seats Stage 1, ask 16); adding one on the spot (ask 9).
+          libraryOnly
+          onAddVenue={() => setAddingVenue(true)}
           classes={{ field: ck.field, label: ck.label, input: ck.input, select: ck.select, hint: ck.hint }}
           line={line}
           footHint={!inClub ? (
             <p className={ck.hint}>
-              Typed locations can&apos;t be checked for double-bookings.{' '}
               <Link href={`/${orgSlug}/admin/permits/venues`}>Set up your {noun.toLowerCase()}s once</Link> to pick them from a list.
             </p>
           ) : null}
         />
+        {addingVenue && (
+          // org-slug-ok: the window joins `q` ("orgSlug=…") onto its endpoint.
+          <AddVenueWindow q={orgQuery.replace(/^\?/, '')} raised onClose={() => setAddingVenue(false)}
+            onAdded={v => {
+              const option = clubVenueOptions([v])[0];
+              if (option) { setAddedVenues(a => [...a.filter(x => x.id !== option.id), option]); set('where', pickClubVenue(option, null)); }
+              setAddingVenue(false);
+              onVenueAdded?.();
+            }} />
+        )}
         {/* S5·1, S5·2: open in Give it a new date; behind a text door in the pencil's form and Add game, which opens by
             itself when a save is refused. */}
         {openTimes && (timesShowing ? (
@@ -560,6 +580,13 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   if (!game) return null; // unreachable: creating forces the form above
   const when = whenWords(game);
   const where = booking ? whereWords(booking) : game.location ?? '';
+  // The venue's name opens its page at the game's week (Club seats Stage 1C, ruling 4); the facility words after it stay plain.
+  const whereVenueId = booking?.where.venueId ?? game.orgVenueId;
+  const whereVenue = booking?.where.venueName ?? venues.find(v => v.id === whereVenueId)?.name ?? '';
+  // The whole venue name, never a prefix of a stored line that named a venue since renamed ("Lions" inside "Lions Park").
+  const whereNode = whereVenueId && whereVenue && where.startsWith(whereVenue) && (where.length === whereVenue.length || where[whereVenue.length] === ' ')
+    ? <><VenueName venueId={whereVenueId} name={whereVenue} day={booking?.day ?? (game.scheduledAt ? orgDayKey(game.scheduledAt) : null)} stopPropagation={false} />{where.slice(whereVenue.length)}</>
+    : where;
   const timeFrom = canRun ? booking?.clubSchedule?.scheduleName ?? null : null;
   const state = gameStateWords(game);
   const permit = canRun ? booking?.permit ?? null : null;
@@ -573,7 +600,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
       {errorLine}
       <dl className={s.facts}>
         {fact(W.when, when ? (game.status === 'postponed' ? SEASON_PUBLIC_WORDS.was(when) : movedFrom ? <>{when}<br /><span className={ck.hint}>{movedFrom}</span></> : when) : SEASON_PUBLIC_WORDS.dateToCome)}
-        {where && fact(W.where, where)}
+        {where && fact(W.where, whereNode)}
         {fact(W.home, team(game.homeTeamId))}
         {fact(W.away, team(game.awayTeamId))}
         {timeFrom && fact(W.timeFrom, W.timeFromValue(timeFrom))}

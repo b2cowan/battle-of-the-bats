@@ -70,6 +70,10 @@ import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
 import EventWindow from '@/components/admin/kit/club/events/EventWindow';
 import { eventsApi, withVenue, type EventVenue } from '@/components/admin/kit/club/events/api';
 import { EVENTS_WORDS } from '@/lib/club-events-words';
+import ClosePlaceWindow from '@/components/admin/kit/club/places/ClosePlaceWindow';
+import { canClosePlace, lastCloseDay } from '@/lib/place-closure-window';
+import { hasOrgVenueLibrary } from '@/lib/plan-features';
+import { venuesHref } from '@/lib/admin-kit-nav';
 
 const VIEWS: CalendarView[] = ['list', 'week', 'month'];
 /** The phone's View drawer — no List: on a phone it is the same stack as Week (see the header). */
@@ -78,7 +82,7 @@ const VIEW_WORD: Record<CalendarView, string> = { list: 'List', week: 'Week', mo
 const VIEW_GLYPH: Record<CalendarView, React.ElementType> = { list: List, week: CalendarRange, month: CalendarDays };
 
 export default function ClubCalendarPage() {
-  const { currentOrg, loading: orgLoading } = useOrg();
+  const { currentOrg, userRole, loading: orgLoading } = useOrg();
   usePageTitle(W.title);
   const slug = currentOrg?.slug ?? '';
   const q = `orgSlug=${encodeURIComponent(slug)}`;
@@ -105,6 +109,13 @@ export default function ClubCalendarPage() {
   const [open, setOpen] = useState<CalendarBooking | null>(null);
   // "Add an event" (ruling 9): Events' own window, opened empty; the Where list is read when it opens.
   const [adding, setAdding] = useState<EventVenue[] | null>(null);
+  // Close a place from a day's head (Club seats Stage 1, ask 8): the owner, Admins and league admins, as the Overview's door
+  // (the server answers the same two gates). The days run from today to the last a closure may start on.
+  const closesPlaces = !!currentOrg && hasOrgVenueLibrary(currentOrg.planId) && canClosePlace(userRole);
+  const [closingDay, setClosingDay] = useState<string | null>(null);
+  // Today read on every render, not once: a Calendar left open past midnight moves its clouds with the day.
+  const closeFrom = closesPlaces ? tournamentToday() : null;
+  const closeDay = closeFrom ? { from: closeFrom, to: lastCloseDay(closeFrom), open: setClosingDay } : undefined;
   const [addRefused, setAddRefused] = useState<string | null>(null);
   const [notice, setNotice] = useNotice();
   const [seenTeams, setSeenTeams] = useState<Map<string, string>>(() => new Map());
@@ -333,7 +344,7 @@ export default function ClubCalendarPage() {
       ) : shownView === 'week' ? (
         <>
           {emptyWeek && emptyLine}
-          <WeekView cursor={cursor} bookings={shown} onOpen={setOpen} multiProgram={multiProgram} />
+          <WeekView cursor={cursor} bookings={shown} onOpen={setOpen} multiProgram={multiProgram} closeDay={closeDay} />
           {/* The phone's one row under the quiet lines (WeekView itself is shared with the season page, so it stays there). */}
           {emptyWeek && answered && (next ? (
             <button type="button" className={cal.nextRow} onClick={goToNext}>
@@ -359,6 +370,15 @@ export default function ClubCalendarPage() {
           // Ruling 9: you stay on the calendar, the event in its week (the read follows the range on screen).
           onAdded={() => { setAdding(null); setNotice({ tone: 'good', text: EVENTS_WORDS.toast.added }); void load(); }}
           onClose={() => setAdding(null)} />
+      )}
+      {closingDay && (
+        <ClosePlaceWindow
+          orgSlug={slug}
+          initialDay={closingDay}
+          venueLibraryHref={venuesHref(`/${slug}/admin`)}
+          onClosed={() => { void load(); }}
+          onClose={() => setClosingDay(null)}
+        />
       )}
     </div>
   );
