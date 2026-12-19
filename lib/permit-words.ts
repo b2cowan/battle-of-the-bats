@@ -322,11 +322,12 @@ export const PERMIT_WORDS = {
    *  explains rather than instructs; sport-neutral ("a field permit", never "a diamond permit") — /marketing 2026-10-11. */
   emptyTitle: 'No permits for this year',
   emptyBody: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there.',
-  /** Stage 1 (W1–W4): a club with no venue cannot hold a permit — the empty year says so and points at the Venue library; with a
+  /** Stage 1 (W1–W4): a club with no venue cannot hold a permit — the empty year says so and points at the Venues tab; with a
    *  venue it ends on what a permit is for. */
   emptyNoVenueTitle: 'Add a venue first',
   emptyNoVenueBody: 'A permit holds time at one of the club’s venues. Add the park or gym with its diamonds, fields or courts, then come back for the permit.',
-  venueLibraryDoor: 'Venue library',
+  /** The door to the place's Venues tab (Club seats Stage 1, ask 1: "Venues", never "Venue library"). */
+  venueLibraryDoor: 'Venues',
   emptyBodyReady: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there. Once a permit is in, a schedule hands its time to the club’s teams.',
   loadFailed: 'We couldn’t load the club’s permits.',
   /** Stage 1 (W8, W9): a permit that started in an earlier fiscal year still runs in this one; its money is counted where it
@@ -440,12 +441,13 @@ export const PERMIT_WORDS = {
   /** A permit that starts in a closed fiscal year: its money is locked with the year, its time is not (the money
    *  windows' locked line, `planClosedWords`'s shape). */
   moneyLocked: (year: string) => `${year} is closed, so this permit’s cost and budget line can’t change. Its time can.`,
-  /** The plan gate (Ask 4: League Plus and both Club bands, as the Venue library). */
+  /** The plan gate (Ask 4: League Plus and both Club bands, as the club's venues). */
   planLocked: 'Permits come with League Plus and Club.',
 
   // ── What a permit's dates off took (Club Tier Stage 13c, C2 = A; the drawing's words, /marketing pass owed) ──
-  /** The Permits place's header bar and its page title. */
-  placeTitle: 'Permits',
+  /** The place's name (Club seats Stage 1, ask 1: "Permits & venues"; = PERMITS_PLACE_TITLE in lib/admin-kit-nav.ts, which
+   *  the bar reads), for the page's own header where no place frame draws it, and its browser title. */
+  placeTitle: 'Permits & venues',
   datesOffWhy: 'e.g. a city event',
   takenSub: (n: number) => (n === 1 ? 'It stays booked until someone moves it.' : 'They stay booked until someone moves them.'),
   takenFine: 'Only what this permit’s own dates off took. The list goes when nothing is left on those days.',

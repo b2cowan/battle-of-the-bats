@@ -38,12 +38,12 @@ import MoreSheetTiles, { type SheetTile } from '@/components/coaches/MoreSheetTi
 import MoreSheetFoot from '@/components/coaches/MoreSheetFoot';
 import WhatsNewSheetRow from '@/components/whats-new/WhatsNewSheetRow';
 import { clubPhoneNav, tournamentSheetTiles } from '@/lib/nav-tiles';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import {
   clubSheetGroups, isKitLinkActive, isKitLinkActiveAmong, placeGroupHeading, tournamentBarKeys, type KitLink,
 } from '@/lib/admin-kit-nav';
 import { eventPhaseOf } from '@/lib/admin-event-cell';
 import { useAdminKitNav } from './useAdminKitNav';
-import { briefPlaceCount } from './club/ClubBriefProvider';
 import { kitCountText } from '@/lib/admin-kit-nav';
 import { MESSAGES_TAB } from '@/lib/invite-only-words';
 import styles from '@/components/coaches/CoachesBottomNav.module.css';
@@ -60,9 +60,9 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   const pathname = usePathname();
   const nav = useAdminKitNav();
   const {
-    base, navPrograms, alsoOnPlan, brief, placeGroups, litPlace, tournamentOnly, onTournaments, isCanceled, portalDoors,
+    base, navPrograms, alsoOnPlan, placeGroups, placeCount, litPlace, tournamentOnly, onTournaments, isCanceled, portalDoors,
     tournamentGroups,
-    calendarLink, permitsLink, permitsCount, schedulesLink, billingLink, helpHref,
+    calendarLink, schedulesLink, billingLink, helpHref,
   } = nav;
   const { currentOrg } = useOrg();
   const { currentTournament } = useTournament();
@@ -124,14 +124,14 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   const club = clubPhoneNav<KitLink>({
     calendar: calendarLink, schedules: schedulesLink, programs: isCanceled ? [] : navPrograms, alsoOnPlan,
   });
-  // A place's door (a program, or Organization) lights while you are anywhere inside the place — the sidebar's one lit row
-  // (`litClubPlace`: none on Plan & billing's page); the calendar and the scheduler on their own pages.
+  // A place's door (a program, Calendar, Schedules, Permits & venues, Organization…) lights while you are anywhere inside the
+  // place — the sidebar's one lit row (`litClubPlace`: none on Plan & billing's page).
   const placeKeys = new Set(placeGroups.flatMap(g => g.places.map(p => p.key)));
   const doorActive = (d: KitLink) => (placeKeys.has(d.key) ? litPlace === d.key : isKitLinkActive(pathname, d));
   const underHref = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // The morning brief's waiting count for a place's door — a tab, a tile or a sheet row carries it alike, as the sidebar's.
+  // A place's waiting count (the hook's `placeCount`) — a tab, a tile or a sheet row carries it alike, as the sidebar's.
   // ⚠ Declared before the tabs below read it: a later `const` is a crash on every club render (the design pass caught it).
-  const programCount = (key: string) => briefPlaceCount(brief, key);
+  const programCount = placeCount;
   // ⚖ The sheet's groups (N7, 13i B5): the sidebar's places under the sidebar's names, less what the bar and the tiles show.
   // Organization is ONE row (its pages are its tabs); every group with a row wears its heading, a one-row group too.
   const sheetGroups: SheetGroup[] = clubSheetGroups(placeGroups, club).map(g => ({ ...g, heading: placeGroupHeading(g) }));
@@ -155,7 +155,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
 
   const moreLinks: KitLink[] = tournamentBar
     ? tourMoreGroups.flatMap(g => g.places)
-    : [...(club.schedulesRow ? [club.schedulesRow] : []), ...(club.tiles ?? []), ...(permitsLink ? [permitsLink] : []), ...sheetGroups.flatMap(g => g.places)];
+    : [...(club.tiles ?? []), ...sheetGroups.flatMap(g => g.places)];
   // More is lit on any page it holds a row for: its places, Notifications, and Plan & billing (its You row).
   const moreActive = moreLinks.some(doorActive)
     || (!tournamentBar && !!billingLink && isKitLinkActive(pathname, billingLink))
@@ -178,7 +178,8 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
     // A club row is a place (or the scheduler), lit as the sidebar lights it; a tournament row steps aside for Plan & billing,
     // which lives under Settings & access's address on the tournament tiers.
     const active = tournamentBar ? isKitLinkActiveAmong(pathname, l, [billingLink]) : doorActive(l);
-    // Chat's row counts unread messages (the 9+ badge); every other row a program's waiting count (Stage 13a: to 99).
+    // Chat's row counts unread messages (the 9+ badge); every other row a program's waiting count (Stage 13a: to 99), and
+    // Permits & venues its dates outside the permit, spoken as the rail and the Overview speak it (Club seats Stage 1).
     const chat = l.key === 'chat';
     const countText = chat ? badge(count) : kitCountText(count);
     return (
@@ -191,7 +192,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
       >
         {Icon && <Icon size={17} aria-hidden />}
         <span>{l.label}</span>
-        {count > 0 && <span className={styles.dropCount} aria-label={`${countText} ${chat ? 'unread' : 'waiting'}`}>{countText}</span>}
+        {count > 0 && <span className={styles.dropCount} aria-label={chat ? `${countText} unread` : l.key === 'permits' ? CSW.dateOffCount.countLabel(count) : `${countText} waiting`}>{countText}</span>}
         <ChevronRight size={14} className={styles.dropChevron} aria-hidden />
       </IntentPrefetchLink>
     );
@@ -295,14 +296,10 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
               ) : (
                 <>
                   {/* The club's tiles — Schedules · House league · Families, filled from Programs (`clubPhoneNav`). Without
-                      three, none, and the scheduler (Club Tier 11a, the rail's gate) stays a full row: it spans every
-                      program, so it belongs to no group. The calendar is a tab on the bar. */}
+                      three, none, and Schedules stays a row of Where & when. The calendar is a tab on the bar. */}
                   {club.tiles && <MoreSheetTiles tiles={club.tiles.map(sheetTile)} onPick={close} />}
-                  {club.schedulesRow && row(club.schedulesRow)}
-                  {/* Permits (Club Tier 13c, C1 = A): the sidebar's unheaded place, so the sheet's lone row at the top of its
-                      list — above the owner's Tournaments, the treasurer's Organization. A row, never a fourth tile (N8). */}
-                  {permitsLink && row(permitsLink, permitsCount)}
-                  {/* The sidebar's places, under its headings (Programs · Also on your plan · Club), in its order. */}
+                  {/* The sidebar's places, under its five headings, in its order (Club seats Stage 1, ask 11): Permits & venues is a
+                      row inside Where & when — the lone row above the groups (N7's exception) ended. Never a fourth tile (N8). */}
                   {sheetGroups.map(group)}
                 </>
               )}

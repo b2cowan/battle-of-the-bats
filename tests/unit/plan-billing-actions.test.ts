@@ -678,7 +678,7 @@ describe('the club landing after an in-place upgrade', () => {
         '@/lib/org-context': { useOrg: () => ({ currentOrg: organization('club'), userRole: sample.role, canOpen: () => false, loading: false }) },
         '@/lib/usePageTitle': { usePageTitle() {} },
         '@/lib/hooks/useIsPhone': { useIsPhone: () => false },
-        '../useAdminKitNav': { useAdminKitNav: () => ({ base: '/falcons-club/admin', programs: [], alsoOnPlan: [] }) },
+        '../useAdminKitNav': { useAdminKitNav: () => ({ base: '/falcons-club/admin', programs: [], alsoOnPlan: [], overviewGroups: [], placeCount: () => 0 }) },
         './ClubBriefProvider': { useClubBrief: () => ({ status: 'ready', brief: null, reload() {} }), briefProgramCount: () => 0 },
       });
       // ⚖ The hub page hands the teams down from the server (Lighter page loads 4a): the hub fetches no assignments.

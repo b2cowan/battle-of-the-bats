@@ -158,19 +158,20 @@ describe('A2 · Organization lists the doors the person holds, as its tabs', () 
     const org = ORG(planId);
     const member = { role, capabilities: null };
     const canSeeMembers = (role === 'owner' || hasCapability(role, null, 'module_members')) && canOpenModule(member, org, 'module_members');
-    const orgLinks = kitOrgLinks({ base: BASE, role, isCanceled: false, canSeeMembers, hasVenueLibrary: true });
+    const orgLinks = kitOrgLinks({ base: BASE, role, isCanceled: false, canSeeMembers });
     return orgTabs({ base: BASE, orgLinks, showsBoard: showsOrgBoard({ role, orgLinks, isTeamWorkspace: false }) }).map(t => t.label);
   };
 
+  // ⚖ Club seats Stage 1 (asks 1 and 14, owner 2026-12-18): the Venue library left Organization for Permits & venues' Venues tab.
   it('role × tab, Club plan', () => {
-    assert.deepEqual(tabsFor('owner'), ['Members', 'Audit log', 'Settings', 'Venue library', 'PDF settings'],
+    assert.deepEqual(tabsFor('owner'), ['Members', 'Audit log', 'Settings', 'PDF settings'],
       'F-O1-15: the owner keeps the Audit log; no Tournaments, no Plan & billing (Ask 4 B: the foot)');
     // Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
-    assert.deepEqual(tabsFor('admin'), ['Members', 'Settings', 'Venue library', 'PDF settings']);
-    assert.deepEqual(tabsFor('league_admin'), ['Members', 'Venue library'], 'F-NAV-7: no Tournaments into a failing tournament admin');
-    assert.deepEqual(tabsFor('league_registrar'), ['The board', 'Venue library'], 'F-NAV-8: no Members tab that refuses them; the board in its place (R1)');
+    assert.deepEqual(tabsFor('admin'), ['Members', 'Settings', 'PDF settings']);
+    assert.deepEqual(tabsFor('league_admin'), ['Members'], 'F-NAV-7: no Tournaments into a failing tournament admin');
+    assert.deepEqual(tabsFor('league_registrar'), ['The board'], 'F-NAV-8: no Members tab that refuses them; the board in its place (R1)');
     // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), Settings for its GST/HST card.
-    assert.deepEqual(tabsFor('treasurer'), ['Members', 'Settings', 'Venue library']);
+    assert.deepEqual(tabsFor('treasurer'), ['Members', 'Settings']);
   });
 
   it('the door reads the shared list, sends the person to their first tab, and never lists a tile by hand', () => {
@@ -226,7 +227,7 @@ describe('A4 · A5 · A6 — said only to someone who can', () => {
   it('A5: "Start a season" is gated on the league’s runners, "Run a tournament" on create_tournaments', () => {
     const hub = readCode('components/admin/kit/club/ClubHubKit.tsx');
     assert.match(hub, /const canRunLeague = LEAGUE_RUNNER_ROLES\.includes\(userRole\);/);
-    assert.match(hub, /\{canRunLeague \? <Link href=\{p\.href\} className=\{ck\.link\}>Start a season<\/Link> : board \? seasonStarterShort\(board\) : null\}/);
+    assert.match(hub, /\{canRunLeague \? <Link href=\{leagueHref\} className=\{ck\.link\}>Start a season<\/Link> : board \? seasonStarterShort\(board\) : null\}/);
     assert.match(hub, /const canCreateTournaments = hasCapability\(userRole, userCapabilities, 'create_tournaments'\);/);
     assert.match(hub, /\{canCreateTournaments \? <Link href=\{quietTournaments\.href\} className=\{ck\.link\}>Run a tournament<\/Link> : NOT_YOURS_WORDS\.tournamentStarterShort\}/);
   });

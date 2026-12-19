@@ -77,29 +77,28 @@ describe('1 · the Schedules row is there only where time can be handed out', ()
     assert.equal(link({ planId: 'league', canUse: onlyHouseLeague as never, role: 'league_admin' }), null);
     assert.equal(link({ planId: 'league', canUse: ((c: string) => c === 'module_families') as never }), null);
   });
-  it('the rail and the phone’s More sheet carry it under Calendar, never on a tournament-only rail', () => {
+  // ⚖ Club seats Stage 1 (asks 1, 2 and 11, owner 2026-12-18): Calendar, Schedules and Permits & venues are Where & when's
+  // places — the first group of the one list of places, in that order — so the rail draws them with every other place: never
+  // on a tournament-only rail (no places there) and never inside a tournament (the groups never show there, owner 2026-10-20).
+  it('the rail and the phone’s More sheet carry it in Where & when under Calendar, never on a tournament-only rail', () => {
+    const hook = readCode('components/admin/kit/useAdminKitNav.ts');
+    assert.match(hook, /calendar: calendarLink, schedules: schedulesLink, permits: permitsLink,/);
+    assert.match(hook, /const placeGroups = tournamentOnly \|\| isCanceled \? \[\] :/);
+    assert.match(readCode('lib/admin-kit-nav.ts'), /\{ key: 'where', heading: CLUB_PLACE_HEADINGS\.where, places: present\(calendar, schedules, permits\) \}/, 'Calendar, Schedules, Permits & venues');
     const rail = readCode(RAIL);
-    assert.match(rail, /schedulesLink && !tournamentOnly/);
-    // ⚖ Inside a tournament neither club row shows (owner 2026-10-20): Overview alone is the way back to the club.
-    assert.match(rail, /calendarLink && !tournamentOnly && !inEvent/);
-    assert.match(rail, /schedulesLink && !tournamentOnly && !inEvent/);
-    assert.ok(rail.indexOf('calendarLink.href') < rail.indexOf('schedulesLink.href'), 'Schedules sits under Calendar');
+    assert.ok(rail.indexOf('{inEvent ? (') >= 0 && rail.indexOf('{inEvent ? (') < rail.indexOf('{placeGroups.map(group =>'), 'the places draw only outside a tournament');
+    assert.doesNotMatch(rail, /calendarLink|schedulesLink|permitsLink/, 'no unheaded row of its own');
     // ⚖ One club bar (owner 2026-10-17, `lib/nav-tiles.ts`): Calendar is a tab, and Schedules the first tile at the top of
-    // More — or, without three tiles, the full row it was, under Notifications.
+    // More — or, without three tiles, a row of the sheet's Where & when.
     const bar = readCode(BAR);
     assert.match(bar, /clubPhoneNav(<\w+>)?\(\{\s*calendar: calendarLink, schedules: schedulesLink,/);
-    assert.match(bar, /club\.schedulesRow && row\(club\.schedulesRow/);
+    assert.doesNotMatch(bar, /club\.schedulesRow/, 'no lone Schedules row: it is a place of Where & when');
   });
-  it('⚖ 13c (C1 = A): Permits sits between Calendar and Schedules, and inside a tournament it does not show either', () => {
-    const rail = readCode(RAIL);
-    assert.match(rail, /permitsLink && !tournamentOnly && !inEvent/);
-    assert.ok(rail.indexOf('calendarLink.href') < rail.indexOf('permitsLink.href'), 'Permits under Calendar');
-    assert.ok(rail.indexOf('permitsLink.href') < rail.indexOf('schedulesLink.href'), 'Schedules under Permits');
-    // The phone: a lone sheet row after the tiles and Schedules' row, before the groups — never a tile, and the club bar
-    // only (the tournament bar's sheet lists the tournament's groups).
+  it('Permits & venues sits in Where & when after Schedules; on the phone a row of that group, never a tile (ask 11)', () => {
     const bar = readCode(BAR);
-    assert.match(bar, /\{club\.schedulesRow && row\(club\.schedulesRow\)\}[\s\S]*?\{permitsLink && row\(permitsLink, permitsCount\)\}[\s\S]*?\{sheetGroups\.map\(group\)\}/);
-    assert.doesNotMatch(bar, /clubPhoneNav(<\w+>)?\(\{[^}]*permits/, 'Permits never fills a tab or a tile');
+    assert.doesNotMatch(bar, /permitsLink && row\(permitsLink/, 'the lone row above the groups ended (N7)');
+    assert.match(bar, /\{sheetGroups\.map\(group\)\}/);
+    assert.doesNotMatch(bar, /clubPhoneNav(<\w+>)?\(\{[^}]*permits/, 'Permits & venues never fills a tab or a tile');
   });
 });
 

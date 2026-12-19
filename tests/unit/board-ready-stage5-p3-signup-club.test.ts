@@ -151,7 +151,7 @@ describe('Session 3B\'s five questions, as ruled', () => {
   });
   it('carried from 3A: Delete says the sign-ups go; the Events access sentence says who has signed up', () => {
     assert.equal(W.page.deleteBodySignups, 'It comes off your events list for good, and its sign-ups go with it. No email is sent.');
-    assert.match(code('components/admin/kit/club/member-summary.ts'), /add a venue to the Venue library and see who has signed up/);
+    assert.match(code('components/admin/kit/club/member-summary.ts'), /add a venue and see who has signed up/);
   });
 });
 

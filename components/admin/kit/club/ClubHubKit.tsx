@@ -24,31 +24,32 @@
  * door), and the league and tournament registration counts today's hub shows in its attention box
  * (a club that runs either keeps that signal; drawn clubs run neither).
  */
-import { useEffect, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useState, useTransition, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
+import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PLAN_BILLING_WORDS as W } from '@/lib/plan-billing-words';
 import billing from '@/components/billing/Billing.module.css';
 import { IN_PLACE_RETURN_PARAM, isInPlaceReturn } from '@/lib/workspace-upgrade';
 import {
-  Users, DollarSign, Contact, Globe, CalendarDays, Trophy, Building2, UserCheck, Lock, ListChecks,
-  RefreshCw, Pencil, UserPlus, ExternalLink, CloudRain, type LucideIcon,
+  CalendarDays, Trophy, Building2, UserCheck, Lock, ListChecks,
+  RefreshCw, Pencil, UserPlus, ExternalLink, CloudRain,
 } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { hasCapability, hasBillingAccess } from '@/lib/roles';
-import { hasModuleEntitlement, isClubPlan } from '@/lib/module-entitlements';
+import { isClubPlan } from '@/lib/module-entitlements';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { CLOSE_WORDS as CW, canClosePlace, closedParks, type StaffClosure } from '@/lib/place-closure-window';
 import type { PlanGating } from '@/lib/use-plan-gating';
 import type { TwoStepOverview } from '@/lib/two-step-overview';
 import { closedProgramPlansSentence } from '@/lib/plan-config';
-import { joinWithAnd, pluralize, possessive } from '@/lib/utils';
+import { joinWithAnd, pluralize } from '@/lib/utils';
 import { installmentsDueWords } from '@/lib/club-money-words';
 import { CoachCard, CoachDoorCard, CoachEyebrow, CoachFigure, CoachChip, kit } from '@/components/coaches/kit';
 import { useAdminKitNav } from '../useAdminKitNav';
-import { useClubBrief, briefProgramCount, type BriefKey, type ClubBrief } from './ClubBriefProvider';
-import { accountingTabs, kitCountText, type AdminProgramKey } from '@/lib/admin-kit-nav';
+import { useClubBrief, type BriefKey, type ClubBrief } from './ClubBriefProvider';
+import { AROUND_YOUR_CLUB, kitCountText } from '@/lib/admin-kit-nav';
 import ck from './ClubKit.module.css';
 import styles from './ClubHub.module.css';
 import moneyKit from './money/Money.module.css';
@@ -129,15 +130,6 @@ const BRIEF_CARDS: BriefCardSpec[] = [
   },
 ];
 
-const PROGRAM_ICON: Record<AdminProgramKey, LucideIcon> = {
-  'rep-teams': Users,
-  accounting: DollarSign,
-  families: Contact,
-  'public-site': Globe,
-  'house-league': CalendarDays,
-  tournaments: Trophy,
-};
-
 type Attention = { pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null };
 type Checklist = StillToDoChecklist;
 
@@ -160,7 +152,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   const [arrivedFromUpgrade] = useState(() => isInPlaceReturn(params));
   const { currentOrg, userRole, userCapabilities, canOpen, loading } = useOrg();
   usePageTitle('Overview');
-  const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink } = useAdminKitNav();
+  const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink, overviewGroups, placeCount } = useAdminKitNav();
   const briefRead = useClubBrief();
   const { reload, outside } = briefRead;
   // ⚖ The hub draws the brief read WITH its own parts (Lighter page loads 4c). Arriving from another admin page, the brief in
@@ -318,7 +310,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
     const parks = closedParks(closures);
     extraCards.push({
       key: 'places-closed', label: CW.overviewLabel, n: parks.length,
-      sub: CW.overviewSub(parks), href: `${base}/org/venues`,
+      sub: CW.overviewSub(parks), href: `${base}/permits/venues`,
     });
   }
   const anythingWaits = briefCards.some(c => (brief?.counts[c.key] ?? 0) > 0) || extraCards.length > 0;
@@ -332,34 +324,14 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   // house league admin, a League Plus club with no rep teams).
   const hasBriefSection = briefCards.length > 0 || extraCards.length > 0 || (closesPlaces && !hasBand) || status === 'error' || (status === 'loading' && !brief);
 
-  // ── Your programs ────────────────────────────────────────────────────────────────────────────
+  // ── Around your club (Club seats Stage 1, ask 13) ─────────────────────────────────────────────
   const teams = brief?.teams;
-  const programLine = (key: AdminProgramKey): string => {
-    switch (key) {
-      case 'rep-teams': {
-        const count = teams
-          ? teams.groups > 1
-            // dot-join-ok: the hub card's quiet caption, two items (the count, then what the program holds)
-            ? `${pluralize(teams.active, 'team')} in ${teams.groups} levels · `
-            : `${pluralize(teams.active, 'team')} · `
-          : '';
-        return `${count}tryouts, rosters and coaches`;
-      }
-      // ⚖ Accounting is one page with tabs (Stage 3a, Ask 2): its line names the tabs, as drawn.
-      case 'accounting': return accountingTabs(base, { runsRepTeams: hasModuleEntitlement(currentOrg, 'module_rep_teams') })
-        .filter(t => t.id !== 'overview').map(t => t.label).join(' · ');
-      case 'families': return 'Every household on your rosters: who owes, who is missing forms, who cannot be reached';
-      case 'public-site': return `Your ${possessive(noun)} page: tagline, contact and links`;
-      // ⚖ Ask 8 (Stage 13a, B1): leading before the club has a season, the card says so and who starts one (by name;
-      // nothing while the names load).
-      case 'house-league': {
-        if (!leagueNotRunning) return 'Seasons, registrations, the draft, schedules and standings';
-        const starter = canRunLeague ? 'start the first one here' : board ? seasonStarterShort(board) : null;
-        return `No season yet${starter ? ` · ${starter}` : ''}`;
-      }
-      case 'tournaments': return 'Schedules, results, registrations and game day';
-    }
-  };
+  // ⚖ Ask 8 (Stage 13a, B1): a person whose only program is house league sees it lead before the club has a season. Its card
+  // said "No season yet" and who starts one; the map has no caption, so that line joins the quiet rows below, beside the one
+  // an unrun house league already wears there.
+  const leagueStartRow = alsoOnPlan.some(p => p.key === 'house-league')
+    || (leagueNotRunning && programs.some(p => p.key === 'house-league'));
+  const leagueHref = [...programs, ...alsoOnPlan].find(p => p.key === 'house-league')?.href ?? `${base}/house-league`;
 
   // ── The capacity readout (v8: in the Organization line, beside the plan it counts) ─────────────
   const capacity = club && teams && currentOrg.teamLimit < 9999 ? `${teams.active} of ${currentOrg.teamLimit} teams` : null;
@@ -487,55 +459,59 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
         />
       )}
 
-      {programs.length > 0 && (
-        <section className={ck.section} aria-labelledby="hub-programs">
+      {/* ⚖ AROUND YOUR CLUB (Club seats Stage 1, ask 13, owner 2026-12-18; the drawing's Overview tab): every place this person
+          can open, as ONE quiet map in the sidebar's groups (`overviewGroups`, the sidebar's own call, so the two never drift),
+          each place a row with its waiting count — the rail's amber pill, the number, never words (owner 2026-10-01). It
+          replaced "Your programs" (up to six cards, three of them no program, eight places missing). A hosted Tournaments sits
+          in Programs here (the rulings took it out of the sidebar, never off the club's front page); "Also on your plan" stays
+          the quiet rows' below. Public site still wears Online / Offline (owner 2026-11-29). Two columns on a phone. */}
+      {overviewGroups.length > 0 && (
+        <section className={ck.section} aria-labelledby="hub-places">
           <div className={ck.sectionHead}>
-            <span id="hub-programs" className={kit.eye}>Your programs</span>
+            <span id="hub-places" className={kit.eye}>{AROUND_YOUR_CLUB}</span>
           </div>
-          <div className={styles.programs}>
-            {programs.map(p => {
-              const Icon = PROGRAM_ICON[p.key];
-              const waiting = briefProgramCount(brief, p.key);
-              // A waiting count is the rail's amber pill — the number, never words (owner ruling 2026-10-01).
-              // A program with no waiting count answers 0 (`briefProgramCount`), so the count alone decides the pill.
-              const count = waiting > 0
-                // The rail's pill, without the rail row's `margin-left: auto`, so it stays beside the title.
-                ? <span className={frame.count} style={{ marginLeft: 0 }} aria-label={`${waiting} waiting`}>{kitCountText(waiting)}</span>
-                : undefined;
-              // Public site wears Online / Offline ALWAYS, and its waiting photos beside it (owner 2026-11-29, Club Website Stage 3, 3F);
-              // before, the count replaced the chip. Every other program wears the count alone.
-              const chip = (
-                <>
-                  {p.key === 'public-site' && <CoachChip tone={currentOrg.isPublic ? 'good' : 'warn'}>{currentOrg.isPublic ? 'Online' : 'Offline'}</CoachChip>}
-                  {count}
-                </>
-              );
-              return (
-                <CoachDoorCard key={p.key} href={p.href} className={styles.programCard} menu>
-                  {/* The chip rides INSIDE the title group so it sits right after the program's name (owner 2026-11-07);
-                      passed as the eyebrow's `chip` it landed mid-row, between the title and the arrow. */}
-                  <CoachEyebrow icon={<Icon size={14} aria-hidden />} arrow>{p.label}{chip}</CoachEyebrow>
-                  <p className={styles.programLine}>{programLine(p.key)}</p>
-                </CoachDoorCard>
-              );
-            })}
-          </div>
+          <nav className={styles.places} aria-labelledby="hub-places" style={{ '--place-cols': overviewGroups.length } as CSSProperties}>
+            {overviewGroups.map(group => (
+              <div key={group.key}>
+                <h3 className={styles.placeHead}>{group.heading}</h3>
+                <ul className={styles.placeList}>
+                  {group.places.map(place => {
+                    const Icon = place.icon;
+                    const waiting = placeCount(place.key);
+                    return (
+                      <li key={place.key}>
+                        {/* A menu door (IntentPrefetchLink): the map lists every place, so loading each page ahead on
+                            arrival would fetch the whole club; it loads one ahead only on intent, as the sidebar's rows do. */}
+                        <IntentPrefetchLink href={place.href} className={styles.placeRow}>
+                          {Icon && <Icon size={14} aria-hidden />}
+                          <span className={styles.placeName}>{place.label}</span>
+                          {place.key === 'public-site' && <CoachChip tone={currentOrg.isPublic ? 'good' : 'warn'}>{currentOrg.isPublic ? 'Online' : 'Offline'}</CoachChip>}
+                          {waiting > 0 && (
+                            // The rail's pill, without the rail row's `margin-left: auto`, so it stays beside the name.
+                            <span className={frame.count} style={{ marginLeft: 0 }}
+                              aria-label={place.key === 'permits' ? CSW.dateOffCount.countLabel(waiting) : `${waiting} waiting`}>{kitCountText(waiting)}</span>
+                          )}
+                        </IntentPrefetchLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </section>
       )}
 
       {/* ── The quiet rows ─────────────────────────────────────────────────────────────────────── */}
       <div className={ck.quietRow}>
-        {alsoOnPlan.map(p => {
-          const Icon = PROGRAM_ICON[p.key];
-          return p.key === 'house-league' ? (
-            <span key={p.key} className={ck.quietItem}>
-              {/* ⚖ A5 (Club Tier Stage 13a, F-R1-4): "Start a season" only to someone who can start one (the house-league gate's
-                  runners); anyone else is told who does, by name. */}
-              <Icon size={14} aria-hidden />House league: not running ·{' '}
-              {canRunLeague ? <Link href={p.href} className={ck.link}>Start a season</Link> : board ? seasonStarterShort(board) : null}
-            </span>
-          ) : null;
-        })}
+        {leagueStartRow && (
+          <span className={ck.quietItem}>
+            {/* ⚖ A5 (Club Tier Stage 13a, F-R1-4): "Start a season" only to someone who can start one (the house-league gate's
+                runners); anyone else is told who does, by name. */}
+            <CalendarDays size={14} aria-hidden />House league: not running ·{' '}
+            {canRunLeague ? <Link href={leagueHref} className={ck.link}>Start a season</Link> : board ? seasonStarterShort(board) : null}
+          </span>
+        )}
         {quietTournaments && (
           <span className={ck.quietItem}>
             {/* The same rule (A5): "Run a tournament" only to someone who may create one (`create_tournaments`). */}
@@ -631,7 +607,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
       {closing && currentOrg && (
         <ClosePlaceWindow
           orgSlug={slug}
-          venueLibraryHref={`${base}/org/venues`}
+          venueLibraryHref={`${base}/permits/venues`}
           // The brief too: a called-off game leaves "Outside the permit", whose count is asked behind each new brief.
           onClosed={() => { setPressed(n => n + 1); reload(); }}
           onClose={() => setClosing(false)}

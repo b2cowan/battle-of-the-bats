@@ -272,7 +272,7 @@ export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSa
     <KitDialog
       kind="form"
       size="medium"
-      eyebrow={archived ? W.archivedEyebrow : 'Venue library'}
+      eyebrow={archived ? W.archivedEyebrow : W.eyebrow}
       title={venue.name}
       onClose={() => void leave(onClose)}
       edit={canEdit ? { editing, onToggle: () => void toggleEdit(), label: `Edit ${venue.name}` } : undefined}
@@ -393,7 +393,7 @@ export function AddVenueWindow<V extends { id: string; name: string } = LibraryV
     <KitDialog
       kind="form"
       size="medium"
-      eyebrow="Venue library"
+      eyebrow={W.eyebrow}
       title="Add venue"
       onClose={onClose}
       busy={busy}

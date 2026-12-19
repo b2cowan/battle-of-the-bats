@@ -73,7 +73,7 @@ describe('a place’s tabs are all covered or none are (T3/T5: never half)', () 
     for (const t of seasonTabs(`${BASE}/house-league/seasons/s1`, { read: true, readMoney: true, email: true })) assert.ok(at('season:s1', t.id), `a season › ${t.label}`);
     for (const t of accountingTabs(BASE, { runsRepTeams: true, hasPayouts: true })) assert.ok(at('accounting', t.id), `Accounting › ${t.label}`);
     for (const t of familiesTabs(BASE)) assert.ok(at('families', t.id), `Families › ${t.label}`);
-    const orgLinks = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true });
+    const orgLinks = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true });
     for (const t of orgTabs({ base: BASE, orgLinks, showsBoard: true })) assert.ok(at('org', t.id), `Organization › ${t.label}`);
     assert.ok(at('permits', 'permits'));
   });

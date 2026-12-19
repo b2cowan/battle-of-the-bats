@@ -73,7 +73,6 @@ const ALLOWED_SUSPENDED_ORG_FILES: Record<string, string> = {
   'app/[orgSlug]/admin/events/layout.tsx': 'page layer — its own module gate (hasModuleEntitlement module_events: the plan half closes on a cancelled org) redirects out (Board Ready Stage 5)',
   'app/[orgSlug]/admin/tournaments/sponsors/layout.tsx': 'page layer — its own gate (opensTournamentSponsorList → canOpenModule module_tournaments: the plan half closes on a cancelled org) redirects out before the page mounts (Public tournament pages Part 3)',
   'app/[orgSlug]/admin/permits/layout.tsx': 'page layer — a cancelled org (isOrgBillingSuspended) and a non-reader of permits redirect out to the admin, whose shell sends a cancelled org to Plan & billing (Club Tier 13c; Board Ready trust close-out 2)',
-  'app/[orgSlug]/admin/org/venues/layout.tsx': 'page layer — a cancelled org (isOrgBillingSuspended) and a non-reader of the Venue library redirect out to Organization (Board Ready trust close-out 2)',
   'app/[orgSlug]/admin/accounting/payouts/page.tsx': 'page layer — notFound() for a cancelled org SERVER-side (its own isOrgBillingSuspended check); it renders beside the Accounting layout, whose gate redirects out (Club Tier 12d-2)',
   'lib/tournament-preview.ts': 'page resolver — opts out only to 404 a cancelled org SERVER-side (it does its own isOrgBillingSuspended check)',
 };

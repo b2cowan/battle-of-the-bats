@@ -47,7 +47,7 @@ describe('the permit that was deleted from under a window (W12)', () => {
     const route = read('app/api/admin/org/permits/route.ts');
     assert.equal(route.match(/W\.permitGone/g)?.length, 3);
     assert.doesNotMatch(route, /That permit isn’t in the Venue library any more/);
-    assert.match(route, /A block names a venue or facility that isn’t in the Venue library any more/, 'the venues refusal stays');
+    assert.match(route, /A block names a venue or facility that isn’t on the Venues tab any more/, 'the venues refusal stays (Club seats Stage 1: "Venues", never "Venue library")');
   });
 });
 
@@ -72,14 +72,14 @@ describe('every fiscal year a permit runs in (S1·1)', () => {
 
 describe('no venue, no permit (W1–W3)', () => {
   const page = read('app/[orgSlug]/admin/permits/page.tsx');
-  it('the empty year with no venue says add one first, with the Venue library as an outline door for savers only', () => {
+  it('the empty year with no venue says add one first, with the Venues tab as an outline door for savers only', () => {
     assert.equal(W.emptyNoVenueTitle, 'Add a venue first');
     assert.equal(W.emptyNoVenueBody, 'A permit holds time at one of the club’s venues. Add the park or gym with its diamonds, fields or courts, then come back for the permit.');
-    assert.equal(W.venueLibraryDoor, 'Venue library');
+    assert.equal(W.venueLibraryDoor, 'Venues', 'Club seats Stage 1, ask 1: the tab’s name');
     // Savers only (an owner or an admin since Scheduling end to end S6·5): a reader is never told to add a permit, so the whole
     // card is a saver's and a reader gets the plain one (/review 2026-11-30).
     assert.match(page, /venues && venues\.length === 0 && permits\.canSave \?/);
-    assert.match(page, /action=\{<Link href=\{`\/\$\{slug\}\/admin\/org\/venues`\} className="btn btn-outline">/);
+    assert.match(page, /action=\{<Link href=\{`\/\$\{slug\}\/admin\/permits\/venues`\} className="btn btn-outline">/);
   });
   it('with a venue the empty year ends on what a permit is for', () => {
     assert.ok(W.emptyBodyReady.startsWith(W.emptyBody));

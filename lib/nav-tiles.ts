@@ -35,8 +35,8 @@ export const CLUB_TILE_KEYS = ['schedules', 'house-league', 'families'] as const
 export const TOURNAMENT_TILE_KEYS = ['check-in', 'staff-kit', 'registrations'] as const;
 
 /**
- * The club's phone nav: the bar's slots, the tiles (null for none), the programs More still lists, and whether the
- * Schedules door stays a full row. `programs` are the programs the club RUNS that this person can open, in the sidebar's
+ * The club's phone nav: the bar's slots, the tiles (null for none) and the programs More still lists. Without tiles,
+ * Schedules stays a row of Where & when in More (Club seats Stage 1: its lone row ended). `programs` are the programs the club RUNS that this person can open, in the sidebar's
  * order (`clubProgramOrder`'s lead); `alsoOnPlan` the ones the plan carries but the club does not run yet — they only
  * ever list in More, never fill a tab or a tile.
  */
@@ -45,7 +45,7 @@ export function clubPhoneNav<T extends NavTile>({ calendar, schedules, programs,
   schedules: T | null;
   programs: readonly T[];
   alsoOnPlan: readonly T[];
-}): { tabs: T[]; tiles: T[] | null; morePrograms: T[]; schedulesRow: T | null } {
+}): { tabs: T[]; tiles: T[] | null; morePrograms: T[] } {
   const program = (key: string) => programs.find(p => p.key === key) ?? null;
   // A set of slots: its fixed doors that exist and are not taken, then the club's next programs, up to the set's size.
   const pick = (fixed: (T | null)[], size: number, taken: ReadonlySet<string>): T[] => {
@@ -68,7 +68,6 @@ export function clubPhoneNav<T extends NavTile>({ calendar, schedules, programs,
     tabs,
     tiles,
     morePrograms: [...programs.filter(p => !used.has(p.key)), ...alsoOnPlan],
-    schedulesRow: schedules && !used.has(schedules.key) ? schedules : null,
   };
 }
 

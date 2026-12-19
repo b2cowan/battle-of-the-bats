@@ -683,7 +683,7 @@ export const GAME_WINDOW_WORDS = {
   playoffTeamsPutIn: (division: string) =>
     `${possessive(division)} playoff teams were filled in when this game was cancelled. If you put it back, they're worked out again once it's scored.`,
   /** The quiet line under Venue: where a tournament venue came from (specimen 7). */
-  venueSource: { library: "From the club's Venue library", tournament: 'Added in this tournament' },
+  venueSource: { library: "From the club's venues", tournament: 'Added in this tournament' },
   venueGroup: "This tournament's venues",
   /** The tournament's own refusal, red under the field (A37): "{Diamond 2} already has {the U11 final}, 4:00–5:15 p.m." */
   refusal: (field: string, other: string, range: string, noun: string) => ({

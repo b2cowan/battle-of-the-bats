@@ -33,7 +33,7 @@ export const CAMP_WORDS = {
   sessionCount: (n: number) => `${count(n)} ${n === 1 ? 'session' : 'sessions'}`,
   /** A row's trail on the admin list: "24 spots". */
   spots: (n: number) => `${count(n)} ${n === 1 ? 'spot' : 'spots'}`,
-  venueHint: 'From your Venue library. Every session is held here.',
+  venueHint: 'From your venues. Every session is held here.',
   /** Changing a saved camp into another kind removes its sessions: the one question (owner 2026-12-18, the words as proposed). */
   leave: {
     title: (kind: string) => `Change this to ${KIND_PHRASE[kind as ClubEventKind] ?? 'an event'}?`,

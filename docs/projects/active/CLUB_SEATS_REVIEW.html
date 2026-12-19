@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats review</title>
+<meta name="claude:search" content="A review of the club portal seat by seat: president, treasurer, admin, head of house league, head of rep, head of select, head of permits and head of marketing. Covers the sidebar grouping, where venues live, the Organization settings page, who can open what, words and look, gaps, a stage ladder and decisions to tick. Also called a club users walk, a navigation review or a UX audit.">
+<style>
+:root{
+  color-scheme:light dark;
+  --pg:#eef0f2;--pg-card:#fff;--pg-ink:#1a1e24;--pg-soft:#566070;--pg-line:#d6dbe2;--pg-acc:#2f5bd3;--desk:#d9dde3;--pg-rec:#e7edfb;
+  --pg-warn:#9a3412;--pg-warnbg:#fdf1e7;--pg-ok:#1f6b33;--pg-okbg:#eaf6ec;--pg-bad:#b42318;--pg-badbg:#fdecea;--pg-mute:#e9ecf0;
+  --card:#fff;--paper:#F8F4ED;--ink:#241E15;--sec:#4A4235;--ter:#615A54;--olive:#57651E;--olive-soft:rgba(87,101,30,.10);
+  --line:rgba(70,55,30,.12);--line2:rgba(70,55,30,.20);--lime:#D9F99D;--amber:#835006;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;--pg-warnbg:#33231a;--pg-ok:#86d39a;--pg-okbg:#17281c;--pg-bad:#ff8a7a;--pg-badbg:#3a1d1a;--pg-mute:#262b34}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;--pg-warnbg:#33231a;--pg-ok:#86d39a;--pg-okbg:#17281c;--pg-bad:#ff8a7a;--pg-badbg:#3a1d1a;--pg-mute:#262b34}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--pg);color:var(--pg-ink);font:15px/1.55 var(--f);overflow-x:clip}
+button,input,textarea{font-family:inherit}
+a{color:var(--pg-acc)}
+:focus-visible{outline:2px solid var(--pg-acc);outline-offset:2px}
+.top{max-width:1240px;margin:0 auto;padding:22px max(16px,3vw) 0}
+.top h1{margin:0 0 4px;font-size:24px;line-height:1.15;text-wrap:balance}
+.top p{margin:0;color:var(--pg-soft);max-width:86ch}
+.bar{position:sticky;top:0;z-index:20;background:var(--pg);border-bottom:1px solid var(--pg-line);margin-top:12px}
+.bar .in{max-width:1240px;margin:0 auto;padding:8px max(16px,3vw)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tabs button{flex:none;font:600 14px var(--f);padding:9px 12px;border-radius:8px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:14px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 13px var(--f);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 80px}
+h2{font-size:20px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:22px 0 6px;text-wrap:balance}
+h4{font-size:14px;margin:14px 0 4px}
+.say{max-width:82ch;margin:0 0 12px}
+.soft{color:var(--pg-soft)}
+.note{max-width:90ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note.ok{border-left-color:var(--pg-ok)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.note ul{margin:4px 0 0;padding-left:18px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-bottom:18px}
+.cap{font-size:13px;font-weight:700;color:var(--pg-soft);margin:0 0 6px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.desk{background:var(--desk);border-radius:10px;padding:14px;overflow-x:auto;max-width:100%}
+.side-note{flex:1 1 320px;max-width:560px}
+.side-note p{margin:0 0 10px}
+.side-note ul,.side-note ol{margin:0 0 10px;padding-left:18px}
+.side-note li{margin-bottom:5px}
+.scroll{overflow-x:auto;max-width:100%}
+table.t{border-collapse:collapse;background:var(--pg-card);border:1px solid var(--pg-line);font-size:14px;margin:0 0 14px;width:100%;max-width:1100px}
+table.t th,table.t td{text-align:left;padding:8px 12px;border-top:1px solid var(--pg-line);vertical-align:top}
+table.t th{font-size:12px;color:var(--pg-soft);border-top:0;background:var(--pg);white-space:nowrap}
+table.t td.n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+table.t td.k{font-weight:700}
+table.t.narrow{width:auto}
+img.shot{display:block;max-width:100%;height:auto;border:1px solid var(--pg-line);border-radius:6px;background:#fff}
+.tall{max-height:640px;overflow-y:auto;border-radius:6px}
+
+/* tags */
+.ev{display:inline-block;font:700 11px/1 var(--f);padding:4px 6px;border-radius:4px;white-space:nowrap;vertical-align:middle}
+.ev.s{background:var(--pg-okbg);color:var(--pg-ok)}
+.ev.c{background:var(--pg-rec);color:var(--pg-acc)}
+.ev.r{background:var(--pg-mute);color:var(--pg-soft)}
+.fit{display:inline-block;font:700 11px/1 var(--f);padding:4px 7px;border-radius:4px;white-space:nowrap}
+.fit.ok{background:var(--pg-okbg);color:var(--pg-ok)}
+.fit.awk{background:var(--pg-warnbg);color:var(--pg-warn)}
+.fit.wall{background:var(--pg-badbg);color:var(--pg-bad)}
+.fit.miss{background:var(--pg-mute);color:var(--pg-ink)}
+.size{display:inline-block;font:700 11px/1 var(--f);padding:4px 6px;border-radius:4px;border:1px solid var(--pg-line);color:var(--pg-soft);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--pg-soft);margin:0 0 12px;align-items:center}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:0 0 16px}
+.cardx{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px}
+.cardx h4{margin:0 0 4px;font-size:14px}
+.cardx p{margin:0 0 6px;font-size:14px}.cardx p:last-child{margin:0}
+.cardx .verdict{font-weight:700}
+ol.recs{margin:0 0 16px;padding:0;list-style:none;counter-reset:r;max-width:1100px}
+ol.recs li{counter-increment:r;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px 10px 52px;margin-bottom:8px;position:relative}
+ol.recs li::before{content:counter(r);position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--pg-rec);color:var(--pg-ink);font:700 13px/26px var(--f);text-align:center}
+ol.recs b.h{display:block;font-size:15px}
+ol.recs p{margin:2px 0 4px;font-size:14px}
+ol.recs .meta{font-size:13px;color:var(--pg-soft);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+
+/* asks */
+fieldset.ask{border:1px solid var(--pg-line);border-radius:10px;background:var(--pg-card);padding:10px 14px 12px;margin:0 0 16px;max-width:760px}
+fieldset.ask legend{font-weight:700;padding:0 6px;font-size:14px}
+fieldset.ask .q{margin:0 0 8px;font-size:14px}
+label.opt{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+label.opt:hover{background:var(--pg)}
+label.opt input{margin-top:3px;flex:none;width:16px;height:16px;accent-color:var(--pg-acc)}
+label.opt.rec{background:var(--pg-rec)}
+.rtag{display:inline-block;font:700 10px/1 var(--f);padding:3px 5px;border-radius:3px;background:var(--pg-acc);color:var(--pg-card);margin-left:4px;font-style:normal;vertical-align:middle}
+label.notes{display:block;font-size:13px;color:var(--pg-soft);margin-top:8px}
+label.notes textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--pg-line);border-radius:6px;background:var(--pg);color:var(--pg-ink);padding:6px 8px;font-size:14px;resize:vertical}
+.copybar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}
+.btnx{font:700 14px var(--f);padding:10px 16px;border-radius:8px;border:1px solid var(--pg-acc);background:var(--pg-acc);color:var(--pg-card);cursor:pointer;min-height:40px}
+.linkbtn{appearance:none;border:0;background:none;padding:0;color:var(--pg-acc);font:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+
+/* product specimens: drawn light, from the shipped sidebar's sizes */
+.rail{width:240px;flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:6px;font:14px/1.4 var(--f);overflow:hidden}
+.rail .club{height:45px;display:flex;align-items:center;gap:8px;padding:0 1.25rem;font-weight:700;font-size:13px;border-bottom:1px solid var(--line);margin-bottom:.35rem}
+.rail .club i{width:22px;height:22px;border-radius:50%;background:#1f5d63;flex:none}
+.rail .gh{font:700 11px/1.3 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ter);padding:.75rem 1.25rem .35rem;display:flex;align-items:center;gap:6px}
+.rail .r{display:flex;align-items:center;gap:10px;padding:.5rem 1.25rem;color:var(--sec);white-space:nowrap}
+.rail .r::before{content:"";width:14px;height:14px;background:currentColor;border-radius:4px;flex:none;opacity:.22}
+.rail .r.on{background:var(--olive-soft);color:var(--olive);font-weight:600}
+.rail .foot{border-top:1px solid var(--line);margin-top:.5rem;padding:.25rem 0}
+.rail .foot .r{font-size:13px}
+.rail .tg{appearance:none;background:none;cursor:pointer;margin-left:auto;font:700 9.5px/1 var(--f);letter-spacing:0;padding:3px 4px;border-radius:3px;border:1px solid currentColor;text-transform:none}
+.rail.diff .same{opacity:.22}
+.rail .tg.new{color:#1f7a3a}.rail .tg.mv{color:#9a5b00}
+.rail .hl{box-shadow:inset 0 0 0 2px #2f5bd3;background:#e7edfb}
+.railcol{flex:none;max-width:100%}
+.pair{display:flex;gap:28px;align-items:flex-start}
+.pair.d{gap:22px}
+@media (max-width:700px){.pair{flex-wrap:wrap}}
+.asks{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.asks fieldset.ask{flex:1 1 320px;margin:0}
+.railmeta{font-size:13px;color:var(--pg-soft);margin:6px 0 0;max-width:240px}
+.flagline{font-size:13px;font-weight:700;color:var(--pg-bad);margin:0 0 6px;max-width:240px}
+.okline{font-size:13px;font-weight:700;color:var(--pg-ok);margin:0 0 6px;max-width:240px}
+
+.place{width:760px;max-width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line2);border-radius:6px;font:14px/1.45 var(--f);overflow:hidden}
+.place .ph{background:var(--card);padding:12px 20px 0;border-bottom:1px solid var(--line)}
+.place .ph b{font-size:16px}
+.place .pt{display:flex;gap:22px;margin-top:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.place .pt span{flex:none;white-space:nowrap;padding:0 0 9px;font-weight:600;font-size:13.5px;color:var(--sec);border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center}
+.place .pt span.on{color:var(--olive);border-color:var(--olive)}
+.place .pb{padding:16px 20px 18px}
+.place .lede{margin:0 0 12px;color:var(--sec);font-size:13.5px;max-width:62ch}
+.place .acts{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px;flex-wrap:wrap}
+.pbtn{font:600 13px var(--f);padding:7px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
+.pbtn.lime{background:var(--lime);border-color:transparent}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.pcard h5{margin:0 0 2px;font-size:14px}
+.pcard p{margin:0;color:var(--sec);font-size:13px}
+table.pt2{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:13.5px}
+table.pt2 th{text-align:left;font-size:12px;color:var(--ter);padding:8px 12px;border-bottom:1px solid var(--line)}
+table.pt2 td{padding:9px 12px;border-top:1px solid var(--line)}
+table.pt2 td a{color:var(--olive);font-weight:600;text-decoration:none}
+.tg2{appearance:none;background:none;cursor:pointer;display:inline-block;font:700 10px/1 var(--f);letter-spacing:0;text-transform:none;padding:3px 5px;border-radius:3px;border:1px solid currentColor;vertical-align:middle}
+.tg2.new{color:#1f7a3a}.tg2.chg{color:#9a5b00}
+.place .back{display:block;font-size:13px;font-weight:600;color:var(--olive);margin-bottom:4px}
+.pcard ul{margin:6px 0 0;padding:0;list-style:none;color:var(--sec);font-size:13px}
+.pcard li{padding:4px 0;border-top:1px solid var(--line)}
+.pcard li:first-child{border-top:0}
+table.pt2 small{display:block;color:var(--ter);font-size:12px;font-weight:400}
+table.pt2 th.grp{text-align:center}
+table.pt2.in{border:0;margin-top:6px}
+table.pt2.in th,table.pt2.in td{padding-left:0}
+.dlg .req{color:#b42318;font-style:normal;margin-left:2px}
+.dlg .dd{border:1px solid var(--line2);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:14px;display:flex;justify-content:space-between}
+.dlg .dd::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--ter);border-bottom:1.5px solid var(--ter);transform:rotate(45deg);margin-top:4px}
+.dlg .menu{border:1px solid var(--line2);border-radius:8px;margin-top:4px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden;padding-bottom:4px}
+.dlg .mg{font:700 11px/1.3 var(--f);color:var(--ter);padding:8px 10px 2px;display:flex;gap:6px;align-items:center}
+.dlg .mo{padding:5px 10px}
+.dlg .mo b{display:block;font-size:13.5px;font-weight:600}
+.dlg .mo small{display:block;font-size:12px;color:var(--ter)}
+.dlg .mo.on{background:var(--olive-soft)}
+.dlg .mo.on b{color:var(--olive)}
+dialog.why{max-width:min(440px,92vw);border:1px solid var(--pg-line);border-radius:12px;background:var(--pg-card);color:var(--pg-ink);padding:16px 18px;font:15px/1.5 var(--f)}
+dialog.why::backdrop{background:rgba(0,0,0,.4)}
+dialog.why h4{margin:0 0 6px}
+dialog.why p{margin:0 0 12px}
+.steps .meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}
+.legend>span{display:inline-flex;gap:6px;align-items:center}
+.stg{appearance:none;cursor:pointer;display:inline-block;font:700 11px/1 var(--f);padding:4px 7px;border-radius:4px;border:1px solid var(--pg-acc);background:var(--pg-rec);color:var(--pg-ink);white-space:nowrap;margin-right:4px}
+.stg.pick{border-color:var(--pg-warn);background:var(--pg-warnbg);color:var(--pg-warn)}
+table.t td.fx{min-width:200px}
+table.t td.tick{white-space:nowrap}
+table.t td.tick label{display:inline-flex;gap:7px;align-items:center;cursor:pointer;font-weight:600}
+table.t td.tick input{width:16px;height:16px;accent-color:var(--pg-acc)}
+@media (max-width:640px){
+.seat .scroll,.g1wrap{overflow:visible}
+.seat table.t,.seat table.t tbody,.seat table.t td,table.g1t,table.g1t tbody,table.g1t td{display:block;width:auto}
+.seat table.t tr,table.g1t tr{display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-top:1px solid var(--pg-line)}
+.seat table.t tr:first-child,table.g1t tr:first-child{display:none}
+.seat table.t tr:nth-child(2),table.g1t tr:nth-child(2){border-top:0}
+.seat table.t td,table.g1t td{border:0;padding:0;min-width:0}
+.seat table.t td:first-child{font-weight:700}
+.seat table.t td.fx:has(.stg)::before,table.g1t td[data-l]::before{display:block;font-size:12px;color:var(--pg-soft);margin:3px 0 2px}
+.seat table.t td.fx:has(.stg)::before{content:"Where it gets fixed"}
+table.g1t td[data-l]::before{content:attr(data-l)}
+table.g1t td.k{order:-1}
+table.g1t td.tick{white-space:normal}
+}
+ul.plain{margin:0 0 14px;padding-left:18px;max-width:90ch}
+ul.plain li{margin-bottom:5px}
+.legend .tg2.new{color:var(--pg-ok)}.legend .tg2.chg{color:var(--pg-warn)}
+
+.dlg{width:400px;max-width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:12px;font:14px/1.45 var(--f);padding:18px 20px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.dlg h5{margin:0 0 12px;font-size:16px}
+.dlg .lab{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+.dlg .inp{border:1px solid var(--line2);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:14px;color:var(--sec)}
+.dlg .pick{border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.dlg .pick div{padding:7px 10px;border-top:1px solid var(--line);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.dlg .pick div:first-child{border-top:0}
+.dlg .pick div small{color:var(--ter);text-align:right}
+.dlg .pick div.on{background:var(--olive-soft);color:var(--olive);font-weight:600}
+.dlg .will{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-top:10px;font-size:13px;color:var(--sec)}
+.dlg .will b{color:var(--ink)}
+.dlg .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.dlg .hint{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+
+.seatbar{margin:0 0 14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 14px;max-width:1100px}
+.steps li{counter-increment:s;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px 10px 58px;margin-bottom:8px;position:relative}
+.steps li::before{content:"S" counter(s);position:absolute;left:12px;top:10px;font:700 13px/26px var(--f);width:34px;height:26px;border-radius:6px;background:var(--pg-rec);text-align:center}
+.steps b.h{display:block;font-size:15px}
+.steps p{margin:2px 0 4px;font-size:14px}
+#answers-list{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;max-width:760px;margin:0 0 14px;font-size:14px}
+#answers-list div{padding:4px 0;border-top:1px solid var(--pg-line)}
+#answers-list div:first-child{border-top:0}
+#answers-list .none{color:var(--pg-soft)}
+@media (max-width:640px){.tabs button{font-size:13px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Club seats review</h1>
+  <p>Eight volunteer seats walked through the club side as it stands on 18 December 2026: what each one can open, where they get stuck, and what would make it easier for someone who is not a technology person. Findings first, then drawings of the main changes, then the decisions I need from you.</p>
+</header>
+
+<nav class="bar" aria-label="Sections">
+  <div class="in">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-p="summary" aria-selected="true">1 · Summary</button>
+      <button role="tab" data-p="sidebar" aria-selected="false">2 · Sidebar</button>
+      <button role="tab" data-p="venues" aria-selected="false">3 · Venues</button>
+      <button role="tab" data-p="organization" aria-selected="false">4 · Organization</button>
+      <button role="tab" data-p="access" aria-selected="false">5 · Access</button>
+      <button role="tab" data-p="seats" aria-selected="false">6 · Seat by seat</button>
+      <button role="tab" data-p="words" aria-selected="false">7 · Words and look</button>
+      <button role="tab" data-p="gaps" aria-selected="false">8 · Gaps</button>
+      <button role="tab" data-p="stages" aria-selected="false">9 · Stages</button>
+      <button role="tab" data-p="answers" aria-selected="false">10 · Your answers</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ═══════════ 1 · SUMMARY ═══════════ -->
+<section class="panel" id="p-summary">
+  <h2>The short version</h2>
+  <div class="note ok"><p><b>Ruled on 18 December.</b> You chose the recommended option on all nine asks (N1, V1, O1, O2, A1, A2, H1, W1, P1) and put all fourteen gaps in the plan. The plan and its brief are written from those answers, and the project is on the board as “Club seats and navigation”. Three of those answers reopen rulings of yours from this month, which this page did not show as reversals: a level head opening their coaches’ documents (9 December), the online payments card moving into Accounting as a tenth tab (12 and 14 December), and send later with opened-email counts (the legal review of club email). The plan lists them, and each comes back to you at its stage’s drawing. The asks on this page are kept as they were put. Nothing is built: each stage starts with its own true-size drawings and its own asks.</p></div>
+  <div class="note ok"><p><b>Updated after your question about the seat-by-seat rows.</b> Every row there now names the stage that fixes it. A second check re-read the fifteen features this page first called missing, and eleven are wholly or partly in the product. Only five things are truly absent: house league playoffs, umpire assigning, house league attendance, moving a player between rep teams, and drafts for club email. A sibling discount you ruled out in October. Those rows, the Gaps tab and three recommendations below are corrected. Of 72 jobs across the eight seats, 20 work today, stages 1 to 5 fix 39, and 13 wait on your pick.</p></div>
+  <p class="say">The screens themselves are in better shape than the sidebar suggests. Most places share one frame, one table, one kind of window and plain words. What has not kept up is <b>the way in</b>: the sidebar, the Organization place and the invite window were all settled when the club side had ten places and five kinds of volunteer. It now has fourteen places, and half the seats you listed have no way in except being made an Admin.</p>
+
+  <div class="note warn">
+    <p><b>Where I disagree with the question.</b> You asked whether the sidebar grouping makes sense. It half does, and regrouping it is worth doing. But grouping is not the main reason the sidebar feels crowded. A head of rep, a head of permits and a head of marketing can each only do their job today as a full Admin, so each of them looks at thirteen places and the club’s books to do a job that needs three or four. Give those seats their own way in and most volunteers get a short sidebar whatever the grouping is. That is why seats are recommendation 1 and the regroup is recommendation 2.</p>
+  </div>
+
+  <h3>Your three observations</h3>
+  <div class="cards">
+    <div class="cardx">
+      <h4>1 · “Most things are dumped under one heading and the top four have none”</h4>
+      <p class="verdict">Half right as built.</p>
+      <p>Programs is a real group. The top four are Overview (home) plus three places that are all about where and when (Calendar, Permits, Schedules): a real group with no name. “Club” holds seven unrelated jobs: money, family records, volunteer records, email, sponsors, the website and the club’s own setup. The sidebar had ten places when its two headings were chosen on 6 November. It has fourteen now.</p>
+      <p><button class="linkbtn" data-go="sidebar">See the sidebar tab</button></p>
+    </div>
+    <div class="cardx">
+      <h4>2 · “Venues are hidden in a library under Organization”</h4>
+      <p class="verdict">Partly right.</p>
+      <p>It does not block the main job: someone adding a permit can add a venue in the same window. What is wrong is the home (a tab between Settings and PDF settings) and the lack of any way from a calendar, a schedule or a permit <i>to</i> a venue. Permits and venues lived together until 8 November, when Permits got its own place and venues were left behind. Nobody decided that. It never came up.</p>
+      <p><button class="linkbtn" data-go="venues">See the venues tab</button></p>
+    </div>
+    <div class="cardx">
+      <h4>3 · “Organization needs work, and money settings are spread out”</h4>
+      <p class="verdict">Yes.</p>
+      <p>Organization › Settings is ten cards and 3.4 screens long for a president, in the order the features were built. Refund policy, GST/HST and turning on online payments are three of those cards. The fiscal year is set inside Accounting, and plan billing is in the sidebar foot. Online payments is called three different things depending on where you stand.</p>
+      <p><button class="linkbtn" data-go="organization">See the Organization tab</button></p>
+    </div>
+  </div>
+
+  <h3>Top recommendations, in the order I would do them</h3>
+  <p class="say soft">Ranked by how many volunteers each one helps and how often. Sizes are rough: small is a few days of work, large is a stage of its own. Order is yours to set (ask P1 on the Stages tab).</p>
+  <ol class="recs">
+    <li><b class="h">Invite people by the seat they hold</b>
+      <p>Today an invite asks for an email and one of a short list of roles, and four of your eight seats are not on it. Offer the seats a club really has, say in the same window what the person will and will not reach (today one line says what a role opens), and add two narrow ways in that do not exist today: <b>fields and permits</b> (permits, venues and schedules without the rest of Admin) and <b>website and announcements</b> (the site and club email without the rest of Admin). Let the head of a level see the documents for their own coaches.</p>
+      <div class="meta"><span>Helps: head of rep, select, permits, marketing, and the president who sets them up</span><span class="size">Large</span><button class="linkbtn" data-go="access">Access</button></div></li>
+    <li><b class="h">Regroup the sidebar by the job being done</b>
+      <p>The same fourteen places, in five small named groups instead of two uneven ones: where and when, programs, people, getting the word out, and the club office. Fix the sidebar’s foot at the same time: on a short laptop screen it is cut off today.</p>
+      <div class="meta"><span>Helps: everyone, most of all the president and admins</span><span class="size">Small</span><button class="linkbtn" data-go="sidebar">Sidebar</button></div></li>
+    <li><b class="h">Put venues beside permits, and link to them everywhere they are named</b>
+      <p>One place, “Permits &amp; venues”, with two tabs. Every venue name on a calendar, a schedule or a permit opens that venue. Each venue gets one page: its fields, its permits, its week.</p>
+      <div class="meta"><span>Helps: head of permits, head of house league, head of rep, admins</span><span class="size">Medium</span><button class="linkbtn" data-go="venues">Venues</button></div></li>
+    <li><b class="h">A place’s settings live in that place</b>
+      <p>Money settings move to Accounting, in a last tab called Setup (Sponsorships already works this way). People’s document rules move to People. The turn-on for online payments goes with them. Organization › Settings drops from 3.4 screens to about one: the club’s details, sign-in and privacy, and club rules.</p>
+      <div class="meta"><span>Helps: president, treasurer, admin</span><span class="size">Medium</span><button class="linkbtn" data-go="organization">Organization</button></div></li>
+    <li><b class="h">At every wall, say who can do it</b>
+      <p>A treasurer cannot refund and cannot turn on online payments. An Admin cannot open Families. Each is a reasonable rule, but the screen does not say who can. The house league already shows the answer: a season with no field time gives its head an Ask for time button. Do the same at the other walls. On 6 November the weakest part of the product was hand-offs between people. It still is.</p>
+      <div class="meta"><span>Helps: treasurer, admin, level heads</span><span class="size">Medium</span><button class="linkbtn" data-go="seats">Seat by seat</button></div></li>
+    <li><b class="h">One name for each thing</b>
+      <p>“Members”, “People”, “The board” and “Staff” overlap. “Schedules” is a sidebar place, a season tab and a section. Online payments has three names. A short list of about fifteen pairs, settled once with the brand voice.</p>
+      <div class="meta"><span>Helps: everyone, most of all new volunteers</span><span class="size">Small</span><button class="linkbtn" data-go="words">Words and look</button></div></li>
+    <li><b class="h">One “who owes the club” list</b>
+      <p>Who owes is listed in three places: by team, by what is coming due, and inside each house league season. The “Owed to the club” figure on the treasurer’s own home opens none of them. Make every owed figure open one list.</p>
+      <div class="meta"><span>Helps: treasurer</span><span class="size">Medium</span></div></li>
+    <li><b class="h">A “tell families” step after registration opens</b>
+      <p>Announcing a season today means four separate trips: the site, an email, the poster and the picture for social media. Offer them as one short checklist the moment registration opens.</p>
+      <div class="meta"><span>Helps: head of marketing, head of house league</span><span class="size">Medium</span></div></li>
+    <li><b class="h">Finish the president’s hand-over</b>
+      <p>A president can make another person an owner, but cannot step down themselves: the screen says to contact support. Volunteer boards change every year. Let an owner step down once another owner exists.</p>
+      <div class="meta"><span>Helps: every president, once a year</span><span class="size">Small</span><button class="linkbtn" data-go="access">Access</button></div></li>
+    <li><b class="h">Bring the last older screens onto the standard</b>
+      <p>Three tabs in Rep teams, the house league standings, the Organization tables and PDF settings look and behave a little differently from their neighbours. Settle one way of saving at the same time: one page today mixes a page-wide Save, a card’s own Save and switches that save at once.</p>
+      <div class="meta"><span>Helps: head of rep, head of house league, president</span><span class="size">Medium</span><button class="linkbtn" data-go="words">Words and look</button></div></li>
+    <li><b class="h">Name the doors that are already there</b>
+      <p>The second check found features I first reported missing sitting behind general words. The board’s money report is a button that says Export. A park’s printed schedule is inside one schedule’s Export. A treasurer reaches a season’s money from a line in Accounting. A careful search missed all three, so a volunteer will too. Name each for the job it does.</p>
+      <div class="meta"><span>Helps: treasurer, president, head of permits</span><span class="size">Small</span></div></li>
+    <li><b class="h">Two small repairs on the home page and the sidebar</b>
+      <p>The Overview’s “Your programs” block lists Accounting, Families and Public site (not programs) and leaves out Events, People, Communications, Sponsorships, Permits and Schedules. And the sidebar foot is cut off on short screens.</p>
+      <div class="meta"><span>Helps: everyone</span><span class="size">Small</span></div></li>
+  </ol>
+
+  <div class="note">
+    <p><b>One habit to change, so this does not come back.</b> Four places were added to the sidebar in six weeks (Communications, Sponsorships, Events, People). Each was decided on its own as “its own row”, and each decision was sensible. Nobody was asked to look at the whole. I suggest a standing rule: a new place names the group it joins and the seat that uses it before it gets a row. The written sidebar standard is also out of date: it does not list People, Sponsorships or Events.</p>
+  </div>
+
+  <h3>What already works, and should not be disturbed</h3>
+  <div class="cards">
+    <div class="cardx"><h4>People only see what they can open</h4><p>Nothing in the sidebar is greyed out or locked. A head of house league sees nine places, not fourteen. This is the right foundation for seats.</p></div>
+    <div class="cardx"><h4>One frame across the club side</h4><p>Page title, tabs, a help mark on every place, one table style and one kind of window. The exceptions are few and listed on the Words and look tab.</p></div>
+    <div class="cardx"><h4>House league setup</h4><p>Copying last season, the team draft and the plain money figures are the strongest volunteer experience on the club side.</p></div>
+    <div class="cardx"><h4>The role guide</h4><p>“What each role can open” on the Members page is exactly the right idea. It needs to appear at the moment of inviting, and to cover the newer places.</p></div>
+  </div>
+
+  <h3>How this was done, and what it cannot tell you</h3>
+  <div class="note">
+    <ul>
+      <li>I read the rules that decide who can open what, signed in on the test site as the demo club’s president and its house league head, and captured 19 desktop screens, the phone, and a short-laptop size. Nothing was changed.</li>
+      <li>Nine focused reads covered each seat and the look of the screens. Every finding the recommendations rest on was then re-checked by me, on screen or in the product’s rules.</li>
+      <li>The treasurer’s and admin’s sidebars are worked out from the rules, not captured.</li>
+      <li>A second check then re-read all fifteen features first called missing, and nine other claims that rested on a single read. It overturned or softened eleven of the fifteen and corrected four of the nine. I confirmed the ones that changed this page in the product myself.</li>
+      <li>No real volunteer has been watched using any of this. That would be the best next evidence.</li>
+      <li>The 6 November walk covered the president, admin, house league head, registrar and treasurer. Head of rep, select, permits and marketing have never been walked before today.</li>
+    </ul>
+  </div>
+  <p class="legend"><span>Each finding carries one of:</span><span class="ev s">Seen on screen</span><span class="ev c">Checked in the rules</span><span class="ev r">Read, not re-checked</span></p>
+</section>
+
+<!-- ═══════════ 2 · SIDEBAR ═══════════ -->
+<section class="panel" id="p-sidebar" hidden>
+  <h2>The sidebar: grouped by the job, and shorter for most people</h2>
+  <p class="say">Pick a seat. The left sidebar is what that person sees today. The right one is the same person after recommendations 1 to 3. For four of the seats the difference is not the grouping at all.</p>
+
+  <div class="seatbar"><span class="track" id="rail-seats" role="group" aria-label="Seat"></span> <span class="track" id="rail-diff" role="group" aria-label="What to show"><button type="button" data-d="all" aria-pressed="true">Everything</button><button type="button" data-d="diff" aria-pressed="false">Only what differs</button></span></div>
+  <p class="legend"><span><span class="tg2 new" style="cursor:default">NEW</span> does not exist today</span><span><span class="tg2 chg" style="cursor:default">CHANGED</span> exists today, and is moved, renamed or joined</span><span>No tag means as today. Click a tag in a drawing to read what it stands for.</span></p>
+
+  <div class="row">
+    <div class="desk">
+      <div class="pair">
+        <div class="railcol">
+          <p class="cap">Today</p>
+          <p id="rail-today-flag"></p>
+          <div class="rail" id="rail-today"></div>
+          <p class="railmeta" id="rail-today-meta"></p>
+        </div>
+        <div class="railcol">
+          <p class="cap">Proposed</p>
+          <p id="rail-after-flag"></p>
+          <div class="rail" id="rail-after"></div>
+          <p class="railmeta" id="rail-after-meta"></p>
+        </div>
+      </div>
+    </div>
+    <div class="side-note">
+      <p><b>What changes.</b> Click one to see it on the proposed sidebar.</p>
+      <ul>
+        <li><button class="linkbtn" data-hl="g-where-and-when">Calendar, Schedules and Permits get a name.</button> They are already together. A heading says why.</li>
+        <li><button class="linkbtn" data-hl="permits-venues">Venues join Permits</button> in one place with two tabs. No new row.</li>
+        <li><button class="linkbtn" data-hl="g-people,g-getting-the-word-out,g-club-office">“Club” becomes three groups</button> of two or three: the people, getting the word out, and the club office.</li>
+        <li><button class="linkbtn" data-hl="public-site">The website moves up</button> beside the email and the sponsors. Today it is thirteenth of fourteen.</li>
+        <li><button class="linkbtn" data-hl="accounting,organization">Accounting and Organization sit together</button> at the bottom, where the less frequent office work belongs.</li>
+      </ul>
+      <p><b>What does not change.</b> Still places only. Every group still wears its heading. Nothing folds. Plan &amp; billing stays in the foot. “Also on your plan”, the quiet group a club sees for programs its plan carries and it has not started, stays where it is, after Programs. The phone’s bottom bar stays as it is, and the phone’s More sheet follows the same groups, as it does today.</p>
+      <p class="soft">A structure drawing, not a mockup. The heading names are placeholders in plain words: the final words are the brand voice’s call. Icons are left out. The spacing and sizes are the shipped sidebar’s.</p>
+    </div>
+  </div>
+
+  <h3>What I measured</h3>
+  <div class="scroll"><table class="t">
+    <tr><th>Fact</th><th>Figure</th><th>How I know</th></tr>
+    <tr><td>Places in the sidebar when the two headings were chosen (6 November)</td><td class="n">10</td><td><span class="ev r">Read, not re-checked</span></td></tr>
+    <tr><td>Places today, for a president</td><td class="n">14</td><td><span class="ev s">Seen on screen</span></td></tr>
+    <tr><td>Places under the one heading “Club”</td><td class="n">7</td><td><span class="ev s">Seen on screen</span></td></tr>
+    <tr><td>Places with no heading at the top</td><td class="n">4</td><td><span class="ev s">Seen on screen</span></td></tr>
+    <tr><td>Where “Public site” sits in the list</td><td class="n">13th of 14</td><td><span class="ev s">Seen on screen</span></td></tr>
+    <tr><td>Places an Admin sees (everything but Families and Plan &amp; billing)</td><td class="n">13</td><td><span class="ev c">Checked in the rules</span></td></tr>
+    <tr><td>Places a head of house league sees</td><td class="n">9</td><td><span class="ev s">Seen on screen</span></td></tr>
+    <tr><td>On a 1366 × 768 laptop: height the sidebar needs, against the height it has</td><td class="n">788 in 675</td><td><span class="ev s">Seen on screen</span></td></tr>
+  </table></div>
+
+  <div class="row">
+    <div>
+      <p class="cap">A president’s sidebar on a short laptop screen, today</p>
+      <img class="shot" src="club-seats-review/sidebar-short-window.png" width="264" height="768" alt="The sidebar on a 1366 by 768 screen. Plan and billing is cut in half at the bottom edge." loading="lazy">
+    </div>
+    <div class="side-note">
+      <div class="note warn">
+        <p><b>The foot is cut off.</b> On a 1366 × 768 laptop, the kind many volunteers own, “Plan &amp; billing” is cut in half at the bottom and “Tournaments” and “Collapse sidebar” are below the edge until the sidebar itself is scrolled. With a browser’s own bars taking more height, Public site and Organization go below the edge too. The foot is meant to stay pinned. This reads as a defect, not a decision.</p>
+      </div>
+      <div class="note">
+        <p><b>The honest cost of regrouping.</b> Three more headings make a president’s sidebar about 95 pixels taller (close to three rows), on a sidebar that is already too tall for a short screen. So the pinned foot has to be fixed in the same stage, and the list scrolls under it. For every narrower seat the sidebar gets shorter, not longer, because of recommendation 1.</p>
+      </div>
+      <div class="note">
+        <p><b>Earlier rulings this touches.</b> It changes one: “two headings, Programs and Club” (6 November, set at ten places). It keeps the rest: places only, every group wears its heading, no folding groups, Plan &amp; billing in the foot, Help in the account menu, the phone bar fixed. It does not put Permits inside Schedules, which you rejected because some people who read permits cannot open Schedules.</p>
+      </div>
+    </div>
+  </div>
+
+  <fieldset class="ask" data-ask="N1" data-title="Sidebar grouping">
+    <legend>Ask N1 · How should the sidebar be grouped?</legend>
+    <label class="opt rec"><input type="radio" name="N1" id="N1a" value="A · Regroup by job, five headings"><span><b>A · Regroup by job.</b> Five small groups as drawn: where and when, programs, people, getting the word out, club office. <i class="rtag">Recommended</i></span></label>
+    <label class="opt"><input type="radio" name="N1" id="N1b" value="B · Lighter: name the top group, keep Club whole"><span><b>B · Lighter.</b> Name the top group and move the website, email and sponsors into a third group. Families, People, Accounting and Organization stay under “Club”. One more heading, not three.</span></label>
+    <label class="opt"><input type="radio" name="N1" id="N1c" value="C · Keep the two headings"><span><b>C · Keep it.</b> Two headings as today. Fix only the cut-off foot.</span></label>
+    <label class="notes" for="N1n">Notes<textarea id="N1n" rows="2"></textarea></label>
+  </fieldset>
+</section>
+
+<!-- ═══════════ 3 · VENUES ═══════════ -->
+<section class="panel" id="p-venues" hidden>
+  <h2>Venues: the right idea in the wrong home</h2>
+  <p class="say">Your worry is partly right. The job you would expect to break does not: someone adding a permit can add a new venue in the same window. What does not work is everything after that first time.</p>
+
+  <div class="row">
+    <div>
+      <p class="cap">Today: venues are the fourth tab of Organization <span class="ev s">Seen on screen</span></p>
+      <img class="shot" src="club-seats-review/venues-today.jpg" width="960" height="600" style="width:640px" alt="The Venue library tab inside Organization, between Settings and PDF settings." loading="lazy">
+    </div>
+    <div class="side-note">
+      <div class="scroll"><table class="t">
+        <tr><th>What a volunteer tries</th><th>Today</th></tr>
+        <tr><td>Add a venue while recording a permit</td><td><span class="fit ok">Clear</span> “Add a venue” is in the Add permit window. <span class="ev c">Checked</span></td></tr>
+        <tr><td>Find the venue list to fix an address or add a field</td><td><span class="fit awk">Awkward</span> Organization, then the fourth tab. Nothing about “Organization” says fields. <span class="ev s">Seen</span></td></tr>
+        <tr><td>Go from a game on the calendar, a schedule, or a permit to its venue</td><td><span class="fit miss">Missing</span> Venue names are not links. <span class="ev r">Read</span></td></tr>
+        <tr><td>See one park: its fields, its permits, what is on this week</td><td><span class="fit miss">Missing</span> No screen shows one venue whole. <span class="ev r">Read</span></td></tr>
+        <tr><td>Close a field for rain</td><td><span class="fit awk">Awkward</span> “Close a place” is on the Overview, the Venue library and a season’s schedule. It is not on Permits or the Calendar, where the person is looking when it rains. <span class="ev s">Seen</span></td></tr>
+        <tr><td>Pick a venue while doing something else</td><td><span class="fit awk">Awkward</span> About sixteen places pick a venue. Five let you add one on the spot. <span class="ev r">Read</span></td></tr>
+      </table></div>
+      <p class="soft">Why it ended up here: permits and venues were one tab of Organization until 8 November. Permits then became its own place in the sidebar. Venues stayed. The people who can open Permits and the people who can open the Venue library are the same people by the same rule, so joining them leaves nobody out. <span class="ev c">Checked in the rules</span></p>
+    </div>
+  </div>
+
+  <h3>Proposed: one place, two tabs</h3>
+  <p class="legend"><span><span class="tg2 new" style="cursor:default">NEW</span> does not exist today</span><span><span class="tg2 chg" style="cursor:default">CHANGED</span> exists today, and is moved, renamed or joined</span><span>No tag means as today. Click a tag in a drawing to read what it stands for.</span></p>
+  <div class="row">
+    <div class="desk">
+      <div class="place">
+        <div class="ph"><b>Permits &amp; venues</b>
+          <div class="pt"><span>Permits</span><span class="on">Venues <button type="button" class="tg2 chg" data-why="Venues exist today as the Venue library tab of Organization. Here the same list is the second tab of the Permits place, under a shorter name. The list keeps its shape. It gains one column.">CHANGED</button></span></div>
+        </div>
+        <div class="pb">
+          <p class="lede">The club’s venues and their facilities. Teams, house league and tournaments book them from here, and two bookings on the same facility at the same time are flagged.</p>
+          <div class="acts"><span class="pbtn">Close a place</span><span class="pbtn lime">Add venue</span></div>
+          <table class="pt2">
+            <tr><th rowspan="2">Venue</th><th rowspan="2">Facilities</th><th rowspan="2">Permits <button type="button" class="tg2 new" data-why="A new column: how many permits the club holds at this venue this season. The other columns are the ones the list has today.">NEW</button></th><th colspan="3" class="grp">Booked this season</th></tr>
+            <tr><th>Teams</th><th>House league</th><th>Tournaments</th></tr>
+            <tr><td><a>Alder Fields</a> <button type="button" class="tg2 new" data-why="Proposed: a venue’s name opens that venue’s own page, drawn below. The name would also be a link wherever it appears: the Calendar, Schedules, Permits, a team’s week.">NEW</button><small>300 Alder Line</small></td><td>3 diamonds<small>Diamond 1, Diamond 2, Diamond 3</small></td><td>2</td><td>—</td><td>Yes</td><td>—</td></tr>
+            <tr><td><a>Harbourview Park</a><small>12 Harbourview Rd</small></td><td>3 diamonds<small>Diamond 1, Diamond 2, Diamond 3</small></td><td>1</td><td>—</td><td>Yes</td><td>—</td></tr>
+            <tr><td><a>Kestrel Bay Indoor Dome</a><small>500 Quarry Rd</small></td><td>6 fields<small>Field 1, Field 2, Field 3, Field 4 and 2 more</small></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="place" style="margin-top:14px">
+        <div class="ph" style="padding-bottom:12px"><span class="back">← Permits &amp; venues</span><b>Alder Fields</b> <button type="button" class="tg2 new" data-why="A new page, one level down from the Venues tab. Like the product’s other record pages it has a back arrow and no tab row. It gathers what is scattered today: this week at the venue, its permits and its details.">NEW</button></div>
+        <div class="pb">
+          <div class="pcard"><h5>This week</h5>
+            <table class="pt2 in">
+              <tr><th>When</th><th>Facility</th><th>Who</th></tr>
+              <tr><td>Mon 6:00 p.m.</td><td>Diamond 1</td><td>U11 Select practice</td></tr>
+              <tr><td>Tue 6:00 p.m.</td><td>Diamond 1</td><td>House league U9</td></tr>
+              <tr><td>Sat 9:00 a.m.</td><td>Diamond 2</td><td>House league U11</td></tr>
+            </table>
+          </div>
+          <div class="pcard"><h5>Permits</h5>
+            <table class="pt2 in">
+              <tr><th>Permit</th><th>Days</th><th>Until</th></tr>
+              <tr><td>City of Kestrel Bay, weeknights</td><td>Mon to Thu evenings</td><td>Aug 28</td></tr>
+              <tr><td>City of Kestrel Bay, weekends</td><td>Sat mornings</td><td>Sep 26</td></tr>
+            </table>
+          </div>
+          <div class="pcard"><h5>Details</h5><ul><li>300 Alder Line</li><li>3 diamonds</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="side-note">
+      <p><b>What joins it.</b></p>
+      <ul>
+        <li>“Venue library” becomes <b>Venues</b>. A volunteer does not look for a library.</li>
+        <li>A venue name is a link wherever it appears: Calendar, Schedules, Permits, a team’s week, a house league schedule.</li>
+        <li>One venue picker, used everywhere, that can always add a venue on the spot.</li>
+        <li>“Close a place” is offered from the Calendar and from Permits as well.</li>
+        <li>The venue’s own page is new work. The rest is moving and linking.</li>
+        <li>The list keeps the shape you ruled on 26 November: a count with the names under it, and a column for each kind of booking.</li>
+      </ul>
+      <p class="soft">The demo club’s venues, with made-up permits and bookings. The words on the buttons are today’s: renaming is ask W1. Structure drawings, not mockups: the stage gets true-size drawings before it is built. Tournaments keep their own copy of a venue today. Whether they should read the club’s list is a separate question I have left out.</p>
+
+      <fieldset class="ask" data-ask="V1" data-title="Where venues live">
+        <legend>Ask V1 · Where should venues live?</legend>
+        <label class="opt rec"><input type="radio" name="V1" id="V1a" value="A · One place, Permits and venues, two tabs"><span><b>A · With permits.</b> One place, two tabs, as drawn. No new row. <i class="rtag">Recommended</i></span></label>
+        <label class="opt"><input type="radio" name="V1" id="V1b" value="B · Venues as its own row"><span><b>B · Its own row.</b> “Venues” in the sidebar beside Permits. Easiest to find, and a fifteenth place.</span></label>
+        <label class="opt"><input type="radio" name="V1" id="V1c" value="C · Stay under Organization, add the links"><span><b>C · Stay put, add links.</b> Leave the tab where it is. Make venue names links and add the per-venue page.</span></label>
+        <label class="notes" for="V1n">Notes<textarea id="V1n" rows="2"></textarea></label>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 4 · ORGANIZATION ═══════════ -->
+<section class="panel" id="p-organization" hidden>
+  <h2>Organization: a short page about the club, with each setting in the place it governs</h2>
+  <p class="say">Organization has five tabs today: Members, Audit log, Settings, Venue library, PDF settings. The Settings tab is where your third observation lands. It is one long page in the order the features were built, and a volunteer looking for a money setting has to know to look under Organization at all.</p>
+
+  <div class="row">
+    <div>
+      <p class="cap">Settings today, for a president (scroll inside the frame) <span class="ev s">Seen on screen</span></p>
+      <div class="tall"><img class="shot" src="club-seats-review/settings-today.jpg" width="390" height="1487" alt="The Organization Settings page for a president: ten cards, 3.4 screens long." loading="lazy"></div>
+      <p class="railmeta" style="max-width:390px">Ten cards, 3.4 screens long</p>
+    </div>
+    <div class="side-note" style="max-width:720px">
+      <p><b>Where each card would go.</b> The rule: a setting lives in the place it governs, in that place’s last tab, called Setup. Sponsorships already does this.</p>
+      <div class="scroll"><table class="t">
+        <tr><th>Card today, in order</th><th>What it governs</th><th>Proposed home</th></tr>
+        <tr><td>1. Organization details (name, web address)</td><td>The club</td><td>Stays. Heads the page.</td></tr>
+        <tr><td>2. Your privacy policy</td><td>The club</td><td>Stays, under “Sign-in and privacy”.</td></tr>
+        <tr><td>3. When birthdays count from</td><td>Teams and divisions</td><td>Stays, under “Club rules”.</td></tr>
+        <tr><td>4. Two-step sign-in</td><td>The club</td><td>Stays, under “Sign-in and privacy”.</td></tr>
+        <tr><td>Booking on the club’s time <span class="soft">(appears once the club has a permit)</span></td><td>Permits and schedules</td><td><b>Permits &amp; venues</b></td></tr>
+        <tr><td>5. Your public site (a door)</td><td>The website</td><td>Becomes one line in the club’s details: “Logo, colours and the site are set in Public site.”</td></tr>
+        <tr><td class="k">6. Refund policy</td><td>Money</td><td><b>Accounting › Setup</b></td></tr>
+        <tr><td class="k">7. GST/HST <span class="soft">(appears while paid events are open)</span></td><td>Money</td><td><b>Accounting › Setup</b>. Today it is one answer asked on two screens, and only this one records the start date that tax on event tickets depends on. Ask it once. <span class="ev c">Checked</span></td></tr>
+        <tr><td>8. People and documents</td><td>Volunteers’ documents</td><td><b>People › Setup</b></td></tr>
+        <tr><td class="k">9. Let families and teams pay online</td><td>Money</td><td><b>Accounting › Setup</b> holds the turn-on. The Online payments tab still appears once the club has connected, as you ruled.</td></tr>
+        <tr><td>10. Delete organization</td><td>The club</td><td>Stays. Last on the page.</td></tr>
+      </table></div>
+
+      <div class="note warn">
+        <p><b>Online payments has three names and a hidden door.</b> The card’s label says “Payouts”. Its title says “Let families and teams pay online”. Accounting calls its tab “Online payments”, and that tab does not exist until the club has connected, so a treasurer who goes looking in Accounting finds only a sentence pointing to “Settings › Payouts”. One name, and the turn-on in Accounting › Setup, where a treasurer who looks for it is told who turns it on. <span class="ev s">Seen on screen</span> <span class="ev c">Checked in the rules</span></p>
+      </div>
+      <div class="note">
+        <p><b>Other money settings that are somewhere else again.</b> The fiscal year’s start is under Accounting › Budget › Tools. <span class="ev r">Read</span> Plan &amp; billing (what the club pays FieldLogicHQ) is in the sidebar foot, and should stay there: it is a different kind of money, and you have ruled on it twice.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Proposed: Organization</h3>
+  <p class="legend"><span><span class="tg2 new" style="cursor:default">NEW</span> does not exist today</span><span><span class="tg2 chg" style="cursor:default">CHANGED</span> exists today, and is moved, renamed or joined</span><span>No tag means as today. Click a tag in a drawing to read what it stands for.</span></p>
+  <div class="row">
+    <div class="desk">
+      <div class="place" style="width:640px">
+        <div class="ph"><b>Organization</b>
+          <div class="pt"><span>Board and access <button type="button" class="tg2 chg" data-why="This is today’s Members tab, renamed (ask O2) and moved to the front of the row because it is the tab used most. Nothing on it changes.">CHANGED</button></span><span class="on">Settings <button type="button" class="tg2 chg" data-why="The same tab, shorter: four cards where a president has ten today. Each card that left is in the place it governs.">CHANGED</button></span><span>PDF settings</span><span>Audit log</span></div>
+        </div>
+        <div class="pb">
+          <div class="pcard"><h5>Club details</h5><ul><li>The club’s name</li><li>Its address on FieldLogicHQ</li><li>A line saying the logo, colours and site are set in Public site</li></ul></div>
+          <div class="pcard"><h5>Sign-in and privacy</h5><ul><li>Two-step sign-in</li><li>The link to the club’s privacy policy</li></ul></div>
+          <div class="pcard"><h5>Club rules</h5><ul><li>When birthdays count from</li></ul></div>
+          <div class="pcard"><h5>Delete organization</h5><ul><li>Ask us to delete the club and everything in it</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="side-note">
+      <ul>
+        <li><b>Settings becomes about one screen</b> in four named cards, and a president can find the club’s rules without scrolling past the money.</li>
+        <li><b>Who may change each setting stays as it is today</b> unless you say otherwise. A treasurer would see the refund policy beside the money it governs. Today they cannot see it at all.</li>
+        <li><b>The tab order changes</b> to how often each is used: people first, the audit log last.</li>
+        <li><b>Venue library leaves this row</b> for Permits &amp; venues (ask V1).</li>
+      </ul>
+      <p class="soft">Structure drawings, not mockups. In the product a place’s name sits in the top bar with its tabs. Nothing is built from these: the stage gets true-size drawings first.</p>
+
+      <fieldset class="ask" data-ask="O1" data-title="Where settings live">
+        <legend>Ask O1 · Where should settings live?</legend>
+        <label class="opt rec"><input type="radio" name="O1" id="O1a" value="A · Each setting in the place it governs"><span><b>A · In the place it governs.</b> Money settings in Accounting › Setup, document rules in People, booking rules with permits. Settings keeps the club itself. <i class="rtag">Recommended</i></span></label>
+        <label class="opt"><input type="radio" name="O1" id="O1b" value="B · One Settings page, regrouped under headings"><span><b>B · One page, regrouped.</b> Everything stays on Organization › Settings, under headings (Club, Money, People, Sign-in), with a short list at the top to jump to each.</span></label>
+        <label class="opt"><input type="radio" name="O1" id="O1c" value="C · Keep Settings as it is"><span><b>C · Keep it.</b> Fix only the online payments names.</span></label>
+        <label class="notes" for="O1n">Notes<textarea id="O1n" rows="2"></textarea></label>
+      </fieldset>
+
+      <fieldset class="ask" data-ask="O2" data-title="Rename Members">
+        <legend>Ask O2 · “Members” becomes “Board and access”?</legend>
+        <p class="q">The club side has Members (who can sign in), People (who helps the club, and their documents) and Families (who plays). A new volunteer cannot tell the first two apart by name. The Members page’s own first heading is already “The board”.</p>
+        <label class="opt rec"><input type="radio" name="O2" id="O2a" value="A · Rename it, final words from the brand voice"><span><b>A · Rename it,</b> with the final words from the brand voice, and put it first in the tab row. <i class="rtag">Recommended</i></span></label>
+        <label class="opt"><input type="radio" name="O2" id="O2b" value="B · Keep Members"><span><b>B · Keep “Members”.</b></span></label>
+        <label class="notes" for="O2n">Notes<textarea id="O2n" rows="2"></textarea></label>
+      </fieldset>
+    </div>
+  </div>
+
+
+  <h3>Accounting gains a Setup tab</h3>
+  <div class="row">
+    <div class="desk">
+      <div class="place" style="width:940px">
+        <div class="ph"><b>Accounting</b>
+          <div class="pt"><span>Overview</span><span>Budget</span><span>Teams</span><span>Ledger</span><span>Bank</span><span>Allocations</span><span>Payment requests</span><span>Budget vs. Actual</span><span>Online payments</span><span class="on">Setup <button type="button" class="tg2 new" data-why="A new last tab holding the settings that govern the club’s money. Sponsorships already has a Setup tab in the same position. Online payments, ruled the last tab, becomes second-last.">NEW</button></span></div>
+        </div>
+        <div class="pb">
+          <div class="pcard"><h5>Fiscal year <button type="button" class="tg2 chg" data-why="Today the start of the fiscal year is set under Budget, in its Tools. Here it sits with the other money settings.">CHANGED</button></h5><ul><li>When the club’s year starts</li></ul></div>
+          <div class="pcard"><h5>Online payments <button type="button" class="tg2 chg" data-why="Today this is the second-last card of Organization › Settings, labelled Payouts and titled Let families and teams pay online. Here it has one name and sits with the money. A president sees the turn-on. Anyone else is told who turns it on.">CHANGED</button></h5><ul><li>For a president: turn it on</li><li>For anyone else: “Your president turns this on”, and a way to ask</li></ul></div>
+          <div class="pcard"><h5>Refund policy <button type="button" class="tg2 chg" data-why="Today this is a card of Organization › Settings that a treasurer cannot see. The card itself is unchanged.">CHANGED</button></h5><ul><li>The club’s policy</li><li>Different words for a program, where needed</li></ul></div>
+          <div class="pcard"><h5>GST/HST <button type="button" class="tg2 chg" data-why="Today this is a card of Organization › Settings, and it is asked again in Sponsorships › Setup. Here it is asked once.">CHANGED</button></h5><ul><li>Whether the club is registered</li><li>One answer, used by events and sponsorships</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <p><b>Earlier rulings this touches.</b> It changes one detail: Online payments was ruled the last tab of Accounting (Stage 12). With Setup after it, it becomes second-last. It keeps the rest: the Online payments tab stays hidden until a club has connected; the row keeps the shape it shares with the coach’s Money row (18 October); the row stays one line and scrolls sideways when it does not fit; Plan &amp; billing stays in the sidebar foot.</p>
+    <p>The row becomes ten tabs for a club with rep teams and online payments. On a 1366-wide laptop today’s eight end three-quarters of the way across, so ten still fit. Whether “Allocations” and “Payment requests” should be renamed is on the Words and look tab. I have not proposed joining them: the coach’s Money row has the same two, by ruling.</p>
+  </div>
+</section>
+
+<!-- ═══════════ 5 · SEATS AND ACCESS ═══════════ -->
+<section class="panel" id="p-access" hidden>
+  <h2>Seats and access: half the board has no way in of its own</h2>
+  <p class="say">The product knows eight kinds of member. A volunteer board has seats, and the two lists do not match. This is the widest finding in the review, and it is the part of your question nobody has looked at before: these four seats were not in the 6 November walk.</p>
+
+  <div class="scroll"><table class="t">
+    <tr><th>Seat on the board</th><th>Closest role today</th><th>Fit</th><th>What goes wrong</th></tr>
+    <tr><td class="k">President</td><td>Owner</td><td><span class="fit ok">Fits</span></td><td>Cannot step down when their term ends. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Treasurer</td><td>Treasurer</td><td><span class="fit ok">Fits</span></td><td>Two walls with no sign on them: refunds and turning on online payments. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Admin (secretary, vice-president, the person who does everything)</td><td>Admin</td><td><span class="fit ok">Fits</span></td><td>Cannot change what another member can open: only the president can. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Head of house league</td><td>League admin</td><td><span class="fit ok">Fits</span></td><td>Cannot be invited until the club has made its first season. The president has to make it for them. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Head of select</td><td>Staff, then limited to the Select level</td><td><span class="fit awk">Partly</span></td><td>The role is described as “game-day help”. The limit to a level is set afterwards, in another window, by the president only. Cannot see their own coaches’ documents. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Head of rep</td><td>Admin</td><td><span class="fit wall">No fit</span></td><td>Gets the whole club, books included, to run the rep teams. The other way in, a limit to every level, shuts them out of schedules and coaches’ documents. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Head of permits</td><td>Admin</td><td><span class="fit wall">No fit</span></td><td>Only a president or an Admin can change a permit or hand out time. <span class="ev c">Checked</span></td></tr>
+    <tr><td class="k">Head of marketing, social media, website</td><td>Admin</td><td><span class="fit wall">No fit</span></td><td>Only a president or an Admin can edit the site or email every family. The one narrow switch covers News and Photos alone. <span class="ev c">Checked</span></td></tr>
+  </table></div>
+
+  <div class="note">
+    <p><b>Why this matters more than it looks.</b> A president who wants a volunteer to manage the fields has two choices today: give them the whole club including the books, or do the permits themselves. Most will pick the second and burn out, or pick the first and worry. Either way the sidebar that volunteer sees is thirteen places long. The switches that make narrow access possible already exist for most places. What is missing is two switches, and a way to choose a seat without understanding switches.</p>
+  </div>
+
+  <h3>Inviting someone: today and proposed</h3>
+  <p class="legend"><span><span class="tg2 new" style="cursor:default">NEW</span> does not exist today</span><span><span class="tg2 chg" style="cursor:default">CHANGED</span> exists today, and is moved, renamed or joined</span><span>No tag means as today. Click a tag in a drawing to read what it stands for.</span></p>
+  <div class="row">
+    <div class="desk">
+      <div class="pair d">
+        <div>
+          <p class="cap">Today, with the list open</p>
+          <div class="dlg" style="width:330px">
+            <h5>Invite someone to Kestrel Bay Softball Association</h5>
+            <span class="lab">Email<i class="req">*</i></span><div class="inp">name@example.com</div>
+            <span class="lab">Role<i class="req">*</i></span>
+            <div class="dd">Choose a role</div>
+            <div class="menu">
+              <div class="mg">Runs the club</div>
+              <div class="mo"><b>Admin</b><small>every program</small></div>
+              <div class="mo"><b>Treasurer</b><small>the money</small></div>
+              <div class="mo"><b>Staff</b><small>game-day help</small></div>
+              <div class="mg">House league</div>
+              <div class="mo"><b>League admin</b><small>runs the house league</small></div>
+              <div class="mo"><b>League registrar</b><small>league sign-ups</small></div>
+              <div class="mg">Volunteers</div>
+              <div class="mo"><b>Official</b><small>scores or the gate</small></div>
+            </div>
+            <p class="hint">Once a role is chosen, one line here says what it opens.</p>
+            <div class="ft"><span class="pbtn">Cancel</span><span class="pbtn lime">Send invite</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">Proposed, with the list open</p>
+          <div class="dlg">
+            <h5>Invite someone to Kestrel Bay Softball Association</h5>
+            <span class="lab">Email<i class="req">*</i></span><div class="inp">name@example.com</div>
+            <span class="lab">What will they do for the club?<i class="req">*</i> <button type="button" class="tg2 chg" data-why="The same field as today: one grouped list with a line under each name. It asks for the job instead of a role, and it offers the seats a board has. Each seat is a starting set of the switches the Manage window already has.">CHANGED</button></span>
+            <div class="dd">Head of a level</div>
+            <div class="menu">
+              <div class="mg">Runs the club</div>
+              <div class="mo"><b>Admin</b><small>every program</small></div>
+              <div class="mo"><b>Treasurer</b><small>the money</small></div>
+              <div class="mo"><b>Staff</b><small>game-day help</small></div>
+              <div class="mg">Rep teams <button type="button" class="tg2 new" data-why="A new group. Today nobody can be invited to run the rep teams: a head of rep is made an Admin, and a head of one level is invited as Staff and limited afterwards.">NEW</button></div>
+              <div class="mo"><b>Head of rep teams</b><small>every rep team, its coaches and its families</small></div>
+              <div class="mo on"><b>Head of a level</b><small>one level you choose, such as Select</small></div>
+              <div class="mg">House league</div>
+              <div class="mo"><b>League admin</b><small>runs the house league</small></div>
+              <div class="mo"><b>League registrar</b><small>league sign-ups</small></div>
+              <div class="mg">Fields and website <button type="button" class="tg2 new" data-why="A new group with two new seats. Each needs a switch that does not exist today: one for permits, venues and field time, one for the site and club email. Today both jobs need an Admin.">NEW</button></div>
+              <div class="mo"><b>Fields and permits</b><small>permits, venues and field time</small></div>
+              <div class="mo"><b>Website and announcements</b><small>the site and club email</small></div>
+              <div class="mg">Volunteers</div>
+              <div class="mo"><b>Official</b><small>scores or the gate</small></div>
+            </div>
+            <span class="lab">Level<i class="req">*</i> <button type="button" class="tg2 chg" data-why="Today the president limits someone to a level afterwards, in the Manage window. Here it is asked at the invite, and only for a seat that needs it.">CHANGED</button></span>
+            <div class="dd">Select</div>
+            <span class="lab">Title on the board <button type="button" class="tg2 new" data-why="A new field, not required. The club’s own name for the seat, shown beside the person on the board list, so a president reads Head of Select and not a role name.">NEW</button></span>
+            <div class="inp">Head of Select</div>
+            <p class="hint"><b>Opens:</b> the Select teams, the Calendar, their coaches’ documents, email to Select families.</p>
+            <p class="hint"><b>Does not open:</b> the books, family records, other levels. <button type="button" class="tg2 chg" data-why="Today one line under the field says what the chosen role opens. Proposed: a second line says what it does not open, which is the question a president is really asking.">CHANGED</button></p>
+            <div class="ft"><span class="pbtn">Cancel</span><span class="pbtn lime">Send invite</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="side-note">
+      <ul>
+        <li><b>A seat is a starting set of today’s switches</b>, not a new kind of member. The Manage window keeps every switch it has now, so nothing a club has set up is lost.</li>
+        <li><b>Two new switches</b> make the two missing seats possible: fields and permits (change permits and venues, hand out time), and website and announcements (edit the site, email every family).</li>
+        <li><b>The window already says in one line what a role opens.</b> That is the right idea. It should also say what the person will not reach, because that is what a president is deciding.</li>
+        <li><b>“Select” needs no program of its own.</b> A club already names its own levels, and a level can have a head. The product just never says “this is how you set up Select”.</li>
+        <li><b>The house league seats can be invited before a first season exists.</b></li>
+      </ul>
+      <div class="note warn"><p><b>This stage needs the legal check before it is built.</b> It changes who can reach people’s information (a level head seeing coaches’ documents; a marketing volunteer emailing every family). Nothing here opens family records to a new seat, and I would keep it that way.</p></div>
+      <p class="soft">Both windows are drawn from the shipped invite window: one grouped list with a line under each name. Structure drawings, not mockups: the stage gets true-size drawings first.</p>
+    </div>
+  </div>
+
+  <div class="asks">
+    <fieldset class="ask" data-ask="A1" data-title="Seats at invite">
+      <legend>Ask A1 · Invite by seat?</legend>
+      <label class="opt rec"><input type="radio" name="A1" id="A1a" value="A · Seats at invite, with the two new switches"><span><b>A · Seats, with the two new switches.</b> As drawn. <i class="rtag">Recommended</i></span></label>
+      <label class="opt"><input type="radio" name="A1" id="A1b" value="B · The two new switches only"><span><b>B · The two new switches only.</b> Head of permits and head of marketing become possible. The invite window stays as it is.</span></label>
+      <label class="opt"><input type="radio" name="A1" id="A1c" value="C · Not yet"><span><b>C · Not yet.</b></span></label>
+      <label class="notes" for="A1n">Notes<textarea id="A1n" rows="2"></textarea></label>
+    </fieldset>
+
+    <fieldset class="ask" data-ask="A2" data-title="Who sets access">
+      <legend>Ask A2 · Who may set what a member can open?</legend>
+      <p class="q">Today only the president can. A club whose secretary does the onboarding sends every change through one person.</p>
+      <label class="opt rec"><input type="radio" name="A2" id="A2a" value="A · Admins too, up to their own reach, never for another Admin"><span><b>A · Admins too,</b> for seats below their own and never beyond what they can open themselves. The president still sets Admins and the money seats. <i class="rtag">Recommended</i></span></label>
+      <label class="opt"><input type="radio" name="A2" id="A2b" value="B · The president only, as today"><span><b>B · The president only,</b> as today.</span></label>
+      <label class="notes" for="A2n">Notes<textarea id="A2n" rows="2"></textarea></label>
+    </fieldset>
+
+    <fieldset class="ask" data-ask="H1" data-title="President steps down">
+      <legend>Ask H1 · Can a president step down themselves?</legend>
+      <p class="q">A president can already make one Admin a second owner, with a code sent to confirm. The outgoing president then stays an owner: the Manage window says ownership cannot be changed there and to contact support.</p>
+      <label class="opt rec"><input type="radio" name="H1" id="H1a" value="A · Yes, once another owner exists, with the same code check"><span><b>A · Yes,</b> once another owner exists, with the same code check. They become an Admin or leave the club. <i class="rtag">Recommended</i></span></label>
+      <label class="opt"><input type="radio" name="H1" id="H1b" value="B · Keep it with support"><span><b>B · Keep it with support.</b></span></label>
+      <label class="notes" for="H1n">Notes<textarea id="H1n" rows="2"></textarea></label>
+    </fieldset>
+  </div>
+</section>
+
+<!-- ═══════════ 6 · SEAT BY SEAT ═══════════ -->
+<section class="panel" id="p-seats" hidden>
+  <h2>Seat by seat</h2>
+  <p class="say">Each seat’s real jobs, and how the club side serves them today.</p>
+  <p class="legend"><span><span class="fit ok">Clear</span> finds it and does it</span><span><span class="fit awk">Awkward</span> can do it, but has to know something</span><span><span class="fit wall">Wall</span> not allowed, and the screen does not say who is</span><span><span class="fit miss">Missing</span> not in the product</span></p>
+  <div class="note"><p><b>Where each row gets fixed.</b> Of the 72 jobs across the eight seats, 20 work today. Of the other 52, stages 1 to 5 fix 39. The remaining 13 are features the product does not have, or has only in part, and they wait on your pick on the Gaps tab. The last column of each table says which. Click a stage to read it.</p></div>
+  <div class="seatbar"><span class="track" id="seat-pick" role="group" aria-label="Seat"></span></div>
+
+  <div class="seat" id="seat-president">
+    <h3>President</h3>
+    <p class="say">Opens everything. Sets the club up, invites the board, and answers for it. Usually the busiest volunteer and often not the most technical one.</p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>See how the club is doing</td><td><span class="fit ok">Clear</span></td><td>The Overview opens on “The club today”: cash on hand, owed to the club, this week, needs someone. A good first screen. <span class="ev s">Seen</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Get from the Overview to a place</td><td><span class="fit awk">Awkward</span></td><td>“Your programs” lists Rep teams, House league, Accounting, Families and Public site. Three of those are not programs, and Events, People, Communications, Sponsorships, Permits and Schedules are not there. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> The block lists every place they can open</td></tr>
+      <tr><td>Invite a board member</td><td><span class="fit awk">Awkward</span></td><td>Email and a role, with one line saying what the role opens. Four seats have no role, and narrowing someone to a level is done later, in another window. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> Invite by seat</td></tr>
+      <tr><td>Hand the club to the next president</td><td><span class="fit awk">Awkward</span></td><td>Can make an Admin a second owner. Cannot step down. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> A president can step down (ask H1)</td></tr>
+      <tr><td>Set the club’s rules</td><td><span class="fit awk">Awkward</span></td><td>One page, ten cards, 3.4 screens. Three different ways to save on the same page. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> Four cards on about one screen</td></tr>
+      <tr><td>Turn on online payments</td><td><span class="fit awk">Awkward</span></td><td>Second-last card of Organization › Settings, under the label “Payouts”. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> In Accounting, under one name</td></tr>
+      <tr><td>Change the logo or colours</td><td><span class="fit awk">Awkward</span></td><td>The club’s name is in Organization › Settings. Its logo and colours are in Public site. Two settings are both called “Web address”. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> One line pointing to Public site</td></tr>
+      <tr><td>See who changed something</td><td><span class="fit ok">Clear</span></td><td>Audit log, for the president only. It does not cover every kind of change. <span class="ev r">Read</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Bring one page to the board meeting</td><td><span class="fit awk">Awkward</span></td><td>The money half exists: Export on Accounting › Overview is the board report, as a spreadsheet or a PDF. There is no page for the rest of the club: teams, sign-ups, people. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> A page for the whole club</td></tr>
+    </table></div>
+    <div class="row">
+      <div><p class="cap">The Overview today <span class="ev s">Seen on screen</span></p><img class="shot" src="club-seats-review/overview-today.jpg" width="960" height="600" style="width:640px" alt="The club Overview with its Your programs block." loading="lazy"></div>
+    </div>
+  </div>
+
+  <div class="seat" id="seat-treasurer" hidden>
+    <h3>Treasurer</h3>
+    <p class="say">Opens Overview, Permits (to read), Accounting, Communications, Sponsorships and Organization. Often an accountant or bookkeeper by trade, so numbers are fine. The product’s own words for them are the hurdle. <span class="ev c">Checked in the rules</span></p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>See where the club stands</td><td><span class="fit ok">Clear</span></td><td>Accounting opens on “Where the club stands”. <span class="ev s">Seen</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Understand the figures</td><td><span class="fit awk">Awkward</span></td><td>“Headroom: spending is $30,380.00 over the year’s plan.” Headroom, Off-plan and Allocations are the product’s words, not a treasurer’s. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> Plain words for the figures</td></tr>
+      <tr><td>Chase what is owed</td><td><span class="fit awk">Awkward</span></td><td>“Owed to the club” is a figure in Accounting that does not open anything. The same figure on the club Overview does. Who owes is listed in three different places. <span class="ev s">Seen</span> <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> One list behind every owed figure</td></tr>
+      <tr><td>Bill the teams for club fees</td><td><span class="fit awk">Awkward</span></td><td>A bill to a team is made under “Allocations”. “Payment requests” is the inbox of what coaches file with the club. Neither name says so. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> Names that say which is which</td></tr>
+      <tr><td>Set the fiscal year</td><td><span class="fit awk">Awkward</span></td><td>Under Budget › Tools. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> Accounting › Setup</td></tr>
+      <tr><td>Set GST/HST</td><td><span class="fit awk">Awkward</span></td><td>Asked on two screens: Organization › Settings (the one card there a treasurer can see) and Sponsorships › Setup. Only the Settings one records the start date that tax on event tickets depends on. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> Asked once, in Accounting › Setup</td></tr>
+      <tr><td>Turn on online payments</td><td><span class="fit wall">Wall</span></td><td>The president’s job. Accounting shows a sentence pointing to “Settings › Payouts”, which the treasurer cannot use. Nothing says “ask your president”. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> The card says who turns it on</td></tr>
+      <tr><td>Refund a family</td><td><span class="fit wall">Wall</span></td><td>By design the treasurer never refunds: the president and whoever runs the program do. The treasurer’s screens do not say so. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> The screen says who refunds</td></tr>
+      <tr><td>See house league prices and sign-up money</td><td><span class="fit ok">Clear</span></td><td>Each season’s Money page opens from the house league line in Accounting. The House league place itself stays closed to them. <span class="ev c">Checked</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Report to the board</td><td><span class="fit awk">Awkward</span></td><td>It exists: Export on Accounting › Overview is the board report, as a spreadsheet or a PDF. The button only says Export. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> A button named for what it makes</td></tr>
+    </table></div>
+    <div class="row">
+      <div><p class="cap">Accounting today <span class="ev s">Seen on screen</span></p><img class="shot" src="club-seats-review/accounting-today.jpg" width="960" height="600" style="width:640px" alt="The Accounting overview with its row of tabs." loading="lazy"></div>
+    </div>
+  </div>
+
+  <div class="seat" id="seat-admin" hidden>
+    <h3>Admin</h3>
+    <p class="say">The secretary, the vice-president, the person who does everything. Opens thirteen of the fourteen places: all but Families, and not Plan &amp; billing. <span class="ev c">Checked in the rules</span></p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>Run day-to-day work across programs</td><td><span class="fit ok">Clear</span></td><td>Every program opens, with the same frame in each.</td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Find anything in the sidebar</td><td><span class="fit awk">Awkward</span></td><td>Thirteen places, six of them under one heading.</td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> Five named groups</td></tr>
+      <tr><td>Help a parent who calls</td><td><span class="fit wall">Wall</span></td><td>Families is off for every seat unless the president turns it on by name. A deliberate privacy choice, and the right default, but the Admin sees no “ask your president”. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> The screen says who can open Families</td></tr>
+      <tr><td>Onboard a new volunteer</td><td><span class="fit awk">Awkward</span></td><td>Can invite. Cannot set what they can open: only the president can. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> Ask A2</td></tr>
+      <tr><td>Look something up in Settings</td><td><span class="fit awk">Awkward</span></td><td>Sees some cards, some read-only, none of the reasons. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 2</button> A shorter page, each card in its place</td></tr>
+      <tr><td>Manage fields</td><td><span class="fit awk">Awkward</span></td><td>Permits in the sidebar, venues under Organization, time handed out in Schedules.</td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> Permits &amp; venues in one place</td></tr>
+    </table></div>
+    <div class="note"><p><b>Admin is the catch-all seat.</b> Three other seats are pushed into it because nothing narrower exists. That is the main reason an “Admin” sidebar feels like too much: for most people wearing it, it is.</p></div>
+  </div>
+
+  <div class="seat" id="seat-league" hidden>
+    <h3>Head of house league</h3>
+    <p class="say">Opens Overview, Calendar, Permits, House league, Events, People, Communications, Public site and Organization. The best-served seat on the club side. <span class="ev s">Seen on screen</span></p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>Set up a season</td><td><span class="fit ok">Clear</span></td><td>Copy last season and adjust. <span class="ev r">Read</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Find the season</td><td><span class="fit awk">Awkward</span></td><td>The sidebar says “House league”. The page it opens is titled “Seasons”. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> The page is titled House league</td></tr>
+      <tr><td>Open registration and take sign-ups</td><td><span class="fit ok">Clear</span></td><td>Registrations tab.</td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Tell families it is open</td><td><span class="fit awk">Awkward</span></td><td>The site, an email, the poster and the social picture are four separate trips. The season’s Overview offers “View season page” and “Poster and picture”. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> The tell-families step</td></tr>
+      <tr><td>Make the teams</td><td><span class="fit ok">Clear</span></td><td>Teams &amp; draft.</td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Get field time for the season</td><td><span class="fit ok">Clear</span></td><td>Told the club has not given this season any time yet, with an Ask for time button beside it. The message does not say who gives the time until after they ask. <span class="ev c">Checked</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Build the schedule</td><td><span class="fit awk">Awkward</span></td><td>Works. But “Schedules” is a sidebar place they cannot open, “Schedule” is their season’s tab, and “Schedules” is a section of the season’s Overview. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> One meaning for Schedules</td></tr>
+      <tr><td>Call off games for rain</td><td><span class="fit awk">Awkward</span></td><td>The button is “Close a place”. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> Offered from the Calendar and Permits</td></tr>
+      <tr><td>Standings</td><td><span class="fit ok">Clear</span></td><td>Works. One of the older-looking screens. <span class="ev s">Seen</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>End the season</td><td><span class="fit ok">Clear</span></td><td>Once the season is past its last day, a Complete the season button appears as its next step. Before that it is a text link at the foot of the Overview. <span class="ev c">Checked</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Playoffs, umpire assigning, attendance</td><td><span class="fit miss">Missing</span></td><td>Not in the house league. Brackets exist for tournaments, and attendance for the coaches of rep teams. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Each is your call</td></tr>
+      <tr><td>Print the team lists</td><td><span class="fit ok">Clear</span></td><td>Teams &amp; draft › Tools › Export gives a spreadsheet of each team with no contact details. There is no PDF. <span class="ev r">Read</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Be invited before the first season exists</td><td><span class="fit wall">Wall</span></td><td>The house league roles are not offered until the club has a season. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> Invited before a first season</td></tr>
+    </table></div>
+  </div>
+
+  <div class="seat" id="seat-rep" hidden>
+    <h3>Head of rep</h3>
+    <p class="say">No seat of their own. Made an Admin, they open thirteen places. Rep teams itself has six tabs: Teams, Assistant coaches, Document templates, Shared library, Past seasons, Bring in a coach’s team.</p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>See every rep team and who coaches it</td><td><span class="fit ok">Clear</span></td><td>Rep teams › Teams. <span class="ev s">Seen</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Add a team, or bring in a team a coach already runs</td><td><span class="fit awk">Awkward</span></td><td>“Add team” is a button. “Bring in a coach’s team” is a whole tab. Nothing explains which one a head of rep needs. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> One Add team button with both choices</td></tr>
+      <tr><td>Check the coaching staff across teams</td><td><span class="fit awk">Awkward</span></td><td>The club tab is “Assistant coaches”. A team’s own tab is “Coaches”. Inside, the page says “staff”, a word the invite window uses for game-day help. An older-looking page. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> One name, and the page brought up to standard</td></tr>
+      <tr><td>Check that every coach’s paperwork is in</td><td><span class="fit awk">Awkward</span></td><td>That lives in People, a different place. As an Admin they can open it. As the head of a level they cannot. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> The seat opens their coaches’ documents</td></tr>
+      <tr><td>Share forms with every coach</td><td><span class="fit awk">Awkward</span></td><td>“Document templates” does this. “Shared library” sounds like it should, and holds game tags, money tags, award types and drills. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> A name that says what it holds</td></tr>
+      <tr><td>Give teams their practice time</td><td><span class="fit awk">Awkward</span></td><td>Schedules, for a president or Admin only. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> The seat includes Schedules</td></tr>
+      <tr><td>Start next season for every team</td><td><span class="fit awk">Awkward</span></td><td>The club starts and closes each team’s season from that team’s page, one team at a time. There is no start for all teams at once. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Start all teams at once</td></tr>
+      <tr><td>See tryouts across the club</td><td><span class="fit awk">Awkward</span></td><td>Each team has its own Tryouts tab on the club side. There is no view across teams. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Tryouts across teams</td></tr>
+      <tr><td>Move a player from one team to another</td><td><span class="fit miss">Missing</span></td><td>Not from the club side: the club’s view of a roster is read-only. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Move a player</td></tr>
+    </table></div>
+  </div>
+
+  <div class="seat" id="seat-select" hidden>
+    <h3>Head of select</h3>
+    <p class="say">Select is not a program in the product, and does not need to be: a club names its own levels, and a level can have a head who either runs its teams or only looks. The trouble is getting there. <span class="ev c">Checked in the rules</span></p>
+    <div class="note">
+      <p><b>Setting one up today.</b> The president invites them as “Staff: game-day help”, waits for them to accept, opens Manage on their row, chooses “Only these levels”, ticks Select, chooses “Run the teams”, and turns on Communications if they should email their families. Six steps, two windows, president only, and nothing in the product says this is how a head of Select is made.</p>
+    </div>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>See and run the Select teams</td><td><span class="fit ok">Clear</span></td><td>Sees only their level’s teams. <span class="ev r">Read</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Email the Select families</td><td><span class="fit ok">Clear</span></td><td>Once the president has turned Communications on for them. <span class="ev c">Checked</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Check their coaches’ paperwork</td><td><span class="fit wall">Wall</span></td><td>Anyone limited to some levels is shut out of People entirely. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> The seat opens their own coaches’ documents</td></tr>
+      <tr><td>Give their teams practice time</td><td><span class="fit wall">Wall</span></td><td>Schedules is for a president or Admin. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> Stays with the president and Admins. The screen says who to ask</td></tr>
+      <tr><td>Look up a Select family</td><td><span class="fit wall">Wall</span></td><td>Families is never given to someone limited to some levels. A privacy choice I would keep. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> Stays closed by design. The screen says who to ask</td></tr>
+      <tr><td>Set a fee for the level, or see the level’s money</td><td><span class="fit awk">Awkward</span></td><td>Accounting groups teams by level and can bill every team in a level at once. There is no total for a level, and a level head cannot open Accounting. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> A level’s money</td></tr>
+      <tr><td>Run Select tryouts as one event</td><td><span class="fit miss">Missing</span></td><td>Each team has its own tryouts. A set-up shared across a level was left out of the levels build as an idea for later. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Tryouts for a level</td></tr>
+    </table></div>
+  </div>
+
+  <div class="seat" id="seat-permits" hidden>
+    <h3>Head of permits</h3>
+    <p class="say">No seat of their own. Changing a permit or handing out time takes a president or an Admin, so this volunteer is made an Admin and sees the books. <span class="ev c">Checked in the rules</span></p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>Record a permit from the city</td><td><span class="fit ok">Clear</span></td><td>Permits › Add permit, with a venue added on the spot if needed. <span class="ev c">Checked</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Fix a venue’s details or add a field</td><td><span class="fit awk">Awkward</span></td><td>Organization › Venue library. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> The Venues tab beside Permits</td></tr>
+      <tr><td>Hand the time out to teams and house league</td><td><span class="fit ok">Clear</span></td><td>Schedules. A separate place from Permits, which is right: two jobs.</td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>See what is on at one park this week</td><td><span class="fit miss">Missing</span></td><td>No page for one venue. A calendar export can be narrowed to a venue. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> The venue’s own page</td></tr>
+      <tr><td>Close a field for rain</td><td><span class="fit awk">Awkward</span></td><td>“Close a place”, from the Overview or the Venue library. Not from Permits or the Calendar. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> Offered from Permits and the Calendar</td></tr>
+      <tr><td>Tell teams when a permit changes</td><td><span class="fit awk">Awkward</span></td><td>When dates come off a permit, its window lists the bookings left on those dates, and the Overview and the Calendar point at them. Nothing is sent to the teams. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Send the notice</td></tr>
+      <tr><td>Print a park’s schedule for the city or the gate</td><td><span class="fit awk">Awkward</span></td><td>A club schedule’s Export makes a PDF with a section for each day and venue. It is inside one schedule, not on the venue, and the Calendar has no PDF. <span class="ev c">Checked</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Print from the venue</td></tr>
+      <tr><td>Find one permit in a long list</td><td><span class="fit awk">Awkward</span></td><td>The list is banded (in use now, starts later, ended) with a fiscal year pill. No search and no venue filter. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Search and a venue filter</td></tr>
+      <tr><td>Follow the words</td><td><span class="fit awk">Awkward</span></td><td>Venue, facility, field and place are all used for where a game is played. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 5</button> Two nouns only</td></tr>
+    </table></div>
+  </div>
+
+  <div class="seat" id="seat-marketing" hidden>
+    <h3>Head of marketing, social media and website</h3>
+    <p class="say">No seat of their own. Editing the site and emailing every family both take a president or an Admin. The one narrow switch lets someone post News and Photos and nothing else. <span class="ev c">Checked in the rules</span></p>
+    <div class="scroll"><table class="t">
+      <tr><th>Job</th><th>Today</th><th>What happens</th><th>Where it gets fixed</th></tr>
+      <tr><td>Edit the home page</td><td><span class="fit awk">Awkward</span></td><td>The site has an Online and Offline switch, a preview, and Go live. Once it is online, changes to the look and the home page save as they are typed and families see them at once. News can be saved as a draft. <span class="ev s">Seen</span> <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> A draft for the look and home page</td></tr>
+      <tr><td>Post news and photos</td><td><span class="fit ok">Clear</span></td><td>Their own tabs in Public site. <span class="ev s">Seen</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Announce that registration is open</td><td><span class="fit awk">Awkward</span></td><td>Four trips, and the poster and social picture are inside a house league season, a place this volunteer cannot open unless they are an Admin. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 4</button> The tell-families step</td></tr>
+      <tr><td>Email every family</td><td><span class="fit awk">Awkward</span></td><td>President or Admin only. Three sends a day for the whole club, shared by everyone who can send. A subject and a message: no drafts, no saved wording. <span class="ev c">Checked</span> <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 3</button> The website and announcements seat</td></tr>
+      <tr><td>Look after sponsors on the site</td><td><span class="fit ok">Clear</span></td><td>Sponsorships. The sponsor report prints, but cannot be sent. <span class="ev r">Read</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Keep the club’s contact details right</td><td><span class="fit ok">Clear</span></td><td>One contact email, set in the site editor, and replies to club email go to it. The mailing address is one value that two screens can edit. <span class="ev r">Read</span></td><td class="fx"><span class="soft">Works today</span></td></tr>
+      <tr><td>Plan a post for later</td><td><span class="fit miss">Missing</span></td><td>No scheduled news or email. Send later was parked in the Communications plan as its own later decision. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Send later and saved wording</td></tr>
+      <tr><td>See whether anyone read it</td><td><span class="fit awk">Awkward</span></td><td>Sponsors’ page opens and clicks are counted and reported. Site visits and email opens are not, and the website plan says no analytics package. <span class="ev r">Read</span></td><td class="fx"><button type="button" class="stg pick" data-go="gaps">Your pick</button> Visit and open counts</td></tr>
+      <tr><td>Find the website in the sidebar</td><td><span class="fit awk">Awkward</span></td><td>Thirteenth of fourteen, between Sponsorships and Organization. <span class="ev s">Seen</span></td><td class="fx"><button type="button" class="stg" data-go="stages">Stage 1</button> Third group, beside the email</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ═══════════ 7 · WORDS AND LOOK ═══════════ -->
+<section class="panel" id="p-words" hidden>
+  <h2>Words and look</h2>
+  <p class="say">For a volunteer the words are the interface. The club side’s sentences are plain and good. Its <i>names</i> have drifted, because each was chosen when its feature was built. The look is more consistent than the names.</p>
+
+  <h3>One name per thing</h3>
+  <div class="scroll"><table class="t">
+    <tr><th>What a volunteer meets today</th><th>Why it trips them</th><th>Direction (final words from the brand voice)</th></tr>
+    <tr><td>Members<br>People<br>The board<br>Coaching staff<br>Staff</td><td>Members is who can sign in. People is who helps the club and their documents. “Staff” is a role meaning game-day help, and also the word for a team’s coaches on the Assistant coaches page. <span class="ev s">Seen</span></td><td>Members becomes a name about the board and access. “Staff” means one thing.</td></tr>
+    <tr><td>Schedules (sidebar)<br>Schedule (season tab)<br>Schedules (season section)</td><td>Three things, one word. <span class="ev s">Seen</span></td><td>The sidebar place is about handing out field time. Say that.</td></tr>
+    <tr><td>House league (sidebar) opens a page titled “Seasons”</td><td>The place and its page have different names. <span class="ev s">Seen</span></td><td>The page is titled House league.</td></tr>
+    <tr><td>Venue library<br>venue<br>facility<br>field<br>place</td><td>Four nouns for where a game is played. <span class="ev r">Read</span></td><td>Two nouns only: one for the park, one for the surface inside it. “Field” will not fit a gym or a rink. “Venues”, not a library.</td></tr>
+    <tr><td>“Close a place”</td><td>Means: nothing is played here today. <span class="ev s">Seen</span></td><td>Say what it is for: nothing is played there that day.</td></tr>
+    <tr><td>Payouts<br>Online payments<br>Let families and teams pay online</td><td>One feature, three names. <span class="ev s">Seen</span></td><td>Online payments.</td></tr>
+    <tr><td>Allocations<br>Payment requests<br>fee<br>bill</td><td>Neither name says which is the club billing a team and which is the inbox of what coaches file. <span class="ev r">Read</span></td><td>Names that say who is asking whom: the club billing a team, or a team asking the club.</td></tr>
+    <tr><td>Headroom<br>Off-plan</td><td>The product’s words, not a treasurer’s. <span class="ev s">Seen</span></td><td>“Left to spend”, “Not in the budget”, or similar.</td></tr>
+    <tr><td>Shared library</td><td>Sounds like shared documents. Holds tags, award types and drills. <span class="ev s">Seen</span></td><td>A name that says lists and drills for every team.</td></tr>
+    <tr><td>Assistant coaches (club tab)<br>Coaches (team tab)</td><td>Same people, two names. <span class="ev r">Read</span></td><td>One name. An open question from Stage 13 already asks to retire the club tab.</td></tr>
+    <tr><td>Bring in a coach’s team</td><td>A whole tab for a rare job, named as a sentence. <span class="ev s">Seen</span></td><td>An option under Add team.</td></tr>
+    <tr><td>Web address (Settings)<br>Web address (Public site)</td><td>Two settings, one name. <span class="ev r">Read</span></td><td>One is the club’s address on FieldLogicHQ. The other is the club’s own domain.</td></tr>
+    <tr><td>Settings<br>Setup<br>Site editor</td><td>Three words for “where you configure this”. <span class="ev s">Seen</span></td><td>Settings for the club. Setup for a place.</td></tr>
+    <tr><td>Delete organization<br>Request account deletion<br>Close my account</td><td>Three phrases around one act. <span class="ev s">Seen</span> <span class="ev r">Read</span></td><td>One phrase for the club, one for a person.</td></tr>
+    <tr><td>Archive<br>Retire<br>Finished<br>Past<br>Close<br>Ended</td><td>Six words for “this is over”. <span class="ev r">Read</span></td><td>Two at most: one for a season, one for a thing you stop using.</td></tr>
+    <tr><td>Add permit<br>Add venue<br>Add team<br>Add a person<br>Add an event<br>New schedule<br>New email<br>Create season<br>Invite</td><td>Four patterns for the main button. <span class="ev s">Seen</span></td><td>One pattern.</td></tr>
+  </table></div>
+
+  <fieldset class="ask" data-ask="W1" data-title="Words pass">
+    <legend>Ask W1 · Settle these names in one pass?</legend>
+    <label class="opt rec"><input type="radio" name="W1" id="W1a" value="A · Yes, one pass through the brand voice, then one stage of renames"><span><b>A · Yes.</b> The brand voice proposes one name for each row, you rule on the list once, and one stage applies them with the help pages. <i class="rtag">Recommended</i></span></label>
+    <label class="opt"><input type="radio" name="W1" id="W1b" value="B · Only the renames that ride with other stages"><span><b>B · Only what rides along.</b> Rename a thing only when its screen is being changed for another reason.</span></label>
+    <label class="opt"><input type="radio" name="W1" id="W1c" value="C · Leave the names"><span><b>C · Leave them.</b></span></label>
+    <label class="notes" for="W1n">Notes<textarea id="W1n" rows="2"></textarea></label>
+  </fieldset>
+
+  <h3>Look: mostly one system, with a short list of older screens</h3>
+  <p class="say">Most of the club side is uniform. The first capture is the standard. The other three are screens that have not caught up: a bare checkbox labelled “Off” where the rest use a switch, a plain drop-down and a dashed empty box, and a page whose only Save is at the top right.</p>
+  <div class="row">
+    <div><p class="cap">The standard: People <span class="ev s">Seen on screen</span></p><img class="shot" src="club-seats-review/standard-people.jpg" width="720" height="282" style="width:540px" alt="The People place: the standard look." loading="lazy"></div>
+    <div><p class="cap">Older: Rep teams › Assistant coaches</p><img class="shot" src="club-seats-review/older-assistant-coaches.jpg" width="720" height="282" style="width:540px" alt="Assistant coaches: a bare checkbox labelled Off." loading="lazy"></div>
+    <div><p class="cap">Older: a season’s Standings</p><img class="shot" src="club-seats-review/older-standings.jpg" width="720" height="282" style="width:540px" alt="House league standings: a plain drop-down and a dashed empty box." loading="lazy"></div>
+    <div><p class="cap">Older: Organization › PDF settings</p><img class="shot" src="club-seats-review/older-pdf-settings.jpg" width="720" height="282" style="width:540px" alt="PDF settings: Save settings at the top right." loading="lazy"></div>
+  </div>
+  <div class="scroll"><table class="t">
+    <tr><th>Where</th><th>What differs</th><th>How I know</th></tr>
+    <tr><td>Rep teams › Assistant coaches, Shared library, Past seasons</td><td>Older hand-built pages inside a standard frame: their own cards, a bare checkbox, their own empty states.</td><td><span class="ev s">Seen</span></td></tr>
+    <tr><td>House league › Standings</td><td>A plain drop-down and a dashed empty box.</td><td><span class="ev s">Seen</span></td></tr>
+    <tr><td>Organization › Members and Audit log</td><td>Their own table style, a “Manage” button unlike other row actions, and the Audit log’s own pager.</td><td><span class="ev r">Read</span></td></tr>
+    <tr><td>Organization › PDF settings</td><td>“Save settings” at the top right. Settings next door says “Save changes” inside a card.</td><td><span class="ev s">Seen</span></td></tr>
+    <tr><td>Organization › Settings</td><td>Three ways of saving on one page: a Save for the first card, a Save inside the second, switches that save the moment they move. A volunteer cannot tell what has been saved.</td><td><span class="ev s">Seen</span></td></tr>
+    <tr><td>Across the club side</td><td>Two styles of status chip and two ways of saying “done” (a message at the top, a message beside the button).</td><td><span class="ev r">Read</span></td></tr>
+    <tr><td>Row of tabs per place</td><td>Accounting has 8 to 9, a season 7, Rep teams 6, Sponsorships 5 and Organization 5. Accounting’s row is the longest: on a 1366-wide laptop its eight tabs reach three-quarters of the way across, and it is nine once online payments is on.</td><td><span class="ev s">Seen</span></td></tr>
+  </table></div>
+</section>
+
+<!-- ═══════════ 8 · GAPS ═══════════ -->
+<section class="panel" id="p-gaps" hidden>
+  <h2>Gaps</h2>
+  <p class="say">Two lists. The first is what the stages already cover. The second is what they do not: fourteen things the product lacks or has only in part, each with what is there today. Tick the ones that should go into the plan.</p>
+  <div class="note warn"><p><b>This tab was wrong in its first version.</b> It listed fifteen features as missing on the strength of one search each. A second check found eleven of them wholly or partly in the product. The corrected state is below, and what turned out not to be a gap is listed at the foot.</p></div>
+  <h3>Covered by a stage</h3>
+  <div class="scroll"><table class="t">
+    <tr><th>Where</th><th>Gap</th><th>Seat</th><th>How sure</th></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 1</button></td><td class="k">One page for one venue: its facilities, its permits, its week</td><td>Permits, house league, rep</td><td><span class="ev r">Read</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 3</button></td><td class="k">A way in for head of rep, head of permits, head of marketing</td><td>Three seats</td><td><span class="ev c">Checked</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 3</button></td><td class="k">The head of a level cannot see their own coaches’ documents</td><td>Rep, select</td><td><span class="ev c">Checked</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 3</button></td><td class="k">A president cannot step down</td><td>President</td><td><span class="ev c">Checked</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 3</button></td><td class="k">House league seats cannot be invited before a first season</td><td>President, house league</td><td><span class="ev c">Checked</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 3</button></td><td class="k">An Admin cannot set what a member can open (ask A2)</td><td>Admin</td><td><span class="ev c">Checked</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 4</button></td><td class="k">One list of who owes the club</td><td>Treasurer</td><td><span class="ev c">Checked</span></td></tr>
+    <tr><td><button type="button" class="stg" data-go="stages">Stage 4</button></td><td class="k">A “tell families” step when registration opens</td><td>Marketing, house league</td><td><span class="ev s">Seen</span></td></tr>
+  </table></div>
+  <h3>Ask G1 · Which of these go into the plan?</h3>
+  <div class="scroll g1wrap"><table class="t g1t">
+    <tr><th>Your pick</th><th>Gap</th><th>Seat</th><th>What is there today</th><th>My view</th></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g1" data-gap="A page for the whole club, for the board"> In the plan</label> <i class="rtag">Recommended</i></td><td class="k">A page for the whole club, for the board</td><td data-l="Seat">President, treasurer</td><td data-l="What is there today">The money half exists as the board report, behind Export on Accounting › Overview, with a section for teams. Nothing covers sign-ups, people or the season’s activity. <span class="ev c">Checked</span></td><td data-l="My view">Worth a drawing. Every board meeting, two seats.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g2" data-gap="Start next season for all rep teams at once"> In the plan</label> <i class="rtag">Recommended</i></td><td class="k">Start next season for all rep teams at once</td><td data-l="Seat">Rep</td><td data-l="What is there today">The club starts each team’s season from that team’s page, one at a time. <span class="ev c">Checked</span></td><td data-l="My view">Small. Once a year, and easy to forget how.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g3" data-gap="Print a park’s schedule from the venue"> In the plan</label> <i class="rtag">Recommended</i></td><td class="k">Print a park’s schedule from the venue</td><td data-l="Seat">Permits</td><td data-l="What is there today">A PDF with a section per day and venue exists inside one schedule’s Export. The Calendar has no PDF. <span class="ev c">Checked</span></td><td data-l="My view">Rides with the venue page in stage 1.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g4" data-gap="Search and a venue filter on Permits"> In the plan</label> <i class="rtag">Recommended</i></td><td class="k">Search and a venue filter on Permits</td><td data-l="Seat">Permits</td><td data-l="What is there today">The list is banded by in use now, starts later and ended, with a fiscal year pill. <span class="ev r">Read</span></td><td data-l="My view">Small. Rides with stage 1.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g5" data-gap="Tryouts across teams, or for a whole level"> In the plan</label></td><td class="k">Tryouts across teams, or for a whole level</td><td data-l="Seat">Rep, select</td><td data-l="What is there today">Each team has its own Tryouts tab on the club side. A set-up shared across a level was left as an idea. <span class="ev c">Checked</span></td><td data-l="My view">Worth a look.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g6" data-gap="Move a player between rep teams from the club side"> In the plan</label></td><td class="k">Move a player between rep teams from the club side</td><td data-l="Seat">Rep</td><td data-l="What is there today">Nothing. The club’s view of a roster is read-only. <span class="ev r">Read</span></td><td data-l="My view">Worth a look.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g7" data-gap="A money total for one level"> In the plan</label></td><td class="k">A money total for one level</td><td data-l="Seat">Select, treasurer</td><td data-l="What is there today">Accounting groups teams by level and can bill a whole level at once. There is no level total, and a level head cannot open Accounting. <span class="ev r">Read</span></td><td data-l="My view">Your call. Coach books stay the team’s by ruling.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g8" data-gap="Send a notice when a permit changes"> In the plan</label></td><td class="k">Send a notice when a permit changes</td><td data-l="Seat">Permits</td><td data-l="What is there today">The permit window lists the bookings left outside it, and the Overview and Calendar point at them. Nothing is sent. <span class="ev r">Read</span></td><td data-l="My view">Worth a look.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g9" data-gap="A draft for look and home page edits"> In the plan</label></td><td class="k">A draft for look and home page edits</td><td data-l="Seat">Marketing</td><td data-l="What is there today">An Online and Offline switch, a preview, and drafts for news. Look and home page edits go live as typed, which you ruled. <span class="ev r">Read</span></td><td data-l="My view">Your call. It would change that ruling.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g10" data-gap="Saved wording, drafts and send later for club email"> In the plan</label></td><td class="k">Saved wording, drafts and send later for club email</td><td data-l="Seat">Marketing, house league</td><td data-l="What is there today">Nothing. Send later was parked in the Communications plan as its own later decision. <span class="ev r">Read</span></td><td data-l="My view">Worth a look.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g11" data-gap="Counts of site visits and opened emails"> In the plan</label></td><td class="k">Counts of site visits and opened emails</td><td data-l="Seat">Marketing</td><td data-l="What is there today">Sponsors’ page opens and clicks are counted. The website plan says no analytics package. <span class="ev r">Read</span></td><td data-l="My view">Leave. Counting opens means tracking families, a privacy decision first.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g12" data-gap="House league playoffs"> In the plan</label></td><td class="k">House league playoffs</td><td data-l="Seat">House league</td><td data-l="What is there today">Nothing. Tournaments draw brackets. <span class="ev r">Read</span></td><td data-l="My view">Worth a look.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g13" data-gap="Umpire assigning"> In the plan</label></td><td class="k">Umpire assigning</td><td data-l="Seat">House league</td><td data-l="What is there today">Nothing. An earlier review suggested it be its own project. <span class="ev r">Read</span></td><td data-l="My view">Your call.</td></tr>
+    <tr><td class="tick"><label><input type="checkbox" id="g14" data-gap="House league attendance"> In the plan</label></td><td class="k">House league attendance</td><td data-l="Seat">House league</td><td data-l="What is there today">Nothing. Coaches of rep teams have it. <span class="ev r">Read</span></td><td data-l="My view">Your call.</td></tr>
+  </table></div>
+  <h3>Not gaps after all</h3>
+  <ul class="plain">
+    <li><b>A treasurer seeing house league money.</b> Each season’s Money page opens from the house league line in Accounting. <span class="ev c">Checked</span></li>
+    <li><b>Ending a house league season.</b> A Complete the season step appears once the season is past its last day. <span class="ev c">Checked</span></li>
+    <li><b>Asking for field time.</b> The head of house league has an Ask for time button. <span class="ev c">Checked</span></li>
+    <li><b>The board’s money report.</b> Export on Accounting › Overview. It needs a better name, not building. <span class="ev c">Checked</span></li>
+    <li><b>Printable team lists.</b> A spreadsheet export from Teams &amp; draft. <span class="ev r">Read</span></li>
+    <li><b>The club’s contact email.</b> Set in one place, not three. <span class="ev r">Read</span></li>
+    <li><b>A sibling discount.</b> You ruled household money out on 19 October. It is not offered here. <span class="ev c">Checked</span></li>
+  </ul>
+</section>
+
+<!-- ═══════════ 9 · STAGES ═══════════ -->
+<section class="panel" id="p-stages" hidden>
+  <h2>Stages</h2>
+  <p class="say">How I would cut the work so each stage is useful on its own. Nothing here is scheduled, and nothing is built until you say so. Each stage gets its own true-size drawings and your answers before it starts.</p>
+  <ol class="steps">
+    <li><b class="h">The sidebar, and venues beside permits</b>
+      <p>Regroup the sidebar and the phone’s More sheet. Pin the sidebar’s foot. Move venues in with permits, rename them, and make venue names links. Repair the Overview’s “Your programs” block. No change to who can open anything.</p>
+      <div class="meta soft"><span><b>Fixes 8 of the 52 rows</b> in seat by seat: president 1, admin 2, house league 1, permits 3, marketing 1</span><span>Asks N1, V1</span><span class="size">Small to medium</span><span>Help pages follow</span></div></li>
+    <li><b class="h">Settings in their place</b>
+      <p>Organization’s new tab row and short Settings page. Accounting gains Setup, which holds the money settings and the turn-on for online payments, under one name. GST/HST is asked once. People gains its document rules. One way of saving.</p>
+      <div class="meta soft"><span><b>Fixes 7 of the 52 rows</b> in seat by seat: president 3, treasurer 3, admin 1</span><span>Asks O1, O2</span><span class="size">Medium</span><span>Moves screens, not what a club is charged</span></div></li>
+    <li><b class="h">Seats</b>
+      <p>Invite by seat with the preview. The two new switches. A level head sees their coaches’ documents. Board titles. House league seats before a first season. The president’s step-down.</p>
+      <div class="meta soft"><span><b>Fixes 8 of the 52 rows</b> in seat by seat: president 2, admin 1, house league 1, rep 2, select 1, marketing 1</span><span>Asks A1, A2, H1</span><span class="size">Large</span><span>Legal check before the build, help pages follow</span></div></li>
+    <li><b class="h">Hand-offs</b>
+      <p>“Who can do this” at each wall, with a one-click ask. One list of who owes the club. The “tell families” step when registration opens.</p>
+      <div class="meta soft"><span><b>Fixes 7 of the 52 rows</b> in seat by seat: treasurer 2, admin 1, house league 1, select 2, marketing 1</span><span class="size">Medium</span></div></li>
+    <li><b class="h">Words and look</b>
+      <p>The names from ask W1, applied everywhere with the help pages. The older screens brought onto the standard.</p>
+      <div class="meta soft"><span><b>Fixes 9 of the 52 rows</b> in seat by seat: treasurer 3, house league 2, rep 3, permits 1</span><span>Ask W1</span><span class="size">Medium</span></div></li>
+    <li><b class="h">The gaps you choose</b>
+      <p>From the Gaps tab: whichever of the fourteen you tick. Each is sized and drawn on its own once chosen.</p>
+      <div class="meta soft"><span><b>13 rows wait on your pick</b>: president 1, house league 1, rep 3, select 2, permits 3, marketing 3</span><span class="size">Each its own size</span></div></li>
+  </ol>
+  <div class="note">
+    <p><b>Why this order.</b> Stage 1 is the cheapest and the most visible, and answers two of your three observations. Stage 3 is the most valuable, and the largest, and needs the legal check, so it should not hold up the first two. If you would sooner start with seats, stages 1 and 2 lose nothing by waiting.</p>
+  </div>
+  <fieldset class="ask" data-ask="P1" data-title="What goes first">
+    <legend>Ask P1 · What goes first?</legend>
+    <label class="opt rec"><input type="radio" name="P1" id="P1a" value="A · In the order drawn: sidebar and venues, settings, then seats"><span><b>A · As drawn.</b> Sidebar and venues, then settings, then seats. <i class="rtag">Recommended</i></span></label>
+    <label class="opt"><input type="radio" name="P1" id="P1b" value="B · Seats first"><span><b>B · Seats first.</b> The biggest gain first, the quick ones after.</span></label>
+    <label class="opt"><input type="radio" name="P1" id="P1c" value="C · Record it and place it against the other projects later"><span><b>C · Record it, place it later.</b> Write the plan and its line on the board. You set where it sits against the other projects.</span></label>
+    <label class="notes" for="P1n">Notes<textarea id="P1n" rows="2"></textarea></label>
+  </fieldset>
+</section>
+
+<!-- ═══════════ 10 · ANSWERS ═══════════ -->
+<section class="panel" id="p-answers" hidden>
+  <h2>Your answers</h2>
+  <p class="say">Each question sits beside the drawing that explains it. This tab gathers what you have ticked. Copy it and paste it back to me.</p>
+  <div id="answers-list"></div>
+  <label class="notes" for="allnotes" style="max-width:760px">Anything else: something I got wrong, a seat I missed, a finding you disagree with<textarea id="allnotes" rows="4"></textarea></label>
+  <div class="copybar" style="margin-top:12px"><button class="btnx" id="copy" type="button">Copy my answers</button><span class="soft" id="copied" aria-live="polite"></span></div>
+</section>
+
+</main>
+
+<dialog class="why" id="why" aria-labelledby="why-h"><h4 id="why-h">What this tag stands for</h4><p id="why-text"></p><form method="dialog"><button class="btnx" type="submit">Close</button></form></dialog>
+
+<script>
+{
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+
+/* ── tabs: exactly one panel shows ── */
+const tabBtns = $$(".tabs button");
+function show(id, keepScroll){
+  if (!document.getElementById("p-" + id)) id = "summary";
+  tabBtns.forEach(b => b.setAttribute("aria-selected", String(b.dataset.p === id)));
+  $$(".panel").forEach(p => { p.hidden = p.id !== "p-" + id; });
+  if (id === "answers") renderAnswers();
+  if (!keepScroll) window.scrollTo(0, 0);
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+}
+tabBtns.forEach(b => b.addEventListener("click", () => show(b.dataset.p)));
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
+
+/* ── the sidebar drawing ── */
+const SEATS = [["president","President"],["treasurer","Treasurer"],["admin","Admin"],["league","Head of house league"],["rep","Head of rep"],["select","Head of select"],["permits","Head of permits"],["marketing","Head of marketing"]];
+const G = (h, rows, tag) => ({h, rows, tag});
+const ADMIN_NOW = [G("", ["Overview","Calendar","Permits","Schedules"]), G("Programs", ["Rep teams","House league","Events"]), G("Club", ["Accounting","People","Communications","Sponsorships","Public site","Organization"])];
+const NOW = {
+  president: {flag:"", how:"Captured on screen.", groups:[G("", ["Overview","Calendar","Permits","Schedules"]), G("Programs", ["Rep teams","House league","Events"]), G("Club", ["Accounting","Families","People","Communications","Sponsorships","Public site","Organization"])], foot:["Plan & billing","Tournaments","Collapse sidebar"]},
+  treasurer: {flag:"", how:"Worked out from the access rules.", groups:[G("", ["Overview","Permits"]), G("Club", ["Accounting","Communications","Sponsorships","Organization"])], foot:["Collapse sidebar"]},
+  admin: {flag:"", how:"Worked out from the access rules.", groups:ADMIN_NOW, foot:["Tournaments","Collapse sidebar"]},
+  league: {flag:"", how:"Captured on screen.", groups:[G("", ["Overview","Calendar","Permits"]), G("Programs", ["House league","Events"]), G("Club", ["People","Communications","Public site","Organization"])], foot:["Collapse sidebar"]},
+  rep: {flag:"No seat fits. Made an Admin.", how:"The Admin sidebar, worked out from the access rules.", groups:ADMIN_NOW, foot:["Tournaments","Collapse sidebar"]},
+  select: {flag:"Invited as Staff, then limited to a level.", how:"Read, not captured. Communications shows once the president turns it on.", groups:[G("", ["Overview","Calendar"]), G("Programs", ["Rep teams"]), G("Club", ["Communications"])], foot:["Collapse sidebar"]},
+  permits: {flag:"No seat fits. Made an Admin.", how:"The Admin sidebar, worked out from the access rules.", groups:ADMIN_NOW, foot:["Tournaments","Collapse sidebar"]},
+  marketing: {flag:"No seat fits. Made an Admin.", how:"The Admin sidebar, worked out from the access rules.", groups:ADMIN_NOW, foot:["Tournaments","Collapse sidebar"]}
+};
+const W = "Where and when", P = "Programs", PE = "People", GW = "Getting the word out", CO = "Club office";
+const AFTER = {
+  president: {flag:"", groups:[G("", ["Overview"]), G(W, ["Calendar","Schedules","Permits & venues"], "new"), G(P, ["Rep teams","House league","Events"]), G(PE, ["Families","People"], "new"), G(GW, ["Public site","Communications","Sponsorships"], "new"), G(CO, ["Accounting","Organization"], "new")], foot:["Plan & billing","Tournaments","Collapse sidebar"]},
+  treasurer: {flag:"", groups:[G("", ["Overview"]), G(W, ["Permits & venues"], "new"), G(GW, ["Communications","Sponsorships"], "new"), G(CO, ["Accounting","Organization"], "new")], foot:["Collapse sidebar"]},
+  admin: {flag:"", groups:[G("", ["Overview"]), G(W, ["Calendar","Schedules","Permits & venues"], "new"), G(P, ["Rep teams","House league","Events"]), G(PE, ["People"], "new"), G(GW, ["Public site","Communications","Sponsorships"], "new"), G(CO, ["Accounting","Organization"], "new")], foot:["Tournaments","Collapse sidebar"]},
+  league: {flag:"", groups:[G("", ["Overview"]), G(W, ["Calendar","Permits & venues"], "new"), G(P, ["House league","Events"]), G(PE, ["People"], "new"), G(GW, ["Public site","Communications"], "new"), G(CO, ["Organization"], "new")], foot:["Collapse sidebar"]},
+  rep: {flag:"A seat of their own.", groups:[G("", ["Overview"]), G(W, ["Calendar","Schedules"], "new"), G(P, ["Rep teams"]), G(PE, ["People"], "new"), G(GW, ["Communications"], "new")], foot:["Collapse sidebar"]},
+  select: {flag:"A seat of their own, chosen at invite.", groups:[G("", ["Overview"]), G(W, ["Calendar"], "new"), G(P, ["Rep teams"]), G(PE, ["People"], "new"), G(GW, ["Communications"], "new")], foot:["Collapse sidebar"]},
+  permits: {flag:"A seat of their own.", groups:[G("", ["Overview"]), G(W, ["Calendar","Schedules","Permits & venues"], "new")], foot:["Collapse sidebar"]},
+  marketing: {flag:"A seat of their own.", groups:[G("", ["Overview"]), G(GW, ["Public site","Communications","Sponsorships"], "new")], foot:["Collapse sidebar"]}
+};
+const AFTER_NOTE = {
+  president: "The same places, in five groups.",
+  treasurer: "The same places. The money and the office sit together.",
+  admin: "The same places, in five groups.",
+  league: "The same places, regrouped.",
+  rep: "Rep teams, their time, their coaches and their families. Not the books.",
+  select: "The same, for the Select level only. People shows their own coaches.",
+  permits: "The fields and the time on them. Not the books, not the families.",
+  marketing: "The website, the email and the sponsors. Not the books, not the families."
+};
+const slug = s => s.toLowerCase().replace(/&/g, "").replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const WHY = {
+  "g-where-and-when": "A new heading over places that are already together at the top of the sidebar. Nothing under it moves.",
+  "g-people": "A new heading. Families and People move here from the Club group: the people who play, and the people who help run the club.",
+  "g-getting-the-word-out": "A new heading. Public site, Communications and Sponsorships move here from the Club group. The website moves up from thirteenth place.",
+  "g-club-office": "A new heading. Accounting and Organization, the office work, move here from the Club group and sit last.",
+  "permits-venues": "Permits is a place today, and venues are the Venue library tab of Organization. Proposed: one place with two tabs, and no new row."
+};
+const SAME = ["overview","calendar","schedules","g-programs","rep-teams","house-league","events"];
+function railHtml(d, after){
+  const cls = k => after && SAME.includes(k) ? " same" : "";
+  const tag = (k, word, kind) => after && WHY[k] ? "<button type=\"button\" class=\"tg " + kind + "\" data-why=\"" + WHY[k] + "\">" + word + "</button>" : "";
+  let h = "<div class=\"club" + (after ? " same" : "") + "\"><i></i>Kestrel Bay Softball</div>";
+  let first = true;
+  for (const g of d.groups) {
+    const gk = "g-" + slug(g.h);
+    if (g.h) h += "<div class=\"gh" + cls(gk) + "\" data-k=\"" + gk + "\">" + esc(g.h) + tag(gk, "NEW", "new") + "</div>";
+    for (const r of g.rows) {
+      const k = slug(r);
+      h += "<div class=\"r" + (first ? " on" : "") + cls(k) + "\" data-k=\"" + k + "\">" + esc(r) + tag(k, "CHANGED", "mv") + "</div>";
+      first = false;
+    }
+  }
+  if (d.foot.length) h += "<div class=\"foot" + (after ? " same" : "") + "\">" + d.foot.map(r => "<div class=\"r\" data-k=\"" + slug(r) + "\">" + esc(r) + "</div>").join("") + "</div>";
+  return h;
+}
+const count = d => d.groups.reduce((n, g) => n + g.rows.length, 0);
+const heads = d => { const n = d.groups.filter(g => g.h).length; return n + (n === 1 ? " heading" : " headings"); };
+let seat = "president";
+function drawRails(){
+  const n = NOW[seat], a = AFTER[seat];
+  $("#rail-today").innerHTML = railHtml(n, false);
+  $("#rail-after").innerHTML = railHtml(a, true);
+  const tf = $("#rail-today-flag"), af = $("#rail-after-flag");
+  tf.textContent = n.flag; tf.className = n.flag ? "flagline" : ""; tf.hidden = !n.flag;
+  af.textContent = a.flag; af.className = a.flag ? "okline" : ""; af.hidden = !a.flag;
+  $("#rail-today-meta").textContent = count(n) + " places, " + heads(n) + ". " + n.how;
+  $("#rail-after-meta").textContent = count(a) + " places, " + heads(a) + ". " + AFTER_NOTE[seat];
+  $$("#rail-seats button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === seat)));
+}
+$("#rail-seats").innerHTML = SEATS.map(s => "<button type=\"button\" data-s=\"" + s[0] + "\" aria-pressed=\"false\">" + s[1] + "</button>").join("");
+$("#rail-seats").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { seat = b.dataset.s; drawRails(); } });
+drawRails();
+$("#rail-diff").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("#rail-diff button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  $("#rail-after").classList.toggle("diff", b.dataset.d === "diff");
+});
+const why = $("#why");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-why]"); if (!b) return;
+  $("#why-text").textContent = b.dataset.why;
+  if (why.showModal) why.showModal(); else why.setAttribute("open", "");
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-hl]"); if (!b) return;
+  const keys = b.dataset.hl.split(",");
+  const find = () => keys.flatMap(k => $$("#rail-after [data-k=\"" + k + "\"]"));
+  let els = find();
+  if (els.length < keys.length) { seat = "president"; drawRails(); els = find(); }
+  els.forEach(el => el.classList.add("hl"));
+  setTimeout(() => els.forEach(el => el.classList.remove("hl")), 2200);
+});
+
+/* ── seat by seat: one seat shows ── */
+const pick = $("#seat-pick");
+pick.innerHTML = SEATS.map((s, i) => "<button type=\"button\" data-s=\"" + s[0] + "\" aria-pressed=\"" + (i === 0) + "\">" + s[1] + "</button>").join("");
+pick.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("button", pick).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  $$(".seat").forEach(d => { d.hidden = d.id !== "seat-" + b.dataset.s; });
+});
+
+/* ── answers ── */
+function answers(){
+  return $$("fieldset.ask").map(f => {
+    const c = $("input[type=radio]:checked", f), n = $("textarea", f);
+    return {id: f.dataset.ask, title: f.dataset.title, pick: c ? c.value : "", note: n ? n.value.trim() : ""};
+  });
+}
+function gapPicks(){ return $$("input[data-gap]:checked").map(i => i.dataset.gap); }
+function renderAnswers(){
+  $("#answers-list").innerHTML = answers().map(a => "<div><b>" + a.id + " · " + esc(a.title) + "</b><br>" + (a.pick ? esc(a.pick) : "<span class=\"none\">No answer yet</span>") + (a.note ? "<br><span class=\"soft\">Note: " + esc(a.note) + "</span>" : "") + "</div>").join("")
+    + "<div><b>G1 · Gaps to put in the plan</b><br>" + (gapPicks().length ? gapPicks().map(esc).join("<br>") : "<span class=\"none\">None ticked yet</span>") + "</div>";
+}
+document.addEventListener("change", e => { if (e.target.closest("fieldset.ask,[data-gap]")) renderAnswers(); });
+$("#copy").addEventListener("click", async () => {
+  const lines = ["Club seats review: my answers", ""];
+  for (const a of answers()) { lines.push(a.id + " · " + a.title + ": " + (a.pick || "no answer yet")); if (a.note) lines.push("   Note: " + a.note); }
+  const gp = gapPicks(); lines.push("G1 · Gaps to put in the plan: " + (gp.length ? gp.join("; ") : "none ticked"));
+  const extra = $("#allnotes").value.trim();
+  if (extra) lines.push("", "Anything else: " + extra);
+  const text = lines.join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("aria-hidden", "true"); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+  }
+  $("#copied").textContent = ok ? "Copied. Paste it into the chat." : "Could not copy. Select the list above and copy it by hand.";
+});
+
+show((location.hash || "#summary").slice(1), true);
+renderAnswers();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

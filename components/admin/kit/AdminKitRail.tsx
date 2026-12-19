@@ -4,9 +4,11 @@
  * slice 1). The admin's only rail since Part B deleted the old console sidebar (2026-09-29).
  *
  * ⚖ PLACES IN THE SIDEBAR, PAGES ON THE PAGE (Club Tier Stage 13i, Asks 1, 2 and 5 = A, Ask 4 = B, owner 2026-11-06;
- * NAV_STANDARD N2, N3, N11). The club body lists PLACES only and never grows — the owner sees the same ten rows on every
- * screen: Overview · Calendar · Schedules, then Programs (Rep teams, House league, Tournaments), "Also on your plan" where
- * the plan carries what the club does not run yet, then Club (Accounting, Families, Public site, Organization). Nothing
+ * NAV_STANDARD N2, N3, N11). The club body lists PLACES only and never grows — the owner sees the same rows on every
+ * screen: Overview alone, then five headings (Club seats Stage 1, asks 1 and 2, owner 2026-12-18): Where & when (Calendar,
+ * Schedules, Permits & venues), Programs (Rep teams, House league, Events, then "Also on your plan" where the plan carries
+ * what the club does not run yet), Community (Families, People), Get the word out (Public site, Communications,
+ * Sponsorships), Club office (Accounting, Organization). Nothing
  * renders under a row and no row carries a chevron: a place's pages are the tab row on its page (`PlaceFrame`). ONE row is
  * lit, the place you are in at any depth (`litClubPlace`). The groups are `useAdminKitNav`'s `placeGroups`, which the
  * phone's More sheet reads too. ⚰ The team block, the season block (and its `<select>`), the program pages, Public site's lone "Site editor"
@@ -54,7 +56,6 @@ import { isKitLinkActive, kitCountText, litTournamentRow, placeGroupHeading, SET
 import { eventSwitchRows, eventTileSource } from '@/lib/admin-event-cell';
 import { useAdminKitNav, useTournamentSettingsTabs } from './useAdminKitNav';
 import EventSwitchMenu from './EventSwitchMenu';
-import { briefPlaceCount } from './club/ClubBriefProvider';
 import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { useBillingDoorAlert } from './useBillingDoorAlert';
 import styles from './AdminKitFrame.module.css';
@@ -174,9 +175,9 @@ export default function AdminKitRail() {
   const pathname = usePathname();
   const nav = useAdminKitNav();
   const {
-    base, brief, placeGroups, litPlace, tournamentOnly, isCanceled,
+    base, placeGroups, litPlace, tournamentOnly, isCanceled,
     // The computer's foot (Part B, T1) — named `portalDoors` here, as the phone's list is in the More sheet (its own list: navigation Phase 3 changed the phone's bar, not the sheet's rows).
-    inEvent, deskPortalDoors: portalDoors, calendarLink, permitsLink, permitsCount, schedulesLink, billingLink, tournamentSponsorsLink,
+    inEvent, deskPortalDoors: portalDoors, placeCount, billingLink, tournamentSponsorsLink,
   } = nav;
   const billingAlert = useBillingDoorAlert();
   const currentOrg = useOrg().currentOrg;
@@ -206,9 +207,10 @@ export default function AdminKitRail() {
     wasEvent.current = eventHeads;
   }, [eventHeads]);
 
-  // ⚖ N9 (13i B3): a place's row carries the sum of its tabs' waiting counts (`briefPlaceCount`), at every depth.
+  // ⚖ N9 (13i B3): a place's row carries the sum of its tabs' waiting counts (the hook's `placeCount`), at every depth.
+  // Permits & venues' count is "Outside the permit · N" (13c Session B, C3 = A), spoken in its own words.
   const placeRow = (place: KitLink) => {
-    const count = briefPlaceCount(brief, place.key);
+    const count = placeCount(place.key);
     return (
       <RailRow
         key={place.key}
@@ -217,7 +219,7 @@ export default function AdminKitRail() {
         icon={place.icon}
         active={litPlace === place.key}
         count={count}
-        countLabel={`${count} waiting`}
+        countLabel={place.key === 'permits' ? CSW.dateOffCount.countLabel(count) : `${count} waiting`}
       />
     );
   };
@@ -244,24 +246,9 @@ export default function AdminKitRail() {
           // swaps the whole sidebar is a portal door, and the portal doors live in the foot.
           <RailRow href={base} label="Overview" active={pathname === base} icon={LayoutGrid} />
         )}
-        {/* The club calendar (Club Tier 6b, Ask 7): directly under Overview — it spans every program, so it is no
-            program's row. `kitCalendarLink` holds its gate. ⚖ Not inside a tournament (owner 2026-10-20): there Overview
-            is the one way back to the club, as Programs and Organization already are not rows, and the phone's tournament
-            bar never carried either. Schedules, below, follows the same rule. */}
-        {calendarLink && !tournamentOnly && !inEvent && (
-          <RailRow href={calendarLink.href} label={calendarLink.label} active={isKitLinkActive(pathname, calendarLink)} icon={calendarLink.icon} />
-        )}
-        {/* The club's permits (Club Tier 13c, C1 = A): between Calendar and Schedules — the time the club holds, then where
-            it hands it out. A place, unheaded like its neighbours (N2). `kitPermitsLink` holds its gate. */}
-        {permitsLink && !tournamentOnly && !inEvent && (
-          <RailRow href={permitsLink.href} label={permitsLink.label} active={isKitLinkActive(pathname, permitsLink)} icon={permitsLink.icon}
-            count={permitsCount} countLabel={CSW.dateOffCount.countLabel(permitsCount)} />
-        )}
-        {/* The club scheduler (Club Tier 11a): directly under Calendar — Calendar reads what is booked, Schedules hands the
-            club's time out. `kitSchedulesLink` holds its gate (owner or admin, the plan's key, rep teams to hand time to). */}
-        {schedulesLink && !tournamentOnly && !inEvent && (
-          <RailRow href={schedulesLink.href} label={schedulesLink.label} active={isKitLinkActive(pathname, schedulesLink)} icon={schedulesLink.icon} />
-        )}
+        {/* ⚰ Calendar, Permits and Schedules were unheaded rows here (Club Tier 6b, 11a, 13c). Since Club seats Stage 1 (asks 1
+            and 2) they are Where & when's places, the first group below; each keeps its own gate (`kitCalendarLink`,
+            `kitSchedulesLink`, `kitPermitsLink`), and none shows inside a tournament (the groups never do). */}
 
         {inEvent ? (
           // ⚖ No event yet (owner 2026-11-11): every event row would dead-end, so the shell shows the one real place — the list

@@ -126,12 +126,12 @@ export const SCHEDULE_REFUSALS = {
   billYearClosed: 'The bill would count in a closed fiscal year. Pick an open year’s budget line, or later payment dates.',
   overLine: (left: number) => `The budget line has ${fmt(left)} left to allocate. Raise the line, bill a part of the cost, or bill from another line.`,
   noTeamsMatch: 'Nothing on that list can be sent any more. Reload the preview.',
-  placeGone: 'A venue or facility in this schedule isn’t in the Venue library any more. Reload and pick it again.',
+  placeGone: 'A venue or facility in this schedule isn’t on the Venues tab any more. Reload and pick it again.',
   /** A part the field's split no longer offers, or a part on a permit's time (mig 541's triggers). Working words. */
   partGone: 'A part of a field in this schedule isn’t one its field offers any more. Reload and pick it again.',
   teamGone: 'A team in this schedule isn’t the club’s any more. Reload the page.',
   scheduleValue: 'A figure in this schedule is out of range. Check its dates, times and settings.',
-  permitGone: 'That permit isn’t in the Venue library any more.',
+  permitGone: 'That permit isn’t there any more.',
   /** A permit's row naming a facility that permit holds no time on (pick-fields, Stage 1): the row's permit prices it. */
   permitFacilityOff: 'A row is on a facility its permit doesn’t hold. Untick it on that row, or reload if the permit changed.',
   lineGone: 'That budget line isn’t the club’s any more. Pick the bill’s line again.',

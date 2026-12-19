@@ -214,7 +214,8 @@ describe('a club with no permits (ask 11 = A)', () => {
     const step = JSON.stringify(STEP_COPY.permits);
     assert.match(step, /Hold a permit\?/);
     assert.match(step, /Add it, and the club’s time is tracked for you\./);
-    assert.match(read('components/admin/kit/AdminKitRail.tsx'), /countLabel=\{CSW\.dateOffCount\.countLabel\(permitsCount\)\}/);
+    // Club seats Stage 1: the row is Permits & venues, a place of Where & when; its count keeps its own words.
+    assert.match(read('components/admin/kit/AdminKitRail.tsx'), /countLabel=\{place\.key === 'permits' \? CSW\.dateOffCount\.countLabel\(count\) :/);
   });
 });
 

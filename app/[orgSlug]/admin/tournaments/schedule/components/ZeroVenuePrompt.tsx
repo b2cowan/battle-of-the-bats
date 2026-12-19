@@ -53,7 +53,7 @@ export default function ZeroVenuePrompt({
             className="btn btn-lime btn-data"
             style={{ textDecoration: 'none' }}
           >
-            Import from your venue library
+            Import from your club’s venues
           </Link>
         )}
         {onCreateVenue ? (

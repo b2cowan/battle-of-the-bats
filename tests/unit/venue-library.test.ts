@@ -78,7 +78,7 @@ describe('Archive when anything books it; Delete only when nothing does', () => 
     assert.equal(archiveQuestion('Pinecrest Park', usage({ anyBooking: true, held: 'schedule' })).who, 'One of the club’s schedules holds time there.');
   });
   it('Delete asks, and says nothing would be lost', () => {
-    assert.deepEqual(deleteQuestion('Westfield School'), { title: 'Delete Westfield School?', body: 'Nothing has ever booked it. It leaves the library for good.' });
+    assert.deepEqual(deleteQuestion('Westfield School'), { title: 'Delete Westfield School?', body: 'Nothing has ever booked it. It leaves Venues for good.' });
   });
   it('two facilities can’t share a name (case and spacing folded)', () => {
     assert.equal(duplicateFacilityName(['Diamond 1', 'diamond  1']), 'diamond  1');

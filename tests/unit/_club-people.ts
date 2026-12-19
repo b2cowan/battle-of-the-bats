@@ -50,7 +50,6 @@ export function clubNavFor(role: OrgRole, shape: ClubShape, extra: Record<string
   const orgLinks = kitOrgLinks({
     base: CLUB_BASE, role, isCanceled: false,
     canSeeMembers: role === 'owner' || hasCapability(role, extra, 'module_members'),
-    hasVenueLibrary: readsLibrary,
   });
   const orgPlace = kitOrgPlace({ base: CLUB_BASE, orgLinks, tournamentOnly: false, showsBoard: showsOrgBoard({ role, orgLinks, isTeamWorkspace: false }) });
   // Communications (Club Communications Stage 1): the hook's own rule, on this Club plan (it carries Families and house league).
@@ -72,9 +71,10 @@ export function clubNavFor(role: OrgRole, shape: ClubShape, extra: Record<string
   });
   // Events (Board Ready Stage 5): the hook's own rule, on this Club plan (held unless a test imports _events-open-for-test.ts).
   const events = kitEventsLink({ base: CLUB_BASE, isCanceled: false, tournamentTier: false, opens: opensEvents({ role, capabilities: extra }, CLUB_ORG) });
-  const groups = clubPlaceGroups<KitLink>({ programs, alsoOnPlan, organization: orgPlace, communications, sponsorships, events });
-  // The sidebar's rows, top to bottom: Overview, Calendar, Permits, Schedules (each unheaded — 13c C1), then every group's places.
-  const sidebarRows = ['overview', ...(calendar ? ['calendar'] : []), ...(permits ? ['permits'] : []), ...(schedules ? ['schedules'] : []), ...groups.flatMap(g => g.places.map(p => p.key))];
+  // Club seats Stage 1 (asks 1 and 2): Calendar, Schedules and Permits & venues are Where & when's places.
+  const groups = clubPlaceGroups<KitLink>({ calendar, schedules, permits, programs, alsoOnPlan, organization: orgPlace, communications, sponsorships, events });
+  // The sidebar's rows, top to bottom: Overview alone, then every group's places.
+  const sidebarRows = ['overview', ...groups.flatMap(g => g.places.map(p => p.key))];
   const phone = clubPhoneNav<KitLink>({ calendar, schedules, programs, alsoOnPlan });
   return { programs, alsoOnPlan, orgLinks, orgPlace, groups, sidebarRows, phone, permits, tournamentsDoor, communications, sponsorships, events };
 }

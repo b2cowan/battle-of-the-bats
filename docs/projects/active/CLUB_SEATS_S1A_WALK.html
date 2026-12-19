@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 1A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks the club sidebar's five headings, the phone's More sheet, Permits and venues as one place with two tabs, and the Overview's Around your club map, as a president, a league admin and a club with no house league running. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 1A walk</h1>
+  <p class="lead">The sidebar's five headings, the phone's More sheet, Permits &amp; venues as one place with two tabs, and the Overview's "Around your club". 26 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn't.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 26 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Already known, not part of this walk</h2>
+    <p>On a phone, the More sheet puts two rows side by side when a heading has more than one place. "Communications" is too long for half the width, so its envelope icon shrinks to a dot. That was already true under the old "Club" heading, and it is reported separately; you don't need to flag it here.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · The president, at a computer', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'Sign in and stay on the Overview. Read the sidebar from the top.', see: 'Overview alone at the top, then five headings: WHERE & WHEN (Calendar, Schedules, Permits & venues) · PROGRAMS (Rep teams, House league with an amber count, Events) · COMMUNITY (Families, People) · GET THE WORD OUT (Public site, Communications, Sponsorships) · CLUB OFFICE (Accounting, Organization).' },
+  { do: 'Look at the space between Overview and WHERE & WHEN.', see: 'Nothing. The three rows that used to sit there without a heading (Calendar, Permits, Schedules) are now under WHERE & WHEN.' },
+  { do: 'Scroll the Overview down to AROUND YOUR CLUB.', see: 'One card with five columns, the same five headings and the same rows as the sidebar, in the same order. No "Your programs" cards.' },
+  { do: 'Compare House league in the card with House league in the sidebar.', see: 'The same amber count on both.' },
+  { do: 'Look at Public site in the card.', see: 'A small "Online" chip beside it.' },
+  { do: 'Click Permits & venues in the card.', see: 'The page title reads "Permits & venues", with two tabs under it: Permits (underlined) and Venues. Permits & venues is the lit row in the sidebar.' },
+  { do: 'Click the Venues tab.', see: 'The club’s six venues, Alder Fields to Pinecrest Park, with Close a place and Add venue at the top right. Venues is underlined, and the sidebar still lights Permits & venues.' },
+  { do: 'Click Organization in the sidebar and read its tabs.', see: 'No tab named Venue library or Venues.' },
+  { do: 'In the address bar, open localhost:3000/kestrel-bay/admin/org/venues (the old address).', see: 'It lands on Permits & venues, Venues tab.' },
+  { do: 'Open localhost:3000/kestrel-bay/admin/org/venues?view=permits.', see: 'It lands on Permits & venues, Permits tab.' },
+  { do: 'Make the window laptop-sized (about 1366 wide and 768 tall) and scroll the sidebar to the bottom.', see: 'It scrolls. The last rows are Plan & billing, Tournaments and Collapse sidebar, as before: the foot is not pinned.' },
+  { do: 'Narrow the window to about half the screen and look at AROUND YOUR CLUB.', see: 'The card wraps to three columns. No name runs into the next column.' },
+  { do: 'Open Help (the ? at the top right) and search venue library.', see: '"Where did Permits and Venues go?" is in the results and says Venues is now a tab of Permits & venues.' },
+  { head: 'B · The president, on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A phone, or the browser’s phone view at about 360 wide'] },
+  { do: 'Sign in and look at the bar along the bottom.', see: 'Overview · Calendar · Rep teams · Accounting · More.' },
+  { do: 'Tap More.', see: 'Notifications, three tiles (Schedules, House league, Families), then WHERE & WHEN Permits & venues · PROGRAMS Events · COMMUNITY People · GET THE WORD OUT Public site, Communications, Sponsorships · CLUB OFFICE Organization.' },
+  { do: 'Look above WHERE & WHEN in the sheet.', see: 'No Permits & venues row sitting on its own above the headings (it used to).' },
+  { do: 'Tap Permits & venues.', see: 'Permits & venues opens on the Permits tab, with Venues beside it.' },
+  { do: 'Go back to the Overview and scroll to AROUND YOUR CLUB.', see: 'Two columns, and every row is a comfortable tap.' },
+  { head: 'C · A league admin', login: ['league@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A computer, then the phone view'] },
+  { do: 'Sign in and read the sidebar.', see: 'WHERE & WHEN (Calendar, Permits & venues, no Schedules) · PROGRAMS (House league with its count, Events) · COMMUNITY (People) · GET THE WORD OUT (Public site, Communications) · CLUB OFFICE (Organization).' },
+  { do: 'Click Permits & venues, then the Venues tab.', see: 'The club’s venue list opens.' },
+  { do: 'Switch to the phone view and look at the bottom bar.', see: 'Overview · Calendar · House league (with its count) · Public site · More.' },
+  { do: 'Tap More.', see: 'Under the five headings, in order: Permits & venues, Events, People, Communications, Organization.' },
+  { head: 'D · A club with no house league running', login: ['uat-rep-only-owner@uat-rep-club.local', 'UAT Lakeshore Lynx', 'A computer'] },
+  { do: 'Sign in and read the sidebar.', see: 'An ALSO ON YOUR PLAN heading with House league under it, between PROGRAMS (Rep teams, Events) and COMMUNITY.' },
+  { do: 'Scroll the Overview to AROUND YOUR CLUB.', see: 'Five columns, with no "Also on your plan" column. Under the card: "House league: not running · Start a season".' },
+  { do: 'Click Start a season.', see: 'House league opens.' },
+  { do: 'Click Permits & venues in the sidebar.', see: 'The Permits tab opens with no permits and no error message, and the Venues tab is beside it.' },
+];
+const KEY = 'club-seats-s1a-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 1A walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

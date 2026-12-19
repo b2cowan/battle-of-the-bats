@@ -105,10 +105,11 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'org/org/members': org(['inviting-and-managing-members-11', 'roles'], 'Members'),
   'org/org/audit': org(['notifications-audit'], 'Audit log', 'notifications-audit-t-audit-log'),
   'org/org/settings': org(['settings', 'two-step-sign-in'], 'Settings'),
-  'org/org/venues': org(['venue-library'], 'Venue library'),
   'org/org/pdf': inGuide('exports')(['pdf-settings'], 'PDF settings'),
-  // ── The screens with no tab row ──
+  // ── Permits & venues (two tabs since Club seats Stage 1: the Venues tab left Organization) ──
   'permits/permits': org(['permits'], 'Permits'),
+  'permits/venues': org(['venue-library'], 'Venues'),
+  // ── The screens with no tab row ──
   // Communications (Club Communications Stage 1, N12): the place has its own guide since the Close.
   'club-emails/club-emails': comms(['comms-new-email', 'comms-list'], 'Communications'),
   // Sponsorships (Board Ready Stage 6, Part 1): five tabs (Report added at Club Website Stage 5C), all covered. The Setup tab also holds its sponsorship form.

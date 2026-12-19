@@ -58,7 +58,7 @@ export default function TournamentVenuesPage() {
   const kind = facilityKindForSport(currentTournament?.sport ?? null);
   // The library's door, for those who may open it: a plan with a library, an owner or admin (Club 6b's "who can save").
   const libraryHref = hasOrgVenueLibrary(currentOrg?.planId) && (userRole === 'owner' || userRole === 'admin')
-    ? `/${orgSlug}/admin/org/venues` : null;
+    ? `/${orgSlug}/admin/permits/venues` : null;
 
   const [venues, setVenues] = useState<ListVenue[]>([]);
   const [loading, setLoading] = useState(true);

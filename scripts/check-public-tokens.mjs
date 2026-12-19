@@ -612,7 +612,7 @@ const RESTYLED_DIRS = [
   // slice 2
   'app/[orgSlug]/admin/house-league',
   'app/[orgSlug]/admin/onboarding',
-  'app/[orgSlug]/admin/org/venues',
+  'app/[orgSlug]/admin/permits/venues',
   'app/[orgSlug]/admin/tournaments/manage',
   'app/[orgSlug]/admin/org/coaches-portal-links',
   'app/[orgSlug]/admin/org/settings/pdf',

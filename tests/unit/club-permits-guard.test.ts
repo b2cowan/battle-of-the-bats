@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { functionBody, readCode, readSource } from './_source-code.ts';
@@ -94,9 +94,11 @@ describe('who reads a permit, and who reads its money (owner, 10a build)', () =>
     assert.match(readCode('app/api/admin/org/permits/route.ts'), /if \(!canReadVenueLibrary\(ctx, ctx\.org\)\) return forbidden\(\);/);
     assert.match(readCode('app/api/admin/org/permits/document/route.ts'), /if \(!canReadVenueLibrary\(ctx, ctx\.org\)\) return \{ error: forbidden\(\) \};/);
     assert.match(readCode('app/api/admin/org/venues/route.ts'), /if \(!canReadVenueLibrary\(ctx, ctx\.org\)\) return forbidden\(\);\s*const venues = await readVenues\(ctx\.org\.id, \{ withArchived: true \}\);/);
-    // Both pages send a non-reader away, never into a page whose every read is refused.
+    // The place sends a non-reader away, never into a page whose every read is refused. Since Club seats Stage 1 the Venues tab
+    // lives UNDER that layout (`permits/venues`), so one refusal covers both tabs; the old address only forwards.
     assert.match(readCode('app/[orgSlug]/admin/permits/layout.tsx'), /!canReadVenueLibrary\(authCtx, authCtx\.org\)\) redirect\(/);
-    assert.match(readCode('app/[orgSlug]/admin/org/venues/layout.tsx'), /!canReadVenueLibrary\(authCtx, authCtx\.org\)\) redirect\(/);
+    assert.ok(!existsSync('app/[orgSlug]/admin/org/venues'), 'no page is left at the old address');
+    assert.match(readSource('proxy.ts'), /segments\[2\] === 'org' && segments\[3\] === 'venues'/, 'the old address forwards');
   });
   it('the read is the file-opening set: no reader is shown a file they cannot open (trust close-out 9)', () => {
     const lib = readCode('lib/venue-library.ts');

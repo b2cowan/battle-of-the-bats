@@ -654,7 +654,7 @@ export async function engineContext(orgId: string, p: {
 export function checkTime(time: ScheduleTime, settings: ScheduleSettings, places: ClubPlaces, weightOf: WeightOf): { ok: true; slots: Slot[] } | Refused {
   if (!time.blocks.length) return no('no_time', R.noTime);
   for (const b of time.blocks) {
-    if (!places.venueName.has(b.venueId)) return no('place_gone', 'A venue in this schedule isn’t in the Venue library any more.');
+    if (!places.venueName.has(b.venueId)) return no('place_gone', 'A venue in this schedule isn’t on the Venues tab any more.');
     if (b.facilityIds.some(f => !(places.byVenue.get(b.venueId) ?? []).includes(f))) return no('place_gone', 'A facility in this schedule isn’t at its venue any more.');
     // A part the field's split no longer offers (the split changed under the form — Stage 2): said before the database's
     // own refusal (`part_illegal`), in the same words.

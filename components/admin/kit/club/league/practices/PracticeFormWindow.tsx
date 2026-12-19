@@ -262,7 +262,7 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
           footHint={!inClub ? (
             <p className={ck.hint}>
               Typed locations can&apos;t be checked for double-bookings.{' '}
-              <Link className={ck.link} href={`/${orgSlug}/admin/org/venues`}>Set up your {noun.toLowerCase()}s once</Link> to pick them from a list.
+              <Link className={ck.link} href={`/${orgSlug}/admin/permits/venues`}>Set up your {noun.toLowerCase()}s once</Link> to pick them from a list.
             </p>
           ) : null}
         />

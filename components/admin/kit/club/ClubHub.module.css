@@ -32,21 +32,54 @@
   color: var(--text-secondary);
 }
 
-/* Your programs: two across at a desk, one column on a phone. */
-.programs {
+/* Around your club (Club seats Stage 1, ask 13, owner 2026-12-18; the drawing's Overview tab): ONE quiet card, a column per
+   sidebar heading the person holds (five at most), each place a row with its icon and its amber waiting count. It replaced
+   "Your programs" (up to six cards). Two columns on a phone, the headings kept. The heading is the rail's (N1, N2). */
+.places {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(var(--place-cols, 5), minmax(0, 1fr));
+  gap: 1.125rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+  background: var(--card-bg);
 }
-@media (max-width: 760px) {
-  .programs { grid-template-columns: minmax(0, 1fr); }
+/* Five columns want the room a wide screen gives; narrower, the groups wrap to three, then two on a tablet and a phone
+   (the layout check measured five columns spilling at 768). */
+@media (max-width: 1100px) {
+  .places { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0.75rem; }
 }
-.programCard { --card-gap: 0.35rem; }
-.programLine {
+@media (max-width: 768px) {
+  .places { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.placeHead {
   margin: 0;
-  font-size: var(--type-support);
-  line-height: 1.45;
+  padding: 0 0 0.375rem;
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase; /* type-ok: nav group heading — the sidebar's own five headings, repeated on the card */
   color: var(--text-tertiary);
+}
+.placeList { margin: 0; padding: 0; list-style: none; }
+.placeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4375rem 0;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.placeRow svg { color: var(--text-tertiary); flex-shrink: 0; }
+.placeRow:hover .placeName { text-decoration: underline; }
+.placeRow:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; border-radius: 4px; }
+.placeName { min-width: 0; overflow-wrap: anywhere; }
+/* The 44px tap floor holds on a tablet and a phone (owner 2026-11-25). */
+@media (max-width: 768px) {
+  .placeRow { min-height: var(--tap-min, 44px); padding: 0; }
 }
 
 .orgSection { margin-top: 1.5rem; max-width: 34rem; }

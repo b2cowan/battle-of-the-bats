@@ -21,7 +21,7 @@ export const PLACING_WORDS = {
   /** [marketing] the practice sibling of `outsideTime` (A2, simplicity pass Session A). */
   practiceOutsideTime: (division: string) =>
     `That’s outside ${possessive(division)} practice time. Put a practice there on its practice time, or give it more in House league’s time.`,
-  typedPlace: 'Pick the place from the venue list. If it isn’t there yet, add it to the Venue library first.',
+  typedPlace: 'Pick the place from the venue list. If it isn’t there yet, add it in Permits & venues first.',
 };
 
 /** e1 · e2: the draft, and Publish schedule. */

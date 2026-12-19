@@ -1672,8 +1672,8 @@ export const NO_PDF_SCREENS = [
     reason: 'The Permits list exports as xlsx only (Club Tier 10a; its own place since 13c); it reaches the renderers only through clubWorkbookBrand, the club workbook\'s letterhead, which lives beside the schedule\'s exporter (11a part B).',
   },
   {
-    file: 'app/[orgSlug]/admin/org/venues/page.tsx',
-    reason: 'The Venue library opens a permit\'s window from a venue\'s Permits section (Club Tier 10a); a permit\'s use workbook is xlsx only, so the page reaches the renderers only through clubWorkbookBrand (11a part B).',
+    file: 'app/[orgSlug]/admin/permits/venues/page.tsx',
+    reason: 'The Venues tab (Organization\'s Venue library until Club seats Stage 1) opens a permit\'s window from a venue\'s Permits section (Club Tier 10a); a permit\'s use workbook is xlsx only, so the page reaches the renderers only through clubWorkbookBrand (11a part B).',
   },
   {
     file: 'components/admin/kit/club/PermitWindows.tsx',

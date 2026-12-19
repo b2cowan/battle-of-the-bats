@@ -98,7 +98,7 @@ export const CREATE_WORDS = {
   venuesLede: (kind: FacilityType) => `Where will you play? The schedule can put a game on each ${facilityNoun(kind, 1)} at the same time.`,
   venueLabel: 'Venue',
   yourVenues: 'Your venues',
-  library: 'The club’s Venue library',
+  library: 'The club’s venues',
   searchYours: 'Search your venues…',
   searchLibrary: 'Search the club’s venues…',
   pastCaption: (count: number, kind: FacilityType, tournament: string | null | undefined) =>

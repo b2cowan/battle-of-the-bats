@@ -185,7 +185,7 @@ describe('4. no count, dot or door is lost in the strip', () => {
   it('a club place keeps its count on the row at every depth, full sidebar and strip alike', () => {
     const rail = readCode(ADMIN_RAIL);
     assert.doesNotMatch(rail, /countWhenOpen|hasPages/, 'a count that hides while a place is open is back');
-    assert.match(rail, /const placeRow = \(place: KitLink\) => \{\s*const count = briefPlaceCount\(brief, place\.key\);/);
+    assert.match(rail, /const placeRow = \(place: KitLink\) => \{\s*const count = placeCount\(place\.key\);/);
     const adminCss = readCode(ADMIN_CSS);
     assert.doesNotMatch(adminCss, /countWhenOpen|programOpen|seasonBlock|subLabelTeam/, 'a retired club rail class is back');
     // The support console's folded heading (its sum pill, then its chevron) still wears the sheet's spacing between them.

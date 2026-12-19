@@ -1339,7 +1339,7 @@ export default function SchedulePage() {
           orgSlug={orgSlug}
           eyebrow={season?.name ?? ''}
           season={season ? { id: season.id, name: season.name } : null}
-          venueLibraryHref={`/${orgSlug}/admin/org/venues`}
+          venueLibraryHref={`/${orgSlug}/admin/permits/venues`}
           onClosed={() => { void reload(); }}
           onOpenChanges={divisionId => { if (divisionId) setSelectedDivId(divisionId); setChangesOpen(true); }}
           onNewDates={divisionId => {

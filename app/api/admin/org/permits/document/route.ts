@@ -47,12 +47,12 @@ async function gate(req: Request): Promise<Gate> {
   // permit is even looked up. The GET's own check below is the same set today; it stays as the file's rule.
   if (!canReadVenueLibrary(ctx, ctx.org)) return { error: forbidden() };
   const id = params.get('id') ?? '';
-  if (!isUuid(id)) return { error: refusal(404, 'permit_not_found', 'That permit isn’t in the Venue library any more. Reload the page.') };
+  if (!isUuid(id)) return { error: refusal(404, 'permit_not_found', 'That permit isn’t there any more. Reload the page.') };
   // The tenant wall (supabaseAdmin bypasses row security).
   const { data: permit, error } = await supabaseAdmin.from('org_permits')
     .select('id, org_id, document_path, held_for_team_id').eq('id', id).maybeSingle();
   if (error) throw error;
-  if (!permit || permit.org_id !== ctx.org.id) return { error: refusal(404, 'permit_not_found', 'That permit isn’t in the Venue library any more. Reload the page.') };
+  if (!permit || permit.org_id !== ctx.org.id) return { error: refusal(404, 'permit_not_found', 'That permit isn’t there any more. Reload the page.') };
   return { ctx, permit: permit as Permit };
 }
 
@@ -113,7 +113,7 @@ export const POST = withObservability(async (req: Request) => {
       // The row didn't take it (or the permit went meanwhile): the new file is an orphan — take it back.
       await supabaseAdmin.storage.from(BUCKET).remove([path]);
       if (error) throw error;
-      return refusal(404, 'permit_not_found', 'That permit isn’t in the Venue library any more. Reload the page.');
+      return refusal(404, 'permit_not_found', 'That permit isn’t there any more. Reload the page.');
     }
     if (g.permit.document_path) {
       const { error: rmErr } = await supabaseAdmin.storage.from(BUCKET).remove([g.permit.document_path]);

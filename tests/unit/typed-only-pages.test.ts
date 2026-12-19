@@ -21,7 +21,7 @@ const LAYOUTS: Record<TypedOnlyPage, string> = {
   schedules: 'app/[orgSlug]/admin/schedules/layout.tsx',
   publicSite: 'app/[orgSlug]/admin/public-site/layout.tsx',
   board: 'app/[orgSlug]/admin/org/board/layout.tsx',
-  venues: 'app/[orgSlug]/admin/org/venues/layout.tsx',
+  venues: 'app/[orgSlug]/admin/permits/venues/layout.tsx',
 };
 
 describe('typed-only pages — who is sent home', () => {

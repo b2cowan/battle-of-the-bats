@@ -29,7 +29,7 @@
  */
 import {
   Users, DollarSign, Contact, Globe, CalendarDays, CalendarClock, Trophy, Building2, IdCard, CreditCard, Settings,
-  MapPin, FileText, ScrollText, ChartGantt, FileCheck, Shield, Users2, Mail, Handshake, PartyPopper, UserCheck,
+  FileText, ScrollText, ChartGantt, FileCheck, Shield, Users2, Mail, Handshake, PartyPopper, UserCheck,
   type LucideIcon,
 } from 'lucide-react';
 import type { Capability } from '@/lib/roles';
@@ -351,13 +351,19 @@ export function kitSchedulesLink({ base, canUse, isCanceled, role, planId }: {
   return canUse('module_rep_teams') || canUse('module_house_league') ? { key: 'schedules', label: 'Schedules', href: `${base}/schedules`, icon: ChartGantt } : null;
 }
 
+/** The Permits & venues place's name (Club seats Stage 1, ask 1, owner 2026-12-18): the sidebar row, the bar and the page. */
+export const PERMITS_PLACE_TITLE = 'Permits & venues';
+/** The Venues tab's name inside it (ask 1: "Venues", never "Venue library"). */
+export const VENUES_TAB_LABEL = 'Venues';
+
 /**
- * ⚖ THE CLUB'S PERMITS ARE A PLACE (Club Tier Stage 13c — Ask 1 A, C1 = A, owner 2026-11-08; staff = A the same day):
- * "Permits", DIRECTLY UNDER Calendar and above Schedules in the rail, unheaded like its neighbours, and on a phone the More
- * sheet's lone row above its groups. Out of Organization › Venue library, whose Venues | Permits switch is gone. Its
- * glyph is a document with a check (N5: `MapPin` stays Venue library's, `FileText` PDF settings'). On a plan carrying the
- * Venue library only (permits ride it, Ask 4), never cancelled, never a Tournament plan. Not inside a tournament (the rail's
- * rule for Calendar and Schedules).
+ * ⚖ THE CLUB'S PERMITS ARE A PLACE (Club Tier Stage 13c — Ask 1 A, C1 = A, owner 2026-11-08; staff = A the same day), AND THE
+ * VENUES LIVE BESIDE THEM (Club seats Stage 1, asks 1, 2 and 11, owner 2026-12-18): "Permits & venues", the third row of
+ * Where & when (after Calendar and Schedules), and on a phone a row inside that group of the More sheet (the lone row above
+ * the groups, N7's exception, ended). Its tabs are Permits · Venues (`permitsTabs`); the Venues tab is Organization's old
+ * Venue library, whose address forwards (`proxy.ts`). Its glyph is a document with a check (N5: `MapPin` stays the
+ * venues', `FileText` PDF settings'). On a plan carrying the Venue library only (permits ride it, Ask 4), never cancelled,
+ * never a Tournament plan. Not inside a tournament (the rail's rule for Calendar and Schedules).
  * ⚖ WHO (Board Ready trust close-out 2, owner 2026-11-18; replaces 13c's "nobody loses the list"): `readsLibrary` is
  * `canReadVenueLibrary` (`lib/venue-library.ts`) — the people who schedule, run tournaments or handle money. Staff, a
  * scorekeeper and a registrar no longer see the row, and the permits route refuses them by the same answer.
@@ -370,7 +376,21 @@ export function kitPermitsLink({ base, readsLibrary, isCanceled, tournamentTier,
   hasVenueLibrary: boolean;
 }): KitLink | null {
   if (isCanceled || tournamentTier || !hasVenueLibrary || !readsLibrary) return null;
-  return { key: 'permits', label: 'Permits', href: `${base}/permits`, icon: FileCheck };
+  return { key: 'permits', label: PERMITS_PLACE_TITLE, href: `${base}/permits`, icon: FileCheck };
+}
+
+/** The Venues tab's address (Club seats Stage 1): the old `/org/venues` forwards here. */
+export function venuesHref(base: string): string {
+  return `${base}/permits/venues`;
+}
+
+/** Permits & venues' two tabs (ask 1): Permits, the place's front page, then Venues. Both are for everyone the place is for
+ *  (`kitPermitsLink`'s one gate, `canReadVenueLibrary`), so neither is ever taken away from one person. */
+export function permitsTabs(base: string): PlaceTab[] {
+  return [
+    { id: 'permits', label: 'Permits', href: `${base}/permits` },
+    { id: 'venues', label: VENUES_TAB_LABEL, href: venuesHref(base) },
+  ];
 }
 
 /** Communications' address segment: never the tournament's `communication` page or `/api/admin/communications`. */
@@ -531,15 +551,12 @@ export function kitOrgLinks({
   role,
   isCanceled,
   canSeeMembers,
-  hasVenueLibrary,
   isTeamWorkspace = false,
 }: {
   base: string;
   role: string | null | undefined;
   isCanceled: boolean;
   canSeeMembers: boolean;
-  /** The plan carries the Venue library AND this person reads it (`canReadVenueLibrary`, trust close-out 2). */
-  hasVenueLibrary: boolean;
   isTeamWorkspace?: boolean;
 }): KitLink[] {
   const o = `${base}/org`;
@@ -553,7 +570,8 @@ export function kitOrgLinks({
     // Board Ready Stage 5 Part 4 (ruling 10): the treasurer changes the club's GST/HST registration in Settings, its one card
     // there, once paid events are open.
     !isCanceled && (role === 'owner' || role === 'admin' || (role === 'treasurer' && paidEventsOpen())) && { key: 'org/settings', label: 'Settings', href: `${o}/settings`, exact: true, icon: Settings },
-    !isCanceled && hasVenueLibrary && { key: 'org/venues', label: 'Venue library', href: `${o}/venues`, icon: MapPin },
+    // ⚰ The Venue library tab left Organization for Permits & venues (Club seats Stage 1, asks 1 and 14, owner 2026-12-18; N11):
+    // its address forwards to the Venues tab (`proxy.ts`).
     !isCanceled && canOpenPdfSettings(role) && { key: 'org/pdf', label: 'PDF settings', href: `${o}/settings/pdf`, icon: FileText },
   ];
   return links.filter((l): l is KitLink => Boolean(l));
@@ -617,44 +635,70 @@ export function adminHelpHref(pathname: string, base: string): string {
  * ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 
 /**
- * ⚖ THE SIDEBAR'S TWO HEADINGS (Ask 5 = A): Programs (Rep teams, House league, Tournaments) and Club (Accounting, Families,
- * Public site, then Organization). ⚠ A map BESIDE `LEAD_ORDER`, never a reordered `LEAD_ORDER`: the phone bar and tiles
- * fill from the programs' own order (N10). Inside each group a program keeps `LEAD_ORDER`'s place. Tournaments sits in
- * Programs only for the tournament director (E15); for everyone else a hosted tournament is a foot door
- * (`clubTournamentsDoor`), and an unhosted one the "Also on your plan" row.
+ * ⚖ THE SIDEBAR'S FIVE HEADINGS (Club seats Stage 1, asks 1 and 2, owner 2026-12-18; replaces 13i Ask 5's Programs and Club):
+ * Where & when (Calendar, Schedules, Permits & venues), Programs (Rep teams, House league, Events, then "Also on your plan"),
+ * Community (Families, People), Get the word out (Public site, Communications, Sponsorships), Club office (Accounting, then
+ * Organization). ⚠ A map BESIDE `LEAD_ORDER`, never a reordered `LEAD_ORDER`: the phone bar and tiles fill from the programs'
+ * own order (N10). Tournaments sits in Programs only for the tournament director (E15); for everyone else a hosted tournament
+ * is a foot door (`clubTournamentsDoor`), and an unhosted one the Overview's quiet row.
+ * ⚖ THE STANDING RULE (ask 3): a new place names the group it joins here, and the seat that uses it, before it gets a row.
  */
-const PLACE_GROUP: Record<AdminProgramKey, 'programs' | 'club'> = {
+const PLACE_GROUP: Record<AdminProgramKey, 'programs' | 'community' | 'word' | 'office'> = {
   'rep-teams': 'programs',
   'house-league': 'programs',
   tournaments: 'programs',
-  accounting: 'club',
-  families: 'club',
-  'public-site': 'club',
+  families: 'community',
+  'public-site': 'word',
+  accounting: 'office',
 };
 
-export type ClubPlaceGroupKey = 'programs' | 'also' | 'club';
+export type ClubPlaceGroupKey = 'where' | 'programs' | 'also' | 'community' | 'word' | 'office';
 export type ClubPlaceGroup<T> = { key: ClubPlaceGroupKey; heading: string; places: T[] };
 
+/** The five headings and "Also on your plan", in the words ruled (ask 1). One spelling: the sidebar, the More sheet and the
+ *  Overview's map all read these. */
+export const CLUB_PLACE_HEADINGS: Record<ClubPlaceGroupKey, string> = {
+  where: 'Where & when',
+  programs: 'Programs',
+  also: 'Also on your plan',
+  community: 'Community',
+  word: 'Get the word out',
+  office: 'Club office',
+};
+
+/** The Overview's map of the person's places, in these groups (ask 13; "Around your club", ruled under ask 1). */
+export const AROUND_YOUR_CLUB = 'Around your club';
+
 /**
- * The club body's places, grouped — the sidebar's and the More sheet's one list (N7: the sheet lists the sidebar's places,
- * under the sidebar's names, in the sidebar's order). Programs, then "Also on your plan" (what the plan carries that the club
- * does not run yet, as today), then Club with Organization last. A group with no place is not returned.
+ * The club body's places, grouped — the sidebar's, the More sheet's and the Overview map's one list (N7: the sheet lists the
+ * sidebar's places, under the sidebar's names, in the sidebar's order). Where & when, Programs, "Also on your plan" (what the
+ * plan carries that the club does not run yet), Community, Get the word out, then Club office with Organization last. A group
+ * with no place is not returned. Overview stays alone above them (the rail's own row).
  */
-export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPlan, organization, communications = null, sponsorships = null, events = null, people = null }: {
+export function clubPlaceGroups<T extends { key: string }>({
+  calendar = null, schedules = null, permits = null, programs, alsoOnPlan, organization, communications = null, sponsorships = null, events = null, people = null,
+}: {
+  /** Calendar's row (`kitCalendarLink`): Where & when's first. */
+  calendar?: T | null;
+  /** Schedules' row (`kitSchedulesLink`): Where & when's second. */
+  schedules?: T | null;
+  /** Permits & venues' row (`kitPermitsLink`): Where & when's third (ask 2). */
+  permits?: T | null;
   programs: readonly T[];
   alsoOnPlan: readonly T[];
   organization: T | null;
-  /** Communications' row (`kitCommunicationsLink`): after Families, before Public site — not a program (ask 6). */
+  /** Communications' row (`kitCommunicationsLink`): Get the word out's second, after Public site — not a program (ask 6). */
   communications?: T | null;
-  /** Sponsorships' row (`kitSponsorshipsLink`): after Communications, before Public site — not a program (Stage 6, ask 12). */
+  /** Sponsorships' row (`kitSponsorshipsLink`): Get the word out's third — not a program (Stage 6, ask 12). */
   sponsorships?: T | null;
   /** Events' row (`kitEventsLink`): in Programs, after House league, else after Rep teams — never "Also on your plan"
    *  (Board Ready Stage 5, Part 1 ask 12). */
   events?: T | null;
-  /** People's row (`kitPeopleLink`): right after Families, else before Communications (Board Ready Stage 3, ruling 3). */
+  /** People's row (`kitPeopleLink`): Community's, after Families (Board Ready Stage 3, ruling 3). */
   people?: T | null;
 }): ClubPlaceGroup<T>[] {
-  const of = (group: 'programs' | 'club') => programs.filter(p => PLACE_GROUP[p.key as AdminProgramKey] === group);
+  const of = (group: 'programs' | 'community' | 'word' | 'office') => programs.filter(p => PLACE_GROUP[p.key as AdminProgramKey] === group);
+  const present = (...places: (T | null)[]) => places.filter((p): p is T => !!p);
   const inPrograms = of('programs');
   if (events) {
     const hl = inPrograms.findIndex(p => p.key === 'house-league');
@@ -662,24 +706,13 @@ export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPla
     const after = hl >= 0 ? hl : rt;
     inPrograms.splice(after + 1, 0, events);
   }
-  const club = of('club');
-  if (communications) {
-    const at = club.findIndex(p => p.key === 'public-site');
-    club.splice(at < 0 ? club.length : at, 0, communications);
-  }
-  if (sponsorships) {
-    const at = club.findIndex(p => p.key === 'public-site');
-    club.splice(at < 0 ? club.length : at, 0, sponsorships);
-  }
-  if (people) {
-    const fam = club.findIndex(p => p.key === 'families');
-    const next = club.findIndex(p => p.key === COMMUNICATIONS_SEGMENT || p.key === SPONSORSHIPS_SEGMENT || p.key === 'public-site');
-    club.splice(fam >= 0 ? fam + 1 : next < 0 ? club.length : next, 0, people);
-  }
   const groups: ClubPlaceGroup<T>[] = [
-    { key: 'programs', heading: 'Programs', places: inPrograms },
-    { key: 'also', heading: 'Also on your plan', places: [...alsoOnPlan] },
-    { key: 'club', heading: 'Club', places: [...club, ...(organization ? [organization] : [])] },
+    { key: 'where', heading: CLUB_PLACE_HEADINGS.where, places: present(calendar, schedules, permits) },
+    { key: 'programs', heading: CLUB_PLACE_HEADINGS.programs, places: inPrograms },
+    { key: 'also', heading: CLUB_PLACE_HEADINGS.also, places: [...alsoOnPlan] },
+    { key: 'community', heading: CLUB_PLACE_HEADINGS.community, places: [...of('community'), ...present(people)] },
+    { key: 'word', heading: CLUB_PLACE_HEADINGS.word, places: [...of('word'), ...present(communications, sponsorships)] },
+    { key: 'office', heading: CLUB_PLACE_HEADINGS.office, places: [...of('office'), ...present(organization)] },
   ];
   return groups.filter(g => g.places.length > 0);
 }
@@ -724,11 +757,17 @@ export function kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard = false
 /**
  * ⚖ ONE LIT ROW (13i B1): the club place the page on screen is in, at any depth — Rep teams on a team's Roster, House league
  * on a season's Registrations, Organization on Audit log or The board. ⚠ Plan & billing lives under `/org` but is no
- * Organization tab (Ask 4 = B): on its page the FOOT row is the lit one, so no place is. Overview, Calendar and Schedules
- * light on their own addresses (`isKitLinkActive`), none of which is under a place.
+ * Organization tab (Ask 4 = B): on its page the FOOT row is the lit one, so no place is. Overview lights on its own address
+ * (the rail's row, above the groups). Since Club seats Stage 1 Calendar, Schedules and Permits & venues are Where & when's
+ * places, so they light here: Calendar on its one address, Schedules and Permits & venues anywhere under theirs.
  */
-export function litClubPlace(pathname: string, base: string, billingLink: KitLink | null): AdminProgramKey | 'org' | typeof COMMUNICATIONS_SEGMENT | typeof SPONSORSHIPS_SEGMENT | typeof EVENTS_SEGMENT | typeof PEOPLE_SEGMENT | null {
+export function litClubPlace(pathname: string, base: string, billingLink: KitLink | null): AdminProgramKey | 'org' | 'calendar' | 'schedules' | 'permits' | typeof COMMUNICATIONS_SEGMENT | typeof SPONSORSHIPS_SEGMENT | typeof EVENTS_SEGMENT | typeof PEOPLE_SEGMENT | null {
   if (billingLink && isKitLinkActive(pathname, billingLink)) return null;
+  if (pathname === `${base}/calendar`) return 'calendar';
+  const sc = `${base}/schedules`;
+  if (pathname === sc || pathname.startsWith(`${sc}/`)) return 'schedules';
+  const pm = `${base}/permits`;
+  if (pathname === pm || pathname.startsWith(`${pm}/`)) return 'permits';
   const pe = `${base}/${PEOPLE_SEGMENT}`;
   if (pathname === pe || pathname.startsWith(`${pe}/`)) return PEOPLE_SEGMENT;
   const comms = `${base}/${COMMUNICATIONS_SEGMENT}`;
@@ -1043,10 +1082,13 @@ export function clubPlaceAt(pathname: string, base: string, {
     }
     return flatPlace('tsettings', SETTINGS_ACCESS_TITLE, tournamentSettingsTabs, placeTabFor(tournamentSettingsTabs, pathname));
   }
-  // Permits (Club Tier 13c, C1 = A): a one-page place — the bar names it, and one tab draws no row.
+  // Permits & venues (Club Tier 13c, C1 = A; Club seats Stage 1, ask 1): Permits · Venues as its tab row. An address under it
+  // that is no tab renders alone (a record page one level down: the venue's own page, Stage 1B).
   const permits = `${base}/permits`;
   if (isAtOrUnder(pathname, permits)) {
-    return opensPermits ? flatPlace('permits', 'Permits', [{ id: 'permits', label: 'Permits', href: permits }], 'permits') : null;
+    if (!opensPermits) return null;
+    const tabs = permitsTabs(base);
+    return flatPlace('permits', PERMITS_PLACE_TITLE, tabs, placeTabFor(tabs, pathname));
   }
   // Communications (Club Communications Stage 1): one page, so no tab row (N11), as Permits. Not its place = the club's name.
   const comms = `${base}/${COMMUNICATIONS_SEGMENT}`;

@@ -15,7 +15,7 @@ const communicationsHelp: HelpPageContent = {
   role: 'Owner, Admin, League admin, League registrar, Treasurer, Level lead',
   searchPlaceholder: 'Search Communications help',
   intro:
-    'Communications is where the club writes to its families, its coaches and its board, and where every email it has sent is listed with who it reached. It sits in the Club group of the sidebar.',
+    'Communications is where the club writes to its families, its coaches and its board, and where every email it has sent is listed with who it reached. It sits under Get the word out in the sidebar.',
   sections: [
     // ── Who can use it ──────────────────────────────────────────────────────
     {
@@ -23,8 +23,8 @@ const communicationsHelp: HelpPageContent = {
       group: 'Getting started',
       heading: 'Who can use Communications',
       summary: 'Owners and admins write to families, coaches and the board; league admins and registrars to house-league coaches and the board; a treasurer to the board; a level lead to the families and coaches of the levels they run.',
-      keywords: ['communications', 'who can email', 'who can send', 'email families', 'email coaches', 'email the board', 'new email', 'to families', 'to coaches', 'to the board', 'sidebar', 'club group', 'treasurer', 'league admin', 'league registrar', 'families book', 'do not see communications', 'level lead', 'runs a level', 'VP', 'VP of Select', 'limited to some levels', 'run the teams'],
-      searchText: 'communications page sidebar club group new email button only choice names it email families email coaches email the board owner admin league admin registrar treasurer staff volunteer coach limited to some levels level lead runs a level run the teams look only VP Select families book not needed admin emails families without families access the list of what was sent tournament teams coaches emailed from the tournament switch off members manage',
+      keywords: ['communications', 'who can email', 'who can send', 'email families', 'email coaches', 'email the board', 'new email', 'to families', 'to coaches', 'to the board', 'sidebar', 'get the word out', 'treasurer', 'league admin', 'league registrar', 'families book', 'do not see communications', 'level lead', 'runs a level', 'VP', 'VP of Select', 'limited to some levels', 'run the teams'],
+      searchText: 'communications page sidebar get the word out new email button only choice names it email families email coaches email the board owner admin league admin registrar treasurer staff volunteer coach limited to some levels level lead runs a level run the teams look only VP Select families book not needed admin emails families without families access the list of what was sent tournament teams coaches emailed from the tournament switch off members manage',
       content: (
         <>
           <p>

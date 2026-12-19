@@ -20,7 +20,7 @@ import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-co
 import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitPeopleLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
-import { useClubBrief, useSitePhotos } from './club/ClubBriefProvider';
+import { briefPlaceCount, useClubBrief, useSitePhotos } from './club/ClubBriefProvider';
 import { opensCommunications } from '@/lib/club-communications-place';
 import { useCommunicationsFacts } from './useCommunicationsFacts';
 import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponsorships-place';
@@ -44,14 +44,13 @@ export function useOrgLinks() {
   // addresses send it there) — so neither gets Organization rows, and no "Account" group can be drawn from them
   // (`adminListsOrgPages`, the one rule; a Premium workspace on free Club time keeps the club's Organization).
   const isTeamWorkspace = isTeamWorkspaceOrg(currentOrg);
-  // `canReadVenueLibrary` for the signed-in person (trust close-out 2): the Venue library row here, the Permits row below.
+  // `canReadVenueLibrary` for the signed-in person (trust close-out 2): the Permits & venues row (`usePermitsLink`).
   const readsLibrary = !!currentOrg && canReadVenueLibrary({ role: userRole, capabilities: userCapabilities }, currentOrg);
   const orgLinks = currentOrg && !adminListsOrgPages(currentOrg) ? [] : kitOrgLinks({
     base,
     role: userRole,
     isCanceled,
     canSeeMembers,
-    hasVenueLibrary: hasOrgVenueLibrary(currentOrg?.planId) && readsLibrary,
     isTeamWorkspace,
   });
   return { orgSlug, base, isCanceled, isTeamWorkspace, orgLinks, canSeeMembers, readsLibrary };
@@ -84,7 +83,8 @@ export function useOrgTabs() {
   return { tabs, isTeamWorkspace };
 }
 
-/** The Permits row (Club Tier 13c, C1) or null — the rail, the More sheet and the bar's place all read this one answer. */
+/** The Permits & venues row (Club Tier 13c, C1; Club seats Stage 1) or null — the rail, the More sheet, the Overview's map and
+ *  the bar's place all read this one answer. */
 export function usePermitsLink() {
   const { currentOrg } = useOrg();
   const { base, isCanceled, readsLibrary } = useOrgLinks();
@@ -190,7 +190,7 @@ export function useAdminKitNav() {
   const schedulesLink = kitSchedulesLink({
     base, canUse, isCanceled, role: userRole, planId: currentOrg?.planId,
   });
-  // The club's permits (Club Tier 13c, C1): between Calendar and Schedules in the rail, the More sheet's lone row — one gate.
+  // Permits & venues (Club Tier 13c, C1; Club seats Stage 1): Where & when's third row, after Calendar and Schedules — one gate.
   const permitsLink = usePermitsLink();
   const communicationsLink = useCommunicationsLink();
   const sponsorshipsLink = useSponsorshipsLink();
@@ -220,10 +220,21 @@ export function useAdminKitNav() {
   // The board can be someone's only Organization tab (trust close-out 2 took staff's and a registrar's Venue library); a
   // Tournament-plan club has no /admin/org (its layout redirects), so it never holds the place open there.
   const orgShowsBoard = !isTournamentTier(currentOrg?.planId) && showsOrgBoard({ role: userRole, orgLinks, isTeamWorkspace });
-  const placeGroups = tournamentOnly || isCanceled ? [] : clubPlaceGroups<KitLink>({
-    programs: navPrograms, alsoOnPlan, organization: kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard }), communications: communicationsLink, sponsorships: sponsorshipsLink,
-    events: eventsLink, people: peopleLink,
-  });
+  // ⚖ Club seats Stage 1 (asks 1, 2 and 11): the five headings, Calendar, Schedules and Permits & venues under Where & when.
+  const orgPlace = kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard });
+  const placeSet = {
+    calendar: calendarLink, schedules: schedulesLink, permits: permitsLink, organization: orgPlace,
+    communications: communicationsLink, sponsorships: sponsorshipsLink, events: eventsLink, people: peopleLink,
+  };
+  const placeGroups = tournamentOnly || isCanceled ? [] : clubPlaceGroups<KitLink>({ ...placeSet, programs: navPrograms, alsoOnPlan });
+  // ⚖ The Overview's map, "Around your club" (ask 13): every place this person can open, in the SAME groups (one call, so the
+  // two never drift). It lists `programs` — what the club runs, a hosted Tournaments included (the rulings took it out of the
+  // sidebar, never off the club's front page) — and leaves "Also on your plan" to the Overview's quiet rows, as today.
+  const overviewGroups = tournamentOnly || isCanceled ? [] : clubPlaceGroups<KitLink>({ ...placeSet, programs, alsoOnPlan: [] });
+  // ⚖ ONE WAITING COUNT PER PLACE (N9): the sidebar's rows, the More sheet's and the Overview map's. Permits & venues wears
+  // "Outside the permit · N" (13c Session B, C3 = A); every other place its tabs' sum from the brief.
+  const permitsCount = club.outside?.count ?? 0;
+  const placeCount = (key: string): number => (key === 'permits' ? permitsCount : briefPlaceCount(club.brief, key));
   const litPlace = litClubPlace(pathname, base, billingLink);
   const onTournaments = pathname.startsWith(`${base}/tournaments`);
   // ⚖ An organization's tournament screens (Settings & access and its tabs, Plan & billing) wear the ORGANIZATION's sidebar,
@@ -260,13 +271,17 @@ export function useAdminKitNav() {
     isTeamWorkspace,
     orgLinks,
     placeGroups,
+    /** The Overview's map (ask 13): the same groups, with a hosted Tournaments and without "Also on your plan". */
+    overviewGroups,
+    /** A place's amber waiting count, wherever its row is drawn. */
+    placeCount,
     litPlace,
     billingLink,
     calendarLink,
     permitsLink,
     /** The Permits row's amber count (13c Session B, C3 = A): "Outside the permit · N", the Overview card's own N. Owner and
      *  admin only — 0 for everyone else (the provider never asks for them). */
-    permitsCount: club.outside?.count ?? 0,
+    permitsCount,
     schedulesLink,
     /** A tournament-only organization's Sponsors row (Part 3): the short sidebar, or the foot in the event's shell. */
     tournamentSponsorsLink,

@@ -1,10 +1,10 @@
 'use client';
 /**
- * Organization › VENUE LIBRARY (Club Tier Stage 6b, Ask 9 — hub K4MPu4ni53Ct7yrDcmWJd9 v64, specimen 6; design log
+ * Permits & venues › VENUES, once Organization › Venue library (Club Tier Stage 6b, Ask 9 — hub K4MPu4ni53Ct7yrDcmWJd9 v64, specimen 6; design log
  * 2026-10-09 (4)). Once the coach's picker reads it (6a), the library is the club's ONE venue book, and it holds up to
  * that:
  *
- *   the page   — the 1200px column. Title "Venue library" (eyebrow Organization), Add venue — the one lime, and it ASKS —
+ *   the page   — the 1200px column. The place names it (Permits & venues, tab Venues). Add venue — the one lime, and it ASKS —
  *                for whoever saves. The lede in the toolbar names every program. A table: Venue (the name the link, the
  *                address under it) · Facilities (the count, the names under it in the club's order) · under "Booked this
  *                season", a column each for Teams, House league and Tournaments · one chevron; the whole row opens. No
@@ -14,12 +14,13 @@
  *                section lists the permits holding time there, each opening its window over the venue's.
  *   archive    — a venue anything books (past included) offers Archive; one nothing books offers Delete (red, asks).
  *
- * ⚖ PERMITS ARE A PLACE OF THEIR OWN (Club Tier Stage 13c — Ask 1 A, C1 = A, owner 2026-11-08): the club's permits list
- * moved to Permits (`/admin/permits`, the rail between Calendar and Schedules), and the Venues | Permits switch went with
- * it. The old address keeps working: `?view=permits` lands on Permits (bookmarks, help links, exported links).
+ * ⚖ PERMITS ARE A PLACE OF THEIR OWN (Club Tier Stage 13c — Ask 1 A, C1 = A, owner 2026-11-08), AND THE VENUES SIT BESIDE
+ * THEM (Club seats Stage 1, asks 1 and 14, owner 2026-12-18): this page is Permits & venues' second tab, out of Organization.
+ * Organization's old address forwards here (`proxy.ts`), and its old `?view=permits` lands on the Permits tab (bookmarks,
+ * help links, exported links); so does this address's.
  *
  * ⚖ WHO SAVES (Ask 9): the owner, an admin, a league admin, and anyone granted the tournament permission. Everyone else
- * who can open Organization READS it — no Add venue, no pencil, no Archive or Delete. A refused save says why in the
+ * who can open Permits & venues READS it — no Add venue, no pencil, no Archive or Delete. A refused save says why in the
  * window (the route's words), never silently.
  * ⚖ CLOSE A PLACE (Club Website Stage 2, K1, K11): the toolbar's "Close a place" is one of the window's three buttons (the
  * Overview's and the house league schedule's are the others, same words and icon, owner 2026-11-26). The closures showing
@@ -48,7 +49,7 @@ import ReopenPlaceWindow from '@/components/admin/kit/club/places/ReopenPlaceWin
 import ReopenSeveralWindow from '@/components/admin/kit/club/places/ReopenSeveralWindow';
 import ClosedPlacesBox from '@/components/admin/kit/club/places/ClosedPlacesBox';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
-// ⚖ Inside Organization (Club Tier Stage 13i, A5) the place names this tab, so only its actions remain (TabPageHeader).
+// ⚖ Inside Permits & venues (Club seats Stage 1) the place names this tab, so only its actions remain (TabPageHeader).
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar, kit } from '@/components/coaches/kit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
@@ -61,6 +62,7 @@ import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindo
 import own from '@/components/admin/kit/club/VenueLibrary.module.css';
 import { NO_USAGE, VENUE_LIBRARY_WORDS as W, bookedSentence, facilitiesCell, type LibraryVenue, type VenueUsage } from '@/lib/venue-library';
 import { PERMIT_WORDS as PW } from '@/lib/permit-words';
+import { PERMITS_PLACE_TITLE, VENUES_TAB_LABEL, venuesHref } from '@/lib/admin-kit-nav';
 import type { VenuePermitRow } from '@/lib/permit-server';
 import LoadingState from '@/components/shared/LoadingState';
 
@@ -74,7 +76,8 @@ type Level =
 
 export default function VenueLibraryPage() {
   const { currentOrg, loading: orgLoading, userRole } = useOrg();
-  usePageTitle('Venue library');
+  // dot-join-ok: the browser tab names the tab, then its place (a title, not a list of facts)
+  usePageTitle(`${VENUES_TAB_LABEL} · ${PERMITS_PLACE_TITLE}`);
   const isPhone = useIsPhone();
   const router = useRouter();
   const search = useSearchParams();
@@ -176,19 +179,19 @@ export default function VenueLibraryPage() {
   );
   const header = (
     <TabPageHeader
-      eyebrow="Organization"
-      title="Venue library"
+      eyebrow={PERMITS_PLACE_TITLE}
+      title={VENUES_TAB_LABEL}
       inlineActions
       actions={planAllowed && isPhone && (canSave || canClose) ? doors : undefined}
     />
   );
 
-  if (orgLoading || oldPermitsAddress) return <PageLoading header={header} label="Loading the Venue library…" />;
+  if (orgLoading || oldPermitsAddress) return <PageLoading header={header} label="Loading the club’s venues…" />;
   if (!planAllowed) {
     return (
       <div className={ck.pageWide}>
         {header}
-        <EmptyCard icon={<MapPin size={28} aria-hidden />} title="The Venue library isn’t on your plan">{W.planLocked}</EmptyCard>
+        <EmptyCard icon={<MapPin size={28} aria-hidden />} title="Venues aren’t on your plan">{W.planLocked}</EmptyCard>
       </div>
     );
   }
@@ -294,7 +297,7 @@ export default function VenueLibraryPage() {
       {failed ? (
         <LoadFailed title={W.loadFailed} onRetry={() => void load()} />
       ) : !read ? (
-        <LoadingState label="Loading the Venue library…" />
+        <LoadingState label="Loading the club’s venues…" />
       ) : active.length === 0 && archived.length === 0 ? (
         <EmptyCard icon={<MapPin size={28} aria-hidden />} title={W.emptyTitle}
           action={canSave ? <button type="button" className="btn btn-lime" onClick={() => setAsking('add')}><Plus size={14} aria-hidden /> Add venue</button> : undefined}>
@@ -376,7 +379,7 @@ export default function VenueLibraryPage() {
           orgSlug={slug}
           eyebrow={CW.eyebrow}
           initialVenueId={closing.venueId}
-          venueLibraryHref={`/${slug}/admin/org/venues`}
+          venueLibraryHref={venuesHref(`/${slug}/admin`)}
           onOpenVenueLibrary={canSave ? () => setAsking('add') : undefined}
           onClosed={() => { void loadClosures(); }}
           onClose={() => setClosing(null)}

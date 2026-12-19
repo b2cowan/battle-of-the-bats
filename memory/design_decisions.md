@@ -11474,3 +11474,12 @@ Newest entries first. All decisions here are binding in future sessions unless e
 **Answers:** the 2026-10-18 entry's open question for a multi-pick field on a phone, for this window. A later multi-pick FORM field reuses `TickPicker`, not the filter.
 **In a short window (design pass, 2026-11-26):** a floating list is cut off at the window's foot, so while the window has nothing listed under the field, the open list takes its own room and the window grows to it.
 **Applies to:** admin form fields that pick several things; not toolbar filters.
+
+---
+
+### 2026-12-18 — THE CLUB SIDEBAR IS FIVE HEADINGS; PERMITS & VENUES IS ONE PLACE; THE OVERVIEW SHOWS THE SAME MAP (owner, Club seats Stage 1, the drawing's 18 asks ruled as recommended — https://claude.ai/artifact/PEpzto9AwEiWX7B9XUCC4z)
+**Decision (owner):** Under Overview the club sidebar has five headings: **Where & when** (Calendar, Schedules, Permits & venues), **Programs** (then **Also on your plan** when it has something in it), **Community** (Families, People), **Get the word out** (Public site, Communications, Sponsorships) and **Club office** (Accounting, Organization). The three unheaded rows are gone. The phone's More sheet uses the same headings, without what the bar and tiles already show.
+**Permits & venues:** one place with two tabs, Permits and Venues. Venues was Organization's "Venue library", and its old address (`/admin/org/venues`) forwards to `/admin/permits/venues`. The word "Venue library" is retired everywhere a customer reads it. Someone whose only Organization tab was the Venue library no longer has an Organization row.
+**The Overview's "Around your club":** the same groups and rows as the sidebar, side by side (two columns on a phone), each row with its waiting count. It replaces the "Your programs" cards. "Also on your plan" stays off the map; a league that isn't running shows as one quiet row with *Start a season*. Calls made in the build: the public site keeps its Online/Offline chip, and the map has no captions.
+**Standing rule (ask 3):** a new place joins one of the five headings. It never adds a sixth heading or an unheaded row. `PLACE_GROUP` in `lib/admin-kit-nav.ts` is where that is decided.
+**Applies to:** `lib/admin-kit-nav.ts` (`clubPlaceGroups`, `CLUB_PLACE_HEADINGS`, `permitsTabs`), `AdminKitRail`, `AdminKitBottomNav`, `ClubHubKit`; NAV_STANDARD N2, N7, N10 and N11.

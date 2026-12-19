@@ -180,7 +180,7 @@
   "app/[orgSlug]/admin/org/settings/pdf/page.tsx": [
     "fa32cb73f0dd"
   ],
-  "app/[orgSlug]/admin/org/venues/page.tsx": [
+  "app/[orgSlug]/admin/permits/venues/page.tsx": [
     "92afe5bf8cb4",
     "e040747c36f3"
   ],

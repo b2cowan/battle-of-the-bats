@@ -131,7 +131,8 @@ describe('3 · a page its tab row reaches has no title or back link of its own',
   });
   it('the Organization pages the tournament side also renders switch by place (TabPageHeader)', () => {
     for (const f of ['components/admin/kit/club/MembersKit.tsx', 'components/admin/kit/club/AuditLogKit.tsx', 'components/admin/kit/club/SettingsKit.tsx',
-      `${A}/org/venues/page.tsx`, `${A}/org/settings/pdf/page.tsx`]) {
+      // The Venues tab moved under Permits & venues (Club seats Stage 1); it keeps the same header rule.
+      `${A}/permits/venues/page.tsx`, `${A}/org/settings/pdf/page.tsx`]) {
       const code = readCode(f);
       assert.match(code, /<TabPageHeader\b/, f);
       assert.doesNotMatch(code, /<AdminPageHeader\b/, f);
@@ -182,7 +183,7 @@ describe('3 · a page its tab row reaches has no title or back link of its own',
 
 describe('4 · Organization', () => {
   const linksFor = (role: string) => kitOrgLinks({
-    base: BASE, role, isCanceled: false, canSeeMembers: role !== 'league_registrar', hasVenueLibrary: true,
+    base: BASE, role, isCanceled: false, canSeeMembers: role !== 'league_registrar',
   });
   it('Plan & billing, Tournaments and the Coaches Portal are never Organization tabs (Ask 3 A, Ask 4 B)', () => {
     for (const role of ['owner', 'admin', 'league_admin', 'league_registrar', 'treasurer']) {

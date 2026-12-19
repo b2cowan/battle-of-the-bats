@@ -88,7 +88,9 @@ describe('the band is its own read, after This morning', () => {
 
   it('puts the band ABOVE This morning, never instead of it', () => {
     assert.ok(hub.indexOf('<ClubBand') < hub.indexOf('id="hub-brief"'));
-    assert.ok(hub.includes('id="hub-programs"'));
+    // Club seats Stage 1 (ask 13): "Your programs" became "Around your club", the map of the person's places.
+    assert.ok(hub.includes('id="hub-places"'));
+    assert.ok(hub.indexOf('id="hub-brief"') < hub.indexOf('id="hub-places"'), 'the map sits under This morning');
   });
 });
 

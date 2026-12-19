@@ -82,7 +82,8 @@ const BANDS: { id: 'now' | 'later' | 'ended'; label: string }[] = [
 
 export default function PermitsPage() {
   const { currentOrg, loading: orgLoading } = useOrg();
-  usePageTitle(PW.placeTitle);
+  // dot-join-ok: the browser tab names the tab, then its place (a title, not a list of facts)
+  usePageTitle(`Permits · ${PW.placeTitle}`);
   const isPhone = useIsPhone();
   const search = useSearchParams();
   const slug = currentOrg?.slug ?? '';
@@ -323,11 +324,11 @@ export default function PermitsPage() {
           <Callout role="note"><b>{CSW.noPermit.giveLeague}</b>{' '}{isPhone ? NEW_SCHEDULE_ON_A_COMPUTER : <Link href={timeAskHref(`/${slug}/admin`, { kind: 'new', permitId: null })}>{CSW.noPermit.newSchedule} ›</Link>}</Callout>
         )}
         {venues && venues.length === 0 && permits.canSave ? (
-          // No venue, no permit (W1–W3): the Venue library is the way in, as an outline door for those who can add a permit —
+          // No venue, no permit (W1–W3): the Venues tab is the way in, as an outline door for those who can add a permit —
           // Add permit stays the screen's one lime. Someone who only reads permits (a league admin, S6·5) is never told to add
           // one: they get the plain card below (/review 2026-11-30).
           <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyNoVenueTitle}
-            action={<Link href={`/${slug}/admin/org/venues`} className="btn btn-outline">{PW.venueLibraryDoor}</Link>}>
+            action={<Link href={`/${slug}/admin/permits/venues`} className="btn btn-outline">{PW.venueLibraryDoor}</Link>}>
             {PW.emptyNoVenueBody}
           </EmptyCard>
         ) : (

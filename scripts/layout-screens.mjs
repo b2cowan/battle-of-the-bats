@@ -1677,12 +1677,13 @@ export const SCREENS = [
   { id: 'admin-org-settings-offline',  area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site`,
     interact: openKitTakeOffline, scope: '[data-kit-dialog]' },
   { id: 'admin-org-settings-pdf',      area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings/pdf` },
-  { id: 'admin-org-venues',            area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/venues` },
+  { id: 'admin-org-venues',            area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/permits/venues` },
   // Club Tier Stage 6b: the Venue library's read-first venue window and Add venue (it asks), and the club calendar's
+  // (Re-pathed by Club seats Stage 1: the library is Permits & venues' Venues tab; the ids keep their baselines.)
   // three views (desk and phone — the sweep's widths). The calendar opens on the sweep clock's week.
-  { id: 'admin-org-venues-window',     area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/venues`,
+  { id: 'admin-org-venues-window',     area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/permits/venues`,
     interact: (page) => openKitDialogBy(page, page.locator('table button:visible, [data-row-list] button:visible')), scope: '[data-kit-dialog]' },
-  { id: 'admin-org-venues-add',        area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/venues`,
+  { id: 'admin-org-venues-add',        area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/permits/venues`,
     interact: (page) => openKitDialogBy(page, page.locator('#org-venue-add-btn:visible')), scope: '[data-kit-dialog]' },
   // Club Tier Stage 10a: the permits list (the year pill, the table in its bands), a permit's read-first window (its time,
   // the cost and use bands, the rows), and Add permit (it asks). Fixture: --club-permits. Re-pathed by 13c (C1 = A): the

@@ -102,9 +102,9 @@ describe('the words group by park (the drawing\'s tabs 1, 4 and 5; note 14)', ()
     assert.equal(W.tournamentAt(4, [harbour, d(1)], true), '4 games on those places’ diamonds today');
   });
   it('two closures read "Reopen them"; one reads "Reopen it"', () => {
-    assert.equal(W.doneReopen(2), 'Reopen them from the Venue library.');
-    assert.equal(W.doneReopen(1), 'Reopen it from the Venue library.');
-    assert.match(W.doneUnchanged('all our fields are closed today.', 2), /Reopen them from the Venue library\.$/);
+    assert.equal(W.doneReopen(2), 'Reopen them from Venues.');
+    assert.equal(W.doneReopen(1), 'Reopen it from Venues.');
+    assert.match(W.doneUnchanged('all our fields are closed today.', 2), /Reopen them from Venues\.$/);
   });
   it('S3 · the preview is the public strip: ten diamonds at five parks are five rows, all shown', () => {
     const NOW = '2026-11-28T13:00:00Z';
@@ -134,7 +134,7 @@ describe('S1 · the Close a place window says what the site will really say (sum
     assert.equal(p.alreadySays, 'all our fields are closed today.');
     assert.equal(`${W.unchanged}${W.alreadySays(p.alreadySays!)}`, 'Your site won’t change. It already says all our fields are closed today.');
     assert.equal(W.empty([d3], DAY, false), 'Nothing is scheduled at Diamond 3 at Lions Park on Sat, Nov 28.', 'no false "still tells families"');
-    assert.equal(W.doneUnchanged(p.alreadySays!), 'Your site didn’t change: it already says all our fields are closed today. Reopen it from the Venue library.');
+    assert.equal(W.doneUnchanged(p.alreadySays!), 'Your site didn’t change: it already says all our fields are closed today. Reopen it from Venues.');
   });
   it('covered by a whole park: that closure\'s own sentence; by two parks: "their parks"', () => {
     const lionsUp = up({ scope: 'place', venueId: 'lions', placeName: 'Lions Park', lastDay: '2026-11-29', endsAt: end('2026-11-29') });
@@ -189,10 +189,10 @@ describe('T1 · a club with no places can close all its fields', () => {
     assert.equal(mayCloseEveryPlace('owner', { noPlaces: false, fromSeason: false }), true);
     assert.equal(mayCloseEveryPlace('admin', { noPlaces: false, fromSeason: false }), true);
     assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: true, fromSeason: true }), true);
-    assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: true, fromSeason: false }), false, 'from the Venue library or the Overview');
+    assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: true, fromSeason: false }), false, 'from Venues or the Overview');
     assert.equal(mayCloseEveryPlace('league_admin', { noPlaces: false, fromSeason: true }), false, 'K1 where places are listed');
     assert.equal(mayCloseEveryPlace('coach', { noPlaces: true, fromSeason: true }), false);
-    assert.equal(W.noPlacesAll, 'Your club has no places yet. To close one park or diamond, add it in the Venue library.');
+    assert.equal(W.noPlacesAll, 'Your club has no places yet. To close one park or diamond, add it in Venues.');
   });
   it('the Overview counts parks: two diamonds of one park are ONE place closed', () => {
     const c = (o: { scope: 'place' | 'diamond' | 'all'; venueId: string | null; placeName: string | null; facilityName: string | null }) => o;

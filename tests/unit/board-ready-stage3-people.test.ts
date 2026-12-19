@@ -80,14 +80,16 @@ describe('who opens People and its saved files (ruling 2)', () => {
 });
 
 describe('where it sits (ruling 3)', () => {
-  it('in the Club group, right after Families', () => {
+  // ⚖ Club seats Stage 1 (asks 1 and 2, owner 2026-12-18): People and Families are Community, People right after Families.
+  it('in Community, right after Families', () => {
     const k = (key: string) => ({ key });
     const groups = clubPlaceGroups({
       programs: [k('rep-teams'), k('accounting'), k('families'), k('public-site')], alsoOnPlan: [], organization: k('org'),
       communications: k('club-emails'), sponsorships: k('sponsorships'), people: k('people'),
     });
-    const club = groups.find(g => g.key === 'club')!.places.map(p => p.key);
-    assert.deepEqual(club, ['accounting', 'families', 'people', 'club-emails', 'sponsorships', 'public-site', 'org']);
+    assert.deepEqual(groups.find(g => g.key === 'community')!.places.map(p => p.key), ['families', 'people']);
+    assert.deepEqual(clubPlaceGroups({ programs: [], alsoOnPlan: [], organization: null, people: k('people') }).map(g => [g.key, g.places.map(p => p.key)]),
+      [['community', ['people']]], 'without Families, People holds Community alone');
   });
   it('tabs People · Documents · Document types · Duplicates; a person is a record page, not a tab', () => {
     assert.deepEqual(peopleTabs('/c/admin').map(t => t.label), ['People', 'Documents', 'Document types', 'Duplicates']);

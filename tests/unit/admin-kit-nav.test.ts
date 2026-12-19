@@ -8,7 +8,7 @@ import {
   kitPrograms, kitOrgLinks, kitBillingLink, isKitLinkActive, isKitLinkActiveAmong, activeKitSection,
   clubProgramOrder, INTERIM_PROGRAM_ORDER, PROGRAM_CAPABILITY, accountingTabs, accountingTabFor, tournamentBarKeys,
   familiesTabs, familiesTabFor, familiesChildHref, isFamiliesChildPage, kitOrgPlace, litClubPlace, orgTabs, placeGroupHeading,
-  clubPlaceAt, showsOrgBoard, kitPermitsLink, isTournamentOrgScreen, type ClubPlaceAccess,
+  clubPlaceAt, showsOrgBoard, kitPermitsLink, isTournamentOrgScreen, clubPlaceGroups, CLUB_PLACE_HEADINGS, type ClubPlaceAccess,
 } from '../../lib/admin-kit-nav.ts';
 import { clubNavFor, CLUB_BASE, RUNS_BOTH, RUNS_NEITHER } from './_club-people.ts';
 import { hasCapability, type Capability } from '../../lib/roles.ts';
@@ -54,7 +54,7 @@ describe('the admin kit nav — no dead door', () => {
       if (!routeExists(p.href)) dead.push(`${p.label} → ${p.href}`);
       for (const page of p.pages) if (!routeExists(page.href)) dead.push(`${p.label} › ${page.label} → ${page.href}`);
     }
-    for (const link of kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true })) {
+    for (const link of kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true })) {
       if (!routeExists(link.href)) dead.push(`Organization › ${link.label} → ${link.href}`);
     }
     assert.ok(routeExists(`${BASE}/org`), 'the Organization row opens the org overview');
@@ -62,7 +62,7 @@ describe('the admin kit nav — no dead door', () => {
   });
 
   it('the audit log has its row now that its page works; Notifications is still held', () => {
-    const labels = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true }).map(l => l.label);
+    const labels = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true }).map(l => l.label);
     assert.ok(labels.includes('Audit log'), 'Club Stage 1 (H08): the audit log works again (A04) and gets its row');
     assert.ok(!labels.includes('Notifications'), 'the org notifications path redirects to account settings, whose club card is not built (specimen 12)');
   });
@@ -78,16 +78,17 @@ describe("the admin kit nav — today's gates", () => {
 
   it('the Organization rows keep their owner / admin / cancelled gates', () => {
     const labels = (role: string, isCanceled = false) => kitOrgLinks({
-      base: BASE, role, isCanceled, canSeeMembers: true, hasVenueLibrary: true,
+      base: BASE, role, isCanceled, canSeeMembers: true,
     }).map(l => l.label);
-    assert.deepEqual(labels('owner'), ['Members', 'Audit log', 'Settings', 'Venue library', 'PDF settings']);
-    const teamLinks = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: false, isTeamWorkspace: true });
+    // Club seats Stage 1 (asks 1 and 14): the Venue library left Organization for Permits & venues' Venues tab.
+    assert.deepEqual(labels('owner'), ['Members', 'Audit log', 'Settings', 'PDF settings']);
+    const teamLinks = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, isTeamWorkspace: true });
     assert.equal(teamLinks.find(link => link.key === 'org/members')?.label, 'Staff & access');
     assert.equal(teamLinks.find(link => link.key === 'org/members')?.href, `${BASE}/org/members`);
     // An admin reaches Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
-    assert.deepEqual(labels('admin'), ['Members', 'Settings', 'Venue library', 'PDF settings']);
+    assert.deepEqual(labels('admin'), ['Members', 'Settings', 'PDF settings']);
     // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), the treasurer reaches Settings for its GST/HST card.
-    assert.deepEqual(labels('treasurer'), ['Members', 'Settings', 'Venue library']);
+    assert.deepEqual(labels('treasurer'), ['Members', 'Settings']);
     assert.deepEqual(labels('owner', true), [], 'billing is in the foot, never Organization');
   });
 
@@ -104,9 +105,9 @@ describe("the admin kit nav — today's gates", () => {
     // Organization section still says whose they are (club-stage1-screens-guard).
     // Settings left this list 2026-11-11 (Board Ready two-step, Part 3): an admin reads its two-step card, read-only.
     const owner = ['Audit log'];
-    const adminDoors = kitOrgLinks({ base: BASE, role: 'admin', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true }).map(l => l.label);
+    const adminDoors = kitOrgLinks({ base: BASE, role: 'admin', isCanceled: false, canSeeMembers: true }).map(l => l.label);
     for (const label of owner) assert.ok(!adminDoors.includes(label), `${label} is the owner's — not listed for an admin`);
-    const ownerDoors = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true }).map(l => l.label);
+    const ownerDoors = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true }).map(l => l.label);
     for (const label of owner) assert.ok(ownerDoors.includes(label), `the owner keeps ${label} as a door`);
     const nav = readCode('lib/admin-kit-nav.ts');
     assert.doesNotMatch(nav, /export function kitOrgLockedRows|export type KitLockedRow/, 'the locked-row list must not come back');
@@ -161,7 +162,7 @@ describe('Plan & billing under Settings & access (tournament tiers)', () => {
 
 describe('Audit log under Members (Organization rows)', () => {
   const base = '/demo/admin';
-  const org = kitOrgLinks({ base, role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true });
+  const org = kitOrgLinks({ base, role: 'owner', isCanceled: false, canSeeMembers: true });
   const lit = (page: string) => org.filter(l => isKitLinkActiveAmong(`${base}/org/${page}`, l, org)).map(l => l.key);
   it('only Audit log lights on its own page — Members steps aside', () => {
     assert.deepEqual(lit('members/audit'), ['org/audit']);
@@ -169,7 +170,6 @@ describe('Audit log under Members (Organization rows)', () => {
   it('Members still lights on its own page, and every other Organization page lights exactly one row', () => {
     assert.deepEqual(lit('members'), ['org/members']);
     assert.deepEqual(lit('settings'), ['org/settings']);
-    assert.deepEqual(lit('venues'), ['org/venues']);
     assert.deepEqual(lit('settings/pdf'), ['org/pdf']);
   });
 });
@@ -411,13 +411,16 @@ describe('13i · the club sidebar lists places only', () => {
   // the owner, admins and the treasurer (their default) — owner 12, admin 11, treasurer 6; the league seats unchanged.
   // ⚖ Board Ready Stage 5 (round 1 ask 1): Events after House league in Programs, for the owner, admins, the league admin and
   // the registrar — owner 13, admin 12, league admin 7, registrar 6, once Events is open (pinned open for this file).
+  // ⚖ Club seats Stage 1 (asks 1 and 2, owner 2026-12-18): the SAME places, regrouped — Overview alone; Where & when (Calendar,
+  // Schedules, Permits & venues); Programs; Community (Families, People); Get the word out (Public site, Communications,
+  // Sponsorships); Club office (Accounting, Organization). No place added, removed or regated: the counts hold.
   it('the place lists and their gates: owner 13, admin 12, league admin 7, registrar 6, treasurer 6', () => {
-    assert.deepEqual(rows('owner'), ['overview', 'calendar', 'permits', 'schedules', 'rep-teams', 'house-league', 'events', 'accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']);
-    assert.deepEqual(rows('admin'), ['overview', 'calendar', 'permits', 'schedules', 'rep-teams', 'house-league', 'events', 'accounting', 'club-emails', 'sponsorships', 'public-site', 'org'], 'no Families: an explicit grant only');
+    assert.deepEqual(rows('owner'), ['overview', 'calendar', 'schedules', 'permits', 'rep-teams', 'house-league', 'events', 'families', 'public-site', 'club-emails', 'sponsorships', 'accounting', 'org']);
+    assert.deepEqual(rows('admin'), ['overview', 'calendar', 'schedules', 'permits', 'rep-teams', 'house-league', 'events', 'public-site', 'club-emails', 'sponsorships', 'accounting', 'org'], 'no Families: an explicit grant only');
     assert.deepEqual(rows('league_admin'), ['overview', 'calendar', 'permits', 'house-league', 'events', 'club-emails', 'org']);
     // Trust close-out 2 (owner 2026-11-18): a registrar no longer reads permits; Organization stays, holding The board.
     assert.deepEqual(rows('league_registrar'), ['overview', 'calendar', 'house-league', 'events', 'club-emails', 'org']);
-    assert.deepEqual(rows('treasurer'), ['overview', 'permits', 'accounting', 'club-emails', 'sponsorships', 'org']);
+    assert.deepEqual(rows('treasurer'), ['overview', 'permits', 'club-emails', 'sponsorships', 'accounting', 'org']);
   });
 
   it('Permits: those who schedule, run tournaments or handle money (trust close-out 2, owner 2026-11-18; replaces 13c staff = A)', () => {
@@ -448,22 +451,45 @@ describe('13i · the club sidebar lists places only', () => {
     assert.ok(routeExists('/demo-club/admin/club-emails'), 'the page exists');
   });
 
-  it('13c · the bar names Permits where the rail lists it — a one-page place, so no tab row', () => {
+  it('Club seats Stage 1 · the bar names Permits & venues where the rail lists it, with its two tabs Permits · Venues', () => {
     const access = { canUse: () => true, seasonAccess: null, orgTabs: null, runsRepTeams: true, hasPayouts: false, opensFamilies: true };
     const place = clubPlaceAt('/o/admin/permits', '/o/admin', { ...access, opensPermits: true });
     assert.equal(place?.key, 'permits');
-    assert.equal(place?.title, 'Permits');
-    assert.equal(place?.tabs.length, 1, 'a row of one tab is no row (HubTabBar)');
+    assert.equal(place?.title, 'Permits & venues');
+    assert.deepEqual(place?.tabs.map(t => [t.label, t.href]), [['Permits', '/o/admin/permits'], ['Venues', '/o/admin/permits/venues']]);
+    assert.equal(place?.activeId, 'permits');
+    assert.equal(clubPlaceAt('/o/admin/permits/venues', '/o/admin', { ...access, opensPermits: true })?.activeId, 'venues', 'the Venues tab lights on its own address');
     assert.equal(clubPlaceAt('/o/admin/permits', '/o/admin', access), null, 'not for someone the rail does not list it for');
+    assert.equal(clubPlaceAt('/o/admin/permits/venues', '/o/admin', access), null, 'nor its Venues tab');
     assert.equal(clubPlaceAt('/o/admin/permitsx', '/o/admin', { ...access, opensPermits: true }), null, 'never a sibling address');
+    assert.equal(kitPermitsLink({ base: '/o/admin', readsLibrary: true, isCanceled: false, tournamentTier: false, hasVenueLibrary: true })?.label, 'Permits & venues');
+    assert.ok(routeExists('/demo-club/admin/permits/venues'), 'the Venues tab is a page');
   });
 
-  it('the groups: Programs (Rep teams, House league, Events), then Also on your plan, then Club with Organization last', () => {
+  it('the five groups (Club seats Stage 1, asks 1 and 2): Where & when, Programs then Also on your plan, Community, Get the word out, Club office', () => {
     const owner = clubNavFor('owner', RUNS_BOTH).groups.map(g => [g.key, g.places.map(p => p.key)]);
-    assert.deepEqual(owner, [['programs', ['rep-teams', 'house-league', 'events']], ['club', ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']]], 'a hosted Tournaments is the foot’s door, not a place');
+    assert.deepEqual(owner, [
+      ['where', ['calendar', 'schedules', 'permits']],
+      ['programs', ['rep-teams', 'house-league', 'events']],
+      ['community', ['families']],
+      ['word', ['public-site', 'club-emails', 'sponsorships']],
+      ['office', ['accounting', 'org']],
+    ], 'a hosted Tournaments is the foot’s door, not a place');
     assert.equal(clubNavFor('owner', RUNS_BOTH).tournamentsDoor, true);
     const notYet = clubNavFor('owner', RUNS_NEITHER).groups.map(g => [g.key, g.places.map(p => p.key)]);
-    assert.deepEqual(notYet, [['programs', ['rep-teams', 'events']], ['also', ['house-league']], ['club', ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']]], 'Tournaments is never a row in the middle');
+    assert.deepEqual(notYet, [
+      ['where', ['calendar', 'schedules', 'permits']],
+      ['programs', ['rep-teams', 'events']],
+      ['also', ['house-league']],
+      ['community', ['families']],
+      ['word', ['public-site', 'club-emails', 'sponsorships']],
+      ['office', ['accounting', 'org']],
+    ], 'Tournaments is never a row in the middle; Also on your plan follows Programs');
+    // People joins Community after Families (Board Ready Stage 3, ruling 3); the words are the ruled ones (ask 1).
+    const people = { key: 'people' };
+    assert.deepEqual(clubPlaceGroups({ programs: [{ key: 'families' }], alsoOnPlan: [], organization: null, people }).map(g => [g.heading, g.places.map(p => p.key)]),
+      [['Community', ['families', 'people']]]);
+    assert.deepEqual(Object.values(CLUB_PLACE_HEADINGS), ['Where & when', 'Programs', 'Also on your plan', 'Community', 'Get the word out', 'Club office']);
     assert.equal(clubNavFor('owner', RUNS_NEITHER).tournamentsDoor, true, 'one place before and after the first tournament (owner 2026-11-11): the foot door');
   });
 
@@ -487,10 +513,10 @@ describe('13i · the club sidebar lists places only', () => {
 
   it('every group with a row wears its heading, a lone row too; a group with no rows wears none and is not listed', () => {
     const headings = (role: OrgRole, shape = RUNS_BOTH) => clubNavFor(role, shape).groups.map(placeGroupHeading);
-    assert.deepEqual(headings('owner'), ['Programs', 'Club']);
-    assert.deepEqual(headings('league_registrar'), ['Programs', 'Club'], 'House league and Organization, each alone, each named');
-    assert.deepEqual(headings('treasurer'), ['Club'], 'Accounting and Organization');
-    assert.deepEqual(headings('admin', RUNS_NEITHER), ['Programs', 'Also on your plan', 'Club'], 'Rep teams alone is named too');
+    assert.deepEqual(headings('owner'), ['Where & when', 'Programs', 'Community', 'Get the word out', 'Club office']);
+    assert.deepEqual(headings('league_registrar'), ['Where & when', 'Programs', 'Get the word out', 'Club office'], 'Calendar, House league, Communications and Organization: lone rows, each named');
+    assert.deepEqual(headings('treasurer'), ['Where & when', 'Get the word out', 'Club office'], 'Permits & venues; Communications and Sponsorships; Accounting and Organization');
+    assert.deepEqual(headings('admin', RUNS_NEITHER), ['Where & when', 'Programs', 'Also on your plan', 'Get the word out', 'Club office'], 'Rep teams alone is named too');
     for (const role of ['owner', 'admin', 'league_registrar', 'treasurer'] as OrgRole[]) {
       for (const shape of [RUNS_BOTH, RUNS_NEITHER]) {
         const groups = clubNavFor(role, shape).groups;
@@ -509,7 +535,12 @@ describe('13i · the club sidebar lists places only', () => {
     assert.equal(lit('/org/members/audit'), 'org');
     assert.equal(lit('/org/board'), 'org');
     assert.equal(lit('/accounting/teams/t1'), 'accounting');
-    assert.equal(lit('/calendar'), null, 'Calendar lights its own row, no place');
+    // Club seats Stage 1: Calendar, Schedules and Permits & venues are places now (Where & when), so they light here.
+    assert.equal(lit('/calendar'), 'calendar');
+    assert.equal(lit('/schedules/sch1'), 'schedules', 'a schedule lights Schedules');
+    assert.equal(lit('/permits'), 'permits');
+    assert.equal(lit('/permits/venues'), 'permits', 'the Venues tab lights Permits & venues');
+    assert.equal(lit('/calendarx'), null, 'never a sibling address');
     assert.equal(lit(''), null, 'Overview lights its own row');
     // ⚖ Ask 4 = B: Plan & billing lives under /org but is no Organization tab — its foot row is the lit one, no place.
     assert.ok(billing && billing.href.startsWith(`${BASE}/org/`), 'the club plan’s billing page is under Organization’s address');
@@ -521,7 +552,7 @@ describe('13i · the club sidebar lists places only', () => {
     assert.deepEqual(clubProgramOrder(RUNS_BOTH).lead, ['rep-teams', 'house-league', 'accounting', 'families', 'public-site', 'tournaments']);
     const nav = readCode('lib/admin-kit-nav.ts');
     assert.match(nav, /const LEAD_ORDER: readonly AdminProgramKey\[\] = \[\n  'rep-teams', 'house-league', 'accounting', 'families', 'public-site', 'tournaments',\n\];/);
-    assert.match(nav, /const PLACE_GROUP: Record<AdminProgramKey, 'programs' \| 'club'> = \{/);
+    assert.match(nav, /const PLACE_GROUP: Record<AdminProgramKey, 'programs' \| 'community' \| 'word' \| 'office'> = \{/);
   });
 
   it('the rail and the sheet read the one list of places; nothing renders under a row', () => {
@@ -533,7 +564,10 @@ describe('13i · the club sidebar lists places only', () => {
     assert.doesNotMatch(rail, /RepTeamBlock|SeasonBlock|repTeamPages|seasonPages|\.pages\.map|programOpen|useRailTeam/, 'a row opens pages under it again');
     assert.ok(!existsSync(path.join(process.cwd(), 'components/admin/kit/useRailTeam.ts')), 'the rail’s team name store is back');
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');
-    assert.match(hook, /const placeGroups = tournamentOnly \|\| isCanceled \? \[\] : clubPlaceGroups<KitLink>\(\{\s*programs: navPrograms, alsoOnPlan, organization: kitOrgPlace\(\{ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard \}\), communications: communicationsLink, sponsorships: sponsorshipsLink,\s*events: eventsLink, people: peopleLink,\s*\}\);/);
+    // One set of places feeds the sidebar's groups AND the Overview's map (Club seats Stage 1, ask 13): they cannot drift.
+    assert.match(hook, /const placeSet = \{\s*calendar: calendarLink, schedules: schedulesLink, permits: permitsLink, organization: orgPlace,\s*communications: communicationsLink, sponsorships: sponsorshipsLink, events: eventsLink, people: peopleLink,\s*\};/);
+    assert.match(hook, /const placeGroups = tournamentOnly \|\| isCanceled \? \[\] : clubPlaceGroups<KitLink>\(\{ \.\.\.placeSet, programs: navPrograms, alsoOnPlan \}\);/);
+    assert.match(hook, /const overviewGroups = tournamentOnly \|\| isCanceled \? \[\] : clubPlaceGroups<KitLink>\(\{ \.\.\.placeSet, programs, alsoOnPlan: \[\] \}\);/);
     assert.match(hook, /const litPlace = litClubPlace\(pathname, base, billingLink\);/);
   });
 
@@ -541,11 +575,11 @@ describe('13i · the club sidebar lists places only', () => {
     const owner = clubNavFor('owner', RUNS_BOTH);
     assert.deepEqual(owner.orgPlace, { key: 'org', label: 'Organization', href: `${BASE}/org`, icon: owner.orgPlace!.icon });
     const tabs = orgTabs({ base: BASE, orgLinks: owner.orgLinks, showsBoard: false });
-    assert.deepEqual(tabs.map(t => t.label), ['Members', 'Audit log', 'Settings', 'Venue library', 'PDF settings']);
+    assert.deepEqual(tabs.map(t => t.label), ['Members', 'Audit log', 'Settings', 'PDF settings'], 'the Venues tab moved to Permits & venues (Club seats Stage 1)');
     assert.ok(!tabs.some(t => t.id === 'org/billing' || /billing/i.test(t.href)), 'Plan & billing became an Organization tab');
     assert.equal(kitOrgPlace({ base: BASE, orgLinks: [], tournamentOnly: false }), null, 'no tabs to hold, no place');
     assert.equal(kitOrgPlace({ base: BASE, orgLinks: owner.orgLinks, tournamentOnly: true }), null, 'tournament-only: the flat Account list');
-    assert.deepEqual(kitOrgLinks({ base: BASE, role: 'owner', isCanceled: true, canSeeMembers: true, hasVenueLibrary: true }), [], 'a cancelled club has no Organization links, so no place');
+    assert.deepEqual(kitOrgLinks({ base: BASE, role: 'owner', isCanceled: true, canSeeMembers: true }), [], 'a cancelled club has no Organization links, so no place');
   });
 });
 
@@ -628,7 +662,7 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
   });
 
   it('a one-tab person gets a place with ONE tab (the bar then draws no row)', () => {
-    const one = clubPlaceAt(`${B}/org/venues`, B, { ...owner, orgTabs: [{ id: 'org/venues', label: 'Venue library', href: `${B}/org/venues` }] });
+    const one = clubPlaceAt(`${B}/org/board`, B, { ...owner, orgTabs: [{ id: 'org/board', label: 'The board', href: `${B}/org/board` }] });
     assert.equal(one?.tabs.length, 1);
     // Round 4 (2026-11-08): the one place model both headers read decides it.
     assert.match(readCode('components/admin/useAdminPlace.tsx'), /tabbed: place && place\.tabs\.length > 1 \? place : null,/);

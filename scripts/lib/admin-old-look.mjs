@@ -46,7 +46,7 @@ const OWNERS = [
   ['app/[orgSlug]/admin/admin-common.module.css', 'whichever redesign stage rebuilds its last user (tournament and club screens share it)'],
   ['app/[orgSlug]/admin/accounting/', 'Club Tier Stage 3 — Accounting'],
   ['app/[orgSlug]/admin/public-site/', 'Club Tier Stage 4 — the public site editor'],
-  ['app/[orgSlug]/admin/org/venues/', 'Club Tier Stage 6 — the venue library'],
+  ['app/[orgSlug]/admin/permits/venues/', 'Club Tier Stage 6 — the venue library (Permits & venues › Venues since Club seats Stage 1)'],
   ['app/[orgSlug]/admin/house-league/', 'Club Tier Stage 9 — house league'],
 ];
 

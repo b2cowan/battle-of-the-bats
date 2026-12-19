@@ -122,7 +122,7 @@ export const EVENTS_WORDS = {
     to: 'to',
     timePlaceholder: 'Choose a time',
     where: 'Venue',
-    whereHint: 'From your Venue library.',
+    whereHint: 'From your venues.',
     noVenueMatch: 'No venue matches that.',
     addVenue: '＋ Add a venue',
     shownTo: 'Shown to',
@@ -290,7 +290,7 @@ export const EVENTS_WORDS = {
     endTime: 'Choose an end time, or leave it blank.', // (not drawn)
     endBeforeStart: 'The end needs to be after the start. For an evening past midnight, leave the end blank.',
     venue: 'Choose a venue.', // (not drawn)
-    venueGone: 'That venue isn’t in your Venue library any more. Choose another.', // (not drawn)
+    venueGone: 'That venue isn’t on the Venues tab any more. Choose another.', // (not drawn)
     shownTo: 'Choose who it’s shown to.', // (not drawn)
     aboutLong: 'Keep this to 2,000 characters.', // (not drawn)
     // Part 3 Session 3 (drawing tab 7's notes, ruling 5).

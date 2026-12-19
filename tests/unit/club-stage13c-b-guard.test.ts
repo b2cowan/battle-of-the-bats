@@ -49,10 +49,14 @@ describe('B1 · "Outside the permit · N": owner and admin only, its own read af
     assert.equal(permitDoor('/demo/admin/permits', ['p1']), '/demo/admin/permits?permit=p1');
     assert.equal(permitDoor('/demo/admin/permits', ['p1', 'p2']), '/demo/admin/permits');
   });
-  it('the Permits row and the More sheet\'s row carry the same N, from the one provider value', () => {
-    assert.match(read('components/admin/kit/useAdminKitNav.ts'), /permitsCount: club\.outside\?\.count \?\? 0/);
-    assert.match(read('components/admin/kit/AdminKitRail.tsx'), /count=\{permitsCount\} countLabel=\{CSW\.dateOffCount\.countLabel\(permitsCount\)\}/);
-    assert.match(read('components/admin/kit/AdminKitBottomNav.tsx'), /\{permitsLink && row\(permitsLink, permitsCount\)\}/);
+  // Club seats Stage 1: Permits & venues is a place of Where & when, so its N rides the one place count every row reads.
+  it('the Permits & venues row, the More sheet\'s row and the Overview map carry the same N, from the one provider value', () => {
+    const hook = read('components/admin/kit/useAdminKitNav.ts');
+    assert.match(hook, /const permitsCount = club\.outside\?\.count \?\? 0;/);
+    assert.match(hook, /const placeCount = \(key: string\): number => \(key === 'permits' \? permitsCount : briefPlaceCount\(club\.brief, key\)\);/);
+    assert.match(read('components/admin/kit/AdminKitRail.tsx'), /countLabel=\{place\.key === 'permits' \? CSW\.dateOffCount\.countLabel\(count\) : `\$\{count\} waiting`\}/);
+    assert.match(read('components/admin/kit/AdminKitBottomNav.tsx'), /const programCount = placeCount;/);
+    assert.match(read('components/admin/kit/club/ClubHubKit.tsx'), /const waiting = placeCount\(place\.key\);/);
   });
 });
 

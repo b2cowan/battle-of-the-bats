@@ -584,4 +584,4 @@ head('Done');
 console.log(`  Tournament   /${SLUG}/${TOURNAMENT_SLUG}   ("Live now" holds until about ${wall(NOW.getTime() + (LENGTH + 30 - Math.max(...LIVE_AGO)) * MIN).time.slice(0, 5)} ${TZ}: capture before then)`);
 console.log(`  Roster       /${SLUG}/coaches/teams/${team.id}/roster   (sign in as ${COACH.email})`);
 console.log(`  Books        /${SLUG}/admin/accounting/budget-vs-actual   (sign in as president@${D})`);
-if (CLOSURE_WALK) console.log(`  Close a place  /${SLUG}/admin/org/venues   (sign in as president@${D} or league@${D}; the coach side as ${COACH.email})`);
+if (CLOSURE_WALK) console.log(`  Close a place  /${SLUG}/admin/permits/venues   (sign in as president@${D} or league@${D}; the coach side as ${COACH.email})`);

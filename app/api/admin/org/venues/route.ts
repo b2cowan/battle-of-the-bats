@@ -174,7 +174,7 @@ export const POST = withObservability(async (req: Request) => {
   }
   // ⚖ THE SAVE RULE, on every write (Ask 9; D02).
   if (!canSaveVenueLibrary(ctx.role, ctx.capabilities)) {
-    return venueRefusal(403, 'no_venue_permission', 'Your role can’t change the Venue library. Ask your club’s owner or an admin.');
+    return venueRefusal(403, 'no_venue_permission', 'Your role can’t change the club’s venues. Ask your club’s owner or an admin.');
   }
   const orgId = ctx.org.id;
 
@@ -387,5 +387,5 @@ function venueRefusal(status: number, code: string, error: string) {
 }
 
 function notInLibrary() {
-  return venueRefusal(404, 'not_in_library', 'That isn’t in your Venue library any more. Reload the page.');
+  return venueRefusal(404, 'not_in_library', 'That isn’t on the Venues tab any more. Reload the page.');
 }

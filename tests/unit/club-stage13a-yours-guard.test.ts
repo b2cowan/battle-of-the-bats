@@ -57,22 +57,25 @@ describe('B2 · the one waiting count', () => {
     assert.match(brief, /'familyChildDuplicates' \| 'peopleDuplicates' \| 'leagueRegistrations' \| 'clubPhotos' \| 'clubNews', number>>/);
   });
 
-  it('the rail row, the phone tab and the Overview card all read that key through briefProgramCount', () => {
+  it('the rail row, the phone tab and the Overview map all read that key through briefProgramCount', () => {
     const provider = readCode(PROVIDER);
     assert.match(provider, /'house-league': 'leagueRegistrations',/);
     assert.match(provider, /\| 'leagueRegistrations' \| 'clubPhotos' \| 'clubNews';/);
     // 13i Session B: the rail's place row (one row per place, at every depth) and the phone's doors read one place count.
     assert.match(provider, /export function briefPlaceCount\(brief: ClubBrief \| null, placeKey: string\): number \{\s*if \(placeKey === 'people'\) return brief\?\.counts\.peopleDuplicates \?\? 0;\s*return isAdminProgramKey\(placeKey\) \? briefProgramCount\(brief, placeKey\) : 0;/);
-    assert.match(readCode('components/admin/kit/AdminKitRail.tsx'), /const count = briefPlaceCount\(brief, place\.key\);/);
-    assert.match(readCode('components/admin/kit/AdminKitBottomNav.tsx'), /const programCount = \(key: string\) => briefPlaceCount\(brief, key\);/);
+    // Club seats Stage 1: ONE place count, the hook's (`placeCount`: Permits & venues' own N, else `briefPlaceCount`), read by
+    // the rail's rows, the phone's doors and the Overview's map alike.
+    assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /const placeCount = \(key: string\): number => \(key === 'permits' \? permitsCount : briefPlaceCount\(club\.brief, key\)\);/);
+    assert.match(readCode('components/admin/kit/AdminKitRail.tsx'), /const count = placeCount\(place\.key\);/);
+    assert.match(readCode('components/admin/kit/AdminKitBottomNav.tsx'), /const programCount = placeCount;/);
     const hub = readCode(HUB);
-    assert.match(hub, /const waiting = briefProgramCount\(brief, p\.key\);/);
-    // Any program with a waiting count wears the pill (one with no count answers 0), the House league card included.
-    assert.match(hub, /const count = waiting > 0\n/);
-    assert.match(hub, /aria-label=\{`\$\{waiting\} waiting`\}>\{kitCountText\(waiting\)\}<\/span>/);
-    // 3F (owner 2026-11-29): the Public site card wears Online / Offline AND the count — the count no longer replaces the chip,
-    // and it rides in the same title group, chip first. Only the Public site card has the chip; the count is every card's.
-    assert.match(hub, /\{p\.key === 'public-site' && <CoachChip tone=\{currentOrg\.isPublic \? 'good' : 'warn'\}>\{currentOrg\.isPublic \? 'Online' : 'Offline'\}<\/CoachChip>\}\s*\{count\}/);
+    assert.match(hub, /const waiting = placeCount\(place\.key\);/);
+    // Any place with a waiting count wears the pill (one with no count answers 0), House league included.
+    assert.match(hub, /\{waiting > 0 && \(/);
+    assert.match(hub, /: `\$\{waiting\} waiting`\}>\{kitCountText\(waiting\)\}<\/span>/);
+    // 3F (owner 2026-11-29): Public site wears Online / Offline AND the count, chip first — kept on its map row (Club seats
+    // Stage 1: the drawing left it off; the 3F ruling stands). Only Public site has the chip; the count is every place's.
+    assert.match(hub, /\{place\.key === 'public-site' && <CoachChip tone=\{currentOrg\.isPublic \? 'good' : 'warn'\}>\{currentOrg\.isPublic \? 'Online' : 'Offline'\}<\/CoachChip>\}\s*\{waiting > 0 && \(/);
     assert.ok(!/waiting > 0\s*\?[^;]*:\s*p\.key === 'public-site'/.test(hub), 'the count must not replace the Online / Offline chip');
   });
 
@@ -110,13 +113,16 @@ describe('B2 · the one waiting count', () => {
   });
 });
 
-describe('B1 · the House league card for a person whose only program it is', () => {
-  it('says "No season yet" and, for someone who cannot start one, who does — by name, never a guess while loading', () => {
+describe('B1 · House league for a person whose only program it is', () => {
+  // ⚖ Club seats Stage 1 (ask 13): the program cards became the map, which has no caption. The card's "No season yet" and who
+  // starts one moved to the quiet row an unrun house league already wears — for this person too, while the league has no season.
+  it('says it is not running and, for someone who cannot start one, who does — by name, never a guess while loading', () => {
     const hub = readCode(HUB);
     // From the brief's answer only — the fallback shape reads a Club plan's running league as "not running" (/review).
     assert.match(hub, /const leagueNotRunning = !!brief && !brief\.shape\.runsHouseLeague && canOpen\('module_house_league'\);/);
-    assert.match(hub, /if \(!leagueNotRunning\) return 'Seasons, registrations, the draft, schedules and standings';/);
-    assert.match(hub, /const starter = canRunLeague \? 'start the first one here' : board \? seasonStarterShort\(board\) : null;\s*return `No season yet\$\{starter \? ` · \$\{starter\}` : ''\}`;/);
+    assert.match(hub, /const leagueStartRow = alsoOnPlan\.some\(p => p\.key === 'house-league'\)\s*\|\| \(leagueNotRunning && programs\.some\(p => p\.key === 'house-league'\)\);/);
+    assert.match(hub, /\{leagueStartRow && \(/);
+    assert.match(hub, /House league: not running ·\{' '\}\s*\{canRunLeague \? <Link href=\{leagueHref\} className=\{ck\.link\}>Start a season<\/Link> : board \? seasonStarterShort\(board\) : null\}/);
   });
 
   it('the board is read for the person who sees that line (one fetch, Session A’s hook, no second read)', () => {

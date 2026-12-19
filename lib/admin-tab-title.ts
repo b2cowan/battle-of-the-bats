@@ -17,7 +17,8 @@ const ROUTE_LABELS: Array<[RegExp, string]> = [
   [/\/admin\/org\/tournaments(?:\/.*)?$/, 'Tournaments'],
   [/\/admin\/org\/members(?:\/.*)?$/, 'Members'],
   [/\/admin\/org\/billing(?:\/.*)?$/, 'Billing'],
-  [/\/admin\/org\/venues(?:\/.*)?$/, 'Venues'],
+  // Permits & venues' Venues tab (Club seats Stage 1; Organization's Venue library before it).
+  [/\/admin\/permits\/venues(?:\/.*)?$/, 'Venues'],
   [/\/admin\/org\/settings(?:\/.*)?$/, 'Organization settings'],
   [/\/admin\/org(?:\/)?$/, 'Organization'],
   [/\/admin\/tournaments\/preview\/[^/]+(?:\/.*)?$/, 'Preview Site'],

@@ -32,7 +32,8 @@ const CAL_VIEWS = 'components/admin/kit/club/ClubCalendarViews.tsx';
 const CAL_CSS = 'components/admin/kit/club/ClubCalendar.module.css';
 const CAL_ROUTE = 'app/api/admin/club-calendar/route.ts';
 const CAL_READ = 'lib/club-calendar.ts';
-const LIB_PAGE = 'app/[orgSlug]/admin/org/venues/page.tsx';
+// Club seats Stage 1 (asks 1 and 14): the library is Permits & venues' Venues tab now; the old address forwards (proxy.ts).
+const LIB_PAGE = 'app/[orgSlug]/admin/permits/venues/page.tsx';
 const LIB_WINDOWS = 'components/admin/kit/club/VenueLibraryWindows.tsx';
 const LIB_ROUTE = 'app/api/admin/org/venues/route.ts';
 const ORG_FRAME = 'components/admin/kit/club/OrgFrame.tsx';
@@ -57,14 +58,15 @@ describe('1. the Calendar door — under Overview, first in More, one gate', () 
     assert.match(code, /label: 'House league', icon: CalendarDays/);
   });
 
+  // ⚖ Club seats Stage 1 (asks 1 and 2): Calendar is Where & when's first place — the first row of the first group, which the
+  // rail draws right after Overview.
   it('the rail draws it directly under Overview', () => {
     const code = readCode(RAIL);
     // The label is "Club overview" inside a tournament, so find the row by its link, not its words.
     const overview = code.indexOf('<RailRow href={base} label=');
-    const calendar = code.indexOf('calendarLink.href');
-    // 13i Session B: the places' groups (Programs, Also on your plan, Club) are drawn from one list.
-    const programs = code.indexOf('placeGroups.map(group =>');
-    assert.ok(overview > 0 && calendar > overview && calendar < programs, 'Overview, then Calendar, then the programs');
+    const groups = code.indexOf('placeGroups.map(group =>');
+    assert.ok(overview > 0 && groups > overview, 'Overview, then the groups');
+    assert.match(readCode('lib/admin-kit-nav.ts'), /\{ key: 'where', heading: CLUB_PLACE_HEADINGS\.where, places: present\(calendar, schedules, permits\) \},\s*\{ key: 'programs'/, 'Where & when is the first group, Calendar its first place');
   });
 
   // ⚖ The Calendar is a TAB on every club's phone bar now: Overview · Calendar · Rep teams · Accounting · More (owner
@@ -243,10 +245,11 @@ describe('5. the Venue library — who saves, Archive vs Delete, archived out of
   });
 });
 
-describe('6. the Organization tab', () => {
+describe('6. the Venues tab (Organization’s until Club seats Stage 1)', () => {
   // ⚖ Club Tier Stage 13i (Ask 3 = A): the hub's tiles retired; Organization's TABS are the rail's Organization doors
-  // (`orgTabs` over `kitOrgLinks`), so the one name and the plan's gate are asserted where the door is built.
-  it('is called "Venue library" and shows only on a plan that carries it (S6-11)', () => {
+  // (`orgTabs` over `kitOrgLinks`). ⚖ Club seats Stage 1 (asks 1 and 14, owner 2026-12-18): the library left Organization
+  // and is "Venues", Permits & venues' second tab — the place's gate (`kitPermitsLink`: the plan AND the reader) is its gate.
+  it('is called "Venues", a tab of Permits & venues, and shows only on a plan that carries it (S6-11)', () => {
     // The person's tabs are `useOrgTabs` (moved next to `useOrgLinks` in Admin header bar Phase 2, so the pinned bar reads
     // the same list as the frame and the `/org` door).
     const nav = readCode('components/admin/kit/useAdminKitNav.ts');
@@ -255,9 +258,13 @@ describe('6. the Organization tab', () => {
     assert.match(code, /useOrgLinks\(\)/, 'the frame reads the Organization links alone, never the full rail hook');
     assert.match(readCode(ORG_FRAME), /useClubPlaceAt\(\)/);
     assert.doesNotMatch(code, /useAdminKitNav\(/);
-    assert.match(readCode('lib/admin-kit-nav.ts'), /!isCanceled && hasVenueLibrary && \{ key: 'org\/venues', label: 'Venue library'/);
+    const nav2 = readCode('lib/admin-kit-nav.ts');
+    assert.doesNotMatch(nav2, /key: 'org\/venues'/, 'no Organization tab');
+    assert.match(nav2, /export const VENUES_TAB_LABEL = 'Venues';/);
+    assert.match(nav2, /\{ id: 'venues', label: VENUES_TAB_LABEL, href: venuesHref\(base\) \}/);
+    assert.match(nav2, /if \(isCanceled \|\| tournamentTier \|\| !hasVenueLibrary \|\| !readsLibrary\) return null;/, 'the plan and the reader');
     assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /hasVenueLibrary: hasOrgVenueLibrary\(currentOrg\?\.planId\)/);
-    assert.doesNotMatch(code, /label: 'Venues'/);
+    assert.doesNotMatch(code, /label: 'Venue library'/);
   });
 });
 

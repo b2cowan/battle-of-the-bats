@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   Gauge, Medal, Globe, Trophy, ChartGantt, IdCard, CalendarClock, Calendar, DollarSign, Megaphone, UserCheck, FileCheck,
-  FileText, MapPin, Shield, Users2, LayoutGrid, Archive, Mail,
+  FileText, Shield, Users2, LayoutGrid, Archive, Mail,
 } from 'lucide-react';
 import { OVERVIEW_ITEM, SEASON_END_ITEM, COACH_NAV_ITEMS } from '../../lib/coach-team-nav.ts';
 import { TOUR_GROUPS } from '../../components/admin/admin-nav-config.ts';
@@ -63,10 +63,11 @@ describe('N5 · the icon dictionary', () => {
     assert.equal(permits, FileCheck);
     // Communications (Club Communications Stage 1, N5 row 11): the envelope, "email to many people".
     assert.equal(kitCommunicationsLink({ base: '/o/admin', opens: true, isCanceled: false, tournamentTier: false })?.icon, Mail);
-    const org = kitOrgLinks({ base: '/o/admin', role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true });
-    assert.equal(org.find(l => l.key === 'org/venues')?.icon, MapPin);
+    const org = kitOrgLinks({ base: '/o/admin', role: 'owner', isCanceled: false, canSeeMembers: true });
+    // The venues' pin left Organization with its tab (Club seats Stage 1): Permits & venues' Venues tab has no row icon.
+    assert.ok(!org.some(l => l.key === 'org/venues'), 'the Venue library is no Organization row');
     assert.equal(org.find(l => l.key === 'org/pdf')?.icon, FileText);
-    const members = kitOrgLinks({ base: '/o/admin', role: 'owner', isCanceled: false, canSeeMembers: true, hasVenueLibrary: true })
+    const members = kitOrgLinks({ base: '/o/admin', role: 'owner', isCanceled: false, canSeeMembers: true })
       .find(l => l.key === 'org/members');
     assert.equal(members?.icon, IdCard);
     const programs = new Map(kitPrograms({ base: '/o/admin', canUse }).map(p => [p.key, p.icon]));
@@ -248,9 +249,11 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     assert.match(hook, /const rowOpens = \(capability: Capability\) => canUse\(capability\) \|\| \(capability === 'module_public_site' && opensSitePhotos\);/);
     assert.match(hook, /const programs = kitPrograms\(\{ base, canUse: rowOpens, order: runOrder\.lead \}\);/);
     assert.match(hook, /const navPrograms = kitPrograms\(\{ base, canUse: rowOpens, order: order\.lead \}\);/);
-    assert.match(hook, /programs: navPrograms, alsoOnPlan, organization: kitOrgPlace/, 'the sidebar’s places');
+    assert.match(hook, /clubPlaceGroups<KitLink>\(\{ \.\.\.placeSet, programs: navPrograms, alsoOnPlan \}\)/, 'the sidebar’s places');
+    // Club seats Stage 1 (ask 13): the Overview's map reads `programs` (Tournaments kept) through the same call.
+    assert.match(hook, /clubPlaceGroups<KitLink>\(\{ \.\.\.placeSet, programs, alsoOnPlan: \[\] \}\)/, 'the Overview’s map');
     assert.match(readCode(ADMIN_SHEET), /programs: isCanceled \? \[\] : navPrograms, alsoOnPlan,/, 'the phone’s fill');
-    assert.match(readCode('components/admin/kit/club/ClubHubKit.tsx'), /const \{ base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink \} = useAdminKitNav\(\);/, 'the hub’s cards and its quiet Tournaments line');
+    assert.match(readCode('components/admin/kit/club/ClubHubKit.tsx'), /const \{ base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink, overviewGroups, placeCount \} = useAdminKitNav\(\);/, 'the hub’s map and its quiet Tournaments line');
   });
 
   // ⚖ ONE HELP DOOR PER SCREEN (E16, owner 2026-11-09): on a desktop the account menu's row, on a phone the More sheet's
@@ -358,7 +361,6 @@ describe('N8 · the tiles', () => {
     assert.deepEqual(keys(n.tabs), ['calendar', 'rep-teams', 'accounting']);
     assert.deepEqual(keys(n.tiles), ['schedules', 'house-league', 'families']);
     assert.deepEqual(keys(n.morePrograms), ['public-site', 'tournaments'], 'what the bar and the tiles took never lists twice');
-    assert.equal(n.schedulesRow, null, 'a fixed tile leaves its row');
   });
 
   it('House league is a tile only once the club runs it; its slot is filled from Programs', () => {
@@ -376,12 +378,12 @@ describe('N8 · the tiles', () => {
     assert.deepEqual(keys(n.morePrograms), ['public-site', 'tournaments']);
   });
 
-  it('without three for the tiles, Schedules stays a full row', () => {
+  it('without three for the tiles, there are none (Schedules stays a row of Where & when in More)', () => {
     const fewer = (c: string) => ['module_rep_teams', 'module_accounting'].includes(c);
     const n = clubNav({ runsHouseLeague: false, hostsTournaments: false }, fewer);
     assert.deepEqual(keys(n.tabs), ['calendar', 'rep-teams', 'accounting']);
     assert.equal(n.tiles, null);
-    assert.equal(n.schedulesRow?.key, 'schedules');
+    assert.equal('schedulesRow' in n, false, 'no lone Schedules row (Club seats Stage 1)');
   });
 
   // ⚖ Ask 8 = A (Club Tier Stage 13a, the one exception to N10): a person whose ONLY program is house league sees it lead
@@ -558,12 +560,9 @@ describe('13i · places in the sidebar, pages on the page', () => {
         const bar = n.phone.tabs.map(d => d.key);
         const tiles = n.phone.tiles?.map(d => d.key) ?? null;
         assert.deepEqual({ bar, tiles }, BEFORE[who], `${who}: the bar or the tiles moved`);
-        const sheet = [
-          ...(n.phone.schedulesRow ? [n.phone.schedulesRow.key] : []),
-          // Permits (13c C1 = A): the sidebar's unheaded place, the sheet's lone row above its groups — never a tile.
-          ...(n.permits ? [n.permits.key] : []),
-          ...clubSheetGroups(n.groups, n.phone).flatMap(g => g.places.map(p => p.key)),
-        ];
+        // Club seats Stage 1 (ask 11): Schedules (when it is no tile) and Permits & venues are rows of Where & when; the lone
+        // row above the groups ended.
+        const sheet = clubSheetGroups(n.groups, n.phone).flatMap(g => g.places.map(p => p.key));
         const phone = ['overview', ...bar, ...(tiles ?? []), ...sheet];
         assert.equal(new Set(phone).size, phone.length, `${who}: a place is reached twice on a phone (${phone.join(', ')})`);
         assert.deepEqual([...phone].sort(), [...n.sidebarRows].sort(), `${who}: the phone and the sidebar reach different places`);
@@ -576,26 +575,34 @@ describe('13i · places in the sidebar, pages on the page', () => {
   // Club Communications Stage 1 (ask 6): Communications is the first row under Club, never a bar tab or a tile — 15 entries.
   // ⚖ Board Ready Stage 6 (ask 12): Sponsorships joins the Club group — a sheet row, never a bar tab — so 15 → 16.
   // ⚖ Board Ready Stage 5: once Events is open (pinned open for this file) it is a Programs row in the sheet, so 16 → 17.
-  it('the owner’s sheet: Programs holds Events; Club is Communications, Sponsorships, Public site, Organization; Tournaments is a door in You — 17 entries', () => {
+  // ⚖ Club seats Stage 1 (asks 1, 2 and 11): the five headings, and Permits & venues inside Where & when. Its lone row was
+  // always on the sheet but was never counted here; counted now, 18.
+  it('the owner’s sheet: Where & when holds Permits & venues; Programs Events; Get the word out three; Club office Organization — 18 entries', () => {
     const n = clubNavFor('owner', RUNS_BOTH);
     const groups = clubSheetGroups(n.groups, n.phone);
-    assert.deepEqual(groups.map(g => [placeGroupHeading(g), g.places.map(p => p.key)]), [['Programs', ['events']], ['Club', ['club-emails', 'sponsorships', 'public-site', 'org']]]);
+    assert.deepEqual(groups.map(g => [placeGroupHeading(g), g.places.map(p => p.key)]), [
+      ['Where & when', ['permits']],
+      ['Programs', ['events']],
+      ['Get the word out', ['public-site', 'club-emails', 'sponsorships']],
+      ['Club office', ['org']],
+    ], 'Calendar is a bar tab, Schedules and Families tiles, Accounting a bar tab: each reached once');
     assert.equal(n.tournamentsDoor, true);
-    // Notifications 1 + tiles 3 + place rows 5 + You (Account, Today, Tournaments, Plan & billing) 4 + the foot (Help, Send
-    // feedback, Download app, Sign out) 4 = 17.
-    assert.equal(1 + n.phone.tiles!.length + groups.flatMap(g => g.places).length + 4 + 4, 17);
+    // Notifications 1 + tiles 3 + place rows 6 + You (Account, Today, Tournaments, Plan & billing) 4 + the foot (Help, Send
+    // feedback, Download app, Sign out) 4 = 18.
+    assert.equal(1 + n.phone.tiles!.length + groups.flatMap(g => g.places).length + 4 + 4, 18);
   });
 
-  // ⚖ Club Communications Stage 1 (drawing tab 4): Communications between Families and Public site, for every seat with
-  // somebody to write to: a family, coach or board choice (Session 3 — the treasurer's one choice is the board).
-  it('Communications sits in the Club group after Families, per seat (drawing tab 4)', () => {
-    const club = (role: OrgRole) => clubNavFor(role, RUNS_BOTH).groups.find(g => g.key === 'club')?.places.map(p => p.key);
+  // ⚖ Club Communications Stage 1 (drawing tab 4): Communications for every seat with somebody to write to: a family, coach or
+  // board choice (Session 3 — the treasurer's one choice is the board). ⚖ Club seats Stage 1 (asks 1 and 2): it sits in Get
+  // the word out, after Public site, with Sponsorships after it.
+  it('Communications sits in Get the word out after Public site, per seat (Club seats Stage 1)', () => {
+    const word = (role: OrgRole) => clubNavFor(role, RUNS_BOTH).groups.find(g => g.key === 'word')?.places.map(p => p.key);
     // Board Ready Stage 6: Sponsorships after Communications for the owner, admins and the treasurer (their default).
-    assert.deepEqual(club('owner'), ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']);
-    assert.deepEqual(club('admin'), ['accounting', 'club-emails', 'sponsorships', 'public-site', 'org']);
-    assert.deepEqual(club('league_admin'), ['club-emails', 'org']);
-    assert.deepEqual(club('league_registrar'), ['club-emails', 'org']);
-    assert.deepEqual(club('treasurer'), ['accounting', 'club-emails', 'sponsorships', 'org'], 'the treasurer: the place, with its one button, Email the board');
+    assert.deepEqual(word('owner'), ['public-site', 'club-emails', 'sponsorships']);
+    assert.deepEqual(word('admin'), ['public-site', 'club-emails', 'sponsorships']);
+    assert.deepEqual(word('league_admin'), ['club-emails']);
+    assert.deepEqual(word('league_registrar'), ['club-emails']);
+    assert.deepEqual(word('treasurer'), ['club-emails', 'sponsorships'], 'the treasurer: the place, with its one button, Email the board');
     assert.equal(clubNavFor('league_registrar', RUNS_BOTH, { module_sponsorships: true }).sponsorships?.key, 'sponsorships', 'a registrar the club turned it on for');
     assert.equal(clubNavFor('admin', RUNS_BOTH, { module_sponsorships: false }).sponsorships, null, 'turned off: no row');
     assert.equal(clubNavFor('admin', RUNS_BOTH, { module_communications: false }).communications, null, 'the switch off: no row');

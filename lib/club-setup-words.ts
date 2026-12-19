@@ -12,7 +12,7 @@ export const STEP_COPY: Record<SetupStepKey, { title: string; ask: string; butto
   teams: { title: 'Add your teams', ask: 'Each team and the season it is playing.', button: 'Rep teams' },
   coaches: { title: 'Name a head coach for every team', ask: 'Each coach gets the Premium Coaches Portal, included in your plan.', button: 'Invite a coach' },
   // Scheduling end to end Stage 7 (S7·3): the three steps between the coaches and the public page. Words settled by /marketing 2026-12-03.
-  venues: { title: 'Add your venues', ask: 'Each place you play, with its fields, diamonds or courts.', button: 'Venue library' },
+  venues: { title: 'Add your venues', ask: 'Each place you play, with its fields, diamonds or courts.', button: 'Venues' },
   // ⚖ Simplicity pass stage 5 (ask 11 = A): worded as a choice — a club with no permit is not one step short (the step is
   // already done once a schedule is sent). The words are CLUB_SCREENS_WORDS.noPermit's.
   permits: { title: CLUB_SCREENS_WORDS.noPermit.setupTitle, ask: CLUB_SCREENS_WORDS.noPermit.setupAsk, button: 'Permits' },

@@ -221,14 +221,14 @@ export function archiveQuestion(venueName: string, u: VenueUsage): { title: stri
 
 /** The Delete question (specimen 6), offered only when nothing books the venue. Red, asking first. */
 export function deleteQuestion(venueName: string): { title: string; body: string } {
-  return { title: `Delete ${venueName}?`, body: 'Nothing has ever booked it. It leaves the library for good.' };
+  return { title: `Delete ${venueName}?`, body: 'Nothing has ever booked it. It leaves Venues for good.' };
 }
 
 /** Every other sentence the library says, one spelling each. /marketing words the ones marked. */
 export const VENUE_LIBRARY_WORDS = {
   /** The toolbar's lede (/marketing). */
   lede: 'The club’s venues and their facilities. Teams, house league and tournaments book them from here, and two bookings on the same facility at the same time are flagged.',
-  loadFailed: 'We couldn’t load the Venue library.',
+  loadFailed: 'We couldn’t load the club’s venues.',
   emptyTitle: 'No venues yet',
   emptyBody: 'Add a venue once, with its facilities. Teams, house league and tournaments book it from here.',
   /** The quiet line under the table: "1 archived venue". */
@@ -244,7 +244,9 @@ export const VENUE_LIBRARY_WORDS = {
   /** The table's three booking columns and the heading over them (the window keeps the heading above). */
   bookedColumns: { group: 'Booked this season', teams: 'Teams', league: 'House league', tournaments: 'Tournaments', leagueYes: 'Yes' },
   nothingThisSeason: 'Nothing books it this season.',
-  archivedEyebrow: 'Venue library · Archived',
+  /** The venue window's eyebrow (Club seats Stage 1, ask 1: the tab's name, never "Venue library"). */
+  eyebrow: 'Venues',
+  archivedEyebrow: 'Venues · Archived',
   /** Said once in the window's pill after Bring back / Archive. */
   broughtBack: (name: string) => `${name} is back in every picker.`,
   archived: (name: string) => `${name} is archived.`,
@@ -254,7 +256,7 @@ export const VENUE_LIBRARY_WORDS = {
   nameHeld: 'Give the venue a name to save it.',
   facilityNameHeld: 'Give every facility a name to save it.',
   facilityTwiceHeld: 'Two facilities can’t share a name.',
-  planLocked: 'The Venue library comes with League Plus and Club.',
+  planLocked: 'Venues come with League Plus and Club.',
 } as const;
 
 /** A bookings contact that can't be one (the form holds, the route refuses — mig 322's CHECK is the floor). */

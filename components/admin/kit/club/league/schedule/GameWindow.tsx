@@ -499,7 +499,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
           footHint={!inClub ? (
             <p className={ck.hint}>
               Typed locations can&apos;t be checked for double-bookings.{' '}
-              <Link href={`/${orgSlug}/admin/org/venues`}>Set up your {noun.toLowerCase()}s once</Link> to pick them from a list.
+              <Link href={`/${orgSlug}/admin/permits/venues`}>Set up your {noun.toLowerCase()}s once</Link> to pick them from a list.
             </p>
           ) : null}
         />

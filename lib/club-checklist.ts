@@ -158,7 +158,7 @@ export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
     {
       key: 'venues',
       done: (venuesRes.count ?? 0) > 0,
-      href: `${base}/org/venues`,
+      href: `${base}/permits/venues`,
       detail: { venues: venuesRes.count ?? 0 },
     },
     {

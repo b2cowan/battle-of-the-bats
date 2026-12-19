@@ -56,7 +56,7 @@ function refusal(status: number, code: string, error: string) {
 function floorRefusal(e: unknown): Response | null {
   const msg = (e as { message?: string } | null)?.message ?? '';
   if (/\bpermit_line_year\b/.test(msg)) return refusal(409, 'permit_line_year', 'That budget line is another fiscal year’s. Pick a line of the year the permit starts in.');
-  if (/\bblock_venue\b|\bblock_facility\b/.test(msg)) return refusal(409, 'block_place', 'A block names a venue or facility that isn’t in the Venue library any more. Reload and pick it again.');
+  if (/\bblock_venue\b|\bblock_facility\b/.test(msg)) return refusal(409, 'block_place', 'A block names a venue or facility that isn’t on the Venues tab any more. Reload and pick it again.');
   if (/\bpermit_issuer\b/.test(msg)) return refusal(409, 'permit_issuer', 'That payee isn’t one of the club’s any more. Pick the issuer again.');
   if (/\bpermit_team\b/.test(msg)) return refusal(409, 'permit_team', 'That team isn’t one of the club’s. Choose the team again.');
   if (/\bpermit_share\b/.test(msg)) return refusal(409, 'permit_share', 'A field’s price names a facility that isn’t at the permit’s venues any more. Reload and set it again.');

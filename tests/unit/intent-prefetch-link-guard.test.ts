@@ -44,8 +44,10 @@ describe('menus load a page ahead only on intent', () => {
     }
   });
 
-  it("the club hub's program doors are menu doors; the door card keeps the plain link for in-page cards", () => {
-    assert.match(read('components/admin/kit/club/ClubHubKit.tsx'), /<CoachDoorCard key=\{p\.key\} href=\{p\.href\} className=\{styles\.programCard\} menu>/);
+  // Club seats Stage 1 (ask 13): the program cards became "Around your club", a map of every place the person opens — each
+  // row a menu door, so the Overview never loads the whole club's pages ahead on arrival.
+  it("the club hub's map of places are menu doors; the door card keeps the plain link for in-page cards", () => {
+    assert.match(read('components/admin/kit/club/ClubHubKit.tsx'), /<IntentPrefetchLink href=\{place\.href\} className=\{styles\.placeRow\}>/);
     assert.match(read('components/coaches/kit/CoachCard.tsx'), /const Door = menu \? IntentPrefetchLink : Link;/);
   });
 

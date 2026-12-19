@@ -236,10 +236,14 @@ describe('the notice\'s doors, role by role — a door the reader cannot open is
 
 describe('Permits is a place — moved, not copied (C1 = A)', () => {
   const page = readFileSync('app/[orgSlug]/admin/permits/page.tsx', 'utf8');
-  const venues = readFileSync('app/[orgSlug]/admin/org/venues/page.tsx', 'utf8');
+  // Club seats Stage 1 (asks 1 and 14): the library is Permits & venues' Venues tab; Organization's address forwards to it.
+  const venues = readFileSync('app/[orgSlug]/admin/permits/venues/page.tsx', 'utf8');
   it('the old address keeps working: ?view=permits lands on Permits', () => {
     assert.match(venues, /search\.get\('view'\) === 'permits'/);
     assert.match(venues, /router\.replace\(`\/\$\{slug\}\/admin\/permits`\)/);
+    // The old Organization address with ?view=permits goes straight to the Permits tab, one hop (proxy.ts).
+    const proxy = readFileSync('proxy.ts', 'utf8');
+    assert.match(proxy, /if \(url\.searchParams\.get\('view'\) === 'permits'\) \{\s*url\.searchParams\.delete\('view'\);\s*url\.pathname = `\/\$\{segments\[0\]\}\/admin\/permits`;/);
   });
   it('the Venue library keeps its venues and loses the list: no switch, no permits read, no Add permit', () => {
     assert.doesNotMatch(venues, /ViewSwitch|AddPermitWindow|readPermitsYear|\/api\/admin\/org\/permits\?/);

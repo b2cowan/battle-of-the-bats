@@ -23,7 +23,7 @@ describe('a venue, in words (E5)', () => {
     assert.equal(lanesHeading('diamond'), 'Diamonds');
   });
   it('the library line says a copy stays a copy (lib/venue-library-server)', () => {
-    assert.match(W.fromLibrary, /keeps its own copy: a change here or in the library stays where it’s made/);
+    assert.match(W.fromLibrary, /keeps its own copy: a change here or in the club’s venues stays where it’s made/);
     assert.doesNotMatch(W.fromLibrary, /follow/i);
   });
   it('the in-use rule and the delete question', () => {

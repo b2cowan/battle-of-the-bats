@@ -153,6 +153,22 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, { status: 307 });
   }
 
+  // ⚖ The Venue library MOVED beside the permits (Club seats Stage 1, asks 1 and 14, owner 2026-12-18): Organization › Venue
+  // library is now Permits & venues › Venues. Its old address forwards there, search kept — except its own old
+  // `?view=permits` (Club Tier 13c's forward), which goes straight to the Permits tab, one hop. Before auth, so a login `next`
+  // names today's page. 307: a cached 301 outlives a change.
+  if (segments.length >= 4 && segments[0] !== 'api' && segments[1] === 'admin' && segments[2] === 'org' && segments[3] === 'venues') {
+    const url = request.nextUrl.clone();
+    const remainingPath = segments.slice(4).join('/');
+    if (url.searchParams.get('view') === 'permits') {
+      url.searchParams.delete('view');
+      url.pathname = `/${segments[0]}/admin/permits`;
+    } else {
+      url.pathname = `/${segments[0]}/admin/permits/venues${remainingPath ? '/' + remainingPath : ''}`;
+    }
+    return NextResponse.redirect(url, { status: 307 });
+  }
+
   // The Tournaments list has ONE address (Retire the old tournament-only menu, step 1, 2026-11-20): the duplicate under
   // Organization forwards to it, search kept (`?create=1` opens the setup wizard — the Tournament plan's org layout used
   // to drop it). Before auth, so a login `next` already names today's page. 307 as above: a cached 301 outlives a change.

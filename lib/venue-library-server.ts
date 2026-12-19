@@ -57,7 +57,7 @@ export async function venueNameRefusal(orgId: string, name: string, exceptId?: s
 /** The words of the same-name refusal (settled by /marketing, owner 2026-11-30). */
 export const VENUE_NAME_WORDS = {
   taken: (name: string) => `There’s already a venue called “${name}”. Give this one another name.`,
-  takenArchived: (name: string) => `“${name}” is already in the Venue library, archived. Bring it back instead of adding it again.`,
+  takenArchived: (name: string) => `“${name}” is already on the Venues tab, archived. Bring it back instead of adding it again.`,
 };
 
 /** The database's floor said in the same words (a second add raced past the check). */

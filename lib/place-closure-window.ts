@@ -328,7 +328,7 @@ export function closePreview(places: readonly ClosedPlace[], firstDay: string, l
 
 /** The result's last word on the closures: two or more reopen each on its own. */
 function doneReopen(closures: number = 1): string {
-  return `Reopen ${closures > 1 ? 'them' : 'it'} from the Venue library.`;
+  return `Reopen ${closures > 1 ? 'them' : 'it'} from Venues.`;
 }
 
 /** "All our fields are…" read inside a sentence: "all our fields are…". A place's own name keeps its capital. */
@@ -453,7 +453,7 @@ export const CLOSE_WORDS = {
   title: 'Close a place',
   door: 'Close a place',
   loading: 'Loading the day’s games…' as const,
-  eyebrow: 'Venue library',
+  eyebrow: 'Venues',
   everyPlace: EVERY_PLACE,
   // The Places field (Session 2D, M1–M7; the drawing CLUB_WEBSITE_STAGE2_PLACES_DRAWINGS.html).
   places: 'Places',
@@ -631,10 +631,10 @@ export const CLOSE_WORDS = {
   empty: (places: readonly ClosedPlace[], day: string, sitesChanges = true) =>
     `Nothing is scheduled at ${placesWord(places)} on ${formatShortWeekdayDate(day)}.${sitesChanges ? ' Closing it still tells families on your site.' : ''}`,
   noPlacesTitle: 'Your club has no places yet.',
-  noPlacesBody: 'Add your parks and diamonds in the Venue library, then close one here. Your schedules can keep their typed places; a closure finds them by the place’s name.',
-  noPlacesDoor: 'Open the Venue library',
+  noPlacesBody: 'Add your parks and diamonds in Venues, then close one here. Your schedules can keep their typed places; a closure finds them by the place’s name.',
+  noPlacesDoor: 'Open Venues',
   /** T1 (owner 2026-11-26): the no-places window that offers "All our fields" says why there is nothing else to pick. */
-  noPlacesAll: 'Your club has no places yet. To close one park or diamond, add it in the Venue library.',
+  noPlacesAll: 'Your club has no places yet. To close one park or diamond, add it in Venues.',
   loadFailed: 'The day’s games didn’t load. Close the window and try again.',
 
   // Refusals (build words).
@@ -820,7 +820,7 @@ export const CLOSE_WORDS = {
   /** The Overview's line (build words; the drawing names it, it does not word it). Counted by park (Session 2D: two
    *  diamonds at one park are one place closed), each named as `groupWord`: "2 diamonds at Lions Park". */
   overviewLabel: 'Places closed',
-  overviewSub: (names: readonly string[]) => `${joinWithAnd(names)} · reopen from the Venue library`,
+  overviewSub: (names: readonly string[]) => `${joinWithAnd(names)} · reopen from Venues`,
 
   // Reopen several (owner 2026-11-27, "build it as sketched"): the box's day headings and ticks, its button, the venue
   // table's tomorrow tag, and the one window for two rows or more.

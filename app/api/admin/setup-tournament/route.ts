@@ -193,7 +193,7 @@ export const POST = withObservability(async (req: Request) => {
     if (!setupVenues) return Response.json({ error: 'The venues could not be read.' }, { status: 400 });
     // The club's library is League Plus and Club only (the same gate as the library itself).
     if (setupVenues.some(v => v.kind === 'library') && !hasOrgVenueLibrary(auth.org.planId)) {
-      return Response.json({ error: 'The Venue library is part of League Plus and Club.' }, { status: 403 });
+      return Response.json({ error: 'The club’s venues are part of League Plus and Club.' }, { status: 403 });
     }
 
     if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {

@@ -46,7 +46,8 @@ const LACKS: Record<TypedOnlyPage, (org: TypedOnlyOrg) => boolean> = {
   venues: org => !hasOrgVenueLibrary(org.planId),
 };
 
-/** Under Organization: a tournament-only organization never reaches them (its org layout sends it on first). */
+/** A tournament-only organization never reaches them: Organization's layout (the board) and Permits & venues' (the venues)
+ *  send it on first. */
 const PREMIUM_ONLY: ReadonlySet<TypedOnlyPage> = new Set(['board', 'venues']);
 
 /** Where this page sends this workspace, or null to render it as today (every club and league). */

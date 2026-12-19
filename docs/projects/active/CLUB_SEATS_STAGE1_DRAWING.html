@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 1 drawing</title>
+<meta name="claude:search" content="True-size product drawings for a sports club admin: the sidebar regrouped into five named groups, Permits and venues as one place with two tabs, a page for one venue, venue names as links, Close a place on Permits and the Calendar, one venue picker and the Overview's list of places. Computer and phone, with the asks for the owner beside each drawing and a Copy summary button.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap">
+<style>
+/* The page around the drawings: the house drawing chrome. The drawings inside .k are the shipped club kit at 1:1. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEFF1,#14171B);--panel:light-dark(#fff,#1C2026);--ink:light-dark(#1C2127,#E8ECF0);--soft:light-dark(#4C5560,#A9B2BC);
+ --line:light-dark(rgba(28,33,39,.12),rgba(232,236,240,.12));--acc:light-dark(#2F5D8A,#8DB6DE);--acc-bg:light-dark(rgba(47,93,138,.10),rgba(141,182,222,.14));
+ --new:light-dark(#2E6B2F,#8FD18F);--new-bg:light-dark(rgba(46,107,47,.12),rgba(143,209,143,.14));
+ --re:light-dark(#8A5A0B,#E3B465);--re-bg:light-dark(rgba(138,90,11,.12),rgba(227,180,101,.14));
+ --same:light-dark(#4C5560,#A9B2BC);--same-bg:light-dark(rgba(76,85,96,.10),rgba(169,178,188,.12));
+ --red:light-dark(#A3261B,#F19A8F);--red-bg:light-dark(rgba(163,38,27,.10),rgba(241,154,143,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1440px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 6px}
+h2{font-size:22px;line-height:1.2;margin:28px 0 8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:78ch}
+.lede{color:var(--soft);max-width:90ch}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{font:inherit;font-weight:600;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:12px 12px 9px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:focus-visible,.dbtn:focus-visible,.tag:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel[hidden]{display:none!important}
+.dbtn{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.dbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.fig{margin:16px 0 6px}
+.figcap{font-size:13px;color:var(--soft);margin:6px 0 0;max-width:110ch}
+.scroll{overflow-x:auto;padding-bottom:8px}
+.row{display:flex;gap:20px;align-items:flex-start;width:max-content}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 6px}
+ul.tight{margin:4px 0 10px;padding-left:20px}ul.tight li{margin:3px 0}
+table.doc{border-collapse:collapse;width:100%;font-size:14px}
+table.doc th,table.doc td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.doc th{font-size:13px;color:var(--soft);font-weight:600}
+/* tags: clickable, each opens what it stands for */
+.tag{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap;vertical-align:middle;line-height:1.5}
+.tag.new{color:var(--new);background:var(--new-bg)}.tag.re{color:var(--re);background:var(--re-bg)}.tag.same{color:var(--same);background:var(--same-bg)}.tag.ask{color:var(--acc);background:var(--acc-bg)}.tag.samp{color:var(--red);background:var(--red-bg)}
+.on{position:relative}
+.pin{position:absolute;z-index:3}
+.hl{outline:3px solid #3B82F6;outline-offset:2px;border-radius:6px}
+/* asks */
+.askc{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;margin:14px 0}
+.askc h4{margin:0 0 6px;font-size:16px}
+.askc .rec{font-size:14px;margin:6px 0}
+.askc .rec b{color:var(--acc)}
+.askc .why{font-size:13.5px;color:var(--soft)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.choices label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.choices input{width:18px;height:18px;accent-color:var(--acc)}
+.askc textarea{width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.ph{border-bottom:2px dotted #3B82F6}
+dialog#why{max-width:min(560px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px}
+dialog#why::backdrop{background:rgba(0,0,0,.35)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:20}
+
+/* ── THE KIT, AS SHIPPED (measured on staging 2026-12-18 at 1366 × 768) ─────────────────────────────────────────── */
+.k{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);
+ --olive:#57651E;--olive-soft:rgba(87,101,30,.10);--lime:#D9F99D;--amber:#8A5A0B;--amber-bg:rgba(227,162,26,.16);
+ color-scheme:light;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;background:var(--paper);
+ background-image:linear-gradient(rgba(170,120,100,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(170,120,100,.07) 1px,transparent 1px);background-size:40px 40px;
+ border:1px solid var(--kl2);border-radius:4px;overflow:hidden;flex:none;position:relative}
+.k a{color:inherit;text-decoration:none}
+.k svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k svg.i16{width:16px;height:16px}.k svg.i18{width:18px;height:18px}.k svg.i22{width:22px;height:22px}
+.desk{display:grid;grid-template-columns:240px 1fr;grid-template-rows:48px 1fr}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr auto;align-items:center;background:#fff;border-bottom:1px solid var(--kl);height:48px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:700;font-size:15px;border-right:1px solid var(--kl);height:100%}
+.brand .hq{color:var(--olive)}.brand small{font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:600;border-left:1px solid var(--kl2);padding-left:10px}
+.stitle{padding:0 32px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:12px}
+.stitle .back{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--isoft);padding-right:12px;border-right:1px solid var(--kl2)}
+.sicons{display:flex;gap:18px;align-items:center;padding:0 20px;color:var(--isoft)}
+.viewsite{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--kl2);border-radius:999px;padding:4px 12px;background:#f6f4ef}
+/* the rail */
+.desk .rail{height:auto!important}
+.rail{background:#fff;border-right:1px solid var(--kl);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.clubcell{display:flex;align-items:center;gap:8px;padding:0 14px;height:45px;border-bottom:1px solid var(--kl);font-weight:700;font-size:14px;line-height:16px;flex:none}
+.logo{width:26px;height:26px;border-radius:50%;background:#1E5E6E;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.rlist{flex:1;overflow-y:auto;padding:12px 0 16px;min-height:0;scrollbar-width:thin}
+.rlist.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+.rlab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);padding:12px 20px 5.6px}
+.ritem{display:flex;align-items:center;gap:8px;padding:8px 20px;font-size:14px;line-height:22.4px;color:#3D3830;white-space:nowrap}
+.ritem.on{background:var(--olive-soft);color:var(--olive);font-weight:600}
+.cnt{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(227,162,26,.45);display:grid;place-items:center;line-height:1}
+.rfoot{flex:none;border-top:1px solid var(--kl);padding:6px 0 8px;background:#fff}
+.rfoot .ritem{font-size:12px;padding:7px 20px}
+.fsep{height:1px;background:var(--kl);margin:4px 20px}
+.newrow{box-shadow:inset 3px 0 0 #3B82F6}
+/* page body */
+.body{padding:24px 32px 32px;min-width:0;overflow:hidden}
+.ktabs{display:flex;gap:28px;padding:0 32px;background:#fff;border-bottom:1px solid var(--kl);height:45px;align-items:stretch;grid-column:2}
+.ktabs span{display:flex;align-items:center;font-size:15px;font-weight:500;color:var(--isoft);border-bottom:2px solid transparent}
+.ktabs span.on{color:var(--olive);font-weight:600;border-bottom-color:var(--olive)}
+.tool{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.tool .sp{flex:1}
+.kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}
+.kb.lime{background:var(--lime);border-color:var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--kl2);border-radius:999px;padding:5px 12px;background:#fff;color:var(--isoft);white-space:nowrap}
+.pill.yr{background:rgba(87,101,30,.08);border-color:rgba(87,101,30,.35)}
+.pill b{color:var(--ink)}
+.srch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--kl2);border-radius:8px;background:#fff;min-height:38px;padding:0 12px;width:240px;color:var(--dim);font-size:14px}
+.kcard{background:#fff;border:1px solid var(--kl);border-radius:10px}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);text-align:left;padding:10px 16px;border-bottom:1px solid var(--kl);white-space:nowrap}
+.ktab td{padding:11px 16px;border-bottom:1px solid var(--kl);vertical-align:top}
+.ktab tr:last-child td{border-bottom:0}
+.ktab .n{text-align:right;white-space:nowrap}
+.ktab .c{text-align:center}
+.ktab .go{width:36px;color:var(--dim);text-align:right}
+.nm{font-weight:700}
+.sub{font-size:13px;color:var(--dim)}
+.vlink{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.band{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:18px 0 8px}
+.band:first-child{margin-top:0}
+.eyebrow{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:0 0 10px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--dim)}.kv dd{margin:0;font-weight:500}
+.door{display:inline-flex;align-items:center;gap:4px;color:var(--olive);font-weight:600;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:rgba(76,85,96,.10);color:var(--isoft)}
+.empty{padding:20px}
+.empty b{display:block;font-size:16px;margin:6px 0 4px}
+.empty p{font-size:15px;color:var(--isoft);max-width:60ch;margin:0}
+/* phone */
+.phone{width:390px;display:flex;flex-direction:column;border-radius:22px}
+.phead{height:56px;background:#fff;border-bottom:1px solid var(--kl);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:17px;flex:none}
+.phead .sp{flex:1}
+.pbody{flex:1;padding:16px;overflow:hidden}
+.pbar{flex:none;height:72px;background:#fff;border-top:1px solid var(--kl);display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;font-weight:600;color:var(--isoft)}
+.pbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pbar span.on{color:var(--olive)}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:8px 16px 12px;flex:1;overflow:hidden}
+.grab{width:40px;height:4px;border-radius:4px;background:#c9c3b8;margin:4px auto 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tile{border:1px solid var(--kl2);background:#FBF8F2;border-radius:10px;padding:10px 10px 12px;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:8px;color:var(--isoft);position:relative}
+.slab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);margin:14px 0 2px}
+.srow{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;font-weight:600;color:#3D3830}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.shr{height:1px;background:var(--kl);margin:8px 0}
+.prow{border-bottom:1px solid var(--kl);padding:12px 0}
+.prow:last-child{border-bottom:0}
+.prow .l1{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Club seats, Stage 1: the sidebar, and venues beside permits</h1>
+   <p class="lede">A drawing for your rulings, at true size from the shipped screens, computer and phone. Nothing is built. Agreeing the drawing is not a go to build: the build prompt is written after you rule the asks.</p>
+  </div>
+  <button class="dbtn pri" id="copy" type="button">Copy summary</button>
+ </div>
+ <div class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-p="sum" aria-selected="true">Summary</button>
+  <button role="tab" data-p="side" aria-selected="false">Sidebar</button>
+  <button role="tab" data-p="pv" aria-selected="false">Permits &amp; venues</button>
+  <button role="tab" data-p="venue" aria-selected="false">A venue's page</button>
+  <button role="tab" data-p="names" aria-selected="false">Names, rain, picker</button>
+  <button role="tab" data-p="over" aria-selected="false">Overview</button>
+  <button role="tab" data-p="quiet" aria-selected="false">A quiet club</button>
+  <button role="tab" data-p="ans" aria-selected="false">Your answers</button>
+ </div>
+
+ <!-- ═════════════════════════════ SUMMARY ═════════════════════════════ -->
+ <section class="panel" id="p-sum">
+  <h2>What a volunteer sees and does differently</h2>
+  <div class="grid2">
+   <div class="card"><h3 style="margin-top:0">Every club volunteer</h3><p>The sidebar comes in five named groups instead of four loose places and two uneven lists. The places are the same fourteen. Calendar, Schedules and the fields sit together; the website sits beside the email and the sponsors. On a short laptop the list scrolls, foot and all, as today: ask 15 asks whether to pin the foot, and recommends not.</p></div>
+   <div class="card"><h3 style="margin-top:0">The person who looks after the fields</h3><p>One place, Permits &amp; venues, with the venues as its second tab instead of Organization's fourth. A venue's name is a link on the Calendar, a schedule and a permit, and it opens that venue's own page: what is on there this week, the permits that hold time there, its facilities and address.</p></div>
+   <div class="card"><h3 style="margin-top:0">Anyone calling off a day for rain</h3><p>Close a place is offered on each Calendar day and on each venue's page, besides the Overview, the Venues tab and a season's schedule. Same people as today: the owner, Admins and league admins. Not on the Permits tab (ask 8a): the Venues tab beside it has it.</p></div>
+   <div class="card"><h3 style="margin-top:0">Anyone picking a venue</h3><p>The same picker in every club window: type to find a venue, or add one on the spot. Today 3 of the 11 pickers can add. Whether typed places stay on the club side is ask 16; the coaches portal keeps them.</p></div>
+   <div class="card"><h3 style="margin-top:0">On the Overview</h3><p>The block that lists the club's places lists every place the person can open, in the sidebar's groups. Today it lists three things that are not programs and leaves out eight places.</p></div>
+   <div class="card"><h3 style="margin-top:0">A club with one venue and no permits</h3><p>The same screens, quieter. Nothing new is asked of it: the venue page shows its facilities and "nothing booked this week". See the last drawing tab.</p></div>
+  </div>
+
+  <h2>What the walk and the census found that the prompt did not say</h2>
+  <div class="card">
+   <ul class="tight">
+    <li><b>Pinning the sidebar's foot reverses a ruling of yours.</b> On 9 November you ruled "the foot is the last rows of the one scrolling list" (not pinned), shared by the club, tournament and Premium Coaches Portal sidebars; a guard test enforces it. The plan lists pinning as a task and does not list it among the rulings it changes. It is ask 15.</li>
+    <li><b>Events already lets more people add a venue than the library does</b> (your ruling of 27 November: anyone who opens Events may add one, never change one). The prompt's ask 9 would have narrowed that. Ask 9 is re-framed.</li>
+    <li><b>The Calendar hides bookings from a program you cannot open,</b> and names them only as the other side of a clash, in masked words ("A team practice", "a club event"). A venue page that hid them would show a full field as free. Ask 6 is re-framed.</li>
+    <li><b>The pickers were overstated:</b> 11 on the club side (not about 16); 3 can add a venue (not about 5): Events, Add permit, and house league's own time. Two shapes: the library list and the "Where" field that also offers a coach's own places.</li>
+    <li><b>No venue name links anywhere today.</b> In the library the name is a button that opens the window; in house league's time window it is a button that opens that venue's own time.</li>
+    <li><b>The venue window already shows most of a page:</b> address with Open in Maps, the bookings contact, notes, facilities with "N upcoming", the permits at this venue, and "Booked by this season". The page reorganises what is there; "this week" is the new part.</li>
+    <li><b>The Calendar's week card joins its facts with dots</b> ("House league · Harbourview Park · Diamond 1"), against the house rule. The drawing puts the place on its own line, where it becomes a link.</li>
+    <li><b>The demo club holds no permits this year, and the no-permits club has no venues at all.</b> The busy venue and the permits below are sample content, marked <button class="tag samp" type="button" data-why="Sample content: the demo club (Kestrel Bay) holds no permits in fiscal year 2026, so the permits and the rep team practice on these drawings are made up to show a busy venue. The house league games are the demo club's own.">Sample</button>.</li>
+    <li><b>The old Venue library address</b> is used in about 15 places in the product, 9 tests and 6 scripts; help pages point at it by anchor; no email carries it; nothing redirects it today.</li>
+   </ul>
+  </div>
+
+  <h2>How to read the drawings</h2>
+  <div class="card">
+   <p>Every drawing is the shipped screen at true size (scroll sideways on a narrow window). Tags open what they stand for:
+   <button class="tag same" type="button" data-why="Settled: you ruled it on 18 December (N1 A or V1 A). Shown once at true size and not asked again.">Ruled</button>
+   <button class="tag new" type="button" data-why="Drawn new in this session: not in the review's drawings. Each one is covered by an ask.">New</button>
+   <button class="tag re" type="button" data-why="Moved or reshaped from what ships today.">Moved</button>
+   <button class="tag ask" type="button" data-why="An ask for you. It sits right after the drawing it concerns, with a recommendation.">Ask</button>
+   <button class="tag samp" type="button" data-why="Sample content, marked once where it appears.">Sample</button>.
+   Words underlined in blue dots are <span class="ph">placeholders</span> proposed by /marketing; you rule the words with the drawing (ask 1).</p>
+  </div>
+
+  <h2>Asks, by drawing</h2>
+  <div class="card scroll"><table class="doc" id="askIndex"><thead><tr><th>#</th><th>Ask</th><th>Recommended</th><th>Drawing</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Database, legal, accounting</h2>
+  <div class="card">
+   <ul class="tight">
+    <li><b>/dba:</b> nothing new is stored. The venue page reads the venue, its facilities, the week's bookings and the permits that exist today; the Permits column is a count of permits already linked to a venue; search and the venue filter on Permits read the same list; the old address becomes a redirect. No migration.</li>
+    <li><b>/legal:</b> not needed, on two conditions the drawing keeps. The venue page is opened by the same people who open the venue window today (it already shows the bookings contact), and a booking from a program the reader cannot open is named in the Calendar's clash words, which already follow the 28 November rule that an event's name is never told to someone who doesn't open Events. If you rule ask 6 otherwise, /legal runs first.</li>
+    <li><b>/accounting:</b> not needed. A permit's cost stays a column only the people who handle money see, on Permits and on the venue page.</li>
+   </ul>
+  </div>
+ </section>
+
+ <!-- ═════════════════════════════ SIDEBAR ═════════════════════════════ -->
+ <section class="panel" id="p-side" hidden>
+  <h2>The sidebar in five groups, at 1366 × 768</h2>
+  <p class="lede">Each rail is 240 wide and 720 tall: what a 1366 × 768 laptop leaves under the 48-pixel strip. Scroll inside a rail: each scrolls whole, foot and all, as you ruled on 9 November, except the one drawn with the foot pinned (ask 15), whose list scrolls under the foot and fades where it is cut. <button class="tag same" type="button" data-why="N1 = A (18 December): &quot;Regroup by job. Five small groups as drawn: where and when, programs, people, getting the word out, club office.&quot; Overview alone at the top; the same fourteen places; nobody gains or loses one.">Ruled N1</button></p>
+  <div class="scroll fig"><div class="row" id="rails"></div></div>
+  <p class="figcap">Today's president: the list needs 788 pixels and has 675, so Plan &amp; billing is cut in half and Tournaments and Collapse sit below the edge (measured on staging). Regrouped, the president's list is about 95 pixels taller. Pinned, the foot stays in view but Get the word out, Club office and their five rows go below the edge instead: daily rows hidden to keep rare ones in view. The staff seat is drawn from today's gates (Calendar, Tournaments, and The board under Organization): three headings over four rows, because every group wears its heading (kept ruling).</p>
+
+  <div id="ask-1"></div><div id="ask-2"></div><div id="ask-15"></div><div id="ask-3"></div>
+
+  <h2>The phone's More sheet, same groups</h2>
+  <p class="lede">The bar and its three tiles are unchanged (kept: they fill from the programs' own order, and no added place takes a slot). The sheet lists the sidebar's places under the sidebar's headings, less what the bar and the tiles already show.</p>
+  <div class="scroll fig"><div class="row" id="sheets"></div></div>
+  <div id="ask-11"></div>
+ </section>
+
+ <!-- ═════════════════════════════ PERMITS & VENUES ═════════════════════════════ -->
+ <section class="panel" id="p-pv" hidden>
+  <h2>Permits &amp; venues: one place, two tabs</h2>
+  <p class="lede"><button class="tag same" type="button" data-why="V1 = A (18 December): &quot;With permits. One place, two tabs, as drawn. No new row.&quot; The same people open it as open Permits and the Venue library today: the people who schedule, run tournaments or handle money.">Ruled V1</button> The Permits tab is today's list with the two riders drawn small: a search and a Venue pill. Venue names in the Where column are links.</p>
+  <div class="scroll fig"><div id="pvPermits"></div></div>
+  <p class="figcap">The permits are sample content <button class="tag samp" type="button" data-why="Kestrel Bay holds no permits in fiscal year 2026 on staging, so these three are made up. Columns, bands and the year pill are today's.">Sample</button>. Cost shows only to the people who handle money (kept, "time to all, money to accounting").</p>
+  <div id="ask-12"></div><div id="ask-8a"></div>
+
+  <h2>The Venues tab, with its Permits column</h2>
+  <div class="scroll fig"><div id="pvVenues"></div></div>
+  <p class="figcap">The list keeps its ruled shape of 26 November: the venue with its address, a count of facilities with up to four names then "and N more", and a column for each kind of booking under "Booked this season". The new Permits column counts this fiscal year's permits at the venue and opens Permits set to that venue. The row opens the venue's page (ask 4).</p>
+  <div id="ask-10"></div><div id="ask-14"></div>
+
+  <h2>On a phone</h2>
+  <div class="scroll fig"><div class="row" id="pvPhones"></div></div>
+ </section>
+
+ <!-- ═════════════════════════════ A VENUE'S PAGE ═════════════════════════════ -->
+ <section class="panel" id="p-venue" hidden>
+  <h2>A venue's own page, one level down</h2>
+  <p class="lede">A record page: a back arrow to Venues and no tab row (house rule). It reads first; Edit opens today's venue window. <button class="tag new" type="button" data-why="New: there is no page for one venue today; a venue opens in a 640-pixel window from the library.">New</button></p>
+  <div class="scroll fig"><div id="venueBusy"></div></div>
+  <p class="figcap">Harbourview Park as the president sees it. The two Saturday games are the demo club's own; the permit and the rep practice are sample content <button class="tag samp" type="button" data-why="Made up to show a busy venue: the demo club holds no permits, and no rep team books Harbourview Park this week.">Sample</button>.</p>
+  <div id="ask-4"></div><div id="ask-5"></div><div id="ask-6"></div><div id="ask-12b"></div>
+
+  <h2>The same page for a league admin, and for a venue nothing books</h2>
+  <div class="scroll fig"><div class="row" id="venueTwo"></div></div>
+  <p class="figcap">Left: a league admin cannot open rep teams, so 13U AAA is plain text, not a link: named as today's venue window already names it to every library reader. A club event would read "a club event" to anyone who doesn't open Events. Cost is not shown. Right: Northshore Park, one diamond, nothing booked: two plain lines and its details; Delete instead of Archive, as today.</p>
+
+  <h2>On a phone</h2>
+  <div class="scroll fig"><div class="row" id="venuePhone"></div></div>
+ </section>
+
+ <!-- ═════════════════════════════ NAMES, RAIN, PICKER ═════════════════════════════ -->
+ <section class="panel" id="p-names" hidden>
+  <h2>A venue's name is a link: on the Calendar, a schedule and a permit</h2>
+  <p class="lede">Shown at true size. Someone who cannot open venues (staff, a scorekeeper, a registrar, a level lead) sees the same words as plain text.</p>
+  <div class="scroll fig"><div class="row" id="namesRow"></div></div>
+  <p class="figcap">Where else the name becomes a link (census): the Calendar's week, month and list views and its booking window; the Schedules list; one schedule's grid, slot window and Find the time; a house league season's schedule, game and practice windows; Permits and the permit window; a rep team's tryout days; Events and an event's page; the Overview's "places closed" and "on a date off" cards.</p>
+  <div id="ask-7"></div>
+
+  <h2>Close a place on the Calendar</h2>
+  <p class="lede">The Calendar's toolbar is already full at 1366 (view, week, three pills, Export, Add an event). The drawing puts the door on each day's head, where the rain is: it opens Close a place set to that day.</p>
+  <div class="scroll fig"><div id="calRain"></div></div>
+  <div id="ask-8"></div>
+
+  <h2>The one venue picker, adding a venue on the spot</h2>
+  <p class="lede">Today's library picker from Events: type to find a venue by name or address, the matches under Club venues. Used in every club window that picks a venue, its foot always there for the people ruled in ask 9. Add a venue opens the library's own Add window over the form, as Events does today, and the new venue comes back picked.</p>
+  <div class="scroll fig"><div class="row" id="picker"></div></div>
+  <p class="figcap">Today's eleven pickers. Library only already: an event, moving an event, adding a permit, editing a permit, house league's own time, a new schedule. Library plus typed words today (ask 16): a house league practice, a house league game, a rep team's tryout day. Not changed: the coaches portal's team schedule keeps its own Where field (a coach's own places and typed words, for away games and teams with no club), and Close a place stays a tick list. Tournaments keep their own copy of a venue.</p>
+  <div id="ask-9"></div><div id="ask-16"></div>
+ </section>
+
+ <!-- ═════════════════════════════ OVERVIEW ═════════════════════════════ -->
+ <section class="panel" id="p-over" hidden>
+  <h2>The Overview's block: every place the person can open</h2>
+  <p class="lede">Today it is "Your programs": Rep teams, House league, Accounting, Families, Public site and Tournaments, as cards. It leaves out Calendar, Permits, Schedules, Events, People, Communications, Sponsorships and Organization. Drawn: one quiet map of the club in the sidebar's groups, each place a row with its waiting count.</p>
+  <div class="scroll fig"><div id="overBlock"></div></div>
+  <div id="ask-13"></div>
+ </section>
+
+ <!-- ═════════════════════════════ QUIET ═════════════════════════════ -->
+ <section class="panel" id="p-quiet" hidden>
+  <h2>A club with one venue and no permits</h2>
+  <p class="lede">UAT Lakeshore Lynx, a rep-only club, with one venue added <button class="tag samp" type="button" data-why="Lakeshore Lynx has no venues on staging today (its Permits says &quot;Add a venue first&quot;). One venue, Lakeshore Park, is added here to show the one-venue club.">Sample</button>. Nothing new is asked of it: no permit is needed anywhere, the venue's page is two lines and its details, and the sidebar is the same fourteen places it has today.</p>
+  <div class="scroll fig"><div class="row" id="quietRow"></div></div>
+  <p class="figcap">Left: the Permits tab as today; a club with a venue and no permits sees no button in it. A club with no venues sees today's "Add a venue first", whose button reads Venues and opens the second tab. Right: Lakeshore Park's page. A club with no venues at all sees today's "Add a venue first".</p>
+ </section>
+
+ <!-- ═════════════════════════════ ANSWERS ═════════════════════════════ -->
+ <section class="panel" id="p-ans" hidden>
+  <h2>Your answers</h2>
+  <p class="lede">Your choice on each ask, as you made it on the other tabs. Copy summary puts all of it on the clipboard to paste back.</p>
+  <div class="card scroll"><table class="doc" id="ansTable"><thead><tr><th>#</th><th>Ask</th><th>Your answer</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+  <p><button class="dbtn pri" type="button" id="copy2">Copy summary</button></p>
+ </section>
+</div>
+<dialog id="why"><p id="why-text"></p><form method="dialog"><button class="dbtn" type="submit">Close</button></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const IC={"layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-gantt":"<path d=\"M10 6h8\"/><path d=\"M12 16h6\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M8 11h7\"/>","file-check":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>","dollar-sign":"<line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"22\"/><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>","contact":"<path d=\"M16 2v2\"/><path d=\"M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2\"/><path d=\"M8 2v2\"/><circle cx=\"12\" cy=\"11\" r=\"3\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","trophy":"<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 14v6\"/><path d=\"M8 14v6\"/><path d=\"M12 16v6\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","diamond":"<path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","calendar-x":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m14 14-4 4\"/><path d=\"m10 14 4 4\"/>"};
+IC["file-clock"]="<path d=\"M16 22h2a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v2.85\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 14v2.2l1.6 1\"/><circle cx=\"8\" cy=\"16\" r=\"6\"/>";
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Placeholder words, /marketing's proposals: the owner rules them (ask 1). */
+const W={where:'Where & when',programs:'Programs',people:'Community',word:'Get the word out',office:'Club office',also:'Also on your plan',pv:'Permits & venues',venues:'Venues',block:'Around your club'};
+const ph=s=>`<span class="ph">${esc(s)}</span>`;
+
+/* ── tags open what they stand for ── */
+const why=document.getElementById('why');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-why]');if(!t)return;
+ if(t.dataset.go){const a=document.getElementById(t.dataset.go);if(a){show(a.closest('.panel').id.slice(2));a.scrollIntoView({behavior:'smooth',block:'start'});return;}}
+ document.getElementById('why-text').textContent=t.dataset.why;why.showModal();});
+const askTag=n=>`<button class="tag ask" type="button" data-why="Ask ${n}" data-go="ask-${n}">Ask ${n}</button>`;
+
+/* ── the sidebar ── */
+const P={overview:['Overview','layout-grid'],calendar:['Calendar','calendar-clock'],schedules:['Schedules','chart-gantt'],permits:['Permits','file-check'],pv:[W.pv,'file-check'],
+ rep:['Rep teams','users'],hl:['House league','calendar-days'],events:['Events','party-popper'],acct:['Accounting','dollar-sign'],fam:['Families','contact'],people:['People','user-check'],
+ comms:['Communications','mail'],spons:['Sponsorships','handshake'],site:['Public site','globe'],org:['Organization','building-2'],tour:['Tournaments','trophy']};
+const row=(k,o={})=>{const [l,i]=P[k];return `<div class="ritem${o.on?' on':''}${o.mark?' newrow':''}">${ic(i)}<span>${k==='pv'?ph(l):esc(l)}</span>${o.cnt?`<span class="cnt">${o.cnt}</span>`:''}</div>`};
+const lab=(t,p)=>`<div class="rlab">${p?ph(t):esc(t)}</div>`;
+const foot=(items)=>`<div class="rfoot">${items.map(x=>x==='|'?'<div class="fsep"></div>':`<div class="ritem">${ic(x[1])}<span>${x[0]}</span></div>`).join('')}</div>`;
+const FOOT_P=[['Plan &amp; billing','credit-card'],'|',['Tournaments','trophy'],['Collapse sidebar','panel-left-close']];
+const FOOT_C=[['Collapse sidebar','panel-left-close']];
+const rail=(club,groups,footItems,pinned,h=720)=>{
+ const body=groups.map(g=>(g.h?lab(g.h,g.ph):'')+g.rows.map(r=>row(r[0],r[1]||{})).join('')).join('');
+ return pinned?`<div class="rail" style="height:${h}px">${clubCell(club)}<div class="rlist fade">${body}</div>${foot(footItems)}</div>`
+ :`<div class="rail" style="height:${h}px">${clubCell(club)}<div class="rlist">${body}<div style="height:16px"></div>${foot(footItems)}</div></div>`;};
+const clubCell=c=>`<div class="clubcell"><span class="logo">${c==='KB'?'◆':'UL'}</span><span>${c==='KB'?'Kestrel Bay Softball Association':'UAT Lakeshore Lynx'}</span></div>`;
+const G=(h,rows,p=true)=>({h,rows,ph:p});
+const presNew=(on='overview')=>[G(null,[['overview',{on:on==='overview'}]]),G(W.where,[['calendar'],['schedules'],['pv',{mark:1,on:on==='pv'}]]),G(W.programs,[['rep'],['hl',{cnt:12}],['events']],false),G(W.people,[['fam'],['people']]),G(W.word,[['site'],['comms'],['spons']]),G(W.office,[['acct'],['org']])];
+const presToday=[G(null,[['overview',{on:1}],['calendar'],['permits'],['schedules']]),G('Programs',[['rep'],['hl',{cnt:12}],['events']],false),G('Club',[['acct'],['fam'],['people'],['comms'],['spons'],['site'],['org']],false)];
+const leagueNew=[G(null,[['overview',{on:1}]]),G(W.where,[['calendar'],['pv',{mark:1}]]),G(W.programs,[['hl',{cnt:12}],['events']],false),G(W.people,[['people']]),G(W.word,[['site'],['comms']]),G(W.office,[['org']])];
+const staffNew=[G(null,[['overview',{on:1}]]),G(W.where,[['calendar']]),G(W.programs,[['tour']],false),G(W.office,[['org']])];
+const cap=(t,tags='')=>`<p class="lbl">${t} ${tags}</p>`;
+document.getElementById('rails').innerHTML=[
+ cap('Today: president','<button class="tag same" type="button" data-why="As shipped on staging, 18 December, 1366 × 768. The foot rides the list (owner 2026-11-09).">Today</button>')+`<div class="k" style="width:242px">${rail('KB',presToday,FOOT_P,false)}</div>`,
+ cap('President, foot as ruled',askTag(1))+`<div class="k" style="width:242px">${rail('KB',presNew(),FOOT_P,false)}</div>`,
+ cap('President, if the foot were pinned',askTag(15))+`<div class="k" style="width:242px">${rail('KB',presNew(),FOOT_P,true)}</div>`,
+ cap('House league head (league admin)',askTag(2))+`<div class="k" style="width:242px">${rail('KB',leagueNew,FOOT_C,false)}</div>`,
+ cap('Staff, a narrow seat','')+`<div class="k" style="width:242px">${rail('KB',staffNew,FOOT_C,false)}</div>`
+].map(x=>`<div>${x}</div>`).join('');
+
+/* ── the More sheet ── */
+const srow=(k,o={})=>{const [l,i]=P[k];return `<div class="srow">${ic(i,'i i18')}<span>${k==='pv'?ph(l):esc(l)}</span>${o.chev?`<span style="margin-left:auto;color:#999">${ic('chevron-right','i i16')}</span>`:''}</div>`};
+const bar=on=>`<div class="pbar">${[['Overview','layout-grid'],['Calendar','calendar-clock'],['Rep teams','users'],['Accounting','dollar-sign'],['More','x']].map(([l,i])=>`<span class="${l===on?'on':''}">${ic(i,'i i22')}${l}</span>`).join('')}</div>`;
+const tiles=`<div class="tiles"><div class="tile">${ic('chart-gantt','i i18')}Schedules</div><div class="tile">${ic('calendar-days','i i18')}House league<span class="cnt" style="position:absolute;right:8px;top:8px">9+</span></div><div class="tile">${ic('contact','i i18')}Families</div></div>`;
+const you=`<div class="shr"></div><div class="slab">You</div><div class="sgrid"><div class="srow">${ic('user','i i18')}Account</div><div class="srow">${ic('sparkles','i i18')}What's new</div><div class="srow">${ic('trophy','i i18')}Tournaments</div><div class="srow">${ic('credit-card','i i18')}Plan &amp; billing</div></div>`;
+const sheetToday=`<div class="srow">${ic('bell','i i18')}Notifications</div>${tiles}${srow('permits',{chev:1})}<div class="slab">Programs</div>${srow('events',{chev:1})}<div class="slab">Club</div><div class="sgrid">${srow('people')}${srow('comms')}${srow('spons')}${srow('site')}${srow('org')}</div>${you}`;
+const sheetNew=`<div class="srow">${ic('bell','i i18')}Notifications</div>${tiles}<div class="slab">${ph(W.where)}</div>${srow('pv',{chev:1})}<div class="slab">Programs</div>${srow('events',{chev:1})}<div class="slab">${ph(W.people)}</div>${srow('people')}<div class="slab">${ph(W.word)}</div><div class="sgrid">${srow('site')}${srow('comms')}${srow('spons')}</div><div class="slab">${ph(W.office)}</div>${srow('org')}${you}`;
+const phoneSheet=(inner)=>`<div class="k phone" style="height:844px;background:#8f8a80"><div style="height:40px"></div><div class="sheet"><div class="grab"></div>${inner}</div>${bar('More')}</div>`;
+document.getElementById('sheets').innerHTML=`<div>${cap('Today','<button class="tag same" type="button" data-why="As shipped: Permits is the sheet’s lone row above the groups (N7).">Today</button>')}${phoneSheet(sheetToday)}</div><div>${cap('Drawn: the same groups',askTag(11))}${phoneSheet(sheetNew)}</div>`;
+
+/* ── Permits & venues ── */
+const strip=(title,back)=>`<div class="strip"><div class="brand"><span>F<span class="hq">L</span> FieldLogic<span class="hq">HQ</span></span><small>CLUB</small></div><div class="stitle">${back?`<span class="back">${ic('arrow-left','i i16')}${esc(back)}</span>`:''}${title}</div><div class="sicons"><span class="viewsite">${ic('globe')}View site</span>${ic('bell','i i18')}${ic('circle-question-mark','i i18')}${ic('user','i i18')}</div></div>`;
+const desk=(railHtml,content,opt={})=>`<div class="k desk" style="width:${opt.w||1366}px;height:${opt.h||768}px">${strip(opt.title,opt.back)}${railHtml}<div style="display:flex;flex-direction:column;min-height:0">${opt.tabs||''}<div class="body">${content}</div></div></div>`;
+const ktabs=on=>`<div class="ktabs" style="grid-column:auto">${['Permits','Venues'].map(t=>`<span class="${t===on?'on':''}">${t==='Venues'?ph(W.venues):t}</span>`).join('')}</div>`;
+const railP=on=>rail('KB',presNew(on),FOOT_P,false,720);
+const V=n=>`<a class="vlink" href="#" onclick="return false">${n}</a>`;
+const permitsBody=`<div class="tool"><span class="pill yr">Fiscal year <b>2026</b> ●${ic('chevron-down')}</span><span class="srch">${ic('search','i i16')}Search permits</span><span class="pill">Venue${ic('chevron-down')}</span><button class="tag new" type="button" data-why="Rider 4 (plan Stage 6): a search by name, issuer or reference, and a Venue pill. The Venue column on the Venues list opens this tab with the pill set.">New</button><span class="sp"></span><span class="kb">${ic('download','i i16')}Export</span><span class="kb lime">${ic('plus','i i16')}Add permit</span></div>
+<div class="band">In use now</div>
+<div class="kcard"><table class="ktab"><thead><tr><th>Permit</th><th>Where</th><th>Dates</th><th class="n">A week</th><th class="n">Used</th><th class="n">Cost</th><th class="go"></th></tr></thead><tbody>
+<tr><td><div class="nm">Winter dome contract</div><div class="sub">Kestrel Bay Indoor Dome Ltd., K-2611</div></td><td>${V('Kestrel Bay Indoor Dome')}<div class="sub">Field 1, Field 2</div></td><td>Nov 1, 2026 to Mar 31, 2027</td><td class="n">6 hours</td><td class="n">41%</td><td class="n">$9,600.00</td><td class="go">${ic('chevron-right','i i16')}</td></tr>
+</tbody></table></div>
+<div class="band">Starts later</div>
+<div class="kcard"><table class="ktab"><thead><tr><th>Permit</th><th>Where</th><th>Dates</th><th class="n">A week</th><th class="n">Used</th><th class="n">Cost</th><th class="go"></th></tr></thead><tbody>
+<tr><td><div class="nm">Summer diamonds</div><div class="sub">City of Kestrel Bay, P-26-0412</div></td><td>${V('Harbourview Park')}<div class="sub">Diamond 1, Diamond 2, Diamond 3</div></td><td>May 1 to Sep 30, 2026</td><td class="n">14 hours</td><td class="n">0%</td><td class="n">$2,380.00</td><td class="go">${ic('chevron-right','i i16')}</td></tr>
+<tr><td><div class="nm">Summer diamonds</div><div class="sub">City of Kestrel Bay, P-26-0413</div></td><td>${V('Alder Fields')}<div class="sub">Diamond 1, Diamond 2</div></td><td>May 1 to Sep 30, 2026</td><td class="n">10 hours</td><td class="n">0%</td><td class="n">$1,700.00</td><td class="go">${ic('chevron-right','i i16')}</td></tr>
+</tbody></table></div>`;
+document.getElementById('pvPermits').innerHTML=cap('Permits tab, president',askTag(12)+' '+askTag('8a'))+desk(railP('pv'),permitsBody,{title:ph(W.pv),tabs:ktabs('Permits')});
+
+const venues=[['Alder Fields','300 Alder Line','3 diamonds','Diamond 1, Diamond 2, Diamond 3','1','—','Yes','—'],['Harbourview Park','12 Harbourview Rd','3 diamonds','Diamond 1, Diamond 2, Diamond 3','1','1','Yes','—'],['Kestrel Bay Indoor Dome','500 Quarry Rd, Kestrel Bay','6 fields','Field 1, Field 2, Field 3, Field 4 and 2 more','1','—','—','—'],['Lions Park','40 Lions Park Rd, Kestrel Bay','3 diamonds','Diamond 1, Diamond 2, Diamond 3','—','—','—','—'],['Northshore Park','8 Northshore Way','1 diamond','Diamond 1','—','—','—','—'],['Pinecrest Park','45 Pinecrest Dr','2 diamonds','Diamond 1, Diamond 2','—','—','—','—']];
+const venuesBody=`<div class="tool"><span style="font-size:14px;color:var(--isoft);max-width:480px;line-height:1.45">The club's venues and their facilities. Teams, house league and tournaments book them from here, and two bookings on the same facility at the same time are flagged.</span><span class="sp"></span><span class="kb">${ic('cloud-rain','i i16')}Close a place</span><span class="kb lime">${ic('plus','i i16')}Add venue</span></div>
+<div class="kcard"><table class="ktab"><thead><tr><th rowspan="2" style="vertical-align:bottom">Venue</th><th rowspan="2" style="vertical-align:bottom">Facilities</th><th rowspan="2" class="c" style="vertical-align:bottom">Permits <button class="tag new" type="button" data-why="New column: this fiscal year's permits at the venue, as a count that opens the Permits tab set to this venue. A dash when there are none. Ask 10." data-go="ask-10">New</button></th><th colspan="3" class="c" style="border-bottom:1px solid var(--kl)">Booked this season</th><th rowspan="2" class="go"></th></tr><tr><th class="c">Teams</th><th class="c">House league</th><th class="c">Tournaments</th></tr></thead><tbody>
+${venues.map(v=>`<tr><td><div class="nm">${v[0]}</div><div class="sub">${v[1]}</div></td><td>${v[2]}<div class="sub">${v[3]}</div></td><td class="c">${v[4]==='—'?'—':`<span class="vlink">${v[4]}</span>`}</td><td class="c">${v[5]}</td><td class="c">${v[6]}</td><td class="c">${v[7]}</td><td class="go">${ic('chevron-right','i i16')}</td></tr>`).join('')}
+</tbody></table></div><p style="font-size:14px;color:var(--isoft);margin:12px 0 0">Show archived venues ${ic('chevron-down')}</p>`;
+document.getElementById('pvVenues').innerHTML=cap('Venues tab, president',askTag(10)+' '+askTag(14)+' <button class="tag re" type="button" data-why="Moved from Organization, where it was the fourth tab, &quot;Venue library&quot;. The old address redirects here (ask 14).">Moved</button>')+desk(railP('pv'),venuesBody,{title:ph(W.pv),tabs:ktabs('Venues')});
+
+const pTabs=on=>`<div style="display:flex;gap:24px;border-bottom:1px solid var(--kl);background:#fff;margin:-16px -16px 14px;padding:0 16px;height:46px;align-items:stretch">${['Permits','Venues'].map(t=>`<span style="display:flex;align-items:center;font-size:15px;${t===on?'color:var(--olive);font-weight:600;border-bottom:2px solid var(--olive)':'color:var(--isoft)'}">${t}</span>`).join('')}</div>`;
+const phone=(title,inner,back)=>`<div class="k phone" style="height:844px"><div class="phead">${back?ic('arrow-left','i i22'):''}<span>${title}</span><span class="sp"></span>${back?'':ic('globe','i i22')+ic('circle-question-mark','i i22')}</div><div class="pbody">${inner}</div>${bar('More')}</div>`;
+const pPermits=`${pTabs('Permits')}<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><span class="kb lime" style="width:44px;justify-content:center;padding:0">${ic('plus','i i16')}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span class="pill yr">Fiscal year <b>2026</b></span><span class="pill">Venue${ic('chevron-down')}</span></div><span class="srch" style="width:100%;margin-bottom:6px">${ic('search','i i16')}Search permits</span><div class="band">In use now</div><div class="kcard" style="padding:0 14px">
+<div class="prow"><div class="l1"><span>Winter dome contract</span><span>${ic('chevron-right','i i16')}</span></div><div>${V('Kestrel Bay Indoor Dome')}</div><div class="sub">Nov 1, 2026 to Mar 31, 2027</div><div class="sub">6 hours a week</div><div class="sub">41% used</div></div></div><div class="band">Starts later</div><div class="kcard" style="padding:0 14px"><div class="prow"><div class="l1"><span>Summer diamonds</span><span>${ic('chevron-right','i i16')}</span></div><div>${V('Harbourview Park')}</div><div class="sub">May 1 to Sep 30, 2026</div></div><div class="prow"><div class="l1"><span>Summer diamonds</span><span>${ic('chevron-right','i i16')}</span></div><div>${V('Alder Fields')}</div><div class="sub">May 1 to Sep 30, 2026</div></div></div>`;
+const pVenues=`${pTabs('Venues')}<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px"><span class="kb">${ic('cloud-rain','i i16')}Close a place</span><span class="kb lime" style="width:44px;justify-content:center;padding:0">${ic('plus','i i16')}</span></div><div class="kcard" style="padding:0 14px">${venues.slice(0,5).map(v=>`<div class="prow"><div class="l1"><span>${v[0]}</span><span>${ic('chevron-right','i i16')}</span></div><div class="sub">${v[6]==='Yes'?'Booked by house league':'Nothing booked this season'}</div><div class="sub">${v[4]==='—'?'No permits this year':v[4]+' permit this year'}</div></div>`).join('')}</div>`;
+document.getElementById('pvPhones').innerHTML=`<div>${cap('Permits tab','')}${phone(ph(W.pv),pPermits)}</div><div>${cap('Venues tab','')}${phone(ph(W.pv),pVenues)}</div>`;
+
+/* ── a venue's page ── */
+const weekRows=(league)=>[
+ ['Tue, Dec 15','6:00–7:30 p.m.','Diamond 2',league?'13U AAA':`<span class="vlink">13U AAA</span>`,'Rep team practice'],
+ ['Sat, Dec 19','9:00–10:30 a.m.','Diamond 1',`<span class="vlink">Lynx vs Ospreys</span>`,'2026 House League game'],
+ ['Sat, Dec 19','10:30 a.m.–12:00 p.m.','Diamond 1',`<span class="vlink">Mariners vs Foxes</span>`,'2026 House League game']];
+const venuePage=({league=false,quiet=false,name='Harbourview Park',addr='12 Harbourview Rd',fac=[['Diamond 1','Diamond','2 upcoming'],['Diamond 2','Diamond','1 upcoming'],['Diamond 3','Diamond','Nothing upcoming']]}={})=>`
+<div class="tool" style="margin-bottom:18px"><span style="font-size:15px">${addr}</span><span class="door">Open in Maps</span><span class="sp"></span>${quiet?'':`<span class="kb">${ic('printer','i i16')}Print this week</span><button class="tag new" type="button" data-why="Rider 3 (plan Stage 6): the PDF a schedule's Export already makes (a section per day and per venue), made for this venue's week. For the city or the gate." data-go="ask-12b">Rider</button>`}<span class="kb">${ic('cloud-rain','i i16')}Close a place</span><span class="kb">${ic('pencil','i i16')}Edit</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px">
+<div>
+ <div class="eyebrow" style="display:flex;align-items:center;gap:8px">This week <span class="kb" style="min-height:28px;padding:0 6px">${ic('chevron-left')}</span><span style="color:var(--dim)">Dec 14 to 20</span><span class="kb" style="min-height:28px;padding:0 6px">${ic('chevron-right')}</span> ${askTag(5)}</div>
+ ${quiet?`<div class="kcard empty" style="padding:16px 18px"><p>Nothing is booked here this week.</p></div>`:`<div class="kcard"><table class="ktab"><thead><tr><th>Day</th><th>Time</th><th>Facility</th><th>Booking</th></tr></thead><tbody>${weekRows(league).map(r=>`<tr><td style="white-space:nowrap">${r[0]}</td><td style="white-space:nowrap">${r[1]}</td><td>${r[2]}</td><td>${r[3]}<div class="sub">${r[4]}</div></td></tr>`).join('')}</tbody></table></div>`}
+ <p style="margin:10px 0 22px"><span class="door">Open the Calendar at ${esc(name)} ${ic('chevron-right','i i16')}</span></p>
+ <div class="eyebrow">Permits here ${askTag(10)}</div>
+ ${quiet?`<div class="kcard empty" style="padding:16px 18px"><p>No permit holds time here this year. None is needed to book it.</p></div>`:`<div class="kcard"><table class="ktab"><thead><tr><th>Permit</th><th>Dates</th><th class="n">A week</th>${league?'':'<th class="n">Cost</th>'}</tr></thead><tbody><tr><td><div class="nm">Summer diamonds</div><div class="sub">City of Kestrel Bay, P-26-0412</div></td><td>May 1 to Sep 30, 2026</td><td class="n">14 hours</td>${league?'':'<td class="n">$2,380.00</td>'}</tr></tbody></table></div><p style="margin:10px 0 0"><span class="door">See it in Permits ${ic('chevron-right','i i16')}</span></p>`}
+</div>
+<div>
+ <div class="eyebrow">Facilities</div>
+ <div class="kcard"><table class="ktab"><tbody>${fac.map(f=>`<tr><td>${f[0]}</td><td class="sub" style="padding-top:13px">${f[1]}</td><td class="n sub" style="padding-top:13px">${f[2]}</td></tr>`).join('')}</tbody></table></div>
+ <div class="eyebrow" style="margin-top:22px">Booked this season</div>
+ <div class="kcard" style="padding:12px 16px"><dl class="kv">${quiet?'<dt>Nothing</dt><dd>No team, season or tournament books it</dd>':`<dt>Teams</dt><dd>13U AAA</dd><dt>House league</dt><dd>2026 House League, 7 games</dd><dt>Tournaments</dt><dd>None</dd>`}</dl></div>
+ <div class="eyebrow" style="margin-top:22px">Details</div>
+ <div class="kcard" style="padding:12px 16px"><dl class="kv"><dt>Bookings contact</dt><dd>${quiet?'None yet':'parks.bookings@kestrelbay.example'}</dd><dt>Notes</dt><dd>${quiet?'None':'Gate code is with the president. Lights to 10:00 p.m.'}</dd></dl></div>
+ <p style="margin:16px 0 0;font-size:14px;color:var(--isoft);display:flex;gap:6px;align-items:center">${ic('archive','i i16')}${quiet?'Delete this venue':'Archive this venue'}</p>
+</div></div>`;
+document.getElementById('venueBusy').innerHTML=cap('Harbourview Park, president',askTag(4)+' '+askTag(6)+' '+askTag('12b'))+desk(railP('pv'),venuePage(),{title:'Harbourview Park',back:W.venues,h:820});
+const leagueRail=rail('KB',leagueNew.map(g=>({...g,rows:g.rows.map(r=>r[0]==='pv'?['pv',{on:1}]:r[0]==='overview'?['overview']:r)})),FOOT_C,false,720);
+document.getElementById('venueTwo').innerHTML=`<div>${cap('Harbourview Park, league admin',askTag(6))}${desk(leagueRail,venuePage({league:true}),{title:'Harbourview Park',back:W.venues,h:820})}</div><div>${cap('Northshore Park, nothing books it','')}${desk(railP('pv'),venuePage({quiet:true,name:'Northshore Park',addr:'8 Northshore Way',fac:[['Diamond 1','Diamond','Nothing upcoming']]}),{title:'Northshore Park',back:W.venues,h:820})}</div>`;
+const vPhone=`<div style="font-size:15px;margin-bottom:4px">12 Harbourview Rd</div><div style="display:flex;gap:8px;margin-bottom:14px"><span class="kb">Open in Maps</span><span class="kb">${ic('cloud-rain','i i16')}Close a place</span><span class="kb">${ic('pencil','i i16')}Edit</span></div>
+<div class="eyebrow">This week</div><div class="kcard" style="padding:0 14px">${weekRows(false).map(r=>`<div class="prow"><div class="l1"><span>${r[0]}</span><span class="sub" style="font-weight:400">${r[2]}</span></div><div class="sub">${r[1]}</div><div>${r[3]}</div><div class="sub">${r[4]}</div></div>`).join('')}</div>
+<p style="margin:8px 0 16px"><span class="door">Open the Calendar here ${ic('chevron-right','i i16')}</span></p>
+<div class="eyebrow">Permits here</div><div class="kcard" style="padding:0 14px"><div class="prow"><div class="l1"><span>Summer diamonds</span><span>$2,380.00</span></div><div class="sub">May 1 to Sep 30, 2026</div><div class="sub">14 hours a week</div></div></div>
+<div class="eyebrow" style="margin-top:16px">Facilities</div><div class="kcard" style="padding:0 14px"><div class="prow"><div class="l1"><span>Diamond 1</span><span class="sub">2 upcoming</span></div></div><div class="prow"><div class="l1"><span>Diamond 2</span><span class="sub">1 upcoming</span></div></div></div>`;
+document.getElementById('venuePhone').innerHTML=`<div>${cap('Harbourview Park, phone','')}${phone('Harbourview Park',vPhone,true)}</div>`;
+
+/* ── names, rain, picker ── */
+const calCard=(link)=>`<div style="width:126px;border:1px solid var(--kl);border-left:3px solid #9AA6B2;border-radius:6px;background:#fff;padding:6px 8px;font-size:12.5px;line-height:1.35"><div style="font-weight:700">9:00–10:30 a.m.</div><div style="font-weight:700">Lynx vs Ospreys</div><div style="color:var(--isoft)">House league</div><div>${link?'<span class="vlink">Harbourview Park</span>':'<span style="color:var(--isoft)">Harbourview Park</span>'}</div><div style="color:var(--isoft)">Diamond 1</div></div>`;
+const calToday=`<div style="width:126px;border:1px solid var(--kl);border-left:3px solid #9AA6B2;border-radius:6px;background:#fff;padding:6px 8px;font-size:12.5px;line-height:1.35"><div style="font-weight:700">9:00–10:30 a.m.</div><div style="font-weight:700">Lynx vs Ospreys</div><div style="color:var(--isoft)">House league · Harbourview Park · Diamond 1</div></div>`;
+const box=(w,inner)=>`<div class="k" style="width:${w}px;padding:14px">${inner}</div>`;
+document.getElementById('namesRow').innerHTML=[
+ cap('Calendar card today','<button class="tag same" type="button" data-why="As shipped: the facts joined with dots, against the house rule (no dotted joins in a cell or a list).">Today</button>')+box(160,calToday),
+ cap('Drawn: a reader of venues',askTag(7))+box(160,calCard(true)),
+ cap('Drawn: staff, scorekeeper, registrar','')+box(160,calCard(false)),
+ cap('A schedule\'s grid, row heads','')+box(300,`<div style="font-size:13px"><div style="display:grid;grid-template-columns:150px 1fr;border:1px solid var(--kl);background:#fff;border-radius:6px"><div style="padding:8px 10px;border-right:1px solid var(--kl);border-bottom:1px solid var(--kl)"><span class="vlink">Alder Fields</span><div class="sub">Diamond 1</div></div><div style="border-bottom:1px solid var(--kl)"></div><div style="padding:8px 10px;border-right:1px solid var(--kl)"><span class="vlink">Harbourview Park</span><div class="sub">Diamond 2</div></div><div></div></div></div>`),
+ cap('A permit\'s window, its block','')+box(320,`<div class="kcard" style="padding:12px 14px;font-size:14px"><div class="sub" style="margin-bottom:4px">Where</div><span class="vlink">Harbourview Park</span><div class="sub">Diamond 1, Diamond 2, Diamond 3</div><div class="sub" style="margin-top:6px">Saturdays, 9:00 a.m. to 4:00 p.m.</div></div>`)
+].map(x=>`<div>${x}</div>`).join('');
+
+const days=['Mon, Dec 14','Tue, Dec 15','Wed, Dec 16','Thu, Dec 17','Today · Fri, Dec 18','Sat, Dec 19','Sun, Dec 20'];
+const calBody=`<div class="tool"><span class="pill" style="padding:3px;gap:0"><span style="padding:4px 14px">List</span><span style="padding:4px 14px;background:var(--olive-soft);border-radius:999px;color:var(--olive);font-weight:600">Week</span><span style="padding:4px 14px">Month</span></span><span class="kb" style="padding:0 10px">${ic('chevron-left','i i16')}</span><b style="font-size:17px;padding:0 10px">Dec 14 – 20, 2026</b><span class="kb" style="padding:0 10px">${ic('chevron-right','i i16')}</span><span class="sp"></span><span class="pill">Venue${ic('chevron-down')}</span><span class="pill">Program${ic('chevron-down')}</span><span class="pill">Team${ic('chevron-down')}</span><span class="kb">${ic('download','i i16')}Export</span><span class="kb">${ic('plus','i i16')}Add an event</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px">${days.map((d,i)=>`<div class="kcard" style="min-height:420px${i===4?';border-color:var(--olive)':''}"><div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 10px;height:40px;border-bottom:1px solid var(--kl);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13.5px;text-transform:uppercase;${i===4?'color:var(--olive)':''}"><span>${d}</span><span title="Close a place on ${d}" style="display:grid;place-items:center;width:36px;height:36px;border-radius:6px;color:var(--isoft)${i===5?';background:var(--olive-soft);outline:2px solid #3B82F6':''}">${ic('cloud-rain','i i16')}</span></div><div style="padding:8px">${i===5?calCard(true)+'<div style="height:8px"></div>'+calCard(true).replace('9:00–10:30 a.m.','10:30 a.m.–12:00 p.m.').replace('Lynx vs Ospreys','Mariners vs Foxes'):'<span style="color:var(--dim)">—</span>'}</div></div>`).join('')}</div>`;
+document.getElementById('calRain').innerHTML=cap('Calendar, president',askTag(8)+' <button class="tag new" type="button" data-why="New: a cloud on each day&#39;s head, for the owner, Admins and league admins only. It opens Close a place with that day set. Everyone else, staff included, sees the day head as today and never sees the cloud." data-go="ask-8">New</button>')+desk(rail('KB',presNew('cal').map(g=>({...g,rows:g.rows.map(r=>r[0]==='calendar'?['calendar',{on:1}]:r)})),FOOT_P,false,720),calBody,{title:'Calendar'});
+
+const pick=`<div style="font-size:14px;font-weight:600;margin-bottom:6px">Where <span style="color:#A3261B">*</span></div><div class="kb" style="width:100%;justify-content:flex-start;gap:8px;min-height:42px;border-color:var(--olive);box-shadow:0 0 0 3px rgba(87,101,30,.15)">${ic('search','i i16')}<span style="font-weight:500">park</span><span style="width:1px;height:18px;background:var(--ink)"></span></div><div class="kcard" style="margin-top:6px;box-shadow:0 8px 24px rgba(36,30,21,.14);overflow:hidden"><div class="rlab" style="padding:10px 14px 4px">Club venues</div>${[['Harbourview Park','12 Harbourview Rd','3 diamonds'],['Lions Park','40 Lions Park Rd, Kestrel Bay','3 diamonds'],['Northshore Park','8 Northshore Way','1 diamond'],['Pinecrest Park','45 Pinecrest Dr','2 diamonds']].map((v,i)=>`<div style="padding:8px 14px;font-size:14px;border-bottom:1px solid var(--kl);display:flex;justify-content:space-between;gap:10px${i===0?';background:var(--olive-soft)':''}"><span><span style="font-weight:600">${v[0]}</span><span class="sub" style="display:block">${v[1]}</span></span><span class="sub" style="white-space:nowrap;padding-top:2px">${v[2]}</span></div>`).join('')}<div style="padding:11px 14px;font-size:14px;font-weight:600;color:var(--olive);display:flex;gap:6px;align-items:center">${ic('plus','i i16')}Add a venue</div></div>`;
+const addWin=`<div class="kcard" style="width:440px;box-shadow:0 6px 28px rgba(36,30,21,.18)"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--kl)"><b style="font-size:17px">Add venue</b>${ic('x','i i18')}</div><div style="padding:16px 18px;display:grid;gap:12px;font-size:14px">${[['Name',1],['Address',0]].map(([f,r])=>`<label><div style="font-weight:600;margin-bottom:4px">${f}${r?' <span style="color:#A3261B">*</span>':''}</div><div class="kb" style="width:100%;min-height:40px"></div></label>`).join('')}<div><div style="font-weight:600;margin-bottom:4px">Facilities</div><div class="kb" style="width:100%;min-height:40px;color:var(--dim);font-weight:500">Diamond 1</div><div class="door" style="margin-top:6px">${ic('plus','i i16')}Add a facility</div></div></div><div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--kl)"><span class="kb">Cancel</span><span class="kb lime">Add venue</span></div></div>`;
+document.getElementById('picker').innerHTML=`<div>${cap('The picker, park typed',askTag(9)+' '+askTag(16)+' <button class="tag same" type="button" data-why="As shipped: a box you type in to find a venue by name or address; it says Type to find a venue… before anything is typed. Today it puts the address and the facility count on one line joined with a dot; drawn here with the count on the right, no dot.">Search, as today</button>')}${box(380,pick)}</div><div>${cap('Add a venue raises the library\'s window over the form','<button class="tag same" type="button" data-why="As shipped from Events (Board Ready Stage 5, 27 November): the library&#39;s own Add window, which asks name, address, facilities and notes, never the bookings contact.">As Events today</button>')}${box(480,addWin)}</div>`;
+
+/* ── Overview block ── */
+const og=[[W.where,[['calendar'],['schedules'],['pv']]],[W.programs,[['rep'],['hl','12'],['events'],['tour']]],[W.people,[['fam'],['people']]],[W.word,[['site'],['comms'],['spons']]],[W.office,[['acct'],['org']]]];
+const overBody=`<div class="eyebrow">${ph(W.block)}</div><div class="kcard" style="padding:14px 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px">${og.map(([h,rs])=>`<div><div class="rlab" style="padding:0 0 6px">${h===W.programs?esc(h):ph(h)}</div>${rs.map(([k,c])=>{const [l,i]=P[k];return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:14px;font-weight:600">${ic(i)}<span>${k==='pv'?ph(l):l}</span>${c?`<span class="cnt" style="margin-left:6px">${c}</span>`:''}</div>`}).join('')}</div>`).join('')}</div>`;
+document.getElementById('overBlock').innerHTML=`<div>${cap('The block, president (the rest of the Overview unchanged)',askTag(13))}<div class="k" style="width:1126px;padding:24px 32px">${overBody}</div></div>`;
+
+/* ── quiet club ── */
+const qPresRail=rail('UL',[G(null,[['overview']]),G(W.where,[['calendar'],['schedules'],['pv',{on:1}]]),G(W.programs,[['rep'],['events']],false),G(W.also,[['hl']],false),G(W.people,[['fam'],['people']]),G(W.word,[['site'],['comms'],['spons']]),G(W.office,[['acct'],['org']])],FOOT_P,false,720);
+const qPermits=`<div class="tool"><span class="pill yr">Fiscal year <b>2026</b> ●${ic('chevron-down')}</span><span class="sp"></span><span class="kb lime">${ic('plus','i i16')}Add permit</span></div><div class="kcard empty">${ic('file-clock','i i22')}<b>No permits for this year</b><p>Permits are the time the club holds at its venues — a town's field permit, a dome's winter contract. Each venue shows the permits that hold time there. Once a permit is in, a schedule hands its time to the club's teams.</p></div>`;
+document.getElementById('quietRow').innerHTML=`<div>${cap('Permits tab, one venue, no permits','<button class="tag same" type="button" data-why="As shipped today: the same empty state. Search and the Venue pill appear only when the club has permits, so a club with none sees nothing new.">As today</button>')}${desk(qPresRail,qPermits,{title:ph(W.pv),tabs:ktabs('Permits')})}</div><div>${cap('Lakeshore Park\'s page','')}${desk(qPresRail,venuePage({quiet:true,name:'Lakeshore Park',addr:'1 Lakeshore Blvd',fac:[['Diamond 1','Diamond','Nothing upcoming'],['Diamond 2','Diamond','Nothing upcoming']]}),{title:'Lakeshore Park',back:W.venues,h:820})}</div>`;
+
+/* ── asks ── */
+const ASKS=[
+ ['1','The five heading words','Take /marketing\'s words as drawn','The five headings, "Permits & venues", "Venues" for "Venue library" and the Overview block\'s title, ruled as one set. Underlined in blue dots on every drawing. Proposed, with /marketing’s alternates: Where & when (or Where and when); Programs, kept; Community (or Families & players: a heading cannot read People over a row named People); Get the word out (or Outreach, shorter but jargon); Club office (or The office); Also on your plan, kept; Permits & venues (or Venues & permits); Venues for Venue library; Around your club for the Overview block (or What you can open). The ampersand follows Plan & billing and Settings & access. Two flags: the tournament side already has a page named Venues, a different screen with the same word; and "Venue library" lives on in about eight other messages (plan wall, loading, refusals, help), which change in the same build. Reshape = write the words you want in the note.'],
+ ['2','The order inside each group','Calendar, Schedules, Permits & venues; Public site first in its group','Today\'s order puts Permits before Schedules and Public site last of the club rows; the review drew Schedules before Permits & venues and Public site first. Drawn as the review: Calendar and Schedules are where most people go; Permits & venues is the specialist\'s place, last. Public site leads its group because the emails and the sponsors point at it.'],
+ ["15","Pin the sidebar’s foot?","No: keep your 9 November ruling; the foot rides the list","Drawn both ways. Your ruling of 9 November (N4, shared by the club, tournament and Premium Coaches Portal sidebars; a guard test pins it) has the foot as the last rows of the one scrolling list. The plan listed pinning as a task, not as a changed ruling. Pinning costs about 110 pixels on a 768 screen: the president’s daily rows (Accounting, Communications, Organization) go below the edge so that Plan & billing, Tournaments and Collapse stay in view. /design and /ux both argued against it, and I agree. Reshape = pin it, in all three sidebars at once, with the fade drawn on the pinned rail."],
+ ['3','A standing rule for new places','Yes','A new place names the group it joins and the seat that uses it before it gets a sidebar row (plan §5, proposed, not ruled). Four places were added in six weeks, each "its own row", and nobody looked at the whole.'],
+ ['11','Where Permits & venues sits in the phone\'s More sheet','Inside its group','Ends the "lone row above the groups" (N7). On a phone Calendar is on the bar and Schedules is a tile, so the group shows one row under its heading, as Programs shows Events alone today.'],
+ ["12","Rider: search and a Venue pill on Permits","In this stage, drawn small","Plan Stage 6 item 4; placing it here is my recommendation. They show only when the club has permits, so a club with none sees nothing new. The Venues list’s Permits count opens this tab with the pill set."],
+ ["12b","Rider: Print this week on the venue page","In this stage","Plan Stage 6 item 3. It reuses the PDF a schedule’s Export already makes (a section per day and per venue), for one venue’s week: for the city or the gate."],
+ ["8a","Close a place on the Permits tab too?","No: the Venues tab, one tab over in the same place, already has it","Rain is a venue job, not a permit job, and Close a place would have six doors. Within Permits & venues it is on the Venues tab’s toolbar (as on the library today) and on each venue’s page. Reshape = add it to the Permits toolbar as well."],
+ ["10","The Permits column on the Venues list, and \"Permits here\" on the venue page","Yes: this fiscal year’s count, which opens Permits set to that venue and that year","A dash when there are none. The count is a link inside a row whose name opens the venue page: two targets, as the library’s rows have today. Rides ask 12: without the Venue pill the count has nowhere to land."],
+ ['14','The old Venue library address','Redirect it to the Venues tab; help pages changed in the build','About 15 places in the product link to it, plus help anchors, 9 tests and 6 scripts; no email does. /docs changes the eight help passages that say "Organization › Venue library".'],
+ ["4","The venue page and today’s venue window","The page is where a venue is read; Edit opens today’s window; the list’s row opens the page","The window’s Previous and Next through the list go; the list is one click back. Not drawn, and settled in the build the same way as today’s window: an archived venue’s page wears an Archived chip and ends with Bring back this venue; a venue with no facilities says so in Facilities; someone who cannot open venues never gets a link, and an old address answers as today’s no-access page."],
+ ["5","\"This week\" on the venue page","A short list with week arrows, and a door to the Calendar set to that venue","Up to about eight rows; past that, \"and N more\" opens the Calendar. A link from a booking in another week opens the page at that booking’s week, so the arrows matter. A door alone would make the busiest question (what is on there?) two clicks away."],
+ ["6","What a library reader sees of bookings from a program they cannot open","Teams and seasons named as the venue window names them today, never a link; club events in the Calendar’s masked words","Re-framed twice. The Calendar hides such bookings and names them only on a clash. But today’s venue window already names every team that books a venue to every library reader (a league admin sees 13U AAA). So the page names them too, as plain text with no door into a program the reader cannot open, and adds the day and time. A club event is \"a club event\" to anyone who doesn’t open Events (/legal, 28 November). No new name reaches anyone. Reshape = the Calendar’s masked words for teams as well (\"A team practice\")."],
+ ['7','A venue name for someone who cannot open venues','Plain text, same words','Staff, a scorekeeper, a registrar and a level lead see venue names on the Calendar and in their programs today; they keep seeing them, without a link that would refuse them.'],
+ ['8','Close a place on the Calendar','Yes, as a cloud on each day\'s head, for the same people as today','The toolbar is full at 1366. The day\'s head is where rain is decided, and the window opens with that day set. Cost, drawn: on today’s column the head (Today · Fri, Dec 18) wraps to two lines at 1366. Only the owner, Admins and league admins see the cloud. Reshape = a button in the toolbar, which wraps it to two lines on a laptop.'],
+ ['9','Who may add a venue on the spot from a picker','Anyone who can save the form the picker sits in; adding only','Re-framed. The prompt said "the people who may add one in the library", but on 27 November you ruled that anyone who opens Events may add a venue from the event window (never change or archive one). The library\'s rule would take that away. Lean flexible: generalise the Events rule. Changing, archiving and the bookings contact stay with the library\'s savers (owner, Admins, league admins, tournament creators).'],
+ ["13","The Overview’s block","Every place the person can open, as one quiet map in the sidebar’s groups, titled by /marketing","Today: six cards, three of which are not programs, and eight places missing. Fourteen cards would push the morning’s work down a screen; the map keeps each place’s waiting count and is shorter than today’s six cards. On a phone it stacks as two columns under the five headings. /ux would keep today’s cards for the programs (each has a line of status) and add the other places as rows under them: Reshape = that."],
+ ["16","Typed places on the club side","Library venues only on the club side; the coaches portal keeps typed places and a coach’s own","New, from your question. Today a house league game, a house league practice and a rep team’s tryout day accept a typed place, saved as words marked \"isn’t checked\". A typed place never shows on a venue’s page, is never checked for a clash, and cannot be closed for rain. With Add a venue in every picker, a missing park is one step away. Places already typed stay as they are. The coaches portal keeps typed places and a coach’s own: away games, and teams with no club library. Reshape = keep typed places where they are today."]
+];
+const opts=['Keep as recommended','Reshape','Not yet'];
+for(const [n,t,rec,why] of ASKS){const el=document.getElementById('ask-'+n);if(!el)continue;
+ el.outerHTML=`<div class="askc" id="ask-${n}"><h4>Ask ${n}. ${esc(t)}</h4><p class="rec">Recommended: <b>${esc(rec)}</b></p><p class="why">${esc(why)}</p><div class="choices" role="radiogroup" aria-label="Ask ${n}">${opts.map((o,i)=>`<label><input type="radio" name="a${n}" id="a${n}-${i}" value="${o}">${o}</label>`).join('')}</div><textarea id="note-${n}" aria-label="Note on ask ${n}" placeholder="A note, if you want one"></textarea></div>`;}
+const panelOf=n=>{const a=document.getElementById('ask-'+n);return a?a.closest('.panel').id.slice(2):''};
+const TABN={sum:'Summary',side:'Sidebar',pv:'Permits & venues',venue:'A venue\'s page',names:'Names, rain, picker',over:'Overview',quiet:'A quiet club'};
+document.querySelector('#askIndex tbody').innerHTML=ASKS.map(([n,t,rec])=>`<tr><td>${n}</td><td>${esc(t)}</td><td>${esc(rec)}</td><td><button class="tag ask" type="button" data-why="Ask ${n}" data-go="ask-${n}">${esc(TABN[panelOf(n)]||'')}</button></td></tr>`).join('');
+const answer=n=>{const c=document.querySelector(`input[name="a${n}"]:checked`);return c?c.value:''};
+const drawAns=()=>{document.querySelector('#ansTable tbody').innerHTML=ASKS.map(([n,t])=>`<tr><td>${n}</td><td>${esc(t)}</td><td>${esc(answer(n)||'No answer yet')}</td><td>${esc(document.getElementById('note-'+n)?.value||'')}</td></tr>`).join('')};
+document.addEventListener('change',drawAns);document.addEventListener('input',e=>{if(e.target.matches('textarea'))drawAns()});drawAns();
+
+/* ── tabs ── */
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(p){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));document.querySelectorAll('.panel').forEach(s=>s.hidden=s.id!=='p-'+p);if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
+const start=location.hash.slice(1);show(tabs.some(b=>b.dataset.p===start)?start:'sum');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(tabs.some(b=>b.dataset.p===h))show(h)});
+
+/* ── copy summary ── */
+const summary=()=>['Club seats Stage 1 drawing: my answers','',...ASKS.map(([n,t,rec])=>{const a=answer(n)||'No answer';const note=document.getElementById('note-'+n)?.value.trim();return `Ask ${n}. ${t}: ${a}${a==='Keep as recommended'?' ('+rec+')':''}${note?'. Note: '+note:''}`})].join('\n');
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)};
+const copy=async()=>{try{await navigator.clipboard.writeText(summary());toast('Summary copied')}catch{toast('Copy was refused: select the Your answers table instead')}};
+document.getElementById('copy').addEventListener('click',copy);document.getElementById('copy2').addEventListener('click',copy);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
