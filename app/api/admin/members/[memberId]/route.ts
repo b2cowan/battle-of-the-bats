@@ -3,7 +3,7 @@ import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, 
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter, ROLE_DEFAULTS } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS } from '@/lib/member-access';
+import { describeAccessChange, isLimitTurnOffOnly, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
@@ -600,6 +600,9 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // into one clears both in the SAME write as the role (Team Structure Stage 3a).
   const intoUnscoped = roleChanging && GROUP_UNSCOPED_ROLES.includes(resultingRole);
   if (intoUnscoped) Object.assign(update, LEVEL_LIMIT_CLEARED);
+  // ⚖ An owner is never limited to some tournaments either (mig 665's CHECK): a role change into owner clears that fact in
+  // the same write. (Admin and treasurer CAN be limited to some tournaments, so only owner clears it.)
+  if (roleChanging && resultingRole === 'owner') Object.assign(update, TOURNAMENT_LIMIT_CLEARED);
 
   // ⚖ Run the teams or Look only (Team Structure Stage 2a, ruling m; `runs_rep_groups`, mig 598). One choice per person,
   // covering every level they are limited to; it means something only while they are limited, and never for a role a limit

@@ -46,6 +46,8 @@ export async function readAdminTournamentRows(
   orgId: string,
   assignedTournamentIds: string[] | null,
 ): Promise<AdminTournamentRow[]> {
+  // Limited to NO tournament (mig 665): nothing to list, and never an empty `in ()` filter.
+  if (assignedTournamentIds?.length === 0) return [];
   let query = supabaseAdmin
     .from('tournaments')
     .select('*')

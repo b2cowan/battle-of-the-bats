@@ -26,7 +26,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { hasCapability, countsAsSeat } from '@/lib/roles';
 import { PLAN_CONFIG } from '@/lib/plan-config';
 import { hasModuleEntitlement, planCarriesModule, isClubPlan } from '@/lib/module-entitlements';
-import { roleLabel, membersLabel } from '@/lib/member-access';
+import { roleLabel, membersLabel, TOURNAMENT_LIMIT_WORDS } from '@/lib/member-access';
 import { getBillingHref, isTournamentTier } from '@/lib/billing-urls';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
@@ -264,6 +264,10 @@ export default function MembersKit() {
       ))}
       {/* Team Structure Stage 2a (tab 4 note 5): who runs or sees which levels, on its own line — never a dotted cell. */}
       {levelLine(m) && <span className={ck.cellSub}>{levelLine(m)}</span>}
+      {/* mig 665: limited to NO tournament (their last one deleted, or set up before any): said, so the club can tick one. */}
+      {m.limitedToTournaments && m.assignedTournamentIds.length === 0
+        && m.access.some(a => a.module === 'module_tournaments' && a.canOpen)
+        && <span className={ck.cellSub}>{TOURNAMENT_LIMIT_WORDS.none}</span>}
     </span>
   );
 

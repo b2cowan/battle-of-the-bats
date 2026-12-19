@@ -6,7 +6,7 @@ import { getActiveOwnedTeamWorkspace } from './team-workspace-owned';
 import { requireFreshCode } from './two-step-fresh';
 import { writeOrgAudit } from './org-audit';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
-import { LEVEL_LIMIT_CLEARED } from './member-access';
+import { LEVEL_LIMIT_CLEARED, TOURNAMENT_LIMIT_CLEARED } from './member-access';
 import { getTeamStaffMembershipById, setStaffMemberRole, updateStaffMemberAccess } from './coach-membership';
 import type { HandoverDeps, HandoverWorkspace } from './team-handover';
 
@@ -89,7 +89,7 @@ export const handoverDeps: HandoverDeps = {
   async promote(orgId, membershipId) {
     // An owner is never limited to some levels (mig 605's CHECK) and a waiting board role is moot once they own the team.
     const { data, error } = await supabaseAdmin.from('organization_members')
-      .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })
+      .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED, ...TOURNAMENT_LIMIT_CLEARED })
       .eq('id', membershipId).eq('organization_id', orgId).eq('role', 'coach').eq('status', 'active')
       .select('id');
     fail('Couldn’t make them the owner', error);
@@ -141,7 +141,7 @@ export const handoverDeps: HandoverDeps = {
   },
 
   async repromote(orgId, userId) {
-    const { error } = await supabaseAdmin.from('organization_members').update({ role: 'owner' })
+    const { error } = await supabaseAdmin.from('organization_members').update({ role: 'owner', ...TOURNAMENT_LIMIT_CLEARED })
       .eq('organization_id', orgId).eq('user_id', userId).eq('role', 'coach').eq('status', 'active');
     fail('Couldn’t put your owner role back', error);
   },

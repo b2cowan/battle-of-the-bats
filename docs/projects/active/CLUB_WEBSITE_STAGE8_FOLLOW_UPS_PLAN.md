@@ -333,8 +333,11 @@ the tournament is deleted, and why the record stays. Answered from the code, and
       **Passed 37 of 37, 2026-12-12 (ledger §665).** Calls: the limited-user finding → fix as its own piece of work; the 9 Dec
       release-note sentence → leave; the count and the release order → noted. After the walk the desk ↗ on a Sealed records row was
       made a real link (it was a picture).
-- [ ] **Own piece of work (owner, 2026-12-12; not Phase E's):** deleting a limited user's LAST assigned tournament leaves them with no
+- [x] **Own piece of work (owner, 2026-12-12; not Phase E's):** deleting a limited user's LAST assigned tournament leaves them with no
       assignment rows, which the access check reads as "every tournament". Keep them limited, to nothing, until someone assigns one.
+      **BUILT ON DEV 2026-12-18 (migration 665, a tournament limit is its own fact; walk §697 owed).** Rulings the same day, all as
+      recommended: the Manage window asks Every tournament / Only the ones ticked; a limited creator's new or copied tournament is ticked
+      for them; every limited role (not only staff) hears only about their own tournaments, and chat follows. Production: 665 before the code.
 - [ ] Prod order: the migration before the code.
 
 **Asked of the owner (recommendations first; flexible by default)**
@@ -395,7 +398,7 @@ for the owner's go.
 - [x] Product note from the review's read of the code: a user scoped to assigned tournaments loses the Sealed records door once
       their tournament is deleted (the admin list filters by tournament), so the delete window is their only chance to take
       the record off; an unscoped admin keeps the door.
-      - [ ] ⚠ **Found at the walk fixture, 2026-12-12, an older access fault (not Phase E's):** `org_member_tournament_assignments.tournament_id`
+      - [x] ⚠ **Fixed 2026-12-18 (migration 665, §697; see the own-piece-of-work item above). Found at the walk fixture, 2026-12-12, an older access fault (not Phase E's):** `org_member_tournament_assignments.tournament_id`
         is ON DELETE CASCADE and no rows means "every tournament" (`readAssignedTournamentIds`, `lib/api-auth.ts`). Deleting a
         member's LAST assigned tournament therefore makes them an unscoped admin of the whole club. Reported to the owner; not
         fixed here (an access-model change, its own ask).

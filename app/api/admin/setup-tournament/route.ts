@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { getAuthContext, getAuthContextWithScope, unauthorized, requireCapability } from '@/lib/api-auth';
+import { tickCreatedTournamentForCreator } from '@/lib/tournament-limit-server';
 import { withObservability } from '@/lib/observability';
 import { tournamentToday } from '@/lib/timezone';
 import { isThemePresetKey } from '@/lib/themes';
@@ -316,6 +317,10 @@ export const POST = withObservability(async (req: Request) => {
     const tid = newTnt.id;
     createdTournamentId = tid;
     log('Created Tournament', tid);
+
+    // A limited creator gets their new tournament ticked, so they can open it (owner ruling 2026-12-18, mig 665).
+    const tickError = await tickCreatedTournamentForCreator(auth.org.id, auth.user.id, tid);
+    if (tickError) console.error('[setup-tournament] creator tick failed:', tickError);
 
     // 2. Initialize Divisions & Pools
     if (divisions && divisions.length > 0) {

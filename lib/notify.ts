@@ -17,6 +17,7 @@ import { sendWebPush, isPushConfigured } from './web-push';
 import { sendNativeToUser } from './native-push-send';
 import { phoneAlertWords } from './phone-alert-words';
 import { captureError } from './observability';
+import { membersReachingTournament } from './tournament-limit-server';
 import { hasPlanFeature, type PlanFeature } from './plan-features';
 import { PUSH_DEFAULT_ON_EVENTS, NOTIFICATION_CATEGORY } from './notification-labels';
 import { PAUSE_EXEMPT_EVENTS, filterUnpausedUsers } from './notification-pause';
@@ -166,42 +167,32 @@ export async function notify(opts: NotifyOptions): Promise<void> {
       }
     } else {
       // All active org members
-      const { data: members } = await supabaseAdmin
+      const { data: allMembers } = await supabaseAdmin
         .from('organization_members')
-        .select('id, user_id, role')
+        .select('id, user_id, role, limited_to_tournaments')
         .eq('organization_id', opts.orgId)
         .eq('status', 'active');
 
-      for (const member of members ?? []) {
-        // For tournament-scoped events, restrict staff to their assigned tournaments.
-        // Owners/admins are always unrestricted (no assignment rows needed).
-        if (
-          opts.tournamentId &&
-          member.role === 'staff'
-        ) {
-          const { data: assignments, error: aErr } = await supabaseAdmin
-            .from('org_member_tournament_assignments')
-            .select('tournament_id')
-            .eq('org_member_id', member.id);
-          // A failed read fails CLOSED (owner ruling 2026-11-27): this staff member is left out of this one notice, never
-          // read as "every tournament" — and the others still hear it.
-          if (aErr) {
-            await captureError(aErr, {
-              route: 'lib/notify (tournament-scoped recipients)',
-              severity: 'warning',
-              org: { id: opts.orgId },
-              requestContext: { eventType: opts.eventType, tournamentId: opts.tournamentId, memberId: member.id },
-            });
-            continue;
-          }
-
-          // Absence of rows = unrestricted. Rows present = must match.
-          if (assignments && assignments.length > 0) {
-            const assigned = assignments.some(a => a.tournament_id === opts.tournamentId);
-            if (!assigned) continue;
-          }
+      // For a tournament's notice, anyone the club limited to some tournaments (any role but owner, owner ruling
+      // 2026-12-18; mig 665) hears it only when it is one of theirs (`membersReachingTournament`, the one rule).
+      let members = allMembers ?? [];
+      if (opts.tournamentId) {
+        try {
+          members = await membersReachingTournament(members, opts.tournamentId);
+        } catch (aErr) {
+          // A failed read fails CLOSED (owner ruling 2026-11-27): only the owners hear this one notice, never "every
+          // tournament" for someone who is limited.
+          await captureError(aErr, {
+            route: 'lib/notify (tournament-scoped recipients)',
+            severity: 'warning',
+            org: { id: opts.orgId },
+            requestContext: { eventType: opts.eventType, tournamentId: opts.tournamentId },
+          });
+          members = members.filter(m => m.role === 'owner');
         }
+      }
 
+      for (const member of members) {
         const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(member.user_id);
         const email = reachableEmail(authUser?.user);
         if (email) {

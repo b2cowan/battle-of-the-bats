@@ -92,7 +92,7 @@ describe('test 7 · the route, by its source', () => {
   });
 
   it('the write is conditional on the row still being an active admin of this club, and clears what an owner cannot hold', () => {
-    assert.match(code, /\.update\(\{ role: 'owner', \.\.\.WAITING_ROLE_CLEARED, \.\.\.LEVEL_LIMIT_CLEARED \}\)\s*\.eq\('id', target!\.id\)\s*\.eq\('organization_id', org\.id\)\s*\.eq\('role', 'admin'\)\s*\.eq\('status', 'active'\)/);
+    assert.match(code, /\.update\(\{ role: 'owner', \.\.\.WAITING_ROLE_CLEARED, \.\.\.LEVEL_LIMIT_CLEARED, \.\.\.TOURNAMENT_LIMIT_CLEARED \}\)\s*\.eq\('id', target!\.id\)\s*\.eq\('organization_id', org\.id\)\s*\.eq\('role', 'admin'\)\s*\.eq\('status', 'active'\)/);
   });
 
   it('never demotes the caller: the only role it writes is the new owner\'s', () => {

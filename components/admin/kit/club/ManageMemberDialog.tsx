@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, Crown, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
 import {
   whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
-  ADMIN_LIMIT_TURN_OFF_CAPS, limitTurnOffCaps,
+  ADMIN_LIMIT_TURN_OFF_CAPS, limitTurnOffCaps, TOURNAMENT_LIMIT_WORDS as TW,
 } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
@@ -144,6 +144,10 @@ export default function ManageMemberDialog({
   const [caps, setCaps] = useState<Record<string, boolean>>(() => ({ ...(member.capabilities ?? {}) }));
   const [job, setJob] = useState<VolunteerJob | null>(() => volunteerJobOf(member.capabilities));
   const [assignments, setAssignments] = useState<string[]>(() => [...member.assignedTournamentIds]);
+  // ⚖ Every tournament / Only the ones ticked is its own choice (owner ruling 2026-12-18, mig 665): limited is the fact the
+  // club set, possibly with NO tournament left (its last one deleted), and Only with nothing ticked saves as none.
+  const wasTournamentLimited = member.limitedToTournaments ?? member.assignedTournamentIds.length > 0;
+  const [onlyTicked, setOnlyTicked] = useState(wasTournamentLimited);
   const [groupIds, setGroupIds] = useState<string[]>(() => [...member.repGroupIds]);
   // Team Structure Stage 2a (tab 4): "Only these levels" is its own choice, so it can be picked before a level is ticked
   // (saving it with none ticked is refused in words); and Run the teams or Look only, one choice covering every level ticked.
@@ -184,7 +188,8 @@ export default function ManageMemberDialog({
   // A member limited to NO levels (Stage 3a) keeps the choice even in a club with no levels left, so Every level can free them.
   const canScopeGroups = (viewerRole === 'owner' || viewerRole === 'admin') && !targetIsOwner
     && (repGroups.length > 0 || (wasLimited && member.repGroupIds.length === 0)) && !draftNeverLimited;
-  const canScopeTournaments = canManage && !targetIsOwner && tournaments.length > 0;
+  // A club with no tournaments yet can still set someone up as limited (owner ruling 2026-12-18).
+  const canScopeTournaments = canManage && !targetIsOwner;
 
   // A volunteer's access is their job (P1): "Helping with", for anyone who may invite.
   const isVolunteer = role === 'official' && !targetIsOwner;
@@ -257,7 +262,8 @@ export default function ManageMemberDialog({
     ? (Object.keys(draftCaps).length ? draftCaps : null)
     : adminTurnsPeopleOff ? limitTurnOffCaps(role, member.capabilities)
       : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
-  const assignmentsChanged = canScopeTournaments && !sameSet(assignments, member.assignedTournamentIds);
+  const assignmentsChanged = canScopeTournaments
+    && (onlyTicked !== wasTournamentLimited || (onlyTicked && !sameSet(assignments, member.assignedTournamentIds)));
 
   // Two-step sign-in (Board Ready, Part 3; drawings tab 6): owners and admins see on / off and the reset door. Read once,
   // when the window opens; never for an invite (no account has joined yet).
@@ -330,7 +336,7 @@ export default function ManageMemberDialog({
         const res = await fetch(`/api/admin/members/${member.id}/assignments${orgQuery}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tournamentIds: assignments }),
+          body: JSON.stringify({ limited: onlyTicked, tournamentIds: onlyTicked ? assignments : [] }),
         });
         if (!res.ok) {
           const d = await res.json().catch(() => ({})) as { error?: string };
@@ -661,21 +667,35 @@ export default function ManageMemberDialog({
                             )}
                             {canScopeTournaments && draftOpens('module_tournaments') && (
                               <div className={styles.foldList}>
-                                <p className={ck.hint}>
-                                  {assignments.length === 0
-                                    ? 'Every tournament. Tick some to limit them to those.'
-                                    : `Only ${assignments.length} tournament${assignments.length === 1 ? '' : 's'}.`}
-                                </p>
-                                {tournaments.map(t => (
-                                  <label key={t.id} className={styles.checkRow}>
-                                    <input
-                                      type="checkbox"
-                                      checked={assignments.includes(t.id)}
-                                      onChange={() => setAssignments(prev => (prev.includes(t.id) ? prev.filter(id => id !== t.id) : [...prev, t.id]))}
-                                    />
-                                    <span>{t.name}{t.year ? ` ${t.year}` : ''}</span>
+                                <div role="radiogroup" aria-label={`Tournaments for ${who}`} className={styles.choiceList}>
+                                  <label className={styles.choiceRow}>
+                                    <input type="radio" name="tournament-scope" checked={!onlyTicked} onChange={() => setOnlyTicked(false)} />
+                                    <span>{TW.every}</span>
                                   </label>
-                                ))}
+                                  <label className={styles.choiceRow}>
+                                    <input type="radio" name="tournament-scope" checked={onlyTicked} onChange={() => setOnlyTicked(true)} />
+                                    <span>{TW.onlyTicked}</span>
+                                  </label>
+                                </div>
+                                {onlyTicked && (
+                                  <div className={styles.levelTicks}>
+                                    <p className={ck.hint}>
+                                      {tournaments.length === 0 ? TW.noneToTick
+                                        : assignments.length === 0 ? TW.noneHint
+                                        : TW.only(assignments.length)}
+                                    </p>
+                                    {tournaments.map(t => (
+                                      <label key={t.id} className={styles.checkRow}>
+                                        <input
+                                          type="checkbox"
+                                          checked={assignments.includes(t.id)}
+                                          onChange={() => setAssignments(prev => (prev.includes(t.id) ? prev.filter(id => id !== t.id) : [...prev, t.id]))}
+                                        />
+                                        <span>{t.name}{t.year ? ` ${t.year}` : ''}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </>

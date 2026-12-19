@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContext, unauthorized, requireCapability } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
-import { GROUP_UNSCOPED_ROLES, isLimitedToLevels, memberSection, whatTheyCanOpen } from '@/lib/member-access';
+import { GROUP_UNSCOPED_ROLES, isLimitedToLevels, isLimitedToTournaments, memberSection, whatTheyCanOpen } from '@/lib/member-access';
 import { waitingBoardRole } from '@/lib/waiting-board-role';
 import { invitationHasLapsed } from '@/lib/invitation-lapse';
 import type { OrgRole } from '@/lib/types';
@@ -25,7 +25,7 @@ export const GET = withObservability(async (req: Request) => {
 
   const { data: members, error: membersError } = await supabaseAdmin
     .from('organization_members')
-    .select('id, user_id, role, capabilities, invited_at, accepted_at, status, display_name, title, pending_role, pending_capabilities, pending_invited_at, limited_to_levels, runs_rep_groups')
+    .select('id, user_id, role, capabilities, invited_at, accepted_at, status, display_name, title, pending_role, pending_capabilities, pending_invited_at, limited_to_levels, runs_rep_groups, limited_to_tournaments')
     .eq('organization_id', org.id);
 
   if (membersError) {
@@ -144,6 +144,8 @@ export const GET = withObservability(async (req: Request) => {
       acceptedAt:            waiting ? null : m.accepted_at ?? null,
       lastSignIn:            authUser?.lastSignInAt ?? null,
       assignedTournamentIds: assignmentMap.get(m.id) ?? [],
+      // mig 665: limited to the ticked tournaments, possibly NONE (the one rule: the club's fact or any tick). Never an owner.
+      limitedToTournaments:  role !== 'owner' && isLimitedToTournaments(m.limited_to_tournaments, (assignmentMap.get(m.id) ?? []).length),
       repGroupIds:           repGroupScopeMap.get(m.id) ?? [],
       limitedToLevels:       limitedOf(m),
       // Team Structure Stage 2a: the levels by name (the club's order) and Run the teams (true) or Look only (false).

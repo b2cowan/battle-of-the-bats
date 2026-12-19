@@ -255,7 +255,7 @@ describe('the writes that answered any member', () => {
     const write = at(put, ".from('org_member_tournament_assignments')");
     assert.ok(at(put, "if (!hasCapability(ctx.role, ctx.capabilities, 'manage_members')) return forbidden();") < write);
     assert.ok(at(put, "if (target.user_id === ctx.user.id && ctx.role !== 'owner') {") < write);
-    assert.ok(at(put, 'if (mine !== null && (tournamentIds.length === 0 || tournamentIds.some(id => !mine.includes(id)))) {') < write);
+    assert.ok(at(put, 'if (mine !== null && (!limited || tournamentIds.some(id => !mine.includes(id)))) {') < write);
   });
   it('the setup steps: the owner or an admin writes them; reading them needs the tournaments area', () => {
     const src = readCode('app/api/admin/org/startup-tasks/route.ts');

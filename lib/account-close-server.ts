@@ -18,7 +18,7 @@ import { stopAddress } from './email-address-stops';
 import { sendEmail, teamOwnerSteppedInHtml, type HandoverPlanLine } from './email';
 import { formatStoredDate } from './timezone';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
-import { LEVEL_LIMIT_CLEARED } from './member-access';
+import { LEVEL_LIMIT_CLEARED, TOURNAMENT_LIMIT_CLEARED } from './member-access';
 import { roleChangeStartsGrace, startTwoStepGrace } from './two-step-grace';
 import { listActiveHeadCoachesForTeams, listActiveStaffForTeams, removeFromLiveSeasonCoachList } from './coach-membership';
 import { deleteOrganization } from './org-delete-server';
@@ -340,7 +340,7 @@ export function accountCloseDeps(emails: Pick<CloseDeps, 'sendClosedEmail' | 'se
 
     async promoteStepIn(s) {
       const { data, error } = await supabaseAdmin.from('organization_members')
-        .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })
+        .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED, ...TOURNAMENT_LIMIT_CLEARED })
         .eq('id', s.membershipId).eq('organization_id', s.orgId).eq('role', 'coach').eq('status', 'active').select('id');
       fail('Couldn’t make the head coach the owner', error);
       if ((data ?? []).length !== 1) return false;

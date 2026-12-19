@@ -542,7 +542,7 @@ describe('“Score submitted” (Stage 5): the game, the score, its state and wh
     const recipients = readCode('lib/notify-recipients.ts');
     assert.match(recipients, /export async function resultsUserIds[\s\S]*?tournamentMembersWho\(org\.id, tournamentId, m => canScore\(m\.role, m\.capabilities\) && !volunteerShut\(org\.planId, m\.role\)\)/);
     // The three tournament-scoped lists share ONE member read (and its staff scoping), so none can drift from the others.
-    assert.equal((recipients.match(/from\('organization_members'\)\.select\('id, user_id, role, capabilities'\)/g) ?? []).length, 1);
+    assert.equal((recipients.match(/from\('organization_members'\)\.select\('id, user_id, role, capabilities, limited_to_tournaments'\)/g) ?? []).length, 1);
     assert.match(recipients, /async function tournamentMembersWho[\s\S]*?\.filter\(m => m\.user_id && keep\(m\)\), tournamentId\)/);
   });
 });

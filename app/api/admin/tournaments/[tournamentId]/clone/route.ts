@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cloneTournament, type CloneTournamentOptions } from '@/lib/db';
 import { getAuthContextWithScope, forbidden, scopeGuard, unauthorized } from '@/lib/api-auth';
+import { tickCreatedTournamentForCreator } from '@/lib/tournament-limit-server';
 import { hasCapability } from '@/lib/roles';
 import { hasPlanFeature, requiresTournamentPlusCopy } from '@/lib/plan-features';
 import { isThemePresetKey } from '@/lib/themes';
@@ -348,6 +349,10 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
       includeFeeSchedule,
       themePreset,
     } satisfies CloneTournamentOptions);
+
+    // A limited member's copy is ticked for them, so they can open it (owner ruling 2026-12-18, mig 665).
+    const tickError = await tickCreatedTournamentForCreator(ctx.org.id, ctx.user.id, result.tournament.id);
+    if (tickError) console.error('[clone tournament] creator tick failed:', tickError);
 
     await trackCloneEvent({
       orgId: ctx.org.id,

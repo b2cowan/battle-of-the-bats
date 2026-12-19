@@ -12,7 +12,7 @@ import { getEffectiveTournamentLimit, getEffectiveTeamLimit } from './plan-confi
 import { applyEntitlementGrants } from './entitlement-grants';
 import { isOrgBillingSuspended, OrgBillingSuspendedError } from './org-billing-access';
 import { LOCKED_RESULTS } from './tournament-status-words';
-import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited, levelLimitFrom, type LevelLimit } from './member-access';
+import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited, levelLimitFrom, tournamentLimitFrom, type LevelLimit } from './member-access';
 import { storedCutoffs } from './born-years';
 import { sanitizeCoachNamesPolicy } from './coach-names-policy';
 import { sanitizeTournamentLookPolicy } from './tournament-look';
@@ -449,7 +449,7 @@ export function repGroupScopeGuard(ctx: AuthContextWithRole, teamGroupId: string
 
 /**
  * Full scope context: role + capabilities + tournament assignment list.
- * assignedTournamentIds === null means the user is unrestricted (owner, or no assignment rows).
+ * assignedTournamentIds === null means the user is unrestricted; `[]` means limited to NO tournament (mig 665).
  * Routes that filter by tournament must use this instead of getAuthContext().
  * ⚠ THROWS when a non-owner's tournament ticks cannot be read (fails closed): a route lets it reach Next's error answer,
  * or catches it into a 500 or into less access — never into "unrestricted", and never into a 401 (that signs a person out).
@@ -471,19 +471,26 @@ export async function getAuthContextWithScope(options: AuthContextOptions = {}):
 }
 
 /**
- * The tournaments a member is limited to (their tournament ticks), or null = every tournament. THE ONE RULE: an owner is
- * never limited (no query), and a member with no assignment rows is unrestricted (absence-means-unrestricted). A failed
- * read THROWS — never "no rows" — so a gate that asks it fails closed. Asked by `getAuthContextWithScope` and by a gate that
- * already holds the member (a tournament-only organization's Sponsors page).
+ * The tournaments a member is limited to (their tournament ticks), or null = every tournament. ⚠ `[]` is a real answer
+ * (mig 665): limited, NO tournament — never turn it into null. THE ONE RULE is `tournamentLimitFrom` (lib/member-access.ts):
+ * an owner is never limited (no query); otherwise limited = the club's `limited_to_tournaments` fact OR any assignment row.
+ * A failed read of the ROWS throws — never "no rows" — so a gate that asks it fails closed; a failed read of the FACT is
+ * limited to the rows read. Asked by `getAuthContextWithScope` and by a gate that already holds the member (a tournament-only
+ * organization's Sponsors page).
  */
 export async function readAssignedTournamentIds(member: { id: string; role: OrgRole }): Promise<string[] | null> {
   if (member.role === 'owner') return null;
-  const { data: assignments, error } = await supabaseAdmin
-    .from('org_member_tournament_assignments')
-    .select('tournament_id')
-    .eq('org_member_id', member.id);
-  if (error) throw error;
-  return assignments?.length ? assignments.map(a => a.tournament_id as string) : null;
+  const [fact, assignments] = await Promise.all([
+    supabaseAdmin.from('organization_members').select('limited_to_tournaments').eq('id', member.id)
+      .maybeSingle<{ limited_to_tournaments: boolean }>(),
+    supabaseAdmin.from('org_member_tournament_assignments').select('tournament_id').eq('org_member_id', member.id),
+  ]);
+  if (assignments.error) throw assignments.error;
+  return tournamentLimitFrom(
+    member.role,
+    { failed: !!fact.error, ...fact.data },
+    (assignments.data ?? []).map(a => a.tournament_id as string),
+  );
 }
 
 export function unauthorized() {

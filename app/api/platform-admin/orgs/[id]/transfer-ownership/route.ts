@@ -3,7 +3,7 @@ import { planStanding } from '@/lib/account-close';
 import { requirePlatformPower } from '@/lib/platform-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { WAITING_ROLE_CLEARED } from '@/lib/waiting-board-role';
-import { LEVEL_LIMIT_CLEARED } from '@/lib/member-access';
+import { LEVEL_LIMIT_CLEARED, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { withObservability } from '@/lib/observability';
 import { requireFreshCode } from '@/lib/two-step-fresh';
@@ -180,7 +180,7 @@ export const POST = withObservability(async (req: NextRequest,
   const { error: promoteError } = await supabaseAdmin
     .from('organization_members')
     // An owner is never limited to some levels (mig 605's CHECK refuses it): the limit goes in the same write (Stage 3a).
-    .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })
+    .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED, ...TOURNAMENT_LIMIT_CLEARED })
     .eq('organization_id', id)
     .eq('user_id', newOwnerUserId);
 

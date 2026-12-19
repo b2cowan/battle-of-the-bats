@@ -1447,6 +1447,10 @@
     "664_a_seasons_poster_choices_are_kept.sql": {
       "prod": "pending",
       "note": "Club Website poster choices, session 9E (owner rulings 2026-12-18, ask 5). ADDS league_seasons.poster_choices (jsonb, nullable) and the CHECK league_seasons_poster_choices_valid (an object; own_line at most 90 characters). The column shows in the drift check; the CHECK does not. ORDER: before the 9E code is served on production (the share-kit route's PUT writes the column; the GET reads it from the season row, and a missing column reads as the defaults). Applied to dev 2026-12-18. Read back on prod: select count(*) from pg_constraint where conname = 'league_seasons_poster_choices_valid' -> 1."
+    },
+    "665_a_tournament_limit_is_its_own_fact.sql": {
+      "prod": "pending",
+      "note": "Club Website Stage 8 follow-ups (owner 2026-12-12; rulings 2026-12-18): a tournament limit is its own fact. ADDS organization_members.limited_to_tournaments (boolean, default false), BACKFILLS it true for every non-owner with a tick (prod: 1 admin, counted 2026-12-18), the CHECK organization_members_owner_never_tournament_limited, and REPLACES can_access_tournament (the drift check sees the column, not the function body or the CHECK). ORDER: before the code that reads it is served (code ahead of it reads every non-owner as limited to their ticks: an unlimited admin would see no tournament). Read back on prod: select count(*) from pg_constraint where conname = 'organization_members_owner_never_tournament_limited' -> 1; select position('limited_to_tournaments' in pg_get_functiondef('public.can_access_tournament(uuid)'::regprocedure)) > 0 -> true."
     }
   }
 }

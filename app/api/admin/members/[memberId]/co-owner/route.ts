@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { WAITING_ROLE_CLEARED } from '@/lib/waiting-board-role';
-import { LEVEL_LIMIT_CLEARED } from '@/lib/member-access';
+import { LEVEL_LIMIT_CLEARED, TOURNAMENT_LIMIT_CLEARED } from '@/lib/member-access';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { hasOpenClosure } from '@/lib/account-close-server';
 import { reachableEmail } from '@/lib/account-reachable';
@@ -69,7 +69,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   // limited to some levels (mig 605's CHECK) and a waiting board role is moot once they own the club (mig 503).
   const { data: promoted, error: promoteError } = await supabaseAdmin
     .from('organization_members')
-    .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })
+    .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED, ...TOURNAMENT_LIMIT_CLEARED })
     .eq('id', target!.id)
     .eq('organization_id', org.id)
     .eq('role', 'admin')

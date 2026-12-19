@@ -26,6 +26,7 @@ import { roomDisplayName, divisionScopeLabel } from './chat-display';
 // F4: room organizer membership is decided by the SAME capability + assignment scope the admin
 // chat routes enforce, so a seat in a room can never disagree with what the routes allow.
 import { hasCapability } from './roles';
+import { membersReachingTournament } from './tournament-limit-server';
 import type { OrgPlan, OrgRole } from './types';
 import { hasPlanFeature, type PlanFeature } from './plan-features';
 import { getActiveTeamEntitlement } from './team-workspace-entitlements';
@@ -567,13 +568,13 @@ async function getActiveMembersWithMute(roomId: string): Promise<{ activeIds: st
  *     403 them from at the route layer. The members screen showed the restriction; chat ignored it.
  *
  * Entitlement is now the same question the routes ask: does this member hold `module_tournaments`,
- * and does their assignment scope include this tournament? Absence of assignment rows means
- * unrestricted, matching `getAuthContextWithScope`. Owners are always unrestricted and always pass.
+ * and does their tournament limit include this tournament? The one rule (`membersReachingTournament`, mig 665), matching
+ * `getAuthContextWithScope`: limited = the club's fact or any tick. Owners are always unrestricted and always pass.
  */
 async function getHostModeratorUserIds(orgId: string, tournamentId: string): Promise<string[]> {
   const { data, error } = await supabaseAdmin
     .from('organization_members')
-    .select('id, user_id, role, capabilities')
+    .select('id, user_id, role, capabilities, limited_to_tournaments')
     .eq('organization_id', orgId)
     .eq('status', 'active');
   if (error) throw error;
@@ -583,33 +584,16 @@ async function getHostModeratorUserIds(orgId: string, tournamentId: string): Pro
     user_id: string;
     role: OrgRole;
     capabilities: Record<string, boolean> | null;
+    limited_to_tournaments: boolean | null;
   }>;
 
   // Only members who could moderate this tournament's chat at all.
   const capable = rows.filter(r => hasCapability(r.role, r.capabilities, 'module_tournaments'));
   if (capable.length === 0) return [];
 
-  // Owners can never hold assignment rows (the assignments route blocks it) — no need to check.
-  const scopable = capable.filter(r => r.role !== 'owner');
-  const assignedByMember = new Map<string, Set<string>>();
-  if (scopable.length > 0) {
-    const { data: assignments, error: aErr } = await supabaseAdmin
-      .from('org_member_tournament_assignments')
-      .select('org_member_id, tournament_id')
-      .in('org_member_id', scopable.map(r => r.id));
-    if (aErr) throw aErr;
-    for (const a of assignments ?? []) {
-      const key = a.org_member_id as string;
-      if (!assignedByMember.has(key)) assignedByMember.set(key, new Set());
-      assignedByMember.get(key)!.add(a.tournament_id as string);
-    }
-  }
-
-  const entitled = capable.filter(r => {
-    if (r.role === 'owner') return true;
-    const assigned = assignedByMember.get(r.id);
-    return !assigned || assigned.size === 0 || assigned.has(tournamentId); // absence = unrestricted
-  });
+  // Anyone the club limited to some tournaments moderates only theirs (`membersReachingTournament`, mig 665): a limited
+  // member whose last tournament was deleted moderates none, never every one.
+  const entitled = await membersReachingTournament(capable, tournamentId);
 
   return [...new Set(entitled.map(r => r.user_id))];
 }

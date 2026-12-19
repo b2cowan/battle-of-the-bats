@@ -4,6 +4,7 @@ import { canGate, canScore } from './volunteer-jobs';
 import { volunteerShut } from './invite-only-event';
 import { hasCapability } from './roles';
 import { LEAGUE_RUNNER_ROLES, canHouseLeague } from './house-league-access';
+import { membersReachingTournament } from './tournament-limit-server';
 import type { Organization, OrgRole } from './types';
 
 /**
@@ -43,57 +44,43 @@ export async function orgOwnerEmails(orgId: string): Promise<OwnerRecipient[]> {
   return out;
 }
 
-/** The people who may add teams to this tournament (`create_tournaments`, the Teams page's own question), with a staff member
- *  limited to their assigned tournaments as `notify()` limits them. Club Tier Stage 7b: the club entering its own teams tells
+/** The people who may add teams to this tournament (`create_tournaments`, the Teams page's own question), with anyone the club
+ *  limited to some tournaments kept only for theirs, as `notify()` limits them. Club Tier Stage 7b: the club entering its own teams tells
  *  them, never the club's coaches (a coach learns from their own Tournaments list). */
 export async function tournamentTeamAdderUserIds(orgId: string, tournamentId: string): Promise<string[]> {
   return tournamentMembersWho(orgId, tournamentId, m => hasCapability(m.role, m.capabilities, 'create_tournaments'));
 }
 
-type Member = { id: string; user_id: string | null; role: OrgRole; capabilities: Record<string, boolean> | null };
+type Member = {
+  id: string; user_id: string | null; role: OrgRole; capabilities: Record<string, boolean> | null; limited_to_tournaments: boolean | null;
+};
 
-/** The club's active members who pass `keep`, with a staff member limited to their assigned tournaments (the one read the
- *  tournament-scoped lists below share). Throws on a failed read. */
+/** The club's active members who pass `keep`, with anyone the club limited to some tournaments (any role but owner, owner
+ *  ruling 2026-12-18) kept only when this one is theirs (`membersReachingTournament`, the one read the tournament-scoped
+ *  lists below share). Throws on a failed read. */
 async function tournamentMembersWho(orgId: string, tournamentId: string, keep: (m: Member) => boolean): Promise<string[]> {
-  const { data, error } = await supabaseAdmin.from('organization_members').select('id, user_id, role, capabilities')
+  const { data, error } = await supabaseAdmin.from('organization_members').select('id, user_id, role, capabilities, limited_to_tournaments')
     .eq('organization_id', orgId).eq('status', 'active');
   if (error) throw error;
-  return scopedToTournament(((data ?? []) as Member[]).filter(m => m.user_id && keep(m)), tournamentId);
+  const reach = await membersReachingTournament(((data ?? []) as Member[]).filter(m => m.user_id && keep(m)), tournamentId);
+  return [...new Set(reach.map(m => m.user_id as string))];
 }
 
-/** A staff member with tournament assignments hears only about those tournaments (no rows = every tournament). */
-async function scopedToTournament(members: Member[], tournamentId: string): Promise<string[]> {
-  const staff = members.filter(m => m.role === 'staff');
-  const assigned = new Map<string, Set<string>>();
-  if (staff.length) {
-    const { data: rows, error: aErr } = await supabaseAdmin.from('org_member_tournament_assignments')
-      .select('org_member_id, tournament_id').in('org_member_id', staff.map(m => m.id));
-    if (aErr) throw aErr;
-    for (const r of (rows ?? []) as { org_member_id: string; tournament_id: string }[]) {
-      (assigned.get(r.org_member_id) ?? assigned.set(r.org_member_id, new Set()).get(r.org_member_id)!).add(r.tournament_id);
-    }
-  }
-  return [...new Set(members
-    .filter(m => m.role !== 'staff' || !assigned.get(m.id)?.size || assigned.get(m.id)!.has(tournamentId))
-    .map(m => m.user_id as string))];
-}
-
-/** Every active member `notify()` reaches for this tournament with no `userIds` (a staff member limited to their assigned
- *  tournaments): who hears its announcement in the club's bell, so a follower's kept copy skips them (One app R1 Session 2). */
+/** Every active member `notify()` reaches for this tournament with no `userIds` (anyone the club limited to some
+ *  tournaments, only for theirs): who hears its announcement in the club's bell, so a follower's kept copy skips them (One app R1 Session 2). */
 export async function tournamentNoticeUserIds(orgId: string, tournamentId: string): Promise<string[]> {
   return tournamentMembersWho(orgId, tournamentId, () => true);
 }
 
 /** The people who run check-in for this tournament: who may work the gate (`canGate`, the check-in route's own
- *  question), with a staff member limited to their assigned tournaments as `notify()` limits them (no rows =
- *  every tournament). */
+ *  question), with anyone the club limited to some tournaments kept only for theirs, as `notify()` limits them. */
 export async function checkInUserIds(orgId: string, tournamentId: string): Promise<string[]> {
   return tournamentMembersWho(orgId, tournamentId, m => canGate(m.role, m.capabilities));
 }
 
 /** The people who can open this tournament's Results screen — who may enter scores (`canScore`, the score routes' own
- *  question; Results is the `submit_scores` screen), a volunteer only on a plan that has volunteers (`volunteerShut`), a
- *  staff member limited to their assigned tournaments as `notify()` limits them. "Score submitted" goes to them, not to the
+ *  question; Results is the `submit_scores` screen), a volunteer only on a plan that has volunteers (`volunteerShut`), anyone
+ *  the club limited to some tournaments only for theirs, as `notify()` limits them. "Score submitted" goes to them, not to the
  *  whole club (Notifications read at a glance Stage 5, owner Q6 2026-11-15). */
 export async function resultsUserIds(org: Pick<Organization, 'id' | 'planId'>, tournamentId: string): Promise<string[]> {
   return tournamentMembersWho(org.id, tournamentId, m => canScore(m.role, m.capabilities) && !volunteerShut(org.planId, m.role));

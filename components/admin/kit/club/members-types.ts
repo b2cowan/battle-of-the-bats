@@ -16,6 +16,9 @@ export interface KitMember {
   acceptedAt: string | null;
   lastSignIn: string | null;
   assignedTournamentIds: string[];
+  /** mig 665: limited to the ticked tournaments, possibly NONE (`isLimitedToTournaments`: the fact, or any tick). Absent from
+   *  an older answer: then read it from `assignedTournamentIds`. */
+  limitedToTournaments?: boolean;
   /** The levels a limited member is limited to; empty when unlimited — and, rarely, when limited to NO levels: ask
    *  `limitedToLevels` for which (Team Structure Stage 3a). */
   repGroupIds: string[];

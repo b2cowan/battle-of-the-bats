@@ -201,9 +201,10 @@ export async function restoreAccess(ctx, saved) {
     if (await tried(label, db.from('league_team_coaches').insert(group.map(c => ({ ...c.row, team_id: team.id }))), owe)) coaches += group.length;
   }
 
-  // Limits on a club member. A tournament limit that cannot return means "sees everything", so it is named and fails the run.
-  // A level limit is its own fact on the member row since Team Structure Stage 3a (limited_to_levels, mig 605), which the reset
-  // keeps: a level that cannot return leaves the person with FEWER levels (possibly none), never more, so it is only noted.
+  // Limits on a club member. Both are their own fact on the member row, which the reset keeps: a level limit since Team
+  // Structure Stage 3a (limited_to_levels, mig 605), a tournament limit since mig 665 (limited_to_tournaments). A level or a
+  // tournament that cannot return leaves the person with FEWER (possibly none), never more, so it is only noted. The
+  // tournament fact is set before the note, for a person whose ticks were written without it (rows alone used to limit).
   const members = await idsOf('organization_members', 'organization_id');
   const repGroups = await idsOf('rep_team_groups');
   const tournaments = await one('tournaments', db.from('tournaments').select('id, slug').eq('org_id', ORG));
@@ -216,7 +217,12 @@ export async function restoreAccess(ctx, saved) {
   for (const t of saved.tournamentLimits) {
     if (!members.has(t.org_member_id)) continue;
     const tournament = tournaments.find(x => x.slug === t.slug);
-    if (!tournament) { widened.push(`${who(t.org_member_id)} was limited to the tournament "${t.slug}", which is no longer in the demo`); continue; }
+    if (!tournament) {
+      const kept = await tried(`tournament limit for ${who(t.org_member_id)}`, db.from('organization_members').update({ limited_to_tournaments: true }).eq('id', t.org_member_id).neq('role', 'owner'), { tournamentLimits: [t] });
+      if (kept) skipped.push(`${who(t.org_member_id)}'s tournament "${t.slug}" (no longer in the demo): they lose it (if it was their only one, they open no tournament until one is ticked)`);
+      else widened.push(`${who(t.org_member_id)} was limited to the tournament "${t.slug}", which is no longer in the demo, and the limit could not be kept`);
+      continue;
+    }
     if (await tried(`tournament limit for ${who(t.org_member_id)}`, db.from('org_member_tournament_assignments').upsert({ org_member_id: t.org_member_id, tournament_id: tournament.id }, { onConflict: 'org_member_id,tournament_id', ignoreDuplicates: true }), { tournamentLimits: [t] })) limits++;
   }
 

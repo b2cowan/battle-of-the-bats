@@ -26345,6 +26345,15 @@
         "column_default": "false"
       },
       {
+        "table_name": "organization_members",
+        "pos": 17,
+        "column_name": "limited_to_tournaments",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
         "table_name": "organization_previews",
         "pos": 1,
         "column_name": "org_id",
@@ -67758,6 +67767,12 @@
         "table_name": "organization_members",
         "detail": "organization_members_display_name_check",
         "check_clause": "(char_length(display_name) <= 60)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "organization_members",
+        "detail": "organization_members_owner_never_tournament_limited",
+        "check_clause": "(NOT (limited_to_tournaments AND (role = 'owner'::text)))"
       },
       {
         "kind": "CHECK",

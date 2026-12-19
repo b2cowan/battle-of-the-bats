@@ -87,7 +87,8 @@ export const GET = withObservability(async (_req: Request,
     .order('start_date', { ascending: false, nullsFirst: false });
   // A club member scoped to particular tournaments sees only those — the same rule the admin list applies.
   if (ctx.assignedTournamentIds !== null) query = query.in('id', ctx.assignedTournamentIds);
-  const { data: rows, error } = await query;
+  // Limited to NO tournament (mig 665): none to list, and never an empty `in ()` filter.
+  const { data: rows, error } = ctx.assignedTournamentIds?.length === 0 ? { data: [], error: null } : await query;
   if (error) {
     console.error('[coaches hosted tournaments] load error:', error);
     return NextResponse.json({ error: 'Tournaments could not be loaded' }, { status: 500 });

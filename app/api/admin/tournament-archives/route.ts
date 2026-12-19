@@ -17,6 +17,8 @@ export const GET = withObservability(async (req: Request) => {
   // The list's five facts only (components/admin/tournament/useTournamentLists.ts): never the snapshot, which on a record
   // sealed before mig 618 still holds every coach's name and email (Stage 8 follow-ups A, /review 2026-12-08). Every
   // record, the ones taken off the club's site included (Phase E): this band is where the club puts one back.
+  // Limited to NO tournament (mig 665): nothing to list, and never an empty `in ()` filter.
+  if (ctx.assignedTournamentIds?.length === 0) return NextResponse.json([]);
   let query = supabaseAdmin
     .from('tournament_archives')
     .select('id, tournament_id, tournament_name, sealed_at, taken_off_site_at')

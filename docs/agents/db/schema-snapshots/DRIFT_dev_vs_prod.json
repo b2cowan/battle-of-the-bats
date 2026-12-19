@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-18",
-  "total": 118,
+  "generated": "2026-12-19",
+  "total": 120,
   "counts": {
     "tables": 4,
-    "columns": 50,
+    "columns": 51,
     "indexes": 18,
     "constraints": 16,
-    "rls": 28,
+    "rls": 29,
     "policies": 2
   },
   "items": [
@@ -120,6 +120,10 @@
     },
     {
       "key": "check:only-dev:league_seasons.league_seasons_poster_choices_valid",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:organization_members.organization_members_owner_never_tournament_limited",
       "sig": ""
     },
     {
@@ -320,6 +324,10 @@
     },
     {
       "key": "column:only-dev:league_seasons.poster_choices",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:organization_members.limited_to_tournaments",
       "sig": ""
     },
     {

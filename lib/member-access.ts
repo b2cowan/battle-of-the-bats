@@ -64,6 +64,47 @@ export function levelLimitFrom(
 export const LEVEL_LIMIT_CLEARED = { limited_to_levels: false, runs_rep_groups: false } as const;
 
 /**
+ * ⚖ "LIMITED TO SOME TOURNAMENTS" IS ONE RULE (Club Website Stage 8 follow-ups, owner 2026-12-12 and 2026-12-18;
+ * `organization_members.limited_to_tournaments`, mig 665). The club SETS it on the person; the assignment rows say which
+ * tournaments. Limited = the fact is not false (true, or a read that failed or found nothing) OR the person has any
+ * assignment row. Either one narrows and neither widens, so a limited person whose last tournament was deleted reaches NO
+ * tournament, never every one. Never for an owner: ask that first, as every caller does. Unlike the level limit, admin and
+ * treasurer CAN carry it. The database's `can_access_tournament` reads the same rule.
+ */
+export function isLimitedToTournaments(fact: boolean | null | undefined, tournamentRowCount: number): boolean {
+  return fact !== false || tournamentRowCount > 0;
+}
+
+/**
+ * The tournaments a member may reach, from the two reads (kept pure so it is tested without a database): `null` = every
+ * tournament; `[]` = limited, NONE. A failed fact read is limited to the rows read (fails closed).
+ */
+export function tournamentLimitFrom(
+  role: OrgRole,
+  fact: { failed: boolean; limited_to_tournaments?: boolean | null },
+  tournamentIds: string[],
+): string[] | null {
+  if (role === 'owner') return null;
+  if (fact.failed) return tournamentIds;
+  return isLimitedToTournaments(fact.limited_to_tournaments, tournamentIds.length) ? tournamentIds : null;
+}
+
+/** The member-row column a role change INTO owner clears in the SAME update: the database refuses it on an owner (mig
+ *  665's CHECK), so a path that forgets fails instead of saving a limit nobody keeps. */
+export const TOURNAMENT_LIMIT_CLEARED = { limited_to_tournaments: false } as const;
+
+/** The Members screen's words for a tournament limit (owner ruling 2026-12-18): the Access window's two choices, and the
+ *  line for someone limited to none (on the list and in the window). */
+export const TOURNAMENT_LIMIT_WORDS = {
+  every: 'Every tournament',
+  onlyTicked: 'Only the ones ticked',
+  none: 'No tournaments yet',
+  noneHint: 'No tournaments yet. Tick one to let them in.',
+  noneToTick: 'No tournaments yet. Once your club makes one, tick it here to let them in.',
+  only: (n: number) => `Only ${n} tournament${n === 1 ? '' : 's'}.`,
+} as const;
+
+/**
  * ⚖ Families is never given to a member limited to some teams (Club Tier Stage 5a, Ask 12): a family's record spans every
  * team its children play on. A limit binds only a role that can carry one. The Members grant refuses it on the server
  * (app/api/admin/members/[memberId]/route.ts) and the Members screen says why on the row (Stage 5b).

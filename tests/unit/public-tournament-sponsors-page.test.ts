@@ -91,7 +91,7 @@ describe('where it sits (the drawing’s tab 7)', () => {
     const admin = readCode('app/[orgSlug]/admin/layout.tsx');
     assert.match(admin, /\(isTournamentOnlyWorkspace\(authCtx\.org\) \? hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_branding'\) : authCtx\.role === 'admin'\)\s*\? opensEveryTournament\(authCtx\)\.catch\(\(\) => false\) : Promise\.resolve\(false\)/);
     assert.match(readCode('app/[orgSlug]/admin/tournaments/sponsors/layout.tsx'), /opensTournamentSponsorListNow\(ctx\)\.catch\(\(\) => false\)/, 'a failed read is a refusal');
-    assert.match(readCode('lib/api-auth.ts'), /if \(error\) throw error;\n\s*return assignments\?\.length/, 'the ticks read never turns an error into "every tournament"');
+    assert.match(readCode('lib/api-auth.ts'), /if \(assignments\.error\) throw assignments\.error;\n\s*return tournamentLimitFrom\(/, 'the ticks read never turns an error into "every tournament"');
     assert.match(admin, /opensEveryTournament=\{everyTournament\}/);
     assert.match(readCode('components/admin/kit/useAdminKitNav.ts'),
       /opensTournamentSponsorList\(\{ role: userRole, capabilities: userCapabilities, limitedToTournaments: !opensEveryTournament \}, currentOrg\)/);
@@ -130,8 +130,9 @@ describe('the tournament-ticks read fails closed on every scoped route (owner ru
   });
   it('the three other readers of the ticks fail closed too (folded into step 0 by the owner, 2026-11-27)', () => {
     const notify = readCode('lib/notify.ts');
-    assert.match(notify, /const \{ data: assignments, error: aErr \} = await supabaseAdmin\s*\.from\('org_member_tournament_assignments'\)/);
-    assert.match(notify, /if \(aErr\) \{\s*await captureError\(aErr, \{[\s\S]*?\}\);\s*continue;\s*\}/, 'a staff member whose ticks cannot be read is left out of the notice');
+    // mig 665: one batch read of every limited member's ticks (any role, owner ruling 2026-12-18), by the one rule.
+    assert.match(notify, /members = await membersReachingTournament\(members, opts\.tournamentId\);/);
+    assert.match(notify, /catch \(aErr\) \{\s*await captureError\(aErr, \{[\s\S]*?\}\);\s*members = members\.filter\(m => m\.role === 'owner'\);\s*\}/, 'ticks that cannot be read leave everyone but the owners out of the notice');
 
     const save = readCode('app/api/admin/members/[memberId]/assignments/route.ts');
     const insertAt = save.indexOf(".upsert(rows, { onConflict: 'org_member_id,tournament_id', ignoreDuplicates: true })");

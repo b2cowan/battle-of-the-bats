@@ -177,7 +177,7 @@ describe('the writes keep the fact and the rows together, in an order that fails
   });
   it('the other role changes clear it too (support’s ownership transfer, a coach’s waiting board role, both ways)', () => {
     assert.match(readCode('app/api/platform-admin/orgs/[id]/transfer-ownership/route.ts'),
-      /\.update\(\{ role: 'owner', \.\.\.WAITING_ROLE_CLEARED, \.\.\.LEVEL_LIMIT_CLEARED \}\)/);
+      /\.update\(\{ role: 'owner', \.\.\.WAITING_ROLE_CLEARED, \.\.\.LEVEL_LIMIT_CLEARED, \.\.\.TOURNAMENT_LIMIT_CLEARED \}\)/);
     assert.match(readCode('app/api/auth/invitations/[memberId]/route.ts'),
       /\.\.\.\(\(GROUP_UNSCOPED_ROLES as readonly string\[\]\)\.includes\(waiting\) \? LEVEL_LIMIT_CLEARED : \{\}\)/);
     assert.match(readCode('lib/coach-membership.ts'),
