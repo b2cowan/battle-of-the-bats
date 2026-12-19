@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 2 drawing</title>
+<meta name="claude:search" content="A tabbed drawing of a sports club admin product: its settings pages regrouped so each setting sits in the place it governs, drawn at true size for a laptop and a phone. Tabs show the organization settings page, a money setup tab, online payments, tax registration, people and permits setup, one way of saving, and who can read or change each setting. Each tab carries questions for the product owner with a recommendation and a copy-summary button.">
+<style>
+/* The page around the drawings: the house drawing chrome. The drawings inside .k are the shipped club kit at 1:1. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEFF1,#14171B);--panel:light-dark(#fff,#1C2026);--ink:light-dark(#1C2127,#E8ECF0);--soft:light-dark(#4C5560,#A9B2BC);
+ --line:light-dark(rgba(28,33,39,.12),rgba(232,236,240,.12));--acc:light-dark(#2F5D8A,#8DB6DE);--acc-bg:light-dark(rgba(47,93,138,.10),rgba(141,182,222,.14));
+ --new:light-dark(#2E6B2F,#8FD18F);--new-bg:light-dark(rgba(46,107,47,.12),rgba(143,209,143,.14));
+ --re:light-dark(#8A5A0B,#E3B465);--re-bg:light-dark(rgba(138,90,11,.12),rgba(227,180,101,.14));
+ --same:light-dark(#4C5560,#A9B2BC);--same-bg:light-dark(rgba(76,85,96,.10),rgba(169,178,188,.12));
+ --red:light-dark(#A3261B,#F19A8F);--red-bg:light-dark(rgba(163,38,27,.10),rgba(241,154,143,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1440px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 6px}
+h2{font-size:22px;line-height:1.2;margin:28px 0 8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:78ch}
+.lede{color:var(--soft);max-width:90ch}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{font:inherit;font-weight:600;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:12px 12px 9px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:focus-visible,.dbtn:focus-visible,.tag:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel[hidden]{display:none!important}
+.dbtn{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.dbtn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.fig{margin:16px 0 6px}
+.figcap{font-size:13px;color:var(--soft);margin:6px 0 0;max-width:110ch}
+.scroll{overflow-x:auto;padding-bottom:8px}
+.row{display:flex;gap:20px;align-items:flex-start;width:max-content}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 6px}
+ul.tight{margin:4px 0 10px;padding-left:20px}ul.tight li{margin:3px 0}
+table.doc{border-collapse:collapse;width:100%;font-size:14px}
+table.doc th,table.doc td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.doc th{font-size:13px;color:var(--soft);font-weight:600}
+/* tags: clickable, each opens what it stands for */
+.tag{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap;vertical-align:middle;line-height:1.5}
+.tag.new{color:var(--new);background:var(--new-bg)}.tag.re{color:var(--re);background:var(--re-bg)}.tag.same{color:var(--same);background:var(--same-bg)}.tag.ask{color:var(--acc);background:var(--acc-bg)}.tag.samp{color:var(--red);background:var(--red-bg)}
+.on{position:relative}
+.pin{position:absolute;z-index:3}
+.hl{outline:3px solid #3B82F6;outline-offset:2px;border-radius:6px}
+/* asks */
+.askc{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;margin:14px 0}
+.askc h4{margin:0 0 6px;font-size:16px}
+.askc .rec{font-size:14px;margin:6px 0}
+.askc .rec b{color:var(--acc)}
+.askc .why{font-size:13.5px;color:var(--soft)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.choices label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.choices input{width:18px;height:18px;accent-color:var(--acc)}
+.askc textarea{width:100%;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.ph{border-bottom:2px dotted #3B82F6}
+dialog#why{max-width:min(560px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px}
+dialog#why::backdrop{background:rgba(0,0,0,.35)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:20}
+
+/* ── THE KIT, AS SHIPPED (measured on staging 2026-12-18 at 1366 × 768) ─────────────────────────────────────────── */
+.k{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);
+ --olive:#57651E;--olive-soft:rgba(87,101,30,.10);--lime:#D9F99D;--amber:#8A5A0B;--amber-bg:rgba(227,162,26,.16);
+ color-scheme:light;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;background:var(--paper);
+ background-image:linear-gradient(rgba(170,120,100,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(170,120,100,.07) 1px,transparent 1px);background-size:40px 40px;
+ border:1px solid var(--kl2);border-radius:4px;overflow:hidden;flex:none;position:relative}
+.k a{color:inherit;text-decoration:none}
+.k svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k svg.i16{width:16px;height:16px}.k svg.i18{width:18px;height:18px}.k svg.i22{width:22px;height:22px}
+.desk{display:grid;grid-template-columns:240px 1fr;grid-template-rows:48px 1fr}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr auto;align-items:center;background:#fff;border-bottom:1px solid var(--kl);height:48px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:700;font-size:15px;border-right:1px solid var(--kl);height:100%}
+.brand .hq{color:var(--olive)}.brand small{font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:600;border-left:1px solid var(--kl2);padding-left:10px}
+.stitle{padding:0 32px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:12px}
+.stitle .back{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--isoft);padding-right:12px;border-right:1px solid var(--kl2)}
+.sicons{display:flex;gap:18px;align-items:center;padding:0 20px;color:var(--isoft)}
+.viewsite{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--kl2);border-radius:999px;padding:4px 12px;background:#f6f4ef}
+/* the rail */
+.desk .rail{height:auto!important}
+.rail{background:#fff;border-right:1px solid var(--kl);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.clubcell{display:flex;align-items:center;gap:8px;padding:0 14px;height:45px;border-bottom:1px solid var(--kl);font-weight:700;font-size:14px;line-height:16px;flex:none}
+.logo{width:26px;height:26px;border-radius:50%;background:#1E5E6E;flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.rlist{flex:1;overflow-y:auto;padding:12px 0 16px;min-height:0;scrollbar-width:thin}
+.rlist.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+.rlab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);padding:12px 20px 5.6px}
+.ritem{display:flex;align-items:center;gap:8px;padding:8px 20px;font-size:14px;line-height:22.4px;color:#3D3830;white-space:nowrap}
+.ritem.on{background:var(--olive-soft);color:var(--olive);font-weight:600}
+.cnt{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(227,162,26,.45);display:grid;place-items:center;line-height:1}
+.rfoot{flex:none;border-top:1px solid var(--kl);padding:6px 0 8px;background:#fff}
+.rfoot .ritem{font-size:12px;padding:7px 20px}
+.fsep{height:1px;background:var(--kl);margin:4px 20px}
+.newrow{box-shadow:inset 3px 0 0 #3B82F6}
+/* page body */
+.body{padding:24px 32px 32px;min-width:0;overflow:hidden}
+.ktabs{display:flex;gap:28px;padding:0 32px;background:#fff;border-bottom:1px solid var(--kl);height:45px;align-items:stretch;grid-column:2}
+.ktabs span{display:flex;align-items:center;font-size:15px;font-weight:500;color:var(--isoft);border-bottom:2px solid transparent}
+.ktabs span.on{color:var(--olive);font-weight:600;border-bottom-color:var(--olive)}
+.tool{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.tool .sp{flex:1}
+.kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}
+.kb.lime{background:var(--lime);border-color:var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--kl2);border-radius:999px;padding:5px 12px;background:#fff;color:var(--isoft);white-space:nowrap}
+.pill.yr{background:rgba(87,101,30,.08);border-color:rgba(87,101,30,.35)}
+.pill b{color:var(--ink)}
+.srch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--kl2);border-radius:8px;background:#fff;min-height:38px;padding:0 12px;width:240px;color:var(--dim);font-size:14px}
+.kcard{background:#fff;border:1px solid var(--kl);border-radius:10px}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab th{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--isoft);text-align:left;padding:10px 16px;border-bottom:1px solid var(--kl);white-space:nowrap}
+.ktab td{padding:11px 16px;border-bottom:1px solid var(--kl);vertical-align:top}
+.ktab tr:last-child td{border-bottom:0}
+.ktab .n{text-align:right;white-space:nowrap}
+.ktab .c{text-align:center}
+.ktab .go{width:36px;color:var(--dim);text-align:right}
+.nm{font-weight:700}
+.sub{font-size:13px;color:var(--dim)}
+.vlink{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.band{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:18px 0 8px}
+.band:first-child{margin-top:0}
+.eyebrow{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:0 0 10px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--dim)}.kv dd{margin:0;font-weight:500}
+.door{display:inline-flex;align-items:center;gap:4px;color:var(--olive);font-weight:600;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:rgba(76,85,96,.10);color:var(--isoft)}
+.empty{padding:20px}
+.empty b{display:block;font-size:16px;margin:6px 0 4px}
+.empty p{font-size:15px;color:var(--isoft);max-width:60ch;margin:0}
+/* phone */
+.phone{width:390px;display:flex;flex-direction:column;border-radius:22px}
+.phead{height:56px;background:#fff;border-bottom:1px solid var(--kl);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:17px;flex:none}
+.phead .sp{flex:1}
+.pbody{flex:1;padding:16px;overflow:hidden}
+.pbar{flex:none;height:72px;background:#fff;border-top:1px solid var(--kl);display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;font-weight:600;color:var(--isoft)}
+.pbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pbar span.on{color:var(--olive)}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:8px 16px 12px;flex:1;overflow:hidden}
+.grab{width:40px;height:4px;border-radius:4px;background:#c9c3b8;margin:4px auto 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tile{border:1px solid var(--kl2);background:#FBF8F2;border-radius:10px;padding:10px 10px 12px;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:8px;color:var(--isoft);position:relative}
+.slab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tert);margin:14px 0 2px}
+.srow{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;font-weight:600;color:#3D3830}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.shr{height:1px;background:var(--kl);margin:8px 0}
+.prow{border-bottom:1px solid var(--kl);padding:12px 0}
+.prow:last-child{border-bottom:0}
+.prow .l1{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+</style>
+<style>
+/* Stage 2 additions: setup rows, record windows, the who-reads table */
+.win,.backdrop{--paper:#F8F4ED;--card:#fff;--ink:#241E15;--isoft:#4A4235;--dim:#615A54;--tert:#6B6258;--kl:rgba(70,55,30,.12);--kl2:rgba(70,55,30,.22);--olive:#57651E;--lime:#D9F99D}
+.win svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.win svg.i16{width:16px;height:16px}.win svg.i18{width:18px;height:18px}
+.win .kb{font:inherit;font-size:14px;font-weight:600;border-radius:8px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--kl2);background:#fff;color:var(--ink);white-space:nowrap}.win .kb.lime{background:var(--lime);border-color:var(--lime)}
+.k.desk.tall{height:auto!important}
+.win .door2,.k .door2{color:#57651E;font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.srows{background:#fff;border:1px solid var(--kl);border-radius:10px;overflow:hidden}
+.srow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px) 24px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--kl);min-height:64px}
+.srow2:last-child{border-bottom:0}
+.srow2 .t{font-weight:600;font-size:15px;color:var(--ink);line-height:1.35}
+.srow2 .c{font-size:13px;color:var(--dim);line-height:1.4}
+.srow2 .v{font-size:14px;color:var(--ink);line-height:1.4}
+.srow2 .v .c{display:block}
+.srow2 .chev{color:var(--dim)}
+.srow2.danger .t{color:#A3261B}
+.k .grp{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--isoft);margin:20px 0 8px}
+.k .grp:first-child{margin-top:0}
+.k .note{font-size:13px;color:var(--dim);margin:10px 2px 0;max-width:80ch}
+.win{width:640px;background:#fff;border:1px solid var(--kl2);border-radius:12px;box-shadow:0 18px 50px rgba(36,30,21,.18);flex:none;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif}
+.win.ph390{width:390px;border-radius:18px 18px 0 0}
+.whead{display:flex;align-items:flex-start;gap:10px;padding:22px 24px 14px;border-bottom:1px solid var(--kl)}
+.whead .tt{flex:1}
+.whead .ey{font-family:"Space Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--isoft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.whead h5{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.3}
+.whead .ib{width:36px;height:36px;display:grid;place-items:center;color:var(--isoft);border-radius:8px}
+.wbody{padding:18px 24px 22px;position:relative}
+.wfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--kl)}
+.wkv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;font-size:14px;margin:0}
+.wkv dt{color:var(--dim)}.wkv dd{margin:0;color:var(--ink)}
+.wkv dd .c{display:block;font-size:13px;color:var(--dim)}
+.whint{font-size:13px;color:var(--dim);margin:12px 0 0}
+.fld{margin:0 0 14px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.inp{border:1px solid var(--kl2);border-radius:8px;background:#F8F4ED;min-height:40px;padding:8px 12px;font-size:15px;color:var(--ink)}
+.inp.ta{min-height:84px}
+.sw{width:40px;height:22px;border-radius:999px;background:#d8d2c7;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:var(--olive)}.sw.on::after{left:21px}
+.swrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--kl)}
+.swrow:first-child{border-top:0}
+.swrow b{font-size:14px;display:block}.swrow span.c{font-size:13px;color:var(--dim)}
+.savepill{position:absolute;right:20px;bottom:14px;font-size:12px;font-weight:600;color:var(--olive);background:rgba(87,101,30,.10);border-radius:999px;padding:2px 10px}
+.kchip{font-family:"Space Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--kl2);border-radius:999px;padding:1px 8px;color:var(--isoft)}
+.kchip.test{color:#2F5D8A;border-color:rgba(47,93,138,.35)}
+.callout{border:1px solid var(--kl);border-left:4px solid var(--olive);border-radius:8px;padding:10px 14px;font-size:14px;background:#fff;margin:14px 0 0}
+.months{display:flex;gap:4px;margin:12px 0 0}
+.months span{flex:1;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--kl);border-radius:4px;padding:4px 0;background:#F3EFE6;color:var(--isoft)}
+.months span.on{border:2px solid var(--olive);background:#fff;color:var(--ink)}
+.disc{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--kl)}
+.backdrop{background:rgba(36,30,21,.10);padding:28px;border-radius:6px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;max-width:1400px}
+.radio{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.radio i{width:16px;height:16px;border-radius:50%;border:2px solid var(--kl2);flex:none;margin-top:3px}
+.radio i.on{border:5px solid var(--olive)}
+.radio b{font-size:14px;font-weight:600;display:block}
+.k .door2{color:var(--olive);font-weight:600;text-decoration:underline;text-decoration-color:rgba(87,101,30,.35);text-underline-offset:3px}
+.ruler{position:absolute;top:0;height:45px;border-left:2px dashed #3B82F6;pointer-events:none}
+.ruler b{position:absolute;top:47px;right:4px;font:700 11px/1.2 Inter,sans-serif;color:#3B82F6;white-space:nowrap;background:#fff;padding:1px 4px;border-radius:3px}
+.quote{border-left:3px solid var(--line);padding:4px 0 4px 12px;color:var(--soft);font-size:14px;margin:6px 0 10px}
+table.doc td.chg{color:var(--new);font-weight:600}
+@media (max-width:760px){table.doc{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Club seats, Stage 2: settings in the place they govern</h1>
+   <p class="lede">A drawing, not a build. Drawn at true size from the shipped club screens, computer (1366 × 768) and phone. Each tag opens what it stands for; each ask sits beside the drawing it concerns, and all of them are on <b>Your answers</b> with a Copy summary button. Words marked with a blue underline are the brand voice’s proposals, for you to rule.</p>
+  </div>
+  <div style="display:flex;gap:8px"><button class="dbtn" type="button" id="themeBtn">Dark / light</button></div>
+ </div>
+ <nav class="tabs" id="tabs" role="tablist" aria-label="Drawing tabs">
+  <button role="tab" data-p="sum" aria-selected="true">Summary</button>
+  <button role="tab" data-p="org" aria-selected="false">Organization</button>
+  <button role="tab" data-p="acct" aria-selected="false">Accounting › Setup</button>
+  <button role="tab" data-p="pay" aria-selected="false">Online payments</button>
+  <button role="tab" data-p="gst" aria-selected="false">GST/HST, asked once</button>
+  <button role="tab" data-p="ppl" aria-selected="false">People and Permits</button>
+  <button role="tab" data-p="save" aria-selected="false">One way of saving</button>
+  <button role="tab" data-p="who" aria-selected="false">Who reads, who changes</button>
+  <button role="tab" data-p="ans" aria-selected="false">Your answers</button>
+ </nav>
+
+<!-- ═════════════ SUMMARY ═════════════ -->
+<section class="panel" id="p-sum">
+ <h2>What a volunteer sees and does differently</h2>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">A president</h3><p>Opens Organization › Settings and reads one short page in four groups: the club’s details (with one line saying the logo and colours live in Public site), sign-in and privacy, the club’s rules, and delete. Today the same page is 12 cards long, mixes money with privacy, and saves five different ways.</p></div>
+  <div class="card"><h3 style="margin-top:0">A treasurer</h3><p>Finds every money setting in Accounting’s last tab, <span class="ph">Setup</span>: when the fiscal year starts, the refund policy, GST/HST and online payments. Where they can’t turn online payments on, the window names the person who can. Today a treasurer sees only GST/HST, under Organization, and can’t see the refund policy at all.</p></div>
+  <div class="card"><h3 style="margin-top:0">Whoever does sponsorships or events</h3><p>Reads the club’s GST/HST answer where they work, with a link to where it is set. It is asked once. Today Sponsorships asks it a second time, without the date tax depends on.</p></div>
+  <div class="card"><h3 style="margin-top:0">Whoever handles documents, or books fields</h3><p>Finds the document rules in People › <span class="ph">Setup</span>, and “Booking on the club’s time” in Permits &amp; venues › <span class="ph">Setup</span>. Every place’s own settings sit in its last tab, as Sponsorships already does.</p></div>
+ </div>
+ <p>A club that set none of this sees the same short pages with today’s defaults. Nothing a club or a family is charged changes. No plan gate changes, and who may change each setting stays as it is today (ask 3 lists them card by card).</p>
+
+ <h2>What the walk and the code census found (2026-12-19)</h2>
+ <table class="doc">
+  <tr><th style="width:34%">Found</th><th>What it means for this stage</th></tr>
+  <tr><td><b>The Members tab and “The board” never share a tab row.</b></td><td>The board is shown only to someone with no Members tab, in Members’ place, and it already keeps Organization in their sidebar. The prompt’s worry about a new name “beside The board” does not arise. The real question is whether the two views of one list share a name (ask 5).</td></tr>
+  <tr><td><b>The owner’s Members page already opens with the heading “The board”.</b></td><td>The brand voice proposes “The board” for both views (ask 2).</td></tr>
+  <tr><td><b>Settings saves five ways today</b>: one page-wide Save (details), a card’s own Save (privacy), switches that save at once (two-step, club time, documents), autosave with a pill (refund, GST/HST), and a pencil (online payments).</td><td>The club side already has one standard: a record that opens to read, a pencil to edit the whole of it, saving as you go (owner, 2026-10-01). Sponsorships › Setup and Budget › Tools › Fiscal year are built that way (ask 4).</td></tr>
+  <tr><td><b>The fiscal year’s start can’t move alone.</b> It lives in one window with the year’s two names, and it locks once a year is closed.</td><td>Setup takes the whole fiscal year window. Closing a year stays in Budget (ask 7).</td></tr>
+  <tr><td><b>GST/HST shows on Settings only while paid events are open; Sponsorships asks it regardless.</b></td><td>Once Setup is the only place, it must show whenever a club has Sponsorships or paid events (ask 6).</td></tr>
+  <tr><td><b>Ten Accounting tabs fit one line at 1366.</b> Today’s eight end at 1,035 px; measured on the drawing, ten end at <span id="m10">…</span> of 1,334 usable.</td><td>Ask 1(b): the tenth tab does not cost a second line or a scroll on a laptop.</td></tr>
+  <tr><td><b>The role guide is wrong today:</b> it says Admins can’t open Settings. They can, and change four cards there.</td><td>The row is redrawn with this stage (ask 3).</td></tr>
+  <tr><td><b>The payments terms clubs agree to say “Your owners write your refund policy in Settings.”</b></td><td>Moving the card makes that sentence untrue. A legal item, not only a screen move (the /legal line, ask 8).</td></tr>
+  <tr><td><b>No fixture club has an Admin and a Treasurer and everything else.</b> Kestrel Bay has a president, a league admin and coaches.</td><td>The Admin and Treasurer views were walked on the rep club fixture instead. A fixture gap, said so.</td></tr>
+ </table>
+
+ <h2>The asks</h2>
+ <p>Nine, each with a recommendation. Ask 1 comes first because it puts two of your own rulings, six and five days old, beside O1.</p>
+ <div id="askIndex" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+</section>
+
+<!-- ═════════════ ORGANIZATION ═════════════ -->
+<section class="panel" id="p-org" hidden>
+ <h2>Organization: <span class="ph">The board</span> first, and Settings in four groups</h2>
+ <p class="lede">The president’s tab row: the renamed Members tab first, then Settings, PDF settings, Audit log. Settings keeps the club itself: four groups of rows, each row showing today’s answer, each opening a window that reads first.</p>
+ <div class="fig"><p class="lbl">Computer, 1366 × 768, the president <button class="tag re" type="button" data-why="Changed: Settings drops from 12 cards (3.4 screens) to 6 rows in four groups. Each row opens the record window (ask 4).">CHANGED</button> <button class="tag new" type="button" data-why="New: the saved answer in its own column. Today’s Sponsorships › Setup rows carry a name, a caption and a chevron, no answer. The column extends that row so a volunteer reads what each setting is set to without opening it (ask 4).">NEW answer column</button> <button class="tag re" type="button" data-why="Changed (O2, ruled): the Members tab is renamed and goes first. The name is the brand voice’s proposal: “The board”, the page’s own first heading today (ask 2).">CHANGED tab</button> <span id="t-org"></span></p>
+  <div class="scroll" id="f-org-desk"></div></div>
+ <div class="grid2">
+  <div class="fig"><p class="lbl">Phone, the president</p><div class="scroll" id="f-org-phone"></div></div>
+  <div class="fig"><p class="lbl">Phone, a staff member or registrar: The board alone, no tab row <button class="tag same" type="button" data-why="As today: someone with no Members tab reads The board in its place, and the Organization row stays in their sidebar and More sheet. Checked in the code: the entrance already exists (ask 5).">AS TODAY</button></p><div class="scroll" id="f-board-phone"></div></div>
+ </div>
+ <div class="fig"><p class="lbl">The club’s details, opened: reading, editing, and the web address asking before it saves</p><div class="scroll"><div class="backdrop" id="f-details-win"></div></div>
+  <p class="figcap">Clicking Organization now opens The board, its first tab, not Settings. The web address is the one field that does not save as you type: changing it breaks links, so it asks before it saves, as today’s warning says. The Public site line replaces today’s separate “Your public site” card.</p></div>
+ <div id="ask-slot-5"></div>
+ <div id="ask-slot-2"></div>
+</section>
+
+<!-- ═════════════ ACCOUNTING › SETUP ═════════════ -->
+<section class="panel" id="p-acct" hidden>
+ <h2>Accounting › <span class="ph">Setup</span>: every money setting in one place</h2>
+ <p class="lede">A new last tab. Four rows: the fiscal year, the refund policy, GST/HST, online payments. Each opens its record window. The Online payments tab keeps its rule: hidden until the club has connected.</p>
+ <div class="fig"><p class="lbl">The tab row at 1366 × 768, measured. A club with rep teams and online payments connected: ten tabs <button class="tag ask" type="button" data-why="Ask 1(b)" data-go="ask-1">Ask 1</button></p>
+  <div class="scroll" id="f-row10"></div>
+  <p class="lbl" style="margin-top:14px">A club with rep teams, not connected (Kestrel Bay today): nine tabs</p><div class="scroll" id="f-row9"></div>
+  <p class="lbl" style="margin-top:14px">A quiet club: no rep teams, not connected: six tabs</p><div class="scroll" id="f-row6"></div>
+  <p class="figcap">The blue line marks the last pixel a 1366 laptop can show inside the page’s padding. The row stays one line and scrolls sideways where it does not fit (the phone), as every tab row does.</p></div>
+ <div class="fig"><p class="lbl">Computer, 1366 × 768, the president of a club with everything</p><div class="scroll" id="f-acct-desk"></div></div>
+ <div>
+  <div class="fig"><p class="lbl">A quiet club that set nothing: today’s defaults, nothing heavier <button class="tag same" type="button" data-why="Every paid plan carries online payments, and paid events are open, so even a quiet club sees the same four settings it sees on Settings today. What is quiet is the tab row (six tabs) and the answers (defaults).">AS TODAY</button></p><div class="scroll" id="f-acct-quiet"></div></div>
+  <div class="fig"><p class="lbl">Phone: the row scrolls to its last tab</p><div class="scroll" id="f-acct-phone"></div></div>
+ </div>
+ <div class="fig"><p class="lbl">The fiscal year, opened from Setup: the same window Budget › Tools opens today <button class="tag re" type="button" data-why="Changed with the move: the year and its dates sit on two lines (today one line joined by a dot), and the Done button goes, as it left every record window on 2026-10-09; the ✕ closes it.">CHANGED</button> <button class="tag re" type="button" data-why="Moved whole: the start month, this year’s name and next year’s name are one record today and stay one. The start locks once a fiscal year has been closed, as today. Closing a year stays in Budget.">MOVED</button> <button class="tag ask" type="button" data-why="Ask 7" data-go="ask-7">Ask 7</button></p><div class="scroll"><div class="backdrop" id="f-fy-win"></div></div>
+  <p class="figcap">The Year pill and the closed fiscal year read in place are untouched (owner ruling 2026-10-07): only the door to this window moves.</p></div>
+ <div class="fig"><p class="lbl">The refund policy, opened: a treasurer reads it; the owner changes it <button class="tag re" type="button" data-why="Moved, words unchanged: the club’s policy, its version and what payers read stay exactly as they are. Proposed: a treasurer now reads it (today they can’t see it). Only the owner changes it, as today (ask 3).">MOVED</button></p><div class="scroll"><div class="backdrop" id="f-refund-win"></div></div></div>
+ <div id="ask-slot-1"></div>
+ <div id="ask-slot-7"></div>
+</section>
+
+<!-- ═════════════ ONLINE PAYMENTS ═════════════ -->
+<section class="panel" id="p-pay" hidden>
+ <h2><span class="ph">Online payments</span>: one card, one name, and it says who turns it on</h2>
+ <p class="lede">The same card the owner sees on Settings today, moved to Accounting › Setup, under one name. Anyone who opens Accounting reads it; the owner alone turns it on, as today.</p>
+ <div class="scroll"><div class="backdrop"><div id="f-pay-pres"></div><div id="f-pay-treas"></div></div></div>
+ <p class="figcap">Left: the president, not yet set up (today’s card, renamed). Right: a treasurer, the same window with no button and no pencil, and one line naming the person to ask. Today a treasurer meets a sentence on the Overview pointing to “Settings › Payouts”, a place they cannot open. A button that asks the owner from here is Stage 4’s (hand-offs: “Your president turns this on”, and a way to ask); this stage names the person and the place.</p>
+ <div class="fig"><p class="lbl">Where the pointers go</p>
+ <table class="doc"><tr><th>Today</th><th>Drawn</th></tr>
+  <tr><td>Accounting Overview: “Families and teams pay you directly, outside FieldLogicHQ. Let them pay online · Settings › Payouts”</td><td>“… <span class="ph">Turn on online payments</span>” opens Accounting › Setup with the window open</td></tr>
+  <tr><td>Card eyebrow “Payouts”; titles “Let teams pay online”; button “Set up payouts”; notices “Settings › Payouts”; tab “Online payments”</td><td>One name, <span class="ph">Online payments</span>, everywhere. “Payouts” stays only for money sent to the bank (the tab’s Payouts view)</td></tr>
+  <tr><td>The owner’s emails and notices link to Settings › Payouts</td><td>They link to Accounting › Setup (one helper builds that link today)</td></tr>
+ </table></div>
+ <div id="ask-slot-1b"></div>
+</section>
+
+<!-- ═════════════ GST/HST ═════════════ -->
+<section class="panel" id="p-gst" hidden>
+ <h2>GST/HST, asked once: Setup sets it, Sponsorships and Events read it</h2>
+ <p class="lede">The one answer (registered, the number, and the day it took effect) is set in Accounting › Setup. Sponsorships’ Invoice details and an event’s price read it, with a link to where it is set. Whether each item is taxed stays where it is: each event, camp and deal keeps its own choice.</p>
+ <div class="fig"><p class="lbl">The GST/HST window, in Setup, editing <button class="tag same" type="button" data-why="As today’s Settings card: the switch, the number and the day it took effect, saved together. It is the only screen that can record an earlier day, or keep the old day across an off-and-on.">AS TODAY</button></p><div class="scroll"><div class="backdrop" id="f-gst-win"></div></div></div>
+ <div class="fig"><p class="lbl">Sponsorships › Setup › Invoice details: the switch becomes a read line <button class="tag re" type="button" data-why="Changed: the GST/HST switch and number leave this window; the row reads the one answer and links to Accounting › Setup. Someone who can’t open Accounting reads “Set by whoever manages the club’s money.” instead of the link.">CHANGED</button> <button class="tag ask" type="button" data-why="Ask 6" data-go="ask-6">Ask 6</button></p><div class="scroll"><div class="backdrop" id="f-inv-win"></div></div></div>
+ <div class="fig"><p class="lbl">An event’s price, for a registered club: one line says where the answer is set <button class="tag new" type="button" data-why="New: one line above the Taxable / Exempt choice, shown only to a registered club (the choice itself shows only then, as today). A club that is not registered sees nothing about tax, as today.">NEW line</button></p><div class="scroll"><div class="backdrop" id="f-price"></div></div></div>
+ <div id="ask-slot-6"></div>
+</section>
+
+<!-- ═════════════ PEOPLE AND PERMITS ═════════════ -->
+<section class="panel" id="p-ppl" hidden>
+ <h2>People › <span class="ph">Setup</span>, and Permits &amp; venues › <span class="ph">Setup</span></h2>
+ <p class="lede">The rule drawn everywhere: a place’s own settings sit in its last tab. People’s document rules move from Settings; “Booking on the club’s time” moves beside the permits it governs.</p>
+ <div class="fig"><p class="lbl">People, computer <button class="tag new" type="button" data-why="New tab: People › Setup, last. One row today (People and documents: Due soon, reminders, how long saved files are kept). Document types stays its own tab: it is a list the club edits, not a rule.">NEW tab</button></p><div class="scroll" id="f-ppl-desk"></div></div>
+ <div class="fig"><p class="lbl">Permits &amp; venues, computer: a third tab, shown once the club holds a permit <button class="tag new" type="button" data-why="New tab, shown only once the club has a permit (the same rule today’s card follows). One switch, owner and Admins, as today.">NEW tab</button> <button class="tag ask" type="button" data-why="Ask 9" data-go="ask-9">Ask 9</button></p><div class="scroll" id="f-pv-desk"></div></div>
+ <div id="ask-slot-9"></div>
+</section>
+
+<!-- ═════════════ ONE WAY OF SAVING ═════════════ -->
+<section class="panel" id="p-save" hidden>
+ <h2>One way of saving, on every setting</h2>
+ <p class="lede">Every setting is a row that shows its saved answer; the row opens a window that reads first. A pencil turns the whole window into its form, ✓ in the same spot turns it back, and changes save as you go (the small pill says so). It is the club side’s standard (owner, 2026-10-01), already built in Sponsorships › Setup and in Budget › Tools › Fiscal year.</p>
+ <table class="doc">
+  <tr><th>Setting</th><th>How it saves today</th><th>Drawn</th></tr>
+  <tr><td>Club details (name, web address)</td><td>Page-wide Save changes / Discard</td><td class="chg">Record window; the web address asks before it saves</td></tr>
+  <tr><td>Privacy policy link</td><td>Its own Save button</td><td class="chg">Record window</td></tr>
+  <tr><td>Two-step sign-in</td><td>Switches that save at once; turning one off asks for a fresh code</td><td class="chg">Record window; turning off still asks for the code</td></tr>
+  <tr><td>When birthdays count from</td><td>Picking a date opens Keep / Change, then saves</td><td class="chg">Record window; the Keep / Change question stays (it changes who can play)</td></tr>
+  <tr><td>Fiscal year</td><td>Record window (Budget › Tools)</td><td>As today, opened from Setup</td></tr>
+  <tr><td>Refund policy</td><td>Saves as you type, with a pill</td><td class="chg">Record window</td></tr>
+  <tr><td>GST/HST</td><td>Saves as you type, with a pill</td><td class="chg">Record window</td></tr>
+  <tr><td>Online payments</td><td>A pencil on the card; Stripe for setup</td><td class="chg">Record window; the one lime button goes to Stripe</td></tr>
+  <tr><td>People and documents</td><td>Two lists and a switch, each saves at once</td><td class="chg">Record window</td></tr>
+  <tr><td>Booking on the club’s time</td><td>A switch that saves at once</td><td class="chg">Record window</td></tr>
+  <tr><td>Delete organization</td><td>A window, confirmed by email</td><td>As today</td></tr>
+ </table>
+ <div class="fig"><p class="lbl">The same window, reading and editing (People and documents)</p><div class="scroll"><div class="backdrop" id="f-save-pair"></div></div></div>
+ <div id="ask-slot-4"></div>
+</section>
+
+<!-- ═════════════ WHO READS, WHO CHANGES ═════════════ -->
+<section class="panel" id="p-who" hidden>
+ <h2>Who reads and who changes each setting, card by card</h2>
+ <p class="lede">Read in the code on 2026-12-19: the screen and the server rule behind it. Changes stay as today. Two reads widen, and one edge narrows; each is marked.</p>
+ <table class="doc" id="whoTable"></table>
+ <h3>The role guide on the Members page</h3>
+ <p>Its last row today reads “Plan &amp; billing (default access) · Settings · Audit log: Owner only”. Admins do open Settings today, and change four cards there. Drawn: two rows, “Settings (the club’s details, rules and delete)” Owner only, and “Sign-in and privacy” Owner and Admin, changed with this stage. The money settings show under Accounting’s row.</p>
+ <h3>Old addresses, and every link to them</h3>
+ <table class="doc">
+  <tr><th>Old place</th><th>Who links to it today</th><th>Drawn</th></tr>
+  <tr><td>Settings, refund policy</td><td>The Events “can’t take sign-ups” card, the Overview band, an event’s price, the payments fee hint, two notice sentences</td><td>Accounting › Setup, its window open</td></tr>
+  <tr><td>Settings, online payments</td><td>The owner’s email button, two notices, the paid-event setup, the status line, Accounting’s Overview line; the tournament side’s old payouts address forwards here</td><td>Accounting › Setup, its window open</td></tr>
+  <tr><td>Settings, booking on the club’s time</td><td>A permit’s window, one sentence</td><td>Permits &amp; venues › Setup</td></tr>
+  <tr><td>Settings, GST/HST, documents</td><td>Help pages and two sentences; no screen links</td><td>Accounting › Setup; People › Setup</td></tr>
+  <tr><td>Settings, birthdays, privacy, two-step, web address</td><td>Team levels, the Overview’s two-step notice, the club checklist, Public site</td><td>Stay in Settings: links keep working</td></tr>
+  <tr><td>Budget › Tools › Fiscal year</td><td>One help page; Budget’s own empty plan (“Set the fiscal year”)</td><td>Ask 7</td></tr>
+  <tr><td>Help</td><td>19 articles in 5 help files, 9 links to Settings’ sections</td><td>Rewritten in the build, with /docs</td></tr>
+  <tr><td>The payments terms</td><td>“Your owners write your refund policy in Settings”</td><td>A legal item (the /legal line)</td></tr>
+ </table>
+ <div id="ask-slot-3"></div>
+ <div id="ask-slot-8"></div>
+ <h3>The three checks</h3>
+ <div id="checks"></div>
+</section>
+
+<!-- ═════════════ ANSWERS ═════════════ -->
+<section class="panel" id="p-ans" hidden>
+ <h2>Your answers</h2>
+ <p class="lede">Pick one per ask, add a note if you want, then Copy summary and paste it back. Agreeing the drawing is not a go to build: the build prompt is written after you rule.</p>
+ <div id="askAll"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"><button class="dbtn pri" type="button" id="copyBtn">Copy summary</button></div>
+ <textarea id="sumOut" aria-label="Summary" style="width:100%;min-height:160px;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);color:var(--ink)" readonly></textarea>
+</section>
+</div>
+<dialog id="why"><p id="why-text" style="white-space:pre-line"></p><form method="dialog" style="text-align:right"><button class="dbtn">Close</button></form></dialog>
+<div id="toast">Copied</div>
+<script>
+{
+const IC={"layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-gantt":"<path d=\"M10 6h8\"/><path d=\"M12 16h6\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M8 11h7\"/>","file-check":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>","dollar-sign":"<line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"22\"/><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>","contact":"<path d=\"M16 2v2\"/><path d=\"M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2\"/><path d=\"M8 2v2\"/><circle cx=\"12\" cy=\"11\" r=\"3\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/>","user-check":"<path d=\"m16 11 2 2 4-4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","building-2":"<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","trophy":"<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 14v6\"/><path d=\"M8 14v6\"/><path d=\"M12 16v6\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","diamond":"<path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","calendar-x":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m14 14-4 4\"/><path d=\"m10 14 4 4\"/>"};
+IC["file-clock"]="<path d=\"M16 22h2a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v2.85\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 14v2.2l1.6 1\"/><circle cx=\"8\" cy=\"16\" r=\"6\"/>";
+IC["check"]="<path d=\"M20 6 9 17l-5-5\"/>";
+IC["lock"]="<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>";
+IC["settings"]="<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>";
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* The brand voice’s proposed words (placeholders; the owner rules them in ask 2). */
+const W={board:'The board',setup:'Setup',op:'Online payments',turnOn:'Turn on online payments'};
+const ph=s=>`<span class="ph">${esc(s)}</span>`;
+const $=id=>document.getElementById(id);
+
+/* ── tags open what they stand for ── */
+const why=$('why');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-why]');if(!t)return;
+ if(t.dataset.go){const a=document.getElementById(t.dataset.go);if(a){show(a.closest('.panel').id.slice(2));a.scrollIntoView({behavior:'smooth',block:'start'});return;}}
+ $('why-text').textContent=t.dataset.why;why.showModal();});
+
+/* ── tabs ── */
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(p){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));document.querySelectorAll('.panel').forEach(s=>{s.hidden=s.id!=='p-'+p;});}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.p);window.scrollTo({top:0});}));
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';});
+
+/* ── the shipped sidebar (Stage 1, as built) ── */
+const P={overview:['Overview','layout-grid'],calendar:['Calendar','calendar-clock'],schedules:['Schedules','chart-gantt'],pv:['Permits & venues','file-check'],
+ rep:['Rep teams','users'],hl:['House league','calendar-days'],events:['Events','party-popper'],fam:['Families','contact'],people:['People','user-check'],
+ site:['Public site','globe'],comms:['Communications','mail'],spons:['Sponsorships','handshake'],acct:['Accounting','dollar-sign'],org:['Organization','building-2']};
+const row=(k,on)=>{const [l,i]=P[k];return `<div class="ritem${on===k?' on':''}">${ic(i)}<span>${esc(l)}</span>${k==='hl'?'<span class="cnt">12</span>':''}</div>`};
+const lab=t=>`<div class="rlab">${esc(t)}</div>`;
+function rail(on,quiet){return `<div class="rail"><div class="clubcell"><span class="logo">KB</span><span>${quiet?'Rep Only Club':'Kestrel Bay Softball Association'}</span></div><div class="rlist">${row('overview',on)}${lab('Where & when')}${row('calendar',on)}${row('schedules',on)}${row('pv',on)}${lab('Programs')}${quiet?row('rep',on):row('rep',on)+row('hl',on)+row('events',on)}${lab('Community')}${quiet?'':row('fam',on)}${row('people',on)}${lab('Get the word out')}${quiet?'':row('site',on)}${row('comms',on)}${row('spons',on)}${lab('Club office')}${row('acct',on)}${row('org',on)}<div class="fsep" style="margin:10px 20px 6px"></div><div class="ritem" style="font-size:12px">${ic('credit-card')}<span>Plan &amp; billing</span></div><div class="ritem" style="font-size:12px">${ic('trophy')}<span>Tournaments</span></div></div></div>`;}
+function desk({place,tabs:tb,on,side,body,h=768,w=1366,quiet}){
+ const t=tb?`<div class="ktabs">${tb.map(x=>`<span class="${x===on?'on':''}">${x}</span>`).join('')}</div>`:'';
+ return `<div class="k desk tall" style="width:${w}px;min-height:${h}px;grid-template-rows:48px ${tb?'45px ':''}1fr"><div class="strip"><div class="brand"><span>FieldLogic<span class="hq">HQ</span></span><small>CLUB</small></div><div class="stitle">${place}</div><div class="sicons"><span class="viewsite">${ic('globe')}View site</span>${ic('bell','i i18')}${ic('circle-question-mark','i i18')}${ic('user','i i18')}</div></div><div style="grid-row:2/${tb?4:3};grid-column:1;display:flex;min-height:0">${rail(side,quiet)}</div>${t}<div class="body" style="grid-column:2">${body}</div></div>`;}
+function phone({place,tabs:tb,on,body,h=844,bar=true,back,end}){
+ const t=tb?`<div class="ktabs" style="padding:0 16px;gap:22px;overflow:hidden;white-space:nowrap;${end?'justify-content:flex-end;-webkit-mask-image:linear-gradient(to right,transparent,#000 36px);mask-image:linear-gradient(to right,transparent,#000 36px)':''}">${tb.map(x=>`<span class="${x===on?'on':''}" style="flex:none">${x}</span>`).join('')}</div>`:'';
+ return `<div class="k phone" style="height:${h}px"><div class="phead">${back?ic('arrow-left','i i22'):''}<span>${place}</span><span class="sp"></span>${ic('globe','i i22')}${ic('circle-question-mark','i i22')}</div>${t}<div class="pbody">${body}</div>${bar?`<div class="pbar"><span>${ic('layout-grid','i i22')}Overview</span><span>${ic('calendar-clock','i i22')}Calendar</span><span>${ic('users','i i22')}Rep teams</span><span class="${place==='Accounting'?'on':''}">${ic('dollar-sign','i i22')}Accounting</span><span>${ic('ellipsis','i i22')}More</span></div>`:''}</div>`;}
+
+/* a setting row: name + what it is, the saved answer in its own column, a chevron */
+const srow=(t,c,v,vc,o={})=>`<div class="srow2${o.danger?' danger':''}${o.hl?' hl':''}"><div><div class="t">${t}</div>${c?`<div class="c">${c}</div>`:''}</div><div class="v">${v}${vc?`<span class="c">${vc}</span>`:''}</div><div class="chev">${ic('chevron-right','i i16')}</div></div>`;
+const srowP=(t,v,vc,o={})=>`<div class="srow2${o.danger?' danger':''}" style="grid-template-columns:minmax(0,1fr) 20px;padding:12px 14px"><div><div class="t">${t}</div><div class="v" style="margin-top:2px">${v}${vc?`<span class="c">${vc}</span>`:''}</div></div><div class="chev">${ic('chevron-right','i i16')}</div></div>`;
+const grp=t=>`<div class="grp">${t}</div>`;
+/* a record window */
+function win({ey,title,edit,editing,body,foot,cls='',status}){
+ const btn=edit?`<span class="ib" title="${editing?'Done editing':'Edit'}">${ic(editing?'check':'pencil','i i18')}</span>`:'';
+ return `<div class="win ${cls}"><div class="whead"><div class="tt"><div class="ey">${ey}</div><h5>${title}</h5></div>${btn}<span class="ib">${ic('x','i i18')}</span></div><div class="wbody">${body}${status?`<span class="savepill">${status}</span>`:''}</div>${foot?`<div class="wfoot">${foot}</div>`:''}</div>`;}
+const kv=rows=>`<dl class="wkv">${rows.map(([a,b,c])=>`<dt>${a}</dt><dd>${b}${c?`<span class="c">${c}</span>`:''}</dd>`).join('')}</dl>`;
+
+/* ═════ ORGANIZATION ═════ */
+const ORG_TABS=[ph(W.board),'Settings','PDF settings','Audit log'];
+const settingsBody=`<div style="max-width:1062px">${grp('The club')}<div class="srows">${srow('Club details','Its name and its address on FieldLogicHQ','Kestrel Bay Softball Association')}</div>
+<p class="note">Your logo, colours and whether your site is online are set in Public site. <a class="door2">Open Public site</a></p>
+<p class="note">Moved: the fiscal year, refund policy, GST/HST and online payments are set in <a class="door2">Accounting › ${esc(W.setup)}</a>; document rules in <a class="door2">People › ${esc(W.setup)}</a>; booking on the club’s time in <a class="door2">Permits &amp; venues › ${esc(W.setup)}</a>. <button class="tag new" type="button" data-why="New: one line, so a president who has used Settings for months finds where the moved settings went. Each place is named only to a seat that can open it; the line names nothing for a seat that opens none of them.">NEW pointer</button></p>${grp('Sign-in and privacy')}<div class="srows">${srow('Two-step sign-in','Who must use a code when they sign in','Not required')}${srow('Your privacy policy','The link families see on sign-up forms','No link yet')}</div>
+${grp('Club rules')}<div class="srows">${srow('When birthdays count from','Who can play, by birth year','Softball: January 1')}</div>
+${grp('Delete organization')}<div class="srows">${srow('Delete organization','Ask us to delete the club and everything in it','Nothing is deleted until you confirm by email','',{danger:1})}</div></div>`;
+$('f-org-desk').innerHTML=desk({place:'Organization',tabs:ORG_TABS,on:'Settings',side:'org',body:settingsBody,h:768});
+$('f-org-phone').innerHTML=phone({place:'Organization',tabs:ORG_TABS,on:'Settings',body:`<div class="grp" style="margin-top:0">The club</div><div class="srows">${srowP('Club details','Kestrel Bay Softball Association')}</div><p class="note">Your logo, colours and whether your site is online are set in Public site. <a class="door2">Open Public site</a></p><p class="note">Moved: the money settings are in <a class="door2">Accounting › ${esc(W.setup)}</a>; document rules in <a class="door2">People › ${esc(W.setup)}</a>; booking on the club’s time in <a class="door2">Permits &amp; venues › ${esc(W.setup)}</a>.</p>${grp('Sign-in and privacy')}<div class="srows">${srowP('Two-step sign-in','Not required')}${srowP('Your privacy policy','No link yet')}</div>${grp('Club rules')}<div class="srows">${srowP('When birthdays count from','Softball: January 1')}</div>${grp('Delete organization')}<div class="srows">${srowP('Delete organization','Nothing is deleted until you confirm by email','',{danger:1})}</div>`});
+$('f-board-phone').innerHTML=phone({place:'Organization',body:`<div class="eyebrow">Who runs Kestrel Bay Softball Association</div><p class="sub" style="margin:0 0 10px">Names and roles only.</p><div class="kcard" style="padding:0 14px"><div class="prow"><div class="l1"><span>Morgan Ashby</span></div><div class="sub">President · Owner</div></div><div class="prow"><div class="l1"><span>Priya Raman</span></div><div class="sub">League Administrator · League admin</div></div></div>`});
+$('f-details-win').innerHTML=win({ey:'Settings',title:'Club details',edit:1,body:kv([['Organization name','Kestrel Bay Softball Association','Shown in the navigation bar and on public pages'],['Web address','fieldlogichq.ca/kestrel-bay']])+`<p class="whint">Your logo, colours and whether your site is online are set in Public site. <a class="door2" style="color:#57651E">Open Public site</a></p>`})
+ + win({ey:'Settings',title:'Club details',edit:1,editing:1,status:'Saved',body:`<div class="fld"><label>Organization name *</label><div class="inp">Kestrel Bay Softball Association</div><p class="whint" style="margin-top:4px">Shown in the navigation bar and on public pages. 32 / 40</p></div><div class="fld"><label>Web address *</label><div class="inp">kestrel-bay</div><p class="whint" style="margin-top:4px">Only lowercase letters, numbers, and hyphens. Changing it breaks existing links, so it asks before it saves.</p></div>`})
+ + win({ey:'Settings',title:'Club details',edit:1,editing:1,status:'Not saved yet',body:`<div class="fld"><label>Web address *</label><div class="inp">kestrel-bay-softball</div></div><div class="callout" style="border-left-color:#8A5A0B"><b>Change the address to fieldlogichq.ca/kestrel-bay-softball?</b><br>Links to fieldlogichq.ca/kestrel-bay stop working: the public site, sign-up forms and emails already sent.<div style="display:flex;gap:8px;margin-top:10px"><span class="kb">Keep the old address</span><span class="kb lime">Change it</span></div></div><p class="whint">Pressing ✓ or ✕ with this question open keeps the old address.</p>`});
+
+/* ═════ ACCOUNTING ═════ */
+const A10=['Overview','Budget','Teams','Ledger','Bank','Allocations','Payment requests','Budget vs. Actual',ph(W.op),ph(W.setup)];
+const A9=['Overview','Budget','Teams','Ledger','Bank','Allocations','Payment requests','Budget vs. Actual',ph(W.setup)];
+const A6=['Overview','Budget','Ledger','Bank','Budget vs. Actual',ph(W.setup)];
+const rowOnly=(tb,id)=>`<div style="position:relative;width:1366px"><div class="k" style="width:1366px;display:grid;grid-template-columns:240px 1fr;height:45px;border-radius:4px"><div style="background:#fff;border-right:1px solid var(--kl)"></div><div class="ktabs" id="${id}" style="grid-column:2">${tb.map((x,i)=>`<span class="${i===tb.length-1?'on':''}">${x}</span>`).join('')}</div></div><div class="ruler" style="left:1334px"><b>1,334 px: the last pixel inside the padding at 1366</b></div><div style="height:26px"></div></div>`;
+$('f-row10').innerHTML=rowOnly(A10,'r10');$('f-row9').innerHTML=rowOnly(A9,'r9');$('f-row6').innerHTML=rowOnly(A6,'r6');
+const setupRows=(o={})=>`<div class="srows">${srow('Fiscal year','When the club’s plan and books start each year',o.quiet?'Starts in January':'Starts in September')}${srow('Refund policy','What payers read before they pay',o.quiet?'No policy yet':'Written',o.quiet?'Needed before you take payments':'')}${srow('GST/HST','Whether the club charges it, and since when',o.quiet?'Not registered':'Registered since March 1, 2026')}${srow(ph(W.op),'Families and teams pay by card or bank debit',o.quiet?'Off':'On',o.quiet?'Only the club’s owner turns it on':'')}</div>`;
+$('f-acct-desk').innerHTML=desk({place:'Accounting',tabs:A10,on:ph(W.setup),side:'acct',body:`<div style="max-width:1062px">${setupRows()}<p class="note">Categories and the words your teams use stay in Budget › Tools: they shape the budget itself.</p></div>`,h:560});
+$('f-acct-quiet').innerHTML=`<div>${desk({place:'Accounting',tabs:A6,on:ph(W.setup),side:'acct',quiet:1,body:`<div style="max-width:1062px">${setupRows({quiet:1})}</div>`,h:560})}</div>`;
+$('f-acct-phone').innerHTML=phone({place:'Accounting',tabs:['Bank','Allocations','Payment requests','Budget vs. Actual',ph(W.op),ph(W.setup)],on:ph(W.setup),end:1,body:`<div class="srows">${srowP('Fiscal year','Starts in September')}${srowP('Refund policy','Written')}${srowP('GST/HST','Registered since March 1, 2026')}${srowP(ph(W.op),'On')}</div>`});
+$('f-fy-win').innerHTML=win({ey:'Accounting · '+ph(W.setup),title:'Fiscal year',edit:1,body:kv([['Starts in','September'],['This year','2026–27','Sep 1, 2026 to Aug 31, 2027'],['Next year','2027–28'],['Closed years','None yet']])+`<div class="months">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(m=>`<span class="${m==='Sep'?'on':''}">${m}</span>`).join('')}</div><p class="whint">You can change the start until the first fiscal year is closed.</p>`})
+ + `<div><p class="lbl" style="margin:0 0 8px">Budget › Tools keeps its row; it opens this same window (ask 7)</p><div class="kcard" style="width:260px;padding:8px 0;box-shadow:0 8px 24px rgba(36,30,21,.12)"><div style="padding:8px 16px"><b style="font-size:14px">Fiscal year</b><div class="sub" style="font-size:12px">When the year starts, and its name</div></div><div style="padding:8px 16px"><b style="font-size:14px">Categories</b><div class="sub" style="font-size:12px">Rename the club’s shared headings</div></div><div style="padding:8px 16px"><b style="font-size:14px">Words your teams use</b><div class="sub" style="font-size:12px">Publish a team’s word to every team</div></div></div></div>`;
+$('f-refund-win').innerHTML=win({ey:'Accounting · '+ph(W.setup),title:'Refund policy',body:kv([['Club policy','Refunds are given in full up to 14 days before a program starts, less the processing fee. After that, refunds are at the board’s discretion.','Payers read this before they pay. A change is for sign-ups and payments made after it.'],['Tournaments','Uses your club policy'],['House league','Uses your club policy'],['Sponsorships','Uses your club policy'],['Club events','Different words','“Banquet tickets are refunded until the RSVP date.”']])+`<p class="whint">Only Morgan Ashby, the club’s owner, changes the refund policy.</p>`})
+ + `<div style="width:300px"><p class="lbl" style="margin:0 0 6px">The owner sees the pencil; a treasurer or Admin does not.</p><p class="figcap">The words, the version and what payers read are the same record as today’s Settings card: nothing about the policy itself changes. The four “Different words” rows keep today’s rule: each shows only where that program is on the plan.</p></div>`;
+
+/* ═════ ONLINE PAYMENTS ═════ */
+const payBody=(owner)=>kv([['Processing fee','3.5% + $1.50 per card payment','2.5% + $1.00 per bank debit. You choose who pays it.'],['Stripe will ask for','Your legal name, a signing officer and your bank account']])+(owner?`<div style="margin-top:16px"><span class="kb lime">${esc(W.turnOn)}</span></div>`:`<div class="callout">Only Morgan Ashby, the club’s owner, can turn this on. Ask them to open Accounting › ${esc(W.setup)}.</div>`)+`<div class="disc">${ic('chevron-right','i i16')}Who does what</div>`;
+$('f-pay-pres').innerHTML=`<p class="lbl" style="margin:0 0 8px">The president</p>`+win({ey:`${ph(W.op)} <span class="kchip">Not set up</span><span class="kchip test">Test mode</span>`,title:'Let families and teams pay online',body:`<p style="font-size:14px;margin:0 0 12px">Payments go straight to your bank account through Stripe. No real money moves while online payments are in test mode.</p>`+payBody(true)});
+$('f-pay-treas').innerHTML=`<p class="lbl" style="margin:0 0 8px">A treasurer, or an Admin who opens Accounting</p>`+win({ey:`${ph(W.op)} <span class="kchip">Not set up</span>`,title:'Let families and teams pay online',body:`<p style="font-size:14px;margin:0 0 12px">Payments go straight to your bank account through Stripe.</p>`+payBody(false)});
+
+/* ═════ GST/HST ═════ */
+$('f-gst-win').innerHTML=win({ey:'Accounting · '+ph(W.setup),title:'GST/HST',edit:1,editing:1,status:'Saved',body:`<div class="swrow"><div><b>Registered</b><span class="c">Event tickets, camps, team bills and sponsorships can be charged GST/HST. Each one says whether it applies.</span></div><span class="sw on"></span></div><div class="fld" style="margin-top:12px"><label>GST/HST number *</label><div class="inp">81234 5678 RT0001</div></div><div class="fld"><label>Took effect *</label><div class="inp" style="width:220px">March 1, 2026</div><p class="whint" style="margin-top:4px">Tax is charged on a sale on or after this day.</p></div><p class="whint">Turning Registered on is held, and said, until the number and the day are filled in: the club is never saved as registered without them.</p>`});
+$('f-inv-win').innerHTML=win({ey:'Setup',title:'Invoice details',edit:1,body:kv([['Mailing address','Kestrel Bay Softball Association, PO Box 120, Kestrel Bay, ON','On every invoice and at the foot of every offer email'],['GST/HST','Registered. Number 81234 5678 RT0001, since March 1, 2026.',`<a class="door2" style="color:#57651E">Set in Accounting › ${esc(W.setup)}</a>`],['By e-transfer to','Not set yet'],['Cheques payable to','Not set yet'],['Payment due','30 days after the invoice'],['Contact for sponsors','Not set yet']])+`<p class="whint">Whether GST/HST applies to a sponsorship depends on what the business gets and on your club. Ask your accountant. Each deal has its own “Charge HST” switch.</p>`})
+ + `<div style="width:300px"><p class="lbl" style="margin:0 0 6px">Editing this window</p><p class="figcap">The pencil still edits the address, the ways to pay and the contact. The GST/HST row stays a read line with its link: there is no second switch. Someone who opens Sponsorships but not Accounting reads “Set by whoever manages the club’s money.” in place of the link.</p></div>`;
+$('f-price').innerHTML=`<div class="kcard" style="width:560px;padding:18px 20px;font-size:14px"><div class="fld"><label>Price *</label><div style="display:flex;gap:10px"><div class="inp" style="flex:1">Adult $45.00</div><div class="inp" style="flex:1">Child $20.00</div></div><p class="whint" style="margin-top:4px">What a family pays, tax included. A child can be $0.00.</p></div><div style="font-size:13px;font-weight:600;margin:4px 0 2px">GST/HST</div><p class="whint" style="margin:0 0 6px">Your club is registered for HST since March 1, 2026. <a class="door2" style="color:#57651E">Set in Accounting › ${esc(W.setup)}</a></p><div class="radio"><i class="on"></i><span><b>Taxable</b><span class="whint" style="margin:0">Includes $5.18 HST on an adult, $2.30 on a child</span></span></div><div class="radio"><i></i><span><b>Exempt</b><span class="whint" style="margin:0">No HST</span></span></div><p class="whint">Dinners and event tickets are usually charged tax, even by a non-profit club. Choose Exempt only if your accountant says this one is not.</p></div>`;
+
+/* ═════ PEOPLE AND PERMITS ═════ */
+$('f-ppl-desk').innerHTML=desk({place:'People',tabs:['People','Documents','Document types',ph(W.setup)],on:ph(W.setup),side:'people',body:`<div style="max-width:1062px"><div class="srows">${srow('People and documents','When a document is due soon, reminders, and how long saved files are kept','Due soon 60 days before it expires')}</div></div>`,h:420});
+$('f-pv-desk').innerHTML=desk({place:'Permits &amp; venues',tabs:['Permits','Venues',ph(W.setup)],on:ph(W.setup),side:'pv',body:`<div style="max-width:1062px"><div class="srows">${srow('Booking on the club’s time','Coaches and house league booking time you haven’t given them','Open')}</div></div>`,h:420});
+
+/* ═════ ONE WAY OF SAVING ═════ */
+$('f-save-pair').innerHTML=win({ey:'People · '+ph(W.setup),title:'People and documents',edit:1,body:kv([['Due soon','60 days before it expires'],['Send reminders','On','Email each person when a document becomes Due soon and on the day it expires'],['Keep saved files','12 months after they stop']])})
+ + win({ey:'People · '+ph(W.setup),title:'People and documents',edit:1,editing:1,status:'Saved',body:`<div class="fld"><label>Due soon</label><div class="inp">60 days before it expires ▾</div></div><div class="swrow"><div><b>Send reminders</b><span class="c">Email each person when a document becomes Due soon and on the day it expires.</span></div><span class="sw on"></span></div><div class="fld" style="margin-top:12px"><label>Keep saved files</label><div class="inp">12 months after they stop ▾</div></div>`});
+
+/* ═════ WHO READS, WHO CHANGES ═════ */
+const WHO=[
+ ['Club details','Settings','Owner','Owner','As today'],
+ ['Two-step sign-in','Settings','Owner, Admin','Owner','As today'],
+ ['Privacy policy link','Settings','Owner, Admin','Owner, Admin','As today'],
+ ['When birthdays count from','Settings','Owner','Owner','As today'],
+ ['Delete organization','Settings','Owner','Owner','As today'],
+ ['Fiscal year','Accounting › Setup','Anyone who opens Accounting','Anyone who moves club money (owner; Admin and Treasurer by default)','As today'],
+ ['Refund policy','Accounting › Setup','Owner, Admin','Owner','<b>Reads widen:</b> anyone who opens Accounting (a treasurer reads it for the first time)'],
+ ['GST/HST','Accounting › Setup','Owner, Admin, Treasurer (Settings); the same three in Sponsorships','Owner, Admin, Treasurer','As today, in one place'],
+ ['Online payments','Accounting › Setup','Owner (Settings shows it to the owner alone)','Owner','<b>Reads widen:</b> anyone who opens Accounting reads its state and who turns it on'],
+ ['People and documents','People › Setup','Owner, Admin (People on the plan)','Owner, Admin','As today'],
+ ['Booking on the club’s time','Permits & venues › Setup','Owner, Admin (once the club has a permit)','Owner, Admin','As today'],
+];
+$('whoTable').innerHTML=`<tr><th>Setting</th><th>New home</th><th>Who reads today</th><th>Who changes today</th><th>Drawn</th></tr>`+WHO.map(r=>`<tr>${r.map((c,i)=>`<td${i===4&&c!=='As today'&&c!=='As today, in one place'?' class="chg"':''}>${i===4?c:esc(c)}</td>`).join('')}</tr>`).join('')
+ +`<tr><td colspan="5" style="color:var(--soft)"><b>One edge narrows:</b> an Admin the owner has kept out of Accounting no longer reads the refund policy, and no longer reads or <b>changes</b> GST/HST (today they do both, on Settings). Ask 3 puts it to you.</td></tr>`;
+
+/* ═════ THE CHECKS ═════ */
+const CHECKS=[
+ ['/dba',"Nothing new is stored: no database change. Two notes for the build: Setup must be able to save GST/HST whenever a club has Sponsorships (today it saves only while paid events are open, which they are), and once Sponsorships stops writing the two GST/HST fields, a rare case where one screen overwrote the other’s change goes away."],
+ ['/legal',"Moving the refund policy changes nothing legally: its words, its version and what payers read stay the same, and a treasurer reading it is not a privacy matter (the privacy policy already counts treasurers as club staff). The payments terms clubs agree to name “Settings” once and “the Payouts card” six times, so the move and the rename make that wording stale. Recommended: no new version for this alone (every version asks each connected club to agree again); the next version that is needed anyway says it without naming a screen. If none is coming soon, count the connected clubs on production first: at none, a version costs nothing."],
+ ['/accounting','Not needed: nothing here changes how FieldLogicHQ’s own fee or tax shows, or what a club or family is charged. GST/HST here is the club’s own registration, a product feature.'],
+];
+$('checks').innerHTML=CHECKS.map(([a,b])=>`<div class="card"><b>${a}</b> ${b}</div>`).join('');
+
+/* ═════ THE ASKS ═════ */
+const ASKS=[
+ {n:1,slot:'1',t:'Two of your earlier rulings, beside O1',rec:'A: as drawn. The one card moves to Setup; Setup is the last tab and Online payments second-last.',
+  why:'(a) 2026-12-12, Online payments Stage 3: “no Payouts card moves (a club sees one card; Accounting › Payouts is the list of money sent to the bank)”. It protected one card in one place: staff on Teams, house league Money and Events get a one-line state instead of copies of the card. Drawn: still one card, moved once. (b) 2026-12-14, Stage 4: “One home for online money avoids a tenth tab”. It kept the new payments list inside the Online payments tab instead of a separate Payments tab. Drawn: the money lists stay in one tab; Setup adds a tenth tab, and measured at 1366 the ten end at MEASURE10 of 1,334 px, one line, no scroll. If you keep both rulings as they stand, the card stays in Settings and Setup holds three settings.',
+  opts:['A: as drawn','B: keep the old rulings: the card stays in Settings','Reshape (say how)']},
+ {n:2,slot:'2',t:'The words (brand voice proposals)',rec:'As proposed: “The board” for both views; “Setup” for a place’s own tab and “Settings” only for the club; “Online payments” as the one name, button “Turn on online payments”.',
+  why:'The board: the owner’s page already opens with that heading, and the read-only tab is already called that; the two never share a row, and it cannot be mistaken for People. The owner’s page gets one line under it: “Everyone who can sign in to run Kestrel Bay Softball Association, and what each can open.” Alternative: “Board and access”, which would need a second name for the read-only view. Setup / Settings: a notice can say “Accounting › Setup” and name its place; with “Settings” everywhere a volunteer can’t tell which. Online payments: what the feature does; “Payouts” stays only for money sent to the bank. The non-owner line: “Only Morgan Ashby, the club’s owner, can turn this on. Ask them to open Accounting › Setup.”',
+  opts:['As proposed','Board and access instead of The board','Reshape (say which)']},
+ {n:3,slot:'3',t:'Who reads and who changes each moved setting',rec:'Today’s rule for every change, card by card (the table above); reads widen to anyone who opens Accounting for the refund policy and the online payments state.',
+  why:'Lean flexible: a treasurer runs the money and today can’t see the policy payers read before they pay, or why cards are off. Nobody gains a change they lack today. One edge narrows, and it is a real choice: an Admin the owner has kept out of Accounting today reads the refund policy and reads and changes GST/HST on Settings; after the move they can reach neither, and Sponsorships shows them “Set by whoever manages the club’s money.” Either accept it (the owner kept them out of the money, and GST/HST is a money fact), or show that Admin a Setup tab holding GST/HST alone. I recommend accepting it: a club rarely takes Accounting from an Admin, and when it does it is deliberate. The role guide’s Settings row, wrong today, is redrawn.',
+  opts:['As drawn, the edge accepted','As drawn, but that Admin keeps GST/HST','Keep reads as today too','Reshape (say which)']},
+ {n:4,slot:'4',t:'One way of saving',rec:'Every setting is a row with its answer; the row opens a record window that reads first, a pencil edits the whole of it, and it saves as you go.',
+  why:'The club side’s standard (2026-10-01), already built in Sponsorships › Setup and Budget › Tools › Fiscal year. Ten of eleven settings change how they save (the table on that tab); delete stays a window confirmed by email. Three keep a question: the web address asks before it saves (it breaks links), turning two-step off asks for a fresh code, and a birthday date asks Keep / Change (it changes who can play). Alternative: cards that stay open on the page, each reading first with its own pencil (a season’s record). That reads more at a glance and is longer: Settings would be about two screens, not one. One part is new, and /design flagged it: the saved answer in its own column. Sponsorships’ Setup rows today carry only a name and a caption. The column lets a volunteer check a value without a click; if you accept it, Sponsorships’ two rows gain it too.',
+  opts:['Rows that open a window','Cards on the page, each with a pencil','Reshape (say how)']},
+ {n:5,slot:'5',t:'The renamed Members tab and The board',rec:'One name for both views (ask 2), and no new entrance: The board already keeps Organization in the sidebar of anyone with no other Organization tab.',
+  why:'Checked in the code: The board shows only to someone with no Members tab, in Members’ place, so the two never sit in one row. Anyone but the owner with no Members tab (a staff member, a registrar) gets the Organization row in the sidebar and the More sheet, and it opens straight on The board with no tab row (drawn on the phone). Nothing links to it from elsewhere, and nothing needs to.',
+  opts:['As drawn','Add a link to The board from elsewhere (say where)','Reshape']},
+ {n:6,slot:'6',t:'GST/HST in Sponsorships and Events',rec:'A read line with a link to Accounting › Setup, and Setup’s GST/HST shows whenever a club has Sponsorships or paid events.',
+  why:'Asked once, and only Setup can record the day it took effect or keep it across an off-and-on. Today Settings shows the question only while paid events are open, while Sponsorships asks it regardless; once Sponsorships stops asking, Setup must show it for a club with Sponsorships, or that club loses its only way to answer. An event’s price gains one line, for a registered club only. Someone who opens Sponsorships but not Accounting reads “Set by whoever manages the club’s money.” Alternative: keep Sponsorships’ switch writing the same answer (two places, one of them without the date).',
+  opts:['Read line, as drawn','Keep a switch in Sponsorships','Reshape']},
+ {n:7,slot:'7',t:'The fiscal year’s start: two doors or one',rec:'Budget › Tools keeps its Fiscal year row, and Budget’s empty plan keeps “Set the fiscal year”; both open the same window, which now lives in Setup.',
+  why:'The prompt recommended a link out to Setup. I recommend opening the same window in place instead: the question comes up while planning a budget (“If yours starts in another month, set it before you plan”), and a link would take the treasurer out of the plan they are writing. It is one record with two doors, not a second setting. Alternative: the Tools row becomes a link to Setup; or Budget loses it.',
+  opts:['Same window from both doors','A link from Budget to Setup','Budget loses it']},
+ {n:8,slot:'8',t:'Old addresses',rec:'Yes: every old link goes to the new place with the right window open; help is rewritten in the build; the payments terms sentence goes to /legal.',
+  why:'Four Settings sections are linked from screens and emails today (refund policy, online payments, birthdays, club time); two of them move. The owner’s online payments emails all build their link in one place. A link to a section of a page cannot be forwarded by the server, so the build changes the links themselves and Settings forwards the two moved sections. Help: 19 articles in 5 files, 9 links to sections. The payments terms say the refund policy is written “in Settings”. A link is shown only to someone who can open where it goes; anyone else reads a plain line in its place (“Set by the club’s owner”, “Set by whoever manages the club’s money”), as Sponsorships already does for GST/HST, so an old link never lands on a wall.',
+  opts:['Yes','Reshape']},
+ {n:9,slot:'9',t:'Permits & venues gets a Setup tab for one setting',rec:'Yes: a third tab, shown only once the club holds a permit, holding “Booking on the club’s time”.',
+  why:'Found in the walk: Permits & venues has two tabs and no place for a setting. One rule everywhere (a place’s own settings sit in its last tab) is easier to learn than a switch tucked into the Permits list. A tab for one row is light, and it shows only to a club that has permits, the same rule today’s card follows. The cost, said plainly by /design: a whole tab for one row is thin, and the place changes shape from two tabs to three the day the club records its first permit. Alternative: a line at the foot of the Permits tab that opens the same window: lighter, but the one setting in the product not in a Setup tab. People keeps Document types as its own tab: it is a list the club edits, not a rule.',
+  opts:['A Setup tab','A line on the Permits tab','Reshape']},
+];
+const askCard=a=>`<div class="askc" id="ask-${a.n}"><h4>Ask ${a.n}. ${esc(a.t)}</h4><p class="rec">Recommended: <b>${esc(a.rec)}</b></p><p class="why">${esc(a.why)}</p><div class="choices" role="radiogroup" aria-label="Ask ${a.n}">${a.opts.map((o,i)=>`<label><input type="radio" name="a${a.n}" value="${esc(o)}"${i===0?'':''}>${esc(o)}</label>`).join('')}</div><textarea id="note-${a.n}" aria-label="Note on ask ${a.n}" placeholder="A note, if you want one"></textarea></div>`;
+const askRef=a=>`<div class="card" style="border-left:4px solid var(--acc)"><b>Ask ${a.n}. ${esc(a.t)}</b><p style="margin:4px 0 0;font-size:14px">Recommended: ${esc(a.rec)} <button class="tag ask" type="button" data-why="Ask ${a.n}" data-go="ask-${a.n}">Answer on Your answers</button></p></div>`;
+ASKS.forEach(a=>{const s=$('ask-slot-'+a.slot);if(s)s.innerHTML=askRef(a);});
+const s1b=$('ask-slot-1b');if(s1b)s1b.innerHTML=askRef(ASKS[0]);
+$('askAll').innerHTML=ASKS.map(askCard).join('');
+$('askIndex').innerHTML=ASKS.map(a=>`<button class="tag ask" type="button" data-why="Ask ${a.n}" data-go="ask-${a.n}">Ask ${a.n}: ${esc(a.t)}</button>`).join('');
+
+/* measure the ten-tab row: the right edge of its last tab, from the frame’s left */
+function measure(){const r=$('r10');if(!r)return;const f=r.parentElement.getBoundingClientRect();const last=r.lastElementChild.getBoundingClientRect();if(!f.width)return;const px=Math.round(last.right-f.left);$('m10').textContent=px.toLocaleString('en-CA')+' px';ASKS[0].why=ASKS[0].why.replace('MEASURE10',px.toLocaleString('en-CA')+' px');const w=document.querySelector('#ask-1 .why');if(w)w.textContent=ASKS[0].why;}
+const mo=new MutationObserver(()=>measure());document.querySelectorAll('.panel').forEach(p=>mo.observe(p,{attributes:true,attributeFilter:['hidden']}));
+show('acct');measure();show('sum');
+
+/* copy summary */
+function summary(){const out=['Club seats Stage 2 drawing: answers ('+new Date().toISOString().slice(0,10)+')'];
+ ASKS.forEach(a=>{const c=document.querySelector(`input[name="a${a.n}"]:checked`);const n=$('note-'+a.n).value.trim();out.push(`Ask ${a.n} (${a.t}): ${c?c.value:'no answer'}${n?' | note: '+n:''}`);});return out.join('\n');}
+$('copyBtn').addEventListener('click',async()=>{const s=summary();$('sumOut').value=s;try{await navigator.clipboard.writeText(s);}catch(e){$('sumOut').select();document.execCommand('copy');}const t=$('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1400);});
+document.addEventListener('change',()=>{$('sumOut').value=summary();});
+$('sumOut').value=summary();
+}
+</script>
+</body>
+</html>

@@ -523,12 +523,12 @@
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
     { "id": "club-seats", "name": "Club seats and navigation", "track": "product", "state": "open", "checked": true,
-      "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html","CLUB_SEATS_S1B_WALK.html","CLUB_SEATS_STAGE1_WALK.html"], "ledger": ["Club seats"],
+      "files": ["CLUB_SEATS_AND_NAVIGATION_PLAN.md","CLUB_SEATS_AND_NAVIGATION_PM_BRIEF.md","CLUB_SEATS_REVIEW.html","CLUB_SEATS_STAGE1_DRAWING_PROMPT.md","CLUB_SEATS_STAGE1_DRAWING.html","CLUB_SEATS_STAGE1_BUILD_PROMPT.md","CLUB_SEATS_S1A_WALK.html","CLUB_SEATS_S1B_WALK.html","CLUB_SEATS_STAGE1_WALK.html","CLUB_SEATS_STAGE2_DRAWING_PROMPT.md","CLUB_SEATS_STAGE2_DRAWING.html"], "ledger": ["Club seats"],
       "goals": ["product"], "lane": "later", "order": 70, "phase": "Planning",
-      "stage": "Now: Stage 1 done on dev: built in three sessions, and the whole-stage walk passed 35 of 35 on 19 Dec (§701) → Next: Stage 2 drawing",
-      "next": "Stage 2 drawing. Three questions open: venue links in rows that already open a window; whether a limited reader sees team names under Booked this season, and other tournaments’ names.",
-      "remains": "Five stages left, none drawn: settings in their place; seats (legal check first); hand-offs; words and look; then the fourteen gaps, each drawn on its own. Four gaps carry a condition. Three answers reopen your rulings from this month and come back to you at their stage's drawing.",
+      "stage": "Now: Stage 2 drawn 19 Dec: Settings keeps the club, every money setting in Accounting › Setup, GST/HST asked once; nine asks with you → Next: your answers, then the build prompt",
+      "next": "Rule the Stage 2 drawing’s nine asks (Copy summary on its last tab). Ask 1 puts your 12 and 14 Dec rulings beside O1. Still open from Stage 1: venue links in rows that open a window.",
+      "remains": "Five stages left: settings in their place (drawn, your answers owed; the payments terms name Settings, fixed in their next version); seats (legal check first); hand-offs; words and look; then the fourteen gaps, each drawn on its own. Four gaps carry a condition. Three answers reopen your rulings from this month and come back to you at their stage's drawing.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": [] }
+      "youOwe": ["Answer the Club seats Stage 2 drawing’s nine asks: https://claude.ai/artifact/3wbSDu7acqRFDgfKtSQAwi"] }
   ]
 }

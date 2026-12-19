@@ -343,10 +343,10 @@ who turns it on. GST/HST is asked once. People holds its own document rules.
 screens; it does not change what a club or a family is charged (the GST/HST question it removes was checked
 2026-12-19 and charges correctly today, §9).
 
-- [ ] **Put two earlier rulings beside this stage's asks** (§5): the online payments card was ruled to stay where it is
+- [x] **Put two earlier rulings beside this stage's asks** (§5) — done 2026-12-19 as the drawing's ask 1, each ruling quoted with what it protected (12-12: one card, not copies on program screens; 12-14: the payments list inside the Online payments tab, not its own tab); ten tabs measured at 1366 end about 1,250 px of 1,334. Not yet ruled: the online payments card was ruled to stay where it is
   on 2026-12-12, and a tenth Accounting tab was something the 2026-12-14 ruling avoided. If the owner keeps O1 as
   ruled, both records change here. If not, the card stays in Settings and Setup holds three settings.
-- [ ] True-size drawing session: Organization's tab row and the four-card Settings page; Accounting › Setup; People ›
+- [x] True-size drawing session (prompt: [CLUB_SEATS_STAGE2_DRAWING_PROMPT.md](CLUB_SEATS_STAGE2_DRAWING_PROMPT.md), 2026-12-19) — **drawn 2026-12-19:** [CLUB_SEATS_STAGE2_DRAWING.html](CLUB_SEATS_STAGE2_DRAWING.html), the Claude Artifact "Club seats Stage 2 drawing", https://claude.ai/artifact/3wbSDu7acqRFDgfKtSQAwi; `/design` and `/ux` applied; nine asks with the owner, not yet ruled. Found: The board and Members never share a row; Settings saves five ways; the fiscal year moves as one window; GST/HST must show in Setup for a club with Sponsorships; the role guide wrongly says Admins can't open Settings; the payments terms name "Settings" and "the Payouts card" (/legal: fix in their next version, not one of its own); no database change (/dba). Original scope: Organization's tab row and the four-card Settings page; Accounting › Setup; People ›
   Setup; the online payments card as a president and as anyone else. `/design`. Asks include who may read and who may
   change each moved setting (kept as today unless ruled), and one way of saving (today one page mixes a page-wide Save,
   a card's own Save, and switches that save at once).
