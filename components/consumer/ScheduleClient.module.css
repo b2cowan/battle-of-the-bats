@@ -152,6 +152,18 @@
 .cta:focus-visible,
 .door:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 
+/* The row sheet's host: a layout-less element inside the warm ground, so the shared sheet attaches here and reads the
+   ground's tokens (the account menu's sheet does the same). The sheet paints with the handful below; remap exactly those
+   onto the --home-* set, which follows a Dark account through .warmTab. */
+.sheetHost {
+  display: contents;
+  --hud-surface: var(--home-card);
+  --fl-text: var(--home-ink);
+  --data-gray: var(--home-dim);
+  --border-2: var(--home-line-strong);
+  --blueprint-blue-rgb: var(--home-olive-rgb);
+}
+
 /* The sheet's facts: a label column and its answer. */
 .facts {
   display: grid;

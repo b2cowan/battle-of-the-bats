@@ -38,6 +38,9 @@ export default function ScheduleClient() {
   const [busy, setBusy] = useState<'earlier' | 'later' | null>(null);
   const [moreFailed, setMoreFailed] = useState<'earlier' | 'later' | null>(null);
   const [pick, setPick] = useState<string>(ALL);
+  /* The row sheet attaches inside the warm ground, not on <body>: the --home-* tokens live on the ground, so a sheet on
+     <body> fell back to the admin's dark surface and the door lost its olive fill (owner 2026-12-18). */
+  const [sheetHost, setSheetHost] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<ScheduleRow | null>(null);
 
   const load = useCallback(async () => {
@@ -132,7 +135,9 @@ export default function ScheduleClient() {
         )}
       </div>
 
+      <div className={styles.sheetHost} ref={setSheetHost} />
       <BottomSheet
+        portalTo={sheetHost}
         open={!!open}
         onClose={() => setOpen(null)}
         title={open ? rowTitle(open, true) : undefined}
