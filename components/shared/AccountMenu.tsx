@@ -47,8 +47,10 @@
  * sheet attaches INSIDE this menu's own wrapper (BottomSheet `portalTo`), so it inherits the host bar's colours; `warm` remaps
  * the handful of tokens the sheet reads onto the --home-* set. Desk widths keep the popover exactly.
  *
- * Identity reads getSession() (local storage read, no network) lazily on first open — the
- * strip mounts on every portal pageview and must not open an auth roundtrip per view.
+ * Identity reads getSession() (local storage read, no network) — the strip mounts on every
+ * portal pageview and must not open an auth roundtrip per view. The two optional rows (Your
+ * family, Your documents) are the one network ask, made once per TAB per account at idle and
+ * remembered, so the open menu never changes length (owner 2026-12-18).
  * The theme block is AppearanceCard's exact contract: applyTheme (instant, device-wide) +
  * fire-and-forget PATCH so the choice follows the account to other devices.
  */
@@ -74,6 +76,31 @@ import {
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
 import BottomSheet from '@/components/admin/BottomSheet';
 import styles from './AccountMenu.module.css';
+
+// The two optional rows' answers, remembered for the tab and keyed by account, so the list is whole the moment it opens
+// (asking only on open made "Your documents" pop in a second later and grow the list under the pointer — owner 2026-12-18).
+const MENU_ROWS_KEY = 'flhq.accountMenuRows.v1';
+type MenuRows = { userId: string; family: string | null; documents: string | null };
+
+const hrefOrNull = (v: unknown) => (typeof v === 'string' && v.startsWith('/') ? v : null);
+
+function readMenuRows(userId: string): MenuRows | null {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(MENU_ROWS_KEY) ?? 'null') as Partial<MenuRows> | null;
+    return v && v.userId === userId ? { userId, family: hrefOrNull(v.family), documents: hrefOrNull(v.documents) } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The row's link, null for a real "no" (the route's 404), undefined when the ask failed (offline, a server error): a failure
+ *  is never remembered as a "no", and never takes away a row already showing. */
+function askHref(url: string): Promise<string | null | undefined> {
+  return fetch(url, { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : r.status === 404 ? null : undefined))
+    .then((d: { href?: unknown } | null | undefined) => (d === undefined ? undefined : hrefOrNull(d?.href)))
+    .catch(() => undefined);
+}
 
 const THEME_OPTIONS: { value: UserTheme; label: string }[] = [
   { value: 'warm', label: 'Warm' },
@@ -146,7 +173,8 @@ export default function AccountMenu({
   const [familyHref, setFamilyHref] = useState<string | null>(null);
   const familyAsked = useRef(false);
   // "Your documents" (Board Ready Stage 3 Session 3, ruling 12): only for an account a club with People lists. Asked with
-  // "Your family", once, when the menu first opens; 404 otherwise.
+  // "Your family"; 404 otherwise. Both are asked ONCE PER TAB per account, when the page goes idle, and remembered
+  // (`MENU_ROWS_KEY`), so the list never grows after it opens; the first open in a page re-asks quietly, so a change shows.
   const [documentsHref, setDocumentsHref] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -205,6 +233,50 @@ export default function AccountMenu({
     }).catch(() => {});
   }
 
+  // Ask both optional rows once per page (customer menu only); remember the answer for the tab under the account that asked
+  // (read when the ask goes out, so a late answer can never be filed under someone else). Only a whole answer is remembered.
+  function askRows() {
+    familyAsked.current = true;
+    const who = getSession().then(s => s?.user?.id ?? null).catch(() => null);
+    Promise.all([who, askHref('/api/family/me'), askHref('/api/people/me')]).then(([userId, family, documents]) => {
+      if (family !== undefined) setFamilyHref(family);
+      if (documents !== undefined) setDocumentsHref(documents);
+      if (!userId || family === undefined || documents === undefined) return;
+      try {
+        window.sessionStorage.setItem(MENU_ROWS_KEY, JSON.stringify({ userId, family, documents } satisfies MenuRows));
+      } catch { /* storage full or blocked: the menu still asks on open */ }
+    });
+  }
+
+  // Before the menu is ever opened: the remembered answer if this tab has one for this account, otherwise ask once the page
+  // is idle. getSession() is a local read (no network); a signed-out visitor asks nothing.
+  useEffect(() => {
+    if (!showAccount) return;
+    let cancelled = false;
+    let idle: number | undefined;
+    let timer: number | undefined;
+    getSession().then(s => {
+      const userId = s?.user?.id;
+      // An open before this resolved has already asked: its fresher answer wins over the remembered one.
+      if (cancelled || !userId || familyAsked.current) return;
+      setEmail(e => e ?? s?.user?.email ?? null);
+      const known = readMenuRows(userId);
+      if (known) {
+        setFamilyHref(known.family);
+        setDocumentsHref(known.documents);
+        return;
+      }
+      const ask = () => { if (!cancelled && !familyAsked.current) askRows(); };
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(ask, { timeout: 3000 });
+      else timer = window.setTimeout(ask, 1500);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [showAccount]);
+
   function toggle() {
     const next = !open;
     setOpen(next);
@@ -213,22 +285,14 @@ export default function AccountMenu({
     if (next && email === null) {
       getSession().then(s => setEmail(s?.user?.email ?? null)).catch(() => {});
     }
-    if (next && showAccount && !familyAsked.current) {
-      familyAsked.current = true;
-      fetch('/api/family/me', { cache: 'no-store' })
-        .then(r => (r.ok ? r.json() : null))
-        .then((d: { href?: unknown } | null) => { if (d && typeof d.href === 'string') setFamilyHref(d.href); })
-        .catch(() => {});
-      fetch('/api/people/me', { cache: 'no-store' })
-        .then(r => (r.ok ? r.json() : null))
-        .then((d: { href?: unknown } | null) => { if (d && typeof d.href === 'string') setDocumentsHref(d.href); })
-        .catch(() => {});
-    }
+    // Normally already answered (above); this covers an open before the page went idle, and refreshes a remembered answer.
+    if (next && showAccount && !familyAsked.current) askRows();
   }
 
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
+    try { window.sessionStorage.removeItem(MENU_ROWS_KEY); } catch { /* blocked storage: keyed by account anyway */ }
     try {
       await signOut();
     } finally {

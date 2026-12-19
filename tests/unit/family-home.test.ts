@@ -164,9 +164,15 @@ describe('guard (a) — with the tier off nothing changes: every new door answer
     assert.match(branch, /if \(!GUARDIAN_TIER_ENABLED\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
     assert.match(branch, /houseLeagueRefusal\(ctx, 'register', season\)/);
   });
-  it('the account menu asks for "Your family" only when it opens, only for the customer menu, and draws it only on an answer', () => {
+  it('the account menu asks for "Your family" once per tab before it opens, only for the customer menu, and draws it only on an answer', () => {
     const menu = readCode('components/shared/AccountMenu.tsx');
     assert.match(menu, /if \(next && showAccount && !familyAsked\.current\)/);
+    // The early ask is the customer menu's only (the support console stays request-free), remembered per account, and
+    // forgotten at sign-out; a failed ask is never remembered as a "no".
+    assert.match(menu, /useEffect\(\(\) => \{\s*if \(!showAccount\) return;\s*let cancelled/);
+    assert.match(menu, /v\.userId === userId \?/);
+    assert.match(menu, /window\.sessionStorage\.removeItem\(MENU_ROWS_KEY\)/);
+    assert.match(menu, /if \(!userId \|\| family === undefined \|\| documents === undefined\) return;/);
     assert.match(menu, /\{showAccount && familyHref && \(/);
   });
 });
