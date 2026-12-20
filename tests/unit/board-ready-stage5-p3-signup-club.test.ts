@@ -126,9 +126,12 @@ describe('ruling 11: the cancel and put-back notices', () => {
     assert.match(notices, /const mine = own \? \{ \.\.\.words, \.\.\.own \} : held \? \{ \.\.\.words, body: PW\.cancelHeld\(org\.name, event\.name, emailWhen\(event\)\) \} : words;/);
     assert.match(notices, /await sendFamilyServiceBatch\(\{/, 'the batch door: one request per sign-up would be throttled partway');
     assert.doesNotMatch(notices, /first_?[nN]ame|last_?[nN]ame|contact_name/);
-    // Two builders, one button each: the free sign-up's (every notice rides it) and Part 4's paid copy, Spots held. Session 4B
-    // Session 2: Email me my link's, one button per sign-up the address holds, each the SAME link (ruling 6; /legal 4B M9).
-    assert.equal(server.match(/warmEmailButton\(/g)?.length, 3);
+    // The free sign-up's builder (every notice rides it) is the one card a camp's sign-up shares, with its one button.
+    assert.match(server, /function signupMailHtml\([\s\S]{0,600}?return signupNoticeHtml\(\{/);
+    assert.equal(code('lib/family-signup-mail.ts').match(/warmEmailButton\(/g)?.length, 1);
+    // Beside it, one button each: Part 4's paid copy, Spots held, and (Session 4B Session 2) Email me my link's, one button per
+    // sign-up the address holds, each the SAME link (ruling 6; /legal 4B M9).
+    assert.equal(server.match(/warmEmailButton\(/g)?.length, 2);
     assert.equal(SW.notice.cancelled.subject('Year-end banquet'), 'Cancelled: Year-end banquet');
     assert.ok(EMAIL_KINDS.club_event_cancelled && EMAIL_KINDS.club_event_back_on);
   });
@@ -160,9 +163,11 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
   const card = () => strip(code('components/admin/kit/club/events/WhosComing.tsx'));
   it('before the count is read, the questions never claim nobody is emailed, and Put it back asks first', () => {
     // Part 5 Session 2: an event whose teams send lists (a Club staff one too) is counted as well.
-    assert.match(page(), /const listed = !!e && \(e\.shownTo === 'everyone' \|\| e\.signup\.who !== 'family'\);/);
-    assert.match(page(), /const uncounted = listed && !who\.data;/);
-    assert.match(page(), /const familiesComing = Math\.max\(0, peopleComing - \(who\.teams\?\.onTeamLists \?\? 0\)\);\s+const mayEmail = eventStillEmails\(e, today\) && \(familiesComing > 0 \|\| uncounted\);/);
+    // Board Ready Stage 7 Session 3: a camp has no Who's coming; its families are counted from its own camp sign-ups, and the
+    // same rule holds (unread = never "nobody is emailed").
+    assert.match(page(), /const listed = !!e && !isCamp && \(e\.shownTo === 'everyone' \|\| e\.signup\.who !== 'family'\);/);
+    assert.match(page(), /const uncounted = \(listed && !who\.data\) \|\| \(isCamp && !campRead\.data\);/);
+    assert.match(page(), /const familiesComing = isCamp \? campFamilies\([^;]+\)\s+: Math\.max\(0, peopleComing - \(who\.teams\?\.onTeamLists \?\? 0\)\);\s+const mayEmail = eventStillEmails\(e, today\) && \(familiesComing > 0 \|\| uncounted\);/);
     assert.match(page(), /mayEmail \|\| removedAfterCancel \? setPutBackAsking\(true\)/);
     assert.match(page(), /W\.page\.cancelBody\(fieldOf, mayEmail\)/);
     assert.match(page(), /void who\.reload\(\); setCancelAsking\(true\);/, 'Cancel counts again as it asks');
@@ -220,7 +225,8 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
     const server = strip(code('lib/club-event-signup-server.ts'));
     assert.match(server, /readAllChoices\(/);
     assert.match(server, /\? choiceWords\(q\.type, a\.value_choice_ids,/);
-    assert.match(server, /const choiceWords = [\s\S]{0,120}answerCellText\(\{ type,/);
+    // The wording lives beside the choices it reads (club-form-server), shared with a camp sign-up's record.
+    assert.match(strip(code('lib/club-form-server.ts')), /const choiceWords = [\s\S]{0,160}answerCellText\(\{ type,/);
   });
   it('a health export that fails says nothing was exported', () => {
     assert.match(strip(code('app/api/admin/events/[eventId]/signups/health/route.ts')), /signup === null \? STAFF_FORM_WORDS\.healthExportFailed : W\.whosComing\.say\.healthFailed/);

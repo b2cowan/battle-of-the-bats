@@ -128,6 +128,9 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'people/duplicates': org(['club-people'], 'Duplicates', 'club-people-t-add'),
   person: org(['club-people'], 'A person', 'club-people-t-add'),
   'events/events': org(['club-events'], 'Events', 'club-events-t-add'),
+  // Board Ready Stage 7 Session 3: camp sign-ups, a tab once a camp or clinic exists, and the same screen named on its own before.
+  'events/sign-ups': org(['club-events-camp-signups'], 'Sign-ups', 'club-events-camp-signups-t-list'),
+  'events-sign-ups': org(['club-events-camp-signups'], 'Sign-ups', 'club-events-camp-signups-t-list'),
   event: org(['club-events'], 'Event', 'club-events-t-page'),
   calendar: org(['club-calendar'], 'Calendar'),
   schedules: org(['club-schedules'], 'Schedules', 'club-schedules-t-list'),

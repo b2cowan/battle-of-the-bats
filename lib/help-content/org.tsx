@@ -3996,17 +3996,17 @@ const orgHelp: HelpPageContent = {
     },
     {
       // HELD with camps (lib/help-content/held.ts, `campsOpen()`): the section, its menu entry, its search hits and the "?" drawer all
-      // go together while camps and clinics are closed. Board Ready Stage 7 Session 2 (the camp itself; sign-ups come in Session 3).
+      // go together while camps and clinics are closed. Board Ready Stage 7 Session 2 (the camp itself; sign-ups are the next section).
       id: 'club-events-camps',
       heading: 'Camps and clinics',
       summary: 'Make a camp or a clinic as an event: give it sessions, each with its own days, time, spots and price, say who it is for, hold field time for the session days, and read its public page.',
       keywords: ['camp', 'camps', 'clinic', 'clinics', 'summer camp', 'day camp', 'overnight camp', 'session', 'sessions', 'add a session',
         'a run of days', 'chosen dates', 'time each day', 'early bird', 'early-bird price', 'early bird until', 'deposit', 'the rest is due by',
         'who it’s for', 'birth years', 'born from', 'overnight', 'gst/hst exempt', 'camp tax', 'exempt camp', 'week 1'],
-      searchText: 'kind camp clinic sessions replace day and time add a session name a run of days every day from the first to the last chosen dates the days you pick time each day spots price early-bird price the camp runs from its sessions venue every session is held here who it’s for born from to birth years overnight children sleep at the camp paying early bird until deposit a session the rest is due by gst/hst exempt taxable your club’s rate camps and clinics for children 14 and under are usually exempt ask your accountant some of these birth years are 15 or older camps with sleepovers are usually taxable a one-session clinic may not count as a series of classes field time each session day calendar one entry per session day public page sessions for children born day camp families can’t sign up yet',
+      searchText: 'kind camp clinic sessions replace day and time add a session name a run of days every day from the first to the last chosen dates the days you pick time each day spots price early-bird price the camp runs from its sessions venue every session is held here who it’s for born from to birth years overnight children sleep at the camp paying early bird until deposit a session the rest is due by gst/hst exempt taxable your club’s rate camps and clinics for children 14 and under are usually exempt ask your accountant some of these birth years are 15 or older camps with sleepovers are usually taxable a one-session clinic may not count as a series of classes field time each session day calendar one entry per session day public page sessions for children born day camp',
       content: (
         <p>
-          Pick <strong>Camp</strong> or <strong>Clinic</strong> as an event&rsquo;s <strong>Kind</strong> and the window swaps <strong>Day</strong> and <strong>Time</strong> for <strong>Sessions</strong>. The camp&rsquo;s first and last day are read from its sessions. Families can&rsquo;t sign up yet: sign-ups for camps and clinics come next.
+          Pick <strong>Camp</strong> or <strong>Clinic</strong> as an event&rsquo;s <strong>Kind</strong> and the window swaps <strong>Day</strong> and <strong>Time</strong> for <strong>Sessions</strong>. The camp&rsquo;s first and last day are read from its sessions. To take families&rsquo; sign-ups, see <a href="#club-events-camp-signups">Camp sign-ups</a>.
         </p>
       ),
       subtopics: [
@@ -4052,6 +4052,148 @@ const orgHelp: HelpPageContent = {
               <p>The calendar and team schedules show one entry for each session day, such as <em>Summer skills camp · Week 1</em>.</p>
               {/* dot-join-ok: quotes the public page line as it reads (drawing tab 3) */}
               <p>The camp&rsquo;s public page lists its sessions, each with its days, time and price, and says who it is for, such as <em>For children born 2015–2019 · day camp</em>. It never shows an instructor, a helper or a child. A <strong>Club staff</strong> camp is on no public page.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      // HELD with camps (lib/help-content/held.ts, `campsOpen()`). Board Ready Stage 7 Session 3: the family's sign-up and the
+      // club's Sign-ups; the words quoted are lib/club-camp-signup.ts's.
+      id: 'club-events-camp-signups',
+      heading: 'Camp sign-ups',
+      summary: 'Take families’ sign-ups for a camp or clinic: approve or decline each child, run the waitlist and its offers, add a sign-up by hand, cancel a session, and set the camp’s questions and documents.',
+      keywords: ['camp sign-up', 'camp sign-ups', 'camp registration', 'sign-ups tab', 'to review', 'accepted', 'waitlist', 'wait list', 'ended',
+        'approve', 'decline', 'move to another session', 'put on the waitlist', 'offer the spot', 'a spot is free', 'give more time', 'take the offer back',
+        'offered until', 'offer not kept', 'add a sign-up', 'add by hand', 'send the link again', 'cancel this session', 'put it back', 'spots taken',
+        'accept sign-ups while there are spots', 'offer a freed spot', 'sign up by', 'guardian', 'guardian line', 'year of birth', 'file question',
+        'documents to read', 'waiver', 'health answer', 'withdraw', 'keep the spot', 'your sign-up', 'join the waitlist again'],
+      searchText: 'take sign-ups on the camp’s page sign-ups tab beside events all camps all sessions view search children or guardians child session guardian fee place state early bird added by hand on the waitlist since approve several at once tick decline move to another session no email tell the family put on the waitlist send the link again free spot next in line give more time never past the session’s first day take the offer back declined withdrawn by the family offer not kept offer taken back birth years not checked nothing is emailed spots taken full to review waitlist sign-ups to review cancel this session put it back families are emailed no child is named questions edit every sign-up asks for each child once per sign-up file 8 mb pdf typed text every document is required health answers registrations received not accepted spot offered until offer ended keep the spot give up the spot take off the session withdraw from the camp link stops working 30 days after the camp removed 90 days nothing to pay yet',
+      content: (
+        <p>
+          Once a camp or clinic takes sign-ups, families sign up on its public page with no account. You run them from <strong>Sign-ups</strong>, a tab beside <strong>Events</strong> that appears once your club has a camp or clinic, and from the camp&rsquo;s own page.
+        </p>
+      ),
+      subtopics: [
+        {
+          id: 'club-events-camp-signups-t-start',
+          title: 'Taking camp sign-ups',
+          content: (
+            <>
+              <p>In the camp&rsquo;s window, for a camp shown to <strong>Everyone</strong>:</p>
+              <HelpDefs>
+                <HelpDef term="Take sign-ups on the camp’s page">Puts a <strong>Sign up</strong> button on the public page.</HelpDef>
+                <HelpDef term="Accept sign-ups while there are spots">Off to start: you approve each child. On: a child is accepted while their session has a spot, and a freed spot is offered by itself.</HelpDef>
+                <HelpDef term="Sign up by">The last day. Leave it blank to close when the camp starts. Sign-ups close once the first session starts, whichever day you choose.</HelpDef>
+                <HelpDef term="Offer a freed spot for">How long a family has to take a spot: 1 to 14 days, 3 to start.</HelpDef>
+              </HelpDefs>
+              <p>A child holds a spot while waiting for your review, accepted or offered. A full session takes the waitlist, and while anyone is waiting a new child joins the back of the line.</p>
+              <p>While anyone is on it, a session can&rsquo;t be removed, its spots can&rsquo;t go below the children holding one, and the camp stays shown to <strong>Everyone</strong> and stays a camp or clinic.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-signups-t-list',
+          title: 'Reviewing sign-ups',
+          content: (
+            <>
+              <p><strong>Sign-ups</strong> lists one row for each child in each session. Pick the camp and session, search for a child or guardian, and choose a view:</p>
+              <HelpDefs>
+                <HelpDef term="To review">Waiting for you.</HelpDef>
+                <HelpDef term="Accepted">In the session.</HelpDef>
+                <HelpDef term="Waitlist">Offers first, with the day each is offered until, then the line in order.</HelpDef>
+                <HelpDef term="Ended">Declined, withdrawn by the family, offer not kept, or offer taken back.</HelpDef>
+              </HelpDefs>
+              <p>Press <strong>Approve</strong> on a row, or tick several and approve them together. The family is emailed. The row&rsquo;s <strong>⋯</strong> menu has:</p>
+              <ul>
+                <li><strong>Decline</strong>: the family is emailed, and a freed spot goes to the next child (by itself if the camp accepts while there are spots, otherwise when you offer it).</li>
+                <li><strong>Move to another session</strong>: a full session puts the child at the back of its waitlist. Their price stays as it was. No email is sent, so tell the family.</li>
+                <li><strong>Put on the waitlist</strong>: the back of the line. No email is sent. It isn&rsquo;t offered when the camp accepts while there are spots and nobody else is waiting, because the spot would come straight back.</li>
+                <li><strong>Send the link again</strong>: emails the family their sign-up link.</li>
+              </ul>
+              <p>Once a session has started or is cancelled, its rows offer only <strong>Send the link again</strong>.</p>
+              <p>Press a child&rsquo;s name to read the whole sign-up: guardian, email, phone, reference, when the guardian line was ticked, and the answers. Health answers show only to someone who also opens <strong>Registrations</strong>.</p>
+              <HelpNote variant="info" title="Needs attention">Children waiting for review are counted on <strong>Needs attention</strong>.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-signups-t-waitlist',
+          title: 'Offering a free spot',
+          content: (
+            <>
+              <p>If the camp accepts while there are spots, a freed spot is offered to the first child in line by itself. If not, <strong>Sign-ups</strong> says <strong>A spot is free in</strong> the session, and you press <strong>Offer the spot</strong>. Either way the family is emailed, and keeps the spot from their sign-up page.</p>
+              <p>An offer lasts to the end of its last day, never past the session&rsquo;s first day. The row reads <strong>Offered until</strong> that day, and a line under the list says who is next. If the family doesn&rsquo;t keep it, the spot goes to the next child and the first family is emailed.</p>
+              <p>The offered row&rsquo;s <strong>⋯</strong> menu has:</p>
+              <HelpDefs>
+                <HelpDef term="Give more time">Adds the camp&rsquo;s number of days, up to the session&rsquo;s first day.</HelpDef>
+                <HelpDef term="Take the offer back">The next child is offered, and this one comes off the session&rsquo;s waitlist. No email is sent about the offer you took back.</HelpDef>
+                <HelpDef term="Send the link again">Emails the family their sign-up link.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-signups-t-add',
+          title: 'Adding a sign-up by hand',
+          content: (
+            <>
+              <p>On <strong>Sign-ups</strong>, press <strong>Add a sign-up</strong>.</p>
+              <ol>
+                <li>Pick the camp, if it asks.</li>
+                <li>Enter the parent or guardian&rsquo;s name and email. A phone is optional.</li>
+                <li>Enter each child&rsquo;s name and year of birth, and tick their sessions.</li>
+                <li>Tick <strong>Email the family their sign-up link</strong> if you want it sent now.</li>
+                <li>Press <strong>Add sign-up</strong>.</li>
+              </ol>
+              <p>The birth years aren&rsquo;t checked, and you can add after sign-ups close. A full session puts the child on its waitlist.</p>
+              <HelpNote variant="warning" title="Add a child only with the family’s say-so">They haven&rsquo;t ticked the guardian line or your documents. The sign-up reads <em>Added by hand: not ticked by the family</em>.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-signups-t-page',
+          title: 'The camp’s page: counts and cancelling a session',
+          content: (
+            <>
+              <p>The camp&rsquo;s page shows <strong>Spots taken</strong> (and which sessions are full), <strong>To review</strong> with a <strong>Review</strong> button, and <strong>Waitlist</strong>. Each session reads like <em>24 of 24</em>, with how many are waiting, and <strong>Sign-ups</strong> opens the list for that session. Under the sessions, <strong>Sign-ups</strong> says how you take them, and <strong>Questions</strong> names your own questions, with <strong>Edit</strong>.</p>
+              <p><strong>Cancel this session</strong> asks first and says how many families will be emailed. No child is named. A cancelled session takes no sign-up and offers no spot, and its children keep their places.</p>
+              <p><strong>Put it back</strong> emails those families again that it&rsquo;s back on. An offer that was waiting gets a new last day, and its family is told. Neither button shows once the session has started.</p>
+              <p>Cancelling the whole camp works as for any event: each family with a child still in it gets one email.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-signups-t-form',
+          title: 'Questions, file questions and documents',
+          content: (
+            <>
+              <p>On the camp&rsquo;s page, press <strong>Edit</strong> beside <strong>Questions</strong>. Every camp sign-up already asks, and you can&rsquo;t remove:</p>
+              <ul>
+                <li>the guardian line, which the family ticks,</li>
+                <li>each child&rsquo;s first and last name and year of birth,</li>
+                <li>the sessions for each child,</li>
+                <li>a contact name, email and phone.</li>
+              </ul>
+              <p>Add your own questions, each asked <strong>For each child</strong> or <strong>Once per sign-up</strong>. A camp&rsquo;s form can ask for a file, up to 8 MB. A file question can&rsquo;t be required. An attached file shows on the sign-up as <strong>A file</strong>.</p>
+              <p><strong>Documents to read</strong>, such as a waiver, are a PDF you upload or text you type. Every document is required, and it is ticked for each child. A family has to open a PDF before they can tick it.</p>
+              <p>A banquet or other event has no file question and no documents.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-camp-signups-t-family',
+          title: 'What a family sees',
+          content: (
+            <>
+              <p>A family picks sessions for each child, gives their details, ticks the guardian line and your documents, checks and signs up. A child born outside the camp&rsquo;s years can&rsquo;t be signed up online. They get an email with their sign-up link and a reference, and it names no child.</p>
+              <p><strong>Your sign-up</strong> shows first names only, with each session as <em>Received</em>, <em>Accepted</em>, the place on the waitlist, or an offer and its last day. From there they can:</p>
+              <ul>
+                <li><strong>Keep the spot</strong> or give it up, when one is offered.</li>
+                <li><strong>Take</strong> a child off a session, or <strong>withdraw</strong> them from the camp. Their answers are deleted once they are in no session. A session already under way stays on your list, with the answers.</li>
+                <li><strong>Join the waitlist again</strong> after an offer ended, at the back.</li>
+              </ul>
+              <p>There is nothing to pay online yet. The link stops working 30 days after the camp. Sign-ups are removed 90 days after the camp, or 30 days after a cancel you haven&rsquo;t put back; a child you declined goes 30 days after that.</p>
             </>
           ),
         },

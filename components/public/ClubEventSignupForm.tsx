@@ -5,7 +5,7 @@ import formKit from '@/components/public/ClubForm.module.css';
 import reg from '@/components/league/register.module.css';
 import { ClubPrivacyLink, QuestionField, errorAttrs, toAnswerIn, type AnswerDraft } from '@/components/league/SignupFormFields';
 import { FAMILY_FORM_WORDS as QW, YOUR_SIGNUP_FORM_WORDS as YS } from '@/lib/club-form-family-words';
-import { EVENT_SIGNUP_WORDS as SW, SIGNUP_PEOPLE_MAX, answerKey, type SignupDraftErrors } from '@/lib/club-event-signup';
+import { EVENT_SIGNUP_WORDS as SW, SIGNUP_PEOPLE_MAX, answerKey, answersWithoutPlace, type SignupDraftErrors } from '@/lib/club-event-signup';
 import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
 import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
@@ -78,17 +78,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
   const setPerson = (i: number, patch: Partial<PersonDraft>) => setPeople(list => list.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const removePerson = (i: number) => {
     // Answers are keyed by place on the form, so later people's answers move up with them.
-    setAnswers(prev => {
-      const next: Record<string, AnswerDraft> = {};
-      for (const [k, v] of Object.entries(prev)) {
-        const m = /^p(\d+)\.(.+)$/.exec(k);
-        if (!m) { next[k] = v; continue; }
-        const at = Number(m[1]);
-        if (at === i + 1) continue;
-        next[at > i + 1 ? answerKey(at - 1, m[2]) : k] = v;
-      }
-      return next;
-    });
+    setAnswers(prev => answersWithoutPlace(prev, i + 1));
     setPeople(list => list.filter((_, j) => j !== i));
     setErrors({});
   };

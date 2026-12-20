@@ -90,6 +90,12 @@ export const CAMP_WORDS = {
     day: 'Use a real date.',
     kindLocked: 'This event has sign-ups or money, so it stays what it is.',
     needsASession: 'A camp or clinic keeps at least one session.',
+    /** Session 3 (mig 666): "Offer a freed spot for N days", 1 to 14 (C9). */
+    offerDays: 'Enter a whole number of days, 1 to 14.', // (not drawn)
+    /** mig 666 `club_event_sessions_set` has_signups: a session with anyone on it stays (Cancel this session instead). */
+    hasSignups: (session: string) => `${session} has children signed up, so it can’t be removed. Cancel it instead.`, // (not drawn)
+    /** mig 666 spots_below: "86 people are signed up already. Spots can't go below 86." in a camp's words. */
+    spotsBelow: (session: string, held: number) => `${held} ${held === 1 ? 'child holds' : 'children hold'} a spot in ${session}. Spots can’t go below ${held}.`, // (not drawn)
   },
 
   window: {
@@ -105,8 +111,17 @@ export const CAMP_WORDS = {
     depositHint: 'Optional. Leave blank to ask for all of it.',
     restDue: 'The rest is due by',
     restDueHint: 'A child accepted after this day pays all of it when accepted.',
-    /** (not drawn) Where the sign-up goes, until Session 3 opens it. */
-    signupLater: 'Families can’t sign up yet. Sign-ups for camps and clinics come next.',
+    /** Session 3 (drawing tab 2's Sign-up block). */
+    signupHead: 'Sign-up',
+    takeSignups: 'Take sign-ups on the camp’s page',
+    takeSignupsHint: 'Families sign up with no account and get a link to their sign-up.',
+    autoAccept: 'Accept sign-ups while there are spots',
+    autoAcceptHint: 'Off: you approve each child on Sign-ups. On: a child is accepted while their session has a spot left.',
+    signUpBy: 'Sign up by',
+    signUpByHint: 'Blank: sign-ups close when the camp starts.', // (not drawn) the event window's rule
+    offerFor: 'Offer a freed spot for',
+    offerDaysUnit: (n: number) => (n === 1 ? 'day' : 'days'),
+    questionsLater: 'You add your own questions on the camp’s page after you add it. Every camp form starts with the guardian line.',
     /** The foot beside Add event: "2 sessions, 48 spots". */
     foot: (sessions: number, spots: number) => `${CAMP_WORDS.sessionCount(sessions)}, ${CAMP_WORDS.spots(spots)}`,
   },

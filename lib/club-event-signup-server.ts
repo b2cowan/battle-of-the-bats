@@ -21,13 +21,13 @@ import { readClubEmailOrg, systemMailFace } from './club-email-context';
 import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { familySenderName } from './email-club-identity';
 import { sendFamilyServiceBatch } from './family-email';
-import { emptySignupFormView, eventFormId, readChoices, signupFormView } from './club-form-server';
-import { answerCellText } from './club-form-staff-words';
+import { choiceWords, emptySignupFormView, eventFormId, readAllChoices, signupFormView } from './club-form-server';
 import { accountNoticeFootnoteHtml } from './family-mail-footer';
-import { checkAnswers, type AnswerOut, type SignupFormView, type SignupQuestion } from './club-form-signup';
-import { eventSignupPath, eventSignupToken, payLinkSecret, readEventSignupToken } from './club-event-signup-link';
+import { signupNoticeHtml } from './family-signup-mail';
+import type { SignupFormView, SignupQuestion } from './club-form-signup';
+import { eventSignupPath, eventSignupToken, newSignupReference, payLinkSecret, readEventSignupToken } from './club-event-signup-link';
 import {
-  EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey, checkSignupPeople, signupBox, SIGNUP_PEOPLE_MAX, eventStillEmails, familyActsUntil, signupClosesAt, signupEmailSmall, signupLinkWorks, signupSendAgainRefusal, type SignupBox, type SignupDraftErrors,
+  EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey, checkPeopleAnswers, checkSignupPeople, rawSignupAnswers, type RawSignupAnswer, signupBox, SIGNUP_PEOPLE_MAX, eventStillEmails, familyActsUntil, signupClosesAt, signupEmailSmall, signupLinkWorks, signupSendAgainRefusal, type SignupBox, type SignupDraftErrors,
 } from './club-event-signup';
 import { emailWhen, eventWhenLine, eventWhenStamp } from './club-events';
 import { formatGstNumber } from './club-sponsorships';
@@ -47,7 +47,7 @@ import { questionsLine } from './club-event-refund-words';
 import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPayingNow, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
 import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { openEventPage, readEventCardClub } from './club-event-card-server';
-import { randomBytes } from 'crypto';
+import { isCampKind } from './club-event-camp';
 import { canonicalAppOrigin } from './app-origin';
 import { placeSignup, type SignupStatus, type SignupStoredState, type SignupView } from './club-event-signup-views';
 import { refundAmountCents } from './club-event-refund';
@@ -90,6 +90,8 @@ async function anySignup(eventId: string): Promise<boolean> {
  *  `counted`: the page's counts, read together at this request (`readPeopleComingMany`); without it the box reads its own. */
 export async function readSignupBox(event: ClubEvent, orgId: string, now = new Date().toISOString(),
   counted?: ReadonlyMap<string, number>): Promise<SignupBox> {
+  // Board Ready Stage 7 Session 3: a camp has its own box, per session (`readCampBox` in lib/club-camp-signup-server.ts).
+  if (isCampKind(event.kind)) return { kind: 'none' };
   // Part 5 (ruling 34): an event only teams sign up for has no family box.
   if (event.shownTo !== 'everyone' || event.cancelledAt || event.signup.who === 'team') return { kind: 'none' };
   // Unticked, the box only says whether anyone ever signed up; ticked, it counts the people.
@@ -112,9 +114,6 @@ export async function readEventSignupForm(eventId: string): Promise<SignupFormVi
   const formId = await eventFormId(eventId);
   return formId ? signupFormView(formId) : emptySignupFormView();
 }
-
-/** A family's reference: eight characters they can read back, to quote to the club (it opens nothing). */
-const newReference = (): string => randomBytes(4).toString('hex').toUpperCase();
 
 /** `check`: a priced event's "Check your sign-up" press — everything is proved and the total said, nothing is placed.
  *  `expectTotal`: "Hold my spots" says the total the family read, so a price changed meanwhile is shown again, never charged. */
@@ -158,28 +157,6 @@ const answerValue = (a: AnswerRow) => ({
   ...(a.value_bool != null ? { bool: a.value_bool } : {}), ...(a.value_date ? { date: a.value_date } : {}),
 });
 
-type RawAnswer = { questionId: string; person?: number | null; text?: string; choiceIds?: string[]; bool?: boolean | null; date?: string };
-const rawAnswers = (v: unknown): RawAnswer[] =>
-  (Array.isArray(v) ? v.filter((a): a is RawAnswer => !!a && typeof a === 'object' && typeof (a as RawAnswer).questionId === 'string').slice(0, SIGNUP_PEOPLE_MAX * 200) : []);
-
-/** Check the club's questions for each person and once (the shipped checker; the person's first name in its words).
- *  `kept` names the places where a stored health answer stands (Change your answers): the request isn't asked for them. */
-function checkEventAnswers(questions: readonly SignupQuestion[], people: readonly { firstName: string; position: number }[], raw: RawAnswer[], kept: ReadonlySet<string> = new Set()):
-  { answers: (AnswerOut & { person: number | null })[]; errors: Record<string, string> } {
-  const asked = (person: number | null) => questions.filter(q => q.asked === (person == null ? 'once' : 'per_subject') && !kept.has(answerKey(person, q.id)));
-  const out: (AnswerOut & { person: number | null })[] = [];
-  let errors: Record<string, string> = {};
-  for (const p of people) {
-    const mine = raw.filter(a => a.person === p.position);
-    const c = checkAnswers(asked(p.position), mine, p.firstName, qid => answerKey(p.position, qid));
-    out.push(...c.answers.map(a => ({ ...a, person: p.position })));
-    errors = { ...errors, ...c.errors };
-  }
-  const c = checkAnswers(asked(null), raw.filter(a => a.person == null), null, qid => answerKey(null, qid));
-  out.push(...c.answers.map(a => ({ ...a, person: null })));
-  return { answers: out, errors: { ...errors, ...c.errors } };
-}
-
 export type PlaceResult =
   | { ok: true; ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null }
   | { ok: 'check'; check: CheckView }
@@ -205,7 +182,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
   const form = await readEventSignupForm(event.id);
   if (typeof body.stamp === 'string' && body.stamp !== form.stamp) return { ok: false, status: 409, error: 'form_changed', form: { questions: form.questions, stamp: form.stamp } };
   const placed = people.ok ? people.people.map((p, i) => ({ firstName: p.firstName, position: i + 1 })) : [];
-  const answers = checkEventAnswers(form.questions, placed, rawAnswers(body.answers));
+  const answers = checkPeopleAnswers(form.questions, placed, rawSignupAnswers(body.answers, SIGNUP_PEOPLE_MAX));
   if (!people.ok || Object.keys(answers.errors).length) {
     return { ok: false, status: 400, error: 'invalid', errors: { ...(people.ok ? {} : people.errors), answers: answers.errors } };
   }
@@ -242,7 +219,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
   }
   const limited = limit(people.contact.email);
   if (limited) return { ok: 'limited', response: limited };
-  const ref = newReference();
+  const ref = newSignupReference();
   const args = {
     p_org: org.id, p_event: event.id, p_ref: ref,
     p_contact: people.contact,
@@ -406,17 +383,11 @@ async function sendSignupConfirmation(org: Org, event: ClubEvent, m: { to: strin
  */
 function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace>>,
   m: { ref: string; token: string; eventSlug: string }, w: { heading: string; body: string; small: string; extraHtml?: string }, because: string = SW.email.because): string {
-  const href = `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, m.eventSlug, m.token)}`;
-  return warmEmailDocument([
-    warmEmailHeading(escapeHtml(w.heading)),
-    warmEmailParagraph(escapeHtml(w.body)),
-    // Session 4A (ruling 4A-2): a refunded sign-up's credit note, whole, built and escaped by lib/club-event-refund-server.ts.
-    ...(w.extraHtml ? [w.extraHtml] : []),
-    warmEmailButton(SW.email.button, href),
-    warmEmailSmall(escapeHtml(w.small)),
-    warmEmailSmall(escapeHtml(SW.email.reference(m.ref))),
-    accountNoticeFootnoteHtml({ clubName: org.name, reason: because, replyLine: face?.replyLine ?? null }),
-  ].join('\n'), face?.club ?? null);
+  // Session 4A (ruling 4A-2): a refunded sign-up's credit note rides in `extraHtml`, built by lib/club-event-refund-server.ts.
+  return signupNoticeHtml({
+    heading: w.heading, body: w.body, extraHtml: w.extraHtml, buttonLabel: SW.email.button, path: eventSignupPath(org.slug, m.eventSlug, m.token),
+    small: w.small, reference: SW.email.reference(m.ref), clubName: org.name, reason: because, face,
+  });
 }
 
 // ─── Your sign-up ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -649,9 +620,9 @@ export type ChangeResult = { ok: true; state: 'coming' | 'not_coming' }
  *   · an answer naming a choice the club has since removed ("stays on the answers that chose it"): unless the family picked
  *     something else.
  */
-async function keptAnswers(signupId: string, questions: readonly SignupQuestion[], coming: readonly number[], sent: RawAnswer[], clear: ReadonlySet<string>):
-  Promise<{ keys: Set<string>; answers: RawAnswer[] }> {
-  const kept = { keys: new Set<string>(), answers: [] as RawAnswer[] };
+async function keptAnswers(signupId: string, questions: readonly SignupQuestion[], coming: readonly number[], sent: RawSignupAnswer[], clear: ReadonlySet<string>):
+  Promise<{ keys: Set<string>; answers: RawSignupAnswer[] }> {
+  const kept = { keys: new Set<string>(), answers: [] as RawSignupAnswer[] };
   const byId = new Map(questions.map(q => [q.id, q]));
   if (!byId.size) return kept;
   const { data, error } = await supabaseAdmin.from('club_event_signups').select('submission_id').eq('id', signupId).maybeSingle();
@@ -697,10 +668,10 @@ export async function changeEventSignup(org: Org, event: ClubEvent, mine: MySign
   const coming = mine.people.filter(p => p.coming && wanted.has(p.position));
   // The whole sign-up ends only with Can't come anymore (drawing tab 6), which asks first.
   if (!coming.length) return { ok: false, status: 409, error: SW.mine.keepOne };
-  const sent = rawAnswers(body.answers);
+  const sent = rawSignupAnswers(body.answers, SIGNUP_PEOPLE_MAX);
   const clear = new Set((Array.isArray(body.clear) ? body.clear : []).filter((k): k is string => typeof k === 'string'));
   const kept = await keptAnswers(mine.id, form.questions, coming.map(p => p.position), sent, clear);
-  const checked = checkEventAnswers(form.questions, coming, sent, kept.keys);
+  const checked = checkPeopleAnswers(form.questions, coming, sent, kept.keys);
   if (Object.keys(checked.errors).length) return { ok: false, status: 400, error: 'invalid', errors: { answers: checked.errors } };
   const { data, error } = await supabaseAdmin.rpc('club_event_signup_change', {
     p_org: org.id, p_signup: mine.id, p_version: mine.version, p_coming: coming.map(p => p.position),
@@ -811,19 +782,6 @@ const readEventSignupRows = (eventId: string, signupId: string | null = null) =>
   const all = supabaseAdmin.from('club_event_signups').select(SIGNUP_COLUMNS).eq('event_id', eventId);
   return (signupId ? all.eq('id', signupId) : all).order('created_at').order('id').range(a, b);
 });
-
-/** The club's view of its questions' choices: one it has since removed stays on the answers that chose it, so the list and
- *  the files never lose an answer (house league's rule and words, `answerCellText`). */
-async function readAllChoices(questionIds: readonly string[]) {
-  const rows = await fetchAllIn<{ id: string; choices: unknown }>([...questionIds], (chunk, a, b) => supabaseAdmin
-    .from('club_form_questions').select('id, choices').in('id', chunk).order('id').range(a, b));
-  return new Map(rows.map(r => [r.id, readChoices(r.choices)]));
-}
-
-/** A choice answer in words, a removed choice marked: one wording for the club's list and files and the family's page. */
-const choiceWords = (type: SignupQuestion['type'], ids: readonly string[], choices: ReturnType<typeof readChoices> = []) =>
-  answerCellText({ type, text: null, bool: null, date: null, file: false,
-    choices: ids.map(id => choices.find(c => c.id === id) ?? { label: null, offered: false }) });
 
 /** The answers of these sign-ups to the club's live questions of one kind (health or not), in words, by sign-up. */
 async function readSignupAnswers(signups: readonly ClubSignupRow[], people: readonly PersonRow[], questions: readonly SignupQuestion[], health: boolean):
@@ -1178,11 +1136,14 @@ async function sendReleasedEmail(r: { id: string; org_id: string; event_id: stri
  * same and refuses ES081, so this is the window's early answer, never the only one).
  */
 export async function eventHasSignupsOrMoney(eventId: string): Promise<boolean> {
-  const [signups, payments] = await Promise.all([
+  // Board Ready Stage 7 Session 3 (C1): a camp's sign-ups count too (mig 666's kind guard counts the same).
+  const [signups, payments, camps] = await Promise.all([
     supabaseAdmin.from('club_event_signups').select('id', { count: 'exact', head: true }).eq('event_id', eventId),
     supabaseAdmin.from('club_event_payments').select('id', { count: 'exact', head: true }).eq('event_id', eventId),
+    supabaseAdmin.from('club_camp_signups').select('id', { count: 'exact', head: true }).eq('event_id', eventId),
   ]);
   if (signups.error) throw signups.error;
   if (payments.error) throw payments.error;
-  return (signups.count ?? 0) + (payments.count ?? 0) > 0;
+  if (camps.error) throw camps.error;
+  return (signups.count ?? 0) + (payments.count ?? 0) + (camps.count ?? 0) > 0;
 }

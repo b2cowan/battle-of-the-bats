@@ -17,6 +17,7 @@ import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import type { PublicSponsor } from '@/lib/club-sponsorships';
 import { campPublicWho, sessionDaysLine, sessionPricePublic, sessionTimeLine, sortSessions } from '@/lib/club-event-camp';
 import { CAMP_WORDS } from '@/lib/club-event-camp-words';
+import { CAMP_SIGNUP_WORDS as CS, joinsWaitlist, type CampBox } from '@/lib/club-camp-signup';
 
 /**
  * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
@@ -39,13 +40,15 @@ import { CAMP_WORDS } from '@/lib/club-event-camp-words';
  * 31, then $225.00" while the early bird runs). No sign-up yet (Session 3), so no spots left and no money line; never an
  * instructor, a helper or a child.
  */
-export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref, linkApiUrl = null, sponsors = [], orgSlug, today }: {
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, campBox = null, signUpHref, linkApiUrl = null, sponsors = [], orgSlug, today }: {
   event: ClubEvent;
   state: Exclude<PublicEventState, 'ended'>;
   clubName: string;
   contactEmail: string | null;
   /** The sign-up box, counted now (a cancelled event's is always none). */
   box: SignupBox;
+  /** Board Ready Stage 7 Session 3 (drawing tab 3): a camp's own box, each session's spots counted now. Null: not a camp. */
+  campBox?: CampBox | null;
   signUpHref: string;
   /** Session 4B Session 2 (ruling 6; drawing tab 5): "Already signed up? Email me my link" under the box, while paid events are
    *  open (every sign-up, free ones included); null leaves the page as shipped. */
@@ -63,6 +66,8 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   const questions = <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />;
   // Full and closed carry the questions line inside the box (drawing tab 3); open and no box keep it under the page.
   const shut = box.kind === 'full' || box.kind === 'closed';
+  const campShut = campBox?.kind === 'closed';
+  const sessionBox = (id: string) => (campBox && campBox.kind !== 'none' ? campBox.sessions[id] ?? null : null);
   return (
     <PublicPage frame="club">
       {state === 'cancelled' && <p className={`${kit.list} ${kit.edge} ${styles.cancelled}`} role="status">{W.cancelled(clubName)}</p>}
@@ -81,6 +86,12 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
                 <span className={styles.sessionLine}>{sessionDaysLine(x)}</span>
                 <span className={styles.sessionLine}>{sessionTimeLine(x)}</span>
                 <span className={styles.sessionPrice}>{sessionPricePublic(x, camp.settings, today)}</span>
+                {/* Session 3 (C16; /legal: counted now, never the line's length): "17 spots left" or "Full · waitlist open". */}
+                {(() => {
+                  const b = sessionBox(x.id);
+                  if (!b || campBox?.kind !== 'open') return null;
+                  return <span className={styles.sessionSpots}>{b.cancelled ? CS.box.cancelled : b.closed ? CS.box.started : joinsWaitlist(b) ? CS.box.full : CS.box.spotsLeft(b.left)}</span>;
+                })()}
               </li>
             ))}
           </ul>
@@ -111,6 +122,20 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
           <Link href={signUpHref} className={`${kit.btn} ${kit.btnPrimary} ${styles.boxGo}`}>{SW.box.signUp}</Link>
         </div>
       )}
+      {campBox?.kind === 'open' && (
+        <div className={styles.box}>
+          {campBox.allFull && <p className={styles.boxBig}>{CS.box.allFull}</p>}
+          <p className={styles.boxLine}>{camp?.settings.autoAccept ? CS.box.auto : CS.box.accepts(clubName)}</p>
+          {campBox.byDay && <p className={styles.boxLine}>{CS.box.by(campBox.byDay)}</p>}
+          <Link href={signUpHref} className={`${kit.btn} ${kit.btnPrimary} ${styles.boxGo}`}>{CS.box.signUp}</Link>
+        </div>
+      )}
+      {campBox?.kind === 'closed' && (
+        <div className={styles.box}>
+          <p className={styles.boxBig}>{CS.box.closed}</p>
+          {questions}
+        </div>
+      )}
       {shut && (
         <div className={styles.box}>
           <p className={styles.boxBig}>{box.kind === 'full' ? (box.forNow ? PAID_WORDS.online.fullForNow : box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : box.onDay ? SW.box.closedOn(box.onDay) : box.notOpen ? SW.box.notOpen : SW.box.closed}</p>
@@ -118,7 +143,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
         </div>
       )}
       {linkApiUrl && box.kind !== 'none' && <EventEmailMyLinkForm variant="box" apiUrl={linkApiUrl} eventName={e.name} clubName={clubName} />}
-      {!shut && questions}
+      {!shut && !campShut && questions}
     </PublicPage>
   );
 }

@@ -3618,7 +3618,27 @@ sign-ups and payment record are its own, modelled on house league, paid through 
 flow; paid events' live code is untouched. Build order (C18): 2 the camp, 3 the sign-up with the clean-up, 4 money, 5 the
 instructor and helpers (own release), 6 help and release; **production opens 2 to 4 together** with one policy version.
 **Before helpers are built** (Session 5), People must stop filing a teen under their parent's email (/legal "Junior
-helpers"; live in People since job 305), planned on its own. Session 2 is written in the build prompt.
+helpers"; live in People since job 305), planned on its own. **Session 2 (the camp itself, sign-up closed) built on dev
+2026-12-18** (database step 660 on dev; held off on production by `lib/camps-open.ts`); the Taxable rate is the club's billing
+province for now (owner 2026-12-18), the venue's province owed before Session 4. **Session 2 walk §700 passed 44 of 44 on 2026-12-19.**
+Session 3 (the family's sign-up) is written in the build prompt.
+**Session 3 rulings (owner 2026-12-19, each the recommended option):** O4, the camp photo answer is cleared with the sign-up
+(a photo that counted it fails closed); a child waiting for review HOLDS a spot (as house league); the family's door is the
+emailed link now and the app door later; database step 666 applied to dev at his yes. **Session 3 built on dev 2026-12-19**
+(both halves; held off on production by `lib/camps-open.ts`). Decisions taken in the second half's build, for the owner to
+see on the walk (none changes a ruling): a sign-up's own window from the Sign-ups list (the drawing had none; it shows the
+guardian's phone and the answers, health answers only to staff who may read an event's health answers); "To review" in Needs
+attention counts each child per session, for camps not over or cancelled; the Sign-ups tab appears once the club has any camp
+or clinic (read with the club's brief), and before that the address still opens as its own screen; a camp's page carries a
+Questions line with Edit (a camp has no event Sign-up card, so the camp window's "add your own questions on the camp's page"
+led nowhere). Walk owed: ledger §703. **/legal S3 (2026-12-19, `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S3_REVIEW.md`):
+nothing to fix before the walk;** the add window now says the family hasn't ticked the guardian line or the documents. Before
+camps open on production: (A1) no staff door opens a family's uploaded camp file yet, and when built it needs a one-hour link,
+an audit line and the health readers' gate; (A2) nothing reads the camp photo answer (honour it or stop asking, an owner call);
+(A3) a sign-up's window never shows its document ticks; (A4) the camp health question's help doesn't say who reads it (S1 MUST
+2); (A5) the clean-up and offer lapse stop while camps are held, so no clean production run can happen before the flip and a
+re-shut hold would stop deleting. Owner calls it raised: the guardian phone to every Events opener or only to health readers;
+whether reading health answers is logged. The Session 6 policy words are its list B.
 Code facts the census found (2026-12-17, read from the code; the prompt's census held, with these corrections and additions):
 - Event sign-up states are coming / not_coming / taken_off / released / ended / saved (mig 625); no accept step, no waitlist.
   `hold_days` is mig 578 (644 added `hold_manual`, "Release spots by hand"); `held_until` sits on the event payment record.
@@ -3704,7 +3724,7 @@ parallel.
 | 9 | **Stage 4** Custom forms (house-league sign-up first) | 3 | nothing | yes | **✅ COMPLETE 2026-11-22 (owner's word): Parts 1–3 and 4.P built and walked; the production promote of Parts 1–3 is what remains.** History: **Drawn 2026-11-20** (round 2 after `/legal`, `/ux`, `/design`): https://claude.ai/artifact/THVuyR2zxwU8ezeFti5of9, source `BOARD_READY_STAGE4_FORMS_DRAWINGS.html`; **all 20 asks ruled 2026-11-20 as recommended** (§5 Stage 4); build prompt `BOARD_READY_STAGE4_FORMS_BUILD_PROMPT.md` (three parts) and the tournament fixes `BOARD_READY_TOURNAMENT_QUESTION_FIXES_PROMPT.md` written 2026-11-20; nothing built. **First in the owner's order of 2026-11-20** (prompt `BOARD_READY_STAGE4_FORMS_DRAWING_PROMPT.md`) |
 | 10 | **Stage 5** Club events | 3 | ~~Q7~~ (ruled yes 2026-11-15) | yes | **Drawn 2026-11-24** with Stage 7 (https://claude.ai/artifact/RdoaEjuySmXcVLyEQc6RtD); its asks 1–10 and 19 **ruled 2026-11-24, all as recommended** (§5 Stage 5). Round 2, paid events (https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA), drawn 2026-11-25, **asks 20–33 ruled 2026-11-25, all as recommended**; it builds as Part 4, after the free sign-up and before camps. Round 3, team sign-ups (https://claude.ai/artifact/PYZ1ewhJmPQNBQ1v18v3oB), drawn 2026-11-25, **asks 34–49 ruled 2026-11-25, all as recommended**; it builds as Part 5, after paid events. Not built; no build prompt yet |
 | 11 | **Stage 6** Sponsorships | 4 | 9 (10 no longer, owner 2026-11-20: a club event joins later); live card pay waits on Club Tier Stage 12 | yes | Drawn 2026-11-22 (round 1) and all 15 asks ruled the same day (§5 Stage 6); round 2 (the "sponsor pays the fee" case) and the build prompt next. Not built. Sponsors on the public tournament pages wait for this stage (owner 2026-11-20); their drawing can now start |
-| 12 | **Stage 7** Camps & clinics | 4 | 9, 10; live card pay waits on Club Tier Stage 12 | yes | **Drawn 2026-11-24** with Stage 5; its asks 11–18 **ruled 2026-11-24, all as recommended** (§5 Stage 7). **Build prompt written 2026-12-17** (owner: "yes, write the build prompt"): `BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 1 a gap drawing (asks C1 onward) against the shipped product, starting with the shape underneath: the code shows events are first come and paid at the press, while camps were ruled accept-first with a waitlist and part payments. **Session 1 drawn 2026-12-17** (https://claude.ai/artifact/4HZSdZAextbw5hqjNZ2pa2): 25 asks C1 to C25, **all ruled 2026-12-17 as recommended (A)**; Session 2 (the camp itself) written in the build prompt. Nothing built |
+| 12 | **Stage 7** Camps & clinics | 4 | 9, 10; live card pay waits on Club Tier Stage 12 | yes | **Drawn 2026-11-24** with Stage 5; its asks 11–18 **ruled 2026-11-24, all as recommended** (§5 Stage 7). **Build prompt written 2026-12-17** (owner: "yes, write the build prompt"): `BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 1 a gap drawing (asks C1 onward) against the shipped product, starting with the shape underneath: the code shows events are first come and paid at the press, while camps were ruled accept-first with a waitlist and part payments. **Session 1 drawn 2026-12-17** (https://claude.ai/artifact/4HZSdZAextbw5hqjNZ2pa2): 25 asks C1 to C25, **all ruled 2026-12-17 as recommended (A)**; **Session 2 (the camp itself, sign-up closed) built on dev 2026-12-18** (step 660 on dev); Session 3 (the sign-up) written in the build prompt |
 | — | **0d** Continuity message points + `/legal` + write-up | when the owner calls it; **not in the pack (owner 2026-11-16)** | — | no |
 | — | ~~**Q5** Penetration test~~ | ruled out of scope 2026-11-15 | — | — |
 

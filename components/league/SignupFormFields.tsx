@@ -59,6 +59,8 @@ type FieldProps = {
   club: string;
   /** Who the health line names: the child's first name, or "your children" for the sign-up's own. */
   who: string;
+  /** A health question's line when the sign-up has its own words for who reads the answer (a camp's, /legal S1 MUST 4). */
+  healthNote?: string;
   /** The error box's name for this field ("T-shirt size for Leo"). */
   errorName: string;
   orgSlug: string;
@@ -75,7 +77,7 @@ const fieldId = (idBase: string, questionId: string) => `${idBase}-${questionId.
 export const errorAttrs = (on: unknown, name: string, target: string) =>
   (on ? { 'data-field-error': 'true', 'data-field-name': name, 'data-field-target': target } : {});
 
-export function QuestionField({ q, idBase, value, onChange, error, club, who, errorName, orgSlug, seasonSlug, filesUrl }: FieldProps) {
+export function QuestionField({ q, idBase, value, onChange, error, club, who, healthNote, errorName, orgSlug, seasonSlug, filesUrl }: FieldProps) {
   const id = fieldId(idBase, q.id);
   const helpId = `${id}-help`;
   const errId = `${id}-err`;
@@ -139,7 +141,7 @@ export function QuestionField({ q, idBase, value, onChange, error, club, who, er
       {q.helpText && <p id={helpId} className={formKit.hint} style={grouped ? undefined : { marginTop: 0 }}>{q.helpText}</p>}
       {control}
       {q.type === 'file' && <p className={formKit.hint}>{W.fileHint}</p>}
-      {q.health && <p className={styles.healthLine}>{W.healthLine(club, who)}</p>}
+      {q.health && <p className={styles.healthLine}>{healthNote ?? W.healthLine(club, who)}</p>}
       {error && <p id={errId} className={formKit.errorMsg}>{error}</p>}
     </Wrap>
   );

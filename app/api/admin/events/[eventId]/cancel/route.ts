@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { requireEvents } from '@/lib/club-events-auth';
-import { readClubEvent, setEventCancelled } from '@/lib/club-events-server';
+import { openCampSpots, readClubEvent, setEventCancelled } from '@/lib/club-events-server';
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import { sendEventNotices } from '@/lib/club-event-signup-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
@@ -10,6 +10,9 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { cancelPaidEvent, eventHasMoney, putPaidEventBack } from '@/lib/club-event-refund-server';
 import { eventHasTeamLists } from '@/lib/club-event-team-list-server';
 import { actorOf } from '@/lib/club-sponsorship-deal-actions';
+import { isCampKind } from '@/lib/club-event-camp';
+import { eventDayLine } from '@/lib/club-events';
+import { sendCampNotices, sendCampOffersQuietly } from '@/lib/club-camp-signup-server';
 
 /**
  * CANCEL AN EVENT, OR PUT IT BACK (Board Ready Stage 5 Part 2, Session 2; ruling 11). Anyone who opens Events.
@@ -20,6 +23,8 @@ import { actorOf } from '@/lib/club-sponsorship-deal-actions';
  * sign-up (cancelled, or back on), and answers `notices` ({ sent, failed }: "Sent to 84. 2 couldn't be sent."), null when
  * nobody was to be told. An event with no one signed up emails nobody (round 1 ruling 9, restated by ruling 11). A sent
  * notice never makes the press fail: the event's change stands either way.
+ * Board Ready Stage 7 Session 3: a camp or clinic takes no event sign-up (C1), so its families are told through its own camp
+ * sign-ups instead (`sendCampNotices`: one email to each sign-up with a child still in it, naming no child).
  */
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +67,13 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   let notices: { sent: number; failed: number } | null = null;
   // A read that broke before any notice went: the page says the emails didn't go, so the club can tell people itself.
   let noticesFailed = false;
-  if (done.changed) {
+  if (done.changed && isCampKind(done.event.kind)) {
+    const sent = await sendCampNotices(org.id, done.event.id, body.cancelled ? 'cancelled' : 'back_on', eventDayLine(done.event))
+      .catch(e => { console.error('[events] camp notices failed', e instanceof Error ? e.message : String(e)); noticesFailed = true; return null; });
+    notices = sent && sent.sent + sent.failed > 0 ? sent : null;
+    // Put back: an offer that waited gets a fresh window, and its family the new day.
+    if (!body.cancelled) await sendCampOffersQuietly(await openCampSpots(org.id, done.event.id, true));
+  } else if (done.changed) {
     const sent = await sendEventNotices(org, done.event, body.cancelled ? 'cancelled' : 'back_on')
       .catch(e => { console.error('[events] notices failed', e instanceof Error ? e.message : String(e)); noticesFailed = true; return null; });
     notices = sent && sent.sent + sent.failed > 0 ? sent : null;

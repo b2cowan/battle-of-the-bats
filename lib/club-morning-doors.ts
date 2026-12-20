@@ -68,4 +68,10 @@ export const MORNING_REGISTRATION_DOORS = {
     sub: 'waiting for review',
     href: (base: string) => `${base}/tournaments/registrations`,
   },
+  // Board Ready Stage 7 Session 3 (C8): a child in a camp session waiting for the club, on Events › Sign-ups' To review.
+  camps: {
+    label: 'Camp sign-ups',
+    sub: 'to review',
+    href: (base: string) => `${base}/events/sign-ups?view=review`,
+  },
 } as const;

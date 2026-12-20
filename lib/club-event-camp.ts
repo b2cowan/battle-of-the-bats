@@ -58,9 +58,19 @@ export type CampSettings = {
   earlyBirdUntil: string | null;
   depositCents: number | null;
   restDueOn: string | null;
+  /** Session 3 (mig 666, C8): "Accept sign-ups while there are spots" — off by default. */
+  autoAccept: boolean;
+  /** Session 3 (mig 666, C9): "Offer a freed spot for N days", 1 to 14, 3 by default. */
+  offerDays: number;
 };
 
-export const NO_CAMP_SETTINGS: CampSettings = { bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, depositCents: null, restDueOn: null };
+export const OFFER_DAYS_DEFAULT = 3;
+export const OFFER_DAYS_MAX = 14;
+
+export const NO_CAMP_SETTINGS: CampSettings = {
+  bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, depositCents: null, restDueOn: null,
+  autoAccept: false, offerDays: OFFER_DAYS_DEFAULT,
+};
 
 /** What a camp or clinic carries beside the event's own fields. */
 export type CampFacts = { settings: CampSettings; sessions: CampSession[] };
@@ -293,14 +303,16 @@ export function campTaxWarnings(kind: ClubEventKind, settings: Pick<CampSettings
 /** The camp settings' fields as the window holds them (the draft's own keys). */
 export type CampSettingsDraft = {
   bornFrom?: string; bornTo?: string; overnight?: boolean; earlyBirdUntil?: string; deposit?: string; restDueOn?: string;
+  autoAccept?: boolean; offerDays?: string;
 };
-export type CampSettingsField = 'bornFrom' | 'bornTo' | 'earlyBirdUntil' | 'deposit' | 'restDueOn';
+export type CampSettingsField = 'bornFrom' | 'bornTo' | 'earlyBirdUntil' | 'deposit' | 'restDueOn' | 'offerDays';
 
 /** The draft of a stored camp's settings. */
 export function campSettingsDraftOf(s: CampSettings): Required<CampSettingsDraft> {
   return {
     bornFrom: s.bornFrom == null ? '' : String(s.bornFrom), bornTo: s.bornTo == null ? '' : String(s.bornTo), overnight: s.overnight,
     earlyBirdUntil: s.earlyBirdUntil ?? '', deposit: moneyField(s.depositCents), restDueOn: s.restDueOn ?? '',
+    autoAccept: s.autoAccept, offerDays: String(s.offerDays),
   };
 }
 
@@ -341,12 +353,21 @@ export function checkCampSettings(draft: CampSettingsDraft, sessions: readonly C
     else if (!onOrBeforeFirst(due)) errors.restDueOn = C.check.restDueAfter;
     else restDueOn = due;
   }
+  // Session 3 (C9): blank (a window from before Session 3) keeps the default; anything else is a whole 1 to 14.
+  const offerText = str(draft.offerDays).trim();
+  let offerDays = OFFER_DAYS_DEFAULT;
+  if (offerText) {
+    const n = /^\d{1,2}$/.test(offerText) ? Number(offerText) : NaN;
+    if (!(n >= 1 && n <= OFFER_DAYS_MAX)) errors.offerDays = C.check.offerDays;
+    else offerDays = n;
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
     value: {
       bornFrom: born.ok ? born.years.from : null, bornTo: born.ok ? born.years.to : null, overnight: draft.overnight === true,
       earlyBirdUntil, depositCents: depositCents && restDueOn ? depositCents : null, restDueOn: depositCents ? restDueOn : null,
+      autoAccept: draft.autoAccept === true, offerDays,
     },
   };
 }

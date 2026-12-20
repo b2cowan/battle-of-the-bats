@@ -1,0 +1,55 @@
+/* Events › Sign-ups and a camp page's Sign-ups half (Board Ready Stage 7 Session 3, second half; drawing tabs 2 and 5).
+   The list wears house league's Registrations classes (one look for "a child to approve"); these are the few parts of its own. */
+
+.screen { min-width: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+
+.callouts { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.placeCol { width: 3.5rem; font-variant-numeric: tabular-nums; }
+
+.lineUnder { margin: 0.35rem 0 0; font-size: 0.875rem; color: var(--text-secondary); }
+
+.formSection {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+.formSection:first-of-type { margin-top: 0; }
+
+.child {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.childHead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.childHead b { font-size: 0.9375rem; }
+
+.ticks { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.25rem 0 0; padding: 0; border: 0; }
+.tick { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+.tick input { margin-top: 0.2rem; }
+.tickSub { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
+
+.facts { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 0.35rem 1rem; margin: 0; }
+.facts dt { color: var(--text-secondary); font-size: 0.875rem; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.answers { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.answerQ { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
+.answerA { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The camp page's half: the band, each session's line, the facts line. */
+.band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; }
+.bandCell { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 0.6rem 0.75rem; min-width: 0; }
+.bandLabel { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
+.bandValue { display: block; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bandSub { display: block; font-size: 0.8125rem; color: var(--text-secondary); }
+.factLine { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  .band { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts dt { margin-top: 0.35rem; }
+}

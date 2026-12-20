@@ -69,6 +69,7 @@ describe('closed: Camp and Clinic are not offered, and the server refuses them',
   });
   it('the camps help section is held', () => {
     assert.ok(heldHelpSectionIds().includes('club-events-camps'));
+    assert.ok(heldHelpSectionIds().includes('club-events-camp-signups'));
   });
 });
 
@@ -78,6 +79,16 @@ describe('every camp door asks the one question (source holds)', () => {
       .filter(f => /\.(ts|tsx)$/.test(f) && f !== 'lib/camps-open.ts' && /campsOpen\(\)/.test(code(f)))
       .sort();
     assert.deepEqual(askers, [
+      'app/[orgSlug]/admin/events/sign-ups/page.tsx',
+      // Session 3 second half: a camp's form takes files and documents; its family doors and the club's document doors ask too.
+      'app/api/public/events/[orgSlug]/[eventSlug]/form/documents/[documentId]/open/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/form/files/[fileId]/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/form/files/route.ts',
+      'lib/club-camp-admin-server.ts',
+      'lib/club-camp-form-admin.ts',
+      'lib/club-camp-form-family.ts',
+      'lib/club-camp-signup-place.ts',
+      'lib/club-camp-signup-server.ts',
       'lib/club-event-public-server.ts',
       'lib/club-events-server.ts',
       'lib/club-events.ts',
@@ -99,6 +110,25 @@ describe('every camp door asks the one question (source holds)', () => {
     assert.match(server, /if \(isCampKind\(r\.event\.kind\) && !campsOpen\(\)\) continue;/, 'the sitemap');
     assert.match(server, /eventReaches\(\{ shownTo: r\.shown_to \}, audience\) && \(!isCampKind\(r\.kind\) \|\| campsOpen\(\)\)/, 'listed schedules');
     assert.match(code('lib/club-event-public-server.ts'), /\.filter\(e => !isCampKind\(e\.kind\) \|\| campsOpen\(\)\)/, 'News Coming up');
+  });
+  it('Session 3: every camp sign-up door asks it first, so with the hold shut nothing answers', () => {
+    // Session 3 second half: the club's side (Events › Sign-ups, the camp page's half) is held the same way.
+    const src = code('lib/club-camp-signup-server.ts') + '\n' + code('lib/club-camp-signup-place.ts') + '\n' + code('lib/club-camp-admin-server.ts')
+      + '\n' + code('lib/club-camp-form-family.ts') + '\n' + code('lib/club-camp-form-admin.ts');
+    // A door is every exported async function but the two reads only a door reaches (the live counts, the form).
+    const doors = [...src.matchAll(/export async function (\w+)\([^]*?\{\n([^]*?)\n\}/g)]
+      .filter(m => !['readCampSessionLive', 'readCampSignupForm'].includes(m[1]));
+    assert.ok(doors.length >= 20, `the doors are found (${doors.length})`);
+    for (const [, name, body] of doors) assert.match(body.split('\n').slice(0, 3).join('\n'), /campsOpen\(\)/, `${name} asks the hold first`);
+    // The event box never answers for a camp (its own box does, behind the hold).
+    assert.match(code('lib/club-event-signup-server.ts'), /if \(isCampKind\(event\.kind\)\) return \{ kind: 'none' \};/);
+  });
+  it('Session 3 second half: Events › Sign-ups answers nothing while held, and the routes reach only held doors', () => {
+    assert.match(code('app/[orgSlug]/admin/events/sign-ups/page.tsx'), /if \(!campsOpen\(\)\) notFound\(\);/);
+    // The club's camp routes call only the held module's doors (never the tables themselves).
+    for (const f of walk('app/api/admin/events').filter(f => /camp-signups|sessions\//.test(f))) {
+      assert.doesNotMatch(code(f), /supabaseAdmin|club_camp_/, `${f} reads through the held doors only`);
+    }
   });
   it('the help is held with it', () => {
     assert.match(read('lib/help-content/held.ts'), /\.\.\.\(campsOpen\(\) \? \[\] : \['club-events-camps'\]\)/);

@@ -158,8 +158,11 @@ describe('ruling 5: the confirmation email names no one and carries only the You
   it('one button, the link; no person, no answer', () => {
     const s = strip(code('lib/club-event-signup-server.ts'));
     const mail = s.slice(s.indexOf('async function sendSignupConfirmation'), s.indexOf('// ─── Your sign-up') > 0 ? s.indexOf('// ─── Your sign-up') : s.indexOf('export type MySignupPerson'));
-    assert.equal((mail.match(/warmEmailButton\(/g) ?? []).length, 1);
-    assert.match(mail, /warmEmailButton\(SW\.email\.button, href\)/);
+    // One button: the shared sign-up card's (lib/family-signup-mail.ts), given the event's words and its Your sign-up path.
+    assert.equal((mail.match(/signupNoticeHtml\(/g) ?? []).length, 1);
+    assert.equal((mail.match(/warmEmailButton\(/g) ?? []).length, 0);
+    assert.match(mail, /buttonLabel: SW\.email\.button, path: eventSignupPath\(org\.slug, m\.eventSlug, m\.token\)/);
+    assert.equal((code('lib/family-signup-mail.ts').match(/warmEmailButton\(/g) ?? []).length, 1);
     assert.doesNotMatch(mail, /firstName|lastName|people|answers|contact\.name/);
     assert.match(mail, /builtInOnly: true/, 'a customised template could add a name; the built one is what is sent');
     assert.equal(SW.email.subject('Year-end banquet'), 'You’re signed up: Year-end banquet');
@@ -217,7 +220,7 @@ describe('ruling 5: the club\'s questions — For each person, Health allowed, n
       assert.match(code(f), /await requireEvents\(req\)/, f);
       assert.match(code(f), /readClubEvent\(gate\.ctx\.org\.id, eventId\)/, `${f}: the club's own event`);
     }
-    assert.match(code('components/admin/kit/club/league/form/SignupFormScreen.tsx'), /\{!event && <ClubSection id="form-documents"/);
+    assert.match(code('components/admin/kit/club/league/form/SignupFormScreen.tsx'), /\{\(!event \|\| camp\) && <ClubSection id="form-documents"/); // a banquet's form shows none; a camp's does (Stage 7 Session 3, second half)
     assert.match(code('supabase/migrations/569_a_club_event_takes_free_signups.sql'), /and \(new\.question_type = 'file' or new\.on_board\) then\s+raise exception using errcode = 'ES020'/);
   });
 });

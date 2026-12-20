@@ -9,7 +9,8 @@
  *   · `CampPayingFields` — Early bird until, Deposit a session and The rest is due by, on a priced camp only (C10).
  *   · `CampTaxField` — GST/HST, to a registered club only, starting on Exempt (C14), with /accounting's warnings while Exempt is
  *     chosen. A warning never blocks and the choice never flips by itself.
- * The sign-up (Take sign-ups, Accept, Sign up by, Offer a freed spot for) is Session 3's; until then the window says so.
+ *   · `CampSignupFields` (Session 3) — the Sign-up block: Take sign-ups on the camp's page, Accept sign-ups while there are
+ *     spots (off by default, C8), Sign up by, and Offer a freed spot for N days (C9).
  * Every rule is `lib/club-event-camp.ts`; every word `lib/club-event-camp-words.ts`.
  */
 import { useMemo, useState } from 'react';
@@ -273,6 +274,59 @@ export function CampWhoFields({ draft, change, errText }: {
         </span>
       </label>
     </>
+  );
+}
+
+/** The Sign-up block (Session 3; drawing tab 2): an Everyone camp only, as a family sign-up needs Everyone (mig 569's check). */
+export function CampSignupFields({ draft, change, errLine, aria }: {
+  draft: ClubEventDraft;
+  change: (patch: Partial<ClubEventDraft>) => void;
+  errLine: ErrLine;
+  aria: Aria;
+}) {
+  if (draft.shownTo !== 'everyone') return null;
+  const first = campSpan(provedSessions(draft.sessions))?.first;
+  return (
+    <fieldset className={`${evCss.choices} ${evCss.signupBlock}`}>
+      <legend className={evCss.sectionHead}>{CW.window.signupHead}</legend>
+      <label className={`${evCss.tick} ${evCss.tickWithHint}`}>
+        <input type="checkbox" checked={draft.signupsOn === true} onChange={e => change({ signupsOn: e.target.checked })} />
+        <span>
+          <span className={evCss.choiceName}>{CW.window.takeSignups}</span>
+          <span className={ck.hint}>{CW.window.takeSignupsHint}</span>
+        </span>
+      </label>
+      {draft.signupsOn && (
+        <>
+          <label className={`${evCss.tick} ${evCss.tickWithHint}`}>
+            <input type="checkbox" checked={draft.autoAccept === true} onChange={e => change({ autoAccept: e.target.checked })} />
+            <span>
+              <span className={evCss.choiceName}>{CW.window.autoAccept}</span>
+              <span className={ck.hint}>{CW.window.autoAcceptHint}</span>
+            </span>
+          </label>
+          <div className={evCss.twoCol}>
+            <div className={ck.field}>
+              <label className={ck.label} htmlFor="ev-camp-closes">{CW.window.signUpBy}</label>
+              <DateInput id="ev-camp-closes" className={ck.input} value={draft.signupClosesOn ?? ''} max={first}
+                {...aria('signupClosesOn')} onChange={v => change({ signupClosesOn: v })} />
+              <p className={ck.hint}>{CW.window.signUpByHint}</p>
+              {errLine('signupClosesOn')}
+            </div>
+            <div className={ck.field}>
+              <label className={ck.label} htmlFor="ev-offer-days">{CW.window.offerFor}</label>
+              <span className={evCss.holdRow}>
+                <input id="ev-offer-days" className={`${ck.input} ${evCss.holdInput}`} inputMode="numeric" value={draft.offerDays ?? '3'}
+                  {...aria('offerDays')} onChange={e => change({ offerDays: e.target.value.replace(/[^\d]/g, '').slice(0, 2) })} />
+                <span>{CW.window.offerDaysUnit(Number(draft.offerDays ?? 3) || 0)}</span>
+              </span>
+              {errLine('offerDays')}
+            </div>
+          </div>
+        </>
+      )}
+      <p className={ck.hint}>{CW.window.questionsLater}</p>
+    </fieldset>
   );
 }
 

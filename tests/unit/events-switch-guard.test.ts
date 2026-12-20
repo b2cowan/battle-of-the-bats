@@ -135,7 +135,9 @@ describe('every entry point asks the one question (source holds, in either state
     assert.match(code('lib/club-events-auth.ts'), /opensEvents\(\{ role: ctx\.role, capabilities: ctx\.capabilities \}, ctx\.org\)/);
     const routes = walk('app/api/admin/events').filter(f => f.endsWith('route.ts'));
     assert.ok(routes.length >= 3, `${routes.length} routes`);
-    for (const r of routes) assert.match(code(r), /requireEvents\(req\)/, r);
+    // A camp's four document routes (Stage 7 Session 3, second half) ask it through the one camp gate, which asks it first after the hold.
+    for (const r of routes) assert.match(code(r), /requireEvents\(req\)|campFormAt\(req, eventId\)/, r);
+    assert.match(code('lib/club-camp-form-admin.ts'), /await requireEvents\(req\)/);
   });
   it('Part 3: every public read of an event asks the plan (the page rule, then the events lib), so a held Events is page-not-found', () => {
     assert.match(code('lib/public-club-access.ts'), /events: 'module_events',/, 'the event page needs the plan\'s Events');

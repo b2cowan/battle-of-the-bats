@@ -47,7 +47,7 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import VenueName from '../VenueName';
 import css from './Events.module.css';
-import { CampPayingFields, CampSessionsField, CampTaxField, CampWhoFields, provedSessions } from './CampBlock';
+import { CampPayingFields, CampSessionsField, CampSignupFields, CampTaxField, CampWhoFields, provedSessions } from './CampBlock';
 import { campSpan, isCampKind } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 
@@ -455,9 +455,9 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
 
       {/* Part 3 ruling 5 (drawing tab 7): the free sign-up, after Shown to. Part 5 (drawing tab 2, ruling 52): a Club staff event
           takes team lists too, so the section shows for both; on Club staff only Each team is offered. */}
-      {/* Stage 7 Session 2: a camp's sign-up is Session 3's; its Paying and GST/HST are here now. */}
+      {/* Stage 7: a camp's own Sign-up block (Session 3, drawing tab 2), then its Paying and GST/HST (Session 2). */}
       {camp && (<>
-        <p className={ck.hint}>{CW.window.signupLater}</p>
+        <CampSignupFields draft={draft} change={change} errLine={errLine} aria={aria} />
         <CampPayingFields draft={draft} change={change} errLine={errLine} aria={aria} />
         <CampTaxField kind={draft.kind as 'camp' | 'clinic'} draft={draft} setup={paidSetup} change={change} />
       </>)}

@@ -233,7 +233,8 @@ describe('E12 — who it reaches', () => {
     // the one loader both share. Exactly these libs, and the door decides each row by the event page's own box.
     const libDoorUsers = walk('lib').filter(f => /\.ts$/.test(f) && f !== 'lib/club-event-public-server.ts' && /from '(@\/lib|\.)\/club-event-public-server'/.test(code(f))).sort();
     // Club website Stage 4 (News, E2/N19): Coming up reads every Everyone event not yet over through the door's own read.
-    assert.deepEqual(libDoorUsers, ['lib/club-home-data.ts', 'lib/club-news-server.ts']);
+    // Stage 7 Session 3 second half: a camp's file, remove and document-open doors resolve the camp through it (lib/club-camp-form-family.ts).
+    assert.deepEqual(libDoorUsers, ['lib/club-camp-form-family.ts', 'lib/club-home-data.ts', 'lib/club-news-server.ts']);
     const door = code('lib/club-event-public-server.ts');
     assert.match(door, /return box\.kind === 'open' \? \[/, 'an Open now row is an OPEN sign-up box only: full, closed and cancelled leave it');
     assert.match(code('lib/club-events-server.ts'), /export async function readSignupEvents\(org: Organization, today: string\)[^]*?if \(publicClubRefusal\(org, 'events'\)\) return \[\];[^]*?eventReaches\(\{ shownTo: event\.shown_to \}, 'public'\)/,

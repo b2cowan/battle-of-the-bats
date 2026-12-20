@@ -18,6 +18,9 @@
  * ⚖ THE CLUB'S SPONSORSHIP FORM is this same page (Board Ready Stage 6, ask 8: "Stage 4's editor with no 'for each child'
  * groups and no Health switch"), given `sponsorship`: its own API, the business form's shape (no Asked, no Health, no
  * draft board, one list with no bands), and its locked card is the business card the club can't remove. It has no copy.
+ *
+ * ⚖ A CLUB EVENT'S FORM is this page too, given `event`: a banquet's has no File question and no Documents card (mig 569); a CAMP or
+ * clinic's (Stage 7 Session 3, second half) takes both, told by the read's `event.camp`, with the camp's shape and locked card.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,7 +39,7 @@ import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { getBillingHref } from '@/lib/billing-urls';
-import { BUSINESS_FORM_SHAPE, EVENT_FORM_SHAPE, isLiveDocument, isLiveQuestion, SEASON_FORM_SHAPE, type FormDocument, type FormQuestion, type QuestionAsked } from '@/lib/club-form';
+import { BUSINESS_FORM_SHAPE, eventFormShape, isLiveDocument, isLiveQuestion, SEASON_FORM_SHAPE, type FormDocument, type FormQuestion, type QuestionAsked } from '@/lib/club-form';
 import {
   askedWordsFor, FORM_WORDS as W, typeLabel, documentCaption, fixedFields, foldedLine, questionCaption, questionsSummary,
 } from '@/lib/club-form-words';
@@ -55,13 +58,16 @@ export type FormRead = {
   finished?: boolean;
   fixed?: { friendMax: number; askEmailConsent: boolean; clubName: string };
   season?: { id: string; name: string };
+  /** A club event's form: whether the event is a camp or clinic (its form takes File questions and documents). */
+  event?: { id: string; name: string; camp: boolean };
   copyFrom?: { seasonId: string; name: string; questions: number; documents: number } | null;
 };
 
 /** The club's sponsorship form (Board Ready Stage 6): its locked card, drawn by the caller. */
 export type SponsorshipFormProps = { fixedCard: React.ReactNode; refusedTitle: string; lede: string; noQuestionsLine: string };
-/** A club event's free sign-up (Board Ready Stage 5 Part 3 ruling 5): its own API and shape, and no documents in Part 3. */
-export type EventFormProps = SponsorshipFormProps & { eventId: string };
+/** A club event's free sign-up (Board Ready Stage 5 Part 3 ruling 5): its own API and shape, and no documents for a banquet. A camp or
+ *  clinic (Stage 7 Session 3, second half) takes the camp's shape, its own locked card and the Documents to read card. */
+export type EventFormProps = SponsorshipFormProps & { eventId: string; campFixedCard: React.ReactNode };
 
 export default function SignupFormScreen({ orgSlug, seasonId = '', planId, sponsorship: sponsorshipForm, event }: {
   orgSlug: string; seasonId?: string; planId: OrgPlan | undefined; sponsorship?: SponsorshipFormProps; event?: EventFormProps;
@@ -72,9 +78,11 @@ export default function SignupFormScreen({ orgSlug, seasonId = '', planId, spons
   // org-slug-ok: every call below appends `orgQuery` (?orgSlug=…) to apiBase, as the season's address does.
   const apiBase = event ? `/api/admin/events/${encodeURIComponent(event.eventId)}/form`
     : sponsorship ? '/api/admin/sponsorships/form' : `/api/admin/house-league/seasons/${encodeURIComponent(seasonId)}/form`;
-  const shape = event ? EVENT_FORM_SHAPE : sponsorship ? BUSINESS_FORM_SHAPE : SEASON_FORM_SHAPE;
-  const isPhone = useIsPhone();
   const [read, setRead] = useState<FormRead | null>(null);
+  // A camp's form is told by the server's read (the event's kind); until it arrives nothing of the shape is drawn.
+  const camp = !!event && read?.event?.camp === true;
+  const shape = event ? eventFormShape(camp) : sponsorship ? BUSINESS_FORM_SHAPE : SEASON_FORM_SHAPE;
+  const isPhone = useIsPhone();
   const [loadError, setLoadError] = useState('');
   const [refused, setRefused] = useState(false);
   const begin = useLatestRead();
@@ -229,7 +237,7 @@ export default function SignupFormScreen({ orgSlug, seasonId = '', planId, spons
   return (
     <div className={f.page}>
       {/* ── Every sign-up asks (locked; drawing tab 1) — or the business card the sponsorship form starts with ── */}
-      {sponsorship ? sponsorship.fixedCard : folded ? (
+      {event ? (camp ? event.campFixedCard : event.fixedCard) : sponsorship ? sponsorship.fixedCard : folded ? (
         <p className={f.folded}>
           {foldedLine(detailCount)} ·{' '}
           <button type="button" className={repKit.inlineLink} aria-expanded={false} onClick={() => setFixedOpen(true)}>{W.show}</button>
@@ -286,8 +294,8 @@ export default function SignupFormScreen({ orgSlug, seasonId = '', planId, spons
         )}
       </ClubSection>
 
-      {/* ── Documents to read (drawing tab 3; on every plan). Not on an event's form (Part 3 ruling 6: no waiver). ── */}
-      {!event && <ClubSection id="form-documents" title={W.documentsTitle}
+      {/* ── Documents to read (drawing tab 3; on every plan). Not on a banquet's form (Part 3 ruling 6: no waiver); a camp's has them. ── */}
+      {(!event || camp) && <ClubSection id="form-documents" title={W.documentsTitle}
         actions={canEdit ? addButton(W.addDocument, () => setOpenD('new')) : undefined}>
         {liveDocuments.length === 0 ? (
           <div className={f.empty}>

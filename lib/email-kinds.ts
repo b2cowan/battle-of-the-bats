@@ -198,6 +198,19 @@ export const EMAIL_KINDS = {
   // holding spots, in the wording its money takes; and "Email me my link" (ruling 6), the same link, to the address on the sign-up.
   club_event_moved:                     { klass: 'family', label: 'Club event moved' },
   club_event_signup_link:               { klass: 'family', label: 'Club event sign-up link' },
+  // Board Ready Stage 7 Session 3 (C7, C8, C9, C22, C3; mig 666): a camp sign-up's emails. Each carries the Your sign-up link only
+  // and never names a child (/legal MUST 1).
+  club_camp_signup:                     { klass: 'family', label: 'Camp sign-up' },
+  club_camp_accepted:                   { klass: 'family', label: 'Camp child accepted' },
+  club_camp_declined:                   { klass: 'family', label: 'Camp child not accepted' },
+  club_camp_offer:                      { klass: 'family', label: 'Camp spot offered' },
+  club_camp_offer_lapsed:               { klass: 'family', label: 'Camp offer ended' },
+  club_camp_session_moved:              { klass: 'family', label: 'Camp session moved' },
+  club_camp_session_cancelled:          { klass: 'family', label: 'Camp session cancelled' },
+  club_camp_session_back_on:            { klass: 'family', label: 'Camp session back on' },
+  club_camp_cancelled:                  { klass: 'family', label: 'Camp cancelled' },
+  club_camp_back_on:                    { klass: 'family', label: 'Camp back on' },
+  club_camp_signup_link:                { klass: 'family', label: 'Camp sign-up link' },
   // Board Ready Stage 5 Part 4 Session 2 (rulings 7 and 27): a paid sign-up's spots held (the family's copy, standing alone), and
   // the one email when unpaid spots are released.
   club_event_spots_held:                { klass: 'family', label: 'Club event spots held' },

@@ -19,7 +19,7 @@ import type { EventMove } from './club-event-move';
 import type { EventPriceKind, EventTaxClass } from './club-event-price';
 import { paidEventsOpen } from './paid-events-open';
 import { campsOpen } from './camps-open';
-import { NO_CAMP_SETTINGS, campDays, isCampKind, sessionsForDatabase, sortSessions, type CampFacts, type CampSession, type CampSettings } from './club-event-camp';
+import { NO_CAMP_SETTINGS, OFFER_DAYS_DEFAULT, campDays, isCampKind, sessionsForDatabase, sortSessions, type CampFacts, type CampSession, type CampSettings } from './club-event-camp';
 import { CAMP_WORDS as CW } from './club-event-camp-words';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
 import { eventReaches, type TeamClubEvent, type TeamScheduleAudience } from './club-event-team-row';
@@ -46,13 +46,16 @@ type Row = {
   /** Stage 7 (mig 660): a camp or clinic's own settings. */
   born_from_year: number | null; born_to_year: number | null; overnight: boolean | null; early_bird_until: string | null;
   deposit_cents: number | null; rest_due_on: string | null;
+  /** Stage 7 Session 3 (mig 666): the camp's sign-up switch and offer length. */
+  camp_auto_accept: boolean | null; camp_offer_days: number | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, hold_manual, how_to_pay, teams_pay_by, moved_from_starts_on, born_from_year, born_to_year, overnight, early_bird_until, deposit_cents, rest_due_on';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, hold_manual, how_to_pay, teams_pay_by, moved_from_starts_on, born_from_year, born_to_year, overnight, early_bird_until, deposit_cents, rest_due_on, camp_auto_accept, camp_offer_days';
 
 /** A camp's settings as stored (mig 660); its sessions are read apart (`withCamps`). */
 const campSettingsOf = (r: Row): CampSettings => ({
   bornFrom: r.born_from_year ?? null, bornTo: r.born_to_year ?? null, overnight: r.overnight === true,
   earlyBirdUntil: r.early_bird_until ?? null, depositCents: r.deposit_cents ?? null, restDueOn: r.rest_due_on ?? null,
+  autoAccept: r.camp_auto_accept === true, offerDays: r.camp_offer_days ?? OFFER_DAYS_DEFAULT,
 });
 
 type SessionRow = { id: string; event_id: string; name: string; day_mode: 'run' | 'dates'; days: string[]; start_time: string; end_time: string;
@@ -126,10 +129,45 @@ async function headingOnFirstPrice(orgId: string, written: Row | null): Promise<
 const campColumns = (camp: CampFacts | null) => ({
   born_from_year: camp?.settings.bornFrom ?? null, born_to_year: camp?.settings.bornTo ?? null, overnight: camp?.settings.overnight ?? false,
   early_bird_until: camp?.settings.earlyBirdUntil ?? null, deposit_cents: camp?.settings.depositCents ?? null, rest_due_on: camp?.settings.restDueOn ?? null,
+  camp_auto_accept: camp?.settings.autoAccept ?? false, camp_offer_days: camp?.settings.offerDays ?? OFFER_DAYS_DEFAULT,
 });
 
 /** Stage 7 (C14): a camp's tax class is written whatever the paid switch says (its window always shows it to a registered club). */
 const campTax = (v: CheckedEventDraft) => (v.camp ? { tax_class: v.paid.taxClass } : {});
+
+/**
+ * Session 3 (Board Ready Stage 7): after a camp's sessions are saved, the families a change reaches are emailed — a spot a
+ * grown session offered (the switch on), and every family in a session whose days or times moved ("Move or cancel a session,
+ * with family messages"). Loaded when asked, as the camp's door imports this module. Never throws: the save already stands.
+ */
+/** The spots the camp's switch offers now (and, put back, the offers that waited). Never throws: the save stands, and the
+ *  six-hourly job sends any offer whose email is owed. */
+export async function openCampSpots(orgId: string, eventId: string, renew: boolean): Promise<string[]> {
+  if (!campsOpen()) return [];
+  try {
+    return await (await import('./club-camp-signup-server')).openCampOffers(orgId, eventId, renew);
+  } catch (e) {
+    console.error('[club-events] a camp\'s free spots were not offered:', e instanceof Error ? e.message : String(e));
+    return [];
+  }
+}
+
+async function tellCampFamilies(orgId: string, eventId: string, before: readonly Pick<CampSession, 'id' | 'days' | 'startTime' | 'endTime'>[],
+  after: readonly CampSession[], offered: readonly string[]): Promise<void> {
+  const was = new Map(before.map(s => [s.id, s]));
+  const moved = after.filter(s => {
+    const b = was.get(s.id);
+    return !!b && (b.days.join() !== [...s.days].sort().join() || b.startTime !== s.startTime || b.endTime !== s.endTime);
+  }).map(s => s.id);
+  if (offered.length === 0 && moved.length === 0) return;
+  try {
+    const camp = await import('./club-camp-signup-server');
+    await camp.sendCampOffers(offered);
+    await camp.sendCampSessionNotices(orgId, eventId, moved, 'moved');
+  } catch (e) {
+    console.error('[club-events] a camp family email did not send:', e instanceof Error ? e.message : String(e));
+  }
+}
 
 /** Has anyone signed up for this event, or any money been recorded on it? (mig 660's kind guard asks the same.) */
 async function hasSignupsOrMoney(eventId: string): Promise<boolean> {
@@ -139,15 +177,28 @@ async function hasSignupsOrMoney(eventId: string): Promise<boolean> {
   return eventHasSignupsOrMoney(eventId);
 }
 
-/** Stage 7 (mig 660 `club_event_sessions_set`): the camp's whole list of sessions. Its refusal code, as is. */
-async function setCampSessions(orgId: string, eventId: string, sessions: readonly CampSession[]): Promise<{ ok: true } | { ok: false; code: string }> {
+/** Stage 7 (mig 660, redefined by mig 666 `club_event_sessions_set`): the camp's whole list of sessions. Its refusal code, as
+ *  is, with the session it names (Session 3: a session with anyone on it can't go, and its spots can't drop below the children
+ *  holding one); on success, the waitlisted children a grown session offered a spot to (the switch on). */
+async function setCampSessions(orgId: string, eventId: string, sessions: readonly CampSession[]):
+  Promise<{ ok: true; offered: string[] } | { ok: false; code: string; detail?: string }> {
   const { data, error } = await supabaseAdmin.rpc('club_event_sessions_set', { p_org: orgId, p_event: eventId, p_sessions: sessionsForDatabase(sessions) });
   if (error) {
     if (error.code === 'ES080' || error.code === 'ES082') return { ok: false, code: error.code };
     throw error;
   }
-  const out = data as { ok: boolean; code?: string };
-  return out.ok ? { ok: true } : { ok: false, code: out.code ?? 'refused' };
+  const out = data as { ok: boolean; code?: string; detail?: string; offered?: string[] };
+  return out.ok ? { ok: true, offered: out.offered ?? [] } : { ok: false, code: out.code ?? 'refused', detail: out.detail };
+}
+
+/** A session-set refusal in the window's words (Session 3: the two that name a session). */
+function sessionsRefusal(set: { code: string; detail?: string }): string {
+  if (set.code === 'has_signups') return CW.check.hasSignups(set.detail ?? '');
+  if (set.code === 'spots_below') {
+    const [name, held] = (set.detail ?? '').split('|');
+    return CW.check.spotsBelow(name ?? '', Number(held) || 0);
+  }
+  return CW.check.sessionFix;
 }
 
 /** The database's two refusals of a save that would strand the people coming (mig 569 `club_events_signups_guard`), worded. */
@@ -190,6 +241,16 @@ export async function readClubEvents(orgId: string): Promise<ClubEvent[]> {
   const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_events').select(COLUMNS)
     .eq('org_id', orgId).order('starts_on').order('id').range(a, b));
   return withCamps(orgId, rows.map(mapRow));
+}
+
+/** Does the club have a camp or clinic? Events' Sign-ups tab joins once it does (Board Ready Stage 7 Session 3, ruling 1).
+ *  While camps are held, never. */
+export async function clubHasCamps(orgId: string): Promise<boolean> {
+  if (!campsOpen()) return false;
+  const { count, error } = await supabaseAdmin.from('club_events').select('id', { count: 'exact', head: true })
+    .eq('org_id', orgId).in('kind', ['camp', 'clinic']);
+  if (error) throw error;
+  return (count ?? 0) > 0;
 }
 
 /** One of the club's events, or null when it isn't this club's (or is gone). A camp comes with its sessions. */
@@ -282,14 +343,24 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
     if (!venue) return { ok: false, errors: { venueId: W.check.venueGone } };
     where = { org_venue_id: venue.id, location: venue.name, location_address: venue.address };
   }
+  let campOffered: string[] = [];
+  let campBefore: Pick<CampSession, 'id' | 'days' | 'startTime' | 'endTime'>[] = [];
   // Stage 7 (mig 660): a camp's sessions are written FIRST — an event becomes a camp only once it has one, and the database then
   // sets its days and time from them, so the update below never writes a camp's days or time.
   if (v.camp) {
     // Becoming a camp: refused before any session is written while anyone has signed up or paid (mig 660's ES081 holds it too;
     // asked first so a refused change leaves no sessions behind on the event).
     if (!isCampKind(existing.kind) && await hasSignupsOrMoney(id)) return { ok: false, errors: { kind: CW.check.kindLocked } };
+    // Session 3: the sessions as they were, so a moved one's families are told (days and times only).
+    if (isCampKind(existing.kind)) {
+      const { data: was, error: wasError } = await supabaseAdmin.from('club_event_sessions').select('id, days, start_time, end_time').eq('event_id', id);
+      if (wasError) throw wasError;
+      campBefore = ((was ?? []) as { id: string; days: string[]; start_time: string; end_time: string }[])
+        .map(r => ({ id: r.id, days: [...r.days].sort(), startTime: r.start_time.slice(0, 5), endTime: r.end_time.slice(0, 5) }));
+    }
     const set = await setCampSessions(orgId, id, v.camp.sessions);
-    if (!set.ok) return set.code === 'not_found' ? { ok: false, notFound: true } : { ok: false, errors: { sessions: CW.check.sessionFix } };
+    if (!set.ok) return set.code === 'not_found' ? { ok: false, notFound: true } : { ok: false, errors: { sessions: sessionsRefusal(set) } };
+    campOffered = set.offered;
   }
   const when = v.camp ? {} : { starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay, start_time: v.startTime, end_time: v.endTime };
   const { data, error } = await supabaseAdmin.from('club_events').update({
@@ -298,6 +369,8 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
     updated_at: new Date().toISOString(),
   }).eq('org_id', orgId).eq('id', id).select(COLUMNS).maybeSingle();
   if (error) {
+    // The sessions are already saved: a moved one's families are told now, or never (the next save sees no move).
+    if (v.camp && campsOpen()) await tellCampFamilies(orgId, id, campBefore, v.camp.sessions, campOffered);
     const refused = signupRefusal(error);
     if (refused) return { ok: false, errors: refused };
     throw error;
@@ -308,6 +381,11 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   // again, so the answer carries the days the sessions gave it (a banquet made a camp says its first session's day at once).
   if (v.camp) {
     const again = await readClubEvent(orgId, id);
+    // Session 3: a grown session's offers, and a moved session's families, are emailed now (awaited, each in its own try).
+    // The switch was written after the sessions, so free spots are offered here: turning it on offers the line at once.
+    if (again && campsOpen()) {
+      await tellCampFamilies(orgId, id, campBefore, v.camp.sessions, [...campOffered, ...await openCampSpots(orgId, id, false)]);
+    }
     return again ? { ok: true, event: again } : { ok: false, notFound: true };
   }
   const [event] = await withCamps(orgId, [mapRow(data as Row)]);
@@ -830,8 +908,14 @@ export async function readSignupEvents(org: Organization, today: string): Promis
     .select(`slug, event:club_events!inner(${COLUMNS}, org_id)`).eq('org_id', org.id).eq('event.org_id', org.id)
     .eq('event.shown_to', 'everyone').eq('event.signups_on', true).is('event.cancelled_at', null).gte('event.starts_on', today)
     .order('slug').range(a, b));
-  return rows.flatMap(r => {
+  const hits = rows.flatMap(r => {
     const event = Array.isArray(r.event) ? r.event[0] : r.event;
+    // Stage 7 Session 3 (C18's hold): a camp taking sign-ups is on Open now only while camps are open (staging shares the dev
+    // database, where a camp may take them, and its page is held there).
+    if (event && isCampKind(event.kind) && !campsOpen()) return [];
     return event && eventReaches({ shownTo: event.shown_to }, 'public') ? [{ event: mapRow(event), slug: r.slug }] : [];
   });
+  // A camp's box is read from its sessions: without them every camp would read closed and never be on Open now.
+  const full = await withCamps(org.id, hits.map(h => h.event));
+  return hits.map((h, i) => ({ event: full[i], slug: h.slug }));
 }

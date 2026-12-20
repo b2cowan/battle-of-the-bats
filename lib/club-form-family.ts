@@ -101,7 +101,19 @@ export async function removeWaitingFile(seasonId: string, fileId: string): Promi
   if (!isUuid(fileId)) return false;
   const { data } = await supabaseAdmin.from('club_form_files').select('id, path, club_forms!inner(owner_id)')
     .eq('id', fileId).eq('status', 'pending').eq('club_forms.owner_table', 'league_seasons').eq('club_forms.owner_id', seasonId).maybeSingle();
-  const row = data as { id: string; path: string } | null;
+  return dropPendingFile(data as { id: string; path: string } | null);
+}
+
+/** The same Remove for a file found through its FORM (a camp's: Board Ready Stage 7 Session 3, second half): a WAITING file of
+ *  exactly this form, never one attached to a sign-up. False when there was none. */
+export async function removeWaitingFileOfForm(formId: string, fileId: string): Promise<boolean> {
+  if (!isUuid(fileId)) return false;
+  const { data } = await supabaseAdmin.from('club_form_files').select('id, path')
+    .eq('id', fileId).eq('status', 'pending').eq('form_id', formId).maybeSingle();
+  return dropPendingFile(data as { id: string; path: string } | null);
+}
+
+async function dropPendingFile(row: { id: string; path: string } | null): Promise<boolean> {
   if (!row) return false;
   // The row goes first, and only while it still waits: a sign-up that claimed it in between keeps its stored file.
   const { data: gone, error } = await supabaseAdmin.from('club_form_files').delete().eq('id', row.id).eq('status', 'pending').select('id');

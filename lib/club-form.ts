@@ -36,6 +36,11 @@ export const BUSINESS_FORM_SHAPE: FormShape = { perSubject: false, healthSwitch:
 /** A club event's free sign-up (Board Ready Stage 5 Part 3 ruling 5): For each person or Once per sign-up, Health allowed
  *  with the shipped health line, no draft board, no file and no documents. */
 export const EVENT_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: false, subject: 'person', files: false };
+/** A camp or clinic's sign-up (Board Ready Stage 7 Session 3, second half; mig 666): asked about each CHILD, Health allowed, no draft
+ *  board; unlike a banquet's, it takes File questions and documents to read (its own upload door, `lib/club-camp-form-family.ts`). */
+export const CAMP_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: false, subject: 'child', files: true };
+/** An event's form: a camp's or clinic's takes File questions and documents; any other event's takes neither (mig 569). */
+export const eventFormShape = (camp: boolean): FormShape => (camp ? CAMP_FORM_SHAPE : EVENT_FORM_SHAPE);
 export const formShape = (kind: FormSubjectKind): FormShape =>
   kind === 'business' ? BUSINESS_FORM_SHAPE : kind === 'event_person' ? EVENT_FORM_SHAPE : SEASON_FORM_SHAPE;
 

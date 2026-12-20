@@ -127,6 +127,14 @@ async function clubNeeds(orgSlug: string, roleGate: RoleGate): Promise<TodayNeed
       place: ctx.org.name, href: door.href(base, attention.openLeagueSeasonId),
     });
   }
+  // Board Ready Stage 7 Session 3 (C8): camp sign-ups to review, read through the same summary (held camps answer 0).
+  if (attention.pendingCampCount > 0) {
+    const door = MORNING_REGISTRATION_DOORS.camps;
+    rows.push({
+      key: `club:${ctx.org.id}:camps`, title: `${attention.pendingCampCount} ${door.label.toLowerCase()} ${door.sub}`,
+      place: ctx.org.name, href: door.href(base),
+    });
+  }
   // The tournament registration count is NOT taken from here: the organizer's rows below count it per event, as the admin
   // nav does, and opening the event they belong to.
   return rows;

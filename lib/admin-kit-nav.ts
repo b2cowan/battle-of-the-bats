@@ -527,12 +527,21 @@ export function kitEventsLink({ base, opens, isCanceled, tournamentTier }: {
   return { key: EVENTS_SEGMENT, label: 'Events', href: `${base}/${EVENTS_SEGMENT}`, icon: PartyPopper };
 }
 
-/** One event's address (`/events/{eventId}`): its id, or null for the list or any other address. */
+/** Events' Sign-ups tab's address segment (Board Ready Stage 7 Session 3): `/events/sign-ups`, never an event id. */
+export const EVENTS_SIGNUPS_SEGMENT = 'sign-ups';
+
+/** One event's address (`/events/{eventId}`): its id, or null for the list, Sign-ups or any other address. */
 export function eventsEventId(pathname: string, base: string): string | null {
   const e = `${base}/${EVENTS_SEGMENT}/`;
   if (!pathname.startsWith(e)) return null;
   const rest = pathname.slice(e.length);
-  return rest && !rest.includes('/') ? rest : null;
+  return rest && !rest.includes('/') && rest !== EVENTS_SIGNUPS_SEGMENT ? rest : null;
+}
+
+/** Events' tab row (Board Ready Stage 7 Session 3, ruling 1): Events and Sign-ups, once the club has a camp or clinic. */
+export function eventsTabs(base: string): PlaceTab[] {
+  const ev = `${base}/${EVENTS_SEGMENT}`;
+  return [{ id: EVENTS_SEGMENT, label: 'Events', href: ev }, { id: EVENTS_SIGNUPS_SEGMENT, label: 'Sign-ups', href: `${ev}/${EVENTS_SIGNUPS_SEGMENT}` }];
 }
 
 /** Organization's icon (its sidebar row and its More sheet row share it). */
@@ -1042,6 +1051,8 @@ export type ClubPlaceAccess = {
   opensSponsorships?: boolean;
   /** Events' own gate (`kitEventsLink`, Board Ready Stage 5): the bar names it where the sidebar lists it. */
   opensEvents?: boolean;
+  /** Events' Sign-ups tab (Board Ready Stage 7 Session 3, ruling 1): the club has a camp or clinic (the club brief's `camps`). */
+  eventsSignups?: boolean;
   /** People's own gate (`kitPeopleLink`, Board Ready Stage 3): the bar names it where the sidebar lists it. */
   opensPeople?: boolean;
   /* Phase 3's named screens, each its page's own refusal rule (absent = no, so the screen keeps the club's name): */
@@ -1077,7 +1088,7 @@ const flatPlace = (key: string, title: string, tabs: readonly PlaceTab[], active
 
 export function clubPlaceAt(pathname: string, base: string, {
   canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, limitedToLevels = false, opensPermits = false, opensCommunications = false, opensSponsorships = false,
-  opensEvents = false, opensPeople = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensTrophyCase = false, opensBilling = false,
+  opensEvents = false, eventsSignups = false, opensPeople = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensTrophyCase = false, opensBilling = false,
   tournamentSettingsTabs = null,
 }: ClubPlaceAccess): ClubPlaceAt | null {
   // ⚖ A TOURNAMENT-ONLY ORGANIZATION'S SETTINGS & ACCESS IS A PLACE (navigation Phase 2 Part B, E3 + P1, owner 2026-11-09 /
@@ -1149,7 +1160,12 @@ export function clubPlaceAt(pathname: string, base: string, {
     // Part 3 Session 3: one event's sign-up questions, one level under its page ("← Event │ Sign-up questions").
     const asked = /^([^/]+)\/questions$/.exec(pathname.startsWith(`${ev}/`) ? pathname.slice(ev.length + 1) : '');
     if (asked) return namedScreen(`event-questions:${asked[1]}`, 'Sign-up questions', { back: { href: `${ev}/${asked[1]}`, label: 'Event' } });
-    return pathname === ev ? flatPlace(EVENTS_SEGMENT, 'Events', [{ id: EVENTS_SEGMENT, label: 'Events', href: ev }], EVENTS_SEGMENT) : null;
+    // Stage 7 Session 3 (ruling 1): once the club has a camp or clinic, Events and Sign-ups are its tab row. Sign-ups' own address
+    // answers either way (a bookmark, the Needs attention line), lit as its tab only when the row is drawn.
+    if (pathname === `${ev}/${EVENTS_SIGNUPS_SEGMENT}`) {
+      return eventsSignups ? flatPlace(EVENTS_SEGMENT, 'Events', eventsTabs(base), EVENTS_SIGNUPS_SEGMENT) : namedScreen('events-sign-ups', 'Sign-ups', { back: { href: ev, label: 'Events' } });
+    }
+    return pathname === ev ? flatPlace(EVENTS_SEGMENT, 'Events', eventsSignups ? eventsTabs(base) : [{ id: EVENTS_SEGMENT, label: 'Events', href: ev }], EVENTS_SEGMENT) : null;
   }
   // ── Phase 3's named screens (round 5): one address each, the page's own gate. ──
   if (pathname === `${base}/calendar`) return opensCalendar ? namedScreen('calendar', 'Calendar') : null;

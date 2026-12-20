@@ -8,6 +8,8 @@ import { leaveEventPage } from '@/lib/club-event-card-server';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { askToWithdraw } from '@/lib/club-event-refund-server';
 import { WITHDRAW_WORDS as WD } from '@/lib/club-event-refund-words';
+import { isCampKind } from '@/lib/club-event-camp';
+import { campFamilyAct, openCampSignup } from '@/lib/club-camp-signup-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,20 +26,40 @@ type Params = { params: Promise<{ orgSlug: string; eventSlug: string; token: str
  *         club to take the ticked people off; the club decides. Behind the paid events switch; until the event starts.
  * A link that no longer opens a sign-up is 410 "This link no longer works." — the family can't tell why, by design.
  */
-type Opened = { failure: Response } | { found: NonNullable<Awaited<ReturnType<typeof readClubEventPage>>>; mine: MySignup };
+type Found = NonNullable<Awaited<ReturnType<typeof readClubEventPage>>>;
 
-async function opened(req: Request, params: Params['params']): Promise<Opened> {
+/** The throttle, then the public address's club and event, read once per request (null: the address shows nothing). */
+async function arrive(req: Request, params: Params['params']): Promise<{ failure: Response } | { found: Found | null; token: string }> {
   const throttled = throttlePublicForm(req);
   if (throttled) return { failure: throttled };
   const { orgSlug, eventSlug, token } = await params;
-  const found = await readClubEventPage(orgSlug, eventSlug);
+  return { found: await readClubEventPage(orgSlug, eventSlug), token };
+}
+
+/**
+ * A CAMP'S Your sign-up (Board Ready Stage 7 Session 3; C9, C11, C22): POST { action: 'keep' | 'give_up' | 'off' | 'rejoin', row }
+ * or { action: 'withdraw', child }, each at once (`campFamilyAct`, which asks the camps hold).
+ */
+async function campPost(req: Request, found: Found, token: string): Promise<Response> {
+  const mine = await openCampSignup(token, { orgId: found.org.id, event: found.event });
+  if (!mine.ok) return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  const r = await campFamilyAct(found.org, found.event, mine.signup, body);
+  return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: r.status });
+}
+
+type Opened = { failure: Response } | { found: Found; mine: MySignup };
+
+async function opened(found: Found | null, token: string): Promise<Opened> {
   const mine = found ? await openEventSignup(token, { orgId: found.org.id, event: found.event }) : { ok: false as const };
   if (!found || !mine.ok) return { failure: NextResponse.json({ error: SW.mine.noLonger }, { status: 410 }) };
   return { found, mine: mine.signup };
 }
-
 export const PATCH = withObservability(async (req: Request, { params }: Params) => {
-  const at = await opened(req, params);
+  const door = await arrive(req, params);
+  if ('failure' in door) return door.failure;
+  const at = await opened(door.found, door.token);
   if ('failure' in at) return at.failure;
   if (at.mine.state !== 'coming') return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
@@ -49,7 +71,10 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
 }, { route: '/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]' });
 
 export const POST = withObservability(async (req: Request, { params }: Params) => {
-  const at = await opened(req, params);
+  const door = await arrive(req, params);
+  if ('failure' in door) return door.failure;
+  if (door.found && isCampKind(door.found.event.kind)) return campPost(req, door.found, door.token);
+  const at = await opened(door.found, door.token);
   if ('failure' in at) return at.failure;
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   // Part 4 Session 3: back from Stripe's page unpaid ("?left=1"): the page closes and no sign-up is made (/legal 1d).

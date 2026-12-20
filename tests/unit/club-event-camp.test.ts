@@ -79,13 +79,13 @@ describe('the words a family and the club read', () => {
     assert.equal(sessionPricePublic({ priceCents: null, earlyPriceCents: null }, settings, '2027-05-01'), 'Free');
   });
   it('who it is for (C16): "For children born 2015–2019 · day camp"', () => {
-    const settings = { bornFrom: 2015, bornTo: 2019, overnight: false, earlyBirdUntil: null, depositCents: null, restDueOn: null };
+    const settings = { bornFrom: 2015, bornTo: 2019, overnight: false, earlyBirdUntil: null, depositCents: null, restDueOn: null, autoAccept: false, offerDays: 3 };
     assert.equal(campPublicWho('camp', settings), 'For children born 2015–2019 · day camp');
     assert.equal(campWhoLine('camp', settings), 'Born 2015–2019 · day camp');
     assert.equal(campPublicWho('clinic', { ...settings, bornFrom: null, bornTo: null }), null, 'a clinic for any age says nothing');
   });
   it('paying: a deposit and its day, or all of it; nothing on a free camp', () => {
-    const settings = { bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, depositCents: 5000, restDueOn: '2027-06-28' };
+    const settings = { bornFrom: null, bornTo: null, overnight: false, earlyBirdUntil: null, depositCents: 5000, restDueOn: '2027-06-28', autoAccept: false, offerDays: 3 };
     assert.equal(campPayingLine({ settings, sessions: [W1] }), '$50.00 deposit a session · the rest by Mon, Jun 28');
     assert.equal(campPayingLine({ settings: { ...settings, depositCents: null, restDueOn: null }, sessions: [W1] }), CAMP_WORDS.page.allOfIt);
     assert.equal(campPayingLine({ settings, sessions: [{ ...W1, priceCents: null, earlyPriceCents: null }] }), null);
@@ -141,14 +141,19 @@ describe('the event a camp makes', () => {
   it('Camp and Clinic are offered while open, in the drawing\'s order', () => {
     assert.deepEqual([...offeredEventKinds()], ['banquet', 'agm', 'camp', 'clinic', 'other']);
   });
-  it('its days and time are read from the sessions, never typed; it takes no sign-up yet', () => {
+  it('its days and time are read from the sessions, never typed; Session 3: it takes family sign-ups with no spots of its own', () => {
     const r = checkEventDraft(campDraft());
     assert.ok(r.ok);
     if (!r.ok) return;
     assert.equal(r.value.startsOn, '2027-07-05');
     assert.equal(r.value.endsOn, '2027-07-16');
     assert.equal(r.value.startTime, '09:00');
-    assert.equal(r.value.signup.on, false, 'Session 3 builds the camp\'s sign-up');
+    // Session 3 (C1): a camp takes sign-ups when ticked and Everyone; always a family's, the spots are each session's.
+    assert.equal(r.value.signup.on, true);
+    assert.equal(r.value.signup.who, 'family');
+    assert.equal(r.value.signup.spots, null);
+    const staff = checkEventDraft({ ...campDraft(), shownTo: 'staff' });
+    assert.ok(staff.ok && staff.value.signup.on === false, 'a Club staff camp takes none');
     assert.equal(r.value.camp?.sessions.length, 2);
     assert.equal(r.value.camp?.settings.bornFrom, 2015);
   });

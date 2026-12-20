@@ -8,6 +8,8 @@ import { canOpenFamilies } from '@/lib/families-access';
 import { buildDuplicatePairs } from '@/lib/families-read';
 import { buildChildProposals } from '@/lib/children-duplicates-read';
 import { opensPeople } from '@/lib/club-people-access';
+import { opensEvents } from '@/lib/club-events-place';
+import { clubHasCamps } from '@/lib/club-events-server';
 import { countStoredPeopleDuplicates } from '@/lib/club-people-server';
 import { tournamentToday } from '@/lib/timezone';
 import { canHouseLeague } from '@/lib/house-league-access';
@@ -64,6 +66,10 @@ import type { AuthContextWithRole } from '@/lib/api-auth';
  *            read through the attention summary. Cost: ONE head count (no rows) per brief, by the registrations' org
  *            index (lib/league-registrations-waiting.ts). A failed read leaves the key ABSENT (no pill), never a calm 0.
  *
+ * ── A camp or clinic exists (Board Ready Stage 7 Session 3, ruling 1) ──────────────────────────────────────────────────
+ *   camps — true when this person opens Events and the club has a camp or clinic (camps held: never). Events' bar grows its
+ *            Sign-ups tab exactly then. One head count; a failed read leaves it ABSENT (no tab), the page itself still answers.
+ *
  * (Stripe-owned pricing Stage 4, 2026-11-18, retired `feesOwed` — the FieldLogicHQ Stripe-fee invoices a club owed — with the
  * invoices themselves: Stripe takes those fees from the club's own balance.)
  *
@@ -102,7 +108,7 @@ type ClubBriefDetail = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard } } | { error: unknown };
+export type ClubBriefRead = { brief: { hub?: true; asOf: string; counts: ClubBriefCounts; shape: Awaited<ReturnType<typeof readClubShape>>['shape']; sitePhotos?: boolean; camps?: boolean; teams?: { active: number; groups: number }; detail: ClubBriefDetail; timeAsks?: TimeAsksCard } } | { error: unknown };
 
 /** The brief for the person in `ctx` (their role, capabilities and rep-group scope decide every count). Never throws for
  *  a failed count: it answers `{ error }`, because a count that failed is not a zero. */
@@ -271,6 +277,14 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     })());
   }
 
+  // ── Events' Sign-ups tab (Board Ready Stage 7 Session 3, ruling 1): only once the club has a camp or clinic.
+  let camps = false;
+  if (!countsForToday && opensEvents({ role: ctx.role, capabilities: ctx.capabilities }, org)) {
+    reads.push((async () => {
+      try { camps = await clubHasCamps(org.id); } catch (e) { console.error('[club-brief] the camps read failed:', e); }
+    })());
+  }
+
   let timeAsks: TimeAsksCard | null = null;
   if (!countsForToday) {
     // ── House league's waiting registrations (Stage 13a, B2): the desk's one number, read once per brief.
@@ -299,6 +313,7 @@ export async function readClubBrief(ctx: AuthContextWithRole, { countsForToday =
     counts,
     shape,
     ...(sitePhotos ? { sitePhotos } : {}),
+    ...(camps ? { camps } : {}),
     ...(repTeams && planCarriesModule(org, 'module_rep_teams')
       ? { teams: { active: teamIds.length, groups: new Set(teamRows.map(t => t.group_id).filter(Boolean)).size } }
       : {}),

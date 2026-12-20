@@ -1,0 +1,92 @@
+'use client';
+/**
+ * A CAMP'S SIGN-UPS, THE CLUB'S READS AND PRESSES (Board Ready Stage 7 Session 3, second half; drawing tabs 2 and 5). One read
+ * for Events › Sign-ups and a camp page's Sign-ups half, and every press through `send`, so a refusal is the server's sentence and
+ * a failure to reach it is the one "That didn't save" line.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { useOrg } from '@/lib/org-context';
+import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
+import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import type { CampSignupsRead, CampRecord, CampDecideAct, CampSignupErrors } from '@/lib/club-camp-signup';
+import { eventsApi } from './api';
+
+export type { CampSignupsRead, CampRecord, CampDecideAct };
+export type { CampAdminCamp, CampAdminRow, CampAdminSession } from '@/lib/club-camp-signup';
+
+/** Every camp's sign-ups (or one camp's), read now. `error` is the one load-failure line. */
+export function useCampSignups(eventId?: string, enabled = true) {
+  const { currentOrg } = useOrg();
+  const slug = currentOrg?.slug ?? '';
+  const [data, setData] = useState<CampSignupsRead | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const reload = useCallback(async () => {
+    if (!slug || !enabled) return;
+    try {
+      const q = eventId ? `&eventId=${encodeURIComponent(eventId)}` : '';
+      const r = await moneyFetch<CampSignupsRead>(`${eventsApi(slug, '/camp-signups')}${q}`);
+      if (!r.ok) { setError(W.list.loadFailed); return; }
+      setError(null);
+      setData(r.data);
+    } catch {
+      setError(W.list.loadFailed);
+    }
+  }, [slug, eventId, enabled]);
+  useEffect(() => { void reload(); }, [reload]);
+  return { slug, data, error, reload };
+}
+
+type Sent = { ok: true } | { ok: false; error: string };
+
+async function send(url: string, body: unknown): Promise<Sent> {
+  try {
+    const r = await moneyFetch<{ ok?: true; error?: string }>(url, jsonInit('POST', body));
+    return r.ok ? { ok: true } : { ok: false, error: refusalText(r.data, W.say.failed) };
+  } catch {
+    return { ok: false, error: W.say.failed };
+  }
+}
+
+/** Approve · Decline · Put on the waitlist · Offer the spot · Give more time · Take the offer back, on one child in one session. */
+export const sendCampDecide = (slug: string, eventId: string, rowId: string, act: CampDecideAct) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act });
+
+/** Move to another session. */
+export const sendCampMove = (slug: string, eventId: string, rowId: string, sessionId: string) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/rows/${rowId}`), { act: 'move', sessionId });
+
+/** Send the link again. */
+export const sendCampLink = (slug: string, eventId: string, signupId: string) =>
+  send(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`), { act: 'send_link' });
+
+/** Cancel one session, or put it back: how many families were emailed. */
+export async function sendSessionCancel(slug: string, eventId: string, sessionId: string, cancelled: boolean):
+  Promise<{ ok: true; notices: { sent: number; failed: number } } | { ok: false; error: string }> {
+  try {
+    const r = await moneyFetch<{ notices: { sent: number; failed: number } }>(eventsApi(slug, `/${eventId}/sessions/${sessionId}`), jsonInit('POST', { cancelled }));
+    return r.ok ? { ok: true, notices: r.data.notices } : { ok: false, error: refusalText(r.data, W.say.failed) };
+  } catch {
+    return { ok: false, error: W.say.failed };
+  }
+}
+
+/** "+ Add a sign-up": the field errors when it names fields; `sent` says whether the link went (null: not asked for). */
+export async function sendCampAdd(slug: string, eventId: string, body: { children: unknown[]; contact: { name: string; email: string; phone: string }; sendLink: boolean }):
+  Promise<{ ok: true; sent: boolean | null } | { ok: false; error: string; errors: CampSignupErrors }> {
+  try {
+    const r = await moneyFetch<{ sent?: boolean | null; errors?: CampSignupErrors }>(eventsApi(slug, `/${eventId}/camp-signups`), jsonInit('POST', body));
+    return r.ok ? { ok: true, sent: r.data.sent ?? null } : { ok: false, error: refusalText(r.data, W.say.failed), errors: r.data.errors ?? {} };
+  } catch {
+    return { ok: false, error: W.say.failed, errors: {} };
+  }
+}
+
+/** One sign-up, opened: its guardian, children and answers (`health`: whether health answers were read for this person). */
+export async function readCampRecordOnce(slug: string, eventId: string, signupId: string): Promise<{ record: CampRecord; health: boolean } | null> {
+  try {
+    const r = await moneyFetch<{ record: CampRecord; health: boolean }>(eventsApi(slug, `/${eventId}/camp-signups/signups/${signupId}`));
+    return r.ok ? r.data : null;
+  } catch {
+    return null;
+  }
+}

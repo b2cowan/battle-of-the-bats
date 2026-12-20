@@ -6,6 +6,7 @@ import { scheduledCall } from '@/lib/cron-auth';
 import { sweepWaitingFiles } from '@/lib/club-form-family';
 import { clearStorageRemovals, runRetentionSweep, REMOVALS_PER_ROUND } from '@/lib/club-form-staff';
 import { runEventSignupSweep, runHeldSpotRelease, runUnpaidEmailSweep } from '@/lib/club-event-signup-server';
+import { runCampOfferLapse, runCampSweep } from '@/lib/club-camp-signup-server';
 
 /**
  * FAMILY FILES THAT NEVER JOINED A SIGN-UP, DELETED (Board Ready Stage 4 Part 2; ruling 9: "a file never attached to a
@@ -23,6 +24,9 @@ import { runEventSignupSweep, runHeldSpotRelease, runUnpaidEmailSweep } from '@/
  *     event keeps the count. Its own part, so a failure elsewhere never keeps a sign-up past its day.
  *   - Board Ready Stage 5 Part 4 (mig 606 `club_event_unpaid_email_sweep`): the email address a club event's payment page was
  *     opened with is emptied 90 days after the page opened when nobody paid (the paid and clearing records keep their payer).
+ *   - Board Ready Stage 7 Session 3 (mig 666): a camp's offers past their last day lapse and go to the next child, each with
+ *     its email (C22), BEFORE the camp clean-up (C13: the sign-up 90 days after the camp, a decline 30 days after, a child never
+ *     placed 30 days after). Each its own step; both answer nothing while camps are held (`campsOpen()`).
  * Until the schedule runs, nothing is removed by the clock: the Privacy Policy carries no retention sentence until then.
  *
  * Callers: the pg_cron scheduler (via x-cron-secret; the schedule is its own migration, created only on the owner's yes)
@@ -102,9 +106,29 @@ export const POST = withObservability(async (req: Request) => {
     console.error('[club-form-files-sweep] the unpaid payment page email clean-up failed:', (e as { code?: string })?.code ?? 'no code');
     miss('unpaid-email-cleanup', e);
   }
+  // Board Ready Stage 7 Session 3 (C22): lapse the camp offers past their last day first (the next child is offered and both
+  // families are emailed), so a sign-up the clean-up then removes was told first. Its own step, as every part is.
+  let campLapsed = 0, campOffered = 0;
+  try {
+    const r = await runCampOfferLapse();
+    campLapsed = r.lapsed;
+    campOffered = r.offered;
+  } catch (e) {
+    console.error('[club-form-files-sweep] the camp offer lapse failed:', (e as { code?: string })?.code ?? 'no code');
+    miss('camp-offer-lapse', e);
+  }
+  // C13: the camp clean-up (mig 666 `club_camp_sweep`).
+  let campSignups = 0;
+  try {
+    campSignups = await runCampSweep();
+  } catch (e) {
+    console.error('[club-form-files-sweep] the camp sign-up clean-up failed:', (e as { code?: string })?.code ?? 'no code');
+    miss('camp-signup-cleanup', e);
+  }
   // Counts only: never a path, a name or a club. `error` is the first failing step, for a reader who wants one word.
   const error = errors[0]?.step ?? null;
-  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, unpaidEmails, error, errors });
+  const camps = { campLapsed, campOffered, campSignups };
+  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, unpaidEmails, ...camps, error, errors });
   const ok = errors.length === 0 && failed === 0;
-  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, unpaidEmails, error, errors }, { status: ok ? 200 : 207 });
+  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, unpaidEmails, ...camps, error, errors }, { status: ok ? 200 : 207 });
 }, { route: '/api/platform-admin/club-form-files-sweep' });

@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-18 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-20 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-18
+# DB Schema Reference — 2026-12-20
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -619,7 +619,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, tagline, description, co
 - Indexes: org_public_site_content_org_id_key
 
 ### organization_members
-id (uuid), organization_id (uuid) → organizations.id NOT NULL, user_id (uuid) NOT NULL, role, invited_at, accepted_at, capabilities (jsonb), status, display_name, title, invited_email, pending_role, pending_capabilities (jsonb), pending_invited_at, runs_rep_groups (boolean), limited_to_levels (boolean)
+id (uuid), organization_id (uuid) → organizations.id NOT NULL, user_id (uuid) NOT NULL, role, invited_at, accepted_at, capabilities (jsonb), status, display_name, title, invited_email, pending_role, pending_capabilities (jsonb), pending_invited_at, runs_rep_groups (boolean), limited_to_levels (boolean), limited_to_tournaments (boolean)
 - Indexes: organization_members_invited_email_idx, organization_members_organization_id_user_id_key
 
 ### organizations
@@ -854,6 +854,18 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, surface NOT NULL, ref_id
 id (uuid), child_a_id (uuid) → org_children.id NOT NULL, child_b_id (uuid) → org_children.id NOT NULL, door NOT NULL, rejected_by (uuid), rejected_at
 - Indexes: child_match_rejections_child_b_idx, child_match_rejections_pair_uniq
 
+### club_camp_child_sessions
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, session_id (uuid) → club_event_sessions.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, child_id (uuid) → club_camp_children.id NOT NULL, state NOT NULL, waitlist_position (integer), waitlist_since, offered_at, offer_until, offer_emailed_at, lapse_emailed_at, price_cents (integer), early_bird (boolean), signed_up_on NOT NULL, decided_at, decided_by (uuid), ended_at, ended_by, created_at, updated_at
+- Indexes: club_camp_child_sessions_decided_by_idx, club_camp_child_sessions_event_idx, club_camp_child_sessions_offer_idx, club_camp_child_sessions_once, club_camp_child_sessions_org_idx, club_camp_child_sessions_session_idx, club_camp_child_sessions_signup_idx
+
+### club_camp_children
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_camp_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, birth_year NOT NULL, position (integer) NOT NULL, added_by_club (boolean), answers_cleared_at, created_at, updated_at
+- Indexes: club_camp_children_event_idx, club_camp_children_org_idx, club_camp_children_position_uniq
+
+### club_camp_signups
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name NOT NULL, contact_email NOT NULL, guardian_phone, guardian_words, guardian_version, guardian_at, added_by_club (boolean), added_by_user_id (uuid), link_version (integer), created_at, updated_at
+- Indexes: club_camp_signups_added_by_idx, club_camp_signups_event_idx, club_camp_signups_org_idx, club_camp_signups_ref_uniq, club_camp_signups_submission_idx
+
 ### club_document_types
 id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, lasts_months (integer), needed_by, retired_at, created_by (uuid), created_at, updated_at
 - Indexes: club_document_types_name_key, club_document_types_org_idx
@@ -894,7 +906,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_refunds_club_uniq, club_event_refunds_late_uniq, club_event_refunds_open_idx, club_event_refunds_org_idx, club_event_refunds_payment_idx, club_event_refunds_stripe_uniq, club_event_refunds_withdraw_uniq
 
 ### club_event_sessions
-id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, day_mode NOT NULL, days NOT NULL, start_time (time without time zone) NOT NULL, end_time (time without time zone) NOT NULL, spots (integer) NOT NULL, price_cents (integer), early_price_cents (integer), created_at, updated_at
+id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, name NOT NULL, day_mode NOT NULL, days NOT NULL, start_time (time without time zone) NOT NULL, end_time (time without time zone) NOT NULL, spots (integer) NOT NULL, price_cents (integer), early_price_cents (integer), created_at, updated_at, cancelled_at
 - Indexes: club_event_sessions_event_idx, club_event_sessions_org_idx
 
 ### club_event_signup_people
@@ -926,7 +938,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_withdraw_requests_open_uniq, club_event_withdraw_requests_org_idx, club_event_withdraw_requests_refund_idx, club_event_withdraw_requests_signup_idx
 
 ### club_events
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at, hold_manual (boolean), born_from_year, born_to_year, overnight (boolean), early_bird_until, deposit_cents (integer), rest_due_on
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up, teams_pay_by, moved_from_starts_on, moved_from_start_time (time without time zone), moved_from_all_day (boolean), moved_on_at, hold_manual (boolean), born_from_year, born_to_year, overnight (boolean), early_bird_until, deposit_cents (integer), rest_due_on, camp_auto_accept (boolean), camp_offer_days
 - Indexes: club_events_org_days_idx, club_events_venue_idx
 
 ### club_form_answer_clears
@@ -1396,8 +1408,8 @@ id (uuid), org_id (uuid) NOT NULL, org_name NOT NULL, user_id (uuid), user_email
 - Indexes: payments_terms_agreements_org_idx
 
 ### photo_answers
-id (uuid), seq (bigint) NOT NULL, org_id (uuid) → organizations.id NOT NULL, league_registration_id (uuid) → league_registrations.id, tryout_registration_id (uuid) → rep_tryout_registrations.id, roster_player_id (uuid) → rep_roster_players.id, answer NOT NULL, words_version NOT NULL, words_shown NOT NULL, recorded_by_kind NOT NULL, recorded_by_user_id (uuid), written_guardian_name, written_on, guardian_email, created_at, child_id (uuid) → org_children.id
-- Indexes: photo_answers_child_idx, photo_answers_league_idx, photo_answers_org_idx, photo_answers_roster_idx, photo_answers_tryout_idx
+id (uuid), seq (bigint) NOT NULL, org_id (uuid) → organizations.id NOT NULL, league_registration_id (uuid) → league_registrations.id, tryout_registration_id (uuid) → rep_tryout_registrations.id, roster_player_id (uuid) → rep_roster_players.id, answer NOT NULL, words_version NOT NULL, words_shown NOT NULL, recorded_by_kind NOT NULL, recorded_by_user_id (uuid), written_guardian_name, written_on, guardian_email, created_at, child_id (uuid) → org_children.id, camp_child_id (uuid) → club_camp_children.id
+- Indexes: photo_answers_camp_child_idx, photo_answers_child_idx, photo_answers_league_idx, photo_answers_org_idx, photo_answers_roster_idx, photo_answers_tryout_idx
 
 ### photo_placements
 id (uuid), photo_id (uuid) → photos.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, place NOT NULL, team_id (uuid) → rep_teams.id, program_year_id (uuid) → rep_program_years.id, chosen_by (uuid), chosen_at, taken_down_by (uuid), taken_down_at, taken_down_source, taken_off_by (uuid), taken_off_at, taken_down_answer_id (uuid) → photo_answers.id, post_id (uuid) → news_posts.id, position
@@ -1519,7 +1531,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **377 tables** across 10 modules.
+Total: **380 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1530,4 +1542,4 @@ Total: **377 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 190 tables
+- Other: 193 tables

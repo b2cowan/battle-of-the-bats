@@ -8,6 +8,8 @@ import {
   type QuestionType, type TickKind,
 } from './club-form';
 import type { SignupDocument, SignupFormView, SignupQuestion } from './club-form-signup';
+import { answerCellText } from './club-form-staff-words';
+import { fetchAllIn } from './supabase-paging';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -57,6 +59,19 @@ const DOCUMENT_COLS = 'id, name, source_kind, tick_kind, sort_order, archived_at
 const VERSION_COLS = 'id, document_id, version_no, created_at, body_text, file_name, file_size, reason, ticks_stand, moved_in, file_path, fingerprint';
 
 /** Choices read back defensively: a malformed entry is dropped, never shown as "undefined". */
+/** The club's view of its questions' choices: one it has since removed stays on the answers that chose it, so a list, a record
+ *  and a file never lose an answer (house league's rule and words, `answerCellText`). */
+export async function readAllChoices(questionIds: readonly string[]) {
+  const rows = await fetchAllIn<{ id: string; choices: unknown }>([...questionIds], (chunk, a, b) => supabaseAdmin
+    .from('club_form_questions').select('id, choices').in('id', chunk).order('id').range(a, b));
+  return new Map(rows.map(r => [r.id, readChoices(r.choices)]));
+}
+
+/** A choice answer in words, a removed choice marked: one wording for the club's lists and files and the family's page. */
+export const choiceWords = (type: SignupQuestion['type'], ids: readonly string[], choices: QuestionChoice[] = []) =>
+  answerCellText({ type, text: null, bool: null, date: null, file: false,
+    choices: ids.map(id => choices.find(c => c.id === id) ?? { label: null, offered: false }) });
+
 export function readChoices(raw: unknown): QuestionChoice[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap(c => {

@@ -595,6 +595,96 @@
     "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
   },
   {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_decided_by_idx",
+    "indexdef": "CREATE INDEX club_camp_child_sessions_decided_by_idx ON public.club_camp_child_sessions USING btree (decided_by) WHERE (decided_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_event_idx",
+    "indexdef": "CREATE INDEX club_camp_child_sessions_event_idx ON public.club_camp_child_sessions USING btree (event_id, state)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_offer_idx",
+    "indexdef": "CREATE INDEX club_camp_child_sessions_offer_idx ON public.club_camp_child_sessions USING btree (offer_until) WHERE (state = 'offered'::text)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_once",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_child_sessions_once ON public.club_camp_child_sessions USING btree (child_id, session_id)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_org_idx",
+    "indexdef": "CREATE INDEX club_camp_child_sessions_org_idx ON public.club_camp_child_sessions USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_child_sessions_pkey ON public.club_camp_child_sessions USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_session_idx",
+    "indexdef": "CREATE INDEX club_camp_child_sessions_session_idx ON public.club_camp_child_sessions USING btree (session_id, state, waitlist_position)"
+  },
+  {
+    "tablename": "club_camp_child_sessions",
+    "indexname": "club_camp_child_sessions_signup_idx",
+    "indexdef": "CREATE INDEX club_camp_child_sessions_signup_idx ON public.club_camp_child_sessions USING btree (signup_id)"
+  },
+  {
+    "tablename": "club_camp_children",
+    "indexname": "club_camp_children_event_idx",
+    "indexdef": "CREATE INDEX club_camp_children_event_idx ON public.club_camp_children USING btree (event_id)"
+  },
+  {
+    "tablename": "club_camp_children",
+    "indexname": "club_camp_children_org_idx",
+    "indexdef": "CREATE INDEX club_camp_children_org_idx ON public.club_camp_children USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_children",
+    "indexname": "club_camp_children_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_children_pkey ON public.club_camp_children USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_children",
+    "indexname": "club_camp_children_position_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_children_position_uniq ON public.club_camp_children USING btree (signup_id, \"position\")"
+  },
+  {
+    "tablename": "club_camp_signups",
+    "indexname": "club_camp_signups_added_by_idx",
+    "indexdef": "CREATE INDEX club_camp_signups_added_by_idx ON public.club_camp_signups USING btree (added_by_user_id) WHERE (added_by_user_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_camp_signups",
+    "indexname": "club_camp_signups_event_idx",
+    "indexdef": "CREATE INDEX club_camp_signups_event_idx ON public.club_camp_signups USING btree (event_id, created_at)"
+  },
+  {
+    "tablename": "club_camp_signups",
+    "indexname": "club_camp_signups_org_idx",
+    "indexdef": "CREATE INDEX club_camp_signups_org_idx ON public.club_camp_signups USING btree (org_id)"
+  },
+  {
+    "tablename": "club_camp_signups",
+    "indexname": "club_camp_signups_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_signups_pkey ON public.club_camp_signups USING btree (id)"
+  },
+  {
+    "tablename": "club_camp_signups",
+    "indexname": "club_camp_signups_ref_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_camp_signups_ref_uniq ON public.club_camp_signups USING btree (event_id, ref)"
+  },
+  {
+    "tablename": "club_camp_signups",
+    "indexname": "club_camp_signups_submission_idx",
+    "indexdef": "CREATE INDEX club_camp_signups_submission_idx ON public.club_camp_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_document_types",
     "indexname": "club_document_types_name_key",
     "indexdef": "CREATE UNIQUE INDEX club_document_types_name_key ON public.club_document_types USING btree (org_id, lower(name))"
@@ -4768,6 +4858,11 @@
     "tablename": "payments_terms_agreements",
     "indexname": "payments_terms_agreements_pkey",
     "indexdef": "CREATE UNIQUE INDEX payments_terms_agreements_pkey ON public.payments_terms_agreements USING btree (id)"
+  },
+  {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_camp_child_idx",
+    "indexdef": "CREATE INDEX photo_answers_camp_child_idx ON public.photo_answers USING btree (camp_child_id, seq DESC) WHERE (camp_child_id IS NOT NULL)"
   },
   {
     "tablename": "photo_answers",

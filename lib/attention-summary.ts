@@ -1,7 +1,8 @@
 /**
  * lib/attention-summary.ts — the club hub's two registration counts and the tryout count, for the person in `ctx`:
  * tournament registrations waiting (who can open Tournaments), house league registrations waiting and the season with
- * the oldest (who can work them), tryout applications waiting (who can open Rep Teams).
+ * the oldest (who can work them), tryout applications waiting (who can open Rep Teams), and camp sign-ups to review (who can
+ * open Events; Board Ready Stage 7 Session 3: a child in a session waiting for the club, on a camp not yet over).
  *
  * Lifted out of GET /api/admin/attention-summary unchanged (One app R1, Session 1, 2026-12-17) so Today's "Needs you"
  * reads the same counts as the club's "This morning": the route and Today both call this.
@@ -10,6 +11,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { canOpenModule } from '@/lib/member-access';
 import { canHouseLeague } from '@/lib/house-league-access';
 import { leagueRegistrationsWaitingLine } from '@/lib/league-registrations-waiting';
+import { opensEvents } from '@/lib/club-events-place';
+import { countCampToReview } from '@/lib/club-camp-signup-server';
 import type { AuthContextWithRole } from '@/lib/api-auth';
 
 const NO_LEAGUE_LINE = { count: 0, oldestSeasonId: null };
@@ -19,9 +22,11 @@ export interface AttentionSummary {
   pendingLeagueCount: number;
   openLeagueSeasonId: string | null;
   pendingTryoutCount: number;
+  /** Board Ready Stage 7 Session 3 (C8): children in a camp session waiting for the club's review (Events › Sign-ups). */
+  pendingCampCount: number;
 }
 
-/** `leagueOnly`: Today reads just the league line, so the tournament and tryout counts are not asked for (they answer 0). */
+/** `leagueOnly`: Today reads just the league and camp lines, so the tournament and tryout counts are not asked for (they answer 0). */
 export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnly = false } = {}): Promise<AttentionSummary> {
   const orgId = ctx.org.id;
 
@@ -33,11 +38,14 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
   // the same answer the registration route gives (Club Tier Stage 13a, B2).
   const canSeeHouseLeague = canHouseLeague(ctx, ctx.org, 'register');
   const canSeeRepTeams    = !leagueOnly && canOpenModule(ctx, ctx.org, 'module_rep_teams');
+  // Camp sign-ups to review (C8): whoever opens Events works them (the Sign-ups routes' own gate). Held camps answer 0.
+  const canSeeCamps = opensEvents({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org);
 
   const [
     pendingTournamentCount,
     league,
     pendingTryoutCount,
+    pendingCampCount,
   ] = await Promise.all([
     // Pending tournament team registrations
     (async () => {
@@ -91,6 +99,11 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
         .in('program_year_id', yearIds);
       return count ?? 0;
     })(),
+
+    // Camp sign-ups to review (Board Ready Stage 7 Session 3). A failed read leaves the line off, as the league's does.
+    canSeeCamps
+      ? countCampToReview(orgId).catch(e => { console.error('[attention-summary] camp review read failed:', e); return 0; })
+      : Promise.resolve(0),
   ]);
 
   return {
@@ -98,5 +111,6 @@ export async function readAttentionSummary(ctx: AuthContextWithRole, { leagueOnl
     pendingLeagueCount: league.count,
     openLeagueSeasonId: league.oldestSeasonId,
     pendingTryoutCount,
+    pendingCampCount,
   };
 }

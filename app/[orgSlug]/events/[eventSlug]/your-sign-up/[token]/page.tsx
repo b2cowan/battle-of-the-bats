@@ -3,7 +3,7 @@ import { forwardToOwnAddress } from '@/lib/club-forward';
 import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
-import { readClubEventPage, readEventSignupMine } from '@/lib/club-event-public-server';
+import { readCampSignupMine, readClubEventPage, readEventSignupMine } from '@/lib/club-event-public-server';
 import { EVENT_SIGNUP_WORDS as SW, familyCanEnd, signupLinkWorks, signupTakesChanges, signupWhenLine } from '@/lib/club-event-signup';
 import { eventPagePath } from '@/lib/club-event-public';
 import PublicPage from '@/components/public/PublicPage';
@@ -23,6 +23,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { landCheckoutSession } from '@/lib/online-payment-landing';
 import { retrieveCheckout } from '@/lib/stripe-connect';
 import { sameSignupLink, signupOfLink } from '@/lib/club-event-signup-link';
+import YourCampSignup from '@/components/public/YourCampSignup';
+import { CAMP_SIGNUP_WORDS as CS } from '@/lib/club-camp-signup';
 
 type EventReturn =
   | { kind: 'mine'; signupId: string; email: string; copySent: boolean }
@@ -95,6 +97,29 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
   const { orgSlug, eventSlug, token } = await params;
   const sp = await searchParams;
   await forwardToOwnAddress(orgSlug, `/events/${eventSlug}/your-sign-up/${token}`);
+  // Board Ready Stage 7 Session 3 (C16): a camp's sign-up opens by its own link, behind the camps hold.
+  const camp = await readCampSignupMine(orgSlug, eventSlug, token);
+  if (camp) {
+    if (!camp.mine.ok) {
+      return (
+        <PublicPage frame="club" width="form">
+          <div className={kit.nameBlock}>
+            <h1 className={kit.pageName}>{CS.mine.noLongerTitle}</h1>
+            <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{CS.mine.noLongerBody}</p>
+          </div>
+        </PublicPage>
+      );
+    }
+    const href = await orgLinks(orgSlug);
+    return (
+      <PublicPage frame="club" width="form">
+        <YourCampSignup clubName={camp.org.name} campName={camp.event.name} mine={camp.mine.signup}
+          campHref={href(eventPagePath(eventSlug))}
+          signUpHref={camp.box.kind === 'open' ? href(`${eventPagePath(eventSlug)}/sign-up`) : null}
+          apiUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/your-sign-up/${encodeURIComponent(token)}`} />
+      </PublicPage>
+    );
+  }
   // Part 4 Session 3: back from Stripe's page. Paid: it is landed now if the webhook hasn't yet (the same idempotent landing),
   // so the page says what is true. Left: the page closes and no sign-up is made (`LeftPage`, which asks the server).
   const back = paidEventsOpen() && onlinePaymentsOn() ? await readEventReturn(sp, orgSlug, eventSlug, token) : null;

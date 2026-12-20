@@ -20,6 +20,8 @@ export const heldHelpSectionIds = (): readonly string[] => [
   ...(paidEventsOpen() ? [] : ['club-events-paid']),
   // Board Ready Stage 7 Session 2 (C18): camps and clinics, held with their own switch until Session 6 opens them on production.
   ...(campsOpen() ? [] : ['club-events-camps']),
+  // Session 3: camp sign-ups, held by the same switch.
+  ...(campsOpen() ? [] : ['club-events-camp-signups']),
 ];
 
 export function withoutHeldHelp(content: HelpPageContent): HelpPageContent {

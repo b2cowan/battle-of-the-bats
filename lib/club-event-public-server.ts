@@ -18,6 +18,7 @@ import { isCampKind } from './club-event-camp';
 import { campsOpen } from './camps-open';
 import { openEventSignup, readEventSignupForm, readPeopleComingMany, readSignupBox, type OpenedSignup } from './club-event-signup-server';
 import type { SignupBox } from './club-event-signup';
+import { openCampSignup, readCampBox, readCampSignupForm, type CampBox, type MyCampSignup } from './club-camp-signup-server';
 import type { SignupFormView } from './club-form-signup';
 import type { TeamClubEvent } from './club-event-team-row';
 import type { Organization } from './types';
@@ -39,6 +40,10 @@ export const readClubEventPage = cache(async (orgSlug: string, eventSlug: string
  *  door already read, so a Club staff event, the hold and a plan without Events never get a box. */
 export const readEventPageBox = (event: ClubEvent, orgId: string): Promise<SignupBox> => readSignupBox(event, orgId);
 
+/** A camp's box (Board Ready Stage 7 Session 3; drawing tab 3): each session's spots counted now, for the camp this door
+ *  already read (so the hold, a Club staff camp and a plan without Events never get one). */
+export const readEventPageCampBox = (event: ClubEvent): Promise<CampBox> => readCampBox(event);
+
 /**
  * Open now's events (Session 3B; club website E5): the club's Everyone events whose sign-up box is OPEN at this request —
  * the event page's own box, so the row leaves the moment the page says full, closed or cancelled. A club whose page rule
@@ -51,8 +56,12 @@ export async function readOpenNowEvents(org: Organization, today: string): Promi
   const now = new Date().toISOString();
   const counted = await readPeopleComingMany(events.map(({ event }) => event.id));
   const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event, org.id, now, counted)));
+  // A camp (Stage 7 Session 3) is open while its own box is: by its sign-up day, or its first session's.
+  const camps = await Promise.all(events.map(({ event }) => (isCampKind(event.kind) ? readCampBox(event, now) : Promise.resolve(null))));
   return events.flatMap(({ event, slug }, i) => {
     const box = boxes[i];
+    const camp = camps[i];
+    if (camp?.kind === 'open') return [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: camp.byDay ?? event.startsOn }];
     return box.kind === 'open' ? [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: box.byDay }] : [];
   });
 }
@@ -124,4 +133,23 @@ export async function readEventSignupMine(orgSlug: string, eventSlug: string, to
   // The box is read only for "Sign up again", which a sign-up still coming never shows.
   const box: SignupBox = mine.signup.state === 'coming' ? { kind: 'none' } : await readSignupBox(found.event, found.org.id);
   return { ...found, mine, box, form: mine.form };
+}
+
+/** A camp's sign-up page (Stage 7 Session 3): the event page's own read, then the camp's box and its questions. Null for
+ *  every address that shows nothing, and for an event that isn't a camp. */
+export async function readCampSignupPage(orgSlug: string, eventSlug: string):
+  Promise<{ org: Organization; event: ClubEvent; box: CampBox; form: SignupFormView } | null> {
+  const found = await readClubEventPage(orgSlug, eventSlug);
+  if (!found || !isCampKind(found.event.kind)) return null;
+  const [box, form] = await Promise.all([readCampBox(found.event), readCampSignupForm(found.event.id)]);
+  return { ...found, box, form };
+}
+
+/** A family's camp Your sign-up (C16): the camp's public read, then the link through the camp's one door. */
+export async function readCampSignupMine(orgSlug: string, eventSlug: string, token: string):
+  Promise<{ org: Organization; event: ClubEvent; mine: { ok: true; signup: MyCampSignup } | { ok: false }; box: CampBox } | null> {
+  const found = await readClubEventPage(orgSlug, eventSlug);
+  if (!found || !isCampKind(found.event.kind)) return null;
+  const [mine, box] = await Promise.all([openCampSignup(token, { orgId: found.org.id, event: found.event }), readCampBox(found.event)]);
+  return { ...found, mine, box };
 }

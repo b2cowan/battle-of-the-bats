@@ -464,7 +464,7 @@ export async function resolveUatContext() {
  * never printed, never written. An explicit UAT_PAY_LINK_SECRET wins; no AWS CLI leaves the local one (the screen then reports
  * "did not render", as before).
  */
-function useStagingLinkSecret() {
+function applyStagingLinkSecret() {
   if (process.env.UAT_PAY_LINK_SECRET) { process.env.PAY_LINK_SECRET = process.env.UAT_PAY_LINK_SECRET; return; }
   let host = '';
   try { host = new URL(process.env.UAT_BASE_URL ?? '').host; } catch { return; }
@@ -478,7 +478,7 @@ function useStagingLinkSecret() {
 
 async function resolveClubEvent(db, orgId) {
   const none = { clubEventId: null, clubEventSlug: null, clubEventSignupToken: null };
-  useStagingLinkSecret();
+  applyStagingLinkSecret();
   await import('../tests/ts-resolver.mjs');
   const { eventSignupToken } = await import('../lib/club-event-signup-link.ts');
   const read = async (what, q) => {
@@ -651,6 +651,10 @@ export async function resolveAdminContext() {
     // sign-up link. READ-ONLY (as the schedule above): null until `seed-club-fixture.mjs --club-events` has run, and the
     // four entries that open them each wait on a `ready` mark only the real screen has.
     ...(await resolveClubEvent(db, club.id)),
+    // Board Ready Stage 7 Session 3: the club's soonest camp or clinic not cancelled (the camp page's Sign-ups half). READ-ONLY;
+    // null when the club has none (Session 2's walk left "Summer skills camp" on dev). Camps are held off production builds.
+    clubCampId: (await db.from('club_events').select('id').eq('org_id', club.id).in('kind', ['camp', 'clinic']).is('cancelled_at', null)
+      .order('starts_on').order('id').limit(1).maybeSingle()).data?.id ?? null,
     onboardingOrgSlug,
     tournOrgSlug,
     tournamentId: tournament.id,

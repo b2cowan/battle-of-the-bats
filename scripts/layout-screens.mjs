@@ -1957,6 +1957,15 @@ export const SCREENS = [
   // found" for both by design. ⚠ A club with no seeded event answers the same, so on a dev server a "NOT SWEPT" line here means
   // run `node scripts/seed-club-fixture.mjs --club-events`. Each `ready` mark is something only the real screen has (the
   // "not found", "this event isn't here" and "this link no longer works" screens all have an h1).
+  // Board Ready Stage 7 Session 3: Events › Sign-ups (a tab once the club has a camp or clinic) and a camp's own page with its
+  // Sign-ups half (in place of Who's coming). ⚠ Camps are HELD (lib/camps-open.ts): only `next dev` on the dev database serves
+  // them; a production build answers "not found" for both by design. `clubCampId` is null when the club has no camp.
+  { id: 'admin-events-sign-ups',       area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', route: 'app/[orgSlug]/admin/events/sign-ups',
+    path: (c) => `/${c.clubSlug}/admin/events/sign-ups`,
+    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there Sign-ups is "not found" by design' },
+  { id: 'admin-event-camp-signups',    area: 'families', session: 'repClubOwner', ready: 'text=Spots taken', route: 'app/[orgSlug]/admin/events/[eventId]',
+    path: (c) => `/${c.clubSlug}/admin/events/${c.clubCampId ?? 'none-yet'}`,
+    onlyWhereServed: 'Camps are held on every production build (lib/camps-open.ts); there a camp page is "not found" by design' },
   { id: 'admin-event-whos-coming',     area: 'families', session: 'repClubOwner', ready: 'text=Who’s coming', route: 'app/[orgSlug]/admin/events/[eventId]',
     path: (c) => `/${c.clubSlug}/admin/events/${c.clubEventId ?? 'none-yet'}` },
   { id: 'club-event',                  session: 'anon', needsAdminContext: true, ready: 'a[href*="/sign-up"]', widths: ['320'], route: 'app/[orgSlug]/events/[eventSlug]/page',

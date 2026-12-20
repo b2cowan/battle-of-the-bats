@@ -233,12 +233,15 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   // which also refuses Club staff while a FAMILY is coming, ES010, worded by the route).
   const asked = (EVENT_WHO_SIGNS_UP as readonly string[]).includes(str(draft.signupWho)) ? draft.signupWho as EventWhoSignsUp : 'family';
   const who: EventWhoSignsUp = shownTo === 'staff' && asked === 'both' ? 'team' : asked;
-  // Stage 7 Session 2: a camp takes no sign-up yet (Session 3 builds the camp's own, with the thing it controls).
-  const signupsOn = !isCamp && draft.signupsOn === true && (shownTo === 'everyone' || who === 'team');
+  // Stage 7 Session 3 (drawing tab 2): a camp takes its OWN sign-up ("Take sign-ups on the camp's page"), families only, on an
+  // Everyone camp, while camps are open; its spots are its sessions' (mig 666 club_events_camp_family_only).
+  const signupsOn = isCamp
+    ? campsOpen() && draft.signupsOn === true && shownTo === 'everyone'
+    : draft.signupsOn === true && (shownTo === 'everyone' || who === 'team');
   const spotsText = str(draft.signupSpots).trim();
   const spots = spotsText ? Number(spotsText) : null;
   const spotsOk = spots != null && Number.isInteger(spots) && spots >= 1 && spots <= EVENT_SPOTS_MAX;
-  if (signupsOn && spotsText && !spotsOk) errors.signupSpots = W.check.spots;
+  if (signupsOn && !isCamp && spotsText && !spotsOk) errors.signupSpots = W.check.spots;
   const closesOn = str(draft.signupClosesOn).trim() || null;
   if (signupsOn && closesOn) {
     if (!isRealDay(closesOn)) errors.signupClosesOn = W.check.closesOn;
@@ -267,8 +270,10 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
     value: {
       name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null,
       // Settings are kept while the tick is off (unticking closes the sign-up; ticking again opens it as it was).
-      signup: isCamp ? { on: false, who: 'family', spots: null, closesOn: null }
-        : { on: signupsOn, who, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
+      signup: {
+        on: signupsOn, who: isCamp ? 'family' : who, spots: !isCamp && spotsOk ? spots : null,
+        closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null,
+      },
       paid,
       camp,
     },

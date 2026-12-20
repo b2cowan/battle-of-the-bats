@@ -39,6 +39,9 @@ export type ClubBrief = {
   shape: ClubShape;
   /** Present (true) only for someone who opens Public site · Photos while the photo switch is on. */
   sitePhotos?: boolean;
+  /** Present (true) only for someone who opens Events while the club has a camp or clinic (Board Ready Stage 7 Session 3,
+   *  ruling 1): Events' bar grows its Sign-ups tab exactly then. */
+  camps?: boolean;
   /** Present only for someone who can open Rep Teams. */
   teams?: { active: number; groups: number };
   detail: {
@@ -179,6 +182,11 @@ export function useClubBrief(): ClubBriefValue {
  *  header, the member window and the two Public site pages all ask here. */
 export function useSitePhotos(): boolean {
   return useClubBrief().brief?.sitePhotos === true;
+}
+
+/** Events' Sign-ups tab (Board Ready Stage 7 Session 3, ruling 1): the club has a camp or clinic, and this person opens Events. */
+export function useEventsSignups(): boolean {
+  return useClubBrief().brief?.camps === true;
 }
 
 /**

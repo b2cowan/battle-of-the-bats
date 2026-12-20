@@ -13,37 +13,47 @@
  * Pure (Node's crypto, no database). The secret is `PAY_LINK_SECRET`, shared with the other family links. No secret → no link
  * → no button, never a dead one.
  */
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { payLinkSecret } from './team-pay-link';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})(?:\.([1-9][0-9]{0,5}))?$/;
 
-function signature(signupId: string, version: number, secret: string): Buffer {
-  const message = `event-signup:${signupId.toLowerCase()}${version > 0 ? `:v${version}` : ''}`;
-  return createHmac('sha256', secret).update(message).digest().subarray(0, 16);
+/** A family's reference: eight characters they can read back, to quote to the club (it opens nothing). */
+export const newSignupReference = (): string => randomBytes(4).toString('hex').toUpperCase();
+
+/** One signed sign-up link scheme per kind of sign-up: the message prefix is what keeps one kind's token from opening another's. */
+export function signedSignupLink(prefix: 'event-signup' | 'camp-signup') {
+  const signature = (signupId: string, version: number, secret: string): Buffer => {
+    const message = `${prefix}:${signupId.toLowerCase()}${version > 0 ? `:v${version}` : ''}`;
+    return createHmac('sha256', secret).update(message).digest().subarray(0, 16);
+  };
+  return {
+    sign(signupId: string, secret: string, version = 0): string {
+      if (!UUID.test(signupId)) throw new Error('A sign-up link needs a sign-up id.');
+      if (!Number.isInteger(version) || version < 0 || version > 999999) throw new Error('A sign-up link needs a whole version.');
+      const id = Buffer.from(signupId.replace(/-/g, ''), 'hex').toString('base64url');
+      return `${id}.${signature(signupId, version, secret).toString('base64url')}${version > 0 ? `.${version}` : ''}`;
+    },
+    /** The sign-up and version a token names, or null for anything forged, mangled, another link's token, or another secret's. */
+    read(token: string, secret: string): { signupId: string; version: number } | null {
+      const m = TOKEN.exec(token);
+      if (!m) return null;
+      const hex = Buffer.from(m[1], 'base64url').toString('hex');
+      if (hex.length !== 32) return null;
+      const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+      if (!UUID.test(id)) return null;
+      const version = m[3] ? Number(m[3]) : 0;
+      const given = Buffer.from(m[2], 'base64url');
+      const want = signature(id, version, secret);
+      return given.length === want.length && timingSafeEqual(given, want) ? { signupId: id, version } : null;
+    },
+  };
 }
 
-export function signEventSignupToken(signupId: string, secret: string, version = 0): string {
-  if (!UUID.test(signupId)) throw new Error('A sign-up link needs a sign-up id.');
-  if (!Number.isInteger(version) || version < 0 || version > 999999) throw new Error('A sign-up link needs a whole version.');
-  const id = Buffer.from(signupId.replace(/-/g, ''), 'hex').toString('base64url');
-  return `${id}.${signature(signupId, version, secret).toString('base64url')}${version > 0 ? `.${version}` : ''}`;
-}
-
-/** The sign-up and version a token names, or null for anything forged, mangled, another link's token, or another secret's. */
-export function readEventSignupToken(token: string, secret: string): { signupId: string; version: number } | null {
-  const m = TOKEN.exec(token);
-  if (!m) return null;
-  const hex = Buffer.from(m[1], 'base64url').toString('hex');
-  if (hex.length !== 32) return null;
-  const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  if (!UUID.test(id)) return null;
-  const version = m[3] ? Number(m[3]) : 0;
-  const given = Buffer.from(m[2], 'base64url');
-  const want = signature(id, version, secret);
-  return given.length === want.length && timingSafeEqual(given, want) ? { signupId: id, version } : null;
-}
+const EVENT_LINK = signedSignupLink('event-signup');
+export const signEventSignupToken = EVENT_LINK.sign;
+export const readEventSignupToken = EVENT_LINK.read;
 
 /**
  * Whose link two tokens are: true only when both are signed and name the same sign-up (any version). For one question only, the

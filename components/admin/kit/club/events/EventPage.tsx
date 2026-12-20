@@ -38,7 +38,7 @@ import PageNotice, { useNotice } from '../PageNotice';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { eventDayLine, eventHeadLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
-import { campPayingLine, campWhoLine, sessionPriceAdmin, sessionWhenLine, sortSessions } from '@/lib/club-event-camp';
+import { campPayingLine, campWhoLine } from '@/lib/club-event-camp';
 import { CAMP_WORDS as CW } from '@/lib/club-event-camp-words';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { LISTING_WORDS as L } from '@/lib/club-event-listing';
@@ -53,6 +53,8 @@ import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
 import { cancelPreview, eventDayPassed, teamCancelPreview, type TeamCancelPreview } from '@/lib/club-event-refund';
 import { TEAM_BILL_WORDS as TBW } from '@/lib/club-event-team-bill-words';
 import WhosComingCard, { useWhosComing } from './WhosComing';
+import CampSignupsHalf, { campFamilies } from './CampSignupsHalf';
+import { useCampSignups } from './campApi';
 import RefundByHandCard from './RefundByHand';
 import wc from './WhosComing.module.css';
 import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type CancelMoney, type EventRead } from './api';
@@ -79,8 +81,11 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const e = data?.event ?? null;
   // Part 3 Session 3B: Who's coming, and its counts for the cancel, put-back and delete questions.
   // Part 5 Session 2: a Club staff event whose teams send lists has a Who's coming too (team lists only).
-  const listed = !!e && (e.shownTo === 'everyone' || e.signup.who !== 'family');
+  // Board Ready Stage 7 Session 3: a camp or clinic takes no event sign-up (C1); its Sign-ups half reads its own camp sign-ups.
+  const isCamp = !!e?.camp;
+  const listed = !!e && !isCamp && (e.shownTo === 'everyone' || e.signup.who !== 'family');
   const who = useWhosComing(slug, eventId, listed);
+  const campRead = useCampSignups(eventId, isCamp);
   const [putBackAsking, setPutBackAsking] = useState(false);
   // Below the grid's width, the half of the event card a row opened to read (the layout of 2026-12-02, drawing tab 4).
   const [reading, setReading] = useState<'about' | 'signup' | null>(null);
@@ -135,12 +140,15 @@ export default function EventPage({ eventId }: { eventId: string }) {
   // whether the clean-up removed the sign-ups after this cancel (Put it back's words, Session 3 call 2).
   const peopleComing = who.data?.coming ?? 0;
   // Not read yet, or the read failed: the questions never claim nobody is emailed, or that no sign-up goes.
-  const uncounted = listed && !who.data;
-  const anySignups = (who.data?.signups.length ?? 0) > 0 || peopleComing > 0 || (uncounted && e.signup.on);
+  const uncounted = (listed && !who.data) || (isCamp && !campRead.data);
+  const anySignups = (who.data?.signups.length ?? 0) > 0 || peopleComing > 0 || (uncounted && e.signup.on)
+    || (campRead.data?.rows.some(r => r.eventId === eventId) ?? false);
   // The club's day. An event that has ended emails no one (the route's own rule), so no question says it will.
   const today = tournamentToday();
   // Part 5 Session 2: the emails go to families' sign-ups only; a team list has no family email, so its people aren't counted here.
-  const familiesComing = Math.max(0, peopleComing - (who.teams?.onTeamLists ?? 0));
+  // Stage 7: a camp's families are each sign-up with a child still in a session (the notices' own rule).
+  const familiesComing = isCamp ? campFamilies((campRead.data?.rows ?? []).filter(r => r.eventId === eventId))
+    : Math.max(0, peopleComing - (who.teams?.onTeamLists ?? 0));
   const mayEmail = eventStillEmails(e, today) && (familiesComing > 0 || uncounted);
   const removedAfterCancel = !!(e.cancelledAt && e.signup.removedAt && e.signup.removedAt >= e.cancelledAt);
 
@@ -164,7 +172,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
     // and either says what was sent.
     else if (!cancelled) setNotice({ tone: 'good', text: sent ? `${W.toast.putBack} ${sent}` : W.toast.putBack });
     else if (sent) setNotice({ tone: r.notices!.failed ? 'bad' : 'good', text: sent });
-    await Promise.all([reload(), who.reload()]);
+    await Promise.all([reload(), who.reload(), campRead.reload()]);
   }
   // Session 4A: the cancel window's rows and figures, over the sign-ups still coming, while paid events are open (read in Who's coming).
   const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups.filter(s => !s.paying)) : null; // a family still paying has no sign-up to tell or refund (ruling 2026-12-04)
@@ -201,17 +209,6 @@ export default function EventPage({ eventId }: { eventId: string }) {
   // Board Ready Stage 7 (drawing tab 2): a camp or clinic's own facts and its Sessions card.
   const camp = e.camp ?? null;
   const campPaying = camp ? campPayingLine(camp) : null;
-  const sessionsCard = camp && camp.sessions.length > 0 ? (
-    <ClubSection title={CW.sessions}>
-      <ClubRowList inset label={CW.sessions}>
-        {sortSessions(camp.sessions).map(x => (
-          <ClubRow key={x.id} title={x.name}
-            caption={<><span className={css.rowLine}>{sessionWhenLine(x)}</span><span className={css.rowLine}>{sessionPriceAdmin(x, camp.settings)}</span></>}
-            trail={CW.spots(x.spots)} />
-        ))}
-      </ClubRowList>
-    </ClubSection>
-  ) : null;
   const aboutFacts = (
     <>
       <dl className={css.facts}>
@@ -288,7 +285,10 @@ export default function EventPage({ eventId }: { eventId: string }) {
           event's setup one narrow card on the right; narrower (a tablet, a phone) the setup is two rows that open a read window
           of each half, then the list. Both forms are rendered and the stylesheet picks one (the page renders on the server). An
           event with no list (Club staff, or no sign-ups ever) is the card alone, at every width. */}
-      {sessionsCard}
+      {camp && (
+        <CampSignupsHalf slug={slug} eventId={eventId} facts={camp} read={campRead.data} questions={questions} cancelled={!!e.cancelledAt}
+          onChanged={() => { void Promise.all([reload(), campRead.reload()]); }} onSaid={(tone, text) => setNotice({ tone, text })} />
+      )}
       <div className={`${css.pageGrid}${hasList ? '' : ` ${css.solo}`}`}>
         {hasList && (
           <div className={css.mainCol}>

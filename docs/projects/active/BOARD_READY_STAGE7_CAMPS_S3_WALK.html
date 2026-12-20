@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camps Session 3 walk</title>
+<meta name="claude:search" content="A checkable walk-through for camps and clinics, Session 3: a camp takes sign-ups, its questions with a file and a document, three families sign up, and the club approves, declines, offers a spot, moves a child and cancels a session. Tick each step as it passes, add a note where it doesn't, and copy a summary at the end. A QA checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#12201c,#e8f1ec);--soft:light-dark(#55635e,#a7b8b0);--line:light-dark(#dde5e1,#25352f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f5f8f6,#14211c);--ok:light-dark(#0b7a4b,#6fdca5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px}
+header p{margin:4px 0;color:var(--lime);max-width:70ch}
+.login{margin-top:16px;display:grid;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.login b{color:#fff}.login code{color:#fff;font-size:15px;overflow-wrap:anywhere}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.meter{flex:1 1 200px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{margin-top:28px}
+h2{font:700 22px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.lede{color:var(--soft);margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+li.done{border-color:var(--ok)}
+li.fail{border-color:var(--coral)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.n{font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;width:2.2em}
+.do{font-weight:600}
+.see{color:var(--soft);margin-top:2px}
+q{quotes:"“" "”"}q{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button{min-height:36px;font-size:14px;padding:0 12px}
+.fail .tools .no{border-color:var(--coral);color:var(--coral)}
+textarea{display:none;width:100%;margin-top:8px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.fail textarea,.noted textarea{display:block}
+.note{background:var(--card);border-left:4px solid var(--coral);padding:12px 14px;border-radius:6px;margin-top:12px}
+.proven{border-left-color:var(--ok)}
+#copied{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Camps and clinics, Session 3</h1>
+  <p>The Summer skills camp from Session 2 starts taking sign-ups. You add a file question and a document, three families sign up (one week fills and a waitlist forms), and then you work the list as the club: approve, decline, offer a freed spot, move a child, add one by hand, cancel a week and put it back. Nobody pays yet; that's Session 4.</p>
+  <p>On dev (your own computer, the dev server), in <b>UAT Rep Club</b>. Have any small PDF and any photo or PDF on hand for section B and C.</p>
+  <div class="login">
+    <div><b>Club owner:</b> <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code></div>
+    <div><b>Families:</b> no sign-in. Use a private (incognito) window for sections C and F.</div>
+    <div><b>Sign in at:</b> <code>http://localhost:3000/auth/login</code></div>
+  </div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <span id="count">0 of 0</span><span class="meter"><i id="fill"></i></span>
+  <button class="main" id="copy" type="button">Copy summary</button><span id="copied" aria-live="polite"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="note proven"><b>Already proven, no need to walk:</b> with camps switched off, no camp sign-up page, route, email or upload answers (tests). Banquets, paid events and team sign-ups pass their tests unchanged. A throwaway camp on dev passed the end-to-end probe: the family's side, every club button through the server (approve, decline, offer, more time, move, add by hand, send the link, cancel and put back a session), the audit log, a year of birth never leaving the server, and someone signed out being sent to sign in. The offer running out and moving to the next child is proven there too, so it is not in this walk.</div>
+  <div class="note"><b>Before you start:</b> the public sign-up form allows 30 tries an hour from one computer, and the probe used them today. If a family's press says <q>Too many tries</q>, wait a few minutes and press again.</div>
+  <div id="list"></div>
+</div></main>
+<script>
+{
+const S = [
+ { h: 'A · The camp takes sign-ups', lede: 'Signed in as the club owner.', steps: [
+  ['Open http://localhost:3000/uat-rep-club/admin/events.', 'Under the bar there are two tabs, <q>Events</q> and <q>Sign-ups</q>: the club has a camp, so Sign-ups appears.'],
+  ['Open the Summer skills camp and press the pencil to edit. Open <q>Week 2</q>, change Spots to 1 and press <q>Save the session</q>.', 'Week 2 now reads 1 spot.'],
+  ['In the Sign-up section, tick <q>Take sign-ups on the camp’s page</q>. Leave <q>Accept sign-ups while there are spots</q> unticked and <q>Offer a freed spot for</q> at 3 days. Press <q>Done editing</q>.', 'It saves.'],
+  ['Look at the camp page under the camp’s facts.', 'A band of three figures: <q>Spots taken</q> <q>0 of 25</q>, <q>To review</q> 0, <q>Waitlist</q> 0. Under it, the Sessions card: Week 1 with <q>0 of 24</q>, Week 2 with <q>0 of 1</q>, each with a <q>Sign-ups</q> button and <q>Cancel this session</q>.'],
+  ['Read the two lines under the sessions.', '<q>Sign-ups</q> <q>You approve each child · offers last 3 days</q>, and <q>Questions</q> <q>None</q> with <q>Edit</q> beside it.'],
+ ]},
+ { h: 'B · The camp’s questions: a file and a document', lede: 'Still on the camp page.', steps: [
+  ['Press <q>Edit</q> beside Questions.', 'The <q>Sign-up questions</q> page opens. Its <q>Every sign-up asks</q> card lists the guardian line word for word (<q>I am the parent or legal guardian of each child on this sign-up, or have their authority.</q>), each child’s name and year of birth, the sessions, and a contact name, email and phone.'],
+  ['Press <q>Add a question</q>. Question <q>Allergy action plan</q>, Type <q>File upload</q>, asked for each child. Save it.', 'File upload is offered. Required can’t be ticked: <q>A file question can’t be required, so a failed upload never stops a sign-up.</q> The question is listed.'],
+  ['Find <q>Documents to read</q> and press <q>Add a document</q>. Name <q>Camp rules</q>, What families read <q>A PDF you upload</q>, choose your PDF. Press <q>Add document</q>.', 'Camp rules is listed. The window said <q>Families must open a PDF before they can tick it.</q>'],
+  ['Go back to the camp page.', 'The Questions line now reads <q>Allergy action plan</q>, with Edit.'],
+ ]},
+ { h: 'C · Three families sign up', lede: 'In a private window, signed out. Start each family from the camp’s public page (the link beside Public page on the camp page).', steps: [
+  ['Open the public page and press <q>Sign up</q>.', 'The form <q>Sign up for Summer skills camp</q>. Week 1 shows <q>24 spots left</q>, Week 2 <q>1 spot left</q>.'],
+  ['Family 1: Child 1 Ava Park, Year of birth 2016, Week 2. Upload your photo or PDF for Allergy action plan. Your details: Ann Park, any email, phone 416-555-0101. Open Camp rules, then tick it and the guardian line.', 'The upload shows its file name with Remove. The Camp rules tick only works after you open the PDF (before that: <q>Open it first to tick.</q>).'],
+  ['Press <q>Check your sign-up</q>, then <q>Sign up</q>.', 'Ava reads <q>To be reviewed</q> on the check step, then <q>You’re signed up</q> with a reference and <q>Open your sign-up</q>.'],
+  ['Family 2, from the public page again: Child 1 Maya Grant 2017, Week 1 and Week 2. Press <q>Add a child</q>: Leo Grant 2021, Week 1.', 'Week 2 now says full: <q>Full. Maya joins the waitlist. If a spot opens we email you, and it’s Maya’s for 3 days.</q> Leo gets <q>This camp is for children born 2015–2019, so Leo can’t be signed up here.</q> …'],
+  ['Change Leo’s year to 2018. Your details: Sam Grant, any email, phone 416-555-0102. Skip the uploads, open and tick Camp rules and the guardian line, and sign up.', '<q>You’re signed up</q>. Copy the <q>Open your sign-up</q> link into a note: you need it in section F.'],
+  ['Family 3: Ravi Rao 2015, Week 1 and Week 2. Dev Rao, any email, phone 416-555-0103. Tick, sign up.', '<q>You’re signed up</q>. Week 2 is a waitlist for Ravi too.'],
+  ['Reload the public page.', 'Week 2 reads <q>Full · waitlist open</q>. No waitlist count and no names anywhere.'],
+ ]},
+ { h: 'D · The club works the list', lede: 'Back in the club owner’s window.', steps: [
+  ['Open the club Overview (http://localhost:3000/uat-rep-club/admin).', 'Needs attention has <q>Camp sign-ups</q> with 4 <q>to review</q>.'],
+  ['Press it.', 'Events › Sign-ups opens on <q>To review</q>, 4 rows: Ava (Week 2), Maya, Leo and Ravi (Week 1). Each child reads its age, like <q>9 this year · signed up</q> and today’s date. No year of birth anywhere.'],
+  ['Open the View pill.', 'To review 4, Accepted 0, Waitlist 2, Ended 0.'],
+  ['Press <q>Approve</q> on Ravi.', 'A question: <q>Approve Ravi for Week 1?</q> <q>The family is emailed that their child is accepted.</q> Press Approve; Ravi leaves the view and the count drops to 3.'],
+  ['Tick Maya and Leo, then press the bulk <q>Approve 2</q>.', '<q>Approve 2 sign-ups?</q> Approve: both leave the view.'],
+  ['On Ava’s row open ⋯ and choose <q>Decline</q>.', '<q>Decline Ava for Week 2?</q> with <q>…a freed spot goes to the next child.</q> Decline. To review is now empty: <q>Nobody is waiting for review.</q>'],
+  ['Look above the list.', 'A callout: <q>A spot is free in Week 2</q>, <q>Offer it to the first child on the waitlist.</q> (you approve each child, so nobody is offered by itself).'],
+  ['Switch the View to Waitlist.', 'Week 2’s line: Maya 1st, Ravi 2nd, each <q>on the waitlist since</q> today. Maya’s row offers <q>Offer the spot</q>.'],
+  ['Press <q>Offer the spot</q> on Maya.', 'Maya reads <q>Offered until</q> a day 3 days out, and under her: <q>If Maya’s family doesn’t take it by …, it goes to Ravi Rao.</q>'],
+  ['On Maya’s row open ⋯ and choose <q>Give more time</q>.', '<q>Give Maya’s family until …?</q>, a day 3 days later. Press it; the Offered until day moves on.'],
+  ['Press Maya’s name.', 'A window <q>Sam Grant’s sign-up</q>: the email, the phone, <q>Guardian line</q> <q>Ticked</q> with today, both children with their ages. No year of birth.'],
+  ['Close it and press Ava’s name (switch the View to Ended).', 'Ava reads <q>Declined</q> under Ended. Her window shows Allergy action plan as <q>A file</q>.'],
+  ['Press <q>Add a sign-up</q>. Parent Kim Lee, any email, no phone. Child Kai Lee, year 2021, Week 1. Leave <q>Email the family their sign-up link</q> unticked. Press <q>Add sign-up</q>.', 'The window says <q>Added by hand: the birth years aren’t checked, and nothing is emailed until you send the link. The family hasn’t ticked the guardian line or your documents, so add a child only with their say-so.</q> It saves with no birth-year refusal. Kai is in Week 1 as <q>5 this year · added by hand</q>; his family’s window reads <q>Guardian line</q> <q>Added by hand: not ticked by the family</q>.'],
+  ['On Kai’s row open ⋯ and choose <q>Move to another session</q>. Pick Week 2 and press <q>Move</q>.', 'Week 2 shows <q>Full · waitlist</q> in the window. Kai lands on Week 2’s waitlist, after Ravi.'],
+  ['On a Grant row open ⋯ and choose <q>Send the link again</q>.', '<q>The link is on its way.</q>'],
+  ['Go back to the Overview.', 'The Camp sign-ups card is gone: nothing is waiting for review.'],
+ ]},
+ { h: 'E · The camp’s page', lede: 'Open the Summer skills camp from Events.', steps: [
+  ['Read the band.', '<q>Spots taken</q> <q>4 of 25</q> with <q>Week 2 full</q> under it (Ravi, Maya and Leo in Week 1, Maya offered in Week 2), <q>To review</q> 0, <q>Waitlist</q> 2 with <q>Week 2</q> under it.'],
+  ['Read the Sessions card.', 'Week 1 <q>3 of 24</q>; Week 2 <q>1 of 1 · 2 on the waitlist</q>.'],
+  ['Press Week 2’s <q>Sign-ups</q> button.', 'Events › Sign-ups opens filtered to the Summer skills camp and Week 2.'],
+  ['Back on the camp page, press <q>Cancel this session</q> on Week 1.', '<q>Cancel Week 1?</q> <q>2 families are emailed that it’s cancelled. Nobody is named.</q> Confirm: Week 1 shows <q>Cancelled</q> and its button becomes <q>Put it back</q>.'],
+  ['Press <q>Put it back</q>.', '<q>Put Week 1 back on?</q> <q>2 families are emailed that it’s back on.</q> Confirm: Week 1 reads <q>3 of 24</q> again.'],
+  ['Set the browser to 390 wide.', 'The band stacks, and each session’s Sign-ups and Cancel buttons sit on their own line under it. Nothing runs off the side.'],
+ ]},
+ { h: 'F · The family keeps the offered spot', lede: 'In the private window.', steps: [
+  ['Open the Grant family’s sign-up link from section C.', 'Maya: Week 1 <q>Accepted</q>, Week 2 <q>Spot offered until</q> the later day, with <q>Keep the spot</q>. Leo: Week 1 <q>Accepted</q>. First names only.'],
+  ['Press <q>Keep the spot</q>.', 'Maya’s Week 2 reads <q>Accepted</q>.'],
+  ['In the club window, reload Events › Sign-ups on Accepted.', 'Maya is accepted for Week 2 as well.'],
+ ]},
+ { h: 'G · A banquet is as before', lede: 'Club owner.', steps: [
+  ['Open <q>Walk spring supper</q> from Events.', 'It has its Who’s coming and its Sign-up card with <q>Edit</q> as before; no Sessions band.'],
+  ['Press Edit on its Sign-up card (the questions page) and press <q>Add a question</q>. Open Type.', 'No <q>File upload</q> in the list, and the page has no <q>Documents to read</q> section. Press Cancel.'],
+ ]},
+];
+const KEY = 'camps-s3-walk-v1';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const plain = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+let n = 0;
+const all = [];
+document.getElementById('list').innerHTML = S.map(sec => `<section><h2>${sec.h}</h2>${sec.lede ? `<p class="lede">${sec.lede}</p>` : ''}<ol>${sec.steps.map(([d, see]) => {
+  n++; const id = 's' + n; all.push({ id, n, d, sec: sec.h });
+  return `<li id="${id}"><div class="row"><input type="checkbox" id="${id}c" aria-label="Step ${n} passed"><span class="n">${n}</span><div><div class="do">${d}</div>${see ? `<div class="see">${see}</div>` : ''}<div class="tools"><button type="button" class="no" data-id="${id}">Didn’t pass</button><button type="button" class="nt" data-id="${id}">Add a note</button></div><textarea id="${id}t" aria-label="Note for step ${n}" placeholder="What did you see?"></textarea></div></div></li>`;
+}).join('')}</ol></section>`).join('');
+const paint = () => {
+  let done = 0;
+  for (const s of all) {
+    const v = st[s.id] || {}; const li = document.getElementById(s.id);
+    document.getElementById(s.id + 'c').checked = !!v.ok;
+    const t = document.getElementById(s.id + 't'); if (document.activeElement !== t) t.value = v.note || '';
+    li.classList.toggle('done', !!v.ok); li.classList.toggle('fail', !!v.fail); li.classList.toggle('noted', !!v.open || !!v.note);
+    if (v.ok) done++;
+  }
+  document.getElementById('count').textContent = `${done} of ${all.length}`;
+  document.getElementById('fill').style.width = (100 * done / all.length) + '%';
+};
+document.addEventListener('change', e => { const id = e.target.id; if (id.endsWith('c')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), ok: e.target.checked, fail: e.target.checked ? false : (st[k] || {}).fail }; save(); paint(); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id.endsWith('t')) { const k = id.slice(0, -1); st[k] = { ...(st[k] || {}), note: e.target.value }; save(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return; const k = b.dataset.id; const v = st[k] || {};
+  if (b.classList.contains('no')) st[k] = { ...v, fail: !v.fail, ok: false }; else st[k] = { ...v, open: !v.open };
+  save(); paint(); if (st[k].fail || st[k].open) document.getElementById(k + 't').focus();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const pass = all.filter(s => (st[s.id] || {}).ok).length;
+  const fails = all.filter(s => (st[s.id] || {}).fail);
+  const notes = all.filter(s => (st[s.id] || {}).note && !(st[s.id] || {}).fail);
+  const open = all.filter(s => !(st[s.id] || {}).ok && !(st[s.id] || {}).fail);
+  const line = s => `  ${s.n}. ${plain(s.d).slice(0, 90)}${(st[s.id] || {}).note ? `\n     Note: ${(st[s.id] || {}).note}` : ''}`;
+  const text = [`Camps Session 3 walk: ${pass} of ${all.length} passed.`,
+    fails.length ? `Didn't pass (${fails.length}):\n${fails.map(line).join('\n')}` : 'Didn\'t pass: none.',
+    notes.length ? `Notes on passed steps:\n${notes.map(line).join('\n')}` : '',
+    open.length ? `Not walked: ${open.map(s => s.n).join(', ')}` : 'Every step walked.'].filter(Boolean).join('\n\n');
+  const say = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(text); say.textContent = 'Copied'; } catch (e) { say.textContent = 'Copy was blocked. Select the steps by hand.'; }
+  setTimeout(() => { say.textContent = ''; }, 3000);
+});
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(s => ({ Step: s.n, Section: s.sec, Do: plain(s.d), Passed: (st[s.id] || {}).ok ? 'yes' : (st[s.id] || {}).fail ? 'no' : '', Note: (st[s.id] || {}).note || '' }))));
+paint();
+}
+</script>
+</body>
+</html>

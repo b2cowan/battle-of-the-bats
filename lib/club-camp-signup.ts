@@ -1,0 +1,621 @@
+/**
+ * A CAMP SIGN-UP'S PURE RULES AND WORDS (Board Ready Stage 7 Session 3; plan BOARD_READY_PLAN.md §5 Stage 7; drawing
+ * BOARD_READY_STAGE7_CAMPS_S1_DRAWINGS.html tabs 2 to 5, asks C5 to C9, C11, C13, C16, C22, ruled A 2026-12-17).
+ *
+ * The family's form, Your sign-up, the club's Sign-ups and every email about a camp sign-up read their words here. Drawn words
+ * are the drawing's, verbatim; a line marked "(not drawn)" is this build's and goes through `/marketing` with Session 6's help.
+ * No email ever names a child, and a year of birth is never in an email or on a receipt (/legal MUST 1; C5).
+ *
+ * No `server-only` import: the family's form, Your sign-up and the club's screens render these. It reads nothing.
+ */
+import { addCalendarDays, formatShortWeekdayDate, orgDayKey } from './timezone';
+import { endSentence, possessive } from './utils';
+import { isValidEmail } from './auth-errors';
+import { ordinal } from './league-signup';
+import { bornMeta, JAN_1 } from './born-years';
+import { money } from './club-event-price';
+import type { CampSettings } from './club-event-camp';
+
+/** One child's state in one session (mig 666 `club_camp_child_sessions.state`). */
+export type CampChildState = 'review' | 'accepted' | 'waitlist' | 'offered' | 'declined' | 'withdrawn' | 'lapsed';
+/** The states that hold a spot: a child waiting for review holds one (Session 3 call, 2026-12-19, as house league). */
+export const CAMP_HOLDING: readonly CampChildState[] = ['review', 'accepted', 'offered'];
+/** Every state still in play: holding a spot, or waiting for one. */
+export const CAMP_LIVE: readonly CampChildState[] = [...CAMP_HOLDING, 'waitlist'];
+export const CAMP_ENDED: readonly CampChildState[] = ['declined', 'withdrawn', 'lapsed'];
+export const isCampEnded = (s: CampChildState): boolean => CAMP_ENDED.includes(s);
+
+/** The club's Sign-ups views (C8): To review, Accepted, Waitlist (offers at the top), Ended. */
+export type CampSignupView = 'review' | 'accepted' | 'waitlist' | 'ended';
+export const CAMP_SIGNUP_VIEWS: readonly CampSignupView[] = ['review', 'accepted', 'waitlist', 'ended'];
+export function viewOfState(s: CampChildState): CampSignupView {
+  if (s === 'review' || s === 'accepted') return s;
+  if (s === 'waitlist' || s === 'offered') return 'waitlist';
+  return 'ended';
+}
+
+/**
+ * THE FIXED GUARDIAN LINE (C7; /legal MUST 6 of the S1 review, L:25): first on every camp form, one tick for the whole
+ * sign-up, never removed or reworded by the club; stored with its words and version. Never "signed waiver" or "legally
+ * binding". ⚠ Changing the sentence is a NEW VERSION (tests/unit/camp-signup.test.ts pins the pair).
+ */
+export const GUARDIAN_LINE = 'I am the parent or legal guardian of each child on this sign-up, or have their authority.';
+export const GUARDIAN_LINE_VERSION = '2026-12-17';
+
+export const CAMP_CHILDREN_MAX = 20;
+const NAME_MAX = 60;
+const CONTACT_NAME_MAX = 100;
+
+const day = (d: string) => formatShortWeekdayDate(d);
+const count = (n: number) => n.toLocaleString('en-CA');
+
+/** "10 this year" — what the club and the instructor read for a year of birth (C5). */
+export const yearsThisYear = (birthYear: number, thisYear: number): string => `${thisYear - birthYear} this year`;
+
+/** An offer's last day (the club's day): `offer_until` is the midnight AFTER it (mig 666), so it is the day a second before. */
+export function offerLastDay(offerUntil: string): string {
+  return orgDayKey(new Date(Date.parse(offerUntil) - 1000).toISOString());
+}
+
+/** A session as a family meets it on the public page and the form: its live count, at this request (/legal: never cached). */
+export type CampSessionBox = {
+  id: string;
+  /** Spots left (never below 0). */
+  left: number;
+  /** Anyone waiting: a new child joins the back, whatever is left (nobody jumps the line). */
+  waiting: boolean;
+  /** The club cancelled it. */
+  cancelled: boolean;
+  /** Cancelled, or already started: it takes no sign-up. */
+  closed: boolean;
+};
+/** A camp's public box (drawing tab 3; lib/club-camp-signup-server.ts `readCampBox`): each session's live spots, and whether
+ *  the camp takes a sign-up now. `none`: the page shows no box (the hold, Club staff, cancelled, sign-ups off). */
+export type CampBox =
+  | { kind: 'none' }
+  | { kind: 'open' | 'closed'; byDay: string | null; auto: boolean; sessions: Record<string, CampSessionBox>; allFull: boolean };
+
+/** Does a new child in this session join its waitlist? */
+export const joinsWaitlist = (b: CampSessionBox): boolean => b.waiting || b.left <= 0;
+
+/** The words of the money a session costs a family, frozen as the sign-up kept it ("$200.00", "$200.00 · early bird"). */
+export function campFeeWords(priceCents: number | null): string {
+  return priceCents ? money(priceCents) : CAMP_SIGNUP_WORDS.list.free;
+}
+
+/** Can this child be signed up online? A year outside the born years is refused (C5); the club may add one by hand. */
+export function bornFits(year: number, s: Pick<CampSettings, 'bornFrom' | 'bornTo'>): boolean {
+  return (s.bornFrom == null || year >= s.bornFrom) && (s.bornTo == null || year <= s.bornTo);
+}
+
+// ─── The family's press, proved ──────────────────────────────────────────────────────────────────────────────────────
+
+export type CampChildDraft = { firstName: string; lastName: string; birthYear: number; sessions: string[] };
+export type CampContact = { name: string; email: string; phone: string };
+export type CampSignupErrors = Record<string, string>;
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+/** A phone a person can be called on: 10 to 15 digits, any spacing or dashes. */
+export const phoneOk = (v: string): boolean => { const d = v.replace(/[^\d]/g, ''); return d.length >= 10 && d.length <= 15; };
+
+/**
+ * The children, the contact and the guardian tick, as the family typed them. Errors are keyed for the form:
+ * `child.{i}.firstName` · `child.{i}.lastName` · `child.{i}.birthYear` · `child.{i}.sessions` · `contact.name` · `contact.email` ·
+ * `contact.phone` · `guardian`. `byClub`: the club's "+ Add a sign-up" (no born-years check, no guardian tick, phone optional).
+ */
+export function checkCampSignup(
+  raw: { children?: unknown; contact?: unknown; guardian?: unknown },
+  camp: { settings: Pick<CampSettings, 'bornFrom' | 'bornTo'>; sessionIds: readonly string[] },
+  byClub = false,
+): { ok: true; children: CampChildDraft[]; contact: CampContact } | { ok: false; errors: CampSignupErrors } {
+  const W = CAMP_SIGNUP_WORDS.check;
+  const errors: CampSignupErrors = {};
+  const list = Array.isArray(raw.children) ? raw.children : [];
+  if (list.length === 0) errors.children = W.noChildren;
+  if (list.length > CAMP_CHILDREN_MAX) errors.children = W.tooMany;
+  const known = new Set(camp.sessionIds);
+  const children: CampChildDraft[] = [];
+  list.slice(0, CAMP_CHILDREN_MAX).forEach((c, i) => {
+    const o = (c && typeof c === 'object' ? c : {}) as Record<string, unknown>;
+    const firstName = str(o.firstName).trim();
+    const lastName = str(o.lastName).trim();
+    const yearText = String(o.birthYear ?? '').trim();
+    const year = /^(19|20)\d{2}$/.test(yearText) ? Number(yearText) : NaN;
+    const sessions = Array.isArray(o.sessions) ? [...new Set(o.sessions.filter((s): s is string => typeof s === 'string' && known.has(s)))] : [];
+    const k = `child.${i}`;
+    if (!firstName) errors[`${k}.firstName`] = W.firstName;
+    else if (firstName.length > NAME_MAX) errors[`${k}.firstName`] = W.nameLong;
+    if (!lastName) errors[`${k}.lastName`] = W.lastName;
+    else if (lastName.length > NAME_MAX) errors[`${k}.lastName`] = W.nameLong;
+    if (Number.isNaN(year)) errors[`${k}.birthYear`] = W.birthYear;
+    // C5: outside the born years the child can't be added online (the form shows the drawn refusal; this is the backstop).
+    else if (!byClub && !bornFits(year, camp.settings)) errors[`${k}.birthYear`] = W.bornOutside(bornWords(camp.settings) ?? '', firstName || W.thisChild);
+    if (sessions.length === 0) errors[`${k}.sessions`] = W.sessions(firstName || W.thisChild);
+    children.push({ firstName, lastName, birthYear: year, sessions });
+  });
+  const contactRaw = (raw.contact && typeof raw.contact === 'object' ? raw.contact : {}) as Record<string, unknown>;
+  const contact: CampContact = { name: str(contactRaw.name).trim(), email: str(contactRaw.email).trim().toLowerCase(), phone: str(contactRaw.phone).trim() };
+  if (!contact.name) errors['contact.name'] = W.contactName;
+  else if (contact.name.length > CONTACT_NAME_MAX) errors['contact.name'] = W.contactNameLong;
+  if (!isValidEmail(contact.email)) errors['contact.email'] = W.email;
+  // C6: required on a family's camp sign-up; the club may add one without.
+  if (contact.phone ? !phoneOk(contact.phone) : !byClub) errors['contact.phone'] = W.phone;
+  if (!byClub && raw.guardian !== true) errors.guardian = W.guardian;
+  if (Object.keys(errors).length) return { ok: false, errors };
+  return { ok: true, children, contact };
+}
+
+/** "born 2015–2019" (the shipped birth-years words, owner 2026-12-18: keep the dash), or null for any age. */
+export const bornWords = (s: Pick<CampSettings, 'bornFrom' | 'bornTo'>): string | null => bornMeta({ from: s.bornFrom, to: s.bornTo }, JAN_1);
+
+/** Your sign-up's read (lib/club-camp-signup-server.ts `openCampSignup`): first names only, no year, no answer. */
+export type MyCampSession = {
+  row: string; sessionId: string; name: string; when: string;
+  state: CampChildState; waitlistPosition: number | null; offerUntil: string | null; endedBy: 'family' | 'club' | 'lapse' | null;
+  /** The pill's words (Received, Accepted, Waitlist · 2nd, Spot offered until Sun, Jun 6, …). */
+  stateWords: string;
+  /** The session was cancelled, or has started: the family's doors are shut on it. */
+  cancelled: boolean; started: boolean;
+};
+export type MyCampChild = { id: string; position: number; firstName: string; withdrawn: boolean; sessions: MyCampSession[] };
+export type MyCampSignup = { id: string; version: number; ref: string; children: MyCampChild[] };
+
+/** What a family reads for one child's state in one session (Your sign-up's pill; the confirmation's line). */
+export function familyStateWords(s: { state: CampChildState; waitlistPosition: number | null; offerUntil: string | null }): string {
+  const M = CAMP_SIGNUP_WORDS.state;
+  switch (s.state) {
+    case 'review': return M.review;
+    case 'accepted': return M.accepted;
+    case 'waitlist': return M.waitlist(s.waitlistPosition ?? 1);
+    case 'offered': return M.offered(day(offerLastDay(s.offerUntil!)));
+    case 'declined': return M.declined;
+    case 'withdrawn': return M.withdrawn;
+    case 'lapsed': return M.lapsed;
+  }
+}
+
+// ─── The club's Sign-ups (lib/club-camp-admin-server.ts reads them; drawing tab 5) ────────────────────────────────────
+
+/** One child in one session, as the club's list reads it (drawing tab 5). */
+export type CampAdminRow = {
+  id: string; eventId: string; sessionId: string; state: CampChildState;
+  waitlistPosition: number | null; waitlistSince: string | null;
+  /** An offer's last day (the club's day), or null. */
+  offerLastDay: string | null;
+  endedBy: 'family' | 'club' | 'lapse' | null; endedAt: string | null;
+  signedUpOn: string; priceCents: number | null; earlyBird: boolean;
+  /** "10 this year": the year itself never leaves the server (C5). */
+  child: { id: string; firstName: string; lastName: string; age: string; byHand: boolean };
+  signup: { id: string; ref: string; name: string; email: string; byHand: boolean };
+};
+export type CampAdminSession = {
+  id: string; name: string; when: string; spots: number; held: number; waiting: number; cancelled: boolean; started: boolean;
+  firstDay: string;
+};
+export type CampAdminCamp = {
+  id: string; name: string; kind: 'camp' | 'clinic'; endsOn: string; cancelled: boolean;
+  signupsOn: boolean; closesOn: string | null; autoAccept: boolean; offerDays: number;
+  sessions: CampAdminSession[];
+};
+export type CampSignupsRead = { camps: CampAdminCamp[]; rows: CampAdminRow[]; today: string };
+
+export type CampRecordAnswer = { label: string; text: string; health: boolean };
+export type CampRecord = {
+  id: string; ref: string; name: string; email: string; phone: string | null; byHand: boolean; guardianAt: string | null;
+  children: { id: string; position: number; firstName: string; lastName: string; age: string; byHand: boolean; withdrawn: boolean; answers: CampRecordAnswer[] }[];
+  once: CampRecordAnswer[];
+};
+
+export type CampDecideAct = 'approve' | 'decline' | 'waitlist' | 'offer' | 'more_time' | 'take_back';
+export const CAMP_DECIDE_ACTS: readonly CampDecideAct[] = ['approve', 'decline', 'waitlist', 'offer', 'more_time', 'take_back'];
+
+/** A row's press: one of the decisions, a move, or the link again (the ⋯ menu's and the row's own button). */
+export type CampRowAct = CampDecideAct | 'move' | 'send_link';
+
+/** The views' counts (C8), over the rows the camp and session filters leave. */
+export function campViewCounts(rows: readonly Pick<CampAdminRow, 'state'>[]): Record<CampSignupView, number> {
+  const out: Record<CampSignupView, number> = { review: 0, accepted: 0, waitlist: 0, ended: 0 };
+  for (const r of rows) out[viewOfState(r.state)] += 1;
+  return out;
+}
+
+/** Does the search find this row? The child's name, the guardian's name or email (drawing: "Search children or guardians"). */
+export function campRowMatches(r: Pick<CampAdminRow, 'child' | 'signup'>, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [`${r.child.firstName} ${r.child.lastName}`, r.signup.name, r.signup.email].some(t => t.toLowerCase().includes(q));
+}
+
+/** A session has a spot the club can offer (C9, switch off): a spot left, someone waiting, and it still takes sign-ups. With
+ *  the switch on the database offers it by itself, so the club is never asked. */
+export function sessionOffersByHand(s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'>, autoAccept: boolean): boolean {
+  return !autoAccept && !s.cancelled && !s.started && s.waiting > 0 && s.held < s.spots;
+}
+
+/** Each view's rows in its order: To review and Accepted by sign-up day, then name; Waitlist the offers first, then by place;
+ *  Ended the latest first. */
+export function sortCampRows<T extends Pick<CampAdminRow, 'state' | 'waitlistPosition' | 'signedUpOn' | 'endedAt' | 'child'>>(rows: readonly T[]): T[] {
+  const name = (r: T) => `${r.child.lastName} ${r.child.firstName}`;
+  return [...rows].sort((a, b) => {
+    const va = viewOfState(a.state);
+    if (va === 'waitlist') {
+      const oa = a.state === 'offered' ? 0 : 1, ob = b.state === 'offered' ? 0 : 1;
+      return oa - ob || (a.waitlistPosition ?? 0) - (b.waitlistPosition ?? 0) || name(a).localeCompare(name(b));
+    }
+    if (va === 'ended') return (b.endedAt ?? '').localeCompare(a.endedAt ?? '') || name(a).localeCompare(name(b));
+    return a.signedUpOn.localeCompare(b.signedUpOn) || name(a).localeCompare(name(b));
+  });
+}
+
+/**
+ * What one row can do (drawing tab 5): its own button (`primary`) and the ⋯ menu, in the drawn order. A cancelled or started
+ * session takes no decision; an ended row takes none. Offer the spot is the first in line's, while a spot is free (switch off).
+ */
+export function campRowActs(r: Pick<CampAdminRow, 'state' | 'waitlistPosition'>, s: Pick<CampAdminSession, 'spots' | 'held' | 'waiting' | 'cancelled' | 'started'> | undefined,
+  camp: Pick<CampAdminCamp, 'autoAccept' | 'cancelled' | 'sessions'>): { primary: CampRowAct | null; menu: CampRowAct[] } {
+  if (isCampEnded(r.state)) return { primary: null, menu: [] };
+  const live = !!s && !s.cancelled && !s.started && !camp.cancelled;
+  const canMove = live && camp.sessions.filter(x => !x.cancelled && !x.started).length > 1;
+  if (!live) return { primary: null, menu: ['send_link'] };
+  // With the switch on and nobody waiting, the freed spot would go straight back to the same child (mig 666 refuses it).
+  const line = camp.autoAccept && s!.waiting === 0 ? [] : ['waitlist' as const];
+  switch (r.state) {
+    case 'review': return { primary: 'approve', menu: ['decline', ...(canMove ? ['move' as const] : []), ...line, 'send_link'] };
+    case 'accepted': return { primary: null, menu: ['decline', ...(canMove ? ['move' as const] : []), ...line, 'send_link'] };
+    case 'waitlist': {
+      const offer = r.waitlistPosition === 1 && sessionOffersByHand(s!, camp.autoAccept);
+      return { primary: offer ? 'offer' : null, menu: ['decline', ...(canMove ? ['move' as const] : []), 'send_link'] };
+    }
+    case 'offered': return { primary: null, menu: ['more_time', 'take_back', 'send_link'] };
+    default: return { primary: null, menu: [] };
+  }
+}
+
+/** The child the spot goes to if an offer isn't kept (drawing tab 5's line under the waitlist): the first still waiting. */
+export function nextInLine<T extends Pick<CampAdminRow, 'sessionId' | 'state' | 'waitlistPosition'>>(rows: readonly T[], sessionId: string): T | null {
+  return rows.filter(r => r.sessionId === sessionId && r.state === 'waitlist')
+    .sort((a, b) => (a.waitlistPosition ?? 0) - (b.waitlistPosition ?? 0))[0] ?? null;
+}
+
+/** An offer's last day after Give more time (mig 666's rule): the camp's days on from the current last day, never past the
+ *  session's first day. */
+export const moreTimeDay = (lastDay: string, offerDays: number, sessionFirstDay?: string): string => {
+  const on = addCalendarDays(lastDay, offerDays);
+  return sessionFirstDay && sessionFirstDay < on ? sessionFirstDay : on;
+};
+// ─── Every word ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export const CAMP_SIGNUP_WORDS = {
+  /** The camp's public page (drawing tab 3; C16). */
+  box: {
+    signUp: 'Sign up',
+    spotsLeft: (n: number) => `${count(n)} ${n === 1 ? 'spot' : 'spots'} left`,
+    full: 'Full · waitlist open', // dot-join-ok: drawn (tab 3, the session's chip)
+    cancelled: 'Cancelled', // (not drawn) a session the club cancelled
+    started: 'Started', // (not drawn) a session already under way
+    allFull: 'Every session is full. Sign up and you join the waitlist.',
+    by: (d: string) => `Sign up by ${day(d)}.`,
+    accepts: (club: string) => `${club} accepts each child.`,
+    auto: 'A child is accepted while their session has a spot left.',
+    closed: 'Sign-ups are closed.', // (not drawn)
+  },
+  /** The club's "Every sign-up asks" card on a camp's Sign-up questions page (Session 3, second half): what the form asks that the
+   *  club can't remove. The guardian line is the fixed sentence, word for word (C7). */
+  formFixed: [
+    GUARDIAN_LINE,
+    'Each child’s first and last name and year of birth',
+    'The sessions for each child',
+    'A contact name, email and phone',
+  ],
+  /** The family's form (drawing tab 4). */
+  form: {
+    back: (camp: string) => `Back to ${camp}`,
+    title: (camp: string) => `Sign up for ${camp}`,
+    child: (n: number) => `Child ${n}`,
+    firstName: 'First name',
+    lastName: 'Last name',
+    yearOfBirth: 'Year of birth',
+    sessions: 'Sessions',
+    waitlistPill: 'Waitlist',
+    fullHint: (child: string, days: number) => `Full. ${child} joins the waitlist. If a spot opens we email you, and it’s ${possessive(child)} for ${days} ${days === 1 ? 'day' : 'days'}.`,
+    /** "17 spots left · $200.00 until May 31" */
+    openHint: (left: number, price: string) => `${CAMP_SIGNUP_WORDS.box.spotsLeft(left)} · ${price}`, // dot-join-ok: drawn (tab 4)
+    bornOutside: (born: string, child: string, club: string) =>
+      `This camp is for children ${born}, so ${child} can’t be signed up here. If you think ${child} should come, ask ${club}.`,
+    writeTo: (club: string) => `Write to ${club}`,
+    remove: (child: string) => `Remove ${child}`,
+    thisChild: 'this child',
+    addChild: 'Add a child',
+    yourDetails: 'Your details',
+    yourName: 'Your name',
+    email: 'Email',
+    emailHint: 'We email your sign-up link here.', // the shipped event form's hint
+    phone: 'Phone',
+    phoneHint: 'Your phone is for the camp’s staff to reach you during the camp.',
+    before: 'Before you sign up',
+    guardianHint: (club: string) => `${club} needs this to sign up a child.`,
+    questionsFor: (club: string, child: string) => `Questions from ${club} · ${child}`, // dot-join-ok: drawn (tab 4)
+    questionsOnce: (club: string) => `Questions from ${club}`, // (not drawn) the once-per-sign-up questions
+    healthWhoOnce: 'your family',
+    /** C7, /legal MUST 4: the health hint follows who can read it. Session 3 has no instructor view (Session 5). */
+    healthStaff: (club: string) => `A health answer. Only the staff at ${club} who run sign-ups can read it.`,
+    photoFoot: (club: string) => `Optional. Your choice doesn’t affect the sign-up. You can change it any time by writing to ${club}.`,
+    nothingToPay: (club: string) => `Nothing to pay yet. ${club} accepts each child, then your sign-up page shows what to pay.`,
+    keptFor: (club: string) => `${club} removes this sign-up 90 days after the camp.`, // (not drawn) the event form's line
+    check: 'Check your sign-up',
+    /** The check step (the shipped "Check your sign-up", drawing tab 4's note). */
+    checkTitle: 'Check your sign-up', // (not drawn)
+    change: 'Change something', // (not drawn)
+    go: 'Sign up', // (not drawn)
+    busy: 'Signing up…', // (not drawn)
+    willBe: (state: 'review' | 'accepted' | 'waitlist') =>
+      state === 'waitlist' ? 'Waitlist' : state === 'accepted' ? 'Accepted' : 'To be reviewed', // (not drawn)
+    nowClosed: 'Sign-ups for this camp have closed.', // (not drawn)
+    sessionClosed: (session: string) => `${session} can’t take a sign-up anymore. Untick it to sign up.`, // (not drawn)
+    failed: 'That didn’t go through. Try again.',
+    tooFast: 'Too many tries. Wait a few minutes, then try again.',
+    formChanged: 'The club changed its questions while this page was open. Check your answers, then sign up.', // (not drawn)
+  },
+  /** After the press (the shipped confirmation; drawing tab 4's note). */
+  done: {
+    title: 'You’re signed up',
+    reference: 'Your reference:',
+    sent: (email: string) => `We sent your sign-up link to ${email}. Keep it: it shows each child’s sessions as they change.`, // (not drawn)
+    notSent: (email: string) => `We couldn’t email your sign-up link to ${email}. Open your sign-up now and bookmark it.`, // (not drawn)
+    notSentNoLink: (email: string, club: string) => `We couldn’t email your sign-up link to ${email}. To change anything, ask ${club} and quote your reference.`, // (not drawn)
+    open: 'Open your sign-up',
+  },
+  /** The family's state words (Your sign-up's pills; drawing tabs 4 and 5). */
+  state: {
+    review: 'Received',
+    accepted: 'Accepted',
+    waitlist: (n: number) => `Waitlist · ${ordinal(n)}`, // dot-join-ok: drawn ("Waitlist · 2nd")
+    offered: (d: string) => `Spot offered until ${d}`,
+    declined: 'Not accepted', // (not drawn) the drawn line under it says the club couldn't take the child
+    withdrawn: 'Withdrawn', // (not drawn)
+    lapsed: 'Offer ended', // (not drawn)
+  },
+  /** Your sign-up (drawing tab 5; C11, C16, C22). */
+  mine: {
+    title: 'Your sign-up',
+    meta: (camp: string, ref: string) => `${camp} · Reference ${ref} · quote it if you contact the club`, // dot-join-ok: drawn (tab 5)
+    keepSpot: 'Keep the spot',
+    keepSpotHint: (club: string) => `Nothing to pay yet. ${club} shows what to pay on this page once paying opens.`, // (not drawn)
+    giveUpDoor: (child: string, session: string) => `Give up ${possessive(child)} spot in ${session}`,
+    giveUpTitle: (child: string, session: string) => `Give up ${possessive(child)} spot in ${session}?`,
+    giveUpBody: (child: string, session: string, others: string[]) =>
+      `The spot goes to the next child, and ${child} comes off ${possessive(session)} waitlist.${others.length ? ` ${others.join(' and ')} ${others.length === 1 ? 'stays' : 'stay'} as ${others.length === 1 ? 'it is' : 'they are'}.` : ''}`,
+    giveUp: 'Give up the spot',
+    takeOffDoor: (child: string, session: string) => `Take ${child} off ${session}`,
+    takeOffTitle: (child: string, session: string) => `Take ${child} off ${session}?`, // (not drawn: the Give up card's pattern)
+    takeOffBody: (child: string, club: string) => `${child} comes off it now, and a freed spot goes to the next child. ${club} sees it.`, // (not drawn)
+    /** Added to Take off and Give up when it is the child's last session: they are out of the camp, so their answers go. */
+    lastSessionLine: (child: string) => `This is ${possessive(child)} only session, so ${possessive(child)} answers are removed too.`, // (not drawn)
+    takeOff: 'Take off', // (not drawn)
+    withdrawDoor: (child: string) => `Withdraw ${child} from the camp`,
+    withdrawTitle: (child: string) => `Withdraw ${child} from the camp?`, // (not drawn: the Give up card's pattern)
+    withdrawBody: (child: string) => `${child} comes off every session now, and ${possessive(child)} answers are removed. To come back, sign up again.`, // (not drawn)
+    /** The same once a session is under way: that one stays on the camp's record, with the answers. */
+    withdrawStartedBody: (child: string) => `${child} comes off every session that hasn’t started. A session already under way stays, with ${possessive(child)} answers. To come back, sign up again.`, // (not drawn)
+    withdraw: (child: string) => `Withdraw ${child}`, // (not drawn)
+    keepSignup: 'Keep the sign-up',
+    rejoin: 'Join the waitlist again',
+    rejoinHint: 'At the back of the line.', // (not drawn)
+    declinedLine: (club: string, child: string, session: string) => `${club} couldn’t take ${child} in ${session}.`,
+    cancelledLine: (session: string) => `${session} is cancelled.`, // (not drawn)
+    withdrawnAll: (child: string) => `${child} is withdrawn from the camp.`, // (not drawn)
+    linkLine: 'Anyone with this link can open this page. It stops working 30 days after the camp.',
+    noLonger: 'This link no longer works.',
+    noLongerTitle: 'This link no longer works',
+    noLongerBody: 'Check that you opened the whole link from your email, or ask the club for help.',
+    changed: 'This sign-up changed. Here it is as it is now.', // (not drawn)
+    done: { keep: 'The spot is yours.', giveUp: 'The spot is given up.', off: 'Done. The change is saved.', rejoin: 'You’re back on the waitlist.', withdraw: 'Withdrawn.' }, // (not drawn)
+  },
+  /** Every email: an account notice in the club's band, the Your sign-up link only, no child's name (/legal MUST 1). */
+  email: {
+    because: 'you signed up for this camp',
+    button: 'Your sign-up',
+    small: 'Anyone with this link can open your sign-up, so keep it to yourself.',
+    reference: (ref: string) => `Reference ${ref}.`,
+    confirm: {
+      subject: (camp: string) => `Your sign-up for ${camp}`, // (not drawn)
+      heading: 'You’re signed up',
+      body: 'This is your copy of your sign-up. Keep it.',
+      after: (club: string) => `${club} accepts each child. Your sign-up page shows each child’s sessions as they change.`, // (not drawn)
+    },
+    accepted: {
+      subject: (session: string, camp: string) => `Accepted: ${session} of ${camp}`, // (not drawn)
+      body: (session: string, camp: string, when: string) => endSentence(`A child on your sign-up is accepted in ${session} of ${camp}, ${when}`), // (not drawn)
+      after: 'Your sign-up page shows each child’s sessions.', // (not drawn)
+    },
+    declined: {
+      subject: (camp: string) => `About your sign-up for ${camp}`, // (not drawn)
+      body: (club: string, session: string) => `${club} couldn’t take a child on your sign-up in ${session}. Your sign-up page shows each child’s sessions.`, // (not drawn)
+    },
+    offer: {
+      subject: (session: string, camp: string) => `A spot opened in ${session} of ${camp}`,
+      body: (session: string, when: string, place: string) => endSentence(`A spot opened for a child on your sign-up: ${session}, ${when}${place ? `, at ${place}` : ''}`),
+      /** Session 3: nobody pays yet, so the drawn "no online payments, or a free camp" version. */
+      keep: (d: string) => `It’s kept for your child until ${d}. To keep it, choose Keep the spot on your sign-up page.`,
+      giveUp: 'If you don’t want it, give it up so the next child can have it.',
+    },
+    lapsed: {
+      subject: (session: string, camp: string) => `The spot in ${session} of ${camp} went to the next child`,
+      body: (session: string, d: string) => `The spot you were offered in ${session} was given to the next child, because it wasn’t kept by ${d}.`,
+      again: 'Your sign-up page can put your child back on the waitlist, at the back.', // (not drawn)
+    },
+    moved: {
+      subject: (session: string, camp: string) => `Moved: ${session} of ${camp}`, // (not drawn: the event's moved notice)
+      body: (club: string, session: string, camp: string, when: string) => endSentence(`${club} has moved ${session} of ${camp}. It now runs ${when}`), // (not drawn)
+      after: 'Your child keeps their place.', // (not drawn)
+    },
+    cancelled: {
+      subject: (session: string, camp: string) => `Cancelled: ${session} of ${camp}`, // (not drawn: the event's cancel notice)
+      body: (club: string, session: string, camp: string, when: string) => `${club} has cancelled ${session} of ${camp} (${when}). There’s nothing you need to do.`, // (not drawn)
+    },
+    backOn: {
+      subject: (session: string, camp: string) => `Back on: ${session} of ${camp}`, // (not drawn)
+      body: (club: string, session: string, camp: string, when: string) => `${club} has put ${session} of ${camp} back on (${when}). Your child keeps their place.`, // (not drawn)
+    },
+    campCancelled: {
+      subject: (camp: string) => `Cancelled: ${camp}`, // (not drawn: the event's cancel notice)
+      body: (club: string, camp: string, when: string) => `${club} has cancelled ${camp} (${when}). There’s nothing you need to do.`, // (not drawn)
+    },
+    campBackOn: {
+      subject: (camp: string) => `Back on: ${camp}`, // (not drawn)
+      body: (club: string, camp: string, when: string) => `${club} has put ${camp} back on (${when}). Your sign-up is as it was.`, // (not drawn)
+    },
+    sendAgain: {
+      subject: (camp: string) => `Your sign-up link for ${camp}`, // (not drawn)
+      body: 'Here’s the link to your sign-up.', // (not drawn)
+    },
+  },
+  /** The club's Sign-ups (drawing tab 5; C8, C9). */
+  list: {
+    title: 'Sign-ups',
+    allCamps: 'All camps', // (not drawn)
+    allSessions: 'All sessions',
+    loading: 'Loading sign-ups…' as const, // (not drawn)
+    campLabel: 'Camp', // (not drawn) the camp pill's label
+    viewLabel: 'View', // the shipped View pill (Registrations)
+    clear: 'Clear', // the shipped bulk bar's
+    views: { review: 'To review', accepted: 'Accepted', waitlist: 'Waitlist', ended: 'Ended' } satisfies Record<CampSignupView, string>,
+    search: 'Search children or guardians',
+    add: 'Add a sign-up',
+    cols: { child: 'Child', session: 'Session', guardian: 'Guardian', fee: 'Fee', place: 'Place', state: 'State', ended: 'Ended' },
+    childLine: (age: string, on: string) => `${age} · signed up ${day(on)}`, // dot-join-ok: drawn ("10 this year · signed up May 20")
+    byHand: (age: string) => `${age} · added by hand`, // dot-join-ok: drawn ("7 this year · added by hand")
+    waitingSince: (age: string, on: string) => `${age} · on the waitlist since ${day(on)}`, // dot-join-ok: drawn
+    earlyBird: 'early bird',
+    free: 'Free', // (not drawn)
+    approve: 'Approve',
+    menu: { decline: 'Decline', move: 'Move to another session', waitlist: 'Put on the waitlist', sendAgain: 'Send the link again', moreTime: 'Give more time', takeBack: 'Take the offer back' },
+    offerSpot: 'Offer the spot',
+    offeredUntil: (d: string) => `Offered until ${d}`,
+    nextInLine: (child: string, d: string, next: string) => `If ${possessive(child)} family doesn’t take it by ${d}, it goes to ${next}.`,
+    freeHead: (session: string) => `A spot is free in ${session}`,
+    freeBody: 'Offer it to the first child on the waitlist.', // the drawn line, without the withdrawal's name
+    endedWords: { declined: 'Declined', withdrawn: 'Withdrawn by the family', lapsed: 'Offer not kept', lapsedByClub: 'Offer taken back' } as const, // (not drawn)
+    empty: {
+      review: 'Nobody is waiting for review.', accepted: 'Nobody is accepted yet.', waitlist: 'Nobody is on a waitlist.', ended: 'Nothing has ended.',
+      noCamps: 'Add a camp or clinic to take sign-ups.', search: 'No sign-ups match that search.',
+    }, // (not drawn)
+    selected: (n: number) => `${count(n)} selected`, // (not drawn) the bulk bar
+    approveMany: (n: number) => `Approve ${count(n)}`, // (not drawn)
+    saved: 'Saved.', // (not drawn)
+    sent: 'The link is on its way.', // (not drawn)
+    notSent: 'The link didn’t send. Check the email address and try again.', // (not drawn)
+  },
+  /** The club's confirms (drawing tab 5: "Approve with its confirm", "Approve 3 sign-ups?"). */
+  confirm: {
+    approveOne: { title: (child: string, session: string) => `Approve ${child} for ${session}?`, body: 'The family is emailed that their child is accepted.', go: 'Approve' }, // (not drawn)
+    approveMany: { title: (n: number) => `Approve ${count(n)} sign-ups?`, body: 'Each family is emailed that their child is accepted.', go: (n: number) => `Approve ${count(n)}` },
+    decline: { title: (child: string, session: string) => `Decline ${child} for ${session}?`, body: 'The family is emailed that their child wasn’t accepted, and a freed spot goes to the next child.', go: 'Decline' }, // (not drawn)
+    waitlist: { title: (child: string) => `Put ${child} on the waitlist?`, body: (child: string, session: string) => `${child} goes to the back of ${possessive(session)} line, and a freed spot goes to the next child.`, go: 'Put on the waitlist' }, // (not drawn)
+    moreTime: { title: (child: string, d: string) => `Give ${possessive(child)} family until ${d}?`, body: 'The offer stays open to the end of that day.', go: 'Give more time' }, // (not drawn)
+    takeBack: { title: (child: string) => `Take the offer back from ${child}?`, body: (child: string, session: string) => `The spot is offered to the next child on the waitlist, and ${child} comes off ${possessive(session)} waitlist.`, go: 'Take the offer back' }, // (not drawn)
+    cancel: 'Cancel',
+  },
+  /** Move to another session (the row's ⋯; not drawn: the shipped Move window's pattern). */
+  move: {
+    title: (child: string) => `Move ${child} to another session`, // (not drawn)
+    from: (session: string) => `Now in ${session}.`, // (not drawn)
+    to: 'Move to', // (not drawn)
+    full: 'Full · waitlist', // (not drawn) dot-join-ok: the form's chip shape
+    hint: 'A full session puts them at the back of its waitlist. Their price stays as it was on their sign-up day.', // (not drawn)
+    go: 'Move', // (not drawn)
+    busy: 'Moving…', // (not drawn)
+    none: 'There’s no other session to move to.', // (not drawn)
+  },
+  /** The club's "+ Add a sign-up" (C5: "the club adds the child by hand"; not drawn). */
+  add: {
+    title: 'Add a sign-up',
+    guardian: 'Parent or guardian',
+    name: 'Name', email: 'Email', phone: 'Phone',
+    phoneHint: 'Optional when you add a sign-up.',
+    child: 'Child',
+    hint: 'Added by hand: the birth years aren’t checked, and nothing is emailed until you send the link. The family hasn’t ticked the guardian line or your documents, so add a child only with their say-so.', // /legal S3 (2) SHOULD
+    go: 'Add sign-up',
+    sendLink: 'Email the family their sign-up link',
+    camp: 'Camp', // (not drawn) when Sign-ups shows every camp
+    pickCamp: 'Choose a camp', // (not drawn)
+    removeChild: (n: number) => `Remove child ${n}`, // (not drawn)
+    addChild: 'Add a child', // the form's
+    sessions: 'Sessions',
+    yearHint: 'Like 2017. It shows to staff as an age.', // (not drawn)
+    busy: 'Adding…', // (not drawn)
+    done: (n: number) => `${n === 1 ? 'Sign-up' : `${n} children`} added.`, // (not drawn)
+    doneSent: 'Added. The family has their link.', // (not drawn)
+    doneNotSent: 'Added, but the link didn’t send. Try Send the link again.', // (not drawn)
+    missing: 'Fill in the starred boxes.', // (not drawn)
+  },
+  /** One sign-up, opened from a child's name on Sign-ups (not drawn: house league's record window, read only). */
+  record: {
+    aFile: 'A file', // (not drawn)
+    open: (child: string) => `Open ${possessive(child)} sign-up`, // (not drawn)
+    title: (name: string) => `${possessive(name)} sign-up`, // (not drawn) the guardian's name
+    guardian: 'Parent or guardian', // (not drawn)
+    email: 'Email', phone: 'Phone', reference: 'Reference', // (not drawn)
+    noPhone: 'None given', // (not drawn)
+    guardianLine: 'Guardian line', // (not drawn)
+    guardianTicked: (d: string) => `Ticked ${d}`, // (not drawn)
+    byHand: 'Added by hand: not ticked by the family', // (not drawn) /legal S3 (2) SHOULD
+    once: 'For the whole sign-up', // (not drawn)
+    health: 'Health', // (not drawn) the answer's chip
+    noAnswers: 'No answers.', // (not drawn)
+    withdrawn: 'Withdrawn from the camp. Their answers are removed.', // (not drawn)
+    healthHidden: 'Health answers aren’t shown: only staff who run sign-ups can read them.', // (not drawn)
+    loadFailed: 'This sign-up didn’t load. Try again.', // (not drawn)
+    loading: 'Loading the sign-up…' as const, // (not drawn)
+    close: 'Close', // (not drawn)
+  },
+  /** The camp's own page (drawing tab 2). */
+  page: {
+    signups: 'Sign-ups',
+    sessionTaken: (taken: number, spots: number, waiting: number) =>
+      `${count(taken)} of ${count(spots)}${waiting ? ` · ${count(waiting)} on the waitlist` : ''}`, // dot-join-ok: drawn ("24 of 24 · 3 on the waitlist")
+    spotsTaken: 'Spots taken',
+    spotsTakenValue: (taken: number, spots: number) => `${count(taken)} of ${count(spots)}`,
+    full: (session: string) => `${session} full`,
+    toReview: 'To review',
+    waitlist: 'Waitlist',
+    reviewHead: (n: number) => `${count(n)} ${n === 1 ? 'sign-up' : 'sign-ups'} to review`,
+    reviewBody: 'Approve or decline them on Sign-ups.',
+    review: 'Review',
+    factSignups: 'Sign-ups',
+    factLine: (auto: boolean, days: number, closesOn: string | null) =>
+      [auto ? 'Accepted while there are spots' : 'You approve each child', `offers last ${days} ${days === 1 ? 'day' : 'days'}`,
+        ...(closesOn ? [`sign up by ${day(closesOn)}`] : [])].join(' · '), // dot-join-ok: drawn ("You approve each child · offers last 3 days · sign up by Fri, Jun 25")
+    signupsOff: 'Not taking sign-ups', // (not drawn)
+    cancelSession: 'Cancel this session', // C3
+    putBack: 'Put it back', // (not drawn)
+    cancelTitle: (session: string) => `Cancel ${session}?`, // (not drawn)
+    cancelBody: (n: number) => (n ? `${count(n)} ${n === 1 ? 'family is' : 'families are'} emailed that it’s cancelled. Nobody is named.` : 'Nobody is signed up for it yet.'), // (not drawn)
+    putBackTitle: (session: string) => `Put ${session} back on?`, // (not drawn)
+    putBackBody: (n: number) => (n ? `${count(n)} ${n === 1 ? 'family is' : 'families are'} emailed that it’s back on.` : 'Nobody is signed up for it.'), // (not drawn)
+    cancelledPill: 'Cancelled', // (not drawn)
+  },
+  /** Refusals. */
+  check: {
+    noChildren: 'Add at least one child.', // (not drawn)
+    tooMany: `Sign up at most ${CAMP_CHILDREN_MAX} children at once.`, // (not drawn)
+    firstName: 'Enter a first name.',
+    lastName: 'Enter a last name.', // (not drawn)
+    nameLong: 'Keep this to 60 characters.',
+    birthYear: 'Enter the year of birth, like 2017.', // (not drawn)
+    thisChild: 'this child',
+    bornOutside: (born: string, child: string) => `This camp is for children ${born}, so ${child} can’t be signed up here.`,
+    sessions: (child: string) => `Tick at least one session for ${child}.`, // (not drawn)
+    contactName: 'Enter your name.',
+    contactNameLong: 'Keep this to 100 characters.',
+    email: 'Enter an email address we can send your sign-up link to.',
+    phone: 'Enter a phone number the camp’s staff can reach you on.', // (not drawn)
+    guardian: 'Tick this to sign up.', // (not drawn)
+    noSpot: 'There’s no free spot in this session yet.', // (not drawn)
+    notFirst: 'Offer the spot to the first child in line.', // (not drawn)
+    wrongState: 'This sign-up changed. Here it is as it is now.', // (not drawn)
+    alreadyIn: (child: string, session: string) => `${child} is already in ${session}.`, // (not drawn)
+    sessionClosed: (session: string) => `${session} is cancelled, so it can’t take a sign-up.`, // (not drawn)
+  },
+} as const;
+

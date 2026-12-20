@@ -6,7 +6,7 @@ import { requirePublicClubPage } from '@/lib/public-club-page';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
-import { readClubEventPage, readEventSignupPage } from '@/lib/club-event-public-server';
+import { readCampSignupPage, readClubEventPage, readEventSignupPage } from '@/lib/club-event-public-server';
 import { EVENT_SIGNUP_WORDS as SW, signupWhenLine } from '@/lib/club-event-signup';
 import { eventWhenLine } from '@/lib/club-events';
 import { eventPagePath } from '@/lib/club-event-public';
@@ -16,6 +16,16 @@ import kit from '@/components/public/ClubKit.module.css';
 import ClubEventSignupScreen from '@/components/public/ClubEventSignupScreen';
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import css from '@/components/public/ClubEventSignup.module.css';
+import ClubCampSignupForm from '@/components/public/ClubCampSignupForm';
+import { campIsPriced, campPublicWho, isCampKind, sessionDaysLine, sessionPricePublic, sessionTimeLine, sortSessions } from '@/lib/club-event-camp';
+import { CAMP_SIGNUP_WORDS as CS, bornWords } from '@/lib/club-camp-signup';
+import { getClubSiteContent } from '@/lib/club-page-meta';
+import { photoQuestionContact } from '@/lib/club-photos';
+import { tournamentToday } from '@/lib/timezone';
+import type { Organization } from '@/lib/types';
+import type { ClubEvent } from '@/lib/club-events';
+import type { CampBox } from '@/lib/club-camp-signup';
+import type { SignupFormView } from '@/lib/club-form-signup';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,8 +48,11 @@ export default async function ClubEventSignupPage({ params }: Params) {
   const { orgSlug, eventSlug } = await params;
   await forwardToOwnAddress(orgSlug, `/events/${eventSlug}/sign-up`);
   await requirePublicClubPage(orgSlug, 'events');
+  // Board Ready Stage 7 Session 3: a camp or clinic signs up by its own form (C5 to C7), behind the camps hold.
+  const camp = await readCampSignupPage(orgSlug, eventSlug);
+  if (camp) return <CampSignupPage orgSlug={orgSlug} eventSlug={eventSlug} {...camp} />;
   const found = await readEventSignupPage(orgSlug, eventSlug);
-  if (!found) notFound();
+  if (!found || isCampKind(found.event.kind)) notFound();
   const { org, event, box, form } = found;
   const href = await orgLinks(orgSlug);
   const eventHref = href(eventPagePath(eventSlug));
@@ -72,6 +85,48 @@ export default async function ClubEventSignupPage({ params }: Params) {
         eventHref={eventHref}
         mineBase={href(`${eventPagePath(eventSlug)}/your-sign-up/`)}
         price={box.price}
+      />
+    </PublicPage>
+  );
+}
+
+/** A camp's sign-up page (drawing tab 4): open shows the form; closed (or no box) says so with the door back. */
+async function CampSignupPage({ orgSlug, eventSlug, org, event, box, form }: {
+  orgSlug: string; eventSlug: string; org: Organization; event: ClubEvent; box: CampBox; form: SignupFormView;
+}) {
+  const href = await orgLinks(orgSlug);
+  const campHref = href(eventPagePath(eventSlug));
+  const camp = event.camp;
+  if (!camp || box.kind !== 'open') {
+    if (box.kind === 'none') notFound();
+    return (
+      <PublicPage frame="club" width="form">
+        <Link href={campHref} className={css.back}>← {CS.form.back(event.name)}</Link>
+        <div className={kit.nameBlock}>
+          <h1 className={kit.pageName}>{CS.form.title(event.name)}</h1>
+          <p className={css.boxLine}>{CS.form.nowClosed}</p>
+        </div>
+      </PublicPage>
+    );
+  }
+  const today = tournamentToday();
+  const [site, photoContact] = await Promise.all([getClubSiteContent(org.id), photoQuestionContact(org.id).catch(() => null)]);
+  return (
+    <PublicPage frame="club" width="form">
+      <ClubCampSignupForm
+        clubName={org.name} campName={event.name} whenLine={eventWhenLine(event)} forWhom={campPublicWho(event.kind, camp.settings)}
+        bornFrom={camp.settings.bornFrom} bornTo={camp.settings.bornTo} born={bornWords(camp.settings)}
+        offerDays={camp.settings.offerDays} autoAccept={camp.settings.autoAccept} priced={campIsPriced(camp.sessions)}
+        sessions={sortSessions(camp.sessions).flatMap(s => {
+          const b = box.sessions[s.id];
+          return b ? [{ id: s.id, name: s.name, days: sessionDaysLine(s), time: sessionTimeLine(s), price: sessionPricePublic(s, camp.settings, today), box: b }] : [];
+        })}
+        questions={form.questions} documents={form.documents} stamp={form.stamp}
+        contactEmail={site?.contactEmail ?? null} photoContact={photoContact}
+        postUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/sign-up`}
+        formUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/form`}
+        privacyHref={getOrgPrivacyPolicyHref(org)} campHref={campHref}
+        mineBase={href(`${eventPagePath(eventSlug)}/your-sign-up/`)}
       />
     </PublicPage>
   );

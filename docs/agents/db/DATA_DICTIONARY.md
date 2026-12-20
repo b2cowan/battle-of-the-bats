@@ -8305,6 +8305,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:photo_answers.tryout_registration_id -->
 <!-- dict:col:photo_answers.roster_player_id -->
 <!-- dict:col:photo_answers.child_id -->
+<!-- dict:col:photo_answers.camp_child_id -->
 <!-- dict:col:photo_answers.answer -->
 <!-- dict:col:photo_answers.words_version -->
 <!-- dict:col:photo_answers.words_shown -->
@@ -8888,7 +8889,11 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_events.early_bird_until -->
 <!-- dict:col:club_events.deposit_cents -->
 <!-- dict:col:club_events.rest_due_on -->
+<!-- dict:col:club_events.camp_auto_accept -->
+<!-- dict:col:club_events.camp_offer_days -->
 **A camp or clinic's own settings (Board Ready Stage 7 Session 2, mig 660; C2, C10, C12, C14 ruled 2026-12-17):** **`born_from_year`** / **`born_to_year`** (smallint, nullable, 1900–2100; Who it's for, birth years counted from January 1; null = no limit on that side; CHECK `club_events_born_years`: from ≤ to) / **`overnight`** (bool NOT NULL, default false; "Children sleep at the camp", which adds /accounting's GST/HST warning) / **`early_bird_until`** (date, nullable; the last day a session's `early_price_cents` applies, on or before the first day) / **`deposit_cents`** (int, nullable, 1–1,000,000; "Deposit a session") / **`rest_due_on`** (date, nullable; "The rest is due by"; CHECK `club_events_rest_due_with_deposit`: only with a deposit). All null/false on every other kind. **Gotchas:** (1) the app checks the dates against the first session day and drops the deposit, due day and early-bird date on a free camp; the database holds only the shapes above. (2) **`tax_class`** on a camp or clinic starts `exempt` in the window (C14, /accounting), with warnings, never a block; the rate is the club's billing province (owner 2026-12-18). (3) **The event row follows its sessions** (`club_event_sessions_follow`): for a camp or clinic `starts_on` / `ends_on` are the sessions' first and last day, `all_day` false, and `start_time` / `end_time` the earliest session's; nothing writes them after that (the app's first insert of a camp only seeds them from its sessions, and the sessions step corrects them in the same transaction, mig 663). (4) Changing `kind` into or out of `camp | clinic` is refused while the event has any sign-up or payment row (trigger `club_events_kind_guard`, ES081); into one needs a session first (ES080); out of one deletes its sessions (`club_events_kind_changed`). Session 2 takes no sign-ups for a camp (`signups_on` stays false).
+
+**A camp's sign-up (Board Ready Stage 7 Session 3, mig 666; C8, C9 ruled 2026-12-17):** **`camp_auto_accept`** (bool NOT NULL, default false; "Accept sign-ups while there are spots": off, the club approves each child on Sign-ups and presses Offer the spot when one frees; on, a child is accepted while their session has a spot left and a freed spot is offered by itself) / **`camp_offer_days`** (smallint NOT NULL, default 3, CHECK 1–14; "Offer a freed spot for N days": an offer lasts to the end of its last day in Toronto, never past the session's first day). A camp's sign-up uses the event's own `signups_on` ("Take sign-ups on the camp's page") and `signup_closes_on` ("Sign up by"); CHECK `club_events_camp_family_only`: a camp or clinic is `who_signs_up = 'family'` with `signup_spots` null (spots are per session). A camp never takes a `club_event_signups` row (trigger `club_event_signups_not_a_camp`, ES001, for families and team lists alike); its sign-ups are `club_camp_signups`. The kind lock (`club_events_kind_guard`, ES081) counts camp sign-ups, and a camp whose form asks for a file stays a camp. Club staff is refused while a camp has anyone on it (`club_events_camp_staff_guard`, ES010).
 
 **Where it was before its latest move (Board Ready Stage 5 Part 5 Session 3 part 4, mig 641; ask 82A):** **`moved_from_starts_on`** (date) / **`moved_from_start_time`** (time) / **`moved_from_all_day`** (boolean) / **`moved_on_at`** (timestamptz), all nullable — the day, start and All day the event had before its LATEST change of day, start or All day by any door (Move this event or the plain edit; trigger `club_events_move_guard` stamps them), and when. NULL = never moved. A team's schedule row reads "Moved from {day}." while `moved_from_starts_on` differs from `starts_on` and the event isn't cancelled (`readListedEvents`); a team's bill room shows its move callout when the move came after the bill and today is on or before the new day. Only the latest move is kept: the history of moves is `club_event_moves`.
 
@@ -8914,7 +8919,93 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_event_sessions.early_price_cents -->
 <!-- dict:col:club_event_sessions.created_at -->
 <!-- dict:col:club_event_sessions.updated_at -->
+<!-- dict:col:club_event_sessions.cancelled_at -->
 **`id`** (uuid PK; made by the window for a new session) / **`event_id`** (FK → `club_events.id` ON DELETE CASCADE; index) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; index) / **`name`** (text, 1–60; families see it) / **`day_mode`** (`run | dates`: "A run of days" or "Chosen dates") / **`days`** (date[], 1–120, sorted, each once) / **`start_time`** / **`end_time`** (time NOT NULL, club-zone wall clock; end after start) / **`spots`** (int, 1–5000) / **`price_cents`** (int, nullable, 0–1,000,000; null = free) / **`early_price_cents`** (int, nullable; less than `price_cents`; applies until the event's `early_bird_until`) / **`created_at`** / **`updated_at`**.
+
+**`cancelled_at`** (timestamptz, nullable; mig 666, C3: "Cancel this session" sets it and "Put it back" clears it through `club_camp_session_cancel`; a cancelled session takes no sign-up and offers no spot, its children keep their states, and its families are told with no child named). **Since mig 666, `club_event_sessions_set` refuses to remove a session with anyone on it (`has_signups`, detail the session's name) and to set spots below the children holding one (`spots_below`, detail `name|held`); after a save with the switch on, a session that grew offers its new spots; it answers `{ok, offered: [ids]}`.**
+
+## `club_camp_signups`
+<!-- dict:table:club_camp_signups -->
+
+**Purpose:** **A family's camp sign-up** (Board Ready Stage 7 Session 3, **mig 666**; C1, C6, C7, C13 ruled 2026-12-17). One per family press, or per club "+ Add a sign-up"; later one payment (ruling 11). No account: the guardian gets a signed link (`lib/club-camp-link.ts`, never stored) whose version is `link_version`. Its answers hang on `submission_id`.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by the `club_camp_*` functions of mig 666 (each takes the EVENT's row lock first): `club_camp_signup_place` (the family's press and the club's "+ Add a sign-up"), `club_camp_decide` (Approve, Decline, Put on the waitlist, Offer the spot, Give more time, Take the offer back), `club_camp_move_child`, `club_camp_family_act` (Keep the spot, Give up, Take Maya off Week 2, Join the waitlist again), `club_camp_withdraw`, `club_camp_session_cancel`, `club_camp_offer_open` (the switch turned on, or a camp put back), `club_camp_offers_lapse` and `club_camp_sweep` (both in the six-hourly club-form-files-sweep job). Read by `lib/club-camp-signup-server.ts` (the one door).
+
+**Gotchas:** (1) **A camp never writes `club_event_signups`** (C1); this is its own table. (2) **The clean-up:** `club_camp_sweep` removes the whole sign-up 90 days after the camp's last day, 30 days after a cancel not put back; a sign-up left with no child goes too. (3) Deleting it deletes its once-per-sign-up files and its form submission (trigger `club_camp_signup_gone`), and its children by cascade. (4) Never passed to the club's email lists; no email names a child.
+
+<!-- dict:col:club_camp_signups.id -->
+<!-- dict:col:club_camp_signups.org_id -->
+<!-- dict:col:club_camp_signups.event_id -->
+<!-- dict:col:club_camp_signups.submission_id -->
+<!-- dict:col:club_camp_signups.ref -->
+<!-- dict:col:club_camp_signups.contact_name -->
+<!-- dict:col:club_camp_signups.contact_email -->
+<!-- dict:col:club_camp_signups.guardian_phone -->
+<!-- dict:col:club_camp_signups.guardian_words -->
+<!-- dict:col:club_camp_signups.guardian_version -->
+<!-- dict:col:club_camp_signups.guardian_at -->
+<!-- dict:col:club_camp_signups.added_by_club -->
+<!-- dict:col:club_camp_signups.added_by_user_id -->
+<!-- dict:col:club_camp_signups.link_version -->
+<!-- dict:col:club_camp_signups.created_at -->
+<!-- dict:col:club_camp_signups.updated_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE; index) / **`event_id`** (FK → `club_events` CASCADE; index with created_at) / **`submission_id`** (FK → `club_form_submissions` SET NULL) / **`ref`** (text, `^[A-Z0-9-]{6,14}$`, UNIQUE per event; the reference the family quotes) / **`contact_name`** (1–100) / **`contact_email`** (3–254; where the link goes) / **`guardian_phone`** (text 7–30; C6: required on a family's sign-up, CHECK `club_camp_signups_phone_online`; seen by staff who open Events; cleared with the sign-up) / **`guardian_words`** / **`guardian_version`** / **`guardian_at`** (the fixed guardian line as ticked, C7; all three or none, CHECK `club_camp_signups_guardian_line`; null only on a club-added sign-up) / **`added_by_club`** (bool) / **`added_by_user_id`** (FK → `auth.users` SET NULL) / **`link_version`** (int, default 0; bumped to replace the link) / **`created_at`** / **`updated_at`**.
+
+## `club_camp_children`
+<!-- dict:table:club_camp_children -->
+
+**Purpose:** **A child on a camp sign-up** (mig 666; C5). First and last name and a **year** of birth, never a full date (the instructor reads "10 this year"). Never on a receipt or in an email.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by the `club_camp_*` functions of mig 666 (each takes the EVENT's row lock first): `club_camp_signup_place` (the family's press and the club's "+ Add a sign-up"), `club_camp_decide` (Approve, Decline, Put on the waitlist, Offer the spot, Give more time, Take the offer back), `club_camp_move_child`, `club_camp_family_act` (Keep the spot, Give up, Take Maya off Week 2, Join the waitlist again), `club_camp_withdraw`, `club_camp_session_cancel`, `club_camp_offer_open` (the switch turned on, or a camp put back), `club_camp_offers_lapse` and `club_camp_sweep` (both in the six-hourly club-form-files-sweep job). Read by `lib/club-camp-signup-server.ts` (the one door).
+
+**Gotchas:** (1) A child outside the camp's born years is refused online (ES090) and **never written**; the club may add one by hand (`added_by_club`). (2) Per-child answers are `club_form_answers` with `subject_table = 'club_camp_children'`; files, ticks and clears likewise; the photo answer is `photo_answers.camp_child_id`. All go with the child (trigger `club_camp_child_gone`, files onto `club_form_storage_removals`). (3) A family's "Withdraw … from the camp" clears them AT ONCE and stamps `answers_cleared_at` (C13), the row staying for the club's Ended view until the clean-up. (4) `club_camp_sweep` deletes a child left in no session.
+
+<!-- dict:col:club_camp_children.id -->
+<!-- dict:col:club_camp_children.org_id -->
+<!-- dict:col:club_camp_children.event_id -->
+<!-- dict:col:club_camp_children.signup_id -->
+<!-- dict:col:club_camp_children.first_name -->
+<!-- dict:col:club_camp_children.last_name -->
+<!-- dict:col:club_camp_children.birth_year -->
+<!-- dict:col:club_camp_children.position -->
+<!-- dict:col:club_camp_children.added_by_club -->
+<!-- dict:col:club_camp_children.answers_cleared_at -->
+<!-- dict:col:club_camp_children.created_at -->
+<!-- dict:col:club_camp_children.updated_at -->
+**`id`** (uuid PK) / **`org_id`** / **`event_id`** (FK CASCADE; index) / **`signup_id`** (FK → `club_camp_signups` CASCADE) / **`first_name`** / **`last_name`** (1–60) / **`birth_year`** (smallint 1900–2100) / **`position`** (1–20, UNIQUE per sign-up) / **`added_by_club`** (bool) / **`answers_cleared_at`** (timestamptz; the family's withdrawal cleared the answers) / **`created_at`** / **`updated_at`**.
+
+## `club_camp_child_sessions`
+<!-- dict:table:club_camp_child_sessions -->
+
+**Purpose:** **One child's state in one session** (mig 666; C1, C8, C9, C11, C22). `review` / `accepted` / `offered` **hold a spot**; `waitlist` holds its place in line; `declined` / `withdrawn` / `lapsed` are ended. The price is frozen on the sign-up day for Session 4's money.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by the `club_camp_*` functions of mig 666 (each takes the EVENT's row lock first): `club_camp_signup_place` (the family's press and the club's "+ Add a sign-up"), `club_camp_decide` (Approve, Decline, Put on the waitlist, Offer the spot, Give more time, Take the offer back), `club_camp_move_child`, `club_camp_family_act` (Keep the spot, Give up, Take Maya off Week 2, Join the waitlist again), `club_camp_withdraw`, `club_camp_session_cancel`, `club_camp_offer_open` (the switch turned on, or a camp put back), `club_camp_offers_lapse` and `club_camp_sweep` (both in the six-hourly club-form-files-sweep job). Read by `lib/club-camp-signup-server.ts` (the one door).
+
+**Gotchas:** (1) **Spots left = `spots` − holding** (`club_camp_session_held`); a child waiting for review holds a spot (Session 3 call, 2026-12-19, as house league). (2) **Nobody jumps the line:** while anyone waits, a new child joins the back. (3) **The offer:** the first in line only; by itself with `camp_auto_accept`, by the club's Offer the spot without; a lapse, a Give up and a Take the offer back always offer the next child. `offer_until` is the midnight AFTER the offer's last day (Toronto), never past the session's start. An offer on a cancelled session or camp does not lapse; put back, it gets a fresh window. A lapse by the job keeps `offer_until` (its email names that day). A child the family has taken off everything, with nothing to rejoin, has their answers, files, ticks and photo answer deleted at once; a session already under way that they were accepted in keeps them. (4) `session_id` is ON DELETE NO ACTION: a session with anyone on it is never removed (the event's own delete still cascades). (5) The clean-up: a decline 30 days after it; `waitlist` / `lapsed` 30 days after the camp's last day; everything with the sign-up at 90. (6) `offer_emailed_at` / `lapse_emailed_at` claim each email once.
+
+<!-- dict:col:club_camp_child_sessions.id -->
+<!-- dict:col:club_camp_child_sessions.org_id -->
+<!-- dict:col:club_camp_child_sessions.event_id -->
+<!-- dict:col:club_camp_child_sessions.session_id -->
+<!-- dict:col:club_camp_child_sessions.signup_id -->
+<!-- dict:col:club_camp_child_sessions.child_id -->
+<!-- dict:col:club_camp_child_sessions.state -->
+<!-- dict:col:club_camp_child_sessions.waitlist_position -->
+<!-- dict:col:club_camp_child_sessions.waitlist_since -->
+<!-- dict:col:club_camp_child_sessions.offered_at -->
+<!-- dict:col:club_camp_child_sessions.offer_until -->
+<!-- dict:col:club_camp_child_sessions.offer_emailed_at -->
+<!-- dict:col:club_camp_child_sessions.lapse_emailed_at -->
+<!-- dict:col:club_camp_child_sessions.price_cents -->
+<!-- dict:col:club_camp_child_sessions.early_bird -->
+<!-- dict:col:club_camp_child_sessions.signed_up_on -->
+<!-- dict:col:club_camp_child_sessions.decided_at -->
+<!-- dict:col:club_camp_child_sessions.decided_by -->
+<!-- dict:col:club_camp_child_sessions.ended_at -->
+<!-- dict:col:club_camp_child_sessions.ended_by -->
+<!-- dict:col:club_camp_child_sessions.created_at -->
+<!-- dict:col:club_camp_child_sessions.updated_at -->
+**`id`** (uuid PK) / **`org_id`** / **`event_id`** (FK CASCADE; index with state) / **`session_id`** (FK → `club_event_sessions`, NO ACTION; index with state and position) / **`signup_id`** (FK CASCADE; index) / **`child_id`** (FK → `club_camp_children` CASCADE; UNIQUE with session_id) / **`state`** (`review | accepted | waitlist | offered | declined | withdrawn | lapsed`) / **`waitlist_position`** (int ≥ 1, only while `waitlist`) / **`waitlist_since`** ("on the waitlist since") / **`offered_at`** / **`offer_until`** (set while `offered`, and kept on a row the job lapsed; partial index) / **`offer_emailed_at`** / **`lapse_emailed_at`** / **`price_cents`** (0–1,000,000 or null = free; the early or full price on the sign-up day) / **`early_bird`** (bool) / **`signed_up_on`** (date, the club's day) / **`decided_at`** / **`decided_by`** (FK → `auth.users` SET NULL) / **`ended_at`** (set exactly when ended) / **`ended_by`** (`family | club | lapse`) / **`created_at`** / **`updated_at`**.
 
 ## `club_helpers`
 <!-- dict:table:club_helpers -->

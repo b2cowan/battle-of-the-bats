@@ -5,10 +5,11 @@ import { readClubEvent } from '@/lib/club-events-server';
 import { ensureEventForm } from '@/lib/club-form-server';
 import { questionsPlanRefusal } from '@/lib/club-form-route';
 import { addQuestion } from '@/lib/club-form-editor';
-import { EVENT_FORM_SHAPE } from '@/lib/club-form';
+import { eventFormShape } from '@/lib/club-form';
+import { isCampKind } from '@/lib/club-event-camp';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 
-/** ADD A QUESTION to a club event's sign-up (Board Ready Stage 5 Part 3 ruling 5): For each person or Once, Health allowed, no file. */
+/** ADD A QUESTION to a club event's sign-up (Board Ready Stage 5 Part 3 ruling 5): For each person or Once, Health allowed, no file (a camp's form takes File questions). */
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ eventId: string }> };
@@ -22,5 +23,6 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const plan = questionsPlanRefusal(gate.ctx);
   if (plan) return plan;
   const formId = await ensureEventForm(gate.ctx.org.id, event.id);
-  return addQuestion(gate.ctx, formId, req, EVENT_FORM_SHAPE);
+  // A camp's form takes File questions; a banquet's never does (mig 569, ES020).
+  return addQuestion(gate.ctx, formId, req, eventFormShape(isCampKind(event.kind)));
 }, { route: '/api/admin/events/[eventId]/form/questions' });

@@ -25,7 +25,7 @@ import { isTournamentTier } from '@/lib/billing-urls';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import { canOpenCalendar, clubPlaceAt, type ClubPlaceAt, type PlaceTab } from '@/lib/admin-kit-nav';
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
-import { useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
+import { useEventsSignups, useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
 import { useCommunicationsLink, useEventsLink, usePeopleLink, useSponsorshipsLink, useOrgTabs, usePermitsLink, useTournamentSettingsTabs } from '@/components/admin/kit/useAdminKitNav';
 import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
 
@@ -55,6 +55,8 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
   const peopleLink = usePeopleLink();
   // The Public site's Photos tab (Club Website Stage 3, 3E): the brief carries its count exactly where the routes open it.
   const opensSitePhotos = useSitePhotos();
+  // Events' Sign-ups tab (Board Ready Stage 7 Session 3, ruling 1): the brief says the club has a camp or clinic.
+  const eventsSignups = useEventsSignups();
   // A Tournament plan's Settings & access tabs (navigation Phase 2 Part B, E3 + P1): the sidebar's row reads the same list.
   const tournamentSettingsTabs = useTournamentSettingsTabs();
   // A cancelled account has one page and no place (`AdminChrome`'s `suspended`): its bar names the organization and its strip
@@ -78,6 +80,7 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
     opensSponsorships: !!sponsorshipsLink,
     // Events' row's own gate (Board Ready Stage 5), so the bar names it exactly where the sidebar lists it.
     opensEvents: !!eventsLink,
+    eventsSignups,
     // People's row's own gate (Board Ready Stage 3), so the bar names it exactly where the sidebar lists it.
     opensPeople: !!peopleLink,
     // Phase 3 (round 5): each named screen's OWN refusal rule, so the header never names a screen over its refusal (Q5).

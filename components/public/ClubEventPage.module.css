@@ -28,6 +28,7 @@
 .session + .session { border-top: 1px solid var(--club-line); }
 .sessionName { font: 600 1rem/1.3 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
 .sessionLine { font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); font-variant-numeric: tabular-nums; }
+.sessionSpots { margin-top: 2px; font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); }
 .sessionPrice { margin-top: 2px; font: 600 0.875rem/1.4 var(--club-text-face); color: var(--club-text); font-variant-numeric: tabular-nums; }
 
 /* The club's own lines, as it wrote them. */

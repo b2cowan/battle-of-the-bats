@@ -6,7 +6,7 @@ import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { tournamentToday } from '@/lib/timezone';
 import { paidEventsOpen } from '@/lib/paid-events-open';
-import { readClubEventPage, readEventPageBox } from '@/lib/club-event-public-server';
+import { readClubEventPage, readEventPageBox, readEventPageCampBox } from '@/lib/club-event-public-server';
 import { eventSponsorsFor } from '@/lib/club-sponsorships-server';
 import { PUBLIC_EVENT_WORDS, eventIsSearchable, eventPagePath, eventPreviewLine, publicEventState } from '@/lib/club-event-public';
 import { eventCard, shareCardPath } from '@/lib/club-share';
@@ -59,15 +59,17 @@ export default async function ClubEventPage({ params }: Params) {
   if (state === 'ended') return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
   // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it; the
   // sign-up box counted now (Session 3B).
-  const [site, box, sponsors] = await Promise.all([
+  const [site, box, sponsors, campBox] = await Promise.all([
     getClubSiteContent(org.id), readEventPageBox(event, org.id),
     // A sponsor read that fails leaves the page without the line, never without the page (as the division line's).
     state === 'coming' ? eventSponsorsFor(org.id, event.id).catch(() => []) : Promise.resolve([]),
+    // Board Ready Stage 7 Session 3: a camp's own box (each session's spots), behind the camps hold.
+    event.camp ? readEventPageCampBox(event) : Promise.resolve(null),
   ]);
   // Session 4B Session 2 (ruling 6): "Already signed up? Email me my link", behind the paid events switch (the 2026-12-10 Privacy version covers it).
   const linkApiUrl = paidEventsOpen() ? `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link` : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
-      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} today={today} />
+      box={box} campBox={campBox} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} today={today} />
   );
 }

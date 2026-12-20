@@ -130,7 +130,7 @@ const BRIEF_CARDS: BriefCardSpec[] = [
   },
 ];
 
-type Attention = { pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null };
+type Attention = { pendingTournamentCount: number; pendingLeagueCount: number; openLeagueSeasonId: string | null; pendingCampCount?: number };
 type Checklist = StillToDoChecklist;
 
 /**
@@ -189,7 +189,8 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   // Today's hub's two registration counts (its attention box) — kept for the club that runs a house
   // league or hosts tournaments. Only asked where the person can open that program.
   const [attention, setAttention] = useState<Attention | null>(null);
-  const wantsAttention = canOpen('module_tournaments') || canOpen('module_house_league');
+  // Board Ready Stage 7 Session 3: Events too, for its camp sign-ups to review.
+  const wantsAttention = canOpen('module_tournaments') || canOpen('module_house_league') || canOpen('module_events');
   useEffect(() => {
     if (!slug || !wantsAttention) return;
     let stale = false;
@@ -273,6 +274,10 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
       key: 'league', label: door.label, n: attention.pendingLeagueCount, sub: door.sub,
       href: door.href(base, attention.openLeagueSeasonId),
     });
+  }
+  if (attention && canOpen('module_events') && (attention.pendingCampCount ?? 0) > 0) {
+    const door = MORNING_REGISTRATION_DOORS.camps;
+    extraCards.push({ key: 'camps', label: door.label, n: attention.pendingCampCount!, sub: door.sub, href: door.href(base) });
   }
   if (attention && canOpen('module_tournaments') && attention.pendingTournamentCount > 0) {
     const door = MORNING_REGISTRATION_DOORS.tournament;

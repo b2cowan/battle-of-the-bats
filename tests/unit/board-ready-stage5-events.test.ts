@@ -194,6 +194,12 @@ describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', (
       // Session 4B (ruling 4): the club sends a family its receipt again, at its press.
       ['app/api/admin/events/[eventId]/signups/[signupId]/receipt/route.ts', /resendEventReceipt\(/],
       ['app/api/admin/events/[eventId]/signups/health/route.ts', /writeOrgAuditFirst\(ctx\.org\.id, ctx\.user\.id, null, HEALTH_EXPORT_ACTION, \{ eventId: event\.id \}\)/],
+      // Board Ready Stage 7 Session 3 (C8, C9, C3): a camp's doors email the family at the club's press (accepted, not accepted,
+      // a spot offered, the link again, a session cancelled or back on) and log the press, each through the held camp module.
+      ['app/api/admin/events/[eventId]/camp-signups/route.ts', /campClubAdd\(/],
+      ['app/api/admin/events/[eventId]/camp-signups/rows/[rowId]/route.ts', /campClubDecide\(/],
+      ['app/api/admin/events/[eventId]/camp-signups/signups/[signupId]/route.ts', /campClubSendLink\(/],
+      ['app/api/admin/events/[eventId]/sessions/[sessionId]/route.ts', /campClubSessionCancel\(/],
     ]);
     for (const f of files) {
       const said = named.get(f);

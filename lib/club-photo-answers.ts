@@ -36,7 +36,9 @@ export type PhotoAnswer = 'yes' | 'no';
 export type PhotoAnswerSubject =
   | { leagueRegistrationId: string }
   | { tryoutRegistrationId: string }
-  | { rosterPlayerId: string };
+  | { rosterPlayerId: string }
+  /** Board Ready Stage 7 Session 3 (mig 666): a camp child, answered on the camp form; deleted with the child (O4). */
+  | { campChildId: string };
 
 /** A family's own answer keeps no email: the sign-up already holds it (Privacy 2026-12-01: only a WRITTEN answer keeps one). */
 export type FamilyAnswerRecord = { by: 'family' };
@@ -47,7 +49,7 @@ export type PhotoAnswerRecord = FamilyAnswerRecord | ClubAnswerRecord;
 
 /** A roster place is answered only by the club, recording what the family wrote (R1, R3); the database refuses a family row. */
 type SubjectAndRecord =
-  | { subject: { leagueRegistrationId: string } | { tryoutRegistrationId: string }; record: PhotoAnswerRecord }
+  | { subject: { leagueRegistrationId: string } | { tryoutRegistrationId: string } | { campChildId: string }; record: PhotoAnswerRecord }
   | { subject: { rosterPlayerId: string }; record: ClubAnswerRecord };
 
 /** The columns' limits, so a long or blank value is fixed here instead of failing the insert's CHECK. */
@@ -61,6 +63,7 @@ function subjectColumns(subject: PhotoAnswerSubject) {
     league_registration_id: 'leagueRegistrationId' in subject ? subject.leagueRegistrationId : null,
     tryout_registration_id: 'tryoutRegistrationId' in subject ? subject.tryoutRegistrationId : null,
     roster_player_id: 'rosterPlayerId' in subject ? subject.rosterPlayerId : null,
+    ...('campChildId' in subject ? { camp_child_id: subject.campChildId } : {}),
   };
 }
 
@@ -103,7 +106,7 @@ export const photoPickIn = (v: unknown): PhotoAnswer | null => (v === 'yes' || v
  * failure can only ever hold a photo back. Never throws: a form's sign-up already stands.
  */
 export async function appendFamilyPhotoAnswers(orgId: string, club: string, rows: {
-  subject: { leagueRegistrationId: string } | { tryoutRegistrationId: string };
+  subject: { leagueRegistrationId: string } | { tryoutRegistrationId: string } | { campChildId: string };
   answer: PhotoAnswer;
   door: PhotoQuestionDoor;
 }[]): Promise<'saved' | 'closed' | 'failed'> {

@@ -16,7 +16,7 @@
  */
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, zonedWallClockToUtc } from './timezone';
 import type { ClubEvent } from './club-events';
-import type { SignupQuestion } from './club-form-signup';
+import { checkAnswers, type AnswerOut, type SignupQuestion } from './club-form-signup';
 import { endSentence, formatTime, joinWithAnd } from './utils';
 import { isValidEmail } from './auth-errors';
 
@@ -151,6 +151,41 @@ export type SignupDraftErrors = {
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const tidy = (v: unknown): string => str(v).trim().replace(/\s+/g, ' ');
+
+/** An answer as a sign-up form sends it: `person` is the place on the form, null for a once-per-sign-up question. */
+export type RawSignupAnswer = { questionId: string; person?: number | null; text?: string; choiceIds?: string[]; bool?: boolean | null; date?: string; fileId?: string };
+export const rawSignupAnswers = (v: unknown, peopleMax: number): RawSignupAnswer[] =>
+  (Array.isArray(v) ? v.filter((a): a is RawSignupAnswer => !!a && typeof a === 'object' && typeof (a as RawSignupAnswer).questionId === 'string').slice(0, peopleMax * 200) : []);
+
+/** Check the club's questions for each person and once (the shipped checker; the person's first name in its words). A banquet's
+ *  and a camp's sign-up both. `kept` names the places where a stored health answer stands (Change your answers). */
+export function checkPeopleAnswers(questions: readonly SignupQuestion[], people: readonly { firstName: string; position: number }[],
+  raw: RawSignupAnswer[], kept: ReadonlySet<string> = new Set()):
+  { answers: (AnswerOut & { person: number | null })[]; errors: Record<string, string> } {
+  const asked = (person: number | null) => questions.filter(q => q.asked === (person == null ? 'once' : 'per_subject') && !kept.has(answerKey(person, q.id)));
+  const out: (AnswerOut & { person: number | null })[] = [];
+  let errors: Record<string, string> = {};
+  for (const p of people) {
+    const c = checkAnswers(asked(p.position), raw.filter(a => a.person === p.position), p.firstName, qid => answerKey(p.position, qid));
+    out.push(...c.answers.map(a => ({ ...a, person: p.position })));
+    errors = { ...errors, ...c.errors };
+  }
+  const c = checkAnswers(asked(null), raw.filter(a => a.person == null), null, qid => answerKey(null, qid));
+  out.push(...c.answers.map(a => ({ ...a, person: null })));
+  return { answers: out, errors: { ...errors, ...c.errors } };
+}
+
+/** A person leaves a form: their answers go, and later people's move up a place (answers are keyed by place, `answerKey`). */
+export function answersWithoutPlace<T>(answers: Readonly<Record<string, T>>, place: number): Record<string, T> {
+  const next: Record<string, T> = {};
+  for (const [k, v] of Object.entries(answers)) {
+    const m = /^p(\d+)\.(.+)$/.exec(k);
+    if (!m) { next[k] = v; continue; }
+    const at = Number(m[1]);
+    if (at !== place) next[at > place ? answerKey(at - 1, m[2]) : k] = v;
+  }
+  return next;
+}
 
 /** Prove the people and the contact (the club's questions are proved by the shipped form checker). */
 export function checkSignupPeople(people: unknown, contact: unknown):
