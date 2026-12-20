@@ -40,8 +40,9 @@ export const WEB_ADDRESS_WORDS = {
   publicUrlLead: (address: string) => `The first part, ${address}, is your web address, shared by every tournament.`,
   /** Tournament and Tournament Plus: a link to Settings & access (a tournament tier never links into the org admin). */
   publicUrlTournament: 'Change it in Settings & access.',
-  /** League and Club: the organization's Settings, where the address lives on those plans. */
-  publicUrlClub: 'Change it in your organization’s Settings.',
+  /** League and Club: a club can no longer change its FieldLogicHQ address (Club seats Stage 2, ruling 10, owner 2026-12-19);
+   *  its own address, connected in Public site, is how it gets another. */
+  publicUrlClub: 'To use your own address, connect it in Public site.',
   /** A Premium Coaches Portal: Team settings › Organization, where its web address lives (Settings in both workspaces). */
   publicUrlPremium: 'Change it in Team settings.',
   /**
@@ -54,13 +55,8 @@ export const WEB_ADDRESS_WORDS = {
   hintOwn: (own: string) => `The last part of your FieldLogicHQ address. Links to ${own} keep working if you change it.`,
   askBodyOwn: (from: string, to: string, own: string) =>
     `Every link that uses fieldlogichq.ca/${from} stops working as soon as you change it. Links to ${own} keep working. Nothing redirects to fieldlogichq.ca/${to}.`,
-  /** The club's Settings: the field's warning once it is changed (its field and hint are unchanged). */
-  clubWarning: 'Changing your web address immediately breaks every existing link to your organization — your schedule, standings, registration form, team pages, and any links sent to coaches in past emails or posted publicly.',
-  /** The club's Settings field hint (Club Tier 4e): unchanged until the club has its own web address handed out. */
-  clubHint: 'Only lowercase letters, numbers, and hyphens. Changing it breaks existing links.',
-  /** While the club's own address is handed out, its links do not depend on this field; only the FieldLogicHQ ones do. */
-  clubHintOwn: (own: string, slug: string) =>
-    `Only lowercase letters, numbers, and hyphens. Links to ${own} keep working if you change it. Links to fieldlogichq.ca/${slug} stop.`,
+  // ⚰ The club's Settings field (clubHint, clubWarning and their own-address forms) left with ruling 10: Club details
+  // shows the address as a fact (`ORG_SETTINGS_WORDS.details`).
   /**
    * A Premium Coaches Portal's Team settings › Organization (Settings in both workspaces Session 2): the same window, in a
    * coach's words. What a coach's address is the start of: the team's public page and the tournaments the team RUNS (not
@@ -69,6 +65,4 @@ export const WEB_ADDRESS_WORDS = {
   teamDoorLine: (address: string) => `fieldlogichq.ca/${address} — the start of your team’s public page and your tournaments’ links.`,
   teamHint: 'The start of your team’s public page and of the tournaments you run.',
   teamWarning: 'Changing your web address breaks every existing link to your team’s public page and the tournaments you run — shared links, bookmarks and links in past emails.',
-  clubWarningOwn: (own: string, slug: string) =>
-    `Changing your web address immediately breaks every link that uses fieldlogichq.ca/${slug}. Links to ${own} keep working.`,
 } as const;

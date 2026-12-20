@@ -81,14 +81,15 @@ describe("the admin kit nav — today's gates", () => {
       base: BASE, role, isCanceled, canSeeMembers: true,
     }).map(l => l.label);
     // Club seats Stage 1 (asks 1 and 14): the Venue library left Organization for Permits & venues' Venues tab.
-    assert.deepEqual(labels('owner'), ['Members', 'Audit log', 'Settings', 'PDF settings']);
+    // Club seats Stage 2 (2A): a club's Members tab is 'The board', and Audit log moved last.
+    assert.deepEqual(labels('owner'), ['The board', 'Settings', 'PDF settings', 'Audit log']);
     const teamLinks = kitOrgLinks({ base: BASE, role: 'owner', isCanceled: false, canSeeMembers: true, isTeamWorkspace: true });
     assert.equal(teamLinks.find(link => link.key === 'org/members')?.label, 'Staff & access');
     assert.equal(teamLinks.find(link => link.key === 'org/members')?.href, `${BASE}/org/members`);
     // An admin reaches Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
-    assert.deepEqual(labels('admin'), ['Members', 'Settings', 'PDF settings']);
+    assert.deepEqual(labels('admin'), ['The board', 'Settings', 'PDF settings']);
     // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), the treasurer reaches Settings for its GST/HST card.
-    assert.deepEqual(labels('treasurer'), ['Members', 'Settings']);
+    assert.deepEqual(labels('treasurer'), ['The board', 'Settings']);
     assert.deepEqual(labels('owner', true), [], 'billing is in the foot, never Organization');
   });
 
@@ -575,7 +576,7 @@ describe('13i · the club sidebar lists places only', () => {
     const owner = clubNavFor('owner', RUNS_BOTH);
     assert.deepEqual(owner.orgPlace, { key: 'org', label: 'Organization', href: `${BASE}/org`, icon: owner.orgPlace!.icon });
     const tabs = orgTabs({ base: BASE, orgLinks: owner.orgLinks, showsBoard: false });
-    assert.deepEqual(tabs.map(t => t.label), ['Members', 'Audit log', 'Settings', 'PDF settings'], 'the Venues tab moved to Permits & venues (Club seats Stage 1)');
+    assert.deepEqual(tabs.map(t => t.label), ['The board', 'Settings', 'PDF settings', 'Audit log'], 'the Venues tab moved to Permits & venues (Club seats Stage 1)');
     assert.ok(!tabs.some(t => t.id === 'org/billing' || /billing/i.test(t.href)), 'Plan & billing became an Organization tab');
     assert.equal(kitOrgPlace({ base: BASE, orgLinks: [], tournamentOnly: false }), null, 'no tabs to hold, no place');
     assert.equal(kitOrgPlace({ base: BASE, orgLinks: owner.orgLinks, tournamentOnly: true }), null, 'tournament-only: the flat Account list');

@@ -171,7 +171,7 @@ test.describe('Club admin / members and roles', () => {
     const w = watch(page);
     await open(page, w, `/${slug}/admin/org/members`);
     await expect(placeHeading(page, 'Organization')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'Members' }))
+    await expect(page.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'The board' }))
       .toHaveAttribute('aria-current', 'page');
 
     const board = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'What they can open' }) }).first();

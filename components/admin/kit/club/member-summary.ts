@@ -138,6 +138,8 @@ export type RoleGuideRow =
   | 'events'
   | 'people'
   | 'members'
+  | 'settings'
+  | 'sign-in'
   | 'owner-only';
 
 const has = (role: OrgRole, cap: Capability) => ROLE_DEFAULTS[role]?.has(cap) === true;
@@ -185,6 +187,12 @@ export function roleGuideCell(role: OrgRole | 'coach', row: RoleGuideRow): strin
     case 'members':
       if (has(role, 'manage_members')) return '✓';
       return has(role, 'module_members') ? 'view' : '—';
+    // Club seats Stage 2 (2A): the club's details, rules and delete are the owner's; sign-in and privacy are the owner's and
+    // an admin's (two-step read, the privacy link changed — Board Ready Part 3 and 4.P).
+    case 'settings':
+      return '—';
+    case 'sign-in':
+      return role === 'admin' ? '✓' : '—';
     case 'owner-only':
       return '—';
   }

@@ -31,7 +31,8 @@ export const HELPING_WITH = {
     both: 'They’ll enter scores and check teams in.',
   } satisfies Record<VolunteerJob, string>,
   /** The invite's tail (anyone who may invite may change it later — P1). Manage leaves it off. */
-  changeLater: 'Change it any time in Members.',
+  // Names no tab: the same invite opens from a club's The board and a tournament organizer's Members (Club seats 2A).
+  changeLater: 'You can change it any time.',
   /** Manage, for an old volunteer row that holds neither job (only a hand-made override could). */
   none: 'Choose…',
 } as const;

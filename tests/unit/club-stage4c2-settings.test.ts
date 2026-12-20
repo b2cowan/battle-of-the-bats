@@ -227,7 +227,8 @@ describe('who may send when birthdays count from — the OWNER alone (ruled 2026
   });
 
   it('the card sends one sport at a time, locks its pickers while a save is in flight, and refreshes the org so Team details sees the date', () => {
-    const card = read('components/admin/kit/club/BirthdayCutoffCard.tsx');
+    // Club seats Stage 2 (2A): the card became a record window, BirthdaysWindow — same one-sport PATCH, same lock, same refresh.
+    const card = read('components/admin/kit/club/settings/BirthdaysWindow.tsx');
     assert.ok(card.includes('JSON.stringify(change)'));
     assert.doesNotMatch(card, /birthdayCutoffs: map/, 'no whole-map overwrite');
     assert.equal((card.match(/disabled=\{saving\}/g) ?? []).length, 3, 'month, day and Change');
@@ -238,11 +239,17 @@ describe('who may send when birthdays count from — the OWNER alone (ruled 2026
     const route = read('app/api/admin/org-settings/birthday-cutoffs/route.ts');
     assert.ok(route.includes("ctx.role !== 'owner') return forbidden()"));
     assert.ok(!route.includes("ctx.role !== 'admin'"));
-    assert.match(read('components/admin/kit/club/BirthdayCutoffCard.tsx'), /org-settings\/birthday-cutoffs\$\{orgQuery\}`, \{\s+method: 'PATCH'/, 'the card saves through its own route');
+    assert.match(read('components/admin/kit/club/settings/BirthdaysWindow.tsx'), /org-settings\/birthday-cutoffs\$\{orgQuery\}`, \{\s+method: 'PATCH'/, 'the card saves through its own route');
     const kit = read('components/admin/kit/club/SettingsKit.tsx');
-    assert.ok(kit.includes('<BirthdayCutoffCard orgQuery={orgQuery} initial={cutoffData} />'));
-    assert.ok(kit.includes('loadBirthdayCutoffs(orgQuery)'), 'the card’s read rides the page’s own load, so it appears with every other card');
-    assert.doesNotMatch(kit, /userRole === 'admin' && <BirthdayCutoffCard/);
+    assert.ok(kit.includes('<BirthdaysWindow orgQuery={orgQuery} initial={cutoffData}'), 'the row opens the window with the page\u2019s own read');
+    assert.ok(kit.includes('loadBirthdayCutoffs(orgQuery)'), 'the card’s read rides the page’s own load, so it appears with every other row');
+    assert.doesNotMatch(kit, /userRole === 'admin' && <BirthdaysWindow/);
+    // The admin branch returns before the owner's rows, so the birthdays row (and its read) can never reach it.
+    const adminRender = kit.slice(kit.lastIndexOf("if (userRole === 'admin') {"), kit.indexOf("if (userRole !== 'owner') return <NotYours"));
+    assert.doesNotMatch(adminRender, /birthdaysAnswer|setOpen\('birthdays'\)|cutoffData/, 'an admin never sees the birthdays row');
+    const adminLoad = kit.slice(kit.indexOf("if (userRole === 'admin') {"), kit.indexOf("if (userRole !== 'owner') return;"));
+    assert.doesNotMatch(adminLoad, /loadBirthdayCutoffs/, 'an admin never reads the cut-offs');
+    assert.ok(kit.indexOf('loadBirthdayCutoffs(orgQuery)') > kit.indexOf("if (userRole !== 'owner') return;"), 'the read sits after the owner-only gate');
   });
 
   it('Team details shows "Change in Settings" to the owner only; an admin reads the cut-off sentence alone', () => {

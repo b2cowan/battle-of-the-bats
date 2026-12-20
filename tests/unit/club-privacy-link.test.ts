@@ -169,26 +169,36 @@ describe('the three family-facing doors read the link through the seam', () => {
 });
 
 describe('the screen', () => {
+  // Club seats Stage 2 (2A): the card became a ROW in the Sign-in and privacy group that opens PrivacyPolicyWindow.
   const kit = readCode('components/admin/kit/club/SettingsKit.tsx');
-  const card = readCode('components/admin/kit/club/PrivacyPolicyCard.tsx');
+  const card = readCode('components/admin/kit/club/settings/PrivacyPolicyWindow.tsx');
 
-  it('the card shows for the owner and the admin, and for no one else', () => {
+  it('the row shows for the owner and the admin, and for no one else', () => {
+    // One group, drawn by both seats; the window is mounted by both seats' pages.
     const adminBranch = kit.slice(kit.indexOf("if (userRole === 'admin') {\n    return ("), kit.indexOf("if (userRole !== 'owner') return <NotYours"));
-    assert.match(adminBranch, /<PrivacyPolicyCard orgQuery=\{orgQuery\} initial=\{privacy\} \/>/);
+    assert.match(adminBranch, /\{signInGroup\}/);
+    assert.match(adminBranch, /\{windows\}/);
     const ownerPage = kit.slice(kit.indexOf("if (userRole !== 'owner') return <NotYours"));
-    assert.match(ownerPage, /<PrivacyPolicyCard orgQuery=\{orgQuery\} initial=\{privacy\} \/>/);
-    // Every other seat stops at the one "not yours" screen before either.
-    assert.ok(kit.indexOf("if (userRole !== 'owner') return <NotYours") < kit.lastIndexOf('<PrivacyPolicyCard'));
+    assert.match(ownerPage, /\{signInGroup\}/);
+    assert.match(ownerPage, /\{windows\}/);
+    assert.match(kit, /onClick=\{\(\) => setOpen\('privacy'\)\}/);
+    assert.match(kit, /\{open === 'privacy' && privacy && <PrivacyPolicyWindow orgQuery=\{orgQuery\} initial=\{privacy\} onSaved=\{setPrivacy\}/);
+    // Every other seat stops at the one "not yours" screen before either (the treasurer's page holds the GST/HST card alone).
+    assert.ok(kit.indexOf("if (userRole !== 'owner') return <NotYours") < kit.lastIndexOf('{signInGroup}'));
+    const treasurer = kit.slice(kit.indexOf("if (userRole === 'treasurer' && paid) {"), kit.indexOf("if (userRole !== 'owner') return <NotYours"));
+    assert.doesNotMatch(treasurer, /signInGroup|windows/);
   });
   it('the field starts from the route’s seam-read value and checks with the same rule before sending', () => {
     assert.match(card, /fetch\(`\/api\/admin\/org-settings\/privacy-policy\$\{orgQuery\}`\)/);
     assert.match(card, /const parsed = parsePrivacyPolicyInput\(draft\);/);
-    assert.match(card, /body: JSON\.stringify\(\{ url: parsed\.value \}\)/);
+    // Only the parsed value is sent (the one save in flight, `send`), never the raw draft.
+    assert.match(card, /const run = send\(parsed\.value\)/);
+    assert.match(card, /body: JSON\.stringify\(\{ url: value \}\)/);
     // The save pill reads the real dirty state, so a refused save never reads "Saved" (/review 4.P).
-    assert.match(card, /<SavePill saving=\{saving\} dirty=\{dirty\} error=\{saveError\}/);
-    // A failed read says so, never an empty field.
-    assert.match(card, /\{W\.loadFailed\}/);
-    // The card never renders the stored address as a link — only as the field's value.
+    assert.match(card, /<SavePill inline saving=\{saving\} dirty=\{dirty\} error=\{saveError\}/);
+    // A failed read says so, never an empty field: the row's answer says "Didn't load" and opens nothing.
+    assert.match(kit, /<ClubRow title=\{PRIVACY_POLICY_WORDS\.title\} caption=\{W\.privacy\.caption\} answer=\{W\.answerFailed\} \/>/);
+    // The window never renders the stored address as a link — only as the field's value or a plain fact.
     assert.doesNotMatch(card, /<a\b/);
     assert.doesNotMatch(card, /dangerouslySetInnerHTML/);
   });
@@ -197,10 +207,10 @@ describe('the screen', () => {
     assert.equal(PRIVACY_POLICY_WORDS.label, 'Link to your privacy policy');
     // Terms §4 in its own words (owner ruling after /legal, 2026-11-21).
     assert.match(PRIVACY_POLICY_WORDS.hint, /FieldLogicHQ stores it outside Canada, mainly in the United States\./);
-    assert.match(card, /\{W\.label\}/);
+    assert.match(card, /\{P\.label\}/);
     assert.equal(PRIVACY_POLICY_WORDS.badScheme, 'Enter a web address that starts with https:// or http://.');
     assert.equal(PRIVACY_POLICY_WORDS.tooLong, 'That web address is too long.');
-    assert.match(card, /\{W\.title\}/);
-    assert.match(card, /\{W\.hint\}/);
+    assert.match(card, /title=\{P\.title\}/);
+    assert.match(card, /\{P\.hint\}/);
   });
 });

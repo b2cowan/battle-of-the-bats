@@ -178,8 +178,13 @@ describe('3 · the switches', () => {
     assert.match(readCode('lib/admin-kit-nav.ts'), /\(role === 'owner' \|\| role === 'admin' \|\| \(role === 'treasurer' && paidEventsOpen\(\)\)\) && \{ key: 'org\/settings'/);
     const page = readCode('components/admin/kit/club/SettingsKit.tsx');
     const admin = page.slice(at(page, "if (userRole === 'admin') {\n    return ("), at(page, "if (userRole !== 'owner') return <NotYours"));
-    assert.match(admin, /<TwoStepRequirementCard/);
-    assert.doesNotMatch(admin, /BirthdayCutoffCard|PayoutsCard|settings-delete|settings-name/);
+    // Club seats Stage 2 (2A): the card became the Sign-in and privacy group's row, opening TwoStepWindow; the window shows
+    // an admin the switches read-only (its pencil is drawn only when the server says canChange, which an admin never gets).
+    assert.match(admin, /\{signInGroup\}/);
+    assert.match(page, /onClick=\{\(\) => setOpen\('twoStep'\)\}/);
+    assert.match(readCode('components/admin/kit/club/settings/TwoStepWindow.tsx'), /edit=\{data\.canChange \? \{ editing,/);
+    assert.match(readCode('components/admin/kit/club/settings/TwoStepWindow.tsx'), /\{!data\.canChange && <p className=\{styles\.lock\}>\{ORG_SETTINGS_WORDS\.ownerChanges\}<\/p>\}/);
+    assert.doesNotMatch(admin, /BirthdaysWindow|birthdaysAnswer|PayoutsCard|settings-delete|settings-name|ClubDetailsWindow|setOpen\('(delete|details|birthdays)'\)/);
   });
 });
 

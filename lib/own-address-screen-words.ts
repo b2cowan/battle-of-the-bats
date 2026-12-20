@@ -8,8 +8,6 @@ export const OWN_ADDRESS_WORDS = {
   rowTitle: 'Web address',
   // The door (frame a)
   familiesFindLabel: 'Families find your site at',
-  changeLastPart: 'Change the last part in Settings.',
-  settingsLink: 'Settings',
   doorTitle: 'Your own address',
   doorBody: 'If your club owns an address like www.lakeshorelynx.ca, families can find this site there instead. It costs nothing extra. You will need the sign-in for the place you bought it, such as GoDaddy or Namecheap.',
   useIt: 'Use your own address',

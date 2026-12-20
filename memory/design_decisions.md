@@ -8,6 +8,32 @@ side-clauses of a larger decision, context-specific, or the assistant's own infe
 binding — weight them accordingly, and say so when citing one.
 
 
+### 2026-12-19 — A SETTING IS A ROW THAT SHOWS ITS ANSWER AND OPENS A RECORD WINDOW; SETTINGS HOLDS THE CLUB, WITH NOTHING BETWEEN ITS GROUPS; A CLUB'S WEB ADDRESS IS A FACT (owner: "i agree with all of your recommendations", Club seats Stage 2 asks 2, 4, 5, 10, and his own two rulings; built in Session 2A)
+**Decision:** (1) **One way of saving.** Every setting is a row (`ClubRow answer`) with its saved answer in a column of its
+own, one fact per line, the same share of every row so the answers line up; on a phone the row stacks name over answer and
+drops the caption. The row opens a **record window** on KitDialog's `edit` (the 2026-10-01 standard): it reads first, a pencil
+turns the whole window into its form, ✓ in the same spot turns it back, and it saves as you go with the window's SavePill. No
+page-wide Save, no unsaved-changes guard, no Done foot (2026-10-09). Questions that protect something stay: turning two-step
+off (and its fresh code), a birthday date's Keep / Change, delete confirmed by email. Sponsorships' Setup rows gained the
+answer column too. (2) **Organization › Settings is four groups and nothing between them** — The club, Sign-in and privacy,
+Club rules, Delete organization — the group heading inside the kit's section card (the shipped kit, not the drawing's heading
+above the card). No pointer or "moved" line anywhere (the owner's own ruling: no club is live). The one Public site line lives
+inside Club details. (3) **"The board"** names a club's people tab for the owner and the read-only tab others see in its place
+(the two never share a row); Organization's order is The board, Settings, PDF settings, Audit log, so Organization opens on The
+board. A tournament organizer's Settings & access keeps "Members" (the ruling named Organization's tab; they have none) and a
+one-team workspace keeps "Staff & access". (4) **A club can no longer change its FieldLogicHQ web address**: Club details shows
+it as a fact ("Made from the club's name when it joined. To use the club's own web address, connect it in Public site; to
+change this one, ask us."), and the settings route refuses a club's change. Tournament organizers and coaches' team
+workspaces keep changing theirs; platform staff change any, with a logged reason.
+**Rationale:** Settings saved five ways on one page (a page-wide Save, a card's own Save, switches, an autosave pill, a pencil),
+so a volunteer could not tell what was saved; a row that shows its answer reads the club's setup at a glance, and the window
+is the record standard the rest of the admin already uses. A web address made from the name was never chosen, and changing it
+broke every link families saved; a club that wants another address connects its own.
+**Applies to:** `components/admin/kit/club/SettingsKit.tsx` and `settings/*Window.tsx`; `ClubRow`'s `answer` prop
+(`RepKit.tsx`); `membersLabelFor` (`lib/member-access.ts`), `kitOrgLinks`; `app/api/admin/org-settings/route.ts`. The places'
+Setup tabs (Accounting, People, Permits & venues: Sessions 2B and 2C) use the same row and window. Plan
+`docs/projects/active/CLUB_SEATS_AND_NAVIGATION_PLAN.md` §6 Stage 2; build prompt `CLUB_SEATS_STAGE2_BUILD_PROMPT.md`.
+
 ### 2026-12-19 — INSIDE THE APP: ONE TOP BAR, THE MARK AT THE LEFT, AND PHONE RULES FOR EVERY PORTAL (owner: 23 of 28 questions on the One app evaluation page, all as recommended but one)
 **Decision:** Ruled, not built. The full table, in the words he ticked, is `docs/projects/active/ONE_APP_PLAN.md` §9, "Track C rulings".
 - **The top bar, everywhere inside the app:** the page name in the bar, a small line under it for where you are, and one

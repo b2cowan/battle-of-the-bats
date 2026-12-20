@@ -76,7 +76,7 @@ function dayLabel(iso: string | null): string {
 
 export default function MembersKit() {
   const { currentOrg, userRole, userCapabilities, user, loading, canOpen } = useOrg();
-  const pageTitle = membersLabel(isTeamWorkspaceOrg(currentOrg));
+  const pageTitle = membersLabel(currentOrg);
   usePageTitle(pageTitle);
   const slug = currentOrg?.slug ?? '';
   const orgQuery = slug ? `?orgSlug=${encodeURIComponent(slug)}` : '';
@@ -390,6 +390,11 @@ export default function MembersKit() {
       />
 
       {notice && <PageNotice notice={notice} />}
+
+      {/* Club seats Stage 2, ruling 2 (owner 2026-12-19): a club's people page is "The board", and says what it holds. */}
+      {!tournamentTier && !isTeamWorkspaceOrg(currentOrg) && (
+        <p className={ck.lede}>Everyone who can sign in to run {currentOrg.name}, and what each can open.</p>
+      )}
 
       {seatLimited && (
         <p className={ck.lede}>

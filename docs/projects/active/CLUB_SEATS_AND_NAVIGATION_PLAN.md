@@ -173,8 +173,8 @@ the owner it was changing an earlier ruling of his.
 | "Registered for GST/HST" is a card in Settings, and Sponsorships keeps its own switch (Board Ready Stage 5 ruling 10, 2026-11-30, and Stage 6 ruling 9, 2026-11-22) | O1 | Asked once, in Accounting › Setup; Sponsorships reads it | Yes, as a row of the table |
 | The fiscal year is set at Budget › Tools › Fiscal year (design decisions, 2026-10-07) | O1 | Accounting › Setup | Yes |
 | "People and documents" is a card in Settings (Board Ready Stage 3) | O1 | People › Setup | Yes |
-| "No Payouts card moves (a club sees one card)", in Organization › Settings (Online payments Stage 3, 2026-12-12; deep-dive plan U1 / D28) | O1 | The one card moves to Accounting › Setup. Still one card | **No.** The page showed the move, not that a ruling six days old kept the card where it was |
-| Online payments is the LAST tab of Accounting (12d-2 ask 5), and "one home for online money avoids a tenth tab" (design decisions, 2026-12-14) | O1 | Second-last; Setup is the tenth tab for a club with rep teams and online payments | **In part.** The page showed second-last and said ten tabs fit a 1366 laptop; it did not cite the 14 December reason |
+| "No Payouts card moves (a club sees one card)", in Organization › Settings (Online payments Stage 3, 2026-12-12; deep-dive plan U1 / D28) | O1 | The one card moves to Accounting › Setup. Still one card | **No.** The page showed the move, not that a ruling six days old kept the card where it was  **Put back squarely at the Stage 2 drawing (ask 1, the ruling quoted beside it) and ruled 2026-12-19: changed as drawn.** |
+| Online payments is the LAST tab of Accounting (12d-2 ask 5), and "one home for online money avoids a tenth tab" (design decisions, 2026-12-14) | O1 | Second-last; Setup is the tenth tab for a club with rep teams and online payments | **In part.** The page showed second-last and said ten tabs fit a 1366 laptop; it did not cite the 14 December reason  **Put back squarely at the Stage 2 drawing (ask 1, the ruling quoted beside it) and ruled 2026-12-19: changed as drawn.** |
 | The owner keeps "suspend, capability overrides, audit log, ownership"; Admins invite, change roles and remove (Admin role parity, 2026-06-09) | A2 | Admins too, below their own seat and within their own reach | Yes |
 | People, and its saved files, are "barred for a member limited to some teams" (Board Ready Stage 3 ruling 2, 2026-12-09) | A1, as drawn | A head of a level opens the documents of their own level's coaches | **No.** The page showed the wall and proposed opening it; it did not say the wall was a ruling nine days old |
 | Schedules is the owner's and Admins' alone; "a Schedules permission the owner can give a member" was ruled in principle and never drawn (ideas backlog) | A1 | The fields and permits switch | Yes |
@@ -350,13 +350,19 @@ screens; it does not change what a club or a family is charged (the GST/HST ques
   Setup; the online payments card as a president and as anyone else. `/design`. Asks include who may read and who may
   change each moved setting (kept as today unless ruled), and one way of saving (today one page mixes a page-wide Save,
   a card's own Save, and switches that save at once).
+- [x] **Owner rulings during the drawing (2026-12-19), binding for the build:** (1) Settings carries no pointer lines between its groups: no club is live, so nobody needs to be told a setting moved; the one Public site line lives inside the Club details window (O1's "one line in the club's details"). (2) A club can no longer change its FieldLogicHQ web address: it connects its own in Public site, or asks support (platform staff can already change it, with a logged reason). The address is made from the name at sign-up, so the paid start page's "you can change it later" comes out for clubs, and Public site's own-address panel stops pointing to Settings. Whether tournament organizers and coaches' team workspaces keep changing theirs is the drawing's ask 10 (recommended: they keep it; neither can connect its own address). With no club live, old addresses are rewritten, not forwarded (ask 8).
 - [ ] The renamed Members tab and the existing read-only "The board" tab are drawn together: the placeholder "Board
   and access" would sit beside a tab already called "The board". The stage also gives that tab an entrance for someone
   with no other Organization tab, or says why not.
-- [ ] `/marketing`: the new name for Members (O2), "Setup" against "Settings", one name for online payments (today
+- [x] **The owner ruled all ten asks of the Stage 2 drawing as recommended (2026-12-19, "i agree with all of your recommendations")**, plus his two own rulings above; the build prompt is [CLUB_SEATS_STAGE2_BUILD_PROMPT.md](CLUB_SEATS_STAGE2_BUILD_PROMPT.md) (three sessions, 2A to 2C), whose "What the owner ruled" holds each in words: the card moves and Setup is last (ask 1); The board for both views, Setup / Settings, Online payments with "Turn on online payments" (ask 2); changes as today, reads widen to anyone who opens Accounting, the Admin-without-Accounting edge accepted (ask 3); rows with the answer in its own column opening record windows, no Done (ask 4); no new entrance for The board (ask 5); GST/HST a read line in Sponsorships and Events, shown in Setup with Sponsorships or paid events (ask 6); the fiscal year window opened in place from Budget too (ask 7); links rewritten, not forwarded (ask 8); a Setup tab on Permits & venues (ask 9); the web address read only for clubs, tournaments and team workspaces keep theirs (ask 10).
+- [x] `/marketing` (words ruled with ask 2): the new name for Members (O2), "Setup" against "Settings", one name for online payments (today
   "Payouts", "Online payments" and "Let families and teams pay online").
-- [ ] Organization: tab order and the renamed Members tab (`kitOrgLinks`); Settings reduced to four cards
-  (`SettingsKit.tsx`); "Your public site" becomes one line in the club's details.
+- [x] Organization: tab order and the renamed Members tab (`kitOrgLinks`); Settings reduced to four cards
+  (`SettingsKit.tsx`); "Your public site" becomes one line in the club's details. **Built 2026-12-19 (Session 2A):** The board
+  first, Audit log last (tournaments keep Members, team workspaces Staff & access); Settings as four groups of rows that
+  show their answer and open record windows; the club web address a fact, refused by the server for a club; the Settings
+  cards bound for Accounting and People stay on the page until 2B and 2C move them. Walk: the Claude Artifact "Club seats
+  Stage 2A walk", https://claude.ai/artifact/72fyevVW2MGe44mUTv9Wzp ([CLUB_SEATS_S2A_WALK.html](CLUB_SEATS_S2A_WALK.html)).
 - [ ] Accounting › Setup, a new last tab (`accountingTabs`, a new page under `app/[orgSlug]/admin/accounting/`): the
   fiscal year's start (moved from Budget › Tools), the online payments turn-on (`PayoutsCard.tsx`), the refund policy
   (`RefundPolicyCard.tsx`), GST/HST (`GstHstCard.tsx`). The Online payments tab keeps its rule: hidden until connected.
@@ -665,9 +671,9 @@ Counts: 72 rows; 20 work today; Stage 1 fixes 8, Stage 2 fixes 7, Stage 3 fixes 
 - [ ] The five sidebar headings (placeholders: where and when, programs, people, getting the word out, club office) —
   the sidebar and the phone More sheet — every club volunteer. Stage 1.
 - [ ] "Permits & venues", and "Venues" for today's "Venue library" — the sidebar and its tabs. Stage 1.
-- [ ] The new name for "Members" (placeholder "Board and access") — Organization's first tab. Stage 2.
-- [ ] "Setup" for a place, "Settings" for the club — Accounting, People, Sponsorships, Organization. Stage 2.
-- [ ] One name for online payments (today "Payouts", "Online payments", "Let families and teams pay online"). Stage 2.
+- [x] The new name for "Members" (placeholder "Board and access") — Organization's first tab. Stage 2. **Ruled 2026-12-19: "The board", for both views.**
+- [x] "Setup" for a place, "Settings" for the club — Accounting, People, Sponsorships, Organization. Stage 2. **Ruled 2026-12-19 as written** (Permits & venues too).
+- [x] One name for online payments (today "Payouts", "Online payments", "Let families and teams pay online"). Stage 2. **Ruled 2026-12-19: "Online payments"; button "Turn on online payments"; "Payouts" only for money sent to the bank.**
 - [ ] The invite window's question (placeholder "What will they do for the club?"), each seat's name and hint, the
   customer word for "seat", "Title on the board", and the "Opens / Does not open" lines. Stage 3.
 - [ ] The wall message and its ask ("Your president turns this on", and a way to ask). Stage 4.

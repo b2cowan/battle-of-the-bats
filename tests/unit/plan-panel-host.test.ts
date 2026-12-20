@@ -74,8 +74,11 @@ describe('the host', () => {
     const board = read('app', '[orgSlug]', 'admin', 'tournaments', 'dashboard', 'WeeksBeforeBoard.tsx');
     assert.match(board, /href=\{locked \? `\$\{subscriptionHref\}\?plan=tournament_plus` :/);
   });
-  it('a settings page’s unsaved-changes guard lets an answered click pass', () => {
-    assert.match(read('components', 'admin', 'kit', 'club', 'SettingsKit.tsx'), /if \(e\.defaultPrevented\) return;/);
+  it('an unsaved-changes guard lets an answered click pass — and Settings no longer has one to get in the way', () => {
+    // Club seats Stage 2 (2A, owner 2026-12-19): Settings lost its page-wide form and guard, so it holds no capture-phase
+    // click interceptor; the one shared guard keeps the rule for every page that still has a form.
+    assert.match(read('components', 'shared', 'UnsavedChangesGuard.tsx'), /if \(e\.defaultPrevented \|\| e\.button !== 0/);
+    assert.doesNotMatch(read('components', 'admin', 'kit', 'club', 'SettingsKit.tsx'), /addEventListener\('click'|UnsavedChangesGuard/);
   });
 });
 

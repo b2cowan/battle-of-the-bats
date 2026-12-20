@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club seats Stage 2A walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: the owner checks that Organization opens on The board, that Settings is short groups of rows that show their answers and open windows that read first, that a club web address is a fact it cannot change, and that an admin, a treasurer and a tournament organizer each see their own. Each step has a tick, a note box, and a button that copies the summary to paste back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--muted:light-dark(#5a5a57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#f1f1ee,#232321);--acc:light-dark(#141414,#ffe600);--hi:#ffe600;--bad:light-dark(#a3221b,#ff8a80);--done:light-dark(#eef6e8,#22301c);--donel:light-dark(#5c8a3a,#8cc66a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plane);border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px 22px;display:grid;gap:12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:21px;margin:0;font-weight:600}
+p{margin:0;max-width:70ch}
+.lead{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.prog{flex:1 1 220px;display:grid;gap:4px}
+.track{height:8px;background:var(--plane);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--donel);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main .wrap{display:grid;gap:28px;padding-block:24px 64px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.login{background:var(--plane)}
+.login dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.login dt{color:var(--muted)}.login dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.known{border-color:var(--hi);border-width:2px}
+section{display:grid;gap:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+li.step.ok{background:var(--done);border-color:var(--donel)}
+li.step.issue{border-color:var(--bad);border-width:2px}
+li.step input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--donel)}
+.body{display:grid;gap:6px}
+.n{font-weight:700;color:var(--muted);font-size:13px}
+.lab{font-size:13px;font-weight:700;color:var(--muted)}
+.see{padding-left:10px;border-left:3px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button{min-height:36px;padding:0 12px;font-size:14px}
+li.issue .flag{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+code{font-size:.92em;overflow-wrap:anywhere}
+#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--plane);border:1px solid var(--line);border-radius:8px;padding:12px;display:none}
+.toast{font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Club seats Stage 2A walk</h1>
+  <p class="lead">Organization opens on The board; Settings is short groups of rows, each showing its answer and opening a window that reads first; a club's web address is a fact it can't change. 33 steps, one action each. Tick a step when it matches; press <strong>Issue</strong> and write a note when it doesn't.</p>
+  <p class="lead">On <code>http://localhost:3000</code> (dev). Password for every sign-in: <code>UATPassword2026!</code></p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="prog"><span id="count">0 of 33 ticked · 0 issues</span><div class="track"><div class="fill" id="fill"></div></div></div>
+  <button id="copy" type="button">Copy summary</button>
+  <button id="reset" type="button" class="ghost">Clear</button>
+  <span class="toast" id="toast" role="status"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="card known">
+    <h2>Not part of this walk</h2>
+    <p>Refund policy, GST/HST, Payouts, People and documents, and Booking on the club's time still show on Settings as today's cards, between Club rules and Delete organization. That is on purpose: they move to Accounting, People and Permits &amp; venues in Sessions 2B and 2C, and stay reachable here until then. Their words ("Payouts", "Set up payouts") change in 2B too. A club asking to change its web address through the server is refused; the automated tests check that, since no screen sends it any more.</p>
+  </div>
+  <div id="walk"></div>
+  <pre id="out"></pre>
+</div></main>
+<script>
+{
+const S = [
+  { head: 'A · The president, at a computer', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A full-width browser window'] },
+  { do: 'Sign in and click Organization in the sidebar.', see: 'It opens on The board. The tab row reads The board, Settings, PDF settings, Audit log. Under the Export and Invite buttons: "Everyone who can sign in to run Kestrel Bay Softball Association, and what each can open."' },
+  { do: 'Scroll down to "What each role can open".', see: 'Rows named The board; Settings (the club’s details, rules and delete) with a tick for Owner only; Sign-in and privacy with ticks for Owner and Admin; and Plan & billing (default access) and Audit log.' },
+  { do: 'Click the Settings tab.', see: 'Cards headed The club, Sign-in and privacy and Club rules. Each row has its answer in a column on the right: Kestrel Bay Softball Association, Not required, No link yet, Softball: January 1. No Save changes button and no "Your public site" card.' },
+  { do: 'Scroll to the bottom of Settings.', see: 'After Club rules, today’s cards (Booking on the club’s time, Refund policy, GST/HST, People and documents, Payouts), then a Delete organization card. Its row is in red and its answer reads "Nothing is deleted until you confirm by email".' },
+  { do: 'Click the Club details row.', see: 'A window: SETTINGS above "Club details", a pencil and ✕ at the top right. Organization name: Kestrel Bay Softball Association. Web address: fieldlogichq.ca/kestrel-bay, with "Made from the club’s name when it joined. To use the club’s own web address, connect it in Public site; to change this one, ask us." under it. No buttons at the bottom.' },
+  { do: 'Read the last line of the window.', see: '"Your logo, colours and whether your site is online are set in Public site." followed by an Open Public site link on the same line.' },
+  { do: 'Press the pencil.', see: 'The pencil becomes ✓. The name is now a field, with "Shown in the navigation bar and on public pages. 32 / 40" under it. The web address is still plain text, not a field.' },
+  { do: 'Type " Test" at the end of the name, then press Tab.', see: 'A small "Saved" pill at the bottom right of the window. The club’s name at the top of the sidebar now ends in "Test".' },
+  { do: 'Delete the whole name, then press Tab.', see: 'A red line under the field: "Give the club a name. The old one stays until you do." The sidebar still shows the name with "Test".' },
+  { do: 'Press ✓.', see: 'The window stays in editing (nothing to leave on while the name is empty).' },
+  { do: 'Type Kestrel Bay Softball Association, then press Tab.', see: '"Saved" again. The sidebar shows Kestrel Bay Softball Association.' },
+  { do: 'Press ✓, then ✕.', see: 'The window closes. The Club details row’s answer reads Kestrel Bay Softball Association.' },
+  { do: 'Click Club details, press the pencil, add " FC" to the end of the name, and press Escape.', see: 'The window closes on its own and the row’s answer reads Kestrel Bay Softball Association FC (closing saves what you typed).' },
+  { do: 'Click Club details, press the pencil, delete " FC", and press ✓ once.', see: 'One press is enough: the window goes back to reading, with Kestrel Bay Softball Association.' },
+  { do: 'In the same window, click Open Public site.', see: 'The Public site page opens.' },
+  { do: 'On Public site, find Web address (scroll if needed).', see: '"Families find your site at fieldlogichq.ca/kestrel-bay", then "Your own address" and a Use your own address button. No "Change the last part in Settings." line.' },
+  { do: 'Go back to Organization › Settings and click Two-step sign-in.', see: 'A window that reads first: an amber notice, "Turn on two-step sign-in for your own account first…" with Open Sign-in & security; then For the board, Not required; For coaches, Not required; each naming only who it would cover (no "14 days"). A pencil at the top right.' },
+  { do: 'Press the pencil.', see: 'The same amber notice stays. Both switches are greyed out, each with "They get 14 days to set it up." beside it.' },
+  { do: 'Press ✕, then click Your privacy policy.', see: 'A window reading "Link to your privacy policy" with "No link yet", and the longer hint under it. A pencil at the top right; no Save button anywhere.' },
+  { do: 'Press the pencil, type https://kestrelbay.example/privacy and press Tab.', see: 'A "Saved" pill at the bottom right of the window.' },
+  { do: 'Press ✓, then ✕.', see: 'The Your privacy policy row’s answer reads https://kestrelbay.example/privacy.' },
+  { do: 'Open Your privacy policy, press the pencil, clear the field and press Tab, then press ✕.', see: 'The row reads No link yet again.' },
+  { do: 'Click When birthdays count from.', see: 'A window: Softball, January 1, with a sentence under it saying who that counts. A pencil at the top right.' },
+  { do: 'Press the pencil and change the month to August.', see: 'A question window over it asking about changing Softball’s date, with two buttons: Keep January 1 and Change.' },
+  { do: 'Press Keep January 1, then ✕.', see: 'The question closes and nothing changes: the row still reads Softball: January 1.' },
+  { do: 'Click the Delete organization row.', see: 'The same deletion request window as before. Close it without sending.' },
+  { head: 'B · The president, on a phone', login: ['president@kestrel-bay.example.test', 'Kestrel Bay Softball Association', 'A phone, or the browser’s phone view at about 390 wide'] },
+  { do: 'Open Organization, then the Settings tab.', see: 'Each row has its name, its answer on the line under it, and a chevron at the right. No grey caption lines.' },
+  { do: 'Tap Club details.', see: 'The window fills the screen, with the name, the web address and its line, and the Public site line.' },
+  { head: 'C · An Admin', login: ['uat-club-admin@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, then the Settings tab.', see: 'Tabs The board, Settings, PDF settings (no Audit log). Settings opens on Sign-in and privacy (Two-step sign-in, Your privacy policy), then Booking on the club’s time, Refund policy, GST/HST and People and documents. No Club details, no Club rules, no Delete organization, no Payouts.' },
+  { do: 'Click Two-step sign-in.', see: 'The window reads, with "Only the owner changes this." at the bottom and no pencil.' },
+  { do: 'Press ✕, then click Your privacy policy.', see: 'The window has a pencil: an Admin still changes the link.' },
+  { head: 'D · A treasurer', login: ['uat-club-treasurer@uat-rep-club.local', 'UAT Rep Club', 'A computer'] },
+  { do: 'Sign in, click Organization, then the Settings tab.', see: 'Settings holds the GST/HST card alone (it moves to Accounting › Setup in the next session).' },
+  { head: 'E · A tournament organizer (keeps its own words and its address)', login: ['uat-owner@uat-test-org.local', 'UAT Test Org (Tournament Plus)', 'A computer'] },
+  { do: 'Sign in and open Settings & access in the sidebar.', see: 'Its first tab still reads Members (not The board).' },
+  { do: 'Click its Web address tab.', see: 'A Change the address button is still there. Don’t press it.' },
+  { head: 'F · Someone starting a club', login: ['(signed out: a private window)', 'none yet', 'A computer'] },
+  { do: 'Open localhost:3000/start/club and type Lakeshore Lynx as the club’s name.', see: 'Under it: "Your public address: fieldlogichq.ca/lakeshore-lynx" and nothing after it (no "you can change it later").' },
+];
+const KEY = 'club-seats-s2a-walk';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const hot = window.claude?.hot;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const steps = []; let n = 0; let html = '';
+for (const s of S) {
+  if (s.head) {
+    if (html) html += '</ol></section>';
+    html += `<section><h2>${esc(s.head)}</h2><div class="card login"><dl><dt>Sign in</dt><dd>${esc(s.login[0])}</dd><dt>Club</dt><dd>${esc(s.login[1])}</dd><dt>Where</dt><dd>${esc(s.login[2])}</dd></dl></div><ol>`;
+    continue;
+  }
+  n++; steps.push({ n, ...s });
+  html += `<li class="step" id="s${n}"><input type="checkbox" id="c${n}" aria-label="Step ${n} matches"><div class="body"><span class="n">Step ${n}</span><span class="lab">Do</span><p>${esc(s.do)}</p><span class="lab">You should see</span><p class="see">${esc(s.see)}</p><div class="row"><button type="button" class="ghost flag" id="f${n}" aria-pressed="false">Issue</button></div><textarea id="t${n}" placeholder="Note (what you saw instead)" hidden></textarea></div></li>`;
+}
+html += '</ol></section>';
+document.getElementById('walk').innerHTML = html;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function paint() {
+  let ok = 0, bad = 0;
+  for (const s of steps) {
+    const v = st[s.n] || {};
+    const li = document.getElementById('s' + s.n), t = document.getElementById('t' + s.n);
+    document.getElementById('c' + s.n).checked = !!v.ok;
+    document.getElementById('f' + s.n).setAttribute('aria-pressed', v.issue ? 'true' : 'false');
+    li.classList.toggle('ok', !!v.ok); li.classList.toggle('issue', !!v.issue);
+    t.hidden = !v.issue && !v.note; if (document.activeElement !== t) t.value = v.note || '';
+    if (v.ok) ok++; if (v.issue) bad++;
+  }
+  document.getElementById('count').textContent = `${ok} of ${steps.length} ticked · ${bad} issue${bad === 1 ? '' : 's'}`;
+  document.getElementById('fill').style.width = (ok / steps.length * 100) + '%';
+}
+function set(n, patch) { st[n] = { ...(st[n] || {}), ...patch }; save(); hot?.snapshot(() => st); paint(); }
+document.getElementById('walk').addEventListener('change', e => { const m = e.target.id.match(/^c(\d+)$/); if (m) set(+m[1], { ok: e.target.checked, ...(e.target.checked ? { issue: false } : {}) }); });
+document.getElementById('walk').addEventListener('click', e => { const m = e.target.id?.match(/^f(\d+)$/); if (m) { const on = !(st[m[1]] || {}).issue; set(+m[1], { issue: on, ...(on ? { ok: false } : {}) }); if (on) document.getElementById('t' + m[1]).focus(); } });
+document.getElementById('walk').addEventListener('input', e => { const m = e.target.id.match(/^t(\d+)$/); if (m) { st[m[1]] = { ...(st[m[1]] || {}), note: e.target.value }; save(); hot?.snapshot(() => st); } });
+function summary() {
+  const ok = steps.filter(s => st[s.n]?.ok).length, bad = steps.filter(s => st[s.n]?.issue);
+  const open = steps.filter(s => !st[s.n]?.ok && !st[s.n]?.issue).map(s => s.n);
+  let t = `Club seats Stage 2A walk: ${ok} of ${steps.length} passed, ${bad.length} issue${bad.length === 1 ? '' : 's'}.\n`;
+  for (const s of bad) t += `\nStep ${s.n} ISSUE: ${s.do}\n  Expected: ${s.see}\n  Saw: ${(st[s.n].note || '(no note)').trim()}\n`;
+  const notes = steps.filter(s => st[s.n]?.ok && st[s.n]?.note?.trim());
+  for (const s of notes) t += `\nStep ${s.n} passed, note: ${st[s.n].note.trim()}\n`;
+  if (open.length) t += `\nNot done: steps ${open.join(', ')}\n`;
+  return t;
+}
+document.getElementById('copy').addEventListener('click', async () => {
+  const t = summary(), out = document.getElementById('out'), toast = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(t); toast.textContent = 'Copied'; out.style.display = 'none'; }
+  catch (e) { out.textContent = t; out.style.display = 'block'; toast.textContent = 'Copy blocked: select the text below'; }
+  setTimeout(() => { toast.textContent = ''; }, 2500);
+});
+document.getElementById('reset').addEventListener('click', () => { st = {}; save(); hot?.snapshot(() => st); paint(); });
+const boot = d => { if (d && Object.keys(d).length) st = d; paint(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+paint();
+}
+</script>
+</body>
+</html>

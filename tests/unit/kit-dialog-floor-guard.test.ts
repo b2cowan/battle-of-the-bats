@@ -14,9 +14,8 @@ import { readCode } from './_source-code.ts';
  *      as the portal's are: the floor holds Back while an `alertdialog` is on screen.
  *   2. The floor traps Tab among the controls that are RENDERED — a phone-only ← hidden at desktop
  *      width let Shift+Tab walk out (found by this slice's browser probe, 34 of 80 presses outside).
- *   3. Settings' unsaved-changes guard marks its own history entry, so a window tidying its Back step
- *      away is never read as a Back on the page; and its two leave buttons navigate with the question
- *      still open, because a step tidied before the router pushes cancels the navigation.
+ *   3. (Retired by Club seats Stage 2, 2A, owner 2026-12-19: Settings has no page-wide form, so no guard history
+ *      entry and no leave buttons — the tests below pin that none came back.)
  *   4. The public tournament preview marks its SHELL as the public page too (R2): its ground is the
  *      public dark, not the kit's paper, under the public tab row.
  *   5. The phone bar's tab you are on is coloured by its name as well as its pill (Q5).
@@ -50,25 +49,24 @@ describe('the club windows stand on the dialog floor', () => {
   });
 });
 
-describe('Settings\' unsaved-changes guard shares the Back stack', () => {
+describe('Settings has no unsaved-changes guard left to share the Back stack', () => {
+  // Club seats Stage 2 (Session 2A, owner 2026-12-19): Settings is rows that open record windows, each saving on its own,
+  // so there is no page-wide form and the page's guard (a marked history entry, a pop handler, the two leave buttons) is gone.
+  // What it protected survives where the windows are: a window's own Back step is the dialog floor's (above), and no page
+  // handler is left to mistake a window's tidy-up for a Back on the page.
   const settings = readCode('components/admin/kit/club/SettingsKit.tsx');
+  const windows = ['ClubDetailsWindow', 'TwoStepWindow', 'PrivacyPolicyWindow', 'BirthdaysWindow']
+    .map(name => readCode(`components/admin/kit/club/settings/${name}.tsx`));
 
-  it('its history entry is marked, and a pop that lands on it is a window\'s, not the page\'s', () => {
-    assert.match(settings, /window\.history\.pushState\(GUARD_ENTRY, '', window\.location\.href\);/);
-    assert.match(settings, /const onPop = \(e: PopStateEvent\) => \{\s*if \(\(e\.state as \{ settingsGuard\?: boolean \} \| null\)\?\.settingsGuard\) return;/);
-    assert.doesNotMatch(settings, /pushState\(null,/, 'an unmarked entry cannot be told apart from a window\'s tidy-up');
+  it('the page marks no history entry and listens for no pop or unload — nothing replaced the guard', () => {
+    for (const src of [settings, ...windows]) {
+      assert.doesNotMatch(src, /settingsGuard|GUARD_ENTRY|pushState|popstate|beforeunload/,
+        'a page-level guard would answer a window\'s own Back step as a Back on the page');
+    }
   });
 
-  it('the landing is read off the event — the Back stack may already have put a window\'s entry back (a push before 2026-10-09, a step forward since)', () => {
-    assert.doesNotMatch(settings, /window\.history\.state as \{ settingsGuard/,
-      'history.state is the window\'s entry when the stack\'s listener ran first — the mark is missed');
-  });
-
-  it('"Discard and leave" and "Save and continue" navigate with the question still open', () => {
-    const leaves = settings.match(/if \(pendingHref\) \{ router\.push\(pendingHref\); return; \}/g) ?? [];
-    assert.equal(leaves.length, 2, 'both leave buttons must push BEFORE any close');
-    assert.doesNotMatch(settings, /setGuardOpen\(false\); if \(pendingHref\) router\.push/,
-      'closing the question first lets its Back step cancel the navigation');
+  it('the leave buttons went with the guard', () => {
+    assert.doesNotMatch(settings, /Discard and leave|Save and continue|pendingHref|setGuardOpen/);
   });
 });
 

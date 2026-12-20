@@ -21,7 +21,6 @@ import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { getMembersHref, isTournamentTier } from '@/lib/billing-urls';
 import { membersLabel } from '@/lib/member-access';
-import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { formatTime } from '@/lib/utils';
 import { formatStoredDate, orgDayKey, tournamentToday, utcToZonedInputs } from '@/lib/timezone';
 import {
@@ -95,7 +94,7 @@ export default function AuditLogKit() {
 
   const eyebrow = isTournamentTier(currentOrg.planId) ? 'Tournament settings' : 'Organization';
   const membersHref = getMembersHref(slug, currentOrg.planId);
-  const membersName = membersLabel(isTeamWorkspaceOrg(currentOrg));
+  const membersName = membersLabel(currentOrg);
 
   // ⚖ Ask 6 = A (Club Tier Stage 13a, F-A5-9): the ONE "not yours" screen, the owner's-only voice.
   if (userRole !== 'owner') return <NotYours page="auditLog" />;

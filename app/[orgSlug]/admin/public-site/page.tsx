@@ -722,7 +722,7 @@ export default function PublicSitePage() {
           {/* The Web address row (Club Tier Stage 4e, ask 1): the FieldLogicHQ address and, once connected, the club's own. Its state is a chip. */}
           <BuilderRow id="address" title={OW.rowTitle} summary={rowSummary(own.connection, fieldlogicAddress)}
             chip={chip ? <RepChip tone={chip.tone}>{chip.label}</RepChip> : null} open={rowOpen === 'address'} onToggle={() => toggle('address')}>
-            <OwnAddressPanel orgSlug={orgSlug} query={query} clubName={currentOrg.name} ownerName={ownerName}
+            <OwnAddressPanel query={query} clubName={currentOrg.name} ownerName={ownerName}
               fieldlogicAddress={fieldlogicAddress} isOwner={isOwner} own={own} onTell={setTold} />
           </BuilderRow>
 

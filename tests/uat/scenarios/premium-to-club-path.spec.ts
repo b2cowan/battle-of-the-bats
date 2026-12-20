@@ -402,7 +402,7 @@ test.describe.serial('C · a coach on free time becomes the club (mock billing)'
       await expect(page.getByRole('heading', { name: W.clubUpgrade.ready })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByText(W.clubUpgrade.readyBody(clubName))).toBeVisible();
       const steps = page.getByRole('list', { name: W.clubUpgrade.setupLabel });
-      for (const step of [W.clubUpgrade.nameStep, W.clubUpgrade.addressStep, W.clubUpgrade.staffStep, W.clubUpgrade.publicStep]) {
+      for (const step of [W.clubUpgrade.nameStep, W.clubUpgrade.staffStep, W.clubUpgrade.publicStep]) {
         await expect(steps.getByText(step)).toBeVisible();
       }
       await expect(page.getByRole('link', { name: W.clubUpgrade.openTeam })).toHaveAttribute('href', `/${made!.slug}/coaches/teams/${made!.repTeamId}`);

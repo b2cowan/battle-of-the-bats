@@ -20,6 +20,7 @@ import { EVENT_SETTINGS_WORDS as W } from '../../lib/event-settings-words.ts';
 import { WEB_ADDRESS_WORDS as WA } from '../../lib/web-address-words.ts';
 import { QUESTION_WORDS } from '../../lib/tournament-settings-words.ts';
 import { getWebAddressHref } from '../../lib/billing-urls.ts';
+import { ORG_SETTINGS_WORDS } from '../../lib/org-settings-words.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
@@ -139,12 +140,14 @@ describe('A75 · the web address: Settings & access\'s fourth door, one name', (
     assert.doesNotMatch(page, /org-settings|orgSlugInput|Organization Address|Update Address/);
     assert.match(page, /\{WA\.publicUrlLead\(currentOrg\?\.slug \?\? ''\)\} <Link href=\{webAddressHref\}/);
   });
-  it('a tournament plan links to Settings & access; League and Club to the organization\'s Settings', () => {
+  it('a tournament plan links to Settings & access; League and Club to Public site (a club can no longer change its address)', () => {
     // Its own tab of Settings & access since navigation Phase 2 Part B (P1, 2026-11-10).
     assert.equal(getWebAddressHref('x', 'tournament'), '/x/admin/tournaments/settings/web-address');
     assert.equal(getWebAddressHref('x', 'tournament_plus'), '/x/admin/tournaments/settings/web-address');
-    assert.equal(getWebAddressHref('x', 'league'), '/x/admin/org/settings');
-    assert.equal(getWebAddressHref('x', 'club'), '/x/admin/org/settings');
+    // Club seats Stage 2 (2A, ruling 10, owner 2026-12-19): a club's address is no longer changed in Settings; the door
+    // sends it to Public site, where its own address is connected.
+    assert.equal(getWebAddressHref('x', 'league'), '/x/admin/public-site');
+    assert.equal(getWebAddressHref('x', 'club'), '/x/admin/public-site');
   });
   it('Settings & access’s Name & address tab, on the tournament plans only — owner opens the windows, anyone else reads Owner only', () => {
     // ⚖ Navigation Phase 2 Part B (P1, 2026-11-10): the card page's fourth door became the place's fourth tab.
@@ -167,9 +170,11 @@ describe('A75 · the web address: Settings & access\'s fourth door, one name', (
   });
   it('one name on both sides: "Web address" — never "URL slug" or "Organization address" on a screen', () => {
     assert.equal(WA.name, 'Web address');
-    const club = code('components/admin/kit/club/SettingsKit.tsx');
-    assert.match(club, /htmlFor="settings-slug">\{WA\.name\}/);
-    assert.doesNotMatch(club, />URL slug<|Changing your slug/);
+    // The club's Settings shows the address as a fact in Club details (no field since 2A), under the same one name.
+    assert.equal(ORG_SETTINGS_WORDS.details.address, WA.name, 'the club\u2019s Settings names it with the one word');
+    const club = code('components/admin/kit/club/settings/ClubDetailsWindow.tsx');
+    assert.match(club, /<dt>\{W\.address\}<\/dt>/);
+    for (const src of [club, code('components/admin/kit/club/SettingsKit.tsx')]) assert.doesNotMatch(src, />URL slug<|Changing your slug|settings-slug|WA\.club(Hint|Warning)/);
   });
 });
 

@@ -8,7 +8,9 @@
  */
 import { planCarriesModule } from '@/lib/module-entitlements';
 import { hasPlanFeature } from '@/lib/plan-features';
-import { roleLabel } from '@/lib/member-access';
+import { membersLabel, roleLabel } from '@/lib/member-access';
+import { isTournamentTier } from '@/lib/billing-urls';
+import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import type { Organization, OrgRole } from '@/lib/types';
 import { roleGuideCell, type RoleGuideRow } from './member-summary';
 import type { AssignableRoleOption } from './members-types';
@@ -34,6 +36,7 @@ export default function RoleGuide({
       ...(hasPlanFeature(org.planId, 'tournament_volunteers') ? ['official' as const] : [])];
   const columns: (OrgRole | 'coach')[] = ['owner', ...assignable, ...(carries('module_rep_teams') ? ['coach' as const] : [])];
 
+  const clubSettings = !isTournamentTier(org.planId) && !isTeamWorkspaceOrg(org);
   const rows: { key: RoleGuideRow; label: string }[] = [
     ...(carries('module_rep_teams') ? [{ key: 'rep-teams' as const, label: 'Rep teams (teams, tryouts, coaches, allocations)' }] : []),
     ...(carries('module_accounting') ? [{ key: 'accounting' as const, label: 'Accounting' }] : []),
@@ -45,8 +48,16 @@ export default function RoleGuide({
     ...(carries('module_families') ? [{ key: 'families' as const, label: 'Families (household records)' }] : []),
     // Board Ready Stage 3: after Families, as in the Club group.
     ...(carries('module_people') ? [{ key: 'people' as const, label: 'People' }] : []),
-    { key: 'members', label: 'Members' },
-    { key: 'owner-only', label: 'Plan & billing (default access) · Settings · Audit log' },
+    // The people tab by its name here ("The board" on a club since Club seats Stage 2, ruling 2).
+    { key: 'members', label: membersLabel(org) },
+    // ⚖ Club seats Stage 2 (2A, the role guide's one wrong row): "Settings · Owner only" said an admin can't open Settings,
+    // and an admin does — for sign-in and privacy. Two rows tell the truth; the money settings sit under Accounting's row.
+    // A club's Settings only: a tournament organizer has no Organization, a one-team workspace keeps its settings in the portal.
+    ...(clubSettings ? [
+      { key: 'settings' as const, label: 'Settings (the club’s details, rules and delete)' },
+      { key: 'sign-in' as const, label: 'Sign-in and privacy' },
+    ] : []),
+    { key: 'owner-only', label: 'Plan & billing (default access) and Audit log' },
   ];
 
   const leagueRolesOffered = assignable.includes('league_admin');

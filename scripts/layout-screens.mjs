@@ -281,6 +281,16 @@ async function openGateTeamSheet(page) {
   await page.locator('[role="dialog"][aria-modal="true"]').first().waitFor({ state: 'attached', timeout: 15_000 });
 }
 
+/** Club seats Stage 2 (2A): a Settings row's record window, by the row's name; `edit` also presses the window's pencil. */
+function openSettingsRow(name, { edit = false } = {}) {
+  return async page => {
+    await openKitDialogBy(page, page.locator('li[data-row-list-row] > button[aria-haspopup="dialog"]:visible').filter({ hasText: name }));
+    if (!edit) return;
+    const pencil = page.locator('[data-kit-dialog] button[aria-pressed="false"]').first();
+    if (await pencil.count()) { await pencil.click(); await page.waitForTimeout(300); }
+  };
+}
+
 /** A sponsor's window (Sponsorships › Sponsors, and a tournament-only organization's Sponsors page: one list, one window).
  *  It opens on the sponsor with the most to show where the club fixture has one (Lakeview Insurance: a tournament place
  *  and a deal, `seed-club-fixture.mjs --tournament-sponsors`), else the list's first row, else (an empty list, as the
@@ -1662,6 +1672,14 @@ export const SCREENS = [
   { id: 'admin-org-members-audit',     area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/members/audit` },
   { id: 'admin-org-billing',           area: 'org', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/org/billing` },
   { id: 'admin-org-settings',          area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings` },
+  // Club seats Stage 2 (2A): Settings' rows open record windows (read, then the pencil's form); an admin's Settings.
+  { id: 'admin-org-settings-details',  area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings`,
+    interact: openSettingsRow('Club details'), scope: '[data-kit-dialog]' },
+  { id: 'admin-org-settings-details-edit', area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings`,
+    interact: openSettingsRow('Club details', { edit: true }), scope: '[data-kit-dialog]' },
+  { id: 'admin-org-settings-two-step', area: 'org', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings`,
+    interact: openSettingsRow('Two-step sign-in', { edit: true }), scope: '[data-kit-dialog]' },
+  { id: 'admin-org-settings-admin',    area: 'org', session: 'repClubAdmin', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/org/settings` },
 
   // ── Club Tier Stage 1's screens and windows (the club setup checklist for a club that finished setup,
   // the open kit windows, the treasurer's hub and board).

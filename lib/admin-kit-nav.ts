@@ -39,7 +39,7 @@ import { canOpenClubSchedules } from './club-schedule-gate';
 import { paidEventsOpen } from './paid-events-open';
 import { getBillingHref } from './billing-urls';
 import { hasBillingAccess } from './roles';
-import { membersLabel } from './member-access';
+import { membersLabelFor } from './member-access';
 import type { OrgRole } from './types';
 import { PLAN_BILLING_TITLE } from './plan-billing-title';
 import { seasonPageHref, seasonPagesFor, type SeasonPageKey } from './house-league-season';
@@ -570,17 +570,19 @@ export function kitOrgLinks({
   const o = `${base}/org`;
   const links: (KitLink | false)[] = [
     // A member card (N5, 2026-10-17): `Users2` is the Coaches Portal door's, and both sit on the phone's More sheet.
-    !isCanceled && canSeeMembers && { key: 'org/members', label: membersLabel(isTeamWorkspace), href: `${o}/members`, icon: IdCard },
-    // H08 (Club Tier Stage 1): the audit log gets its rail row now that its page works (A04, fixed
-    // Stage 0; redrawn Stage 1 specimen 11). Owner-only, as the page and its route are.
-    !isCanceled && role === 'owner' && { key: 'org/audit', label: 'Audit log', href: `${o}/members/audit`, icon: ScrollText },
-    // An admin reaches Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
+    // ⚖ Club seats Stage 2 (ruling 2, N11): The board, Settings, PDF settings, Audit log — The board first, so a president
+    // clicking Organization lands on it (`OrgDoor` opens the first tab held).
+    !isCanceled && canSeeMembers && { key: 'org/members', label: membersLabelFor(isTeamWorkspace ? 'team' : 'club'), href: `${o}/members`, icon: IdCard },
+    // An admin reaches Settings for two-step sign-in (read, ruled 2026-11-11) and the privacy link (changes it, 2026-11-21).
     // Board Ready Stage 5 Part 4 (ruling 10): the treasurer changes the club's GST/HST registration in Settings, its one card
-    // there, once paid events are open.
+    // there, once paid events are open — until Club seats Stage 2B moves it to Accounting › Setup and this clause goes.
     !isCanceled && (role === 'owner' || role === 'admin' || (role === 'treasurer' && paidEventsOpen())) && { key: 'org/settings', label: 'Settings', href: `${o}/settings`, exact: true, icon: Settings },
     // ⚰ The Venue library tab left Organization for Permits & venues (Club seats Stage 1, asks 1 and 14, owner 2026-12-18; N11):
     // its address forwards to the Venues tab (`proxy.ts`).
     !isCanceled && canOpenPdfSettings(role) && { key: 'org/pdf', label: 'PDF settings', href: `${o}/settings/pdf`, icon: FileText },
+    // H08 (Club Tier Stage 1): the audit log gets its rail row now that its page works (A04, fixed
+    // Stage 0; redrawn Stage 1 specimen 11). Owner-only, as the page and its route are. Last since Club seats Stage 2.
+    !isCanceled && role === 'owner' && { key: 'org/audit', label: 'Audit log', href: `${o}/members/audit`, icon: ScrollText },
   ];
   return links.filter((l): l is KitLink => Boolean(l));
 }
@@ -1356,7 +1358,7 @@ export type TournamentSettingsAccess = {
 export function tournamentSettingsTabs(base: string, access: TournamentSettingsAccess): PlaceTab[] {
   const t = `${base}/tournaments/settings`;
   const tabs: (PlaceTab | false)[] = [
-    access.members && { id: 'members', label: membersLabel(false), href: `${t}/members` },
+    access.members && { id: 'members', label: membersLabelFor('tournament'), href: `${t}/members` },
     access.payouts && { id: 'payouts', label: 'Payouts', href: `${t}/payouts` },
     access.pdf && { id: 'pdf', label: 'PDF settings', href: `${t}/pdf` },
   ];
@@ -1406,8 +1408,9 @@ export function kitTournamentSponsorsLink({ base, opens, isCanceled }: { base: s
   return { key: 'sponsors', label: TOURNAMENT_SPONSORS_TITLE, href: `${base}/tournaments/sponsors`, icon: Handshake };
 }
 
-/** The Organization tab a person without Members reads in its place: who runs the club, names and roles only (13a R1). */
-export const ORG_BOARD_TAB_LABEL = 'The board';
+/** The Organization tab a person without Members reads in its place: who runs the club, names and roles only (13a R1).
+ *  ⚖ ONE NAME FOR BOTH VIEWS (Club seats Stage 2, ruling 2): the owner's people tab is "The board" too (`membersLabelFor`). */
+export const ORG_BOARD_TAB_LABEL = membersLabelFor('club');
 
 /**
  * Organization's tabs (13i Ask 3 = A, Ask 4 = B): the person's `kitOrgLinks` in their order and nothing else — Plan &

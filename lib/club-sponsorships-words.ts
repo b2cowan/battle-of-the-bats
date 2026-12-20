@@ -332,6 +332,11 @@ export const SPONSORSHIPS_WORDS = {
     invoiceCaption: 'Your club’s mailing address, how businesses pay you, and whether you charge GST/HST',
     form: 'Sponsorship form',
     formCaption: 'The business’s details and logo come first. Add your own questions.',
+    // DRAFT (Club seats Stage 2, ruling 4): each row's saved answer, in its own column. Invoice details is "done" once the
+    // mailing address is in (`invoiceDetailsDone`: sending waits on it, ask 13).
+    invoiceReady: 'Ready to send invoices',
+    invoiceNeeds: 'Needs your mailing address',
+    formAnswer: (n: number) => (n === 0 ? 'The business’s details and logo only' : `${n} ${n === 1 ? 'question' : 'questions'} of your own`),
   },
   invoice: {
     eyebrow: 'Setup',

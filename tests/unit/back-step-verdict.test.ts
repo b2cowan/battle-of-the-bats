@@ -347,9 +347,12 @@ describe('the hook wires the gate — five listeners, and the marker kept while 
     const pop = hook.slice(hook.indexOf('function onPop('), hook.indexOf('function listen('));
     assert.match(pop, /if \(awaited \|\| step\.address !== null \|\| !canStepForward\(\)\) \{ answerByPush\(step\); return; \}/);
   });
-  it('the Settings page\'s unsaved-changes guard leaves a landing on a window\'s entry to the Back stack', () => {
-    const settings = readCode('components/admin/kit/club/SettingsKit.tsx');
-    assert.match(settings, /if \(\(e\.state as \{ settingsGuard\?: boolean \} \| null\)\?\.settingsGuard\) return;\s*if \(stepOf\(e\.state\) !== null\) return;/);
+  it('the Settings page no longer has a guard of its own to answer a window\'s entry — the Back stack is the only listener', () => {
+    // Club seats Stage 2 (2A, owner 2026-12-19): the page-wide form and its unsaved-changes guard are gone (rows open record
+    // windows that save as you go), so there is no page popstate handler left to mistake a window's tidy-up for a Back on the page.
+    for (const f of ['SettingsKit', 'settings/ClubDetailsWindow', 'settings/TwoStepWindow', 'settings/PrivacyPolicyWindow', 'settings/BirthdaysWindow']) {
+      assert.doesNotMatch(readCode(`components/admin/kit/club/${f}.tsx`), /settingsGuard|popstate|PopStateEvent|pushState|beforeunload/, f);
+    }
   });
 });
 

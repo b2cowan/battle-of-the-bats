@@ -6,8 +6,8 @@
  */
 import { useState } from 'react';
 import { ClubRow, ClubRowList, ClubSection } from '../RepKit';
-import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
+import { invoiceDetailsDone } from '@/lib/club-sponsorships';
 import { useSponsorships } from './api';
 import InvoiceDetailsWindow from './InvoiceDetailsWindow';
 import LoadingState from '@/components/shared/LoadingState';
@@ -22,8 +22,11 @@ export default function SetupScreen() {
     <>
       <ClubSection list>
         <ClubRowList inset>
-          <ClubRow as="button" aria-haspopup="dialog" onClick={() => setOpen(true)} chevron title={W.setup.invoice} caption={W.setup.invoiceCaption} />
-          <ClubRow as="link" href={`/${slug}/admin/sponsorships/setup/form`} chevron title={W.setup.form} caption={W.setup.formCaption} />
+          {/* Club seats Stage 2 (ruling 4): each row shows its saved answer in its own column. */}
+          <ClubRow as="button" aria-haspopup="dialog" onClick={() => setOpen(true)} chevron title={W.setup.invoice} caption={W.setup.invoiceCaption}
+            answer={invoiceDetailsDone(data.settings) ? W.setup.invoiceReady : W.setup.invoiceNeeds} />
+          <ClubRow as="link" href={`/${slug}/admin/sponsorships/setup/form`} chevron title={W.setup.form} caption={W.setup.formCaption}
+            answer={W.setup.formAnswer(data.formQuestions)} />
         </ClubRowList>
       </ClubSection>
       {open && <InvoiceDetailsWindow slug={slug} settings={data.settings} canChange={data.changesInvoice} onSaved={() => void reload()} onClose={() => setOpen(false)} />}

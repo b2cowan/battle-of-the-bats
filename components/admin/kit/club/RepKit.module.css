@@ -175,6 +175,20 @@
 }
 .rowCaption { font-size: var(--type-support); color: var(--text-tertiary); overflow-wrap: anywhere; }
 .rowTrail { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+/* A setting's saved answer (`answer`, Club seats Stage 2, ruling 4): a column of its own, the same share of every row so
+   the answers line up down the list; the name and caption keep the rest. One fact per line (a second line is a block). */
+.rowAnswer {
+  flex: 0 0 40%;
+  max-width: 23.75rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: var(--type-body);
+  line-height: 1.4;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
 .rowChevron { display: inline-flex; align-items: center; flex: none; color: var(--text-tertiary); }
 /* A worded pair of actions on a row (a pending invitation's Resend / Cancel — the portal's staff
    list draws them so). A sibling of the row inside its <li>, never nested in a link. */
@@ -330,6 +344,11 @@
   .rowItemBeside > .rowChevron { position: static; transform: none; padding: 0 0.8rem 0 0.55rem; }
   .rowItemBeside:not(:has(> .rowChevron)) > .rowBeside { padding-right: 0.6rem; }
   .rowAction { min-height: var(--tap-min, 44px); }
+  /* A setting's row (`answer`): its name over its saved answer, the caption left to the window it opens (the drawing's
+     phone row: name, then answer, then the corner chevron). */
+  .rowWithAnswer { flex-direction: column; align-items: stretch; gap: 0.15rem; }
+  .rowWithAnswer .rowCaption { display: none; }
+  .rowWithAnswer .rowAnswer { flex: none; max-width: none; }
   /* A row with a date column: the portal's phone order (`.rowList`'s block) — title and trail on the
      first line, then the date joined to the caption on the second. The line break is ::before, since
      ::after is the stretched cover of a row with an action beside it. */

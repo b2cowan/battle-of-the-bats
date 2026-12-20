@@ -10,7 +10,7 @@
  * every consent surface lights up at once — no other file needs to change.
  *
  * WHO SETS IT (Board Ready 4.P, owner 2026-11-21): the club's owner or an admin, on Organization › Settings ("Your
- * privacy policy", `components/admin/kit/club/PrivacyPolicyCard.tsx`), through
+ * privacy policy", `components/admin/kit/club/settings/PrivacyPolicyWindow.tsx`), through
  * `/api/admin/org-settings/privacy-policy`, which validates with `parsePrivacyPolicyInput` below — the same scheme rule
  * the readers use, never a second one.
  */

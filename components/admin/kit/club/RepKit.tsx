@@ -124,6 +124,14 @@ type RowBase = {
    *  never "lead · caption" joined by a dot (the 2026-11-26 rule; the club's events list, register K-34). */
   leadOwnLine?: boolean;
   trail?: ReactNode;
+  /**
+   * A SETTING'S SAVED ANSWER, in a column of its own (Club seats Stage 2, ruling 4, owner 2026-12-19: every setting is a
+   * row showing its saved answer, and the row opens a record window). One fact per cell; a second line is a second fact.
+   * At a desk the column is the same width on every row of the list, so the answers line up; on a phone the row stacks
+   * its name over its answer and drops the caption (the drawing's phone row). Organization › Settings, the places' Setup
+   * tabs and Sponsorships › Setup.
+   */
+  answer?: ReactNode;
   /** The one door: a chevron, last, right — only where something opens. */
   chevron?: boolean;
   /** Worded actions BESIDE the row (a pending invitation's Resend / Cancel), never inside its link. */
@@ -154,9 +162,9 @@ export type ClubRowProps =
   | (RowBase & { as?: 'static' });
 
 export function ClubRow(props: ClubRowProps) {
-  const { title, caption, mark, markWide, lead, leadTime, leadWide, captionFirst, leadOwnLine, trail, chevron, actions, beside, muted, grip, itemRef, itemStyle } = props;
+  const { title, caption, mark, markWide, lead, leadTime, leadWide, captionFirst, leadOwnLine, trail, answer, chevron, actions, beside, muted, grip, itemRef, itemStyle } = props;
   const opens = props.as === 'link' || props.as === 'button';
-  const cls = `${styles.row}${opens ? ` ${styles.rowDoor}` : ''}`;
+  const cls = `${styles.row}${opens ? ` ${styles.rowDoor}` : ''}${answer != null ? ` ${styles.rowWithAnswer}` : ''}`;
   const chevronEl = <span className={styles.rowChevron}><ChevronRight size={16} aria-hidden /></span>;
   const inner = (
     <>
@@ -166,6 +174,7 @@ export function ClubRow(props: ClubRowProps) {
         <span className={styles.rowTitle}>{title}</span>
         {caption != null && <span className={styles.rowCaption}>{caption}</span>}
       </span>
+      {answer != null && <span className={styles.rowAnswer}>{answer}</span>}
       {(trail != null || (chevron && !beside)) && (
         <span className={styles.rowTrail}>
           {trail}

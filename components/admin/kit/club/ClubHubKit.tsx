@@ -33,7 +33,7 @@ import billing from '@/components/billing/Billing.module.css';
 import { IN_PLACE_RETURN_PARAM, isInPlaceReturn } from '@/lib/workspace-upgrade';
 import {
   CalendarDays, Trophy, Building2, UserCheck, Lock, ListChecks,
-  RefreshCw, Pencil, UserPlus, ExternalLink, CloudRain,
+  RefreshCw, UserPlus, ExternalLink, CloudRain,
 } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { hasCapability, hasBillingAccess } from '@/lib/roles';
@@ -260,7 +260,6 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   // The setup list a coach sees after becoming a club: the board and public-site steps reuse the checklist's own destinations.
   const stepHref = (key: string, fallback: string) => checklist?.steps?.find(step => step.key === key)?.href ?? fallback;
   const setupSteps = [
-    { title: W.clubUpgrade.addressStep, help: `${W.clubUpgrade.addressValue(slug)} · ${W.clubUpgrade.addressStepHelp}`, action: W.clubUpgrade.change, Icon: Pencil, href: `${base}/org/settings` },
     { title: W.clubUpgrade.staffStep, help: W.clubUpgrade.staffHelp, action: W.clubUpgrade.invite, Icon: UserPlus, href: stepHref('board', `${base}/org/members`) },
     { title: W.clubUpgrade.publicStep, help: W.clubUpgrade.publicHelp, action: W.clubUpgrade.open, Icon: ExternalLink, href: stepHref('public', `${base}/public-site`) },
   ];

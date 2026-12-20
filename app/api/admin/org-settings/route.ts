@@ -10,6 +10,8 @@ import { CLUB_LOOK_FIELDS } from '@/lib/public-site-builder';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { parseTournamentLookPolicy, sanitizeTournamentLookPolicy } from '@/lib/tournament-look';
 import { isReservedOrgSlug } from '@/lib/reserved-slugs';
+import { isTournamentTier } from '@/lib/billing-urls';
+import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const VALID_PRESETS     = new Set(Object.keys(PRESETS));
@@ -59,7 +61,8 @@ export const GET = withObservability(async (req: Request) => {
 
 export const PATCH = withObservability(async (req: Request) => {
   // The owner changes anything here; an admin only the club's look (Public site builder, Option A, 2026-10-21) — the
-  // site's on/off switch, its directory listing, the name and the web address stay the owner's. A request carrying any
+  // site's on/off switch, its directory listing, the name and the web address stay the owner's (and a club's web address
+  // is no one's to change here since 2026-12-19, below). A request carrying any
   // other field from an admin is refused whole, so nothing in it is saved.
   const r = await clubLookEditor(req);
   if (r.error) return r.error;
@@ -85,6 +88,13 @@ export const PATCH = withObservability(async (req: Request) => {
 
   if (body.slug !== undefined) {
     const slug = String(body.slug).trim().toLowerCase();
+    // ⚖ A CLUB CAN NO LONGER CHANGE ITS FIELDLOGICHQ WEB ADDRESS (owner ruling 2026-12-19, Club seats Stage 2 ruling 10). It
+    // is made from the name at sign-up; the club connects its own in Public site, or asks us (platform staff change it with
+    // a logged reason through their own route). A tournament organizer and a coach's team workspace keep changing theirs
+    // here (`WebAddressWindow`, its two callers). Only a CHANGE is refused: the same address sent back saves the rest.
+    if (slug !== org.slug && !isTournamentTier(org.planId) && !isTeamWorkspaceOrg(org)) {
+      return NextResponse.json({ error: 'A club’s web address is made from its name when it joined. To change it, ask us.' }, { status: 403 });
+    }
     if (!/^[a-z0-9-]+$/.test(slug)) {
       return NextResponse.json(
         { error: 'Slug may only contain lowercase letters, numbers, and hyphens' },

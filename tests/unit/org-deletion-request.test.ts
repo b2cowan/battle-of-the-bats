@@ -183,11 +183,15 @@ describe('the window is /legal v0.2, one text for every workspace', () => {
   it('the club’s card opens the same window, keeps its place, and drops the old "for good" window', () => {
     const club = readCode('components/admin/kit/club/SettingsKit.tsx');
     assert.match(club, /<DeletionRequestWindow [^>]*workspace="club"/);
-    assert.match(club, /<DeletionSentLine /);
+    // Club seats Stage 2 (2A): the card became a Settings ROW (Delete organization) that opens the one shared window; once a
+    // request is sent the row shows the sent sentence (no DeletionSentLine component any more) and opens nothing.
+    assert.match(club, /onClick=\{\(\) => setOpen\('delete'\)\}/);
+    assert.match(club, /del\.status === 'ready' && !del\.data\.request\s*\? <ClubRow as="button"/, 'the opening row exists only while nothing is sent');
+    assert.match(club, /del\.data\.request \? DW\.section\.sent\(del\.data\.request\.sentAt, deletionReplyTo\(/, 'a sent request shows its sentence on a row that opens nothing');
     assert.doesNotMatch(club, /all its data for good|Request sent — we’ll be in touch/);
-    assert.match(club, /Request account deletion…/);
-    // Owner calls 1 and 2 (2026-11-20): the card says the ruled sentence; the club's window adds the coach's own portal.
-    assert.ok(club.includes('<p className={ck.hint}>{DW.section.body(currentOrg.name)}</p>'));
+    assert.match(readCode('lib/org-settings-words.ts'), /deletion: \{\s*title: 'Delete organization'/);
+    // Owner calls 1 and 2 (2026-11-20): the ruled sentence — now the row's caption and answer; the club's window adds the coach's own portal.
+    assert.match(readCode('lib/org-settings-words.ts'), /caption: 'Ask us to delete the club and everything in it',\s*answer: 'Nothing is deleted until you confirm by email'/);
     assert.doesNotMatch(club, /Permanently remove your organization/);
     assert.ok(src.includes("{workspace === 'club' && <li>{W.window.coachPortalStays(orgName)}</li>}"));
     assert.equal(DW.window.coachPortalStays('Riverdale Minor Ball'), 'A coach’s own Coaches Portal stays theirs; it loses its link to Riverdale Minor Ball.');

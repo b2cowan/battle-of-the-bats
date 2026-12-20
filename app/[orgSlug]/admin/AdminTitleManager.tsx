@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useOrg } from '@/lib/org-context';
 import { membersLabel } from '@/lib/member-access';
-import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { useTournament } from '@/lib/tournament-context';
 import { adminTabTitle, isTournamentRoute } from '@/lib/admin-tab-title';
 
@@ -21,7 +20,7 @@ export default function AdminTitleManager() {
       orgName: currentOrg?.name,
       tournamentName: currentTournament?.name,
       // The people page is "Staff & access" in a one-team workspace; the tab says what the page title says.
-      membersLabel: membersLabel(isTeamWorkspaceOrg(currentOrg)),
+      membersLabel: membersLabel(currentOrg),
     });
     document.title = title;
     // ⚠ Tournament pages only. The route's own metadata title ("Admin | {org}") arrives AFTER hydration and replaces this

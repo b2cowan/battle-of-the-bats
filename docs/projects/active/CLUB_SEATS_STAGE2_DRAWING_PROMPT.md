@@ -166,5 +166,5 @@ build prompt** until he rules.
 - [x] Drawing made, `/design` and `/ux` applied, opened for the owner, five cleanup candidates offered — https://claude.ai/artifact/3wbSDu7acqRFDgfKtSQAwi (2026-12-19)
 - [x] `/dba`, `/legal`, `/accounting` lines
 - [x] Asks handed to the owner; plan checklist and board line updated (nine asks, 2026-12-19)
-- [ ] Owner ruled; recorded in the plan's Stage 2 checklist and §5
-- [ ] Build prompt written
+- [x] Owner ruled; recorded in the plan's Stage 2 checklist and §5 (all ten as recommended, plus two own rulings, 2026-12-19)
+- [x] Build prompt written: [CLUB_SEATS_STAGE2_BUILD_PROMPT.md](CLUB_SEATS_STAGE2_BUILD_PROMPT.md) (2026-12-19)

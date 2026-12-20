@@ -114,7 +114,10 @@ describe('3 · the Overview notice', () => {
   });
   it('turning a requirement on, and opening Settings, close the card for good', () => {
     assert.match(readCode('app/api/admin/org-settings/two-step/route.ts'), /if \(on\) \{\s*await supabaseAdmin\.from\('organizations'\)\.update\(\{ two_step_prompt_closed_at: nowIso \}\)/);
-    assert.match(readCode('components/admin/kit/club/TwoStepRequirementCard.tsx'), /two-step\/overview\$\{orgQuery\}`, \{ method: 'POST' \}/);
+    // Club seats Stage 2 (2A): the POST moved from the card into the page, and fires when the owner's two-step read has canChange.
+    const settings = readCode('components/admin/kit/club/SettingsKit.tsx');
+    assert.match(settings, /two-step\/overview\$\{orgQuery\}`, \{ method: 'POST' \}/);
+    assert.match(settings, /const ownerReadsTwoStep = !!twoStep\?\.canChange;/, 'only the owner\u2019s read (an admin\u2019s has no canChange) closes the card');
   });
   it('one spot under the bar: the two-step notice first, the What’s-new line as its fallback (owner 2026-11-12)', () => {
     const hub = readCode('components/admin/kit/club/ClubHubKit.tsx');

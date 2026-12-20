@@ -89,7 +89,7 @@ describe('the actual admin nav binds workspace identity and role to its doors', 
       const premiumWithoutOrg = standalone && ['team', 'tournament', 'tournament_plus'].includes(scenario.org.planId);
       const members = nav.orgLinks.find(link => link.key === 'org/members');
       const listed = scenario.role !== 'coach' && !premiumWithoutOrg;
-      assert.equal(members?.label, !listed ? undefined : standalone ? 'Staff & access' : 'Members');
+      assert.equal(members?.label, !listed ? undefined : standalone ? 'Staff & access' : 'The board'); // Club seats Stage 2 (2A): a club's people tab is 'The board' (Members stays on a Tournament-tier workspace)
       assert.equal(members?.href, !listed ? undefined : '/falcons/admin/org/members');
       assert.equal(nav.billingLink?.href ?? null, scenario.role === 'owner'
         ? standalone ? '/falcons/coaches/billing' : '/falcons/admin/org/billing'
@@ -133,7 +133,7 @@ describe('the actual staff page keeps its heading, document title and seats cons
     { name: 'standalone team plan', org: workspace, title: 'Staff & access', seats: true, billingHref: '/falcons/coaches/billing' },
     { name: 'legacy team plan identity', org: { ...workspace, accountKind: 'organization' }, title: 'Staff & access', seats: true, billingHref: '/falcons/coaches/billing' },
     { name: 'effective standalone identity', org: { ...club, accountKind: 'team_workspace' }, title: 'Staff & access', seats: false },
-    { name: 'club', org: club, title: 'Members', seats: false },
+    { name: 'club', org: club, title: 'The board', seats: false },
     { name: 'Tournament', org: { ...club, planId: 'tournament' }, title: 'Members', seats: true, billingHref: '/falcons/admin/tournaments/settings/subscription' },
     { name: 'effective standalone Tournament', org: { ...workspace, planId: 'tournament' }, title: 'Staff & access', seats: true, billingHref: '/falcons/coaches/billing' },
   ] satisfies Array<{ name: string; org: Organization; title: string; seats: boolean; billingHref?: string }>) {

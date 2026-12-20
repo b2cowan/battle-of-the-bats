@@ -31,9 +31,10 @@ export default function StartPaidDoorForm({ door, pricing, ...props }: {
   pricing: StartPricing | null;
 }) {
   const form = PAID_FORM[door];
-  // The public address, generated server-side from the name (the final one may gain a number if it is taken).
+  // The public address, generated server-side from the name (the final one may gain a number if it is taken). ⚖ No "you
+  // can change it later" (Club seats Stage 2, ruling 10, owner 2026-12-19): a club can't; it connects its own in Public site.
   const publicAddress = (name: string) => (
-    <>Your public address: <strong>fieldlogichq.ca/{slugifyOrgName(name) || form.slugFallback}</strong> — you can change it later.</>
+    <>Your public address: <strong>fieldlogichq.ca/{slugifyOrgName(name) || form.slugFallback}</strong></>
   );
 
   const createPaidDoor: StartCreate = async (orgName, send) => {

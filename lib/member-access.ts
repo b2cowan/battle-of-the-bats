@@ -5,6 +5,8 @@ import { hasModuleEntitlement, isTournamentOnlyWorkspace, planCarriesModule, typ
 import { opensClubPhotos } from './club-photos-access';
 import { eventsOpen } from './events-open';
 import type { OrgRole } from './types';
+import { isTeamWorkspaceOrg } from './team-workspace-kind';
+import { isTournamentTier } from './billing-urls';
 
 /**
  * WHAT A MEMBER CAN OPEN — the one computation (Club Tier Stage 1, plan §4A A13 / J10-024).
@@ -364,9 +366,23 @@ export const ROLE_EMAIL_LABEL: Record<OrgRole, string> = {
   coach: 'coach',
 };
 
-/** What the people page is called: a one-team workspace has staff and access, not a board. */
-export function membersLabel(isTeamWorkspace: boolean): string {
-  return isTeamWorkspace ? 'Staff & access' : 'Members';
+/**
+ * What the people page is called, by the kind of organization it belongs to.
+ *   - A club: "The board" (Club seats Stage 2, ruling 2, owner 2026-12-19), the SAME name as the read-only tab others see
+ *     in its place (`ORG_BOARD_TAB_LABEL`; the two never share a tab row, `showsOrgBoard`).
+ *   - A tournament organizer's Settings & access: "Members", unchanged (the ruling named Organization's tab only; a
+ *     tournament organizer has no Organization).
+ *   - A one-team workspace: staff and access, not a board.
+ */
+export type MembersPlace = 'club' | 'tournament' | 'team';
+export function membersLabelFor(place: MembersPlace): string {
+  return place === 'team' ? 'Staff & access' : place === 'tournament' ? 'Members' : 'The board';
+}
+/** The same, read off the organization (a team workspace first: one on free Club time is still a team's). */
+export function membersLabel(org: { accountKind?: string | null; planId?: string | null } | null | undefined): string {
+  // Before the org has loaded: the long-standing word, never a club's name for a tournament page (/review 2026-12-19).
+  if (!org) return 'Members';
+  return membersLabelFor(isTeamWorkspaceOrg(org) ? 'team' : isTournamentTier(org?.planId) ? 'tournament' : 'club');
 }
 
 export function roleLabel(role: string): string {

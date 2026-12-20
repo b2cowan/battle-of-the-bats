@@ -16,7 +16,6 @@
  * autosaves. ⚖ Check now is our own lookup and never says the site is live.
  */
 import { useState } from 'react';
-import Link from 'next/link';
 import { AlertTriangle, ChevronDown, Clock, Link2, Mail, RefreshCw, XCircle } from 'lucide-react';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import { Callout, RepChip } from '@/components/admin/kit/club/RepKit';
@@ -35,8 +34,7 @@ import s from './own-address.module.css';
 const clock = (iso: string) => formatInOrgZone(iso, { hour: 'numeric', minute: '2-digit' });
 const longDate = (iso: string | null) => (iso ? formatStoredDate(iso, { longMonth: true }) : null);
 
-export default function OwnAddressPanel({ orgSlug, query, clubName, ownerName, fieldlogicAddress, isOwner, own, onTell }: {
-  orgSlug: string;
+export default function OwnAddressPanel({ query, clubName, ownerName, fieldlogicAddress, isOwner, own, onTell }: {
   /** `?orgSlug=…` for the routes. */
   query: string;
   clubName: string;
@@ -220,11 +218,8 @@ export default function OwnAddressPanel({ orgSlug, query, clubName, ownerName, f
           </div>
           {isOwner ? (
             <>
-              <p className={s.hint}>
-                {W.changeLastPart.split(W.settingsLink)[0]}
-                <Link href={`/${orgSlug}/admin/org/settings`}>{W.settingsLink}</Link>
-                {W.changeLastPart.split(W.settingsLink)[1]}
-              </p>
+              {/* ⚖ No "Change the last part in Settings" (Club seats Stage 2, ruling 10, owner 2026-12-19): a club can no longer
+                  change its FieldLogicHQ address. Its own address, below, is how it gets another. */}
               <h3 className={s.doorTitle}>{W.doorTitle}</h3>
               <p className={s.doorBody}>{W.doorBody}</p>
               <button type="button" className="btn btn-outline" onClick={() => { setTyping(true); setRefusal(null); }}>{W.useIt}</button>

@@ -59,11 +59,13 @@ export function orgSettingsOnTournamentSide(org: { planId?: string | null; accou
 }
 
 /** The web address, where the plan keeps it — Settings & access's Web address tab on the tournament tiers (Tournament admin
- *  redesign Stage 5 addendum, A75; its own tab since navigation Phase 2 Part B, P1), the organization's Settings elsewhere. */
+ *  redesign Stage 5 addendum, A75; its own tab since navigation Phase 2 Part B, P1); a club's Public site elsewhere (Club seats Stage 2, ruling 10). */
 export function getWebAddressHref(orgSlug: string, planId: OrgPlan | string | undefined | null): string {
+  // ⚖ A club's address is no longer changed by the club (Club seats Stage 2, ruling 10, owner 2026-12-19): its link goes to
+  // Public site, where it connects its own (`WA.publicUrlClub`).
   return isTournamentTier(planId)
     ? `/${orgSlug}/admin/tournaments/settings/web-address`
-    : `/${orgSlug}/admin/org/settings`;
+    : `/${orgSlug}/admin/public-site`;
 }
 
 /** Members, where the plan keeps it — the tournament's settings on the tournament tiers, the organization elsewhere. */

@@ -35,7 +35,7 @@ export function HelpingWithField({ id, value, onChange, hintTail }: {
   id: string;
   value: VolunteerJob | null;
   onChange: (job: VolunteerJob) => void;
-  /** The invite adds "Change it any time in Members."; Manage, which is Members, does not. */
+  /** The invite adds "You can change it any time."; Manage, where it is changed, does not. */
   hintTail?: string;
 }) {
   return (

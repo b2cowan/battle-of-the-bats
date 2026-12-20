@@ -462,6 +462,10 @@ const SPECIAL: Record<string, [Klass, string]> = {
   'lib/team-handover-server.ts': ['tombstone-aware', "reads the workspace row by its organization only after the route's portal test, and ends a plan only for billing_mode team_direct with workspace_state independent (the flip writes club_included / org_owned); its free-time count matches the unique index, which counts a tombstone too"],
   'lib/team-payer-server.ts': ['live-row', "the payer-only billing doors (card, invoices, plan moves, Keep my plan) ask the one portal test of the org row the route just read before reading the workspace row, so a flipped club is billed as a club, by its owners"],
   'lib/billing-location-server.ts': ['tombstone-aware', 'billingBuyerOf asks the one portal test of the org row its caller just read, so a flipped club bills as the club (its own row, saved by "Start your club"); the coach\'s customer read skips workspace_state org_owned and org_team_addon, as create-team-checkout does'],
+  // Club seats Stage 2 (2A, owner 2026-12-19): the people page's name, the role guide's club-only rows and the web-address refusal.
+  'lib/member-access.ts': ['live-row', "membersLabel(org) names the people page from the org it is handed (a coach's own team workspace says Staff & access, a tournament plan Members, a club The board); callers pass the org-context row, re-read on refresh, so a flipped club is named as a club"],
+  'components/admin/kit/club/RoleGuide.tsx': ['live-row', "shows the club-only Settings and Sign-in rows only when the org is neither a tournament plan nor a coach's own team workspace (isTeamWorkspaceOrg); the org is the org-context row, so a flipped club shows them as a club"],
+  'app/api/admin/org-settings/route.ts': ['live-row', "refuses a web-address CHANGE unless the plan is a tournament plan or the org is a coach's own team workspace (isTeamWorkspaceOrg on the org row it just read); a flipped club is refused as a club (it can no longer change its address)"],
 };
 
 /** Every other production file that reads the tag: the list the scan found on 2026-10-30, each opened or read by the census helper. */
@@ -497,7 +501,6 @@ const LIVE_ROW_FILES: string[] = [
   'app/platform-admin/orgs/page.tsx',
   'app/platform-admin/orgs/[id]/page.tsx',
   'app/[orgSlug]/admin/accounting/layout.tsx',
-  'app/[orgSlug]/admin/AdminTitleManager.tsx',
   'app/[orgSlug]/admin/families/layout.tsx',
   'app/[orgSlug]/admin/org/billing/page.tsx',
   'app/[orgSlug]/admin/org/layout.tsx',
@@ -563,7 +566,6 @@ const LIVE_ROW_FILES: string[] = [
   'lib/tournament-guidance.ts',
   'lib/types.ts',
   'lib/user-contexts.ts',
-  'components/admin/kit/club/AuditLogKit.tsx',
   'components/admin/kit/club/BillingKit.tsx',
   'components/admin/kit/club/MembersKit.tsx',
   'components/admin/kit/useAdminKitNav.ts',

@@ -164,14 +164,15 @@ describe('A2 · Organization lists the doors the person holds, as its tabs', () 
 
   // ⚖ Club seats Stage 1 (asks 1 and 14, owner 2026-12-18): the Venue library left Organization for Permits & venues' Venues tab.
   it('role × tab, Club plan', () => {
-    assert.deepEqual(tabsFor('owner'), ['Members', 'Audit log', 'Settings', 'PDF settings'],
+    // Club seats Stage 2 (2A): the people tab is 'The board' for a club, and Audit log moved last.
+    assert.deepEqual(tabsFor('owner'), ['The board', 'Settings', 'PDF settings', 'Audit log'],
       'F-O1-15: the owner keeps the Audit log; no Tournaments, no Plan & billing (Ask 4 B: the foot)');
     // Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
-    assert.deepEqual(tabsFor('admin'), ['Members', 'Settings', 'PDF settings']);
-    assert.deepEqual(tabsFor('league_admin'), ['Members'], 'F-NAV-7: no Tournaments into a failing tournament admin');
+    assert.deepEqual(tabsFor('admin'), ['The board', 'Settings', 'PDF settings']);
+    assert.deepEqual(tabsFor('league_admin'), ['The board'], 'F-NAV-7: no Tournaments into a failing tournament admin');
     assert.deepEqual(tabsFor('league_registrar'), ['The board'], 'F-NAV-8: no Members tab that refuses them; the board in its place (R1)');
     // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), Settings for its GST/HST card.
-    assert.deepEqual(tabsFor('treasurer'), ['Members', 'Settings']);
+    assert.deepEqual(tabsFor('treasurer'), ['The board', 'Settings']);
   });
 
   it('the door reads the shared list, sends the person to their first tab, and never lists a tile by hand', () => {

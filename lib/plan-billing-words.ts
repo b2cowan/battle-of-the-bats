@@ -461,7 +461,8 @@ export const PLAN_BILLING_WORDS = {
     owner: 'You’ll become the owner of your club. Your team stays exactly where it is, and you stay its head coach.',
     address: 'Web address',
     addressValue: (slug: string) => `${(process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '')}/${slug}`,
-    addressHelp: 'Stays as it is, so links you have already sent keep working. You can change it any time in club settings.',
+    // A club cannot change its web address (owner ruling 2026-12-19, Club seats ruling 10): the club connects its own.
+    addressHelp: 'Stays as it is, so links you have already sent keep working. To use your own address, connect it in Public site.',
     charge: (label: string) => `${label} for the rest of this period`,
     credit: (label: string) => `Credit for unused ${label} time`, dueToday: 'Due today',
     /** The no-trial checkout quote's first row: the plan's price before tax, so the tax row has something to sit under. */
@@ -504,8 +505,7 @@ export const PLAN_BILLING_WORDS = {
     startUnconfirmedTitle: (label: string) => `We couldn’t confirm ${label} is ready`,
     ready: 'Your club is ready',
     readyBody: (club: string) => `You’re the owner of ${club}. Your team is already in it, with you as head coach. A few things to set up first:`,
-    setupLabel: 'Set up your club', nameStep: 'Name your club', addressStep: 'Check your web address',
-    addressStepHelp: 'It is easiest to change before you share it.', change: 'Change',
+    setupLabel: 'Set up your club', nameStep: 'Name your club', change: 'Change',
     staffStep: 'Invite your staff', staffHelp: 'Board members and other coaches.', invite: 'Invite',
     publicStep: 'Set up your public site', publicHelp: 'Optional. Your club’s page for families.', open: 'Open',
     repTeams: 'Rep teams', teamHelp: 'Your team, as head coach. Everything it holds is unchanged.', openTeam: 'Open my team',

@@ -247,7 +247,9 @@ describe('the gate, the band and the doors (source guards)', () => {
 
   it('the Settings door and the editor ask the plan, not only the capability (no dead door on Tournament Plus)', () => {
     const settings = readCode('components/admin/kit/club/SettingsKit.tsx');
-    assert.match(settings, /\{hasModuleEntitlement\(currentOrg, 'module_public_site'\) && \(\s*<section[^>]*aria-labelledby="settings-public-site"/);
+    // Club seats Stage 2 (2A): the Public site line moved into the Club details window, which is told the plan's answer.
+    assert.match(settings, /hasPublicSite=\{hasModuleEntitlement\(currentOrg, 'module_public_site'\)\}/);
+    assert.match(readCode('components/admin/kit/club/settings/ClubDetailsWindow.tsx'), /\{hasPublicSite && \(\s*<p[^>]*>\s*\{W\.publicSite\} <Link href=\{`\/\$\{slug\}\/admin\/public-site`\}/);
     const editor = readCode('app/[orgSlug]/admin/public-site/page.tsx');
     assert.match(editor, /const noSite = !!currentOrg && !hasModuleEntitlement\(currentOrg, 'module_public_site'\);/);
   });
