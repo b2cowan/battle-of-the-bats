@@ -1,0 +1,438 @@
+<title>Instagram Frame Lock Re-walk</title>
+<meta name="claude:search" content="A checklist of 19 short steps for testing, in a browser, that an Instagram post shown on a club website News page still plays, sizes and opens links after a security lock was added to its box. Four walks (a Reel, a photo, a carousel and a dead post, a phone) with tick boxes, pass or issue marks and a button that copies a summary. Also called a QA walkthrough or test script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 4 add-on · the stricter frame setting (re-walk)</span>
+    <h1>Instagram’s box, now locked so it cannot move the club’s page</h1>
+    <p class="lead">Instagram’s box on a News post now carries a browser lock. It can still size itself, play a Reel, swipe a carousel and open Instagram in a new tab. It can no longer take the club’s page over, open windows of its own or raise alerts. This is the re-walk you ruled for (call 4, Dec 4): the box walked again, before you call the add-on done.</p>
+    <p class="lead">Four short walks, 19 steps, <b>in order</b>. Written Dec 21, 2026. It runs on this computer on one made-up club (UAT Rep Club) with real public posts from the @instagram account. Nothing is emailed. <b>Nothing you can press tests the lock itself</b>: I tested that in a browser against Instagram’s real box (below). These steps check that the lock cost nothing.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>The owner (walks B, C)</dt><dd><code>uat-club-owner@uat-rep-club.local</code>, owner of UAT Rep Club, in your <b>normal window</b> at <code>http://localhost:3000/auth/login</code>. Password <code>UATPassword2026!</code>. About 1280 wide.</dd>
+      <dt>The visitor (walks A, B, D)</dt><dd><b>Nobody.</b> A <b>private (incognito) window</b> that has never signed in, about <b>1280</b> wide (walk D makes it 360).</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private. Every address below is on <code>http://localhost:3000</code>, <b>this computer</b>, not the staging site.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>). The change is one file, so it picks it up without a restart; reload each page you open.</li>
+      <li><b>You need the internet</b>: the box comes from Instagram itself. A blocker (an ad blocker, a work network) gives “Instagram didn’t load here”, which is the honest answer, not a failure of the walk; say so in the notes.</li>
+      <li><b>The post <i>Instagram walk: a photo</i> exists</b> on UAT Rep Club and holds a Reel link with both boxes ticked (read from the dev data on Dec 21). Walk B changes it to a photo.</li>
+      <li><b>What I tested for you, in a browser, against Instagram’s real box on Dec 21.</b> With no lock, a script inside the box moved the club’s page away. With the lock the page stayed put. In both, the photo, the carousel and a playing Reel came out the same size and the Reel played; a link inside the box opened Instagram in a new tab and left the page where it was. A lock without one of its parts (the “same origin” part) broke the sizing, so every box stayed a 2-pixel sliver: that part is kept, and a build check now stops anyone removing it.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Anything else (not a walk step)</h2>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-instagram-frame-lock-walk-v1";
+  var PAGE = "Club Website Stage 4 add-on · Instagram frame lock re-walk";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The Reel still plays, and its links still open Instagram",
+  "job": "Visitor · private window · 1280 wide",
+  "forText": "The box now carries a browser lock. It looks and behaves as before; it only can no longer move the club’s own page. The post as it stands holds a Reel.",
+  "passes": "The box appears at its usual size, the Reel plays with sound, and a link inside it opens Instagram in a new tab while the club’s page stays where it was.",
+  "notIn": "The photo and the add window (walk B), a carousel and a post that will not load (walk C), a phone (walk D).",
+  "who": "Nobody. A private (incognito) window that has never signed in.",
+  "where": "Start at http://localhost:3000/uat-rep-club/news",
+  "steps": [
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/news</code> and press the card <b>Instagram walk: a photo</b>.",
+    "s": "The post page: the notice, the white <b>Show this Instagram post</b> button, and <b>See this post on Instagram ↗</b> under it. No box yet."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press <b>Show this Instagram post</b>.",
+    "s": "<b>Loading from Instagram…</b>, then Instagram’s own box with the Reel, at about the usual size (no sliver, no <b>Instagram didn’t load here.</b>)."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press play inside the box (volume up).",
+    "s": "The Reel plays, with sound."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press the account name at the top of Instagram’s box (or any link inside it).",
+    "s": "Instagram opens in a <b>new tab</b>. The first tab is still the club’s post page with the Reel in place."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Close the new tab.",
+    "s": "You are back on the club’s post page; it has not moved or reloaded."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A photo post, in the add window and on the page",
+  "job": "Owner · normal window · 1280 wide, then Visitor · private window · 1280 wide",
+  "forText": "The same lock sits on the “Check how it looks” box in the add window and on the box a visitor sees. Both use the one frame, so both must still size and show.",
+  "passes": "The photo shows at its usual size in the window and on the page, and Save changes still works.",
+  "notIn": "",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, at http://localhost:3000/auth/login (normal window). The visitor window as in walk A.",
+  "where": "Start at http://localhost:3000/uat-rep-club/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/public-site/news</code> and open <b>Instagram walk: a photo</b> from <b>On the site</b>.",
+    "s": "The window opens with the Reel link and both boxes ticked."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Select the whole link and paste <code>https://www.instagram.com/p/DgdB5BjNPp0/</code> over it.",
+    "s": "Both ticks clear by themselves and the preview is at <b>Check how it looks</b>."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Check how it looks</b>.",
+    "s": "<b>Loading from Instagram…</b>, then Instagram’s box with a photo (no caption text) at its usual size in the window. No <b>Instagram didn’t load here.</b>."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Tick both boxes.",
+    "s": "The grey foot line is gone."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Save changes</b>.",
+    "s": "The window closes and <b>Changes saved.</b> shows."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Reload the post page and press <b>Show this Instagram post</b>.",
+    "s": "Instagram’s box with the photo, at its usual size, no caption."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press the account name at the top of the box.",
+    "s": "Instagram opens in a <b>new tab</b>; the club’s page stays as it was. Close the new tab."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A carousel swipes; a post that will not load still says so",
+  "job": "Owner · normal window · 1280 wide",
+  "forText": "A carousel is the one box that needs a tap inside it to move. A dead post must still end in the same honest line after about 10 seconds. Both are tried in the add window only, nothing is saved.",
+  "passes": "The carousel moves to its next picture; the dead post ends in “Instagram didn’t load here.” with Check again.",
+  "notIn": "",
+  "who": "Owner as in walk B.",
+  "where": "Start at http://localhost:3000/uat-rep-club/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open <b>Instagram walk: a photo</b> again, select the whole link and paste <code>https://www.instagram.com/p/Df147tCiAyB/</code> over it.",
+    "s": "Both ticks clear and the preview is at <b>Check how it looks</b>."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Check how it looks</b>.",
+    "s": "Instagram’s box with the first picture of a carousel, at its usual size."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press the small arrow on the right edge of the picture inside the box.",
+    "s": "The next picture shows. The window around it does not move."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Select the whole link and paste <code>https://www.instagram.com/p/ZZq9xQ7wLmN/</code> over it, then press <b>Check how it looks</b>. Wait about 10 seconds.",
+    "s": "<b>Loading from Instagram…</b>, then <b>Instagram didn’t load here.</b> and a <b>Check again</b> button. Nothing says the post is missing."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Close the window <b>without</b> saving (the ✕ at the top, or Escape; if asked about unsaved changes, discard them).",
+    "s": "The post is unchanged: back on the list, <b>Instagram walk: a photo</b> still holds the photo from walk B."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "On a phone",
+  "job": "Visitor · private window · 360 wide",
+  "forText": "The lock must not cost the small screen anything: the box fits the column and the page never scrolls sideways.",
+  "passes": "The button and notice fit; the box fits the column; no sideways scroll.",
+  "notIn": "",
+  "who": "The visitor window as in walk A, made 360 wide (F12, the phone icon, width 360).",
+  "where": "The page of Instagram walk: a photo",
+  "steps": [
+   {
+    "who": "Visitor · private window · 360 wide",
+    "d": "Reload <b>Instagram walk: a photo</b> at 360 wide and press <b>Show this Instagram post</b>.",
+    "s": "Instagram’s box with the photo fits the column. Its buttons work."
+   },
+   {
+    "who": "Visitor · private window · 360 wide",
+    "d": "Try to scroll the page sideways.",
+    "s": "The page does not move sideways."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

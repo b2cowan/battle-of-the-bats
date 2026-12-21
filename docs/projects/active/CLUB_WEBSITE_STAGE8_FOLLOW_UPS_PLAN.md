@@ -335,14 +335,14 @@ the tournament is deleted, and why the record stays. Answered from the code, and
       made a real link (it was a picture).
 - [x] **Own piece of work (owner, 2026-12-12; not Phase E's):** deleting a limited user's LAST assigned tournament leaves them with no
       assignment rows, which the access check reads as "every tournament". Keep them limited, to nothing, until someone assigns one.
-      **BUILT ON DEV 2026-12-18 (migration 665, a tournament limit is its own fact; walk §697 owed).** Rulings the same day, all as
+      **BUILT ON DEV 2026-12-18 (migration 665, a tournament limit is its own fact; walk §697 passed 27 of 27, 2026-12-21).** Rulings the same day, all as
       recommended: the Manage window asks Every tournament / Only the ones ticked; a limited creator's new or copied tournament is ticked
       for them; every limited role (not only staff) hears only about their own tournaments, and chat follows. On prod 2026-12-21 (migration 665 and the code, job 306).
       **Access is whoever manages members' to give (owner ruling 2026-12-19, "everything in Manage"; it overtook Option A of the same
       day, committed `791dd1110` and undone):** anyone with Manage members changes what someone else opens, the program switches, the
       levels and the tournaments, even ones they don't open themselves. Never their own row or an owner's; billing and settings never
       handed out; Suspend the owner's. Same walk, §697.
-- [ ] Prod order: the migration before the code.
+- [x] Prod order: the migration before the code (migration 665 applied and read back, then job 306, 2026-12-21).
 
 **Asked of the owner (recommendations first; flexible by default)**
 **RULED 2026-12-09: all four as recommended (owner).** E1 yes (an ordinary unsealed past row; the delete window offers both

@@ -18,10 +18,21 @@ import { INSTAGRAM_ORIGIN, measuredHeight } from './instagram-frame-message';
  *  · Clean-up (MUST 5): on failure and on unmount (a client navigation away, the window closing) the frame, the listener and the
  *    timer all go. With this route nothing of Instagram's ever runs on our page (no global, no listener, no request after).
  *  · Per tap, never remembered (MUST 4): no cookie, no localStorage, no sessionStorage, no address state.
+ *  · Locked down (the stricter frame setting, ruled 2026-12-04, §625 call 4; built 2026-12-21): the frame carries a browser
+ *    sandbox, so nothing inside Instagram's box can move the club's page (top navigation), open a pop-up window of its own, or
+ *    raise an alert. Measured against Instagram's real box 2026-12-21 (`.probe/ig-spike/probe5-sandbox.cjs`): with no sandbox a
+ *    script inside the frame DID move the club's page away; with this one it stays, and the photo, a carousel and a playing Reel
+ *    are unchanged and a link inside the box still opens Instagram in a new tab.
+ *    `allow-same-origin` is REQUIRED, not a convenience: without it the frame's messages arrive from origin "null", the
+ *    sizing check above rejects them, and every box stays 2 px tall ("didn't load here"). Instagram's frame is a different
+ *    origin from ours, so scripts + same-origin there does not let it reach our page.
+ *    `allow-popups-to-escape-sandbox` lets the link it opens (Instagram itself) run as a normal tab, not a locked one.
+ *    Never add `allow-top-navigation*`, `allow-modals` or `allow-forms`.
  */
 
 export type InstagramFrameState = 'idle' | 'loading' | 'loaded' | 'failed';
 const INSTAGRAM_WAIT_MS = 10_000;
+export const INSTAGRAM_FRAME_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';
 
 export function useInstagramFrame(src: string): { state: InstagramFrameState; start: () => void; frame: ReactNode; statusRef: RefObject<HTMLDivElement | null> } {
   const [state, setState] = useState<InstagramFrameState>('idle');
@@ -65,6 +76,7 @@ export function useInstagramFrame(src: string): { state: InstagramFrameState; st
       src={src}
       title={INSTAGRAM_WORDS.frameTitle}
       referrerPolicy="strict-origin"
+      sandbox={INSTAGRAM_FRAME_SANDBOX}
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
       style={{
         display: 'block', width: '100%', maxWidth: 540, height, boxSizing: 'border-box',

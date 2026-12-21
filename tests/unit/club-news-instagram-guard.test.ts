@@ -174,6 +174,20 @@ describe('the panel: per tap, never remembered, never counted (MUST 4, 5, 7)', (
     assert.match(hook, /referrerPolicy="strict-origin"/);
     assert.doesNotMatch(hook, /min-?width/i);
   });
+  it('locks the box down: it can never move the club’s page, yet still sizes, plays and opens Instagram in a new tab', () => {
+    const hook = readCode('lib/use-instagram-frame.tsx');
+    const m = hook.match(/export const INSTAGRAM_FRAME_SANDBOX = '([^']+)';/);
+    assert.ok(m, 'the sandbox is one named setting');
+    const flags = m![1].split(' ');
+    assert.match(hook, /sandbox=\{INSTAGRAM_FRAME_SANDBOX\}/);
+    // Without allow-same-origin Instagram's sizing message comes from origin "null" and every box stays 2 px tall.
+    for (const needed of ['allow-scripts', 'allow-same-origin', 'allow-popups', 'allow-popups-to-escape-sandbox']) {
+      assert.ok(flags.includes(needed), `${needed} is needed`);
+    }
+    for (const flag of flags) {
+      assert.doesNotMatch(flag, /top-navigation|allow-modals|allow-forms|allow-downloads|pointer-lock|orientation-lock/, `${flag} would loosen the lock`);
+    }
+  });
   it('reads a MEASURE height and nothing else', () => {
     assert.equal(measuredHeight('{"type":"MEASURE","details":{"height":612.4}}'), 613);
     assert.equal(measuredHeight({ type: 'MEASURE', details: { height: 540 } }), 540);
