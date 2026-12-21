@@ -577,7 +577,7 @@ top bar and the public tournament band are menus not on the four probe pages: no
 *Stage 2 also covered* `getAcceptedMember` (the role read behind every role-aware gate, the admin hub's
 `organization_members`) and the single-club path of `effectiveOrgFacts`, the same per-request cache. Guard:
 `tests/unit/page-load-cost-lookups-guard.test.ts`. *Stage 3* is migration 659 (`club_event_people_coming_many`, wraps the
-one count; dev 2026-12-17; prod `pending` in MANUAL_PROD_STEPS.json).
+one count; dev 2026-12-17; on prod 2026-12-21, with stages 1–4, job 306).
 
 **Estimate, to be proven by Stage 5 — NOT met by stages 1–3 (measured above), and withdrawn 2026-12-18:** coach home ~433 →
 ~100, admin hub ~623 → ~120 was built on the wrong cause. Stage 4's findings replace it (coach ~285; admin set by 4c).

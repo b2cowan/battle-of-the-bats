@@ -13,6 +13,8 @@ Stages 1–3 are built and measured: menus load a page ahead only when you point
 checks who you are once, and the public home asks "who's coming" once. The saving was real but small: coach home 436 →
 393, admin hub 661 → 560, public home 154 → 125.
 
+Stages 1–4 (4a, 4b and 4c below) are on production 2026-12-21 (job 306).
+
 ## What Stage 4 found
 - A coach's team page asks the server for its data in 18 separate requests, and the admin hub in 20. Each request checks
   again who is signed in and re-reads the club and team. That repeat is about a quarter of the coach page's cost and a

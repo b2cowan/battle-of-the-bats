@@ -1,5 +1,11 @@
 # Owner QA Ledger — unverified LIVE behaviour, ordered by what it costs if it's wrong
 
+> # 2026-12-21 PROMOTE — §687 TO §707 WALK LIVE BEHAVIOUR
+>
+> Production HEAD `8697912bc`, Amplify job 306, tag `release/2026-12-21`. Where §687–§707 say "built on dev", "on dev" or
+> that a database change goes to production "before the promote", read **on production 2026-12-21** (database changes 656–666
+> applied). Camps (§700, §703) are on production switched off. Fixtures, sign-ins and probes named there are still dev ones.
+
 > # ✅ 2026-12-18 — SEPTEMBER WALKS: NONE TO WALK, FOURTEEN CLOSED UNWALKED
 >
 > Owner rulings from the Product work sequence page (2026-12-18): **walk none**; **close unwalked** §138 · §147 · §169 · §171 · §180 · §183 · §187 · §212 · §214 · §215 · §219 · §222 · §236 · §242. Each heading is marked **CLOSED UNWALKED 2026-12-18**. The owner changed two from the recommendation: §242 and §147 (both now close unwalked).
