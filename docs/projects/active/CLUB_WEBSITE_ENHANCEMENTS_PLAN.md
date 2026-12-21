@@ -3906,6 +3906,8 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 
 - [ ] `/marketing`: the two "running right now" demo lines (§2.2 item 3).
 - [ ] The browser-tab icon on a club's own web address (§2.3 Identity): a small truth fix, the owner's word to build.
+  **RULED 2026-12-21 (loose ends ask 6): build it** — the club's logo when it has one, else today's icon; the installed
+  app's icon is not part of it. Loose ends Session C.
 - [ ] Stale records met on the way: `BRAND_STRATEGY.md` and `PRODUCT_ROADMAP.md` still read as if Club is not on sale ◦;
   `lib/club-shortcut.ts:15` still says `/teams` forwards "until Stage 4b" though the club Teams page exists ◦.
 - [ ] IDEAS_BACKLOG "Public Site Offering Evaluation" now points here.
@@ -3917,6 +3919,17 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   so a page left open shows yesterday's "Today" until reloaded, and with a slow host (over 15 s) it never updates at all; (4) smaller:
   **the tournament schedule shows no field on any game**, though the feed carries it (`components/public/PublicSchedule.tsx:188` passes
   `null`), and the house league schedule opens on its first division even when that one has no games.
+  **Loose ends Session A, built 2026-12-21 (walk owed):** (2) the check now tells a take-down (the route's 404) from a
+  failure; a public page reloads once (at most once in 10 minutes per address) and shows what a fresh visit would; the
+  coaches portal's live schedule just stops. (1) failures back off (twice the pace from the second in a row, capped at
+  two minutes) and the check keeps when it last had a good answer; **the visible freshness line waits on ask 7 and its
+  drawing.** (3) the club home reads once when the club day turns (Eastern until ask 1), on a day with no games too, and
+  one check now waits 30 seconds, so a host slower than the tick still lands. (4) the house league schedule opens on
+  the first published division with games. **The tournament Schedule's missing field is NOT a defect:** the owner ruled
+  on 2026-10-29 that location and map actions leave the whole Schedule list at every width (`memory/design_decisions.md`
+  "Compact public Schedule"; pinned by `public-tournament-stage3-guard.test.ts`); a build reverted on finding it. Put
+  back to the owner as a question (loose ends, 2026-12-21), not built. Tests: `club-website-loose-ends-a.test.ts`,
+  `club-website-stage6c-check.test.ts`.
 - [x] **From the Stage 8 walk (2026-12-06; stand with or without a trophy case): PLANNED 2026-12-08** (walk §642 call 4; `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md` phases A–C, with T17 as phase D). As found: (1) **a sealed tournament names one
   champion, and can name the wrong one**: sealing stores one winner per tournament from the first `FIN` final it finds in ANY division,
   ignores GF/GF2 and tiers, and gives a tied final to the home team (`>=`) (`app/api/admin/seal-tournament/route.ts:169-176`); the club's
@@ -3984,12 +3997,17 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   (`games` is the only game table with anonymous SELECT, 27 of 30 columns; `league_games`, `rep_team_events` and the
   house league tables have none). The app's pages never do; Stage 1 adds no such path and its guard forbids a browser
   database client or live channel on the home. To `/plan`. (The item above about line 1195 stays for the dictionary fix.)
+  Loose ends ask 2 (2026-12-21): recommended closing it after `/db` checks nothing live relies on it; Session E, awaiting
+  the owner's word.
 - [ ] **A rep team's copied tournament game goes stale on its public page (`/db`, 2026-11-25; pre-existing).** The copy
   is made from published divisions only, but re-synced only when a coach or admin opens the team's events
   (`lib/rep-tournament-game-mirror.ts:288`, callers `app/api/coaches/[orgSlug]/teams/[teamId]/events/route.ts:86` and the
   admin events route); an organizer's later unpublish, time change or score stays on a Public team's page until then,
   and the public view has no field telling a copy from a typed game. Stage 1 drops every copied game from the home. To
-  `/plan` for the team page itself.
+  `/plan` for the team page itself. **Loose ends Session A, built 2026-12-21 (walk owed): re-sync on read**, the smaller
+  remedy: the families' and visitors' team read (`getFamilyTeamView`: the Public team page, the family app's team, the
+  family calendar feed) runs the same debounced reconcile the coach's events read runs, before it reads. Syncing on each
+  tournament write would touch every score, schedule and publish path.
 - [ ] **Some house league routes ask no draft question (Stage 1 Pass 1, 2026-11-25; pre-existing).** The public
   status page by link (`app/[orgSlug]/league/[seasonSlug]/status/[token]/page.tsx`) and the sign-up routes
   (`register`, `friends`, `withdraw-request`, `email-my-link`, `form/files/[fileId]`, `lib/club-form-family-route.ts`)
@@ -4009,6 +4027,8 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   softens it if it holds.
 - [ ] **A tab left open past midnight keeps yesterday's "Today" until reload (Stage 1, 2026-11-25).** Likewise a
   tournament awaiting a score confirmation, or with untimed games, can sit in Later today after its games. Low.
+  **The midnight half built 2026-12-21 (loose ends Session A, with 3912 part 3; walk owed).** The "Later today" half
+  stands.
 - [ ] **`check:layout --changed` was not run for Stage 1 (2026-11-25).** Another session's edit to
   `app/[orgSlug]/layout.tsx` widened it to 371 screens, and its sign-in and fixtures have lapsed; the repair signs
   everyone out, so it needs the owner's yes. `/design` checked the Stage 1 screens by capture instead.
@@ -4045,7 +4065,9 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   place's house league games as a plain "Postponed", which is what ships. Remove it, or give it a surface, in a later
   stage. Low.
 - [ ] **Calendar feeds don't carry the rep mark (Session 2C, 2026-11-26).** K9's five surfaces are the screens; a
-  subscribed calendar keeps the game at its time until the coach moves it. Named, not ruled. Low.
+  subscribed calendar keeps the game at its time until the coach moves it. Named, not ruled. Low. **RULED 2026-12-21
+  (loose ends ask 3): mark it** — a closed place's games say so in every feed (coach, house league coach, family, public
+  team), in the screens' words; the time stays until someone moves the game. Loose ends Session B.
 - [ ] **A page left open keeps the strip after a Reopen until it reloads (Session 2C, 2026-11-26).** The strip takes
   an ended line down by itself at its end time, but a Reopen is only seen on the next load, as the club notice's
   End now is. Low.
@@ -4055,7 +4077,8 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [ ] **`check:layout --changed` was not run for Stage 2 (Sessions 2B and 2C).** Shared files widen it to the whole
   product, which doesn't run on the dev server. `/design` checked the stage's screens by capture at 390 and 1280
   instead; the release sweep owes the rest.
-- [ ] **The Overview's "Close a place" door is under the phone tap floor (`/design`, 2C, 2026-11-26).** 104 × 26 px:
+- [x] *(Ticked 2026-12-21: the door is now an outlined button with the 44 px phone floor, `ClubHubKit.tsx:330`,
+  `ClubHub.module.css:21`; Session B measures it on a phone in its walk.)* **The Overview's "Close a place" door is under the phone tap floor (`/design`, 2C, 2026-11-26).** 104 × 26 px:
   it is the club kit's shared text link (`ck.link`, `ClubHubKit.tsx`), the same height as the Overview's other text
   links ("Continue setup", 19 px). A kit-wide fix, not this stage's. Low.
 - [ ] **"Give them new dates" is a secondary button on the close result and the primary green on the Reopen result
@@ -4074,10 +4097,13 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [ ] **Bare `/news` (and `/schedule`, `/results`, `/rules`, `/teams`, `/register`, `/admin`) on OUR hosts forward
   permanently to Milton Bats (found 2026-12-01, Stage 4 walk).** `next.config.ts:118-125`, pre-multi-tenancy leftovers:
   fieldlogichq's own `/news` opens one real club's tournament news. Not this project's; route to `/plan`. Low, but a
-  browser that learned the 308 keeps it.
+  browser that learned the 308 keeps it. **RULED 2026-12-21 (loose ends ask 5): stop forwarding** — a visitor with no
+  club lands on the FieldLogicHQ home (`/schedule` was already removed 2026-12-18). Loose ends Session C.
 - [ ] **Tournament news: the screen opens on `post_announcements`, every write needs `create_tournaments` (found
   2026-12-01 ◦, `app/api/admin/communications/route.ts:116-117,146`).** A member granted only "post announcements" can
-  open the screen and save nothing. Not re-opened by the session; a build re-checks it. Low.
+  open the screen and save nothing. Not re-opened by the session; a build re-checks it. Low. **Re-checked and RULED
+  2026-12-21 (loose ends ask 4): whoever can post announcements can write tournament news**; creating a tournament keeps
+  its own permission. An access change: access-rule checks and a limited-admin walk. Loose ends Session C.
 
 ## 10. Words for /marketing
 

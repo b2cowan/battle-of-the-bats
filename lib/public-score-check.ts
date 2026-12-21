@@ -32,6 +32,12 @@ export const IDLE_MS = 60_000;
 export const BEFORE_EVENT_MS = 120_000;
 /** The installed app's Scores and Following tabs while nothing they follow is live (they span many events and days). */
 export const FOLLOWING_IDLE_MS = 5 * 60_000;
+/** The longest a failing tournament check waits between tries (Club Website loose ends, 2026-12-21): failures back off
+ *  from the second in a row, doubling, up to this (or the pace itself when that is longer). */
+export const BACKOFF_CAP_MS = 120_000;
+/** A tab reloads for a tournament's take-down at most once in this long per address, so a page that still renders after
+ *  the reload never loops (Club Website loose ends, 2026-12-21). */
+export const GONE_RELOAD_GUARD_MS = 10 * 60_000;
 
 /** The check opens this long before the day's first game (Club Website Stage 1, G6). */
 export const CHECK_OPENS_BEFORE_MINUTES = 30;

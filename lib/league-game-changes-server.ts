@@ -161,6 +161,23 @@ export async function publicSeasonGames(
   return { games: asLastSent(games.filter(g => published.has(g.divisionId)), held), published };
 }
 
+/**
+ * The division the public schedule opens on (Club Website loose ends, 2026-12-21): the one the visitor asked for (`?d=`);
+ * else the first whose schedule is published and has games; else the first published; else the first. It used to be the
+ * first division alone, so a season whose first division was still a draft or empty opened on "coming" or nothing while
+ * the next tab held the games.
+ */
+export function landingDivision(
+  divisions: readonly LeagueDivision[],
+  { games, published }: { games: readonly Pick<LeagueGame, 'divisionId'>[]; published: ReadonlySet<string> },
+  asked?: string | null,
+): LeagueDivision | null {
+  return divisions.find(d => d.id === asked)
+    ?? divisions.find(d => published.has(d.id) && games.some(g => g.divisionId === d.id))
+    ?? divisions.find(d => published.has(d.id))
+    ?? divisions[0] ?? null;
+}
+
 /** K17's "the last 7 days" (Club Website Stage 2): how long a fresh postponement holds "Needs a new date" at the top. */
 export const NEEDS_DATE_ON_TOP_DAYS = 7;
 

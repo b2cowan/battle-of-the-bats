@@ -129,6 +129,9 @@ export default function CoachLiveSchedule({
     // The cadence is the public one (lib/public-score-check.ts): 15 s while today's games are on, a minute between
     // them, two minutes before the event (Club Website Stage 6C; it was 30 s on game day and 2 minutes before).
     enabled: pollEnabled,
+    // The tournament left the public pages: the check stops, and the coach's own screen stays as it is (it is not a public
+    // page, so it never reloads for a take-down).
+    onGone: () => {},
     onData: data => {
       const patches = new Map<string, LivePatch>();
       for (const g of data.games ?? []) {

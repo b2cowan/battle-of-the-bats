@@ -7,7 +7,7 @@ import {
   getTeamsForSeason,
   getOrgPlaceNames,
 } from '@/lib/db';
-import { isPublicLeagueSeason, postponedLately, publicSeasonGames } from '@/lib/league-game-changes-server';
+import { isPublicLeagueSeason, landingDivision, postponedLately, publicSeasonGames } from '@/lib/league-game-changes-server';
 import { SCHEDULE_PUBLIC_WORDS as P } from '@/lib/league-schedule-words';
 import { resolvePublicLeagueContext } from '@/lib/public-league';
 import { clubPageMetadata, getClubSeason } from '@/lib/club-page-meta';
@@ -90,14 +90,16 @@ export default async function PublicSchedulePage({
     getTeamsForSeason(season.id),
     getOrgPlaceNames(org.id),
   ]);
-  const activeDivision: LeagueDivision | null =
-    divisions.find(d => d.id === divisionIdParam) ?? divisions[0] ?? null;
-  // E11: the division's club events, started beside the games (a failed read lists none; the games never wait on it). A
-  // division still a draft shows none (owner 2026-11-29), decided once the games say so below.
+  // The division it opens on: the one asked for, else the first published one with games (landingDivision), so it needs
+  // the games first.
+  const seasonGames = await publicSeasonGames(season, divisions);
+  const { games, published } = seasonGames;
+  const activeDivision: LeagueDivision | null = landingDivision(divisions, seasonGames, divisionIdParam);
+  // E11: the division's club events (a failed read lists none). A division still a draft shows none (owner 2026-11-29),
+  // decided once the games say so below.
   const eventsRead = activeDivision
     ? readSeasonEventRows(org, season.id, activeDivision.id).catch((): SeasonEventRow[] => [])
     : Promise.resolve<SeasonEventRow[]>([]);
-  const { games, published } = await publicSeasonGames(season, divisions);
   // A draft division has no public games; one division only and still a draft reads the same.
   const coming = !!activeDivision && !published.has(activeDivision.id);
   // Board Ready Stage 6 (ask 1): the active division's sponsors, a quiet line under its tab. A failed read draws no line.

@@ -7,6 +7,7 @@ import { fetchAll } from './supabase-paging';
 import { maskOf, sectionsOf } from './field-parts';
 import { LIVE_SEASON_STATUSES } from './season-live';
 import { repMarkWords } from './place-closures-server';
+import { syncTournamentGameMirrorSafely } from './rep-tournament-game-mirror';
 import type { MarkWords } from './place-closures';
 import {
   isPubliclyVisible,
@@ -274,7 +275,7 @@ export async function getFamilyTeamView(params: {
     // archive is opt-in and nothing here opted in.
     supabaseAdmin
       .from('rep_program_years')
-      .select('id, name, year, status')
+      .select('id, name, year, status, created_at')
       .eq('team_id', params.repTeamId)
       // A team's LIVE season (lib/season-live.ts): draft or active, the newest by year — a Public team's draft season is
       // public (the 2026-09-28 ruling). The club batch (getTeamGameEntriesBetween) reads it the same way.
@@ -291,8 +292,16 @@ export async function getFamilyTeamView(params: {
   if (yearResult.error) throw yearResult.error;
   if (orgResult.error) throw orgResult.error;
   if (!yearResult.data || !orgResult.data) return null;
-  const year = yearResult.data as { id: string; name: string | null; year: number | null };
+  const year = yearResult.data as { id: string; name: string | null; year: number | null; created_at: string | null };
   const org = orgResult.data as { id: string; name: string; slug: string };
+
+  // A copied tournament game is current when a family or a visitor reads it (Club Website loose ends, plan §9 3987,
+  // 2026-12-21): the same reconcile the coach's and admin's events reads run first, so an organizer's later time change,
+  // score or unpublish reaches the Public team page and the family feed without waiting for a coach to open the team.
+  // Debounced per season (10 s), never throws, and a team with no tournament pays two indexed reads.
+  await syncTournamentGameMirrorSafely({
+    repTeamId: team.id, programYearId: year.id, programYearCreatedAt: year.created_at, orgId: org.id,
+  });
 
   let eventQuery = supabaseAdmin
     .from('rep_team_events')

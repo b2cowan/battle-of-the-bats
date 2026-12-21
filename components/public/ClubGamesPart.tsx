@@ -47,7 +47,9 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
   const onRead = useCallback((incoming: ClubGamesRead) => {
     setRead(shown => (!shown || isNewerGamesRead(incoming, shown) ? incoming : shown));
   }, []);
-  useClubGamesCheck({ orgSlug, window: read?.checkWindow ?? null, since: initial?.asOf ?? new Date(0).toISOString(), onRead });
+  // `today`: a tab left open past midnight reads the new day (Club Website loose ends, 2026-12-21).
+  useClubGamesCheck({ orgSlug, window: read?.checkWindow ?? null, since: initial?.asOf ?? new Date(0).toISOString(),
+    today: read?.today, onRead });
   const view = useMemo(() => (read ? homeGamesView(read, Date.parse(read.asOf)) : null), [read]);
   const href = (path: string) => orgHref({ slug: orgSlug, ownHost }, path);
   // Quiet motion (Club Website Stage 6, S5): a row whose score or state changed since the last answer rings where it stands; a row

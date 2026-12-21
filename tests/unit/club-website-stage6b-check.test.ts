@@ -442,8 +442,11 @@ describe('the tab: one held answer per address, the same object back when unchan
     // Since Stage 6C the hook is one shared check per tab: every answer goes to every subscriber (behaviour proven in
     // tests/unit/club-website-stage6c-check.test.ts), and the pace is lib/public-score-check.ts's, never a local number.
     const hook = readCode('lib/hooks/usePublicTournamentLive.ts');
-    assert.match(hook, /if \(!data \|\| sent < check\.delivered\) return;\s+check\.delivered = sent;\s+check\.paceMs = tournamentCheckMs\(data, tournamentToday\(\)\);\s+schedule\(check\);\s+for \(const listener of \[\.\.\.check\.listeners\]\) \{\s+try \{ listener\(data\); \}/);
-    assert.match(hook, /subscribePublicTournamentCheck\(orgSlug, tournamentSlug, section, data => onDataRef\.current\(data\)\)/);
+    // Since the loose ends (2026-12-21) the answer is an outcome: a failure backs off and a take-down stops the check
+    // (pinned in club-website-stage6c-check.test.ts); a good answer still goes to every part, changed or not.
+    assert.match(hook, /if \(sent < check\.delivered \|\| check\.gone\) return;/);
+    assert.match(hook, /const \{ data \} = answer;\s+check\.delivered = sent;\s+check\.failures = 0;\s+check\.lastGoodAt = Date\.now\(\);\s+check\.baseMs = tournamentCheckMs\(data, tournamentToday\(\)\);\s+check\.paceMs = check\.baseMs;\s+schedule\(check\);\s+for \(const listener of \[\.\.\.check\.listeners\]\) \{\s+try \{ listener\(data\); \}/);
+    assert.match(hook, /subscribePublicTournamentCheck\(orgSlug, tournamentSlug, section, data => onDataRef\.current\(data\),\s+\(\) => onGoneRef\.current\(\)\)/);
     assert.doesNotMatch(hook, /lastDelivered|!== last/);
     for (const page of ['PublicSchedule', 'PublicStandings', 'PublicPlayoffs', 'PublicTeams']) {
       // Stage 6D: the Schedule reads the clock once into `now` (the same instant the ended-game check and the clock use).

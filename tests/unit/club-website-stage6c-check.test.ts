@@ -145,7 +145,9 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
   const saved = ['document', 'setTimeout', 'clearTimeout'].map(n => [n, Object.getOwnPropertyDescriptor(globalThis, n)] as const);
   afterEach(() => { for (const [n, d] of saved) { if (d) Object.defineProperty(globalThis, n, d); else delete (globalThis as Record<string, unknown>)[n]; } });
 
-  function harness(answer: Answer | null = { tournament: { startDate: DAY, endDate: DAY }, games: [] }) {
+  type Outcome = Answer | null | 'gone';
+  function harness(answer: Outcome = { tournament: { startDate: DAY, endDate: DAY }, games: [] }) {
+    let current: Outcome = answer;
     const timers = new Map<number, { cb: () => void; ms: number }>();
     let next = 1;
     const listeners = new Set<() => void>();
@@ -158,11 +160,16 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
     });
     let requests = 0;
     const mod = componentLoader({
-      '@/lib/public-tournament-client': { fetchPublicTournamentData: async () => { requests++; return answer; } },
+      '@/lib/public-tournament-client': { fetchPublicTournamentAnswer: async () => {
+        requests++;
+        return current === 'gone' ? { kind: 'gone' } : current ? { kind: 'data', data: current } : { kind: 'failed' };
+      } },
       '@/lib/timezone': { tournamentToday: () => DAY },
     })('lib/hooks/usePublicTournamentLive.ts') as {
-      subscribePublicTournamentCheck: (o: string, t: string, s: string, l: (d: unknown) => void) => () => void;
-      sharedChecks: Map<string, unknown>;
+      subscribePublicTournamentCheck: (o: string, t: string, s: string, l: (d: unknown) => void, g?: () => void) => () => void;
+      sharedChecks: Map<string, { lastGoodAt: number | null; failures: number; gone: boolean }>;
+      backedOffMs: (base: number, failures: number) => number;
+      BACKOFF_CAP_MS: number;
     };
     const fire = async () => {
       const [id, t] = [...timers.entries()][0];
@@ -175,7 +182,7 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
       for (const f of [...listeners]) f();
       for (let i = 0; i < 5; i++) await Promise.resolve();
     };
-    return { mod, timers, listeners, fire, setVisible, requests: () => requests };
+    return { mod, timers, listeners, fire, setVisible, requests: () => requests, answer: (a: Outcome) => { current = a; } };
   }
 
   it('three parts on one tournament section make ONE request per interval, and every part gets every answer', async () => {
@@ -220,7 +227,7 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
   it('a stalled request never stops the rhythm: the next check is set before the request goes out', async () => {
     const h = harness();
     const stalled = componentLoader({
-      '@/lib/public-tournament-client': { fetchPublicTournamentData: () => new Promise(() => {}) },
+      '@/lib/public-tournament-client': { fetchPublicTournamentAnswer: () => new Promise(() => {}) },
       '@/lib/timezone': { tournamentToday: () => DAY },
     })('lib/hooks/usePublicTournamentLive.ts') as typeof h.mod;
     const leave = stalled.subscribePublicTournamentCheck('club', 'cup', 'schedule-preview', () => {});
@@ -241,14 +248,14 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
     const h = harness();
     const pending: Array<(v: unknown) => void> = [];
     const mod = componentLoader({
-      '@/lib/public-tournament-client': { fetchPublicTournamentData: () => new Promise(r => pending.push(r)) },
+      '@/lib/public-tournament-client': { fetchPublicTournamentAnswer: () => new Promise(r => pending.push(r)) },
       '@/lib/timezone': { tournamentToday: () => DAY },
     })('lib/hooks/usePublicTournamentLive.ts') as typeof h.mod;
     const got: string[] = [];
     const leave = mod.subscribePublicTournamentCheck('club', 'cup', 'schedule-preview', d => got.push((d as { v: string }).v));
     await h.fire(); // request 1 goes out and stalls
     await h.fire(); // request 2 goes out
-    const answer = (v: string) => ({ v, tournament: { startDate: DAY, endDate: DAY }, games: [] });
+    const answer = (v: string) => ({ kind: 'data', data: { v, tournament: { startDate: DAY, endDate: DAY }, games: [] } });
     pending[1](answer('new'));
     for (let i = 0; i < 5; i++) await Promise.resolve();
     pending[0](answer('old'));
@@ -267,6 +274,61 @@ describe('one shared check per tab (S3, 6C build 4)', () => {
       assert.deepEqual(got, ['dock']);
       a(); b();
     } finally { console.error = quiet; }
+  });
+  it('failed checks back off: twice the pace from the second in a row, capped; a good answer brings the pace back (loose ends)', async () => {
+    const h = harness();
+    const leave = h.mod.subscribePublicTournamentCheck('club', 'cup', 'schedule-preview', () => {});
+    await h.fire(); // a good answer: an event day with no game on, the minute pace
+    const [check] = [...h.mod.sharedChecks.values()];
+    assert.ok(check.lastGoodAt !== null, 'the check keeps when it last had a good answer');
+    h.answer(null);
+    await h.fire();
+    assert.equal([...h.timers.values()][0].ms, IDLE_MS, 'one failure: the ordinary pace');
+    await h.fire();
+    assert.equal([...h.timers.values()][0].ms, 2 * IDLE_MS, 'two in a row: twice the pace');
+    await h.fire();
+    assert.equal([...h.timers.values()][0].ms, h.mod.BACKOFF_CAP_MS, 'never past the cap');
+    assert.equal(check.failures, 3);
+    h.answer({ tournament: { startDate: DAY, endDate: DAY }, games: [] });
+    await h.fire();
+    assert.equal(check.failures, 0);
+    assert.equal([...h.timers.values()][0].ms, IDLE_MS, 'a good answer brings the pace back');
+    leave();
+  });
+  it('the back-off rule: the live pace doubles from the second failure and stops at two minutes', () => {
+    const h = harness();
+    assert.equal(h.mod.backedOffMs(LIVE_MS, 0), LIVE_MS);
+    assert.equal(h.mod.backedOffMs(LIVE_MS, 1), LIVE_MS);
+    assert.equal(h.mod.backedOffMs(LIVE_MS, 2), 2 * LIVE_MS);
+    assert.equal(h.mod.backedOffMs(LIVE_MS, 4), 8 * LIVE_MS);
+    assert.equal(h.mod.backedOffMs(LIVE_MS, 9), h.mod.BACKOFF_CAP_MS);
+    assert.equal(h.mod.backedOffMs(BEFORE_EVENT_MS * 2, 5), BEFORE_EVENT_MS * 2, 'a pace already past the cap is kept');
+  });
+  it('a take-down reaches an open page: "gone" stops the check for good and tells every part (/legal, Stage 7)', async () => {
+    const h = harness('gone');
+    let told = 0, data = 0;
+    const a = h.mod.subscribePublicTournamentCheck('club', 'cup', 'schedule-preview', () => { data++; }, () => { told++; });
+    const b = h.mod.subscribePublicTournamentCheck('club', 'cup', 'schedule-preview', () => { data++; }, () => { told++; });
+    await h.fire();
+    assert.equal(told, 2, 'both parts hear it');
+    assert.equal(data, 0, 'no answer is handed out');
+    assert.equal(h.timers.size, 0, 'no check is set again');
+    await h.setVisible('hidden');
+    await h.setVisible('visible');
+    assert.equal(h.requests(), 1, 'coming back into view does not check again');
+    let late = 0;
+    const c = h.mod.subscribePublicTournamentCheck('club', 'cup', 'schedule-preview', () => {}, () => { late++; });
+    assert.equal(late, 1, 'a part joining after hears it at once');
+    assert.equal(h.timers.size, 0);
+    a(); b(); c();
+    assert.equal(h.mod.sharedChecks.size, 0);
+  });
+  it('a public page reloads for a take-down at most once per address in ten minutes; the coaches portal never does', () => {
+    const code = readCode('lib/hooks/usePublicTournamentLive.ts');
+    assert.match(code, /onGone = reloadForTakeDown/, 'a public page reloads by default');
+    assert.match(code, /Date\.now\(\) - last < GONE_RELOAD_GUARD_MS\) return;/, 'never in a loop');
+    assert.match(readCode('components/coaches/CoachLiveSchedule.tsx'), /onGone: \(\) => \{\}/, 'the coach screen stays put');
+    assert.match(readCode('lib/public-tournament-client.ts'), /res\.status === 404\) \{\s*held\.delete\(url\);\s*return \{ kind: 'gone' \};/);
   });
 });
 

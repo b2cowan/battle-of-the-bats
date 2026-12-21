@@ -16,13 +16,19 @@ const REFRESHER = 'components/public/LeagueScoresRefresher.tsx';
 
 describe('1 · the check runs only inside a game window and pauses while hidden', () => {
   const code = readCode(HOOK);
-  it('no window, no check; each tick asks the window, and past the close only until an answer from after it is seen', () => {
-    assert.match(code, /\{ enabled: !!checkWindow \}/);
-    assert.match(code, /const open = isGameDayCheckOn\(\{ fromMs: Date\.parse\(checkWindow\.from\), toMs \}, now\) \|\| \(now >= toMs && seenAsOf\.current < toMs\);/);
+  it('no window, no check (but one read when the club day turns); each tick asks the window, and past the close only until an answer from after it is seen', () => {
+    // Since the loose ends (2026-12-21) a page given its day also reads once when the club day turns, on a day with no
+    // window too (tests/unit/club-website-loose-ends-a.test.ts); without a window or a turn it still asks nothing.
+    assert.match(code, /\{ enabled: !!checkWindow \|\| turnMs !== null \}/);
+    assert.match(code, /if \(!checkWindow && !dayTurned\) return;/);
+    assert.match(code, /isGameDayCheckOn\(\{ fromMs: Date\.parse\(checkWindow\.from\), toMs \}, now\) \|\| \(now >= toMs && seenAsOf\.current < toMs\)/);
     assert.match(code, /if \(!open\) return;/);
   });
   it('a check that never answers gives up, so it cannot hold the rest', () => {
-    assert.match(code, /signal: AbortSignal\.timeout\(15_000\)/);
+    // 30 seconds since the loose ends (two ticks; the busy flag keeps them from overlapping): at 15 a slower host never
+    // landed an answer.
+    assert.match(code, /signal: AbortSignal\.timeout\(CHECK_GIVES_UP_MS\)/);
+    assert.match(code, /export const CHECK_GIVES_UP_MS = 2 \* LIVE_MS;/);
   });
   it('the game-day rhythm: every LIVE_MS (15 s since Stage 6C) while visible, at once when the tab comes back, never while hidden', () => {
     assert.match(code, /useVisiblePoll\(/);
