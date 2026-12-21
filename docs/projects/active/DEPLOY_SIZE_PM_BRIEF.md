@@ -106,6 +106,21 @@ the lists is missing.
   of January 2027.
 - **Recommended: yes.**
 
+### Tested 21 December 2026 — the cut on the originals (A11): it failed, and it is closed for good
+
+- **What happened.** The staging build succeeded, but the host used the lists to decide what to ship. Without them it
+  left out far more than the lists: part of the framework, the iPhone photo reader, and the server's copy of the
+  site's images. Only the check against the host's stored package caught it; the build itself reported success.
+- **It came out at once.** The line was removed six minutes after that build went live. Staging served the short
+  build for about 16 minutes, including one more build that another session pushed in that window. The next build
+  matched the one before the test file for file, and the staging checks all pass. Production was never touched. No one owes an iPhone photo walk for it.
+- **What it settles.** The plan's original reason for rejecting this cut on 2 December was right. Deleting the lists
+  is closed for good, in any form.
+- **Where that leaves us.** Real room is **40.7 MB**. At the going rate the 10 MB reserve is reached about
+  **26 January 2027**, and the limit itself about 6 February.
+- **What happens next.** Your ruling A9 covers it: **the trial of a new hosting home starts in the first week of
+  January 2027**, on staging only, as its own project with its own plan.
+
 ### The per-page file lists, in plain words
 
 - **What they are.** When the app is built, the framework writes a small text file for every screen and every server

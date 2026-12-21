@@ -17,6 +17,10 @@
  * reading fell 49.7 MB and Amplify's package did not change at all. Amplify takes the `.next` part of its server folder
  * from the build's own `.next/server`; standalone's copy only happens to be the same bytes. So this reading is true only
  * while the two match. Nothing may be deleted from one and not the other (amplify.yml carries the same warning).
+ *   Deleting the lists from BOTH (dev job 510, 2026-12-21, owner ruling A11) did not keep them matched either: Amplify's
+ *   packaging reads the original lists to choose what to ship, so its package lost 184 package files, its copy of
+ *   `public/` and 38 traced files besides the lists (130.6 MB), while standalone, already assembled, still held them and
+ *   this reading said 140.1 MB. The lists must stay; the line came out the same hour (DEPLOY_SIZE_PLAN.md Stage 6).
  *
  * A plain local build has no `.next/standalone`. There the older estimate is printed instead (`.next` without `trace`,
  * `types` and `dev`, plus every file the trace lists name outside `.next`, plus `public/`): good for comparing two local
