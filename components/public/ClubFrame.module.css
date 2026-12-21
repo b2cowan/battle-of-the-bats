@@ -112,6 +112,8 @@
   --logic-lime:         var(--club-ink);
   --logic-lime-rgb:     var(--club-ink-rgb);
   --lime-strong:        var(--club-ink);
+  /* A "which list" pill's label ("Division:") on its accent tint: the club's colour measured 4.1:1 there. */
+  --lead-label-ink:     var(--club-soft);
   --blueprint-blue:     var(--club-ink);
   --blueprint-blue-rgb: var(--club-ink-rgb);
   --blueprint-light:    var(--club-ink);

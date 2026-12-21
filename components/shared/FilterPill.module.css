@@ -223,7 +223,8 @@
   background: rgba(var(--logic-lime-rgb), 0.08);
   border-radius: 999px;
 }
-.multiSelectLead > .multiSelectSummary .multiSelectLabel { color: var(--logic-lime); }
+/* A frame whose accent reads too faintly on the pill's own tint names a plain ink for the label (the public frame). */
+.multiSelectLead > .multiSelectSummary .multiSelectLabel { color: var(--lead-label-ink, var(--logic-lime)); }
 /* `shrink` — a pill that gives way in a tight row: its value ellipsised, never the row wrapping (the club
    Ledger's Book pill on a phone, Ledger Parity 2026-10-02). Its host lets it shrink (`flex-shrink`). The ellipsis
    itself is every pill's now (above, Filter Counts 2026-10-05); this adds only the give. */

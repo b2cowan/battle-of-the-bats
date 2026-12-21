@@ -513,6 +513,9 @@
   .bottomNavWarm .activeDot { background: var(--home-olive); box-shadow: 0 0 6px var(--home-olive); }
   .bottomNavWarm .tabBadge { background: var(--home-live); color: var(--home-on-live); }
 }
+/* Dark: the live red is a glyph red (white on it is 3.8:1); a count badge takes the deeper fill red (4.8:1). */
+:global(html[data-user-theme="dark"]) .topbarWarm .topBadge,
+:global(html[data-user-theme="dark"]) .bottomNavWarm .tabBadge { background: var(--danger-fill); }
 
 /* ── Pref-aware nav (Theme Toggle Foundation, TH-1/TH-3) ──────────────────────
    Every warm nav follows the preference: the four TABS, the auth group, the coach shell and, since The
