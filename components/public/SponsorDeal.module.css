@@ -108,3 +108,9 @@ p.addressHint { margin: 0.1rem 0 0.75rem; }
 .policy { margin-top: 0.25rem; }
 /* The cheque or e-transfer button beside the card one: the pay block's second rail, outlined (12c's bank-debit look). */
 .secondPay { composes: btn btnOutline from './ClubKit.module.css'; width: 100%; }
+/* At a desk the cheque button takes its own width like the card one, and the two share one width (owner 2026-12-21). */
+@media (min-width: 641px) {
+  .secondPay { width: auto; justify-self: start; }
+  .payRow:has(~ .payRow) > button,
+  .payRow ~ .payRow > button { min-width: 20rem; }
+}

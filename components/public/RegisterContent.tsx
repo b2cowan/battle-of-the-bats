@@ -1422,9 +1422,8 @@ export default function RegisterContent({ isPreview = false, initialData = null 
       {/* A new coach's Review stays off until the Terms box is ticked (owner 2026-11-20): the box is the line above it. */}
       <button
         type="submit"
-        className="btn btn-primary"
+        className={`btn btn-primary ${styles.stepSubmit}`}
         disabled={isClosed || stepBusy || (!signedIn && terms.blocked)}
-        style={{ width: '100%', padding: '0.875rem' }}
       >
         Review Registration
       </button>
@@ -1805,7 +1804,7 @@ export default function RegisterContent({ isPreview = false, initialData = null 
                       />
                     </div>
                     {stepError && <p className={styles.inlineError} role="alert">{stepError}</p>}
-                    <button type="submit" className="btn btn-primary" disabled={stepBusy} style={{ width: '100%', padding: '0.875rem' }}>
+                    <button type="submit" className={`btn btn-primary ${styles.stepSubmit}`} disabled={stepBusy}>
                       {stepBusy ? <><RefreshCw size={18} className="spinner" /> Checking…</> : 'Continue'}
                     </button>
                   </form>
@@ -1829,7 +1828,7 @@ export default function RegisterContent({ isPreview = false, initialData = null 
                       />
                     </div>
                     {stepError && <p className={styles.inlineError} role="alert">{stepError}</p>}
-                    <button type="submit" className="btn btn-primary" disabled={stepBusy} style={{ width: '100%', padding: '0.875rem' }}>
+                    <button type="submit" className={`btn btn-primary ${styles.stepSubmit}`} disabled={stepBusy}>
                       {stepBusy ? <><RefreshCw size={18} className="spinner" /> Signing In…</> : 'Sign In'}
                     </button>
                     <Link href={forgotHref} className={styles.centerLink}>Forgot password?</Link>

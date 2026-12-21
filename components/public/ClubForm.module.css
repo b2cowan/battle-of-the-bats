@@ -118,13 +118,17 @@
   margin-bottom: 0.85rem;
 }
 
-/* ── Submit button: the kit's primary at full width (it fades to 0.5 when disabled) ── */
+/* ── Submit button: the kit's primary, full width on a phone and its own width at a desk (standard R11: a filled button
+   across the form's column reads as a banner; owner 2026-12-21). It fades to 0.5 when disabled. ── */
 .submitBtn {
   composes: btn btnPrimary from './ClubKit.module.css';
   width: 100%;
   transition: opacity 0.15s;
 }
 .submitBtn:hover:not(:disabled) { opacity: 0.9; }
+@media (min-width: 641px) {
+  .submitBtn { width: auto; min-width: 12.5rem; align-self: flex-start; justify-self: start; }
+}
 
 /* ── Success panel ────────────────────────────────────────────────────────── */
 .successPanel {

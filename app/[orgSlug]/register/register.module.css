@@ -609,6 +609,13 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* A step's one filled button (Continue, Sign In, Review Registration): full width on a phone, its own width at a desk,
+   like the club's sign-up forms (owner 2026-12-21). "Forgot password?" follows it to the left. */
+.stepSubmit { width: 100%; padding: 0.875rem; }
+@media (min-width: 641px) {
+  .stepSubmit { width: auto; min-width: 12.5rem; padding-inline: 2rem; align-self: flex-start; justify-self: start; }
+  .centerLink { width: fit-content; }
+}
 .inlineError {
   margin: -0.25rem 0 1rem;
   color: var(--danger);

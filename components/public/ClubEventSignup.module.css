@@ -115,3 +115,7 @@
 .payWays { display: flex; flex-direction: column; gap: 14px; }
 .payWay { display: flex; flex-direction: column; gap: 4px; }
 .payWay > p { margin: 0; }
+/* Two ways to pay share one width at a desk, so they read as a pair (owner 2026-12-21). */
+@media (min-width: 641px) {
+  .payWay:not(:only-of-type) > button { min-width: 20rem; }
+}
