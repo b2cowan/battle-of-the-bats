@@ -10,11 +10,13 @@
 > is back on that figure, and `npm run check:deploy-package` reads Amplify's own package for any job. Proven on dev
 > job 506: 189,493,783 bytes printed, 189,493,785 packaged. **Stage 6 tested 2026-12-21 (dev job 508): no effect as
 > built.** Deleting the lists from the standalone copy left Amplify's package unchanged, because Amplify packages the
-> build's own `.next/server`; the line came out the same hour. Deleting the originals too is untested and is **ask A11,
-> open** (§7). Newest staging build (dev job 508): **189.8 MB, 40.8 MB to spare**. Stage 7 dates the hosting decision
-> on A11's answer. A separate platform-admin deployment was measured the same day and is not a size lever (§12.9).
+> build's own `.next/server`; the line came out the same hour (4b244faf1). **A11 ruled yes 2026-12-21:** the same cut
+> on the originals, as one staging test run in its own session from the prompt named below. Newest staging build
+> (dev job 509): **190.0 MB, 40.7 MB to spare**. Stage 7 dates the hosting decision on that test's result. A separate
+> platform-admin deployment was measured the same day and is not a size lever (§12.9).
 > Prompts so far: [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md)
-> (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
+> (Stages 0–1 were [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)); the A11 test is
+> [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md)
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
 > **Came from:** [NEXTJS_UPGRADE_PLAN.md](NEXTJS_UPGRADE_PLAN.md) §8 (V7: staging job 430 refused at 237,404,909 bytes)
@@ -384,7 +386,9 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   carry the rule this taught: the two copies must always match; nothing is deleted from one alone.
 - The §5 ladder was not run on job 508: its package is the same as job 507's, so there was nothing new to verify.
   A "before" set of the staging checks was taken on job 506 (8 of 8 pass, `.probe/deploy-size/v6-staging-before-s6`).
-- [ ] **Untested, and the one that can still save the 49.7 MB: delete the originals too** (ask **A11**, §7). One line
+- [ ] **Untested, and the one that can still save the 49.7 MB: delete the originals too** (ask **A11**, ruled yes
+  2026-12-21; the session's prompt is
+  [DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md)). One line
   after the build removes `*.nft.json` under both `.next/server/app` and `.next/standalone/.next/server/app`, so the
   package shrinks and the reading stays true. Same proof (the stored-package comparison against the build before it,
   `npm run check:deploy-package -- --job=<N> --compare=<N-1>`), same exit (removed the same hour if a build fails or
@@ -491,7 +495,13 @@ leaving the last good version serving (§12.5).
 It is not a quota with an increase button (§12.1), so it is a support request, outward-facing, sent from your account.
 The same visit can chase the club-domains request filed 2026-10-23, which has no answer on record.
 
-### Ask of 2026-12-21, after Stage 6's result — **A11, open**
+### Ask of 2026-12-21, after Stage 6's result — **A11, ruled yes the same day**
+
+Owner, 2026-12-21, asked whether to add the one build line that removes the original lists, push it to `dev` so
+staging builds it, and remove it again the same hour if the build fails or anything but the lists is missing from
+Amplify's package: "yes, write a prompt to test the cut on the originals". The test runs in its own session from
+[DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md). The yes covers that line,
+its push and its removal; it covers no other deletion. The ask as it was put:
 
 **A11 — Test the cut on the copy Amplify actually packages.** *Recommend yes, one staging build.*
 
@@ -505,9 +515,11 @@ The same visit can chase the club-domains request filed 2026-10-23, which has no
   with Next's standalone folder, which Next itself assembles from the lists before any delete line runs. And the
   result no longer has to be guessed: Amplify's stored package shows, minutes after the build, whether a single
   package file is missing.
-- **What is not known:** whether Amplify's packaging reads the originals to decide what else to ship. Job 508 is mild
-  evidence that it does not (its packages came out identical to standalone's with no list to read from there), but it
-  is not proof.
+- **What is not known:** whether Amplify's packaging reads the originals to decide what else to ship. Job 508 says
+  nothing about it either way: it left the originals in place. (Corrected 2026-12-21: this line first called job 508
+  "mild evidence that it does not", which it is not.) The one indirect sign that packaging copies folders and is not
+  driven by the lists: the package holds about 4.2 MB that no list names, most of it Next's own documentation
+  folder. That is a sign, not proof.
 - **If it works:** real room goes from 40.8 to about 90 MB, and the 10 MB line moves from late January to about
   May–June 2027.
 - **If it does not:** the staging build fails, or its package comes out short. Either shows in the stored-package
@@ -696,7 +708,7 @@ None. No customer-visible words change.
 - [x] Does Amplify's packaging need the trace lists inside the standalone folder? **No, and it does not take them
   from there either** (dev job 508, 2026-12-21): it packages the build's own `.next/server`.
 - [ ] Does Amplify's packaging read the original lists under `.next/server/app`? A11's staging build answers it.
-- [ ] A11 (§7), put 2026-12-21.
+- [x] A11 (§7), put and ruled yes 2026-12-21.
 - [x] Will AWS raise the limit for one app on request? Not asked: A10 ruled no, 2026-12-21.
 
 ## 12. The hosting limit and our options (investigation 2026-12-21)

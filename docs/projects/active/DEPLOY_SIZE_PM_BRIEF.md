@@ -86,7 +86,11 @@ how clubs' own web addresses are set up (that feature uses the current host's ow
   4.4 MB of that is the Help guides, which one change that day caused to be built twice. At the going rate the 10 MB
   reserve is reached about 26 January 2027.
 
-### Decision open — A11
+### Decision — A11, ruled yes 21 December 2026
+
+**You said yes** ("yes, write a prompt to test the cut on the originals"). The test runs in its own session from
+[DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md](DEPLOY_SIZE_STAGE6_ORIGINALS_TEST_PROMPT.md). Your yes covers that one
+build line, sending it to staging, and taking it out again; it covers no other deletion. The decision as it was put:
 
 **Test the same cut on the originals.** One staging build, the same safety net: the host's stored package is compared
 with the build before it within ten minutes, and the line comes out the same hour if a build fails or anything but

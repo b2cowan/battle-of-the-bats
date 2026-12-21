@@ -214,4 +214,30 @@ describe('exit codes (what amplify.yml relies on)', () => {
     assert.equal(run(`--root=${missing}`).status, 0);
     assert.equal(run(`--root=${missing}`, '--fail-under=10').status, 2);
   });
+
+  it('a build with no trace lists anywhere still gives a reading, and the guarded build passes (Stage 6, A11)', () => {
+    // amplify.yml may delete every per-route *.nft.json from both copies before the reading. Nothing in the reading
+    // may depend on a list existing: a reading that cannot be taken fails a dev build under --fail-under.
+    const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-size-bare-'));
+    try {
+      const w = (rel: string, bytes: number) => {
+        const p = path.join(bare, ...rel.split('/'));
+        fs.mkdirSync(path.dirname(p), { recursive: true });
+        fs.writeFileSync(p, 'x'.repeat(bytes));
+      };
+      w('.next/standalone/server.js', 10);
+      w('.next/standalone/.next/server/app/a/page.js', 20);
+      w('.next/standalone/node_modules/pkg/index.js', 30);
+      w('.next/server/app/a/page.js', 20);
+      w('.next/static/chunks/b.js', 40);
+      const s = measureServerFolder(bare)!;
+      assert.equal(s.traceListFiles, 0);
+      assert.equal(s.traceListBytes, 0);
+      assert.equal(s.standalone, 60);
+      const r = run(`--root=${bare}`, '--fail-under=10');
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /^Deployed size: /);
+      assert.match(r.stdout, /of which trace lists \(\*\.nft\.json\) 0\.0 MB in 0 files/);
+    } finally { fs.rmSync(bare, { recursive: true, force: true }); }
+  });
 });
