@@ -17,8 +17,15 @@
 -- A row holding money (paid, clearing, or a payment page open now) can't be ended or waitlisted by any door (ES096): it goes
 -- through a refund. A camp's tax class locks once money is in (ES099).
 --
--- Paid events are untouched. The three shared online-payment functions are re-made from their live bodies with a camp arm each
--- (▶ 668). Server-only (326's shape): RLS on, no policies, service_role reads and every write is a function here (554's shape).
+-- MONEY HISTORY IS NEVER DELETED WITH ITS PARENT (owner ruling 2026-12-21, Session 4 review call 6): a payment, a refund and a
+-- refund's parts hold their parent with NO ACTION, not cascade, so no delete of a record, a payment, a refund or an online
+-- payment can take money history with it. (A whole club's deletion still goes: every one of these tables also cascades from
+-- organizations, and NO ACTION is checked at the end of that one statement.) A credit note's number is unique per club (call 5;
+-- a paid event's has been since 584, `unique (org_id, number)`).
+--
+-- Paid events are untouched, except the 90-day email clean-up (606), which now also empties the email on a camp's unpaid page
+-- (owner ruling 2026-12-21, call 4). The three shared online-payment functions are re-made from their live bodies with a camp
+-- arm each (▶ 668). Server-only (326's shape): RLS on, no policies, service_role reads and every write is a function here (554's shape).
 -- ORDER on production: after 667. Re-runnable.
 
 begin;
@@ -108,7 +115,7 @@ create index if not exists club_camp_record_lines_record_idx on public.club_camp
 create table if not exists public.club_camp_payments (
   id                 uuid primary key default gen_random_uuid(),
   org_id             uuid not null references public.organizations(id) on delete cascade,
-  record_id          uuid not null references public.club_camp_records(id) on delete cascade,
+  record_id          uuid not null references public.club_camp_records(id),
   -- open: the pay page is up · clearing: a bank debit on its way · paid · expired: the page was left · returned: the debit
   -- bounced before it settled · undone: the club undid its own Mark received · reversed: taken back after it was paid.
   state              text not null check (state in ('open', 'clearing', 'paid', 'expired', 'returned', 'undone', 'reversed')),
@@ -184,7 +191,7 @@ create unique index if not exists club_camp_withdraw_requests_one_open on public
 create table if not exists public.club_camp_refunds (
   id               uuid primary key default gen_random_uuid(),
   org_id           uuid not null references public.organizations(id) on delete cascade,
-  record_id        uuid not null references public.club_camp_records(id) on delete cascade,
+  record_id        uuid not null references public.club_camp_records(id),
   request_id       uuid references public.club_camp_withdraw_requests(id) on delete set null,
   -- withdraw: a family's request · take_off: the club took the child off · part: money back, the child stays · cancel: the club
   -- cancelled the session or the camp · stripe_dashboard: made in the club's own Stripe.
@@ -207,14 +214,16 @@ create index if not exists club_camp_refunds_org_idx on public.club_camp_refunds
 create index if not exists club_camp_refunds_record_idx on public.club_camp_refunds (record_id);
 create index if not exists club_camp_refunds_request_idx on public.club_camp_refunds (request_id) where request_id is not null;
 create index if not exists club_camp_refunds_by_idx on public.club_camp_refunds (by_user) where by_user is not null;
+-- A credit note's number, unique per club (owner ruling 2026-12-21, call 5): the lock and the random reference already keep it so.
+create unique index if not exists club_camp_refunds_note_uniq on public.club_camp_refunds (org_id, note_number) where note_number is not null;
 
 create table if not exists public.club_camp_refund_parts (
   id                 uuid primary key default gen_random_uuid(),
   org_id             uuid not null references public.organizations(id) on delete cascade,
-  refund_id          uuid not null references public.club_camp_refunds(id) on delete cascade,
-  payment_id         uuid not null references public.club_camp_payments(id) on delete cascade,
+  refund_id          uuid not null references public.club_camp_refunds(id),
+  payment_id         uuid not null references public.club_camp_payments(id),
   -- Set while the part goes back the way it came (card or bank); null for one the club sends itself.
-  online_payment_id  uuid references public.online_payments(id) on delete cascade,
+  online_payment_id  uuid references public.online_payments(id),
   amount_cents       integer not null check (amount_cents > 0),
   tax_cents          integer not null default 0 check (tax_cents >= 0),
   fee_cents          integer not null default 0 check (fee_cents >= 0),
@@ -253,6 +262,19 @@ create table if not exists public.club_camp_refund_shares (
 alter table public.club_camp_refund_shares add column if not exists fee_tax_cents integer not null default 0 check (fee_tax_cents >= 0);
 create index if not exists club_camp_refund_shares_line_idx on public.club_camp_refund_shares (line_id);
 create index if not exists club_camp_refund_shares_org_idx on public.club_camp_refund_shares (org_id);
+
+-- Money history is never deleted with its parent (owner ruling 2026-12-21, call 6): these five keys are NO ACTION. Re-made here so
+-- a database that already ran an earlier 668 (dev) holds them the same way.
+alter table public.club_camp_payments drop constraint if exists club_camp_payments_record_id_fkey,
+  add constraint club_camp_payments_record_id_fkey foreign key (record_id) references public.club_camp_records(id);
+alter table public.club_camp_refunds drop constraint if exists club_camp_refunds_record_id_fkey,
+  add constraint club_camp_refunds_record_id_fkey foreign key (record_id) references public.club_camp_records(id);
+alter table public.club_camp_refund_parts drop constraint if exists club_camp_refund_parts_refund_id_fkey,
+  add constraint club_camp_refund_parts_refund_id_fkey foreign key (refund_id) references public.club_camp_refunds(id);
+alter table public.club_camp_refund_parts drop constraint if exists club_camp_refund_parts_payment_id_fkey,
+  add constraint club_camp_refund_parts_payment_id_fkey foreign key (payment_id) references public.club_camp_payments(id);
+alter table public.club_camp_refund_parts drop constraint if exists club_camp_refund_parts_online_payment_id_fkey,
+  add constraint club_camp_refund_parts_online_payment_id_fkey foreign key (online_payment_id) references public.online_payments(id);
 
 -- ─── 5 · A receipt per child, a version per movement (C15) ──────────────────────────────────────────────────────────
 
@@ -1252,6 +1274,34 @@ begin
 end $function$;
 revoke all on function public.club_camp_sweep() from public, anon, authenticated;
 grant execute on function public.club_camp_sweep() to service_role;
+
+-- An unpaid camp page's email goes 90 days after the page was opened, as an event's does (owner ruling 2026-12-21, call 4): 606's
+-- clean-up, its live body with the camp flow added (▶ 668). It runs in the six-hourly job as its own step whether camps are
+-- switched on or not, so an address never waits on the switch. "Nobody paid" is unchanged: open or expired, never paid, no intent.
+CREATE OR REPLACE FUNCTION public.club_event_unpaid_email_sweep()
+RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE v_n integer;
+BEGIN
+  UPDATE online_payments o
+     SET payer_email = NULL, updated_at = now()
+   WHERE o.payer_email IS NOT NULL
+     AND o.id IN (
+       SELECT p.id FROM online_payments p
+        WHERE p.flow IN ('event', 'camp') -- ▶ 668: a camp's unpaid page too
+          AND p.payer_email IS NOT NULL
+          AND p.status IN ('open', 'expired')
+          AND p.paid_at IS NULL
+          AND p.stripe_payment_intent_id IS NULL
+          AND p.created_at <= now() - interval '90 days'
+        ORDER BY p.created_at
+        LIMIT 1000);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n;
+END $$;
+REVOKE ALL ON FUNCTION public.club_event_unpaid_email_sweep() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.club_event_unpaid_email_sweep() TO service_role;
 
 -- ─── 18 · The shared online-payment functions, each its live body with a camp arm (▶ 668) ───────────────────────────
 

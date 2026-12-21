@@ -316,3 +316,36 @@ describe('Session 4 close: what /review fixed (2026-12-21)', () => {
       /if \(found && isCampKind\(found\.event\.kind\)\) \{\n\s+if \(!campsOpen\(\)\) return gone\(\);/);
   });
 });
+
+describe('Session 4 review calls 4 to 6, ruled by the owner (2026-12-21)', () => {
+  const src = read('supabase/migrations/668_a_camp_is_paid.sql');
+  it("call 4: an unpaid camp page's email goes 90 days after it opened, by 606's clean-up, which keeps its rule", () => {
+    const at = src.indexOf('CREATE OR REPLACE FUNCTION public.club_event_unpaid_email_sweep()');
+    assert.ok(at > 0);
+    const fn = src.slice(at, src.indexOf('END $$;', at));
+    assert.match(fn, /p\.flow IN \('event', 'camp'\)/);
+    for (const rule of ["p.status IN ('open', 'expired')", 'p.paid_at IS NULL', 'p.stripe_payment_intent_id IS NULL', "p.created_at <= now() - interval '90 days'", 'LIMIT 1000']) {
+      assert.ok(fn.includes(rule), rule);
+    }
+  });
+  it('call 5: a credit note number is unique per club, for camps as for paid events', () => {
+    assert.match(src, /create unique index if not exists club_camp_refunds_note_uniq on public\.club_camp_refunds \(org_id, note_number\) where note_number is not null;/);
+    assert.match(read('supabase/migrations/584_money_goes_back_on_a_club_event.sql'), /unique \(org_id, number\)/);
+  });
+  it('call 6: money history is never deleted with its parent (NO ACTION, re-made for a database that ran an earlier 668)', () => {
+    const keys = [
+      ['club_camp_payments', 'record_id', 'club_camp_records'],
+      ['club_camp_refunds', 'record_id', 'club_camp_records'],
+      ['club_camp_refund_parts', 'refund_id', 'club_camp_refunds'],
+      ['club_camp_refund_parts', 'payment_id', 'club_camp_payments'],
+      ['club_camp_refund_parts', 'online_payment_id', 'online_payments'],
+    ];
+    for (const [t, c, p] of keys) {
+      const name = `${t}_${c}_fkey`;
+      assert.ok(src.includes(`alter table public.${t} drop constraint if exists ${name},\n  add constraint ${name} foreign key (${c}) references public.${p}(id);`), name);
+      const table = src.slice(src.indexOf(`create table if not exists public.${t} (`), src.indexOf('\n);', src.indexOf(`create table if not exists public.${t} (`)));
+      const col = table.split('\n').find(l => l.trim().startsWith(`${c} `)) ?? '';
+      assert.ok(col.includes(`references public.${p}(id)`) && !col.includes('on delete'), `${t}.${c}`);
+    }
+  });
+});

@@ -375,13 +375,22 @@ The owner's yes to commit Session 4 is given (2026-12-21), on the conditions bel
   the Events venue list, adding a venue) now name the camp tables and `org_venues.province`, so **667, 668, 669 must be on production
   before this code, camps held or not**. 668 re-creates five shared online-payment functions from their dev bodies: compare
   `pg_get_functiondef` on production first. Count production's priced camp sign-ups made before 668 (none expected: camps held).
-- **Owner calls /review raised (not changed):** (1) after the 90-day clean-up a hand-sent refund still to send, or an open request,
-  loses its door (the club can't press Mark refunded): hold the clean-up while money is owed back, or give the record its own door;
-  (2) anyone who opens Events may refund and mark received (as paid events; card refunds can't be undone); (3) the 30-day receipts link
-  can't be revoked and names the child in full; (4) an unpaid camp page keeps the payer's email until the sign-up goes (an event's 90
-  days from creation); (5) credit note numbers are the sign-up's 8-character reference plus C1, C2…, unique by the lock and the random
-  reference, with no database rule (as paid events): `/accounting` to say whether a rule is owed; (6) money tables' refund rows cascade
-  from the payment row (blocked today by the payment's own NO ACTION key).
+- **Owner calls /review raised: RULED 2026-12-21** (owner: "agree", to the recommendation on each):
+  1. **Hold part of the clean-up while money is owed back** (a hand refund still to send, a refund in progress, an open withdraw
+     request): health answers and files still go on schedule; the names, contact and the refund stay until it is settled. Session 5,
+     item 9; the wording through `/legal`.
+  2. **Who can refund: no change** (as paid events: whoever opens Events). If a club ever asks, one club setting covering events and
+     camps together.
+  3. **The receipts link becomes cancellable:** "Email me my link" sends a new one and the old one stops working. It keeps its 30
+     days and the child's full name. Session 5, item 10.
+  4. **DONE 2026-12-21 (migration 668, re-applied on dev):** an unpaid camp page's email goes 90 days after the page was opened, by
+     606's clean-up (`club_event_unpaid_email_sweep`, now `flow in ('event', 'camp')`), which runs whether camps are switched on or not.
+  5. **DONE 2026-12-21 (668):** a credit note number is unique per club (`club_camp_refunds_note_uniq`, `org_id, note_number`).
+     Paid events already had this rule (`club_event_credit_notes`, `unique (org_id, number)`, mig 584), so /review's "as paid
+     events, no rule" was wrong on that half. Numbering is unchanged.
+  6. **DONE 2026-12-21 (668):** money history is never deleted with its parent: a payment's and a refund's record, and a refund
+     part's refund, payment and online payment, are NO ACTION, not cascade. Proven on dev in a rolled-back transaction: deleting a
+     payment or a record with refund history is refused; deleting a whole club still goes (every table also cascades from the club).
 
 ### Still open from Session 3 (tell the owner; don't fix silently)
 
@@ -436,6 +445,13 @@ prompt; the code beats the plan.**
    (as Your sign-up's pay box does); a Taxable camp whose venue (or, with none, the club) is in Québec, BC, Manitoba or
    Saskatchewan shows a warning in the camp window that only the 5% GST is collected and provincial sales tax is the club's to
    handle. Words through `/accounting` and `/marketing`.
+9. **The clean-up waits while money is owed back** (owner ruling 2026-12-21, Session 4 review call 1): while a sign-up has a hand
+   refund still to send, a refund in progress or an open withdraw request, the 90-day clean-up (`club_camp_signup_leaves_record`
+   and `club_camp_sweep`) keeps the names, contact and the refund's door until it is settled, so the club can still press Mark
+   refunded; health answers and files still go on schedule. A new migration (the owner's yes); the wording, and the Privacy
+   sentence that says how long, through `/legal`.
+10. **The receipts link can be cancelled** (owner ruling 2026-12-21, call 3): "Email me my link" sends a new link and the old one
+   stops working (`club_camp_records.link_version` already counts versions). It keeps its 30 days and the child's full name.
 
 Every new door asks `campsOpen()` first and joins the census in `tests/unit/camps-switch-guard.test.ts`.
 

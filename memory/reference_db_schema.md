@@ -896,7 +896,7 @@ part_id (uuid) → club_camp_refund_parts.id NOT NULL, line_id (uuid) → club_c
 
 ### club_camp_refunds
 id (uuid), org_id (uuid) → organizations.id NOT NULL, record_id (uuid) → club_camp_records.id NOT NULL, request_id (uuid) → club_camp_withdraw_requests.id, reason NOT NULL, amount_cents (integer) NOT NULL, fee_cents (integer), owed_again (boolean), by_user (uuid), by_name, note_number, note_issued_on, note_body (jsonb), settled_at, family_told_at, created_at
-- Indexes: club_camp_refunds_by_idx, club_camp_refunds_org_idx, club_camp_refunds_record_idx, club_camp_refunds_request_idx
+- Indexes: club_camp_refunds_by_idx, club_camp_refunds_note_uniq, club_camp_refunds_org_idx, club_camp_refunds_record_idx, club_camp_refunds_request_idx
 
 ### club_camp_signups
 id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name NOT NULL, contact_email NOT NULL, guardian_phone, guardian_words, guardian_version, guardian_at, added_by_club (boolean), added_by_user_id (uuid), link_version (integer), created_at, updated_at

@@ -1,10 +1,10 @@
 {
   "generated": "2026-12-21",
-  "total": 323,
+  "total": 324,
   "counts": {
     "tables": 10,
     "columns": 147,
-    "indexes": 45,
+    "indexes": 46,
     "constraints": 56,
     "rls": 65,
     "policies": 0
@@ -1220,6 +1220,10 @@
     },
     {
       "key": "index:only-dev:club_camp_refunds_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_camp_refunds_note_uniq",
       "sig": ""
     },
     {

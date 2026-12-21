@@ -1486,7 +1486,7 @@
     "column_name": "record_id",
     "foreign_table": "club_camp_records",
     "foreign_column": "id",
-    "delete_rule": "CASCADE",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {
@@ -1696,7 +1696,7 @@
     "column_name": "online_payment_id",
     "foreign_table": "online_payments",
     "foreign_column": "id",
-    "delete_rule": "CASCADE",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {
@@ -1716,7 +1716,7 @@
     "column_name": "payment_id",
     "foreign_table": "club_camp_payments",
     "foreign_column": "id",
-    "delete_rule": "CASCADE",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {
@@ -1736,7 +1736,7 @@
     "column_name": "refund_id",
     "foreign_table": "club_camp_refunds",
     "foreign_column": "id",
-    "delete_rule": "CASCADE",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {
@@ -1836,7 +1836,7 @@
     "column_name": "record_id",
     "foreign_table": "club_camp_records",
     "foreign_column": "id",
-    "delete_rule": "CASCADE",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {

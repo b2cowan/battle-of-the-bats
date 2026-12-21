@@ -55790,6 +55790,11 @@
       },
       {
         "tablename": "club_camp_refunds",
+        "indexname": "club_camp_refunds_note_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_camp_refunds_note_uniq ON public.club_camp_refunds USING btree (org_id, note_number) WHERE (note_number IS NOT NULL)"
+      },
+      {
+        "tablename": "club_camp_refunds",
         "indexname": "club_camp_refunds_org_idx",
         "indexdef": "CREATE INDEX club_camp_refunds_org_idx ON public.club_camp_refunds USING btree (org_id)"
       },

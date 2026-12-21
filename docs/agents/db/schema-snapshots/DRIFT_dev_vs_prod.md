@@ -2,13 +2,13 @@
 
 **Generated:** 2026-12-21 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 323 divergence(s)** across dev/prod.
+**⚠️ 324 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 10 | 0 | — |
 | Columns | 147 | 0 | 0 |
-| Indexes | 45 | 0 | 0 |
+| Indexes | 46 | 0 | 0 |
 | Constraints | 56 | 0 | — |
 | RLS / CHECK | 62 | 1 | 0 (RLS state) |
 | Access rules | 0 | 0 | 0 |
@@ -186,7 +186,7 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (45)
+### Only in DEV (46)
 - `club_camp_money_words_category_idx`
 - `club_camp_money_words_fees_idx`
 - `club_camp_money_words_pkey`
@@ -222,6 +222,7 @@ _none_
 - `club_camp_refund_shares_org_idx`
 - `club_camp_refund_shares_pkey`
 - `club_camp_refunds_by_idx`
+- `club_camp_refunds_note_uniq`
 - `club_camp_refunds_org_idx`
 - `club_camp_refunds_pkey`
 - `club_camp_refunds_record_idx`
