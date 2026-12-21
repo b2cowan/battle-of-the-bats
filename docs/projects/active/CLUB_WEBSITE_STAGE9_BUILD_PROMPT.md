@@ -276,6 +276,31 @@ first three in age-group order; a tryout poster shows none (team sponsors stay o
 - **For 9D:** the win picture can reuse `share-kit-picture.ts`'s layout pieces and `paintGround`'s height; the credit words are
   `SHARE_KIT_CREDIT`. The standalone-team door shares the coach route; no quiet standalone fixture login exists for a walk.
 
+### Before 9D: what changed after this prompt was written (added 2026-12-18)
+
+Read this first. It overrides anything below that disagrees, and the code still wins over both.
+- **9C walked 31 of 31 (§690), both calls ruled A.** The switcher rows for the two walk seasons are recorded as the known false
+  alarm; the season poster keeps the season name with no age span.
+- **9E (poster choices) was built and walked between 9C and 9D** (§693, 25 of 25; build prompt
+  `CLUB_WEBSITE_POSTER_CHOICES_BUILD_PROMPT.md`; migration 664). A house league season's poster now has choices kept with the
+  season, and the code steps down before the words. **9D must not change the poster, its choices or the portrait picture
+  (ruled Ask 7: the choices change the poster only).** If the win picture shares a piece with them, the existing tests for
+  them must still pass unchanged.
+- **Out of 9D, by the owner's word 2026-12-18:** choices for a team's tryout poster. It moved to the ideas list
+  (`docs/projects/IDEAS_BACKLOG.md`, "Club website: the share kit"). Stage 9 closes without it; do not build it.
+- **Help already written:** the house league poster article (with its choices), the club team and coach tryout poster
+  recipes, and "Email me" across the help files. The close's `/docs` adds the win picture and checks the rest against what
+  shipped. It does not rewrite them.
+- **The win picture's homes are confirmed:** `WinWindow` in `components/admin/kit/club/news/NewsWindows.tsx` and
+  `TrophyWindow` in `components/admin/kit/club/trophies/TrophyWindows.tsx`. Neither has a picture block today. The coaches
+  portal's own award picture (`faq-share-award-picture`) is a different, square picture: leave it alone.
+- **The walk:** one walk for 9D's win and trophy pictures, plus a short close-out check that the poster and picture still
+  download from all three doors. Owner calls go outside the count. Before writing it, list artifacts by title and update an
+  existing walk rather than making a twin.
+- **The close:** tick Stage 9 in plan §6 and replace the board's `club-website` next step, both only at the owner's word.
+  What stays open after the close: the dated Privacy and Data Terms version ("Email me" stays off in production until it is
+  in force), and the lawyer's-eye flag below.
+
 ## Session 9D — the win picture, then the Stage 9 close (q7; drawing tab 5)
 
 1. "Picture for Instagram" as the last block of `WinWindow` (before or after posting) and of `TrophyWindow` (finding 6). Words: the

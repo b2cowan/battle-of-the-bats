@@ -1,8 +1,8 @@
 # Board Ready · Stage 7: camps and clinics
 
-> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (walk §703 owed); Session 4 written 2026-12-19.** Session 2 written 2026-12-17 (owner: "i agree with all
+> **Written 2026-12-17** (owner: "yes, write the build prompt"); **Session 2 built on dev 2026-12-18; Session 3 built on dev 2026-12-19 (`2070443c4`; walk §703 passed 43 of 43, 2026-12-21); Session 4 written 2026-12-19.** Session 2 written 2026-12-17 (owner: "i agree with all
 > of your recommendations, get me the build prompt"). Run it in a fresh `/clear` chat:
-> *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 4."* (after the owner has walked §703
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE7_CAMPS_BUILD_PROMPT.md`, Session 4."* (§703 passed 2026-12-21; was: after the owner has walked §703
 > and said yes to Session 3's commit)
 > Sessions 4 to 6 are sketched below and written after the one before lands, from what actually shipped
 > (`BOARD_READY_PROMPTS_INDEX.md`).
@@ -190,7 +190,7 @@ house league); the family's door = the emailed link now, the app door later; mig
   updated. Probe `.probe/camp-s3-probe.mjs`: 28 of 28 on dev (throwaway camp, deleted after; the club's decisions went
   straight to the functions because the screens aren't built).
 
-### Session 3, second half — BUILT on dev 2026-12-19 (NOT committed; walk §703 owed; the owner's yes is needed before any commit)
+### Session 3, second half — BUILT on dev 2026-12-19, committed `2070443c4`; walk §703 passed 43 of 43, 2026-12-21
 
 The brief as it was given (what shipped is under "What Session 3 left" in Session 4 below):
 
@@ -308,7 +308,7 @@ prompt; the code beats the plan.**
 
 | Session | What | Policy |
 |---|---|---|
-| 3 | **Built on dev 2026-12-19 (walk §703 owed).** The family's sign-up: year of birth and its check, sessions per child, guardian phone, the camp form (guardian line, photo, files, documents), Sign-ups and Approve, "Accept sign-ups while there are spots", the waitlist and the offer, Your sign-up, withdraw before paying, move / cancel a session, the clean-up clock | Drafted |
+| 3 | **Built on dev 2026-12-19; walk §703 passed 2026-12-21.** The family's sign-up: year of birth and its check, sessions per child, guardian phone, the camp form (guardian line, photo, files, documents), Sign-ups and Approve, "Accept sign-ups while there are spots", the waitlist and the offer, Your sign-up, withdraw before paying, move / cancel a session, the clean-up clock | Drafted |
 | 4 | **Written 2026-12-19, above.** Money: owed on acceptance, deposit or all, card and bank debit as the camp flow, Mark received with an amount, the Camps and clinics heading, the tax lock, Ask to withdraw and refunds, credit notes, receipts per child, the receipts-only page | Drafted |
 | 5 | The instructor and helpers: invite and sign-in, sessions given, helpers on a session, the phone roster, Here, the guardian tap, the recorded health window, the question switch, the documents warning. **Own release** | Its own version, in force before the first instructor signs in |
 | 6 | Help, the plan-facts rider, the release list for `/release`, the `/legal` close; the hold comes off and production opens 2 to 4 | One version dated the promote day |

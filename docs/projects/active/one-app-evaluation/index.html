@@ -30,6 +30,7 @@
 
 <!-- ============================================================ 1 · SHORT VERSION -->
 <section class="pane" id="tab-short">
+  <div class="note" id="corrections"><h3 style="margin:0 0 6px;font-size:15px">Corrections, 19 December (found while writing the build brief)</h3><ul><li><b>Club pages have no bar because you ruled it on 19 October</b> ("a family on the club's site sees the club's site"). Your answer to P4 adds the app's bar inside the app only. A browser keeps the October ruling.</li><li><b>G1 said "the badge on More keeps counting". It does not.</b> While registration is open the number is on the Teams tab of the bar. Once games start, Teams is under More and More's badge does not count it. The strip also carries three other messages. The build brief asks you about both.</li><li><b>The club admin's Help page has no bottom bar either.</b> Picture 5's note said it did. Your ruling is unchanged.</li><li><b>The product already has one ruled loading line and one ruled notice line.</b> So the behaviour stage does not add grey placeholders or a pop-up message on its own say. What is missing is that nothing changes at the moment of the tap. The brief asks you.</li><li><b>Most sheets and windows already close on the phone's Back.</b> Seven uses of one sheet, and a handful of menus, do not.</li></ul></div>
   <p class="lead">The product is <b>five well-made phone apps that do not yet behave like one</b>. The store path for Android is mostly planned and partly done; the iPhone record is thin. The biggest things that make it feel like a web page are not layouts. They are how it behaves.</p>
 
   <div class="kpis">
@@ -461,12 +462,12 @@
     <p>This is the station I would act on first. Each line was checked in the product's own code or measured on staging.</p>
     <div class="tw"><table class="t">
       <tr><th>Moment</th><th>What a phone app does</th><th>What ours does today</th></tr>
-      <tr><td><b>Opening a screen</b></td><td>The frame appears at once with grey placeholders, then fills.</td><td>Blank until the data arrives. One area in the whole product (Family) has a loading state. Typical wait on staging: the app's pages under a second, admin about 1.5 seconds, coach about 2.5.</td></tr>
+      <tr><td><b>Opening a screen</b></td><td>The frame appears at once with grey placeholders, then fills.</td><td>Nothing changes at the tap: the old screen sits still until the new one is ready, and only then does a "Loading…" line show (Today and Schedule show a grey block). One area in the whole product (Family) paints at once. <em>(Corrected 19 December.)</em> Typical wait on staging: the app's pages under a second, admin about 1.5 seconds, coach about 2.5.</td></tr>
       <tr><td><b>Coming back after an hour</b></td><td>The screen is fresh, or you pull down to refresh it.</td><td>Today, Schedule and Inbox show what they showed when you left. Nothing refreshes on return, and pulling down does nothing.</td></tr>
       <tr><td><b>Tapping a field (iPhone)</b></td><td>The keyboard opens; nothing else moves.</td><td>The page zooms in when the field's text is under 16px. That is 134 of the 172 screens with fields, nearly all in the portals. You ruled 16px for the app's own pages in the autumn; the rule was never extended.</td></tr>
       <tr><td><b>Pressing something</b></td><td>It dims under your finger; main actions give a light buzz.</td><td>Built for a mouse: the styles written for hovering outnumber the styles for pressing about 27 to 1. The shell has no buzz at all.</td></tr>
-      <tr><td><b>Back</b></td><td>Closes the sheet or window in front first.</td><td>The shared sheet used in seven places ignores Back, on top of the windows already on the plan's open list.</td></tr>
-      <tr><td><b>"Saved", "Sent", "Couldn't do that"</b></td><td>One small message, always in the same place.</td><td>Each area does its own; there is no shared one.</td></tr>
+      <tr><td><b>Back</b></td><td>Closes the sheet or window in front first.</td><td>Most sheets and windows already do. The shared sheet used in seven places, and a handful of menus, ignore Back. <em>(Corrected 19 December.)</em></td></tr>
+      <tr><td><b>"Saved", "Sent", "Couldn't do that"</b></td><td>One small message, always in the same place.</td><td>The club and coach screens share one notice line, though several hundred still do their own. The app's own pages do not use it. <em>(Corrected 19 December.)</em></td></tr>
       <tr><td><b>iPhone's notch and home bar</b></td><td>The app fills the screen and keeps its bars clear of both.</td><td>The product has not asked for the full screen yet, so the bars will sit wrong on an iPhone.</td></tr>
       <tr><td><b>Sharing, calendar, directions</b></td><td>The phone's own share sheet, calendar and maps, one tap away.</td><td>A game has a small share icon. Today and Schedule have none of the three.</td></tr>
       <tr><td><b>The icon on the home screen</b></td><td>A red number for what is unread; a long press offers shortcuts.</td><td>Neither.</td></tr>
@@ -746,7 +747,7 @@
       </div>
       <div class="notes"><ol>
         <li id="p5-n1"><span class="n">1</span><span class="tag new">NEW</span> <b>A title bar with a back arrow.</b> Help opens from the "?" or from More, so it is one level down.</li>
-        <li id="p5-n2"><span class="n">2</span><span class="tag new">NEW</span> <b>The portal's bar stays.</b> In the coach portal, Help drops it today. In the club admin the bar is already there and only the title bar is missing.</li>
+        <li id="p5-n2"><span class="n">2</span><span class="tag new">NEW</span> <b>The portal's bar stays.</b> Today Help drops it, in the coach portal and in the club admin alike. <em>(Corrected 19 December: this note first said the club admin kept its bar. It does not.)</em></li>
         <li id="p5-n3"><span class="n">3</span><span class="tag re">RESTYLED</span> <span class="tag stage">C2</span> <b>"How to collapse the sidebar" is not offered on a phone,</b> which has no sidebar. The same goes for any topic about a computer-only control.</li>
         <li id="p5-n4"><span class="n">4</span><span class="tag same">UNCHANGED</span> <b>The articles.</b> One wording fault is left as it is in this picture: the introduction tells a paying coach the portal is "your free home base". That is a help-content fix, not a drawing.</li>
       </ol></div>

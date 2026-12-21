@@ -8,7 +8,7 @@
 > same day** (§9, "Track C rulings"). The five store questions (S1 to S5) are open. Track C's first
 > session, C1-A (the app's own top bar), was built and its walk passed 43 of 43 on 2026-12-19 (§702). C1-B (tournament and
 > club pages inside the app: no website footer, the app's bar on club pages) was built 2026-12-19, its four asks ruled as
-> recommended; its walk is owed.
+> recommended, and its walk passed 30 of 30 the same day, all four owner calls "As built" (§704).
 > **Created:** 2026-12-11 · **Branch:** dev
 > **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
 > **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
@@ -445,7 +445,7 @@ Read in the code while drawing: Today can't yet show families who haven't answer
 **Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
 in the same unit of work. This plan adds no schema.
 
-### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A built and walked 2026-12-19; C1-B built 2026-12-19)
+### Track C — feels like an app (RULED 2026-12-19, 23 of 28 questions; C1-A and C1-B built and walked 2026-12-19)
 
 **Why it exists.** The owner asked on 2026-12-19 for the project to be read as two paths, inside this project and not as
 a new one: (1) what it takes to be in the stores, and (2) what makes the app "a true phone app experience … not just a

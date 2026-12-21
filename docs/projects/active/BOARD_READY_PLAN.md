@@ -3631,7 +3631,7 @@ guardian's phone and the answers, health answers only to staff who may read an e
 attention counts each child per session, for camps not over or cancelled; the Sign-ups tab appears once the club has any camp
 or clinic (read with the club's brief), and before that the address still opens as its own screen; a camp's page carries a
 Questions line with Edit (a camp has no event Sign-up card, so the camp window's "add your own questions on the camp's page"
-led nowhere). Walk owed: ledger §703. **/legal S3 (2026-12-19, `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S3_REVIEW.md`):
+led nowhere). Walked 2026-12-21: §703 passed 43 of 43. **/legal S3 (2026-12-19, `docs/agents/legal/BOARD_READY_STAGE7_CAMPS_S3_REVIEW.md`):
 nothing to fix before the walk;** the add window now says the family hasn't ticked the guardian line or the documents. Before
 camps open on production: (A1) no staff door opens a family's uploaded camp file yet, and when built it needs a one-hour link,
 an audit line and the health readers' gate; (A2) nothing reads the camp photo answer (honour it or stop asking, an owner call);
