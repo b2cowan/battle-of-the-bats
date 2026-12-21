@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import LoadingState from '@/components/shared/LoadingState';
+import { APP_LOADING } from '@/lib/bar-loading-words';
 import Link from 'next/link';
 import { useAllFollowedTeams, useAllFollowedTournaments, useAllFollowedOrgs } from '@/lib/follow';
 import { useScoresFeed } from '@/lib/hooks/useScoresFeed';
@@ -66,12 +68,12 @@ export default function ScoresClient({ liveBoard }: { liveBoard: ScoresBoardItem
 
   const view = useMemo(() => buildScoresView(payload?.games ?? []), [payload]);
 
-  // Still resolving the first payload — quiet skeleton (the SSR shell already painted the board).
+  // Still resolving the first payload — the loading line (the SSR shell already painted the board).
   if (!payload && loading) {
     return (
       <div className={`${warm.warmTab} ${styles.page}`}>
         <Header />
-        <div className={styles.skeleton} aria-hidden />
+        <LoadingState label={APP_LOADING['/scores']} inline />
       </div>
     );
   }

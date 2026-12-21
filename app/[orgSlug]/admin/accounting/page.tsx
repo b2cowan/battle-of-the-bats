@@ -41,6 +41,7 @@
  *   per account, each a door to the Bank tab (`BankOverviewLine`); it reads TODAY on every year, as the band does.
  */
 import PayoutsStatusLine from '@/components/admin/kit/club/PayoutsStatusLine';
+import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -145,16 +146,18 @@ export default function AccountingOverviewPage() {
   const [notice, setNotice] = useNotice();
 
   const beginRead = useLatestRead();
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!slug) return;
-    const current = beginRead();
-    const r = await moneyFetch<Read>(`/api/admin/accounting/summary?${q}${year ? `&year=${year}` : ''}`).catch(() => null);
+    const current = quiet ? () => true : beginRead(); // a quiet read never outranks the year's own, still on its way
+    const r = await (quiet ?? asIs)(moneyFetch<Read>(`/api/admin/accounting/summary?${q}${year ? `&year=${year}` : ''}`)).catch(() => null);
     if (!current()) return;
-    if (!r?.ok) { setFailed(true); return; }
+    if (!r?.ok) { if (!quiet) setFailed(true); return; }
     setFailed(false);
     setRead(r.data);
   }, [slug, q, year, beginRead]);
   useDeferredLoad(!orgLoading && !!slug, load);
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !!read && !failed });
 
   const summary = read?.summary ?? null;
   // The tournament rail's door: straight to that tournament's book, when it has one (read only when that

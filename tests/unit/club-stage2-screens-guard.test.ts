@@ -400,7 +400,9 @@ describe('what /review fixed stays fixed', () => {
     for (const rel of Object.values(PAGE)) {
       const src = readCode(rel);
       assert.match(src, /const beginRead = useLatestRead\(\);/, `${rel} reads without the newest-read guard`);
-      assert.match(src, /if \(current\(\)\) setLoading\(false\)/, `${rel} ends a stale read's loading state`);
+      // One App C2-A (owner ruling 2026-12-21, "every bar tab, after 1 minute"): a refresh on return is quiet, so it never
+      // touches the loading state. The newest-read guard itself is unchanged.
+      assert.match(src, /if \(current\(\)( && !quiet)?\) setLoading\(false\)/, `${rel} ends a stale read's loading state`);
     }
   });
 

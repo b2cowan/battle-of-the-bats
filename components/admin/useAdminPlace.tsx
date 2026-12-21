@@ -12,7 +12,7 @@
  * hand-off for THIS place (`key`), so neither header ever paints the club's name and swaps (`AdminBarPlace.tsx`).
  */
 import type { ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { useShownPathname } from '@/lib/tap-answer';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
 import { eventPhaseOf } from '@/lib/admin-event-cell';
@@ -48,10 +48,10 @@ export type AdminPlaceView = {
 };
 
 export function useAdminPlace(suspended: boolean): AdminPlaceView {
-  const pathname = usePathname();
+  const pathname = useShownPathname();
   const { currentOrg } = useOrg();
   const { currentTournament } = useTournament();
-  const addressPlace = useClubPlaceAt();
+  const addressPlace = useClubPlaceAt(pathname);
   const handed = useHandedBarPlace();
 
   // ⚖ A10 + round 5 Q6: the org-wide tournament screens (the list, Settings & access, Members, Plan & billing, Payouts, PDF

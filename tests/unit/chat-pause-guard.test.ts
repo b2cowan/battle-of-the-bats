@@ -108,6 +108,7 @@ describe('the chat pause: one switch, read by every door', () => {
       'components/coaches/CoachFreeBottomNav.tsx': /\.\.\.\(showChat \? \[/,  // the tab exists only when useChatDoor says so
       'components/coaches/CoachPortalShell.tsx': /useChatDoor\(/,              // the left menu's row, the same answer
       'lib/consumer-routes.ts': /CONSUMER_SHELL_PREFIXES/,                     // a route list (the redirect needs it), not a door
+      'lib/bar-loading-words.ts': /'\/chat': 'Loading chat…'/,                // One app C2-A: a tab's loading sentence, by address; links nowhere
       'components/Footer.tsx': /pathname === '\/chat'[^\n]*return null/,      // hides itself ON the chat page; links nowhere
       'components/admin/AdminContextStrip.tsx': /pathname\.includes\('\/admin\/tournaments\/chat'\)/, // knows the page; links nowhere
     };

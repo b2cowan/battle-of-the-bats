@@ -48,6 +48,9 @@ import { kitCountText } from '@/lib/admin-kit-nav';
 import { MESSAGES_TAB } from '@/lib/invite-only-words';
 import styles from '@/components/coaches/CoachesBottomNav.module.css';
 import { useBillingDoorAlert } from './useBillingDoorAlert';
+import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
+import { useTap } from '@/lib/tap-answer';
+import { ADMIN_LOADING, barWords } from '@/lib/bar-loading-words';
 
 const badge = (n: number): string => (n > 9 ? '9+' : String(n));
 
@@ -137,7 +140,10 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   // Organization is ONE row (its pages are its tabs); every group with a row wears its heading, a one-row group too.
   const sheetGroups: SheetGroup[] = clubSheetGroups(placeGroups, club).map(g => ({ ...g, heading: placeGroupHeading(g) }));
 
-  const tabs: Tab[] = tournamentBar
+  // A tapped tab lights before its screen arrives, and More steps aside for it (One app C2-A; lib/tap-answer.ts).
+  const tap = useTap();
+  const pathOf = (href: string) => href.split('?')[0];
+  const tabs: Tab[] = (tournamentBar
     ? tourPrimary.map(i => ({
         key: i.key, href: i.href, icon: i.icon, label: i.label,
         active: underHref(i.href),
@@ -152,15 +158,15 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
           // The morning brief's waiting items — the number the hub's door and the rail show (a program's only).
           count: programCount(d.key),
         })),
-      ];
+      ]).map(t => (tap ? { ...t, active: tap.path === pathOf(t.href) } : t));
 
   const moreLinks: KitLink[] = tournamentBar
     ? tourMoreGroups.flatMap(g => g.places)
     : [...(club.tiles ?? []), ...sheetGroups.flatMap(g => g.places)];
   // More is lit on any page it holds a row for: its places, Notifications, and Plan & billing (its You row).
-  const moreActive = moreLinks.some(doorActive)
+  const moreActive = !tap && (moreLinks.some(doorActive)
     || (!tournamentBar && !!billingLink && isKitLinkActive(pathname, billingLink))
-    || pathname === `${base}/notifications`;
+    || pathname === `${base}/notifications`);
   const moreChat = tournamentBar && chatInNav && !chatIsPrimary ? chatUnread : 0;
   // Fee invoice alerts, Part 2 (Ask 7): the Plan & billing signal — a plan payment that didn't go through — rides More's pill
   // (and the sheet's own row), amber.
@@ -217,6 +223,8 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
   );
 
   return (
+    <>
+    <TapCover />
     <nav className={styles.bottomNav} aria-label="Admin mobile navigation">
       {tournamentBar && <AdminContextStrip />}
 
@@ -236,6 +244,7 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
             {t.chat && chatUnread > 0 && <span aria-hidden className={styles.tabCount}>{badge(chatUnread)}</span>}
           </span>
           <span className={styles.label}>{t.label}</span>
+          <TapSignal path={pathOf(t.href)} words={barWords(ADMIN_LOADING, t.key)} />
         </IntentPrefetchLink>
       ))}
 
@@ -340,5 +349,6 @@ export default function AdminKitBottomNav({ notifUnread = 0 }: { notifUnread?: n
 
       {feedbackOpen && <FeedbackWidget open onClose={() => setFeedbackOpen(false)} />}
     </nav>
+    </>
   );
 }

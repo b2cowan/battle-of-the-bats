@@ -25,6 +25,9 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePublicPathname, useSignInHref } from '@/lib/use-public-pathname';
+import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
+import { useTap } from '@/lib/tap-answer';
+import { APP_LOADING, barWords } from '@/lib/bar-loading-words';
 import { Home, Radio, MessageCircle, User, LogIn, Sun, Inbox, CalendarDays } from 'lucide-react';
 import { useChatUnread } from '@/lib/use-chat-unread';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
@@ -137,6 +140,10 @@ export default function ConsumerNav({
   const signInHref = useSignInHref();
   const params = useParams();
   const isActive = (href: string) => underPrefix(pathname, href);
+  // ⚖ A tapped tab lights, and the bar names it, before its screen arrives (One app C2-A, 2026-12-21; lib/tap-answer.ts). The
+  // phone's bottom tabs and the page bar only: a computer's top links light with the page, as they did.
+  const tap = useTap();
+  const isLit = (href: string) => (tap ? tap.path === href : isActive(href));
 
   // Phase 5 tournament variant self-gates to REAL public tournament routes, needing
   // BOTH signals: showsTournamentChrome excludes org pages + every operator shell —
@@ -243,7 +250,7 @@ export default function ConsumerNav({
   // prefix, so every tab renders NEUTRAL — signalling a nested context, never a false
   // "you are on Discover/Scores".
   const tabItems = visibleTabs.map(({ href, label, icon: Icon }) => {
-    const active = isActive(href);
+    const active = isLit(href);
     const badge = badges[href];
     return (
       <Link
@@ -258,6 +265,7 @@ export default function ConsumerNav({
           {badge && <span className={styles.tabBadge} aria-label={`${badge} ${badgeNoun[href] ?? 'unread'}`}>{badge}</span>}
         </span>
         <span className={styles.label}>{label}</span>
+        <TapSignal path={href} words={barWords(APP_LOADING, href)} />
       </Link>
     );
   });
@@ -271,14 +279,15 @@ export default function ConsumerNav({
         // From a registration page it comes back to the form (signInHrefFor says why only there).
         <Link
           href={signInHref(pathname)}
-          className={`${styles.tab} ${isActive('/auth/login') ? styles.active : ''}`}
-          aria-current={isActive('/auth/login') ? 'page' : undefined}
+          className={`${styles.tab} ${isLit('/auth/login') ? styles.active : ''}`}
+          aria-current={isLit('/auth/login') ? 'page' : undefined}
         >
           <span className={styles.iconWrap}>
-            <LogIn size={22} strokeWidth={isActive('/auth/login') ? 2.5 : 1.8} />
-            {isActive('/auth/login') && <span className={styles.activeDot} />}
+            <LogIn size={22} strokeWidth={isLit('/auth/login') ? 2.5 : 1.8} />
+            {isLit('/auth/login') && <span className={styles.activeDot} />}
           </span>
           <span className={styles.label}>Sign in</span>
+          <TapSignal path="/auth/login" words={APP_LOADING['/auth/login']} />
         </Link>
       )}
     </>
@@ -347,8 +356,16 @@ export default function ConsumerNav({
   // its own button (ConsumerPageBar); the lockup row below is the computer's and folds away at 900px and under. A page the map
   // does not know keeps the old bar (`topbarPaged` is only set when there is a page bar).
   // Worked out once, and only where this top bar is drawn (the tournament strip and the coach shell never draw it).
-  const bar = variant === 'consumer' ? consumerBarAt(pathname, signedIn) : null;
-  const pageBar = bar ? <ConsumerPageBar bar={bar} pathname={pathname} signedIn={signedIn} /> : null;
+  const shownPath = tap?.path ?? pathname;
+  const bar = variant === 'consumer' ? consumerBarAt(shownPath, signedIn) : null;
+  const pageBar = bar ? <ConsumerPageBar bar={bar} pathname={shownPath} signedIn={signedIn} arriving={!!tap} /> : null;
+  // The cover over the old screen (C2-A). On the app's own pages it starts under this bar. On a tournament's, a club's or the free
+  // portal's page the top of the screen is theirs, so the cover takes it too and wears the bar the tapped screen will wear.
+  const arrivingBar = (path: string) => {
+    const next = consumerBarAt(path, signedIn);
+    return next && <div className={styles.tapCoverBar}><ConsumerPageBar bar={next} pathname={path} signedIn={signedIn} arriving /></div>;
+  };
+  const tapCover = <TapCover className={`${warm.warmTab} ${styles.tapCover}`} topBar={variant === 'consumer' ? undefined : arrivingBar} />;
 
   const topBarInner = (
     <>
@@ -474,6 +491,7 @@ export default function ConsumerNav({
             {doorSlot}
           </div>
         </header>
+        {tapCover}
         <nav className={`${styles.bottomNav} ${styles.bottomNavTournament}`} aria-label="Primary" data-app-bar="">
           {bottomTabs}
         </nav>
@@ -497,9 +515,12 @@ export default function ConsumerNav({
   // bar (CoachFreeBottomNav); this bar stays only where the page has no team (the shell decides).
   if (variant === 'coach') {
     return (
-      <nav className={bottomNavCls} aria-label="Primary">
-        {bottomTabs}
-      </nav>
+      <>
+        {tapCover}
+        <nav className={bottomNavCls} aria-label="Primary">
+          {bottomTabs}
+        </nav>
+      </>
     );
   }
 
@@ -510,7 +531,8 @@ export default function ConsumerNav({
 
   return (
     <>
-      <header id="consumer-topbar" className={topbarCls} data-warm-base={warmBase}>{topBarInner}</header>
+      <header id="consumer-topbar" data-tap-top="" className={topbarCls} data-warm-base={warmBase}>{topBarInner}</header>
+      {tapCover}
       <nav className={bottomNavCls} aria-label="Primary">
         {bottomTabs}
       </nav>

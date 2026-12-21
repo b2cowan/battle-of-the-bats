@@ -9,6 +9,7 @@
  * Who may create: the one house-league gate's `run` (Q17: the club admin too).
  */
 import { useCallback, useState } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { kitCountText } from '@/lib/admin-kit-nav';
 import { useRouter } from 'next/navigation';
 import { ChevronRight, Plus, Users } from 'lucide-react';
@@ -42,22 +43,24 @@ export default function HouseLeagueHome() {
   const [creating, setCreating] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
 
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!orgSlug) return;
-    setFailed(false);
+    if (!quiet) setFailed(false);
     try {
-      const res = await fetch(`/api/admin/house-league/seasons?orgSlug=${encodeURIComponent(orgSlug)}`);
+      const res = await (quiet ?? asIs)(fetch(`/api/admin/house-league/seasons?orgSlug=${encodeURIComponent(orgSlug)}`));
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? 'load failed');
       setSummaries(Array.isArray(data.seasons) ? data.seasons : []);
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      if (!(e instanceof QuietMiss)) setFailed(true);
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, [orgSlug]);
 
   useDeferredLoad(!!currentOrg && !!access?.read, load);
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !loading && !failed });
 
   const canRun = !!access?.run;
   // The board by name, read only where a sentence names who starts a season (the empty state, for a non-runner).

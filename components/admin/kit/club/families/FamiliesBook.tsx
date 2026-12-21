@@ -30,6 +30,7 @@
  *                     (the page's server redirect), which this reads, drops, and opens — the allocation window's way.
  */
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight, Mail } from 'lucide-react';
@@ -137,16 +138,18 @@ export default function FamiliesBook() {
   }, [askedFamily, askedShow, router, base]);
 
   const beginRead = useLatestRead();
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!slug) return;
-    const current = beginRead();
-    setFailed(false);
-    const r = await moneyFetch<WorklistPayload>(`/api/admin/families?${q}`).catch(() => null);
+    const current = quiet ? () => true : beginRead();
+    if (!quiet) setFailed(false);
+    const r = await (quiet ?? asIs)(moneyFetch<WorklistPayload>(`/api/admin/families?${q}`)).catch(() => null);
     if (!current()) return;
-    if (!r?.ok) { setFailed(true); return; }
+    if (!r?.ok) { if (!quiet) setFailed(true); return; }
     setData(r.data);
   }, [slug, q, beginRead]);
   useDeferredLoad(!orgLoading && !!slug, load);
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !!data });
 
   // The rail and the Duplicates tab wear the brief's one count; this read ran the attach (the area's entry), so when it
   // finds a different number the brief reads again rather than the two places disagreeing.

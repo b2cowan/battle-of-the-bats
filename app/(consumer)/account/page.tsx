@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import RefreshOnReturn from '@/components/shared/RefreshOnReturn';
 import Link from 'next/link';
 import { User, Bell, LifeBuoy, ChevronRight, HelpCircle, FileText, FileCheck, ShieldCheck, CreditCard } from 'lucide-react';
 import { getAuthUserCached } from '@/lib/supabase-server';
@@ -86,6 +87,7 @@ export default async function AccountPage() {
   // also owns the warm paper wrapper this file used to carry).
   return (
     <>
+      <RefreshOnReturn />
       <div className={styles.page}>
         {/* At phone width the app's top bar names the page (One app C1-A). */}
         <h1 className={styles.title} data-bar-named="">Account</h1>

@@ -20,6 +20,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import PageBar from '@/components/shared/PageBar';
+import { useTap } from '@/lib/tap-answer';
 import styles from './DayOfShell.module.css';
 
 interface DayOfEventState {
@@ -47,5 +48,7 @@ export function usePublishDayOfEvent(name: string | null): void {
 /** Header side: the bar. `name` is the page's own word; `orgName` is the fallback line. */
 export default function DayOfPageBar({ name, orgName }: { name: string; orgName: string }) {
   const eventName = useContext(DayOfEventContext)?.eventName ?? null;
-  return <PageBar name={name} line={eventName ?? orgName} className={styles.phoneBar} marker="data-dayof-page-bar" />;
+  // Score or Gate just tapped: the bar names it while its screen is on its way (One app C2-A).
+  const tapped = useTap()?.title;
+  return <PageBar name={tapped ?? name} line={eventName ?? orgName} className={styles.phoneBar} marker="data-dayof-page-bar" />;
 }

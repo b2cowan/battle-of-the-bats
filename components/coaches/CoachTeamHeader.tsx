@@ -232,6 +232,7 @@ function CoachTeamHeaderInner({
     {/* role="banner": a <header> nested in <main> gets NO implicit landmark; admin's event header sets it the same way. */}
     <header
       ref={headerRef}
+      data-tap-top=""
       role="banner"
       tabIndex={-1}
       className={`${styles.teamHeader}${onChat ? ` ${styles.teamHeaderPhoneChat}` : ''}`}

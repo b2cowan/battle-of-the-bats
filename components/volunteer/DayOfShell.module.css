@@ -53,6 +53,8 @@
   --install-banner-bottom: var(--dayof-bottom-h);
   --coach-foot-clear: calc(var(--dayof-tabbar-h) + env(safe-area-inset-bottom, 0px));
   background: var(--home-paper);
+  /* A tapped tab's cover (TapAnswer, One app C2-A): over the filter buttons (45, earlier in the page), under the tab bar (46). */
+  --tap-cover-z: 45;
 }
 
 @media (max-width: 640px) {

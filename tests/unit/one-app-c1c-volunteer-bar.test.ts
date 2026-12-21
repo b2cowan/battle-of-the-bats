@@ -51,7 +51,8 @@ describe('One app C1-C (ruling A3, 2026-12-19) — both volunteer layouts draw t
   it('DayOfPageBar draws the shared PageBar (no copy of its CSS) with the event, else the organization, as the small line', () => {
     const code = readCode(BAR);
     assert.match(code, /import PageBar from '@\/components\/shared\/PageBar'/);
-    assert.match(code, /<PageBar name=\{name\} line=\{eventName \?\? orgName\}/);
+    // Moved for One app C2-A (owner ruling 1, 2026-12-21): Score or Gate just tapped names the bar while its screen is on its way.
+    assert.match(code, /<PageBar name=\{tapped \?\? name\} line=\{eventName \?\? orgName\}/);
   });
 
   it('the page words are the one spelling: the pages and the bar read the same word files', () => {

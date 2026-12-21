@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asIs, QuietMiss, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import type { AppNotification } from '@/lib/types';
 import { notificationCategory } from '@/lib/notification-labels';
 import { DAY_ORDER, dayBucket, NOTIFICATION_DELETE_MAX_IDS } from '@/lib/notification-view';
@@ -96,37 +97,50 @@ export function useNotificationFeed(
   const itemsRef = useRef<AppNotification[]>([]);
   useEffect(() => { itemsRef.current = items; }, [items]);
 
-  // A row deleted but not yet sent stays gone when the list is fetched again inside its window.
+  // A row deleted but not yet sent stays gone when the list is fetched again inside its window, and so does one just sent (a phone
+  // waking sends an overdue delete and reads the list again in the same moment).
+  const sentRef = useRef(new Set<string>());
   const withoutPending = useCallback((rows: AppNotification[]) => {
-    const p = pendingRef.current;
-    if (!p) return rows;
-    const gone = new Set(p.members.map(m => m.id));
-    return rows.filter(r => !gone.has(r.id));
+    const waiting = new Set(pendingRef.current?.members.map(m => m.id));
+    return rows.filter(r => !waiting.has(r.id) && !sentRef.current.has(r.id));
   }, []);
 
-  // ── Load (initial, and the Try-again retry) ─────────────────────────────────
-  const load = useCallback(async () => {
+  // ── Load (initial, the Try-again retry, and `quiet`: the Inbox back after a minute away, lib/hooks/useFreshOnReturn) ──
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!bell) return;
-    setLoading(true);
-    setError(false);
+    if (!quiet) {
+      setLoading(true);
+      setError(false);
+    }
+    const before = itemsRef.current;
     try {
-      const res = await fetch(`/api/notifications?${bellQuery(bell)}&limit=${FEED_PAGE_SIZE}`);
+      const res = await (quiet ?? asIs)(fetch(`/api/notifications?${bellQuery(bell)}&limit=${FEED_PAGE_SIZE}`));
       if (!res.ok) throw new Error(`notifications ${res.status}`);
       const data = await res.json();
       const rows: AppNotification[] = data.notifications ?? [];
-      // The cursor is the PAGE's last row, never a pinned one: those are older rows sent ahead (the Inbox, below).
-      cursorRef.current = rows.length > 0 ? rows[rows.length - 1].createdAt : null;
+      const edge = rows.length > 0 ? rows[rows.length - 1].createdAt : null;
       // The Inbox's first page also carries every open Needs-attention row older than the page (`pinned`, One app R1),
       // so the zone holds all of them, not only what is loaded. Merged in date order; Load more skips them later.
       const pinned: AppNotification[] = data.pinned ?? [];
-      const all = pinned.length > 0 ? [...rows, ...pinned].sort(byNewest) : rows;
+      // A quiet read keeps the older rows "Load more" brought in, while the new page still reaches them (more new rows than a
+      // page would leave a gap, so then the list starts from this page). A pinned row no longer sent is finished with, so it goes.
+      const cursor = cursorRef.current;
+      const have = new Set([...rows, ...pinned].map(r => r.id));
+      const keep = !!quiet && cursor !== null && edge !== null && cursor < edge && before.some(r => r.createdAt >= edge && have.has(r.id));
+      const older = keep ? before.filter(r => r.createdAt < edge! && r.createdAt >= cursor! && !have.has(r.id)) : [];
+      const all = pinned.length + older.length > 0 ? [...rows, ...pinned, ...older].sort(byNewest) : rows;
+      // The cursor is the PAGE's last row, never a pinned one: those are older rows sent ahead.
+      if (!keep) {
+        cursorRef.current = edge;
+        setHasMore(Boolean(data.hasMore));
+      }
       setItems(withoutPending(all));
-      setHasMore(Boolean(data.hasMore));
       setUnreadBeyond(Math.max(0, (data.unreadCount ?? 0) - unreadIn(all)));
-    } catch {
-      setError(true);
+      setError(false);
+    } catch (e) {
+      if (!(e instanceof QuietMiss)) setError(true);
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, [bell, withoutPending]);
 
@@ -247,9 +261,13 @@ export function useNotificationFeed(
     const p = takePending();
     if (!p) return;
     const ids = p.members.map(m => m.id);
+    ids.forEach(id => sentRef.current.add(id));
     const sent: Promise<unknown>[] = [];
     for (let i = 0; i < ids.length; i += NOTIFICATION_DELETE_MAX_IDS) {
-      sent.push(postAction({ action: 'delete', ids: ids.slice(i, i + NOTIFICATION_DELETE_MAX_IDS) }));
+      const batch = ids.slice(i, i + NOTIFICATION_DELETE_MAX_IDS);
+      // A delete that did not go through: the rows are the server's again, so the next read shows them.
+      const forget = () => batch.forEach(id => sentRef.current.delete(id));
+      sent.push(postAction({ action: 'delete', ids: batch }).then(res => { if (!res?.ok) forget(); }, forget));
     }
     // A deleted row can be an unread one. (On a page that is going away nobody is left to hear it.)
     if (bell) void Promise.all(sent).then(() => announceNotificationsChanged(bell));
@@ -328,7 +346,7 @@ export function useNotificationFeed(
   return {
     items, loading, loadingMore, hasMore, error, isEmpty,
     unreadOnly, setUnreadOnly, filter, setFilter,
-    reload: load, loadMore, markSeen, markAllRead, clearRow,
+    reload: () => load(), refresh: load, loadMore, markSeen, markAllRead, clearRow,
     deleteRows, undoDelete, pendingDelete,
     ...view,
   };

@@ -21,6 +21,9 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
+import LoadingState from '@/components/shared/LoadingState';
+import { VOLUNTEER_LOADING } from '@/lib/bar-loading-words';
 import DateInput from '@/components/shared/DateInput';
 import { useParams } from 'next/navigation';
 import { AlertCircle, Info, MapPin, RefreshCw, Search, SlidersHorizontal, Trophy } from 'lucide-react';
@@ -264,16 +267,22 @@ export default function ScorekeeperPage() {
   const [soleEventName, setSoleEventName] = useState<string | null>(null);
   usePublishDayOfEvent(soleEventName);
 
-  const loadGames = useCallback(async () => {
-    setLoading(true);
-    setNotice(null);
-    setEmptyState(null);
+  /** The last read failed, so the notice on screen is its own: a later good read takes it down (never a score's own notice). */
+  const readFailed = useRef(false);
+  /** `quiet`: see lib/hooks/useFreshOnReturn. The live update can miss what happened while the phone was locked. */
+  const loadGames = useCallback(async (quiet?: QuietRead) => {
+    if (!quiet) {
+      setLoading(true);
+      setNotice(null);
+      setEmptyState(null);
+      readFailed.current = false;
+    }
 
     try {
-      const response = await fetch(
+      const response = await (quiet ?? asIs)(fetch(
         `/api/scorekeeper/${encodeURIComponent(orgSlug)}/score?date=${encodeURIComponent(date)}`,
         { cache: 'no-store' },
-      );
+      ));
       const data = await response.json().catch(() => ({})) as Partial<ScorekeeperResponse> & { error?: string };
 
       if (!response.ok) {
@@ -310,6 +319,7 @@ export default function ScorekeeperPage() {
         throw new Error(data.error ?? 'Unable to load games.');
       }
 
+      if (readFailed.current) { readFailed.current = false; setNotice(null); }
       setCards(Array.isArray(data.cards) ? data.cards : []);
       setReadAt(Date.now());
       const loadedVenues: Venue[] = Array.isArray(data.venues) ? data.venues : [];
@@ -330,6 +340,8 @@ export default function ScorekeeperPage() {
       );
       setEmptyState(isEmptyState(data.emptyState) ? data.emptyState : null);
     } catch (error) {
+      if (error instanceof QuietMiss) return;
+      readFailed.current = true;
       setCards([]);
       setVenues([]);
       setDivisions([]);
@@ -343,9 +355,10 @@ export default function ScorekeeperPage() {
         message: errorMessage(error, 'Refresh and try again.'),
       });
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, [date, orgSlug, setFlipTournaments]);
+  useFreshOnReturn(quiet => { void loadGames(quiet); }, { enabled: !loading, paused: !!editingCard || scoreState === 'saving' });
 
   useEffect(() => {
     const loadTimer = window.setTimeout(() => {
@@ -806,7 +819,7 @@ export default function ScorekeeperPage() {
       <section className={styles.header}>
         {/* At phone width the shell's top bar carries this name (One app C1-C, ruling A3): `data-dayof-named` hides it there. */}
         <h1 className={styles.title} data-dayof-named="">{SCOREKEEPER_WORDS.title}</h1>
-        <button type="button" className={`btn btn-outline ${styles.iconButton}`} onClick={loadGames} aria-label="Refresh games">
+        <button type="button" className={`btn btn-outline ${styles.iconButton}`} onClick={() => void loadGames()} aria-label="Refresh games">
           <RefreshCw size={18} aria-hidden />
         </button>
       </section>
@@ -909,11 +922,7 @@ export default function ScorekeeperPage() {
       {!sheetOpen && noticeBlock}
 
       {loading ? (
-        <section className={styles.loadingState} aria-label="Loading games">
-          <span />
-          <span />
-          <span />
-        </section>
+        <LoadingState label={VOLUNTEER_LOADING.score} />
       ) : visibleCards.length === 0 ? (
         <section className={styles.emptyState}>
           <Trophy size={22} aria-hidden />

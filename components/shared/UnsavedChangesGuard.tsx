@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import KitDialog from '@/components/shared/KitDialog';
+import { holdUnsavedForm } from '@/lib/unsaved-forms';
 
 /**
  * Warns before leaving a form with unsaved changes — covers BOTH:
@@ -49,6 +50,9 @@ export default function UnsavedChangesGuard({
   /** Until when the browser's own "Leave site?" stays quiet: a replayed PLAIN link (not a Next <Link>) unloads the
    *  page, and the coach has already answered Leave once. */
   const answeredUntil = useRef(0);
+
+  // The quiet refresh on return never lands on this form (lib/hooks/useFreshOnReturn.ts).
+  useEffect(() => (active ? holdUnsavedForm() : undefined), [active]);
 
   // Tab close / refresh / external navigation
   useEffect(() => {

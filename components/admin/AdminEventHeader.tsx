@@ -152,7 +152,7 @@ export default function AdminEventHeader({ suspended = false }: {
   const deskClass = suspended ? '' : tabbed ? ` ${styles.deskBand}` : ` ${styles.deskNone}`;
   return (
     <>
-    <header ref={ref} role="banner" className={`${styles.header}${tabbed ? ` ${styles.withTabs}` : ''}${deskClass}`}>
+    <header ref={ref} data-tap-top="" role="banner" className={`${styles.header}${tabbed ? ` ${styles.withTabs}` : ''}${deskClass}`}>
       <div className={styles.row}>
         {arrow && (
           // The way up, named by where it goes (the paper header's `backTo`, moved in): the arrow alone on a phone.

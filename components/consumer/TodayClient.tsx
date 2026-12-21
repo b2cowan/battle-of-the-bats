@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
+import LoadingState from '@/components/shared/LoadingState';
+import { APP_LOADING } from '@/lib/bar-loading-words';
 import Link from 'next/link';
 import { ChevronRight, Search, Radio } from 'lucide-react';
 import type { TodayPayload, TodayEvent, TodayNeed } from '@/lib/today';
@@ -51,14 +54,15 @@ export default function TodayClient() {
   const [data, setData] = useState<TodayPayload | null>(null);
   const [failed, setFailed] = useState(false);
 
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     try {
-      const res = await fetch('/api/consumer/today', { cache: 'no-store' });
+      const res = await (quiet ?? asIs)(fetch('/api/consumer/today', { cache: 'no-store' }));
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
       setFailed(false);
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      if (!(e instanceof QuietMiss)) setFailed(true);
     }
   }, []);
 
@@ -66,6 +70,8 @@ export default function TodayClient() {
   // ⚖ The way back to Today (One app C1-C, A2 + ask 4, 2026-12-19): Today showing ends any earlier trip; a tap on a workspace
   // door below marks a new one (`onClickCapture` on the screen), which the workspace's bar claims for the screen it lands on.
   useEffect(() => { clearTripFromToday(); }, []);
+
+  useFreshOnReturn(quiet => void load(quiet), { enabled: !!data });
 
   // Today re-reads after a Hide / Show, so what shows is what the server says.
   const { busyOrg, hideError, setWorkspaceHidden } = useHideWorkspace(load);
@@ -105,7 +111,7 @@ export default function TodayClient() {
           </Link>
         </div>
 
-        {!data && !failed && <div className={home.skeleton} aria-hidden />}
+        {!data && !failed && <LoadingState label={APP_LOADING['/today']} inline />}
         {failed && !data && (
           <p className={styles.quiet} role="status">
             Today didn&rsquo;t load. <button type="button" className={styles.retry} onClick={() => void load()}>Try again</button>
@@ -115,7 +121,8 @@ export default function TodayClient() {
         {data && !newAccount && (
           <section className={styles.section} aria-labelledby="today-needs">
             <h2 id="today-needs" className={styles.kicker}>Needs you</h2>
-            {hasInvites && <PendingInvitationsCard invitations={invites} coachInvitations={coachInvites} />}
+            {/* The card answers from its own copy; a re-read that brings a different set of invitations starts it afresh. */}
+            {hasInvites && <PendingInvitationsCard key={[...invites.map(i => i.memberId), ...coachInvites.map(i => i.inviteId)].join()} invitations={invites} coachInvitations={coachInvites} />}
             {needs.length > 0 ? (
               <ul className={styles.rows}>
                 {needs.map(n => <NeedRow key={n.key} need={n} />)}

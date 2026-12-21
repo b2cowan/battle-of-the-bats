@@ -1,5 +1,6 @@
 'use client';
 import { use, useState, useEffect, useCallback, useRef } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import DateInput from '@/components/shared/DateInput';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
@@ -178,11 +179,12 @@ export default function RosterPage({
    * The roster itself — the part that carries the families — did not.
    */
   const loadSeq = useRef(0);
-  const load = useCallback(async () => {
-    const seq = ++loadSeq.current;
-    setFetching(true);
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
+    const seq = quiet ? loadSeq.current : ++loadSeq.current;
+    if (!quiet) setFetching(true);
     try {
-      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster`);
+      const res = await (quiet ?? asIs)(fetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster`));
       // A failure that isn't JSON (an HTML 404/error page, a gateway timeout) must not surface as a
       // raw parser message — parse defensively and let the status decide what the coach is told.
       const data = await res.json().catch(() => null);
@@ -213,13 +215,15 @@ export default function RosterPage({
       } catch { /* counts are the extra, not the point */ }
     } catch (e: unknown) {
       if (seq !== loadSeq.current) return;
-      showFeedback('danger', errorMessage(e, 'Failed to load.'));
+      if (!(e instanceof QuietMiss)) showFeedback('danger', errorMessage(e, 'Failed to load.'));
     } finally {
-      if (seq === loadSeq.current) setFetching(false);
+      if (seq === loadSeq.current && !quiet) setFetching(false);
     }
   }, [orgSlug, teamId]);
 
-  useEffect(() => { if (!assignmentsLoading) void Promise.resolve().then(load); }, [assignmentsLoading, load]);
+  useEffect(() => { if (!assignmentsLoading) void Promise.resolve().then(() => load()); }, [assignmentsLoading, load]);
+  // The list only: the depth chart saves itself as it is moved, and a re-read there would drop the coach's undo.
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !fetching && !assignmentsLoading && view === 'list', paused: !!togglingId || !!removingCallUpId });
 
   // Depth chart is a VIEW of this page. Close the Add drawer when entering it (so a half-open drawer
   // can't hang over the board), and refetch the list when returning FROM it so the roster's Positions

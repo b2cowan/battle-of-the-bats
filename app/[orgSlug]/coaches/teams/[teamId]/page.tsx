@@ -1,5 +1,6 @@
 'use client';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { formatStoredClock as fmtClockLabel, possessive } from '@/lib/utils';
 import { ageOrDivision } from '@/lib/team-order';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
@@ -272,6 +273,7 @@ export default function TeamOverviewPage({
   const [missingEmailCount, setMissingEmailCount] = useState(0);
   // The next game's honest lineup state → Next-up tile flag (null = unknown / not a game).
   const [nextLineupBadge, setNextLineupBadge] = useState<LineupBadge | null>(null);
+  const [eventRead, setEventRead] = useState(0);
   const [duesOutstanding, setDuesOutstanding] = useState<number | null>(null);
   const [duesOverdueCount, setDuesOverdueCount] = useState(0);
   // Players who have paid NOTHING toward their dues (zero-paid) — distinct from "overdue".
@@ -325,9 +327,13 @@ export default function TeamOverviewPage({
   /** The quiet door out of a season — no next one, just close this (2026-08-18). */
   const [closeSeasonOpen, setCloseSeasonOpen] = useState(false);
 
-  const loadSetup = useCallback(async () => {
-    setSetupLoading(true);
-    setSetupError('');
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const loadSetup = useCallback(async (quiet?: QuietRead) => {
+    const take = quiet ?? asIs;
+    if (!quiet) {
+      setSetupLoading(true);
+      setSetupError('');
+    }
     try {
       // Assistant Coaches: skip the finance fetches when this coach has no money access,
       // otherwise the (correct) 403 would read as a broken dashboard on their landing page.
@@ -350,15 +356,16 @@ export default function TeamOverviewPage({
       // Asked in the same instant, so they go as ONE call and each answer is its own route's (Lighter page loads
       // Stage 4b, lib/coach-overview-batch.ts); the next event's lineup, attendance and playing time do the same.
       const [rosterRes, eventsRes, budgetRes, duesRes] = await Promise.all([
-        canRoster ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster`) : Promise.resolve(null),
-        canSchedule ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`) : Promise.resolve(null),
-        canMoney ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/money-summary`) : Promise.resolve(null),
-        canMoney ? overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/dues`) : Promise.resolve(null),
+        canRoster ? take(overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster`)) : Promise.resolve(null),
+        canSchedule ? take(overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`)) : Promise.resolve(null),
+        canMoney ? take(overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/money-summary`)) : Promise.resolve(null),
+        canMoney ? take(overviewFetch(`/api/coaches/${orgSlug}/teams/${teamId}/dues`), { soft: true }) : Promise.resolve(null),
       ]);
 
       if ((canRoster && !rosterRes!.ok) || (canSchedule && !eventsRes!.ok) || (canMoney && !budgetRes!.ok)) {
         throw new Error('Setup status could not be loaded');
       }
+      setSetupError('');
 
       const rosterData: { players?: RepRosterPlayer[] } = canRoster ? await rosterRes!.json() : {};
       const eventsData: { events?: RepTeamEvent[]; familyHeadcounts?: Record<string, Headcount> } = canSchedule ? await eventsRes!.json() : {};
@@ -406,6 +413,7 @@ export default function TeamOverviewPage({
       const now = Date.now();
       const nextUp = nextOpenEvent(events, now);
       setNextEvent(nextUp);
+      if (quiet) setEventRead(n => n + 1); // with the event itself, so what hangs off it is asked once, for the right one
       // Calendar-day gap in the org timezone (Toronto), not a rolling-24h count — so a game
       // later *today* reads 0 ("Today"), not 1 ("Tomorrow"), and game-day can actually fire.
       setNextEventDays(nextUp ? Math.max(0, calendarDaysBetween(new Date(), new Date(nextUp.startsAt))) : null);
@@ -476,7 +484,7 @@ export default function TeamOverviewPage({
         setDuesOverdueCount(overdue);
         setDuesUnpaidCount(unpaid);
         setDuesProgress(totalInst > 0 ? { paid: paidInst, total: totalInst } : null);
-      } else {
+      } else if (!quiet || !canMoney) {
         setDuesOutstanding(null);
         setDuesProgress(null);
         // Reset the overdue count too, else a prior success could leave the Dues card
@@ -485,18 +493,25 @@ export default function TeamOverviewPage({
         setDuesUnpaidCount(0);
       }
     } catch (error: unknown) {
-      setSetupError(errorMessage(error, 'Setup status could not be loaded'));
+      if (!(error instanceof QuietMiss)) setSetupError(errorMessage(error, 'Setup status could not be loaded'));
     } finally {
-      setSetupLoading(false);
-      setSetupSettled(true);
+      // A quiet read never started the loading state, so it never ends one: an ordinary read may still be on its way.
+      if (!quiet) { setSetupLoading(false); setSetupSettled(true); }
     }
   }, [orgSlug, teamId, assignments]);
 
   // Every fetch on this page is active-year-scoped — skip the whole fan-out for a closed
   // team (it's mid-redirect to Season's End; the requests would only 403/404 into the logs).
   useEffect(() => {
-    if (!loading && !isClosedTeam) void Promise.resolve().then(loadSetup);
+    if (!loading && !isClosedTeam) void Promise.resolve().then(() => loadSetup());
   }, [loading, isClosedTeam, loadSetup]);
+  // Back after a minute away: the tiles, and the reads each tile makes for itself (none of them blanks what it holds while it
+  // asks). Those about the next event wait for it (`eventRead`, above).
+  const [returned, setReturned] = useState(0);
+  useFreshOnReturn(quiet => {
+    void loadSetup(quiet);
+    setReturned(n => n + 1);
+  }, { enabled: !loading && !isClosedTeam && !setupLoading });
 
   // Hydrate skipped optional steps (per team). Best-effort — never breaks the page.
   const skipStorageKey = `coach-setup-skipped:${teamId}`;
@@ -614,13 +629,19 @@ export default function TeamOverviewPage({
       .then(json => { if (!cancelled && json?.milestones) setMilestones(json.milestones as Milestones); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [loading, isClosedTeam, orgSlug, teamId]);
+  }, [loading, isClosedTeam, orgSlug, teamId, returned]);
+
+  // Another event's lineup and attendance never stand in for this one's; a re-read of the same event keeps them up.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cleared as the event changes, before its own reads below
+    setNextLineupBadge(null);
+    setNextAttendance(null);
+  }, [nextEvent?.id]);
 
   // Next-game lineup readiness for the "Next up" tile — only when the next event is a game. The
   // same honest Not started / Draft / Ready / Needs review the hub and schedule use (F02) — a
   // coach must actually mark it ready for this to read Ready, not just save one cell.
   useEffect(() => {
-    setNextLineupBadge(null);
     if (!nextEvent || !GAME_EVENT_TYPES.includes(nextEvent.eventType)) return;
     const eventId = nextEvent.id;
     const sportPack = getSportPack(assignments.find(a => a.teamId === teamId)?.teamSport ?? DEFAULT_SPORT);
@@ -644,12 +665,11 @@ export default function TeamOverviewPage({
     return () => { cancelled = true; };
     // Keyed on the event's id/type (not the object identity) so a fresh loadSetup doesn't re-fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orgSlug, teamId, nextEvent?.id, nextEvent?.eventType]);
+  }, [orgSlug, teamId, nextEvent?.id, nextEvent?.eventType, eventRead]);
 
   // In/Late/Out/No-reply headcount for the next event → shown on the Next-up tile (once the coach
   // has marked at least one player). Active players with no mark count as "no reply".
   useEffect(() => {
-    setNextAttendance(null);
     if (!nextEvent) return;
     const eventId = nextEvent.id;
     let cancelled = false;
@@ -673,7 +693,7 @@ export default function TeamOverviewPage({
       .finally(() => { if (!cancelled) setPrepAnsweredFor(p => ({ ...p, attendance: eventId })); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orgSlug, teamId, nextEvent?.id]);
+  }, [orgSlug, teamId, nextEvent?.id, eventRead]);
 
   /**
    * Keep the game-day clock honest.
@@ -748,7 +768,7 @@ export default function TeamOverviewPage({
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [loading, isClosedTeam, canTournaments, orgSlug, teamId]);
+  }, [loading, isClosedTeam, canTournaments, orgSlug, teamId, returned]);
 
   // ── Has this team started using money AT ALL? ─────────────────────────────
   // Declared HERE, above the effects, because two things need the same answer and must not derive
@@ -818,7 +838,7 @@ export default function TeamOverviewPage({
     return () => { cancelled = true; };
     // Keyed on the anchor event's id/type so a new game day re-asks; the object identity churns.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, isClosedTeam, setupSettled, orgSlug, teamId, assignments, nextEvent?.id, nextEvent?.eventType]);
+  }, [loading, isClosedTeam, setupSettled, orgSlug, teamId, assignments, nextEvent?.id, nextEvent?.eventType, eventRead]);
 
   // Season attendance reliability → the Attendance tile (chunk I, D13). Fired ONLY when the board
   // will actually draw the tile — see `needsAttendanceRead` above.
@@ -833,7 +853,7 @@ export default function TeamOverviewPage({
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [loading, isClosedTeam, orgSlug, teamId, needsAttendanceRead]);
+  }, [loading, isClosedTeam, orgSlug, teamId, needsAttendanceRead, returned]);
 
   // Open development goals → the Playing time slot's documented fallback for a coach with no
   // lineup access. Fired ONLY when the board will actually draw the tile.
@@ -856,7 +876,7 @@ export default function TeamOverviewPage({
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [loading, isClosedTeam, orgSlug, teamId, needsDevelopmentRead]);
+  }, [loading, isClosedTeam, orgSlug, teamId, needsDevelopmentRead, returned]);
 
   // A club's request to bring this team in (Club Tier Stage 2, B04) — shown only when a club has
   // actually asked (club-initiated). Asking a club yourself lives quietly in Settings › Join a club.
@@ -878,7 +898,7 @@ export default function TeamOverviewPage({
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [loading, isClosedTeam, isWorkspaceOrg, isHeadCoachHere, orgSlug]);
+  }, [loading, isClosedTeam, isWorkspaceOrg, isHeadCoachHere, orgSlug, returned]);
 
   useEffect(() => {
     if (isClosedTeam) router.replace(`${base}/season-end`);

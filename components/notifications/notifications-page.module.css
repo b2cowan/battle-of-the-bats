@@ -412,13 +412,6 @@
   text-decoration: underline;
 }
 
-.loadingRow {
-  padding: 2.5rem 1rem;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-tertiary);
-}
-
 /* ── The preview clamp (coaching from a phone · stage 6 · R4, owner 2026-09-24) ───────────
    On a phone a preview stops at two lines — but ONLY for a notification whose page says the rest
    (`itemBodyClamp`, chosen per event type in NotificationFeedBody). The week in review is that one:

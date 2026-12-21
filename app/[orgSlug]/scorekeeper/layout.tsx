@@ -120,7 +120,7 @@ export default async function ScorekeeperLayout({
         `shell` declares the bottom-furniture budget every consumer below composes from — see
         DayOfShell.module.css before adding anything that reaches the bottom of this screen. */}
     <div className={shell.shell} style={{ minHeight: '100vh' }}>
-      <header className={shell.header}>
+      <header className={shell.header} data-tap-top="">
         <div className={shell.identity}>
           {/* The one name, inert (top-nav audit §3: a gloved volunteer is never one mis-tap from the consumer app). */}
           <BrandLockup href={null} tone="warm" size={16} className={shell.wordmark} />

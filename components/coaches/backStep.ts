@@ -50,6 +50,14 @@ export function reentryLanding(landed: number | null, awaited: number, stillOpen
   return stillOpen && landed === awaited ? 'answer' : 'ordinary';
 }
 
+/** Where `useBackStep` keeps its stack: on the window, so every copy of the module shares one. */
+export const BACK_STEPS_KEY = '__coachBackSteps';
+
+/** How many sheets, windows and levels are open now, for a reader that must not start the stack itself. */
+export function openBackSteps(): number {
+  return (window as unknown as Record<string, { steps: unknown[] } | undefined>)[BACK_STEPS_KEY]?.steps.length ?? 0;
+}
+
 /** The step number an entry carries, or null for a page entry (or no state at all). */
 export function stepOf(state: unknown): number | null {
   const seq = (state as { __step?: unknown } | null | undefined)?.__step;

@@ -13,7 +13,7 @@
  * ⚠ A club place names itself on BOTH widths (`TabPageHeader` + `useNamedInBar`): this is not that, and never for a club place.
  */
 import { createContext, useContext, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { useShownPathname } from '@/lib/tap-answer';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
 import { kitBillingLink } from '@/lib/admin-kit-nav';
@@ -23,7 +23,7 @@ const DeskTitle = createContext<string | null>(null);
 
 /** Mounted once by the admin shell, around the strip and the page. */
 export function DeskTitleProvider({ suspended, children }: { suspended: boolean; children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useShownPathname();
   const { currentOrg, userRole, userCapabilities } = useOrg();
   const { currentTournament } = useTournament();
   const title = !suspended && currentOrg

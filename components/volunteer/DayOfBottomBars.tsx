@@ -20,6 +20,10 @@ import { ClipboardList, Download, LogOut, UserCheck, UserRound } from 'lucide-re
 import { signOut } from '@/lib/auth';
 import SheetFrame from '@/components/coaches/SheetFrame';
 import kit from '@/components/admin/kit/AdminKitFrame.module.css';
+import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
+import { useTap } from '@/lib/tap-answer';
+import { VOLUNTEER_LOADING } from '@/lib/bar-loading-words';
+import { GATE_WORDS, SCOREKEEPER_WORDS } from '@/lib/volunteer-words';
 import styles from './DayOfShell.module.css';
 
 /**
@@ -118,6 +122,13 @@ export default function DayOfTabBar({
 
   const close = () => setOpen(false);
 
+  // A tapped tab lights before its screen arrives (One app C2-A; lib/tap-answer.ts).
+  const tap = useTap();
+  const scorePath = `/${orgSlug}/scorekeeper`;
+  const gatePath = `/${orgSlug}/check-in`;
+  const onScore = tap ? tap.path === scorePath : current === 'score';
+  const onGate = tap ? tap.path === gatePath : current === 'gate';
+
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
@@ -128,31 +139,34 @@ export default function DayOfTabBar({
 
   return (
     <>
+      <TapCover />
       <nav className={styles.tabBar} aria-label="Volunteer sections">
         {canScore && (
           <Link
-            href={`/${orgSlug}/scorekeeper`}
+            href={scorePath}
             className={styles.tab}
-            aria-current={current === 'score' ? 'page' : undefined}
+            aria-current={onScore ? 'page' : undefined}
           >
             <span className={styles.iconWrap}>
-              <ClipboardList size={22} strokeWidth={current === 'score' ? 2.5 : 1.8} aria-hidden />
-              {current === 'score' && <span className={styles.activeDot} />}
+              <ClipboardList size={22} strokeWidth={onScore ? 2.5 : 1.8} aria-hidden />
+              {onScore && <span className={styles.activeDot} />}
             </span>
             <span>Score</span>
+            <TapSignal path={scorePath} words={VOLUNTEER_LOADING.score} title={SCOREKEEPER_WORDS.title} />
           </Link>
         )}
         {canGate && (
           <Link
-            href={`/${orgSlug}/check-in`}
+            href={gatePath}
             className={styles.tab}
-            aria-current={current === 'gate' ? 'page' : undefined}
+            aria-current={onGate ? 'page' : undefined}
           >
             <span className={styles.iconWrap}>
-              <UserCheck size={22} strokeWidth={current === 'gate' ? 2.5 : 1.8} aria-hidden />
-              {current === 'gate' && <span className={styles.activeDot} />}
+              <UserCheck size={22} strokeWidth={onGate ? 2.5 : 1.8} aria-hidden />
+              {onGate && <span className={styles.activeDot} />}
             </span>
             <span>Gate</span>
+            <TapSignal path={gatePath} words={VOLUNTEER_LOADING.gate} title={GATE_WORDS.title} />
           </Link>
         )}
         <button

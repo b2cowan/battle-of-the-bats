@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
+import LoadingState from '@/components/shared/LoadingState';
+import { APP_LOADING } from '@/lib/bar-loading-words';
 import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
 import { CoachRow, CoachRowBand, CoachRowList } from '@/components/coaches/CoachRowList';
@@ -20,15 +23,15 @@ const ALL = PICK_ALL;
 const SECTIONS = ['teams', 'clubs', 'following'] as const;
 
 /** The one read: what the list opens with, or the next page either way (Show earlier, Show later). */
-async function readSchedule<T>(query: string): Promise<T> {
-  const res = await fetch(`/api/consumer/schedule${query}`, { cache: 'no-store' });
+async function readSchedule<T>(query: string, take: QuietRead = asIs): Promise<T> {
+  const res = await take(fetch(`/api/consumer/schedule${query}`, { cache: 'no-store' }));
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
 const groupParam = (pick: string) => (pick === ALL ? '' : `group=${encodeURIComponent(pick)}`);
-const readFirst = (pick: string) => readSchedule<SchedulePayload>(pick === ALL ? '' : `?${groupParam(pick)}`);
-const readPage = (dir: 'after' | 'before', day: string, pick: string) =>
-  readSchedule<SchedulePage>(`?dir=${dir}&day=${day}${pick === ALL ? '' : `&${groupParam(pick)}`}`);
+const readFirst = (pick: string, take?: QuietRead) => readSchedule<SchedulePayload>(pick === ALL ? '' : `?${groupParam(pick)}`, take);
+const readPage = (dir: 'after' | 'before', day: string, pick: string, take?: QuietRead) =>
+  readSchedule<SchedulePage>(`?dir=${dir}&day=${day}${pick === ALL ? '' : `&${groupParam(pick)}`}`, take);
 
 /** What is loaded for one pick: the payload, and the first day shown (rows before it are held for Show earlier). */
 type Loaded = SchedulePayload & { pick: string; shownFrom: string };
@@ -90,6 +93,40 @@ export default function ScheduleClient() {
     }
   }, []);
   useEffect(() => { void load(ALL); }, [load]);
+  // Back after a minute away (One app C2-A): what is on the list is read again, as far each way as the person had opened it, and
+  // swapped in place.
+  const dataRef = useRef<Loaded | null>(null);
+  useLayoutEffect(() => { dataRef.current = data; }, [data]);
+  const readAgain = useCallback(async (quiet: QuietRead) => {
+    const was = dataRef.current;
+    if (!was) return;
+    const mine = reads.current;
+    try {
+      const next: Loaded = { ...(await readFirst(was.pick, quiet)), pick: was.pick, shownFrom: was.shownFrom };
+      const later = async () => {
+        while (next.moreAfter && next.to < was.to) {
+          const page = await readPage('after', addCalendarDays(next.to, 1), was.pick, quiet);
+          if (!(page.edge > next.to)) break; // a page that does not move on would ask for ever
+          next.rows = mergeShared([...next.rows, ...page.rows]); next.to = page.edge; next.moreAfter = page.more;
+        }
+      };
+      const earlier = async () => {
+        while (next.moreBefore && next.from > was.from) {
+          const page = await readPage('before', next.from, was.pick, quiet);
+          if (!(page.edge < next.from)) break; // a page that does not move on would ask for ever
+          next.rows = mergeShared([...page.rows, ...next.rows]); next.from = page.edge; next.moreBefore = page.more;
+        }
+      };
+      await Promise.all([later(), earlier()]);
+      // A new day began while it was away: a list that opened on today still opens on today.
+      if (was.shownFrom === was.today) next.shownFrom = next.today;
+      if (mine !== reads.current || dataRef.current !== was) return;
+      anchor.current = readAnchor(pageRef.current);
+      setGroups(next.groups);
+      setData(next);
+    } catch { /* the list on screen stays */ }
+  }, []);
+  useFreshOnReturn(quiet => void readAgain(quiet), { enabled: !!data, paused: busy.earlier || busy.later });
   const choose = useCallback((id: string) => {
     // The pick already shown is not read again (the list would blink to its placeholder for nothing).
     if (id === (data?.pick ?? pick)) return;
@@ -179,7 +216,7 @@ export default function ScheduleClient() {
           </div>
         )}
 
-        {!data && !failed && <div className={styles.skeleton} aria-hidden />}
+        {!data && !failed && <LoadingState label={APP_LOADING['/schedule']} inline />}
         {failed && !data && (
           <p className={styles.quiet} role="status">
             {W.failed} <button type="button" className={styles.retry} onClick={() => void load(pick)}>{W.retry}</button>

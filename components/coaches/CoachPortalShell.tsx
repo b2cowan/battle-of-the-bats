@@ -14,6 +14,7 @@ import {
 import { COACH_TEAM_TOOLS, coachTeamToolSub } from '@/lib/coach-team-tools';
 import FocusedPageBar from '@/components/shared/FocusedPageBar';
 import { TODAY_BACK, useArrowToToday } from '@/lib/from-today';
+import { useTap } from '@/lib/tap-answer';
 import { freeCoachBarAt, freeRecordId, freeSectionActive, pathNamesFreeTeam, resolveCurrentFreeTeam, resolveFreeBarTeam } from '@/lib/coach-free-nav';
 import PageBar from '@/components/shared/PageBar';
 import { COACH_SETUP_SKIPPED_ATTR } from './useCoachNudgeDismiss';
@@ -158,6 +159,8 @@ export default function CoachPortalShell({
   startMenu?: { coachHref: string; showLeague: boolean; showClub?: boolean };
 }) {
   const pathname = usePathname();
+  // A tapped tab's name shows in the phone's bar while its screen is on its way, a record's no longer (One app C2-A).
+  const tap = useTap();
   const router = useRouter();
   const showShell = isCoachPortalShellPath(pathname);
   // The help guide is a shell path (so the global marketing nav + footer are suppressed),
@@ -404,8 +407,8 @@ export default function CoachPortalShell({
   // (`data-bar-named`), so no screen names itself twice. A computer keeps the header above exactly as it was (the "Coaches
   // Portal" eyebrow, the title, the chip and next-event line live there only).
   const recordTeam = regMatchId ? teamContexts.find(t => t.registrationIds.includes(regMatchId)) ?? null : null;
-  const phoneBarAt = freeCoachBarAt(pathname, recordTeam?.id ?? null);
-  const phoneName = currentReg?.tournamentName ?? phoneBarAt?.name ?? currentTeam?.name ?? 'Coaches Portal';
+  const phoneBarAt = freeCoachBarAt(tap?.path ?? pathname, tap ? null : recordTeam?.id ?? null);
+  const phoneName = (tap ? null : currentReg?.tournamentName) ?? phoneBarAt?.name ?? currentTeam?.name ?? 'Coaches Portal';
   // A tournament's own name (typed by an organizer) wraps; a page's name is one short word.
   const phoneNameWraps = Boolean(phoneBarAt?.record && currentReg?.tournamentName);
   const recordDates = currentReg ? formatEventRange(currentReg.startDate, currentReg.endDate, false) : null;
@@ -436,6 +439,7 @@ export default function CoachPortalShell({
   const header = (
     <header
       ref={mheadRef}
+      data-tap-top=""
       className={`${styles.mhead}${currentReg ? '' : ` ${styles.mheadTeamOnly}`}${pathNamesFreeTeam(pathname) ? ` ${styles.mheadTeamPage}` : ''}`}
       aria-label="Team header"
       hidden={isNotifications || undefined}

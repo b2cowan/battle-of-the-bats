@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useLatestRef } from './useLatestRef';
-import { addressOf, arrivedByLink, clickLeavesPage, createPressGate, homeOf, popVerdict, reentryLanding, stepOf, type PressGate } from './backStep';
+import { BACK_STEPS_KEY, addressOf, arrivedByLink, clickLeavesPage, createPressGate, homeOf, popVerdict, reentryLanding, stepOf, type PressGate } from './backStep';
 
 /**
  * BACK GOES UP ONE LEVEL (owner, 2026-09-21 — "when I hit the back button it brings me back to
@@ -147,14 +147,13 @@ interface Registry {
    *  registry kept across a hot reload may predate it, so it is attached on first use. */
   gate?: PressGate;
 }
-const REGISTRY_KEY = '__coachBackSteps';
 function registry(): Registry {
   const w = window as unknown as Record<string, Registry | undefined>;
-  if (!w[REGISTRY_KEY]) {
-    w[REGISTRY_KEY] = { steps: [], nextSeq: 1 };
-    listen(w[REGISTRY_KEY]);
+  if (!w[BACK_STEPS_KEY]) {
+    w[BACK_STEPS_KEY] = { steps: [], nextSeq: 1 };
+    listen(w[BACK_STEPS_KEY]);
   }
-  const reg = w[REGISTRY_KEY];
+  const reg = w[BACK_STEPS_KEY];
   if (!reg.gate) watchPresses(reg);
   return reg;
 }

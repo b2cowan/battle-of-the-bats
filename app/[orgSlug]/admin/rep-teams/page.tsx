@@ -22,6 +22,7 @@
  * for someone who can open Accounting or runs their levels, the "Archived" choice as the way back to Bring back.
  */
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -136,19 +137,21 @@ export default function RepTeamsBoardPage() {
     });
   };
 
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!orgSlug) return;
-    const current = beginRead();
-    setLoadError(null);
+    const take = quiet ?? asIs;
+    const current = quiet ? () => true : beginRead();
+    if (!quiet) setLoadError(null);
     try {
       const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
       // Every team, archived ones included: the level counts (a level holding an archived team can't be deleted) and the
       // Archived choice read the same list the board draws from.
       const [teamsRes, groupsRes, moneyRes] = await Promise.all([
-        fetch(`/api/admin/rep-teams/teams?archived=true&${q}`, { cache: 'no-store' }),
-        fetch(`/api/admin/rep-teams/groups?${q}`, { cache: 'no-store' }),
+        take(fetch(`/api/admin/rep-teams/teams?archived=true&${q}`, { cache: 'no-store' })),
+        take(fetch(`/api/admin/rep-teams/groups?${q}`, { cache: 'no-store' })),
         // The money column's read: only for someone who can open Accounting (it fails soft — the column hides).
-        seesMoney ? fetch(`/api/admin/accounting/teams?carried=1&${q}`, { cache: 'no-store' }).catch(() => null) : Promise.resolve(null),
+        seesMoney ? take(fetch(`/api/admin/accounting/teams?carried=1&${q}`, { cache: 'no-store' }).catch(() => null), { soft: true }) : Promise.resolve(null),
       ]);
       const teamsData = await teamsRes.json().catch(() => ({}));
       if (!teamsRes.ok) throw new Error(teamsData.error ?? 'The teams could not be loaded.');
@@ -164,16 +167,18 @@ export default function RepTeamsBoardPage() {
       setAgeChecked(teamsData.ageGroupsChecked !== false);
       // While unchecked, the quiet line and the check window need the club's age setup at once (Team Structure Stage 1).
       if (canWrite && teamsData.ageGroupsChecked === false) void loadSetup();
+      if (quiet && !moneyRes?.ok) return; // the column it had stays (a lost signal included)
       const moneyData = moneyRes?.ok ? await moneyRes.json().catch(() => null) : null;
       setMoney(Array.isArray(moneyData?.teams) ? new Map((moneyData.teams as TeamMoney[]).map(t => [t.teamId, t])) : null);
     } catch (e) {
-      if (current()) setLoadError(e instanceof Error ? e.message : 'The teams could not be loaded.');
+      if (current() && !(e instanceof QuietMiss)) setLoadError(e instanceof Error ? e.message : 'The teams could not be loaded.');
     } finally {
-      if (current()) setLoading(false);
+      if (current() && !quiet) setLoading(false);
     }
   }, [orgSlug, beginRead, seesMoney, canWrite, loadSetup]);
 
   useDeferredLoad(!orgLoading && !!orgSlug, load);
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !loading && !loadError });
 
   // The check opens by itself once in this browser, the first time an owner or admin finds the list unchecked; × leaves
   // the quiet line, and it never reopens by itself. A browser that can't remember simply doesn't open it.

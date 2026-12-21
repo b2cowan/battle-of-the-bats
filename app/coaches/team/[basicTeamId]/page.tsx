@@ -1,4 +1,5 @@
 import { redirect, notFound } from 'next/navigation';
+import RefreshOnReturn from '@/components/shared/RefreshOnReturn';
 import { createClient } from '@/lib/supabase-server';
 import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import {
@@ -178,6 +179,7 @@ export default async function CoachTeamHomePage({ params }: RouteParams) {
 
   return (
     <div className={`${shared.page} ${styles.pageWide}`}>
+      <RefreshOnReturn />
       {/* A2: team identity lives in the persistent shell header now (the old identity band is
           retired — stated once, by the chrome). This slim head keeps the page h1 + "?" help —
           ONE row at every width (A3 QA: the stacked mobile "?" row read as wasted space). */}

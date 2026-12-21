@@ -4,6 +4,9 @@
    Personalization is client-fetched; the SSR shell renders only the anon-safe platform board. */
 
 .page {
+  /* This page carries no portal marker, so the shared loading line takes its ink from here (as `.tapCover` does). */
+  --text-tertiary: var(--home-dim);
+  --white-35: var(--home-dim);
   width: 100%;
   /* Full-bleed warm ground with the content centred inside it (the ChatPanel gutter pattern).
      A max-width + auto margins painted the paper ONLY under the column, so the dark app shell
@@ -451,15 +454,7 @@
 .nudgeGhost { background: transparent; border-color: var(--home-line-strong); color: var(--home-ink); }
 .nudgeGhost:hover { border-color: var(--home-ink); }
 
-/* ── Empty / loading ───────────────────────────────────────────────────────── */
-.skeleton {
-  height: 96px;
-  border-radius: var(--home-radius);
-  background: linear-gradient(90deg, rgba(var(--home-line-rgb),0.05) 25%, rgba(var(--home-line-rgb),0.09) 37%, rgba(var(--home-line-rgb),0.05) 63%);
-  background-size: 400% 100%;
-  animation: scoresShimmer 1.4s ease infinite;
-}
-@keyframes scoresShimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+/* ── Empty ─────────────────────────────────────────────────────────────────── */
 
 .emptyTitle {
   font-family: var(--font-sans, system-ui, sans-serif);

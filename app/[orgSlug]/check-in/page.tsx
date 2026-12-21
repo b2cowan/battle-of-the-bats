@@ -12,6 +12,8 @@
  */
 
 import { useState, useEffect } from 'react';
+import LoadingState from '@/components/shared/LoadingState';
+import { VOLUNTEER_LOADING } from '@/lib/bar-loading-words';
 import { useParams } from 'next/navigation';
 import { Info } from 'lucide-react';
 import CheckInBoard from '@/components/admin/CheckInBoard';
@@ -87,7 +89,7 @@ export default function CheckInVolunteerPage() {
         </select>
       )}
 
-      {loading && <div className={styles.msg}>Loading…</div>}
+      {loading && <LoadingState label={VOLUNTEER_LOADING.gate} />}
       {error && <Callout tone="bad" role="alert">{error}</Callout>}
       {!loading && !error && tournaments.length === 0 && <div className={styles.msg}>{GATE_WORDS.noEvents}</div>}
       {!loading && selected && banner && (

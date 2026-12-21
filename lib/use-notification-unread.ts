@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useFreshOnReturn } from '@/lib/hooks/useFreshOnReturn';
 import { createClient } from '@/lib/supabase-browser';
 import { ALL_BELL, bellQuery, rowBelongsToBell, type BellSource } from '@/lib/notification-bell-scope';
 
@@ -55,6 +56,9 @@ export function useNotificationUnread(bell: BellSource | null | undefined) {
   useEffect(() => {
     if (bell) void refresh();
   }, [bell, refresh]);
+
+  // Back after a minute away: a phone asleep misses the live signal, so the count is asked again (One app C2-A).
+  useFreshOnReturn(() => void refresh(), { enabled: !!bell, alone: true });
 
   // A list on this page read, finished or deleted a notice of THIS bell: re-read the true count.
   useEffect(() => {

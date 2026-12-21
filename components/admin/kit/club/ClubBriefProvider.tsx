@@ -16,6 +16,7 @@
  * the shell already holds.
  */
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
+import { useFreshOnReturn } from '@/lib/hooks/useFreshOnReturn';
 import { usePathname } from 'next/navigation';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
@@ -92,6 +93,9 @@ export function ClubBriefProvider({ children, seedShape }: { children: ReactNode
   const [state, setState] = useState<State>({ orgSlug: null, status: 'loading', brief: null });
   const [nonce, setNonce] = useState(0);
   const reload = useCallback(() => setNonce(n => n + 1), []);
+  // Back after a minute away: every waiting count the rail, the bar and the Overview show (One app C2-A). Inside an event the bar
+  // shows the event's own, which it reads itself, so this heavier one is left alone there.
+  useFreshOnReturn(reload, { enabled, paused: !!base && pathname.startsWith(`${base}/tournaments/`), alone: true });
   // Count ARRIVALS on the hub, not every change of "am I on it" — leaving the hub needs no new numbers
   // (the rail keeps the ones it has), and keying the read on the bare boolean fetched again on the way out.
   const [wasOnHub, setWasOnHub] = useState(onHub);

@@ -4,6 +4,7 @@
  * refresh and the quiet games-only re-read. Moved out of the schedule page as it was (Stage 3 Part 0, a pure move).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { asIs, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import type { Division, Game, ScheduleFacilityLane, Team, Venue } from '@/lib/types';
 
 export function useScheduleData({ tournamentId, tournamentLoading, orgSlug }: {
@@ -23,10 +24,11 @@ export function useScheduleData({ tournamentId, tournamentLoading, orgSlug }: {
 
   // A quiet re-read of the games only — no loading state, so an open inline row or the generator's open draft survives
   // it. Used after a refusal that can mean the schedule changed underneath (Stage 3 defects pass, /review).
-  const reloadGames = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const reloadGames = useCallback(async (quiet?: QuietRead) => {
     if (!tournamentId) return;
     const orgParam = orgSlug ? `&orgSlug=${encodeURIComponent(orgSlug)}` : '';
-    const res = await fetch(`/api/admin/games?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}`).catch(() => null);
+    const res = await (quiet ?? asIs)(fetch(`/api/admin/games?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}`)).catch(() => null);
     if (res?.ok) setGames(await res.json());
   }, [tournamentId, orgSlug]);
 

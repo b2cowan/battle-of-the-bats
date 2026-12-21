@@ -114,7 +114,7 @@ export default async function CheckInVolunteerLayout({
        board, and a gate volunteer stands at the same event. Settled 2026-08-07 (owner): the public
        door lives in the Account sheet on BOTH shells, and no ⇄ pill is added to this row. */}
     <div className={shell.shell} style={{ minHeight: '100vh' }}>
-      <header className={shell.header}>
+      <header className={shell.header} data-tap-top="">
         {/* `identity` clips — see the scorekeeper twin: the wordmark is `nowrap` and the actions
             beside it cannot shrink, so a narrow row made the mark paint across them. */}
         <div className={shell.identity}>

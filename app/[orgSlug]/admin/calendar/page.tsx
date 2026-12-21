@@ -36,6 +36,7 @@
  *   event reads first and its window's foot says "Open the event" — its changes are made in Events, never here.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { AlertTriangle, CalendarDays, CalendarRange, ChevronRight, List, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -127,14 +128,16 @@ export default function ClubCalendarPage() {
   const pickView = (v: CalendarView) => { jumpTo.current = null; setView(v); };
   const step = (dir: -1 | 1) => { jumpTo.current = null; setCursor(c => stepCursor(view, c, dir)); };
   const beginRead = useLatestRead();
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!slug) return;
-    const current = beginRead();
-    setFailed(null); // a new range's read: an old failure no longer describes the page
+    const current = quiet ? () => true : beginRead(); // a quiet read never outranks the range's own, still on its way
+    if (!quiet) setFailed(null); // a new range's read: an old failure no longer describes the page
     // org-slug-ok: `q` is built from the org context's slug above
-    const r = await moneyFetch<CalendarRead>(`/api/admin/club-calendar?${q}&from=${range.from}&to=${range.to}`).catch(() => null);
+    const r = await (quiet ?? asIs)(moneyFetch<CalendarRead>(`/api/admin/club-calendar?${q}&from=${range.from}&to=${range.to}`)).catch(() => null);
     if (!current()) return;
     if (!r?.ok) {
+      if (quiet) return;
       setFailed(r?.status === 403
         ? { refused: true, text: refusalText(r.data, W.noPrograms), notYours: (r.data as { code?: string } | null)?.code === 'no_programs' }
         : { refused: false, text: W.loadFailed });
@@ -150,6 +153,7 @@ export default function ClubCalendarPage() {
     });
   }, [slug, q, range.from, range.to, beginRead]);
   useDeferredLoad(!orgLoading && !!slug, load);
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !!read && !failed });
 
   // The read for the range on screen — a previous week's never stands in for this one while it loads.
   const current = read && read.from === range.from && read.to === range.to ? read : null;

@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useFreshOnReturn } from '@/lib/hooks/useFreshOnReturn';
 import { isAppShell } from '@/lib/app-shell';
 import { planLockToast, STORE_APP_WORDS } from '@/lib/store-app-words';
 import { useInStoreApp } from '@/lib/hooks/useInStoreApp';
@@ -109,6 +110,9 @@ export default function AdminSchedulePage() {
     games, setGames, gamesLoading, teams, divisions, setDivisions, venues, setVenues, facilityLanes,
     refresh, reloadGames,
   } = useScheduleData({ tournamentId, tournamentLoading, orgSlug });
+  const [editingBracket, setEditingBracket] = useState(false);
+  // Back after a minute away (One app C2-A): the games are read again in place. Never under the bracket editor, which holds a draft.
+  useFreshOnReturn(quiet => { void reloadGames(quiet); }, { enabled: !gamesLoading && !!tournamentId, paused: editingBracket });
   // The game window (S2): the game it shows, or Add game's empty one — one window, whichever view opened it.
   const [openGameId, setOpenGameId] = useState<string | null>(null);
   /** Putting a cancelled game back, refused by the game-order rule: the window's line beside the button (Stage 9). */
@@ -155,7 +159,6 @@ export default function AdminSchedulePage() {
   const [showGenerator, setShowGenerator] = useState(false);
   const [showPlayoffGenerator, setShowPlayoffGenerator] = useState(false);
   const [showShiftDay, setShowShiftDay] = useState(false);
-  const [editingBracket, setEditingBracket] = useState(false);
   // When the editor is entered from a List-view playoff row, the game to open + scroll to.
   const [bracketFocusGameId, setBracketFocusGameId] = useState<string | undefined>(undefined);
   const [search, setSearch] = useState('');

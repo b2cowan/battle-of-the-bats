@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback, use } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
+import LoadingState from '@/components/shared/LoadingState';
 import {
   NotebookPen, CalendarPlus, CheckCircle2, TriangleAlert, ArrowRight, HelpCircle, Play,
 } from 'lucide-react';
@@ -139,13 +141,15 @@ export default function CoachesPracticePlansPage({
    * team the coach has just left would otherwise land on the one they are now looking at: the
    * header would name team B while the list, and the plan summaries in it, came from team A. The
    * same guard, for the same reason, is on the Attendance page. (It also covered a `?year=` change
-   * until that control was deleted on 2026-08-16.)
+   * until that control was deleted on 2026-08-16.) `quiet`: see lib/hooks/useFreshOnReturn.
    */
-  const load = useCallback(async (isStale: () => boolean = () => false) => {
-    setLoading(true);
-    setError('');
+  const load = useCallback(async (isStale: () => boolean = () => false, quiet?: QuietRead) => {
+    if (!quiet) {
+      setLoading(true);
+      setError('');
+    }
     try {
-      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`);
+      const res = await (quiet ?? asIs)(fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`));
       if (!res.ok) throw new Error('Practices could not be loaded');
       const data: { events?: RepTeamEvent[] } = await res.json();
       const practices = (data.events ?? []).filter(e => e.eventType === 'practice');
@@ -156,12 +160,13 @@ export default function CoachesPracticePlansPage({
       if (isStale()) return;
       setUpcoming(split.upcoming);
       setRecent(split.recent);
+      setError('');
     } catch (e) {
       // A stale FAILURE matters as much as a stale success: without this, a dead request for the
       // previous team replaces the list the coach is reading with "couldn't be loaded".
-      if (!isStale()) setError(e instanceof Error ? e.message : 'Practices could not be loaded');
+      if (!isStale() && !(e instanceof QuietMiss)) setError(e instanceof Error ? e.message : 'Practices could not be loaded');
     } finally {
-      if (!isStale()) setLoading(false);
+      if (!isStale() && !quiet) setLoading(false);
     }
   }, [orgSlug, teamId]);
 
@@ -178,7 +183,9 @@ export default function CoachesPracticePlansPage({
     return () => { cancelled = true; };
   }, [ctxLoading, page.hasAccess, canSeeSchedule, load]);
 
-  if (ctxLoading) return <div className={styles.loadingState}>Loading…</div>;
+  useFreshOnReturn(quiet => { void load(undefined, quiet); }, { enabled: !loading && page.hasAccess && canSeeSchedule });
+
+  if (ctxLoading) return <LoadingState label="Loading practices…" />;
   if (!page.hasAccess) {
     return (
       <div className={styles.notAssigned}>
@@ -366,7 +373,7 @@ export default function CoachesPracticePlansPage({
       <PracticePlansTabs base={base} active="practices" showLibrary={canSeeLibrary} />
 
       {loading ? (
-        <div className={styles.loadingState}>Loading practices…</div>
+        <LoadingState label="Loading practices…" />
       ) : error ? (
         <p className={styles.errorText}>{error}</p>
       ) : noPractices ? (

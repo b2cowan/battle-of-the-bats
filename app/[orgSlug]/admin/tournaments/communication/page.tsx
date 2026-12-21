@@ -12,6 +12,7 @@
  *   C2  THE COMPOSER says the true thing (MessageComposer): who an email reaches is the send's own rule.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asIs, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { AlertCircle, CheckCircle2, ChevronRight, Copy, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
@@ -82,7 +83,8 @@ export default function AdminCommunicationPage() {
   // Only an event's FIRST read blanks the screen; the re-read after a send, a removal or a restore
   // keeps it (and the window on it) standing (/review 2026-09-30).
   const loadedFor = useRef<string | null>(null);
-  const loadData = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const loadData = useCallback(async (quiet?: QuietRead) => {
     if (!currentTournament?.id) {
       setCommunications([]); setDivisions([]);
       setLoading(false);
@@ -91,16 +93,21 @@ export default function AdminCommunicationPage() {
     if (loadedFor.current !== currentTournament.id) setLoading(true);
     loadedFor.current = currentTournament.id;
     const tid = encodeURIComponent(currentTournament.id);
-    const [commsRes, groupsRes] = await Promise.all([
-      fetch(`/api/admin/communications?tournamentId=${tid}${orgParam}`),
-      fetch(`/api/admin/divisions?tournamentId=${tid}${orgParam}`),
+    const take = quiet ?? asIs;
+    const read = Promise.all([
+      take(fetch(`/api/admin/communications?tournamentId=${tid}${orgParam}`)),
+      take(fetch(`/api/admin/divisions?tournamentId=${tid}${orgParam}`)),
     ]);
+    const answers = quiet ? await read.catch(() => null) : await read;
+    if (!answers) return;
+    const [commsRes, groupsRes] = answers;
     setCommunications(commsRes.ok ? await commsRes.json() : []);
     setDivisions(groupsRes.ok ? await groupsRes.json() : []);
     setLoading(false);
   }, [currentTournament?.id, orgParam]);
 
   useEffect(() => { void loadData(); }, [loadData]);
+  useFreshOnReturn(quiet => { void loadData(quiet); }, { enabled: !loading && !!currentTournament?.id, paused: !!composing || sending });
 
   // Targeted sends and a post shown under chosen divisions are Tournament Plus — the send refuses
   // either without it, so the Tournament plan sees the lock with the plan's name (F43, A6, A14).

@@ -72,7 +72,7 @@ export function billingTestLoader(overrides: Record<string, unknown> = {}) {
       // A component called as a plain function has no React dispatcher, so the hook answers as a browser would.
       if (specifier === '@/lib/hooks/useInStoreApp') return { useInStoreApp: () => false };
       if (specifier.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
-      if (specifier === 'next/link') return { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', props, children as never) };
+      if (specifier === 'next/link') return { __esModule: true, useLinkStatus: () => ({ pending: false }), default: ({ children, ...props }: Record<string, unknown>) => createElement('a', props, children as never) };
       if (specifier === 'server-only') return {};
       if (specifier.startsWith('@/') || specifier.startsWith('.')) {
         const target = specifier.startsWith('@/') ? resolve(root, specifier.slice(2)) : resolve(dirname(absolute), specifier);

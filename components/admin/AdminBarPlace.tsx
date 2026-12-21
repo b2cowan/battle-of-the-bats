@@ -43,8 +43,11 @@ export type AdminBarPlace = Omit<ClubPlaceAt, 'tabs'> & {
  * THE ONE QUESTION, ASKED THE SAME WAY BY THE BAR AND EVERY FRAME: which place is this address in, which tab, and may this
  * person open it? Every gate is built here, once (`ClubPlaceAccess`), so a frame and the bar can never read two answers.
  */
-export function useClubPlaceAt(): ClubPlaceAt | null {
-  const pathname = usePathname();
+/** `at`: the header's own question while a tapped screen is on its way (One app C2-A) — a page's frame never passes it, so the
+ *  page under the cover keeps its place. */
+export function useClubPlaceAt(at?: string): ClubPlaceAt | null {
+  const here = usePathname();
+  const pathname = at ?? here;
   const { currentOrg, userRole, canOpen, clubHasPayouts, limitedToTeamGroups } = useOrg();
   const seasonAccess = useHouseLeagueAccess(null);
   const { tabs: orgTabs, isTeamWorkspace } = useOrgTabs();

@@ -228,7 +228,7 @@ describe('workspace billing stays outside the team nav and season gates', () => 
     const load = billingTestLoader({
       react: { ...React, useEffect: (effect: () => void) => { effects.push(effect); } },
       // The chrome's strip reads the address's search too (navigation Phase 4: the way back one level down, `CoachDeskTitle`).
-      'next/navigation': { usePathname: () => sample.pathname, useSearchParams: () => new URLSearchParams() },
+      'next/navigation': { usePathname: () => sample.pathname, useParams: () => ({}), useSearchParams: () => new URLSearchParams() },
       './CoachTopStrip': { __esModule: true, default: nothing },
       './CoachesSidebar': { __esModule: true, default: nothing },
       './CoachesBottomNav': { __esModule: true, default: nothing },

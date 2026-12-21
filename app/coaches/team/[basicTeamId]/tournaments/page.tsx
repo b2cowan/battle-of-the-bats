@@ -1,4 +1,5 @@
 import { resolveCoachTeamPage } from '@/lib/coach-team-page';
+import RefreshOnReturn from '@/components/shared/RefreshOnReturn';
 import {
   getBasicCoachTeamForUser,
   getBasicCoachTournamentHistoryForTeam,
@@ -46,6 +47,7 @@ export default async function CoachTeamTournamentsPage({ params }: RouteParams) 
       help={{ module: 'coaches', sectionIds: ['tournaments'], fullGuideHref: '/coaches/help#tournaments' }}
       meta={<span className={styles.count}>{history.length} {history.length === 1 ? 'entry' : 'entries'}</span>}
     >
+      <RefreshOnReturn />
       {history.length === 0 ? (
         <CoachEmptyState
           compact

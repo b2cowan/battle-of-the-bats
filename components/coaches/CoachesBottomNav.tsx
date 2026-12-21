@@ -25,6 +25,9 @@ import { COACH_MORE_SECTIONS, type CoachMoreItem } from '@/lib/coach-team-nav';
 import styles from './CoachesBottomNav.module.css';
 import { useDismissable } from '@/lib/overlay-hooks';
 import { useBackStep } from './useBackStep';
+import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
+import { useTap } from '@/lib/tap-answer';
+import { COACH_LOADING, barWords } from '@/lib/bar-loading-words';
 
 // The four primary tabs (owner-picked 2026-06-29). Everything else lives in More.
 //
@@ -171,6 +174,10 @@ export default function CoachesBottomNav({ notifUnread }: {
     ? MORE_ONLY_KEYS.some(key => pathname.startsWith(`${teamBase}${key}`))
     : false);
 
+  // A tapped tab lights before its screen arrives, and More steps aside for it (One app C2-A; lib/tap-answer.ts).
+  const tap = useTap();
+  const moreLit = isOnTeamMore && !tap;
+
   function tabIsActive(key: string): boolean {
     if (!teamBase) return false;
     return key === '' ? pathname === teamBase : pathname.startsWith(`${teamBase}${key}`);
@@ -187,6 +194,8 @@ export default function CoachesBottomNav({ notifUnread }: {
   }, [pathname]);
 
   return (
+    <>
+    <TapCover />
     <nav
       className={`${styles.bottomNav}${anyOverlayOpen ? ` ${styles.navHidden}` : ''}`}
       aria-label="Coaches mobile navigation"
@@ -198,7 +207,7 @@ export default function CoachesBottomNav({ notifUnread }: {
       {teamBase && withClosedSeasonNav(TEAM_TABS, seasonFinished, SEASON_END_TAB)
         .filter(({ label }) => navVisible(label))
         .map(({ key, icon: Icon, label }) => {
-        const active = tabIsActive(key);
+        const active = tap ? tap.path === `${teamBase}${key}` : tabIsActive(key);
         const isChat = key === '/chat';
         return (
           <IntentPrefetchLink
@@ -220,6 +229,7 @@ export default function CoachesBottomNav({ notifUnread }: {
               )}
             </span>
             <span className={styles.label}>{label}</span>
+            <TapSignal path={`${teamBase}${key}`} words={barWords(COACH_LOADING, key)} />
           </IntentPrefetchLink>
         );
       })}
@@ -227,7 +237,7 @@ export default function CoachesBottomNav({ notifUnread }: {
       {/* More */}
       <div ref={moreRef} className={styles.moreWrap}>
         <button
-          className={`${styles.tab} ${(moreOpen || isOnTeamMore) ? styles.active : ''}`}
+          className={`${styles.tab} ${(moreOpen || moreLit) ? styles.active : ''}`}
           onClick={() => setMoreOpen(o => !o)}
           id="coaches-mob-more"
           aria-haspopup="true"
@@ -237,9 +247,9 @@ export default function CoachesBottomNav({ notifUnread }: {
           <span className={styles.iconWrap}>
             {moreOpen
               ? <X size={22} strokeWidth={2} aria-hidden />
-              : <MoreHorizontal size={22} strokeWidth={(moreOpen || isOnTeamMore) ? 2.5 : 1.8} aria-hidden />
+              : <MoreHorizontal size={22} strokeWidth={(moreOpen || moreLit) ? 2.5 : 1.8} aria-hidden />
             }
-            {isOnTeamMore && !moreOpen && <span className={styles.activeDot} />}
+            {moreLit && !moreOpen && <span className={styles.activeDot} />}
             {/* What is waiting inside More bubbles up to the tab, so the coach never has to open the
                 sheet to find out. Hidden while the sheet is open — the row itself is on screen. */}
             {!moreOpen && notifUnread > 0 && (
@@ -430,5 +440,6 @@ export default function CoachesBottomNav({ notifUnread }: {
       </div>
       {feedbackOpen && <FeedbackWidget open onClose={() => setFeedbackOpen(false)} />}
     </nav>
+    </>
   );
 }

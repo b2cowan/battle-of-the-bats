@@ -20,6 +20,7 @@
  *                 one sponsor list, for the strip at the foot of its Overview; one lock line on a free event (ruling 4).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import { Image as ImageIcon, Upload } from 'lucide-react';
 import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
@@ -154,14 +155,15 @@ export default function TournamentBrandingPage() {
     return () => { flushWaiting(); latest.current = null; };
   }, [brandingUrl, flushWaiting]);
 
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (!brandingUrl) return;
-    setLoadError(false);
+    if (!quiet) setLoadError(false);
     const editsAtStart = edits.current;
     try {
       // `with=look`: only this page asks for the Look card's band facts — event settings and the setup wizard share the
       // route and read none of them, so they never pay for that read.
-      const res = await fetch(`${brandingUrl}&with=look`, { cache: 'no-store' });
+      const res = await (quiet ?? asIs)(fetch(`${brandingUrl}&with=look`, { cache: 'no-store' }));
       if (!res.ok) throw new Error('load');
       const data = await res.json() as BrandingSettings;
       if (currentUrl.current !== brandingUrl) return; // another event's read owns the page now
@@ -172,12 +174,14 @@ export default function TournamentBrandingPage() {
       const d = draftOf(data, advanced);
       latest.current = { url: brandingUrl, advanced, draft: d, themeChanged: false, typeChanged: false };
       setDraft(d);
-    } catch {
-      if (currentUrl.current === brandingUrl) setLoadError(true);
+    } catch (e) {
+      if (currentUrl.current === brandingUrl && !(e instanceof QuietMiss)) setLoadError(true);
     }
   }, [brandingUrl, advanced]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a new event reads its own public site
   useEffect(() => { void load(); }, [load]);
+  // Back after a minute away (One app C2-A): never over a change still waiting, saving, or refused.
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: !!draft, paused: waiting || saving || logoUploading || !!saveError });
 
   const saveNow = useCallback(() => {
     if (timer.current) { window.clearTimeout(timer.current); timer.current = null; }

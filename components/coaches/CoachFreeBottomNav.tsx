@@ -29,6 +29,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
+import { TapCover, TapSignal } from '@/components/shared/TapAnswer';
+import { useTap } from '@/lib/tap-answer';
+import { FREE_COACH_LOADING, barWords } from '@/lib/bar-loading-words';
 import { usePathname } from 'next/navigation';
 import {
   LayoutGrid, Trophy, MessageSquare, MoreHorizontal, X, Bell, Compass, Sun, Radio, User,
@@ -79,6 +82,8 @@ export default function CoachFreeBottomNav({
     return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 
+  // A tapped tab lights before its screen arrives, and More steps aside for it (One app C2-A; lib/tap-answer.ts).
+  const tap = useTap();
   const navClass = `${styles.bottomNav}${anyOverlayOpen ? ` ${styles.navHidden}` : ''}`;
   if (!team) return <nav className={navClass} aria-label="Team navigation" aria-busy="true" {...FREE_BAR_ATTR} />;
 
@@ -91,14 +96,16 @@ export default function CoachFreeBottomNav({
   ];
   const tools = freeTeamTools(team);
   const exploreSub = '/explore';
-  const moreActive = freeMoreActive(pathname, team);
+  const moreActive = !tap && freeMoreActive(pathname, team);
   const onNotifications = pathname === COACHES_NOTIFICATIONS_PATH;
   const close = () => setMoreOpen(false);
 
   return (
+    <>
+    <TapCover />
     <nav className={navClass} aria-label="Team navigation" {...FREE_BAR_ATTR}>
       {tabs.map(({ key, sub, icon: Icon, label }) => {
-        const active = freeSectionActive(pathname, team, sub);
+        const active = tap ? tap.path === `${base}${sub}` : freeSectionActive(pathname, team, sub);
         const isChat = key === 'chat';
         return (
           <IntentPrefetchLink
@@ -115,6 +122,7 @@ export default function CoachFreeBottomNav({
               {isChat && chatUnread > 0 && <span aria-hidden className={styles.tabCount}>{badge(chatUnread)}</span>}
             </span>
             <span className={styles.label}>{label}</span>
+            <TapSignal path={`${base}${sub}`} words={barWords(FREE_COACH_LOADING, key)} />
           </IntentPrefetchLink>
         );
       })}
@@ -223,5 +231,6 @@ export default function CoachFreeBottomNav({
       </div>
       {feedbackOpen && <FeedbackWidget open onClose={() => setFeedbackOpen(false)} />}
     </nav>
+    </>
   );
 }

@@ -102,7 +102,9 @@ describe('a club place names itself in the bar, and its tabs pin inside it', () 
   it('no flash: the place comes from the address first, and a hand-off counts only for that place', () => {
     // The bar and every frame ask ONE hook, which builds every gate once (session B: the access object). Since round 4 the
     // headers read it through the one place model (`useAdminPlace`), so the phone bar and the desktop strip cannot differ.
-    assert.match(model, /const addressPlace = useClubPlaceAt\(\);/);
+    // Moved for One app C2-A (owner ruling 1, 2026-12-21): while a tapped tab is on its way the address asked about is the
+    // tapped screen's, so the bar names it at once. Still the one hook, still the address first.
+    assert.match(model, /const addressPlace = useClubPlaceAt\([^)]*\);/);
     assert.match(model, /const routePlace = !suspended && !onTournament \? addressPlace : null;/);
     for (const [name, code] of [['bar', bar], ['strip', strip], ['model', model]] as const) {
       assert.doesNotMatch(code, /clubPlaceAt\(pathname/, `the ${name} must not build its own gates (it would drift from the frames)`);

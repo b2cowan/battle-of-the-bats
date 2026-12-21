@@ -561,3 +561,21 @@
 }
 :global(html):has(:is([data-public-frame='light'], [data-club-site])) .bottomNavTournament .tab.active .iconWrap { background: none; }
 :global(html):has(:is([data-public-frame='light'], [data-club-site])) .bottomNavTournament .activeDot { box-shadow: none; }
+
+/* ── A tapped tab's cover (TapAnswer, One app C2-A, 2026-12-21) ── under this bar's 200. The loading line reads the portals' ink
+   names, which the app's own pages do not carry, so they are pointed at the page's quiet ink. */
+.tapCover {
+  --tap-cover-z: 199;
+  --text-tertiary: var(--home-dim);
+  --white-35: var(--home-dim);
+}
+/* The tapped screen's top bar, where the page under the cover belongs to an organizer or a club: the page bar's own measure. */
+.tapCoverBar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 53px;
+  padding: 0 1rem;
+  background: var(--home-nav-bg);
+  border-bottom: 1px solid var(--home-line);
+}

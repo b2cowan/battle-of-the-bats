@@ -1,5 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
+import { useFreshOnReturn } from '@/lib/hooks/useFreshOnReturn';
+import { APP_LOADING } from '@/lib/bar-loading-words';
 import Link from 'next/link';
 import { CheckCheck, Settings } from 'lucide-react';
 import { entryMembers, inboxPortalFor, INBOX_FEED_EMPTY, type ActivityEntry } from '@/lib/notification-view';
@@ -31,6 +33,8 @@ export default function InboxClient() {
   const feed = useNotificationFeed(ALL_BELL);
   const { unreadOnly, setUnreadOnly, markSeen } = feed;
   const [reading, setReading] = useState<ActivityEntry | null>(null);
+  // Back after a minute away (One app C2-A): the notices are read again in place. An opened notice holds it off.
+  useFreshOnReturn(quiet => void feed.refresh(quiet), { enabled: !feed.loading, paused: !!reading || feed.loadingMore });
   // The row that opened the notice — focus goes back to it when it closes.
   const readingFromRef = useRef<HTMLElement | null>(null);
 
@@ -62,6 +66,7 @@ export default function InboxClient() {
           onOpen={openEntry}
           senders
           emptyCopy={INBOX_FEED_EMPTY}
+          loadingWords={APP_LOADING['/inbox']}
           toolbar={
             <div className={styles.toolbar}>
               <NotificationZones feed={feed} />

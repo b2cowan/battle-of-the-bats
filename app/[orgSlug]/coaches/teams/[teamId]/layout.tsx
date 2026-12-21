@@ -1,5 +1,6 @@
 import { loadCoachTeamMasthead } from '@/lib/coach-team-masthead';
 import CoachTeamHeader from '@/components/coaches/CoachTeamHeader';
+import RefreshOnReturn from '@/components/shared/RefreshOnReturn';
 import CoachTeamSeasonGate from '@/components/coaches/CoachTeamSeasonGate';
 import CoachSeasonRefusalNotice from '@/components/coaches/CoachSeasonRefusalNotice';
 import { CoachPageHelpProvider } from '@/components/coaches/CoachPageHelpSlot';
@@ -52,6 +53,8 @@ export default async function CoachTeamLayout({
           team's facts (navigation Phase 4, E6/E7). `statusYearId` says WHICH season the status describes — a team
           mid-rollover holds two live seasons, and the bar would rather say nothing than mix them. */}
       <CoachTeamHeader teamId={teamId} {...facts} />
+      {/* The bar's facts, back after a minute away, whichever page is under it. Never for a finished season. */}
+      {live && <RefreshOnReturn alone />}
       {/* ⚠⚠ **THE ONE PLACE A FINISHED SEASON IS ANSWERED** (2026-08-18). A team with no live season
           has one page, so the live tools are not rendered at all rather than rendered read-only —
           which is what deleted the seventeen read-only branches and twelve "comes back next season"

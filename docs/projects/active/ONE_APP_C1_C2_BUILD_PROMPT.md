@@ -372,7 +372,7 @@ Navigation API entry key, else the length), so leaving and coming back by anothe
 browser's history cap, shows no arrow; a modifier or middle click marks nothing; Today reads its doors' paths, never the
 site's origin; the focused mains clear the bottom bar; the admin nav reads the recorded `?back=` only through the bottom bar.
 Left as known: a guide opened from inside a guide returns to the workspace's first page, and the recorded origin is the path
-without its query (a page keeping state in the query reopens bare). Walk §706, `ONE_APP_C1C_WALK.html`.
+without its query (a page keeping state in the query reopens bare). Walk §706, `ONE_APP_C1C_WALK.html`, passed 40 of 40 on 2026-12-21, all seven calls "As built".
 
 ## Session C2-A — a tap answers at once; screens are fresh on return
 
@@ -401,6 +401,43 @@ when the person comes back to it, without leaving and returning.
 - Check on the Pixel that the page is told when the app returns from the background. If it is not, the signal is a
   C2-C item; do not work around it in the page.
 - Measure before and after: the time from the tap to the first paint of the new screen, for each bar's destinations.
+
+**Ruled (owner, 2026-12-21; all four as recommended).** (1) The tap answers **at once, on the phone**: the tab lights and the
+old screen gives way to the loading line immediately, on all six bars including the scorekeeper and gate, through one shared
+part, with no wait on the server. This replaces the `loading.tsx` method above, which shows only once the server has answered
+and does not cover a place that waits in its layout. (2) Today, Schedule and public Scores **move to the loading line**; Inbox's
+bare "Loading…" gets a sentence. (3) **Every bar tab is re-read after 1 minute away**, the scorekeeper's Score screen
+included; skipped while someone is typing, has a window open or is saving. Closed seasons and paused Chat are left out.
+(4) **Pull down to refresh: not now** (if wanted later it is C2-C, which needs a new app build).
+
+**As built (2026-12-21).** `TapSignal` sits inside each bar link and reads the framework's own link status, so a tap a guard
+stopped, or one opened in a new tab, raises nothing; `lib/tap-answer.ts` holds the tap; `TapCover` lies between the top bar
+(`data-tap-top`) and the bottom bar with that screen's sentence (`lib/bar-loading-words.ts`). The old screen stays mounted
+and is made unreachable by keyboard while covered; a refused "Leave site?" and a page restored from the back button uncover
+it. The top bar names the tapped screen at once (`useShownPathname`). Fresh on return is `useFreshOnReturn` (60 s): the screen
+re-reads in place with no loading line and its scroll kept; a failed re-read leaves it as it was; an answer that arrives after
+the person touched the screen is dropped and asked again 5 s later (up to three times, only with hands free); an ended
+sign-in or removed access reloads the page so the server decides. Server-drawn screens (`RefreshOnReturn`) check the
+connection first, because a failed refresh with no signal becomes a whole page load. Measured, tap to first answer: before
+(staging, slowed) 0.19 to 2.1 s with nothing on screen; after 37 to 193 ms on a slowed connection (app, coach, event,
+scorekeeper), 41 to 68 ms at full speed (club, free coach, which do not finish starting up when slowed on the dev build).
+Tests moved deliberately, each naming this ruling: `admin-header-bar-guard`, `one-app-c1c-free-coach-bar`,
+`one-app-c1c-volunteer-bar`, `chat-pause-guard`, `club-stage2-screens-guard`; new guard `tap-answer-guard`. No schema.
+**Defaults the owner has not seen (owner calls in the walk):** rows in the More sheet do not raise the loading line (only
+bar tabs do); Discover re-reads only while 48 or fewer listings are loaded; the roster's depth-chart view, Season's End and
+paused Chat are not re-read; touching the screen during a re-read asks again about 5 s later; an ended sign-in or removed
+access reloads the page; a club's waiting counts are not re-read while inside an event.
+**Left as known:** a tap in the first moment after a page loads, before the app has started, is a plain link and loads the
+whole page, as before. The Pixel check (is the page told when the app returns?) is a walk step, run on staging.
+**/simplify and /review 2026-12-21** (four lenses; nothing Critical or High). Fixed: a press counts from its first moment, so
+a drag (the roster's order, a game on the timeline) drops a late answer; every read a quiet loader waits on goes through the
+reader, the ones a screen may go without as `{ soft: true }` (the money column, the dues line, registration questions, tryout
+markers and tournament games), so none lands late and none reloads the page on a refusal; a quiet read never ends an ordinary
+read's loading state; a retry that finds the person busy waits again; a screen that stops reading drops its answer, and the
+minute away is counted even while a screen is between reads; an answer with no body (204) lands; an Inbox delete that failed
+brings its row back; the paging re-read on Schedule stops on a page that does not move on. Left as known: the Overview's
+read-only tiles (milestones, tournaments, attendance, goals, the club invite) re-read without the touch check; "Stay" on a
+"Leave site?" is proven in Chrome only.
 
 ## Session C2-B — touch
 

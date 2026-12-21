@@ -1,5 +1,6 @@
 'use client';
 import { useRef, type ReactNode } from 'react';
+import LoadingState, { type LoadingWords } from '@/components/shared/LoadingState';
 import { BellOff, CheckCheck, ChevronRight } from 'lucide-react';
 import type { AppNotification } from '@/lib/types';
 import {
@@ -75,8 +76,11 @@ export default function NotificationFeedBody({
   toolbar,
   onOpen,
   senders = false,
+  loadingWords = 'Loading notifications…',
 }: {
   feed: NotificationFeed;
+  /** The sentence while the first read is on its way: the page's own name for what is coming. */
+  loadingWords?: LoadingWords;
   /** Each row names who sent it, and a bundle holds one sender's rows only — the Inbox (One app R1), which gathers every
    *  club's bell into one list. A portal's list is one club's and names none. */
   senders?: boolean;
@@ -248,7 +252,7 @@ export default function NotificationFeedBody({
 
       <div ref={listRef} tabIndex={-1} className={styles.list}>
         {loading ? (
-          <p className={styles.loadingRow}>Loading…</p>
+          <LoadingState label={loadingWords} />
         ) : error ? (
           <div className={styles.empty}>
             <span className={styles.emptyIcon}><BellOff size={20} aria-hidden /></span>

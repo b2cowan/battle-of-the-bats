@@ -118,13 +118,6 @@
   cursor: pointer;
 }
 
-.skeleton {
-  height: 14rem;
-  border-radius: var(--home-radius);
-  background: var(--home-line);
-  opacity: 0.5;
-}
-
 /* Nothing on it: says what goes here, and one door (Find a team). */
 .empty {
   display: flex;

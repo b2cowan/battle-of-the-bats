@@ -11,7 +11,8 @@
  * Phase 5, E8: the bar names the page from this same answer, and the paper title hides at every width).
  */
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useShownPathname } from '@/lib/tap-answer';
 import { useCoaches, resolveLiveSeason, resolveClosedSeason } from '@/lib/coaches-context';
 import { coachDeskTitleAt, coachNavGroupsFor, type CoachDeskTitle } from '@/lib/coach-team-nav';
 import { mastheadSeasonLabel } from '@/lib/coach-season-label';
@@ -54,7 +55,7 @@ const SlotRef = createContext<(el: HTMLElement | null) => void>(() => {});
 const BarSlotRef = createContext<(el: HTMLElement | null) => void>(() => {});
 
 export function CoachDeskTitleProvider({ orgSlug, children }: { orgSlug: string; children: ReactNode }) {
-  const pathname = usePathname() ?? '';
+  const pathname = useShownPathname();
   const params = useSearchParams();
   const { assignments, closedAssignments } = useCoaches();
   const teamId = coachTeamIdIn(pathname);

@@ -30,6 +30,7 @@
  * above it and the phone's Back closes only the question.
  */
 import React, { Fragment, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
@@ -302,7 +303,8 @@ export default function UnifiedTeamsPage() {
   const cleanInvite = invite === 'clean';
   const orgParam = useMemo(() => currentOrg?.slug ? `&orgSlug=${encodeURIComponent(currentOrg.slug)}` : '', [currentOrg?.slug]);
 
-  const load = useCallback(async () => {
+  /** `quiet`: see lib/hooks/useFreshOnReturn. */
+  const load = useCallback(async (quiet?: QuietRead) => {
     if (tournamentLoading) return;
     if (!currentTournament) {
       setRegs([]);
@@ -315,22 +317,25 @@ export default function UnifiedTeamsPage() {
       setHasLoadedInitial(true);
       return;
     }
-    setLoading(true);
-    setErrorMsg(null);
+    const take = quiet ?? asIs;
+    if (!quiet) {
+      setLoading(true);
+      setErrorMsg(null);
+    }
     try {
       const tournamentParam = `tournamentId=${encodeURIComponent(currentTournament.id)}`;
       const orgParam = currentOrg?.slug ? `&orgSlug=${encodeURIComponent(currentOrg.slug)}` : '';
       const orgOnlyParam = currentOrg?.slug ? `?orgSlug=${encodeURIComponent(currentOrg.slug)}` : '';
       const canLoadRegistrationFields = currentOrg ? hasPlanFeature(currentOrg.planId, 'custom_registration_fields') : false;
       const fieldsRequest = canLoadRegistrationFields
-        ? fetch(`/api/admin/tournaments/${encodeURIComponent(currentTournament.id)}/registration-fields${orgOnlyParam}`, SAME_ORIGIN_FETCH)
+        ? take(fetch(`/api/admin/tournaments/${encodeURIComponent(currentTournament.id)}/registration-fields${orgOnlyParam}`, SAME_ORIGIN_FETCH), { soft: true })
         : Promise.resolve(null);
       const [rRes, adminTeamsRes, groupsRes, tRes, allSlotsRes, fieldsRes] = await Promise.all([
-        fetch(`/api/registrations?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH),
-        fetch(`/api/admin/teams?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH),
-        fetch(`/api/admin/divisions?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH),
-        fetch(`/api/admin/tournaments${orgOnlyParam}`, SAME_ORIGIN_FETCH),
-        fetch(`/api/admin/pool-slots?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH),
+        take(fetch(`/api/registrations?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH)),
+        take(fetch(`/api/admin/teams?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH)),
+        take(fetch(`/api/admin/divisions?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH)),
+        take(fetch(`/api/admin/tournaments${orgOnlyParam}`, SAME_ORIGIN_FETCH)),
+        take(fetch(`/api/admin/pool-slots?${tournamentParam}${orgParam}`, SAME_ORIGIN_FETCH)),
         fieldsRequest,
       ]);
 
@@ -373,7 +378,7 @@ export default function UnifiedTeamsPage() {
 
       setDivisions(groups);
       setAllPoolSlots(allSlots);
-      setRegistrationFields(fields);
+      if (!quiet || fieldsRes?.ok) setRegistrationFields(fields);
       if (groups.length) {
         // Read the CURRENT choice, not this read's: a division chosen (or remembered, or landed on)
         // while this read was in flight must not be overwritten by it (/review 2026-09-30). The teams
@@ -397,13 +402,15 @@ export default function UnifiedTeamsPage() {
       }
 
       setRegs(rData);
+      setErrorMsg(null);
     } catch (e: any) {
-      setErrorMsg(e.message);
+      if (!(e instanceof QuietMiss)) setErrorMsg(e.message);
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
       setHasLoadedInitial(true);
     }
   }, [tournamentLoading, currentTournament?.id, currentOrg?.slug, currentOrg?.planId]);
+  useFreshOnReturn(quiet => { void load(quiet); }, { enabled: hasLoadedInitial && !loading, paused: !!working || swapMode });
 
   const loadPoolSlots = useCallback(async () => {
     const mine = ++slotsRead.current;

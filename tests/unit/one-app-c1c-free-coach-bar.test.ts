@@ -99,7 +99,8 @@ describe('the tournament record: an arrow to the team\'s Tournaments, never "Bac
   it('the shell hands the arrow the team the entry belongs to (not just the one team a one-team coach has)', () => {
     const shell = readCode(SHELL);
     assert.ok(shell.includes('teamContexts.find(t => t.registrationIds.includes(regMatchId))'));
-    assert.ok(shell.includes('freeCoachBarAt(pathname, recordTeam?.id ?? null)'));
+    // Moved for One app C2-A (owner ruling 1, 2026-12-21): a tapped tab is asked about by its own address, with no record team.
+    assert.ok(shell.includes('freeCoachBarAt(tap?.path ?? pathname, tap ? null : recordTeam?.id ?? null)'));
     assert.ok(shell.includes('back={phoneBarAt?.back ?? (toToday ? TODAY_BACK : null)}'), 'the record\'s own arrow wins over a trip from Today (C1-C, A2)');
   });
 
@@ -112,7 +113,8 @@ describe('the tournament record: an arrow to the team\'s Tournaments, never "Bac
   it('a tournament\'s name WRAPS in the bar, never cut (the paid bar\'s rule); a page\'s name stays one line', () => {
     const shell = readCode(SHELL);
     assert.ok(shell.includes('nameWraps={phoneNameWraps}'));
-    assert.match(shell, /const phoneName = currentReg\?\.tournamentName \?\? phoneBarAt\?\.name/);
+    // Moved for One app C2-A (owner ruling 1, 2026-12-21): a tapped tab's own name comes first while its screen is on its way.
+    assert.match(shell, /const phoneName = \(tap \? null : currentReg\?\.tournamentName\) \?\? phoneBarAt\?\.name/);
     assert.match(readCode('components/shared/PageBar.module.css'), /\.nameWraps \{ white-space: normal; overflow: visible;[^}]*overflow-wrap: anywhere; \}/);
   });
 });

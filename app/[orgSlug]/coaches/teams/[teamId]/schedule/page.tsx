@@ -1,5 +1,7 @@
 'use client';
 import type { AwardShareLook } from '@/lib/award-share-picture';
+import { asIs, QuietMiss, useFreshOnReturn, type QuietRead } from '@/lib/hooks/useFreshOnReturn';
+import LoadingState from '@/components/shared/LoadingState';
 import type { AwardsRosterPlayer } from '@/lib/awards-by-player';
 import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { ClubSourceAskView } from '@/components/coaches/ClubSlotParts';
@@ -389,17 +391,21 @@ export default function CoachesSchedulePage({
   const router = useRouter();
   const firstLoadRef = useRef(true);
 
-  const fetchEvents = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  /** `quiet`: see lib/hooks/useFreshOnReturn. Here `loading` would also unmount the list and re-open it on today. */
+  const fetchEvents = useCallback(async (quiet?: QuietRead) => {
+    if (!quiet) {
+      setLoading(true);
+      setError('');
+    }
     if (firstLoadRef.current) firstLoadRef.current = false;
-    else router.refresh();
+    else if (!quiet) router.refresh(); // on a return the team layout asks for the bar's facts itself
     try {
-      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`);
+      const res = await (quiet ?? asIs)(fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events`));
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
       const nextEvents: RepTeamEvent[] = data.events ?? [];
       setEvents(nextEvents);
+      setError('');
       // Batch 4: compare the mirrored games against what this device last showed the coach. A
       // reschedule keeps their lineup and attendance (those attach to the game, not its time
       // slot) — this is purely so they KNOW. First sight is recorded silently; a flagged move
@@ -430,22 +436,25 @@ export default function CoachesSchedulePage({
       // Tryout markers + real tournament games are both optional read-only overlays keyed only on
       // org/team — fetch them concurrently (one round-trip, not two) and apply each independently.
       const [tryoutRes, gamesRes] = await Promise.allSettled([
-        fetch(`/api/coaches/${orgSlug}/teams/${teamId}/tryout-sessions`),
-        fetch(`/api/coaches/${orgSlug}/teams/${teamId}/tournament-games`),
+        (quiet ?? asIs)(fetch(`/api/coaches/${orgSlug}/teams/${teamId}/tryout-sessions`), { soft: true }),
+        (quiet ?? asIs)(fetch(`/api/coaches/${orgSlug}/teams/${teamId}/tournament-games`), { soft: true }),
       ]);
-      if (tryoutRes.status === 'fulfilled' && tryoutRes.value.ok) {
-        try { setTryoutSessions((await tryoutRes.value.json()).sessions ?? []); } catch { /* optional */ }
+      if (tryoutRes.status === 'fulfilled' && tryoutRes.value?.ok) {
+        try { setTryoutSessions((await tryoutRes.value!.json()).sessions ?? []); } catch { /* optional */ }
       }
-      if (gamesRes.status === 'fulfilled' && gamesRes.value.ok) {
-        try { setTournamentGames((await gamesRes.value.json()).games ?? []); } catch { /* optional */ }
+      if (gamesRes.status === 'fulfilled' && gamesRes.value?.ok) {
+        try { setTournamentGames((await gamesRes.value!.json()).games ?? []); } catch { /* optional */ }
       }
       return nextEvents;
     } catch (e: unknown) {
-      setError(errorMessage(e, 'Failed to load events'));
+      if (!(e instanceof QuietMiss)) setError(errorMessage(e, 'Failed to load events'));
     } finally {
-      setLoading(false);
+      // A quiet read never started the loading state, so it never ends one: an ordinary read may still be on its way.
+      if (!quiet) setLoading(false);
     }
   }, [orgSlug, teamId, router]);
+
+  useFreshOnReturn(quiet => { void fetchEvents(quiet); }, { enabled: !loading, paused: saving });
 
   // Player Awards data — separate from fetchEvents (own endpoints), but loaded alongside it so
   // the give-award picker and the slide-over's "Awards given" section are ready without a
@@ -467,7 +476,7 @@ export default function CoachesSchedulePage({
   }, [orgSlug, teamId]);
 
   useEffect(() => {
-    void Promise.resolve().then(fetchEvents);
+    void Promise.resolve().then(() => fetchEvents());
     void Promise.resolve().then(fetchAwardData);
   }, [fetchEvents, fetchAwardData]);
 
@@ -554,7 +563,7 @@ export default function CoachesSchedulePage({
 
   // THE LIST OPENS ON TODAY, IN ITS OWN FRAME, AT EVERY WIDTH (stage 2 · C1; Club Tier 6c Ask 3 — C3): the shared hook,
   // which a team's schedule (admin) reads too. It runs on every LOAD of the list — the first, a return from Week or
-  // Month, and the refetch after a save (`fetchEvents` unmounts the list behind "Loading events…").
+  // Month, and the refetch after a save (`fetchEvents` unmounts the list behind the loading line).
   // `?day=YYYY-MM-DD` (Club Tier Stage 7d): "Games on your Schedule" on a tournament's page opens the
   // Schedule on the tournament's first day — the list scrolls there, and Week / Month move their cursor
   // to it. Read once on mount and handed off the address like `?event=`; a DAY, never a year.
@@ -824,7 +833,7 @@ export default function CoachesSchedulePage({
 
   // ── Rendering ───────────────────────────────────────────────────────────────
 
-  if (ctxLoading) return <div className={styles.loadingState}>Loading schedule…</div>;
+  if (ctxLoading) return <LoadingState label="Loading the schedule…" />;
   if (!page.hasAccess) {
     return (
       <div className={styles.notAssigned}>
@@ -1072,7 +1081,7 @@ export default function CoachesSchedulePage({
         <p className={styles.importResult} role="status">{importToast}</p>
       )}
 
-      {loading && <div className={styles.loadingState}>Loading events…</div>}
+      {loading && <LoadingState label="Loading the schedule…" />}
       {!loading && error && <p className={styles.errorText}>{error}</p>}
 
       {/* THE CALENDAR BODY — on a phone, THE SCROLLER (stage 2 · C1, owner ruling 2026-09-21): the

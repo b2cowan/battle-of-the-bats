@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useFreshOnReturn } from '@/lib/hooks/useFreshOnReturn';
 import Link from 'next/link';
 import {
   Search, Calendar, Users, Trophy, ArrowRight, Building2,
@@ -19,6 +20,8 @@ type TimeframeFilter = 'current' | 'completed' | 'all';
 type ViewMode = 'grid' | 'list';
 
 const PAGE = 24;
+/** The most one read may ask for (`DIRECTORY_MAX_LIMIT`, lib/directory.ts). */
+const MAX_READ = 48;
 // Mirrors SEARCH_MIN_CHARS in lib/directory.ts (server enforces it too — defense in depth).
 // Kept as a local literal because that module is server-only (runtime values can't cross into
 // the client bundle); a mismatch is harmless (server just returns empty below threshold).
@@ -295,9 +298,9 @@ export default function DiscoverClient({ initial }: { initial: DirectoryResult }
   }, [debouncedQ, isSearching, retryNonce]);
 
   // ── Browse directory fetch (filters only — sport/region/timeframe; NOT text) ──
-  const buildUrl = useCallback((offset: number) => {
+  const buildUrl = useCallback((offset: number, limit = PAGE) => {
     const p = new URLSearchParams();
-    p.set('limit', String(PAGE));
+    p.set('limit', String(limit));
     p.set('offset', String(offset));
     if (sport)                 p.set('sport', sport);
     if (province)              p.set('province', province);
@@ -332,6 +335,18 @@ export default function DiscoverClient({ initial }: { initial: DirectoryResult }
       .finally(() => { if (!cancelled) setRefreshing(false); });
     return () => { cancelled = true; };
   }, [buildUrl]);
+
+  // Back after a minute away (One app C2-A): the same listings, as many as are showing, swapped in place. Past what one request
+  // may ask for, the list is left as it is.
+  useFreshOnReturn(async quiet => {
+    try {
+      const data = await (await quiet(fetch(buildUrl(0, Math.max(PAGE, items.length))))).json();
+      setItems(data.items);
+      setTotal(data.total ?? 0);
+      setHasMore(data.hasMore ?? false);
+      if (data.facets) setFacets(data.facets);
+    } catch { /* the listings on screen stay */ }
+  }, { enabled: items.length <= MAX_READ, paused: refreshing || loadingMore });
 
   const loadMore = async () => {
     const epoch = epochRef.current;

@@ -25,6 +25,8 @@
  * (a club that runs either keeps that signal; drawn clubs run neither).
  */
 import { useEffect, useState, useTransition, type CSSProperties, type ReactNode } from 'react';
+import { useFreshOnReturn } from '@/lib/hooks/useFreshOnReturn';
+import { useServerRefreshOnReturn } from '@/components/shared/RefreshOnReturn';
 import Link from 'next/link';
 import IntentPrefetchLink from '@/components/shared/IntentPrefetchLink';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -189,6 +191,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   // Today's hub's two registration counts (its attention box) — kept for the club that runs a house
   // league or hosts tournaments. Only asked where the person can open that program.
   const [attention, setAttention] = useState<Attention | null>(null);
+  const [returned, setReturned] = useState(0);
   // Board Ready Stage 7 Session 3: Events too, for its camp sign-ups to review.
   const wantsAttention = canOpen('module_tournaments') || canOpen('module_house_league') || canOpen('module_events');
   useEffect(() => {
@@ -199,7 +202,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
       .then(d => { if (!stale && d) setAttention(d as Attention); })
       .catch(() => {});
     return () => { stale = true; };
-  }, [slug, wantsAttention]);
+  }, [slug, wantsAttention, returned]);
 
   // Close a place (Club Website Stage 2): the closures showing now, for the people who close and reopen (K1), on the places
   // gate (K14). The Overview's card while one shows; its button sits at the right end of the page's FIRST heading (owner
@@ -210,6 +213,10 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
   /** Bumped by a press: the closures and the band's week read again (the games it called off leave the count); the
    *  brief is asked again beside it. */
   const [pressed, setPressed] = useState(0);
+  // Back after a minute away (One app C2-A): the closures and the band (as a press does), the page's own seed from the server, and
+  // the counts above. The brief reads itself again (`ClubBriefProvider`).
+  useFreshOnReturn(() => { setReturned(n => n + 1); setPressed(n => n + 1); });
+  useServerRefreshOnReturn();
   useEffect(() => {
     if (!slug || !closesPlaces) return;
     let stale = false;
@@ -232,7 +239,7 @@ export default function ClubHubKit({ seed }: { seed: HubSeed }) {
       .then(d => { if (!stale && d) setChecklist(d as Checklist); })
       .catch(() => {});
     return () => { stale = true; };
-  }, [slug, isOwner, isAdmin, club]);
+  }, [slug, isOwner, isAdmin, club, returned]);
 
   // "You also coach 13U AA" — only for someone who really coaches a team HERE (the sidebar door's
   // own check, J4-047): an owner who coaches nothing sees no line and no dead end.

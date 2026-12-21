@@ -1,0 +1,15 @@
+/* TapCover (One app C2-A, 2026-12-21; TapAnswer.tsx). The old screen stays mounted underneath, so the ground is opaque.
+   `--tap-cover-z` is the host's: just under its own bottom bar (the portals' 300, the app's 200, the volunteers' 46). */
+/* The attribute keeps this rule ahead of a ground class that also positions its element (the app's `.warmTab`). */
+.cover[data-tap-cover] {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--tap-cover-z, 290);
+  background: var(--home-paper, var(--bg));
+}
+/* No top bar above it: clear the phone's own status bar. */
+.cover[data-tap-cover][data-from-top] { padding-top: env(safe-area-inset-top, 0px); }
+/* The loading line in the phone's page gutter, in the page's quiet ink. */
+.cover[data-tap-cover] > [role='status'] { padding: 1.5rem 1rem; }
