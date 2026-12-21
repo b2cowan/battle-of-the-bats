@@ -165,21 +165,19 @@ frontend:
         # ~1,200 route bundles (~98MB of .next/server/app) — the board's "Shrink the deployed build".
         # ⚠ NOT `.next/cache`: it holds the build's prerendered fetch data, which the server reads.
         - rm -rf .next/types
-        # THE PER-ROUTE TRACE LISTS (`*.nft.json`, ~1,321 files, ~49.8MB in each copy). Next writes one beside every route as
-        # packing instructions: the list of files that route needs, read once by Next's own build step that assembles
-        # `.next/standalone`. The running server never opens them (no file under `next/dist/server` names `nft.json`; every
-        # mention is under `next/dist/build`), so by this point they are dead weight in the server folder.
-        # ⚠ BOTH COPIES IN ONE LINE, ALWAYS. Dev job 508 (2026-12-21, owner ruling A7) deleted standalone's copy alone: Amplify's
-        # package did not change by one list, because Amplify takes the `.next` part of its server folder from the build's own
-        # `.next/server`, and the reading below (which walks standalone) under-counted by 49.7MB. The two copies must always
-        # match: never delete from one alone. Only under `server/app`: the four lists that describe the server itself
-        # (next-server, next-minimal-server, middleware, instrumentation; 0.4MB) stay. Guarded per folder so a build without one
-        # of them cannot fail here.
-        # STAGING TEST (owner ruling A11, 2026-12-21): this is the cut the plan rejected on 2 December as C8, re-tried on the job
-        # 508 evidence. It is not proven safe: the proof on any build is
-        # `npm run check:deploy-package -- --job=<N> --compare=<N-1>` (lists gone, `node_modules` identical file for file, the
-        # reading equal to the package). The result is recorded in docs/projects/active/DEPLOY_SIZE_PLAN.md Stage 6.
-        - for d in .next/server/app .next/standalone/.next/server/app; do if [ -d "$d" ]; then find "$d" -name '*.nft.json' -type f -delete; fi; done
+        # ⛔ DO NOT DELETE THE PER-ROUTE TRACE LISTS (`*.nft.json`). TRIED TWICE ON STAGING, BOTH REMOVED THE SAME HOUR
+        # (DEPLOY_SIZE_PLAN.md Stage 6, §4 row C8: rejected for good 2026-12-21).
+        # 1. Dev job 508 (owner ruling A7) deleted standalone's copy (`.next/standalone/.next/server/app`) alone. Amplify's
+        #    package did not change by one list: it takes the `.next` part of its server folder from the build's own
+        #    `.next/server`. The reading below, which walks standalone, under-counted by 49.7MB. Lesson: the two copies must
+        #    always match; never delete from one alone.
+        # 2. Dev job 510 (owner ruling A11, ab237e9f2) deleted them from BOTH copies. The build, deploy and verify all succeeded,
+        #    but AMPLIFY'S PACKAGING READS THE ORIGINAL LISTS TO CHOOSE WHAT TO SHIP: against job 509 its stored package lost the
+        #    1,321 lists (49.8MB) AND 184 package files (all of libheif-js, the HEIC photo reader; 2.5MB of `next`), the 48-file
+        #    second copy of `public/` and 38 traced repo files; 59.3MB in all, 9.5MB more than the lists. Staging served that
+        #    short build until the line came out. The reading said 140.1MB while the package was 130.6MB.
+        # So the lists are not dead weight to Amplify, even though the running server never opens them. The proof for any
+        # change to what ships: `npm run check:deploy-package -- --job=<N> --compare=<N-1>`.
         # The deployed-size reading (owner ruling A2, 2026-12-02; corrected 2026-12-21, ruling A6). Prints, on every build, the
         # size of the SERVER FOLDER Amplify is about to package against its 230,686,720-byte cap, so the next squeeze shows
         # weeks ahead in the log instead of as a refused release.
