@@ -111,6 +111,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-12-10', sha256: 'ee7fef25737dec8c4e24401a0340c33b73885166e7b40f4a181c1ef824c8bef0' },
       // Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; draft docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md) and Close my account (owner approved the words 2026-12-16; /legal: docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md): who is told about event money, and closing an account. Dated the promote day; the 2026-12-11 entry, which production never served, was folded into it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
       { version: '2026-12-16', sha256: '547fd3a8265d18825a1866972d9e589449b59fe03d3d1cf9c4d81f587bbcc44c' },
+      // The carrier of the 2026-12-21 Data Terms (a Data Terms version exists only at a Terms date). Its text is the 2026-12-16 text, word for word.
+      { version: '2026-12-21', sha256: '547fd3a8265d18825a1866972d9e589449b59fe03d3d1cf9c4d81f587bbcc44c' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -135,6 +137,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // Online payments, one standard, Stage 1 (owner ruling L1, 2026-12-11; draft docs/agents/legal/drafts/ONLINE_PAYMENTS_STAGE1_ADDENDUM.md) and Close my account (owner approved the words 2026-12-16; /legal: docs/agents/legal/CLOSE_MY_ACCOUNT_STAGE7_REVIEW.md), joined by the release wording approved 2026-12-16 (people who help run a club and their documents, team lists and
       // bills, follows and score alerts, the sealed record take-off). Dated the promote day; the 2026-12-11 entry, which production never served, was folded into it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
       { version: '2026-12-16', sha256: '45e6a9d3508f619629950b8c1072adbc562bdeb7c343759fd348a53203973fe1' },
+      // the followers' Inbox copies and "Email me when it opens" (owner approved the words 2026-12-21; draft /legal OPENING_EMAIL_POLICY_VERSION_DRAFT). Dated the promote day. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
+      { version: '2026-12-21', sha256: '8b663c56596aed91f42f8dbddecaadf0a3c554c7c7dae70e3f293cda9b997a74' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -181,6 +185,8 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   // the release wording approved 2026-12-16 (documents about helpers, team lists and bills, the sealed record take-off, clearing a
   // tournament team). The Terms' date. Dated the promote day; the 2026-12-11 entry, which production never served, was folded into it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
   { version: '2026-12-16', sha256: '9e91ced3ae1faedfbccbfed22232b91200b39fbac87e8d5eec7eae7b01b9244d' },
+  // the followers' Inbox copies and "Email me when it opens" (owner approved the words 2026-12-21; draft /legal OPENING_EMAIL_POLICY_VERSION_DRAFT). Dated the promote day. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email.
+  { version: '2026-12-21', sha256: '04723f22575fd94f6280d420fc02624533aaa669c5faccfa6d999be3470e5a6d' },
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },

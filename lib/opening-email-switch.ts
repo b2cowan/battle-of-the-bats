@@ -16,7 +16,7 @@ import { tournamentToday } from './timezone';
  * by itself on that day. A guard fails the build if it names a date that is not a registered version.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-export const OPENING_EMAIL_POLICY_VERSION: string | null = null;
+export const OPENING_EMAIL_POLICY_VERSION: string | null = '2026-12-21';
 
 type Env = Record<string, string | undefined>;
 

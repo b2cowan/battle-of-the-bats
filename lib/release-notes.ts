@@ -46,6 +46,73 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
+    // Everything since 12-16. /marketing 2026-12-21.
+    date: "2026-12-21",
+    title: "Your schedule in one place, posters for sign-ups, and a page for each venue",
+    highlights: [
+      {
+        category: 'new',
+        text: "When you sign in, Today shows what needs you and what's next. Schedule lists by day the games and practices of the teams you coach, the public schedules of the teams you follow, and the club events and tournament days you help run.",
+      },
+      {
+        category: 'new',
+        text: "Game alerts and tournament announcements for the teams you follow are now kept in your Inbox for 90 days, even if your phone alerts are off.",
+      },
+      {
+        category: 'new',
+        text: "Make a poster with a scan code, and a picture for social media, for house league registration (League Plus and Club) or for tryouts (a Club team or a Premium Coaches Portal, coaches included). For house league, you also choose what the poster prints.",
+      },
+      {
+        category: 'new',
+        text: "Save a picture to post on Instagram, with no photos or player names: a rep team's win on Club, or a trophy on League Plus and Club.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, each venue has its own page with its week, its permits and who books it, and you can add a new venue right where you pick one.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, a visitor to your house league season page can leave an email address to get one email when registration opens. On Club, your rep teams' tryout pages offer the same before sign-ups open. Your site needs a mailing address and a contact email.",
+      },
+      {
+        category: 'improved',
+        text: "When you're signed in, Schedule takes the place of the Scores tab. Open Scores from the end of Following on Today.",
+      },
+      {
+        category: 'improved',
+        text: "The club menu is grouped under five headings. Money settings are on a new Setup tab in Accounting, or on Organization settings if your plan has no Accounting.",
+      },
+      {
+        category: 'improved',
+        text: "Your club's FieldLogicHQ web address can no longer be changed in Settings.",
+      },
+      {
+        category: 'improved',
+        text: "House league games and practices now take a venue from your club's list instead of a typed place.",
+      },
+      {
+        category: 'improved',
+        text: "Anyone who manages members can give other people any access except Plan & billing and organization settings, which stay with the owner, and can limit a person to the tournaments they choose.",
+      },
+      {
+        category: 'fixed',
+        text: "In Budget vs. Actual's monthly view, the Difference total now adds up only the months so far, not the whole season's plan.",
+      },
+      {
+        category: 'fixed',
+        text: "Finished tournaments no longer say they are underway or that something is still coming, and no longer offer alerts.",
+      },
+      {
+        category: 'fixed',
+        text: "Clubs can now enter the mailing address a paid event needs, and when a priced event can't take sign-ups, you can see why.",
+      },
+      {
+        category: 'fixed',
+        text: "Emailing the pay link to several house league families now sends to those it can and tells you how many have no email address, instead of failing.",
+      },
+    ],
+  },
+  {
     // Everything since 12-10. /marketing 2026-12-16; announced on the owner's yes (lib/release-announcements.ts).
     date: "2026-12-16",
     title: "Close your account, team sign-ups for club events, and People for clubs",
