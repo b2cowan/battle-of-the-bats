@@ -22,13 +22,14 @@ import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
 import type { PublicTournamentPageData } from '@/lib/public-tournament-data';
 import { formatTime } from '@/lib/utils';
 import { useOrgHref } from '@/lib/use-public-pathname';
+import { tournamentFinished } from '@/lib/club-site-home';
 import FollowAlertsToggle from '@/components/public/FollowAlertsToggle';
 import styles from './DesktopMyTeamRailCard.module.css';
 
 import { hideOnClubOwnHost } from '@/components/public/hideOnClubOwnHost';
 
 type CardFeed = {
-  teams: PublicTeam[]; games: Game[]; tournamentId: string; alertsEnabled: boolean; tournamentCompleted: boolean;
+  teams: PublicTeam[]; games: Game[]; tournamentId: string; alertsEnabled: boolean; tournamentOver: boolean;
   inProgress: boolean;
   /** The answer this was read from: an unchanged check hands back the very same one (Stage 6B) and changes nothing. */
   source: PublicTournamentPageData;
@@ -39,7 +40,7 @@ const readCard = (data: PublicTournamentPageData): CardFeed => ({
   games: data.games ?? [],
   tournamentId: data.tournament?.id ?? '',
   alertsEnabled: !!data.fanAlertsEnabled,
-  tournamentCompleted: data.tournament?.status === 'completed',
+  tournamentOver: !!data.tournament && tournamentFinished(data.tournament),
   inProgress: isTournamentInProgress(data.tournament),
   source: data,
 });
@@ -74,7 +75,7 @@ function DesktopMyTeamRailCard() {
   const now = new Date(useVisibleClock(30_000, !!followedTeamId && !!feed?.inProgress));
 
   if (!followedTeamId || !feed) return null;
-  const { teams, games, tournamentId, alertsEnabled, tournamentCompleted } = feed;
+  const { teams, games, tournamentId, alertsEnabled, tournamentOver } = feed;
   const team = teams.find(t => t.id === followedTeamId) ?? null;
   if (!team) return null;
 
@@ -122,7 +123,7 @@ function DesktopMyTeamRailCard() {
       ) : (
         <div className={styles.row}><span className={styles.nextVal}>No upcoming games</span></div>
       )}
-      {alertsEnabled && tournamentId && !tournamentCompleted && (
+      {alertsEnabled && tournamentId && !tournamentOver && (
         <FollowAlertsToggle orgSlug={orgSlug} tournamentSlug={tournamentSlug} team={{ id: team.id, name: team.name }} />
       )}
       <Link href={scheduleHref} className={styles.link}>View schedule</Link>

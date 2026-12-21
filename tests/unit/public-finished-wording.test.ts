@@ -1,6 +1,7 @@
 // A finished tournament never says something is still coming (owner 2026-12-21): each page's empty state, and its running
 // wording beside it. The dates that make a tournament finished are public-teams.test.ts's.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -55,4 +56,21 @@ describe('an empty page of a finished tournament promises nothing', () => {
       assert.doesNotMatch(running, /This tournament is finished|to show/);
     });
   }
+});
+
+describe('sign-up and follow offers on a finished tournament', () => {
+  const { getRegistrationState } = load('lib/registration-state.ts') as typeof import('../../lib/registration-state.ts');
+
+  it('never calls a past tournament underway on the Register page', () => {
+    const over = getRegistrationState({ status: 'active', startDate: '2020-06-01', endDate: '2020-06-02' }, [], []);
+    assert.equal(over.cta, null);
+    assert.match(over.detail, /This tournament is finished\./);
+    const running = getRegistrationState({ status: 'active', startDate: '2020-06-01', endDate: '2999-06-02' }, [], []);
+    assert.match(running.detail, /underway/);
+  });
+
+  it('does not offer an account for alerts once the event is over', () => {
+    const layout = readFileSync('app/[orgSlug]/[tournamentSlug]/layout.tsx', 'utf8');
+    assert.match(layout, /\{!effectivelyFinished && <PublicAppOnly><FollowAccountNudge/);
+  });
 });

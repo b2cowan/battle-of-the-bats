@@ -73,7 +73,7 @@ export function qualificationCaption(division: Division): string {
   return count > 0 ? `Top ${count}${perPool ? ' per pool' : ''} advance` : '';
 }
 
-export function standingsCounts(tournament: PublicTournamentFacts, division: Division, games: Game[], requireFinalization: boolean, now: Date): string {
+export function standingsCounts(tournament: PublicTournamentFacts, division: Division, games: Game[], requireFinalization: boolean, now: Date, finished = false): string {
   if (division.scheduleVisibility !== 'published') return '';
   const counts = { final: 0, submitted: 0, remaining: 0 };
   for (const game of games) {
@@ -87,7 +87,8 @@ export function standingsCounts(tournament: PublicTournamentFacts, division: Div
     isPublicBracketVisible(tournament) ? qualificationCaption(division) : '',
     counts.final ? `${counts.final} ${counts.final === 1 ? 'game' : 'games'} final` : '',
     counts.submitted ? `${counts.submitted} Submitted` : '',
-    counts.remaining ? `${counts.remaining} left to play` : '',
+    // A finished event has nothing left to play, however many of its games were never scored (owner 2026-12-21).
+    counts.remaining && !finished ? `${counts.remaining} left to play` : '',
   ].filter(Boolean).join(' · ');
 }
 

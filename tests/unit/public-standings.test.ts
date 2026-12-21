@@ -23,6 +23,9 @@ describe('the standings counts describe the selected division’s table', () => 
       game({ status: 'cancelled' }), game({ divisionId: 'hidden' }), game({ isPlayoff: true, status: 'completed' }),
     ], true, now), 'Top 4 advance · 2 games final · 1 Submitted · 2 left to play');
   });
+  it('says nothing is left to play once the tournament is finished, however many games were never scored', () => {
+    assert.equal(standingsCounts(tournament, division, [game({ status: 'completed' }), game()], true, now, true), 'Top 4 advance · 1 game final');
+  });
   it('omits every zero and respects the event’s finalization rule', () => {
     assert.equal(standingsCounts(tournament, division, [], true, now), 'Top 4 advance');
     assert.equal(standingsCounts(tournament, division, [game({ status: 'submitted' })], false, now), 'Top 4 advance · 1 game final');

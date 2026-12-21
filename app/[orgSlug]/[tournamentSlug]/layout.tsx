@@ -168,7 +168,7 @@ export default async function TournamentLayout({
   // without importing the client module into this server component). Tournament-local
   // date so the dock survives the UTC day boundary on the final evening (J6-056).
   const todayISO = tournamentToday();
-  // "Effectively finished" for the shell (the install/alert nudges): marked complete, the bracket's champion already stamped (champions_crowned_at
+  // "Effectively finished" for the shell (the install, alert and create-an-account nudges): marked complete, the bracket's champion already stamped (champions_crowned_at
   // is on the loaded record — no extra query), or the event has run past its end date.
   // Mirrors the games-derived finished signal the overview body uses, kept cheap for every
   // tournament sub-page so the whole shell agrees the event is over.
@@ -179,7 +179,7 @@ export default async function TournamentLayout({
   // NB: kept in step with lib/follow.isTournamentInProgress (date-window + active) — the
   // game-day dock self-gates to a followed team's live games, so it must NOT go dark the
   // moment a champion is stamped while other games may still be on today. Shell "finished"
-  // signals (the install/alert nudges) use effectivelyFinished; live game-day surfaces do not.
+  // signals (those nudges) use effectivelyFinished; live game-day surfaces do not.
   const tournamentInProgress =
     tournament.status === 'active' &&
     !!tournament.startDate && !!tournament.endDate &&
@@ -375,9 +375,9 @@ export default async function TournamentLayout({
             · the game-day "now playing" dock for the followed team (self-gates: followers on game day only; mobile-only);
             · self-onboarding shared links: ?follow=teamId → one-tap "Follow [team]?" (J6-012);
             · the post-install one-time nudge → turn on score alerts (J6-048; installed app + a followed team);
-            · the fan app install prompt (J6-054) — both suppressed once the event is finished;
+            · the fan app install prompt (J6-054);
             · "Create an account to follow everywhere", offered (never forced) right after a follow (unified-app Phase 2;
-              checks sign-in lazily, so no auth call per view);
+              checks sign-in lazily, so no auth call per view) — it and the two above are gone once the event is finished;
             · N2: hydrates the signed-in account's follows into the client follow layer (client-only identity — never
               SSR'd into this SW-cached layout, see the note above). */}
         {/* One app-only gate each: the gate draws its own wrapper, so each piece keeps its own as before. */}
@@ -395,7 +395,7 @@ export default async function TournamentLayout({
               tournamentSlug={tournament.slug}
             />
           )}
-          <PublicAppOnly><FollowAccountNudge orgSlug={orgSlug} tournamentSlug={tournament.slug} /></PublicAppOnly>
+          {!effectivelyFinished && <PublicAppOnly><FollowAccountNudge orgSlug={orgSlug} tournamentSlug={tournament.slug} /></PublicAppOnly>}
           <PublicAppOnly><AccountFollowSync orgSlug={orgSlug} tournamentSlug={tournament.slug} /></PublicAppOnly>
         </>)}
       </div>

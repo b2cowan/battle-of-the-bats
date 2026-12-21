@@ -113,7 +113,7 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
   const finished = tournamentFinished(tournament);
   const rows = division ? data.standingsByDivision[division.id] ?? [] : [];
   const requireFinalization = data.organization.requireScoreFinalization ?? tournament.requireScoreFinalization ?? true;
-  const counts = division ? standingsCounts(tournament, division, data.games, requireFinalization, clock ?? new Date(0)) : '';
+  const counts = division ? standingsCounts(tournament, division, data.games, requireFinalization, clock ?? new Date(0), finished) : '';
   const pools = division?.pools ?? [];
   const groups = pools.length >= 2 ? pools.map(pool => ({ ...pool, rows: rows.filter(row => row.poolId === pool.id) }))
     : [{ id: division?.id ?? '', name: '', rows }];

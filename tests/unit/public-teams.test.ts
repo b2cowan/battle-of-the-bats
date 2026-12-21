@@ -147,7 +147,7 @@ describe('“Finished” in the browser is the band’s “Finished” (2026-12-
   it('the pages that word an empty list both ways ask that one rule', () => {
     const pages = 'app/[orgSlug]/[tournamentSlug]';
     for (const file of ['components/public/PublicSchedule.tsx', 'components/public/PublicTeams.tsx', 'components/public/PublicStandings.tsx',
-      'components/public/PublicPlayoffs.tsx', 'lib/public-team-profile.ts', 'app/api/public/team-profile/route.ts',
+      'components/public/PublicPlayoffs.tsx', 'components/public/TournamentOverview.tsx', 'lib/public-team-profile.ts', 'app/api/public/team-profile/route.ts',
       `${pages}/rules/page.tsx`, `${pages}/news/page.tsx`, `${pages}/champions/page.tsx`,
       'app/[orgSlug]/admin/tournaments/preview/[tournamentSlug]/[section]/page.tsx']) {
       assert.match(readCode(file), /tournamentFinished\(/, file);

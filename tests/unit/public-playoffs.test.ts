@@ -161,5 +161,7 @@ describe('the new bracket presentation delegates rounds and preserves fan words'
     assert.equal(competitionShellSignature(initial), competitionShellSignature({ ...initial }));
     assert.notEqual(competitionShellSignature(initial), competitionShellSignature({ ...initial, pageEnabled: false }));
     assert.notEqual(competitionShellSignature(initial), competitionShellSignature({ ...initial, tournament: { ...initial.tournament, championsCrownedAt: '2026-10-29T20:00:00Z' } }));
+    // The last game after a crown turns the band Finished (and a game added turns it back).
+    assert.notEqual(competitionShellSignature(initial), competitionShellSignature({ ...initial, tournament: { ...initial.tournament, playLeftAfterCrown: true } }));
   });
 });

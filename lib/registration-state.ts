@@ -9,6 +9,7 @@
  */
 import type { Tournament, Division, Team } from '@/lib/types';
 import { tournamentToday } from '@/lib/timezone';
+import { tournamentFinished } from '@/lib/club-site-home';
 
 export type RegistrationState = 'open' | 'waitlist' | 'closed' | 'not-open' | 'completed';
 
@@ -21,7 +22,7 @@ export interface RegistrationInfo {
 }
 
 export function getRegistrationState(
-  tournament: Pick<Tournament, 'status' | 'startDate' | 'endDate'>,
+  tournament: Pick<Tournament, 'status' | 'startDate' | 'endDate' | 'championsCrownedAt' | 'playLeftAfterCrown'>,
   divisions: Division[],
   /** Non-rejected registrations (used for capacity). */
   registrations: Team[],
@@ -31,6 +32,16 @@ export function getRegistrationState(
       state: 'completed',
       label: 'Tournament completed',
       detail: 'Registration is closed. View the schedule and results for this tournament.',
+      cta: null,
+    };
+  }
+
+  // Over but never marked completed (past its last day, or crowned with nothing left): never "underway".
+  if ((tournament.status === 'active' || tournament.status === 'archived') && tournamentFinished(tournament)) {
+    return {
+      state: 'closed',
+      label: 'Registration closed',
+      detail: 'This tournament is finished. Registration for this event is closed.',
       cta: null,
     };
   }

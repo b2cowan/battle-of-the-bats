@@ -100,7 +100,8 @@ describe('Stage 4 Part 2: the table-first body follows the revised drawing', () 
     assert.match(body, /showPlayoffsDoor = !isPreview && hasPublicPlayoffBracket/);
     // Part 3 (standard R5): the two rows are one framed list, after the table (and after the "No standings yet" state).
     assert.match(body, /<PublicLinkList>\s*\{rows\.length > 0 && <PublicDisclosure joined modalOnDesktop title="How the table is ranked"/);
-    assert.ok(body.indexOf('<PublicLinkList>') > body.indexOf('<PublicTournamentState title="No standings yet"'));
+    const emptyState = body.indexOf("'No standings yet'");
+    assert.ok(emptyState > -1 && body.indexOf('<PublicLinkList>') > emptyState);
     assert.ok(body.indexOf('<PublicDoorRow') < body.indexOf('</PublicLinkList>'));
   });
   it('pins only the Team column, fixes it at 150 px on a phone, and supplies an opaque ground to every row cell', () => {

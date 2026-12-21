@@ -7,6 +7,7 @@ import { SCHEDULE_BRACKET_DOOR } from '@/lib/public-schedule';
 import { fanPlaceholder, gameRowView, gameSideNames, liveCardView } from '@/lib/public-game-row';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import { formatTime } from '@/lib/utils';
+import { tournamentFinished } from '@/lib/club-site-home';
 import type { TournamentMoment } from '@/lib/tournament-moment';
 import type { FactRow, RegisterCardView } from '@/lib/public-pre-event';
 import type { ChampionCardView, HostCardView } from '@/lib/public-host-card';
@@ -79,7 +80,7 @@ export default function TournamentOverview({
 }: {
   orgSlug: string;
   tournamentSlug: string;
-  tournament: Pick<Tournament, 'id' | 'name'>;
+  tournament: Pick<Tournament, 'id' | 'name' | 'status' | 'startDate' | 'endDate' | 'championsCrownedAt' | 'playLeftAfterCrown'>;
   isPreview: boolean;
   moment: TournamentMoment;
   /** The club's today, YYYY-MM-DD. */
@@ -180,7 +181,9 @@ export default function TournamentOverview({
   // A schedule still held back leaves game day with no game to list: say so once, rather than a page of nothing
   // (Stage 0 · D1's fact, in the before-the-event facts list's words).
   const withheldEl = gameDay && showSchedulePage && scheduleWithheld && !live.length && !upNext.length && !latest.length
-    ? <p className={styles.note}>The schedule is not posted yet. Games and results show here once the organizer posts it.</p>
+    ? <p className={styles.note}>{tournamentFinished(tournament, today)
+      ? 'This tournament is finished. The organizer did not post a schedule.'
+      : 'The schedule is not posted yet. Games and results show here once the organizer posts it.'}</p>
     : null;
   const newsEl = posts.length > 0 ? (
     <section className={styles.section} aria-labelledby="overview-news">

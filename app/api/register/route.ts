@@ -76,6 +76,7 @@ type TournamentRow = {
   org_id: string | null;
   status: string | null;
   start_date: string | null;
+  end_date: string | null;
   public_hidden_pages: unknown;
   default_contact_member_id: string | null;
   notify_mode: string | null;
@@ -324,7 +325,7 @@ export const POST = withObservability(async (req: NextRequest) => {
         .maybeSingle<DivisionRow>(),
       supabaseAdmin
         .from('tournaments')
-        .select('id, name, contact_email, org_id, status, start_date, public_hidden_pages, default_contact_member_id, notify_mode, contact_show_to_coaches, settings')
+        .select('id, name, contact_email, org_id, status, start_date, end_date, public_hidden_pages, default_contact_member_id, notify_mode, contact_show_to_coaches, settings')
         .eq('id', tournamentId)
         .maybeSingle<TournamentRow>(),
     ]);
@@ -345,7 +346,8 @@ export const POST = withObservability(async (req: NextRequest) => {
     // so a stale mid-tournament link can't mint a junk registration + coach account (J6-035).
     const todayISO = tournamentToday();
     if (tournament.start_date && todayISO >= tournament.start_date) {
-      return NextResponse.json({ error: 'Registration is closed — the tournament is underway.' }, { status: 403 });
+      const over = !!tournament.end_date && todayISO > tournament.end_date;
+      return NextResponse.json({ error: `Registration is closed — the tournament is ${over ? 'finished' : 'underway'}.` }, { status: 403 });
     }
     if (!division || division.tournament_id !== tournamentId) {
       return NextResponse.json({ error: 'Invalid division for this tournament.' }, { status: 400 });

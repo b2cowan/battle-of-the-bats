@@ -190,7 +190,8 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
         if (!cancelled) {
           received = true;
           division.current = (next.team as Partial<PublicTeam> | undefined)?.divisionId ?? null;
-          const signature = withheld(next) ? 'withheld' : `${next.preview.champion}:${next.preview.crownStamp}:${next.preview.standingsShown}`;
+          const signature = withheld(next) ? `withheld:${!!next.finished}`
+            : `${next.preview.champion}:${next.preview.crownStamp}:${next.preview.standingsShown}:${next.preview.finished}`;
           if (previous.current !== null && previous.current !== signature) router.refresh();
           previous.current = signature;
           setEntry({ key, data: next, error: null, now: new Date() });

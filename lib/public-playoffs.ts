@@ -79,8 +79,9 @@ export function publicBracketSections(games: Game[], teams: PublicTeam[], pools:
 }
 
 /** Scores update in place. Only a shell-level change asks the server to repaint the band/tabs. */
-export function competitionShellSignature(data: { tournament: Pick<Tournament, 'status' | 'championsCrownedAt'> | null; pageEnabled: boolean }): string {
-  return `${data.pageEnabled}:${data.tournament?.status ?? ''}:${data.tournament?.championsCrownedAt ?? ''}`;
+export function competitionShellSignature(data: { tournament: Pick<Tournament, 'status' | 'championsCrownedAt' | 'playLeftAfterCrown'> | null; pageEnabled: boolean }): string {
+  // `playLeftAfterCrown` decides whether a crowned event reads running or finished, on the band as in the body.
+  return `${data.pageEnabled}:${data.tournament?.status ?? ''}:${data.tournament?.championsCrownedAt ?? ''}:${!!data.tournament?.playLeftAfterCrown}`;
 }
 
 export type NextPlayoffGame =
